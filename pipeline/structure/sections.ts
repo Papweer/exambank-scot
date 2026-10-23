@@ -1,0 +1,204 @@
+// Text sections (stage2-structure 5.7; sections.py): a region's lines of text, unclaimed glyphs only, as text objects
+// whose paragraphs hold styled runs and the printed line breaks.
+//   lineRecords(pg, mask, ctx) -> Rec[]: each line cut into chunks (text/chunks.ts), each chunk a record of runs
+//   buildSections(pg, recs, ctx) -> Section[]
+// A line of a label and its text ("•", "I", "1." then a tab's jump) is one record, its next lines hanging at the
+// text. Each line's right edge is known before building: a line in a table's cell has the cell's inner edge (its
+// inset from the cell's left kept on the right; a section's lines share its first's); the rest the column's measured
+// edge (the text profile's `right`, on a scheme too), none where unmeasured (every break hard). Building is sections.py's, unchanged in rule: lines by
+// (baseline, left), each continuing the latest section whose model carries on to it (a line step within STEP_TOL of
+// the layout's predicted step, or that and the section's paragraph step), starting at its left (or its hang), nothing
+// printed between; a break is soft where the next word would not have fitted before the edge, else hard; a paragraph
+// with every line but its last at the edge and its spaces stretched or squeezed is justified (j; ja with its last line
+// fitted too). In a multiple-choice piece an option's letter alone joins no other line, nor any line it.
+
+import { isSpace } from "../core/chars.ts";
+import type { Box } from "../core/geom.ts";
+import { layout } from "../core/site.ts";
+import type { FontInfo, PageModel } from "../pdf/page.ts";
+import { chunks, LABEL, Rules, spaceGaps, TAB } from "../text/chunks.ts";
+import { regionText } from "../text/rows.ts";
+import { runs, type Run, type RunCtx } from "./runs.ts";
+
+export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
+export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
+
+export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; space: number }
+export interface Rec {
+  glyphs: number[]; runs: Run[]; base: number; line: number; alone: boolean;
+  x0: number; x1: number; dir: number; page: number; top: number; bottom: number;
+  hang?: number;
+  right: number | null;             // the edge its line could have run to: its cell's inner edge, or the column's
+}
+export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja" }
+export interface Section {
+  t: "text"; x: number; y: number; w: number; paras: Para[]; page: number;
+  ps?: number; rot?: number;
+  lines: Rec[];                     // (its records, for the checks)
+}
+export interface TextCtx {
+  run: RunCtx;
+  widest: number; space: number;    // the document's widest word space, its body's (em)
+  vrules: readonly Box[]; strokes: readonly Box[];
+  options: string; mcq: boolean;    // the course's option letters; a multiple-choice piece
+  fonts: readonly FontInfo[];
+  style: Style;
+  cells: readonly Box[];            // the region's table cells (page coordinates)
+  right: number | null;             // the column's edge
+  drawings: readonly Box[];         // the region's drawings (nothing printed between two lines)
+  dirs: readonly number[];          // DocModel.dirs: each direction's cos and sin
+}
+
+const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
+
+export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[] {
+  const g = pg.glyphs, ln = pg.lines(), ch = (k: number) => ln.c.get(k) ?? g.c[k]!, sp = (k: number) => isSpace(ch(k));
+  const lines = regionText(pg, mask).lines().filter((l) => l.some((k) => !sp(k)));
+  const starts = ctx.mcq ? [...new Set(lines.map((l) => Math.round(g.a0[l.find((k) => !sp(k))!]! * 10) / 10))] : null;
+  const vr = new Rules(ctx.vrules), recs: Rec[] = [];
+  const text = (ids: readonly number[]) => ids.filter((k) => !sp(k)).map(ch).join("");
+  const rightOf = (x0: number, top: number, x1: number, bottom: number): number | null => {
+    const cx = (x0 + x1) / 2, cy = (top + bottom) / 2;
+    const cell = ctx.cells.find((c) => c[0] <= cx && cx <= c[2] && c[1] <= cy && cy <= c[3]);
+    return cell ? cell[2] - Math.max(x0 - cell[0], 1) : ctx.right;
+  };
+  lines.forEach((l, k) => {
+    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, strokes: ctx.strokes, starts, options: ctx.options, fonts: ctx.fonts });
+    const base = ln.baseline[ln.line[l.find((q) => !sp(q))!]!]!;
+    cs.forEach((c, ci) => {
+      const printed = c.filter((q) => !sp(q));
+      if (!printed.length) return;
+      const rs = runs(pg, ln, c, ctx.run);
+      if (!rs.length) return;
+      const x1 = Math.max(...printed.map((q) => g.a1[q]!)), x0 = g.a0[printed[0]!]!;
+      const besides = () => cs.slice(1).every((d) => {   // (marks beside it, "1", "½", "(2)", or chunks in other cells)
+        const pd = d.filter((q) => !sp(q)), dx = g.a0[pd[0]!]!;
+        return vr.between(x1, dx, base, g.size[pd[0]!]!) || (MARKLIKE.test(text(pd)) && dx > x1);
+      });
+      const top = Math.min(...printed.map((q) => g.box[4 * q + 1]!)), bottom = Math.max(...printed.map((q) => g.box[4 * q + 3]!));
+      recs.push({ glyphs: c, runs: rs, base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1, dir: g.dir[printed[0]!]!, page: pg.index,
+        top, bottom, right: rightOf(x0, top, x1, bottom) });
+    });
+  });
+  return hanging(pg, recs, vr);
+}
+
+/** a line of two chunks, a label and its text, as one record: the label, a tab, the text, its lines hanging at the text */
+function hanging(pg: PageModel, recs: Rec[], vr: Rules): Rec[] {
+  const g = pg.glyphs, byLine = new Map<number, Rec[]>(), out: Rec[] = [];
+  for (const r of recs) (byLine.get(r.line) ?? byLine.set(r.line, []).get(r.line)!).push(r);
+  for (const rs of byLine.values()) {
+    rs.sort((a, b) => a.x0 - b.x0);
+    if (rs.length === 2) {
+      const [a, b] = rs as [Rec, Rec], label = a.runs.map((r) => r.s ?? "").join("").trim(), gap = b.x0 - a.x1;
+      const size = Math.max(...a.glyphs.map((k) => g.size[k]!));
+      if (LABEL.test(label) && a.dir === 0 && b.dir === 0 && gap <= (TAB[1] + 0.3) * size && !vr.between(a.x1, b.x0, a.base, size)) {
+        out.push({ ...a, runs: [...a.runs, { tab: 1 }, ...b.runs], glyphs: [...a.glyphs, ...b.glyphs], x1: b.x1, alone: true, hang: b.x0 - a.x0,
+          top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), right: a.right });
+        continue;
+      }
+    }
+    out.push(...rs);
+  }
+  return out;
+}
+
+/** the width of a line's first word (a number and its unit as one) */
+function firstWord(pg: PageModel, rec: Rec): number {
+  const g = pg.glyphs, ln = pg.lines(), ch = (k: number) => ln.c.get(k) ?? g.c[k]!, word: number[] = [];
+  for (const k of rec.glyphs) {
+    if (isSpace(ch(k))) {
+      if (word.length && !word.filter((q) => ln.lv[q] === 0).every((q) => /^[0-9.·]$/.test(ch(q)) || /^\p{Nd}$/u.test(ch(q)))) break;
+      if (word.length) word.push(k);
+      continue;
+    }
+    word.push(k);
+  }
+  const printed = word.filter((q) => !isSpace(ch(q)));
+  return printed.length ? g.a1[printed[printed.length - 1]!]! - g.a0[printed[0]!]! : 0;
+}
+
+/** how a line's word spaces were set: 1 stretched, −1 squeezed, 0 as the document sets them */
+function spacing(pg: PageModel, rec: Rec, ctx: TextCtx): number {
+  const gaps = spaceGaps(pg, rec.glyphs, ctx.fonts), d = gaps.length ? median(gaps) - ctx.style.space : 0;
+  return Math.abs(d) <= 0.008 ? 0 : d > 0 ? 1 : -1;
+}
+
+const letter = (rec: Rec, options: string) => { const t = rec.runs.map((r) => r.s ?? "").join("").trim(); return t.length === 1 && options.includes(t); };
+
+export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section[] {
+  const style = ctx.style;
+  type Sec = Section & { _x: number; _model: number; _ps?: number };
+  const between = (a: Rec, b: Rec) => {               // (something printed between two lines over their extent)
+    const x0 = Math.min(a.x0, b.x0), x1 = Math.max(a.x1, b.x1);
+    if (recs.some((r) => r !== a && r !== b && a.base < r.base && r.base < b.base && r.x0 < x1 && r.x1 > x0)) return true;
+    return ctx.drawings.some((d) => { const y = (d[1] + d[3]) / 2; return a.base + 1 < y && y < b.top - 0.5 && d[0] < x1 && d[2] > x0; });
+  };
+  const soft = (sec: Sec, last: Rec, rec: Rec) => {  // (the section's edge: its first line's, as its inset from its cell)
+    const right = sec.lines[0]!.right;
+    if (right === null || last.x1 > right + EDGE_TOL || last.x1 < right - NEAR_EDGE * style.size) return false;
+    return last.x1 + layout.textWidth(" ", "Regular", style.size) + firstWord(pg, rec) > right + 0.01;
+  };
+  const step = (sec: Sec, rec: Rec, pred: number): "line" | "para" | null => {
+    const last = sec.lines[sec.lines.length - 1]!;
+    if (!last.alone || last.dir !== rec.dir) return null;
+    if (ctx.mcq && (letter(rec, ctx.options) || sec.lines.some((l) => letter(l, ctx.options)))) return null;   // (an option's letter alone)
+    const st = rec.base - sec._model;
+    const kind = Math.abs(st - pred) <= STEP_TOL ? "line" : Math.abs(st - pred - (sec._ps ?? style.ps)) <= STEP_TOL ? "para" : null;
+    if (kind === null) return null;
+    const item = rec.hang !== undefined;
+    const start = kind === "line" && !item ? sec._x + (sec.paras[sec.paras.length - 1]!.hang ?? 0) : sec._x;
+    if (Math.abs(rec.x0 - start) > STEP_TOL || between(last, rec)) return null;
+    if (item || kind === "para") { const ps = kind === "line" ? 0 : style.ps; if ((sec._ps ?? ps) !== ps) return null; }
+    return kind;
+  };
+  const para = (rec: Rec): Para => ({ runs: [...rec.runs], ...(rec.hang ? { hang: Math.round(rec.hang * 100) / 100 } : {}) });
+  const secs: Sec[] = [];
+  for (const rec of [...recs].sort((a, b) => a.base - b.base || a.x0 - b.x0)) {
+    let joined = false;
+    if (rec.alone && rec.dir === 0) {
+      const pred = layout.step(rec.runs as never, style as never);
+      for (let i = secs.length - 1; i >= 0 && !joined; i--) {
+        const sec = secs[i]!, kind = step(sec, rec, pred);
+        if (!kind) continue;
+        const fresh = kind === "para" || rec.hang !== undefined;
+        if (fresh) { sec._ps = kind === "line" ? 0 : style.ps; sec.paras.push(para(rec)); }
+        else { const p = sec.paras[sec.paras.length - 1]!; p.runs.push(soft(sec, sec.lines[sec.lines.length - 1]!, rec) ? { lb: 1 } : { br: 1 }, ...rec.runs); }
+        sec.lines.push(rec);
+        sec._model += pred + (fresh ? sec._ps! : 0);
+        joined = true;
+      }
+    }
+    if (!joined) secs.push({ t: "text", x: rec.x0, y: 0, w: 0, paras: [para(rec)], page: rec.page, lines: [rec], _x: rec.x0, _model: rec.base });
+  }
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  return secs.map((sec) => {
+    const first = sec.lines[0]!, right = first.right, out: Section = { t: "text", x: r2(first.x0), y: 0, w: 0, paras: sec.paras, page: sec.page, lines: sec.lines };
+    if (sec._ps === 0 && style.ps) out.ps = 0;        // (list items a line apart)
+    out.y = r2(first.base - layout.first(first.runs as never, style as never));
+    const ends = sec.lines.map((l) => l.x1);
+    out.w = right !== null && first.dir === 0 && right - NEAR_EDGE * style.size <= Math.max(...ends) && Math.max(...ends) <= right + EDGE_TOL ? r2(right - out.x) : r2(Math.max(...ends) - out.x);
+    if (first.dir !== 0) {                            // (turned about its box's top-left corner)
+      const k = first.glyphs.find((q) => !isSpace(pg.glyphs.c[q]!))!, c = ctx.dirs[2 * first.dir]!, sn = ctx.dirs[2 * first.dir + 1]!;
+      const f = layout.first(first.runs as never, style as never);
+      out.rot = r2((Math.atan2(sn, c) * 180) / Math.PI);
+      out.x = r2(pg.glyphs.x[k]! + f * sn); out.y = r2(pg.glyphs.y[k]! - f * c);
+    }
+    let i = 0;
+    for (const p of out.paras) {                      // (justified: every line but the last at the edge)
+      const n = p.runs.filter((r) => r.lb || r.br).length + 1, lns = sec.lines.slice(i, i + n);
+      i += n;
+      const pe = lns.map((l) => l.x1), last = right !== null && Math.abs(pe[pe.length - 1]! - right) <= EDGE_TOL ? spacing(pg, lns[lns.length - 1]!, ctx) : 0;
+      const fitted = last ? pe : pe.slice(0, -1);
+      if (fitted.length && Math.max(...fitted) - Math.min(...fitted) <= EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
+        p.align = last > 0 ? "ja" : "j";
+        out.w = r2(Math.max(...fitted) - out.x);
+        p.runs = p.runs.map((r) => (r.br ? { lb: 1 } : r));
+      } else if (out.paras.length === 1 && n === 1 && spaceGaps(pg, lns[0]!.glyphs, ctx.fonts).length >= 3 && spacing(pg, lns[0]!, ctx) > 0) {
+        p.align = "ja";                               // (a line alone, its spaces all stretched: a justified paragraph's first)
+        out.w = r2(pe[0]! - out.x);
+      }
+    }
+    return out;
+  });
+}

@@ -7,7 +7,9 @@
 // Python's y is the layout model's line top, not the glyphs' box). Tables match by page and place (the most overlap),
 // then compare their edges (within EDGE_TOL), cells (r, c, rs, cs) and drawn rules. Answer spaces (spaces) match per
 // piece by kind and x (within X_TOL), lines by their pitch too: Python's trailing space's style and those inside a
-// piece against the structure's runs.
+// piece against the structure's runs. Texts match by page and place (x within X_TOL, y within Y_TOL), then compare
+// each paragraph's text with its breaks (⏎ soft, ↵ hard, ⇥ a tab), then its runs' styles; a question Python re-set
+// (its `_reset` lists texts re-broken) is left out of the texts.
 
 import { parseArgs } from "node:util";
 import { loadCourse } from "../core/course.ts";
@@ -22,7 +24,7 @@ if (!values.course) { process.stderr.write("usage: objectsdiff.ts --course C [id
 const course = loadCourse(values.course), env = workerEnv(), shown = Number(values.shown ?? 12);
 const snap = new Snapshot(`${course.path.snapshots}/py-final.sqlite`);
 const ids = positionals.length ? positionals : course.ids();
-const kinds = new Set((values.kinds ?? "slots,tables,spaces").split(","));
+const kinds = new Set((values.kinds ?? "slots,tables,spaces,texts").split(","));
 
 interface Source { at: [number, number]; dy: number; page: number; doc: string }
 interface PySlot { kind: string; part: string | null; text: string; page: number; x: number; y: number }
@@ -91,7 +93,26 @@ function compareTables(id: string, side: string, mine: { page: number; box: read
   mine.forEach((m, i) => { if (!used.has(i)) note("tables: new only", `${id} ${side} p${m.page} at (${m.box[0]!.toFixed(1)}, ${m.box[1]!.toFixed(1)}) ${m.grid.xs.length - 1}×${m.grid.ys.length - 1}`); });
 }
 const note = (cls: string, line: string) => { const l = classes.get(cls) ?? classes.set(cls, []).get(cls)!; l.push(line); };
-let matched = 0, total = 0, tMatched = 0, tTotal = 0, sMatched = 0, sTotal = 0;
+let matched = 0, total = 0, tMatched = 0, tTotal = 0, sMatched = 0, sTotal = 0, xMatched = 0, xTotal = 0;
+type PyRun = Record<string, unknown> & { s?: string };
+const STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "ls", "font"];
+const paraText = (runs: PyRun[]) => runs.map((r) => (r.lb ? "⏎" : r.br ? "↵" : r.tab ? "⇥" : r.s ?? (r.tex !== undefined ? "⟨f⟩" : ""))).join("");
+const paraStyle = (runs: PyRun[]) => runs.filter((r) => r.s !== undefined).map((r) => `${STYLE.filter((k) => r[k] !== undefined).map((k) => `${k}=${r[k]}`).join(",")}:${r.s}`).join("|");
+interface PyText { page: number; x: number; y: number; paras: PyRun[][]; piece: string }
+function pyTexts(q: Record<string, unknown>, side: "pieces" | "ms"): PyText[] {
+  const out: PyText[] = [];
+  for (const [key, piece] of Object.entries((q[side] ?? {}) as Record<string, { objects: Obj[]; source: Source[] }>)) {
+    const walk = (objs: Obj[] | undefined) => {
+      for (const o of objs ?? []) {
+        if (o.t === "text") { const at = (o._at ?? o.from) as number[], p = toPage(piece.source, at[0]!, at[1]!); out.push({ ...p, piece: key, paras: (o.paras as { runs: PyRun[] }[]).map((pp) => pp.runs) }); }
+        walk(o.children);
+        for (const c of o.cells ?? []) walk(c.children);
+      }
+    };
+    walk(piece.objects);
+  }
+  return out;
+}
 interface PySpace { piece: string; k: string; x0: number; x1: number; pitch?: number; shifts: number[] }
 function pySpaces(q: Record<string, unknown>): PySpace[] {
   const out: PySpace[] = [];
@@ -124,6 +145,39 @@ for (const id of ids) {
       }
       mine.forEach((m, i) => { if (!used.has(i)) note("spaces: new only", `${id} ${made.pieces[m.piece]!.key} ${m.run.k} x ${m.run.x0.toFixed(1)}-${m.run.x1.toFixed(1)} y ${m.run.ys[0]?.toFixed(1) ?? ""}`); });
     }
+    const reset = (q._reset as Record<string, { rebroken?: unknown[] }> | undefined)?.[side]?.rebroken?.length;
+    const resetDoc = ctx.measures(made.doc).profile.body.family !== "house";   // (a document Python re-set: its sizes are re-setting's)
+    if (kinds.has("texts") && !reset) {
+      const theirs = pyTexts(q, key), mine = made.objects.filter((o) => o.kind === "text") as unknown as { page: number; piece: number; section: { x: number; y: number; paras: { runs: PyRun[] }[] } }[], used = new Set<number>();
+      xTotal += theirs.length;
+      for (const t of theirs) {
+        const k = mine.findIndex((m, i) => !used.has(i) && m.page === t.page && Math.abs(m.section.x - t.x) <= X_TOL && Math.abs(m.section.y - t.y) <= Y_TOL);
+        const pyText = t.paras.map(paraText).join(" ¶ ");
+        if (k < 0) {
+          const plain = (x: string) => x.replace(/[⏎↵]/g, " ").replace(/ ¶ /g, " ").replace(/\s+/g, " ").trim();
+          const slot = made.slots.find((sl) => sl.page === t.page && sl.text === plain(pyText) && Math.abs(sl.box[0] - t.x) <= 3 && Math.abs(sl.box[1] - t.y) <= Y_TOL);
+          const holder = !slot && plain(pyText).length > 3 && mine.find((m) => m.page === t.page && plain(m.section.paras.map((pp) => paraText(pp.runs)).join(" ¶ ")).includes(plain(pyText)));
+          const line1 = plain(pyText.split(/[⏎↵]| ¶ /)[0]!);
+          const midway = !slot && !holder && line1.length > 8 && mine.some((m) => m.page === t.page && plain(m.section.paras.map((pp) => paraText(pp.runs)).join(" ¶ ")).includes(line1));
+          note(slot ? `texts: Python's text now a ${slot.kind} slot (${side})` : holder ? `texts: python's lines now part of a text (${side})`
+            : midway ? `texts: python's text starting partway through one (${side})` : `texts: python's only (${side})`, `${id} ${t.piece} p${t.page} (${t.x.toFixed(1)}, ${t.y.toFixed(1)}) ${JSON.stringify(pyText.slice(0, 90))}`);
+          continue;
+        }
+        used.add(k);
+        const m = mine[k]!.section, myText = m.paras.map((pp) => paraText(pp.runs)).join(" ¶ "), myPiece = made.pieces[mine[k]!.piece]!.key;
+        if (myText !== pyText) {
+          const plain = (x: string) => x.replace(/[⏎↵]/g, " ").replace(/ ¶ /g, " ").replace(/\s+/g, " ");
+          const cls = plain(myText).startsWith(plain(pyText)) ? (myPiece !== t.piece ? "joined across Python's piece border" : "joined to the lines after it")
+            : plain(myText) === plain(pyText) ? (side === "ms" && /⏎/.test(myText) && !/⏎/.test(pyText) ? "scheme soft breaks" : "breaks") : "text";
+          note(`texts: ${cls} (${side})`, `${id} p${t.page} python ${JSON.stringify(pyText.slice(0, 140))} now ${JSON.stringify(myText.slice(0, 140))}`);
+        } else if (m.paras.map((pp) => paraStyle(pp.runs)).join(" ¶ ") !== t.paras.map(paraStyle).join(" ¶ ")) {
+          const sizeless = (x: string) => x.replace(/size=[\d.]+,?/g, "").replace(/,:/g, ":");
+          if (resetDoc && sizeless(m.paras.map((pp) => paraStyle(pp.runs)).join(" ¶ ")) === sizeless(t.paras.map(paraStyle).join(" ¶ "))) { note(`texts: sizes Python's re-setting changed (${side})`, `${id} p${t.page} ${pyText.slice(0, 60)}`); continue; }
+          note(`texts: styles (${side})`, `${id} p${t.page} python ${t.paras.map(paraStyle).join(" ¶ ").slice(0, 160)} now ${m.paras.map((pp) => paraStyle(pp.runs)).join(" ¶ ").slice(0, 160)}`);
+        } else xMatched++;
+      }
+      mine.forEach((m, i) => { if (!used.has(i)) note(`texts: new only (${side})`, `${id} p${m.page} (${m.section.x.toFixed(1)}, ${m.section.y.toFixed(1)}) ${JSON.stringify(m.section.paras.map((pp) => paraText(pp.runs)).join(" ¶ ").slice(0, 90))}`); });
+    }
     if (!kinds.has("slots")) continue;
     const mine = made.slots, theirs = pySlots(q, key), used = new Set<number>();
     total += theirs.length;
@@ -147,6 +201,7 @@ for (const id of ids) {
 if (kinds.has("slots")) console.log(`${course.id}: ${matched} of ${total} of Python's slots the same`);
 if (kinds.has("tables")) console.log(`${course.id}: ${tMatched} of ${tTotal} of Python's tables the same`);
 if (kinds.has("spaces")) console.log(`${course.id}: ${sMatched} of ${sTotal} of Python's ruled answer spaces the same`);
+if (kinds.has("texts")) console.log(`${course.id}: ${xMatched} of ${xTotal} of Python's texts the same`);
 for (const [cls, lines] of [...classes].sort()) {
   console.log(`${cls}: ${lines.length}`);
   for (const l of lines.slice(0, shown)) console.log(`  ${l}`);
