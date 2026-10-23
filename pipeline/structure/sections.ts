@@ -198,11 +198,14 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     for (const p of out.paras) {                      // (justified: every line but the last at the edge)
       const n = p.runs.filter((r) => r.lb || r.br).length + 1, lns = sec.lines.slice(i, i + n);
       i += n;
-      const pe = lns.map((l) => l.x1), last = right !== null && Math.abs(pe[pe.length - 1]! - right) <= EDGE_TOL ? spacing(pg, lns[lns.length - 1]!, ctx) : 0;
+      const pe = lns.map((l) => l.x1), tail = pe[pe.length - 1]!;   // (its last line fitted too: at the edge, or level with its others)
+      const last = (right !== null && Math.abs(tail - right) <= EDGE_TOL) || (pe.length > 1 && Math.abs(tail - Math.max(...pe.slice(0, -1))) <= EDGE_TOL) ? spacing(pg, lns[lns.length - 1]!, ctx) : 0;
       const fitted = last ? pe : pe.slice(0, -1);
-      // (lines level, a lone one at the edge: one short line with wide spaces is no justified paragraph, N5 2023 Q11;
-      //  level lines short of the edge are, set beside a figure, Higher 2017 Q12)
-      const end = Math.max(...fitted), atEdge = right === null || fitted.length > 1 || end >= right - NEAR_EDGE * style.size;
+      // (lines level, a lone one at the edge or level with another line of its text: one short line with wide spaces is
+      //  no justified paragraph, N5 2023 Q11; level lines short of the edge are, set beside a figure, Higher 2017 Q12,
+      //  or in a box, AH 2016 Q2's test case)
+      const end = Math.max(...fitted), atEdge = right === null || fitted.length > 1 || end >= right - NEAR_EDGE * style.size
+        || sec.lines.filter((l) => Math.abs(l.x1 - end) <= EDGE_TOL).length > 1;
       if (fitted.length && atEdge && end - Math.min(...fitted) <= EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
         p.align = last > 0 ? "ja" : "j";
         if (TRACING) trace("sections.justified", [glyphSubject(pg, lns[0]!.glyphs.find((k) => !isSpace(pg.glyphs.c[k]!)) ?? lns[0]!.glyphs[0]!)], { last });

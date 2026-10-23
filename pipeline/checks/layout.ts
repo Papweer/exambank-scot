@@ -1,8 +1,9 @@
 // The layout check (stage2-output 5.3; checks.py's layout): every text line as the model places it, in the printed
 // face, against where it printed: its start and baseline within POS_TOL, its width within WIDTH_TOL.
 //   layoutCheck(ctx) -> { failures, counts: lines, unkerned, condensed, bad }
-// The measure: a house glyph (or a Symbol one) by sqa-font's advances and kerning, which are the house face's; any
-// other by its printed advance and the document's own kerning (the text profile's); a space put back by the
+// The measure: a house glyph (or a Symbol one) by sqa-font's advances and kerning, which are the house face's, and
+// a code glyph by sqa-code's (monospaced: its printed spacing is the run's tracking); any other by its printed
+// advance and the document's own kerning (the text profile's: Times as Word kerns it); a space put back by the
 // document's word space. On a house document a line is measured whole (InDesign can set a line unkerned: measured so
 // when that fits); on a document to be re-set, word by word with the line's tracking, as its spacing varies (old
 // justification, Word's equation spacing), a word set at another program's widths (its letters overlapping) aside as
@@ -29,7 +30,13 @@ const CIRCLED = /[①-⑳]/;
 
 export interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number }
 const ch = (d: Doc, k: number) => d.pg.lines().c.get(k) ?? d.pg.glyphs.c[k]!;
-const house = (d: Doc, k: number) => { const f = familyOf(d.names[d.pg.glyphs.font[k]!]!); return f === "house" || f === "symbol"; };
+/** a glyph measured by the site's own widths: the house face and Symbol (sqa-font's are theirs) and a code face
+ *  (monospaced: sqa-code's widths, its printed spacing the run's tracking); Times is measured as printed, its
+ *  advances and the document's kerning (Word kerns it, InDesign does not; sqa-serif cannot do both) */
+const drawnAs = (d: Doc, k: number, run: Run) => {
+  const f = familyOf(d.names[d.pg.glyphs.font[k]!]!);
+  return run.font === "code" ? f === "code" : run.font === "serif" ? false : f === "house" || f === "symbol";
+};
 
 /** a run's width in the printed face (kerned: sqa-font's pairs between house glyphs): its characters with their
  *  glyphs (the run's own: a narrow word space is sqa-font's sixth or eighth space, as the site sets it) */
@@ -45,14 +52,14 @@ export function printedWidth(d: Doc, run: Run, size: number, kerned: boolean): n
   chars.forEach((c, i) => {
     const k = gs[i]!;
     if (k < 0) { flush(); w += (c === " " ? d.space : layout.textWidth(c, f, 1)) * size; prev = -1; return; }   // (put back: a word space, or a fixed one)
-    if (house(d, k)) { if (seg && Math.abs(g.size[k]! - segSize) > 0.01) flush(); seg += c; segSize = g.size[k]!; prev = -1; return; }
+    if (drawnAs(d, k, run)) { if (seg && Math.abs(g.size[k]! - segSize) > 0.01) flush(); seg += c; segSize = g.size[k]!; prev = -1; return; }
     flush();
     if (prev >= 0 && g.font[prev] === g.font[k] && !isSpace(c)) w += (d.kern[d.names[g.font[k]!]!]?.[chars[i - 1]! + c] ?? 0) * g.size[k]!;
     w += g.a1[k]! - g.a0[k]!;
     prev = isSpace(c) ? -1 : k;
   });
   flush();
-  return w + (run.ls ?? 0) * size * chars.length;
+  return w + (run.font === "serif" ? 0 : (run.ls ?? 0) * size * chars.length);   // (Times: its spacing is in its printed advances)
 }
 
 /** the line's tracking (em per letter pair): the median gap between letters of a word beyond their kerning */

@@ -13,8 +13,8 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
 - "symbol": Symbol's (the papers' SymbolMT) for the symbols the papers take from it in text (×, −, ±, Greek letters,
   arrows, ⋅, ∝…), unless the 2010 papers print that character in Trebuchet 2010 more often than in Symbol (°, ·,
   quotes); construct pieces (bracket and integral parts) stay out: they belong to maths;
-- "mtextra", "wingdings", "wingdings2", "arial": what neither has, from the font the papers print it in (ℝ, ℤ, ⋯, ∓;
-  ticks, crosses and boxes, ★ ⧫; ⬟ ⌀; ►), construct pieces left out as Symbol's are;
+- "dingbats", "mtextra", "wingdings", "wingdings2", "arial": what neither has, from the font the papers print it in
+  (✓, Zapf Dingbats'; ℝ, ℤ, ⋯, ∓; crosses and boxes, ★ ⧫; ⬟ ⌀; ►), construct pieces left out as Symbol's are;
 - "derived": a character drawn as another (DERIVED: a no-break space as a space, a non-breaking hyphen as a hyphen),
   or an empty glyph of InDesign's width (FIXED_SPACES: en, em, third, quarter, sixth, thin and hair spaces; the papers
   set "m s⁻¹" with a sixth space);
@@ -23,7 +23,10 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
   the scale of the 1998 font's ¹, raised as it is or on the baseline as Trebuchet MS's subscripts are); the vulgar
   fractions (FRACTIONS: laid out as its ½); ﬀ, ﬃ and ﬄ (its letters side by side); ‟ (” mirrored); the equilibrium
   arrows ⇌ and ⇋ (two harpoons, Symbol's → with a barb taken off and the other lowered, at the size and place Higher
-  Chemistry prints ⇌: EQUILIBRIUM), ⇆ (MT Extra's ⇄ mirrored), ↿ and ⇂ (a harpoon turned upright); the lines ─, │ and ‖.
+  Chemistry prints ⇌: EQUILIBRIUM), ⇆ (MT Extra's ⇄ mirrored), ↿ and ⇂ (a harpoon turned upright); the lines ─, │ and ‖;
+  the upright styles' dashes – — ― (BARS: bars where Trebuchet 2010 prints its own, which run to its advance's ends;
+  the papers print no italic dash, so the italics keep Trebuchet MS's); ® (REGISTERED: Trebuchet MS's at the small raised size and place Trebuchet 2010 prints it, MS's full-size
+  one squeezed onto 2010's narrow advance ran into its neighbours).
 Every style has the same characters (a character only some styles' sources have is derived or made in the others,
 or the build stops naming it). The made glyphs' widths are Trebuchet 2010's where the papers print the character in
 it, else what their construction gives (a superscript or subscript digit the 1998 font's ¹'s). Kerning is measured from
@@ -35,7 +38,8 @@ in every browser; embedding is unrestricted.
 
 sqa-code is Courier New's design (the papers' code face), traced, cut to the characters sqa-font has, on sqa-font's
 vertical metrics, so that a line of code sits on the same baselines as text; sqa-serif is Times New Roman's (the face
-Computing Science's 2014-2017 papers print their code in) made alike.
+Computing Science's 2014-2017 papers print their code in, and the mock pages and flowcharts on house papers) made
+alike, unkerned as the papers' Times is.
 
   .venv/bin/python tools/sqa_font.py          -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf,
                                                  sqa-code-*.ttf and sqa-serif-*.ttf (and .woff2, for the site),
@@ -94,7 +98,8 @@ HARVEST_VERSION = 3     # (a harvest kept on disk is read again when this change
 SYMBOL_FILE = "symbol.ttf"
 UPEM = trace_font.UPEM
 ASCENT, DESCENT = 1923, -455   # (the layout's, as the papers' Trebuchet sets them)
-EXTRAS = ("mtextra", "wingdings", "wingdings2", "arial")   # (traced families, in order, for what Trebuchet MS and Symbol lack)
+EXTRAS = ("dingbats", "mtextra", "wingdings", "wingdings2", "arial")   # (traced families, in order, for what Trebuchet MS
+                                                                       #  and Symbol lack)
 MAX_ERR = 0.25          # font units: a quadratic curve's furthest from a made glyph's cubic one
 FIXED_SPACES = {0x2002: 1 / 2, 0x2003: 1.0, 0x2004: 1 / 3, 0x2005: 1 / 4, 0x2006: 1 / 6, 0x2009: 1 / 8, 0x200A: 1 / 24}
 DERIVED = {0x00A0: 0x0020, 0x2011: 0x2010, 0x202F: 0x2009}   # no-break space, non-breaking hyphen (as "‐", else
@@ -109,6 +114,13 @@ FRACTIONS = {"⅓": "13", "⅔": "23", "⅕": "15", "⅖": "25", "⅗": "35", "�
              "⅑": "19"}
 LIGATURES = {"ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl"}
 EQUILIBRIUM = {"adv": 1874, "top": 1401, "shafts": (1057.5, 591.5)}   # font units: ⇌ as Higher Chemistry prints it
+# em: Trebuchet 2010's dashes as the nine stage 2 courses print them (median ink of 231 en dashes, 53 em dashes in
+# Regular; 16 and 437 in Bold): bars from x0 to x1 of each advance, y0 to y1 (none printed in italic: a slanted bar
+# run to its advance's ends met its neighbours)
+BARS = {"Regular": {"x": {"–": (0.0, 0.5), "—": (0.0, 1.0), "―": (0.0, 1.0)}, "y": (0.234, 0.310)},
+        "Bold": {"x": {"–": (0.031, 0.469), "—": (0.031, 0.969), "―": (0.031, 0.969)}, "y": (0.245, 0.343)}}
+# em: Trebuchet 2010's ® (AH Graphic Communication 2018, 36 pt): its ink's left, bottom and top, its advance
+REGISTERED = {"left": 0.018, "bottom": 0.320, "top": 0.736, "adv": 0.451}
                                                                       # (the Royal Society of Chemistry's font): its
                                                                       # width, its ink's top, its shafts' centres
 KERN_MIN = 5            # thousandths of an em: smaller offsets are rounding, not kerning
@@ -425,6 +437,22 @@ def made(recs, want10, arrow):
     return out
 
 
+def bars(style, recs):
+    """an upright style's dashes as bars (BARS, on their advances) -> {character: record}"""
+    spec = BARS.get(style)
+    if not spec:
+        return {}
+    y0, y1 = (round(v * UPEM) for v in spec["y"])
+    return {c: {"ops": rect(round(x0 * UPEM), y0, round(x1 * UPEM), y1), "adv": recs[c]["adv"]} for c, (x0, x1) in spec["x"].items()}
+
+
+def registered(rec):
+    """Trebuchet MS's ® at Trebuchet 2010's size and place (REGISTERED: its ink's height, left and bottom)"""
+    x0, y0, _, y1 = bounds(rec["ops"])
+    r, s = REGISTERED, (REGISTERED["top"] - REGISTERED["bottom"]) * UPEM / (y1 - y0)
+    return {"ops": moved(rec["ops"], (s, 0, 0, s, r["left"] * UPEM - s * x0, r["bottom"] * UPEM - s * y0)), "adv": round(r["adv"] * UPEM)}
+
+
 def choose(style, widths, printed, sym, extras):
     """one style's characters: ({character: record}, {character: source}, {character: Trebuchet 2010's advance} for
     those printed in it that are drawn later (made or derived))"""
@@ -650,22 +678,25 @@ def build(out_dir, pdfs=None):
         derive(recs, source, spaces[style] or spaces["Regular"], want10)
         for c, rec in made(recs, want10, arrow).items():
             recs[c], source[c] = rec, "made"
-        chosen[style] = (recs, source)
-    everywhere = set.intersection(*(set(recs) for recs, _ in chosen.values()))
-    for style, (recs, _) in chosen.items():
+        kerned = {ord(c) for c, s in source.items() if s == "2010"}   # (the papers' pairs: the dashes' too, made below)
+        for c, rec in bars(style, recs).items():
+            recs[c], source[c] = rec, "made"
+        recs["®"], source["®"] = registered(recs["®"]), "made"
+        chosen[style] = (recs, source, kerned)
+    everywhere = set.intersection(*(set(recs) for recs, _, _ in chosen.values()))
+    for style, (recs, _, _) in chosen.items():
         if set(recs) - everywhere:
             raise SystemExit(f"{style} has characters other styles lack: "
                              + " ".join(f"U+{ord(c):04X}" for c in sorted(set(recs) - everywhere))
                              + " (give them a DERIVED entry, or a source in every style)")
     os.makedirs(out_dir, exist_ok=True)
     out, all_metrics, record = {}, {}, {}
-    for style, (recs, source) in chosen.items():
+    for style, (recs, source, from10) in chosen.items():
         path = os.path.join(out_dir, f"{FAMILY}-{style}.ttf")
         write(style, recs, path)
         font = TTFont(path)
         for u in add_circled(font, style):
             source[chr(u)] = "made"
-        from10 = {ord(c) for c, s in source.items() if s == "2010"}
         pairs = add_kerning(font, {p: v for p, v in kerning(gaps[style], UPEM).items() if p[0] in from10 and p[1] in from10})
         font["head"].created = font["head"].modified = STAMP
         font.recalcTimestamp = False

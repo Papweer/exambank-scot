@@ -179,15 +179,17 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   return out;
 }
 
-/** how much further apart (em) than sqa-font sets them a run's letters were printed in the house font (InDesign's
- *  tracking), over TRACK_PAIRS pairs at least -> its letter spacing, or null */
+/** how much further apart (em) than its site face sets them a run's letters were printed in the face that face draws
+ *  (the house font, InDesign's tracking; Courier New or Times, which sqa-code and sqa-serif draw on their own widths:
+ *  Higher CS 2021's code set 0.036 em tight), over TRACK_PAIRS pairs at least -> its letter spacing, or null */
 function tracking(pg: PageModel, run: Run, ctx: RunCtx): number | null {
   const m = metrics(face(run)), g = pg.glyphs, gs = run._g!, gaps: number[] = [];
+  const drawn = (f: FontInfo) => (run.font === "code" ? f.family === "code" : run.font === "serif" ? SERIF.includes(f.family) : f.name.startsWith(HOUSE));
   for (let j = 1; j < gs.length; j++) {
     const a = gs[j - 1]!, b = gs[j]!;
     if (a < 0 || b < 0 || isSpace(g.c[a]!) || isSpace(g.c[b]!) || g.dir[a] !== 0) continue;
-    const fa = ctx.fonts[g.font[a]!]!.name, fb = ctx.fonts[g.font[b]!]!.name;
-    if (!fa.startsWith(HOUSE) || fb !== fa || Math.abs(g.size[a]! - g.size[b]!) > 0.01 || !(g.c[a]! in m.adv)) continue;
+    const fa = ctx.fonts[g.font[a]!]!, fb = ctx.fonts[g.font[b]!]!;
+    if (!drawn(fa) || fb.name !== fa.name || Math.abs(g.size[a]! - g.size[b]!) > 0.01 || !(g.c[a]! in m.adv)) continue;
     const setAt = ((m.adv[g.c[a]!]! + (m.kern[g.c[a]! + g.c[b]!] ?? 0)) * g.size[a]!) / m.upem;
     gaps.push((g.x[b]! - g.x[a]! - setAt) / g.size[a]!);
   }

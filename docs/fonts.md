@@ -1,11 +1,15 @@
 # The fonts
 
 Three families, written into `site/fonts/` by `tools/sqa_font.py`: `sqa-font`, the text of every question and marking
-scheme; `sqa-code`, its code family (a program's listing, a run `{"font": "code"}`); and `sqa-serif`, the code
-Computing Science's 2014-2017 papers print in Times (a run `{"font": "serif"}`: drawn as printed, the user's choice).
+scheme; `sqa-code`, its code family (a program's listing, a run `{"font": "code"}`); and `sqa-serif`, what a paper in
+the house font prints in Times (a run `{"font": "serif"}`: Computing Science's 2014-2017 code, flowcharts and mock web
+pages, drawn as printed, the user's choice). Text in a face none of them draws (Calibri, Arial, Helvetica Neue, a
+display face) that is not its document's body is drawn into its figure as printed, not set as text (the user,
+2026-10-23); Calibri (2007) is protected in the UK until 2032, so it cannot be traced.
 All are traced from images of the designs the papers print, so no font program of anyone else's is in them;
-sqa-font's widths and kerning are measured from the papers, the others' are their designs' (the papers print them so). The layout model measures text with their metrics (`site/fonts/metrics.json`), MathJax
-draws a formula's digits from sqa-font and its operators from the traced Symbol (`shared/mathjax/glyphs.json`).
+sqa-font's widths and kerning are measured from the papers, the others' are their designs' (the papers print them
+so). The layout model measures text with their metrics (`site/fonts/metrics.json`), MathJax draws a formula's digits
+from sqa-font and its operators from the traced Symbol (`shared/mathjax/glyphs.json`).
 
 ## Why traced
 
@@ -25,7 +29,8 @@ fonts is another's (no Microsoft, Monotype, Trebuchet, Courier or Times), their 
 | `courier`   | Courier New 2.82, the Core fonts for the Web (1998)            | sqa-code                                           |
 | `times`     | Times New Roman 2.82, the Core fonts for the Web (1998; 1932) | sqa-serif                                          |
 | `symbol`    | Symbol (Monotype, 1989)                                        | ×, −, ±, Greek, arrows in text; MathJax's operators |
-| `wingdings` | Wingdings (1990)                                               | ticks, crosses, boxes, bullets, ★ ⧫                |
+| `wingdings` | Wingdings (1990)                                               | crosses, boxes, bullets, ★ ⧫                       |
+| `dingbats`  | ITC Zapf Dingbats (1978), URW's drawing of it (D050000L)       | ✓, as the papers print it (`Tick (✓) the box`)     |
 | `wingdings2`| Wingdings 2                                                    | ⬟, ⌀                                               |
 | `mtextra`   | MathType's MT Extra                                            | ℝ ℤ ℚ ℕ ℂ, ⋯ ⋮, ∓, ∘, ≪ ≫, ⇄ …                     |
 | `arial`     | Arial                                                          | ►                                                  |
@@ -67,18 +72,23 @@ Each character of sqa-font has a source (recorded per style in `shared/fonts/sqa
 - `symbol`: Symbol's, for the symbols the papers take from it in text, unless the 2010 papers print the character in
   Trebuchet 2010 more often; its construct pieces stay out (they belong to maths: the converter reads a printed
   character sqa-font lacks as a formula's);
-- `mtextra`, `wingdings`, `wingdings2`, `arial`: what neither has (no construct pieces either);
+- `dingbats`, `mtextra`, `wingdings`, `wingdings2`, `arial`: what neither has (no construct pieces either);
 - `derived`: drawn as another (a no-break space, a non-breaking hyphen) or an empty fixed space of InDesign's width;
 - `made`: drawn from the style's own glyphs: ① to ⑳, the superscript and subscript digits (the 1998 font's ¹ scale),
   the vulgar fractions (laid out as its ½), ﬀ ﬃ ﬄ, ‟, the lines ─ │ ‖, the equilibrium arrows ⇌ ⇋ (Symbol's
-  harpoon, its barb lowered, where Higher Chemistry prints ⇌), ⇆, ↿ ⇂.
+  harpoon, its barb lowered, where Higher Chemistry prints ⇌), ⇆, ↿ ⇂; the upright styles' dashes – — ― as bars at
+  Trebuchet 2010's printed extents (its own run to their advance's ends, Trebuchet MS's stop short; the papers print no
+  italic dash, so the italics keep Trebuchet MS's); ® as Trebuchet MS's at the small raised size and place Trebuchet
+  2010 prints it (MS's full-size one on 2010's narrow advance ran into its neighbours). A bar's extents and a mark's
+  size and place are measures, as an advance is: the shapes stay Trebuchet MS's.
 
 Every style has the same characters. A made glyph's width is Trebuchet 2010's where the papers print it, else its
 construction's. Kerning is the papers' letter gaps in Trebuchet 2010, kept for pairs whose occurrences agree; a pair
 reaches every character drawn with the same glyph (characters drawn alike share one). Vertical metrics are the
 layout's (`ASCENT`, `DESCENT`), the same for typo, hhea and win. sqa-code is the traced Courier New cut to sqa-font's
 characters, on sqa-font's vertical metrics, so code sits on text's baselines; sqa-serif is the traced Times New Roman
-made alike (`CUTS`), on Times New Roman's widths, which the papers' Times prints at.
+made alike (`CUTS`), on Times New Roman's widths, which the papers' Times prints at (within 0.001 em; their Times is
+set unkerned, so sqa-serif has no pairs either).
 
 The papers are read once each (not their supplementary sheets, `<year>_supp.pdf`: shown as printed, their drawings'
 title blocks set capitals letter by letter, which made the papers' "AV" and "AW" kerning look unsure) for their

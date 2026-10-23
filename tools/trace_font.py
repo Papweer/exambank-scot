@@ -16,8 +16,10 @@ Families (FAMILIES), what sqa_font.py builds the site's fonts from:
   (1998: the design of 1932);
 - "symbol": Symbol (Monotype, 1989): the papers' ×, −, ±, Greek and arrows, MathJax's operators and brackets;
 - "wingdings" (1990), "wingdings2" (Wingdings 2, of the 1990s too), "mtextra" (MathType's MT Extra), "arial" (Arial's
-  ►): what the papers print in them that the others lack (ticks, crosses and boxes, ★ ⬟ ⌀; ℝ, ℤ, ⋯, ∓…), each from the
-  font the papers print it in.
+  ►): what the papers print in them that the others lack (crosses and boxes, ★ ⬟ ⌀; ℝ, ℤ, ⋯, ∓…), each from the
+  font the papers print it in;
+- "dingbats": ITC Zapf Dingbats' design (1978), the papers' tick ✓ ("Tick (✓) the box"), from URW's drawing of it
+  (D050000L, Ghostscript's fonts).
 The Core fonts' files go in CORE (cache/font_sources/corefonts/<trebuc|courie|times>/, unpacked from trebuc32.exe,
 courie32.exe and times32.exe with cabextract); the others are the installed copies. A family's characters: everything its source has
 in KEEP's blocks (no Cyrillic, Armenian, Hebrew or Arabic), a symbol-encoded font's through its code table.
@@ -82,6 +84,7 @@ FAMILIES = {
     "wingdings2": ({"Regular": "wingdng2.ttf"}, None, _WINGDINGS2.get, None),
     "mtextra": ({"Regular": "mtextra.ttf"}, None, lambda low: MTEXTRA_MORE.get(low) or _MTEXTRA.get(low, (None, None))[1], None),
     "arial": ({"Regular": "arial.ttf"}, None, None, "►"),
+    "dingbats": ({"Regular": "D050000L.otf"}, None, {0x33: "✓"}.get, "✓"),   # (a19, at its code in the Zapf Dingbats encoding)
 }
 PILOT = {"Regular": "aegsR&@0123456789Qfj%", "Bold": "agR", "Italic": "afg", "BoldItalic": "ag"}
 
@@ -103,13 +106,15 @@ def traced_file(family, style):
 
 
 def glyph_ids(font, codes=None):
-    """{character: glyph id} of a font: its Unicode cmap, or a symbol-encoded font's (3, 0) codes read by codes"""
+    """{character: glyph id} of a font: its Unicode cmap, or a symbol-encoded font's codes read by codes (its (3, 0)
+    table's; else its Unicode table's, which URW's Dingbats fills with the font's own codes)"""
     order = {n: i for i, n in enumerate(font.getGlyphOrder())}
     if codes is None:
         return {chr(u): order[n] for u, n in font.getBestCmap().items()}
-    out = {}
-    for t in font["cmap"].tables:
-        if (t.platformID, t.platEncID) == (3, 0):
+    out, tables = {}, font["cmap"].tables
+    symbolic = any((t.platformID, t.platEncID) == (3, 0) for t in tables)
+    for t in tables:
+        if (t.platformID, t.platEncID) == ((3, 0) if symbolic else (3, 1)):
             for code, n in sorted(t.cmap.items()):
                 c = codes(code & 0xFF)
                 if c and c not in out:

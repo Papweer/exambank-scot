@@ -1,7 +1,7 @@
 // Frames (stage2-assembly 5.1): a piece's structure objects placed in its frame, region by region.
 //   buildFrame(ctx, s, piece, style) -> FrameIR
 // The origin: on a paper, x = 0 is the question-number edge (the median left of the paper's question numbers on pages
-// of its parity), on a scheme the region's leftmost upright rule; y = 0 is where the first region's first object
+// of its parity; on a parity none starts on, the other's moved as the text column is), on a scheme the region's leftmost upright rule; y = 0 is where the first region's first object
 // prints (its top as the layout sets it). Regions stack in their printed order: a later one starts a paragraph step
 // below the frame so far (a scheme row run on over a page with its table's rule there joins with no gap). The frame
 // is as wide as its column (the paper's text edge, the scheme's rightmost rule) and what it holds; as tall as its
@@ -140,9 +140,11 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     }
     const placed = mine.map((o) => place(ctx, s, o, style, byId, rno)).filter((x): x is Placed => !!x);
     let fx: number, right: number;
-    if (s.side === "paper") {
-      fx = numbers[(r.page % 2) as 0 | 1] ?? rect[0];
-      right = s.right[(r.page % 2) as 0 | 1] ?? rect[2];
+    if (s.side === "paper") {                         // (a parity no question starts on: the other's edge, moved as its
+      const p = (r.page % 2) as 0 | 1, q = (1 - p) as 0 | 1;   //  text column is, N5 GC 2023 Q1 (d) going on over the page)
+      const shift = s.right[p] !== undefined && s.right[q] !== undefined ? s.right[p]! - s.right[q]! : 0;
+      fx = numbers[p] ?? (numbers[q] !== undefined ? r2(numbers[q]! + shift) : rect[0]);
+      right = s.right[p] ?? rect[2];
     } else {
       const vs: Box[] = [];
       for (let d = 0; d < ds.n; d++) {
@@ -166,7 +168,16 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
         if (o.kind === "note") marks.push({ run: null, top: o.box[3], bottom: o.box[3], note: null });
       }
       for (const q of placed) if (q.o.kind === "text" && WORKING.test(text(q.o))) marks.push({ run: null, top: q.y + q.h, bottom: q.y + q.h, note: WORKING_ALONE.test(text(q.o)) ? q.y : null });
-      const found = answerSpaces(placed, marks, rect, texty.slice(rno + 1).some(Boolean), style.size);
+      const found = answerSpaces(placed, marks, rect, texty.slice(rno + 1).some(Boolean), style.size), used = new Set(found.map((f) => f.run));
+      for (const o of s.objects) if (o.kind === "space" && o.piece === piece && s.regionOf.get(o.id) === rno && !used.has(o.run)) {
+        for (const d of o.items) {                    // (a run no space takes, something printed beside it: its rules drawn as
+          if (ds.kind[d] === DrawKind.SHAPE) continue;   //  printed, AH GC 2026 Q3's answer cells beside their drawings)
+          const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!], h = ds.kind[d] === DrawKind.H;
+          const width = ds.stroke[d]! >= 0 && ds.width[d]! > 0 ? ds.width[d]! : h ? b[3] - b[1] : b[2] - b[0];
+          const q = place(ctx, s, { id: o.id, kind: "shape", piece, page: r.page, box: b, drawing: d, width: Math.max(width, 0.25), colour: ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!, dash: ds.dash[d] === 1 }, style, byId, rno);
+          if (q) placed.push(q);
+        }
+      }
       const endMid = found.find((f) => f.atEnd), trail = found.find((f) => f.trailing);
       if (!endMid && !(ruled && !placed.length)) space += Math.max(0, (trail ? trail.end : rect[3]) - lowest);
       for (const f of found) {

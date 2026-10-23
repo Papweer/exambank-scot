@@ -11,7 +11,9 @@
 // header's: tables.py joined equal uprights at any distance instead, on both sides). Chains that meet, across or end to end, are one group, found by a
 // sweep; a group of dimension or extension lines (arrowheads at their ends) is no table. Then tables.py's grid,
 // unchanged in rule, on the chains' pieces: column edges where uprights stand, row edges where rules lie, an inner
-// edge only where EDGE of it is drawn, cells joined (spans) where DIVIDES of a side is not; a graph's grid (more than
+// edge only where EDGE of it is drawn or an inner upright stops short of a line printed across it (so its rule is
+// drawn only where it is),
+// cells joined (spans) where DIVIDES of a side is not; a graph's grid (more than
 // GRAPH edges, few words), bars round a character and boxes holding less than two cells of text are no tables. On a
 // scheme's side the table's own frame (its borders across BORDER of its width, and the uprights reaching two) is
 // split from what is drawn inside its cells.
@@ -218,7 +220,14 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   if (inV.length) ys = inV;
   if (ys.length < 2) return null;
   xs = xs.filter((x, k) => k === 0 || k === xs.length - 1 || covered(V, x, ys[0]!, ys[ys.length - 1]!) > EDGE);
-  ys = ys.filter((y, k) => k === 0 || k === ys.length - 1 || covered(H, y, xs[0]!, xs[xs.length - 1]!) > EDGE);
+  const stops: number[] = [];                      // (an inner upright stopping where a line printed across its column runs on
+  for (const v of V) {                              //  past its end: its rule drawn in the rows it is, not through that line:
+    if (v.at <= xs[0]! + TOUCH || v.at >= xs[xs.length - 1]! - TOUCH) continue;   //  AH CS schemes' code)
+    const crosses = (b: Box, below: boolean) => b[0] < v.at - TOUCH && b[2] > v.at + TOUCH && (below ? b[1] >= v.to - TOUCH && b[1] <= vBottom : b[3] <= v.from + TOUCH && b[3] >= vTop);
+    if (v.to < vBottom - TOUCH && words.some((b) => crosses(b, true))) stops.push(v.to);
+    if (v.from > vTop + TOUCH && words.some((b) => crosses(b, false))) stops.push(v.from);
+  }
+  ys = ys.filter((y, k) => k === 0 || k === ys.length - 1 || covered(H, y, xs[0]!, xs[xs.length - 1]!) > EDGE || stops.some((e) => Math.abs(e - y) <= TOUCH));
   const x0 = xs[0]!, x1 = xs[xs.length - 1]!, y0 = ys[0]!, y1 = ys[ys.length - 1]!;
   if (H.some((h) => h.from < x0 - BEYOND || h.to > x1 + BEYOND) || V.some((v) => v.from < y0 - BEYOND || v.to > y1 + BEYOND)) return null;   // (a diagram's lines run on past it)
   const holds = (b: Box, bx0: number, by0: number, bx1: number, by1: number) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return bx0 <= cx && cx <= bx1 && by0 <= cy && cy <= by1; };

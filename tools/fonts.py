@@ -14,7 +14,7 @@ PUA_END = 0xF8FF
 # where the installed copies of the papers' fonts are looked for (Trebuchet MS, Symbol, Times, Arial, Wingdings…)
 SYSTEM_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
                "/usr/share/fonts/msttcore", "/usr/share/fonts/liberation", "/usr/share/fonts/truetype/liberation",
-               os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
+               "/usr/share/fonts/gsfonts", os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
 
 
 def installed(file_name):

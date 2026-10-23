@@ -3,9 +3,7 @@
 //   needed(measures) -> the document's body is not the house sans (modern papers are compared, never re-set)
 //   target(ctx, doc, style) -> { style, scale }: its sizes times min(1, HOUSE_SIZE / body); the old papers (their
 //     serif body) take the newest paper's leading, paragraph step and scripts
-//   resetFrames(frames, printed, target, scale, ink, glyph, only?) -> the report: a side's frames re-set in place; with
-//     `only`, just the texts it picks are fitted (a house paper's texts printed in another face: Computing Science's
-//     mock pages in Calibri, set in sqa-font at their printed size), and only what runs into them is an overlap
+//   resetFrames(frames, printed, target, scale, ink, glyph) -> the report: a side's frames re-set in place
 // Per frame: each text's printed measures noted (its model's line tops and height in the printed style, its letters'
 // glyphs); every size scaled (code keeps its printed size: sqa-code is set as printed); each line's limit from its
 // rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
@@ -105,7 +103,7 @@ function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map
   }
 }
 
-export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt, only?: (t: TextIR) => boolean): ResetReport {
+export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt): ResetReport {
   const report: ResetReport = { rebroken: [], ls: [], scaled: [], shrunk: [], overflow: [], overlaps: [] };
   for (const frame of frames) {
     const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
@@ -124,7 +122,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
     const obstacles = new Map<number, Obstacle[]>(), fitting = new Map<TextIR, Fitting>(), groups = new Map<ObjIR, Fitting[]>(), pending = new Map<ObjIR, Fitting[]>();
     for (const [t, holder] of texts) {
       scaleRuns(t, printed, scale);
-      if (t.rot !== undefined || !t.src || (only && !only(t))) continue;
+      if (t.rot !== undefined || !t.src) continue;
       const r = t.printed.region, at = frame.regions[r]!, edge = at.at[0] + frame.w;
       const obs = obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
       const right = holder?.t === "table" ? edge       // (in a cell: to what is drawn beside it, its rule, the next cell's text;
@@ -156,7 +154,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       lineTop: (t, n) => { const ts = lineTops(t as never, style); return ts[n < 0 ? ts.length - 1 : Math.min(n, ts.length - 1)] ?? 0; },
     });
     for (const [t] of texts) t.h = r2(height.get(t)!);
-    report.overlaps.push(...overlaps(frame, before, letters, glyph, ink, style).filter((f) => !only || fitting.has(f.a as TextIR) || fitting.has(f.b as TextIR)));
+    report.overlaps.push(...overlaps(frame, before, letters, glyph, ink, style));
   }
   return report;
 }

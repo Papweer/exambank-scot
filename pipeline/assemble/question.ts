@@ -14,7 +14,7 @@ import { readIndex } from "../index/write.ts";
 import { claimSide, styleOf, type Side } from "../structure/region.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame } from "./frame.ts";
-import type { FrameIR, ObjIR, TextIR } from "./ir.ts";
+import type { FrameIR, ObjIR } from "./ir.ts";
 import { schemeFrames, type SchemeFrame } from "./scheme.ts";
 import { figureFile, paintsIn, selectionOf } from "../render/svg.ts";
 import { cmykHook } from "../render/cmyk.ts";
@@ -86,17 +86,11 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   }
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
-  const foreign = (s: Side) => (t: TextIR) => {          // (a house paper's text printed mostly in another face: fitted alone)
-    const ks = letters.get(t), g = ctx.page(s.doc, t.printed.page).glyphs, fonts = ctx.doc(s.doc).fonts;
-    return !!ks?.length && ks.filter((k) => fonts[g.font[k]!]!.family !== "house").length * 2 > ks.length;
-  };
-  const changed = (r: ResetReport) => Object.values(r).some((v) => v.length);
   if (needed(ctx.measures(paper.doc))) { const t = target(ctx, paper.doc, pstyle); resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper)); pOut = t.style; }
-  else { const r = resetFrames(pieces, pstyle, pstyle, 1, inkOf(paper), glyphOf(paper), foreign(paper)); if (changed(r)) resets.paper = r; }
-  if (ms && mstyle) {
-    const frames = [...scheme.frames, ...(scheme.head ? [scheme.head] : [])];
-    if (needed(ctx.measures(ms.doc))) { const t = target(ctx, ms.doc, mstyle); resets.ms = resetFrames(frames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms)); mOut = t.style; }
-    else { const r = resetFrames(frames, mstyle, mstyle, 1, inkOf(ms), glyphOf(ms), foreign(ms)); if (changed(r)) resets.ms = r; }
+  if (ms && mstyle && needed(ctx.measures(ms.doc))) {
+    const t = target(ctx, ms.doc, mstyle);
+    resets.ms = resetFrames([...scheme.frames, ...(scheme.head ? [scheme.head] : [])], mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms));
+    mOut = t.style;
   }
   const ids = new Map<ObjIR, string>();
   let next = 1, figs = 0;
