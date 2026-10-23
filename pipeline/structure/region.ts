@@ -23,6 +23,7 @@ import type { Box } from "../core/geom.ts";
 import type { SpecRegion } from "../index/spec.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { NOBODY, PENDING } from "./claims.ts";
+import { mergePieces, sharedGroups } from "./shared.ts";
 import { runs, type AnswerRun } from "./answers.ts";
 import { underlines } from "./decorations.ts";
 import { Furn } from "../measures/furniture.ts";
@@ -47,6 +48,7 @@ export interface Side {
   doc: SourceName;
   pages: number[];
   pieces: PieceSpec[];
+  same: Map<string, string>;        // a merged part's key -> the key of the piece holding it (structure/shared.ts)
   claims: Claims;
   members: Map<number, PageMembers>;
   slots: SlotObj[];
@@ -272,15 +274,16 @@ function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: readonly num
 }
 
 export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
-  const spec = ctx.spec(), pieces = side === "paper" ? [...spec.pieces] : [...spec.msPieces];
-  if (side === "ms" && spec.head) pieces.push({ key: "head", regions: [spec.head], labels: [] });
-  const doc = pieces[0]?.regions[0]?.doc ?? (side === "paper" ? `${spec.paper}_paper` : `${spec.paper}_ms`);
-  const pages = [...new Set(pieces.flatMap((p) => p.regions.map((r) => r.page)))].sort((a, b) => a - b);
+  const spec = ctx.spec(), printed = side === "paper" ? [...spec.pieces] : [...spec.msPieces];
+  if (side === "ms" && spec.head) printed.push({ key: "head", regions: [spec.head], labels: [] });
+  const doc = printed[0]?.regions[0]?.doc ?? (side === "paper" ? `${spec.paper}_paper` : `${spec.paper}_ms`);
+  const pages = [...new Set(printed.flatMap((p) => p.regions.map((r) => r.page)))].sort((a, b) => a - b);
   const models = pages.map((p) => ctx.page(doc, p)), claims = new Claims(models, ctx.measures(doc).furniture);
+  const { pieces, same } = mergePieces(printed, printed.length ? sharedGroups(ctx, doc, printed).groups : []);   // (parts whose content crosses their border: one piece)
   const members = membership(models, pieces);
   let next = side === "paper" ? 1 : ctx.node("side:paper", () => claimSide(ctx, "paper")).next;
   const objs: SlotObj[] = [];
-  for (const s of slots(ctx, side, members, pieces)) {
+  for (const s of slots(ctx, side, same.size ? membership(models, printed) : members, printed)) {   // (slots by the parts as printed: each its own part)
     const id = next++;
     objs.push({ ...s, id });
     claims.claimAll(ItemKind.GLYPH, s.page, s.glyphs, id, Why.SLOT);
@@ -297,7 +300,7 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
     drawnText.set(p, new Set(Array.from(fu[p]?.glyph ?? [], (w, k) => (w === Furn.DRAWN_TEXT ? k : -1)).filter((k) => k >= 0)));
   }
   const m = ctx.measures(doc), dm = ctx.doc(doc);
-  const side_: Side = { side, doc, pages, pieces, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
+  const side_: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
     ruled: ctx.course.config.answer_space === "ruled", next };
   const text = textContext(m, dm.fonts, dm.dirs, ctx.course.config.options ?? "ABCD", side === "paper" && ctx.spec().type === "mcq");
   pieces.forEach((p, k) => p.regions.forEach((r, rno) => {

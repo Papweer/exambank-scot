@@ -109,7 +109,7 @@ export function originalPng(c: string, id: string, side: "paper" | "ms", mark: {
   const pieces = q ? (side === "paper" ? q.pieces : q.ms) : null;
   if (!q || !pieces || !Object.keys(pieces).length) return null;
   const order = ["stem", "q", ...(q.parts ?? []).map((p) => p.label)], rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
-  const frames = Object.keys(pieces).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).map((k) => pieces[k]!);
+  const frames = Object.keys(pieces).filter((k) => !(pieces[k] as { same?: string }).same).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).map((k) => pieces[k]!);   // (merged parts: their piece's)
   if (side === "ms" && q.ms_head) frames.unshift(q.ms_head);
   const gap = side === "ms" ? 0 : GAP, edge = side === "ms" ? EDGE : 0, left = Math.min(0, ...frames.map((f) => f.x0 ?? 0)) - edge;
   const docs = new Map<string, mupdf.Document>(), blocks: { rgb: Uint8Array; w: number; h: number; x: number; y: number }[] = [];

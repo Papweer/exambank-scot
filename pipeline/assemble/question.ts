@@ -110,6 +110,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const piecesOut: Json = {}, msOut: Json = {};
   for (const f of pieces) piecesOut[f.key] = frame(f);
   for (const f of scheme.frames) msOut[f.key] = frame(f, { marks: f.marks });
+  for (const [key, first] of paper.same) piecesOut[key] = { same: first };   // (a merged part: the piece holding it)
+  if (ms) for (const [key, first] of ms.same) msOut[key] = { same: first };
   const head = scheme.head ? frame(scheme.head) : null;
   const space = new Map(pieces.map((f) => [f.key, f]));
   const parts = spec.parts.map((p) => {

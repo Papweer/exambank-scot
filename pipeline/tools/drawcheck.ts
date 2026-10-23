@@ -23,6 +23,7 @@ window.draw = async (id) => {
   addMaths(q.maths || {});
   document.body.innerHTML = "";
   for (const [key, piece] of Object.entries(q.pieces)) {
+    if (piece.same) continue;                         // (a merged part: drawn by the piece holding it)
     try {
       const el = renderPiece(piece, q.style);
       el.style.margin = "12px 40px"; el.style.outline = "1px dashed #ccc";

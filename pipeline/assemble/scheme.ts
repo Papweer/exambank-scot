@@ -128,7 +128,8 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
       : !given && slots.length > 1 ? null                                    // (a part marked by its parts, one by one)
       : max ? markText(max.slot.fill.s ?? "") || null : null;
     const fromPaper = printed(paperMarks.get(p.key) ?? []), total = p.key === "q" && spec.marks ? String(spec.marks) : null;
-    const marks = own ?? given ?? (slots.length > 1 ? total ?? fromPaper : fromPaper ?? total) ?? null;
+    const merged = [...s.same.values()].includes(p.key);   // (parts merged: each slot shows its own part's marks)
+    const marks = merged ? null : own ?? given ?? (slots.length > 1 ? total ?? fromPaper : fromPaper ?? total) ?? null;
     if (marks === null) {                             // (marked by its parts one by one: its marks, in order, its leaf
       const leaves = spec.parts.filter((q) => q.label.startsWith(`${p.key}.`) && !spec.parts.some((r) => r.parent === q.label));   //  parts' marks:
       if (slots.length === leaves.length && slots.every((x, i) => markText(x.slot.fill.s ?? "") === String(leaves[i]!.marks)))   //  each its leaf's)

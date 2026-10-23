@@ -12,12 +12,18 @@
 //     labels, part label -> the label shown (parts relabelled); header, the header row (default true))
 import { renderPiece } from "./piece.js";
 
-// a question's marking pieces that print (something in them, or a mark), in its parts' order (keep: those kept)
+// a question's marking pieces that print (something in them, or a mark), in its parts' order (keep: those kept); a
+// part merged with another (`same`: their content crosses their border) is drawn by the piece holding it
 export function schemeRows(q, keep = null) {
   const pieces = q.ms || {}, order = ["q", ...(q.parts || []).map(p => p.label)];
   const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
-  return Object.keys(pieces).filter(k => { const p = pieces[k]; return p && (p.objects.length || p.marks) && (!keep || keep(k)); })
-    .sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
+  const out = new Set();
+  for (const k of Object.keys(pieces)) {
+    if (keep && !keep(k)) continue;
+    const key = pieces[k]?.same ?? k, p = pieces[key];
+    if (p && (p.objects?.length || p.marks)) out.add(key);
+  }
+  return [...out].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
 }
 
 // a frame with its slots filled for drawing (state.num: the number still to show, taken by the first number slot;

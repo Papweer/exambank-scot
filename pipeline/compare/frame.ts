@@ -88,7 +88,7 @@ export function schemeFills(q: { source: { q: number }; ms?: Record<string, { ob
   const out = new Map<string, string>(), state = { num: `${q.source.q}.` }, order = ["q", ...(q.parts ?? []).map((p) => p.label)];
   const parts = Object.fromEntries((q.parts ?? []).map((p) => [p.label, p.marks]));
   const rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
-  const keys = Object.keys(q.ms ?? {}).filter((k) => q.ms![k]!.objects.length || q.ms![k]!.marks).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
+  const keys = Object.keys(q.ms ?? {}).filter((k) => q.ms![k]!.objects?.length || q.ms![k]!.marks).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
   for (const k of keys) for (const [o] of placed((filled(q.ms![k] as never, q.ms![k]!.marks, null, state, q.ms_style, parts) as { objects: Obj[] }).objects)) if (o.t === "slot" && o.id) out.set(o.id, o._fill?.s ?? "");
   return out;
 }
