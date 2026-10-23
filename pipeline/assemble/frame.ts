@@ -1,0 +1,135 @@
+// Frames (stage2-assembly 5.1): a piece's structure objects placed in its frame, region by region.
+//   buildFrame(ctx, s, piece, style) -> FrameIR
+// The origin: on a paper, x = 0 is the question-number edge (the median left of the paper's question numbers on pages
+// of its parity), on a scheme the region's leftmost upright rule; y = 0 is where the first region's first object
+// prints (its top as the layout sets it). Regions stack in their printed order: a later one starts a paragraph step
+// below the frame so far (a scheme row run on over a page with its table's rule there joins with no gap). The frame
+// is as wide as its column (the paper's text edge, the scheme's rightmost rule) and what it holds; as tall as its
+// lowest object. A cell's objects are placed in their cell, a figure's labels in their figure.
+
+import type { Box } from "../core/geom.ts";
+import { layout, metrics } from "../core/site.ts";
+import { readIndex } from "../index/write.ts";
+import { DrawKind } from "../pdf/paths.ts";
+import type { QuestionContext } from "../run/context.ts";
+import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
+import type { Run } from "../structure/runs.ts";
+import type { Style } from "../structure/sections.ts";
+import type { CellIR, FrameIR, ObjIR, RegionIR } from "./ir.ts";
+
+export const SIZE_TOL = 0.05, X0_MIN = 0.1;
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
+/** the paper's question-number edge per page parity: the median left of its questions' numbers */
+export function numberX(ctx: QuestionContext): Partial<Record<0 | 1, number>> {
+  return ctx.node("numberX", () => {
+    const file = readIndex(ctx.course, ctx.spec().paper)!, xs: [number[], number[]] = [[], []];
+    for (const q of file.questions) xs[(q.page % 2) as 0 | 1].push(q.box[0]);
+    const med = (v: number[]) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return r2(s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2); };
+    const out: Partial<Record<0 | 1, number>> = {};
+    for (const p of [0, 1] as const) if (xs[p].length) out[p] = med(xs[p]);
+    return out;
+  });
+}
+
+type SlotAt = Omit<SlotObj, "kind"> & { kind: "slot"; slot: SlotObj["kind"] };   // (a slot among the objects)
+type Placeable = Obj | SlotAt;
+interface Placed { o: Placeable; x: number; y: number; w: number; h: number; ir: ObjIR }
+
+/** a text's height as the layout sets it: its last line's baseline and the face's descent */
+function textHeight(t: TextObj, style: Style): number {
+  const places = layout.place(t.section as never, style as never), m = metrics("Regular");
+  return (places.length ? places[places.length - 1]!.baseline : 0) + (-m.descent / m.upem) * style.size;
+}
+
+function slotRun(ctx: QuestionContext, s: Side, sl: SlotAt, style: Style): { run: Run; base: number; size: number } {
+  const g = ctx.page(s.doc, sl.page).glyphs, gs = sl.glyphs.filter((k) => g.c[k]!.trim());
+  const base = gs.length ? Math.max(...gs.map((k) => g.y[k]!)) : sl.box[3], size = gs.length ? Math.max(...gs.map((k) => g.size[k]!)) : style.size;
+  const run: Run = { s: sl.text, ...(gs.length && gs.every((k) => g.bold[k]) ? { b: 1 as const } : {}), ...(Math.abs(size - style.size) > SIZE_TOL ? { size: r2(size) } : {}) };
+  return { run, base, size };
+}
+
+/** an object at its printed place (page coordinates), its IR with x and y still the page's */
+function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: Map<number, Placeable>, region: number): Placed | null {
+  const printed = { region, page: o.page, box: o.box };
+  switch (o.kind) {
+    case "text": {
+      const h = textHeight(o, style);
+      return { o, x: o.section.x, y: o.section.y, w: o.section.w, h, ir: { t: "text", id: o.id, printed, x: o.section.x, y: o.section.y, w: o.section.w, h,
+        paras: o.section.paras, ...(o.section.rot !== undefined ? { rot: o.section.rot } : {}), ...(o.section.ps !== undefined ? { ps: o.section.ps } : {}) } };
+    }
+    case "slot": {
+      const { run, base, size } = slotRun(ctx, s, o, style), y = base - layout.first([run] as never, style as never), h = base - y + 0.25 * size;
+      return { o, x: o.box[0], y, w: 0, h, ir: { t: "slot", id: o.id, printed, x: o.box[0], y, w: 0, h, k: o.slot, fill: run,
+        ...(o.slot !== "num" ? { part: o.part } : {}), ...(o.steps ? { steps: o.steps } : {}) } };
+    }
+    case "table": {
+      const xs = o.grid.xs, ys = o.grid.ys, w = xs[xs.length - 1]! - xs[0]!, h = ys[ys.length - 1]! - ys[0]!;
+      const cells: CellIR[] = o.grid.cells.map((cl, k) => ({ r: cl.r, c: cl.c, ...(cl.rs > 1 ? { rs: cl.rs } : {}), ...(cl.cs > 1 ? { cs: cl.cs } : {}),
+        children: o.children[k]!.map((id) => byId.get(id)).filter((c): c is Placeable => !!c).map((c) => place(ctx, s, c, style, byId, region)).filter((p): p is Placed => !!p)
+          .map((p) => ({ ...p.ir, x: r2(p.x - xs[cl.c]!), y: r2(p.y - ys[cl.r]!) }) as ObjIR) }));
+      return { o, x: xs[0]!, y: ys[0]!, w, h, ir: { t: "table", id: o.id, printed, x: xs[0]!, y: ys[0]!, w, h, cols: xs.slice(1).map((v, i) => r2(v - xs[i]!)), rows: ys.slice(1).map((v, i) => r2(v - ys[i]!)), cells, rules: o.grid.rules, stroke: o.grid.stroke } };
+    }
+    case "figure": {
+      const [x0, y0, x1, y1] = o.box, labels = o.labels.map((id) => byId.get(id)).filter((c): c is Placeable => !!c).map((c) => place(ctx, s, c, style, byId, region)).filter((p): p is Placed => !!p);
+      const img = [o.cluster[0] - 1, o.cluster[1] - 1, o.cluster[2] + 1, o.cluster[3] + 1];
+      const children: ObjIR[] = [{ t: "img", id: -1, printed, x: r2(img[0]! - x0), y: r2(img[1]! - y0), w: r2(img[2]! - img[0]!), h: r2(img[3]! - img[1]!), src: "" },
+        ...labels.map((p) => ({ ...p.ir, x: r2(p.x - x0), y: r2(p.y - y0) }) as ObjIR)];
+      return { o, x: x0, y: y0, w: x1 - x0, h: y1 - y0, ir: { t: "group", role: "figure", id: o.id, printed, x: x0, y: y0, w: x1 - x0, h: y1 - y0, children, figure: o.id,
+        ...(o.far.length ? { far: true } : {}), ...(o.long.length ? { long: true } : {}) } };
+    }
+    case "shape": {
+      const pg = ctx.page(s.doc, o.page), h = pg.drawings.kind[o.drawing] === DrawKind.H, [x0, y0, x1, y1] = o.box;
+      const x = h ? x0 : (x0 + x1) / 2, y = h ? (y0 + y1) / 2 : y0, w = h ? x1 - x0 : 0, hh = h ? 0 : y1 - y0;
+      return { o, x, y, w, h: hh, ir: { t: "shape", k: "line", id: o.id, printed, x, y, w, h: hh, stroke: r2(o.width), ...(o.colour > 0 ? { color: `#${o.colour.toString(16).padStart(6, "0")}` } : {}), ...(o.dash ? { dash: 1 } : {}) } };
+    }
+    default: return null;                             // (answer spaces and working notes: spaces.ts)
+  }
+}
+
+export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: Style): FrameIR {
+  const slots: SlotAt[] = s.slots.map((sl) => ({ ...sl, kind: "slot", slot: sl.kind }));
+  const p = s.pieces[piece]!, byId = new Map<number, Placeable>([...s.objects.map((o) => [o.id, o] as const), ...slots.map((sl) => [sl.id, sl] as const)]);
+  const inside = new Set(s.objects.flatMap((o) => (o.kind === "table" ? o.children.flat() : o.kind === "figure" ? o.labels : [])));
+  const numbers = s.side === "paper" ? numberX(ctx) : {};
+  const regions: RegionIR[] = [], objects: ObjIR[] = [];
+  let w: number | null = null, bottom = 0, ruledFoot = -1;
+  p.regions.forEach((r, rno) => {
+    const pg = ctx.page(s.doc, r.page), ds = pg.drawings, rect = r.rect;
+    const mine: Placeable[] = s.objects.filter((o) => o.piece === piece && s.regionOf.get(o.id) === rno && !inside.has(o.id));
+    for (const sl of slots) {                         // (a slot to the piece and region holding it, unless a cell has it)
+      if (inside.has(sl.id) || sl.page !== r.page) continue;
+      const k = s.members.get(sl.page)?.glyph[sl.glyphs[0]!] ?? -1, cx = (sl.box[0] + sl.box[2]) / 2, cy = (sl.box[1] + sl.box[3]) / 2;
+      if (k === piece && rect[0] - 1.5 <= cx && cx <= rect[2] + 1.5 && rect[1] - 1.5 <= cy && cy <= rect[3] + 1.5) mine.push(sl);
+    }
+    const placed = mine.map((o) => place(ctx, s, o, style, byId, rno)).filter((x): x is Placed => !!x);
+    let fx: number, right: number;
+    if (s.side === "paper") {
+      fx = numbers[(r.page % 2) as 0 | 1] ?? rect[0];
+      right = s.right[(r.page % 2) as 0 | 1] ?? rect[2];
+    } else {
+      const vs: Box[] = [];
+      for (let d = 0; d < ds.n; d++) {
+        const b = ds.box.subarray(4 * d, 4 * d + 4);
+        if (ds.kind[d] === DrawKind.V && rect[0] - 1 <= b[0]! && b[0]! <= rect[2] + 1 && b[1]! < rect[3] && b[3]! > rect[1]) vs.push([b[0]!, b[1]!, b[2]!, b[3]!]);
+      }
+      fx = vs.length ? Math.min(...vs.map((v) => v[0])) : rect[0];
+      right = vs.length ? Math.max(...vs.map((v) => v[2])) : rect[2];
+    }
+    const fy = placed.length ? Math.min(...placed.map((q) => q.y)) : rect[1];
+    const widest = placed.length ? Math.max(...placed.map((q) => q.x + q.w)) : right;
+    w ??= Math.max(right, widest) - fx;
+    let dy = rno === 0 ? 0 : r2(bottom + style.ps + style.lf * style.size - style.size);
+    if (rno && s.side === "ms" && Math.abs(ruledFoot - bottom) < 1 && placed.some((q) => (q.ir.t === "table" || q.ir.t === "shape") && Math.abs(q.y - fy) < 1)) dy = r2(bottom);
+    regions.push({ doc: s.doc, page: r.page, rect: [r2(rect[0]), r2(rect[1]), r2(rect[2]), r2(rect[3])], dy, at: [r2(fx), r2(fy)] });
+    for (const q of [...placed].sort((a, b) => a.y - b.y || a.x - b.x)) {
+      const ir = { ...q.ir, x: r2(q.x - fx), y: r2(q.y - fy + dy) } as ObjIR;
+      bottom = Math.max(bottom, ir.y + q.h);
+      if (ir.t === "table" || ir.t === "shape") ruledFoot = Math.max(ruledFoot, ir.y + q.h);
+      objects.push(ir);
+    }
+  });
+  const left = Math.min(0, ...objects.map((o) => o.x));
+  return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), objects };
+}
+

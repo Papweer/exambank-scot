@@ -26,7 +26,7 @@ import { NOBODY, PENDING } from "./claims.ts";
 import { runs, type AnswerRun } from "./answers.ts";
 import { underlines } from "./decorations.ts";
 import { Furn } from "../measures/furniture.ts";
-import { buildSections, lineRecords, type Section, type TextCtx } from "./sections.ts";
+import { buildSections, lineRecords, type Section, type Style, type TextCtx } from "./sections.ts";
 import { figures, PAD, type FigItem, type FigText } from "./figures.ts";
 import type { RunCtx } from "./runs.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
@@ -51,6 +51,7 @@ export interface Side {
   members: Map<number, PageMembers>;
   slots: SlotObj[];
   objects: Obj[];
+  regionOf: Map<number, number>;    // object id -> the index of its region in its piece
   underlines: Map<number, Map<number, number[]>>;   // per page: an underline rule -> the glyphs it underlines (claimed
                                                     // PENDING for the text that holds them)
   notes: Map<number, Set<number>>;  // per page: the working notes' glyphs ("Space for working and answer")
@@ -250,11 +251,17 @@ function strokes(pg: PageModel, drawings: readonly number[]): Box[] {
 
 const SPECIAL = { "\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24 }, WIDE = { "\u2002": 1 / 2, "\u2003": 1 };
 
+/** a document's text style, as the layout model reads it (its measured size, leading, paragraph step, scripts) */
+export function styleOf(m: DocMeasures): Style {
+  const tp = m.text;
+  return { size: m.profile.body.size ?? 11, lf: tp.lf, ps: tp.ps, sup: { size: tp.sup.size ?? 0.67, up: tp.sup.up ?? 0.4 }, sub: { size: tp.sub.size ?? 0.67, down: tp.sub.down ?? 0.25 }, space: tp.space };
+}
+
 /** what the text step needs of its document: the style, its spaces, its code faces */
 function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: readonly number[], options: string, mcq: boolean) {
   const tp = m.text, size = m.profile.body.size ?? 11, reg = metrics("Regular");
   const have = (want: Record<string, number>) => { const out: Record<string, number> = {}; for (const [c, nominal] of Object.entries(want)) if (c in reg.adv && Math.abs(reg.adv[c]! / reg.upem - nominal) < 0.01) out[c] = reg.adv[c]! / reg.upem; return Object.keys(out).length ? out : null; };
-  const style = { size, lf: tp.lf, ps: tp.ps, sup: { size: tp.sup.size ?? 0.67, up: tp.sup.up ?? 0.4 }, sub: { size: tp.sub.size ?? 0.67, down: tp.sub.down ?? 0.25 }, space: tp.space };
+  const style = styleOf(m);
   return { run: { size, space: tp.space, sup: style.sup.size, sub: style.sub.size, spaces: have(SPECIAL), wide: have(WIDE), house: m.profile.body.family === "house",
     code: m.profile.code, codeSize: m.profile.codeSize, fonts, hasChar }, widest: tp.widest, space: tp.space, vrules: [], strokes: [], options, mcq, fonts, style, dirs };
 }
@@ -285,9 +292,11 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
     drawnText.set(p, new Set(Array.from(fu[p]?.glyph ?? [], (w, k) => (w === Furn.DRAWN_TEXT ? k : -1)).filter((k) => k >= 0)));
   }
   const m = ctx.measures(doc), dm = ctx.doc(doc);
-  const side_: Side = { side, doc, pages, pieces, claims, members, slots: objs, objects: [], underlines: new Map(), notes, drawnText, right: m.text.right,
+  const side_: Side = { side, doc, pages, pieces, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
     ruled: ctx.course.config.answer_space === "ruled", next };
   const text = textContext(m, dm.fonts, dm.dirs, ctx.course.config.options ?? "ABCD", side === "paper" && ctx.spec().type === "mcq");
-  pieces.forEach((p, k) => { for (const r of p.regions) side_.objects.push(...claimRegion(side_, ctx.ruled(doc, r.page), k, r, text)); });
+  pieces.forEach((p, k) => p.regions.forEach((r, rno) => {
+    for (const o of claimRegion(side_, ctx.ruled(doc, r.page), k, r, text)) { side_.objects.push(o); side_.regionOf.set(o.id, rno); }
+  }));
   return side_;
 }

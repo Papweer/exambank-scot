@@ -1,0 +1,26 @@
+// The frame IR (stage2-assembly 4.1): a question side's objects placed in their frames, each keeping where it printed.
+// An object's printed box (page coordinates) is set once from the structure and never moves; its x and y are in its
+// frame (or its cell, for a cell's child), the frame's regions recording how the page maps onto it.
+
+import type { Box } from "../core/geom.ts";
+import type { SourceName } from "../core/course.ts";
+import type { Run } from "../structure/runs.ts";
+import type { Para } from "../structure/sections.ts";
+
+export interface Printed { region: number; page: number; box: Box }
+interface Base { id: number; printed: Printed; x: number; y: number; w: number; h: number }
+export interface TextIR extends Base { t: "text"; paras: Para[]; rot?: number; ps?: number }
+export interface SlotIR extends Base { t: "slot"; k: "num" | "label" | "marks"; part?: string | null; steps?: number[]; fill: Run }
+export interface CellIR { r: number; c: number; rs?: number; cs?: number; children: ObjIR[] }
+export interface TableIR extends Base { t: "table"; cols: number[]; rows: number[]; cells: CellIR[]; rules: { h: number[][]; v: number[][] }; stroke: number }
+export interface GroupIR extends Base { t: "group"; role: "figure"; children: ObjIR[]; far?: boolean; long?: boolean; figure: number }
+export interface ImgIR extends Base { t: "img"; src: string }
+export interface ShapeIR extends Base { t: "shape"; k: "line"; stroke: number; color?: string; dash?: 1 }
+export type ObjIR = TextIR | SlotIR | TableIR | GroupIR | ImgIR | ShapeIR;
+export interface RegionIR { doc: SourceName; page: number; rect: Box; at: [number, number]; dy: number }
+export interface FrameIR {
+  side: "paper" | "ms" | "head"; key: string;
+  regions: RegionIR[];
+  w: number; h: number; x0?: number;
+  objects: ObjIR[];
+}

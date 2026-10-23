@@ -14,7 +14,8 @@
 import { parseArgs } from "node:util";
 import { loadCourse } from "../core/course.ts";
 import { QuestionContext, workerEnv } from "../run/context.ts";
-import { claimSide } from "../structure/region.ts";
+import { claimSide, styleOf } from "../structure/region.ts";
+import { buildFrame } from "../assemble/frame.ts";
 import { joinWork, Snapshot } from "./regress.ts";
 
 export const X_TOL = 1.0, Y_TOL = 3.0, EDGE_TOL = 1.0;
@@ -24,7 +25,7 @@ if (!values.course) { process.stderr.write("usage: objectsdiff.ts --course C [id
 const course = loadCourse(values.course), env = workerEnv(), shown = Number(values.shown ?? 12);
 const snap = new Snapshot(`${course.path.snapshots}/py-final.sqlite`);
 const ids = positionals.length ? positionals : course.ids();
-const kinds = new Set((values.kinds ?? "slots,tables,spaces,texts,figures").split(","));
+const kinds = new Set((values.kinds ?? "slots,tables,spaces,texts,figures,frames").split(","));
 
 interface Source { at: [number, number]; dy: number; page: number; doc: string }
 interface PySlot { kind: string; part: string | null; text: string; page: number; x: number; y: number }
@@ -93,6 +94,7 @@ function compareTables(id: string, side: string, mine: { page: number; box: read
   mine.forEach((m, i) => { if (!used.has(i)) note("tables: new only", `${id} ${side} p${m.page} at (${m.box[0]!.toFixed(1)}, ${m.box[1]!.toFixed(1)}) ${m.grid.xs.length - 1}×${m.grid.ys.length - 1}`); });
 }
 const note = (cls: string, line: string) => { const l = classes.get(cls) ?? classes.set(cls, []).get(cls)!; l.push(line); };
+let frMatched = 0, frTotal = 0;
 let matched = 0, total = 0, tMatched = 0, tTotal = 0, sMatched = 0, sTotal = 0, xMatched = 0, xTotal = 0, fMatched = 0, fTotal = 0;
 interface PyFig { page: number; box: number[]; labels: string[] }
 function pyFigures(q: Record<string, unknown>, side: "pieces" | "ms"): PyFig[] {
@@ -196,6 +198,24 @@ for (const id of ids) {
       }
       mine.forEach((m, i) => { if (!used.has(i)) note(`texts: new only (${side})`, `${id} p${m.page} (${m.section.x.toFixed(1)}, ${m.section.y.toFixed(1)}) ${JSON.stringify(m.section.paras.map((pp) => paraText(pp.runs)).join(" ¶ ").slice(0, 90))}`); });
     }
+    if (kinds.has("frames")) {
+      const style = styleOf(ctx.measures(made.doc));
+      for (const [key2, py] of Object.entries((q[key] ?? {}) as Record<string, { w: number; h: number; source: Source[] }>)) {
+        const k = made.pieces.findIndex((pp) => pp.key === key2);
+        frTotal++;
+        if (k < 0) { note(`frames: python's only (${side})`, `${id} ${key2}`); continue; }
+        const f = buildFrame(ctx, made, k, style), where = `${id} ${side} ${key2}`;
+        const regs = f.regions.map((r) => `p${r.page} at (${r.at[0].toFixed(1)}, ${r.at[1].toFixed(1)}) dy ${r.dy.toFixed(1)}`).join("; ");
+        const pyRegs = py.source.map((r) => `p${r.page} at (${r.at[0].toFixed(1)}, ${r.at[1].toFixed(1)}) dy ${r.dy.toFixed(1)}`).join("; ");
+        const sameAt = f.regions.length === py.source.length && f.regions.every((r, i) => r.page === py.source[i]!.page && Math.abs(r.at[0] - py.source[i]!.at[0]) <= 1 && Math.abs(r.at[1] - py.source[i]!.at[1]) <= 1.5 && Math.abs(r.dy - py.source[i]!.dy) <= 1.5);
+        const rectsDiffer = f.regions.length !== py.source.length || f.regions.some((r, i) => r.page !== py.source[i]!.page || r.rect.some((v, j) => Math.abs(v - (py.source[i] as unknown as { rect: number[] }).rect[j]!) > 1));
+        const emptyExtra = py.source.length > f.regions.length && py.source.slice(f.regions.length).every((r) => Math.abs(r.at[1] - (r as unknown as { rect: number[] }).rect[1]!) < 0.5);
+        if (!sameAt) note(emptyExtra ? `frames: Python's empty continuation regions, dropped by the index (${side})` : rectsDiffer ? `frames: origins from regions the index set apart (${side})` : `frames: origins (${side})`, `${where} python ${pyRegs} now ${regs}`);
+        else if (Math.abs(f.w - py.w) > 1) note(`frames: w (${side})`, `${where} python ${py.w} now ${f.w}`);
+        else if (Math.abs(f.h - py.h) > 1.5) note(`frames: h (${side})`, `${where} python ${py.h} now ${f.h}`);
+        else frMatched++;
+      }
+    }
     if (kinds.has("figures")) {
       const theirs = pyFigures(q, key), figs = made.objects.filter((o) => o.kind === "figure") as unknown as { page: number; box: number[]; labels: number[] }[];
       const textOf = new Map((made.objects.filter((o) => o.kind === "text") as unknown as { id: number; section: { paras: { runs: PyRun[] }[] } }[]).map((t) => [t.id, paraText(t.section.paras.flatMap((pp) => pp.runs)).replace(/[⏎↵]/g, " ")]));
@@ -242,6 +262,7 @@ if (kinds.has("tables")) console.log(`${course.id}: ${tMatched} of ${tTotal} of 
 if (kinds.has("spaces")) console.log(`${course.id}: ${sMatched} of ${sTotal} of Python's ruled answer spaces the same`);
 if (kinds.has("texts")) console.log(`${course.id}: ${xMatched} of ${xTotal} of Python's texts the same`);
 if (kinds.has("figures")) console.log(`${course.id}: ${fMatched} of ${fTotal} of Python's figures the same`);
+if (kinds.has("frames")) console.log(`${course.id}: ${frMatched} of ${frTotal} of Python's frames the same (origins, regions, w, h)`);
 for (const [cls, lines] of [...classes].sort()) {
   console.log(`${cls}: ${lines.length}`);
   for (const l of lines.slice(0, shown)) console.log(`  ${l}`);
