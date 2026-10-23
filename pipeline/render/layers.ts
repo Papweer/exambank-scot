@@ -12,11 +12,11 @@ import { release } from "../pdf/mupdf.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { replay, type OpenDoc } from "../pdf/replay.ts";
 import type { RawPage } from "../pdf/trace.ts";
+import type { Plane } from "../look/ink.ts";
 import { selectionOf } from "./svg.ts";
 
 export const SCALE = 3;
 
-export interface Plane { w: number; h: number; data: Uint8Array }
 /** what a frame owns on a page: its text's and slots' glyphs, its other items */
 export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[] }
 

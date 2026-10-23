@@ -1,0 +1,146 @@
+// Ink primitives (stage2-output 5.4): the comparison's operations on grey planes and bit-packed ink masks.
+//   crop(plane, box, pad) -> Plane: pixels [x0, x1) × [y0, y1) grown by pad, white past the plane's edge (never wraps)
+//   mask(plane, ink) -> Mask: a bit per pixel darker than ink, rows of 32-bit words (bit x & 31 of word x >> 5)
+//   dilate(mask, rx, ry) -> Mask: grown rx pixels across and ry down, separably, by word shifts
+//   shift(mask, dx, dy), count(mask), or(a, b), and(a, b), andNot(a, b), at(mask, x, y)
+//   place(a, b, { dx, dy, tol }) -> the offset of b (within ±dx, ±dy, nearest first) leaving the least ink unexplained:
+//     a's ink not within tol of b's, and b's (moved) not within tol of a's. It stops at the first offset that explains
+//     everything, else keeps the best (the earliest of equals). unexplained is both sides' in a's pixels; ink, their
+//     ink together, for shares.
+//   blobs(mask, minArea) -> its 8-connected pieces of ink of minArea pixels or more, by area and box (two-pass
+//     union-find), in reading order
+// Thresholds: INK (140) for text and dark lines, LIGHT_INK (220) for light drawings.
+
+export const INK = 140, LIGHT_INK = 220;
+
+export interface Plane { w: number; h: number; data: Uint8Array }          // grey, 255 white
+export interface Mask { w: number; h: number; stride: number; bits: Uint32Array }   // stride: words a row
+export type Box = readonly [number, number, number, number];
+
+export function crop(p: Plane, box: Box, pad = 0): Plane {
+  const x0 = Math.floor(box[0] - pad), y0 = Math.floor(box[1] - pad);
+  const w = Math.max(0, Math.ceil(box[2] + pad) - x0), h = Math.max(0, Math.ceil(box[3] + pad) - y0);
+  const out = new Uint8Array(w * h).fill(255), from = Math.max(0, x0), to = Math.min(p.w, x0 + w);
+  if (to > from) for (let y = Math.max(0, -y0); y < h && y0 + y < p.h; y++) out.set(p.data.subarray((y0 + y) * p.w + from, (y0 + y) * p.w + to), y * w + from - x0);
+  return { w, h, data: out };
+}
+
+const empty = (w: number, h: number): Mask => { const stride = (w + 31) >>> 5; return { w, h, stride, bits: new Uint32Array(stride * h) }; };
+
+export function mask(p: Plane, ink = INK): Mask {
+  const m = empty(p.w, p.h);
+  for (let y = 0; y < p.h; y++) {
+    const row = y * p.w, out = y * m.stride;
+    for (let x = 0; x < p.w; x++) if (p.data[row + x]! < ink) m.bits[out + (x >>> 5)]! |= 1 << (x & 31);
+  }
+  return m;
+}
+
+export const at = (m: Mask, x: number, y: number): boolean =>
+  x >= 0 && y >= 0 && x < m.w && y < m.h && ((m.bits[y * m.stride + (x >>> 5)]! >>> (x & 31)) & 1) === 1;
+
+export function count(m: Mask): number {
+  let n = 0;
+  for (let i = 0; i < m.bits.length; i++) {
+    let v = m.bits[i]!;
+    v -= (v >>> 1) & 0x55555555; v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
+    n += Math.imul((v + (v >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
+  }
+  return n;
+}
+
+/** a row moved s pixels (right if s > 0), zeros coming in, written (or or-ed) into out's row */
+function shiftRow(src: Uint32Array, from: number, stride: number, s: number, out: Uint32Array, to: number, merge: boolean): void {
+  const q = Math.abs(s) >> 5, r = Math.abs(s) & 31, word = (i: number) => (i >= 0 && i < stride ? src[from + i]! : 0);
+  for (let i = 0; i < stride; i++) {
+    const v = s >= 0 ? (r ? (word(i - q) << r) | (word(i - q - 1) >>> (32 - r)) : word(i - q))
+      : (r ? (word(i + q) >>> r) | (word(i + q + 1) << (32 - r)) : word(i + q));
+    out[to + i] = merge ? out[to + i]! | v : v;
+  }
+}
+
+/** the bits past the width cleared (a right shift must not carry them into a row's ink) */
+function trim(m: Mask): Mask {
+  const r = m.w & 31;
+  if (r) for (let y = 0; y < m.h; y++) m.bits[y * m.stride + m.stride - 1]! &= (1 << r) - 1;
+  return m;
+}
+
+export function dilate(m: Mask, rx: number, ry = rx): Mask {
+  const across = rx > 0 ? empty(m.w, m.h) : m;
+  if (rx > 0) {
+    for (let y = 0; y < m.h; y++) {
+      const row = y * m.stride;
+      across.bits.set(m.bits.subarray(row, row + m.stride), row);
+      for (let s = 1; s <= rx; s++) { shiftRow(m.bits, row, m.stride, s, across.bits, row, true); shiftRow(m.bits, row, m.stride, -s, across.bits, row, true); }
+    }
+    trim(across);
+  }
+  if (ry <= 0) return across === m ? { ...m, bits: m.bits.slice() } : across;
+  const out = empty(m.w, m.h);
+  for (let y = 0; y < m.h; y++) {
+    const row = y * m.stride;
+    for (let sy = Math.max(0, y - ry); sy <= Math.min(m.h - 1, y + ry); sy++) {
+      const src = sy * m.stride;
+      for (let i = 0; i < m.stride; i++) out.bits[row + i]! |= across.bits[src + i]!;
+    }
+  }
+  return out;
+}
+
+export function shift(m: Mask, dx: number, dy: number): Mask {
+  const out = empty(m.w, m.h);
+  for (let y = Math.max(0, dy); y < Math.min(m.h, m.h + dy); y++) shiftRow(m.bits, (y - dy) * m.stride, m.stride, dx, out.bits, y * m.stride, false);
+  return trim(out);
+}
+
+const combine = (a: Mask, b: Mask, f: (x: number, y: number) => number): Mask => {
+  if (a.w !== b.w || a.h !== b.h) throw new Error(`masks of different sizes: ${a.w}×${a.h} and ${b.w}×${b.h}`);
+  const out = empty(a.w, a.h);
+  for (let i = 0; i < out.bits.length; i++) out.bits[i] = f(a.bits[i]!, b.bits[i]!);
+  return out;
+};
+export const or = (a: Mask, b: Mask) => combine(a, b, (x, y) => x | y);
+export const and = (a: Mask, b: Mask) => combine(a, b, (x, y) => x & y);
+export const andNot = (a: Mask, b: Mask) => combine(a, b, (x, y) => x & ~y);
+
+export interface Placed { dx: number; dy: number; cost: number; ink: number; unexplained: Mask }
+
+export function place(a: Mask, b: Mask, search: { dx: number; dy: number; tol: number }): Placed {
+  const da = dilate(a, search.tol), db = dilate(b, search.tol), ink = count(a) + count(b), offsets: [number, number][] = [];
+  for (let dy = -search.dy; dy <= search.dy; dy++) for (let dx = -search.dx; dx <= search.dx; dx++) offsets.push([dx, dy]);
+  offsets.sort((p, q) => p[0] * p[0] + p[1] * p[1] - (q[0] * q[0] + q[1] * q[1]) || p[1] - q[1] || p[0] - q[0]);
+  let best: Placed | null = null;
+  for (const [dx, dy] of offsets) {
+    const ua = andNot(a, shift(db, dx, dy)), ub = andNot(shift(b, dx, dy), da), cost = count(ua) + count(ub);
+    if (!best || cost < best.cost) best = { dx, dy, cost, ink, unexplained: or(ua, ub) };
+    if (!cost) break;
+  }
+  return best!;
+}
+
+export function blobs(m: Mask, minArea = 1): { area: number; box: [number, number, number, number] }[] {
+  const label = new Int32Array(m.w * m.h).fill(-1), parent: number[] = [];
+  const find = (i: number): number => { while (parent[i] !== i) { parent[i] = parent[parent[i]!]!; i = parent[i]!; } return i; };
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {      // (first pass: labels, joined where they meet)
+    if (!at(m, x, y)) continue;
+    let mine = -1;
+    for (const [nx, ny] of [[x - 1, y], [x - 1, y - 1], [x, y - 1], [x + 1, y - 1]] as const) {
+      const l = nx >= 0 && ny >= 0 && nx < m.w ? label[ny * m.w + nx]! : -1;
+      if (l < 0) continue;
+      const r = find(l);
+      if (mine < 0) mine = r; else if (r !== mine) { parent[Math.max(r, mine)] = Math.min(r, mine); mine = Math.min(r, mine); }
+    }
+    if (mine < 0) { mine = parent.length; parent.push(mine); }
+    label[y * m.w + x] = mine;
+  }
+  const out = new Map<number, { area: number; box: [number, number, number, number] }>();
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {      // (second pass: each root's area and box)
+    const l = label[y * m.w + x]!;
+    if (l < 0) continue;
+    const r = find(l), b = out.get(r);
+    if (!b) { out.set(r, { area: 1, box: [x, y, x + 1, y + 1] }); continue; }
+    b.area++; b.box[0] = Math.min(b.box[0], x); b.box[1] = Math.min(b.box[1], y); b.box[2] = Math.max(b.box[2], x + 1); b.box[3] = Math.max(b.box[3], y + 1);
+  }
+  return [...out.values()].filter((b) => b.area >= minArea).sort((p, q) => p.box[1] - q.box[1] || p.box[0] - q.box[0]);
+}
