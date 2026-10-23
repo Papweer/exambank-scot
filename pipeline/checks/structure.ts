@@ -1,0 +1,68 @@
+// The structure check (stage2-output 5.3; checks.py's structure), on the assembled question: each table cell's
+// content inside its cell; a question number on the paper; marks for every leaf part on the paper and in the scheme
+// (a part marked with another prints none, so the classification's parts without marks need none; a scheme with no
+// Max mark column prints no part's marks: old AH Mathematics); a marking row for every leaf part or one above it.
+// Counted for review, not failures: figures whose labels lie far from them or run long (far, long).
+//   structureCheck(ctx) -> { failures, counts }
+// Options (multiple choice) come with stage 3: no stage 2 course prints them.
+
+import type { QuestionContext } from "../run/context.ts";
+import type { StageFailure } from "../run/stages.ts";
+import { assembleQuestion } from "../assemble/question.ts";
+
+export const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top (right: x)
+
+type Obj = { id: string; t: string; x: number; y: number; w?: number; k?: string; part?: string | null; far?: boolean; long?: boolean; role?: string;
+  cols?: number[]; cells?: { c: number; cs?: number; children: Obj[] }[]; children?: Obj[] };
+type Frame = { objects: Obj[]; marks?: string | null };
+
+function* all(objs: readonly Obj[]): Generator<Obj> {
+  for (const o of objs) {
+    yield o;
+    for (const c of o.cells ?? []) yield* all(c.children);
+    if (o.children) yield* all(o.children);
+  }
+}
+
+export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
+  const spec = ctx.spec(), { question: q } = ctx.node("question", () => assembleQuestion(ctx)), failures: StageFailure[] = [];
+  const sides = { paper: q.pieces as Record<string, Frame>, ms: q.ms as Record<string, Frame> };
+  const marksOf: Record<"paper" | "ms", Set<string>> = { paper: new Set(), ms: new Set() };
+  let num = false, column = false, far = 0, long = 0;
+  for (const side of ["paper", "ms"] as const) for (const [name, f] of Object.entries(sides[side])) {
+    if (side === "ms" && f.marks) marksOf.ms.add(name);
+    for (const o of all(f.objects)) {
+      if (o.t === "slot" && o.k === "num") num = true;
+      if (o.t === "slot" && o.k === "marks") { marksOf[side].add(o.part ?? name); if (side === "ms") column = true; }
+      if (o.t === "group" && o.role === "figure") { if (o.far) far++; if (o.long) long++; }
+      if (o.t === "table") {
+        const xs = [0];
+        for (const w of o.cols ?? []) xs.push(xs[xs.length - 1]! + w);
+        for (const c of o.cells ?? []) {
+          const w = xs[c.c + (c.cs ?? 1)]! - xs[c.c]!;
+          for (const ch of c.children) if (ch.x < -CELL_OUT.x || ch.y < -CELL_OUT.y || ch.x + (ch.w ?? 0) > w + CELL_OUT.x)
+            failures.push({ code: "cell", side, piece: name, ids: [ch.id], message: `${ch.id} leaves its cell of ${o.id}` });
+        }
+      }
+    }
+  }
+  if (!num) failures.push({ code: "slots", side: "paper", message: "no question number" });
+  if (spec.type === "written") {
+    const parents = new Set(spec.parts.map((p) => p.parent).filter(Boolean)), leaves = spec.parts.map((p) => p.label).filter((l) => !parents.has(l));
+    const units = new Set(spec.parts.filter((p) => p.marks).map((p) => p.label)), hasMs = spec.msPieces.length > 0;
+    for (const side of ["paper", "ms"] as const) {
+      if (side === "ms" && (!hasMs || !column)) continue;
+      const marked = marksOf[side], where = side === "ms" ? "scheme" : "paper";
+      if (!spec.parts.length) {
+        if (!marked.size) failures.push({ code: "marks", side, message: `no marks in the ${where}` });
+        continue;
+      }
+      const missing = leaves.filter((l) => !marked.has(l) && ![...marked].some((m) => l.startsWith(`${m}.`)) && (!units.size || units.has(l)));
+      if (missing.length) failures.push({ code: "marks", side, message: `no marks for ${missing.join(", ")} in the ${where}` });
+    }
+    const rows = new Set(spec.msPieces.map((p) => p.key));
+    const noRow = leaves.filter((l) => ![...rows].some((r) => l === r || l.startsWith(`${r}.`)) && !rows.has("q"));
+    if (noRow.length && hasMs) failures.push({ code: "parts", side: "ms", message: `no marking row for ${noRow.join(", ")}` });
+  }
+  return { failures, counts: { far, long } };
+}

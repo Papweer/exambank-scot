@@ -11,7 +11,7 @@ import { layout } from "../core/site.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { claimSide, type Side } from "../structure/region.ts";
-import { buildSections, lineRecords, type Style } from "../structure/sections.ts";
+import { buildSections, lineRecords, type Section, type Style } from "../structure/sections.ts";
 import { buildFrame, printedLines } from "./frame.ts";
 import type { FrameIR, ObjIR, SlotIR, TextIR } from "./ir.ts";
 import { schemeGrid } from "./schemegrid.ts";
@@ -47,19 +47,39 @@ function printed(slots: readonly SlotIR[]): string | null {
   return String(total);
 }
 
-function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null {
-  const spec = ctx.spec(), head = spec.head;
-  if (!head) return null;
-  const pg = ctx.ruled(s.doc, head.page), ds = pg.drawings, g = pg.glyphs, rect = head.rect;
+/** the header band's drawings: its rules (and their boxes, which part its titles) and its shading */
+function headDrawn(ctx: QuestionContext, s: Side) {
+  const head = ctx.spec().head!, pg = ctx.ruled(s.doc, head.page), ds = pg.drawings, rect = head.rect;
   const within = (b: ArrayLike<number>) => b[0]! >= rect[0] - 1 && b[2]! <= rect[2] + 1 && b[1]! >= rect[1] - 0.5 && b[3]! <= rect[3] + 0.5;
-  const boxOf = (d: number): Box => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
-  const vx = [] as number[], objs: ObjIR[] = [], vrules: Box[] = [], drawn: Box[] = [];
+  const out: { d: number; b: Box }[] = [];
+  for (let d = 0; d < ds.n; d++) { const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!]; if (within(b)) out.push({ d, b }); }
+  return { pg, ds, rect, out };
+}
+
+/** the header band's titles, as printed (its rules part them) */
+export function headSections(ctx: QuestionContext, s: Side, style: Style): Section[] {
+  return ctx.node("head:sections", () => {
+    const head = ctx.spec().head;
+    if (!head) return [];
+    const { pg, ds, rect, out } = headDrawn(ctx, s), g = pg.glyphs;
+    const vrules = out.filter(({ d }) => ds.kind[d] === DrawKind.V).map(({ b }) => b);
+    const drawn = out.filter(({ d }) => ds.kind[d] !== DrawKind.SHAPE || (ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff)).map(({ b }) => b);
+    const mask = new Uint8Array(g.n);
+    for (let k = 0; k < g.n; k++) { const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (rect[0] <= cx && cx <= rect[2] && rect[1] <= cy && cy <= rect[3] && g.c[k]!.trim()) mask[k] = 1; }
+    const m = ctx.measures(s.doc), dm = ctx.doc(s.doc);
+    const tctx = { run: { size: style.size, space: m.text.space, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, house: m.profile.body.family === "house", code: m.profile.code, codeSize: m.profile.codeSize, fonts: dm.fonts, hasChar: () => true },
+      widest: m.text.widest, space: m.text.space, vrules, strokes: [], options: "", mcq: false, fonts: dm.fonts, style, cells: [], right: null, drawings: drawn, dirs: dm.dirs };   // (its rules part its titles)
+    return buildSections(pg, lineRecords(pg, mask, tctx), tctx);
+  });
+}
+
+function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null {
+  const head = ctx.spec().head;
+  if (!head) return null;
+  const { ds, rect, out } = headDrawn(ctx, s), vx = [] as number[], objs: ObjIR[] = [];
   const printedAt = { region: 0, page: head.page };
-  for (let d = 0; d < ds.n; d++) {
-    const b = boxOf(d);
-    if (!within(b)) continue;
-    if (ds.kind[d] === DrawKind.V) { vx.push(b[0]); vrules.push(b); }
-    if (ds.kind[d] !== DrawKind.SHAPE || (ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff)) drawn.push(b);
+  for (const { d, b } of out) {
+    if (ds.kind[d] === DrawKind.V) vx.push(b[0]);
     if (ds.kind[d] === DrawKind.SHAPE && ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff) {
       objs.push({ t: "shape", k: "rect", id: -1, printed: { ...printedAt, box: b }, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1], fill: `#${ds.fill[d]!.toString(16).padStart(6, "0")}` });
     } else if (ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) {
@@ -67,14 +87,9 @@ function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null 
       objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1], w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(Math.max(width, 0.25)) });
     }
   }
-  const mask = new Uint8Array(g.n);
-  for (let k = 0; k < g.n; k++) { const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (rect[0] <= cx && cx <= rect[2] && rect[1] <= cy && cy <= rect[3] && g.c[k]!.trim()) mask[k] = 1; }
-  const m = ctx.measures(s.doc), dm = ctx.doc(s.doc);
-  const tctx = { run: { size: style.size, space: m.text.space, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, house: m.profile.body.family === "house", code: m.profile.code, codeSize: m.profile.codeSize, fonts: dm.fonts, hasChar: () => true },
-    widest: m.text.widest, space: m.text.space, vrules, strokes: [], options: "", mcq: false, fonts: dm.fonts, style, cells: [], right: null, drawings: drawn, dirs: dm.dirs };   // (its rules part its titles)
-  for (const sec of buildSections(pg, lineRecords(pg, mask, tctx), tctx)) {
+  for (const sec of headSections(ctx, s, style)) {
     const places = layout.place(sec as never, style as never), last = places.length ? places[places.length - 1]!.baseline : 0;
-    objs.push({ t: "text", id: -1, printed: { ...printedAt, box: [sec.x, sec.y, sec.x + sec.w, sec.y + last] }, x: sec.x, y: sec.y, w: sec.w, h: last, paras: sec.paras, src: printedLines(sec) });
+    objs.push({ t: "text", id: -1, printed: { ...printedAt, box: [sec.x, sec.y, sec.x + sec.w, sec.y + last] }, x: sec.x, y: sec.y, w: sec.w, h: last, paras: sec.paras.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r })) })), src: printedLines(sec) });
   }
   const fx = vx.length ? Math.min(...vx) : rect[0], fy = rect[1];
   for (const o of objs) { o.x = r2(o.x - fx); o.y = r2(o.y - fy); }

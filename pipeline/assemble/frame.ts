@@ -64,7 +64,7 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
     case "text": {
       const h = textHeight(o.section, style);
       return { o, x: o.section.x, y: o.section.y, w: o.section.w, h, ir: { t: "text", id: o.id, printed, x: o.section.x, y: o.section.y, w: o.section.w, h,
-        paras: o.section.paras, ...(o.section.rot !== undefined ? { rot: o.section.rot } : {}), ...(o.section.ps !== undefined ? { ps: o.section.ps } : {}), src: printedLines(o.section) } };
+        paras: o.section.paras.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r })) })), ...(o.section.rot !== undefined ? { rot: o.section.rot } : {}), ...(o.section.ps !== undefined ? { ps: o.section.ps } : {}), src: printedLines(o.section) } };
     }
     case "slot": {
       const { run, base, size } = slotRun(ctx, s, o, style), y = base - layout.first([run] as never, style as never), h = base - y + 0.25 * size;

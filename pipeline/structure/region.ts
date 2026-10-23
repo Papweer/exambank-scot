@@ -180,7 +180,8 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
     out.push({ id, kind: "figure", piece, page: r.page, box: f.gbox, cluster: f.box, drawings: f.members.filter((m) => m.kind === "drawing").map((m) => m.id),
       pictures: f.members.filter((m) => m.kind === "picture").map((m) => m.id), glyphs: f.members.filter((m) => m.kind === "glyph").map((m) => m.id), labels: f.labels, far: f.far, long: f.long });
   }
-  // 10. objects: each table's cells take the objects inside them (figures with their labels, slots, tables set in a cell)
+  // 10. objects: each table's cells take the objects inside them (figures with their labels, inside to FIG_OUT;
+  //     slots; tables set in a cell)
   const labelled = new Set(out.flatMap((o) => (o.kind === "figure" ? o.labels : [])));
   const placed = [...out.filter((o) => o.kind !== "frame" && !labelled.has(o.id)), ...s.slots.filter((sl) => sl.page === r.page && of(sl.box, pg.w, pg.h)).map((sl) => ({ ...sl, kind: "slot" as const }))];
   const tables = out.filter((o): o is TableObj => o.kind === "table").sort((a, b) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) - (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]));
@@ -191,6 +192,9 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
       if (t === o) continue;
       const k = t.grid.cells.findIndex((cl) => t.grid.xs[cl.c]! - 0.5 <= cx && cx <= t.grid.xs[cl.c + cl.cs]! + 0.5 && t.grid.ys[cl.r]! - 0.5 <= cy && cy <= t.grid.ys[cl.r + cl.rs]! + 0.5);
       if (k < 0 || (o.kind === "table" && (o.box[2] - o.box[0]) * (o.box[3] - o.box[1]) >= (t.box[2] - t.box[0]) * (t.box[3] - t.box[1]))) continue;
+      const cl = t.grid.cells[k]!;                    // (a figure printed across its cell's rules is the frame's)
+      const g = o.box;                                //  (its box with its labels, as the structure check measures it)
+      if (o.kind === "figure" && (g[0] < t.grid.xs[cl.c]! - FIG_OUT[0] || g[2] > t.grid.xs[cl.c + cl.cs]! + FIG_OUT[0] || g[1] < t.grid.ys[cl.r]! - FIG_OUT[1] || g[3] > t.grid.ys[cl.r + cl.rs]! + FIG_OUT[1])) continue;
       t.children[k]!.push(o.id);
       inCell.add(o.id);
       break;
@@ -211,6 +215,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
   return out;
 }
 
+export const FIG_OUT = [2, 3] as const;   // pt a figure's box may reach past its cell's sides (across, down) and still be its
 export const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
 
 /** the slanted strokes that cut a line of text (chunks): a structural formula's bonds, as their boxes; not a root

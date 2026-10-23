@@ -1,0 +1,77 @@
+// Coverage (stage2-output 5.2): every item in the question's regions accounted for, from the ledger.
+//   coverage(ctx) -> { failures, counts }
+// Per side: lost (an item of a piece that no step claimed, or an underline no text took), doubled (the ledger's
+// conflicts: bugs by construction), unnamed (a glyph claimed whose character is U+FFFD). On the paper: outside (text
+// on the question's pages in no question's regions at all: an index error, rows of it), totals (the question's printed
+// totals near its regions, not inside another question's, against its marks). A scheme with pieces showing nothing
+// but its slots (no text, no figure) is empty (Higher CS 2023 Q1's row taken by Q2's).
+// Counts: each side's furniture, slot glyphs, glyphs, drawings and pictures accounted for.
+
+import { isSpace } from "../core/chars.ts";
+import { readIndex } from "../index/write.ts";
+import type { QuestionContext } from "../run/context.ts";
+import type { StageFailure } from "../run/stages.ts";
+import { ItemKind, NOBODY, PENDING, Why } from "../structure/claims.ts";
+import { claimSide } from "../structure/region.ts";
+import { Furn } from "../measures/furniture.ts";
+
+export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
+const UNNAMED = "�";
+
+type Box = readonly [number, number, number, number] | ArrayLike<number>;
+const inside = (x: number, y: number, r: Box, pad = 0) => r[0]! - pad <= x && x <= r[2]! + pad && r[1]! - pad <= y && y <= r[3]! + pad;
+
+export function coverage(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
+  const spec = ctx.spec(), failures: StageFailure[] = [], counts: Record<string, number> = {};
+  for (const side of ["paper", "ms"] as const) {
+    if (side === "ms" && !spec.msPieces.length && !spec.head) continue;
+    const s = ctx.node(`side:${side}`, () => claimSide(ctx, side)), c = s.claims;
+    const n = { furniture: 0, slot: 0, glyph: 0, drawing: 0, picture: 0 }, lost: string[] = [];
+    let text = 0;                                     // (what it shows: text, figures)
+    for (const [page, m] of s.members) {
+      const g = ctx.page(s.doc, page).glyphs;
+      for (const [kind, of, name] of [[ItemKind.GLYPH, m.glyph, "glyph"], [ItemKind.DRAWING, m.drawing, "drawing"], [ItemKind.PICTURE, m.picture, "picture"]] as const) {
+        for (let i = 0; i < of.length; i++) {
+          if (of[i]! < 0 || (kind === ItemKind.GLYPH && isSpace(g.c[i]!))) continue;
+          const why = c.why(kind, page, i), owner = c.owner(kind, page, i);
+          if (why === Why.FURNITURE) { n.furniture++; continue; }
+          if (owner === NOBODY || owner === PENDING) { lost.push(kind === ItemKind.GLYPH ? `"${g.c[i]}" p${page}` : `${name} ${i} p${page}`); continue; }
+          if (why === Why.SLOT) { n.slot++; continue; }
+          n[name]++;
+          if (why === Why.FIGURE || why === Why.IMAGE) text++;
+          if (kind === ItemKind.GLYPH) {
+            text++;
+            if (g.c[i] === UNNAMED) failures.push({ code: "unnamed", side, message: `an unnamed glyph on page ${page} at ${g.x[i]!.toFixed(1)}, ${g.y[i]!.toFixed(1)}` });
+          }
+        }
+      }
+    }
+    if (lost.length) failures.push({ code: "lost", side, message: `${lost.length} items no object holds: ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? ", …" : ""}` });
+    for (const x of c.conflicts) failures.push({ code: "doubled", side, message: `${["glyph", "drawing", "picture"][x.kind] ?? "item"} ${x.id} on page ${x.page}: claimed by ${x.owner}, then by ${x.refused}` });
+    if (side === "ms" && spec.msPieces.length && !text) failures.push({ code: "ms_empty", side, message: "the scheme shows nothing but its slots" });
+    for (const [k, v] of Object.entries(n)) counts[`${side}.${k}`] = v;
+  }
+  // the paper: text in no question's regions on its pages; its printed totals against its marks
+  const file = readIndex(ctx.course, spec.paper)!, mine = file.questions.find((q) => `${spec.paper}_p${q.part}_q${q.q}` === spec.id);
+  const doc = `${spec.paper}_paper` as const, m = ctx.measures(doc), pages = [...new Set(spec.pieces.flatMap((p) => p.regions.map((r) => r.page)))].sort((a, b) => a - b);
+  for (const page of pages) {
+    const pg = ctx.page(doc, page), g = pg.glyphs, fu = m.furniture[page]!, areas = file.questions.flatMap((q) => q.regions.filter((r) => r.page === page).map((r) => r.rect));
+    const rows = new Map<number, string>();
+    for (let k = 0; k < g.n; k++) {
+      if (isSpace(g.c[k]!) || fu.glyph[k] !== Furn.NONE) continue;
+      const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2;
+      if (areas.some((a) => inside(cx, cy, a))) continue;
+      const y = Math.round(g.y[k]!);
+      rows.set(y, (rows.get(y) ?? "") + g.c[k]);
+    }
+    for (const [y, t] of rows) failures.push({ code: "outside", side: "paper", message: `page ${page} at y ${y}: "${t.slice(0, 60)}" in no question` });
+  }
+  const others = file.questions.filter((q) => q !== mine).flatMap((q) => q.regions);
+  const marks = spec.type === "mcq" ? 1 : spec.marks, printed = m.totals.filter((t) => {
+    const cx = (t.box[0] + t.box[2]) / 2, cy = (t.box[1] + t.box[3]) / 2;
+    return (mine?.regions ?? []).some((r) => r.page === t.page && inside(cx, cy, r.rect, TOTALS_NEAR)) && !others.some((r) => r.page === t.page && inside(cx, cy, r.rect));
+  }).map((t) => t.value);
+  if (printed.some((v) => v !== marks)) failures.push({ code: "totals", side: "paper", message: `printed totals ${printed.join(", ")} against the question's ${marks} marks` });
+  counts.totals = printed.length;
+  return { failures, counts };
+}

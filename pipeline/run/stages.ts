@@ -5,8 +5,8 @@
 // The stages so far: "spec" (the question's index entry read and every region on a page of its document); "claims"
 // (each side's structure: counts of its members, furniture, what lies outside, slots, conflicts and items of a piece
 // no step claimed, lost: the coverage check's, stage2-output.md); "export" (the question and its work file,
-// assemble/question.ts, written under the course's pipeline/export/). The structure, assembly and checks add theirs (stage2-structure.md,
-// stage2-assembly.md, stage2-output.md).
+// assemble/question.ts, written under the course's pipeline/export/); the checks "coverage", "layout", "structure" and
+// "reset" (pipeline/checks/, stage2-output.md 5.2-5.3).
 
 import { Code, PipelineError } from "../core/errors.ts";
 import { isSpace } from "../core/chars.ts";
@@ -15,6 +15,10 @@ import { claimSide } from "../structure/region.ts";
 import { assembleQuestion } from "../assemble/question.ts";
 import { canonical } from "../core/json.ts";
 import type { QuestionContext } from "./context.ts";
+import { coverage } from "../checks/coverage.ts";
+import { layoutCheck } from "../checks/layout.ts";
+import { structureCheck } from "../checks/structure.ts";
+import { resetCheck } from "../checks/reset.ts";
 import type { Failure } from "./worker.ts";
 
 export interface StageFailure extends Failure { side?: string; piece?: string; ids?: string[] }
@@ -64,8 +68,9 @@ export const STAGES: Readonly<Record<string, Stage>> = {
     const count = (f: Record<string, { objects?: unknown[] }>) => Object.values(f).reduce((n, x) => n + (x.objects?.length ?? 0), 0);
     return { failures: [], counts: { bytes: text.length, pieces: Object.keys(question.pieces as object).length, objects: count(question.pieces as never) + count(question.ms as never) } };
   },
+  coverage, layout: layoutCheck, structure: structureCheck, reset: resetCheck,
 };
-export const STAGE_ORDER: readonly string[] = ["spec", "claims", "export"];
+export const STAGE_ORDER: readonly string[] = ["spec", "claims", "export", "coverage", "layout", "structure", "reset"];
 
 export function runStages(ctx: QuestionContext, names: readonly string[]): Report[] {
   return names.map((stage) => {

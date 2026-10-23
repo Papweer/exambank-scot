@@ -379,7 +379,7 @@ and the `.uncleared` styling go from `review.html`.
 | 7.1 | Selections from claims; figure files; CMYK | `render/svg.ts`, `cmyk.ts` | 1.10, 5.6 | `svg.test.ts`; N5 D&M's and Higher GC's figures against Python's by visual digest, classes recorded. Done (`render/svg.ts`, `cmyk.ts`, `tools/figdiff.ts`: both files drawn in Chromium at 2 px/pt, pixels compared): N5 D&M 441 of 450 of Python's figure files look the same (under 0.2% of pixels differing), Higher GC 428 of 452; the rest are figures whose box moved under a point (an offset of a pixel or two), boxes that differ with their labels or members (5.6's classes) and 5.6's added or dropped figures. A figure's file takes the paint-outs inside its box (white painted over its ink: a logo's lettering, which the page model keeps apart from drawings). A masked CMYK picture is embedded as a JPEG: mupdf.js makes a masked image only from a pixmap, which the SVG writer embeds as PNG, so the written PNG (found by its bytes) is swapped for a JPEG of it; Higher GC's export is 54 MB against Python's 50. The SVG writer's numbers are rounded token by token (a number rounded whole keeps a space from the next: a regex pass that dropped it broke glyphs and paths) and matrix entries keep 4 significant digits. The figure store is not needed yet: a course's figures replay in seconds. |
 | 7.2 | Originals | `render/originals.ts` | 7.1, 5.1 | `originals.test.ts`; AH Mathematics 2024 P1's originals against Python's (38/40 identical expected), size after rounding. |
 | 7.3 | Planes by replay | `render/layers.ts` | 1.10 | Text plane of an N5 D&M frame against Python's text-only crop: equal ink within anti-aliasing. Done (`render/layers.ts`, `layers.test.ts`): N5 D&M 2024 Q2's stem and scheme row against Python's `compare.original(…, "text")` (run from the frozen converter): every ink pixel of each within a pixel of the other's (stem: 0 of 20,434 and 0 of 21,751 outside; scheme row: 11 of 167,882 and 22 of 167,513). Python floored its crop's corner to a pixel, so its ink sits up to half a pixel off; the planes place the frame's origin exactly, as the site draws it. |
-| 7.4 | Coverage, layout, structure, reset checks | `checks/*.ts` | 6.7, 5.6 | `coverage.test.ts`; counts against Python's on N5 D&M. |
+| 7.4 | Coverage, layout, structure, reset checks | `checks/*.ts` | 6.7, 5.6 | `coverage.test.ts`; counts against Python's on N5 D&M. Done (`checks/coverage.ts`, `layout.ts`, `structure.ts`, `reset.ts`, stages of their names, `coverage.test.ts`): N5 D&M as Python's: coverage, structure and reset pass on all 102, layout fails the same 3 questions on the same 5 lines (widths off by the same amounts), 2 lines set unkerned and 3 condensed as Python's; the paper's glyphs, drawings, pictures and slot glyphs counted as Python's (48,322, 3,327, 277, 2,204). Higher GC: coverage and structure pass on all 56 (Python's one failure is its crop check, gone), layout fails Python's 19 questions; of its 63 lines we flag 68: 5 more are the header's "mark" titles, which Python did not check, one more ("Ø 7.5") and one fewer ("NECk"). Layout counts 12,098 lines against 12,120 and 6,528 against 6,770: Python's marks set as text are slots here. |
 | 7.5 | Ink primitives | `look/ink.ts` | — | `ink.test.ts`. Done (`look/ink.ts`, `ink.test.ts`): shifts and dilations against naive ones on masks of 5 to 97 px wide (word edges, no wrapping), placement, blobs. A dense word (1,329 ink pixels, 70×40 px) places in 0.06 ms when an offset explains it and 0.8 ms for the whole ±6 × ±2 px search at `tol` 2 (b's dilation is made once and shifted per offset). `place` also returns the two sides' ink (`ink`), for shares such as the pictures' `CLEAR`, and its `unexplained` holds both sides' ink in a's pixels. `layers.ts`'s planes are `ink.ts`'s `Plane`. |
 | 7.6 | `pieces.html` with planes and packing | `tools/devsite/pieces.html` | 6.9 | The graphics plane of 6 questions equals today's graphics shots; readiness waits for code fonts. |
 | 7.7 | Browser pool, decoding, the compare task in the pool | `compare/browser.ts`, `planes.ts`, `original.ts` | 7.6, 4.7 | N5 D&M compared end to end; timings recorded. |
@@ -398,3 +398,22 @@ and the `.uncleared` styling go from `review.html`.
 
 `compare/original.ts` uses `render/layers.ts`, and `render/` loses `ops.ts` (the raw trace is the op table). The
 comparison's settings (`PAGES`, `SCALE`, `AREA`) live in `compare/frame.ts` and `compare/browser.ts`.
+
+## Found while building
+
+- **7.4, the checks.**
+  - **The layout check's measure** pairs a run's own characters with its glyphs (as Python's did): runs set a narrow
+    printed word gap as sqa-font's sixth or eighth space, which the glyphs' characters do not show (a line measured
+    by them came out 1.2-1.4 pt wide on Higher GC's supplementary-sheet notes).
+  - **The scheme header's titles** are checked too (the header frame's sections, shared with it), which Python's
+    check did not see.
+  - **A figure joins a table cell** only when its box lies inside the cell within `FIG_OUT` (2 pt across, 3 down):
+    by its middle alone, Higher GC 2024 Q2's figures printed across a scheme row went into its Max mark cell (the
+    structure check found them leaving it). Python made figures after tables, so its figures were never in cells. A
+    figure left at frame level counts towards the frame's height: Higher GC 2016 Q1's row f.i is 2 pt taller than
+    Python's, its figure printed past the row's rule.
+  - **An empty scheme** is one showing nothing but its slots: a scheme whose answers are pictures (Higher GC 2022 Q3,
+    2017 Q5) shows something.
+  - **Not ported:** Python's crop check (`_out`: a crop cutting an object; figures are files now) and the drawings
+    check (each drawing assigned once: the ledger's conflicts).
+
