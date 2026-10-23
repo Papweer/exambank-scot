@@ -24,7 +24,7 @@ if (!values.course) { process.stderr.write("usage: objectsdiff.ts --course C [id
 const course = loadCourse(values.course), env = workerEnv(), shown = Number(values.shown ?? 12);
 const snap = new Snapshot(`${course.path.snapshots}/py-final.sqlite`);
 const ids = positionals.length ? positionals : course.ids();
-const kinds = new Set((values.kinds ?? "slots,tables,spaces,texts").split(","));
+const kinds = new Set((values.kinds ?? "slots,tables,spaces,texts,figures").split(","));
 
 interface Source { at: [number, number]; dy: number; page: number; doc: string }
 interface PySlot { kind: string; part: string | null; text: string; page: number; x: number; y: number }
@@ -93,7 +93,25 @@ function compareTables(id: string, side: string, mine: { page: number; box: read
   mine.forEach((m, i) => { if (!used.has(i)) note("tables: new only", `${id} ${side} p${m.page} at (${m.box[0]!.toFixed(1)}, ${m.box[1]!.toFixed(1)}) ${m.grid.xs.length - 1}×${m.grid.ys.length - 1}`); });
 }
 const note = (cls: string, line: string) => { const l = classes.get(cls) ?? classes.set(cls, []).get(cls)!; l.push(line); };
-let matched = 0, total = 0, tMatched = 0, tTotal = 0, sMatched = 0, sTotal = 0, xMatched = 0, xTotal = 0;
+let matched = 0, total = 0, tMatched = 0, tTotal = 0, sMatched = 0, sTotal = 0, xMatched = 0, xTotal = 0, fMatched = 0, fTotal = 0;
+interface PyFig { page: number; box: number[]; labels: string[] }
+function pyFigures(q: Record<string, unknown>, side: "pieces" | "ms"): PyFig[] {
+  const out: PyFig[] = [];
+  for (const piece of Object.values((q[side] ?? {}) as Record<string, { objects: Obj[]; source: Source[] }>)) {
+    const walk = (objs: Obj[] | undefined) => {
+      for (const o of objs ?? []) {
+        if (o.t === "group" && o.role === "figure") {
+          const at = (o._at ?? o.from) as number[], a = toPage(piece.source, at[0]!, at[1]!);
+          out.push({ page: a.page, box: [a.x, a.y, a.x + (at[2]! - at[0]!), a.y + (at[3]! - at[1]!)],
+            labels: (o.children ?? []).filter((c) => c.t === "text").map((c) => paraText(((c.paras ?? []) as { runs: PyRun[] }[]).flatMap((pp) => pp.runs)).replace(/[⏎↵]/g, " ")).sort() });
+        } else walk(o.children);
+        for (const c of o.cells ?? []) walk(c.children);
+      }
+    };
+    walk(piece.objects);
+  }
+  return out;
+}
 type PyRun = Record<string, unknown> & { s?: string };
 const STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "ls", "font"];
 const paraText = (runs: PyRun[]) => runs.map((r) => (r.lb ? "⏎" : r.br ? "↵" : r.tab ? "⇥" : r.s ?? (r.tex !== undefined ? "⟨f⟩" : ""))).join("");
@@ -178,6 +196,27 @@ for (const id of ids) {
       }
       mine.forEach((m, i) => { if (!used.has(i)) note(`texts: new only (${side})`, `${id} p${m.page} (${m.section.x.toFixed(1)}, ${m.section.y.toFixed(1)}) ${JSON.stringify(m.section.paras.map((pp) => paraText(pp.runs)).join(" ¶ ").slice(0, 90))}`); });
     }
+    if (kinds.has("figures")) {
+      const theirs = pyFigures(q, key), figs = made.objects.filter((o) => o.kind === "figure") as unknown as { page: number; box: number[]; labels: number[] }[];
+      const textOf = new Map((made.objects.filter((o) => o.kind === "text") as unknown as { id: number; section: { paras: { runs: PyRun[] }[] } }[]).map((t) => [t.id, paraText(t.section.paras.flatMap((pp) => pp.runs)).replace(/[⏎↵]/g, " ")]));
+      const used = new Set<number>(), area = (b: number[]) => Math.max(0, b[2]! - b[0]!) * Math.max(0, b[3]! - b[1]!);
+      const iou = (a: number[], b: number[]) => { const i = area([Math.max(a[0]!, b[0]!), Math.max(a[1]!, b[1]!), Math.min(a[2]!, b[2]!), Math.min(a[3]!, b[3]!)]); return i / Math.max(1e-6, area(a) + area(b) - i); };
+      fTotal += theirs.length;
+      for (const t of theirs) {
+        let best = -1, most = 0.3;
+        figs.forEach((f, i) => { const v = iou(f.box, t.box); if (!used.has(i) && f.page === t.page && v > most) { most = v; best = i; } });
+        const where = `${id} ${side} p${t.page} (${t.box.map((v) => v.toFixed(0)).join(", ")})`;
+        if (best < 0) { note(`figures: python's only (${side})`, `${where} labels ${JSON.stringify(t.labels)}`); continue; }
+        used.add(best);
+        const f = figs[best]!, labels = f.labels.map((l) => textOf.get(l) ?? "?").sort();
+        if (labels.join("|") !== t.labels.join("|")) {
+          const lost = t.labels.filter((l) => !labels.includes(l)), gained = labels.filter((l) => !t.labels.includes(l));
+          note(`figures: labels (${side})`, `${where} lost ${JSON.stringify(lost).slice(0, 120)} gained ${JSON.stringify(gained).slice(0, 120)}`);
+        } else if (f.box.some((v, k) => Math.abs(v - t.box[k]!) > 1.5)) note(`figures: box (${side})`, `${where} now (${f.box.map((v) => v.toFixed(0)).join(", ")})`);
+        else fMatched++;
+      }
+      figs.forEach((f, i) => { if (!used.has(i)) note(`figures: new only (${side})`, `${id} ${side} p${f.page} (${f.box.map((v) => v.toFixed(0)).join(", ")}) labels ${f.labels.length}`); });
+    }
     if (!kinds.has("slots")) continue;
     const mine = made.slots, theirs = pySlots(q, key), used = new Set<number>();
     total += theirs.length;
@@ -202,6 +241,7 @@ if (kinds.has("slots")) console.log(`${course.id}: ${matched} of ${total} of Pyt
 if (kinds.has("tables")) console.log(`${course.id}: ${tMatched} of ${tTotal} of Python's tables the same`);
 if (kinds.has("spaces")) console.log(`${course.id}: ${sMatched} of ${sTotal} of Python's ruled answer spaces the same`);
 if (kinds.has("texts")) console.log(`${course.id}: ${xMatched} of ${xTotal} of Python's texts the same`);
+if (kinds.has("figures")) console.log(`${course.id}: ${fMatched} of ${fTotal} of Python's figures the same`);
 for (const [cls, lines] of [...classes].sort()) {
   console.log(`${cls}: ${lines.length}`);
   for (const l of lines.slice(0, shown)) console.log(`  ${l}`);

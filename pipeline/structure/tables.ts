@@ -1,6 +1,8 @@
 // Tables (stage2-structure 5.4; tables.py): the ruled grids of a region, as tables with their cells and the rules
 // they draw.
-//   grids(pg, region, take, words, scheme) -> Grid[]
+//   grids(pg, region, take, inRegion, words, scheme) -> Grid[], and on a scheme's side `frame`: the frame's rules (those
+//   no grid holds too; uprights running past the region or ending at its edge, a column's row by row) and junctions,
+//   the scheme's to draw, never a figure's
 // The candidates are the page's rule chains (stage1-text 5.4) through the region, split where a gap passes TOUCH,
 // made of solid rules no thicker than THIN, from drawings MIN_RULE long at least, neither white nor light grey nor in
 // a colour (a filled box's fill judged where it has no stroke). An upright running a line or more past the region's
@@ -22,6 +24,7 @@ export const TOUCH = 1.6, THIN = 2.5, GRAPH = 14, BEYOND = 3.0, MIN_RULE = 2.0, 
 export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5, LIGHT = 0xa0, HUE = 0x50, BORDER = 0.9, HEAD = 8.0, AT_HEAD = 1.5;
 export const PAST = 11.0;           // pt: an upright running this far past the region (a line) is cut at its edge
 export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
+export const JUNCTION = 1.0;        // pt: a drawing no bigger both ways, touching two of the frame's rules, is where they meet
 
 export interface Cell { r: number; c: number; rs: number; cs: number }
 export interface Grid {
@@ -261,7 +264,7 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
  * the tables of a region: its rules are the drawings `take` accepts (in the region, not furniture, not claimed but by
  * a table), `words` its text's boxes (a graph's grid tells itself by them); `scheme` for a scheme's side
  */
-export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, inRegion: (d: number) => boolean, words: readonly Box[], scheme: boolean): Grid[] {
+export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, inRegion: (d: number) => boolean, words: readonly Box[], scheme: boolean): Grid[] & { frame?: number[] } {
   const rl = pg.rules(), ds = pg.drawings, P = rl.pieces, C = rl.chains;
   const ok = new Uint8Array(ds.n);
   for (let d = 0; d < ds.n; d++) {
@@ -293,7 +296,7 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
   // uprights running past the region's top or bottom: cut at its edge when a line or more past it; on a scheme's
   // side the edge joins them, and those ending within NEAR inside it, as a border (virtual: it draws nothing), so a
   // row's columns are one table though its borders are the next row's or the header's
-  const clip = new Map<number, [number, number]>();
+  const clip = new Map<number, [number, number]>(), edgeRules = new Set<number>();
   for (const [edge, y] of [[0, rect[1]], [1, rect[3]]] as const) {
     const reach: number[] = [];
     rules.forEach((r, i) => {
@@ -307,6 +310,7 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
       for (const j of r.pieces) { const [a, b] = clip.get(j) ?? [P.from[j]!, P.to[j]!]; clip.set(j, edge === 0 ? [Math.max(a, y), b] : [a, Math.min(b, y)]); }
     }
     if (scheme && reach.length > 1) rules.push({ axis: 0, at: y, from: Math.min(...reach.map((i) => rules[i]!.at)), to: Math.max(...reach.map((i) => rules[i]!.at)), pieces: [], virtual: true, joins: reach });
+    if (scheme) for (const i of reach) for (const j of rules[i]!.pieces) edgeRules.add(j);   // (a scheme's column rules, row to row)
   }
   const seg = (j: number): Seg => { const [from, to] = clip.get(j) ?? [P.from[j]!, P.to[j]!]; return { at: P.at[j]!, from, to, piece: j }; };
   const segsOf = (ids: readonly number[], axis: 0 | 1) => ids.flatMap((i) => (rules[i]!.axis === axis ? rules[i]!.pieces.map(seg) : [])).filter((s) => s.to > s.from || axis === 0);
@@ -317,7 +321,7 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
   const width = (j: number) => Math.max(P.axis[j] === 0 ? P.box[4 * j + 3]! - P.box[4 * j + 1]! : P.box[4 * j + 2]! - P.box[4 * j]!, ds.width[P.drawing[j]!] ?? 0);
   const drawing = (j: number) => P.drawing[j]!;
   let frame = new Set<number>();
-  const out: Grid[] = [];
+  const out: Grid[] & { frame?: number[] } = [];
   if (scheme) {
     const all = rules.map((_, i) => i);
     frame = frameOf(segsOf(all, 0), segsOf(all, 1));
@@ -333,6 +337,17 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
   for (const c of comps) {
     const g = grid(segsOf(c, 0), segsOf(c, 1), words, width, drawing);
     if (g) out.push({ ...g, frame: scheme && c.every((i) => rules[i]!.virtual || rules[i]!.pieces.some((j) => frame.has(j))) });
+  }
+  if (scheme) {                                       // (the frame's rules, those no grid takes too, and its junctions:
+    const own = new Set([...frame, ...edgeRules].map((j) => P.drawing[j]!));   //  the scheme's, never a figure's)
+    const rulesAt: number[][] = [];                   // (any of the region's rules, as tables.py's junctions take them)
+    for (let d = 0; d < ds.n; d++) if ((ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) && inRegion(d) && Math.max(ds.box[4 * d + 2]! - ds.box[4 * d]!, ds.box[4 * d + 3]! - ds.box[4 * d + 1]!) > 2 * JUNCTION) rulesAt.push([ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!]);
+    const touch = (a: number[], b: number[]) => a[0]! <= b[2]! + 0.1 && b[0]! <= a[2]! + 0.1 && a[1]! <= b[3]! + 0.1 && b[1]! <= a[3]! + 0.1;
+    for (let d = 0; d < ds.n; d++) {
+      const b = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
+      if (!own.has(d) && take(d) && b[2]! - b[0]! <= JUNCTION && b[3]! - b[1]! <= JUNCTION && rulesAt.filter((r) => touch(b, r)).length >= 2) own.add(d);
+    }
+    out.frame = [...own].sort((a, b) => a - b);
   }
   return out;
 }

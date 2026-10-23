@@ -3,8 +3,8 @@
 // node it came from; the others still run.
 //   STAGES: name -> stage; STAGE_ORDER: the order they run in; runStages(ctx, names) -> Report[]
 // The stages so far: "spec" (the question's index entry read and every region on a page of its document); "claims"
-// (each side's ledger: furniture, membership, OUTSIDE; counts of each, an item of a piece left unclaimed a failure
-// once the structure steps exist). The structure, assembly and checks add theirs (stage2-structure.md,
+// (each side's structure: counts of its members, furniture, what lies outside, slots, conflicts and items of a piece
+// no step claimed, lost: the coverage check's, stage2-output.md). The structure, assembly and checks add theirs (stage2-structure.md,
 // stage2-assembly.md, stage2-output.md).
 
 import { Code, PipelineError } from "../core/errors.ts";
@@ -36,7 +36,7 @@ export const STAGES: Readonly<Record<string, Stage>> = {
     for (const side of ["paper", "ms"] as const) {
       if (side === "ms" && !ctx.spec().msPieces.length && !ctx.spec().head) continue;
       const s = ctx.node(`side:${side}`, () => claimSide(ctx, side)), d = ctx.doc(s.doc);
-      let members = 0, furniture = 0, outside = 0;
+      let members = 0, furniture = 0, outside = 0, lost = 0;
       for (const [page, m] of s.members) {
         const g = d.page(page).glyphs;
         for (const [kind, of] of [[ItemKind.GLYPH, m.glyph], [ItemKind.DRAWING, m.drawing], [ItemKind.PICTURE, m.picture]] as const) {
@@ -45,12 +45,12 @@ export const STAGES: Readonly<Record<string, Stage>> = {
             const why = s.claims.why(kind, page, i);
             if (why === Why.FURNITURE) furniture++;
             else if (why === Why.OUTSIDE) outside++;
-            else if (of[i]! >= 0) members++;
+            else if (of[i]! >= 0) { members++; if (s.claims.owner(kind, page, i) === -1) lost++; }
           }
         }
       }
       Object.assign(counts, { [`${side}.members`]: members, [`${side}.furniture`]: furniture, [`${side}.outside`]: outside,
-        [`${side}.slots`]: s.slots.length, [`${side}.conflicts`]: s.claims.conflicts.length });
+        [`${side}.slots`]: s.slots.length, [`${side}.conflicts`]: s.claims.conflicts.length, [`${side}.lost`]: lost });
     }
     return { failures: [], counts };
   },
