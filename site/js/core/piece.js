@@ -5,7 +5,7 @@
 // Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots, and
 // the ruled or boxed answer space inside a piece.
 import { getMetrics, face, family } from "./fontmetrics.js";
-import { place, size, first, scriptShift, tracking } from "./layout.js";
+import { place, size, first, scriptShift, tracking, paraStyle } from "./layout.js";
 import { mathsBox } from "./maths.js";
 import { frameHeight } from "./frame.js";
 
@@ -98,8 +98,7 @@ export function renderText(obj, style) {
   if (obj.rot) Object.assign(box.style, { transform: `rotate(${obj.rot}deg)`, transformOrigin: "0 0" });
   const st = { ...style, ...(obj.size ? { size: obj.size } : {}) };
   for (const line of place(obj, style)) {
-    const lst = line.track !== undefined || line.kern === 0 ? { ...st, track: line.track, kern: line.kern } : st;   // (its paragraph's
-                                                                                                          //  tracking and kerning)
+    const lst = paraStyle(st, line);                    // (its paragraph's tracking and kerning)
     for (const p of line.runs) {
       if ("tex" in p.run) box.appendChild(formula(p.run, p.x, line.baseline, size(p.run, st)));
       else box.appendChild(runSpan(p.run, p.x, line.baseline, size(p.run, st), lst, p.spacing));

@@ -9,28 +9,32 @@
 // printed tighter or looser than the face the site draws it in (track(): a paragraph's, a line's own where it differs;
 // the export keeps it on the paragraph and on a run only where the run's differs). A sign the papers print at two
 // widths is the character with VARIANT after it where printed at its other one (× and − in Trebuchet 2010, sqa-font's
-// plain ones Symbol's; a raised full stop, the middle dot it stands for on a full stop's advance). A word space the PDF left out
-// (words placed apart, no space glyph) is put back; a space glyph stands for the special space its gap matches (a
-// sixth space, an em beside an equation's sign). Characters stay as printed but Greek capitals typed for Latin ones in
-// a Latin word, and Latin letters typed for Greek ones sqa-font lacks.
+// plain ones Symbol's; a raised full stop, the middle dot it stands for on a full stop's advance). A word space the
+// PDF left out (words placed apart, no space glyph) is put back; a space glyph stands for the special space its gap
+// matches (a sixth space, an em beside an equation's sign). Characters stay as printed but Greek capitals typed for
+// Latin ones in a Latin word, and Latin letters typed for Greek ones sqa-font lacks.
+//   kerning(pg, lines, fonts), paraKern(evidence), docKern(counts): a paragraph's kerning as printed (sections.ts sets
+//   its kern 0); track(lines, align, kerned?): the tracking of runs set together; asPrinted(pg, line, ctx): a line's
+//   spaces as printed
 
-import type { Box } from "../core/geom.ts";
+import { r2, type Box } from "../core/geom.ts";
 import { isDigit, isSpace } from "../core/chars.ts";
 import { face, metrics } from "../core/site.ts";
+import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { BINARY } from "../pdf/symbols.ts";
 import type { Lines } from "../text/rows.ts";
 import { KERN_TOL } from "../measures/textprofile.ts";
+import { UNDER } from "./decorations.ts";
 
 export const MISSING_SPACE = 0.5, TRACK_MIN = 0.002, TRACK_PAIRS = 3, TOGETHER = 0.3, SPACE_KIND = 0.02, NARROW = 0.75;
 export const VARIANT = "\ufe00";    // a sign's other width (docs/fonts.md): Trebuchet 2010's × and −, a raised full stop
 const TWO_WIDTHS = "×−";            // (Symbol prints them 1,457 and 3,631 times, Trebuchet 2010 305 and 171: Symbol's the plain)
-export const WIDER = 0.06, NO_ROOM = 0.03, SY_TOL = 0.02, STRAY = 0.5;   // (STRAY: a space set at less than this share of its
-                                                                          //  letters' size is none)   // em: a space this much wider than a word space is set as printed; one with
-                                              // less room than this between its letters is none
-export const UNDER: readonly [number, number] = [0.3, 0.35];
-export const PADDING: readonly [number, number] = [0.08, 0.6];
+export const WIDER = 0.06;          // em: a space this much wider (or narrower) than a word space is set as printed
+export const NO_ROOM = 0.03;        // em: a space with less room than this between its letters is none
+export const SY_TOL = 0.02;         // a glyph's vertical scale this far from 1 is printed scaled
+export const STRAY = 0.5;           // a space set at less than this share of its letters' size is none
 export const WIDE_GAP = 0.45, CODE_SIZE_TOL = 0.6;
 export const WIDE_AFTER = "→⇌+";
 export const HOUSE = "Trebuchet2010";
@@ -126,7 +130,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
                                                                                                                 //  whole line's width hangs on it)
     }
     sz *= small.get(k) ?? 1;
-    if (Math.abs(sz - want) > (lv(k) ? 0.3 : 0.05)) a.size = Math.round(sz * 100) / 100;
+    if (Math.abs(sz - want) > (lv(k) ? 0.3 : 0.05)) a.size = r2(sz);
     if (g.color[k]) a.color = `#${g.color[k]!.toString(16).padStart(6, "0")}`;
     if (!f && ctx.house && MS.test(ctx.fonts[g.font[k]!]!.name)) a._ms = 1;   // (on a house paper: a re-set one is fitted as a whole)
     if (underlined(k)) a.u = 1;
@@ -256,7 +260,7 @@ function smallCaps(pg: PageModel, chunk: readonly number[], ctx: RunCtx): Map<nu
   for (const k of chunk) {
     const c = g.c[k]!, f = ctx.fonts[g.font[k]!]!;
     if (!/^\p{Lu}$/u.test(c) || !f.name.startsWith(HOUSE) || !(c in metrics("Regular").adv)) continue;   // (turned too: N5 D&M 2019 Q1's "Ø30")
-    const m = metrics(g.bold[k] ? (g.italic[k] ? "BoldItalic" : "Bold") : g.italic[k] ? "Italic" : "Regular"), r = (g.a1[k]! - g.a0[k]!) / ((m.adv[c]! * g.size[k]!) / m.upem);
+    const m = metrics(face({ b: g.bold[k], i: g.italic[k] })), r = (g.a1[k]! - g.a0[k]!) / ((m.adv[c]! * g.size[k]!) / m.upem);
     if (r >= SMALL_CAPS[0] && r <= SMALL_CAPS[1]) found.push([k, r]);
   }
   if (!found.length) return new Map();
@@ -317,7 +321,6 @@ export function docKern(k: { plain: number; kerned: number }): "kerned" | "unker
 }
 
 const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
-const median = (a: readonly number[]) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
 
 /** a line's single spaces set as printed where they are WIDER than a word space or as much narrower, beyond what its
  *  tracking gives them, in a paragraph that is not justified (they cannot be its justification's: N5 CS 2023 Q19's

@@ -43,6 +43,16 @@ test("fit: 8% over in a figure gives all its labels one size; code is never re-b
   assert.equal(code.size, undefined);
 });
 
+test("fit: a group's size undoes the tracking the fit gave a text, never the tracking it printed with", () => {
+  const a = text([[{ s: "plywood" }]]), b = text([[{ s: "1 mark for each response", track: -12 }]]);
+  const fa = fitting(a, [ends(a)[0]! / 1.08], { inGroup: true }), fb = fitting(b, [ends(b)[0]! / 1.02], { inGroup: true });
+  assert.equal(fitText(fa, style), "group");
+  assert.equal(fitText(fb, style), "track");          // (tighter still than printed)
+  assert.ok(b.paras[0]!.runs[0]!.track! < -12);
+  fitGroup([fa, fb], [fa], style);                     // (its size alone fits it: the fit's tracking goes, its own stays)
+  assert.equal(b.paras[0]!.runs[0]!.track, -12);
+});
+
 test("fit: a body paragraph is re-broken at its room, its forced breaks kept", () => {
   const t = text([[{ s: "The handle is made from a hard wearing " }, { lb: 1 }, { s: "plastic." }, { br: 1 }, { s: "Give one reason." }]]);
   const [first] = ends(t) as [number];

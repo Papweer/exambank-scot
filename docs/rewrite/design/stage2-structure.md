@@ -91,7 +91,7 @@ export const ItemKind = { GLYPH: 0, DRAWING: 1, PICTURE: 2 } as const;
 export const Why = {
   FURNITURE: 1, SLOT: 2, OUTSIDE: 3,            // OUTSIDE: belongs to another piece's region
   TABLE: 4, FRAME: 5, FORMULA: 6, UNDERLINE: 7, RING: 8, ANSWER: 9, NOTE: 10,
-  TEXT: 11, FIGURE: 12, DRAWN_TEXT: 13, SHAPE: 14, IMAGE: 15, CELL: 16, OPTION: 17,
+  TEXT: 11, FIGURE: 12, SHAPE: 14, IMAGE: 15, CELL: 16, OPTION: 17,   // (drawn text stays furniture: its figure draws it)
 } as const;
 export interface PageClaims {
   page: number;
@@ -106,7 +106,6 @@ export class Claims {
   why(kind: ItemKind, page: number, id: number): Why | 0;
   alsoDrawn: { kind: ItemKind; page: number; id: number; by: number }[];   // shared draws, not claims
   conflicts: { kind: ItemKind; page: number; id: number; owner: number; refused: number; why: Why }[];
-  unclaimed(kind: ItemKind, page: number, mask: Uint8Array): Int32Array;   // ids in the mask nobody owns
 }
 ```
 
@@ -171,7 +170,7 @@ export function claimRegion(r: RegionCtx): Obj[];                               
 | 6 | **Decorations**: underlines among *unclaimed* horizontal rules; rings | `UNDERLINE`, `RING` | `underline_rules` ×3, `_claims` |
 | 7 | **Answer space** (ruled courses): lines and boxes; working notes | `ANSWER`, `NOTE` | `answers.runs`, `_working_apart`, `_answer_spaces` |
 | 8 | **Text**: line records from *unclaimed* glyphs → sections, with tables' cells known (each line's right edge) | `TEXT` | `sections._line_records`, `_build`, `fit` |
-| 9 | **Figures**: unclaimed drawings, pictures, drawn-text glyphs, clustered; labels | `FIGURE`, `IMAGE`, `DRAWN_TEXT` | `figures.figures` |
+| 9 | **Figures**: unclaimed drawings, pictures, drawn-text glyphs (furniture's, drawn by the figure), clustered; labels | `FIGURE`, `IMAGE` | `figures.figures` |
 | 10 | **Objects**: cells take the objects inside them (after figures), then option letters, figure labels, option groups | `CELL`, `OPTION` at object level | `assemble._tables`, `options.options` |
 | 11 | **Rule shapes**: unclaimed scheme rules and shading become rect and rule shapes (the header's already are) | `SHAPE` | `assemble` 549-556 |
 

@@ -145,7 +145,7 @@ export function framePlanes(doc: OpenDoc, frame: FrameIR, claims: Claims, want: 
 
 - `SCALE` is 3 px/pt, the comparison's.
 - **Each region** of the frame is replayed into a draw device on a grey pixmap at its place in the frame:
-  - **text:** the frame's text glyphs (owners of kind TEXT, CELL, OPTION, DRAWN_TEXT, plus slots' glyphs), forwarded
+  - **text:** the frame's text glyphs (owners of kind TEXT, CELL, OPTION, RING, plus slots' glyphs), forwarded
     with black colour;
   - **lines:** its paths, pictures and shadings, and the rules of the question's tables, frames and shapes running
     2 pt or more down through the region whatever piece holds them (a scheme's column rules pass through every row,
@@ -603,5 +603,8 @@ comparison's settings (`PAGES`, `SCALE`, `AREA`) live in `compare/frame.ts` and 
     kerning to the second letter);
   - weight counted in pixels moved a stroke by a pixel's width; summed darkness does not;
   - a crop's foot cut a "J"'s descender a pixel apart on the two sides ("JustDine"), and the print's lines masked
-    from both sides at the print's place left slivers of a bullet at an arrow's end (AH CS 2024 Q7).
+    from both sides at the print's place left slivers of a bullet at an arrow's end (AH CS 2024 Q7);
+  - a neighbour's box left of a letter's crop wiped out the letter's own box: the rectangle mask filled a plane's
+    rows, and row 0's negative end counted from the array's end (found in the stage 2 review, 2026-10-23: 6 Word
+    scheme words after a bullet, "•WHERE", "•Crop", failed for it; `look/ink.ts` `rectMask` builds it directly).
   The rest are the converter's (`stage2-structure.md`, Found while building, 2026-10-23).

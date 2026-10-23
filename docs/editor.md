@@ -269,9 +269,9 @@ InDesign's, minimally: no tracking, kerning or word-spacing control.
 - **Kerning** (`kern: 0`, a paragraph printed unkerned) has no control. It is the paragraph's, so it is kept
   through edits as it is: typed text takes the setting of the caret's paragraph, pasted text the setting of the
   paragraph it lands in, a paragraph split keeps it in both halves and two joined keep the first's; `rebreak.js`
-  measures the paragraph with it (`txParaStyle`). Still to build: the editing view (`.ed-ce`, `font-kerning: normal`
-  in `editor.css`) sets `font-kerning: none` on such a paragraph; it now draws it kerned, its lines a hair wider than
-  the page's.
+  measures the paragraph with it (`layout.js` `paraStyle`). Still to build: the editing view (`.ed-ce`,
+  `font-kerning: normal` in `editor.css`) sets `font-kerning: none` on such a paragraph; it now draws it kerned, its
+  lines a hair wider than the page's.
 
 ## Tests
 

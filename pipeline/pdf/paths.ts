@@ -7,6 +7,7 @@
 //   pathItems(page, op) -> { items, rect }: PyMuPDF's items for a path op
 //   pageDrawings(raw, p) -> { drawings, paintOuts }
 //   pagePictures(raw, p) -> Pictures
+//   lineCap(ds, d, width), asLine(ds, d): a rule drawn as a line shape (its width, colour, dash and ends)
 
 import { settleBlack, WHITE } from "./colour.ts";
 import { Cmd, Op, Picture, Within, transformPoint, type RawDoc, type RawPage } from "./trace.ts";
@@ -53,6 +54,13 @@ export const CAP_MIN = 1;           // pt: a line this thick is exported with it
 export function lineCap(ds: Drawings, d: number, width: number): "butt" | "round" | undefined {
   if (width < CAP_MIN || ds.cap[d] === Cap.SQUARE) return undefined;
   return ds.cap[d] === Cap.ROUND ? "round" : "butt";
+}
+/** a rule (H or V) as a line shape: its width (its stroke's, else its thickness; 0.25 pt at least), its colour (its
+ *  stroke's, else its fill's: N5 CS 2021's grey title bands), its dash and its ends */
+export function asLine(ds: Drawings, d: number): { width: number; colour: number; dash: boolean; cap?: "butt" | "round" } {
+  const b = ds.box, across = ds.kind[d] === DrawKind.H ? b[4 * d + 3]! - b[4 * d + 1]! : b[4 * d + 2]! - b[4 * d]!;
+  const width = ds.stroke[d]! >= 0 && ds.width[d]! > 0 ? ds.width[d]! : across, cap = lineCap(ds, d, width);
+  return { width: Math.max(width, 0.25), colour: ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!, dash: ds.dash[d] === 1, ...(cap ? { cap } : {}) };
 }
 export interface PaintOuts {
   n: number; box: Float64Array; seq: Int32Array; op: Int32Array;

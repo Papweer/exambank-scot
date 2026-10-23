@@ -16,7 +16,7 @@ import { crop, type Plane } from "../look/ink.ts";
 import { MUPDF_VERSION } from "../pdf/mupdf.ts";
 import { FOOT, SCALE } from "../render/layers.ts";
 import type { QuestionContext } from "../run/context.ts";
-import type { DrawMeta } from "./browser.ts";
+import { fontStamps, type DrawMeta } from "./browser.ts";
 import { checkFrame, schemeFills, type FrameInput, type FrameReport, type WorkObject } from "./frame.ts";
 import { printedPlanes, type ExportFrame } from "./original.ts";
 import type { RegionPlanes } from "../render/layers.ts";
@@ -27,8 +27,7 @@ import { SOURCES_FILE } from "./words.ts";
 export interface CompareReport { digest: string | null; checker: string; frames: Record<string, Omit<FrameReport, "objects">>; objects: { n: number; cleared: number } }
 
 export function checker(chromium: string): string {
-  const fonts = fs.readdirSync(path.join(ROOT, "site", "fonts")).filter((f) => /\.(woff2|json)$/.test(f)).sort().map((f) => fileStamp(path.join(ROOT, "site", "fonts", f)));
-  return stamp(moduleStamp(new URL("./report.ts", import.meta.url).href), fileStamp(path.join(ROOT, "tools", "devsite", "pieces.html")), ...fonts, fileStamp(SOURCES_FILE), MUPDF_VERSION, chromium).slice(0, 16);
+  return stamp(moduleStamp(new URL("./report.ts", import.meta.url).href), fileStamp(path.join(ROOT, "tools", "devsite", "pieces.html")), ...fontStamps(), fileStamp(SOURCES_FILE), MUPDF_VERSION, chromium).slice(0, 16);
 }
 
 type Json = Record<string, unknown>;

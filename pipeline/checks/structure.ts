@@ -11,20 +11,13 @@
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { assembleQuestion } from "../assemble/question.ts";
+import { walk } from "../../site/js/core/frame.js";
 
 export const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top (right: x)
 
 type Obj = { id: string; t: string; x: number; y: number; w?: number; rot?: number; k?: string; part?: string | null; far?: boolean; long?: boolean; role?: string;
-  cols?: number[]; cells?: { c: number; cs?: number; children: Obj[] }[]; children?: Obj[] };
+  cols?: number[]; cells?: { r: number; c: number; cs?: number; children: Obj[] }[]; children?: Obj[] };
 type Frame = { objects?: Obj[]; marks?: string | null; same?: string };
-
-function* all(objs: readonly Obj[]): Generator<Obj> {
-  for (const o of objs) {
-    yield o;
-    for (const c of o.cells ?? []) yield* all(c.children);
-    if (o.children) yield* all(o.children);
-  }
-}
 
 export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const spec = ctx.spec(), { question: q, work } = ctx.node("question", () => assembleQuestion(ctx)), failures: StageFailure[] = [];
@@ -33,7 +26,7 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
   let num = false, column = false, far = 0, long = 0;
   for (const side of ["paper", "ms"] as const) for (const [name, f] of Object.entries(sides[side])) {
     if (side === "ms" && f.marks) marksOf.ms.add(name);
-    for (const o of all(f.objects ?? [])) {           // (a merged part's `same` holds nothing)
+    for (const [o] of walk(f.objects ?? [])) {        // (a merged part's `same` holds nothing)
       if (o.t === "slot" && o.k === "num") num = true;
       if (o.t === "slot" && o.k === "marks") { marksOf[side].add(o.part ?? name); if (side === "ms") column = true; }
       if (side === "ms" && o.t === "text" && work.objects[o.id]?.mark) { marksOf.ms.add(name); column = true; }   // (its marks printed as text)

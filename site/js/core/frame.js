@@ -5,7 +5,7 @@
 //   frameHeight(frame, style)        how tall a piece (or a marking row's body) is drawn: its h, or its lowest object
 //   closeSpaces(piece)               the piece with the answer spaces inside it closed up (every page but the builder)
 import { getMetrics } from "./fontmetrics.js";
-import { place, lineSize } from "./layout.js";
+import { place, lineSize, sectionStyle } from "./layout.js";
 
 export function* walk(objects, ox = 0, oy = 0) {
   for (const o of objects || []) {
@@ -32,9 +32,7 @@ export function frameHeight(frame, style) {
     const top = oy + (o.y || 0);
     if (o.rot) return Math.max(y, top);
     if (o.t === "text") {
-      const st = { ...style };
-      for (const k of ["size", "lf", "ps"]) if (k in o) st[k] = o[k];
-      const last = place(o, style).at(-1);
+      const st = sectionStyle(o, style), last = place(o, style).at(-1);
       return last ? Math.max(y, top + last.baseline + d * lineSize(last.runs.map(p => p.run), st)) : y;
     }
     if (o.t === "group") return Math.max(y, top + (o.h || 0), reach(o.children || [], top));

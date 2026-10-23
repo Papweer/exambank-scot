@@ -140,7 +140,8 @@ export interface FrameIR {
  "formulas": {"o20.3": {"src": "rules", "ph": {"…": "the printed formula: glyph ids, box, size"}}},
  "reset": {"paper": {"rebroken": ["o14"], "shrunk": [], "track": ["o9"], "scaled": [{"group": "o30", "scale": 0.94}], "overflow": [], "overlaps": []}},
  "spaces": {"a": {"space": 180.0, "style": {"k": "lines", "first": 27.35, "pitch": 27.35, "x0": 0, "x1": 482}}},
- "claims": {"lost": [], "conflicts": []}}
+ "planes": {"paper/a": ["…each region's selections, for the comparison's printed planes"]},
+ "face": {"paper": {"house": true, "size": 11}}}
 ```
 
 **The digest** is the sha256 of the export JSON's bytes and the figure files' hashes. It is computed once, in the
@@ -311,7 +312,8 @@ export function schemeGrid(doc: DocModel, page: number): SchemeGrid;   // memois
       - a scheme cell's text may widen its column into a neighbouring column's spare width (the narrowest gap its
         texts leave), moving the column rule (the table's `cols` change; the rule stays drawn where the cells meet).
    4. **One size for the whole figure or table.** Its texts that still overflow give one common scale,
-      `min(room / width)` over them, applied to all its texts, so sizes never mix inside a figure or table.
+      `min(room / width)` over them, applied to all its texts, so sizes never mix inside a figure or table. A text
+      step 2 tracked drops that tracking where the size alone fits it (never the tracking it printed with).
       - The scale stops at `GROUP_MIN` (0.85). Text set smaller than that looks wrong (the user, plan 14.1: today's
         0.6-0.8 cases), so a figure or table that would need less keeps 0.85 and its overflowing texts are flagged
         (7).

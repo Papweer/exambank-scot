@@ -18,6 +18,5 @@ test("claims: furniture copied in, a second owner refused and recorded, a glyph'
   assert.equal(c.claim(ItemKind.GLYPH, 0, 1, 9, Why.TEXT), false);
   assert.equal(c.claim(ItemKind.GLYPH, 0, 1, 7, Why.TEXT), false);   // (its own again: no conflict)
   assert.deepEqual(c.conflicts, [{ kind: ItemKind.GLYPH, page: 0, id: 1, owner: 7, refused: 9, why: Why.TEXT }]);
-  assert.deepEqual([...c.unclaimed(ItemKind.DRAWING, 0, Uint8Array.from([1, 1, 1]))], [0]);
   assert.equal(c.owner(ItemKind.DRAWING, 0, 0), NOBODY);
 });

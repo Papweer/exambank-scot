@@ -15,10 +15,9 @@ import { Furn } from "../measures/furniture.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Side } from "../structure/region.ts";
 import type { RegionIR } from "../assemble/ir.ts";
+import { EDGE } from "../structure/regions.ts";
 import { cmykHook } from "./cmyk.ts";
-import { figureFile, selectionOf } from "./svg.ts";
-
-const EDGE = 1.5;                   // pt: an item this far outside its region is still the region's (membership's)
+import { figureFile, paintsIn, selectionOf } from "./svg.ts";
 
 export interface RegionInk { box: Box; glyphs: number[]; drawings: number[]; pictures: number[]; paints: number[] }
 
@@ -29,16 +28,13 @@ export function regionInk(ctx: QuestionContext, s: Side, piece: number, region: 
   const box = [Infinity, Infinity, -Infinity, -Infinity], out: RegionInk = { box: box as unknown as Box, glyphs: [], drawings: [], pictures: [], paints: [] };
   const grow = (b: ArrayLike<number>, i: number) => { box[0] = Math.min(box[0]!, b[4 * i]!); box[1] = Math.min(box[1]!, b[4 * i + 1]!); box[2] = Math.max(box[2]!, b[4 * i + 2]!); box[3] = Math.max(box[3]!, b[4 * i + 3]!); };
   const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return r[0] - EDGE <= cx && cx <= r[2] + EDGE && r[1] - EDGE <= cy && cy <= r[3] + EDGE; };
-  const g = pg.glyphs, ds = pg.drawings, ps = pg.pictures, po = pg.paintOuts;
+  const g = pg.glyphs, ds = pg.drawings, ps = pg.pictures;
   const kept = (why: number | undefined) => head || !why;   // (the header band's titles and rules are furniture: what it holds)
   for (let k = 0; k < g.n; k++) if (m.glyph[k] === piece && !isSpace(g.c[k]!) && !slotted.has(k) && kept(fu?.glyph[k] ?? Furn.NONE) && inside(g.box, k)) { out.glyphs.push(k); grow(g.ink, k); }
   for (let d = 0; d < ds.n; d++) if (m.drawing[d] === piece && kept(fu?.drawing[d]) && inside(ds.box, d)) { out.drawings.push(d); grow(ds.box, d); }
   for (let p = 0; p < ps.n; p++) if (m.picture[p] === piece && inside(ps.box, p)) { out.pictures.push(p); grow(ps.box, p); }
   if (!(box[2]! > box[0]!)) return null;
-  for (let i = 0; i < po.n; i++) {                    // (white painted over the ink: drawn with it)
-    const cx = (po.box[4 * i]! + po.box[4 * i + 2]!) / 2, cy = (po.box[4 * i + 1]! + po.box[4 * i + 3]!) / 2;
-    if (box[0]! <= cx && cx <= box[2]! && box[1]! <= cy && cy <= box[3]!) out.paints.push(i);
-  }
+  out.paints.push(...paintsIn(pg, out.box));         // (white painted over the ink: drawn with it)
   return out;
 }
 

@@ -1,7 +1,8 @@
 // The reports database (run-and-tools 4.7): courses/<course>/pipeline/reports.sqlite, written by the main thread as
 // results arrive. A report is a question's stage: ok, its failures (each with a cause code) and the numbers its check
 // measured; a question's own time per node and each document's loading time feed the scheduler's costs and the slow
-// lists; the review list's entry per question (run/review.ts). The comparison's reports come with 7.x.
+// lists; the review list's entry per question (run/review.ts); each question's comparison report, with the export
+// digest and the checker it was made with.
 //   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times, digest); todo(run, qid, entry); docs(run, docTimes);
 //   compare(run, qid, report, digest, checker); end(run, code, done); todos() -> each question's entry; digests() -> the
 //   exports' digests and the comparisons'
@@ -12,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import type { Report } from "./stages.ts";
+import { r2 } from "../core/geom.ts";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS run(id INTEGER PRIMARY KEY, started TEXT, ended TEXT, args TEXT, code TEXT, done INTEGER, total INTEGER);
@@ -55,7 +57,7 @@ export class Reports {
       for (const r of reports) this.put.report.run(qid, r.stage, r.ok ? 1 : 0, JSON.stringify(r.failures), JSON.stringify(r.counts), digest, run);
       if (times.length) {
         this.put.clear.run(qid);
-        for (const [node, ms] of times) this.put.time.run(qid, node, Math.round(ms * 100) / 100, run);
+        for (const [node, ms] of times) this.put.time.run(qid, node, r2(ms), run);
       }
       this.db.exec("COMMIT");
     } catch (e) {
@@ -88,7 +90,7 @@ export class Reports {
   }
 
   docs(run: number, docTimes: readonly (readonly [string, number])[]): void {
-    for (const [source, ms] of docTimes) this.put.doc.run(source, "load", Math.round(ms * 100) / 100, run);
+    for (const [source, ms] of docTimes) this.put.doc.run(source, "load", r2(ms), run);
   }
 
   end(run: number, code: number, done: number): void {

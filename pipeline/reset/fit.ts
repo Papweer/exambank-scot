@@ -14,17 +14,19 @@
 // afterwards holds its lines and never crosses its narrowest room (it is where the editor re-wraps it).
 
 import { layout } from "../core/site.ts";
-import { txAtoms, txBareBreaks, txLineRanges, txParaStyle, txRebreak, txRuns } from "../../site/js/core/rebreak.js";
+import { txAtoms, txBareBreaks, txLineRanges, txRebreak, txRuns } from "../../site/js/core/rebreak.js";
 import type { TextIR } from "../assemble/ir.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
+import { r2 } from "../core/geom.ts";
 
 export const TRACK_MAX = 0.05, GROUP_MIN = 0.85, LABEL_WORDS = 3;
 export const TOL = 0.25;            // pt a line may run past its limit (rounding, the widths' last digit)
-const r2 = (v: number) => Math.round(v * 100) / 100, r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
 export type Step = "fits" | "track" | "group" | "rebroken" | "shrunk" | "overflow";
-export interface Fitting { t: TextIR; limits: number[]; code: boolean; inGroup: boolean }
+export interface Fitting { t: TextIR; limits: number[]; code: boolean; inGroup: boolean; tracked?: number }   // (tracked: the
+                                    // tracking the fit gave it, em, undone where its group's size alone fits it)
 
 /** the style a text is set in: the document's with its own size, leading and paragraph step */
 export const ownStyle = (t: Pick<TextIR, "size" | "lf" | "ps">, style: Style): Style =>
@@ -91,7 +93,7 @@ function rebreak(t: TextIR, style: Style, W: number): boolean {
     const ranges = txLineRanges(atoms, soft), widths = layout.linesOf(p as never).map((ln, n) => (n > 0 ? hang : 0) + layout.lineWidth(ln, hang, st as never));
     const first = widths.findIndex((w) => w > W + TOL);
     if (first < 0 || !ranges[first]) continue;
-    const next = txRebreak(atoms, soft, ranges[first]!.s, W - 1, hang, txParaStyle(p as never, st as never));   // (rebreak.js lets a line run 1 pt on)
+    const next = txRebreak(atoms, soft, ranges[first]!.s, W - 1, hang, layout.paraStyle(st as never, p));   // (rebreak.js lets a line run 1 pt on)
     p.runs = txRuns(atoms, next, bare) as Run[];
     changed = true;
   }
@@ -121,7 +123,7 @@ export function fitText(f: Fitting, style: Style): Step {
   if (!fits(t, style, limits)) {
     const v = spacingFor(t, style, limits);
     if (v !== null) letterSpace(t, v);
-    if (v !== null && fits(t, style, limits)) step = "track";
+    if (v !== null && fits(t, style, limits)) { step = "track"; f.tracked = v; }
     else {
       if (v !== null) letterSpace(t, -v);
       if (f.code) step = "overflow";
@@ -143,8 +145,8 @@ export function fitText(f: Fitting, style: Style): Step {
 }
 
 /** a figure's or table's one size: texts still over decide it (the least that fits them, those GROUP_MIN can fit),
- *  every text of it takes it; a text that fitted with tracking drops it where the size alone fits it -> the scale
- *  and the texts still over */
+ *  every text of it takes it; a text the fit tracked drops that tracking where the size alone fits it (never its
+ *  printed tracking) -> the scale and the texts still over */
 export function fitGroup(texts: readonly Fitting[], pending: readonly Fitting[], style: Style): { scale: number; over: Fitting[] } {
   const fitting = pending.filter((f) => fitScale(f.t, style, f.limits) >= GROUP_MIN);   // (one no scale fits does not size the rest)
   if (!fitting.length) return { scale: 1, over: [...pending] };
@@ -153,10 +155,9 @@ export function fitGroup(texts: readonly Fitting[], pending: readonly Fitting[],
   for (const f of texts) {
     if (f.code) continue;
     scaleText(f.t, style, scale);
-    const track = f.t.paras.flatMap((p) => p.runs).find((r) => r.track)?.track;
-    if (track !== undefined && track < 0) {
-      letterSpace(f.t, track / 1000);
-      if (!fits(f.t, style, f.limits)) letterSpace(f.t, -track / 1000);
+    if (f.tracked) {
+      letterSpace(f.t, -f.tracked);
+      if (fits(f.t, style, f.limits)) f.tracked = undefined; else letterSpace(f.t, f.tracked);
     }
   }
   const out = pending.filter((f) => !fits(f.t, style, f.limits));

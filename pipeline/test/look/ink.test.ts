@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { at, blobs, count, crop, dilate, mask, place, shift, type Mask, type Plane } from "../../look/ink.ts";
+import { at, blobs, count, crop, dilate, mask, place, shift, type Mask, type Plane, rectMask } from "../../look/ink.ts";
 
 /** a plane from rows of "#" (ink) and "." */
 const plane = (rows: string[]): Plane => {
@@ -88,4 +88,10 @@ test("blobs: 8-connected pieces, joined where their labels meet, small ones drop
     { area: 2, box: [0, 4, 2, 5] },
   ]);
   assert.deepEqual(blobs(m, 3).map((b) => b.area), [7, 5]);
+});
+
+test("ink: a rectangle mask is the rectangle cut to the mask, nothing for one beside it (left of row 0 too)", () => {
+  assert.equal(count(rectMask(20, 10, 2.5, 1, 3, 2)), 4 * 2);    // (partial pixels in: x 2-5, y 1-2)
+  assert.equal(count(rectMask(20, 10, -8, 0.5, 3, 4)), 0);       // (left of the mask: once a fill's negative end filled it all)
+  assert.equal(count(rectMask(20, 10, -2, -2, 4, 4)), 2 * 2);    // (its corner in it)
 });

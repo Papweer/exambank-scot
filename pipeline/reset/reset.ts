@@ -23,16 +23,16 @@ import type { QuestionContext } from "../run/context.ts";
 import { styleOf } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
-import type { FrameIR, ObjIR, TextIR } from "../assemble/ir.ts";
+import { objectsOf, placed, type FrameIR, type ObjIR, type TextIR } from "../assemble/ir.ts";
 import { textHeight } from "../assemble/frame.ts";
 import { fitGroup, fitText, over, ownStyle, type Fitting } from "./fit.ts";
 import { trace, TRACING } from "../core/trace.ts";
-import { limit, objectsOf, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
-import { overlaps, placed, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
+import { limit, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
+import { overlaps, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
+import { r2 } from "../core/geom.ts";
 
 export const HOUSE_SIZE = 11;
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
-const r2 = (v: number) => Math.round(v * 100) / 100;
 
 export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: Finding[] }
 
@@ -131,8 +131,8 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       const f: Fitting = { t, limits, code: isCode(t), inGroup: !!holder && holder.t !== "text" };
       fitting.set(t, f);
       if (holder) (groups.get(holder) ?? groups.set(holder, []).get(holder)!).push(f);
-      const before = TRACING ? over(t, style, limits) : 0, step = fitText(f, style);   // (how far over its room it was)
-      if (TRACING && step !== "fits") trace(`reset.${step}`, subjectOf(frame, t), { over: Math.round(before * 100) / 100 });
+      const wasOver = TRACING ? over(t, style, limits) : 0, step = fitText(f, style);   // (how far over its room it was)
+      if (TRACING && step !== "fits") trace(`reset.${step}`, subjectOf(frame, t), { over: r2(wasOver) });
       if (step === "group") (pending.get(holder!) ?? pending.set(holder!, []).get(holder!)!).push(f);
       else if (step !== "fits") report[step].push(t);
     }

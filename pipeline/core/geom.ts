@@ -4,10 +4,9 @@
 //   intersect(a, b): the common box; empty when x0 > x1 or y0 > y1; union(a, b); area(b); isEmpty(b)
 //   meets(a, b, pad): the boxes overlap or touch (b grown by pad); overlapArea(a, b)
 //   centre(b); pointIn(x, y, rect, pad); centreIn(b, rect, pad): geometry.py's tests, edges in
-//   r2(v): rounded to 0.01 as page.py rounds (Python's round)
+//   boxOf(boxes, ids): the box round the items' boxes (4n coordinates: a page model's glyphs, drawings, pictures)
+//   r2(v): rounded to 0.01 (JavaScript's rounding: stage 2 on; stage 1's readers round as Python does, core/py.ts)
 //   NO_CLIP: the window of a page with no clip in force
-
-import { pyRound } from "./py.ts";
 
 export type Box = readonly [number, number, number, number];
 export type Matrix = readonly [number, number, number, number, number, number];
@@ -36,4 +35,12 @@ export const overlapArea = (a: Box, b: Box): number => area(intersect(a, b));
 export const centre = (b: Box): [number, number] => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
 export const pointIn = (x: number, y: number, r: Box, pad = 0): boolean => r[0] - pad <= x && x <= r[2] + pad && r[1] - pad <= y && y <= r[3] + pad;
 export const centreIn = (b: Box, r: Box, pad = 0): boolean => pointIn((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, r, pad);
-export const r2 = (v: number): number => pyRound(v, 2);
+export const r2 = (v: number): number => Math.round(v * 100) / 100;
+
+export function boxOf(boxes: ArrayLike<number>, ids: Iterable<number>): Box {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const k of ids) {
+    x0 = Math.min(x0, boxes[4 * k]!); y0 = Math.min(y0, boxes[4 * k + 1]!); x1 = Math.max(x1, boxes[4 * k + 2]!); y1 = Math.max(y1, boxes[4 * k + 3]!);
+  }
+  return [x0, y0, x1, y1];
+}

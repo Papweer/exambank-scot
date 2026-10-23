@@ -12,11 +12,11 @@
 // anew without a text moving, and are not paired.
 
 import { isSelector } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
+import { intersect, union, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
-import type { FrameIR, ObjIR, TextIR } from "../assemble/ir.ts";
+import { placed, type FrameIR, type ObjIR, type TextIR } from "../assemble/ir.ts";
 import type { Style } from "../structure/sections.ts";
-import type { Ink } from "./rooms.ts";
+import { segBox, type Ink } from "./rooms.ts";
 
 export const WORD_HIT = 1.0;        // pt: deeper than as printed by this much is an overlap (glyph boxes touch where ink does not)
 const UP = 0.7, DOWN = 0.2;         // em: a word's box about its baseline
@@ -53,7 +53,6 @@ function through(s: Seg, b: Box): number {
   }
   return best;
 }
-const segBox = (s: Seg): Box => [Math.min(s[0], s[2]), Math.min(s[1], s[3]), Math.max(s[0], s[2]), Math.max(s[1], s[3])];
 const moved = (b: Box, dx: number, dy: number): Box => [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy];
 
 export function name(o: ObjIR, word?: string): string {
@@ -64,20 +63,6 @@ export function name(o: ObjIR, word?: string): string {
   }
   if (o.t === "slot") return { marks: "a mark", num: "the question number", label: "a part label" }[o.k];
   return o.t === "group" ? "a figure" : `a ${o.t}`;
-}
-
-/** every object with its place in the frame now: [object, x, y] */
-export function* placed(objs: readonly ObjIR[], ox = 0, oy = 0): Generator<[ObjIR, number, number]> {
-  for (const o of objs) {
-    yield [o, ox + o.x, oy + o.y];
-    if (o.t === "table") {
-      const xs = [ox + o.x], ys = [oy + o.y];
-      for (const w of o.cols) xs.push(xs[xs.length - 1]! + w);
-      for (const h of o.rows) ys.push(ys[ys.length - 1]! + h);
-      for (const c of o.cells) yield* placed(c.children, xs[c.c]!, ys[c.r]!);
-    }
-    if (o.t === "group") yield* placed(o.children, ox + o.x, oy + o.y);
-  }
 }
 
 export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: number; rows?: number[] }>, letters: Map<TextIR, number[] | null>,
@@ -102,7 +87,7 @@ export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: numb
             const k = ls?.[n++];
             if (k === undefined) continue;
             const b = toFrame(o.printed.region, glyph(o.printed.page, k).box);
-            then = then ? [Math.min(then[0], b[0]), Math.min(then[1], b[1]), Math.max(then[2], b[2]), Math.max(then[3], b[3])] : b;
+            then = then ? union(then, b) : b;
           }
           items.push({ o, then: ls ? then : moved(now, -dx, -dy), now, word: w.text, text: true });   // (unpaired: as if it printed as drawn)
         }
@@ -113,20 +98,13 @@ export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: numb
         items.push({ o, then, now: moved(then, dx, dy), text: false });
         break;
       }
-      case "group": {
+      case "group": case "table": {                   // (a figure's strokes and pictures, a table's rules: as drawn, moved with it)
         const { segs, boxes } = ink(o.id);
         for (const s of segs) {
-          const a = toFrame(o.printed.region, [s[0]!, s[1]!, s[2]!, s[3]!]), b = moved(a, dx, dy);
+          const a = toFrame(o.printed.region, s), b = moved(a, dx, dy);
           items.push({ o, then: segBox(a), now: segBox(b), seg: [a, b], text: false });
         }
         for (const p of boxes) { const then = toFrame(o.printed.region, p); items.push({ o, then, now: moved(then, dx, dy), text: false }); }
-        break;
-      }
-      case "table": {                                 // (its rules as drawn, moved with it)
-        for (const s of ink(o.id).segs) {
-          const a = toFrame(o.printed.region, [s[0]!, s[1]!, s[2]!, s[3]!]), b = moved(a, dx, dy);
-          items.push({ o, then: segBox(a), now: segBox(b), seg: [a, b], text: false });
-        }
         break;
       }
       case "shape": {
@@ -155,10 +133,9 @@ export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: numb
       if (b.now[0] >= a.now[2]) break;
       if (a.o === b.o || (!a.text && !b.text)) continue;
       if (reach(a, b, 1) <= reach(a, b, 0) + WORD_HIT) continue;
-      const at: Box = a.word && b.word ? [Math.min(a.now[0], b.now[0]), Math.min(a.now[1], b.now[1]), Math.max(a.now[2], b.now[2]), Math.max(a.now[3], b.now[3])]
-        : a.word ? a.now : b.word ? b.now : [Math.max(a.now[0], b.now[0]), Math.max(a.now[1], b.now[1]), Math.min(a.now[2], b.now[2]), Math.min(a.now[3], b.now[3])];
+      const at: Box = a.word && b.word ? union(a.now, b.now) : a.word ? a.now : b.word ? b.now : intersect(a.now, b.now);
       const k = key(a.o, b.o), had = hits.get(k);
-      if (had) had.at = [Math.min(had.at[0], at[0]), Math.min(had.at[1], at[1]), Math.max(had.at[2], at[2]), Math.max(had.at[3], at[3])];
+      if (had) had.at = union(had.at, at);
       else hits.set(k, { piece: frame.key, a: a.o, b: b.o, what: [name(a.o, a.word), name(b.o, b.word)], at });
     }
   }

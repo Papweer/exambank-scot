@@ -6,9 +6,10 @@
 // lines plane its paths, pictures and shadings (tables, rules, figures, answer lines), in colour (CMYK through
 // MuPDF's ICC profiles, as the figure files convert it) and then by LUMA's luminance, as the comparison's page turns
 // the site's colour to grey: a fill is as dark on both sides. Each region is drawn into its band of the frame, cut to
-// it (the last FOOT pt past the frame's foot: a rule printed across it), one pass over its page for both planes. Furniture and other questions' items are never drawn, so nothing is
-// painted white over content any more. The selections are made where the structure is at hand (the question writer)
-// and kept in the work file, so the comparison needs neither the structure nor the page model.
+// it (the last FOOT pt past the frame's foot: a rule printed across it), one pass over its page for both planes.
+// Furniture and other questions' items are never drawn, so nothing is painted white over content. The selections are
+// made where the structure is at hand (the question writer) and kept in the work file, so the comparison needs
+// neither the structure nor the page model.
 
 import * as mupdf from "mupdf";
 import type { FrameIR } from "../assemble/ir.ts";

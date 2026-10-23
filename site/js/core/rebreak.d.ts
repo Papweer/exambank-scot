@@ -9,4 +9,3 @@ export function txRuns(atoms: Atom[], soft: Set<number>, bare?: boolean): Run[];
 export function txLineRanges(atoms: Atom[], soft: Set<number>): { s: number; e: number; br: boolean }[];
 export function txRebreak(atoms: Atom[], soft: Set<number>, from: number, W: number, hang: number, st: Style): Set<number>;
 export function txReflow(o: Section, base: Style): void;
-export function txParaStyle(para: Para, st: Style): Style;

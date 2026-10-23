@@ -130,13 +130,18 @@ export class QuestionContext {
     return value;
   }
 
+  /** time a document took (ms, its own) charged to it, and the elapsed time taken out of the asking node's own */
+  private charge(source: SourceName, ms: number, elapsed = ms): void {
+    if (ms) this.docTimes.set(source, (this.docTimes.get(source) ?? 0) + ms);
+    if (this.open.length) this.open[this.open.length - 1]! += elapsed;
+  }
+
   doc(source: SourceName): DocModel {
     const key = `doc:${source}`;
     if (this.memo.has(key)) return this.memo.get(key) as DocModel;
     this.at?.(key);
     const t0 = performance.now(), { doc, ms } = this.env.doc(this.course, source);
-    if (ms) this.docTimes.set(source, ms);
-    if (this.open.length) this.open[this.open.length - 1]! += performance.now() - t0;   // (not the asking node's own time)
+    this.charge(source, ms, performance.now() - t0);
     this.memo.set(key, doc);
     return doc;
   }
@@ -145,10 +150,7 @@ export class QuestionContext {
    *  document, not to whichever question asked first */
   docWork<T>(source: SourceName, work: () => T): T {
     const t0 = performance.now(), value = work(), ms = performance.now() - t0;
-    if (ms > 0.05) {
-      this.docTimes.set(source, (this.docTimes.get(source) ?? 0) + ms);
-      if (this.open.length) this.open[this.open.length - 1]! += ms;
-    }
+    if (ms > 0.05) this.charge(source, ms);
     return value;
   }
 
@@ -182,8 +184,7 @@ export class QuestionContext {
     if (this.memo.has(key)) return this.memo.get(key) as DocMeasures;
     this.at?.(key);
     const t0 = performance.now(), { measures, ms } = this.env.measures(this.course, source);
-    if (ms) this.docTimes.set(source, (this.docTimes.get(source) ?? 0) + ms);
-    if (this.open.length) this.open[this.open.length - 1]! += performance.now() - t0;
+    this.charge(source, ms, performance.now() - t0);
     this.memo.set(key, measures);
     return measures;
   }
@@ -193,10 +194,7 @@ export class QuestionContext {
     const key = `ix:${source}`;
     if (this.memo.has(key)) return this.memo.get(key) as IxDoc;
     const measures = this.measures(source), t0 = performance.now(), ix = ixDoc(this.doc(source), measures), ms = performance.now() - t0;
-    if (ms > 0.05) {
-      this.docTimes.set(source, (this.docTimes.get(source) ?? 0) + ms);
-      if (this.open.length) this.open[this.open.length - 1]! += ms;
-    }
+    if (ms > 0.05) this.charge(source, ms);
     this.memo.set(key, ix);
     return ix;
   }

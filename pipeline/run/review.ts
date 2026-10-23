@@ -18,7 +18,9 @@
 import crypto from "node:crypto";
 import { canonical } from "../core/json.ts";
 import { layout, metrics } from "../core/site.ts";
+import { walk } from "../../site/js/core/frame.js";
 import type { Report, StageFailure } from "./stages.ts";
+import { r2 } from "../core/geom.ts";
 
 type Run = { s?: string; tex?: string; [k: string]: unknown };
 type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; role?: string; paras?: { runs: Run[]; align?: string }[];
@@ -76,33 +78,24 @@ class Places {
     let p = this.placed.get(name);
     if (p) return p;
     const reg = metrics("Regular"), a = reg.ascent / reg.upem, d = -reg.descent / reg.upem, lines: { id: string; chars: string; box: number[] }[] = [], boxes = new Map<string, number[]>();
-    const walk = (objs: readonly Obj[], ox: number, oy: number) => {
-      for (const o of objs) {
-        const x = ox + (o.x ?? 0), y = oy + (o.y ?? 0);
-        if (o.t === "text" && o.id) {
-          for (const ln of layout.place(o as never, this.style as never)) {
-            const sz = layout.lineSize(ln.runs.map((r) => r.run), this.style as never), base = y + ln.baseline;
-            const box = [x + ln.x, base - a * sz, x + ln.x + ln.width, base + d * sz];
-            lines.push({ id: o.id, chars: ln.runs.map((r) => (r.run as Run).s ?? "").join("").replace(/\s/g, ""), box });
-            const b = boxes.get(o.id);
-            boxes.set(o.id, b ? [Math.min(b[0]!, box[0]!), Math.min(b[1]!, box[1]!), Math.max(b[2]!, box[2]!), Math.max(b[3]!, box[3]!)] : box);
-          }
-        } else if (o.id && o.w !== undefined && o.h !== undefined) boxes.set(o.id, [x, y, x + o.w, y + o.h]);
-        if (o.t === "table") {
-          const xs = [x], ys = [y];
-          for (const w of o.cols ?? []) xs.push(xs[xs.length - 1]! + w);
-          for (const h of o.rows ?? []) ys.push(ys[ys.length - 1]! + h);
-          for (const c of o.cells ?? []) walk(c.children, xs[c.c]!, ys[c.r]!);
-        } else if (o.children) walk(o.children, x, y);
-      }
-    };
-    walk(this.frames[name]?.objects ?? [], 0, 0);
+    for (const [o, ox, oy] of walk(this.frames[name]?.objects ?? [])) {
+      const x = ox + (o.x ?? 0), y = oy + (o.y ?? 0);
+      if (o.t === "text" && o.id) {
+        for (const ln of layout.place(o as never, this.style as never)) {
+          const sz = layout.lineSize(ln.runs.map((r) => r.run), this.style as never), base = y + ln.baseline;
+          const box = [x + ln.x, base - a * sz, x + ln.x + ln.width, base + d * sz];
+          lines.push({ id: o.id, chars: ln.runs.map((r) => (r.run as Run).s ?? "").join("").replace(/\s/g, ""), box });
+          const b = boxes.get(o.id);
+          boxes.set(o.id, b ? [Math.min(b[0]!, box[0]!), Math.min(b[1]!, box[1]!), Math.max(b[2]!, box[2]!), Math.max(b[3]!, box[3]!)] : box);
+        }
+      } else if (o.id && o.w !== undefined && o.h !== undefined) boxes.set(o.id, [x, y, x + o.w, y + o.h]);
+    }
     p = { lines, boxes };
     this.placed.set(name, p);
     return p;
   }
 
-  private mark(piece: string, box: readonly number[], title: string): Mark[] { return [{ piece, box: box.map((v) => Math.round(v * 100) / 100), title }]; }
+  private mark(piece: string, box: readonly number[], title: string): Mark[] { return [{ piece, box: box.map(r2), title }]; }
 
   /** a line a check names by its text (the first not yet marked), else the text it falls in */
   line(name: string | undefined, text: string, title: string): Mark[] {
@@ -175,13 +168,10 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
         for (const [piece, b] of bad) marks.push(...at.box(piece, b.box, `look: ${b.why}`));
       }
     }
-    const figures = (pred: (o: Obj) => boolean) => Object.entries(frames).flatMap(([name, f]) => {
-      const out: [string, string][] = [], walk = (os: readonly Obj[]) => { for (const o of os) { if (o.t === "group" && o.role === "figure" && pred(o) && o.id) out.push([name, o.id]); for (const c of o.cells ?? []) walk(c.children); if (o.children) walk(o.children); } };
-      walk(f.objects ?? []);
-      return out;
-    });
-    const far = figures((o) => !!work.objects?.[o.id ?? ""]?.far), long = figures((o) => !!work.objects?.[o.id ?? ""]?.long);
-    const raised = Object.entries(frames).flatMap(([name, f]) => { const out: [string, string][] = [], walk = (os: readonly Obj[]) => { for (const o of os) { if (o.t === "text" && o.id && work.objects?.[o.id]?.raised) out.push([name, o.id]); for (const c of o.cells ?? []) walk(c.children); if (o.children) walk(o.children); } }; walk(f.objects ?? []); return out; });
+    const where = (pred: (o: Obj, w: NonNullable<typeof work.objects>[string] | undefined) => boolean): [string, string][] =>   // (each object
+      Object.entries(frames).flatMap(([name, f]) => [...walk(f.objects ?? [])].flatMap(([o]) => (o.id && pred(o, work.objects?.[o.id]) ? [[name, o.id] as [string, string]] : [])));   //  pred picks: its frame and id)
+    const figure = (o: Obj) => o.t === "group" && o.role === "figure";
+    const far = where((o, w) => figure(o) && !!w?.far), long = where((o, w) => figure(o) && !!w?.long), raised = where((o, w) => o.t === "text" && !!w?.raised);
     if (raised.length) { why.push(`printed: ${plural(raised.length, "text")} with a raised full stop for a decimal point, drawn as a middle dot`); for (const [n, id] of raised) marks.push(...at.object(n, id, "a decimal point printed as a raised full stop: drawn as the middle dot it stands for (does it fit?)")); }
     if (far.length) { why.push(`figures: ${far.length} with labels far off`); for (const [n, id] of far) marks.push(...at.object(n, id, "figure: labels far from where they were printed")); }
     if (long.length) { why.push(`figures: ${plural(long.length, "label")} of five words or more`); for (const [n, id] of long) marks.push(...at.object(n, id, "figure label of five words or more: a sentence the figure took?")); }

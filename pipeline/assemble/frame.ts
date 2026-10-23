@@ -1,16 +1,19 @@
 // Frames (stage2-assembly 5.1): a piece's structure objects placed in its frame, region by region.
 //   buildFrame(ctx, s, piece, style) -> FrameIR
 // The origin: on a paper, x = 0 is the question-number edge (the median left of the paper's question numbers on pages
-// of its parity; on a parity none starts on, the other's moved as the text column is), on a scheme the region's leftmost upright rule; y = 0 is where the first region's first object
-// prints (its top as the layout sets it). Regions stack in their printed order: a later one starts a paragraph step
-// below the frame so far (a scheme row run on over a page with its table's rule there joins with no gap). The frame
-// is as wide as its column (the paper's text edge, the scheme's rightmost rule) and what it holds; as tall as its
-// lowest object. A cell's objects are placed in their cell, a figure's labels in their figure.
+// of its parity; on a parity none starts on, the other's moved as the text column is), on a scheme the region's
+// leftmost upright rule; y = 0 is where the first region's first object prints (its top as the layout sets it).
+// Regions stack in their printed order: a later one starts a paragraph step below the frame so far (a scheme row run
+// on over a page with its table's rule there joins with no gap). The frame is as wide as its column (the paper's text
+// edge, the scheme's rightmost rule) and what it holds; as tall as its lowest object. A cell's objects are placed in
+// their cell, a figure's labels in their figure. A paper's answer spaces: each run of answer lines or box, and the
+// blank under a working note (answerSpaces); a run no space takes, something printed beside it, is drawn as its rules.
 
-import type { Box } from "../core/geom.ts";
+import { r2, type Box } from "../core/geom.ts";
 import { layout, metrics } from "../core/site.ts";
+import { median } from "../core/stats.ts";
 import { readIndex } from "../index/write.ts";
-import { DrawKind } from "../pdf/paths.ts";
+import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
@@ -20,16 +23,14 @@ import type { AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
 export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (answers.py's and assemble.py's: the papers' measures)
-const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** the paper's question-number edge per page parity: the median left of its questions' numbers */
 export function numberX(ctx: QuestionContext): Partial<Record<0 | 1, number>> {
   return ctx.node("numberX", () => {
     const file = readIndex(ctx.course, ctx.spec().paper)!, xs: [number[], number[]] = [[], []];
     for (const q of file.questions) xs[(q.page % 2) as 0 | 1].push(q.box[0]);
-    const med = (v: number[]) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return r2(s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2); };
     const out: Partial<Record<0 | 1, number>> = {};
-    for (const p of [0, 1] as const) if (xs[p].length) out[p] = med(xs[p]);
+    for (const p of [0, 1] as const) if (xs[p].length) out[p] = r2(median(xs[p]));
     return out;
   });
 }
@@ -90,7 +91,7 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
       const x = h ? x0 : (x0 + x1) / 2, y = h ? (y0 + y1) / 2 : y0, w = h ? x1 - x0 : 0, hh = h ? 0 : y1 - y0;
       return { o, x, y, w, h: hh, ir: { t: "shape", k: "line", id: o.id, printed, x, y, w, h: hh, stroke: r2(o.width), ...(o.colour > 0 ? { color: `#${o.colour.toString(16).padStart(6, "0")}` } : {}), ...(o.dash ? { dash: 1 } : {}), ...(o.cap ? { cap: o.cap } : {}) } };
     }
-    default: return null;                             // (answer spaces and working notes: spaces.ts)
+    default: return null;                             // (answer spaces and working notes: buildFrame's)
   }
 }
 
@@ -141,10 +142,10 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     const placed = mine.map((o) => place(ctx, s, o, style, byId, rno)).filter((x): x is Placed => !!x);
     let fx: number, right: number;
     if (s.side === "paper") {                         // (a parity no question starts on: the other's edge, moved as its
-      const p = (r.page % 2) as 0 | 1, q = (1 - p) as 0 | 1;   //  text column is, N5 GC 2023 Q1 (d) going on over the page)
-      const shift = s.right[p] !== undefined && s.right[q] !== undefined ? s.right[p]! - s.right[q]! : 0;
-      fx = numbers[p] ?? (numbers[q] !== undefined ? r2(numbers[q]! + shift) : rect[0]);
-      right = s.right[p] ?? rect[2];
+      const par = (r.page % 2) as 0 | 1, other = (1 - par) as 0 | 1;   //  text column is, N5 GC 2023 Q1 (d) going on over the page)
+      const shift = s.right[par] !== undefined && s.right[other] !== undefined ? s.right[par]! - s.right[other]! : 0;
+      fx = numbers[par] ?? (numbers[other] !== undefined ? r2(numbers[other]! + shift) : rect[0]);
+      right = s.right[par] ?? rect[2];
     } else {
       const vs: Box[] = [];
       for (let d = 0; d < ds.n; d++) {
@@ -172,9 +173,8 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
       for (const o of s.objects) if (o.kind === "space" && o.piece === piece && s.regionOf.get(o.id) === rno && !used.has(o.run)) {
         for (const d of o.items) {                    // (a run no space takes, something printed beside it: its rules drawn as
           if (ds.kind[d] === DrawKind.SHAPE) continue;   //  printed, AH GC 2026 Q3's answer cells beside their drawings)
-          const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!], h = ds.kind[d] === DrawKind.H;
-          const width = ds.stroke[d]! >= 0 && ds.width[d]! > 0 ? ds.width[d]! : h ? b[3] - b[1] : b[2] - b[0];
-          const q = place(ctx, s, { id: o.id, kind: "shape", piece, page: r.page, box: b, drawing: d, width: Math.max(width, 0.25), colour: ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!, dash: ds.dash[d] === 1 }, style, byId, rno);
+          const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
+          const q = place(ctx, s, { id: o.id, kind: "shape", piece, page: r.page, box: b, drawing: d, ...asLine(ds, d) }, style, byId, rno);
           if (q) placed.push(q);
         }
       }

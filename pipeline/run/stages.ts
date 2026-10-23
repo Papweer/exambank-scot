@@ -2,11 +2,11 @@
 // list picks what runs and the context makes what they need once. A stage's error becomes its failure, naming the
 // node it came from; the others still run.
 //   STAGES: name -> stage; STAGE_ORDER: the order they run in; runStages(ctx, names) -> Report[]
-// The stages so far: "spec" (the question's index entry read and every region on a page of its document); "claims"
-// (each side's structure: counts of its members, furniture, what lies outside, slots, conflicts and items of a piece
-// no step claimed, lost: the coverage check's, stage2-output.md); "export" (the question and its work file,
-// assemble/question.ts, written under the course's pipeline/export/); the checks "coverage", "layout", "structure" and
-// "reset" (pipeline/checks/, stage2-output.md 5.2-5.3).
+// The stages: "spec" (the question's index entry read and every region on a page of its document); "claims" (each
+// side's structure: counts of its members, furniture, what lies outside, slots, conflicts and items of a piece no
+// step claimed, lost: the coverage check's, stage2-output.md); "export" (the question and its work file,
+// assemble/question.ts, written under the course's pipeline/export/; a correction matching nothing fails it); the
+// checks "coverage", "layout", "spacing", "structure" and "reset" (pipeline/checks/, stage2-output.md 5.2-5.3).
 
 import crypto from "node:crypto";
 import { Code, PipelineError } from "../core/errors.ts";

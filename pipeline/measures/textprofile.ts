@@ -16,7 +16,7 @@
 //            unkerned unless told to)
 
 import { isAlpha, isSpace } from "../core/chars.ts";
-import { metrics } from "../core/site.ts";
+import { face, metrics } from "../core/site.ts";
 import { pyRound } from "../core/py.ts";
 import { median, mode, quantile } from "../core/stats.ts";
 import type { DocModel } from "../pdf/page.ts";
@@ -46,8 +46,8 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
   const sup: [number, number][] = [], sub: [number, number][] = [], ends: [number[], number[]] = [[], []];
   const names = [...new Set(doc.fonts.map((f) => f.name))], nameOf = Int32Array.from(doc.fonts, (f) => names.indexOf(f.name));
   const pairGaps = names.map(() => new Map<string, number[]>());   // per font name: pair -> gaps (em)
-  const kerning = { plain: 0, kerned: 0 }, styleOf = (f: DocModel["fonts"][number]) => (f.bold ? (f.italic ? "BoldItalic" : "Bold") : f.italic ? "Italic" : "Regular");
-  const faces = doc.fonts.map((f) => (/trebuchet/i.test(f.name) ? metrics(styleOf(f)) : null));   // (sqa-font's, for Trebuchet text)
+  const kerning = { plain: 0, kerned: 0 };
+  const faces = doc.fonts.map((f) => (/trebuchet/i.test(f.name) ? metrics(face({ b: f.bold, i: f.italic })) : null));   // (sqa-font's, for Trebuchet text)
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, ln = pg.lines(), name = (k: number) => nameOf[g.font[k]!]!;
     const ch = (k: number) => ln.c.get(k) ?? g.c[k]!;

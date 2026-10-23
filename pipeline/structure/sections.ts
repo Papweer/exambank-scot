@@ -8,16 +8,18 @@
 // A line of a label and its text ("•", "I", "1." then a tab's jump) is one record, its next lines hanging at the
 // text. Each line's right edge is known before building: a line in a table's cell has the cell's inner edge (its
 // inset from the cell's left kept on the right; a section's lines share its first's); the rest the column's measured
-// edge (the text profile's `right`, on a scheme too), none where unmeasured (every break hard). Building is sections.py's, unchanged in rule: lines by
-// (baseline, left), each continuing the latest section whose model carries on to it (a line step within STEP_TOL of
-// the layout's predicted step, or that and the section's paragraph step), starting at its left (or its hang), nothing
-// printed between; a break is soft where the next word would not have fitted before the edge, else hard; a paragraph
-// with every line but its last at the edge and its spaces stretched or squeezed is justified (j; ja with its last line
-// fitted too). In a multiple-choice piece an option's letter alone joins no other line, nor any line it.
+// edge (the text profile's `right`, on a scheme too), none where unmeasured (every break hard). Building is
+// sections.py's, unchanged in rule: lines by (baseline, left), each continuing the latest section whose model carries
+// on to it (a line step within STEP_TOL of the layout's predicted step, or that and the section's paragraph step),
+// starting at its left (or its hang), nothing printed between; a break is soft where the next word would not have
+// fitted before the edge, else hard; a paragraph with every line but its last at the edge and its spaces stretched or
+// squeezed is justified (j; ja with its last line fitted too). In a multiple-choice piece an option's letter alone
+// joins no other line, nor any line it. Each paragraph then gets its tracking and its kerning (runs.ts).
 
 import { isSpace } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
+import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
+import { median } from "../core/stats.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { chunks, LABEL, Rules, spaceGaps, TAB, type Crossings } from "../text/chunks.ts";
 import { regionText } from "../text/rows.ts";
@@ -37,7 +39,6 @@ export interface Rec {
 export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja"; kern?: 0; _mixed?: Kerning }   // (kern 0: printed
                                     // unkerned; _mixed: an InDesign paragraph printed partly kerned, kept kerned, the spacing
                                     // check's flag)
-const r2 = (v: number) => Math.round(v * 100) / 100;
 export const WORKING = /(?:^|\.\s+)space for working\.?\s*$/i;  // a note the space under it is answer space
 export const WORKING_ALONE = /^\s*space for working\.?\s*$/i;     // (that note a text of its own)
 export interface Section {
@@ -57,8 +58,6 @@ export interface TextCtx {
   drawings: readonly Box[];         // the region's drawings (nothing printed between two lines)
   dirs: readonly number[];          // DocModel.dirs: each direction's cos and sin
 }
-
-const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
 
 export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[] {
   const g = pg.glyphs, ln = pg.lines(), ch = (k: number) => ln.c.get(k) ?? g.c[k]!, sp = (k: number) => isSpace(ch(k));
@@ -161,7 +160,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     if (item || kind === "para") { const ps = kind === "line" ? 0 : style.ps; if ((sec._ps ?? ps) !== ps) return null; }
     return kind;
   };
-  const para = (rec: Rec): Para => ({ runs: [...rec.runs], ...(rec.hang ? { hang: Math.round(rec.hang * 100) / 100 } : {}) });
+  const para = (rec: Rec): Para => ({ runs: [...rec.runs], ...(rec.hang ? { hang: r2(rec.hang) } : {}) });
   const secs: Sec[] = [];
   for (const rec of [...recs].sort((a, b) => a.base - b.base || a.x0 - b.x0)) {
     let joined = false;
@@ -220,12 +219,12 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
         if (out.paras.length === 1) out.w = r2(pe[0]! - x0);   //  in a text of others, where it ends at its edge: N5 CS 2019 Q19)
       }
     }
-    for (const p of out.paras) {
-      const lines = layout.linesOf(p as never) as Run[][];
-      track(lines, p.align);                          // (a paragraph's tracking: set for it, by hand; first without the
+    for (const p of out.paras) {                      // (a paragraph's tracking, set for it by hand: first without the pairs
+      const lines = layout.linesOf(p as never) as Run[][];   //  its kerning tells, then with them as kerned or not; its kerning
+      track(lines, p.align);                                  //  InDesign's per paragraph, Word's per document)
       const own = ctx.run.docKern === null ? kerning(pg, lines, ctx.run.fonts) : null, verdict = ctx.run.docKern ?? paraKern(own!);
-      if (verdict === "unkerned") p.kern = 0;         //  pairs its kerning tells: InDesign's per paragraph, Word's per
-      else if (verdict === "mixed" && own) p._mixed = own;   //  document, then with them as kerned or not)
+      if (verdict === "unkerned") p.kern = 0;
+      else if (verdict === "mixed" && own) p._mixed = own;
       track(lines, p.align, p.kern === 0 ? "plain" : "kerned");
       if (!p.align) for (const ln of lines) asPrinted(pg, ln, ctx.run);   // (its spaces as printed: it is not justified)
     }

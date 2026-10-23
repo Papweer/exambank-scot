@@ -5,11 +5,12 @@
 // code face's printed spacing its run's tracking), any other by its printed advance and the document's own kerning;
 // a space put back by the document's word space; a run's tracking and horizontal scale (a word a track correction
 // pins, core/corrections.ts, at its tracking); a paragraph printed unkerned (kern 0) without sqa-font's pairs. On a
-// house document a line is measured whole (a Trebuchet MS line
-// fits only as its paragraph's tracking fits it: the others are flagged); on a document to be re-set, word by word with the line's tracking, as
-// its spacing varies (old justification, Word's equation spacing), a word set at another program's widths (its
-// letters overlapping) or condensed (its letters CONDENSED tighter than its line's) aside as condensed. A turned line is measured as its own line; circled numbers are not width-checked (sqa-font's are wider
-// by design). The texts: every side's, and the scheme header's titles.
+// house document a line is measured whole (a Trebuchet MS line fits only as its paragraph's tracking fits it: the
+// others are flagged); on a document to be re-set, word by word with the line's tracking, as its spacing varies (old
+// justification, Word's equation spacing), a word set at another program's widths (its letters overlapping) or
+// condensed (its letters CONDENSED tighter than its line's) aside as condensed. A turned line is measured as its own
+// line; circled numbers are not width-checked (sqa-font's are wider by design). The texts: every side's, and the
+// scheme header's titles.
 
 import { isSelector, isSpace } from "../core/chars.ts";
 import { trackedGlyphs } from "../core/corrections.ts";
@@ -128,11 +129,14 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
   for (const side of ["paper", "ms"] as const) {
     if (side === "ms" && !spec.msPieces.length && !spec.head) continue;
     const s = ctx.node(`side:${side}`, () => claimSide(ctx, side)), m = ctx.measures(s.doc), style = styleOf(m), sqa = m.profile.body.family === "house";
-    const names = ctx.doc(s.doc).fonts.map((f) => f.name);
+    const names = ctx.doc(s.doc).fonts.map((f) => f.name), tracked = new Map<number, Map<number, number>>();   // (by page: the
+                                    // glyphs a correction tracks)
     const texts = [...s.objects.filter((o) => o.kind === "text").map((o) => ({ sec: o.section, piece: s.pieces[o.piece]?.key })),
       ...(side === "ms" ? headSections(ctx, s, style).map((sec) => ({ sec, piece: "head" })) : [])];   // (the header's titles)
     for (const { sec, piece } of texts) {
-      const pg = ctx.page(s.doc, sec.page), d: Doc = { pg, names, kern: m.text.kern, space: m.text.space, tracked: trackedGlyphs(ctx.course, ctx.id, s.doc, sec.page, pg) };
+      const pg = ctx.page(s.doc, sec.page);
+      if (!tracked.has(sec.page)) tracked.set(sec.page, trackedGlyphs(ctx.course, ctx.id, s.doc, sec.page, pg));
+      const d: Doc = { pg, names, kern: m.text.kern, space: m.text.space, tracked: tracked.get(sec.page)! };
       const measure = (run: Run, st: { kern?: number }) => (run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run as never, st as never), st.kern !== 0) : layout.runWidth(run as never, st as never));   // (its
                                     // paragraph's kerning: kern 0, printed unkerned)
       const placed = layout.place(sec as never, style as never, measure as never);
@@ -153,7 +157,8 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
         const tol = sqa ? WIDTH_TOL : WORD_TOL + DRIFT * printedW;
         if (Math.abs(dx) > POS_TOL || Math.abs(dy) > POS_TOL || Math.abs(dw) > tol) {
           counts.bad++;
-          failures.push({ code: "layout", side, ...(piece ? { piece } : {}), text: rec.runs.map((r) => r.s ?? "").join(""), message: `page ${rec.page} "${rec.runs.map((r) => r.s ?? "").join("").slice(0, 70)}": dx ${dx.toFixed(2)}, dy ${dy.toFixed(2)}, dw ${dw.toFixed(2)}` });
+          const text = rec.runs.map((r) => r.s ?? "").join("");
+          failures.push({ code: "layout", side, ...(piece ? { piece } : {}), text, message: `page ${rec.page} "${text.slice(0, 70)}": dx ${dx.toFixed(2)}, dy ${dy.toFixed(2)}, dw ${dw.toFixed(2)}` });
         }
       });
     }

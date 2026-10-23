@@ -9,29 +9,28 @@
 // face is re-set (reset/reset.ts): its style is the re-set one, the work file holds its report; each object's `at` in
 // the work file is where it printed, before re-setting moved it.
 
-import type { QuestionContext } from "../run/context.ts";
+import { isSelector } from "../core/chars.ts";
+import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts";
+import { r2 } from "../core/geom.ts";
+import { metrics } from "../core/site.ts";
+import { frameSelections } from "../compare/original.ts";
 import { readIndex } from "../index/write.ts";
-import { claimSide, styleOf, type Side } from "../structure/region.ts";
+import type { FontInfo } from "../pdf/page.ts";
+import { cmykHook } from "../render/cmyk.ts";
+import type { RegionPlanes } from "../render/layers.ts";
+import { originalFile, regionInk } from "../render/originals.ts";
+import { figureFile, PAD, paintsIn, selectionOf } from "../render/svg.ts";
+import { printedLetters, type GlyphAt } from "../reset/overlaps.ts";
+import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
+import type { Ink } from "../reset/rooms.ts";
+import type { QuestionContext } from "../run/context.ts";
+import { segments } from "../structure/decorations.ts";
+import { claimSide, styleOf, type FigureObj, type Side } from "../structure/region.ts";
+import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame } from "./frame.ts";
-import type { FrameIR, ObjIR } from "./ir.ts";
+import { objectsOf, placed, type FrameIR, type ObjIR } from "./ir.ts";
 import { schemeFrames, type SchemeFrame } from "./scheme.ts";
-import { figureFile, paintsIn, selectionOf } from "../render/svg.ts";
-import { cmykHook } from "../render/cmyk.ts";
-import type { FigureObj } from "../structure/region.ts";
-import { segments } from "../structure/decorations.ts";
-import { originalFile, regionInk } from "../render/originals.ts";
-import { PAD } from "../render/svg.ts";
-import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
-import { objectsOf, type Ink } from "../reset/rooms.ts";
-import { placed, printedLetters, type GlyphAt } from "../reset/overlaps.ts";
-import { frameSelections } from "../compare/original.ts";
-import type { RegionPlanes } from "../render/layers.ts";
-import { metrics } from "../core/site.ts";
-import type { Run } from "../structure/runs.ts";
-import type { FontInfo } from "../pdf/page.ts";
-import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts";
-import { isSelector } from "../core/chars.ts";
 
 type Json = Record<string, unknown>;
 /** a word a correction tracks given that tracking: its letters a run of their own, split from the run they are in
@@ -64,7 +63,7 @@ function paraTrack(runs: readonly Run[], kern?: 0): { track?: number; kern?: 0; 
 /** a printed letter's face for the comparison (lh): "1" the house face, "b" its Black, "m" Trebuchet MS (sqa-font's
  *  design), "t" Times New Roman (sqa-serif's), "c" Courier New (sqa-code's; the base-14 Times and Courier, which a viewer
  *  fills with its own, the heavier Courier, are other faces), "y" Symbol, "d" a dingbat face, "0" another face */
-export function faceCode(f: FontInfo): string {
+function faceCode(f: FontInfo): string {
   if (f.family === "house") return /black/i.test(f.name) ? "b" : "1";
   if (/trebuchet/i.test(f.name)) return "m";
   if (/times ?new ?roman/i.test(f.name)) return "t";   // (the base-14 Times too is filled with the viewer's own)
@@ -72,7 +71,6 @@ export function faceCode(f: FontInfo): string {
   if (f.family === "symbol") return "y";
   return f.family.startsWith("wingdings") || f.family === "zapf-dingbats" ? "d" : "0";
 }
-const r2 = (v: number) => Math.round(v * 100) / 100;
 const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: st.sup, sub: st.sub });
 
 type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
@@ -83,7 +81,6 @@ export interface Work {
                                     // each letter's box about its baseline (a turned text's about its printed corner, origin, along its
                                     // line) and its face, faceCode's; raised: the letters printed as a raised full stop and drawn as the
                                     // middle dot they stand for (a decimal point: the papers' slip, flagged for review))
-  claims: Record<string, { lost: number; conflicts: number }>;
   reset?: Partial<Record<"paper" | "ms", Named<ResetReport>>>;
   planes: Record<string, RegionPlanes[]>;            // (the comparison's printed planes: what each region replays, by frame key)
   face: Partial<Record<"paper" | "ms", { house: boolean; size: number }>>;   // (each side's body: the house face? its printed size)
@@ -97,17 +94,20 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const ms: Side | null = hasMs ? ctx.node("side:ms", () => claimSide(ctx, "ms")) : null, mstyle = ms ? styleOf(ctx.measures(ms.doc)) : null;
   const pieces: FrameIR[] = paper.pieces.map((_, k) => buildFrame(ctx, paper, k, pstyle));
   const scheme = ms && mstyle ? schemeFrames(ctx, ms, mstyle) : { frames: [] as SchemeFrame[], head: null };
-  const work: Work = { objects: {}, claims: {}, planes: {}, face: {} };
+  const work: Work = { objects: {}, planes: {}, face: {} };
+  const msFrames: FrameIR[] = [...scheme.frames, ...(scheme.head ? [scheme.head] : [])], all = [...pieces, ...msFrames];
   for (const sd of [paper, ...(ms ? [ms] : [])]) { const dm = ctx.measures(sd.doc); work.face[sd.side] = { house: dm.profile.body.family === "house", size: styleOf(dm).size }; }
   const atOf = new Map<ObjIR, number[]>();          // (where each object printed in its frame: before re-setting)
-  const printedH = new Map<FrameIR, number>([...pieces, ...scheme.frames, ...(scheme.head ? [scheme.head] : [])].map((f) => [f, f.h]));
+  const printedH = new Map<FrameIR, number>(all.map((f) => [f, f.h]));
   const absAt = new Map<ObjIR, number[]>();          // (and where in its frame, a cell's object too)
-  for (const f of [...pieces, ...scheme.frames, ...(scheme.head ? [scheme.head] : [])]) for (const [o, x, y] of placed(f.objects)) absAt.set(o, [x, y]);
-  for (const f of [...pieces, ...scheme.frames, ...(scheme.head ? [scheme.head] : [])]) for (const [o] of objectsOf(f.objects)) atOf.set(o, [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)]);
+  for (const f of all) for (const [o, x, y] of placed(f.objects)) absAt.set(o, [x, y]);
+  for (const f of all) for (const [o] of objectsOf(f.objects)) atOf.set(o, [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)]);
+  const sides = [paper, ...(ms ? [ms] : [])], figureOf = new Map<number, { s: Side; f: FigureObj }>();
+  for (const s of sides) for (const o of s.objects) if (o.kind === "figure") figureOf.set(o.id, { s, f: o });
   const inkOf = (s: Side): Ink => (id) => {           // (a figure's strokes and pictures, a table's rules as drawn)
     const t = s.objects.find((o) => o.id === id && o.kind === "table");
-    if (t && t.kind === "table") { const pg = ctx.page(s.doc, t.page); return { segs: t.items.flatMap((d) => segments(pg, d)), boxes: [] }; }
-    const f = s.objects.find((o): o is FigureObj => o.id === id && o.kind === "figure");
+    if (t?.kind === "table") { const pg = ctx.page(s.doc, t.page); return { segs: t.items.flatMap((d) => segments(pg, d)), boxes: [] }; }
+    const f = figureOf.get(id)?.f;
     if (!f) return { segs: [], boxes: [] };
     const pg = ctx.page(s.doc, f.page), pb = pg.pictures.box;
     return { segs: f.drawings.flatMap((d) => segments(pg, d)), boxes: f.pictures.map((i) => [pb[4 * i]!, pb[4 * i + 1]!, pb[4 * i + 2]!, pb[4 * i + 3]!] as const) };
@@ -119,7 +119,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const letters = new Map<ObjIR, number[] | null>();  // (each text's letters' glyphs as printed: the comparison pairs words by them,
   const boxes = new Map<ObjIR, { lb: number[]; lh: string; raised?: number[] }>();   //  by their boxes about the baseline and their face)
   const reg = metrics("Regular"), A = reg.ascent / reg.upem, D = -reg.descent / reg.upem;
-  for (const [frames, s] of [[pieces, paper], [[...scheme.frames, ...(scheme.head ? [scheme.head] : [])], ms]] as const) if (s) {
+  for (const [frames, s] of [[pieces, paper], [msFrames, ms]] as const) if (s) {
     const g = glyphOf(s), fonts = ctx.doc(s.doc).fonts;
     for (const f of frames) for (const [o] of objectsOf(f.objects)) if (o.t === "text") {
       const ks = printedLetters(o, g);
@@ -138,11 +138,11 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     }
   }
   // the course's corrections of this question (core/corrections.ts): each pinned to its glyphs, applied to the text or
-  // slot holding them; one matching nothing is stale
-  const fixed = new Map<ObjIR, { fill?: string }>(), stale: Correction[] = [];
+  // slot holding them (a slot's in what it shows); one matching nothing is stale
+  const fills = new Map<ObjIR, string>(), stale: Correction[] = [];
   for (const c of ofQuestion(course, spec.id)) {
     const s = [paper, ms].find((x) => x?.doc === c.doc), pins = s ? pinned(ctx.page(s.doc, c.page), c) : null;
-    const frames = s === paper ? pieces : [...scheme.frames, ...(scheme.head ? [scheme.head] : [])];
+    const frames = s === paper ? pieces : msFrames;
     let hit = false;
     if (s && pins) for (const f of frames) for (const [o] of objectsOf(f.objects)) {
       if (o.printed.page !== c.page || hit) continue;
@@ -150,7 +150,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
         const ks = letters.get(o);
         if (!ks || !pins.every((k) => ks.includes(k))) continue;
         hit = true;
-        const at = pins.map((k) => ks.indexOf(k)), mine = fixed.get(o) ?? {};
+        const at = pins.map((k) => ks.indexOf(k));
         if (c.track !== undefined && !trackWord(o, pins, c.track)) { hit = false; continue; }
         if (c.show !== undefined) {                     // (letter for letter: the text's letters in its runs' characters)
           const want = [...c.show].filter((x) => x.trim());
@@ -158,12 +158,11 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
           let j = 0;
           for (const p of o.paras) for (const r of p.runs) if (r.s !== undefined) r.s = [...r.s].map((ch) => (!ch.trim() || isSelector(ch) ? ch : at.includes(j) ? want[at.indexOf(j++)]! : (j++, ch))).join("");
         }
-        fixed.set(o, mine);
       } else if (o.t === "slot") {
         const b = o.printed.box, pg = ctx.page(s.doc, c.page);
         if (!pins.every((k) => pg.glyphs.x[k]! >= b[0] - PIN && pg.glyphs.x[k]! <= b[2] + PIN && pg.glyphs.y[k]! >= b[1] - PIN && pg.glyphs.y[k]! <= b[3] + PIN)) continue;
         hit = true;
-        if (c.show !== undefined) fixed.set(o, { ...fixed.get(o), fill: c.show });
+        if (c.show !== undefined) fills.set(o, c.show);
       }
     }
     if (!hit) stale.push(c);
@@ -174,15 +173,14 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   if (needed(ctx.measures(paper.doc))) { const t = target(ctx, paper.doc, pstyle); resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper)); pOut = t.style; }
   if (ms && mstyle && needed(ctx.measures(ms.doc))) {
     const t = target(ctx, ms.doc, mstyle);
-    resets.ms = resetFrames([...scheme.frames, ...(scheme.head ? [scheme.head] : [])], mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms));
+    resets.ms = resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms));
     mOut = t.style;
   }
   const ids = new Map<ObjIR, string>();
   let next = 1, figs = 0;
-  const hooks = cmykHook(), sides = [paper, ...(ms ? [ms] : [])];
+  const hooks = cmykHook();
   const figureSrc = (fig: number): string => {          // (its file made by replay, named in the order written)
-    const s = sides.find((x) => x.objects.some((o) => o.id === fig && o.kind === "figure"))!, f = s.objects.find((o) => o.id === fig) as FigureObj;
-    const pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);   // (the white painted inside its box: drawn by it)
+    const { s, f } = figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);   // (the white painted inside its box: drawn by it)
     const raw = ctx.doc(s.doc).raw.pages[f.page]!, sel = selectionOf(raw, pg, { ...f, paints });
     const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, f.cluster, hooks), name = `q/${spec.id}/fig-${figs++}.${kind}`;
     ctx.files.push({ path: name, bytes });
@@ -193,7 +191,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     ids.set(o, id);
     work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
       ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "text" && letters.get(o) ? { letters: letters.get(o)!, ...boxes.get(o) } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
-      ...(o.t === "slot" && fixed.get(o)?.fill !== undefined ? { fill: { ...o.fill, s: fixed.get(o)!.fill } } : {}),
+      ...(o.t === "slot" && fills.has(o) ? { fill: { ...o.fill, s: fills.get(o) } } : {}),
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
@@ -204,10 +202,10 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
         rules: o.rules, stroke: o.stroke };
       case "group": return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => {
         if (c.t !== "img") return out(c, region);
-        const img = { ...c, src: figureSrc(o.figure) }, f = sides.flatMap((x) => x.objects).find((x) => x.id === o.figure && x.kind === "figure") as FigureObj | undefined;
+        const img = { ...c, src: figureSrc(o.figure) };
         atOf.set(img, atOf.get(c)!);
         const written = out(img, region);
-        if (f?.pictures.length) work.objects[written.id as string]!.raster = true;   // (a picture in it: resampled where drawn, its edges soft)
+        if (figureOf.get(o.figure)?.f.pictures.length) work.objects[written.id as string]!.raster = true;   // (a picture in it: resampled where drawn, its edges soft)
         return written;
       }) };
       case "img": return { ...base, src: o.src, w: r2(o.w), h: r2(o.h) };
@@ -250,7 +248,6 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     return { label: p.label, ...(p.parent ? { parent: p.parent } : {}), marks: p.marks, ...(f?.space ? { space: f.space } : {}), ...(f?.spaceStyle ? { space_style: f.spaceStyle } : {}) };
   });
   const stem = space.get("stem"), credits = readIndex(course, spec.paper)?.credits[spec.id];
-  for (const s of [paper, ms]) if (s) work.claims[s.side] = { lost: 0, conflicts: s.claims.conflicts.length };
   for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
     const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
     (work.reset ??= {})[side] = { rebroken: name(r.rebroken), track: name(r.track), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),

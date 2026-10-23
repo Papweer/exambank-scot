@@ -4,22 +4,22 @@
 // classification's marks for its part, else the paper's (its marks slots summed); a question marked whole falls back
 // on its total. Marks in the column by line adding up to the part's marks (the classification's) make its max mark. The
 // scheme shows a frame's mark in its max mark slot (scheme.js's filled()), so every marks slot printing something else
-// (a line's mark in a scheme marking each line, the max mark of marks by line) is its printed text. The header band is the index's head region as one more frame: its shading as
-// rect shapes, its rules as lines, its titles as texts, from its leftmost rule.
+// (a line's mark in a scheme marking each line, the max mark of marks by line) is its printed text. The header band
+// is the index's head region as one more frame: its shading as rect shapes, its rules as lines, its titles as texts,
+// from its leftmost rule.
+//   headSections(ctx, ms, style) -> the header band's titles, as printed (the layout check reads them too)
 
-import type { Box } from "../core/geom.ts";
+import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
-import { DrawKind, lineCap } from "../pdf/paths.ts";
+import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
-import { claimSide, type Side } from "../structure/region.ts";
-import { buildSections, lineRecords, type Section, type Style } from "../structure/sections.ts";
-import { docKern } from "../structure/runs.ts";
+import { claimSide, textContext, type Side } from "../structure/region.ts";
+import { buildSections, lineRecords, type Section, type Style, type TextCtx } from "../structure/sections.ts";
 import { buildFrame, printedLines } from "./frame.ts";
 import type { FrameIR, ObjIR, SlotIR, TextIR } from "./ir.ts";
 import { schemeGrid } from "./schemegrid.ts";
 import { trace, TRACING } from "../core/trace.ts";
 
-const r2 = (v: number) => Math.round(v * 100) / 100;
 const markText = (s: string) => s.trim().replace(/[•●+]+$/, "").trim();
 
 export interface SchemeFrame extends FrameIR { marks: string | null }
@@ -69,9 +69,9 @@ export function headSections(ctx: QuestionContext, s: Side, style: Style): Secti
     const drawn = out.filter(({ d }) => ds.kind[d] !== DrawKind.SHAPE || (ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff)).map(({ b }) => b);
     const mask = new Uint8Array(g.n);
     for (let k = 0; k < g.n; k++) { const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (rect[0] <= cx && cx <= rect[2] && rect[1] <= cy && cy <= rect[3] && g.c[k]!.trim()) mask[k] = 1; }
-    const m = ctx.measures(s.doc), dm = ctx.doc(s.doc);
-    const tctx = { run: { size: style.size, space: m.text.space, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, house: m.profile.body.family === "house", docKern: m.profile.body.family === "house" ? null : docKern(m.text.kerning), code: m.profile.code, codeSize: m.profile.codeSize, fonts: dm.fonts, hasChar: () => true },
-      widest: m.text.widest, space: m.text.space, vrules, strokes: [], options: "", mcq: false, fonts: dm.fonts, style, cells: [], right: null, drawings: drawn, dirs: dm.dirs };   // (its rules part its titles)
+    const dm = ctx.doc(s.doc), base = textContext(ctx.measures(s.doc), dm.fonts, dm.dirs, "", false);   // (titles: no special
+    const tctx: TextCtx = { ...base, style, vrules, drawings: drawn, cells: [], right: null,             //  spaces, every
+      run: { ...base.run, size: style.size, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, hasChar: () => true } };   //  character as printed)
     return buildSections(pg, lineRecords(pg, mask, tctx), tctx);
   });
 }
@@ -86,11 +86,9 @@ function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null 
     if (ds.kind[d] === DrawKind.SHAPE && ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff) {
       objs.push({ t: "shape", k: "rect", id: -1, printed: { ...printedAt, box: b }, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1], fill: `#${ds.fill[d]!.toString(16).padStart(6, "0")}` });
     } else if (ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) {
-      const h = ds.kind[d] === DrawKind.H, width = ds.stroke[d]! >= 0 && ds.width[d]! > 0 ? ds.width[d]! : h ? b[3] - b[1] : b[2] - b[0];
-      const colour = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!;   // (its colour as printed: N5 CS 2021's grey title bands, thick lines)
-      const cap = lineCap(ds, d, width);
-      objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1], w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(Math.max(width, 0.25)),
-        ...(colour > 0 ? { color: `#${colour.toString(16).padStart(6, "0")}` } : {}), ...(cap ? { cap } : {}) });
+      const h = ds.kind[d] === DrawKind.H, { width, colour, cap } = asLine(ds, d);   // (its colour as printed: N5 CS 2021's grey
+      objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1],   //  title bands)
+        w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(width), ...(colour > 0 ? { color: `#${colour.toString(16).padStart(6, "0")}` } : {}), ...(cap ? { cap } : {}) });
     }
   }
   for (const sec of headSections(ctx, s, style)) {

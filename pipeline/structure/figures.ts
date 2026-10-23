@@ -1,7 +1,7 @@
 // Figures (stage2-structure 5.10; figures.py): the drawings, pictures and drawn text nothing else claimed, clustered
 // into figures, each with the text labels it holds.
-//   figures(items, texts, keep, alike?) -> Fig[]: alike(box, text), a text that may label a figure there (a figure
-//   in a table's cell takes its labels from its cell)
+//   figures(items, texts, alike?) -> Fig[]: alike(box, text), a text that may label a figure there (a figure in a
+//   table's cell takes its labels from its cell)
 // Items within GAP of each other are one cluster (a grid of GAP cells over their boxes: a page of 100,000 drawings in
 // a moment), clusters whose boxes come within GAP merged until none do; a stroke's half width counts where it reaches
 // past the figure file's margin. Body text bounds each cluster's band above and below (a section of two lines or
@@ -11,7 +11,7 @@
 // figure's (the known issue of texts taken from across the page). Reports: labels beyond LABEL_FAR (far), labels of
 // LONG_LABEL words or more (long).
 
-import type { Box } from "../core/geom.ts";
+import { meets as near, union, type Box } from "../core/geom.ts";
 
 export const GAP = 8.0, LABEL_FAR = 40.0, LABEL_REACH = 3 * LABEL_FAR, LONG_LABEL = 5, PAD = 1.0, WIDE = 120.0;
 export const TOUCH = LABEL_FAR;     // pt: a label this near its figure's box, or near a label that is, chained
@@ -26,8 +26,6 @@ export interface Fig {
   far: number[]; long: number[];    // labels beyond LABEL_FAR of its drawings, labels LONG_LABEL words or more
 }
 
-const union = (a: Box, b: Box): Box => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-const near = (a: Box, b: Box, gap: number) => a[0] - gap <= b[2] && b[0] - gap <= a[2] && a[1] - gap <= b[3] && b[1] - gap <= a[3];
 const dist = (a: Box, b: Box) => Math.hypot(Math.max(0, b[0] - a[2], a[0] - b[2]), Math.max(0, b[1] - a[3], a[1] - b[3]));
 
 /** boxes within GAP of each other, connected: [[index]] each in index order, by their first */
@@ -72,7 +70,7 @@ export function clusters(boxes: readonly Box[]): [Box, number[]][] {
 /** a text that reads as a sentence: four words or more ending as one, or six or more starting with a capital */
 export const prose = (words: readonly string[]) => (words.length >= 4 && /[.?!]$/.test(words[words.length - 1]!)) || (words.length >= 6 && /^\p{Lu}/u.test(words[0]!));
 
-export function figures(items: readonly FigItem[], texts: readonly FigText[], keep: ReadonlySet<number>, alike: (box: Box, t: FigText) => boolean = () => true): Fig[] {
+export function figures(items: readonly FigItem[], texts: readonly FigText[], alike: (box: Box, t: FigText) => boolean = () => true): Fig[] {
   if (!items.length) return [];
   const plain = texts.filter((t) => !t.rot), multi = plain.filter((t) => t.lines >= 2);
   const edges = [...multi.map((t) => Math.round(t.x)), ...(plain.length ? [Math.round(Math.min(...plain.map((t) => t.x)))] : [])];
@@ -85,7 +83,7 @@ export function figures(items: readonly FigItem[], texts: readonly FigText[], ke
   });
   const owner = new Map<number, number>();           // (each candidate to the nearest figure whose band holds it)
   for (const t of texts) {
-    if (body.has(t.id) || keep.has(t.id)) continue;
+    if (body.has(t.id)) continue;
     const cy = (t.box[1] + t.box[3]) / 2;
     let best = -1, bd = Infinity;
     groups.forEach(([box], n) => { const [top, bottom] = bands[n]!; if (top <= cy && cy <= bottom && alike(box, t)) { const d = dist(t.box, box); if (d < bd) { bd = d; best = n; } } });

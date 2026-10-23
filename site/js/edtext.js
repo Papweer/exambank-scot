@@ -11,19 +11,19 @@
 // (to a space); "-" in a raised run is the papers' minus; "x10^" is "× 10" with a raised power. Ctrl+Z undoes one.
 
 const TX = { aids: store.get("ed-aids", true) };
-const { textWidth, size: txSize } = CORE.layout;
+const { textWidth, size: txSize, paraStyle } = CORE.layout;
 const { face: txFace, getMetrics } = CORE.fontmetrics;
 let ET = null;                                              // the text being typed in: {ref, a, f (anchor, focus: {p, i}), style, comp, …}
 
 // (a paragraph as atoms and its re-breaking: core/rebreak.js)
-const { TX_STYLE, txParaStyle, txAtoms, txKey, txBareBreaks, txRuns, txIsSpace, txStyleOf, txMeasure, txLineRanges, TX_OVER, txFurthest, txBrAfter, txRebreak, txReflow } = CORE.rebreak;
+const { TX_STYLE, txAtoms, txKey, txBareBreaks, txRuns, txIsSpace, txStyleOf, txMeasure, txLineRanges, TX_OVER, txFurthest, txBrAfter, txRebreak, txReflow } = CORE.rebreak;
 const txShift = (soft, at, n) => new Set([...soft].filter(i => n >= 0 || i <= at || i > at - n).map(i => i > at ? i + n : i));
 // A paragraph's content (its characters with their styles, a formula, a break by force): typed back to what it was
 // when the typing began, it takes back its lines as they were.
 const txContent = atoms => atoms.map(a => a.c === " " ? " " : a.c != null ? `${a.c}\u0001${txKey(a.st)}` : JSON.stringify(a)).join("\u0002");   // (a space's style is not seen)
 function txWrite(o, p, atoms, soft, from, st) {             // a paragraph's atoms back into its runs, re-broken
   const para = o.paras[p], bare = txBareBreaks(o), was = ET?.startParas?.get(txContent(atoms));
-  para.runs = was ? JSON.parse(was) : txRuns(atoms, txRebreak(atoms, soft, from, o.w, para.hang || 0, txParaStyle(para, st)), bare);
+  para.runs = was ? JSON.parse(was) : txRuns(atoms, txRebreak(atoms, soft, from, o.w, para.hang || 0, paraStyle(st, para)), bare);
   return para;
 }
 

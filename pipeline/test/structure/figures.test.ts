@@ -16,7 +16,7 @@ test("figures: a label touching the figure, one chained to it, never a sentence 
   const items = [item(0, [100, 100, 200, 200])];
   const texts = [text(1, [205, 120, 230, 130], "Pivot"), text(2, [240, 135, 270, 145], "axle"), text(3, [205, 160, 400, 170], "The arm turns about the pivot."),
     text(4, [330, 180, 350, 190], "Base")];
-  const [f] = figures(items, texts, new Set());
+  const [f] = figures(items, texts);
   assert.deepEqual(f!.labels.sort(), [1, 2]);
   assert.ok(prose(["The", "arm", "turns", "about."]) && !prose(["battery", "of", "e.m.f."]));
 });
@@ -24,6 +24,6 @@ test("figures: a label touching the figure, one chained to it, never a sentence 
 test("figures: a figure in a cell takes labels from its cell only", () => {
   const items = [item(0, [100, 100, 150, 150])];
   const texts = [text(1, [155, 110, 170, 120], "A"), text(2, [180, 110, 200, 120], "(1 mark)")];
-  const [f] = figures(items, texts, new Set(), (_box, t) => t.box[0] < 175);
+  const [f] = figures(items, texts, (_box, t) => t.box[0] < 175);
   assert.deepEqual(f!.labels, [1]);
 });

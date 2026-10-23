@@ -1,6 +1,7 @@
 // Slots (stage2-structure 5.3): where the builder puts a question's number, its part labels and its marks; the
 // printed ones are found here, claimed before anything else, and left out of the pieces' text.
-//   slots(ctx, side) -> Slot[]: the side's number, labels and marks, each on its glyphs
+//   slots(ctx, side, members, pieces) -> Slot[]: the side's number, labels and marks, each on its glyphs (members, the
+//   pieces' membership: which piece a mark stands in)
 // The number is the glyphs in the index's number box (a scheme's: its first row's number word); a label the glyphs in
 // its index box, one printed for two rows ("(b)(i)" over row b.i) split into its parts' labels; marks are the index's
 // marks reader's (index/marks.ts: the facts and the slots read them by one rule), a digit under SCRIPT_MAX of the
@@ -9,7 +10,7 @@
 // (a mark set on a parent's line); one in a stem goes to the next part when that prints none. A mark printed by steps
 // ("2,2"), or one of several for one part, keeps its numbers (steps).
 
-import type { Box } from "../core/geom.ts";
+import { boxOf, type Box } from "../core/geom.ts";
 import { isSpace } from "../core/chars.ts";
 import { marksColumn, paperMarks, schemeMarks, type MarkWord } from "../index/marks.ts";
 import type { PieceSpec } from "../index/spec.ts";
@@ -32,12 +33,6 @@ export interface Slot {
   text: string;
   steps?: number[];
 }
-
-const union = (pg: PageModel, ids: readonly number[]): Box => {
-  const b = pg.glyphs.box, out: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const k of ids) { out[0] = Math.min(out[0], b[4 * k]!); out[1] = Math.min(out[1], b[4 * k + 1]!); out[2] = Math.max(out[2], b[4 * k + 2]!); out[3] = Math.max(out[3], b[4 * k + 3]!); }
-  return out;
-};
 
 /** the printed glyphs whose centres lie in the box (grown by PAD), left to right */
 function glyphsIn(pg: PageModel, box: ArrayLike<number>): number[] {
@@ -71,7 +66,7 @@ function labels(ctx: QuestionContext, doc: string, pieces: readonly PieceSpec[])
     for (const [part, gs] of labelParts(pg, ids, lab.part, p.key)) {
       if (!gs.length || seen.has(`${lab.page}:${gs[0]}`)) continue;
       seen.add(`${lab.page}:${gs[0]}`);
-      out.push({ kind: "label", part, page: lab.page, box: union(pg, gs), glyphs: gs, text: text(pg, gs) });
+      out.push({ kind: "label", part, page: lab.page, box: boxOf(pg.glyphs.box, gs), glyphs: gs, text: text(pg, gs) });
     }
   }
   return out;
@@ -111,7 +106,7 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
   const spec = ctx.spec(), out: Slot[] = [];
   if (side === "paper") {
     const doc = `${spec.paper}_paper`, pg = ctx.page(doc, spec.number.page), ids = glyphsIn(pg, spec.number.box);
-    if (ids.length) out.push({ kind: "num", part: null, page: spec.number.page, box: union(pg, ids), glyphs: ids, text: text(pg, ids) });
+    if (ids.length) out.push({ kind: "num", part: null, page: spec.number.page, box: boxOf(pg.glyphs.box, ids), glyphs: ids, text: text(pg, ids) });
     out.push(...labels(ctx, doc, spec.pieces));
     if (spec.type === "mcq") return out;              // (multiple choice prints no marks)
     const ix = ctx.ix(doc), column = ctx.docWork(doc, () => marksColumn(ix)), body = ctx.measures(doc).profile.body.size ?? 11;

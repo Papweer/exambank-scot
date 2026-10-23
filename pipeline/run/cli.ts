@@ -74,6 +74,12 @@ function courses(values: Values): string[] {
   return values.course;
 }
 
+/** a question's documents, as a task names them (its paper and its scheme) */
+function docsOf(c: string, id: string): string[] {
+  const course = loadCourse(c), paper = course.paperOf(id);
+  return [`${c}/${course.sourceOf(paper, "paper")}`, `${c}/${course.sourceOf(paper, "ms")}`];
+}
+
 function workers(values: Values): number | undefined {
   if (values.workers === undefined) return undefined;
   const n = Number(values.workers);
@@ -191,8 +197,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
     dbs.set(c, db);
     for (const id of ids) {
       found.add(id);
-      const paper = course.paperOf(id), docs = [`${c}/${course.sourceOf(paper, "paper")}`, `${c}/${course.sourceOf(paper, "ms")}`];
-      const own = costs.get(id), spec = own === undefined ? questionSpec(course, id) : null;
+      const docs = docsOf(c, id), own = costs.get(id), spec = own === undefined ? questionSpec(course, id) : null;
       const cost = own !== undefined ? own + 30 * docs.length : 50 * [...spec!.pieces, ...spec!.msPieces].reduce((n, p) => n + p.regions.length, 0);
       tasks.push({ kind: "question", course: c, key: id, docs, cost, stages, ...(values.census ? { census: true } : {}) });
     }
@@ -265,9 +270,9 @@ function forDrawing(dir: string, id: string): unknown {
 
 const COMPARE_MB = 600, PAGE_MB = 550, COMPARE_MAX = 6;   // a compare worker's memory (400 MB measured on N5 D&M, recycled
                                     // past 1.5 times this), a page's as it draws (three browsers of two pages: 3.2 GB on
-                                    // Higher GC, its figures the heaviest):
-                                    // the pool is what the free memory holds once the pages are reserved, at most COMPARE_MAX
-                                    // (nine courses in one call at 1,200 MB a worker and 9 pages ran the machine out of memory)
+                                    // Higher GC, its figures the heaviest); the pool is what the free memory holds once the
+                                    // pages are reserved, at most COMPARE_MAX (nine courses in one call at 1,200 MB a worker
+                                    // and 9 pages ran the machine out of memory)
 async function compare(values: Values, names: string[]): Promise<number> {
   const { Reports } = await import("./reports.ts");
   const { Pieces, BROWSERS, PAGES, drawer } = await import("../compare/browser.ts");
@@ -309,8 +314,7 @@ async function compare(values: Values, names: string[]): Promise<number> {
   });
   try {
     const feedOne = (t: (typeof todo)[number], id: string, at: string) => {
-      const paper = t.course.paperOf(id), task: Task = { kind: "compare", course: t.c, key: id, docs: [`${t.c}/${t.course.sourceOf(paper, "paper")}`, `${t.c}/${t.course.sourceOf(paper, "ms")}`],
-        cost: 1000, capture: at, digest: t.digests.get(id) ?? null, checker: stampNow };
+      const task: Task = { kind: "compare", course: t.c, key: id, docs: docsOf(t.c, id), cost: 1000, capture: at, digest: t.digests.get(id) ?? null, checker: stampNow };
       tasks.set(`${t.c}/${id}`, task);
       feed.push(task);
     };

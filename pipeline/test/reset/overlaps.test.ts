@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { overlaps, placed, printedLetters, type GlyphAt } from "../../reset/overlaps.ts";
+import { placed } from "../../assemble/ir.ts";
+import { overlaps, printedLetters, type GlyphAt } from "../../reset/overlaps.ts";
 import { layout } from "../../core/site.ts";
 import type { Box } from "../../core/geom.ts";
 import type { FrameIR, ObjIR, TextIR } from "../../assemble/ir.ts";

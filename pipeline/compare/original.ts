@@ -21,13 +21,13 @@ import { DrawKind } from "../pdf/paths.ts";
 import type { FigureObj, Side } from "../structure/region.ts";
 import { paintsIn } from "../render/svg.ts";
 import type { Plane } from "../look/ink.ts";
+import { EDGE } from "../structure/regions.ts";
 
 export interface ExportFrame { w: number; h: number; x0?: number; source: RegionIR[] }
 const TEXT: ReadonlySet<number> = new Set([Why.TEXT, Why.SLOT, Why.CELL, Why.OPTION, Why.RING]);
 const NOT: ReadonlySet<number> = new Set([Why.FURNITURE, Why.OUTSIDE, Why.NOTE]);
 const NOT_DRAWN: ReadonlySet<number> = new Set([...NOT, Why.ANSWER]);   // (answer space is the page's, drawn with the part's space:
                                     // N5 D&M's sketch boxes beside their lines reach up into the piece, `top` < 0)
-const PAD = 1.5;                    // pt: an item this far outside its region is still the region's (EDGE)
 const RUN = 2;                      // pt
 const RULES: ReadonlySet<number> = new Set([Why.TABLE, Why.FRAME, Why.SHAPE]);
 const JOIN = 0.5;                   // pt: a rule's piece ending this close to another's is one rule with it
@@ -42,7 +42,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
     const out = { glyphs: [] as number[], drawings: [] as number[], pictures: [] as number[], drawnGlyphs: [] as number[], paints: [] as number[] };
     if (!m) return out;
     const figs = s.objects.filter((o): o is FigureObj => o.kind === "figure" && o.piece === piece && o.page === reg.page);
-    const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return rect[0] - PAD <= cx && cx <= rect[2] + PAD && rect[1] - PAD <= cy && cy <= rect[3] + PAD; };
+    const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return rect[0] - EDGE <= cx && cx <= rect[2] + EDGE && rect[1] - EDGE <= cy && cy <= rect[3] + EDGE; };
     // (drawn text is furniture its figure draws; the white it paints over its ink is its too)
     const drawn = new Set(figs.flatMap((f) => f.glyphs)), paints = new Set(figs.flatMap((f) => paintsIn(pg, f.cluster)));
     out.paints.push(...[...paints].filter((i) => inside(pg.paintOuts.box, i)));

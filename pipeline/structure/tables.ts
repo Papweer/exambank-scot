@@ -8,17 +8,17 @@
 // a colour (a filled box's fill judged where it has no stroke). An upright running a line or more past the region's
 // top or bottom is cut there (assembly cut the grid); on a scheme's side the edge joins the uprights running past it
 // or ending just inside it, a border drawing nothing (a row whose rules end on the next row's borders or the
-// header's: tables.py joined equal uprights at any distance instead, on both sides). Chains that meet, across or end to end, are one group, found by a
-// sweep; a group of dimension or extension lines (arrowheads at their ends) is no table. Then tables.py's grid,
-// unchanged in rule, on the chains' pieces: column edges where uprights stand, row edges where rules lie, an inner
-// edge only where EDGE of it is drawn or an inner upright stops short of a line printed across it (so its rule is
-// drawn only where it is),
-// cells joined (spans) where DIVIDES of a side is not; a graph's grid (more than
-// GRAPH edges, few words), bars round a character and boxes holding less than two cells of text are no tables. On a
-// scheme's side the table's own frame (its borders across BORDER of its width, and the uprights reaching two) is
-// split from what is drawn inside its cells.
+// header's: tables.py joined equal uprights at any distance instead, on both sides). Chains that meet, across or end
+// to end, are one group, found by a sweep; a group of dimension or extension lines (arrowheads at their ends) is no
+// table. Then tables.py's grid, unchanged in rule, on the chains' pieces: column edges where uprights stand, row
+// edges where rules lie, an inner edge only where EDGE of it is drawn or an inner upright stops short of a line
+// printed across it (so its rule is drawn only where it is), cells joined (spans) where DIVIDES of a side is not; a
+// graph's grid (more than GRAPH edges, few words), bars round a character and boxes holding less than two cells of
+// text are no tables. On a scheme's side the table's own frame (its borders across BORDER of its width, and the
+// uprights reaching two) is split from what is drawn inside its cells.
 
-import type { Box } from "../core/geom.ts";
+import { r2, type Box } from "../core/geom.ts";
+import { median } from "../core/stats.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 
@@ -41,8 +41,6 @@ export interface Grid {
 
 interface Rule { axis: 0 | 1; at: number; from: number; to: number; pieces: number[]; virtual: boolean; joins?: number[] }
 interface Seg { at: number; from: number; to: number; piece: number }
-
-const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
 
 /** values clustered (each within tol of the last), each cluster's median */
 function cluster(values: readonly number[], tol = 1.0): number[] {
@@ -189,7 +187,7 @@ function frameOf(H: readonly Seg[], V: readonly Seg[]): Set<number> {
 
 /** uprights end to end at one x as one rule, unless a row rule passes through where they meet or they meet on the
  *  grid's top or bottom border (tables.py's _runs) */
-function runs(V: readonly Seg[], H: readonly Seg[]): Seg[][] {
+function uprights(V: readonly Seg[], H: readonly Seg[]): Seg[][] {
   const ends = H.length ? [Math.min(...H.map((h) => h.at)), Math.max(...H.map((h) => h.at))] : [];
   const parted = (x: number, y: number) => {
     const border = ends.some((e) => Math.abs(y - e) <= TOUCH);
@@ -211,7 +209,7 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   const H = [...H0];
   if (V.length) {                                    // (stubs: a neighbouring row's rules' ends)
     const longest = Math.max(...V.map((v) => v.to - v.from));
-    V = runs(V, H).filter((r) => Math.max(...r.map((v) => v.to)) - r[0]!.from >= STUB * longest).flat();
+    V = uprights(V, H).filter((r) => Math.max(...r.map((v) => v.to)) - r[0]!.from >= STUB * longest).flat();
   }
   let xs = cluster(V.map((v) => v.at));
   if (xs.length < 2) return null;
@@ -275,7 +273,6 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   const all = [...H0, ...V0], own = new Set<number>();
   for (const s of H0) if (ys.some((e) => Math.abs(s.at - e) <= TOUCH)) own.add(drawing(s.piece));
   for (const s of V0) if (xs.some((e) => Math.abs(s.at - e) <= TOUCH)) own.add(drawing(s.piece));
-  const r2 = (v: number) => Math.round(v * 100) / 100;
   return { xs: xs.map(r2), ys: ys.map(r2), cells, rules, stroke: r2(median(all.map((s) => width(s.piece)))), drawings: [...own].sort((a, b) => a - b) };
 }
 

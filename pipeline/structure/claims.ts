@@ -1,12 +1,14 @@
 // The claims ledger (stage2-structure 4.1): who owns each item of a question side's pages and why. Each structure
 // step claims only what nobody owns, so there is one owner per item by construction; a step that tries for an owned
 // item is refused and the conflict recorded (each a bug to fix). The furniture layer is copied in first.
-//   new Claims(pages, furniture); claim(kind, page, id, owner, why) -> claimed?; owner(); why(); unclaimed(kind, page, mask)
-//   claimAll(kind, page, ids, owner, why): each of ids not yet owned
+//   new Claims(pages, furniture); claim(kind, page, id, owner, why) -> claimed?; owner(); why(); give(kind, page, id,
+//   from, to): an item claimed for an object to come handed to it; claimAll(kind, page, ids, owner, why): each of ids
+//   not yet owned
 // Owners are the question's object ids (dense, the export's o<k>), or PAGE for furniture and what lies outside the
 // question's pieces. A working note ("Space for working and answer") is left to the answer space step (NOTE), not
-// copied in as furniture. A glyph claimed claims its ring drawing and the drawing it was read from (an outline character)
-// with it. Items drawn by two objects (a column rule through two rows) are recorded in alsoDrawn, not claimed twice.
+// copied in as furniture. A glyph claimed claims its ring drawing and the drawing it was read from (an outline
+// character) with it. Items drawn by two objects (a column rule through two rows) are recorded in alsoDrawn, not
+// claimed twice.
 
 import { Furn, type FurniturePage } from "../measures/furniture.ts";
 import type { PageModel } from "../pdf/page.ts";
@@ -16,7 +18,7 @@ export type ItemKind = (typeof ItemKind)[keyof typeof ItemKind];
 export const Why = {
   FURNITURE: 1, SLOT: 2, OUTSIDE: 3,             // OUTSIDE: no piece of this question's (another question's, or none)
   TABLE: 4, FRAME: 5, FORMULA: 6, UNDERLINE: 7, RING: 8, ANSWER: 9, NOTE: 10,
-  TEXT: 11, FIGURE: 12, DRAWN_TEXT: 13, SHAPE: 14, IMAGE: 15, CELL: 16, OPTION: 17,
+  TEXT: 11, FIGURE: 12, SHAPE: 14, IMAGE: 15, CELL: 16, OPTION: 17,   // (FORMULA, CELL, OPTION: stage 3's)
 } as const;
 export type Why = (typeof Why)[keyof typeof Why];
 export const NOBODY = -1, PAGE = -2, PENDING = -3;   // PENDING: claimed for an object a later step makes
@@ -89,12 +91,5 @@ export class Claims {
 
   why(kind: ItemKind, page: number, id: number): Why | 0 {
     return this.at(page).why[kind][id]! as Why | 0;
-  }
-
-  /** the ids in the mask (1: wanted) that nobody owns, in order */
-  unclaimed(kind: ItemKind, page: number, mask: Uint8Array): Int32Array {
-    const own = this.at(page).owner[kind], out: number[] = [];
-    for (let i = 0; i < own.length; i++) if (mask[i] && own[i] === NOBODY) out.push(i);
-    return Int32Array.from(out);
   }
 }

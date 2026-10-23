@@ -9,24 +9,17 @@
 // _line_rooms, _label_room and the code pre-pass.
 
 import type { Box } from "../core/geom.ts";
-import type { FrameIR, ObjIR, PrintedLine, TextIR } from "../assemble/ir.ts";
+import { objectsOf, type FrameIR, type ObjIR, type PrintedLine, type TextIR } from "../assemble/ir.ts";
 
 export const CLEAR = 1.5;           // pt: a line stays this far from what stands beside it
 export const STOP_TOL = 4.0;        // pt: an obstacle starting this far inside a line's printed end still stops it
 const BAND = 1.0;                   // pt: an obstacle must reach this far into a line's band to stand in it
 
 export interface Obstacle { owner: ObjIR; box: Box; seg?: readonly [number, number, number, number] }
+/** a segment's box */
+export const segBox = (s: ArrayLike<number>): Box => [Math.min(s[0]!, s[2]!), Math.min(s[1]!, s[3]!), Math.max(s[0]!, s[2]!), Math.max(s[1]!, s[3]!)];
 /** an object's ink on its page: a figure's strokes as segments and pictures as boxes, a table's rules as segments */
 export type Ink = (object: number) => { segs: number[][]; boxes: Box[] };
-
-/** every object of a frame, nested ones included, with its cell's or figure's holder */
-export function* objectsOf(objs: readonly ObjIR[], holder: ObjIR | null = null): Generator<[ObjIR, ObjIR | null]> {
-  for (const o of objs) {
-    yield [o, holder];
-    if (o.t === "table") for (const c of o.cells) yield* objectsOf(c.children, o);
-    if (o.t === "group") yield* objectsOf(o.children, o);
-  }
-}
 
 export function regionObstacles(frame: FrameIR, region: number, ink: Ink): Obstacle[] {
   const out: Obstacle[] = [];
@@ -41,12 +34,12 @@ export function regionObstacles(frame: FrameIR, region: number, ink: Ink): Obsta
       case "slot": case "shape": out.push({ owner: o, box: b }); break;
       case "table": {                                 // (its rules as drawn: the grid's run whole rows, a rule printed
         out.push({ owner: o, box: b });               //  down part of one, above a cell spanning the columns, does not)
-        for (const s of ink(o.id).segs) out.push({ owner: o, box: [Math.min(s[0]!, s[2]!), Math.min(s[1]!, s[3]!), Math.max(s[0]!, s[2]!), Math.max(s[1]!, s[3]!)], seg: s as [number, number, number, number] });
+        for (const s of ink(o.id).segs) out.push({ owner: o, box: segBox(s), seg: s as [number, number, number, number] });
         break;
       }
       case "group": {
         const { segs, boxes } = ink(o.id);
-        for (const s of segs) out.push({ owner: o, box: [Math.min(s[0]!, s[2]!), Math.min(s[1]!, s[3]!), Math.max(s[0]!, s[2]!), Math.max(s[1]!, s[3]!)], seg: s as [number, number, number, number] });
+        for (const s of segs) out.push({ owner: o, box: segBox(s), seg: s as [number, number, number, number] });
         for (const p of boxes) out.push({ owner: o, box: p });
         break;
       }

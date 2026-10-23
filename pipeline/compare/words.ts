@@ -16,12 +16,12 @@
 // foot). Circled numbers are not checked: sqa-font's rings are another size by design.
 
 import path from "node:path";
-import { and, andNot, at, blobs, count, crop, dilate, mask, or, place, sample, shift, type Mask, type Plane } from "../look/ink.ts";
+import { and, andNot, at, blobs, count, crop, dilate, mask, or, place, rectMask as rect, sample, shift, type Mask, type Plane } from "../look/ink.ts";
 import { readJson } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
 import type { Word } from "../../site/js/core/layout.js";
 import { layout } from "../core/site.ts";
-const textWidth = layout.textWidth;
+import { r2 } from "../core/geom.ts";
 
 export const AREA = 0.004;          // em² (the word's own): unexplained ink a house word may leave
 export const AREA_LETTER = 0.006;   // em²: a letter drawn in the design it printed in
@@ -41,13 +41,6 @@ type Box = [number, number, number, number];
 
 export interface InkSides { printedText: Plane; printedLines: Plane; drawnText: Plane; drawnGraphics: Plane }
 export interface Inked { dx: number; dy: number; off: [number, number]; most: number; unexplained: Mask; printed: Mask; drawn: Mask; inkP: number; inkD: number }   // (ink: darkness, px)
-
-/** a w × h mask set in the rectangle at (x, y) */
-function rect(w: number, h: number, x: number, y: number, rw: number, rh: number): Mask {
-  const p: Plane = { w, h, data: new Uint8Array(w * h).fill(255) };
-  for (let j = Math.max(0, Math.floor(y)); j < Math.min(h, Math.ceil(y + rh)); j++) p.data.fill(0, j * w + Math.max(0, Math.floor(x)), j * w + Math.min(w, Math.ceil(x + rw)));
-  return mask(p);
-}
 
 /** how dark a plane is where the mask is set: its grey's darkness summed (a stroke's weight, wherever its edge falls
  *  between pixels) */
@@ -119,7 +112,9 @@ export interface TextInput {
 }
 export interface WordBad { id: string; text: string; box: number[]; area?: number; why: string }
 
-const r2 = (v: number) => Math.round(v * 100) / 100;
+/** a word drawn WEIGHT times heavier or lighter than printed (its ink weighed where it has WEIGH_MIN at least) -> why */
+const weight = (text: string, inkP: number, inkD: number, em: number): string | null =>
+  inkP >= WEIGH_MIN * em * em && (inkD > WEIGHT * inkP || inkD * WEIGHT < inkP) ? `"${text}" drawn ${inkD > inkP ? "heavier" : "lighter"} than printed (${r2(inkD / inkP)}× its ink)` : null;
 const where = (off: [number, number], S: number): string => {
   const x = off[0] / S, y = off[1] / S;
   return Math.abs(x) >= Math.abs(y) ? `${r2(Math.abs(x))} pt ${x > 0 ? "right" : "left"} of its print` : `${r2(Math.abs(y))} pt ${y > 0 ? "below" : "above"} its print`;
@@ -148,13 +143,13 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
       t.onWord?.({ id: t.id, text: word.text, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: bad });
       if (bad) fail(`"${word.text}" drawn unlike its print (${ink.most} px unexplained)`, area);
       else if (Math.abs(ink.off[0]) >= POS * S || Math.abs(ink.off[1]) >= POS * S) fail(`"${word.text}" drawn ${where(ink.off, S)}`);
-      else if (ink.inkP >= WEIGH_MIN * em * em && (ink.inkD > WEIGHT * ink.inkP || ink.inkD * WEIGHT < ink.inkP)) fail(`"${word.text}" drawn ${ink.inkD > ink.inkP ? "heavier" : "lighter"} than printed (${r2(ink.inkD / ink.inkP)}× its ink)`);
+      else { const heavy = weight(word.text, ink.inkP, ink.inkD, em); if (heavy) fail(heavy); }
       continue;
     }
     let worst = 0, worstWhy = "", inkP = 0, inkD = 0, off: [number, number] | null = null;
     const pBox = (k: number) => t.printedPx(t.lb.slice(4 * k, 4 * k + 4));
     const dBox = (ch: (typeof letters)[number]["ch"]) => {   // (its glyph's own advance from where it is drawn: the model gives a pair's
-      const x0 = Math.min(ch.x0, ch.x1 - textWidth(ch.c, ch.f, ch.size) * (ch.sx ?? 1)), h = ch.size * (ch.sy ?? 1);   //  kerning to the second
+      const x0 = Math.min(ch.x0, ch.x1 - layout.textWidth(ch.c, ch.f, ch.size) * (ch.sx ?? 1)), h = ch.size * (ch.sy ?? 1);   //  kerning to the second
                                                       //  letter's advance; its scales, as printed)
       return t.drawnPx([x0, ch.baseline - t.A * h, ch.x1, ch.baseline + t.D * h]);
     };
@@ -173,7 +168,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
     }
     if (worst) fail(worstWhy, worst * AREA_LETTER);
     else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);
-    else if (inkP >= WEIGH_MIN * em * em && (inkD > WEIGHT * inkP || inkD * WEIGHT < inkP)) fail(`"${word.text}" drawn ${inkD > inkP ? "heavier" : "lighter"} than printed (${r2(inkD / inkP)}× its ink)`);
+    else { const heavy = weight(word.text, inkP, inkD, em); if (heavy) fail(heavy); }
   }
   return { n, bad: out };
 }

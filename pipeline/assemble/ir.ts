@@ -1,6 +1,8 @@
 // The frame IR (stage2-assembly 4.1): a question side's objects placed in their frames, each keeping where it printed.
 // An object's printed box (page coordinates) is set once from the structure and never moves; its x and y are in its
 // frame (or its cell, for a cell's child), the frame's regions recording how the page maps onto it.
+//   objectsOf(objs) -> every object, nested ones included, with its cell's or figure's holder
+//   placed(objs) -> every object with its place in the frame now: [object, x, y]
 
 import type { Box } from "../core/geom.ts";
 import type { SourceName } from "../core/course.ts";
@@ -26,6 +28,27 @@ export type ObjIR = TextIR | SlotIR | TableIR | GroupIR | ImgIR | ShapeIR;
 export interface RegionIR { doc: SourceName; page: number; rect: Box; at: [number, number]; dy: number }
 export type SpaceStyle = { k: "lines"; first: number; pitch: number; x0: number; x1: number } | { k: "box"; top: number; pad: number; x0: number; x1: number };
 export type SpaceIR = { y: number; h: number; note?: number } & (SpaceStyle | { k: "blank" });
+export function* objectsOf(objs: readonly ObjIR[], holder: ObjIR | null = null): Generator<[ObjIR, ObjIR | null]> {
+  for (const o of objs) {
+    yield [o, holder];
+    if (o.t === "table") for (const c of o.cells) yield* objectsOf(c.children, o);
+    if (o.t === "group") yield* objectsOf(o.children, o);
+  }
+}
+
+export function* placed(objs: readonly ObjIR[], ox = 0, oy = 0): Generator<[ObjIR, number, number]> {
+  for (const o of objs) {
+    yield [o, ox + o.x, oy + o.y];
+    if (o.t === "table") {
+      const xs = [ox + o.x], ys = [oy + o.y];
+      for (const w of o.cols) xs.push(xs[xs.length - 1]! + w);
+      for (const h of o.rows) ys.push(ys[ys.length - 1]! + h);
+      for (const c of o.cells) yield* placed(c.children, xs[c.c]!, ys[c.r]!);
+    }
+    if (o.t === "group") yield* placed(o.children, ox + o.x, oy + o.y);
+  }
+}
+
 export interface FrameIR {
   side: "paper" | "ms" | "head"; key: string;
   regions: RegionIR[];

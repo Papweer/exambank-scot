@@ -22,11 +22,13 @@
 // text's overlaps are the re-set check's (reset/overlaps.ts).
 
 import { layout, metrics } from "../core/site.ts";
+import { walk } from "../../site/js/core/frame.js";
 import { filled } from "../../site/js/core/scheme.js";
-import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, sample, shift as shiftMask, type Mask, type Plane } from "../look/ink.ts";
+import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, sample, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
 import { checkText, TOL, type TextInput } from "./words.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
+import { r2 } from "../core/geom.ts";
 
 export { AREA } from "./words.ts";
 export const SHAPE = 0.8, PICTURE = 0.25, CROSS = 0.02, DRIFT = 2.25, LINE_INK = 110;   // (SHAPE: look.py's; the
@@ -38,6 +40,7 @@ const CIRCLED = /[\u2460-\u2473]/;
 const MIN_INK = 20;                 // px: a picture printing less is not compared (a white shape)
 const TURN_MARGIN = 1;              // em round a turned text's own frame
 const LINES_INK = 180;              // a rule or shape this dark is a line (a light fill is not)
+const TONE = 40;                    // grey levels: a raster picture's pixel this near the drawn one's is explained
 
 type Box = [number, number, number, number];
 type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; rot?: number; paras?: { runs: { s?: string }[]; align?: string }[];
@@ -65,30 +68,10 @@ export interface FrameInput {
   onPicture?: (c: { id: string; printed: Mask; drawn: Mask; unexplained: Mask; failed: boolean }) => void;  // (tools: each picture)
 }
 
-/** every object with its place in the frame */
-function* placed(objs: readonly Obj[], ox = 0, oy = 0): Generator<[Obj, number, number]> {
-  for (const o of objs) {
-    const x = ox + (o.x ?? 0), y = oy + (o.y ?? 0);
-    yield [o, x, y];
-    if (o.t === "table") {
-      const xs = [x], ys = [y];
-      for (const w of o.cols ?? []) xs.push(xs[xs.length - 1]! + w);
-      for (const h of o.rows ?? []) ys.push(ys[ys.length - 1]! + h);
-      for (const c of o.cells ?? []) yield* placed(c.children, xs[c.c]!, ys[c.r]!);
-    } else if (o.children) yield* placed(o.children, x, y);
-  }
-}
+/** every object with its place in the frame (the site core's walk: a cell's in its cell, a group's in the group) */
+const placed = (objs: readonly Obj[]): [Obj, number, number][] => [...walk(objs)].map(([o, ox, oy]) => [o, ox + (o.x ?? 0), oy + (o.y ?? 0)]);
 
-const r2 = (v: number) => Math.round(v * 100) / 100;
 const box2 = (b: readonly number[]) => b.map(r2);
-/** a mask of m's size set in the w × h box at (x, y) */
-function within(m: Mask, x: number, y: number, w: number, h: number): Mask {
-  const p: Plane = { w: m.w, h: m.h, data: new Uint8Array(m.w * m.h).fill(255) };
-  for (let j = Math.max(0, Math.floor(y)); j < Math.min(m.h, Math.ceil(y + h)); j++) p.data.fill(0, j * m.w + Math.max(0, Math.floor(x)), j * m.w + Math.min(m.w, Math.ceil(x + w)));
-  return mask(p);
-}
-
-/** a W × H crop from a whole-pixel corner (two crops of one size, wherever their boxes fall) */
 /** of a picture's unexplained pixels, those whose print and drawing differ by more than TONE grey levels (the drawn
  *  pixel nearest in tone within one of it, drawn placed by dx, dy): a resampled, re-encoded picture's mid-tones cross
  *  the ink threshold apart (N5 D&M 2018 Q11's yellow spinner) */
@@ -102,11 +85,11 @@ function toneApart(un: Mask, printed: Plane, drawn: Plane, dx: number, dy: numbe
       const u = x - dx + i, v = y - dy + j;
       if (u >= 0 && v >= 0 && u < drawn.w && v < drawn.h) near = Math.min(near, Math.abs(p - drawn.data[v * drawn.w + u]!));
     }
-    if (near <= TONE) out.bits[y * out.stride + (x >>> 5)]! &= ~(1 << (x & 31));
+    if (near <= TONE) unset(out, x, y);
   }
   return out;
 }
-const TONE = 40;
+/** a W × H crop from a whole-pixel corner (two crops of one size, wherever their boxes fall) */
 const cut = (p: Plane, x: number, y: number, W: number, H: number): Plane => { const x0 = Math.floor(x), y0 = Math.floor(y); return crop(p, [x0, y0, x0 + W, y0 + H]); };
 const meets = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && b[0]! < a[2]! && a[1]! < b[3]! && b[1]! < a[3]!;
 
@@ -130,7 +113,7 @@ export function checkFrame(f: FrameInput): FrameReport {
   let printed: { text: Plane; lines: Plane } | null = null;
   const P = () => (printed ??= f.printed());
   const rep: FrameReport = { words: { n: 0, bad: [] }, pictures: { n: 0, bad: [] }, collisions: { n: 0, bad: [] }, slots: { n: 0, bad: [] }, overrun: { n: 0, bad: [] }, lines: { n: 0, bad: [] }, objects: { n: 0, cleared: 0 } };
-  const all = [...placed(f.frame.objects)];
+  const all = placed(f.frame.objects);
   // words: every text's, a turned one's in its own frame (its planes sampled along its line)
   const sides = () => ({ printedText: P().text, printedLines: P().lines, drawnText: f.drawn.text, drawnGraphics: f.drawn.graphics });
   for (const [o, ox, oy] of all) {
@@ -180,7 +163,10 @@ export function checkFrame(f: FrameInput): FrameReport {
   {
     const pl = P().lines, dg = f.drawn.graphics, W = Math.min(pl.w, dg.w), H = Math.min(pl.h, dg.h), tol = Math.round(LINE_TOL * S);
     const keep: Plane = { w: W, h: H, data: new Uint8Array(W * H) };   // (0: compared; 255: a picture's or answer space's)
-    const blank = (b: Box) => { for (let y = Math.max(0, Math.floor(b[1]) - tol); y < Math.min(H, Math.ceil(b[3]) + tol); y++) keep.data.fill(255, y * W + Math.max(0, Math.floor(b[0]) - tol), y * W + Math.min(W, Math.ceil(b[2]) + tol)); };
+    const blank = (b: Box) => {                       // (cut to the plane: a range's negative end would count from the array's end)
+      const x0 = Math.max(0, Math.floor(b[0]) - tol), x1 = Math.min(W, Math.ceil(b[2]) + tol);
+      if (x1 > x0) for (let y = Math.max(0, Math.floor(b[1]) - tol); y < Math.min(H, Math.ceil(b[3]) + tol); y++) keep.data.fill(255, y * W + x0, y * W + x1);
+    };
     for (const [o, ox, oy] of all) if (o.t === "img") { blank(px([ox, oy, ox + (o.w ?? 0), oy + (o.h ?? 0)])); if (o.id && f.work[o.id]) blank(px(toFrame(f.work[o.id]!, f.work[o.id]!.box))); }
     if (!f.sameFace) for (const [o] of all) if (o.t === "text" && o.id) {   // (re-set text: its underlines go where it is re-set)
       if (f.objects[o.id]) blank(px(f.objects[o.id]!));
@@ -213,7 +199,7 @@ export function checkFrame(f: FrameInput): FrameReport {
     const W = Math.ceil(Math.max(db[2], pb[2])) + near - wx, H = Math.ceil(Math.max(db[3], pb[3])) + near - wy;
     const side = (text: Plane, lines: Plane, b: Box) => {
       const t = mask(cut(text, wx, wy, W, H)), l = dilate(mask(cut(lines, wx, wy, W, H), LINE_INK), 1);
-      const own = and(t, within(t, b[0] - wx, b[1] - wy, b[2] - b[0], b[3] - b[1]));   // (its own box's: not a neighbour's)
+      const own = and(t, rectMask(t.w, t.h, b[0] - wx, b[1] - wy, b[2] - b[0], b[3] - b[1]));   // (its own box's: not a neighbour's)
       return { t: own, l, over: and(own, l) };
     };
     const d = side(f.drawn.text, f.drawn.graphics, db), p = side(P().text, P().lines, pb), pNear = dilate(p.over, tolPx);
@@ -234,7 +220,7 @@ export function checkFrame(f: FrameInput): FrameReport {
     }
     if (f.onCollision) {
       const unexplained = and(d.over, d.over);           // (a copy: the ink over the pieces that failed)
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(unexplained, x, y) && !bad.has(part[y * W + x]!)) unexplained.bits[y * unexplained.stride + (x >>> 5)]! &= ~(1 << (x & 31));
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(unexplained, x, y) && !bad.has(part[y * W + x]!)) unset(unexplained, x, y);
       f.onCollision({ id: o.id, printed: p.t, printedLines: p.l, drawn: d.t, drawnLines: d.l, unexplained, failed: worst > 0 });
     }
     if (worst) rep.collisions.bad.push({ id: o.id, box: box2(f.objects[o.id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)` });

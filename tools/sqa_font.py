@@ -25,8 +25,9 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
   arrows ⇌ and ⇋ (two harpoons, Symbol's → with a barb taken off and the other lowered, at the size and place Higher
   Chemistry prints ⇌: EQUILIBRIUM), ⇆ (MT Extra's ⇄ mirrored), ↿ and ⇂ (a harpoon turned upright); the lines ─, │ and ‖;
   the upright styles' dashes – — ― (BARS: bars where Trebuchet 2010 prints its own, which run to its advance's ends;
-  the papers print no italic dash, so the italics keep Trebuchet MS's); ® (REGISTERED: Trebuchet MS's at the small raised size and place Trebuchet 2010 prints it, MS's full-size
-  one squeezed onto 2010's narrow advance ran into its neighbours).
+  the papers print no italic dash, so the italics keep Trebuchet MS's); ® (REGISTERED: Trebuchet MS's at the small
+  raised size and place Trebuchet 2010 prints it, MS's full-size one squeezed onto 2010's narrow advance ran into its
+  neighbours).
 A sign printed at two widths has a variant (TWO_WIDTHS, the character and VARIANT, a variation sequence in the cmap's
 format 14: its own glyph, uniXXXX.v, kerned with nothing): × and − Trebuchet 2010's record where Symbol's design is the
 plain one, the middle dot on a full stop's advance (a raised full stop); its source "2010".
@@ -122,6 +123,8 @@ FRACTIONS = {"⅓": "13", "⅔": "23", "⅕": "15", "⅖": "25", "⅗": "35", "�
              "⅑": "19"}
 LIGATURES = {"ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl"}
 EQUILIBRIUM = {"adv": 1874, "top": 1401, "shafts": (1057.5, 591.5)}   # font units: ⇌ as Higher Chemistry prints it
+                                                                      # (the Royal Society of Chemistry's font): its
+                                                                      # width, its ink's top, its shafts' centres
 # em: Trebuchet 2010's dashes as the nine stage 2 courses print them (median ink of 231 en dashes, 53 em dashes in
 # Regular; 16 and 437 in Bold): bars from x0 to x1 of each advance, y0 to y1 (none printed in italic: a slanted bar
 # run to its advance's ends met its neighbours)
@@ -129,8 +132,6 @@ BARS = {"Regular": {"x": {"–": (0.0, 0.5), "—": (0.0, 1.0), "―": (0.0, 1.0
         "Bold": {"x": {"–": (0.031, 0.469), "—": (0.031, 0.969), "―": (0.031, 0.969)}, "y": (0.245, 0.343)}}
 # em: Trebuchet 2010's ® (AH Graphic Communication 2018, 36 pt): its ink's left, bottom and top, its advance
 REGISTERED = {"left": 0.018, "bottom": 0.320, "top": 0.736, "adv": 0.451}
-                                                                      # (the Royal Society of Chemistry's font): its
-                                                                      # width, its ink's top, its shafts' centres
 VARIANT = "\ufe00"       # a sign printed at two widths: its other one, the character and this selector (docs/fonts.md)
 TWO_WIDTHS = "×−"       # (printed in Symbol 1,457 and 3,631 times, in Trebuchet 2010 305 and 171: Symbol's the plain ones,
                         #  2010's the variants; a raised full stop is the middle dot's, on a full stop's advance)
@@ -262,7 +263,7 @@ def harvest_serif(pdf):
                     continue
                 size = sp["size"]
                 for (u1, _, o1, b1), (u2, _, o2, _) in zip(sp["chars"], sp["chars"][1:]):
-                    if u1 < 32 or u2 < 32 or (u1 == 32) == (u2 == 32) and u1 == 32 or any(chr(u).isspace() and u != 32 for u in (u1, u2)) or abs(o1[1] - o2[1]) > 0.01:
+                    if u1 < 32 or u2 < 32 or u1 == u2 == 32 or any(chr(u).isspace() and u != 32 for u in (u1, u2)) or abs(o1[1] - o2[1]) > 0.01:
                         continue                         # (a space beside a letter: Times kerns " A", "T " and "Y ")
                     gap = (o2[0] - b1[2]) / size * 1000
                     if -200 < gap < 60:
@@ -838,7 +839,8 @@ def build_cut(out_dir, chars, text, traced_family, family, gaps=None):
         sg = (gaps or {}).get(style, {})
         once = {p: v for p, v in sg.items() if len(v) == 1 and style in ("Regular", "Bold") and abs(v[0]) >= SERIF_ONE and serif_letters(p)}
         found = {**kerning(sg, font["head"].unitsPerEm, SERIF_AGREE, SERIF_SEEN), **{p: round(v[0] * font["head"].unitsPerEm / 1000) for p, v in once.items()}}
-        found = {p: v for p, v in found.items() if 32 not in p or (abs(v) * 1000 / font["head"].unitsPerEm >= SERIF_SPACE and serif_letters((sum(p) - 32, ord("a"))))}
+        beside = lambda p: serif_letters((p[0] if p[1] == 32 else p[1], ord("a")))   # (the letter a space pair has)
+        found = {p: v for p, v in found.items() if 32 not in p or (abs(v) * 1000 / font["head"].unitsPerEm >= SERIF_SPACE and beside(p))}
         pairs = add_kerning(font, {p: v for p, v in found.items() if p[0] in have and p[1] in have}) if gaps else {}
         font["head"].created = font["head"].modified = STAMP
         font.recalcTimestamp = False

@@ -56,7 +56,7 @@ test("runs: a space beside a sign at another size is the text's (AH CS 2026 Q1's
   const specs = [...set("2", 100, kern)], end = specs[0]!.x + width("2", 11);
   specs.push({ c: " ", x: end, y: 100, sz: 11, w: width(" ", 11) }, { ...arrow, x: end + width(" ", 11) },
     { c: " ", x: end + width(" ", 11) + 12, y: 100, sz: 11, w: width(" ", 11) }, ...set("swap", end + 2 * width(" ", 11) + 12, kern));
-  const out = runsOf(specs), after = out.find((r, i) => i > 0 && out[i - 1]!.font === "serif");
+  const out = runsOf(specs), after = out.find((_, i) => i > 0 && out[i - 1]!.font === "serif");
   assert.deepEqual([after?.s?.[0], after?.size], [" ", undefined]);
 });
 

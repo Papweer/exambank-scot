@@ -10,6 +10,8 @@ export interface Word { text: string; x0: number; x1: number; baseline: number; 
 export function size(run: Run, style: Style): number;
 export function scriptShift(run: Run, style: Style): number;
 export function tracking(run: Run, style: Style): number;
+export function sectionStyle(section: Partial<Pick<Section, "size" | "lf" | "ps">>, style: Style): Style;
+export function paraStyle(style: Style, p: { track?: number; kern?: number }): Style;
 export function units(s: string): string[];
 export function textWidth(s: string, faceName: string, sz: number, kerned?: boolean): number;
 export function runWidth(run: Run, style: Style): number;

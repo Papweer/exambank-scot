@@ -35,7 +35,7 @@ function page(lines: Line[]): PageModel {
 }
 const all = () => true, region: Box = [0, 0, 600, 800];
 /** a word in each cell of a grid's rows and columns */
-const fill = (xs: number[], ys: number[]): Box[] => ys.slice(1).flatMap((y, r) => xs.slice(1).map((x, c) => [xs[c]! + 2, ys[r]! + 2, xs[c]! + 8, ys[r]! + 8] as Box));
+const fill = (xs: number[], ys: number[]): Box[] => ys.slice(1).flatMap((_y, r) => xs.slice(1).map((_x, c) => [xs[c]! + 2, ys[r]! + 2, xs[c]! + 8, ys[r]! + 8] as Box));
 
 test("tables: a ruled grid, a cell spanning where its side is not drawn", () => {
   const xs = [50, 150, 250, 350], ys = [100, 130, 160];

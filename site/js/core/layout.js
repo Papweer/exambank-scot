@@ -3,6 +3,8 @@
 //   size(run, style)            a run's size: its own, a script's share of the body size, or the body size
 //   tracking(run, style)        its tracking, em: the run's own `track` or its paragraph's (thousandths of an em, as
 //                               InDesign's), set after every character as CSS's letter spacing
+//   sectionStyle(section, style)   the style a text section is set in: its own size, leading and paragraph step
+//   paraStyle(style, p)         the style a paragraph's runs (or a placed line's) are set in: its tracking and kerning
 //   units(s)                    its characters, a variation selector with the one before it (a sign's printed variant)
 //   textWidth(s, face, size, kerned?)   advances plus sqa-font's kerning pairs (within one run: the browser shapes each
 //                               span), none where not kerned (a paragraph's kern 0, printed unkerned); a variant ("×" +
@@ -37,6 +39,14 @@ export function scriptShift(run, style) {
 }
 
 export const tracking = (run, style) => (run.track ?? style.track ?? 0) / 1000;
+
+export function sectionStyle(section, style) {
+  const st = { ...style };
+  for (const k of ["size", "lf", "ps"]) if (k in section) st[k] = section[k];
+  return st;
+}
+
+export const paraStyle = (style, p) => (p.track !== undefined || p.kern === 0 ? { ...style, track: p.track, kern: p.kern } : style);
 
 export function units(s) {
   const out = [];
@@ -112,15 +122,13 @@ export function lineWidth(ln, hang, style, measure = runWidth) {
 }
 
 export function place(section, style, measure = runWidth) {
-  style = { ...style };
-  for (const k of ["size", "lf", "ps"]) if (k in section) style[k] = section[k];
+  style = sectionStyle(section, style);
   const out = [];
   let y = null;
   for (const para of section.paras) {
     const hang = para.hang || 0, base = style;
     const lns = linesOf(para);
-    style = para.track !== undefined || para.kern === 0 ? { ...base, track: para.track, kern: para.kern } : base;   // (its runs'
-                                                      // tracking where they have none; its kerning)
+    style = paraStyle(base, para);                    // (its runs' tracking where they have none; its kerning)
     lns.forEach((ln, n) => {
       y = y === null ? first(ln, style) : y + step(ln, style) + (n === 0 ? style.ps : 0);
       let w = lineWidth(ln, hang, style, measure);
@@ -155,10 +163,9 @@ export function place(section, style, measure = runWidth) {
 
 /** each line's words with their characters' extents (house fonts; justification's spacing at each space) */
 export function wordsOf(section, style, measure = runWidth) {
-  const st = { ...style };
-  for (const k of ["size", "lf", "ps"]) if (k in section) st[k] = section[k];
+  const st = sectionStyle(section, style);
   return place(section, style, measure).map((line) => {
-    const words = [], lst = line.track !== undefined || line.kern === 0 ? { ...st, track: line.track, kern: line.kern } : st;
+    const words = [], lst = paraStyle(st, line), kerned = lst.kern !== 0;
     let cur = null;
     const end = () => { if (cur) { words.push(cur); cur = null; } };
     for (const { run, x, width: rw, spacing } of line.runs) {
@@ -171,7 +178,7 @@ export function wordsOf(section, style, measure = runWidth) {
                                                       // house fonts' advances fitted to the measured width)
       let cx = x, prev = null;
       for (const c of chars) {
-        const kerned = lst.kern !== 0, adv = (textWidth(prev === null ? c : prev + c, f, sz, kerned) - (prev === null ? 0 : textWidth(prev, f, sz, kerned)) + tracking(run, lst) * sz) * sx * scale;
+        const adv = (textWidth(prev === null ? c : prev + c, f, sz, kerned) - (prev === null ? 0 : textWidth(prev, f, sz, kerned)) + tracking(run, lst) * sz) * sx * scale;
         if (c === " ") { end(); cx += adv + spacing; prev = c; continue; }
         if (!cur) cur = { text: "", x0: cx, x1: cx, baseline: line.baseline + scriptShift(run, lst), size: sz, chars: [] };
         cur.text += c; cur.chars.push({ c, x0: cx, x1: cx + adv, f, size: sz, baseline: line.baseline + scriptShift(run, lst), sx, sy: run.sy ?? 1 }); cur.x1 = cx + adv; cur.size = Math.max(cur.size, sz);
@@ -185,8 +192,7 @@ export function wordsOf(section, style, measure = runWidth) {
 
 /** the section's height: its last line's baseline and the deepest descent on it, a formula's included */
 export function textBox(section, style) {
-  const st = { ...style };
-  for (const k of ["size", "lf", "ps"]) if (k in section) st[k] = section[k];
+  const st = sectionStyle(section, style);
   const lines = place(section, style), m = getMetrics().Regular;
   if (!lines.length) return 0;
   const last = lines[lines.length - 1];

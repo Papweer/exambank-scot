@@ -5,7 +5,8 @@
 //   commands) that draw the items, and the paint-outs over them (white fills the page model keeps apart from drawings)
 //   paintsIn(pg, box) -> the paint-outs whose middle is inside a box (the white a figure paints over its ink, drawn by it)
 //   figureFile(doc, page, sel, box, hooks?) -> { kind, bytes }
-//   prune(svg) -> the SVG without empty groups and unused clip paths
+//   round(svg), roundPath(d, places): its numbers rounded; prune(svg) -> the SVG without empty groups and unused clip
+//   paths
 
 import * as mupdf from "mupdf";
 import type { Box } from "../core/geom.ts";
