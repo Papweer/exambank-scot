@@ -587,7 +587,7 @@ The index of every course runs in seconds, given the page models.
 | 3.5 | Parts, regions, boundary pass, scheme alignment | `index/parts.ts`, `structure/answers.ts` (runs) | 3.3, 3.4 | Part trees identical on every course (the accepted fixes aside). Done: part trees identical on all 16 courses, 2,743 of 2,743, and the scheme rows' labels too. |
 | 3.6 | Marks and facts | `index/marks.ts`, `facts.ts` | 3.5 | `marks.test.ts`; facts identical to every classification file, AH Chemistry 2014 Q8/Q9 reported. Done: facts identical on all 16 courses, 5,273 questions, but two merged copies (`facts-of-merged-questions`: old and revised Higher 2015 Q21, whose file Python never re-read); missed labels reported for AH Chemistry 2014 Q8/Q9 and AH Graphic Communication 2019 Q1 (`missed-labels`, labelled in 3.9). Python's own reading differed from the files on 7 questions of old Higher 2015. |
 | 3.7 | Supplementary sheets and credits | `index/supplements.ts`, `credits.ts` | 3.2 | Identical to the committed files of every course with sheets or credits. Done: sheets identical on the three Graphic Communication courses but heading boxes (`supp-heads-from-glyphs`), three spreads Python missed (`spreads-across-the-fold`) and AH 2024's sheet 4 (`sheets-sharing-a-page`); credits identical on all 11 courses that print any. |
-| 3.8 | Writing, the command, the spec reader | `index/write.ts`, `run.ts`, `spec.ts`, `tools/indexdiff.ts` | 3.6, 3.7 | `write.test.ts`; `indexdiff` over every course, classes recorded; `--check` clean after writing. |
+| 3.8 | Writing, the command, the spec reader | `index/write.ts`, `run.ts`, `spec.ts`, `tools/indexdiff.ts` | 3.6, 3.7 | `write.test.ts`; `indexdiff` over every course, classes recorded; `--check` clean after writing. Done: the index file (format 1), the `index` command on the pool with its part-tree gate, `spec.ts`; rules A and B as `index/regions.ts` (spec.py's adjustments, settled once in the index); regions against py-final's converted ones on all 16 courses, every difference in a class (geometry moving nothing printed, ink tops, content tops, feet, lead-ins, header rows, old AH rows keeping their last line, one reviewed note), every printed item's piece compared on both sides. |
 | 3.9 | Overrides migrated; old index files deleted | `index_overrides.json` per course | 3.8 | Each surviving entry has a `why`; the old files and overrides removed in the same commit as the new ones; the Python tools that read them are noted for stage 4 (`common.py`). |
 
 ## Found while building (stage 1)
@@ -630,6 +630,42 @@ The index of every course runs in seconds, given the page models.
   - A question's words naming sheets leave the marks column out (AH 2026 Q2's "sheet 1," with its mark 3 beside it).
 - **Credits.** Rows of the page model's glyph rows, pieces split at 20 pt; a lone backtick is no mark of anything,
   and unbreakable hyphens are hyphens (an address's, Higher GC 2023).
+- **Rules A and B (`index/regions.ts`).** The converter's region adjustments (spec.py's `_fill_gaps`, `_snap_parts`,
+  `_ms_bounds`, `_within`, `_snap_rows`, `_past_header`) are ported as one settling pass over each question's parts
+  and scheme rows, run by the index, so the file holds the regions as converted. Changes from spec.py:
+  - a band holding only furniture goes to no piece, and a part's continuation holding only furniture ("4.
+    (continued)") is none (G4 at part level): 119 of N5 Physics' 42.6 pt continuation tops were such slivers;
+  - the scheme head is the header band nearest above the question's first row (assemble.py's `_head`: the header
+    drawings clustered and grown to their rules and shading), for every written question, not only between two;
+  - a header row's top is the row rule over its titles (its top border), not 4 pt over them.
+  - a scheme question's row starts at the row rule over its number (within 40 pt, never above the content top) when
+    ink lies between: notes printed above the number line in the row's other columns (old AH Physics 2007 Q1's "No c
+    or limits ⇒ max (½)"); a continuation of the question before with no rule closing it under that rule gives way;
+  - a scheme row run on to a ruled page is closed by a rule: a continuation with no rule between its top and the next
+    row is the next row's top (old AH Chemistry 2013 Q13 (b)'s unacceptable answers); a row boundary never crosses a
+    line (a mark set a little above its label);
+  - rule B4 (reach): a drawing or picture whose centre is in a question's region but which prints past its sides or
+    foot widens the region (Higher Physics 2019 Q15's graph paper into the marks column); a part's only sideways;
+  - scheme rows are read in the settled scheme areas.
+- **Ink tops (G12).** The chain uses each glyph's em box joined with its ink (a tall bracket's ink reaches past its em
+  box), and loose boxes (a small glyph alone on its line, a drawn shape) join it touching within 1 pt: a fractional
+  exponent's numerator, vector arrows over OA, a matrix's top row (AH Mathematics 2014, 2015, 2022). Scheme labels'
+  rows rise with their line's ink too (old Higher Physics 2012 Q27's R₂ over R₁).
+- **Feet.** The index's content foot is the footer's row, a "[Turn over" above it left out: a two-column page prints it
+  at the right column's foot while the left column runs on below (old AH Chemistry 2010 Q4's graph).
+- **Two columns.** A question ending above the next in its column ends at the next one's ink top (old AH Chemistry
+  2012 Q20's numerator over its number); setting-up lines starting a column take its whole top (2010 Q19).
+- **Parts.** `afterSpaces`' test for more answer space after a part's last space takes drawings from the rest's top
+  exactly (1 pt above re-found the space's own last line: Higher GC 2024 Q1 (h)'s figure stayed with (g)); a lead-in's
+  cut is 2 pt over its ink, as a label's.
+- **Content top (G10).** A header band counts when it ends up to 2.5 pt under the first content's top (AH Mathematics
+  2019's scheme: the table's side rules start inside the header band); words in a band on a header title's row are
+  no content ("Worth ½ | Worth 0" beside "Mark Scheme", titles the vocabulary lacks).
+- **Comparing regions.** Python's converted regions (py-final's sources) differ from ours mostly in geometry that moves
+  nothing printed, so the diff also assigns every printed item (glyph, shape, picture outside furniture) to the piece
+  holding its centre on both sides: geometry that moves no item is `region-geometry-same-content`, and what moves is
+  listed by piece (`content moved: a → b`) for review. The moves found are lead-ins Python left with the part before
+  (`region-lead-ins`) and old AH Mathematics' row boundaries cutting a line (`region-boundaries-clear-of-lines`).
 - **Names.** A letter the file codes in the other case takes the case its outline's votes agree on (`names.ts`
   recased): Trebuchet capitals coded as small letters ("MArKS", H D&M 2016's "oleksii"); 260 glyphs over 14 courses,
   the page diff's `case-by-outline`. A course's merged votes are cached (`pipeline/cache/votes.bin`), 14 s to 0.1 s.

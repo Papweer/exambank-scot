@@ -1,16 +1,20 @@
 // Canonical JSON: the same value always gives the same bytes, so files are compared and hashed by their text, and a
 // file is rewritten only when its content changes (git diffs and mtimes then mean something).
-//   canonical(value, {indent, order}): keys sorted by code point unless `order` gives a path's key order (the index
-//     files' readable order); numbers as JavaScript prints them, -0 as 0; undefined members left out
+//   canonical(value, {indent, order, flat}): keys sorted by code point unless `order` gives a path's key order (the
+//     index files' readable order); numbers as JavaScript prints them, -0 as 0; undefined members left out; flat: a
+//     short array of plain values on one line
 //   writeIfChanged(path, text): written whole (a temporary file renamed) and only when different; true when written
 //   writeAtomic(path, data): written whole, always (a reader never sees half a file)
 
 import fs from "node:fs";
 import path from "node:path";
 
+const FLAT = 80;                    // characters: a flat array longer than this is written an item a line
+
 export interface CanonicalOptions {
   indent?: number;
   order?: (path: readonly string[]) => readonly string[] | undefined;
+  flat?: boolean;                   // a short array of plain values on one line ("[24, 108.89, 571.28, 810.16]": a box)
 }
 
 const byCodePoint = (a: string, b: string): number => {
@@ -40,6 +44,10 @@ export function canonical(value: unknown, opts: CanonicalOptions = {}): string {
     const close = indent ? "\n" + " ".repeat(indent * depth) : "";
     if (Array.isArray(v)) {
       if (!v.length) { out.push("[]"); return; }
+      if (opts.flat && indent && v.every((x) => x === null || typeof x !== "object")) {
+        const line = `[${v.map((x) => canonical(x === undefined ? null : x)).join(", ")}]`;
+        if (line.length <= FLAT) { out.push(line); return; }
+      }
       out.push("[");
       v.forEach((item, k) => {
         if (k) out.push(",");

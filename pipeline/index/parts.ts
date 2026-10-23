@@ -110,7 +110,7 @@ function leadIns(ix: IxDoc, tree: PartR[], segs: Region[], column: MarksColumn):
         const first = line[0]!;
         if (first.box[0] <= p.box[0] + LETTER_X && line.length >= LEAD_WORDS && isUpper(first.text.slice(0, 1)) && para.some((l) => ".:".includes(l[l.length - 1]!.text.slice(-1)))
           && !classifyLabel(first.text, first.box[0], ix.page(r.page).w, false) && !first.text.includes("continued") && faceAt(ix, r.page, first.box) === labelFace) {
-          cut = [ri, Math.max(r.rect[1], inkTop(ix, ix.page(r.page), y, r.rect[0], r.rect[2]))];
+          cut = [ri, Math.max(r.rect[1], inkTop(ix, ix.page(r.page), y, r.rect[0], r.rect[2]) - 2)];   // (2 pt over its ink, as a label's)
           break;
         }
       }
@@ -152,11 +152,11 @@ function headed(ix: IxDoc, tree: PartR[], segs: Region[], column: MarksColumn): 
  *  part's (a ruled course): not where more answer space or a mark follows, nor into the part's own sub-part */
 function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
   const ruled = ix.course.config.answer_space === "ruled";
-  const contents = (p: number, rect: Region["rect"]) => {
+  const contents = (p: number, rect: Region["rect"], pad: number) => {   // (pad: drawings from this far above the top)
     const pg = ix.doc.page(p), g = pg.glyphs, ds = pg.drawings, [, y0, , y1] = rect;
     const glyphs: number[] = [], drawings: number[] = [];
     for (let k = 0; k < g.n; k++) { const cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (y0 <= cy && cy <= y1) glyphs.push(k); }
-    for (let d = 0; d < ds.n; d++) if (y0 - 1 <= ds.box[4 * d + 1]! && ds.box[4 * d + 3]! <= y1 + 1) drawings.push(d);
+    for (let d = 0; d < ds.n; d++) if (y0 - pad <= ds.box[4 * d + 1]! && ds.box[4 * d + 3]! <= y1 + 1) drawings.push(d);
     const fu = ix.measures.furniture[p]!, free = drawings.filter((d) => !fu.drawing[d]);
     return { pg, glyphs, drawings, free, spaces: runs(pg, ruled, rect, glyphs, drawings, new Set()).filter((f) => clearRun(pg, f, free)) };
   };
@@ -164,7 +164,7 @@ function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
     const nxt = tree.slice(k + 1).find((t) => !t.introOnly);
     if (!nxt || nxt.label.startsWith(p.label + ".") || !p.regions.length) return;
     let last: [number, number] | null = null;
-    p.regions.forEach((r, ri) => { const { spaces } = contents(r.page, r.rect); if (spaces.length) last = [ri, Math.max(...spaces.map((f) => f.bottom))]; });
+    p.regions.forEach((r, ri) => { const { spaces } = contents(r.page, r.rect, 1); if (spaces.length) last = [ri, Math.max(...spaces.map((f) => f.bottom))]; });
     if (!last) return;
     const [ri, foot] = last as [number, number], r = p.regions[ri]!;
     const rest = [...(r.rect[3] - foot > 3 ? [{ page: r.page, rect: [r.rect[0], foot + 1, r.rect[2], r.rect[3]] as Region["rect"] }] : []), ...p.regions.slice(ri + 1)];
@@ -172,7 +172,7 @@ function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
     const inked: Region[] = [];
     let more = false;
     for (const q of rest) {
-      const { pg, spaces } = contents(q.page, q.rect), fu = ix.measures.furniture[q.page]!, [, y0, , y1] = q.rect;
+      const { pg, spaces } = contents(q.page, q.rect, 0), fu = ix.measures.furniture[q.page]!, [, y0, , y1] = q.rect;
       const within = (b: ArrayLike<number>, i: number) => { const cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return y0 <= cy && cy <= y1; };
       let ink = false;
       for (let k2 = 0; k2 < pg.glyphs.n && !ink; k2++) ink = !isSpace(pg.glyphs.c[k2]!) && !fu.glyph[k2] && within(pg.glyphs.box, k2);
@@ -241,8 +241,8 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
     let msFound: Found[] = [];
     msSegs.forEach((s, si) => {
       for (const l of readingOrder(injected(ms, labelsIn(ms.page(s.page), s.rect, true), s.page, fix.ms_inject ?? []))) {
-        const r = rowRuleAbove(ms.page(s.page), l.y - 3, SNAP, l.x);
-        msFound.push({ ...l, seg: si, y: r !== null ? r + 0.5 : l.y - 3 });
+        const r = rowRuleAbove(ms.page(s.page), l.y - 3, SNAP, l.x);   // (else over its line's ink, G12: a fraction's numerator)
+        msFound.push({ ...l, seg: si, y: r !== null ? r + 0.5 : Math.min(l.y - 3, inkTop(ms, ms.page(s.page), l.y, s.rect[0], s.rect[2]) - 2) });
       }
     });
     msFound = ninthLetter(ranged(reprinted(msFound), (si) => wordsInRect(ms.page(msSegs[si]!.page), msSegs[si]!.rect)));

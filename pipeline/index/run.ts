@@ -1,0 +1,87 @@
+// The index command's work (stage1-index 5.11): one paper's index from its documents, and the gate on its part trees.
+//   indexPaper(course, paper, names) -> { file, facts, problems }: questions, scheme, parts, marks, supplementary
+//     sheets and credits as the paper's index file; its facts checked
+//   treeChanges(course, file, facts) -> the questions whose part tree (labels and parents, in order) differs from the
+//     committed index's, or whose marked labels differ from the classification's: part labels key the paid
+//     classification, so a changed one is written only with --accept-parts
+
+import fs from "node:fs";
+import path from "node:path";
+import type { Course } from "../core/course.ts";
+import { readJson, readJsonOr } from "../core/json.ts";
+import { docMeasures } from "../measures/document.ts";
+import type { NameTable } from "../pdf/names.ts";
+import { loadDoc } from "../pdf/page.ts";
+import { readCredits, type CreditOverrides } from "./credits.ts";
+import { ixDoc } from "./doc.ts";
+import { readFacts, type Fixes, type QuestionFacts } from "./facts.ts";
+import { schemeNumbers } from "./marks.ts";
+import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
+import { findQuestions, type Region } from "./questions.ts";
+import { settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
+import { readScheme } from "./scheme.ts";
+import { readSupplements } from "./supplements.ts";
+import { indexFile, readIndex, type IndexFile } from "./write.ts";
+
+export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } {
+  const sources = new Set(course.sources()), at = (src: string) => { const d = loadDoc(course, src, names); return { doc: d, ix: ixDoc(d, docMeasures(d, names)) }; };
+  const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
+  const ms = msSrc ? at(msSrc) : null, supp = suppSrc ? loadDoc(course, suppSrc, names) : null;
+  const { questions, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [] };
+  const overrides = readOverrides(p.ix), parts = new Map<string, QuestionParts>();
+  const areas = ms ? settleSchemes(ms.ix, scheme.written) : new Map<string, Region[]>(), heads = new Map<string, Region | null>();
+  for (const q of questions) {
+    if (course.isMcq(paper, q.part, q.q)) continue;
+    const k = `${q.part}_${q.q}`, was = scheme.written.find((x) => x.part === q.part && x.q === q.q) ?? null;
+    const w = was ? { ...was, regions: areas.get(k) ?? was.regions } : null;   // (its rows read in its settled area)
+    let got = settlePaper(p.ix, q, readParts(p.ix, ms?.ix ?? null, q, w, overrides));   // (rules A and B: the regions as converted)
+    if (ms && w) {
+      got = settleRows(ms.ix, w.regions, got);
+      heads.set(k, settleHead(ms.ix, [...got.ms.values()].find((rs) => rs.length)?.[0] ?? areas.get(k)?.[0]));
+    }
+    parts.set(k, got);
+  }
+  const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
+  const fixes = readJsonOr<Fixes>(path.join(course.dir, "facts_overrides.json"), {});
+  const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes);
+  const sheets = supp ? readSupplements(supp, p.ix, questions) : [];
+  const credits = readCredits(p.doc, supp, questions, parts, readJsonOr<CreditOverrides>(path.join(course.dir, "credit_overrides.json"), {}));
+  const schemeMarks = new Map<string, Record<string, number | null>>(), sum = (ns: number[]) => ns.length ? ns.reduce((a, b) => a + b, 0) : null;
+  if (ms) for (const s of written) {
+    const k = `${s.part}_${s.q}`, rows = [...(parts.get(k)?.ms ?? [])].filter(([, rs]) => rs.length);
+    schemeMarks.set(k, rows.length ? Object.fromEntries(rows.map(([l, rs]) => [l, sum(schemeNumbers(ms.ix, rs))])) : { q: sum(schemeNumbers(ms.ix, s.regions)) });
+  }
+  const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets,
+    credits: credits.credits, schemeMarks });
+  return { file, facts: facts.facts, problems: [...facts.problems, ...credits.problems] };
+}
+
+export interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }
+
+const tree = (parts: readonly { label: string; parent: string | null }[]) => parts.map((p) => `${p.label}<${p.parent ?? ""}`).join(" ");
+
+/** the committed trees: the paper's index file, else (until 3.9) parts_<paper>.json */
+function committedTrees(course: Course, paper: string): Map<string, string> | null {
+  const was = readIndex(course, paper);
+  if (was) return new Map(was.questions.filter((q) => q.parts).map((q) => [`${q.part}_${q.q}`, tree(q.parts!)]));
+  const old = path.join(course.path.index, `parts_${paper}.json`);
+  if (!fs.existsSync(old)) return null;
+  return new Map(Object.entries(readJson<Record<string, { parts: { label: string; parent: string | null }[] }>>(old)).filter(([, e]) => e.parts.length).map(([k, e]) => [k, tree(e.parts)]));
+}
+
+export function treeChanges(course: Course, file: IndexFile, facts: readonly QuestionFacts[]): TreeChange[] {
+  const out: TreeChange[] = [], trees = committedTrees(course, file.paper);
+  if (trees) {
+    const now = new Map(file.questions.filter((q) => q.parts).map((q) => [`${q.part}_${q.q}`, tree(q.parts!)]));
+    for (const k of new Set([...trees.keys(), ...now.keys()])) if ((trees.get(k) ?? "") !== (now.get(k) ?? "")) out.push({ q: k, was: trees.get(k) ?? "", now: now.get(k) ?? "", against: "index" });
+  }
+  const classified = path.join(course.path.classification, `${file.paper}_paper.json`);
+  if (fs.existsSync(classified)) {
+    const labels = (ps: { label: string }[]) => ps.map((p) => p.label).join(" ");
+    for (const c of readJson<{ part: number; q: number; parts: { label: string }[] }[]>(classified)) {
+      const f = facts.find((x) => x.part === c.part && x.q === c.q), now = f ? labels(f.parts) : "";
+      if (labels(c.parts) !== now) out.push({ q: `${c.part}_${c.q}`, was: labels(c.parts), now, against: "classification" });
+    }
+  }
+  return out;
+}

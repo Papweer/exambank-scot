@@ -96,8 +96,9 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
       if (nxt && nxt.page === p) {
         let end = top(pg, nxt.y, nxt.box);
         const header = textWords(pg).filter((w) => (TABLE_HEADER.has(w.text) || w.furn === Furn.HEADER) && Math.max(nxt.y - 50, a.page === p ? a.y : 0) < w.box[1] && w.box[1] < nxt.y - 2 && w.box[0] < W * 0.5);
-        if (header.length) {                       // (a header row just above the next question is the next one's)
-          const hy = Math.min(...header.map((w) => w.box[1])) - 4;
+        if (header.length) {                       // (a header row just above the next question is the next one's,
+          const ht = Math.min(...header.map((w) => w.box[1]));   // from the row rule over it, its top border, else 4 pt over it)
+          const rule = pg.rules.filter((r) => ht - 16 <= r.y1 && r.y1 <= ht + 1).sort((x, y) => y.y1 - x.y1)[0], hy = rule ? rule.y0 : ht - 4;
           if (hy < end) { heads.set(i + 1, { page: p, rect: [0, hy, W, end] }); end = hy; }
         }
         if (end > y0 + 0.5 && !(segs.length && empty(ix, p, [0, y0, W, end], false))) segs.push({ page: p, rect: [0, y0, W, end] });   // (G4: a

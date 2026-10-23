@@ -12,14 +12,17 @@ import type { Course, Series, SourceKind } from "../core/course.ts";
 import { pyRound } from "../core/py.ts";
 import { Grid } from "../core/spatial.ts";
 import type { DocMeasures } from "../measures/document.ts";
-import { Furn } from "../measures/furniture.ts";
+import { Furn, footerLine } from "../measures/furniture.ts";
+import { vocabulary } from "../core/vocabulary.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
-import { Item } from "../pdf/paths.ts";
+import { DrawKind, Item } from "../pdf/paths.ts";
 import { boxOf, WORD_GAP } from "../text/rows.ts";
 
 export const TALL = 20;             // pt: a drawing no larger than this either way rises with its line's ink (G12)
 export const REACH = 30;            // pt: how far above a line its ink may rise
+export const TOUCH = 1.0;           // pt: a loose box (a lone script, a drawn arrowhead) this close above a line is its
+export const SCRIPT = 0.8;          // of the page's text size: a glyph smaller is a script
 export const ROW_RULE = 100;        // pt: a row rule spans this or more, ROW_DRAWN of it drawn (G5)
 export const ROW_DRAWN = 0.8;
 
@@ -137,13 +140,19 @@ function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
   // (the first content: a word, drawing or picture outside furniture; only furniture in the page's top 30% counts:
   // an answer page's ruled lines under "5. (a) (continued)", AH Graphic Communication 2018)
   let first = pg.h;
-  for (const w of words) if (!w.furn && strip(w.text)) first = Math.min(first, w.box[1]);
+  const titled = (w: IxWord) => {                 // (a header band's titles the vocabulary lacks, "Worth ½ | Worth 0"
+    let inBand = false;                            //  beside "Mark Scheme": in a band, on a header title's row)
+    for (let k = 0; k < fu.bands.length; k += 2) if (fu.bands[k]! <= w.box[1] && w.box[3] <= fu.bands[k + 1]!) inBand = true;
+    return inBand && words.some((o) => o.furn === Furn.HEADER && Math.abs((o.box[1] + o.box[3]) / 2 - (w.box[1] + w.box[3]) / 2) < 3);
+  };
+  for (const w of words) if (!w.furn && strip(w.text) && !titled(w)) first = Math.min(first, w.box[1]);
   for (let d = 0; d < pg.drawings.n; d++) if (!fu.drawing[d]) first = Math.min(first, pg.drawings.box[4 * d + 1]!);
   for (let i = 0; i < pg.pictures.n; i++) first = Math.min(first, pg.pictures.box[4 * i + 1]!);
   let top = head ? head.box[1] - 2 : usual !== null ? usual - 2 : pg.h * 0.03;
   const band = pg.h * 0.3;
   for (const w of words) if (w.furn && w.box[3] <= Math.min(first + 0.5, band) && w.box[0] < pg.w * MARGIN_SIDE && w.furn !== Furn.FOOTER) top = Math.max(top, w.box[3]);
-  for (let b = 0; b < fu.bands.length; b += 2) if (fu.bands[b + 1]! <= Math.min(first + 0.5, band)) top = Math.max(top, fu.bands[b + 1]!);
+  for (let b = 0; b < fu.bands.length; b += 2) if (fu.bands[b + 1]! <= Math.min(first + 2.5, band)) top = Math.max(top, fu.bands[b + 1]!);   // (a header
+                                                  // band's foot rule a little under the first content's top, the table's side rules: AH Mathematics 2019's scheme)
   if (top > first) top = first - 1;
   const rules = pg.rules(), levels = rules.levels, out: RowRule[] = [];
   for (const i of rules.rowRules(ROW_RULE, ROW_DRAWN)) {
@@ -151,7 +160,10 @@ function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
     for (let j = levels.start[i]!; j < levels.start[i + 1]!; j++) { const d = levels.drawings[j]!; y0 = Math.min(y0, pg.drawings.box[4 * d + 1]!); y1 = Math.max(y1, pg.drawings.box[4 * d + 3]!); }
     out.push({ y0, y1, x0: levels.from[i]!, x1: levels.to[i]! });
   }
-  return { index: p, w: pg.w, h: pg.h, model: pg, words, top, bottom: ix.measures.footer[p]!, rules: out.sort((a, b) => a.y1 - b.y1), marksHeader: head };
+  // (the content's foot: the footer's line, a "[Turn over" above it left out: a two-column page prints it at the
+  // right column's foot while the left column runs on below, old AH Chemistry 2010 Q4's graph)
+  const bottom = footerLine(pg, vocabulary(ix.course), false);
+  return { index: p, w: pg.w, h: pg.h, model: pg, words, top, bottom, rules: out.sort((a, b) => a.y1 - b.y1), marksHeader: head };
 }
 
 /** (x: the rule must cross it, a label's column: an answer column's inner rule is no row's border) */
@@ -164,36 +176,47 @@ export function rowRuleAbove(page: IxPage, y: number, reach = 16, x?: number): n
   return best;
 }
 
-const inkGrids = new WeakMap<IxPage, { grid: Grid; boxes: Float64Array; n: number }>();
+const inkGrids = new WeakMap<IxPage, { grid: Grid; boxes: Float64Array; loose: Uint8Array; n: number }>();
 
 /** the page's ink a line's top can rise into: glyph boxes outside furniture (never the margin note, a header row of
  *  titles: revised AH Chemistry 2015's scheme), and drawings outside it no larger than TALL either way (a fraction bar,
  *  a root's tick, an outline character), as one grid */
-function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; n: number } {
+function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; loose: Uint8Array; n: number } {
   let have = inkGrids.get(page);
   if (have) return have;
-  const pg = page.model, g = pg.glyphs, ds = pg.drawings, boxes: number[] = [], fu = ix.measures.furniture[page.index]!;
-  for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!) && !fu.glyph[k]) boxes.push(...g.box.subarray(4 * k, 4 * k + 4));
+  const pg = page.model, g = pg.glyphs, ds = pg.drawings, boxes: number[] = [], loose: number[] = [], fu = ix.measures.furniture[page.index]!;
+  // (a glyph by its em box and its ink, a tall bracket's reaching past the em; loose: what may touch the line it stands
+  // on without overlapping it, a script alone on its line, a stacked exponent's numerator, a drawn arrowhead)
+  const ls = pg.lines(), sizes = Array.from({ length: g.n }, (_, k) => g.size[k]!).filter((v, k) => !isSpace(g.c[k]!)).sort((a, b) => a - b);
+  const body = sizes.length ? sizes[sizes.length >> 1]! : 0, small = (k: number) => g.size[k]! < SCRIPT * body;
+  const lineSmall = new Map<number, boolean>();
+  for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!)) { const l = ls.line[k]!; lineSmall.set(l, (lineSmall.get(l) ?? true) && small(k)); }
+  for (let k = 0; k < g.n; k++) {
+    if (isSpace(g.c[k]!) || fu.glyph[k]) continue;
+    boxes.push(Math.min(g.box[4 * k]!, g.ink[4 * k]!), Math.min(g.box[4 * k + 1]!, g.ink[4 * k + 1]!), Math.max(g.box[4 * k + 2]!, g.ink[4 * k + 2]!), Math.max(g.box[4 * k + 3]!, g.ink[4 * k + 3]!));
+    loose.push(small(k) && lineSmall.get(ls.line[k]!) === true ? 1 : 0);
+  }
   for (let d = 0; d < ds.n; d++) {
     if (fu.drawing[d]) continue;
     const w = ds.box[4 * d + 2]! - ds.box[4 * d]!, h = ds.box[4 * d + 3]! - ds.box[4 * d + 1]!;
-    if (w <= TALL && h <= TALL) boxes.push(...ds.box.subarray(4 * d, 4 * d + 4));
+    if (w <= TALL && h <= TALL) { boxes.push(...ds.box.subarray(4 * d, 4 * d + 4)); loose.push(ds.kind[d] === DrawKind.SHAPE ? 1 : 0); }
   }
   const b = Float64Array.from(boxes);
-  have = { grid: new Grid(b), boxes: b, n: b.length / 4 };
+  have = { grid: new Grid(b), boxes: b, loose: Uint8Array.from(loose), n: b.length / 4 };
   inkGrids.set(page, have);
   return have;
 }
 
 /** G12: from a line's top, the ink it reaches up to within REACH: boxes over [x0, x1] overlapping the top by more
- *  than half a point, one from another (a line above only touches it) */
+ *  than half a point, one from another (a line above only touches it); a loose box (a script alone on its line, a
+ *  drawn shape) touching it within TOUCH */
 export function inkTop(ix: IxDoc, page: IxPage, top: number, x0: number, x1: number): number {
-  const { grid, boxes } = inkOf(ix, page), floor = top - REACH;
+  const { grid, boxes, loose } = inkOf(ix, page), floor = top - REACH;
   for (;;) {
     let up = top;
-    grid.visit([x0, floor, x1, top], 0, (i) => {
+    grid.visit([x0, floor, x1, top + TOUCH], 0, (i) => {
       const y0 = boxes[4 * i + 1]!, y1 = boxes[4 * i + 3]!;
-      if (boxes[4 * i + 2]! > x0 && boxes[4 * i]! < x1 && y0 < top && y1 > top + 0.5 && y0 >= floor && y0 < up) up = y0;
+      if (boxes[4 * i + 2]! > x0 && boxes[4 * i]! < x1 && y0 < top && (y1 > top + 0.5 || (loose[i] === 1 && y1 > top - TOUCH)) && y0 >= floor && y0 < up) up = y0;
     });
     if (up >= top) return top;
     top = up;

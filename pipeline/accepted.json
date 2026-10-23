@@ -236,22 +236,22 @@
   "reason": "A question's or scheme row's continuation region holding nothing outside furniture is no region (G4), where Python kept slivers: the 21 pt above the next question's number on a page it starts on, an answer page holding only its \"(continued)\"",
   "accepted": "2026-10-23",
   "counts": {
-   "ah-chemistry": 187,
-   "ah-computing-science": 28,
-   "ah-design-and-manufacture": 10,
-   "ah-graphic-communication": 32,
-   "ah-mathematics": 35,
-   "ah-physics": 140,
-   "higher-chemistry": 297,
-   "higher-computing-science": 131,
-   "higher-design-and-manufacture": 20,
-   "higher-graphic-communication": 35,
-   "higher-physics": 217,
-   "n5-chemistry": 108,
-   "n5-computing-science": 137,
-   "n5-design-and-manufacture": 82,
-   "n5-graphic-communication": 38,
-   "n5-physics": 123
+   "ah-chemistry": 518,
+   "ah-computing-science": 138,
+   "ah-design-and-manufacture": 18,
+   "ah-graphic-communication": 183,
+   "ah-mathematics": 75,
+   "ah-physics": 561,
+   "higher-chemistry": 904,
+   "higher-computing-science": 409,
+   "higher-design-and-manufacture": 50,
+   "higher-graphic-communication": 236,
+   "higher-physics": 635,
+   "n5-chemistry": 343,
+   "n5-computing-science": 442,
+   "n5-design-and-manufacture": 302,
+   "n5-graphic-communication": 256,
+   "n5-physics": 428
   }
  },
  {
@@ -374,6 +374,252 @@
    "ah-physics": 2,
    "higher-design-and-manufacture": 2,
    "higher-graphic-communication": 3
+  }
+ },
+ {
+  "id": "region-sides-from-glyph-boxes",
+  "stage": "index",
+  "reason": "A region's top or foot at a line's top (a label's, a question's, a row's) stands at its glyph boxes' top, where Python's stood at MuPDF's word quads, which reach the font's ascender: 1.43 pt higher for 11 pt Arial, 3 pt for AH Mathematics' 12 pt Times lines under a fraction (3.2 pt at most)",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 2206,
+   "ah-computing-science": 837,
+   "ah-design-and-manufacture": 323,
+   "ah-graphic-communication": 656,
+   "ah-mathematics": 1029,
+   "ah-physics": 2300,
+   "higher-chemistry": 3150,
+   "higher-computing-science": 1183,
+   "higher-design-and-manufacture": 746,
+   "higher-graphic-communication": 890,
+   "higher-physics": 2412,
+   "n5-chemistry": 1760,
+   "n5-computing-science": 1563,
+   "n5-design-and-manufacture": 1123,
+   "n5-graphic-communication": 1070,
+   "n5-physics": 1645
+  }
+ },
+ {
+  "id": "region-ink-tops",
+  "stage": "index",
+  "reason": "A question's first region starts at its number line's ink top (G12), where Python's started 6 pt above the number's word quad (up to 9 pt lower); a scheme question's at its line's ink or the row rule over it (G5), where Python's started 9 pt above (up to 20 pt lower, old AH Mathematics' unruled schemes; scheme-ink-tops at the question level): checked on contact sheets",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 875,
+   "ah-computing-science": 65,
+   "ah-design-and-manufacture": 33,
+   "ah-graphic-communication": 51,
+   "ah-mathematics": 380,
+   "ah-physics": 267,
+   "higher-chemistry": 925,
+   "higher-computing-science": 197,
+   "higher-design-and-manufacture": 76,
+   "higher-graphic-communication": 57,
+   "higher-physics": 728,
+   "n5-chemistry": 451,
+   "n5-computing-science": 263,
+   "n5-design-and-manufacture": 113,
+   "n5-graphic-communication": 68,
+   "n5-physics": 429
+  }
+ },
+ {
+  "id": "region-boundaries-at-ink-tops",
+  "stage": "index",
+  "reason": "A region's foot where the next question starts on its page: at that question's top (G12, G5), as region-ink-tops; or above Python's where Python's ran on into the next question's (old AH Mathematics 2008's scheme, 4.9 pt)",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 446,
+   "ah-computing-science": 7,
+   "ah-design-and-manufacture": 4,
+   "ah-mathematics": 269,
+   "ah-physics": 6,
+   "higher-chemistry": 386,
+   "higher-computing-science": 41,
+   "higher-design-and-manufacture": 20,
+   "higher-graphic-communication": 2,
+   "higher-physics": 200,
+   "n5-chemistry": 156,
+   "n5-computing-science": 103,
+   "n5-design-and-manufacture": 7,
+   "n5-graphic-communication": 1,
+   "n5-physics": 124
+  }
+ },
+ {
+  "id": "region-feet-at-the-footer",
+  "stage": "index",
+  "reason": "A region's foot at the page's content foot, the footer line from its words (G10, the measures' footer-from-words), where Python's ended up to 12 pt higher, above the page's corner marks",
+  "accepted": "2026-10-23",
+  "counts": {}
+ },
+ {
+  "id": "empty-pieces",
+  "stage": "index",
+  "reason": "A piece of Python's holding nothing outside furniture is none (G4): a stem 3 pt high between 6 pt above the number and 3 pt above the first label on its line (old AH Chemistry 2008 Q1), a scheme's lead row for the gap above its table",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 2,
+   "ah-computing-science": 2,
+   "ah-mathematics": 24,
+   "ah-physics": 18,
+   "higher-chemistry": 9,
+   "higher-computing-science": 7,
+   "higher-physics": 14,
+   "n5-design-and-manufacture": 1
+  }
+ },
+ {
+  "id": "region-content-tops",
+  "stage": "index",
+  "reason": "A region on a continuation page starts at the page's content top, under its header band and \"(continued)\" line (rule A), where Python's started at the page's top (43 pt higher on the Graphic Communication papers) or at its own content top from word quads (up to 2.6 pt lower): checked on contact sheets",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 3,
+   "ah-computing-science": 10,
+   "ah-design-and-manufacture": 1,
+   "ah-graphic-communication": 37,
+   "ah-mathematics": 30,
+   "ah-physics": 23,
+   "higher-chemistry": 9,
+   "higher-computing-science": 16,
+   "higher-design-and-manufacture": 28,
+   "higher-graphic-communication": 46,
+   "higher-physics": 10,
+   "n5-chemistry": 1,
+   "n5-computing-science": 12,
+   "n5-design-and-manufacture": 14,
+   "n5-graphic-communication": 64,
+   "n5-physics": 2
+  }
+ },
+ {
+  "id": "region-boundaries-in-gaps",
+  "stage": "index",
+  "reason": "A region's top or foot moved only through white space: between Python's and ours nothing is printed across the region but furniture and column rules (old AH Mathematics' unruled schemes, a row's boundary under its last line or over the next one's label), so no content changes region",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 209,
+   "ah-computing-science": 19,
+   "ah-design-and-manufacture": 10,
+   "ah-graphic-communication": 121,
+   "ah-mathematics": 55,
+   "ah-physics": 301,
+   "higher-chemistry": 232,
+   "higher-computing-science": 225,
+   "higher-design-and-manufacture": 6,
+   "higher-graphic-communication": 178,
+   "higher-physics": 269,
+   "n5-chemistry": 193,
+   "n5-computing-science": 247,
+   "n5-design-and-manufacture": 131,
+   "n5-graphic-communication": 184,
+   "n5-physics": 233
+  }
+ },
+ {
+  "id": "region-boundaries-clear-of-lines",
+  "stage": "index",
+  "reason": "A boundary of ours crosses nothing printed where Python's cut through a line, a fraction, a matrix's bracket or a notes box's frame (old AH Mathematics' unruled schemes: a row cut 3 pt above its label's word quad, through the line above it): ours better, 13 of 13 checked on contact sheets",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 8,
+   "ah-computing-science": 1,
+   "ah-graphic-communication": 4,
+   "ah-mathematics": 16,
+   "ah-physics": 3,
+   "higher-design-and-manufacture": 2,
+   "higher-graphic-communication": 5,
+   "higher-physics": 2,
+   "n5-graphic-communication": 3
+  }
+ },
+ {
+  "id": "region-heads-past-a-rule",
+  "stage": "index",
+  "reason": "A scheme head Python made of one vertical rule, no wider than it (old AH Mathematics 2010's \"Marks awarded for\" column), ours the header row it heads, its titles and rule",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-mathematics": 3
+  }
+ },
+ {
+  "id": "region-geometry-same-content",
+  "stage": "index",
+  "reason": "Regions whose sides or pages differ from Python's in no other class while every printed item (glyph, shape, picture outside furniture) of the question's side lies in the same piece as in Python's: the same content, the boundaries elsewhere in white space or furniture",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 6,
+   "ah-graphic-communication": 2,
+   "ah-mathematics": 5,
+   "ah-physics": 8,
+   "higher-chemistry": 3,
+   "higher-computing-science": 4,
+   "higher-design-and-manufacture": 4,
+   "higher-physics": 5,
+   "n5-computing-science": 8,
+   "n5-design-and-manufacture": 2,
+   "n5-physics": 1
+  }
+ },
+ {
+  "id": "region-lead-ins",
+  "stage": "index",
+  "reason": "A lead-in goes to the part it sets up, the next one: at a continuation page's top, under its \"(continued)\" line, where Python left it with the part running on from the page before (\"Refer to supplementary sheet … for use with question 3 (c)\" with (b)), our \"(continued)\" line being furniture; on a scheme, a part's or the question's intro row with the first row under it (revised AH Chemistry 2013 Q5 (c), Q6); and ink over a question's first line on its first page with its first part (rule B2: old AH Mathematics 2011 Q4's matrix row over \"4. (a)\", Python's a stem of it). The class also carries a side's other differences when its every move is one of these, a header row, an old AH Mathematics or Physics row keeping its last line, or what Python left in no piece. Ours better, checked on the pages",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 6,
+   "ah-computing-science": 5,
+   "ah-graphic-communication": 18,
+   "ah-mathematics": 17,
+   "ah-physics": 5,
+   "higher-chemistry": 3,
+   "higher-computing-science": 4,
+   "higher-graphic-communication": 32,
+   "higher-physics": 5,
+   "n5-design-and-manufacture": 3,
+   "n5-graphic-communication": 37
+  }
+ },
+ {
+  "id": "region-header-rows-to-none",
+  "stage": "index",
+  "reason": "A scheme page's header row (its titles in the page's header band, \"Mark Scheme | Worth ½ | Worth 0\") is no row's: the next question's head, where Python also appended it to the question before's last row when that question's area ran on to the page (old Higher Chemistry 2007-2011)",
+  "accepted": "2026-10-23",
+  "counts": {
+   "higher-chemistry": 132,
+   "n5-design-and-manufacture": 8
+  }
+ },
+ {
+  "id": "region-rows-keep-their-last-line",
+  "stage": "index",
+  "reason": "Old AH Mathematics' and AH Physics' schemes: a row keeps its last line, where Python's boundary (3 pt above the next label's word quad, or snapped above a line it would cut) gave it to the next row: \"which is odd.\", \"1,1 one for each correct term\", a fraction's denominator (x²+1)², AH Physics 2007 Q7's \"(iv)(A) smaller current\"; 14 of 14 checked on contact sheets, ours right",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-mathematics": 8,
+   "ah-physics": 1
+  }
+ },
+ {
+  "id": "region-ink-python-left-out",
+  "stage": "index",
+  "reason": "Printed items Python's regions left in no piece of any question, ours in the question's: a \"(½)\" at a scheme page's top edge (old Higher Physics 2007 Q30), a marking grid's cells drawn above Python's top (Higher D&M 2024 Q7), a picture's tiles the region reaches (rule B4, Higher GC 2017 Q5)",
+  "accepted": "2026-10-23",
+  "counts": {
+   "higher-design-and-manufacture": 1,
+   "higher-graphic-communication": 1,
+   "higher-physics": 1
+  }
+ },
+ {
+  "id": "region-reviewed",
+  "stage": "index",
+  "reason": "Region differences judged one by one on the page where either reading is right (indexdiff's REVIEWED, each with its why): Higher Physics revised 2014 Q25's \"independent marks\" row",
+  "accepted": "2026-10-23",
+  "counts": {
+   "higher-physics": 15
   }
  }
 ]

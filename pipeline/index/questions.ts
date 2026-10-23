@@ -20,6 +20,7 @@ import type { Family } from "../pdf/faces.ts";
 import { boxOf } from "../text/rows.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { divider, inkTop, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
+import { reach } from "./regions.ts";
 import path from "node:path";
 
 export interface Region { page: number; rect: [number, number, number, number] }
@@ -145,7 +146,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { fa
       text: "", section: starts.length ? Math.max(1, ...starts.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null };
   });
   setUp(ix, questions, anchors);
-  for (const q of questions) q.regions = widened(ix, q.regions);
+  for (const q of questions) { q.regions = widened(ix, q.regions); for (const r of q.regions) reach(ix, r, true); }   // (rule B4)
   for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
   const xs: [number[], number[]] = [[], []];
   for (const a of anchors) xs[(a.page % 2) as 0 | 1].push(a.box[0]);
@@ -238,7 +239,8 @@ function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: boolean; sp
     let bottom = page.bottom;
     const here = two ? bandAt(p, y0) : null;
     if (here && [...(zones.get(p) ?? [])].some((z) => z > here[0])) bottom = Math.min(bottom, here[1]);   // (a column ends with its band's rule)
-    if (later) bottom = Math.min(bottom, nxt.wide ? startY(ix, page, nxt, x0, x1) : nxt.zone - 2);
+    if (later) bottom = Math.min(bottom, nxt.wide || nxt.col === col ? clear(ix, p, x0, x1, startY(ix, page, nxt, x0, x1)) : nxt.zone - 2);   // (in
+                                                    // its column: at its ink top, a fraction's numerator over its number, old AH Chemistry 2012 Q20)
     const r: Region = { page: p, rect: [x0, y0, x1, cutTurn(page, x0, x1, y0, bottom)] };
     const continuation = !(p === a.page && col === a.col);
     if (r.rect[3] > r.rect[1] && !(continuation && empty(ix, p, r.rect))) segs.push(r);
@@ -309,8 +311,9 @@ function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void {
       if (!first || first.regions[0]!.page !== p || first.regions[0]!.rect[1] < y) continue;
       const [x0, top, x1] = first.regions[0]!.rect;
       if (!(x0 - 2 <= x && x <= x1)) continue;
-      for (const q of questions) {                 // (the question before ends above them)
-        q.regions = q.regions.map((s): Region => (s.page === p && s.rect[0] - 2 <= x && x <= s.rect[2] && s.rect[1] < y && y < s.rect[3] ? { page: s.page, rect: [s.rect[0], s.rect[1], s.rect[2], y - 4] } : s))
+      for (const q of questions) {                 // (the question before ends above them; a region of it starting at
+        if (q === first) continue;                 //  them, a column's top, is none: old AH Chemistry 2010 Q19)
+        q.regions = q.regions.map((s): Region => (s.page === p && s.rect[0] - 2 <= x && x <= s.rect[2] && s.rect[1] < y + 2 && y < s.rect[3] ? { page: s.page, rect: [s.rect[0], s.rect[1], s.rect[2], y - 4] } : s))
           .filter((s) => s.rect[3] - s.rect[1] > 6);
       }
       first.regions[0]!.rect[1] = y - 4;

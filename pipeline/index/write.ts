@@ -1,0 +1,112 @@
+// The index file (stage1-index 4.1, 5.11): one per paper, courses/<course>/index/<paper>.json, everything the
+// converter converts with no repairs afterwards: questions and their regions, the key, scheme areas and rows, part
+// trees, printed marks, supplementary sheets and credits.
+//   indexFile(parts) -> IndexFile: built from the index's readings, every coordinate rounded to 0.01
+//   indexText(file): its canonical bytes (two-space indent, boxes on one line, keys in the format's order)
+//   readIndex(course, paper) -> IndexFile | null; writeIndex(course, file) -> true when its bytes changed
+
+import path from "node:path";
+import type { Course } from "../core/course.ts";
+import type { Box } from "../core/geom.ts";
+import { canonical, readJsonOr, writeIfChanged } from "../core/json.ts";
+import { pyRound } from "../core/py.ts";
+import type { Credit } from "./credits.ts";
+import type { QuestionFacts } from "./facts.ts";
+import type { QuestionParts } from "./parts.ts";
+import type { Question, Region } from "./questions.ts";
+import type { SchemeQuestion } from "./scheme.ts";
+import type { Sheet } from "./supplements.ts";
+
+export const FORMAT = 1;
+
+export interface Lab { page: number; box: Box; text: string }
+export interface IndexPart { label: string; parent: string | null; regions: Region[]; lab: Lab | null; marks: number | null }
+export interface IndexScheme { regions: Region[]; head?: Region; rows: Record<string, Region[]>; labs: Record<string, Lab>; marks: Record<string, number | null> }
+export interface IndexQuestion {
+  part: number; q: number; type: "mcq" | "written"; marks: number; page: number; box: Box; regions: Region[]; text: string; section: number | null;
+  stem?: Region[]; parts?: IndexPart[]; scheme?: IndexScheme;
+}
+export interface IndexFile {
+  format: number; paper: string;
+  sources: { paper: string; ms: string | null; supp: string | null };
+  numbers: { style: { face: string; bold: boolean }; x: Partial<Record<"0" | "1", number>> } | null;
+  key: [string, string][];
+  questions: IndexQuestion[];
+  supplements: Sheet[];
+  credits: Record<string, Credit[]>;
+}
+
+export interface Readings {
+  paper: string; ms: string | null; supp: string | null;
+  numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null;
+  questions: Question[]; key: [number, string][]; schemes: SchemeQuestion[];
+  parts: ReadonlyMap<string, QuestionParts>; facts: QuestionFacts[]; sheets: Sheet[]; credits: Record<string, Credit[]>;
+  schemeMarks: ReadonlyMap<string, Record<string, number | null>>;   // each question's Max-mark numbers by row
+}
+
+const r2 = (v: number) => pyRound(v, 2);
+const box = (b: Box): Box => [r2(b[0]), r2(b[1]), r2(b[2]), r2(b[3])];
+const regions = (rs: readonly Region[]): Region[] => rs.map((r) => ({ page: r.page, rect: box(r.rect) as Region["rect"] }));
+const lab = (l: { page: number; rect: Box; text: string }): Lab => ({ page: l.page, box: box(l.rect), text: l.text });
+
+export function indexFile(x: Readings): IndexFile {
+  const schemeOf = new Map(x.schemes.map((s) => [`${s.part}_${s.q}`, s])), factsOf = new Map(x.facts.map((f) => [`${f.part}_${f.q}`, f]));
+  const questions = x.questions.map((e): IndexQuestion => {
+    const k = `${e.part}_${e.q}`, f = factsOf.get(k), p = x.parts.get(k), s = schemeOf.get(k);
+    const marked = new Map((f?.parts ?? []).map((m) => [m.label, m.marks]));
+    const out: IndexQuestion = { part: e.part, q: e.q, type: f?.type ?? "written", marks: f?.marks ?? 0, page: e.page, box: box(e.box), regions: regions(e.regions),
+      text: e.text, section: e.section };
+    if (p && p.parts.length) {
+      out.stem = regions(p.stem);
+      out.parts = p.parts.map((t) => ({ label: t.label, parent: t.parent, regions: regions(t.regions), lab: t.lab ? lab(t.lab) : null, marks: marked.get(t.label) ?? null }));
+    }
+    if (s) {
+      const rows: Record<string, Region[]> = {}, labs: Record<string, Lab> = {}, marks: Record<string, number | null> = {};
+      if (p) for (const [l, rs] of p.ms) if (rs.length) rows[l] = regions(rs);
+      if (p) for (const [l, at] of p.msLab) labs[l] = lab(at);
+      Object.assign(marks, x.schemeMarks.get(k) ?? {});
+      out.scheme = { regions: regions(s.regions), ...(s.head ? { head: regions([s.head])[0]! } : {}), rows, labs, marks };
+    }
+    return out;
+  });
+  const sheets = x.sheets.map((s) => ({ ...s, pages: s.pages.map((p) => ({ ...p, ...(p.head ? { head: box(p.head) } : {}) })) }));
+  const xs: Partial<Record<"0" | "1", number>> = {};
+  for (const p of [0, 1] as const) if (x.numbers?.x[p] !== undefined) xs[String(p) as "0" | "1"] = r2(x.numbers.x[p]!);
+  return {
+    format: FORMAT, paper: x.paper, sources: { paper: `${x.paper}_paper`, ms: x.ms, supp: x.supp },
+    numbers: x.numbers ? { style: { face: x.numbers.face, bold: x.numbers.bold }, x: xs } : null,
+    key: x.key.map(([n, a]) => [String(n), a]), questions, supplements: sheets, credits: x.credits,
+  };
+}
+
+// keys in the format's order, by the key a record stands under (records keyed by data, rows, labs, marks and credits,
+// stay sorted)
+const ORDER: Record<string, readonly string[]> = {
+  "": ["format", "paper", "sources", "numbers", "key", "questions", "supplements", "credits"],
+  sources: ["paper", "ms", "supp"], numbers: ["style", "x"], style: ["face", "bold"],
+  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "stem", "parts", "scheme"],
+  regions: ["page", "rect"], stem: ["page", "rect"], head: ["page", "rect"], parts: ["label", "parent", "regions", "lab", "marks"],
+  lab: ["page", "box", "text"], scheme: ["regions", "head", "rows", "labs", "marks"],
+  supplements: ["n", "title", "pages", "for", "spread", "text"], pages: ["page", "turn", "head"], for: ["q", "parts"],
+};
+const IN_RECORD: Record<string, readonly string[]> = { rows: ORDER.regions!, labs: ORDER.lab!, credits: ["text", "parts", "what"] };
+
+function order(at: readonly string[]): readonly string[] | undefined {
+  const up = at[at.length - 2];
+  return (up !== undefined ? IN_RECORD[up] : undefined) ?? ORDER[at[at.length - 1] ?? ""];
+}
+
+export function indexText(file: IndexFile): string {
+  return canonical(file, { indent: 2, flat: true, order }) + "\n";
+}
+
+export const indexPath = (course: Course, paper: string) => path.join(course.path.index, `${paper}.json`);
+
+export function readIndex(course: Course, paper: string): IndexFile | null {
+  const f = readJsonOr<IndexFile | null>(indexPath(course, paper), null);
+  return f && f.format === FORMAT ? f : null;
+}
+
+export function writeIndex(course: Course, file: IndexFile): boolean {
+  return writeIfChanged(indexPath(course, file.paper), indexText(file));
+}
