@@ -4,7 +4,9 @@
 //   specOf(file, part, q) -> QuestionSpec
 // The paper side's pieces are its stem (when it has regions) and each part that has regions, keyed by label; a
 // question without parts is one piece, "stem". The scheme side has a piece per scheme row, "q" for a question marked
-// whole; a multiple-choice question has its key's letter and no scheme pieces.
+// whole; a multiple-choice question has its key's letter and no scheme pieces. A part's label goes with its own piece,
+// or, a part with none (a parent printed on its first child's line, "(a) (i) …"; a scheme row's "(a)(i)"), with the
+// piece it is printed in.
 
 import type { Course, PaperKey, QuestionId, SourceName } from "../core/course.ts";
 import { Code, PipelineError } from "../core/errors.ts";
@@ -42,18 +44,30 @@ export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {
   const paperDoc = file.sources.paper, msDoc = file.sources.ms;
   const on = (doc: SourceName, rs: readonly Region[]): SpecRegion[] => rs.map((r) => ({ doc, page: r.page, rect: r.rect }));
   const label = (part: string, l: Lab) => ({ part, page: l.page, box: l.box, text: l.text });
+  /** each label with its part's piece, else the piece holding its middle (else the piece of its first child) */
+  const place = (ps: PieceSpec[], labs: readonly [string, Lab][]) => {
+    for (const [part, l] of labs) {
+      const cx = (l.box[0] + l.box[2]) / 2, cy = (l.box[1] + l.box[3]) / 2;
+      const p = ps.find((x) => x.key === part) ?? ps.find((x) => x.regions.some((r) => r.page === l.page && r.rect[0] <= cx && cx <= r.rect[2] && r.rect[1] <= cy && cy <= r.rect[3]))
+        ?? ps.find((x) => x.key.startsWith(part + "."));
+      p?.labels.push(label(part, l));
+    }
+    for (const p of ps) p.labels.sort((a, b) => a.page - b.page || a.box[1] - b.box[1] || a.box[0] - b.box[0]);
+  };
   const pieces: PieceSpec[] = [];
   if (!e.parts?.length) pieces.push({ key: "stem", regions: on(paperDoc, e.regions), labels: [] });
   else {
     if (e.stem?.length) pieces.push({ key: "stem", regions: on(paperDoc, e.stem), labels: [] });
-    for (const p of e.parts) if (p.regions.length) pieces.push({ key: p.label, regions: on(paperDoc, p.regions), labels: p.lab ? [label(p.label, p.lab)] : [] });
+    for (const p of e.parts) if (p.regions.length) pieces.push({ key: p.label, regions: on(paperDoc, p.regions), labels: [] });
+    place(pieces, e.parts.flatMap((p) => (p.lab ? [[p.label, p.lab] as [string, Lab]] : [])));
   }
   const msPieces: PieceSpec[] = [];
   if (e.type === "written" && e.scheme && msDoc) {
     const rows = Object.entries(e.scheme.rows), order = (e.parts ?? []).map((p) => p.label);
     if (!rows.length) msPieces.push({ key: "q", regions: on(msDoc, e.scheme.regions), labels: [] });
     rows.sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
-    for (const [l, rs] of rows) msPieces.push({ key: l, regions: on(msDoc, rs), labels: e.scheme.labs[l] ? [label(l, e.scheme.labs[l])] : [] });
+    for (const [l, rs] of rows) msPieces.push({ key: l, regions: on(msDoc, rs), labels: [] });
+    place(msPieces, Object.entries(e.scheme.labs));
   }
   const answer = e.type === "mcq" ? file.key.find(([n]) => Number(n) === q)?.[1] : undefined;
   return {

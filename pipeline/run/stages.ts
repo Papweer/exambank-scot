@@ -49,7 +49,8 @@ export const STAGES: Readonly<Record<string, Stage>> = {
           }
         }
       }
-      Object.assign(counts, { [`${side}.members`]: members, [`${side}.furniture`]: furniture, [`${side}.outside`]: outside });
+      Object.assign(counts, { [`${side}.members`]: members, [`${side}.furniture`]: furniture, [`${side}.outside`]: outside,
+        [`${side}.slots`]: s.slots.length, [`${side}.conflicts`]: s.claims.conflicts.length });
     }
     return { failures: [], counts };
   },

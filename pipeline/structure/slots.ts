@@ -1,0 +1,146 @@
+// Slots (stage2-structure 5.3): where the builder puts a question's number, its part labels and its marks; the
+// printed ones are found here, claimed before anything else, and left out of the pieces' text.
+//   slots(ctx, side) -> Slot[]: the side's number, labels and marks, each on its glyphs
+// The number is the glyphs in the index's number box (a scheme's: its first row's number word); a label the glyphs in
+// its index box, one printed for two rows ("(b)(i)" over row b.i) split into its parts' labels; marks are the index's
+// marks reader's (index/marks.ts: the facts and the slots read them by one rule), a digit under SCRIPT_MAX of the
+// body size being a script. A paper's mark goes to the part it marks: the piece it stands in when that part is marked,
+// else the marked part above it (a part marked whole), else the first marked part under it with no mark of its own
+// (a mark set on a parent's line); one in a stem goes to the next part when that prints none. A mark printed by steps
+// ("2,2"), or one of several for one part, keeps its numbers (steps).
+
+import type { Box } from "../core/geom.ts";
+import { isSpace } from "../core/chars.ts";
+import { marksColumn, paperMarks, schemeMarks, type MarkWord } from "../index/marks.ts";
+import type { PieceSpec } from "../index/spec.ts";
+import type { QuestionContext } from "../run/context.ts";
+import type { PageModel } from "../pdf/page.ts";
+import type { PageMembers } from "./regions.ts";
+
+export const SCRIPT_MAX = 0.8;      // of the body's size: a digit smaller is a script, never a mark (N5 2014 Q3's "A₂?")
+const PAD = 0.5;                    // pt round an index box
+const NUM = /^(\p{Nd}{1,2})[.,]?$/u;
+const TOKEN = /\((?:[a-z]|i{1,3}|iv|v|vi{1,3}|ix|x|[A-Z])\)/g;   // one part's label in a label printed for several
+
+export interface Slot {
+  kind: "num" | "label" | "marks";
+  part: string | null;              // a label's part, a mark's (null: the question's, marked whole)
+  page: number;
+  box: Box;
+  glyphs: number[];                 // glyph ids on the page, in reading order
+  text: string;
+  steps?: number[];
+}
+
+const union = (pg: PageModel, ids: readonly number[]): Box => {
+  const b = pg.glyphs.box, out: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const k of ids) { out[0] = Math.min(out[0], b[4 * k]!); out[1] = Math.min(out[1], b[4 * k + 1]!); out[2] = Math.max(out[2], b[4 * k + 2]!); out[3] = Math.max(out[3], b[4 * k + 3]!); }
+  return out;
+};
+
+/** the printed glyphs whose centres lie in the box (grown by PAD), left to right */
+function glyphsIn(pg: PageModel, box: ArrayLike<number>): number[] {
+  const g = pg.glyphs, out: number[] = [];
+  for (let k = 0; k < g.n; k++) {
+    if (isSpace(g.c[k]!)) continue;
+    const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2;
+    if (box[0]! - PAD <= cx && cx <= box[2]! + PAD && box[1]! - PAD <= cy && cy <= box[3]! + PAD) out.push(k);
+  }
+  return out.sort((a, b) => g.box[4 * a]! - g.box[4 * b]! || a - b);
+}
+
+const text = (pg: PageModel, ids: readonly number[]) => ids.map((k) => pg.glyphs.c[k]).join("");
+
+/** a printed label as its parts' labels: "(b)(i)" over row b.i is (b)'s and (b)(i)'s, each on its own glyphs */
+function labelParts(pg: PageModel, ids: number[], part: string, key: string): [string, number[]][] {
+  const t = text(pg, ids), keys = key.split("."), tokens = [...t.matchAll(TOKEN)];
+  if (tokens.length < 2 || tokens.length !== keys.length || tokens.map((m) => m[0]).join("") !== t.replace(/\s/g, "")) return [[part, ids]];
+  return tokens.map((m, k) => [keys.slice(0, k + 1).join("."), ids.slice(m.index, m.index + m[0].length)]);
+}
+
+function labels(ctx: QuestionContext, doc: string, pieces: readonly PieceSpec[]): Slot[] {
+  const out: Slot[] = [], seen = new Set<string>();
+  for (const p of pieces) for (const lab of p.labels) {
+    const pg = ctx.page(doc, lab.page), ids = glyphsIn(pg, lab.box);
+    if (!ids.length) continue;
+    for (const [part, gs] of labelParts(pg, ids, lab.part, p.key)) {
+      if (!gs.length || seen.has(`${lab.page}:${gs[0]}`)) continue;
+      seen.add(`${lab.page}:${gs[0]}`);
+      out.push({ kind: "label", part, page: lab.page, box: union(pg, gs), glyphs: gs, text: text(pg, gs) });
+    }
+  }
+  return out;
+}
+
+const markSlot = (m: MarkWord, part: string | null): Slot =>
+  ({ kind: "marks", part, page: m.page, box: [...m.word.box] as Box, glyphs: [...m.word.ids].filter((k) => k >= 0), text: m.word.text.trim() });
+
+/** where each of a paper's marks belongs: by the piece it stands in (key: its piece's key, null outside any) and the
+ *  parts the index marks */
+function attribute(marks: Slot[], key: (s: Slot) => string | null, parts: readonly { label: string; marks: number | null }[], pieces: readonly PieceSpec[], body: number): void {
+  const marked = parts.filter((p) => p.marks !== null).map((p) => p.label), own = new Set<string>(), later: Slot[] = [];
+  const under = (label: string) => marked.find((m) => m.startsWith(label + ".") && !own.has(m));
+  for (const s of marks) {
+    const k = key(s);
+    if (k === null || k === "stem") { later.push(s); continue; }
+    const above = marked.filter((m) => k.startsWith(m + ".")).sort((x, y) => y.length - x.length)[0];
+    if (!marked.length || marked.includes(k)) s.part = k;
+    else if (above) s.part = above;
+    else { s.part = k; later.push(s); continue; }   // (on a parent's line: the part under it it marks, below)
+    own.add(s.part);
+  }
+  for (const s of later) {
+    const k = key(s);
+    if (k !== null && k !== "stem") { const kid = under(k); if (kid) { s.part = kid; own.add(kid); } continue; }
+    s.part = null;
+    if (!parts.length) continue;                      // (a question without parts: its own mark)
+    const mid = (s.box[1] + s.box[3]) / 2, next = pieces.filter((p) => p.key !== "stem")
+      .flatMap((p) => p.regions.filter((r) => r.page === s.page && 0 <= r.rect[1] - mid && r.rect[1] - mid <= body).map((r) => [r.rect[1] - mid, p.key] as const))
+      .sort((x, y) => x[0] - y[0])[0]?.[1];         // (a stem's last line marking the part that starts under it)
+    const part = next === undefined ? undefined : !marked.length || marked.includes(next) ? next : under(next);
+    if (part && !own.has(part)) { s.part = part; own.add(part); }
+  }
+}
+
+export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<number, PageMembers>, pieces: readonly PieceSpec[]): Slot[] {
+  const spec = ctx.spec(), out: Slot[] = [];
+  if (side === "paper") {
+    const doc = `${spec.paper}_paper`, pg = ctx.page(doc, spec.number.page), ids = glyphsIn(pg, spec.number.box);
+    if (ids.length) out.push({ kind: "num", part: null, page: spec.number.page, box: union(pg, ids), glyphs: ids, text: text(pg, ids) });
+    out.push(...labels(ctx, doc, spec.pieces));
+    if (spec.type === "mcq") return out;              // (multiple choice prints no marks)
+    const ix = ctx.ix(doc), column = marksColumn(ix), body = ctx.measures(doc).profile.body.size ?? 11;
+    const words: MarkWord[] = [], seen = new Set<string>();   // (piece by piece, as the facts read them: parts may print
+    for (const p of spec.pieces) {                            //  the same words, old 2017 Q4 (a)(ii)-(iv)'s "(B) … 2")
+      const regions = p.regions.map((r) => ({ page: r.page, rect: [...r.rect] as [number, number, number, number] }));
+      for (const m of [...paperMarks(ix, regions, column), ...(spec.parts.length ? [] : paperMarks(ix, regions, column, true))]) {
+        const at = `${m.page}:${m.word.ids[0]}`;
+        if (m.word.size >= SCRIPT_MAX * body && !seen.has(at)) { seen.add(at); words.push(m); }
+      }
+    }
+    words.sort((a, b) => a.page - b.page || a.word.box[1] - b.word.box[1]);
+    const marks = words.map((m) => markSlot(m, null));
+    const pieceOf = (s: Slot) => { const k = members.get(s.page)?.glyph[s.glyphs[0]!] ?? -1; return k >= 0 ? pieces[k]!.key : null; };
+    attribute(marks, pieceOf, spec.parts, spec.pieces, body);
+    const per = new Map<string | null, number>();
+    for (const s of marks) per.set(s.part, (per.get(s.part) ?? 0) + 1);
+    for (const s of marks) if (s.text.includes(",") || per.get(s.part)! > 1) s.steps = s.text.replace(/[()]/g, "").split(",").map(Number);
+    return [...out, ...marks];
+  }
+  const doc = `${spec.paper}_ms`, ix = ctx.ix(doc), q = Number(/_q(\d+)$/.exec(spec.id)![1]), seen = new Set<string>();
+  for (const p of spec.msPieces) for (const r of p.regions) {   // (the number on a row's first line of content, leftmost
+    const mid = (w: { box: Box }) => (w.box[1] + w.box[3]) / 2;   // on it: a row's, and each page's reprint of it)
+    const words = ix.page(r.page).words.filter((w) => w.text.trim() && !w.furn && mid(w) >= r.rect[1] - 1 && mid(w) <= r.rect[3] && w.box[0] >= r.rect[0] - 1);
+    const top = Math.min(...words.map(mid)), line = words.filter((w) => Math.abs(mid(w) - top) < 3).sort((a, b) => a.box[0] - b.box[0]);
+    const w = line[0], m = w && NUM.exec(w.text.trim());
+    if (!w || !m || Number(m[1]) !== q) continue;
+    const ids = [...w.ids].filter((k) => k >= 0), at = `${r.page}:${ids[0]}`;
+    if (seen.has(at)) continue;
+    seen.add(at);
+    out.push({ kind: "num", part: null, page: r.page, box: [...w.box] as Box, glyphs: ids, text: w.text.trim() });
+  }
+  out.push(...labels(ctx, doc, spec.msPieces));
+  if (spec.type === "mcq") return out;
+  for (const p of spec.msPieces) for (const m of schemeMarks(ix, p.regions.map((r) => ({ page: r.page, rect: [...r.rect] as [number, number, number, number] })))) out.push(markSlot(m, p.key));
+  return out;
+}

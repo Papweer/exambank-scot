@@ -2,9 +2,11 @@
 // the facts and the converter's slots.
 //   marksColumn(ix): the current layout's marks edge per page parity, or the old layout's centre per page
 //   inMarksColumn(ix, page, box, column): a word in it
-//   paperNumbers(ix, regions, column, total?) -> the marks (or, total, the old layout's question totals "(9)") in
-//     the regions' marks column; a region repeating an earlier one word for word counted once
-//   schemeNumbers(ms, regions) -> the "Max mark" column's numbers in a scheme's regions
+//   paperMarks(ix, regions, column, total?) -> the marks (or, total, the old layout's question totals "(9)") in the
+//     regions' marks column, each its word and value; a region repeating an earlier one word for word counted once
+//   paperNumbers(...) -> their values
+//   schemeMarks(ms, regions) -> the "Max mark" column's numbers in a scheme's regions, each its word; schemeNumbers'
+//     their values
 
 import { strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
@@ -40,8 +42,14 @@ export function inMarksColumn(ix: IxDoc, p: number, b: Box, column: MarksColumn)
   return centre !== undefined && Math.abs((b[0] + b[2]) / 2 - centre) <= 4.5;
 }
 
+export interface MarkWord { word: IxWord; page: number; value: number }
+
 export function paperNumbers(ix: IxDoc, regions: readonly Region[], column: MarksColumn, total = false): number[] {
-  const out: number[] = [], seen = new Set<string>();
+  return paperMarks(ix, regions, column, total).map((m) => m.value);
+}
+
+export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksColumn, total = false): MarkWord[] {
+  const out: MarkWord[] = [], seen = new Set<string>();
   for (const r of regions) {
     const page = ix.page(r.page), [, y0, , y1] = r.rect;        // (a total at a page's foot: its top in the region)
     const ws = page.words.filter((w) => strip(w.text) && y0 <= (total ? w.box[1] : mid(w.box)) && (total ? w.box[1] : mid(w.box)) <= y1 + (total ? 10 : 0));
@@ -56,21 +64,25 @@ export function paperNumbers(ix: IxDoc, regions: readonly Region[], column: Mark
     for (const w of ws) {
       const t = strip(w.text), m = (total ? TOTAL : MARKS).exec(t);
       if (!m || !inColumn(w.box) || ws.some((o) => o.text === "Total" && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w)) continue;   // (not "Total marks 7")
-      out.push(total ? Number(m[1]) : t.split(",").reduce((s, n) => s + Number(n), 0));
+      out.push({ word: w, page: r.page, value: total ? Number(m[1]) : t.split(",").reduce((s, n) => s + Number(n), 0) });
     }
   }
   return out;
 }
 
 export function schemeNumbers(ms: IxDoc, regions: readonly Region[]): number[] {
-  const cols = ms.maxColumns(), out: number[] = [];
+  return schemeMarks(ms, regions).map((m) => m.value);
+}
+
+export function schemeMarks(ms: IxDoc, regions: readonly Region[]): MarkWord[] {
+  const cols = ms.maxColumns(), out: MarkWord[] = [];
   for (const r of regions) {
     const col = cols[r.page], [, y0, , y1] = r.rect;
     if (!col) continue;
     for (const w of ms.page(r.page).words) {
       const t = strip(w.text), cx = (w.box[0] + w.box[2]) / 2;
       if (DIGITS.test(t) && col[0] <= cx && cx <= col[1] && y0 <= mid(w.box) && mid(w.box) <= y1 && !grouped(ms.page(r.page).words, w)
-        && !stacked(ms.page(r.page).words, w)) out.push(Number(t));
+        && !stacked(ms.page(r.page).words, w)) out.push({ word: w, page: r.page, value: Number(t) });
     }
   }
   return out;

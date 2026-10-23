@@ -4,13 +4,14 @@
 // document's loading is charged to the document, so the slow lists show questions, not whichever came first.
 //   new QuestionContext(course, id, env, at?): at(node) is told each node as it starts (the watchdog's "where")
 //   ctx.node(name, make) -> make()'s value, once; ctx.doc(source); ctx.page(source, i); ctx.measures(source);
-//   ctx.names(); ctx.spec()
+//   ctx.ix(source) (the index's view: words, columns); ctx.names(); ctx.spec()
 //   ctx.times: own ms per node; ctx.docTimes: ms per document loaded; ctx.failedAt: the node an error came from
 //   workerEnv(bytes): a worker's documents (least recently used out past `bytes`) and name tables, shared by its tasks
 // PIPELINE_FREEZE=1 deep-freezes each node's value, to catch a stage changing another's (documents are not frozen:
 // their pages are read on first use).
 
 import type { Course, QuestionId, SourceName } from "../core/course.ts";
+import { ixDoc, type IxDoc } from "../index/doc.ts";
 import { questionSpec, type QuestionSpec } from "../index/spec.ts";
 import { docMeasures, type DocMeasures } from "../measures/document.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
@@ -145,6 +146,19 @@ export class QuestionContext {
     if (this.open.length) this.open[this.open.length - 1]! += performance.now() - t0;
     this.memo.set(key, measures);
     return measures;
+  }
+
+  /** the index's view of a document (its words, columns, rules: index/doc.ts), charged to the document */
+  ix(source: SourceName): IxDoc {
+    const key = `ix:${source}`;
+    if (this.memo.has(key)) return this.memo.get(key) as IxDoc;
+    const measures = this.measures(source), t0 = performance.now(), ix = ixDoc(this.doc(source), measures), ms = performance.now() - t0;
+    if (ms > 0.05) {
+      this.docTimes.set(source, (this.docTimes.get(source) ?? 0) + ms);
+      if (this.open.length) this.open[this.open.length - 1]! += ms;
+    }
+    this.memo.set(key, ix);
+    return ix;
   }
 
   names(): NameTable {
