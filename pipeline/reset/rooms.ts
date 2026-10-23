@@ -4,7 +4,7 @@
 //     printed end (an obstacle starting up to STOP_TOL inside it still stops it: a brace beside), less CLEAR; else its
 //     edge (its cell's inner edge, the column's, the frame's). Never short of its printed end.
 // Obstacles are other texts by their printed lines (a long paragraph's short last line leaves room beside it), slots,
-// tables by their box and rules, line shapes, figures by their strokes as segments (a bracket's arm reaching over the
+// tables by their box and rules as drawn, line shapes, figures by their strokes as segments (a bracket's arm reaching over the
 // text it closes stops it at its upright) and their pictures by box. This one rule replaces reset.py's _room,
 // _line_rooms, _label_room and the code pre-pass.
 
@@ -16,8 +16,8 @@ export const STOP_TOL = 4.0;        // pt: an obstacle starting this far inside 
 const BAND = 1.0;                   // pt: an obstacle must reach this far into a line's band to stand in it
 
 export interface Obstacle { owner: ObjIR; box: Box; seg?: readonly [number, number, number, number] }
-/** a figure's ink on its page: its strokes as segments, its pictures as boxes */
-export type Ink = (figure: number) => { segs: number[][]; boxes: Box[] };
+/** an object's ink on its page: a figure's strokes as segments and pictures as boxes, a table's rules as segments */
+export type Ink = (object: number) => { segs: number[][]; boxes: Box[] };
 
 /** every object of a frame, nested ones included, with its cell's or figure's holder */
 export function* objectsOf(objs: readonly ObjIR[], holder: ObjIR | null = null): Generator<[ObjIR, ObjIR | null]> {
@@ -39,19 +39,13 @@ export function regionObstacles(frame: FrameIR, region: number, ink: Ink): Obsta
         else out.push({ owner: o, box: b });
         break;
       case "slot": case "shape": out.push({ owner: o, box: b }); break;
-      case "table": {
-        out.push({ owner: o, box: b });
-        const xs = [b[0]], ys = [b[1]];
-        for (const w of o.cols) xs.push(xs[xs.length - 1]! + w);
-        for (const h of o.rows) ys.push(ys[ys.length - 1]! + h);
-        for (const v of o.rules.v) {
-          const x = xs[v[0]!]!, y0 = ys[v[1]!]!, y1 = ys[v[2]!]!;
-          out.push({ owner: o, box: [x, y0, x, y1], seg: [x, y0, x, y1] });
-        }
+      case "table": {                                 // (its rules as drawn: the grid's run whole rows, a rule printed
+        out.push({ owner: o, box: b });               //  down part of one, above a cell spanning the columns, does not)
+        for (const s of ink(o.id).segs) out.push({ owner: o, box: [Math.min(s[0]!, s[2]!), Math.min(s[1]!, s[3]!), Math.max(s[0]!, s[2]!), Math.max(s[1]!, s[3]!)], seg: s as [number, number, number, number] });
         break;
       }
       case "group": {
-        const { segs, boxes } = ink(o.figure);
+        const { segs, boxes } = ink(o.id);
         for (const s of segs) out.push({ owner: o, box: [Math.min(s[0]!, s[2]!), Math.min(s[1]!, s[3]!), Math.max(s[0]!, s[2]!), Math.max(s[1]!, s[3]!)], seg: s as [number, number, number, number] });
         for (const p of boxes) out.push({ owner: o, box: p });
         break;

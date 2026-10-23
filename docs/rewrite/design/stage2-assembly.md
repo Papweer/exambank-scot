@@ -472,3 +472,13 @@ and `.d.ts` files.
   move, so only a move can make it overlap (Python fell back to boxes, which hold every line's reach). Two rigid things
   are never paired: they cannot meet anew unless a text moved one, and then the text meets them first.
 
+- **5.8, the other seven courses.**
+  - **A house paper's texts in another face are fitted.** Computing Science prints mock pages and forms in Calibri,
+    far narrower than Trebuchet: set in sqa-font at their printed size they ran 5-25 pt past their boxes (Higher 2021
+    Q8, Q17, 2023 Q18). On a house paper a text whose letters were mostly printed in another face is fitted by the
+    same order (`resetFrames`' `only`), nothing else re-set, and only what runs into such a text is an overlap; the
+    side's report is kept where the fit did something.
+  - **A cell's text fits to what is drawn beside it** (its rules as drawn, the next cell's text), not its first line's
+    inset; tables' rules as drawn are rooms' obstacles and overlaps' items.
+  - **A group's text no scale down to `GROUP_MIN` fits** is flagged and sizes nothing (N5 CS 2014 Q17's keyboard
+    labels: "w" would have set the whole board at 0.85 and still not fitted).

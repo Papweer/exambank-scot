@@ -1,8 +1,9 @@
 // The structure check (stage2-output 5.3; checks.py's structure), on the assembled question: each table cell's
-// content inside its cell; a question number on the paper; marks for every leaf part on the paper and in the scheme
-// (a part marked with another prints none, so the classification's parts without marks need none; a scheme with no
-// Max mark column prints no part's marks: old AH Mathematics; a scheme frame whose marks print as text, by line or by
-// alternative, marks its own part); a marking row for every leaf part or one above it.
+// content inside its cell (a turned text by its turned box); a question number on the paper; marks for every leaf
+// part on the paper and in the scheme (a part marked with another prints none, so the classification's parts without
+// marks need none; a scheme with no Max mark column prints no part's marks: old AH Mathematics; a scheme frame whose
+// marks print as text, by line or by alternative, marks its own part); a marking row for every leaf part or one above
+// it.
 // Counted for review, not failures: figures whose labels lie far from them or run long (far, long).
 //   structureCheck(ctx) -> { failures, counts }
 // Options (multiple choice) come with stage 3: no stage 2 course prints them.
@@ -13,7 +14,7 @@ import { assembleQuestion } from "../assemble/question.ts";
 
 export const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top (right: x)
 
-type Obj = { id: string; t: string; x: number; y: number; w?: number; k?: string; part?: string | null; far?: boolean; long?: boolean; role?: string;
+type Obj = { id: string; t: string; x: number; y: number; w?: number; rot?: number; k?: string; part?: string | null; far?: boolean; long?: boolean; role?: string;
   cols?: number[]; cells?: { c: number; cs?: number; children: Obj[] }[]; children?: Obj[] };
 type Frame = { objects?: Obj[]; marks?: string | null; same?: string };
 
@@ -42,8 +43,17 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
         for (const w of o.cols ?? []) xs.push(xs[xs.length - 1]! + w);
         for (const c of o.cells ?? []) {
           const w = xs[c.c + (c.cs ?? 1)]! - xs[c.c]!;
-          for (const ch of c.children) if (ch.x < -CELL_OUT.x || ch.y < -CELL_OUT.y || ch.x + (ch.w ?? 0) > w + CELL_OUT.x)
-            failures.push({ code: "cell", side, piece: name, ids: [ch.id], message: `${ch.id} leaves its cell of ${o.id}` });
+          for (const ch of c.children) {
+            let x0 = ch.x, y0 = ch.y, x1 = ch.x + (ch.w ?? 0);
+            const at = work.objects[ch.id]?.at;
+            if (ch.rot && at) {                         // (turned about its top-left corner: its box's corners as turned)
+              const a = (ch.rot * Math.PI) / 180, cw = ch.w ?? 0, h = at[3]! - at[1]!, xs = [0, cw * Math.cos(a), -h * Math.sin(a), cw * Math.cos(a) - h * Math.sin(a)];
+              const ys = [0, cw * Math.sin(a), h * Math.cos(a), cw * Math.sin(a) + h * Math.cos(a)];
+              x0 = ch.x + Math.min(...xs); x1 = ch.x + Math.max(...xs); y0 = ch.y + Math.min(...ys);
+            }
+            if (x0 < -CELL_OUT.x || y0 < -CELL_OUT.y || x1 > w + CELL_OUT.x)
+              failures.push({ code: "cell", side, piece: name, ids: [ch.id], message: `${ch.id} leaves its cell of ${o.id}` });
+          }
         }
       }
     }

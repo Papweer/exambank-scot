@@ -79,16 +79,6 @@ export function* placed(objs: readonly ObjIR[], ox = 0, oy = 0): Generator<[ObjI
   }
 }
 
-/** a table's rules at a place, its rows as given */
-function rules(o: Extract<ObjIR, { t: "table" }>, x: number, y: number, rows: readonly number[]): Seg[] {
-  const xs = [x], ys = [y], out: Seg[] = [];
-  for (const w of o.cols) xs.push(xs[xs.length - 1]! + w);
-  for (const h of rows) ys.push(ys[ys.length - 1]! + h);
-  for (const v of o.rules.v) out.push([xs[v[0]!]!, ys[v[1]!]!, xs[v[0]!]!, ys[v[2]!]!]);
-  for (const h of o.rules.h) out.push([xs[h[1]!]!, ys[h[0]!]!, xs[h[2]!]!, ys[h[0]!]!]);
-  return out;
-}
-
 export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: number; rows?: number[] }>, letters: Map<TextIR, number[] | null>,
   glyph: GlyphAt, ink: Ink, style: Style): Finding[] {
   const toFrame = (region: number, b: ArrayLike<number>): Box => {
@@ -123,7 +113,7 @@ export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: numb
         break;
       }
       case "group": {
-        const { segs, boxes } = ink(o.figure);
+        const { segs, boxes } = ink(o.id);
         for (const s of segs) {
           const a = toFrame(o.printed.region, [s[0]!, s[1]!, s[2]!, s[3]!]), b = moved(a, dx, dy);
           items.push({ o, then: segBox(a), now: segBox(b), seg: [a, b], text: false });
@@ -131,9 +121,11 @@ export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: numb
         for (const p of boxes) { const then = toFrame(o.printed.region, p); items.push({ o, then, now: moved(then, dx, dy), text: false }); }
         break;
       }
-      case "table": {
-        const a = rules(o, was?.x ?? x, was?.y ?? y, was?.rows ?? o.rows), b = rules(o, x, y, o.rows);
-        a.forEach((s, i) => items.push({ o, then: segBox(s), now: segBox(b[i]!), seg: [s, b[i]!], text: false }));
+      case "table": {                                 // (its rules as drawn, moved with it)
+        for (const s of ink(o.id).segs) {
+          const a = toFrame(o.printed.region, [s[0]!, s[1]!, s[2]!, s[3]!]), b = moved(a, dx, dy);
+          items.push({ o, then: segBox(a), now: segBox(b), seg: [a, b], text: false });
+        }
         break;
       }
       case "shape": {

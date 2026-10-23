@@ -18,7 +18,7 @@ export function reviewOf(ctx: QuestionContext, reports: readonly Report[], compa
   let digest = ctx.digest;
   if (fs.existsSync(file)) {
     let db = dbs.get(file);
-    if (!db) dbs.set(file, (db = new DatabaseSync(file, { readOnly: true })));
+    if (!db) { dbs.set(file, (db = new DatabaseSync(file, { readOnly: true }))); db.exec("PRAGMA busy_timeout = 10000"); }   // (the run writes it meanwhile)
     for (const r of db.prepare("SELECT stage, ok, failures, counts, digest FROM report WHERE qid = ?").all(ctx.id) as { stage: string; ok: number; failures: string; counts: string; digest: string | null }[]) {
       if (!all.has(r.stage)) all.set(r.stage, { stage: r.stage, ok: r.ok === 1, failures: JSON.parse(r.failures), counts: JSON.parse(r.counts) });
       if (r.stage === "export") digest ??= r.digest;

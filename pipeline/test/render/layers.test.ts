@@ -4,7 +4,7 @@ import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
 import { claimSide, styleOf } from "../../structure/region.ts";
 import { buildFrame } from "../../assemble/frame.ts";
-import { framePlanes } from "../../render/layers.ts";
+import { framePlanes, planeSelections } from "../../render/layers.ts";
 
 test("planes: a scheme row's text plane holds its texts and slots, its lines plane its table, in the frame's coordinates", () => {
   const course = loadCourse("n5-design-and-manufacture"), ctx = new QuestionContext(course, "modern_2024_p1_q2", workerEnv()), s = claimSide(ctx, "ms");
@@ -15,7 +15,8 @@ test("planes: a scheme row's text plane holds its texts and slots, its lines pla
     for (const sl of s.slots) if (sl.page === page && (s.members.get(page)?.glyph[sl.glyphs[0]!] ?? -1) === k) glyphs.push(...sl.glyphs);
     return { glyphs, drawings, pictures: [] };
   };
-  const { text, lines } = framePlanes(ctx.pdf(s.doc), (p) => ({ raw: ctx.doc(s.doc).raw.pages[p]!, pg: ctx.page(s.doc, p) }), f, owned, { text: true, lines: true });
+  const sels = f.regions.map((r, rno) => planeSelections(ctx.doc(s.doc).raw.pages[r.page]!, ctx.page(s.doc, r.page), owned(rno)));
+  const { text, lines } = framePlanes(ctx.pdf(s.doc), f, sels, { text: true, lines: true });
   const ink = (p: { data: Uint8Array }) => p.data.reduce((n, v) => n + (v < 140 ? 1 : 0), 0);
   assert.equal(text!.w, Math.ceil(f.w * 3));
   assert.ok(ink(text!) > 150000 && ink(lines!) > 5000, `${ink(text!)} ${ink(lines!)}`);   // (py-final's text crop: 167,882 ink pixels, all within a pixel)

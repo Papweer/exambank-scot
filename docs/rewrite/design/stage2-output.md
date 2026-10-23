@@ -229,17 +229,21 @@ export function blobs(m: Mask, minArea: number): { area: number; box: Box }[];  
 ### 5.5 The comparison process
 
 **Where it runs.** `cli compare` (or `convert --stages …,compare`) runs it in the run's pool:
-1. **The browser.** The main thread launches one Chromium (Playwright) with `--disable-gpu-vsync
-   --disable-frame-rate-limit` and keeps `PAGES` pages (default 6) open on `pieces.html`, served from memory with
-   `page.route`: no HTTP server.
+1. **The browsers.** The main thread launches `BROWSERS` Chromiums (Playwright, default 3) with `--disable-gpu-vsync
+   --disable-frame-rate-limit`, each keeping `PAGES` pages (default 3) open on `pieces.html`, served from memory with
+   `page.route`: no HTTP server. One browser captures one page at a time, so several browsers draw more at once.
 2. **Drawing.** For each question whose export digest or checker stamp changed (stale), the main thread draws it on a
    free page:
    - `await page.evaluate(q => draw(q), question)` resolves when every font face is loaded, every image decoded and the
      layout settled;
-   - then one `screenshot({clip, scale: "device"})` of the packed frames.
-3. **Comparing.** The PNG bytes and the frame meta go to a worker as a `compare` task (bytes transferred). The worker:
+   - then CDP's `Page.captureScreenshot` of each column (`optimizeForSpeed`: the same pixels as Playwright's
+     screenshot in half the time, a larger PNG).
+3. **Comparing.** The question goes to a worker as a `compare` task as soon as it is drawn (the pool's `Feed`). The
+   worker:
    - decodes the planes (5.6);
-   - renders the needed printed planes (4.4), lazily;
+   - renders the needed printed planes (4.4), lazily, from what the question writer kept in the work file (each
+     region's selections for the two planes, each letter's box and face, each side's body): no structure and no page
+     model in the comparison;
    - runs the frame checks (5.7);
    - returns the report.
 4. **Overlap.** Drawing and comparing overlap: the main thread keeps every page busy while workers compare. The
@@ -442,3 +446,30 @@ comparison's settings (`PAGES`, `SCALE`, `AREA`) live in `compare/frame.ts` and 
 - **7.2, originals.** Pixel for pixel against Python's, text-dense originals differ by 0.3-1.3% in anti-aliasing at
   every glyph edge; they are compared by ink more than a pixel from the other's, as the planes were (7.3).
 
+- **5.8, the comparison over the nine courses.**
+  - **Words only in the house face.** On a house paper the area rule checks a word only where every letter was
+    printed in the house face: Computing Science's mock web pages and flowcharts in Times (drawn in sqa-serif), a tick
+    in Zapf Dingbats ("(✓)": sqa-font's ✓ is another design) differ by design, as another face's paper does. A text
+    with no word checked is not counted among the cleared.
+  - **A figure's drawn text and its white are its printed ink.** Drawn text stays furniture in the ledger, so the
+    printed planes left it out (N5 CS 2025 Q19's quotes in boxes, 42-54% of the drawn ink explained); a browser
+    window's white page over its gradient is a paint-out the figure file draws (`paintsIn`, one rule for both) and
+    the planes did not (2021 Q20-Q21, "drawn faint").
+  - **One colour path.** The printed lines plane is replayed in colour (CMYK through MuPDF's ICC profiles, as the
+    figure files convert it; their CMYK hook re-encodes each picture as JPEG, 3.6 s a Higher GC question, so the
+    planes draw pictures directly) and turned grey by the page's luminance (`LUMA`, pieces.html's #lumR); MuPDF's grey device weighed
+    colours otherwise, so a blue fill was a line on one side only (N5 GC 2014 Q6's "END" boxes, AH GC 2023 Q5's grey
+    ground counted as ink at `LIGHT_INK`).
+  - **Known differences by design**, flagged: sqa-font's en and em dashes (shorter than Trebuchet's), its ® (larger
+    than Trebuchet's raised one), its middle dot where a paper raised a full stop for the decimal point ("2·5": 0.07 em
+    wider), circled numbers' rings against a line, a logo's lettering read as one line (AH GC 2018 Q2).
+  - **Speed: 16 minutes to 4.** The nine courses' comparison took 16 minutes (two phases, one Chromium of six pages
+    whose captures ran one at a time, every worker re-running the structure). Now: CDP's capture with fast encoding
+    (half Playwright's 390 ms a column), two browsers of two pages, each question compared as soon as it is drawn (the
+    pool's `Feed`), both planes from one pass over a page, and the printed planes from selections the question writer
+    keeps in the work file, so no structure or page model in the comparison (Higher GC 6.8 s a question to 1.0; the
+    figure files' CMYK hook, re-encoding every picture as JPEG, was 3.6 s of it). 241 s for the nine, a course a call.
+  - **Memory.** Other programs here hold 6-8 GB of the 15.7. Nine pages (400-700 MB each while drawing tall columns)
+    and workers sized at 1,200 MB but recycled only past 1,800, in one call over nine courses, ran the machine out of
+    memory: the pool now reserves `PAGE_MB` a page and takes what is left at `COMPARE_MB` (600) a worker, at most
+    `COMPARE_MAX` (6), and a course is one call. The lowest free memory in the full run: 4.4 GB.

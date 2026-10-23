@@ -1,7 +1,8 @@
 // The order tasks run in (run-and-tools 5.3): costliest first, so no long task holds up the end; a freed worker takes,
 // among the next few, the task whose documents it already holds most of (a paper's questions stay together).
 //   order(tasks): by expected cost, descending, ties by key
-//   new Queue(tasks): next(holds) -> the task a worker should take, or undefined when none is left
+//   new Queue(tasks): next(holds) -> the task a worker should take, or undefined when none is left; add(task): one
+//     more, in its place by cost
 
 import type { Task } from "./worker.ts";
 
@@ -20,6 +21,12 @@ export class Queue {
 
   get size(): number {
     return this.tasks.length;
+  }
+
+  add(task: Task): void {
+    let i = this.tasks.length;
+    while (i > 0 && this.tasks[i - 1]!.cost < task.cost) i--;
+    this.tasks.splice(i, 0, task);
   }
 
   next(holds: (doc: string) => boolean): Task | undefined {

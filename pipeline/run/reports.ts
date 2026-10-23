@@ -30,7 +30,8 @@ export class Reports {
   constructor(file: string) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     this.db = new DatabaseSync(file);
-    this.db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;" + SCHEMA);
+    // (the wait first: WAL itself takes a lock; readers meanwhile: the workers' review entries, tools)
+    this.db.exec("PRAGMA busy_timeout = 10000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;" + SCHEMA);
     this.put = {
       report: this.db.prepare("INSERT OR REPLACE INTO report (qid, stage, ok, failures, counts, digest, run) VALUES (?, ?, ?, ?, ?, ?, ?)"),
       clear: this.db.prepare("DELETE FROM time WHERE qid = ?"),

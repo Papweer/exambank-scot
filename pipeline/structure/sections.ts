@@ -2,6 +2,9 @@
 // whose paragraphs hold styled runs and the printed line breaks.
 //   lineRecords(pg, mask, ctx) -> Rec[]: each line cut into chunks (text/chunks.ts), each chunk a record of runs
 //   buildSections(pg, recs, ctx) -> Section[]
+//   workingApart(secs, style) -> Section[]: a "Space for working" note printed as its text's last paragraph (Higher
+//     Computing Science 2019 Q4, 2022 Q2: "… 8 bits for the exponent." / "Space for working") a text of its own, to go
+//     with the space under it (assemble/frame.ts); a paper's only
 // A line of a label and its text ("•", "I", "1." then a tab's jump) is one record, its next lines hanging at the
 // text. Each line's right edge is known before building: a line in a table's cell has the cell's inner edge (its
 // inset from the cell's left kept on the right; a section's lines share its first's); the rest the column's measured
@@ -32,6 +35,9 @@ export interface Rec {
   right: number | null;             // the edge its line could have run to: its cell's inner edge, or the column's
 }
 export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja" }
+const r2 = (v: number) => Math.round(v * 100) / 100;
+export const WORKING = /(?:^|\.\s+)space for working\.?\s*$/i;  // a note the space under it is answer space
+export const WORKING_ALONE = /^\s*space for working\.?\s*$/i;     // (that note a text of its own)
 export interface Section {
   t: "text"; x: number; y: number; w: number; paras: Para[]; page: number;
   ps?: number; rot?: number;
@@ -176,13 +182,12 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     }
     if (!joined) secs.push({ t: "text", x: rec.x0, y: 0, w: 0, paras: [para(rec)], page: rec.page, lines: [rec], _x: rec.x0, _model: rec.base });
   }
-  const r2 = (v: number) => Math.round(v * 100) / 100;
   return secs.map((sec) => {
-    const first = sec.lines[0]!, right = first.right, out: Section = { t: "text", x: r2(first.x0), y: 0, w: 0, paras: sec.paras, page: sec.page, lines: sec.lines };
+    const first = sec.lines[0]!, right = first.right, x0 = r2(first.x0), out: Section = { t: "text", x: x0, y: 0, w: 0, paras: sec.paras, page: sec.page, lines: sec.lines };
     if (sec._ps === 0 && style.ps) out.ps = 0;        // (list items a line apart)
     out.y = r2(first.base - layout.first(first.runs as never, style as never));
     const ends = sec.lines.map((l) => l.x1);
-    out.w = right !== null && first.dir === 0 && right - NEAR_EDGE * style.size <= Math.max(...ends) && Math.max(...ends) <= right + EDGE_TOL ? r2(right - out.x) : r2(Math.max(...ends) - out.x);
+    out.w = right !== null && first.dir === 0 && right - NEAR_EDGE * style.size <= Math.max(...ends) && Math.max(...ends) <= right + EDGE_TOL ? r2(right - x0) : r2(Math.max(...ends) - x0);
     if (first.dir !== 0) {                            // (turned about its box's top-left corner)
       const k = first.glyphs.find((q) => !isSpace(pg.glyphs.c[q]!))!, c = ctx.dirs[2 * first.dir]!, sn = ctx.dirs[2 * first.dir + 1]!;
       const f = layout.first(first.runs as never, style as never);
@@ -195,16 +200,29 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       i += n;
       const pe = lns.map((l) => l.x1), last = right !== null && Math.abs(pe[pe.length - 1]! - right) <= EDGE_TOL ? spacing(pg, lns[lns.length - 1]!, ctx) : 0;
       const fitted = last ? pe : pe.slice(0, -1);
-      if (fitted.length && Math.max(...fitted) - Math.min(...fitted) <= EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
+      // (lines level, a lone one at the edge: one short line with wide spaces is no justified paragraph, N5 2023 Q11;
+      //  level lines short of the edge are, set beside a figure, Higher 2017 Q12)
+      const end = Math.max(...fitted), atEdge = right === null || fitted.length > 1 || end >= right - NEAR_EDGE * style.size;
+      if (fitted.length && atEdge && end - Math.min(...fitted) <= EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
         p.align = last > 0 ? "ja" : "j";
         if (TRACING) trace("sections.justified", [glyphSubject(pg, lns[0]!.glyphs.find((k) => !isSpace(pg.glyphs.c[k]!)) ?? lns[0]!.glyphs[0]!)], { last });
-        out.w = r2(Math.max(...fitted) - out.x);
+        out.w = r2(end - x0);                           // (widths along the lines: a turned text's x is its page corner)
         p.runs = p.runs.map((r) => (r.br ? { lb: 1 } : r));
       } else if (out.paras.length === 1 && n === 1 && spaceGaps(pg, lns[0]!.glyphs, ctx.fonts).length >= 3 && spacing(pg, lns[0]!, ctx) > 0) {
         p.align = "ja";                               // (a line alone, its spaces all stretched: a justified paragraph's first)
-        out.w = r2(pe[0]! - out.x);
+        out.w = r2(pe[0]! - x0);
       }
     }
     return out;
+  });
+}
+
+export function workingApart(secs: readonly Section[], style: Style): Section[] {
+  return secs.flatMap((s) => {
+    const last = s.paras[s.paras.length - 1], n = last ? 1 + last.runs.filter((r) => r.lb || r.br).length : 0;
+    if (s.paras.length < 2 || s.rot !== undefined || !WORKING_ALONE.test(last!.runs.map((r) => r.s ?? "").join("")) || n >= s.lines.length) return [s];
+    const lines = s.lines.slice(-n), first = lines[0]!;
+    return [{ ...s, paras: s.paras.slice(0, -1), lines: s.lines.slice(0, -n) },
+      { t: "text" as const, x: r2(first.x0), y: r2(first.base - layout.first(first.runs as never, style as never)), w: r2(Math.max(...lines.map((l) => l.x1)) - first.x0), paras: [last!], page: s.page, lines }];
   });
 }

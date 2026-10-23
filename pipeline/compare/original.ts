@@ -1,6 +1,8 @@
 // A frame's printed planes for the comparison (stage2-output 5.5, 4.4): what the exported frame was converted from,
 // by replay (render/layers.ts), from the side's ledger.
-//   printedPlanes(ctx, side, key, frame, want) -> { text?, lines? }   (frame: the export's, with its `source`)
+//   frameSelections(ctx, side, key, regions) -> per region, what each plane replays (the question writer keeps it in
+//     the work file: `planes`, by the frame's key)
+//   printedPlanes(ctx, doc, frame, selections, want) -> { text?, lines? }   (frame: the export's, with its `source`)
 // A region's items are those of the frame's piece (membership) with their centre in the region: the text plane its
 // text and slots, the lines plane its drawings (underlines among them, as the page draws them) and pictures.
 // Furniture, working notes and what lies outside the question are left out, but in the scheme's header band, whose
@@ -8,10 +10,12 @@
 
 import type { Box } from "../core/geom.ts";
 import type { FrameIR, RegionIR } from "../assemble/ir.ts";
-import { framePlanes, SCALE, type Owned } from "../render/layers.ts";
+import { framePlanes, planeSelections, SCALE, type Owned, type RegionPlanes } from "../render/layers.ts";
+import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { ItemKind, Why } from "../structure/claims.ts";
-import type { Side } from "../structure/region.ts";
+import type { FigureObj, Side } from "../structure/region.ts";
+import { paintsIn } from "../render/svg.ts";
 import type { Plane } from "../look/ink.ts";
 
 export interface ExportFrame { w: number; h: number; x0?: number; source: RegionIR[] }
@@ -19,15 +23,20 @@ const TEXT: ReadonlySet<number> = new Set([Why.TEXT, Why.SLOT, Why.CELL, Why.OPT
 const NOT: ReadonlySet<number> = new Set([Why.FURNITURE, Why.OUTSIDE, Why.NOTE]);
 const PAD = 1.5;                    // pt: an item this far outside its region is still the region's (EDGE)
 
-/** a frame's items per region: its text's glyphs (the text plane), its drawings (underlines with them), pictures and
- *  a figure's drawn glyphs (the lines plane) */
+/** a frame's items per region: its text's glyphs (the text plane), its drawings (underlines with them), pictures, a
+ *  figure's drawn glyphs and the white it paints over its ink (the lines plane) */
 function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regions: readonly RegionIR[]): (r: number) => Owned {
   return (r) => {
     const reg = regions[r]!, pg = ctx.page(s.doc, reg.page), m = s.members.get(reg.page), c = s.claims, rect: Box = reg.rect;
-    const out = { glyphs: [] as number[], drawings: [] as number[], pictures: [] as number[], drawnGlyphs: [] as number[] };
+    const out = { glyphs: [] as number[], drawings: [] as number[], pictures: [] as number[], drawnGlyphs: [] as number[], paints: [] as number[] };
     if (!m) return out;
+    const figs = s.objects.filter((o): o is FigureObj => o.kind === "figure" && o.piece === piece && o.page === reg.page);
     const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return rect[0] - PAD <= cx && cx <= rect[2] + PAD && rect[1] - PAD <= cy && cy <= rect[3] + PAD; };
+    // (drawn text is furniture its figure draws; the white it paints over its ink is its too)
+    const drawn = new Set(figs.flatMap((f) => f.glyphs)), paints = new Set(figs.flatMap((f) => paintsIn(pg, f.cluster)));
+    out.paints.push(...[...paints].filter((i) => inside(pg.paintOuts.box, i)));
     for (let k = 0; k < pg.glyphs.n; k++) {
+      if (drawn.has(k) && inside(pg.glyphs.box, k)) { out.drawnGlyphs.push(k); continue; }
       if (m.glyph[k] !== piece || !inside(pg.glyphs.box, k)) continue;
       const why = c.why(ItemKind.GLYPH, reg.page, k);
       if (head || TEXT.has(why)) out.glyphs.push(k);
@@ -43,11 +52,14 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
   };
 }
 
-export function printedPlanes(ctx: QuestionContext, s: Side, key: string, frame: ExportFrame, want: { text?: boolean; lines?: boolean }): { text?: Plane; lines?: Plane } {
-  const piece = s.pieces.findIndex((p) => p.key === key), head = key === "head";
-  if (piece < 0) return {};
-  const regions = frame.source, ir = { side: s.side, key, regions, w: frame.w, h: frame.h, ...(frame.x0 !== undefined ? { x0: frame.x0 } : {}), objects: [] } as FrameIR;
-  const of = owned(ctx, s, piece, head, regions), doc = ctx.pdf(s.doc);
-  const pages = (p: number) => ({ raw: ctx.doc(s.doc).raw.pages[p]!, pg: ctx.page(s.doc, p) });
-  return framePlanes(doc, pages, ir, of, want, SCALE);
+export function frameSelections(ctx: QuestionContext, s: Side, key: string, regions: readonly RegionIR[]): RegionPlanes[] {
+  const piece = s.pieces.findIndex((p) => p.key === key);
+  if (piece < 0) return [];
+  const of = owned(ctx, s, piece, key === "head", regions);
+  return regions.map((r, k) => planeSelections(ctx.doc(s.doc).raw.pages[r.page]!, ctx.page(s.doc, r.page), of(k)));
+}
+
+export function printedPlanes(ctx: QuestionContext, doc: SourceName, frame: ExportFrame, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }): { text?: Plane; lines?: Plane } {
+  const ir = { side: "paper", key: "", regions: frame.source, w: frame.w, h: frame.h, ...(frame.x0 !== undefined ? { x0: frame.x0 } : {}), objects: [] } as FrameIR;
+  return framePlanes(ctx.pdf(doc), ir, selections, want, SCALE);
 }

@@ -1,28 +1,61 @@
 // A frame's printed planes (stage2-output 4.4) for the comparison: what the frame was converted from, drawn by replay
 // at SCALE px/pt in the frame's coordinates (from its left edge, x0, to w; 0 to h), grey, 255 white.
-//   framePlanes(doc, pages, frame, owners, want, scale) -> { text?, lines? }
+//   planeSelections(raw, pg, owned) -> { text, lines }: what each plane replays of a region's page (packed: index lists)
+//   framePlanes(doc, frame, selections, want, scale) -> { text?, lines? }
 // The text plane draws the frame's own text (its texts' and slots' glyphs, figure labels with them) in black; the
-// lines plane its paths, pictures and shadings (tables, rules, figures, answer lines). Each region is drawn into its
-// band of the frame, cut to it. Furniture and other questions' items are never drawn, so nothing is painted white over
-// content any more.
+// lines plane its paths, pictures and shadings (tables, rules, figures, answer lines), in colour (CMYK through
+// MuPDF's ICC profiles, as the figure files convert it) and then by LUMA's luminance, as the comparison's page turns
+// the site's colour to grey: a fill is as dark on both sides. Each region is drawn into its band of the frame, cut to
+// it, one pass over its page for both planes. Furniture and other questions' items are never drawn, so nothing is
+// painted white over content any more. The selections are made where the structure is at hand (the question writer)
+// and kept in the work file, so the comparison needs neither the structure nor the page model.
 
 import * as mupdf from "mupdf";
 import type { FrameIR } from "../assemble/ir.ts";
 import { release } from "../pdf/mupdf.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { replay, type OpenDoc } from "../pdf/replay.ts";
+import { replayMany, type Job, type OpenDoc, type Selection } from "../pdf/replay.ts";
 import type { RawPage } from "../pdf/trace.ts";
 import type { Plane } from "../look/ink.ts";
 import { selectionOf } from "./svg.ts";
 
 export const SCALE = 3;
+export const LUMA = [0.2126, 0.7152, 0.0722] as const;   // (tools/devsite/pieces.html's #lumR)
+const [L0, L1, L2] = LUMA.map((v) => Math.round(v * 65536)) as [number, number, number];   // (in 16-bit fixed point)
 
-/** what a frame owns on a page: its text's and slots' glyphs, its other items; a figure's drawn glyphs go with the
- *  lines (its file draws them) */
-export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[]; drawnGlyphs?: number[] }
+/** what a frame owns on a page: its text's and slots' glyphs, its other items; a figure's drawn glyphs and the white
+ *  it paints over its ink go with the lines (its file draws them) */
+export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[]; drawnGlyphs?: number[]; paints?: number[] }
+/** a selection packed: its whole and partial ops, its path commands and glyph rows */
+export interface Packed { whole: number[]; part: number[]; cmds: number[]; glyphs: number[] }
+export interface RegionPlanes { text: Packed | null; lines: Packed | null }
 
-export function framePlanes(doc: OpenDoc, pages: (p: number) => { raw: RawPage; pg: PageModel }, frame: FrameIR, owned: (region: number) => Owned,
-  want: { text?: boolean; lines?: boolean }, scale = SCALE): { text?: Plane; lines?: Plane } {
+const indices = (a: Uint8Array | undefined, v?: number): number[] => {
+  const out: number[] = [];
+  if (a) for (let i = 0; i < a.length; i++) if (v === undefined ? a[i] : a[i] === v) out.push(i);
+  return out;
+};
+
+function pack(sel: Selection): Packed | null {
+  const whole = indices(sel.ops, 1), part = indices(sel.ops, 2);
+  return whole.length || part.length ? { whole, part, cmds: indices(sel.cmds), glyphs: indices(sel.glyphs) } : null;
+}
+
+function unpack(p: Packed, raw: RawPage): Selection {
+  const ops = new Uint8Array(raw.ops.n), cmds = new Uint8Array(raw.paths.cmd.length), glyphs = new Uint8Array(raw.glyphs.n);
+  for (const i of p.whole) ops[i] = 1;
+  for (const i of p.part) ops[i] = 2;
+  for (const i of p.cmds) cmds[i] = 1;
+  for (const i of p.glyphs) glyphs[i] = 1;
+  return { ops, cmds, glyphs };
+}
+
+export function planeSelections(raw: RawPage, pg: PageModel, own: Owned): RegionPlanes {
+  return { text: pack(selectionOf(raw, pg, { drawings: [], pictures: [], glyphs: own.glyphs })),
+    lines: pack(selectionOf(raw, pg, { drawings: own.drawings, pictures: own.pictures, glyphs: own.drawnGlyphs ?? [], paints: own.paints ?? [] })) };
+}
+
+export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }, scale = SCALE): { text?: Plane; lines?: Plane } {
   const x0 = Math.min(0, frame.x0 ?? 0), W = Math.ceil((frame.w - x0) * scale), H = Math.ceil(frame.h * scale);
   const out: { text?: Plane; lines?: Plane } = {};
   for (const kind of ["text", "lines"] as const) if (want[kind]) out[kind] = { w: W, h: H, data: new Uint8Array(W * H).fill(255) };
@@ -30,24 +63,30 @@ export function framePlanes(doc: OpenDoc, pages: (p: number) => { raw: RawPage; 
     const top = r.dy, bottom = k + 1 < frame.regions.length ? frame.regions[k + 1]!.dy : frame.h;
     const y0 = Math.round(top * scale), bh = Math.min(H - y0, Math.ceil((bottom - top) * scale));
     if (bh <= 0) return;
-    const { raw, pg } = pages(r.page), own = owned(k);
-    for (const kind of ["text", "lines"] as const) {
-      const plane = out[kind];
-      if (!plane) continue;
-      const sel = selectionOf(raw, pg, kind === "text" ? { drawings: [], pictures: [], glyphs: own.glyphs } : { drawings: own.drawings, pictures: own.pictures, glyphs: own.drawnGlyphs ?? [] });
-      if (!sel.ops.some((v) => v)) continue;
-      const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceGray, [0, 0, W, bh], false);
+    const raw = doc.raw.pages[r.page]!, jobs: Job[] = [], done: (() => void)[] = [];
+    for (const kind of ["text", "lines"] as const) {  // (one pass over the page for both planes)
+      const plane = out[kind], packed = selections[k]?.[kind];
+      if (!plane || !packed) continue;
+      const rgb = kind === "lines", pix = new mupdf.Pixmap(rgb ? mupdf.ColorSpace.DeviceRGB : mupdf.ColorSpace.DeviceGray, [0, 0, W, bh], false);
       pix.clear(255);
       const dev = new mupdf.DrawDevice(mupdf.Matrix.identity, pix);
-      try {               // (page -> frame: x less its origin and x0, y less its origin; at scale)
-        replay(doc, r.page, sel, dev, [scale, 0, 0, scale, -(r.at[0] + x0) * scale, -r.at[1] * scale],
-          kind === "text" ? { textColour: [mupdf.ColorSpace.DeviceGray, [0]] } : undefined);
-        dev.close();
-        const px = pix.getPixels();
-        for (let y = 0; y < bh; y++) plane.data.set(px.subarray(y * W, y * W + W), (y0 + y) * W);
-      } finally {
-        release(dev); release(pix);
-      }
+      jobs.push({ sel: unpack(packed, raw), target: dev, hooks: kind === "text" ? { textColour: [mupdf.ColorSpace.DeviceGray, [0]] } : {} });
+      done.push(() => {
+        try {
+          dev.close();
+          const px = pix.getPixels(), d = plane.data;
+          if (!rgb) for (let y = 0; y < bh; y++) d.set(px.subarray(y * W, y * W + W), (y0 + y) * W);
+          else for (let i = 0, j = 0, o = y0 * W, n = W * bh; i < n; i++, j += 3, o++) d[o] = (L0 * px[j]! + L1 * px[j + 1]! + L2 * px[j + 2]! + 32768) >>> 16;
+        } finally {
+          release(dev); release(pix);
+        }
+      });
+    }
+    if (!jobs.length) return;
+    try {                 // (page -> frame: x less its origin and x0, y less its origin; at scale)
+      replayMany(doc, r.page, jobs, [scale, 0, 0, scale, -(r.at[0] + x0) * scale, -r.at[1] * scale]);
+    } finally {
+      for (const f of done) f();
     }
   });
   return out;

@@ -6,8 +6,9 @@
 //     group decides, fitGroup); "rebroken" (a paragraph with soft breaks re-broken at its room, forced breaks kept,
 //     rebreak.js's rule); "shrunk" (a label of LABEL_WORDS words or fewer set to its room, no smaller than GROUP_MIN);
 //     "overflow" (still over: listed for review)
-//   fitGroup(texts, style) -> the one scale a figure's or table's texts take: the least that fits those still over,
-//     no less than GROUP_MIN, given to all of them (sizes never mix in a figure or table)
+//   fitGroup(texts, pending, style) -> the one scale a figure's or table's texts take: the least that fits those still
+//     over, given to all of them (sizes never mix in a figure or table); a text no scale down to GROUP_MIN fits is
+//     flagged and sizes nothing (it would set the whole group at GROUP_MIN and still not fit: N5 CS 2014 Q17's key labels)
 //   scaleText(t, style, f): its sizes times f, its line pitch kept (it stays on its printed lines)
 // A line's limit is its room's right end in the text's frame (rooms.ts); lines may run TOL past it. A text's width
 // afterwards holds its lines and never crosses its narrowest room (it is where the editor re-wraps it).
@@ -141,12 +142,13 @@ export function fitText(f: Fitting, style: Style): Step {
   return step;
 }
 
-/** a figure's or table's one size: texts still over decide it (the least that fits them, no less than GROUP_MIN),
+/** a figure's or table's one size: texts still over decide it (the least that fits them, those GROUP_MIN can fit),
  *  every text of it takes it; a text that fitted with letter spacing drops it where the size alone fits it -> the scale
  *  and the texts still over */
 export function fitGroup(texts: readonly Fitting[], pending: readonly Fitting[], style: Style): { scale: number; over: Fitting[] } {
-  if (!pending.length) return { scale: 1, over: [] };
-  const want = Math.min(...pending.map((f) => fitScale(f.t, style, f.limits)));
+  const fitting = pending.filter((f) => fitScale(f.t, style, f.limits) >= GROUP_MIN);   // (one no scale fits does not size the rest)
+  if (!fitting.length) return { scale: 1, over: [...pending] };
+  const want = Math.min(...fitting.map((f) => fitScale(f.t, style, f.limits)));
   const scale = Math.max(GROUP_MIN, Math.floor(want * 1000) / 1000);
   for (const f of texts) {
     if (f.code) continue;

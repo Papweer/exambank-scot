@@ -86,7 +86,9 @@ function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null 
       objs.push({ t: "shape", k: "rect", id: -1, printed: { ...printedAt, box: b }, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1], fill: `#${ds.fill[d]!.toString(16).padStart(6, "0")}` });
     } else if (ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) {
       const h = ds.kind[d] === DrawKind.H, width = ds.stroke[d]! >= 0 && ds.width[d]! > 0 ? ds.width[d]! : h ? b[3] - b[1] : b[2] - b[0];
-      objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1], w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(Math.max(width, 0.25)) });
+      const colour = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!;   // (its colour as printed: N5 CS 2021's grey title bands, thick lines)
+      objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1], w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(Math.max(width, 0.25)),
+        ...(colour > 0 ? { color: `#${colour.toString(16).padStart(6, "0")}` } : {}) });
     }
   }
   for (const sec of headSections(ctx, s, style)) {

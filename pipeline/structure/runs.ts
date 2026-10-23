@@ -24,7 +24,8 @@ export const WIDE_AFTER = "→⇌+";
 export const HOUSE = "Trebuchet2010";
 const POINTS = "·⋅∙.";
 const TWINS: Record<string, string> = Object.fromEntries([..."ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ"].map((c, i) => [c, "ABEZHIKMNOPTYX"[i]!]));
-const LOOKALIKES: Record<string, string> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→" };
+const LOOKALIKES: Record<string, string> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→", "⚫": "●", "◼": "■" };   // (where sqa-font lacks the first:
+                                                                                                 //  Higher GC 2026 Q3's key, an emoji else)
 
 export interface Run {
   s?: string; b?: 1; i?: 1; u?: 1; sup?: 1; sub?: 1; size?: number; color?: string; ls?: number; font?: string;
@@ -50,6 +51,8 @@ const keyOf = (a: Attrs) => KEYS.map((k) => a[k] ?? "").join("|");
 
 /** the site's font for code a face prints: sqa-serif for code in a serif face (2014-2017's Times), sqa-code else */
 export const codeFont = (fam: Family) => (fam === "serif" || fam === "text-serif" || fam === "word-maths" ? "serif" : "code");
+const SERIF: readonly Family[] = ["serif", "text-serif"];   // (Times: on a house paper, set in sqa-serif as printed, code or not:
+                                                          //  N5 CS 2018's flowcharts and mock web pages)
 
 const combos = new Map<string, [number, string][]>();
 
@@ -75,6 +78,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   const g = pg.glyphs, ch = (k: number) => ln.c.get(k) ?? g.c[k]!, lv = (k: number) => ln.lv[k]!, sp = (k: number) => isSpace(ch(k));
   const fam = (k: number) => ctx.fonts[g.font[k]!]!.family;
   const isCode = (k: number) => ctx.code.includes(fam(k)) && (ctx.codeSize[fam(k)] === undefined || Math.abs(g.size[k]! - ctx.codeSize[fam(k)]!) <= CODE_SIZE_TOL);
+  const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : ctx.house && SERIF.includes(fam(k)) ? "serif" : null);
   const underlined = (k: number, any = false) => {
     if (g.dir[k] !== 0 || (!any && sp(k))) return false;
     const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2;
@@ -85,7 +89,8 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     const a: Attrs = {};
     if (g.bold[k]) a.b = 1;
     if (g.italic[k]) a.i = 1;
-    if (isCode(k)) a.font = codeFont(fam(k));
+    const f = fontOf(k);
+    if (f) a.font = f;
     if (lv(k) > 0) a.sup = 1; else if (lv(k) < 0) a.sub = 1;
     const want = lv(k) ? ctx.size * (lv(k) > 0 ? ctx.sup : ctx.sub) : ctx.size;
     if (Math.abs(g.size[k]! - want) > (lv(k) ? 0.3 : 0.05)) a.size = Math.round(g.size[k]! * 100) / 100;
@@ -146,7 +151,8 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       const a = inherit(lv(k) === 0 && prev && lv(prev[0]) ? base : prev);   // (after a script, on the baseline: its base's)
       if (lv(k)) a[lv(k) > 0 ? "sup" : "sub"] = 1;
       if (underlined(k, true)) a.u = 1;
-      if (isCode(k)) a.font = codeFont(fam(k)); else delete a.font;   // (a word space after code is the text's)
+      const f = fontOf(k);
+      if (f) a.font = f; else delete a.font;            // (a word space after code is the text's)
       for (const c of spaceChar(i)) add(c, a, k);
       spaced = true;
       return;

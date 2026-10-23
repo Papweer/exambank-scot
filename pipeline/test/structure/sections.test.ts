@@ -35,3 +35,23 @@ test("sections: list items a line apart are paragraphs with no paragraph step (p
   const under = texts("modern_2023_p1_q8", "ms", 19).flatMap((o) => o.section.paras.flatMap((p) => p.runs)).find((r) => r.u);
   assert.equal(under?.s, "ABS");
 });
+
+const other = (c: string, id: string, side: "paper" | "ms") =>
+  claimSide(new QuestionContext(loadCourse(c), id, env), side).objects.filter((o): o is TextObj => o.kind === "text");
+
+test("sections: a working note printed as its text's last paragraph is a text of its own (Higher CS 2019 Q4)", () => {
+  const os = other("higher-computing-science", "modern_2019_p1_q4", "paper");
+  assert.equal(plain(find(os, "Space for working")), "Space for working");
+  assert.ok(!plain(find(os, "mantissa (including the sign bit)")).includes("Space for working"));
+});
+
+test("sections: level lines short of the edge, set beside a figure, are justified (Higher CS 2017 Q12)", () => {
+  const o = find(other("higher-computing-science", "modern_2017_p1_q12", "paper"), "A program is used to calculate parking charges");
+  assert.equal(o.section.paras[1]!.align, "j");      // (its first paragraph's one fitted line ends 2 pt short: no edge)
+});
+
+test("sections: a turned line's width runs along it, from its start (N5 CS 2022 Q13's slanted labels)", () => {
+  const os = other("n5-computing-science", "modern_2022_p1_q13", "paper"), o = os.find((x) => x.section.rot === -13.34 && plain(x).startsWith("location:"));
+  assert.ok(o && Math.abs(o.section.w - 88.65) < 0.5, `w ${o?.section.w}`);
+  assert.ok(os.every((x) => x.section.w > 0));
+});

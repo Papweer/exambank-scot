@@ -14,13 +14,12 @@ import { DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
-import type { Section, Style } from "../structure/sections.ts";
+import { WORKING, WORKING_ALONE, type Section, type Style } from "../structure/sections.ts";
 import type { CellIR, FrameIR, ObjIR, RegionIR, SpaceIR, SpaceStyle, TextIR } from "./ir.ts";
 import type { AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
 export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (answers.py's and assemble.py's: the papers' measures)
-export const WORKING = /(?:^|\.\s+)space for working\.?\s*$/i;  // a note the space under it is answer space
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** the paper's question-number edge per page parity: the median left of its questions' numbers */
@@ -166,7 +165,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
         if (o.kind === "space") marks.push({ run: o.run, top: o.run.top, bottom: o.run.bottom, note: null });
         if (o.kind === "note") marks.push({ run: null, top: o.box[3], bottom: o.box[3], note: null });
       }
-      for (const q of placed) if (q.o.kind === "text" && WORKING.test(text(q.o))) marks.push({ run: null, top: q.y + q.h, bottom: q.y + q.h, note: /^\s*space for working\.?\s*$/i.test(text(q.o)) ? q.y : null });
+      for (const q of placed) if (q.o.kind === "text" && WORKING.test(text(q.o))) marks.push({ run: null, top: q.y + q.h, bottom: q.y + q.h, note: WORKING_ALONE.test(text(q.o)) ? q.y : null });
       const found = answerSpaces(placed, marks, rect, texty.slice(rno + 1).some(Boolean), style.size);
       const endMid = found.find((f) => f.atEnd), trail = found.find((f) => f.trailing);
       if (!endMid && !(ruled && !placed.length)) space += Math.max(0, (trail ? trail.end : rect[3]) - lowest);

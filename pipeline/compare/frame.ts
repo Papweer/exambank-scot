@@ -6,10 +6,10 @@
 //   against its drawn ink (the green plane in the model's box), placed by look/ink.ts's place within SHIFT across and
 //   down, TOL apart, the print's line art beside it no word's ink; a word fails where what the other side does not
 //   explain of each side's ink in its own box holds a blob of AREA em² (circled numbers aside, as in the layout
-//   check). Only on a frame printed in
-//   the face the site draws (a house paper): another face's letters differ by design (Trebuchet MS's curly quotes
-//   against sqa-font's left whole quotes unexplained even at the formula look's 0.15 em and 0.025 em²). A turned text
-//   is not checked.
+//   check). Only on a frame printed in the face the site draws (a house paper), and only words printed in it: another
+//   face's letters differ by design (Trebuchet MS's curly quotes against sqa-font's left whole quotes unexplained even
+//   at the formula look's 0.15 em and 0.025 em²; a web page's Times in sqa-serif, a tick in Zapf Dingbats). A turned
+//   text is not checked; a text with no word checked is not counted.
 // - pictures: each figure's file drawn (some ink, at least PICTURE of the printed) and drawn as printed (SHAPE of
 //   both sides' ink explained, on the graphics and lines planes at LIGHT_INK).
 // - collisions: a text's or slot's ink over a line (drawn lines grown by a pixel, below LINE_INK) beyond what it
@@ -38,7 +38,8 @@ type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: num
 export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number }
 export interface Check { n: number; bad: Bad[] }
 export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; objects: { n: number; cleared: number } }
-export interface WorkObject { region: number; page: number; box: number[]; letters?: number[]; fill?: { s?: string } }
+export interface WorkObject { region: number; page: number; box: number[]; letters?: number[]; lb?: number[]; lh?: string; fill?: { s?: string } }   // (lb, lh: each
+                                    // letter's box about its baseline, page coordinates, and "1" where printed in the house face)
 
 export interface FrameInput {
   key: string;                      // "paper/<piece>", "ms/<frame>", "ms/head"
@@ -50,7 +51,6 @@ export interface FrameInput {
   printed: () => { text: Plane; lines: Plane };
   objects: Record<string, Box>;     // where the page drew each object (the frame's coordinates)
   work: Record<string, WorkObject>;
-  glyph: (page: number, k: number) => { box: Box; size: number };   // a glyph's box about its baseline (page coordinates)
   slotFill?: Map<string, string>;   // a scheme frame: what each slot shows (filled())
   onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;   // (tools: each word's ink)
 }
@@ -110,18 +110,18 @@ export function checkFrame(f: FrameInput): FrameReport {
     if (!f.sameFace || o.t !== "text" || !o.id || o.rot !== undefined) continue;
     const w = f.work[o.id];
     if (!w?.letters) continue;
-    rep.objects.n++;
-    let n = 0, ok = true;
+    let n = 0, ok = true, checked = false;
     for (const line of layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never)) for (const word of line) {
       const drawn: Box = [ox + word.x0, oy + word.baseline - A * word.size, ox + word.x1, oy + word.baseline + D * word.size];
-      let pb: Box | null = null;
+      let pb: Box | null = null, house = true;
       for (const c of word.chars) {
         if (!c.c.trim()) continue;
-        const k = w.letters[n++];
-        if (k !== undefined) { const g = f.glyph(w.page, k); pb = union(pb, toFrame(w, g.box)); }
+        const j = n++;
+        if (j < w.letters.length && w.lb) { pb = union(pb, toFrame(w, [w.lb[4 * j]!, w.lb[4 * j + 1]!, w.lb[4 * j + 2]!, w.lb[4 * j + 3]!])); house &&= w.lh?.[j] === "1"; }
       }
-      if (!pb || CIRCLED.test(word.text)) continue;   // (a circled number: sqa-font's ring is another size than the print's, by design)
+      if (!pb || !house || CIRCLED.test(word.text)) continue;   // (a circled number: sqa-font's ring is another size than the print's, by design)
       rep.words.n++;
+      checked = true;
       const a = px(pb), b = px(drawn), W = Math.ceil(Math.max(a[2] - a[0], b[2] - b[0])) + 2 * PAD, H = Math.ceil(Math.max(a[3] - a[1], b[3] - b[1])) + 2 * PAD;
       const art = dilate(mask(cut(P().lines, a[0] - PAD, a[1] - PAD, W, H)), LINE_PAD);   // (the print's line art by it: a digit's circle)
       const ma = andNot(mask(cut(P().text, a[0] - PAD, a[1] - PAD, W, H)), art), mb = andNot(mask(cut(f.drawn.text, b[0] - PAD, b[1] - PAD, W, H)), art);
@@ -136,7 +136,7 @@ export function checkFrame(f: FrameInput): FrameReport {
         rep.words.bad.push({ id: o.id, text: word.text, box: box2(drawn), area: r2((most / (em * em)) * 1000) / 1000, why: `"${word.text}" drawn unlike its print (${most} px unexplained)` });
       }
     }
-    if (ok) rep.objects.cleared++;
+    if (checked) { rep.objects.n++; if (ok) rep.objects.cleared++; }
   }
   // pictures
   for (const [o, ox, oy] of all) {

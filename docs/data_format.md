@@ -24,8 +24,8 @@ These were decided with the user and every part of the project keeps them.
   too). Formulas are never drawn from the printed glyphs.
 - **One font, `sqa-font`.** All text in every question and marking scheme is in `sqa-font`: Trebuchet MS's design,
   traced, on the widths and kerning of the papers' Trebuchet 2010 (the papers since 2016), with the papers' symbols
-  and the circled numbers ① to ⑳ (a step's number); code in `sqa-code`, the older papers' code printed in Times in
-  `sqa-serif` (`docs/fonts.md`). Papers in other fonts are
+  and the circled numbers ① to ⑳ (a step's number); code in `sqa-code`, what a paper in it prints in Times (the
+  older papers' code, a flowchart, a mock web page) in `sqa-serif` (`docs/fonts.md`). Papers in other fonts are
   re-set in it (`docs/converter.md`, "Re-setting").
 - **Marking schemes are drawn as printed.** A marking piece is a frame like a question's: everything its part's
   region prints, the label columns included, at its printed place (the scheme's tables with their rules, the rules
@@ -164,7 +164,8 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
   `style`). A paragraph: `runs`, optional `align` (`l`, `c`, `r`, `j`; `ja`: every line justified, the last too)
   and `hang` (a hanging first line: a `tab` run jumps to the others' edge). A run: `{"s"}` with optional `b`, `i`,
   `u`, `sup`, `sub`, `size`, `color`, `ls` (letter spacing, em), `font` (`"code"`: set in `sqa-code`, the code
-  family, a program's listing; `"serif"`: in `sqa-serif`, code Computing Science's 2014-2017 papers print in Times); `{"tex"}` with optional `size` and its own
+  family, a program's listing; `"serif"`: in `sqa-serif`, what a paper in the house font prints in Times: Computing Science's 2014-2017 code,
+  flowcharts, mock web pages); `{"tex"}` with optional `size` and its own
   settings where they differ from the papers' on the whole (`shared/mathjax/style.json`), as printed: `ss` (its
   scripts' share of its size), `rel` and `bin` (the space either side of its relations, = ≈ < →, and of its binary
   operators, + − × ±: em, 0 to 1), `num` (its numbers' share of its size: 1 where they are as big as its letters, else

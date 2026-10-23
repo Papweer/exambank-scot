@@ -463,7 +463,7 @@ one part's row used by the next, with nothing across the border, is reviewed lik
 | 5.5 | Runs and sections | `structure/runs.ts`, `sections.ts` | 5.3, 6.1 (layout.js hooks) | Section text equal to Python's on N5 D&M, paragraph by paragraph (accepted: scheme soft breaks). Done (`structure/runs.ts`, `sections.ts`, `core/site.ts` the layout model in the pipeline): N5 D&M 5,964 of 6,573 of Python's texts the same (text, breaks, styles), Higher GC 4,107 of 4,383; the classes: a scheme cell's first line, beside its mark in the column to its left, now continues its text (Python's line held the mark as a second chunk, so not alone: 264 and 59, with Python's rest of each a text of its own, 246 and 64), a column's lines continuing past lines printed in another column on their row (the page's lines split at the column gap: 36), Python's texts now slots (its Max-mark numbers: 24 and 115), paper sentences Python's regions cut across two parts now one text (7), sizes Python's re-setting changed (the re-set documents: 21 and 20), 2017's repeated column titles (content in both, in different rows), "NECk" now "NECK" (stage 1's case by outline). A section's lines share one right edge, its first line's, as Python's fit did. |
 | 5.6 | Figures, options, objects step | `structure/figures.ts`, `options.ts`, `region.ts` | 5.5 | Objects against Python's on N5 D&M by class; option groups equal. Done (`figures.ts`; the figures, objects and shapes steps in `region.ts`; options deferred, see Found while building): figures N5 D&M 444 of 445 of Python's the same (box within 1.5 pt, labels), Higher GC 425 of 450; the classes: a scheme figure's labels taken before cells (a figure in a cell takes them from its cell only), Python's labels that are mark numbers (slots now) or sentences ("Figure E.", "are shown below."), drawing notes over 40 pt from their figure ("NOT TO SCALE"), a column rule Python drew as a figure now the frame's line shape, 3 pt corner squares at a scheme table's foot. Tables unchanged (395 and 377). The frame's rules and junctions are claimed with the tables (never a figure's; the second frame definition, `_table_rules`, gone); uprights running past a scheme row or ending at its edge are the frame's. No item of any piece is left unclaimed on either course, and no conflicts. |
 | 5.7 | Merged parts | `structure/shared.ts` | 5.6 | The five cases merged, no others, over the nine courses. Done (`structure/shared.ts`, in `claimSide`; `tools/shared.ts`, `shared.test.ts`): over the nine courses the rule merges 11 borders in 7 questions, each printed content crossing a border of the new index: Higher GC 2016 Q1 (f) (the knob's picture), Higher GC 2019 Q4 (d)(i)-(iii), N5 CS 2016 Q19 (b)(iii) A-B, N5 CS 2026 Q10 (a)(i)-(ii), N5 GC 2024 Q2 (h)(i)-(iv) and AH GC 2016 Q2 (b)(i)-(ii) (one cell holding several parts, its text across the border), and Higher CS 2021 Q8 (a)/(b) on the paper (the index's border through (a)'s table). Of the plan's five (measured on Python's index), Higher GC 2026 Q5's flyer and 2025 Q5 (c)(ii)-(d) cross nothing on the new index's borders, and N5 CS 2015 Q16 (c)(ii)-(iii) prints a light rule between them; old AH Physics 2007 Q3 comes with stage 3. Slots keep the parts they printed for. |
-| 5.8 | The other eight courses | — | 5.7, stage 2's assembly and checks | Objects and coverage by class over all nine courses. |
+| 5.8 | The other eight courses | — | 5.7, stage 2's assembly and checks | Objects and coverage by class over all nine courses. Done (fixes in Found while building, here, in `stage2-assembly.md` and `stage2-output.md`): over the nine courses, against Python's last run, 15,799 of 15,837 slots the same, 3,610 of 3,769 tables, 2,499 of 2,504 ruled answer spaces, 51,124 of 55,125 texts, 3,145 of 3,349 figures, 3,379 of 3,403 scheme frames' marks, every header; no coverage failure anywhere (Python none). The classes beyond 5.2-5.7's: Times runs on house papers now `font: "serif"` (N5 CS's mock pages and flowcharts, 95 texts' styles), dimension numbers no longer underlined by their leaders (N5 GC, 18), other faces' texts on house papers fitted (sizes, 28 in N5 GC), Python's data columns that were marks (N5 CS 2018 Q20's `routeID`, 8) and its answers' table cells that were the question's number (Higher CS, 5), Python's whole data tables as figures with the data their labels (N5 CS 2015 Q20, 2018 Q20), the grade-band header row a table's first row where Python made it a figure (Higher D&M 2023-2025 Q7), CS 2026 Q10's merged parts. Checks against Python's: coverage, structure and layout at least as good in every course but N5 CS and Higher CS layout (one line more each: a 0.52 pt "hole(s)‑in‑one", a 0.86 pt line of a mock page now in sqa-serif) and N5 GC and Higher GC layout (2 and 5 lines more: display lettering on 2017 Q5's poster, 2023's scheme header and 2026 Q3's "Ø 7.5", which the header's own sections and words only TS measures); re-setting flags 21 where Python's flagged 3, all texts printed in Calibri or a display face on house papers that no letter spacing, room or short-label shrink fits (they were the comparison's overruns before). The comparison: 19,442 of 19,544 objects cleared, 83 of 879 questions with a failure, every class known (stage2-output's Found while building). Timings: the per-question stages 146 s for the nine, a course a call (10-23 s each; the plan's target, under a minute for every course in one run, not met); the comparison 241 s for the nine (the plan's 5 minutes; 16 before, see stage2-output). |
 
 ## 10. Risks
 
@@ -499,3 +499,32 @@ one part's row used by the next, with nothing across the border, is reviewed lik
   - **More cases than the plan's five:** the plan measured Python's index. On the new one the same rule finds seven
     questions, all genuine (5.7's row); none changes a part tree.
 
+- **5.8, the other seven courses.**
+  - **A working note as a text's last paragraph** ("… for the exponent." / "Space for working": Higher CS 2019 Q4,
+    2022 Q2) is a text of its own on a paper (`workingApart`, Python's `_working_apart`), so the space under it is
+    found.
+  - **Justified needs the edge only for a lone line.** One fitted line with wide spaces short of its edge is no
+    justified paragraph (N5 CS 2023 Q11, re-broken too narrow); two or more level lines are, wherever they end (Higher
+    CS 2017 Q12, set beside a figure).
+  - **A turned text's width runs along its lines** (N5 CS 2022 Q13's slanted labels: the justified pass measured from
+    the page corner, a negative width, Python's too), and the structure check measures it by its turned box (AH CS
+    2022 Q8's "Inner query").
+  - **A table set in a cell lies inside it** to `FIG_OUT`, as a figure does (Higher CS 2021 Q13: a 409 pt answer table
+    whose middle fell in the 40 pt marks cell).
+  - **A text run on across a cell's unruled side stays the frame's** (`CELL_PAST`: CS schemes' code lines under
+    columns spanning them).
+  - **A scheme's number may sit lower than its row's first line:** words within half the body size of it are on it
+    (N5 CS 2017's bold "1." 3.0 pt under its row's first line).
+  - **Stretched glyphs** (`sy` 0.67: N5 CS 2014 Q11's 16.5 pt hyphens, 11 pt tall) keep their size as Python's did: six
+    such runs over the nine courses.
+  - **Times on a house paper is set in sqa-serif** (`font: "serif"`, code or not: N5 CS 2018's flowcharts and mock
+    web pages, which Python set in the house face, 4-9 pt wider than printed and running into their boxes).
+  - **One level's label on a deeper part's row is that level's** (N5 CS 2016 Q19's "(iii)", printed on (iii)(A)'s row,
+    which the index gives to (iii)(A): its slot showed "(A)").
+  - **A scheme header's lines keep their colour** (N5 CS 2021's grey title bands, drawn as 12.8 pt lines, were black
+    over the titles).
+  - **Hidden text:** text painted before an opaque picture over it is hidden, white text too (N5 GC 2025 Q4's labels
+    set under the sketch that prints them, drawn white over the handwriting).
+  - **A line ending in an arrowhead is no underline** (a leader: Higher GC 2021 Q2's "2·5", whose leader was cut to an
+    underline of the number).
+  - **Characters sqa-font lacks** take their lookalike ("⚫" "●", "◼" "■"; Chromium drew an emoji).

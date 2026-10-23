@@ -270,12 +270,9 @@ function hidden(pg: PageModel, mark: Uint8Array): void {
   const fillGrid = new Grid(Float64Array.from(fills)), coverGrid = new Grid(Float64Array.from(covers));
   for (let k = 0; k < g.n; k++) {
     const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2, at: Box = [cx, cy, cx, cy];
-    if (g.color[k] === 0xFFFFFF) { if (!fillGrid.query(at).length) mark[k] = Furn.HIDDEN; }
-    else {
-      let under = false;
-      coverGrid.visit(at, 0, (i) => { if (coverSeq[i]! > g.last[k]!) under = true; });   // (over its last copy)
-      if (under) mark[k] = Furn.HIDDEN;
-    }
+    let under = false;                                 // (white too: N5 GC 2025 Q4's labels set under the sketch that prints them)
+    coverGrid.visit(at, 0, (i) => { if (coverSeq[i]! > g.last[k]!) under = true; });   // (over its last copy)
+    if (under || (g.color[k] === 0xFFFFFF && !fillGrid.query(at).length)) mark[k] = Furn.HIDDEN;
   }
 }
 

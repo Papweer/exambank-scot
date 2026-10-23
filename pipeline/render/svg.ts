@@ -3,13 +3,15 @@
 // px/pt instead, decided by its payload.
 //   selectionOf(raw, pg, items) -> Selection: the ops (whole, or partial: a text op's glyph rows, a path op's
 //   commands) that draw the items, and the paint-outs over them (white fills the page model keeps apart from drawings)
+//   paintsIn(pg, box) -> the paint-outs whose middle is inside a box (the white a figure paints over its ink, drawn by it)
 //   figureFile(doc, page, sel, box, hooks?) -> { kind, bytes }
 
 import * as mupdf from "mupdf";
 import type { Box } from "../core/geom.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { replay, type OpenDoc, type ReplayHooks, type Selection } from "../pdf/replay.ts";
-import type { RawPage } from "../pdf/trace.ts";
+import { Cmd, type RawPage } from "../pdf/trace.ts";
+import { Item } from "../pdf/paths.ts";
 import { release } from "../pdf/mupdf.ts";
 
 export const PAD = 1.0, SVG_MAX = 2e6, RASTER = 4;
@@ -27,7 +29,11 @@ export function selectionOf(raw: RawPage, pg: PageModel, items: { drawings: read
       if (ops[o] !== 1) ops[o] = 2;
       for (let j = ds.items.start[d]!; j < ds.items.start[d + 1]!; j++) {   // (its commands; a merged stroke's at the same offsets)
         const c = ds.items.cmd[j]!;
-        if (c >= 0) cmds[o === op ? c : raw.ops.first[op2]! + (c - raw.ops.first[op]!)] = 1;
+        if (c < 0) continue;
+        let at = o === op ? c : raw.ops.first[op2]! + (c - raw.ops.first[op]!);
+        cmds[at] = 1;
+        if (ds.items.kind[j] === Item.RE || ds.items.kind[j] === Item.QU)   // (a rectangle is its close: its lines and move with it,
+          while (at > raw.ops.first[o]! && raw.paths.cmd[at] !== Cmd.MOVE) cmds[--at] = 1;   //  Higher CS 2019 Q14's grey cells)
       }
     }
   }
@@ -35,6 +41,15 @@ export function selectionOf(raw: RawPage, pg: PageModel, items: { drawings: read
   for (const i of items.paints ?? []) ops[pg.paintOuts.op[i]!] = 1;   // (white painted over its ink: a logo's lettering)
   for (const k of items.glyphs) { const row = pg.glyphs.raw[k]!, op = pg.glyphs.op[k]!; if (row >= 0) { glyphs[row] = 1; if (ops[op] !== 1) ops[op] = 2; } }
   return { ops, cmds, glyphs };
+}
+
+export function paintsIn(pg: PageModel, box: Box): number[] {
+  const po = pg.paintOuts, out: number[] = [];
+  for (let i = 0; i < po.n; i++) {
+    const cx = (po.box[4 * i]! + po.box[4 * i + 2]!) / 2, cy = (po.box[4 * i + 1]! + po.box[4 * i + 3]!) / 2;
+    if (box[0] <= cx && cx <= box[2] && box[1] <= cy && cy <= box[3]) out.push(i);
+  }
+  return out;
 }
 
 /** a number to `places` decimals (a matrix entry keeps 4 significant digits at least: a glyph's scale) */

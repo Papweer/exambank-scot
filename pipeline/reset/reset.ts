@@ -3,7 +3,9 @@
 //   needed(measures) -> the document's body is not the house sans (modern papers are compared, never re-set)
 //   target(ctx, doc, style) -> { style, scale }: its sizes times min(1, HOUSE_SIZE / body); the old papers (their
 //     serif body) take the newest paper's leading, paragraph step and scripts
-//   resetFrames(frames, printed, target, scale, ink, glyph) -> the report: a side's frames re-set in place
+//   resetFrames(frames, printed, target, scale, ink, glyph, only?) -> the report: a side's frames re-set in place; with
+//     `only`, just the texts it picks are fitted (a house paper's texts printed in another face: Computing Science's
+//     mock pages in Calibri, set in sqa-font at their printed size), and only what runs into them is an overlap
 // Per frame: each text's printed measures noted (its model's line tops and height in the printed style, its letters'
 // glyphs); every size scaled (code keeps its printed size: sqa-code is set as printed); each line's limit from its
 // rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
@@ -103,7 +105,7 @@ function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map
   }
 }
 
-export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt): ResetReport {
+export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt, only?: (t: TextIR) => boolean): ResetReport {
   const report: ResetReport = { rebroken: [], ls: [], scaled: [], shrunk: [], overflow: [], overlaps: [] };
   for (const frame of frames) {
     const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
@@ -122,10 +124,11 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
     const obstacles = new Map<number, Obstacle[]>(), fitting = new Map<TextIR, Fitting>(), groups = new Map<ObjIR, Fitting[]>(), pending = new Map<ObjIR, Fitting[]>();
     for (const [t, holder] of texts) {
       scaleRuns(t, printed, scale);
-      if (t.rot !== undefined || !t.src) continue;
+      if (t.rot !== undefined || !t.src || (only && !only(t))) continue;
       const r = t.printed.region, at = frame.regions[r]!, edge = at.at[0] + frame.w;
       const obs = obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
-      const right = t.src.lines[0]!.right ?? edge;    // (a section's lines share its first's edge: a hang is no inset)
+      const right = holder?.t === "table" ? edge       // (in a cell: to what is drawn beside it, its rule, the next cell's text;
+        : t.src.lines[0]!.right ?? edge;              //  else its column's edge, a section's lines sharing its first's: a hang is no inset)
       const limits = t.src.lines.map((l) => limit(obs, l, t, right) - t.src!.x);
       const f: Fitting = { t, limits, code: isCode(t), inGroup: !!holder && holder.t !== "text" };
       fitting.set(t, f);
@@ -137,9 +140,9 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
     }
     for (const [holder, waiting] of pending) {
       const { scale: s, over: still } = fitGroup(groups.get(holder)!, waiting, style);
-      report.scaled.push({ group: holder, scale: s });
+      if (s < 1) report.scaled.push({ group: holder, scale: s });
       report.overflow.push(...still.map((f) => f.t));
-      if (TRACING) for (const f of waiting) trace("reset.scaled", subjectOf(frame, f.t), { scale: s });
+      if (TRACING && s < 1) for (const f of waiting) trace("reset.scaled", subjectOf(frame, f.t), { scale: s });
     }
     const anchors = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>();
     const lists = (objs: readonly ObjIR[]): void => {
@@ -153,7 +156,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       lineTop: (t, n) => { const ts = lineTops(t as never, style); return ts[n < 0 ? ts.length - 1 : Math.min(n, ts.length - 1)] ?? 0; },
     });
     for (const [t] of texts) t.h = r2(height.get(t)!);
-    report.overlaps.push(...overlaps(frame, before, letters, glyph, ink, style));
+    report.overlaps.push(...overlaps(frame, before, letters, glyph, ink, style).filter((f) => !only || fitting.has(f.a as TextIR) || fitting.has(f.b as TextIR)));
   }
   return report;
 }

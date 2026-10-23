@@ -17,7 +17,7 @@ function open(file: string): DatabaseSync {
   if (!db) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     db = new DatabaseSync(file);
-    db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 10000; PRAGMA synchronous = NORMAL;");
+    db.exec("PRAGMA busy_timeout = 10000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;");   // (the wait first: WAL itself takes a lock)
     connections.set(file, db);
   }
   return db;

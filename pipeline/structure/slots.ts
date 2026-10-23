@@ -20,6 +20,7 @@ import type { PageMembers } from "./regions.ts";
 export const SCRIPT_MAX = 0.8;      // of the body's size: a digit smaller is a script, never a mark (N5 2014 Q3's "A₂?")
 const PAD = 0.5;                    // pt round an index box
 const NUM = /^(\p{Nd}{1,2})[.,]?$/u;
+export const LINE = 0.5;            // of the body's size: words whose middles are closer are on one line (a scheme row's first)
 const TOKEN = /\((?:[a-z]|i{1,3}|iv|v|vi{1,3}|ix|x|[A-Z])\)/g;   // one part's label in a label printed for several
 
 export interface Slot {
@@ -54,6 +55,10 @@ const text = (pg: PageModel, ids: readonly number[]) => ids.map((k) => pg.glyphs
 /** a printed label as its parts' labels: "(b)(i)" over row b.i is (b)'s and (b)(i)'s, each on its own glyphs */
 function labelParts(pg: PageModel, ids: number[], part: string, key: string): [string, number[]][] {
   const t = text(pg, ids), keys = key.split("."), tokens = [...t.matchAll(TOKEN)];
+  if (tokens.length === 1 && tokens[0]![0] === t.replace(/\s/g, "")) {   // (one level's label on a deeper part's row: the
+    const own = part.split("."), at = own.lastIndexOf(t.replace(/[\s()]/g, ""));   //  level's, N5 CS 2016 Q19's "(iii)" on (iii)(A)'s)
+    return [[at >= 0 && at < own.length - 1 ? own.slice(0, at + 1).join(".") : part, ids]];
+  }
   if (tokens.length < 2 || tokens.length !== keys.length || tokens.map((m) => m[0]).join("") !== t.replace(/\s/g, "")) return [[part, ids]];
   return tokens.map((m, k) => [keys.slice(0, k + 1).join("."), ids.slice(m.index, m.index + m[0].length)]);
 }
@@ -129,11 +134,12 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     return [...out, ...marks];
   }
   const doc = `${spec.paper}_ms`, ix = ctx.ix(doc), q = Number(/_q(\d+)$/.exec(spec.id)![1]), seen = new Set<string>();
+  const same = LINE * (ctx.measures(doc).profile.body.size ?? 11);   // (a number set lower than its row's first line: N5 2017's "1.")
   ctx.docWork(doc, () => ix.maxColumns());
   for (const p of spec.msPieces) for (const r of p.regions) {   // (the number on a row's first line of content, leftmost
     const mid = (w: { box: Box }) => (w.box[1] + w.box[3]) / 2;   // on it: a row's, and each page's reprint of it)
     const words = ctx.ixPage(doc, r.page).words.filter((w) => w.text.trim() && !w.furn && mid(w) >= r.rect[1] - 1 && mid(w) <= r.rect[3] && w.box[0] >= r.rect[0] - 1);
-    const top = Math.min(...words.map(mid)), line = words.filter((w) => Math.abs(mid(w) - top) < 3).sort((a, b) => a.box[0] - b.box[0]);
+    const top = Math.min(...words.map(mid)), line = words.filter((w) => Math.abs(mid(w) - top) < same).sort((a, b) => a.box[0] - b.box[0]);
     const w = line[0], m = w && NUM.exec(w.text.trim());
     if (!w || !m || Number(m[1]) !== q) continue;
     const ids = [...w.ids].filter((k) => k >= 0), at = `${r.page}:${ids[0]}`;

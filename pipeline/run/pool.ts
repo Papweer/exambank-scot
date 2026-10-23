@@ -4,6 +4,8 @@
 // tasks or grown past 1.5 × perWorkerMB is replaced after its task, since WebAssembly memory never shrinks.
 //   poolSize(perWorkerMB) -> {workers, reason}: the default size and why
 //   new Pool(opts); pool.run(tasks, onResult, onProgress?): resolves when every task has a result; pool.close()
+//   new Feed(): tasks that arrive while the pool runs (push(task), end()); pool.run(feed, …) resolves once it has ended
+//     and every task pushed has a result (the comparison's: each question compared as soon as it is drawn)
 //   pool.peakWorkerMB: the most any worker held after a task (V8 heap + MuPDF's memory)
 
 import os from "node:os";
@@ -45,6 +47,16 @@ interface Slot {
   unwire?: () => void;               // removes this run's handlers (never removeAllListeners: Node's own are there too)
 }
 
+export class Feed {
+  private heard: ((t: Task | null) => void) | null = null;
+  private early: Task[] = [];
+  ended = false;
+  push(task: Task): void { if (this.heard) this.heard(task); else this.early.push(task); }
+  end(): void { this.ended = true; this.heard?.(null); }
+  /** the pool's listener: the tasks pushed so far, then each as it comes (null: ended) */
+  listen(f: (t: Task | null) => void): Task[] { this.heard = f; const out = this.early; this.early = []; return out; }
+}
+
 export class Pool {
   readonly size: number;
   readonly reason: string;
@@ -59,10 +71,12 @@ export class Pool {
     this.reason = opts.workers ? "--workers" : auto.reason;
   }
 
-  run(tasks: readonly Task[], onResult: (r: Result) => void, onProgress?: (key: string, node: string) => void): Promise<void> {
-    const queue = new Queue(tasks), perWorker = this.opts.perWorkerMB ?? PER_WORKER_MB, recycle = this.opts.recycle ?? RECYCLE;
+  run(tasks: readonly Task[] | Feed, onResult: (r: Result) => void, onProgress?: (key: string, node: string) => void): Promise<void> {
+    const fed = tasks instanceof Feed ? tasks : null, queue = new Queue(fed ? [] : tasks as readonly Task[]);
+    const perWorker = this.opts.perWorkerMB ?? PER_WORKER_MB, recycle = this.opts.recycle ?? RECYCLE, idle: Slot[] = [];
     let running = 0;
     return new Promise((resolve) => {
+      const done = () => { if (running === 0 && queue.size === 0 && (!fed || fed.ended)) resolve(); };
       const finish = (slot: Slot, r: Result) => {
         slot.cancel?.();
         slot.task = undefined;
@@ -73,7 +87,8 @@ export class Pool {
         if (slot.retire && queue.size) slot = this.replace(slot, wire);
         const task = queue.next((d) => slot.docs.includes(d));
         if (!task) {
-          if (running === 0) resolve();
+          if (fed && !fed.ended) idle.push(slot);       // (waiting for the next task pushed)
+          done();
           return;
         }
         slot.task = task;
@@ -122,6 +137,15 @@ export class Pool {
         wire(slot);
       }
       while (this.slots.length < this.size) this.slots.push(this.start(wire));
+      if (fed) {
+        for (const t of fed.listen((t) => {
+          if (t) queue.add(t);
+          while (idle.length && queue.size) { const slot = idle.shift()!; if (this.slots.includes(slot)) feed(slot); }
+          done();
+        })) queue.add(t);
+        for (const slot of [...this.slots]) feed(slot);
+        return;
+      }
       if (queue.size === 0) return resolve();
       for (const slot of [...this.slots]) feed(slot);
     });

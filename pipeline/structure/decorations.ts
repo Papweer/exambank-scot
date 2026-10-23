@@ -4,13 +4,15 @@
 //   yet claimed), against the region's glyphs and drawings
 // An underline is a horizontal rule, solid, UNDER_MIN long at least, lying UNDER under the baselines of glyphs just
 // above it and running no further than what stands over it (they and their scripts, give or take half an em: a wire
-// under a figure's label is none), standing alone: another drawing's line passing within JOIN of either end makes it
-// a wire's, an arrow's shaft or a graph's line (a thin rule within 1.5 pt of its height is no other: an underline drawn
-// in pieces, stepping under a subscript).
+// under a figure's label is none), standing alone: another drawing's line passing within JOIN of either end, or an
+// arrowhead (a small shape filled with ink) holding it, makes it a wire's, an arrow's shaft, a leader or a graph's
+// line (a thin rule within 1.5 pt of its height is no other: an underline drawn in pieces, stepping under a
+// subscript).
 
 import { isSpace } from "../core/chars.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
+import { HEAD } from "./tables.ts";
 
 export const UNDER: readonly [number, number] = [0.3, 0.35];   // pt and em under the baseline
 export const UNDER_MIN = 2.0;       // pt long at least (a dot is no underline)
@@ -37,11 +39,12 @@ const distance = (x: number, y: number, s: number[]) => {
   return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
 };
 
-/** the point (x, y) lies on drawing e's line, within JOIN */
+/** the point (x, y) lies on drawing e's line, within JOIN, or in it where it is an arrowhead */
 function joins(pg: PageModel, x: number, y: number, e: number): boolean {
-  const b = pg.drawings.box;
+  const ds = pg.drawings, b = ds.box;
   if (x < b[4 * e]! - JOIN || x > b[4 * e + 2]! + JOIN || y < b[4 * e + 1]! - JOIN || y > b[4 * e + 3]! + JOIN) return false;
-  return segments(pg, e).some((s) => distance(x, y, s) <= JOIN);
+  if (ds.kind[e] === DrawKind.SHAPE && ds.fill[e]! >= 0 && ds.fill[e] !== 0xffffff && b[4 * e + 2]! - b[4 * e]! < HEAD && b[4 * e + 3]! - b[4 * e + 1]! < HEAD) return true;
+  return segments(pg, e).some((s) => distance(x, y, s) <= JOIN);   // (above: its end in an arrowhead, a leader's: Higher GC 2021 Q2's "2·5")
 }
 
 export function underlines(pg: PageModel, glyphs: readonly number[], rules: readonly number[], drawings: readonly number[]): Map<number, number[]> {

@@ -1,15 +1,17 @@
-// The comparison's browser (stage2-output 5.5): one Chromium in the main thread, a pool of pages on pieces.html, each
-// drawing a question and capturing its columns at SCALE device pixels per point.
-//   Pieces.open(pages) -> Pieces; draw(course, q) -> { meta, pngs } (a PNG per column); close()
+// The comparison's browser (stage2-output 5.5): BROWSERS Chromiums in the main thread, PAGES pages on pieces.html in
+// each, every page drawing a question and capturing its columns at SCALE device pixels per point (CDP's capture, its
+// fast encoding: one browser's captures run one at a time, so more browsers draw more at once).
+//   Pieces.open(pages?, browsers?) -> Pieces; draw(course, q) -> { meta, pngs } (a PNG per column); close()
 // The pages are served by route from the repository (site/, tools/devsite/) and a course's export (/export/<course>/:
 // its figure files), nothing listening. A page draws one question at a time; draw waits for a free one.
 
 import fs from "node:fs";
 import path from "node:path";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type CDPSession, type Page } from "playwright";
 import { ROOT } from "../core/root.ts";
 
-export const SCALE = 3, PAGES = 6, MAX_PX = 16000;
+export const SCALE = 3, PAGES = 2, BROWSERS = 2, MAX_PX = 16000;   // (60 N5 CS questions: one browser of six pages 124 ms
+                                    // a question, four of three 74 ms)
 const HOST = "http://pieces.local";
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
   ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ttf": "font/ttf" };
@@ -27,27 +29,33 @@ function local(url: string): string | null {
 export class Pieces {
   private free: Page[] = [];
   private waiting: ((p: Page) => void)[] = [];
-  private browser: Browser;
+  private cdp = new Map<Page, CDPSession>();
+  private browsers: Browser[];
   readonly errors: string[] = [];
-  private constructor(browser: Browser) { this.browser = browser; }
+  private constructor(browsers: Browser[]) { this.browsers = browsers; }
 
-  static async open(pages = PAGES): Promise<Pieces> {
-    const browser = await chromium.launch({ args: ["--disable-gpu-vsync", "--disable-frame-rate-limit"] }), out = new Pieces(browser);
-    const context = await browser.newContext({ deviceScaleFactor: SCALE, viewport: { width: 1200, height: 900 } });
-    await context.route(`${HOST}/**`, async (route) => {
-      const file = local(route.request().url());
-      if (!file) return route.fulfill({ status: 404 });
-      return route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] ?? "application/octet-stream", body: fs.readFileSync(file) });
-    });
-    for (let i = 0; i < pages; i++) {
-      const page = await context.newPage();
-      page.on("pageerror", (e) => out.errors.push(e.message));
-      await page.goto(`${HOST}/tools/devsite/pieces.html`);
-      await page.evaluate(() => (globalThis as unknown as { ready: Promise<void> }).ready);
-      out.free.push(page);
-    }
+  static async open(pages = PAGES, browsers = BROWSERS): Promise<Pieces> {
+    const out = new Pieces(await Promise.all(Array.from({ length: browsers }, () => chromium.launch({ args: ["--disable-gpu-vsync", "--disable-frame-rate-limit"] }))));
+    await Promise.all(out.browsers.map(async (browser) => {
+      const context = await browser.newContext({ deviceScaleFactor: SCALE, viewport: { width: 1200, height: 900 } });
+      await context.route(`${HOST}/**`, async (route) => {
+        const file = local(route.request().url());
+        if (!file) return route.fulfill({ status: 404 });
+        return route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] ?? "application/octet-stream", body: fs.readFileSync(file) });
+      });
+      for (let i = 0; i < pages; i++) {
+        const page = await context.newPage();
+        page.on("pageerror", (e) => out.errors.push(e.message));
+        await page.goto(`${HOST}/tools/devsite/pieces.html`);
+        await page.evaluate(() => (globalThis as unknown as { ready: Promise<void> }).ready);
+        out.cdp.set(page, await context.newCDPSession(page));
+        out.free.push(page);
+      }
+    }));
     return out;
   }
+
+  get pages(): number { return this.cdp.size; }
 
   private async take(): Promise<Page> {
     return this.free.pop() ?? new Promise((resolve) => this.waiting.push(resolve));
@@ -66,7 +74,8 @@ export class Pieces {
       const pngs: Uint8Array[] = [];
       for (const [x, y, w, h] of meta.columns) {
         if (!(w! > 0 && h! > 0)) { pngs.push(new Uint8Array(0)); continue; }
-        pngs.push(new Uint8Array(await page.screenshot({ clip: { x: x!, y: y!, width: w!, height: h! }, fullPage: true, scale: "device", type: "png" })));
+        const shot = await this.cdp.get(page)!.send("Page.captureScreenshot", { format: "png", clip: { x: x!, y: y!, width: w!, height: h!, scale: SCALE }, captureBeyondViewport: true, optimizeForSpeed: true });
+        pngs.push(new Uint8Array(Buffer.from(shot.data, "base64")));   // (CDP's own capture, fast encoding: the same pixels as Playwright's, in half the time)
       }
       return { meta, pngs };
     } finally {
@@ -74,7 +83,7 @@ export class Pieces {
     }
   }
 
-  version(): string { return this.browser.version(); }
+  version(): string { return this.browsers[0]!.version(); }
 
-  async close(): Promise<void> { await this.browser.close(); }
+  async close(): Promise<void> { await Promise.all(this.browsers.map((b) => b.close())); }
 }
