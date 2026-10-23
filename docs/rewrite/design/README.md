@@ -106,7 +106,7 @@ Built on N5 Design and Manufacture first, then Computing Science, Graphic Commun
 | 1 | 8.1, 8.2 | `mjtune.js` split (install, `typesetOne`, both digit faces, no italic correction, `ss2`); MathJax in the worker |
 | 2 | 8.3-8.6 | Tree types, rule classification, drawn characters; the axis and constructs; the extent; LaTeX |
 | 3 | 8.7-8.9 | Settings and the formula run; the formula look and the maths check; styles per document |
-| 4 | 8.10 | The advance fit and the width target (90% within 5%) |
+| 4 | 8.10 | The advance fit and the width target (at least 90% within 5%, aiming at all) |
 | 5 | 8.11-8.13 | Physics; Chemistry; AH Mathematics with its originals and outline characters |
 
 **Exit:** every course converted and compared, every formula difference class accepted, and the maths check's counts

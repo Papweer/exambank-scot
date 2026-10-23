@@ -328,8 +328,10 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
   `tex2svg` after the Termes ranges are preloaded, memoised in memory, with a small content-addressed SQLite store.
 - **The formula look** fills MathJax's paths through MuPDF (section 3) and aligns columns with a typed-array DTW over
   bit-packed columns: about 0.3 ms a formula for the alignment, against about 20 ms today.
-- **Hand and model answers** (`maths_hand.json`, `maths_model.json`, kept as they are) are matched by exact key, else
-  one-to-one by overlap. No paid asker is written; formulas still failing are listed in a file.
+- **Hand answers** (`maths_hand.json`, kept as it is) are matched by exact key, else one-to-one by overlap. **No model
+  runs** (the user, 2026-10-23): the rules read every formula; `maths_model.json`, the old fallback's paid answers, is
+  set aside (kept, never read by the run, validation only). Formulas still failing are listed in a file for the rules'
+  work.
 
 ### 4.6 Assembly, schemes and re-setting on the site's core
 
@@ -808,7 +810,7 @@ everything but formula reading can be finished and judged on them first.
   - drawn characters, rule classification, the tree, extent, LaTeX;
   - settings: `sy` from the matrix, the document's vertical style, `ss2`, and the width and equation-style work of
     section 14.2;
-  - in-process MathJax, the formula look, hand and model answers;
+  - in-process MathJax, the formula look, hand answers (no model answers);
   - originals by replay (AH Mathematics).
 - **Order.** N5 Physics first, then Higher and AH Physics, the three Chemistry courses, and AH Mathematics.
 - **Validate:**
@@ -1253,7 +1255,8 @@ None.
 - Vocabulary in one JSON file, with course additions in `course.json`.
 - The PNG fallback for figure files decided by payload (about 2 MB).
 - MathJax and mupdf one per worker; `SharedArrayBuffer` sharing only if measurements call for it.
-- No paid asker for the maths fallback; failing formulas listed in a file.
+- No model in the formula conversion (the user, 2026-10-23): `maths_model.json` set aside; failing formulas listed in
+  a file.
 - The development server in Node.
 - `derotate`, `to_a4` and `answer_space` stay one-off Python scripts.
 - Diffs tolerate 0.01 pt; Python's rounding emulated only while validating.

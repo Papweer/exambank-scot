@@ -1,41 +1,75 @@
-// MathJax tuned to look like MathType (docs/converter.md, "MathJax"): the papers' digits, circled numbers, operators,
+// MathJax tuned to look like MathType (stage3-formulas.md 5.10): the papers' digits, circled numbers, operators,
 // brackets, arrows and big operators over Termes's (shared/mathjax/glyphs.json, tools/mathjax_glyphs.py), MathType's
-// spacing, script sizes and font parameters (shared/mathjax/style.json, tools/fit_mathjax.py), and a formula's own
-// settings, as its run carries them (docs/data_format.md): ss (its scripts' share of its size), rel and bin (the space
-// either side of its relations and of its binary operators, em), num (its numbers' share of its size), arrow (its
-// arrows' length, em: each drawn that long, its shaft lengthened as tools/mathjax_glyphs.py's lengthened; a labelled
-// arrow, \xrightarrow, stretched to it at least), digits ("serif": Termes's, Times's clone, as the Word schemes print
-// them; else the house font's, MathType's Trebuchet) and letters ("sans": its upright letters in the house font's
-// face; else Termes's). One module for the converter (tools/mathcheck.mjs, under Node) and the editor (edmaths.js),
-// so a formula typeset in either is drawn the same.
-//   tuneMathJax(MathJax, style, glyphs) -> settings(own): the tuning put in place once; settings(own) before each
-//       formula (they are MathJax-wide: one formula at a time)
+// spacing, script sizes and font parameters (a style: shared/mathjax/style.json's shape, a document's own vertical
+// metrics merged in), and a formula's own settings, as its run carries them (docs/data_format.md): ss and ss2 (its
+// first- and second-level scripts' share of its size), rel and bin (the space either side of its relations and of its
+// binary operators, em), num (its numbers' share of its size), arrow (its arrows' length, em: each drawn that long, its
+// shaft lengthened as tools/mathjax_glyphs.py's lengthened; a labelled arrow, \xrightarrow, stretched to it at least),
+// digits ("serif": Termes's, Times's clone, as the Word schemes print them; else the house font's, MathType's
+// Trebuchet) and letters ("sans": its upright letters in the house font's face; else Termes's). One module for the
+// converter (pipeline/maths/mathjax.ts, under Node) and the editor (edmaths.js), so a formula typeset in either is
+// drawn the same.
+//   mathjaxConfig(paths) -> MathJax's configuration (its loader's paths given: the font's, under Node or the site)
+//   install(MathJax, glyphs) -> {setStyle, settings, typesetOne, typesetAsync}: the tuning put in place once per
+//       MathJax; hooks read the current style when they run, so a style is set (setStyle) without reinstalling
+//     setStyle(style): the style the next formulas are typeset in
+//     settings(own): a formula's own settings, before it is typeset (MathJax-wide: one formula at a time)
+//     typesetOne(tex, own) -> {ok, error, w, h, d, svg, node}: typeset now (every font range already loaded: the
+//       converter preloads them); error TeX's message; w, h above the baseline, d below it, in em; node the SVG
+//       element (the converter walks it for glyph places before the next formula)
+//     typesetAsync(tex, own) -> Promise<the same>: loading what font ranges it needs (the editor)
+//   sized(t, size, sy) -> {svg, w, h, d}: a typeset at a size (pt) and vertical scale (drawn squashed or stretched to
+//       its box)
 //   strokedRules(svg, MathJax) -> the SVG with a table's rules (an augmented matrix's separator) stroked on them, a
 //       fraction bar's thickness, so it draws them with no stylesheet (the site's)
+// MathType draws letters with no italic correction: TeX's (f 0.15 em, V and T 0.08, I 0.05) is taken off every
+// letter, so a formula is as wide as printed and its scripts sit where MathType's do. Both digit faces are drawn at the
+// glyph set's `number` of the size, so `num` sizes them alike.
 // A radical's sign is as tall as its radicand needs, as MathType draws it: Termes has it in seven sizes 0.38 em apart,
 // and MathJax centres the radicand in the first tall enough, its vinculum riding up to 0.19 em above where MathType's
 // hugs it; so the sign comes in steps of SURD_STEP em to SURD_MAX, each Termes's size below it lengthened (its upper
 // half moved up: the long stroke steeper, its check as it was).
 
+// what MathJax loads, the same in the converter and the editor: every TeX extension a formula may use loaded up front
+// (\prescript: a nuclide's numbers set right, as printed; \cancel: a scheme's working struck through; \boldsymbol),
+// nothing loaded on demand (the converter typesets synchronously), and an undefined command an error (MathJax 4 draws
+// one as red text by default, which passed for typeset)
+export function mathjaxConfig(paths) {
+  return {
+    loader: { load: ["input/tex", "output/svg", "[tex]/mathtools", "[tex]/cancel", "[tex]/boldsymbol"], paths },
+    tex: { packages: { "[+]": ["mathtools", "cancel", "boldsymbol"], "[-]": ["noundefined", "autoload", "require"] } },
+    output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
+  };
+}
+
 const ARROWS = [0x2192, 0x2190, 0x2194, 0x21D2, 0x21D0, 0x21D4, 0x27F6, 0x27F5, 0x27F7, 0x27F9, 0x27F8, 0x27FA];
 const PATH_ARGS = { M: "xy", L: "xy", T: "xy", H: "x", V: "y", Q: "xyxy", S: "xyxy", C: "xyxyxy", Z: "" };
 const SQRT = 0x221A, SURD_STEP = 0.04, SURD_MAX = 6;
+// letters, as MathJax keys them: Latin, Greek, and the mathematical alphanumerics (its italic and bold forms), digits
+// (U+1D7CE on) left out
+const LETTERS = [[0x41, 0x5A], [0x61, 0x7A], [0x391, 0x3A9], [0x3B1, 0x3F5], [0x1D400, 0x1D7CB]];
 
-// a path's points beyond `at` along x or y (font units) moved on by `by`
-function moved(p, axisOf, at, by) {
+// a path's numbers rewritten: f(n, axis) for each, by the command it belongs to
+function mapPath(p, f) {
   let cmd = "M", k = 0;
   return p.replace(/([MLTHVQSCZ])|(-?[\d.]+)/g, (m, c, n) => {
     if (c) { cmd = c; k = 0; return c; }
-    const axis = PATH_ARGS[cmd][k++ % PATH_ARGS[cmd].length];
-    return axis === axisOf && +n > at ? String(Math.round(+n + by)) : n;
+    return f(+n, PATH_ARGS[cmd][k++ % PATH_ARGS[cmd].length], n);
   });
 }
+
+// a path's points beyond `at` along x or y (font units) moved on by `by`
+const moved = (p, axisOf, at, by) => mapPath(p, (n, axis, s) => (axis === axisOf && n > at ? String(Math.round(n + by)) : s));
 
 // an arrow drawn len em long: its points right of its middle moved on
 const lengthened = ([h, d, w, opts], len) => [h, d, len, { ...opts, p: moved(opts.p, "x", w * 500, (len - w) * 1000) }];
 
 // a radical's sign `add` em taller: its points above its middle moved up
 const taller = ([h, d, w, opts], add) => [h + add, d, w, { ...opts, p: moved(opts.p, "y", (h - d) * 500, add * 1000) }];
+
+// a glyph drawn at k of its size
+const scaled = ([h, d, w, opts], k) => [h * k, d * k, w * k,
+  { ...opts, p: mapPath(opts.p, n => String(Math.round(n * k))), ...(opts.sk ? { sk: opts.sk * k } : {}) }];
 
 function surdSizes(font) {
   const delim = font.delimiters[SQRT];
@@ -51,12 +85,23 @@ function surdSizes(font) {
   Object.assign(delim, { sizes, variants });
 }
 
-export function tuneMathJax(MathJax, style, glyphs) {
-  const font = MathJax.startup.output.font, chars = font.variant.normal.chars;
+// no italic correction on any letter (the variants share Termes's entries: each changed once)
+function uncorrected(font) {
+  for (const v of Object.values(font.variant))
+    for (const [lo, hi] of LETTERS)
+      for (let c = lo; c <= hi; c++) {
+        const opts = v.chars[c]?.[3];
+        if (opts && (opts.ic || opts.oc)) { delete opts.ic; delete opts.oc; }
+      }
+}
+
+export function install(MathJax, glyphs) {
+  const out = MathJax.startup.output, font = out.font, chars = font.variant.normal.chars, A = MathJax.startup.adaptor;
+  const number = glyphs.number || 11 / 12;                 // (the house digits' share of the size, as drawn)
   const digits = [..."0123456789"].map(c => c.codePointAt(0));
-  // the digits' two faces: Termes's own and the house font's (glyphs.json's); the upright letters' two: Termes's and
-  // the house font's (glyphs.json's "letters")
-  const serif = Object.fromEntries(digits.map(c => [c, chars[c]]));
+  // the digits' two faces at `number`: Termes's own scaled to it, the house font's (glyphs.json's, drawn at it); the
+  // upright letters' two: Termes's and the house font's (glyphs.json's "letters")
+  const serif = Object.fromEntries(digits.map(c => [c, scaled(chars[c], number)]));
   const lettersSans = glyphs.letters || {};
   const lettersSerif = Object.fromEntries(Object.keys(lettersSans).map(c => [c, chars[+c]]));
   for (const [code, data] of Object.entries(glyphs.normal || {}))
@@ -69,60 +114,104 @@ export function tuneMathJax(MathJax, style, glyphs) {
   for (const [code, data] of Object.entries(glyphs.largeop || {}))    // MathType's large ∫ ∑ ∏ (display style's)
     font.variant["-largeop"].chars[+code] = data;
   const sans = Object.fromEntries(digits.map(c => [c, chars[c]]));
+  uncorrected(font);
   surdSizes(font);
-  Object.assign(font.params, style.params || {});
-  const Mo = MathJax.startup.output.factory.getNodeClass("mo"), getWH = Mo.prototype.getWH;   // a tall bracket over
-  Mo.prototype.getWH = function (WH) {                                // and under its content by MathType's margin
-    const s = getWH.call(this, WH);                                   // (style.fence, em each way; TeX's meet it)
+  const params = { ...font.params }, SPACE = MathJax._.util.lengths.MATHSPACE, spaces = { ...SPACE };
+  const N = MathJax._.core.MmlTree.MmlNodes;
+  let style = {}, styleSpace = { ...SPACE }, script = 1 / Math.sqrt(2);
+
+  const Mo = out.factory.getNodeClass("mo"), getWH = Mo.prototype.getWH;   // a tall bracket over and under its
+  Mo.prototype.getWH = function (WH) {                                      // content by MathType's margin (style.fence,
+    const s = getWH.call(this, WH);                                         // em each way; TeX's meet it)
     return WH.length === 2 && s > 0 ? s + 2 * (style.fence || 0) : s;
   };
-  if (style.surd_gap) {                                   // a radical's vinculum over its radicand by MathType's gap:
-    const Msqrt = MathJax.startup.output.factory.getNodeClass("msqrt");   // TeX's clearance and style.surd_gap more,
-    const clearance = node => {                                           // the sign as much taller (a root's index
-      const t = node.font.params.rule_thickness;                          // the same: mroot is an msqrt)
-      return node.font.params.surd_height + (node.node.attributes.get("displaystyle") ? node.font.params.x_height : t) / 4;
-    };
-    Msqrt.prototype.getStretchedSurd = function () {
-      const { h, d } = this.childNodes[this.base].getOuterBBox();
-      this.surdH = h + d + this.font.params.rule_thickness + clearance(this) + style.surd_gap;
-      this.surd.getStretchedVariant([this.surdH - d, d], true);
-    };
-    Msqrt.prototype.getPQ = function (sbox) {             // (a sign taller than asked: the radicand centred in it)
-      const p = this.node.attributes.get("displaystyle") ? this.font.params.x_height : this.font.params.rule_thickness;
-      return [p, clearance(this) + style.surd_gap + Math.max(0, sbox.h + sbox.d - this.surdH) / 2];
-    };
-  }
-  const SPACE = MathJax._.util.lengths.MATHSPACE;
-  Object.assign(SPACE, style.space || {});
-  const styleSpace = { ...SPACE }, N = MathJax._.core.MmlTree.MmlNodes;
-  const script = style.script || 1 / Math.sqrt(2), number = style.number || 11 / 12;
+  // a radical's vinculum over its radicand by MathType's gap: TeX's clearance and style.surd_gap more, the sign as
+  // much taller (a root's index the same: mroot is an msqrt)
+  const Msqrt = out.factory.getNodeClass("msqrt"), { getStretchedSurd, getPQ } = Msqrt.prototype;
+  const clearance = node => {
+    const t = node.font.params.rule_thickness;
+    return node.font.params.surd_height + (node.node.attributes.get("displaystyle") ? node.font.params.x_height : t) / 4;
+  };
+  Msqrt.prototype.getStretchedSurd = function () {
+    if (!style.surd_gap) return getStretchedSurd.call(this);
+    const { h, d } = this.childNodes[this.base].getOuterBBox();
+    this.surdH = h + d + this.font.params.rule_thickness + clearance(this) + style.surd_gap;
+    this.surd.getStretchedVariant([this.surdH - d, d], true);
+  };
+  Msqrt.prototype.getPQ = function (sbox) {               // (a sign taller than asked: the radicand centred in it)
+    if (!style.surd_gap) return getPQ.call(this, sbox);
+    const p = this.node.attributes.get("displaystyle") ? this.font.params.x_height : this.font.params.rule_thickness;
+    return [p, clearance(this) + style.surd_gap + Math.max(0, sbox.h + sbox.d - this.surdH) / 2];
+  };
+
   const arrows = Object.fromEntries(ARROWS.filter(c => chars[c]).map(c => [c, chars[c]]));
-  let numbers = null, arrowLength = null;                 // the numbers' size against the style's; the arrows' length
-  const labelled = n => {                                 // the arrow of \xrightarrow and its like: an over or under
-    const p = n.isKind("mo") && n.parent;                 // script's stretchy base
+  const long = new Map();                                 // (arrows lengthened, by code and length)
+  const longArrow = (c, len) => {
+    const key = `${c}:${len}`;
+    if (!long.has(key)) long.set(key, lengthened(arrows[c], len));
+    return long.get(key);
+  };
+  let numbers = null, arrowLength = null, level2 = null;  // the numbers' size against `number`; the arrows' length; the
+  const labelled = n => {                                 // second-level scripts' multiplier. The arrow of \xrightarrow
+    const p = n.isKind("mo") && n.parent;                 // and its like: an over or under script's stretchy base
     return !!p && (p.isKind("mover") || p.isKind("munder") || p.isKind("munderover")) && p.childNodes[0] === n &&
       arrows[n.getText().codePointAt(0)] !== undefined;
   };
   MathJax.startup.input[0].postFilters.add(({ data }) => {
     if (numbers) data.root.walkTree(n => { if (n.isKind("mn")) n.attributes.set("mathsize", numbers); });
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });
+    if (level2) data.root.walkTree(n => {                 // (MathJax scales level 2 by the multiplier squared, to
+      if (n.attributes.get("scriptlevel") < 2) return;    //  0.4 at least)
+      n.attributes.set("scriptsizemultiplier", level2);
+      n.attributes.set("scriptminsize", "0em");
+    });
     if (style.close_sup) data.root.walkTree(n => {        // a power on a closing bracket raised as MathType raises
       const b = (n.isKind("msup") || n.isKind("msubsup")) && n.childNodes[0];   // it (style.close_sup, em: TeX's
       if (b && b.isKind("mo") && ")]}".includes(b.getText()))                   //  sits as on a letter)
         n.attributes.set("superscriptshift", `${style.close_sup}em`);
     });
   });
-  return function settings(own = {}) {
+
+  function setStyle(s) {
+    style = s || {};
+    for (const k of Object.keys(font.params)) font.params[k] = params[k];
+    Object.assign(font.params, style.params || {});
+    Object.assign(SPACE, spaces, style.space || {});
+    styleSpace = { ...SPACE };
+    script = style.script || 1 / Math.sqrt(2);
+  }
+
+  function settings(own = {}) {
     N.math.MmlMath.defaults.scriptsizemultiplier = own.ss || script;
     N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = own.ss || script;
+    level2 = own.ss2 ? Math.sqrt(own.ss2) : null;
     SPACE.thickmathspace = (own.rel ?? styleSpace.thickmathspace) || 1e-4;     // (0 is no space to MathJax: none
     SPACE.mediummathspace = (own.bin ?? styleSpace.mediummathspace) || 1e-4;   //  set, so a ten-thousandth of an em)
     numbers = own.num ? `${(own.num / number * 100).toFixed(3)}%` : null;      // (the digits are drawn at `number`)
     arrowLength = own.arrow || null;
-    for (const [c, glyph] of Object.entries(arrows)) chars[c] = own.arrow ? lengthened(glyph, own.arrow) : glyph;
+    for (const [c, glyph] of Object.entries(arrows)) chars[c] = own.arrow ? longArrow(c, own.arrow) : glyph;
     Object.assign(chars, own.digits === "serif" ? serif : sans);
     Object.assign(chars, own.letters === "sans" ? lettersSans : lettersSerif);
+  }
+
+  function result(node) {
+    const svg = A.firstChild(node), html = A.outerHTML(svg), err = /data-mjx-error="([^"]*)"/.exec(html)?.[1] ?? null;
+    const [, y, w, h] = A.getAttribute(svg, "viewBox").split(/\s+/).map(Number);
+    return { ok: err === null, error: err, w: w / 1000, h: -y / 1000, d: (h + y) / 1000,
+             svg: strokedRules(html, MathJax), node: svg };
+  }
+
+  setStyle({});
+  return {
+    setStyle, settings,
+    typesetOne(tex, own) { settings(own); return result(MathJax.tex2svg(tex, { display: false })); },
+    async typesetAsync(tex, own) { settings(own); return result(await MathJax.tex2svgPromise(tex, { display: false })); },
   };
+}
+
+export function sized(t, size, sy = 1) {
+  return { svg: sy !== 1 ? t.svg.replace("<svg ", '<svg preserveAspectRatio="none" ') : t.svg,
+           w: t.w * size, h: t.h * size * sy, d: t.d * size * sy };
 }
 
 export function strokedRules(svg, MathJax) {

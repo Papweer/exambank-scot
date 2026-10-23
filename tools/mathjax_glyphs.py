@@ -3,11 +3,12 @@ variables and upright letters in Times New Roman (MathJax's Termes is its clone,
 operators and brackets in Symbol. This writes those glyphs in MathJax's font format, which tools/mathcheck.mjs puts
 over Termes's in the normal variant:
 
-  .venv/bin/python tools/mathjax_glyphs.py   -> shared/mathjax/glyphs.json  {"normal": {code: [h, d, w, {"p": path}]},
-                                                                            "arrows": {…}, "delimiters": {…}}
+  .venv/bin/python tools/mathjax_glyphs.py   -> shared/mathjax/glyphs.json  {"number": NUMBER, "normal": {code: [h, d,
+                                                                            w, {"p": path}]}, "arrows": {…}, "delimiters": {…}}
 
 Digits come from sqa-font (Trebuchet MS's, traced, on Trebuchet 2010's widths), at NUMBER of the size (MathType sets numbers at 11 pt
-in 12 pt maths: shared/mathjax/style.json "number"), and so do the circled numbers ① to ⑳ at full size (a step's number
+in 12 pt maths: shared/mathjax/style.json "number", written beside them as "number": site/js/core/mjtune.js draws Termes's
+digits at the same share, so a formula's `num` sizes both faces alike), and so do the circled numbers ① to ⑳ at full size (a step's number
 over a reaction's arrow read into a formula: Termes has none); "letters": its upright Latin and Greek letters at full size, which
 a formula printed with its upright letters in a sans face draws in place of Termes's (its `letters`: "sans"; the 2022
 Higher paper's decay series, the units and nuclides typed in Trebuchet); "largeop": ∫ ∑ ∏ from Symbol at 1.5 em, as
@@ -107,7 +108,7 @@ def main():
                            "stretch": [ord(p) for p in parts]} for c, parts in STRETCH.items()}  # the pieces
     letters = {ord(c): _glyph(sqa, cmap[ord(c)]) for c in LETTERS if ord(c) in cmap}
     largeop = {ord(c): _glyph(sym, name(code), LARGEOP_EM) for c, code in LARGEOP.items()}
-    json.dump({"normal": normal, "arrows": arrows, "delimiters": delimiters, "letters": letters, "largeop": largeop},
+    json.dump({"number": NUMBER, "normal": normal, "arrows": arrows, "delimiters": delimiters, "letters": letters, "largeop": largeop},
               open(OUT, "w"), separators=(",", ":"))
     print(f"{len(normal)} glyphs, {len(arrows)} arrows, {len(letters)} letters and {len(largeop)} large operators -> "
           f"{os.path.relpath(OUT)}")

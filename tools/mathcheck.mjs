@@ -12,21 +12,17 @@
 // is never split across lines (output.linebreaks.inline = false).
 import MathJax from "mathjax";
 import fs from "node:fs";
-import { tuneMathJax, strokedRules } from "../site/js/core/mjtune.js";
+import { install, mathjaxConfig } from "../site/js/core/mjtune.js";
 
-await MathJax.init({
-  loader: { load: ["input/tex", "output/svg", "[tex]/mathtools", "[tex]/cancel"], paths: { "mathjax-termes": "@mathjax/mathjax-termes-font" } },
-  tex: { packages: { "[+]": ["mathtools", "cancel"] } },    // (\prescript: a nuclide's numbers set right, as printed;
-                                                            //  \cancel: a scheme's working struck through)
-  output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
-});
+await MathJax.init(mathjaxConfig({ "mathjax-termes": "@mathjax/mathjax-termes-font" }));
+await MathJax.startup.output.font.loadDynamicFiles();
 const A = MathJax.startup.adaptor;
 // MathType's spacing and sizes (shared/mathjax/style.json, or MATHJAX_TUNE in its place when fitting: {"params": {font
 // parameters: sub1, sup1, num1, denom1…}, "space": {thinmathspace…: em}, "script": the script size multiplier…}) and
 // the papers' glyphs (shared/mathjax/glyphs.json), put in place as the editor puts them (site/js/core/mjtune.js)
 const read = name => JSON.parse(fs.readFileSync(new URL(`../shared/mathjax/${name}`, import.meta.url), "utf8"));
-const settings = tuneMathJax(MathJax, process.env.MATHJAX_TUNE ? JSON.parse(process.env.MATHJAX_TUNE) : read("style.json"),
-                             read("glyphs.json"));
+const tuned = install(MathJax, read("glyphs.json"));
+tuned.setStyle(process.env.MATHJAX_TUNE ? JSON.parse(process.env.MATHJAX_TUNE) : read("style.json"));
 const ROLE = { mfrac: ["num", "den"], msup: ["", "sup"], msub: ["", "sub"], msubsup: ["", "sub", "sup"],
                msqrt: ["rad"], mroot: ["rad", "idx"], mover: ["", "over"], munder: ["", "under"],
                munderover: ["", "under", "over"] };
@@ -105,21 +101,15 @@ async function typeset(jobs) {
 async function one(job) {
   const r = { id: job.id, ok: false };
   try {
-    settings(job);
-    const node = await MathJax.tex2svgPromise(job.tex, { display: false });
-    const svg = A.firstChild(node);
-    const err = A.getAttribute(svg, "data-mjx-error") || (A.outerHTML(node).includes("merror") ? "error" : null);
-    const vb = A.getAttribute(svg, "viewBox").split(/\s+/).map(Number);
-    const k = job.size;
-    r.w = vb[2] / 1000 * k; r.h = -vb[1] / 1000 * k; r.d = (vb[3] + vb[1]) / 1000 * k;
+    const t = tuned.typesetOne(job.tex, job), k = job.size;
+    r.w = t.w * k; r.h = t.h * k; r.d = t.d * k;
     r.glyphs = []; r.rules = [];
-    const out = { glyphs: r.glyphs, rules: r.rules };
-    walk(svg, [1, 0, 0, 1, 0, 0], [], out, k);
+    walk(t.node, [1, 0, 0, 1, 0, 0], [], { glyphs: r.glyphs, rules: r.rules }, k);
     for (const g of r.glyphs) g.y = -g.y;          // y down, like the page
     for (const x of r.rules) x.y = -x.y;
-    r.svg = strokedRules(A.outerHTML(svg), MathJax);
-    r.ok = !err;
-    if (err) r.error = String(err);
+    r.svg = t.svg;
+    r.ok = t.ok;
+    if (!t.ok) r.error = t.error;
   } catch (e) {
     r.error = e.message;
   }

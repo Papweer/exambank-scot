@@ -297,7 +297,7 @@ export interface FrameIR {
 export interface FormulaIR {
   id: number; side: "paper" | "ms"; doc: SourceName; page: number;
   glyphs: Int32Array; drawings: Int32Array; box: Box; baseline: number; size: number;
-  tree: MathNode; tex: string; expect: Expect[]; how: "rules" | "hand" | "model";
+  tree: MathNode; tex: string; expect: Expect[]; how: "rules" | "hand";       // no model answers (stage3 5.13)
   own: FormulaSettings; style: number | null;                    // the document's equation style it takes
 }
 

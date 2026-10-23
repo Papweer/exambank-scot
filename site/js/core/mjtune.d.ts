@@ -1,0 +1,18 @@
+// Types for mjtune.js (the converter's MathJax, pipeline/maths/mathjax.ts, is tuned by it as the editor's is)
+export interface Glyphs { number?: number; normal?: Record<string, unknown>; arrows?: Record<string, unknown>;
+  delimiters?: Record<string, unknown>; letters?: Record<string, unknown>; largeop?: Record<string, unknown> }
+export interface Style { script?: number; number?: number; fence?: number; close_sup?: number; surd_gap?: number;
+  space?: Record<string, number>; params?: Record<string, number>; [k: string]: unknown }
+export interface Own { ss?: number; ss2?: number; rel?: number; bin?: number; num?: number; arrow?: number;
+  digits?: "serif" | null; letters?: "sans" | null }
+export interface Typeset { ok: boolean; error: string | null; w: number; h: number; d: number; svg: string; node: unknown }
+export interface Tuned {
+  setStyle(style: Style): void;
+  settings(own?: Own): void;
+  typesetOne(tex: string, own?: Own): Typeset;
+  typesetAsync(tex: string, own?: Own): Promise<Typeset>;
+}
+export function mathjaxConfig(paths: Record<string, string>): Record<string, unknown>;
+export function install(MathJax: unknown, glyphs: Glyphs): Tuned;
+export function sized(t: { svg: string; w: number; h: number; d: number }, size: number, sy?: number): { svg: string; w: number; h: number; d: number };
+export function strokedRules(svg: string, MathJax: unknown): string;
