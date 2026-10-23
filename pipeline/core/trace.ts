@@ -5,7 +5,8 @@
 //   tracing(fn, {select, census}): fn run with tracing on -> {value, events, census}; select keeps the events with a
 //     subject it accepts (explain why: one question's); census counts each rule's events and distinct subjects
 //     instead of keeping them (the census: rules firing for few questions are hand fixes in disguise)
-//   glyphSubject(page, k): a glyph as a subject, "<source>/<page>/g<k>"
+//   glyphSubject(page, k), drawingSubject(page, d), pictureSubject(page, p): an item as a subject, "<source>/<page>/g<k>"
+//   (d<k>, p<k>)
 
 export interface TraceEvent {
   rule: string;
@@ -47,3 +48,5 @@ export function tracing<T>(fn: () => T, opts: { select?: (s: string) => boolean;
 }
 
 export const glyphSubject = (pg: { doc: string; index: number }, k: number): string => `${pg.doc}/${pg.index}/g${k}`;
+export const drawingSubject = (pg: { doc: string; index: number }, d: number): string => `${pg.doc}/${pg.index}/d${d}`;
+export const pictureSubject = (pg: { doc: string; index: number }, p: number): string => `${pg.doc}/${pg.index}/p${p}`;

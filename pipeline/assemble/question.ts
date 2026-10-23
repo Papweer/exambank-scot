@@ -20,9 +20,11 @@ import { figureFile, selectionOf } from "../render/svg.ts";
 import { cmykHook } from "../render/cmyk.ts";
 import type { FigureObj } from "../structure/region.ts";
 import { segments } from "../structure/decorations.ts";
+import { originalFile, regionInk } from "../render/originals.ts";
+import { PAD } from "../render/svg.ts";
 import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
 import { objectsOf, type Ink } from "../reset/rooms.ts";
-import { printedLetters, type GlyphAt } from "../reset/overlaps.ts";
+import { placed, printedLetters, type GlyphAt } from "../reset/overlaps.ts";
 
 type Json = Record<string, unknown>;
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -45,6 +47,9 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const scheme = ms && mstyle ? schemeFrames(ctx, ms, mstyle) : { frames: [] as SchemeFrame[], head: null };
   const work: Work = { objects: {}, claims: {} };
   const atOf = new Map<ObjIR, number[]>();          // (where each object printed in its frame: before re-setting)
+  const printedH = new Map<FrameIR, number>([...pieces, ...scheme.frames, ...(scheme.head ? [scheme.head] : [])].map((f) => [f, f.h]));
+  const absAt = new Map<ObjIR, number[]>();          // (and where in its frame, a cell's object too)
+  for (const f of [...pieces, ...scheme.frames, ...(scheme.head ? [scheme.head] : [])]) for (const [o, x, y] of placed(f.objects)) absAt.set(o, [x, y]);
   for (const f of [...pieces, ...scheme.frames, ...(scheme.head ? [scheme.head] : [])]) for (const [o] of objectsOf(f.objects)) atOf.set(o, [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)]);
   const inkOf = (s: Side): Ink => (fig) => {
     const f = s.objects.find((o): o is FigureObj => o.id === fig && o.kind === "figure");
@@ -102,17 +107,34 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
       case "shape": return { ...base, k: o.k, w: r2(o.w), h: r2(o.h), ...(o.stroke !== undefined && o.k === "line" ? { stroke: o.stroke } : {}), ...(o.color ? { color: o.color } : {}), ...(o.fill ? { fill: o.fill } : {}), ...(o.dash ? { dash: 1 } : {}) };
     }
   };
-  const frame = (f: FrameIR, extra: Json = {}): Json => {
+  const origOf = (f: FrameIR, s: Side): Json => {      // (a course shown as printed: the frame's ink by region, then its slots)
+    const piece = s.pieces.findIndex((p) => p.key === f.key), objects: Json[] = [], tag = f.side === "paper" ? "q" : f.side;
+    f.regions.forEach((r, k) => {
+      const ink = piece >= 0 ? regionInk(ctx, s, piece, r, f.side === "head") : null;
+      if (!ink) return;
+      const { kind, bytes } = originalFile(ctx, s, ink, r.page), src = `q/${spec.id}/orig-${tag}-${f.side === "head" ? "row" : f.key}-${k}.${kind}`;
+      ctx.files.push({ path: src, bytes });
+      objects.push({ t: "img", src, x: r2(ink.box[0] - PAD - r.at[0]), y: r2(ink.box[1] - PAD - r.at[1] + r.dy), w: r2(ink.box[2] - ink.box[0] + 2 * PAD), h: r2(ink.box[3] - ink.box[1] + 2 * PAD) });
+    });
+    for (const [o] of objectsOf(f.objects)) if (o.t === "slot" && ids.has(o)) {
+      const at = absAt.get(o) ?? [o.x, o.y];          // (its printed place in the frame, a cell's slot too)
+      objects.push({ id: ids.get(o), t: "slot", k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}), x: r2(at[0]!), y: r2(at[1]!) });
+    }
+    const x0 = Math.min(f.x0 ?? 0, ...objects.map((o) => Number(o.x)));
+    return { h: printedH.get(f) ?? f.h, ...(x0 < -0.1 ? { x0: r2(x0) } : {}), objects };
+  };
+  const frame = (f: FrameIR, extra: Json = {}, s: Side | null = null): Json => {
     const objs = f.objects.map((o, k) => [o, k] as const).sort(([a], [b]) => a.y - b.y || a.x - b.x);
-    return { w: f.w, h: f.h, ...(f.x0 !== undefined ? { x0: f.x0 } : {}), source: f.regions,
+    const body = { w: f.w, h: f.h, ...(f.x0 !== undefined ? { x0: f.x0 } : {}), source: f.regions,
       objects: objs.map(([o]) => out(o, o.printed.region)), ...(f.spaces ? { spaces: f.spaces } : {}), ...extra };
+    return course.config.originals && s ? { ...body, orig: origOf(f, s) } : body;
   };
   const piecesOut: Json = {}, msOut: Json = {};
-  for (const f of pieces) piecesOut[f.key] = frame(f);
-  for (const f of scheme.frames) msOut[f.key] = frame(f, { marks: f.marks });
+  for (const f of pieces) piecesOut[f.key] = frame(f, {}, paper);
+  for (const f of scheme.frames) msOut[f.key] = frame(f, { marks: f.marks }, ms);
   for (const [key, first] of paper.same) piecesOut[key] = { same: first };   // (a merged part: the piece holding it)
   if (ms) for (const [key, first] of ms.same) msOut[key] = { same: first };
-  const head = scheme.head ? frame(scheme.head) : null;
+  const head = scheme.head ? frame(scheme.head, {}, ms) : null;
   const space = new Map(pieces.map((f) => [f.key, f]));
   const parts = spec.parts.map((p) => {
     const f = space.get(p.label);

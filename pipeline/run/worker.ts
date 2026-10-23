@@ -20,6 +20,7 @@ export interface Task {
   force?: boolean;                    // trace: again, even when cached
   stages?: string[];
   capture?: string;                   // compare: its capture's files (<capture>.json, <capture>-<column>.png)
+  census?: boolean;                   // question: the rules' events counted (run/cli.ts census)
   digest?: string | null;             // compare: the export's digest it compares
   checker?: string;                   // compare: the comparison's stamp
 }
@@ -88,9 +89,12 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     env ??= workerEnv();
     const { reviewOf } = await import("./reviewrun.ts");
     const course = loadCourse(task.course), ctx = new QuestionContext(course, task.key, env, at);
-    const reports = runStages(ctx, task.stages ?? STAGE_ORDER);
+    const { tracing } = await import("../core/trace.ts");
+    const traced = task.census ? tracing(() => runStages(ctx, task.stages ?? STAGE_ORDER), { census: true }) : null;
+    const reports = traced ? traced.value : runStages(ctx, task.stages ?? STAGE_ORDER);
     at("review");
-    return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes], files: ctx.files, digest: ctx.digest, todo: reviewOf(ctx, reports) };
+    return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes], files: ctx.files, digest: ctx.digest, todo: reviewOf(ctx, reports),
+      ...(traced ? { census: [...traced.census].map(([rule, c]) => [rule, c.events, c.subjects]) } : {}) };
   },
   async compare(task, at) {
     const fs = await import("node:fs");

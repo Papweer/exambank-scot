@@ -18,6 +18,7 @@ import { layout } from "../core/site.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { chunks, LABEL, Rules, spaceGaps, TAB } from "../text/chunks.ts";
 import { regionText } from "../text/rows.ts";
+import { glyphSubject, trace, TRACING } from "../core/trace.ts";
 import { runs, type Run, type RunCtx } from "./runs.ts";
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
@@ -163,7 +164,11 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
         if (!kind) continue;
         const fresh = kind === "para" || rec.hang !== undefined;
         if (fresh) { sec._ps = kind === "line" ? 0 : style.ps; sec.paras.push(para(rec)); }
-        else { const p = sec.paras[sec.paras.length - 1]!; p.runs.push(soft(sec, sec.lines[sec.lines.length - 1]!, rec) ? { lb: 1 } : { br: 1 }, ...rec.runs); }
+        else {
+          const p = sec.paras[sec.paras.length - 1]!, isSoft = soft(sec, sec.lines[sec.lines.length - 1]!, rec);
+          if (TRACING) trace(isSoft ? "sections.soft" : "sections.hard", [glyphSubject(pg, rec.glyphs.find((k) => !isSpace(pg.glyphs.c[k]!)) ?? rec.glyphs[0]!)]);
+          p.runs.push(isSoft ? { lb: 1 } : { br: 1 }, ...rec.runs);
+        }
         sec.lines.push(rec);
         sec._model += pred + (fresh ? sec._ps! : 0);
         joined = true;
@@ -192,6 +197,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       const fitted = last ? pe : pe.slice(0, -1);
       if (fitted.length && Math.max(...fitted) - Math.min(...fitted) <= EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
         p.align = last > 0 ? "ja" : "j";
+        if (TRACING) trace("sections.justified", [glyphSubject(pg, lns[0]!.glyphs.find((k) => !isSpace(pg.glyphs.c[k]!)) ?? lns[0]!.glyphs[0]!)], { last });
         out.w = r2(Math.max(...fitted) - out.x);
         p.runs = p.runs.map((r) => (r.br ? { lb: 1 } : r));
       } else if (out.paras.length === 1 && n === 1 && spaceGaps(pg, lns[0]!.glyphs, ctx.fonts).length >= 3 && spacing(pg, lns[0]!, ctx) > 0) {

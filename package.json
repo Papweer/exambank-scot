@@ -8,7 +8,8 @@
     "test:editor": "node tests/editor.test.mjs",
     "check": "tsc -p tsconfig.json",
     "test:pipeline": "node --test \"pipeline/test/**/*.test.ts\"",
-    "pipeline": "node pipeline/run/cli.ts"
+    "pipeline": "node pipeline/run/cli.ts",
+    "test:slow": "node --test \"pipeline/test/**/*.slow.ts\""
   },
   "devDependencies": {
     "@mathjax/mathjax-termes-font": "4.1.3",

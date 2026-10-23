@@ -5,7 +5,13 @@
 //   node pipeline/tools/explain.ts --course C ID rows [--piece K]    each piece's rows, lines (levels) and chunks
 //   node pipeline/tools/explain.ts --course C SOURCE page N [--svg out.svg]   a page's items, coloured by kind and furniture
 //   node pipeline/tools/explain.ts --course C index PAPER            a paper's index: questions, parts, marks, rows, problems
-// A question's ID is its site id (modern_2024_p2_q14); its spec comes from the committed index file (index/spec.ts).
+//   node pipeline/tools/explain.ts --course C ID claims [--piece K]   every item of the regions by owner and reason, unclaimed ones
+//   node pipeline/tools/explain.ts --course C ID reset              each re-set text's decision (letter spacing, scaled, re-broken…)
+//   node pipeline/tools/explain.ts --course C ID why SELECTOR       the rule decisions that touched the selection, with their
+//                                                                  measurements (g:<page>:<id> a glyph, d:<page>:<id> a drawing,
+//                                                                  p<page>:x0,y0,x1,y1 an area)
+// A question's ID is its site id (modern_2024_p2_q14); its spec comes from the committed index file (index/spec.ts). claims,
+// reset and why build the run's own question context in-process (same caches: they never disagree with a run).
 
 import fs from "node:fs";
 import { parseArgs } from "node:util";
@@ -20,9 +26,14 @@ import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { chunks } from "../text/chunks.ts";
+import { tracing, type TraceEvent } from "../core/trace.ts";
+import { QuestionContext, workerEnv } from "../run/context.ts";
+import { runStages, STAGE_ORDER } from "../run/stages.ts";
+import { claimSide } from "../structure/region.ts";
+import { ItemKind, NOBODY, PAGE, PENDING, Why } from "../structure/claims.ts";
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, in: { type: "string" }, piece: { type: "string" }, svg: { type: "string" } } });
-const USAGE = "usage: explain.ts --course C ID [glyphs|rows] | SOURCE page N [--svg F] | index PAPER";
+const USAGE = "usage: explain.ts --course C ID [glyphs|rows|claims|reset|why SELECTOR] | SOURCE page N [--svg F] | index PAPER";
 if (!values.course || !positionals.length) { process.stderr.write(USAGE + "\n"); process.exit(2); }
 const course = loadCourse(values.course);
 let names: NameTable | null = null;
@@ -134,10 +145,81 @@ function index(paper: string): void {
   for (const p of problems) console.log(`  problem: ${p}`);
 }
 
+const WHY = Object.fromEntries(Object.entries(Why).map(([k, v]) => [v, k.toLowerCase()]));
+
+/** a subject in words: a glyph's character, a drawing's kind and box */
+function said(subject: string): string {
+  const m = /^(.+)\/(\d+)\/([gdpo])(\d+)$/.exec(subject);
+  if (!m) return subject;
+  const pg = doc(m[1]!).page(Number(m[2])), k = Number(m[4]);
+  if (m[3] === "g") return `g:${m[2]}:${k} ${JSON.stringify(pg.glyphs.c[k])}`;
+  if (m[3] === "d") return `d:${m[2]}:${k} ${["H", "V", "shape"][pg.drawings.kind[k]!]} ${box(pg.drawings.box.subarray(4 * k, 4 * k + 4))}`;
+  if (m[3] === "p") return `picture p${m[2]}:${k} ${box(pg.pictures.box.subarray(4 * k, 4 * k + 4))}`;
+  return `object ${k} p${m[2]}`;
+}
+const show = (e: TraceEvent) => `${e.rule}${e.verdict === undefined ? "" : e.verdict ? " yes" : " no"}  ${e.subjects.slice(0, 6).map((x) => said(String(x))).join(", ")}${e.subjects.length > 6 ? ` …(${e.subjects.length})` : ""}${e.measured ? `  ${Object.entries(e.measured).map(([k, v]) => `${k} ${Math.round(v * 1000) / 1000}`).join(", ")}` : ""}`;
+
+function claimsOf(id: string): void {
+  const ctx = new QuestionContext(course, id as never, workerEnv());
+  for (const side of ["paper", "ms"] as const) {
+    if (side === "ms" && !ctx.spec().msPieces.length) continue;
+    const s = claimSide(ctx, side);
+    console.log(`${side} (${s.doc}): pieces ${s.pieces.map((p) => p.key).join(" ")}${s.same.size ? `, merged ${[...s.same].map(([a, b]) => `${a}→${b}`).join(" ")}` : ""}; ${s.slots.length} slots, ${s.objects.length} objects, ${s.claims.conflicts.length} conflicts`);
+    for (const [page, m] of s.members) {
+      const pg = ctx.page(s.doc, page), counts = new Map<string, number>(), lost: string[] = [];
+      for (const [kind, of, n] of [[ItemKind.GLYPH, m.glyph, "glyph"], [ItemKind.DRAWING, m.drawing, "drawing"], [ItemKind.PICTURE, m.picture, "picture"]] as const) {
+        for (let i = 0; i < of.length; i++) {
+          if (of[i]! < 0 || (values.piece && s.pieces[of[i]!]?.key !== values.piece) || (kind === ItemKind.GLYPH && isSpace(pg.glyphs.c[i]!))) continue;
+          const owner = s.claims.owner(kind, page, i), why = WHY[s.claims.why(kind, page, i)] ?? "none";
+          const key = `${n} ${owner === NOBODY ? "unclaimed" : owner === PENDING ? "pending" : owner === PAGE ? why : why}`;
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+          if (owner === NOBODY || owner === PENDING) lost.push(kind === ItemKind.GLYPH ? `g:${page}:${i} ${JSON.stringify(pg.glyphs.c[i])}` : `${n[0]}:${page}:${i}`);
+        }
+      }
+      console.log(`  p${page}: ${[...counts].sort().map(([k, v]) => `${k} ${v}`).join(", ")}`);
+      if (lost.length) console.log(`    unclaimed: ${lost.slice(0, 30).join(", ")}${lost.length > 30 ? " …" : ""}`);
+    }
+  }
+}
+
+/** a selector as a test of subjects */
+function selector(sel: string, ctx: QuestionContext): (s: string) => boolean {
+  let m = /^([gdp]):(\d+):(\d+)$/.exec(sel);
+  if (m) { const end = `/${m[2]}/${m[1]}${m[3]}`; return (s) => s.endsWith(end); }
+  m = /^p(\d+):([\d.]+),([\d.]+),([\d.]+),([\d.]+)$/.exec(sel);
+  if (!m) throw new Error(`a selector is g:<page>:<id>, d:<page>:<id> or p<page>:x0,y0,x1,y1, not ${sel}`);
+  const page = Number(m[1]), r = [m[2], m[3], m[4], m[5]].map(Number), want = new Set<string>();
+  const spec = ctx.spec();
+  for (const d of new Set([...spec.pieces, ...spec.msPieces].flatMap((p) => p.regions.filter((x) => x.page === page).map((x) => x.doc)))) {
+    const pg = ctx.page(d, page);
+    for (const [items, n, tag] of [[pg.glyphs.box, pg.glyphs.n, "g"], [pg.drawings.box, pg.drawings.n, "d"], [pg.pictures.box, pg.pictures.n, "p"]] as const)
+      for (let i = 0; i < n; i++) if (inside(items.subarray(4 * i, 4 * i + 4), r)) want.add(`${d}/${page}/${tag}${i}`);
+  }
+  return (s) => want.has(s);
+}
+
+function why(id: string, sel: string): void {
+  const ctx = new QuestionContext(course, id as never, workerEnv()), select = selector(sel, ctx);
+  const { events } = tracing(() => runStages(ctx, STAGE_ORDER), { select });
+  console.log(`${id} ${sel}: ${events.length} decisions`);
+  for (const e of events) console.log(`  ${show(e)}`);
+}
+
+function resetOf(id: string): void {
+  const ctx = new QuestionContext(course, id as never, workerEnv());
+  const { events } = tracing(() => runStages(ctx, ["export"]), { select: () => true });
+  const mine = events.filter((e) => e.rule.startsWith("reset."));
+  console.log(`${id}: ${mine.length} re-set texts changed (the others fit as they are)`);
+  for (const e of mine) console.log(`  ${show(e)}`);
+}
+
 const [first, second, third] = positionals as [string, string | undefined, string | undefined];
 if (first === "index" && second) index(second);
 else if (second === "page" && third !== undefined) page(first, Number(third));
 else if (second === "glyphs") glyphs(first);
 else if (second === "rows") rows(first);
+else if (second === "claims") claimsOf(first);
+else if (second === "reset") resetOf(first);
+else if (second === "why" && third) why(first, third);
 else if (!second) question(first);
 else { process.stderr.write(USAGE + "\n"); process.exit(2); }

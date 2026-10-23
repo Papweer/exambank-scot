@@ -16,6 +16,7 @@ import { buildSections, lineRecords, type Section, type Style } from "../structu
 import { buildFrame, printedLines } from "./frame.ts";
 import type { FrameIR, ObjIR, SlotIR, TextIR } from "./ir.ts";
 import { schemeGrid } from "./schemegrid.ts";
+import { trace, TRACING } from "../core/trace.ts";
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const markText = (s: string) => s.trim().replace(/[•●+]+$/, "").trim();
@@ -110,6 +111,7 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
   const marksColumn = (page: number | undefined) =>   // (the page's Max mark column, else the header page's: a page
     page === undefined ? null : grid(page).marks ?? (spec.head ? grid(spec.head.page).marks : null);   //  run on prints no titles)
   const frames: SchemeFrame[] = [];
+  const subjects = (ids: number[]) => ids.flatMap((id) => { const sl = s.slots.find((x) => x.id === id); return sl ? [`${s.doc}/${sl.page}/g${sl.glyphs[0]}`] : []; });
   s.pieces.forEach((p, k) => {
     if (p.key === "head") return;
     const f = buildFrame(ctx, s, k, style), slots = marksSlots(f.objects);
@@ -124,6 +126,7 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
     };
     const part = spec.parts.find((q) => q.label === p.key), given = part?.marks != null ? String(part.marks) : (p.key === "q" && spec.marks ? String(spec.marks) : null);
     const inCol = slots.filter((x) => inColumn(x.abs)), sum = printed(inCol.map((x) => x.slot));
+    if (TRACING && inCol.length > 1 && sum === given) trace("scheme.marks-by-line", subjects(inCol.map((x) => x.slot.id)), { sum: Number(sum) });
     const own = inCol.length > 1 && sum === given ? sum                     // (marks by line adding up to the part's)
       : !given && slots.length > 1 ? null                                    // (a part marked by its parts, one by one)
       : max ? markText(max.slot.fill.s ?? "") || null : null;
@@ -134,6 +137,7 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
       const leaves = spec.parts.filter((q) => q.label.startsWith(`${p.key}.`) && !spec.parts.some((r) => r.parent === q.label));   //  parts' marks:
       if (slots.length === leaves.length && slots.every((x, i) => markText(x.slot.fill.s ?? "") === String(leaves[i]!.marks)))   //  each its leaf's)
         slots.forEach((x, i) => { x.slot.part = leaves[i]!.label; });
+      if (TRACING) trace(slots.every((x, i) => x.slot.part === leaves[i]?.label) && slots.length ? "scheme.leaf-marks" : "scheme.marks-by-part", subjects(slots.map((x) => x.slot.id)));
     }
     for (const x of slots) {                          // (what the scheme shows in a marks slot, filled(): the frame's
       const shown = marks ?? (x.slot.part ? spec.parts.find((q) => q.label === x.slot.part)?.marks : null);   //  mark, else its part's

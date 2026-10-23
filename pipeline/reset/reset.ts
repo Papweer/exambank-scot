@@ -25,7 +25,8 @@ import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import type { FrameIR, ObjIR, TextIR } from "../assemble/ir.ts";
 import { textHeight } from "../assemble/frame.ts";
-import { fitGroup, fitText, ownStyle, type Fitting } from "./fit.ts";
+import { fitGroup, fitText, over, ownStyle, type Fitting } from "./fit.ts";
+import { trace, TRACING } from "../core/trace.ts";
 import { limit, objectsOf, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
 import { overlaps, placed, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
 
@@ -46,6 +47,12 @@ export function target(ctx: QuestionContext, doc: SourceName, style: Style): { s
   }
   return { style: out, scale };
 }
+
+/** a text as a trace's subject: its first printed glyph */
+const subjectOf = (frame: FrameIR, t: TextIR): string[] => {
+  const k = t.paras.flatMap((p) => p.runs).flatMap((r) => r._g ?? []).find((g) => g >= 0);
+  return k === undefined ? [] : [`${frame.regions[t.printed.region]?.doc ?? ""}/${t.printed.page}/g${k}`];
+};
 
 const isCode = (t: TextIR) => {                       // (a text printing only code: a listing's lines)
   const rs = t.paras.flatMap((p) => p.runs).filter((r) => (r.s ?? "").trim());
@@ -123,14 +130,16 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       const f: Fitting = { t, limits, code: isCode(t), inGroup: !!holder && holder.t !== "text" };
       fitting.set(t, f);
       if (holder) (groups.get(holder) ?? groups.set(holder, []).get(holder)!).push(f);
-      const step = fitText(f, style);
+      const before = TRACING ? over(t, style, limits) : 0, step = fitText(f, style);   // (how far over its room it was)
+      if (TRACING && step !== "fits") trace(`reset.${step}`, subjectOf(frame, t), { over: Math.round(before * 100) / 100 });
       if (step === "group") (pending.get(holder!) ?? pending.set(holder!, []).get(holder!)!).push(f);
       else if (step !== "fits") report[step === "ls" ? "ls" : step].push(t);
     }
     for (const [holder, waiting] of pending) {
-      const { scale: s, over } = fitGroup(groups.get(holder)!, waiting, style);
+      const { scale: s, over: still } = fitGroup(groups.get(holder)!, waiting, style);
       report.scaled.push({ group: holder, scale: s });
-      report.overflow.push(...over.map((f) => f.t));
+      report.overflow.push(...still.map((f) => f.t));
+      if (TRACING) for (const f of waiting) trace("reset.scaled", subjectOf(frame, f.t), { scale: s });
     }
     const anchors = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>();
     const lists = (objs: readonly ObjIR[]): void => {

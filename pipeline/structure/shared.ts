@@ -17,6 +17,7 @@ import type { SourceName } from "../core/course.ts";
 import type { PieceSpec } from "../index/spec.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
+import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
 
 export const SHARE = 6;             // pt either side of the border content must reach to cross it
 export const MEET = 2;              // pt: regions this close meet
@@ -37,12 +38,12 @@ function borders(a: PieceSpec, b: PieceSpec): Border[] {
   return out;
 }
 
-/** what crosses a border: a drawing's or picture's ink, a cell with no rule on the border -> why, or null */
-function crossed(ctx: QuestionContext, doc: SourceName, b: Border): string | null {
+/** what crosses a border: a drawing's or picture's ink, a cell with no rule on the border -> why and the item, or null */
+function crossed(ctx: QuestionContext, doc: SourceName, b: Border): { why: string; subject: string } | null {
   const pg = ctx.page(doc, b.page), fu = ctx.measures(doc).furniture[b.page], ds = pg.drawings, ps = pg.pictures;
   const across = (bx: ArrayLike<number>, i: number) => bx[4 * i + 1]! <= b.y - SHARE && bx[4 * i + 3]! >= b.y + SHARE && bx[4 * i + 2]! > b.x0 && bx[4 * i]! < b.x1;
-  for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.SHAPE && !fu?.drawing[d] && across(ds.box, d)) return `drawing ${d}`;
-  for (let p = 0; p < ps.n; p++) if (across(ps.box, p)) return `picture ${p}`;
+  for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.SHAPE && !fu?.drawing[d] && across(ds.box, d)) return { why: `drawing ${d}`, subject: drawingSubject(pg, d) };
+  for (let p = 0; p < ps.n; p++) if (across(ps.box, p)) return { why: `picture ${p}`, subject: pictureSubject(pg, p) };
   const ch = pg.rules().chains, xs: number[] = [];   // (uprights by their chains: a scheme draws them row by row)
   for (let c = 0; c < ch.n; c++) if (ch.axis[c] === 1 && ch.from[c]! <= b.y - SHARE && ch.to[c]! >= b.y + SHARE && ch.at[c]! >= b.x0 - 1 && ch.at[c]! <= b.x1 + 1) xs.push(Math.round(ch.at[c]! * 2) / 2);
   xs.sort((p, q) => p - q);
@@ -58,15 +59,17 @@ function crossed(ctx: QuestionContext, doc: SourceName, b: Border): string | nul
     for (const [s, e] of cover) { if (e > end) { ruled += e - Math.max(s, end); end = e; } }
     if (ruled >= 0.5 * (r - l)) continue;
     const lines = [new Map<number, string>(), new Map<number, string>()];   // (the column's lines either side: one cell holding both)
+    let first = -1;
     for (let k = 0; k < g.n; k++) {
       if (isSpace(g.c[k]!) || fu?.glyph[k]) continue;
       const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2;
       if (cx <= l || cx >= r || cy <= b.above || cy >= b.below) continue;
       const m = lines[cy < b.y ? 0 : 1]!, base = Math.round(g.y[k]!);
+      if (cy > b.y && first < 0) first = k;
       m.set(base, (m.get(base) ?? "") + g.c[k]);
     }
     const content = (m: Map<number, string>) => [...m.values()].some((t) => !LABEL.test(t));
-    if (content(lines[0]!) && content(lines[1]!)) return `a cell between rules at ${l} and ${r}`;
+    if (content(lines[0]!) && content(lines[1]!)) return { why: `a cell between rules at ${l} and ${r}`, subject: glyphSubject(pg, first) };
   }
   return null;
 }
@@ -77,7 +80,8 @@ export function sharedGroups(ctx: QuestionContext, doc: SourceName, pieces: read
     if (pieces[i]!.key === "head" || pieces[i + 1]!.key === "head") continue;
     const hit = borders(pieces[i]!, pieces[i + 1]!).map((b) => crossed(ctx, doc, b)).find(Boolean);
     if (!hit) continue;
-    why.push(`${pieces[i]!.key}/${pieces[i + 1]!.key}: ${hit}`);
+    why.push(`${pieces[i]!.key}/${pieces[i + 1]!.key}: ${hit.why}`);
+    if (TRACING) trace("shared.merge", [hit.subject]);
     const last = groups[groups.length - 1];
     if (last && last[last.length - 1] === i) last.push(i + 1); else groups.push([i, i + 1]);
   }

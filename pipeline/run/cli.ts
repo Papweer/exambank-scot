@@ -10,6 +10,9 @@
 //     the per-question stages (run/stages.ts), their reports into each course's pipeline/reports.sqlite; --failed: the
 //     questions with a failing report (of that stage) and those never run; --sample: every tenth question and the
 //     costliest tenth by the last run's times
+//   node pipeline/run/cli.ts census [--course C]… | --all-courses [ids…] [--sample | --testset] [--stages a,b]
+//     convert with every rule's decisions counted (core/trace.ts): each course's pipeline/census.json, and the rules
+//     firing in FEW questions or fewer listed (candidates for a general mechanism or a hand fix)
 //   node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--force] [--workers N]
 //     the comparison (stage2-output 5.5): each exported question whose export or the comparison's code changed since
 //     it was compared (--force: all) drawn by the site's core in Chromium (its captures in the course's cache), then
@@ -29,6 +32,7 @@ import type { Task } from "./worker.ts";
 const USAGE = `usage: node pipeline/run/cli.ts trace [--course C]… | --all-courses [sources…] [--workers N] [--force] [--verbose]
        node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N] [--verbose]
        node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]] [--stages a,b] [--limit S] [--workers N] [--verbose]
+       node pipeline/run/cli.ts census [--course C]… | --all-courses [ids…] [--sample | --testset] [--stages a,b]
        node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--force] [--workers N]
        node pipeline/run/cli.ts serve [--port 8770]`;
 
@@ -46,6 +50,7 @@ const OPTIONS = {
   stages: { type: "string" },
   limit: { type: "string" },
   port: { type: "string" },
+  census: { type: "boolean" },
 } as const;
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>["values"];
@@ -156,7 +161,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
   const { STAGES, STAGE_ORDER } = await import("./stages.ts");
   const { questionSpec } = await import("../index/spec.ts");
   type Done = { reports: import("./stages.ts").Report[]; times: [string, number][]; docTimes: [string, number][]; files: { path: string; text?: string; bytes?: Uint8Array }[];
-    digest: string | null; todo: unknown };
+    digest: string | null; todo: unknown; census?: [string, number, number][] };
   const { writeIfChanged } = await import("../core/json.ts");
   const failedStage = values.failed && names[0] && names[0] in STAGES ? names.shift() : undefined;
   const stages = values.stages ? values.stages.split(",") : [...STAGE_ORDER];
@@ -179,7 +184,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
       const paper = course.paperOf(id), docs = [`${c}/${course.sourceOf(paper, "paper")}`, `${c}/${course.sourceOf(paper, "ms")}`];
       const own = costs.get(id), spec = own === undefined ? questionSpec(course, id) : null;
       const cost = own !== undefined ? own + 30 * docs.length : 50 * [...spec!.pieces, ...spec!.msPieces].reduce((n, p) => n + p.regions.length, 0);
-      tasks.push({ kind: "question", course: c, key: id, docs, cost, stages });
+      tasks.push({ kind: "question", course: c, key: id, docs, cost, stages, ...(values.census ? { census: true } : {}) });
     }
   }
   for (const id of wanted) if (!found.has(id)) throw new UsageError(`no question ${id} in ${[...courses(values)].join(", ")}`);
@@ -188,6 +193,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
   const progress = new Progress("convert", tasks.length, pool.size, pool.reason, values.verbose,
     [...dbs.keys()].map((c) => path.join(loadCourse(c).path.pipeline, "progress.txt")));
   const runs = new Map<string, { run: number; done: number }>(), args = process.argv.slice(2).join(" ");
+  const census = new Map<string, Map<string, { questions: string[]; events: number; subjects: number }>>();
   for (const [c, db] of dbs) runs.set(c, { run: db.begin(args, tasks.filter((t) => t.course === c).length), done: 0 });
   let code = 1;
   try {
@@ -202,6 +208,10 @@ async function convert(values: Values, names: string[]): Promise<number> {
       const d = r.detail as Done;
       for (const f of d.files) writeIfChanged(path.join(loadCourse(r.course).path.export, f.path), f.text ?? f.bytes!);
       db.write(at.run, r.key, d.reports, d.times, d.digest);
+      if (d.census) {                                 // (each rule: the questions it decided something in, its events, subjects)
+        const m = census.get(r.course) ?? census.set(r.course, new Map()).get(r.course)!;
+        for (const [rule, events, subjects] of d.census) { const c = m.get(rule) ?? { questions: [] as string[], events: 0, subjects: 0 }; c.questions.push(r.key); c.events += events; c.subjects += subjects; m.set(rule, c); }
+      }
       if (d.todo) db.todo(at.run, r.key, d.todo);
       db.docs(at.run, d.docTimes);
       progress.reports(r, d.reports);
@@ -213,7 +223,18 @@ async function convert(values: Values, names: string[]): Promise<number> {
     await pool.close();
     for (const [c, db] of dbs) { const at = runs.get(c)!; db.end(at.run, code, at.done); db.close(); }
   }
+  for (const [c, m] of census) {                      // (the census: rules firing in few questions are hand fixes in disguise)
+    const rows = [...m].map(([rule, x]) => ({ rule, questions: x.questions.length, events: x.events, subjects: x.subjects, ...(x.questions.length <= FEW ? { which: x.questions.sort() } : {}) }))
+      .sort((a, b) => a.questions - b.questions || (a.rule < b.rule ? -1 : 1));
+    writeIfChanged(path.join(loadCourse(c).path.pipeline, "census.json"), JSON.stringify(rows, null, 1) + "\n");
+    process.stdout.write(`census ${c}: ${rows.length} rules; firing in ${FEW} questions or fewer: ${rows.filter((r) => r.questions <= FEW).map((r) => `${r.rule} (${r.which!.join(", ")})`).join("; ") || "none"}\n`);
+  }
   return code;
+}
+
+const FEW = 3;                      // questions: a rule firing in this few is listed (the census)
+async function censusCommand(values: Values, names: string[]): Promise<number> {
+  return convert({ ...values, census: true }, names);
 }
 
 /** a question of the export as the comparison's page draws it: its slots with their printed text (the work file's) */
@@ -294,7 +315,7 @@ async function serve(values: Values): Promise<number> {
   return 0;
 }
 
-const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index, convert, compare, serve };
+const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index, convert, census: censusCommand, compare, serve };
 
 async function main(argv: string[]): Promise<number> {
   try {

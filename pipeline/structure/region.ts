@@ -32,6 +32,7 @@ import { figures, PAD, type FigItem, type FigText } from "./figures.ts";
 import type { RunCtx } from "./runs.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import { hasChar, metrics } from "../core/site.ts";
+import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
 
 export interface SlotObj extends Slot { id: number }
 export interface TableObj { id: number; kind: "table"; piece: number; page: number; box: Box; items: number[]; grid: Grid; children: number[][] }   // children: per cell, its objects' ids
@@ -88,6 +89,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
   const found = grids(pg, r.rect, (d) => inDrawing(d) && free(d), inDrawing, words, s.side === "ms");
   for (const grid of found) {
     const id = s.next++, why = grid.frame ? Why.FRAME : Why.TABLE;
+    if (TRACING) trace(grid.frame ? "tables.frame" : "tables.grid", grid.drawings.map((d) => drawingSubject(pg, d)), { rows: grid.ys.length - 1, cols: grid.xs.length - 1 });
     for (const d of grid.drawings) {                  // (a rule another table owns: drawn by both)
       if (c.owner(ItemKind.DRAWING, r.page, d) === NOBODY) c.claim(ItemKind.DRAWING, r.page, d, id, why);
       else c.alsoDrawn.push({ kind: ItemKind.DRAWING, page: r.page, id: d, by: id });
@@ -108,6 +110,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
   // 6. decorations: underlines among the rules nobody has (rings went with their glyphs)
   const content = unclaimed(ItemKind.GLYPH, regionGlyphs);
   const under = underlines(pg, content, unclaimed(ItemKind.DRAWING, regionDrawings), regionDrawings);
+  if (TRACING) for (const [d, gs] of under) trace("decorations.underline", [drawingSubject(pg, d), ...gs.map((k) => glyphSubject(pg, k))]);
   for (const d of under.keys()) c.claim(ItemKind.DRAWING, r.page, d, PENDING, Why.UNDERLINE);
   if (under.size) {
     const m = s.underlines.get(r.page) ?? s.underlines.set(r.page, new Map()).get(r.page)!;
@@ -116,6 +119,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
   // 7. answer space (ruled courses): runs of answer lines and empty boxes; working notes, wherever printed
   for (const run of runs(pg, s.ruled, [...r.rect] as [number, number, number, number], unclaimed(ItemKind.GLYPH, regionGlyphs), regionDrawings, new Set(regionDrawings.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) !== NOBODY)))) {
     const id = s.next++;
+    if (TRACING) trace(`answers.${run.k}`, [...run.d].map((d) => drawingSubject(pg, d)), { top: run.top, bottom: run.bottom });
     c.claimAll(ItemKind.DRAWING, r.page, [...run.d], id, Why.ANSWER);
     out.push({ id, kind: "space", piece, page: r.page, box: [run.x0, run.top, run.x1, run.bottom], items: [...run.d], run });
   }
@@ -173,6 +177,11 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
   const cellOf = (b: Box) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return cellBoxes.findIndex((q) => q[0] <= cx && cx <= q[2] && q[1] <= cy && cy <= q[3]); };
   for (const f of figures(items, figTexts, new Set(), (box, t) => cellOf(box) === cellOf(t.box))) {   // (a figure in a cell: its labels in it)
     const id = s.next++;
+    if (TRACING) {
+      const of = (m: FigItem) => (m.kind === "drawing" ? drawingSubject(pg, m.id) : m.kind === "picture" ? pictureSubject(pg, m.id) : glyphSubject(pg, m.id));
+      trace("figures.figure", f.members.map(of), { labels: f.labels.length });
+      for (const l of f.labels) { const t = texts.find((x) => x.id === l); if (t) trace("figures.label", [...t.glyphs.slice(0, 1).map((k) => glyphSubject(pg, k)), of(f.members[0]!)], { far: f.far.includes(l) ? 1 : 0 }); }
+    }
     for (const m of f.members) {
       if (m.kind === "glyph") continue;               // (drawn text stays the furniture it is; its figure draws it)
       const kind = m.kind === "drawing" ? ItemKind.DRAWING : ItemKind.PICTURE;
@@ -196,7 +205,9 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
       if (k < 0 || (o.kind === "table" && (o.box[2] - o.box[0]) * (o.box[3] - o.box[1]) >= (t.box[2] - t.box[0]) * (t.box[3] - t.box[1]))) continue;
       const cl = t.grid.cells[k]!;                    // (a figure printed across its cell's rules is the frame's)
       const g = o.box;                                //  (its box with its labels, as the structure check measures it)
-      if (o.kind === "figure" && (g[0] < t.grid.xs[cl.c]! - FIG_OUT[0] || g[2] > t.grid.xs[cl.c + cl.cs]! + FIG_OUT[0] || g[1] < t.grid.ys[cl.r]! - FIG_OUT[1] || g[3] > t.grid.ys[cl.r + cl.rs]! + FIG_OUT[1])) continue;
+      const first = o.kind === "text" || o.kind === "slot" ? glyphSubject(pg, o.glyphs[0]!) : o.kind === "figure" ? (o.drawings.length ? drawingSubject(pg, o.drawings[0]!) : pictureSubject(pg, o.pictures[0] ?? 0)) : `${pg.doc}/${pg.index}/o${o.id}`;
+      if (o.kind === "figure" && (g[0] < t.grid.xs[cl.c]! - FIG_OUT[0] || g[2] > t.grid.xs[cl.c + cl.cs]! + FIG_OUT[0] || g[1] < t.grid.ys[cl.r]! - FIG_OUT[1] || g[3] > t.grid.ys[cl.r + cl.rs]! + FIG_OUT[1])) { if (TRACING) trace("objects.figure-past-cell", [first]); continue; }
+      if (TRACING) trace("objects.cell", [first], { r: cl.r, c: cl.c });
       t.children[k]!.push(o.id);
       inCell.add(o.id);
       break;
@@ -287,6 +298,7 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
     const id = next++;
     objs.push({ ...s, id });
     claims.claimAll(ItemKind.GLYPH, s.page, s.glyphs, id, Why.SLOT);
+    if (TRACING) trace(`slots.${s.kind}`, s.glyphs.map((k) => glyphSubject(ctx.page(doc, s.page), k)));
   }
   for (const [page, m] of members) {                  // (what no piece holds: another question's, or nobody's)
     for (const [kind, of] of [[ItemKind.GLYPH, m.glyph], [ItemKind.DRAWING, m.drawing], [ItemKind.PICTURE, m.picture]] as const) {
