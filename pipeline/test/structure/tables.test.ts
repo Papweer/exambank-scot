@@ -1,0 +1,77 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { Box } from "../../core/geom.ts";
+import { DrawKind, Item } from "../../pdf/paths.ts";
+import type { PageModel } from "../../pdf/page.ts";
+import { buildRules } from "../../structure/rulelines.ts";
+import { grids } from "../../structure/tables.ts";
+
+type Line = { h: [number, number, number] } | { v: [number, number, number] } | { head: [number, number][] };
+
+/** a page of black rules (h: [x0, x1, y], v: [x, y0, y1]) and filled triangles (arrowheads) */
+function page(lines: Line[]): PageModel {
+  const kind: number[] = [], box: number[] = [], fill: number[] = [], start = [0], ik: number[] = [], xy: number[] = [];
+  for (const l of lines) {
+    if ("head" in l) {
+      const ps = l.head, xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
+      kind.push(DrawKind.SHAPE); box.push(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)); fill.push(0);
+      ps.forEach((p, k) => { const q = ps[(k + 1) % ps.length]!; ik.push(Item.L); xy.push(p[0], p[1], q[0], q[1], 0, 0, 0, 0); });
+    } else if ("h" in l) {
+      const [x0, x1, y] = l.h;
+      kind.push(DrawKind.H); box.push(x0, y - 0.24, x1, y + 0.24); fill.push(-1); ik.push(Item.L); xy.push(x0, y, x1, y, 0, 0, 0, 0);
+    } else {
+      const [x, y0, y1] = l.v;
+      kind.push(DrawKind.V); box.push(x - 0.24, y0, x + 0.24, y1); fill.push(-1); ik.push(Item.L); xy.push(x, y0, x, y1, 0, 0, 0, 0);
+    }
+    start.push(ik.length);
+  }
+  const n = kind.length;
+  const drawings = { n, kind: Uint8Array.from(kind), box: Float64Array.from(box), fill: Int32Array.from(fill), stroke: Int32Array.from(fill.map((f) => (f < 0 ? 0 : -1))),
+    width: new Float32Array(n).fill(0.48), dash: new Uint8Array(n), seq: Int32Array.from({ length: n }, (_, i) => i), op: new Int32Array(n), op2: new Int32Array(n).fill(-1),
+    items: { start: Int32Array.from(start), kind: Uint8Array.from(ik), xy: Float64Array.from(xy), cmd: new Int32Array(ik.length) } };
+  let rules: ReturnType<typeof buildRules> | undefined;
+  const pg = { index: 0, w: 600, h: 800, drawings, rules: () => (rules ??= buildRules(pg as never)) };
+  return pg as never;
+}
+const all = () => true, region: Box = [0, 0, 600, 800];
+/** a word in each cell of a grid's rows and columns */
+const fill = (xs: number[], ys: number[]): Box[] => ys.slice(1).flatMap((y, r) => xs.slice(1).map((x, c) => [xs[c]! + 2, ys[r]! + 2, xs[c]! + 8, ys[r]! + 8] as Box));
+
+test("tables: a ruled grid, a cell spanning where its side is not drawn", () => {
+  const xs = [50, 150, 250, 350], ys = [100, 130, 160];
+  const lines: Line[] = [...ys.map((y) => ({ h: [50, 350, y] as [number, number, number] })), { v: [50, 100, 160] }, { v: [350, 100, 160] }, { v: [150, 100, 160] }, { v: [250, 130, 160] }];
+  const [g] = grids(page(lines), region, all, all, fill(xs, ys), false);
+  assert.deepEqual(g!.xs, xs);
+  assert.deepEqual(g!.ys, ys);
+  assert.deepEqual(g!.cells.map((c) => [c.r, c.c, c.rs, c.cs]), [[0, 0, 1, 1], [0, 1, 1, 2], [1, 0, 1, 1], [1, 1, 1, 1], [1, 2, 1, 1]]);
+  assert.deepEqual(g!.rules.v, [[0, 0, 2], [1, 0, 2], [2, 1, 2], [3, 0, 2]]);
+});
+
+test("tables: graph paper with few words is a graph's grid, no table", () => {
+  const lines: Line[] = [];
+  for (let k = 0; k <= 20; k++) lines.push({ h: [100, 300, 100 + 10 * k] }, { v: [100 + 10 * k, 100, 300] });
+  assert.equal(grids(page(lines), region, all, all, [[102, 102, 108, 108]], false).length, 0);
+});
+
+test("tables: a dimension line between extension lines, arrowheads at its ends, is no table", () => {
+  const lines: Line[] = [{ v: [100, 90, 130] }, { v: [200, 90, 130] }, { h: [100, 106, 110] }, { h: [106, 194, 110] }, { h: [194, 200, 110] },
+    { head: [[100, 110], [106, 108], [106, 112]] }, { head: [[200, 110], [194, 108], [194, 112]] }];
+  assert.equal(grids(page(lines), region, all, all, [[140, 100, 150, 108], [120, 112, 130, 120]], false).length, 0);
+});
+
+test("tables: a scheme row's uprights, its borders the rows' round it, are one table, its edges their borders", () => {
+  const xs = [50, 100, 300], lines: Line[] = xs.map((x) => ({ v: [x, 98, 230] as [number, number, number] }));   // (ending just
+  const rect: Box = [0, 102, 600, 200], words = fill(xs, [102, 200]);                                              //  inside its top, past its foot)
+  const [g] = grids(page(lines), rect, all, all, words, true);
+  assert.deepEqual([g?.xs, g?.ys], [xs, [98, 200]]);
+  assert.deepEqual(g!.rules.h, []);                               // (its edges draw nothing)
+  assert.equal(grids(page(lines), rect, all, all, words, false).length, 0);   // (a paper's uprights are not joined so)
+});
+
+test("tables: a scheme's frame split from a grid drawn inside one of its cells, set on its border", () => {
+  const lines: Line[] = [{ h: [50, 500, 100] }, { h: [50, 500, 300] }, { v: [50, 100, 300] }, { v: [200, 100, 300] }, { v: [500, 100, 300] },
+    { v: [250, 100, 180] }, { v: [350, 100, 180] }, { h: [250, 350, 140] }, { h: [250, 350, 180] }];   // (a small table hung from the top border)
+  const words: Box[] = [[60, 110, 70, 120], [420, 250, 430, 260], [260, 110, 270, 120], [260, 150, 270, 160]];
+  const gs = grids(page(lines), region, all, all, words, true).map((g) => [g.xs, g.ys, g.frame]);
+  assert.deepEqual(gs.sort((a, b) => (a[1] as number[])[1]! - (b[1] as number[])[1]!), [[[250, 350], [100, 140, 180], false], [[50, 200, 500], [100, 300], true]]);
+});

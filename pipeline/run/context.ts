@@ -3,15 +3,16 @@
 // many stages ask; each node's own time is kept (its children's and its documents' loading taken out), and a
 // document's loading is charged to the document, so the slow lists show questions, not whichever came first.
 //   new QuestionContext(course, id, env, at?): at(node) is told each node as it starts (the watchdog's "where")
-//   ctx.node(name, make) -> make()'s value, once; ctx.doc(source); ctx.page(source, i); ctx.measures(source);
-//   ctx.ix(source) (the index's view: words, columns); ctx.names(); ctx.spec()
+//   ctx.node(name, make) -> make()'s value, once; ctx.doc(source); ctx.page(source, i), ctx.ruled(source, i) (with its
+//   rule lines); ctx.measures(source); ctx.ix(source), ctx.ixPage(source, i) (the index's view: words, columns);
+//   ctx.docWork(source, work): lazy document work charged to the document; ctx.names(); ctx.spec()
 //   ctx.times: own ms per node; ctx.docTimes: ms per document loaded; ctx.failedAt: the node an error came from
 //   workerEnv(bytes): a worker's documents (least recently used out past `bytes`) and name tables, shared by its tasks
 // PIPELINE_FREEZE=1 deep-freezes each node's value, to catch a stage changing another's (documents are not frozen:
 // their pages are read on first use).
 
 import type { Course, QuestionId, SourceName } from "../core/course.ts";
-import { ixDoc, type IxDoc } from "../index/doc.ts";
+import { ixDoc, type IxDoc, type IxPage } from "../index/doc.ts";
 import { questionSpec, type QuestionSpec } from "../index/spec.ts";
 import { docMeasures, type DocMeasures } from "../measures/document.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
@@ -126,14 +127,34 @@ export class QuestionContext {
     return doc;
   }
 
-  /** a page of a document, read on first use: its reading charged to the document */
-  page(source: SourceName, i: number): PageModel {
-    const doc = this.doc(source), t0 = performance.now(), pg = doc.page(i), ms = performance.now() - t0;
+  /** work a document keeps once done (a page read, its rule lines, the index's words): its time charged to the
+   *  document, not to whichever question asked first */
+  docWork<T>(source: SourceName, work: () => T): T {
+    const t0 = performance.now(), value = work(), ms = performance.now() - t0;
     if (ms > 0.05) {
       this.docTimes.set(source, (this.docTimes.get(source) ?? 0) + ms);
       if (this.open.length) this.open[this.open.length - 1]! += ms;
     }
+    return value;
+  }
+
+  /** a page of a document, read on first use */
+  page(source: SourceName, i: number): PageModel {
+    const doc = this.doc(source);
+    return this.docWork(source, () => doc.page(i));
+  }
+
+  /** a page with its rule lines made (structure/rulelines.ts) */
+  ruled(source: SourceName, i: number): PageModel {
+    const pg = this.page(source, i);
+    this.docWork(source, () => pg.rules());
     return pg;
+  }
+
+  /** the index's view of a page (its words, rules) */
+  ixPage(source: SourceName, i: number): IxPage {
+    const ix = this.ix(source);
+    return this.docWork(source, () => ix.page(i));
   }
 
   /** the document's measures (furniture, profiles), charged to the document as its loading is */

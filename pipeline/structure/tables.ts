@@ -1,0 +1,338 @@
+// Tables (stage2-structure 5.4; tables.py): the ruled grids of a region, as tables with their cells and the rules
+// they draw.
+//   grids(pg, region, take, words, scheme) -> Grid[]
+// The candidates are the page's rule chains (stage1-text 5.4) through the region, split where a gap passes TOUCH,
+// made of solid rules no thicker than THIN, from drawings MIN_RULE long at least, neither white nor light grey nor in
+// a colour (a filled box's fill judged where it has no stroke). An upright running a line or more past the region's
+// top or bottom is cut there (assembly cut the grid); on a scheme's side the edge joins the uprights running past it
+// or ending just inside it, a border drawing nothing (a row whose rules end on the next row's borders or the
+// header's: tables.py joined equal uprights at any distance instead, on both sides). Chains that meet, across or end to end, are one group, found by a
+// sweep; a group of dimension or extension lines (arrowheads at their ends) is no table. Then tables.py's grid,
+// unchanged in rule, on the chains' pieces: column edges where uprights stand, row edges where rules lie, an inner
+// edge only where EDGE of it is drawn, cells joined (spans) where DIVIDES of a side is not; a graph's grid (more than
+// GRAPH edges, few words), bars round a character and boxes holding less than two cells of text are no tables. On a
+// scheme's side the table's own frame (its borders across BORDER of its width, and the uprights reaching two) is
+// split from what is drawn inside its cells.
+
+import type { Box } from "../core/geom.ts";
+import { DrawKind, Item } from "../pdf/paths.ts";
+import type { PageModel } from "../pdf/page.ts";
+
+export const TOUCH = 1.6, THIN = 2.5, GRAPH = 14, BEYOND = 3.0, MIN_RULE = 2.0, NARROW = 20.0, ONE_LINE = 20.0;
+export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5, LIGHT = 0xa0, HUE = 0x50, BORDER = 0.9, HEAD = 8.0, AT_HEAD = 1.5;
+export const PAST = 11.0;           // pt: an upright running this far past the region (a line) is cut at its edge
+export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
+
+export interface Cell { r: number; c: number; rs: number; cs: number }
+export interface Grid {
+  xs: number[]; ys: number[];
+  cells: Cell[];
+  rules: { h: [number, number, number][]; v: [number, number, number][] };   // [edge, from, to]: the segments drawn
+  stroke: number;
+  drawings: number[];               // its rules on its edges (a line crossing one, a scheme's leader, is a figure's)
+  frame: boolean;                   // a scheme's own frame
+}
+
+interface Rule { axis: 0 | 1; at: number; from: number; to: number; pieces: number[]; virtual: boolean; joins?: number[] }
+interface Seg { at: number; from: number; to: number; piece: number }
+
+const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
+
+/** values clustered (each within tol of the last), each cluster's median */
+function cluster(values: readonly number[], tol = 1.0): number[] {
+  const out: number[][] = [];
+  for (const v of [...values].sort((a, b) => a - b)) {
+    const last = out[out.length - 1];
+    if (last && v - last[last.length - 1]! <= tol) last.push(v); else out.push([v]);
+  }
+  return out.map(median);
+}
+
+/** the share of [lo, hi] the segments at `at` cover */
+function covered(segs: readonly Seg[], at: number, lo: number, hi: number): number {
+  const cover = segs.filter((s) => Math.abs(s.at - at) <= TOUCH && s.to > lo && s.from < hi).map((s) => [Math.max(s.from, lo), Math.min(s.to, hi)] as const).sort((a, b) => a[0] - b[0]);
+  let total = 0, end = lo;
+  for (const [a, b] of cover) if (b > end) { total += b - Math.max(a, end); end = b; }
+  return total / Math.max(hi - lo, 1e-6);
+}
+
+const pale = (rgb: number) => {
+  const r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
+  return Math.min(r, g, b) >= LIGHT || Math.max(r, g, b) - Math.min(r, g, b) > HUE;
+};
+
+class Sets {
+  private p: Int32Array;
+  constructor(n: number) { this.p = Int32Array.from({ length: n }, (_, i) => i); }
+  find(a: number): number { while (this.p[a] !== a) { this.p[a] = this.p[this.p[a]!]!; a = this.p[a]!; } return a; }
+  join(a: number, b: number): void { this.p[this.find(a)] = this.find(b); }
+}
+
+/** groups of rules that meet: an H and a V crossing or touching, or two rules at one place continuing each other */
+function components(rules: readonly Rule[], ids: readonly number[]): number[][] {
+  const sets = new Sets(rules.length);
+  const hs = ids.filter((i) => rules[i]!.axis === 0).sort((a, b) => rules[a]!.at - rules[b]!.at);
+  const hAt = Float64Array.from(hs, (i) => rules[i]!.at);
+  for (const v of ids) {
+    const V = rules[v]!;
+    if (V.axis !== 1) continue;
+    let lo = 0, hi = hs.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (hAt[m]! < V.from - TOUCH) lo = m + 1; else hi = m; }
+    for (let k = lo; k < hs.length && hAt[k]! <= V.to + TOUCH; k++) {
+      const H = rules[hs[k]!]!;
+      if (H.from - TOUCH <= V.at && V.at <= H.to + TOUCH) sets.join(v, hs[k]!);
+    }
+  }
+  for (const axis of [0, 1]) {
+    const same = ids.filter((i) => rules[i]!.axis === axis).sort((a, b) => rules[a]!.at - rules[b]!.at);
+    for (let a = 0; a < same.length; a++) {
+      const A = rules[same[a]!]!;
+      for (let b = a + 1; b < same.length && rules[same[b]!]!.at - A.at <= TOUCH; b++) {
+        const B = rules[same[b]!]!;
+        if (A.from <= B.to + TOUCH && B.from <= A.to + TOUCH) sets.join(same[a]!, same[b]!);
+      }
+    }
+  }
+  const inIds = new Set(ids);
+  for (const i of ids) for (const j of rules[i]!.joins ?? []) if (inIds.has(j)) sets.join(i, j);
+  const groups = new Map<number, number[]>();
+  for (const i of ids) { const r = sets.find(i); (groups.get(r) ?? groups.set(r, []).get(r)!).push(i); }
+  return [...groups.values()];
+}
+
+interface Head { box: Box; corners: [number, number][] }
+
+/** arrowheads: small triangles filled with ink (a dimension line's), never white ones (a UML diagram's arrows) */
+function heads(pg: PageModel, inRegion: (d: number) => boolean): Head[] {
+  const ds = pg.drawings, it = ds.items, out: Head[] = [];
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] !== DrawKind.SHAPE || ds.fill[d]! < 0 || ds.fill[d] === 0xffffff || !inRegion(d)) continue;
+    const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!], n = it.start[d + 1]! - it.start[d]!;
+    if (b[2] - b[0] >= HEAD || b[3] - b[1] >= HEAD || n < 2 || n > 3) continue;
+    const corners: [number, number][] = [];
+    let lines = true;
+    for (let j = it.start[d]!; j < it.start[d + 1]!; j++) {
+      if (it.kind[j] !== Item.L) { lines = false; break; }
+      corners.push([it.xy[8 * j]!, it.xy[8 * j + 1]!], [it.xy[8 * j + 2]!, it.xy[8 * j + 3]!]);
+    }
+    if (lines) out.push({ box: b, corners });
+  }
+  return out;
+}
+
+/** a rule's piece ending at both ends in an arrowhead pointing away from it: a dimension line (drawn in pieces, the
+ *  ends inside the heads: the piece between is the one) */
+function arrowed(r: { axis: 0 | 1; at: number; from: number; to: number }, hs: readonly Head[]): boolean {
+  const along = r.axis;
+  const tip = (corners: [number, number][]) => {
+    const at = new Map<number, number>();
+    for (const c of new Set(corners.map(([x, y]) => `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`))) {
+      const v = Number(c.split(",")[along]);
+      const key = [...at.keys()].find((k) => Math.abs(k - v) <= 0.5) ?? v;
+      at.set(key, (at.get(key) ?? 0) + 1);
+    }
+    const alone = [...at].filter(([, n]) => n === 1).map(([v]) => v);
+    return at.size === 2 && alone.length === 1 ? alone[0]! : null;
+  };
+  const away = (end: number, out: number) => {
+    const [x, y] = r.axis === 0 ? [end, r.at] : [r.at, end];
+    return hs.some((h) => { const t = tip(h.corners); return h.box[0] - AT_HEAD <= x && x <= h.box[2] + AT_HEAD && h.box[1] - AT_HEAD <= y && y <= h.box[3] + AT_HEAD && t !== null && (t - end) * out > AT_HEAD; });
+  };
+  return away(r.from, -1) && away(r.to, 1);
+}
+
+/** uprights alone with arrowheads between them: a dimension's extension lines */
+function extensions(comp: readonly Rule[], hs: readonly Head[]): boolean {
+  if (comp.some((r) => r.axis === 0)) return false;
+  const x0 = Math.min(...comp.map((r) => r.at)), x1 = Math.max(...comp.map((r) => r.at)), y0 = Math.min(...comp.map((r) => r.from)), y1 = Math.max(...comp.map((r) => r.to));
+  return hs.some((h) => x0 - AT_HEAD <= h.box[0] && h.box[2] <= x1 + AT_HEAD && y0 <= (h.box[1] + h.box[3]) / 2 && (h.box[1] + h.box[3]) / 2 <= y1);
+}
+
+/** a scheme table's own rules: its borders (across BORDER of its width, or where uprights across it end: a border
+ *  outside the region) and the uprights at an x reaching two borders or more (tables.py's _frame) -> piece ids */
+function frameOf(H: readonly Seg[], V: readonly Seg[]): Set<number> {
+  const out = new Set<number>();
+  if (!H.length || !V.length) return out;
+  const x0 = Math.min(...V.map((v) => v.at)), x1 = Math.max(...V.map((v) => v.at));
+  if (x1 - x0 < MIN_RULE) return out;
+  const across = cluster(H.map((h) => h.at), TOUCH).filter((y) => covered(H, y, x0, x1) >= BORDER);
+  const ends = V.flatMap((v) => [[v.from, v.at], [v.to, v.at]] as const);
+  const joints = cluster(ends.map(([y]) => y), TOUCH).filter((y) => {
+    const xs = ends.filter(([e]) => Math.abs(e - y) <= TOUCH).map(([, x]) => x);
+    return xs.length >= 3 && Math.max(...xs) - Math.min(...xs) >= BORDER * (x1 - x0);
+  });
+  const borders = cluster([...across, ...joints], TOUCH), near = (y: number, ys: number[]) => ys.some((b) => Math.abs(y - b) <= TOUCH);
+  for (const h of H) if (near(h.at, across)) out.add(h.piece);
+  const sorted = [...V].sort((a, b) => Math.round(a.at / TOUCH) - Math.round(b.at / TOUCH) || a.from - b.from), chains: Seg[][] = [];
+  let chain: Seg[] = [];
+  for (const v of [...sorted, null]) {
+    if (chain.length && (v === null || Math.abs(v.at - chain[0]!.at) > TOUCH || v.from > Math.max(...chain.map((c) => c.to)) + TOUCH)) { chains.push(chain); chain = []; }
+    if (v) chain.push(v);
+  }
+  const byX = new Map<number, { c: Seg[]; reached: Set<number> }[]>();
+  for (const c of chains) {
+    const lo = Math.min(...c.map((p) => p.from)) - TOUCH, hi = Math.max(...c.map((p) => p.to)) + TOUCH, key = Math.round(c[0]!.at / TOUCH);
+    (byX.get(key) ?? byX.set(key, []).get(key)!).push({ c, reached: new Set(borders.flatMap((b, k) => (lo <= b && b <= hi ? [k] : []))) });
+  }
+  for (const parts of byX.values()) {
+    const all = new Set(parts.flatMap((p) => [...p.reached]));
+    if (all.size >= 2) for (const p of parts) for (const s of p.c) out.add(s.piece);
+  }
+  return out;
+}
+
+/** uprights end to end at one x as one rule, unless a row rule passes through where they meet or they meet on the
+ *  grid's top or bottom border (tables.py's _runs) */
+function runs(V: readonly Seg[], H: readonly Seg[]): Seg[][] {
+  const ends = H.length ? [Math.min(...H.map((h) => h.at)), Math.max(...H.map((h) => h.at))] : [];
+  const parted = (x: number, y: number) => {
+    const border = ends.some((e) => Math.abs(y - e) <= TOUCH);
+    return H.some((h) => Math.abs(h.at - y) <= TOUCH && ((h.from < x - TOUCH && h.to > x + TOUCH) || (border && h.from - TOUCH <= x && x <= h.to + TOUCH)));
+  };
+  const out: Seg[][] = [];
+  let end = 0;
+  for (const v of [...V].sort((a, b) => Math.round(a.at / TOUCH) - Math.round(b.at / TOUCH) || a.from - b.from)) {
+    const last = out[out.length - 1];
+    if (last && Math.abs(v.at - last[0]!.at) <= TOUCH && v.from <= end + TOUCH && !parted(v.at, v.from)) { last.push(v); end = Math.max(end, v.to); }
+    else { out.push([v]); end = v.to; }
+  }
+  return out;
+}
+
+/** one group of meeting rules made a table, or null (tables.py's _grid) */
+function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], width: (piece: number) => number, drawing: (piece: number) => number): Omit<Grid, "frame"> | null {
+  let V = [...V0];
+  const H = [...H0];
+  if (V.length) {                                    // (stubs: a neighbouring row's rules' ends)
+    const longest = Math.max(...V.map((v) => v.to - v.from));
+    V = runs(V, H).filter((r) => Math.max(...r.map((v) => v.to)) - r[0]!.from >= STUB * longest).flat();
+  }
+  let xs = cluster(V.map((v) => v.at));
+  if (xs.length < 2) return null;
+  const vTop = Math.min(...V.map((v) => v.from)), vBottom = Math.max(...V.map((v) => v.to));
+  let ys = cluster([...H.map((h) => h.at), ...V.map((v) => v.from), ...V.map((v) => v.to)]);
+  const inV = ys.filter((y) => vTop - TOUCH <= y && y <= vBottom + TOUCH);
+  if (inV.length) ys = inV;
+  if (ys.length < 2) return null;
+  xs = xs.filter((x, k) => k === 0 || k === xs.length - 1 || covered(V, x, ys[0]!, ys[ys.length - 1]!) > EDGE);
+  ys = ys.filter((y, k) => k === 0 || k === ys.length - 1 || covered(H, y, xs[0]!, xs[xs.length - 1]!) > EDGE);
+  const x0 = xs[0]!, x1 = xs[xs.length - 1]!, y0 = ys[0]!, y1 = ys[ys.length - 1]!;
+  if (H.some((h) => h.from < x0 - BEYOND || h.to > x1 + BEYOND) || V.some((v) => v.from < y0 - BEYOND || v.to > y1 + BEYOND)) return null;   // (a diagram's lines run on past it)
+  const holds = (b: Box, bx0: number, by0: number, bx1: number, by1: number) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return bx0 <= cx && cx <= bx1 && by0 <= cy && cy <= by1; };
+  const inside = words.filter((b) => holds(b, x0, y0, x1, y1)).length;
+  if ((xs.length > GRAPH || ys.length > GRAPH) && inside < ((xs.length - 1) * (ys.length - 1)) / 4) return null;   // (a graph's grid)
+  const nr = ys.length - 1, nc = xs.length - 1;
+  if (nc === 1 && x1 - x0 < NARROW) return null;    // (bars round a character)
+  if (!H.length && y1 - y0 < ONE_LINE) return null;  // (a line's bars, nothing across them)
+  const right = Array.from({ length: nr }, (_, r) => Array.from({ length: nc - 1 }, (_, c) => covered(V, xs[c + 1]!, ys[r]!, ys[r + 1]!) >= DIVIDES));
+  const below = Array.from({ length: nr - 1 }, (_, r) => Array.from({ length: nc }, (_, c) => covered(H, ys[r + 1]!, xs[c]!, xs[c + 1]!) >= DIVIDES));
+  const owner = new Map<string, Cell>();
+  for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
+    if (owner.has(`${r},${c}`)) continue;
+    let cs = 1, rs = 1;
+    while (c + cs < nc && !right[r]![c + cs - 1]) cs++;
+    while (r + rs < nr && Array.from({ length: cs }, (_, k) => c + k).every((cc) => !below[r + rs - 1]![cc])) rs++;
+    const cell = { r, c, rs, cs };
+    for (let rr = r; rr < r + rs; rr++) for (let cc = c; cc < c + cs; cc++) if (!owner.has(`${rr},${cc}`)) owner.set(`${rr},${cc}`, cell);
+  }
+  const cells = [...new Set(owner.values())].sort((a, b) => a.r - b.r || a.c - b.c || a.rs - b.rs || a.cs - b.cs);
+  const filled = cells.filter((cl) => words.some((b) => holds(b, xs[cl.c]!, ys[cl.r]!, xs[cl.c + cl.cs]!, ys[cl.r + cl.rs]!))).length;
+  if (filled < 2) return null;                       // (boxes in a diagram)
+  const rules: Grid["rules"] = { h: [], v: [] };
+  const drawnRuns = (n: number, drawn: (k: number) => boolean, push: (from: number, to: number) => void) => {
+    let run: number | null = null;
+    for (let k = 0; k < n; k++) {
+      const d = drawn(k);
+      if (d && run === null) run = k;
+      if (!d && run !== null) { push(run, k); run = null; }
+    }
+    if (run !== null) push(run, n);
+  };
+  ys.forEach((y, e) => drawnRuns(nc, (c) => covered(H, y, xs[c]!, xs[c + 1]!) >= DIVIDES, (a, b) => rules.h.push([e, a, b])));
+  xs.forEach((x, e) => drawnRuns(nr, (r) => covered(V, x, ys[r]!, ys[r + 1]!) >= DIVIDES, (a, b) => rules.v.push([e, a, b])));
+  const all = [...H0, ...V0], own = new Set<number>();
+  for (const s of H0) if (ys.some((e) => Math.abs(s.at - e) <= TOUCH)) own.add(drawing(s.piece));
+  for (const s of V0) if (xs.some((e) => Math.abs(s.at - e) <= TOUCH)) own.add(drawing(s.piece));
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  return { xs: xs.map(r2), ys: ys.map(r2), cells, rules, stroke: r2(median(all.map((s) => width(s.piece)))), drawings: [...own].sort((a, b) => a - b) };
+}
+
+/**
+ * the tables of a region: its rules are the drawings `take` accepts (in the region, not furniture, not claimed but by
+ * a table), `words` its text's boxes (a graph's grid tells itself by them); `scheme` for a scheme's side
+ */
+export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, inRegion: (d: number) => boolean, words: readonly Box[], scheme: boolean): Grid[] {
+  const rl = pg.rules(), ds = pg.drawings, P = rl.pieces, C = rl.chains;
+  const ok = new Uint8Array(ds.n);
+  for (let d = 0; d < ds.n; d++) {
+    const k = ds.kind[d];
+    if ((k !== DrawKind.H && k !== DrawKind.V) || ds.dash[d] || !take(d)) continue;
+    const colour = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!;
+    if (colour >= 0 && pale(colour)) continue;
+    const w = ds.box[4 * d + 2]! - ds.box[4 * d]!, h = ds.box[4 * d + 3]! - ds.box[4 * d + 1]!;
+    if (Math.max(w, h) < MIN_RULE || (k === DrawKind.H ? h : w) > THIN) continue;
+    ok[d] = 1;
+  }
+  const rules: Rule[] = [];
+  for (let c = 0; c < C.n; c++) {
+    let cur: number[] = [], to = -Infinity;
+    const flush = () => {
+      if (!cur.length) return;
+      const axis = P.axis[cur[0]!] as 0 | 1;
+      rules.push({ axis, at: median(cur.map((j) => P.at[j]!)), from: Math.min(...cur.map((j) => P.from[j]!)), to: Math.max(...cur.map((j) => P.to[j]!)), pieces: cur, virtual: false });
+      cur = []; to = -Infinity;
+    };
+    for (let i = C.start[c]!; i < C.start[c + 1]!; i++) {
+      const j = C.pieces[i]!;
+      if (!ok[P.drawing[j]!]) { flush(); continue; }
+      if (cur.length && P.from[j]! - to > TOUCH) flush();
+      cur.push(j); to = Math.max(to, P.to[j]!);
+    }
+    flush();
+  }
+  // uprights running past the region's top or bottom: cut at its edge when a line or more past it; on a scheme's
+  // side the edge joins them, and those ending within NEAR inside it, as a border (virtual: it draws nothing), so a
+  // row's columns are one table though its borders are the next row's or the header's
+  const clip = new Map<number, [number, number]>();
+  for (const [edge, y] of [[0, rect[1]], [1, rect[3]]] as const) {
+    const reach: number[] = [];
+    rules.forEach((r, i) => {
+      if (r.axis !== 1 || r.virtual) return;
+      if (edge === 0 ? r.from < y + (scheme ? NEAR : -0.5) && r.to > y + TOUCH : r.to > y - (scheme ? NEAR : -0.5) && r.from < y - TOUCH) reach.push(i);
+    });
+    for (const i of reach) {
+      const r = rules[i]!;
+      if (!(edge === 0 ? r.from < y - PAST : r.to > y + PAST)) continue;
+      if (edge === 0) r.from = y; else r.to = y;
+      for (const j of r.pieces) { const [a, b] = clip.get(j) ?? [P.from[j]!, P.to[j]!]; clip.set(j, edge === 0 ? [Math.max(a, y), b] : [a, Math.min(b, y)]); }
+    }
+    if (scheme && reach.length > 1) rules.push({ axis: 0, at: y, from: Math.min(...reach.map((i) => rules[i]!.at)), to: Math.max(...reach.map((i) => rules[i]!.at)), pieces: [], virtual: true, joins: reach });
+  }
+  const seg = (j: number): Seg => { const [from, to] = clip.get(j) ?? [P.from[j]!, P.to[j]!]; return { at: P.at[j]!, from, to, piece: j }; };
+  const segsOf = (ids: readonly number[], axis: 0 | 1) => ids.flatMap((i) => (rules[i]!.axis === axis ? rules[i]!.pieces.map(seg) : [])).filter((s) => s.to > s.from || axis === 0);
+  let comps = components(rules, rules.map((_, i) => i));
+  const hs = heads(pg, inRegion);
+  if (hs.length) comps = comps.filter((c) => !c.some((i) => rules[i]!.pieces.some((j) => arrowed({ axis: rules[i]!.axis, at: P.at[j]!, from: P.from[j]!, to: P.to[j]! }, hs)))
+    && !extensions(c.map((i) => rules[i]!).filter((r) => !r.virtual), hs));
+  const width = (j: number) => Math.max(P.axis[j] === 0 ? P.box[4 * j + 3]! - P.box[4 * j + 1]! : P.box[4 * j + 2]! - P.box[4 * j]!, ds.width[P.drawing[j]!] ?? 0);
+  const drawing = (j: number) => P.drawing[j]!;
+  let frame = new Set<number>();
+  const out: Grid[] = [];
+  if (scheme) {
+    const all = rules.map((_, i) => i);
+    frame = frameOf(segsOf(all, 0), segsOf(all, 1));
+    const isFrame = (i: number) => rules[i]!.pieces.some((j) => frame.has(j));
+    const cols = rules.filter((r, i) => r.axis === 1 && isFrame(i)).map((r) => r.at);
+    const inner = (i: number) => rules[i]!.axis === 1 && !isFrame(i) && cols.every((x) => Math.abs(rules[i]!.at - x) > TOUCH);
+    comps = comps.flatMap((c) => {                    // (a group holding the frame and what is drawn inside its cells: split)
+      if (!c.some(isFrame) || !c.some(inner)) return [c];
+      const split = [true, false].flatMap((keep) => components(rules, c.filter((i) => rules[i]!.virtual || isFrame(i) === keep)));
+      return split.some((cc) => cc.every((i) => rules[i]!.virtual || isFrame(i)) && grid(segsOf(cc, 0), segsOf(cc, 1), words, width, drawing)) ? split : [c];
+    });
+  }
+  for (const c of comps) {
+    const g = grid(segsOf(c, 0), segsOf(c, 1), words, width, drawing);
+    if (g) out.push({ ...g, frame: scheme && c.every((i) => rules[i]!.virtual || rules[i]!.pieces.some((j) => frame.has(j))) });
+  }
+  return out;
+}

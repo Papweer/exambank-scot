@@ -109,7 +109,8 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     if (ids.length) out.push({ kind: "num", part: null, page: spec.number.page, box: union(pg, ids), glyphs: ids, text: text(pg, ids) });
     out.push(...labels(ctx, doc, spec.pieces));
     if (spec.type === "mcq") return out;              // (multiple choice prints no marks)
-    const ix = ctx.ix(doc), column = marksColumn(ix), body = ctx.measures(doc).profile.body.size ?? 11;
+    const ix = ctx.ix(doc), column = ctx.docWork(doc, () => marksColumn(ix)), body = ctx.measures(doc).profile.body.size ?? 11;
+    for (const p of spec.pieces) for (const r of p.regions) ctx.ixPage(doc, r.page);   // (the document's work, read once)
     const words: MarkWord[] = [], seen = new Set<string>();   // (piece by piece, as the facts read them: parts may print
     for (const p of spec.pieces) {                            //  the same words, old 2017 Q4 (a)(ii)-(iv)'s "(B) … 2")
       const regions = p.regions.map((r) => ({ page: r.page, rect: [...r.rect] as [number, number, number, number] }));
@@ -128,9 +129,10 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     return [...out, ...marks];
   }
   const doc = `${spec.paper}_ms`, ix = ctx.ix(doc), q = Number(/_q(\d+)$/.exec(spec.id)![1]), seen = new Set<string>();
+  ctx.docWork(doc, () => ix.maxColumns());
   for (const p of spec.msPieces) for (const r of p.regions) {   // (the number on a row's first line of content, leftmost
     const mid = (w: { box: Box }) => (w.box[1] + w.box[3]) / 2;   // on it: a row's, and each page's reprint of it)
-    const words = ix.page(r.page).words.filter((w) => w.text.trim() && !w.furn && mid(w) >= r.rect[1] - 1 && mid(w) <= r.rect[3] && w.box[0] >= r.rect[0] - 1);
+    const words = ctx.ixPage(doc, r.page).words.filter((w) => w.text.trim() && !w.furn && mid(w) >= r.rect[1] - 1 && mid(w) <= r.rect[3] && w.box[0] >= r.rect[0] - 1);
     const top = Math.min(...words.map(mid)), line = words.filter((w) => Math.abs(mid(w) - top) < 3).sort((a, b) => a.box[0] - b.box[0]);
     const w = line[0], m = w && NUM.exec(w.text.trim());
     if (!w || !m || Number(m[1]) !== q) continue;
