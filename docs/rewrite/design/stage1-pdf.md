@@ -211,11 +211,11 @@ pipeline/pdf/
   shapes.ts     glyph shapes as small bitmaps, for the naming tool's shape match            ~130
 pipeline/core/chars.ts          character classes from a frozen table                      ~60
 shared/chars.json               the table, generated once from Python's Unicode predicates
-tools/gen_chars.py              its one-off generator (deleted at stage 5)                 ~40
-pipeline/tools/rekey.ts         one-off: shared/glyph_names.json -> shared/glyph_keys.json  ~160
+tools/gen_chars.py              its one-off generator (gone 2026-10-23, stage 1 accepted; git history)
+pipeline/tools/rekey.ts         one-off: shared/glyph_names.json -> shared/glyph_keys.json (gone 2026-10-23, stage 1 accepted; git history)
 pipeline/tools/names.ts         naming tool: unresolved glyphs matched against installed copies of the papers' fonts,
                                 proposals written to shared/glyph_keys.json (reviewed in git)  ~180
-pipeline/tools/pagediff.ts      the page model against Python's page caches (until stage 5) ~220
+pipeline/tools/pagediff.ts      the page model against Python's page caches (gone 2026-10-23, stage 1 accepted; git history)
 ```
 
 **Imports, in layers (no cycles):**
@@ -393,7 +393,7 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
 
 `course.json`'s `code_faces` (Computing Science; today a font family's name) becomes `["serif"]`, a family id.
 
-**Hand-named glyphs** (`shared/glyph_keys.json`, made by `rekey.ts`; replaces `shared/glyph_names.json` at stage 5):
+**Hand-named glyphs** (`shared/glyph_keys.json`, made once by `rekey.ts`; replaces `shared/glyph_names.json` at stage 5):
 
 ```json
 {"about": "...",
@@ -438,8 +438,9 @@ For each document, once:
 5. **Key:** the first 8 bytes of sha1 over the path data and `round(advance × 1000)`.
 
 Two subsets of one font give one key, since they hold the same outline. A font file of another version usually does
-not. Keys depend on MuPDF's outline export, not its rasteriser. mupdf stays pinned, and an upgrade runs
-`rekey --from <old version>`, which maps old keys to new ones by the glyphs' places.
+not. Keys depend on MuPDF's outline export, not its rasteriser. mupdf stays pinned, and an upgrade needs a re-keying
+of its own: old keys mapped to new ones by the glyphs' places (as stage 1's one-off `rekey.ts`, in git history, mapped
+Python's names).
 
 A bitmap of a glyph, for shape matching (5.9, 5.11, the naming tool), is drawn from its outline on demand.
 
@@ -892,9 +893,9 @@ that find them again.
 
 ## 8. Validation against Python's last run
 
-`pipeline/tools/pagediff.ts <course> [sources…]` compares every page of every source with
+`pipeline/tools/pagediff.ts <course> [sources…]` (gone 2026-10-23, stage 1 accepted; git history) compared every page of every source with
 `courses/<course>/cache/convert/pages/<source>/<page>.pkl.gz`. Those are plain pickles; a 30-line Python helper,
-`tools/pages_json.py` (deleted at stage 5), streams them as JSON lines, so the TypeScript never parses pickles.
+`tools/pages_json.py`, streamed them as JSON lines, so the TypeScript never parsed pickles.
 
 **Matching:**
 - **Glyphs:** by (character, x, y) within 0.02 pt; leftovers by (x, y) alone.
@@ -956,8 +957,8 @@ Each is one commit and is done when its tests pass and its check holds.
 - **Op numbering drift.** If mupdf ever ran a page differently from the trace (another version), replay would draw
   the wrong ops. The raw key includes the mupdf version, and replay checks op kinds (5.10).
 - **A mupdf upgrade** can change outline keys (MuPDF's outline export) and colours. mupdf stays pinned. An upgrade is a
-  task of its own: `rekey --from <version>` maps keys by the glyphs' places, and the page diff is run against the
-  previous version's page models.
+  task of its own: the keys re-mapped by the glyphs' places, and the page models compared with the previous
+  version's (the stage 1 tools for it are in git history).
 - **Structured-text origins.** Visibility and tabs depend on structured text reporting the same origins as the
   device. Both are direct runs of the same page; the 0.1 pt grid with one cell of slack is Python's own.
 - **Votes per course.** A glyph named by votes in one course is not named in another. The frozen names and the shared

@@ -98,7 +98,7 @@ pipeline/index/
   write.ts       one file per paper: canonical JSON, 0.01 pt, written only when changed; the part-tree report ~120
   spec.ts        index file -> QuestionSpec (the converter's input; no repairs)                          ~90
   run.ts         the index command for one paper; the course loop on the pool                              ~80
-pipeline/tools/indexdiff.ts   the new files against the committed ones and Python's converted regions (until stage 5) ~250
+pipeline/tools/indexdiff.ts   the new files against Python's (gone 2026-10-23, stage 1 accepted; `index --check` stays)
 ```
 
 ## 4. Data
@@ -549,7 +549,7 @@ The index of every course runs in seconds, given the page models.
 
 ## 8. Validation
 
-`pipeline/tools/indexdiff.ts <course>` compares, per paper:
+`pipeline/tools/indexdiff.ts <course>` (gone 2026-10-23, stage 1 accepted; git history) compared, per paper:
 1. **Part trees** (labels and parents, in order) with `parts_<paper>.json` and with the classification's part labels.
    They must be identical, except the accepted fixes: AH Chemistry old 2014 P2 Q8 and revised 2014 P2 Q9 gain part (a)
    (labels by hand), and any garbled-label override that now reads itself.

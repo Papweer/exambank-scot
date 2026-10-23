@@ -1,5 +1,5 @@
-// A Chromium page with the site's rendering core loaded, for the tools that draw exported questions (drawcheck,
-// resetsheet): site/js/core as ES modules, site/fonts and a course's export served from a local port, sqa-font's
+// A Chromium page with the site's rendering core loaded, for the tool that draws exported questions over their print
+// (resetsheet): site/js/core as ES modules, site/fonts and a course's export served from a local port, sqa-font's
 // metrics set and the site's faces loaded (sqa-font, sqa-code, sqa-serif) by window.ready.
 //   corePage({ dir, script, viewport }) -> { page, close }: dir, the export's q/ folder (served at /q/); script, the
 //   page's module code (it may import /core/*.js; window.ready resolves once the metrics are set)

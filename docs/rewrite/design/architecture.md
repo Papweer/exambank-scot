@@ -152,12 +152,12 @@ pipeline/
     cli.ts, pool.ts, worker.ts, scheduler.ts, watchdog.ts, context.ts, stages.ts, reports.ts, progress.ts,
     review.ts, reviewrun.ts (the review list)
   tools/       regress.ts, explain.ts, names.ts (stage 1); serve.ts, fit-area.ts, verdicts.ts, shared.ts,
-               corepage.ts with drawcheck.ts and resetsheet.ts, comparesheet.ts (stage 2); fit-mathjax.ts (stage 3);
-               export-site.ts, glyphsheet.ts, fontcheck.ts (stage 4); rekey.ts, pagediff.ts, measuresdiff.ts,
-               rowsdiff.ts, indexdiff.ts, objectsdiff.ts, figdiff.ts, with match.ts and accepted.ts (oracle tools,
-               deleted at stage 5)
+               corepage.ts with resetsheet.ts, comparesheet.ts (stage 2); fit-mathjax.ts (stage 3);
+               export-site.ts, glyphsheet.ts, fontcheck.ts (stage 4); objectsdiff.ts (an oracle tool, deleted at
+               stage 5). Stage 1's oracle diffs (pagediff, measuresdiff, rowsdiff, indexdiff, with match.ts,
+               accepted.ts and accepted.json), its one-off rekey.ts, figdiff.ts and drawcheck.ts went once stage 1
+               was accepted and the comparison drew and checked every question (2026-10-23; git history)
   test/        node:test units, one folder per area; fixtures/ (synthetic, or small extracts of page models)
-  accepted.json  reviewed classes of difference
 site/js/core/  shared with the site and editor (plain JavaScript with .d.ts beside each module):
                layout.js, fontmetrics.js, maths.js, mjtune.js, rebreak.js, compact.js, frame.js, piece.js, scheme.js
 shared/vocabulary.json   faces, labels, titles, margin words, fixed phrases, working notes, footers, stamps,
@@ -361,10 +361,12 @@ Section 5 of `docs/typescript_rewrite.md` gives the reasons. The shape:
   - numbers within 0.01 pt; integers and floats alike;
   - text, LaTeX and check verdicts always shown;
   - figures compared by a raster digest.
-- **Accepted differences.** `pipeline/accepted.json` lists each reviewed class of difference: `{id, stage, match:
-  {path, pattern}, reason, accepted: date}`. A diff shows only what no class covers.
+- **Accepted differences.** Stage 1's diffs against Python's caches (page model, rows, measures, index) recorded each
+  reviewed class of difference in `pipeline/accepted.json` (`{id, stage, match: {path, pattern}, reason, accepted:
+  date}`), a diff showing only what no class covered; they went with stage 1 accepted (2026-10-23, git history).
+  `regress diff` shows every difference.
 - **Part trees** must not change without the user's yes (they key the paid classification).
-- **Accepting a class of difference** takes evidence, recorded in `accepted.json` with the class:
+- **Accepting a class of difference** takes evidence, recorded with the class (in its stage's design doc):
   - its count;
   - a contact sheet of 10 random cases, or all of them if fewer, printed against the new output;
   - the verdict (improvement, neutral or regression) and its reason.

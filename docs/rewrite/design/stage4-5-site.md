@@ -172,12 +172,12 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
 **Delete:**
 - `tools/converter/` (all);
 - the index tools and the run: `tools/{questions,marking,parts,facts,supplements,credits,words,catalogue,convert,
-  regress,explain,serve,export_site,oracle,fit_mathjax}.py`, `tools/mathcheck.mjs`, `tools/shoot.mjs`;
+  regress,explain,serve,export_site,fit_mathjax}.py`, `tools/mathcheck.mjs`, `tools/shoot.mjs`;
 - the converter's Python tests in `tools/tests/` (those of the classification stay);
 - the layout twin and its fixtures: `make_layout_fixtures.py`, `layout_fixtures.json`, `tests/layout.test.mjs` (its
   531 cases kept as the core's golden file in `tests/core.test.mjs`);
-- `tools/gen_chars.py`, `tools/pages_json.py`, `tools/rows_json.py`, and the oracle tools of stage 1
-  (`pagediff.ts`, `measuresdiff.ts`, `indexdiff.ts`);
+- the oracle tools left: `objectsdiff.ts` (stage 1's, with `tools/oracle.py`, `gen_chars.py`, `pages_json.py` and
+  `rows_json.py`, went on 2026-10-23);
 - **Python's caches and outputs:**
   - `courses/*/cache/` (page caches, words caches, stores, the oracle snapshots);
   - `courses/*/review/` (reports, development export, renders);

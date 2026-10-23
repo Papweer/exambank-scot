@@ -1,5 +1,5 @@
-// Character classes with Python's meaning, read from a table frozen from CPython 3.14 (shared/chars.json, made once by
-// tools/gen_chars.py): JavaScript's \p{…} and \s differ ("²" and "①" are digits to Python; U+001C-U+001F and U+0085
+// Character classes with Python's meaning, read from a table frozen from CPython 3.14 (shared/chars.json, made once from
+// CPython's str predicates): JavaScript's \p{…} and \s differ ("²" and "①" are digits to Python; U+001C-U+001F and U+0085
 // are spaces to Python, U+FEFF is not).
 //   cls(cp): a code point's class bits, CLS names them
 //   isAlpha(s), isDigit(s), isDecimal(s), isNumeric(s), isAlnum(s), isSpace(s), isUpper(s), isLower(s): Python's str

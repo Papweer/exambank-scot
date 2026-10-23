@@ -79,12 +79,8 @@ pipeline/measures/profile.ts   body face and size, marks and totals columns, cod
 pipeline/measures/textprofile.ts space, widest, lf, ps, scripts, right edge, kerning                           ~120
 pipeline/measures/furniture.ts furniture reasons per page, header bands, totals, footer line                  ~330
 pipeline/measures/document.ts  DocMeasures: the one-pass builder, its cache record                             ~90
-pipeline/tools/measuresdiff.ts measures and furniture against Python's caches (until stage 5)               ~150
-pipeline/tools/match.ts        Python's glyphs and drawings paired with the page model's (pagediff's, shared)  ~70
-pipeline/tools/accepted.ts     accepted classes by stage: counting, reporting, recording (shared)             ~60
-pipeline/tools/rowsdiff.ts     rows, words, lines, chunks and row rules of sampled pages against Python's      ~110
-tools/rows_json.py             Python's rows, lines, chunks and row rules for chosen pages, as JSON            ~60
-tools/pages_json.py --measures Python's kept measures and footer lines before each source's pages              +30
+pipeline/tools/measuresdiff.ts, match.ts, accepted.ts, rowsdiff.ts, tools/rows_json.py, tools/pages_json.py:
+                               the measures and rows against Python's caches (gone 2026-10-23, stage 1 accepted)
 ```
 
 `page.ts`'s `rows()`, `space()` and `rules()` call into these lazily (`stage1-pdf.md` 4.2).
@@ -571,14 +567,14 @@ As `textprofile.py`, over each page's lines minus furniture glyphs (horizontal l
 
 ## 8. Validation against Python
 
-**`pipeline/tools/measuresdiff.ts <course>`:**
+**`pipeline/tools/measuresdiff.ts <course>`** (gone 2026-10-23, stage 1 accepted; git history):
 - **Inputs.** It compares every document's profile, text profile, furniture and totals with Python's caches (through
   `tools/pages_json.py`, which streams the pickles as JSON).
 - **Matching.** Glyphs are matched by (character, x, y) as in the page diff; drawings by (seq, box).
 - **Furniture** differences are listed by reason, both directions.
 - **Numbers** must agree within 0.01 (measures) and exactly for counts.
 
-**Rows, lines and chunks.** `tools/rows_json.py <course> <source> <pages…>` imports only `converter.lines` (which
+**Rows, lines and chunks.** `tools/rows_json.py <course> <source> <pages…>` (gone 2026-10-23, stage 1 accepted; git history) imports only `converter.lines` (which
 opens no store) and prints Python's rows, lines and chunks for those pages from the page caches. The TypeScript is
 compared on 40 sampled pages: two per course, plus old AH Mathematics schemes, Higher 2023 P2 Q9's graph page and a
 relationships sheet with turned text.

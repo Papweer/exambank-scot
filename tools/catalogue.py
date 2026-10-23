@@ -64,17 +64,17 @@ def load():
     return out
 
 
-def merge_identical(entries, mcq_threshold=0.9, written_threshold=0.85, found=False):
+def merge_identical(entries, mcq_threshold=0.9, written_threshold=0.85):
     """drop repeats of the same question (re-used across papers, or printed in both the old and the revised Higher
     of one year), keeping the copy from the cleanest series. The merges are reviewed data since stage 0
-    (classification/identical.json, which tools/oracle.py wrote): they apply as they stand; found (oracle.py) finds
-    them anew, two questions the same when their words mostly overlap, or their characters nearly all do (a written
-    question must also carry the same marks: the two Highers sometimes shared a stem with different parts). Returns
+    (classification/identical.json, written once from these merges, stage 0): they apply as they stand; a course without
+    the file has them found, two questions the same when their words mostly overlap, or their characters nearly all do
+    (a written question must also carry the same marks: the two Highers sometimes shared a stem with different parts). Returns
     (kept, merged_into) where merged_into maps a dropped id to the kept id; kept entries list the other sources in
     also_in."""
     ordered = sorted(entries, key=lambda e: (SERIES_RANK[series_of(e["paper"])], -year_of(e["paper"])))
     path = os.path.join(CLASSIFICATION_DIR, "identical.json")
-    if not found and os.path.exists(path):
+    if os.path.exists(path):
         merged_into = json.load(open(path))["merged"]
         by_id = {e["id"]: e for e in ordered}
         kept = [e for e in ordered if e["id"] not in merged_into]

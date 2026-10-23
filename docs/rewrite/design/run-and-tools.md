@@ -79,7 +79,6 @@ pipeline/tools/
   regress.ts    snapshots, import of Python's run, diff by value with accepted classes                      ~330
   explain.ts    explain commands, the REPL entry `inspect()`, the census report                             ~320
   serve.ts      the development server (stage 2)                                                            ~170
-pipeline/accepted.json   reviewed classes of difference
 ```
 
 ## 4. Data
@@ -228,15 +227,11 @@ CREATE INDEX report_failed ON report(ok, stage);
 
   So the user re-checks only sides whose visible content changed, and none is cleared by an outdated "ok".
 
-### 4.8 Accepted differences (`pipeline/accepted.json`)
+### 4.8 Accepted differences
 
-```json
-[{"id": "ink-boxes", "stage": "page", "match": {"path": "glyphs.bb", "where": "placed by ink"},
-  "reason": "Glyphs placed by their ink outside the two old cases (stage1-pdf.md 5.5)", "accepted": "2026-11-02", "count": 312}]
-```
-
-`regress diff` and the stage diff tools hide differences matched by an accepted class, and print each class's count.
-A class whose count grows by more than 10% is shown again.
+Stage 1's diffs against Python's caches kept their reviewed classes of difference in `pipeline/accepted.json` (each
+with its count; a class grown by more than 10% shown again). Diffs and file went once stage 1 was accepted
+(2026-10-23, git history); `regress diff` shows every difference.
 
 ## 5. The run
 
