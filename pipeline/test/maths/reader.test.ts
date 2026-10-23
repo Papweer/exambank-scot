@@ -1,0 +1,201 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { bar, IT, read, SANS, stroke, SYM, TEXT, TEXT_IT, UP, word, type G } from "./page.ts";
+
+const texts = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.text.replace(/\s/g, ""));
+const texs = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.tex);
+
+// ── what is a formula ──
+
+test("prescripts stack into a formula", () => {
+  const found = texts([{ c: "2", x: 100, y: 95.6, sz: 7.33 }, { c: "1", x: 100, y: 102.7, sz: 7.33 }, { c: "H", x: 105 }]);
+  assert.equal(found.length, 1);
+  assert.ok(["21H", "12H"].includes(found[0]!), String(found[0]));
+});
+
+test("a lone prescript joins the formula it stands before", () => {
+  const found = texts([{ c: "=", x: 146, y: 440.6, sz: 12, w: 6.7 }, { c: "a", x: 155.8, y: 442.1, sz: 8, w: 3.5 },
+    { c: "n", x: 159.4, y: 440.6, sz: 12, f: IT, w: 6 }, { c: "g", x: 165.4, y: 442.1, sz: 8, w: 4 }]);
+  assert.deepEqual(found, ["ang"]);
+});
+
+test("an italic letter in upright text is maths, an italic phrase is not", () => {
+  const where = word("where ", 100), is = word(" is", 146);
+  assert.deepEqual(texts([...where, { c: "v", x: 140, f: IT }, ...is]), ["v"]);
+  assert.deepEqual(texts(word("deduct", 100, { f: TEXT_IT })), []);
+});
+
+test("one Times glyph is text, two are maths", () => {
+  assert.deepEqual(texts([...word("5 ", 100), { c: "Ω", x: 112, f: UP }]), []);
+  assert.equal(texts([{ c: "3", x: 100, f: UP }, { c: "0", x: 105.5, f: UP }]).length, 1);
+});
+
+test("a formula never cuts a number", () => {
+  const z = [{ c: "z", x: 100, f: IT }, { c: "=", x: 106, f: UP }, { c: "0", x: 114, f: UP }, { c: ".", x: 119.5, f: UP }, ...word("159", 122.25)];
+  assert.deepEqual(texts(z), ["z=0.159"]);
+});
+
+test("small italic letters on a letter's baseline are its subscript, not the formula's size", () => {
+  const gs = [{ c: "T", x: 134.9, y: 128.8, sz: 12.26, f: IT, w: 6.8 }, ...word("kelvin", 141.7, { y: 128.8, sz: 7.1, f: IT }),
+    { c: "=", x: 161.2, y: 128.8, sz: 12.26, f: SYM, w: 6.7 }, { c: "x", x: 171.4, y: 128.8, sz: 12.26, f: IT, w: 5.4 }];
+  const [f] = read(gs);
+  assert.equal(f!.size, 12.26);
+  assert.equal(f!.tex, "T_{\\mathit{kelvin}}=x");
+});
+
+test("a full-size relation set low stays on the baseline", () => {
+  const gs = [{ c: "f", x: 222.8, y: 361.4, sz: 10.39, f: IT, w: 2.9 }, ...word("obs", 226.3, { y: 363.98, sz: 6.64, f: IT }),
+    { c: "=", x: 237.7, y: 364.22, sz: 10.34, f: SYM, w: 5.8 }];
+  assert.deepEqual(texs(gs), ["f_{\\mathit{obs}}="]);
+});
+
+test("a construct reaches back over a MathType sign before it, never over the text's", () => {
+  const num = { c: "E", x: 141, y: 94, f: IT, w: 7 }, den = { c: "t", x: 142.5, y: 108, f: IT, w: 3.4 }, rule = bar(140.5, 148.5, 98);
+  assert.deepEqual(texs([{ c: "P", x: 120, y: 101.7, f: IT, w: 7 }, { c: "=", x: 130, y: 101.7, f: SYM, w: 6.7 }, num, den], [rule]), ["P=\\dfrac{E}{t}"]);
+  const text = texs([...word("so", 110, { y: 101.7 }), { c: "=", x: 130, y: 101.7, w: 6.7 }, num, den], [rule]);
+  assert.deepEqual(text, ["\\dfrac{E}{t}"]);
+});
+
+test("MathType's digits in a sans face before a sign and a fraction are one formula", () => {
+  const gs = [{ c: "9", x: 120, y: 101.7, f: SANS, w: 6 }, { c: "⋅", x: 126, y: 101.7, f: SYM, w: 3 }, { c: "8", x: 129, y: 101.7, f: SANS, w: 6 },
+    { c: "=", x: 138, y: 101.7, f: SYM, w: 6.7 }, { c: "v", x: 148, y: 94, f: IT, w: 5 }, { c: "t", x: 149, y: 108, f: IT, w: 3.4 }];
+  assert.deepEqual(texs(gs, [bar(147.5, 153.5, 98)]), ["9{\\cdot}8=\\dfrac{v}{t}"]);
+});
+
+test("Word's en dash between letters is a minus", () => {
+  const gs = [{ c: "(", x: 100, f: UP, w: 3.7 }, { c: "V", x: 103.7, f: IT, w: 6.8 }, { c: "2", x: 110.5, y: 101.6, sz: 7, f: IT, w: 3.5 },
+    { c: "–", x: 117, f: UP, w: 5.5 }, { c: "V", x: 125.3, f: IT, w: 6.8 }, { c: "1", x: 132.1, y: 101.6, sz: 7, f: IT, w: 3.5 }, { c: ")", x: 135.6, f: UP, w: 3.7 }];
+  assert.deepEqual(texs(gs), ["(V_{2}-V_{1})"]);
+});
+
+// ── scripts ──
+
+test("subscripts the page set on another column's row attach to their letters", () => {
+  const label = word("(ii)", 106.5, { y: 546.7, sz: 11.04 });
+  const gs = [...label, { c: "E", x: 133.7, y: 544.74, sz: 8.25, f: IT, w: 5 }, { c: "2", x: 138.6, y: 546.82, sz: 5.02, w: 2.6 },
+    { c: "−", x: 143.9, y: 544.74, sz: 8.25, f: SYM, w: 4.5 }, { c: "E", x: 150.3, y: 544.74, sz: 8.25, f: IT, w: 5 },
+    { c: "1", x: 154.8, y: 546.82, sz: 5.02, w: 2.6 }, { c: "=", x: 160, y: 544.74, sz: 8.25, f: SYM, w: 4.6 },
+    { c: "h", x: 166.7, y: 544.74, sz: 8.25, f: IT, w: 4.1 }, { c: "f", x: 170.8, y: 544.74, sz: 8.25, f: IT, w: 2.2 }];
+  assert.deepEqual(texs(gs.filter((g) => !label.includes(g))), ["E_{2}-E_{1}=hf"]);
+  assert.deepEqual(texs(gs), ["E_{2}-E_{1}=hf"]);
+});
+
+test("a superscript before a slash is its base's, not a case fraction over a letter level with it", () => {
+  const gs = [{ c: "V", x: 182.5, y: 478.68, sz: 10.98, f: IT, w: 6.7 }, { c: "2", x: 189.2, y: 473.7, sz: 7.02, f: UP, w: 3.6 },
+    { c: "/", x: 192.7, y: 478.68, sz: 10.99, f: UP, w: 3.1 }, { c: "P", x: 195.8, y: 478.68, sz: 10.98, f: IT, w: 6.7 }];
+  assert.deepEqual(texs(gs), ["V^{2}/P"]);
+});
+
+// ── fractions and bars ──
+
+test("a fraction before brackets set a little lower stays in its formula", () => {
+  const gs = [{ c: "s", x: 352.46, y: 127.43, sz: 12.23, f: IT, w: 4.76 }, { c: "=", x: 360.18, y: 127.43, sz: 12.23, f: SYM, w: 6.71 },
+    { c: "1", x: 370.34, y: 119.82, sz: 12.23, f: UP, w: 6.11 }, { c: "2", x: 370.53, y: 136.87, sz: 12.23, f: UP, w: 6.11 },
+    { c: "(", x: 378.62, y: 128.31, sz: 12.03, f: SYM, w: 4.01 }, { c: "u", x: 383.21, y: 127.43, sz: 12.23, f: IT, w: 6.11 },
+    { c: "+", x: 391.69, y: 127.43, sz: 12.23, f: SYM, w: 6.71 }, { c: "v", x: 400.31, y: 127.43, sz: 12.23, f: IT, w: 5.43 },
+    { c: ")", x: 406.61, y: 128.31, sz: 12.03, f: SYM, w: 4.01 }, { c: "t", x: 411.68, y: 127.43, sz: 12.23, f: IT, w: 3.4 }];
+  assert.deepEqual(texts(gs, [{ box: [369.76, 124.16, 376.91, 124.66], kind: "h" }], 12), ["s=12(u+v)t"]);
+});
+
+test("an underlined letter after an equals sign over a number is a fraction", () => {
+  const gs: G[] = [...word("path", 200, { y: 225.2, sz: 11.03, f: UP }), { c: "=", x: 228.9, y: 225.2, sz: 11.03, f: UP, w: 6.2 },
+    { c: "λ", x: 237.9, y: 225.2, sz: 11.03, f: SYM, w: 6.1, box: [237.9, 216.2, 244, 227.2], ink: [238, 217.5, 243.8, 225.2] }, { c: "2", x: 237.8, y: 237.9, sz: 11.03, f: UP, w: 5.5 }];
+  assert.ok(texts(gs, [{ box: [237.9, 226.44, 243.9, 226.98], kind: "h" }]).some((t) => t.includes("2λ") || t.includes("λ2")));
+});
+
+test("a mark under a long bar is no part of the fraction", () => {
+  const num = word("6×10×7×10", 120, { y: 210, f: UP }), den = [...word("(3×10)", 128, { y: 223, f: UP }), ...word("(½)", 163, { y: 223, f: UP })];
+  const [f] = read([...num, ...den], [{ box: [120, 212.5, 173, 213], kind: "h" }]);
+  assert.deepEqual([...f!.text.replace(/\s/g, "")].sort(), [..."6×10×7×10(3×10)"].sort());
+});
+
+test("an underline broken at its spaces is no fraction bar", () => {
+  const num = [...word("1·00", 180, { y: 533, f: UP }), { c: "×", x: 203, y: 533, f: UP, w: 5.5 }, ...word("10", 209, { y: 533, f: UP })];
+  const den = [...word("3·14", 181, { y: 546, f: UP }), ...word("×10", 209, { y: 546, f: UP })];
+  assert.ok(!texs([...num, ...den], [bar(179.1, 202.4, 536.85), bar(208.6, 228.1, 536.85)]).some((t) => t.includes("frac")));
+});
+
+test("fractions side by side keep their bars", () => {
+  const gs = [{ c: "a", x: 101, y: 120, f: IT }, { c: "3", x: 101, y: 134 }, { c: "+", x: 111, y: 127, w: 6 }, { c: "b", x: 121, y: 120, f: IT }, { c: "2", x: 121, y: 134 }];
+  const [f] = texs(gs, [bar(100, 108, 124), bar(120, 128, 124)]);
+  assert.equal(f!.match(/frac/g)?.length, 2, String(f));
+});
+
+test("a denominator is its first line, not the line under it", () => {
+  const num = word("1.6", 116, { y: 96, sz: 7.4 });
+  const den = [...word("4", 112, { y: 106, sz: 7.4 }), { c: "·", x: 116.2, y: 105, sz: 7.4, w: 2 }, ...word("85", 118.2, { y: 106, sz: 7.4 })];
+  const under = [{ c: "W", x: 100, y: 115, sz: 7.4, f: IT }, { c: "=", x: 107, y: 115, sz: 7.4, w: 4 }, { c: "Q", x: 113, y: 115, sz: 7.4, f: IT }, { c: "V", x: 119, y: 115, sz: 7.4, f: IT }];
+  const found = read([...num, ...den, ...under], [bar(111, 133, 100)]);
+  const frac = found.find((f) => f.tex.includes("frac"))!;
+  assert.ok(!/W|Q|V/.test(frac.tex), frac.tex);
+});
+
+test("lines underlined in a table's cell are no fraction: a descender cut by the rule, or the next line flush left and short", () => {
+  const cut = [...word("labelled diagram", 377, { y: 157.82, f: UP })].map((g) => (g.c === "g" ? { ...g, ink: [g.x, 151, g.x + 5, 161] as [number, number, number, number] } : g));
+  const own = word("own", 377, { y: 170.42, f: UP });
+  const end = Math.max(...cut.map((g) => g.x + (g.w ?? 0))) + 4;
+  assert.ok(!texs([...cut, ...own], [bar(377, end, 159.25)]).some((t) => t.includes("frac")));
+  const line = word("Other answers 20,", 377, { y: 157.82, f: UP }), next = word("16·7", 377, { y: 170.42, f: UP });
+  const right = 377 + line.reduce((s, g) => s + (g.w ?? 0), 0);
+  const plain = (g: G) => ({ ...g, w: g.w ?? undefined });
+  assert.ok(!texs([...line.map(plain), ...next], [bar(377, right, 159.25)]).some((t) => t.includes("frac")));
+});
+
+test("a ruled table's rows are no fraction: its columns stand apart", () => {
+  const head = [{ c: "V", x: 380, y: 260, f: IT }, { c: "I", x: 410, y: 260, f: IT }, { c: "R", x: 440, y: 260, f: IT }];
+  const row = [...word("11", 378, { y: 274 }), ...word("40", 408, { y: 274 }), ...word("0·275", 434, { y: 274 })];
+  assert.ok(!texs([...head, ...row], [bar(376, 462, 265)]).some((t) => t.includes("frac")));
+});
+
+test("Word's fraction, its numerator underlined in the line, stays in its formula", () => {
+  const gs = [{ c: "V", x: 130.6, y: 571.15, f: IT, w: 6.8 }, { c: "o", x: 137.4, y: 572.71, sz: 6.96, f: IT, w: 3.5 }, { c: "=", x: 146.3, y: 571.15, f: UP, w: 6.2 },
+    ...word("2", 155.5, { y: 571.15, f: UP }), { c: "×", x: 165, y: 571.15, f: UP, w: 6.2 }, { c: "R", x: 177.4, y: 571.15, f: IT, w: 6.7 },
+    { c: "f", x: 184.1, y: 572.71, sz: 6.96, f: IT, w: 1.9 }, { c: "R", x: 176.5, y: 583.78, f: IT, w: 6.8 }, { c: "i", x: 183.3, y: 585.34, sz: 6.96, f: IT, w: 1.9 }];
+  assert.deepEqual(texs(gs, [{ box: [177.4, 572.4, 186, 572.8], kind: "h" }]), ["V_{o}=2\\times\\dfrac{R_{f}}{R_{i}}"]);
+});
+
+test("a stroke through a letter cancels it", () => {
+  const found = read([{ c: "m", x: 119, y: 191.7, f: UP, w: 8.6 }, { c: "v", x: 127.6, y: 191.7, f: UP }], [stroke(118.5, 196.5, 127.5, 178.5)]);
+  assert.ok(found[0]!.tex.startsWith("\\cancel{\\mathrm{m}}"), found[0]!.tex);
+  assert.deepEqual(found[0]!.drawings, [0]);
+});
+
+test("a line struck through a sign is no overline", () => {
+  const minus = { c: "–", x: 429.2, y: 132.19, sz: 8.63, f: SANS, w: 4.8, ink: [429.4, 128.7, 433.8, 129.6] as [number, number, number, number] };
+  assert.ok(!texs([minus], [bar(429.3, 434, 129.1)]).some((t) => t.includes("bar")));
+});
+
+// ── brackets ──
+
+test("a mark's stretched brackets stay the text's", () => {
+  const mark = [{ c: "(", x: 307, y: 474, sz: 7.5, sy: 1.5, f: SANS, w: 2.5, box: [307, 465, 309.5, 476.3] as [number, number, number, number] }, { c: "1", x: 309.5, y: 474, sz: 7.5, f: SANS, w: 4.2 },
+    { c: ")", x: 313.7, y: 474, sz: 7.5, sy: 1.5, f: SANS, w: 2.5, box: [313.7, 465, 316.2, 476.3] as [number, number, number, number] }];
+  assert.deepEqual(texs([...word("h = 2.10", 250, { y: 474 }), ...mark]), []);
+});
+
+test("tall brackets built of pieces each sit on the formula's baseline", () => {
+  const pieces = (x: number, open: boolean) => [{ c: open ? "⎛" : "⎞", x, y: 339.59, w: 3.7 }, { c: open ? "⎜" : "⎟", x, y: 346.87, w: 3.7 }, { c: open ? "⎝" : "⎠", x, y: 352.44, w: 3.7 }]
+    .map((g) => ({ ...g, sz: 9.75, f: SYM, box: [g.x, g.y - 8, g.x + 3.7, g.y + 1.8] as [number, number, number, number] }));
+  const body = (x: number, d: string) => [...word(d, x, { y: 344.5, sz: 9.75, f: SANS })];
+  const gs = [{ c: "E", x: 151, y: 344.5, sz: 9.75, f: IT, w: 6 }, { c: "=", x: 159.1, y: 344.5, sz: 9.75, f: SYM, w: 5.3 },
+    ...pieces(166.4, true), ...body(172, "0.18"), ...pieces(233.8, false), { c: "+", x: 239.2, y: 344.5, sz: 9.75, f: SYM, w: 5.3 },
+    ...pieces(246, true), ...body(252, "0.24"), ...pieces(314.7, false)];
+  assert.deepEqual(texs(gs, [], 9.75), ["E=\\left(0.18\\right)+\\left(0.24\\right)"]);
+});
+
+test("a choice of words in tall brackets keeps its centring, lines of working their left edge", () => {
+  const tall = (c: string, x: number): G => ({ c, x, y: 520, sz: 11, sy: 4, f: SYM, w: 4, box: [x, 490, x + 4, 535] });
+  const centred = [tall("(", 230), ...word("hydrogen", 239.2, { y: 503.3 }), ...word("hydroxide", 237.6, { y: 529.7 }), tall(")", 288)];
+  assert.deepEqual(texs(centred), ["\\left(\\begin{gathered}\\text{hydrogen}\\\\\\text{hydroxide}\\end{gathered}\\right)"]);
+  const left = [tall("(", 230), ...word("hydrogen", 237.6, { y: 503.3 }), ...word("hydroxide", 237.6, { y: 529.7 }), tall(")", 288)];
+  assert.ok(texs(left)[0]!.includes("\\begin{aligned}&"), String(texs(left)[0]));
+});
+
+test("a nuclide's prescripts stack whole, the lower one under its base's line", () => {
+  const neutron = [{ c: "0", x: 132.6, y: 677.86, sz: 8.04, b: true, w: 4.7 }, { c: "1", x: 132.6, y: 670.42, sz: 8.04, b: true, w: 4.7 },
+    { c: "n", x: 137.3, y: 674.98, sz: 11.04, b: true, w: 6.5 }];
+  assert.deepEqual(texs(neutron), ["\\prescript{1}{0}{\\mathbf{n}}"]);
+  const electron = [{ c: "0", x: 150.7, y: 635.5, sz: 8.04, f: UP, w: 4.5 }, { c: "e", x: 155.2, y: 639.46, sz: 11.04, f: UP, w: 5.4 },
+    { c: "-", x: 163, y: 636.94, sz: 6.96, f: UP, w: 2.3 }, { c: "−", x: 150.7, y: 646.06, sz: 8.04, f: SYM, w: 6 }, { c: "1", x: 156.7, y: 646.06, sz: 8.04, f: UP, w: 4.5 }];
+  assert.deepEqual(texs(electron), ["\\prescript{0}{-1}{\\mathrm{e}}^{-}"]);
+});

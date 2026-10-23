@@ -255,7 +255,8 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       const b = boxOf(pg.glyphs.box, row);
       if (bands.some(([y0, y1]) => y0 <= b[1] && b[3] <= y1)) set(row, Furn.HEADER);
     }
-    drawingsOf(pg, dmark, bands, paper, page, seenDraw, seenMargin, seenColumn);
+    const content = page.rows.filter((r) => r.ids.some((k) => !mark[k] && !isSpace(g.c[k]!))).map((r) => r.box);
+    drawingsOf(pg, dmark, bands, paper, page, seenDraw, seenMargin, seenColumn, content);
     pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flat()) });
   }
   const totals = found.filter((f) => f.ids.every((k) => pages[f.page]!.glyph[k] === Furn.TOTAL))   // (still totals)
@@ -340,14 +341,23 @@ function headerBands(rows: Box[], shades: Box[], texts: Box[], rules: Box[], joi
   });
 }
 
+const BAR = 1.5, SHORT = 2;           // pt; times a line's height
+
 /** the drawings' reasons: in a header band, repeated in the bands, a paper's margin and column rules (with the rule
  *  across the page a column's band ends on), the margin column's boxes; then repeated pieces of a rule running on past
- *  them given back to it */
+ *  them given back to it. A band's drawing printed within a line of content (its centre in the line's box, no wider
+ *  than its text) is the content's: the band reaches 8 pt under the header's titles, over the first line under them
+ *  (N5 Physics 2015 scheme Q9's v̄, its bar 2 pt into the band): a bar BAR pt thick at most, SHORT of the line's
+ *  height long (a table's column rules down the band are its own) */
 function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: [number, number][], paper: boolean, page: PageInfo, seenDraw: Map<string, number>,
-  seenMargin: Map<string, number>, seenColumn: Map<number, number>): void {
+  seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[]): void {
   const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!;
+  const inContent = (d: number) => {
+    const cx = (box(d, 0) + box(d, 2)) / 2, cy = (box(d, 1) + box(d, 3)) / 2, w = box(d, 2) - box(d, 0), h = box(d, 3) - box(d, 1);
+    return h <= BAR && content.some((r) => w <= SHORT * (r[3] - r[1]) && r[0] - 1 <= box(d, 0) && box(d, 2) <= r[2] + 1 && r[0] <= cx && cx <= r[2] && r[1] <= cy && cy <= r[3]);
+  };
   for (let d = 0; d < ds.n; d++) {
-    if (bands.some(([y0, y1]) => y0 <= box(d, 1) && box(d, 3) <= y1)) { dmark[d] = Furn.HEADER; continue; }
+    if (bands.some(([y0, y1]) => y0 <= box(d, 1) && box(d, 3) <= y1) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }
     const x = (box(d, 0) + box(d, 2)) / 2, mk = paper ? page.margin[d]! : null;
     if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg)) dmark[d] = Furn.REPEATED;
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)

@@ -1,0 +1,395 @@
+// Characters drawn as shapes (stage3-formulas 5.3, from maths.py): brackets MathType drew as curves, a modulus's bars
+// as upright strokes, slashes as slanted ones (each a glyph of its own, its drawing with it), working struck through
+// (a cancel), MathType's accents folded into the glyph under them, and radical signs drawn in strokes with their
+// vinculum.
+//   new Shapes(pg, drawings): the region's drawings, indexed (a graph's page holds a hundred thousand)
+//   drawnCharacters(region, shapes) -> MG[]; cancels(glyphs, shapes) -> {stroke by glyph}; accents(glyphs) -> glyphs
+//   radicals(shapes) -> roots drawn with their vinculum; drawnSurd(shapes, bar) -> the strokes of a √ at a bar's start
+// Each window is relative to the size of the glyphs beside the shape (their median), as Python's.
+
+import { isAlnum, isSpace } from "../core/chars.ts";
+import type { Box } from "../core/geom.ts";
+import { Grid } from "../core/spatial.ts";
+import { median } from "../core/stats.ts";
+import { DrawKind, Item } from "../pdf/paths.ts";
+import type { PageModel } from "../pdf/page.ts";
+import { segments } from "../structure/decorations.ts";
+import type { MG } from "./tree.ts";
+
+export const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it (geometry.py)
+export const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level
+export const BAR_LENGTH: readonly [number, number] = [2.0, 250.0];   // pt: a bar is this long at least, at most
+export const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer
+export const CANCEL_OFF = 0.2;      // em: and passes this close to its middle
+export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "~": "\\tilde", "→": "\\vec" };   // MathType's
+                                    // accents (MT Extra's "nosp" glyphs): set over a glyph, not beside it
+export const OVER_HEADS: Readonly<Record<string, string>> = { "→": "\\overrightarrow", "←": "\\overleftarrow", "↔": "\\overleftrightarrow" };
+export const EXTENDER = "⎯";        // an arrow's extender
+
+/** a region's drawings with their boxes, items and an index by box */
+export class Shapes {
+  readonly pg: PageModel;
+  readonly ids: number[];
+  private grid: Grid;
+  private local: Map<number, number>;
+
+  constructor(pg: PageModel, ids: readonly number[]) {
+    this.pg = pg;
+    this.ids = [...ids];
+    const boxes = new Float64Array(4 * ids.length);
+    ids.forEach((d, i) => boxes.set(pg.drawings.box.subarray(4 * d, 4 * d + 4), 4 * i));
+    this.grid = new Grid(boxes, 16);
+    this.local = new Map(ids.map((d, i) => [d, i]));
+  }
+  box(d: number): Box { const b = this.pg.drawings.box; return [b[4 * d]!, b[4 * d + 1]!, b[4 * d + 2]!, b[4 * d + 3]!]; }
+  kind(d: number): number { return this.pg.drawings.kind[d]!; }
+  has(d: number): boolean { return this.local.has(d); }
+  /** the region's drawings whose boxes meet box ± pad, in drawing order */
+  near(box: Box, pad = 0): number[] { return Array.from(this.grid.query(box, pad), (i) => this.ids[i]!); }
+  /** a drawing's items: [kind, 8 coordinates] */
+  items(d: number): { kind: number; p: Float64Array }[] {
+    const it = this.pg.drawings.items, out: { kind: number; p: Float64Array }[] = [];
+    for (let j = it.start[d]!; j < it.start[d + 1]!; j++) out.push({ kind: it.kind[j]!, p: it.xy.subarray(8 * j, 8 * j + 8) });
+    return out;
+  }
+  /** the point lies on drawing e's line, within JOIN (geometry.joins) */
+  joins(x: number, y: number, e: number): boolean {
+    const b = this.box(e);
+    if (x < b[0] - JOIN || x > b[2] + JOIN || y < b[1] - JOIN || y > b[3] + JOIN) return false;
+    return segments(this.pg, e).some((s) => distance(x, y, s) <= JOIN);
+  }
+  /** another of the region's drawings than these passes within JOIN of the point */
+  joinedAt(x: number, y: number, not: (e: number) => boolean): boolean {
+    return this.near([x, y, x, y], JOIN).some((e) => !not(e) && this.joins(x, y, e));
+  }
+}
+
+function distance(x: number, y: number, s: readonly number[]): number {
+  const [x0, y0, x1, y1] = s as [number, number, number, number], dx = x1 - x0, dy = y1 - y0;
+  const t = dx || dy ? Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))) : 0;
+  return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
+}
+
+/** every point of a drawing lies along its box's rising diagonal (a slash: a stroke, or a thin filled band), or its
+ *  falling one */
+export function onDiagonal(sh: Shapes, d: number, tol = 1.0, rising = true): boolean {
+  let [x0, y0, x1, y1] = sh.box(d);
+  if (!rising) [y0, y1] = [y1, y0];
+  const pts: [number, number][] = [];
+  for (const { kind, p } of sh.items(d)) {
+    if (kind === Item.L) pts.push([p[0]!, p[1]!], [p[2]!, p[3]!]);
+    else if (kind === Item.RE) return false;
+    else if (kind === Item.C) pts.push([p[0]!, p[1]!], [p[2]!, p[3]!], [p[4]!, p[5]!], [p[6]!, p[7]!]);
+  }
+  if (!pts.length) return false;
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  return pts.every(([px, py]) => Math.abs((y1 - y0) * (px - x0) + (x1 - x0) * (py - y1)) / len <= tol);
+}
+
+const gap = (a: Box, b: Box) => Math.max(0, b[0] - a[2], a[0] - b[2]);
+const overlapY = (a: Box, b: Box) => Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+
+/** the region's printed level glyphs, by box, for the few a shape can reach */
+export class Near {
+  readonly glyphs: MG[];
+  readonly small: number; readonly big: number;
+  private grid: Grid;
+  constructor(glyphs: readonly MG[]) {
+    this.glyphs = [...glyphs];
+    const boxes = new Float64Array(4 * glyphs.length);
+    glyphs.forEach((g, i) => boxes.set(g.box, 4 * i));
+    this.grid = new Grid(boxes, 16);
+    this.small = glyphs.length ? Math.min(...glyphs.map((g) => g.size)) : 0;
+    this.big = glyphs.length ? Math.max(...glyphs.map((g) => g.size)) : 0;
+  }
+  /** the glyphs whose boxes meet box ± pad, in the region's order */
+  around(box: Box, pad: number): MG[] { return Array.from(this.grid.query(box, pad), (i) => this.glyphs[i]!); }
+}
+
+const drawnGlyph = (c: string, n: number, d: number, sz: number, box: Box, y: number): MG => ({
+  kind: "g", k: -1 - n, c, size: sz, x: box[0], y, a0: box[0], a1: box[2], box, ink: box, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [d],
+});
+
+const ON_GLYPH = [0.8, 0.5];        // of a shape's width and height lying on a glyph's box: that glyph's own (a slash
+                                    // across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
+/** brackets MathType drew as shapes (narrow, tall, beside a line's text, in facing pairs: "(" or ")" by the way the
+ *  curve bows), a modulus's bars drawn as upright strokes a character tall, in pairs (2016 AH scheme Q13's
+ *  "ln|x + 4|"), and slanted strokes drawn as slashes (Word's "½", "V²/R = 2·7²/3·6"); n: the first drawn glyph's
+ *  number */
+export function drawnCharacters(horiz: readonly MG[], sh: Shapes, n = 0): MG[] {
+  if (!horiz.length) return [];
+  const near = new Near(horiz), out: MG[] = [];
+  let falling: Box[] | null = null;                  // (a structural formula's bonds leaning the other way: found once a
+  const bonds = () => (falling ??= sh.ids.filter((d) => {   //  slash is in question, graph pages hold thousands)
+    const b = sh.box(d);
+    return sh.kind(d) === DrawKind.SHAPE && b[3] - b[1] >= 3.0 && b[2] - b[0] >= 1.0 && onDiagonal(sh, d, 1.0, false);
+  }).map((d) => sh.box(d)));
+  for (const d of sh.ids) {
+    const r = sh.box(d), w = r[2] - r[0], h = r[3] - r[1], items = sh.items(d);
+    if (near.around(r, 0).some((g) => Math.min(g.box[2], r[2]) - Math.max(g.box[0], r[0]) >= ON_GLYPH[0] * w
+        && Math.min(g.box[3], r[3]) - Math.max(g.box[1], r[1]) >= ON_GLYPH[1] * h)) continue;   // (drawn on a glyph: its shadow or
+                                                      //  outline, the 2025 AH paper Q8 diagram's "BARRIER", never a character)
+    if (sh.kind(d) === DrawKind.V && items.length === 1 && 0.8 * near.small <= h && h <= 3.0 * near.big) {
+      const bar = modulus(near, r, d, n + out.length);
+      if (bar && !sh.near(r, 0.5).some((e) => e !== d)) out.push(bar);   // (a stroke meeting another is a diagram's: a
+      continue;                                                            //  graph's grid beside its labels, N5 2024 P2 Q1)
+    }
+    const strokes = items.filter((it) => it.kind === Item.L);
+    if (sh.kind(d) === DrawKind.SHAPE && strokes.length >= 2 && strokes.length === items.length && strokes.every(({ p }) => (p[0]! - p[2]!) * (p[1]! - p[3]!) < 0 && Math.abs(p[1]! - p[3]!) > 3.0)) {
+      const found = strokes.map(({ p }) => slash(near, [Math.min(p[0]!, p[2]!), Math.min(p[1]!, p[3]!), Math.max(p[0]!, p[2]!), Math.max(p[1]!, p[3]!)], [[p[0]!, p[1]!], [p[2]!, p[3]!]], d, sh, bonds));
+      if (found.every((f) => f !== false)) for (const f of found) if (f) out.push({ ...f, k: -1 - n - out.length });   // (several
+      continue;                                       // slashes drawn as one shape, "V²/R = 2·7²/3·6": every stroke a slash's shape)
+    }
+    const curve = items.some((it) => it.kind === Item.C);
+    const slashy = !(h < 0.5 * near.small || h > 2.0 * near.big || w > 1.3 * near.big || w < 0.2 * h);
+    const curvy = curve && !(w > 0.45 * near.big || h < 0.8 * near.small || h < 2.0 * w);
+    if (!slashy && !curvy) continue;                  // (neither a slash nor a bracket at any size here: a graph's lines)
+    if (sh.kind(d) === DrawKind.SHAPE && h > 0 && w > 0 && onDiagonal(sh, d)) {   // a slash, stroked or filled
+      const f = slash(near, r, [[r[0], r[3]], [r[2], r[1]]], d, sh, bonds);
+      if (f) out.push({ ...f, k: -1 - n - out.length });
+      continue;
+    }
+    if (sh.kind(d) !== DrawKind.SHAPE || w <= 0 || h <= 0 || !curve || !curvy) continue;
+    const beside = near.around(r, 0.5 * near.big).filter((g) => g.box[1] < r[3] && g.box[3] > r[1] && gap(g.box, r) < 0.5 * g.size);
+    if (!beside.some((g) => isAlnum(g.c))) continue;
+    const sz = median(beside.map((g) => g.size));
+    if (!(w <= 0.45 * sz && h >= 0.8 * sz && h >= 2.0 * w)) continue;   // (narrow and tall: a circle round a charge's sign
+    const pts: [number, number][] = [];                                //  is no bracket)
+    for (const it of items) if (it.kind === Item.C) for (const k of [0, 2, 4, 6]) pts.push([it.p[k]!, it.p[k + 1]!]);
+    const mid = (r[1] + r[3]) / 2;
+    let middle = pts[0]!;
+    for (const p of pts) if (Math.abs(p[1] - mid) < Math.abs(middle[1] - mid)) middle = p;
+    out.push(drawnGlyph(middle[0] < (r[0] + r[2]) / 2 ? "(" : ")", n + out.length, d, sz, r, median(beside.map((g) => g.y))));
+  }
+  return out.filter((g) => g.c === "/" || paired(g, out));
+}
+
+/** an upright stroke as a modulus's bar: a character tall (0.8 to 3 em of the glyphs beside it), a letter or digit
+ *  within half an em of it along most of its height */
+function modulus(near: Near, r: Box, d: number, n: number): MG | null {
+  const beside = near.around(r, 0.5 * near.big).filter((g) => g.box[1] < r[3] && g.box[3] > r[1] && gap(g.box, r) < 0.5 * g.size
+    && overlapY(g.box, r) >= 0.5 * (g.box[3] - g.box[1]));
+  if (!beside.some((g) => isAlnum(g.c))) return null;
+  const sz = median(beside.map((g) => g.size));
+  if (!(0.8 * sz <= r[3] - r[1] && r[3] - r[1] <= 3.0 * sz)) return null;
+  return drawnGlyph("|", n, d, sz, [r[0] - 0.3, r[1], r[2] + 0.3, r[3]], median(beside.map((g) => g.y)));
+}
+
+/** a slanted stroke as a slash; null where it is no slash where it stands; false where it has no slash's shape. A
+ *  slash is a character's size and leans (a fifth as far across as it rises, at least), stands beside a letter or digit
+ *  along that glyph's height, and alone: a line joined to another drawing at an end is the diagram's (an angle's ray, a
+ *  wire: 2016 P2 Q10's line by "18°"); an end inside a glyph is a bond into its atom (Higher Chemistry 2015 Q13's
+ *  ring); a stroke leaning the other way near it makes it a structural formula's bond (Higher Chemistry 2016 Q6) */
+function slash(near: Near, bb: Box, ends: [number, number][], d: number, sh: Shapes, bonds: () => Box[]): MG | null | false {
+  const w = bb[2] - bb[0], h = bb[3] - bb[1];
+  if (h < 0.5 * near.small || h > 2.0 * near.big || w > 1.3 * near.big || w < 0.2 * h) return false;
+  const by = near.around(bb, 0.4 * near.big).filter((g) => g.box[1] < bb[3] && g.box[3] > bb[1] && gap(g.box, bb) < 0.4 * g.size);
+  if (!by.length) return false;
+  const sz = median(by.map((g) => g.size));
+  if (!(0.5 * sz <= h && h <= 2.0 * sz && w <= 1.3 * sz && w >= 0.2 * h)) return false;
+  const beside = by.filter((g) => isAlnum(g.c) && overlapY(g.box, bb) >= 0.5 * (g.box[3] - g.box[1]));
+  if (!beside.length) return null;
+  if (by.some((g) => isAlnum(g.c) && ends.some(([x, y]) => g.box[0] + 0.15 * (g.box[2] - g.box[0]) <= x && x <= g.box[2] - 0.15 * (g.box[2] - g.box[0]) && g.box[1] <= y && y <= g.box[3]))) return null;
+  if (bonds().some((r) => Math.max(gap(r, bb), r[1] - bb[3], bb[1] - r[3]) < 1.5 * sz)) return null;
+  const own = sh.box(d), same = (e: number) => { const b = sh.box(e); return e === d || b.every((v, i) => Math.abs(v - own[i]!) < 0.5); };
+  if (ends.some(([x, y]) => sh.joinedAt(x, y, same))) return null;   // (its own stroke and fill aside)
+  return { kind: "g", k: 0, c: "/", size: sz, x: bb[0], y: Math.max(...by.map((g) => g.y)), a0: bb[0], a1: bb[2], box: bb, ink: bb, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [d] };
+}
+
+/** a drawn bracket's partner drawn too, facing it on its line (a lone curve beside a label is an angle's arc: 2016 P1
+ *  Q13's ") 36°"); a bar, another bar on its line apart from it */
+function paired(g: MG, drawn: readonly MG[]): boolean {
+  if (g.c === "|") return drawn.some((h) => h !== g && h.c === "|" && Math.abs(h.box[0] - g.box[0]) >= 0.3 * g.size && overlapY(g.box, h.box) >= 0.5 * (g.box[3] - g.box[1]));
+  return drawn.some((h) => {
+    if (!"()".includes(h.c) || h.c === g.c) return false;
+    const [left, right] = g.c === "(" ? [g, h] : [h, g];
+    return left.box[2] <= right.box[0] && overlapY(left.box, right.box) >= 0.5 * Math.min(g.box[3] - g.box[1], h.box[3] - h.box[1]);
+  });
+}
+
+/** a Latin or Greek letter or a digit ("º" is no such) */
+const cancellable = (c: string) => /^[A-Za-z0-9]$/.test(c) || ("α" <= c && c <= "ω") || ("Α" <= c && c <= "Ω");
+
+/** working struck through by hand: one straight slanting stroke across a letter or digit, through its middle, alone
+ *  over it and joined to no other drawing (old 2007 scheme Q3's "½ m̸v² = GMm̸/r"; a diagram's line meets another: old
+ *  Higher 2010 Q28's line through "30º") -> the stroke by its glyph */
+export function cancels(glyphs: readonly MG[], sh: Shapes): Map<MG, number> {
+  const struck = new Map<MG, number>(), printed = glyphs.filter((g) => !isSpace(g.c));
+  if (!printed.length) return struck;
+  const near = new Near(printed), big = near.big, taken = new Set<MG>();
+  for (const d of sh.ids) {
+    const items = sh.items(d);
+    if (sh.kind(d) !== DrawKind.SHAPE || items.length !== 1 || items[0]!.kind !== Item.L) continue;
+    const p = items[0]!.p, [x0, y0, x1, y1] = [p[0]!, p[1]!, p[2]!, p[3]!], b = sh.box(d), length = Math.hypot(x1 - x0, y1 - y0);
+    if (Math.abs(x1 - x0) < 1.0 || Math.abs(y1 - y0) < 1.0 || length > CANCEL_LONG * big) continue;
+    const cy = (g: MG) => (g.box[1] + g.box[3]) / 2, cx = (g: MG) => (g.box[0] + g.box[2]) / 2;
+    const under = near.around([b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1], big).filter((g) => b[0] - 1 <= cx(g) && cx(g) <= b[2] + 1 && b[1] - 1 <= cy(g) && cy(g) <= b[3] + 1);
+    if (under.length !== 1 || taken.has(under[0]!) || !cancellable(under[0]!.c)) continue;
+    const g = under[0]!, off = Math.abs((x1 - x0) * (y0 - cy(g)) - (x0 - cx(g)) * (y1 - y0)) / length;
+    if (length <= CANCEL_LONG * g.size && off <= CANCEL_OFF * g.size && ![[x0, y0], [x1, y1]].some(([x, y]) => sh.joinedAt(x!, y!, (e) => e === d))) {
+      struck.set(g, d); taken.add(g);
+    }
+  }
+  return struck;
+}
+
+/** set in MathType's own fonts (MT Extra, or the anonymous subsets of its exports: "CIDFont+F2") */
+export const mathtypeFace = (g: MG) => g.family === "maths-extra" || g.family === "mathtype";
+
+/** arrows set over several glyphs (a vector, AB→), less than an em and a fifth over what they span: MathType's, MT
+ *  Extra's extenders and its head end to end on a baseline of their own (AH Mathematics 2024 P2 Q14), or one arrow
+ *  scaled to the two or three letters under it (old AH Mathematics 2008 Q14's AC→) -> [the arrow's pieces, the
+ *  glyphs under it] */
+export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
+  const out: [MG[], MG[]][] = [], cx = (g: MG) => (g.box[0] + g.box[2]) / 2;
+  for (const h of glyphs) {
+    if (!(h.c in OVER_HEADS)) continue;
+    if (!mathtypeFace(h)) {                           // (one arrow as wide as the letters under it)
+      const x0 = h.box[0], x1 = h.box[2];
+      const over = glyphs.filter((g) => g !== h && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
+      if (over.length >= 2 && over.length <= 3 && over.every((g) => /^\p{L}$/u.test(g.c) && g.it && (g.role === "maths"))
+          && Math.abs(Math.min(...over.map((g) => g.box[0])) - x0) <= 0.3 * h.size && Math.abs(Math.max(...over.map((g) => g.box[2])) - x1) <= 0.3 * h.size)
+        out.push([[h], over]);                        // (a vector's letters are italic in a maths face: the next line's
+      continue;                                       //  "we" under an arrow in text is no vector)
+    }
+    const run = growRun(h, glyphs, (e) => e.c === EXTENDER && mathtypeFace(e));
+    const x0 = Math.min(...run.map((g) => g.box[0])), x1 = Math.max(...run.map((g) => g.box[2]));
+    const over = glyphs.filter((g) => !run.includes(g) && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
+    if (run.length > 1 && over.length) out.push([[...run].sort((a, b) => a.box[0] - b.box[0]), over]);
+  }
+  return out;
+}
+
+/** an arrow's head with the extenders set end to end with it on its baseline (within 0.3 em either way) */
+export function growRun(h: MG, glyphs: readonly MG[], piece: (e: MG) => boolean): MG[] {
+  const run = [h];
+  for (let grown = true; grown;) {
+    grown = false;
+    for (const e of glyphs) {
+      if (!piece(e) || Math.abs(e.y - h.y) >= 0.5 || run.includes(e)) continue;
+      if (run.some((r) => e.box[0] <= r.box[2] + 0.3 * h.size && r.box[0] <= e.box[2] + 0.3 * h.size)) { run.push(e); grown = true; }
+    }
+  }
+  return run;
+}
+
+/** MathType's accents, each folded into the glyph it is set over (centred over its width, raised less than an em over
+ *  its baseline: N5 2023's Ḣ, a recurring decimal's dot) -> the glyphs without them, each base a copy holding `acc` */
+export function accents(glyphs: readonly MG[]): MG[] {
+  const acc = new Map<MG, MG>(), long = new Set(overArrows(glyphs).flatMap(([run]) => run));
+  for (const a of glyphs) {
+    if (!(a.c in ACCENTS) || !mathtypeFace(a) || long.has(a)) continue;
+    const cx = (a.box[0] + a.box[2]) / 2;
+    const under = glyphs.filter((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] <= cx && cx <= g.box[2] && 0 < g.y - a.y && g.y - a.y < g.size);
+    if (!under.length) continue;
+    let best = under[0]!;
+    for (const g of under) if (g.y - a.y < best.y - a.y) best = g;
+    acc.set(best, a);
+  }
+  if (!acc.size) return [...glyphs];
+  const gone = new Set(acc.values());
+  return glyphs.filter((g) => !gone.has(g)).map((g) => (acc.has(g) ? { ...g, acc: acc.get(g)! } : g));
+}
+
+// ── Radical signs drawn as line art (Word's, MathType's) ──
+
+export interface Radical { drawings: number[]; bar: [number, number, number]; sign: Box; bars: Box[] }   // bar: x0, y, x1
+
+/** a drawing holds a level line at height y ending at x1: a vinculum there */
+function flatAt(sh: Shapes, e: number, y: number, x1: number): boolean {
+  return sh.items(e).some(({ kind, p }) => kind === Item.L && Math.abs(p[1]! - p[3]!) < LEVEL && Math.abs((p[1]! + p[3]!) / 2 - y) < 1.0 && Math.abs(Math.max(p[0]!, p[2]!) - x1) < 1.5);
+}
+
+/** the strokes a radical sign is drawn in before its up-stroke, each starting where the next ends, from the
+ *  up-stroke's foot leftwards (up to four) -> their drawings, points, and the level lines those drawings hold besides */
+function signStrokes(sh: Shapes, foot: [number, number], taken: ReadonlySet<number>): { ids: number[]; pts: [number, number][]; bars: Box[] } {
+  const ids: number[] = [], pts: [number, number][] = [], bars: Box[] = [];
+  let at = foot;
+  for (let n = 0; n < 4; n++) {
+    let hit: { e: number; p: Float64Array; to: [number, number] } | null = null;
+    for (const e of sh.near([at[0] - 1, at[1] - 1, at[0] + 1, at[1] + 1], 0)) {
+      if (taken.has(e) || ids.includes(e) || sh.kind(e) !== DrawKind.SHAPE) continue;
+      for (const { kind, p } of sh.items(e)) {
+        if (kind !== Item.L || Math.abs(p[1]! - p[3]!) < LEVEL) continue;
+        const ends: [number, number][] = [[p[0]!, p[1]!], [p[2]!, p[3]!]];
+        const k = ends.findIndex(([x, y]) => Math.abs(x - at[0]) < 0.8 && Math.abs(y - at[1]) < 0.8);
+        if (k >= 0 && ends[1 - k]![0] < at[0]) { hit = { e, p, to: ends[1 - k]! }; break; }
+      }
+      if (hit) break;
+    }
+    if (!hit) break;
+    ids.push(hit.e);
+    pts.push([hit.p[0]!, hit.p[1]!], [hit.p[2]!, hit.p[3]!]);
+    const w = sh.pg.drawings.width[hit.e]! || 0.5;
+    for (const { kind, p } of sh.items(hit.e)) {
+      if (kind === Item.L && p !== hit.p && Math.abs(p[1]! - p[3]!) < LEVEL && Math.abs(p[2]! - p[0]!) >= BAR_LENGTH[0])
+        bars.push([Math.min(p[0]!, p[2]!), (p[1]! + p[3]!) / 2 - w / 2, Math.max(p[0]!, p[2]!), (p[1]! + p[3]!) / 2 + w / 2]);
+    }
+    at = hit.to;
+  }
+  return { ids, pts, bars };
+}
+
+/** roots drawn as one shape with their vinculum (Word): a shape whose highest stroke is a horizontal one at least 3 pt
+ *  long, with slanted strokes left of it ending where it starts; its duplicates (the same box stroked and filled, the
+ *  whole sign filled as one outline beside its strokes, its vinculum drawn again as a rule) go with it, and the strokes
+ *  chained to its foot (the 2007-2009 AH schemes and 2026's draw the sign in three: a tick, a down-stroke, the up-stroke
+ *  with the vinculum) */
+export function radicals(sh: Shapes): Radical[] {
+  const out: Radical[] = [], used = new Set<number>();
+  for (const d of sh.ids) {
+    if (used.has(d) || sh.kind(d) !== DrawKind.SHAPE) continue;
+    const r = sh.box(d), ls = sh.items(d).filter((it) => it.kind === Item.L).map((it) => it.p);
+    const flat = ls.filter((p) => Math.abs(p[1]! - p[3]!) < LEVEL && Math.abs(p[2]! - p[0]!) >= 3.0 && Math.min(p[1]!, p[3]!) <= r[1] + 1.0);
+    const slant = ls.filter((p) => Math.abs(p[1]! - p[3]!) >= LEVEL && Math.abs(p[0]! - p[2]!) >= 0.3);
+    if (!flat.length || !slant.length) continue;
+    let top = flat[0]!;
+    for (const p of flat) if (Math.abs(p[2]! - p[0]!) > Math.abs(top[2]! - top[0]!)) top = p;
+    const bx0 = Math.min(top[0]!, top[2]!), bx1 = Math.max(top[0]!, top[2]!);
+    const right = Math.max(...slant.map((p) => Math.max(p[0]!, p[2]!)));
+    if (!(bx0 - 1.0 <= right && right <= bx0 + 1.0)) continue;   // (the slants end where the vinculum starts)
+    const y = (top[1]! + top[3]!) / 2;
+    const same = sh.near([r[0] - 6, r[1] - 1, r[2] + 1, r[3] + 1], 1).filter((e) => {
+      const b = sh.box(e);
+      return (sh.kind(e) === DrawKind.SHAPE && b.every((v, i) => Math.abs(v - r[i]!) < 1.0))
+        || (sh.kind(e) === DrawKind.H && Math.abs((b[1] + b[3]) / 2 - y) < 1.0 && bx0 - 1.0 <= b[0] && b[2] <= bx1 + 1.0)   // (the vinculum
+        || (sh.kind(e) === DrawKind.SHAPE && !used.has(e) && b[0] >= r[0] - 6.0 && flatAt(sh, e, y, bx1));                  //  stroked again)
+    });
+    let foot: [number, number] = [slant[0]![0]!, slant[0]![1]!];
+    for (const p of slant) for (const k of [0, 2]) if (p[k + 1]! > foot[1]) foot = [p[k]!, p[k + 1]!];
+    const chain = signStrokes(sh, foot, new Set([...used, ...same]));
+    const signBox: Box = [r[0] - 1.0, y - 1.0, bx0 + 1.0, r[3] + 1.5];
+    const inside = sh.near(signBox, 0).filter((e) => {         // (strokes inside a sign filled as one outline: the 2025
+      const b = sh.box(e);                                     //  and 2026 AH schemes draw it both ways)
+      return sh.kind(e) === DrawKind.SHAPE && !used.has(e) && !same.includes(e) && !chain.ids.includes(e) && e !== d
+        && signBox[0] <= b[0] && signBox[1] <= b[1] && b[2] <= signBox[2] && b[3] <= signBox[3];
+    });
+    const all = [...new Set([...same, ...chain.ids, ...inside])].sort((a, b) => a - b);
+    for (const e of all) used.add(e);
+    const xSign = Math.min(r[0], ...chain.pts.map((p) => p[0]));
+    out.push({ drawings: all, bar: [bx0, y, bx1], sign: [xSign, y, bx0, r[3]], bars: chain.bars });
+  }
+  return out;
+}
+
+/** the line art forming a √ at a bar's left end (Word and MathType draw some roots): shapes whose right edge meets the
+ *  bar's start and that reach down from it, with the strokes and outlines touching them that start left of it */
+export function drawnSurd(sh: Shapes, bar: { x0: number; y: number; drawings: readonly number[] }): number[] {
+  const { x0, y } = bar;
+  const main = sh.near([x0 - 2, y - 2, x0 + 2, y + 2], 0).filter((e) => {
+    const b = sh.box(e);
+    return !bar.drawings.includes(e) && sh.kind(e) === DrawKind.SHAPE && Math.abs(b[2] - x0) <= 2.0 && b[1] - 2.0 <= y && y <= b[1] + 2.0 && b[3] - y > 3.0;
+  });
+  if (!main.length) return [];
+  const got = new Set(main);
+  for (let grown = true; grown;) {
+    grown = false;
+    const bs = [...got].map((e) => sh.box(e)), ub: Box = [Math.min(...bs.map((b) => b[0])) - 1, Math.min(...bs.map((b) => b[1])) - 1, Math.max(...bs.map((b) => b[2])) + 1, Math.max(...bs.map((b) => b[3])) + 1];
+    for (const e of sh.near(ub, 0)) {
+      const r = sh.box(e);
+      if (got.has(e) || bar.drawings.includes(e) || (sh.kind(e) !== DrawKind.SHAPE && sh.kind(e) !== DrawKind.H) || r[0] >= x0 - 0.5) continue;
+      if (r[0] <= ub[2] && r[2] >= ub[0] && r[1] <= ub[3] && r[3] >= ub[1] && r[1] >= y - 2.0) { got.add(e); grown = true; }
+    }
+  }
+  return [...got].sort((a, b) => a - b);
+}

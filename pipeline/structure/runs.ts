@@ -27,16 +27,20 @@ import { BINARY } from "../pdf/symbols.ts";
 import type { Lines } from "../text/rows.ts";
 import { KERN_TOL } from "../measures/textprofile.ts";
 import { UNDER } from "./decorations.ts";
+import { itemView, type Placeholder } from "../text/chunks.ts";
 
 export const MISSING_SPACE = 0.5, TRACK_MIN = 0.002, TRACK_PAIRS = 3, TOGETHER = 0.3, SPACE_KIND = 0.02, NARROW = 0.75;
 export const VARIANT = "\ufe00";    // a sign's other width (docs/fonts.md): Trebuchet 2010's × and −, a raised full stop
-const TWO_WIDTHS = "×−";            // (Symbol prints them 1,457 and 3,631 times, Trebuchet 2010 305 and 171: Symbol's the plain)
+const TWO_WIDTHS = "×−";
+const NONE = 0x7fffffff;            // (no item: glyph ids are ≥ 0, formulas' < 0)            // (Symbol prints them 1,457 and 3,631 times, Trebuchet 2010 305 and 171: Symbol's the plain)
 export const WIDER = 0.06;          // em: a space this much wider (or narrower) than a word space is set as printed
 export const NO_ROOM = 0.03;        // em: a space with less room than this between its letters is none
 export const SY_TOL = 0.02;         // a glyph's vertical scale this far from 1 is printed scaled
 export const STRAY = 0.5;           // a space set at less than this share of its letters' size is none
 export const WIDE_GAP = 0.45, CODE_SIZE_TOL = 0.6;
 export const WIDE_AFTER = "→⇌+";
+export const PADDING: readonly [number, number] = [0.08, 0.6];   // em past a word space beside a formula: MathType's padding,
+                                    // kept as fixed spaces (a paper in the house font: others are re-set)
 export const HOUSE = "Trebuchet2010";
 const MS = /^trebuchet(?!2010)/i;   // (Trebuchet MS: sqa-font's shapes, other widths)
 const SITE_SPACE = metrics("Regular").adv[" "]! / metrics("Regular").upem;   // (sqa-font's word space, em)
@@ -48,6 +52,9 @@ const LOOKALIKES: Record<string, string> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→
 export interface Run {
   s?: string; b?: 1; i?: 1; u?: 1; sup?: 1; sub?: 1; size?: number; color?: string; track?: number; font?: string; sx?: number; sy?: number;
   tab?: 1; lb?: 1; br?: 1;
+  tex?: string;                     // a formula's LaTeX (stage 3): the run is the formula
+  _f?: number;                      // its formula (the side's index)
+  _ph?: { w: number; h: number; d: number };   // its printed width, height over its baseline and depth under it (pt)
   _g?: number[];
   _t?: number[];                    // its letter pairs' printed spacing beyond the site face's, em (tracking: a paragraph's)
   _ms?: 1;                          // printed in Trebuchet MS, drawn on sqa-font's widths (Trebuchet 2010's): its paragraph's
@@ -100,8 +107,11 @@ function spacesFor(gap: number, spaces: Record<string, number>): string | null {
   return fits.reduce((best, f) => ([...f[1]].length < [...best[1]].length || ([...f[1]].length === [...best[1]].length && Math.abs(f[0] - gap) < Math.abs(best[0] - gap)) ? f : best))[1];
 }
 
-export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: RunCtx): Run[] {
-  const g = pg.glyphs, ch = (k: number) => ln.c.get(k) ?? g.c[k]!, lv = (k: number) => ln.lv[k]!, sp = (k: number) => isSpace(ch(k));
+/** a formula in a line: where it printed, and its run */
+export interface FormulaItem extends Placeholder { run: Run }
+
+export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: RunCtx, ph: readonly FormulaItem[] = []): Run[] {
+  const g = pg.glyphs, v = itemView(pg, ph), ch = v.ch, lv = v.lv, sp = (k: number) => isSpace(ch(k)), maths = (k: number) => k < 0;
   const fam = (k: number) => ctx.fonts[g.font[k]!]!.family;
   const isCode = (k: number) => ctx.code.includes(fam(k)) && (ctx.codeSize[fam(k)] === undefined || Math.abs(g.size[k]! - ctx.codeSize[fam(k)]!) <= CODE_SIZE_TOL);
   const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : ctx.house && SERIF.includes(fam(k)) ? "serif" : null);
@@ -111,8 +121,9 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     const y = ln.y[k]!;                                // (its y as the line reads it: a raised decimal point on the baseline)
     return ctx.rules.some((r) => r[0] - 0.5 <= cx && cx <= r[2] + 0.5 && y + UNDER[0] <= (r[1] + r[3]) / 2 && (r[1] + r[3]) / 2 <= y + UNDER[1] * g.size[k]!);
   };
-  const small = smallCaps(pg, chunk, ctx);            // (small caps: capitals printed at that share of the size)
-  const plain = chunk.filter((k) => !sp(k) && lv(k) === 0 && Math.abs(g.sy[k]! - 1) <= SY_TOL).map((k) => g.size[k]!);
+  const glyphs = chunk.filter((k) => k >= 0);
+  const small = smallCaps(pg, glyphs, ctx);           // (small caps: capitals printed at that share of the size)
+  const plain = glyphs.filter((k) => !sp(k) && lv(k) === 0 && Math.abs(g.sy[k]! - 1) <= SY_TOL).map((k) => g.size[k]!);
   const around = plain.length ? median(plain) : ctx.size;   // (the size of the text a scaled run sits in)
   const attrs = (k: number): Attrs => {
     const a: Attrs = {};
@@ -142,36 +153,40 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   const spaceAt: number[] = [], spaceGapsOf: number[] = [];   // (the chunk's single spaces and their gaps, em)
   chunk.forEach((k, i) => {
     if (!sp(k) || i === 0 || i === chunk.length - 1 || sp(chunk[i - 1]!) || sp(chunk[i + 1]!)) return;
-    spaceAt.push(i); spaceGapsOf.push((g.a0[chunk[i + 1]!]! - g.a1[chunk[i - 1]!]!) / Math.max(g.size[chunk[i - 1]!]!, g.size[chunk[i + 1]!]!));   // (in the text's em)
+    spaceAt.push(i); spaceGapsOf.push((v.a0(chunk[i + 1]!) - v.a1(chunk[i - 1]!)) / Math.max(v.size(chunk[i - 1]!), v.size(chunk[i + 1]!)));   // (in the text's em)
   });
   const wide = (gap: number, others: readonly number[]) =>   // (wider than a word space, the chunk's others not: set as printed,
     ctx.spaces && gap > ctx.space + WIDER && (!others.length || others.some((o) => o <= ctx.space + SPACE_KIND))   //  a word
       ? spacesFor(gap, { " ": SITE_SPACE, ...ctx.spaces }) : null;                                               //  space and more)
   const spaceChar = (i: number, em: number): string => {   // (em: the size it is drawn at)
     const k = chunk[i]!;
-    let before = -1, after = -1;
+    let before = NONE, after = NONE;
     for (let j = i - 1; j >= 0; j--) if (!sp(chunk[j]!)) { before = chunk[j]!; break; }
     for (let j = i + 1; j < chunk.length; j++) if (!sp(chunk[j]!)) { after = chunk[j]!; break; }
-    const near = before >= 0 ? before : after;
-    if (near >= 0 && g.size[k]! < STRAY * g.size[near]!) return "";   // (a stray space set tiny: "d ays", Higher CS 2022 Q13's notes)
+    const near = before !== NONE ? before : after;
+    if (near !== NONE && g.size[k]! < STRAY * v.size(near)) return "";   // (a stray space set tiny: "d ays", Higher CS 2022 Q13's notes)
     if (!ctx.spaces || isCode(k)) return " ";
-    if (before < 0 || after < 0 || sp(chunk[i - 1]!) || sp(chunk[i + 1]!)) return " ";
-    const gap = (g.a0[after]! - g.a1[before]!) / em, spaces = { ...ctx.spaces, ...(sign(before, after) ? ctx.wide ?? {} : {}) };
+    if (before === NONE || after === NONE || sp(chunk[i - 1]!) || sp(chunk[i + 1]!)) return " ";
+    const gap = (v.a0(after) - v.a1(before)) / em, spaces = { ...ctx.spaces, ...(sign(before, after) ? ctx.wide ?? {} : {}) };
                                     // (in the em it is drawn at, not its glyph's: N5 GC 2021 Q1's "Ø 20", its space printed at 5 pt)
     if (gap < NO_ROOM) return "";                     // (a space that takes no room: a stray one, "d ays" in 6 pt notes)
     let best: string | null = null;
     for (const c of Object.keys(spaces)) if (best === null || Math.abs(spaces[c]! - gap) < Math.abs(spaces[best]! - gap)) best = c;
     if (best !== null && Math.abs(spaces[best]! - gap) <= SPACE_KIND) return best;
+    if (ctx.house && (maths(before) || maths(after))) {   // MathType's padding beside a formula, over the word space (AH
+      const word = (g.box[4 * k + 2]! - g.box[4 * k]!) / g.size[k]!;   //  Mathematics' "Find dy/dx in": 0.24 em)
+      if (PADDING[0] <= gap - word && gap - word <= PADDING[1]) return " " + (spacesFor(gap - word, ctx.spaces) ?? "");
+    }
     return wide(gap, [...spaceGapsOf.filter((_, j) => j !== spaceAt.indexOf(i)), ...putGaps.values()]) ?? signSpaces(before, after, gap) ?? " ";
   };
   const apart = (i: number): boolean => {             // (a space left out between chunk[i] and the glyph before)
-    const k = chunk[i]!, p = chunk[i - 1]!, at = (j: number) => (j >= 0 && j < chunk.length ? chunk[j]! : -1);
-    const gap = (a: number, b: number) => g.a0[b]! - g.a1[a]!, limit = MISSING_SPACE * ctx.space * g.size[k]!;
-    const digit = (h: number) => h >= 0 && isDigit(ch(h));
+    const k = chunk[i]!, p = chunk[i - 1]!, at = (j: number) => (j >= 0 && j < chunk.length ? chunk[j]! : NONE);
+    const gap = (a: number, b: number) => v.a0(b) - v.a1(a), limit = MISSING_SPACE * ctx.space * v.size(k);
+    const digit = (h: number) => h !== NONE && isDigit(ch(h));
     if ((POINTS.includes(ch(k)) && digit(p) && digit(at(i + 1))) || (POINTS.includes(ch(p)) && digit(k) && digit(at(i - 2)))) return false;
     for (const j of [i, i - 1]) {                     // (an operator, this glyph or the one before: its two gaps together)
       const op = at(j), before = at(j - 1), after = at(j + 1);
-      if (op >= 0 && BINARY.has(ch(op)) && before >= 0 && after >= 0 && !sp(before) && !sp(after) && lv(before) === 0 && lv(after) === 0) {
+      if (op !== NONE && BINARY.has(ch(op)) && before !== NONE && after !== NONE && !sp(before) && !sp(after) && lv(before) === 0 && lv(after) === 0) {
         const g0 = gap(before, op), g1 = gap(op, after);
         if (Math.abs(g0 - g1) <= TOGETHER * limit) return (g0 + g1) / 2 > limit;
       }
@@ -183,7 +198,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     let p = -1, spacedSince = false;
     chunk.forEach((k, i) => {
       if (sp(k)) { spacedSince = true; return; }
-      if (p >= 0 && !spacedSince && lv(k) === 0 && apart(i)) putGaps.set(i, (g.a0[k]! - g.a1[chunk[p]!]!) / g.size[k]!);
+      if (p >= 0 && !spacedSince && lv(k) === 0 && apart(i)) putGaps.set(i, (v.a0(k) - v.a1(chunk[p]!)) / v.size(k));
       p = i; spacedSince = false;
     });
   }
@@ -199,9 +214,9 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     else out.push({ s: c, ...a, _g: [k] });
   };
   let prev: [number, Attrs] | null = null, base: [number, Attrs] | null = null, spaced = false;
-  const inherit = (frm: [number, Attrs] | null): Attrs => {      // (the glyph before's style, or the base's)
+  const inherit = (frm: [number, Attrs] | null): Attrs => {      // (the glyph before's style, or the base's; a formula's none)
     const from = frm ?? prev;
-    if (!from) return {};
+    if (!from || maths(from[0])) return {};
     const { u, sup, sub, ...rest } = from[1];
     return rest;
   };
@@ -209,7 +224,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     if (sp(k)) {
       let from = lv(k) === 0 && prev && lv(prev[0]) ? base : prev;   // (after a script, on the baseline: its base's)
       const nx = chunk.slice(i + 1).find((j) => !sp(j));
-      if (from && nx !== undefined && lv(nx) === lv(k) && Math.abs(g.size[from[0]]! - g.size[k]!) > 0.3 && Math.abs(g.size[nx]! - g.size[k]!) <= 0.3)
+      if (from && nx !== undefined && nx >= 0 && lv(nx) === lv(k) && Math.abs(v.size(from[0]) - g.size[k]!) > 0.3 && Math.abs(g.size[nx]! - g.size[k]!) <= 0.3)
         from = [nx, attrs(nx)];                         // (set as the text after it, not as a sign before it at another size: AH CS
       const a = inherit(from);                          //  2026 Q1's Times "→" at 12 pt, its 11 pt spaces)
       if (lv(k)) a[lv(k) > 0 ? "sup" : "sub"] = 1;
@@ -220,18 +235,25 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       spaced = true;
       return;
     }
-    const a = attrs(k);
+    const a: Attrs = maths(k) ? {} : attrs(k);
     if (prev && !spaced && lv(k) === 0) {
-      const gap = (g.a0[k]! - g.a1[prev[0]]!) / g.size[k]!;
+      const gap = (v.a0(k) - v.a1(prev[0])) / v.size(k);
       let put = "";
       if (putGaps.has(i)) {                             // (a gap as wide as a menu bar's, Higher CS 2018 Q13's: as printed)
         const narrow = ctx.spaces && gap < NARROW * ctx.space ? spacesFor(gap, ctx.spaces) : null;
-        const others = [...spaceGapsOf, ...[...putGaps].filter(([j]) => j !== i).map(([, v]) => v)];
-        put = signSpaces(prev[0], k, gap) ?? narrow ?? (isCode(k) ? null : wide(gap, others)) ?? " ";
-      }
+        const others = [...spaceGapsOf, ...[...putGaps].filter(([j]) => j !== i).map(([, w]) => w)];
+        put = signSpaces(prev[0], k, gap) ?? narrow ?? (k >= 0 && isCode(k) ? null : wide(gap, others)) ?? " ";
+      } else if (ctx.house && (maths(prev[0]) || maths(k)) && ctx.spaces && gap >= PADDING[0] / 2) {
+        put = spacesFor(gap, ctx.spaces) ?? "";         // (a formula set against a word or a stop keeps MathType's padding:
+      }                                                 //  "⟨t⟩.", 0.05 em)
       const pa = inherit(lv(prev[0]) ? base : null);
       if (prev[1].u && a.u) pa.u = 1;                   // (a space put back between underlined letters: under the rule too)
       for (const c of put) add(c, pa, -1);
+    }
+    if (maths(k)) {                                   // a formula: its run
+      out.push({ ...ph[-1 - k]!.run });
+      prev = [k, a]; spaced = false; base = prev;
+      return;
     }
     let c = ch(k);
     if (c in LOOKALIKES && !ctx.hasChar(c)) c = LOOKALIKES[c]!;

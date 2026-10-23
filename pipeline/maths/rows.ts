@@ -1,0 +1,239 @@
+// A formula's line, or one of its parts' (stage3-formulas 5.1, tex.py's _line): its items (glyphs, and constructs as
+// atoms) as a row of atoms, each base with the scripts set after it and the prescripts set before it (²³⁸₉₂U).
+//   rowOf(items, ctx) -> Row
+//   limitsOf(op, items, em) -> what is set over and under a big operator, centred on it: its limits
+// Levels come from size and baseline: the line's largest glyphs set its baseline (never what MathType scales to what it
+// holds, a bracket, a big operator, unless the line has nothing else); a glyph smaller than SMALL of them is a script
+// however little it is raised or lowered; a full-size one off the baseline by RISE_FULL of its size or more is too, but
+// a bracket, a relation or a big operator. A script attaches to the base just before it (NEAR_BASE em), else it waits
+// for the next base as a prescript.
+
+import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
+import { median } from "../core/stats.ts";
+import { RELATIONS } from "../pdf/symbols.ts";
+import { boxOfItems, centreX, centreY, isCon, SIGNS_SPACED, type Atom, type Con, type Item, type MG, type Row } from "./tree.ts";
+
+export interface RowCtx {
+  size: number;                     // the text's size
+  ss: number;                       // the document's script share (its scripts' size over their base's)
+}
+
+export const RISE = 0.25;           // em: a script set as large as its base still rises this much (2025 AH P2 Q11's x²,
+                                    // 0.39 em); a font's own baselines differ less (Imprint's "d" 0.16 em under its "y")
+export const MAIN = 0.9;            // of a line's largest glyph: its glyphs this big set its baseline (a script of a script
+                                    // is 0.86 of the script in Word's equations: old AH Mathematics 2013 scheme's x³)
+export const SMALL = 0.8;           // of the line's largest: a glyph smaller is a script, however little raised
+export const RISE_FULL = 0.15;      // em of its size: a full-size glyph this far off the baseline is a script
+export const LEVEL_SUB = 0.75;      // of its letter's size: a glyph this small or smaller, on the letter's baseline right
+                                    // after it, is its subscript (2016 scheme Q7's "T_kelvin"; Higher 2016's "R(LDR)")
+export const NEAR_BASE = 0.6;       // em of a script: it attaches to the base ending this close before it
+export const RAISED = 0.45;         // em: a small fraction's bar this far over its line's baseline or more is an exponent
+export const LOWERED = 0.1;         // em: and this far under it or more a subscript (e^{½x}, "8^{⅓}"; "t(½)" its content)
+export const BIG = 1.2;             // a big operator this much larger than its line's text has its limits over and under
+export const CASE_APART = 0.4;      // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
+const RUNS_ON = 0.15;               // em: a script this near the one before it continues it
+const SHIFTED = 0.15;               // em: each standing this far above or below its slash's middle
+const BIG_OPS = "∫∑∏∮";
+const SCALED = "()[]{}|√" + BIG_OPS + "⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎫⎬⎭⎪" + "⌠⎮⌡";
+
+/** what MathType scales to what it holds or stands beside (a bracket, a big operator, a radical sign, a piece): never a
+ *  line's size */
+const scaled = (g: MG) => SCALED.includes(g.c);
+
+/** the glyphs a line's size and baseline go by: never what MathType scales, unless the rest are its limits alone,
+ *  smaller and one over the other (an evaluation's "]" with its "t" over its "0": old AH Physics 2012 scheme Q2; a lone
+ *  "∫₀ᵗ"), or there is nothing else (maths.py's sized) */
+export function sized(glyphs: readonly MG[]): MG[] {
+  const plain = glyphs.filter((g) => !scaled(g)), big = glyphs.filter((g) => scaled(g) && !"([{√".includes(g.c));
+  if (!plain.length || !big.length || Math.max(...plain.map((g) => g.size)) >= 0.8 * Math.max(...big.map((b) => b.size))) return plain.length ? plain : [...glyphs];
+  const end = Math.max(...big.map((b) => b.box[2]));
+  const limit = (g: MG) => g.box[0] >= end - 0.5 || big.some((b) => b.box[0] <= centreX(g) && centreX(g) <= b.box[2] && (g.box[3] <= b.box[1] + 0.5 || g.box[1] >= b.box[3] - 0.5));
+  if (plain.every(limit) && plain.some((a) => plain.some((b) => a.box[0] < b.box[2] && b.box[0] < a.box[2] && Math.abs(a.y - b.y) > 0.5 * a.size))) return [...glyphs];
+  return plain;
+}
+
+/** a line's largest glyphs, which set its baseline */
+function mainOf(glyphs: readonly MG[]): MG[] {
+  const plain = sized(glyphs), top = Math.max(0, ...plain.map((g) => g.size));
+  return plain.filter((g) => g.size >= MAIN * top);
+}
+
+/** small letters and digits on a letter's own baseline right after it (0.6 em of their size apart at most), brackets
+ *  round them as small: its subscript */
+export function levelSubscripts(glyphs: readonly MG[]): Set<MG> {
+  const out = new Set<MG>();
+  let base: MG | null = null, prev: MG | null = null;
+  for (const g of [...glyphs].filter((h) => !isSpace(h.c) && h.dir === 0).sort((a, b) => a.box[0] - b.box[0])) {
+    if (base && prev && (isAlnum(g.c) || "()".includes(g.c)) && g.size <= LEVEL_SUB * base.size && Math.abs(g.y - base.y) <= 0.02 * base.size && g.box[0] - prev.box[2] <= 0.6 * g.size) out.add(g);
+    else base = isAlpha(g.c) ? g : null;
+    prev = g;
+  }
+  return out;
+}
+
+/** each glyph's level on its line: 0 on the baseline, 1 raised, −1 lowered; the line's constructs (full size, on
+ *  their rows' baselines) set its size and baseline with its largest glyphs ("(3·14 × 10¹¹)²": the ² a script of the
+ *  bracket pair) */
+function levels(glyphs: readonly MG[], cons: readonly Con[] = []): Map<MG, number> {
+  const out = new Map<MG, number>();
+  if (!glyphs.length) return out;
+  const full = cons.filter((c) => !c.small && LINE_CONS.includes(c.node.k)), mg = mainOf(glyphs), top = Math.max(...mg.map((g) => g.size), ...full.map((c) => c.size));
+  const main: { size: number; y: number; box: readonly [number, number, number, number] }[] = [...mg.filter((g) => g.size >= MAIN * top), ...full.filter((c) => c.size >= MAIN * top)];
+  let baseY = median(main.map((g) => g.y));
+  const ys = main.map((g) => g.y);
+  if (Math.max(...ys) - Math.min(...ys) > RISE * top && !main.some((a) => main.some((b) => a.box[0] < b.box[2] && b.box[0] < a.box[2] && Math.abs(a.y - b.y) > RISE * top))) {
+    let first = main[0]!;                             // (its largest glyphs on two baselines, a script's script MathType set as
+    for (const g of main) if (g.box[0] < first.box[0]) first = g;   //  large as the script: its first one's, "e^{x²}"; never
+    baseY = first.y;                                  //  glyphs one over the other: "2" over "0" are an ∫'s limits)
+  }
+  const subs = levelSubscripts(glyphs);
+  for (const g of glyphs) {
+    if (subs.has(g)) { out.set(g, -1); continue; }
+    const d = baseY - g.y, small = g.size < SMALL * top;
+    out.set(g, !small && (Math.abs(d) < RISE_FULL * g.size || "()[]{}·".includes(g.c) || BIG_OPS.includes(g.c) || RELATIONS.has(g.c)) ? 0
+      : Math.abs(d) < 0.02 * top ? 0 : d > 0 ? 1 : -1);
+  }
+  for (const g of glyphs) {                           // (a big operator is at its operand's level: "e^{∫P(x)dx}")
+    if (!BIG_OPS.includes(g.c) || out.get(g) !== 0) continue;
+    let next: MG | null = null;
+    for (const h of glyphs) if (h !== g && h.box[0] >= g.box[2] - 0.5 && (!next || h.box[0] < next.box[0])) next = h;
+    const l = next ? out.get(next)! : 0;
+    if (next && l && (baseY - g.y) * l > 0.15 * next.size) out.set(g, l);
+  }
+  return out;
+}
+
+/** the constructs that sit on their row's baseline (a case fraction's is its numerator's; a big operator and an arrow
+ *  sit where MathType scales them) */
+const LINE_CONS = ["frac", "sqrt", "over", "fence", "matrix", "vec"];
+
+/** an item a subscript can follow: a closing bracket, a letter or digit, a construct */
+const closes = (t: Item | undefined) => !!t && (isCon(t) ? true : ")]}".includes(t.c) || isAlnum(t.c));
+
+export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
+  let its = items.filter((t) => isCon(t) || !isSpace(t.c));
+  if (!its.length) return { k: "row", atoms: [] };
+  its = caseFractions(its, ctx);
+  its = bigOps(its, ctx);
+  const glyphs = its.filter((t): t is MG => !isCon(t)), cons = its.filter(isCon), lv = levels(glyphs, cons);
+  const main = mainOf(glyphs);
+  const order = its.map((t, i) => ({ t, i })).sort((a, b) => a.t.box[0] - b.t.box[0] || a.i - b.i).map((e) => e.t);
+  if (main.length) {                                  // (a small fraction set raised after its base is its exponent)
+    const base = median(main.map((g) => g.y)), em = Math.max(...main.map((g) => g.size));
+    order.forEach((t, k) => {
+      if (!isCon(t) || !(t.small || t.size < SMALL * em)) return;   // (or any construct set small: a bracketed half)
+      let l = t.axis < base - RAISED * em ? 1 : t.axis > base + LOWERED * em ? -1 : 0;
+      if (l < 0 && !closes(order[k - 1])) l = 0;
+      lv.set(t as unknown as MG, l);
+    });
+  }
+  const level = (t: Item) => lv.get(t as MG) ?? 0;
+  type A = { base: Item | null; pre: [Item[], Item[]]; post: [Item[], Item[]] };   // ([sup, sub])
+  const atoms: A[] = [];
+  let pending: [Item[], Item[]] = [[], []];
+  for (const t of order) {
+    const l = level(t);
+    if (l === 0) { atoms.push({ base: t, pre: pending, post: [[], []] }); pending = [[], []]; continue; }
+    const prev = atoms[atoms.length - 1], at = l > 0 ? 0 : 1;
+    const run = prev?.pre[at], last = run?.[run.length - 1];   // (a prescript running on under its base: ⁰₋₁e's "−1", its 1
+    if (prev?.base && last && t.box[0] - last.box[2] <= RUNS_ON * t.size && t.box[0] < prev.base.box[2]) { run!.push(t); continue; }   //  under the e)
+    const pc = prev?.base ? (isCon(prev.base) ? (prev.base.node.k === "arrow" ? prev.base.node.head.c : "") : prev.base.c) : "";
+    if (prev?.base && !SIGNS_SPACED.has(pc)) {              // (an operator, an arrow, takes no scripts here)
+      if (t.box[0] - prev.base.box[2] <= NEAR_BASE * t.size || prev.post[0].length || prev.post[1].length) { prev.post[at].push(t); continue; }
+    }
+    pending[at].push(t);
+  }
+  if (pending[0].length || pending[1].length) atoms.push({ base: null, pre: pending, post: [[], []] });
+  const sub = (xs: Item[]) => (xs.length ? rowOf(xs, ctx) : undefined);
+  return { k: "row", atoms: atoms.map((a): Atom => {
+    const out: Atom = { base: a.base };
+    const sp = sub(a.post[0]), sb = sub(a.post[1]), psp = sub(a.pre[0]), psb = sub(a.pre[1]);
+    if (sp) out.sup = sp;
+    if (sb) out.sub = sb;
+    if (psp) out.presup = psp;
+    if (psb) out.presub = psb;
+    return out;
+  }) };
+}
+
+/** what is set over (upper) and under (lower) a big operator, centred on it (within 0.1 em), its nearest row on each
+ *  side within LIMIT_REACH em of its top or foot (MathType's within a point: the next line's "1/8" an em under the ∫ is
+ *  no limit, 2016 AH Mathematics Q9); limits set beside it, at its top and foot, are its scripts (old AH Mathematics
+ *  2014 Q15's "∫^{π/2}") */
+export function limitsOf(op: MG, items: readonly Item[], em: number): { upper: Item[]; lower: Item[] } {
+  const [x0, y0, x1, y1] = op.box, out = { upper: [] as Item[], lower: [] as Item[] };
+  const mid = (t: Item) => x0 - 0.1 * em <= centreX(t) && centreX(t) <= x1 + 0.1 * em;
+  for (const side of [-1, 1] as const) {
+    const gs = items.filter((t) => t !== op && mid(t) && side * (centreY(t) - (side > 0 ? y1 : y0)) > 0);
+    const reach = gs.filter((t) => (side > 0 ? t.box[1] - y1 : y0 - t.box[3]) <= LIMIT_REACH * em);
+    if (!reach.length) continue;
+    let first = reach[0]!;
+    for (const t of reach) if (side * t.y < side * first.y) first = t;
+    const own = gs.filter((t) => Math.abs(t.y - first.y) <= 0.3 * em), taken = new Set(own);
+    const row = items.filter((t) => t !== op && side * (centreY(t) - (side > 0 ? y1 : y0)) > 0 && Math.abs(t.y - first.y) <= 0.3 * em)
+      .sort((a, b) => a.box[0] - b.box[0]);
+    for (let grown = true; grown;) {                  // (a limit wider than its sign, "20·0" over a ∫: the run its middle
+      grown = false;                                  //  glyphs are in, as long as it stays centred on the sign)
+      for (const t of row) {
+        if (taken.has(t)) continue;
+        const next = [...taken].some((h) => Math.max(h.box[0] - t.box[2], t.box[0] - h.box[2]) <= LIMIT_RUN * Math.max(h.size, t.size));
+        if (!next) continue;
+        const box = boxOfItems([...taken, t]);
+        if (Math.abs((box[0] + box[2]) / 2 - (x0 + x1) / 2) > LIMIT_CENTRED * em) continue;
+        taken.add(t); grown = true;
+      }
+    }
+    out[side < 0 ? "upper" : "lower"] = [...taken];
+  }
+  return out;
+}
+const LIMIT_RUN = 0.3;                // em: a limit's glyphs this close together are one run
+const LIMIT_CENTRED = 0.3;            // em: and it stands centred on its sign within this
+export const LIMIT_REACH = 0.3;
+
+/** a case fraction: "½" set as a smaller digit raised at a slash's upper left and one lowered at its lower right (the
+ *  slash a glyph or drawn: Higher 2014-2015 schemes' "E = ½ × 0·16 × 5000"), as one atom */
+export function caseFractions(items: Item[], ctx: RowCtx, ref = 0): Item[] {
+  for (;;) {                                          // (ref: the size it is set small against, where the line's own is no
+    const glyphs = items.filter((t): t is MG => !isCon(t));   //  measure: a bracket pair's content)
+    const top = Math.max(ref, ...mainOf(glyphs).map((g) => g.size));
+    let made: Con | null = null, used: Item[] = [];
+    for (const sl of glyphs.filter((g) => "/⁄".includes(g.c))) {
+      const cx = centreX(sl), cy = centreY(sl);
+      const meets = (g: MG) => g.box[0] < sl.box[2] + 0.5 && sl.box[0] - 0.5 < g.box[2] && g.box[1] < sl.box[3] && sl.box[1] < g.box[3];
+      const near = glyphs.filter((g) => isAlnum(g.c) && meets(g)), small = near.filter((g) => g.size < SMALL * top);
+      let up = small.filter((g) => centreX(g) < cx && centreY(g) < cy), down = small.filter((g) => centreX(g) > cx && centreY(g) > cy);
+      if (!up.length || !down.length) {               // (full-size letters raised and lowered round it: "ᵛ/c" in revised
+        up = near.filter((g) => centreX(g) < cx && centreY(g) < cy - SHIFTED * g.size);   //  Higher 2013 Q24's Lorentz
+        down = near.filter((g) => centreX(g) > cx && centreY(g) > cy + SHIFTED * g.size); //  factor, its baselines 0.8 em
+                                                      //  apart; never one level with it, old Higher 2008 scheme Q21's "V²/P")
+        if (!up.length || !down.length || Math.min(...down.map((g) => g.y)) - Math.max(...up.map((g) => g.y)) < CASE_APART * Math.max(...near.map((g) => g.size))) continue;
+      }
+      const num = rowOf(up, ctx), den = rowOf(down, ctx);
+      used = [sl, ...up, ...down];
+      const box = boxOfItems(used);
+      made = { kind: "c", node: { k: "case", num, den, slash: sl }, items: used, drawings: [], box, y: Math.max(...up.map((g) => g.y)), axis: (box[1] + box[3]) / 2,
+        size: top, small: false, alnum: true, line: sl.line, bars: [] };
+      break;
+    }
+    if (!made) return items;
+    const gone = new Set(used);
+    items = [...items.filter((t) => !gone.has(t)), made];
+  }
+}
+
+/** big operators (∫, ∑ larger than the line's text) with the small glyphs set over and under them, where no construct
+ *  took them (tex.py's _big_ops): left as glyphs they would set the line's size, its text read as scripts */
+function bigOps(items: Item[], ctx: RowCtx): Item[] {
+  const glyphs = items.filter((t): t is MG => !isCon(t)), text = glyphs.filter((g) => !BIG_OPS.includes(g.c)).map((g) => g.size);
+  const body = text.length ? Math.max(...text) : 0;
+  for (const op of glyphs.filter((g) => BIG_OPS.includes(g.c) && body && g.size > BIG * body)) {
+    const small = items.filter((t) => t !== op && t.size < 0.85 * body);
+    const lim = limitsOf(op, small, op.size / 1.5), all = [...lim.upper, ...lim.lower], used = new Set<Item>([op, ...all]);
+    const box = boxOfItems([...used]);
+    const con: Con = { kind: "c", node: { k: "bigop", op, height: op.ink[3] - op.ink[1], ...(lim.upper.length ? { upper: rowOf(lim.upper, ctx) } : {}), ...(lim.lower.length ? { lower: rowOf(lim.lower, ctx) } : {}) },
+      items: [...used], drawings: [], box, y: op.y, axis: (op.box[1] + op.box[3]) / 2, size: body, small: false, alnum: all.some((t) => isCon(t) ? t.alnum : isAlnum(t.c)), line: op.line, bars: [] };
+    items = [...items.filter((t) => !used.has(t)), con];
+  }
+  return items;
+}

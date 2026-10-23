@@ -30,6 +30,15 @@ function grouped(words: readonly IxWord[], w: IxWord): boolean {
 const stacked = (words: readonly IxWord[], w: IxWord) => words.some((o) => o !== w && o.row === w.row
   && Math.min(o.box[2], w.box[2]) - Math.max(o.box[0], w.box[0]) > 0.5 * Math.min(o.box[2] - o.box[0], w.box[2] - w.box[0]) && (o.box[3] <= mid(w.box) || o.box[1] >= mid(w.box)));
 
+/** a number with a multiplication or division sign set against it on its line ("2 × 6·02 × 10⁻²³", a denominator
+ *  running into a scheme's "Max mark" column: old Higher Chemistry 2013 Q3): a term of a product, never a mark (other
+ *  signs stand beside marks: a scheme's "– 1" deductions) */
+const operand = (words: readonly IxWord[], w: IxWord) => {
+  const gap = 0.5 * (w.box[3] - w.box[1]);
+  return words.some((o) => o !== w && Math.abs(mid(o.box) - mid(w.box)) < 2 && ((0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] <= gap && /^[×÷]/u.test(o.text))
+    || (0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] <= gap && /[×÷]$/u.test(o.text))));
+};
+
 export function marksColumn(ix: IxDoc): MarksColumn {
   return ix.series.layout === "current" ? { kind: "edges", edges: ix.marksEdges() } : { kind: "centres", centres: ix.marksCentres() };
 }
@@ -81,7 +90,7 @@ export function schemeMarks(ms: IxDoc, regions: readonly Region[]): MarkWord[] {
     for (const w of ms.page(r.page).words) {
       const t = strip(w.text), cx = (w.box[0] + w.box[2]) / 2;
       if (DIGITS.test(t) && col[0] <= cx && cx <= col[1] && y0 <= mid(w.box) && mid(w.box) <= y1 && !grouped(ms.page(r.page).words, w)
-        && !stacked(ms.page(r.page).words, w)) out.push({ word: w, page: r.page, value: Number(t) });
+        && !stacked(ms.page(r.page).words, w) && !operand(ms.page(r.page).words, w)) out.push({ word: w, page: r.page, value: Number(t) });
     }
   }
   return out;

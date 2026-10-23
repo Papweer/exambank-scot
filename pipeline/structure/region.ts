@@ -13,7 +13,7 @@
 // Object ids are dense per question, the export's o<k>: the paper side's from 1, the scheme's after them.
 
 import type { SourceName } from "../core/course.ts";
-import { boxOf, type Box } from "../core/geom.ts";
+import { boxOf, r2, union, type Box } from "../core/geom.ts";
 import { hasChar, metrics } from "../core/site.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
 import type { PieceSpec, SpecRegion } from "../index/spec.ts";
@@ -28,21 +28,32 @@ import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "./claims.ts";
 import { segments, underlines } from "./decorations.ts";
 import { figures, PAD, type FigItem, type FigText } from "./figures.ts";
 import { EDGE, membership, type PageMembers } from "./regions.ts";
-import { docKern, type RunCtx } from "./runs.ts";
+import { docKern, type Run, type RunCtx } from "./runs.ts";
 import { buildSections, lineRecords, workingApart, type Section, type Style, type TextCtx } from "./sections.ts";
 import { mergePieces, sharedGroups } from "./shared.ts";
 import { slots, type Slot } from "./slots.ts";
 import { grids, type Grid } from "./tables.ts";
+import { readFormulas, type FormulaRead, type ReadInput } from "../maths/formulas.ts";
+import type { Family } from "../pdf/faces.ts";
+import { NUMBER, print } from "../maths/latex.ts";
+import type { Expect } from "../maths/tree.ts";
 
 export interface SlotObj extends Slot { id: number }
 export interface TableObj { id: number; kind: "table"; piece: number; page: number; box: Box; items: number[]; grid: Grid; children: number[][] }   // children: per cell, its objects' ids
 export interface SpaceObj { id: number; kind: "space"; piece: number; page: number; box: Box; items: number[]; run: AnswerRun }
 export interface NoteObj { id: number; kind: "note"; piece: number; page: number; box: Box; glyphs: number[] }
-export interface TextObj { id: number; kind: "text"; piece: number; page: number; box: Box; glyphs: number[]; section: Section }
+export interface TextObj { id: number; kind: "text"; piece: number; page: number; box: Box; glyphs: number[]; section: Section; formulas: number[] }   // formulas: the side's
 export interface FigureObj { id: number; kind: "figure"; piece: number; page: number; box: Box; cluster: Box; drawings: number[]; pictures: number[]; glyphs: number[]; labels: number[]; far: number[]; long: number[] }
 export interface FrameObj { id: number; kind: "frame"; piece: number; page: number; box: Box; items: number[] }   // a scheme's own rules
 export interface ShapeObj { id: number; kind: "shape"; piece: number; page: number; box: Box; drawing: number; width: number; colour: number; dash: boolean; cap?: "butt" | "round" }
 export type Obj = TableObj | SpaceObj | NoteObj | TextObj | FigureObj | FrameObj | ShapeObj;
+/** a formula read in one of the side's regions (maths/formulas.ts), its glyphs and drawings claimed for the text that
+ *  will hold it */
+export interface SideFormula extends FormulaRead {
+  id: number; piece: number; region: number; page: number;
+  tex: string; expect: Expect[];    // its LaTeX and what MathJax must set for it (maths/latex.ts)
+  run: Run;                         // its run in its text (the export adds its settings)
+}
 
 export interface Side {
   side: "paper" | "ms";
@@ -62,6 +73,7 @@ export interface Side {
   drawnText: Map<number, Set<number>>;      // per page: glyphs in a face the site has nothing like (furniture's
                                             // drawn text): a paper's figure draws them
   ruled: boolean;                   // the course's papers rule their answer space
+  formulas: SideFormula[];          // its formulas, in reading order (stage 3)
   next: number;                     // the next object id
 }
 
@@ -76,7 +88,7 @@ function ours(pieces: readonly PieceSpec[], piece: number, r: SpecRegion): (b: A
 }
 
 /** one piece region's structure steps, in the claim order (stage2-structure 5.2): its objects */
-function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text: Omit<TextCtx, "cells" | "right" | "drawings" | "run"> & { run: Omit<RunCtx, "rules"> }): Obj[] {
+function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: SpecRegion, text: Omit<TextCtx, "cells" | "right" | "drawings" | "run"> & { run: Omit<RunCtx, "rules"> }, maths: MathsCtx | null): Obj[] {
   const out: Obj[] = [], c = s.claims, ds = pg.drawings, g = pg.glyphs, of = ours(s.pieces, piece, r);
   const inDrawing = (d: number) => of(ds.box.subarray(4 * d, 4 * d + 4), pg.w, pg.h) && c.why(ItemKind.DRAWING, r.page, d) !== Why.FURNITURE && c.why(ItemKind.DRAWING, r.page, d) !== Why.OUTSIDE;
   const words: Box[] = [];
@@ -102,11 +114,24 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
     c.claimAll(ItemKind.DRAWING, r.page, frameRules, id, Why.FRAME);
     out.push({ id, kind: "frame", piece, page: r.page, box: [...r.rect] as unknown as Box, items: frameRules });
   }
-  // 5. formulas: none in stage 2's courses (stage3-formulas.md)
+  // 5. formulas (stage3-formulas.md; a course of none, "formulas": false, reads none): their glyphs and drawings
+  //    claimed for the text that will hold each
   const regionGlyphs: number[] = [], regionDrawings: number[] = [];
   for (let k = 0; k < g.n; k++) if (of(g.box.subarray(4 * k, 4 * k + 4), pg.w, pg.h)) regionGlyphs.push(k);
   for (let d = 0; d < ds.n; d++) if (inDrawing(d)) regionDrawings.push(d);
   const unclaimed = (kind: ItemKind, ids: number[]) => ids.filter((i) => c.owner(kind, r.page, i) === NOBODY);
+  if (maths) {
+    const read = readFormulas({ pg, glyphs: unclaimed(ItemKind.GLYPH, regionGlyphs), drawings: unclaimed(ItemKind.DRAWING, regionDrawings), ...maths });
+    for (const f of read.formulas) {
+      if (TRACING) trace("formulas.formula", f.glyphs.filter((h) => h.k >= 0).map((h) => glyphSubject(pg, h.k)), { size: f.size });
+      const id = s.formulas.length, { tex, expect } = print(f.tree, f.baseline, { size: f.size });
+      const run: Run = { tex, _f: id, _ph: { w: r2(f.a1 - f.a0), h: r2(f.baseline - f.box[1]), d: r2(f.box[3] - f.baseline) },
+        ...(Math.abs(f.size - text.style.size) > SIZE_TOL ? { size: r2(f.size) } : {}) };
+      s.formulas.push({ ...f, id, piece, region: rno, page: r.page, tex, expect, run });
+      c.claimAll(ItemKind.GLYPH, r.page, f.glyphs.filter((h) => h.k >= 0).map((h) => h.k), PENDING, Why.FORMULA);
+      c.claimAll(ItemKind.DRAWING, r.page, f.drawings, PENDING, Why.FORMULA);
+    }
+  }
   // 6. decorations: underlines among the rules nobody has (rings went with their glyphs)
   const content = unclaimed(ItemKind.GLYPH, regionGlyphs);
   const under = underlines(pg, content, unclaimed(ItemKind.DRAWING, regionDrawings), regionDrawings);
@@ -142,7 +167,9 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
   const rules = [...(s.underlines.get(r.page)?.keys() ?? [])].filter((d) => regionDrawings.includes(d)).map(drawn);
   const outlines = new Set<number>();                // (the drawings glyphs were read from: a formula's root, a drawn sign)
   for (let k = 0; k < g.n; k++) if (g.outline[k]! >= 0) outlines.add(g.outline[k]!);
-  const ctx: TextCtx = { ...text, run: { ...text.run, rules }, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: regionDrawings.map(drawn),
+  const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
+    .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
+  const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: regionDrawings.map(drawn),
     vrules: regionDrawings.filter((d) => ds.kind[d] === DrawKind.V).map(drawn), strokes: strokes(pg, regionDrawings, outlines), crossings: crossings(pg, regionDrawings, rules, outlines) };
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
   for (const sec of s.side === "paper" ? workingApart(built, ctx.style) : built) {
@@ -150,8 +177,14 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
     c.claimAll(ItemKind.GLYPH, r.page, glyphs, id, Why.TEXT);
     const own = new Set(glyphs);
     for (const [d, gs] of s.underlines.get(r.page) ?? []) if (gs.some((k) => own.has(k))) c.give(ItemKind.DRAWING, r.page, d, PENDING, id);
-    const box = boxOf(g.box, glyphs.filter((k) => g.c[k]!.trim()));   // (its glyphs' page box: a turned text's too)
-    out.push({ id, kind: "text", piece, page: r.page, box, glyphs, section: sec });
+    const fs = [...new Set(sec.paras.flatMap((p) => p.runs.filter((q) => q._f !== undefined).map((q) => q._f!)))];
+    for (const f of fs.map((i) => s.formulas[i]!)) {  // (its formulas' glyphs and drawings, claimed for it at step 5)
+      for (const h of f.glyphs) if (h.k >= 0) c.give(ItemKind.GLYPH, r.page, h.k, PENDING, id);
+      for (const d of f.drawings) c.give(ItemKind.DRAWING, r.page, d, PENDING, id);
+    }
+    let box: Box = boxOf(g.box, glyphs.filter((k) => g.c[k]!.trim()));   // (its glyphs' page box: a turned text's too, its formulas')
+    for (const f of fs.map((i) => s.formulas[i]!)) box = glyphs.some((k) => g.c[k]!.trim()) ? union(box, f.box) : f.box;
+    out.push({ id, kind: "text", piece, page: r.page, box, glyphs, section: sec, formulas: fs });
   }
   // 9. figures: the drawings, pictures and drawn text nobody has, clustered, with their labels
   const items: FigItem[] = [], pics = pg.pictures;
@@ -238,6 +271,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
   return out;
 }
 
+export const SIZE_TOL = 0.05;       // pt: a formula's size this close to the text's is the text's (assemble.py's)
 export const CELL_PAST = 2;         // pt a text may reach past its cell's side and still be the cell's
 export const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
 export const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
@@ -303,6 +337,13 @@ export function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: reado
     code: m.profile.code, codeSize: m.profile.codeSize, fonts, hasChar }, widest: tp.widest, space: tp.space, vrules: [], strokes: [], options, mcq, fonts, style, dirs };
 }
 
+type MathsCtx = Omit<ReadInput, "pg" | "glyphs" | "drawings">;
+
+/** what the formula reader needs of its document: its body face, size, widest word space and script share */
+function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[]): MathsCtx {
+  return { fonts, body: m.profile.body.family, codeFaces, size: m.profile.body.size ?? 11, widest: m.text.widest, ss: m.text.sup.size ?? 0.67, number: NUMBER, hasChar };
+}
+
 export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   const spec = ctx.spec(), printed = side === "paper" ? [...spec.pieces] : [...spec.msPieces];
   if (side === "ms" && spec.head) printed.push({ key: "head", regions: [spec.head], labels: [] });
@@ -330,10 +371,11 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
     drawnText.set(p, new Set(Array.from(fu[p]?.glyph ?? [], (w, k) => (w === Furn.DRAWN_TEXT ? k : -1)).filter((k) => k >= 0)));
   }
   const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
-    ruled: ctx.course.config.answer_space === "ruled", next };
+    ruled: ctx.course.config.answer_space === "ruled", formulas: [], next };
   const text = textContext(m, dm.fonts, dm.dirs, ctx.course.config.options ?? "ABCD", side === "paper" && spec.type === "mcq");
+  const maths = ctx.course.config.formulas === false ? null : mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[]);
   pieces.forEach((p, k) => p.regions.forEach((r, rno) => {
-    for (const o of claimRegion(s, ctx.ruled(doc, r.page), k, r, text)) { s.objects.push(o); s.regionOf.set(o.id, rno); }
+    for (const o of claimRegion(s, ctx.ruled(doc, r.page), k, rno, r, text, maths)) { s.objects.push(o); s.regionOf.set(o.id, rno); }
   }));
   return s;
 }

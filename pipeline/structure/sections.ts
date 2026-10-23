@@ -21,10 +21,10 @@ import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
-import { chunks, LABEL, Rules, spaceGaps, TAB, type Crossings } from "../text/chunks.ts";
-import { regionText } from "../text/rows.ts";
+import { chunks, itemView, LABEL, Rules, spaceGaps, TAB, type Crossings } from "../text/chunks.ts";
+import { APART, BASELINE, regionText } from "../text/rows.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
-import { asPrinted, kerning, paraKern, runs, track, type Kerning, type Run, type RunCtx } from "./runs.ts";
+import { asPrinted, kerning, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
@@ -32,6 +32,8 @@ export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
 export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; space: number }
 export interface Rec {
   glyphs: number[]; runs: Run[]; base: number; line: number; alone: boolean;
+  items: number[];                  // its glyphs and formulas (−1 − the index in ph) in order
+  ph: readonly LineFormula[];       // its region's formulas (stage 3)
   x0: number; x1: number; dir: number; page: number; top: number; bottom: number;
   hang?: number;
   right: number | null;             // the edge its line could have run to: its cell's inner edge, or the column's
@@ -46,8 +48,11 @@ export interface Section {
   ps?: number; rot?: number;
   lines: Rec[];                     // (its records, for the checks)
 }
+/** a formula as the text step places it: its run, where it printed, its page line (−1: a line of its own) */
+export interface LineFormula extends FormulaItem { line: number; id: number }
 export interface TextCtx {
   run: RunCtx;
+  formulas?: readonly LineFormula[];   // the region's formulas (stage 3)
   widest: number; space: number;    // the document's widest word space, its body's (em)
   vrules: readonly Box[]; strokes: readonly Box[]; crossings?: Crossings;
   options: string; mcq: boolean;    // the course's option letters; a multiple-choice piece
@@ -60,9 +65,9 @@ export interface TextCtx {
 }
 
 export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[] {
-  const g = pg.glyphs, ln = pg.lines(), ch = (k: number) => ln.c.get(k) ?? g.c[k]!, sp = (k: number) => isSpace(ch(k));
-  const lines = regionText(pg, mask).lines().filter((l) => l.some((k) => !sp(k)));
-  const starts = ctx.mcq ? [...new Set(lines.map((l) => Math.round(g.a0[l.find((k) => !sp(k))!]! * 10) / 10))] : null;
+  const ph = ctx.formulas ?? [], v = itemView(pg, ph), ln = pg.lines(), ch = v.ch, sp = (k: number) => isSpace(ch(k));
+  const lines = ph.length ? withFormulas(pg, mask, ph) : regionText(pg, mask).lines().filter((l) => l.some((k) => !sp(k)));
+  const starts = ctx.mcq ? [...new Set(lines.map((l) => Math.round(v.a0(l.find((k) => !sp(k))!) * 10) / 10))] : null;
   const vr = new Rules(ctx.vrules), recs: Rec[] = [];
   const text = (ids: readonly number[]) => ids.filter((k) => !sp(k)).map(ch).join("");
   const rightOf = (x0: number, top: number, x1: number, bottom: number): number | null => {
@@ -70,25 +75,63 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
     const cell = ctx.cells.find((c) => c[0] <= cx && cx <= c[2] && c[1] <= cy && cy <= c[3]);
     return cell ? cell[2] - Math.max(x0 - cell[0], 1) : ctx.right;
   };
+  const baseOf = (l: ArrayLike<number>) => {          // (a page line's; a formula's own line, or lines it joined: theirs)
+    const first = Array.from(l).find((q) => !sp(q))!;
+    if (!ph.length) return ln.baseline[ln.line[first]!]!;
+    const lines = new Set(Array.from(l).filter((q) => q >= 0 && !sp(q)).map((q) => ln.line[q]!));
+    if (lines.size === 1) return ln.baseline[[...lines][0]!]!;
+    const level = Array.from(l).filter((q) => !sp(q) && v.lv(q) === 0);
+    return median((level.length ? level : Array.from(l).filter((q) => !sp(q))).map(v.y));
+  };
   lines.forEach((l, k) => {
-    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, strokes: ctx.strokes, starts, options: ctx.options, fonts: ctx.fonts, crossings: ctx.crossings });
-    const base = ln.baseline[ln.line[l.find((q) => !sp(q))!]!]!;
+    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, strokes: ctx.strokes, starts, options: ctx.options, fonts: ctx.fonts, crossings: ctx.crossings }, ph);
+    const base = baseOf(l);
     cs.forEach((c, ci) => {
       const printed = c.filter((q) => !sp(q));
       if (!printed.length) return;
-      const rs = runs(pg, ln, c, ctx.run);
+      const rs = runs(pg, ln, c, ctx.run, ph);
       if (!rs.length) return;
-      const x1 = Math.max(...printed.map((q) => g.a1[q]!)), x0 = g.a0[printed[0]!]!;
+      const x1 = Math.max(...printed.map(v.a1)), x0 = v.a0(printed[0]!);
       const besides = () => cs.slice(1).every((d) => {   // (marks beside it, "1", "½", "(2)", or chunks in other cells)
-        const pd = d.filter((q) => !sp(q)), dx = g.a0[pd[0]!]!;
-        return vr.between(x1, dx, base, g.size[pd[0]!]!) || (MARKLIKE.test(text(pd)) && dx > x1);
+        const pd = d.filter((q) => !sp(q)), dx = v.a0(pd[0]!);
+        return vr.between(x1, dx, base, v.size(pd[0]!)) || (MARKLIKE.test(text(pd)) && dx > x1);
       });
-      const top = Math.min(...printed.map((q) => g.box[4 * q + 1]!)), bottom = Math.max(...printed.map((q) => g.box[4 * q + 3]!));
-      recs.push({ glyphs: c, runs: rs, base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1, dir: g.dir[printed[0]!]!, page: pg.index,
-        top, bottom, right: rightOf(x0, top, x1, bottom) });
+      const top = Math.min(...printed.map((q) => v.box(q, 1))), bottom = Math.max(...printed.map((q) => v.box(q, 3)));
+      recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
+        dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, top, x1, bottom) });
     });
   });
   return hanging(pg, recs, vr);
+}
+
+/** the region's lines with its formulas in them: each page line's glyphs nobody has, each formula on its page line (on
+ *  a line of its own where it has none), lines on one baseline joined where a formula leaves no gap of APART em
+ *  between them (the page cut its row where the formula's parts left it empty) */
+function withFormulas(pg: PageModel, mask: Uint8Array, ph: readonly LineFormula[]): number[][] {
+  const ln = pg.lines(), v = itemView(pg, ph), sp = (k: number) => isSpace(v.ch(k)), byLine = new Map<number, number[]>(), alone: number[][] = [];
+  for (let li = 0; li < ln.n; li++) {
+    const ids = Array.from(ln.order.subarray(ln.start[li]!, ln.start[li + 1]!)).filter((k) => mask[k] === 1);
+    if (ids.some((k) => !sp(k))) byLine.set(li, ids);
+  }
+  ph.forEach((f, i) => { if (f.line >= 0) (byLine.get(f.line) ?? byLine.set(f.line, []).get(f.line)!).push(-1 - i); else alone.push([-1 - i]); });
+  type L = { ids: number[]; base: number; x0: number; x1: number; size: number; maths: boolean; order: number };
+  const info = (ids: number[], order: number): L => {
+    const printed = ids.filter((k) => !sp(k)), level = printed.filter((k) => v.lv(k) === 0);
+    return { ids, base: median((level.length ? level : printed).map(v.y)), x0: Math.min(...printed.map((k) => v.box(k, 0))), x1: Math.max(...printed.map((k) => v.box(k, 2))),
+      size: median(printed.map(v.size)), maths: ids.some((k) => k < 0), order };
+  };
+  let ls = [...[...byLine.entries()].map(([li, ids]) => info(ids, li)), ...alone.map((ids, i) => info(ids, ln.n + i))];
+  for (let merged = true; merged;) {
+    merged = false;
+    for (const a of ls) {
+      const b = ls.find((o) => o !== a && (a.maths || o.maths) && Math.abs(o.base - a.base) <= BASELINE && Math.max(o.x0 - a.x1, a.x0 - o.x1) <= APART * Math.max(a.size, o.size));
+      if (!b) continue;
+      ls = [...ls.filter((o) => o !== a && o !== b), info([...a.ids, ...b.ids], Math.min(a.order, b.order))];
+      merged = true;
+      break;
+    }
+  }
+  return ls.sort((a, b) => a.order - b.order).map((l) => l.ids.map((k, i) => ({ k, i })).sort((p, q) => v.a0(p.k) - v.a0(q.k) || p.i - q.i).map((e) => e.k));
 }
 
 /** a line of two chunks, a label and its text, as one record: the label, a tab, the text, its lines hanging at the text */
@@ -101,7 +144,7 @@ function hanging(pg: PageModel, recs: Rec[], vr: Rules): Rec[] {
       const [a, b] = rs as [Rec, Rec], label = a.runs.map((r) => r.s ?? "").join("").trim(), gap = b.x0 - a.x1;
       const size = Math.max(...a.glyphs.map((k) => g.size[k]!));
       if (LABEL.test(label) && a.dir === 0 && b.dir === 0 && gap <= (TAB[1] + 0.3) * size && !vr.between(a.x1, b.x0, a.base, size)) {
-        out.push({ ...a, runs: [...a.runs, { tab: 1 }, ...b.runs], glyphs: [...a.glyphs, ...b.glyphs], x1: b.x1, alone: true, hang: b.x0 - a.x0,
+        out.push({ ...a, runs: [...a.runs, { tab: 1 }, ...b.runs], glyphs: [...a.glyphs, ...b.glyphs], items: [...a.items, ...b.items], x1: b.x1, alone: true, hang: b.x0 - a.x0,
           top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom), right: a.right });
         continue;
       }
@@ -113,22 +156,22 @@ function hanging(pg: PageModel, recs: Rec[], vr: Rules): Rec[] {
 
 /** the width of a line's first word (a number and its unit as one) */
 function firstWord(pg: PageModel, rec: Rec): number {
-  const g = pg.glyphs, ln = pg.lines(), ch = (k: number) => ln.c.get(k) ?? g.c[k]!, word: number[] = [];
-  for (const k of rec.glyphs) {
+  const v = itemView(pg, rec.ph), ch = v.ch, word: number[] = [];
+  for (const k of rec.items) {
     if (isSpace(ch(k))) {
-      if (word.length && !word.filter((q) => ln.lv[q] === 0).every((q) => /^[0-9.·]$/.test(ch(q)) || /^\p{Nd}$/u.test(ch(q)))) break;
+      if (word.length && !word.filter((q) => v.lv(q) === 0).every((q) => /^[0-9.·]$/.test(ch(q)) || /^\p{Nd}$/u.test(ch(q)))) break;
       if (word.length) word.push(k);
       continue;
     }
     word.push(k);
   }
   const printed = word.filter((q) => !isSpace(ch(q)));
-  return printed.length ? g.a1[printed[printed.length - 1]!]! - g.a0[printed[0]!]! : 0;
+  return printed.length ? v.a1(printed[printed.length - 1]!) - v.a0(printed[0]!) : 0;
 }
 
 /** how a line's word spaces were set: 1 stretched, −1 squeezed, 0 as the document sets them */
 function spacing(pg: PageModel, rec: Rec, ctx: TextCtx): number {
-  const gaps = spaceGaps(pg, rec.glyphs, ctx.fonts), d = gaps.length ? median(gaps) - ctx.style.space : 0;
+  const gaps = spaceGaps(pg, rec.items, ctx.fonts, rec.ph), d = gaps.length ? median(gaps) - ctx.style.space : 0;
   return Math.abs(d) <= 0.008 ? 0 : d > 0 ? 1 : -1;
 }
 
@@ -207,14 +250,14 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       //  or in a box, AH 2016 Q2's test case)
       const end = Math.max(...fitted), atEdge = right === null || fitted.length > 1 || end >= right - NEAR_EDGE * style.size
         || sec.lines.filter((l) => Math.abs(l.x1 - end) <= EDGE_TOL).length > 1
-        || (fitted.length === lns.length - 1 && lns.slice(0, -1).every((l) => spacing(pg, l, ctx) > 0 && spaceGaps(pg, l.glyphs, ctx.fonts).length >= 3));   // (its lines'
+        || (fitted.length === lns.length - 1 && lns.slice(0, -1).every((l) => spacing(pg, l, ctx) > 0 && spaceGaps(pg, l.items, ctx.fonts, l.ph).length >= 3));   // (its lines'
                                       // spaces all stretched: justified in a box, AH CS 2016 Q2's playlist, Higher CS 2017 Q12)
       if (fitted.length && atEdge && end - Math.min(...fitted) <= EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
         p.align = last > 0 ? "ja" : "j";
         if (TRACING) trace("sections.justified", [glyphSubject(pg, lns[0]!.glyphs.find((k) => !isSpace(pg.glyphs.c[k]!)) ?? lns[0]!.glyphs[0]!)], { last });
         out.w = r2(end - x0);                           // (widths along the lines: a turned text's x is its page corner)
         p.runs = p.runs.map((r) => (r.br ? { lb: 1 } : r));
-      } else if (n === 1 && (out.paras.length === 1 || Math.abs(pe[0]! - x0 - out.w) <= EDGE_TOL) && spaceGaps(pg, lns[0]!.glyphs, ctx.fonts).length >= 3 && spacing(pg, lns[0]!, ctx) > 0) {
+      } else if (n === 1 && (out.paras.length === 1 || Math.abs(pe[0]! - x0 - out.w) <= EDGE_TOL) && spaceGaps(pg, lns[0]!.items, ctx.fonts, lns[0]!.ph).length >= 3 && spacing(pg, lns[0]!, ctx) > 0) {
         p.align = "ja";                               // (a line alone, its spaces all stretched: a justified paragraph's first;
         if (out.paras.length === 1) out.w = r2(pe[0]! - x0);   //  in a text of others, where it ends at its edge: N5 CS 2019 Q19)
       }

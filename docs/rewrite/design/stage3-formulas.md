@@ -624,3 +624,45 @@ against. `core/fonts.ts` checks the ones it needs at start-up (`shared/vocabular
 in four styles, Symbol, Trebuchet MS regular and italic, MT Extra, each with its hash) for every formula course's run,
 stopping with an error that names what is missing or another version. They serve MathType's unnamed faces (5.9) and
 outline characters (8.13), in place of outline-key votes and the traced fonts.
+
+**8.3-8.6, the reader and the LaTeX** (2026-10-24). Checked formula by formula against Python's final readings
+(`_src`, `_ph`), matched by box (IoU 0.5), then by containment: a reading that takes in Python's and more is *wider*,
+judged by the faces of what it took in (a maths face: an equation editor's object read whole; the text's: a fault); one
+holding several of Python's is *joined*. Every formula's glyphs are checked against what the LaTeX places (`expect`):
+a glyph the printer drops is a fault whatever the other side says. Accepted classes: tall brackets as `\left…\right`,
+case fractions, Ω's code point, piles as `gathered` for `pmatrix`. Seven courses' last counts:
+
+| Course | Same | Accepted | Wider (maths faces) | Joined | Differs | Lost | New |
+|---|---|---|---|---|---|---|---|
+| N5 Physics | 1,298 | 13 | 73 | 1 | 1 (+8 Python's model/hand) | 1 | 5 |
+| Higher Physics | 3,980 | 42 | 111 | 24 | 22 (+28) | 10 | 18 |
+| AH Physics | 3,338 | 94 | 250 | 36 | 62 (+45) | 14 | 23 |
+| N5 Chemistry | 205 | 9 | 5 | 3 | 3 | 4 | 3 |
+| Higher Chemistry | 505 | 0 | 14 | 9 | 2 | 7 | 2 |
+| AH Chemistry | 554 | 3 | 13 | 6 | 3 | 17 | 7 |
+
+Every difference listed was read; what is left is better than Python's, an accepted class, or named here.
+
+- **Wider is mostly right.** MathType objects read whole where Python cut them at their sans digits ("9·8 =
+  (v − 0)/0·40", "67 = v̄ × 31") or before a sized bracket ("0·40 + (6·25/0·25) × t"). MathType's number style is a
+  sans face, or the house face at the numbers' share (AH 2016 Q3's "2 × (−1·4 × 10⁻⁴) × s", digits 11 pt beside 12 pt
+  letters), so a construct reaches back over a MathType sign, never the text face's "=" (Word's schemes).
+- **Fixed against Python:** primes on a line of their own (`l′ = l√…`, Python read `l = l√…`); subscripts the page set
+  on another column's row ("E₂ − E₁ = hf"); Word's en dash as a minus ("V₂ – V₁"); stacked prescripts (¹₀n, ⁰₋₁e⁻, the
+  lower one deeper under the upper); a big operator alone on a line joined to its row ("∫ dv/dt"), never the
+  formula's size or baseline; integral limits wider than their sign ("20·0" over ∫); a small bracket pair as a
+  script ("t₍½₎"); a denominator pushed down by tall brackets, found by the gap under the bar, its exponent's row with
+  it ("2(R² + x²)^{3/2}"); a fraction inside a numerator by its ink, not its glyph boxes; two fractions side by side;
+  marks in stretched brackets kept as text; piles printed in their printed alignment (a choice of words centred,
+  working left); a lone "}" closing.
+- **No fraction:** text underlined in a scheme's cell (a rule cutting the line's descenders, or spanning its line
+  exactly with the next flush left and short, unless a row beside the bar stands at its axis: Word's "d = 0·945/1·38"),
+  a ruled table (a column gap of 1.5 em in a part), Word's underlined fraction in a line set in its numerator's row
+  ("R_f/R_i"). Python read 30-odd tables and underlined lines as fractions.
+- **Elsewhere:** a scheme's marks reader took a denominator's "2" and a numerator's "× 1" for marks (old Higher
+  Chemistry 2013 Q3 and Q16: a number with × or ÷ set against it is no mark); a band's bar inside a content line is the
+  content's only when it is a short bar (a table's column rules down a header band stay the band's). Three index files
+  change, each to the paper's own marks or a header band that had collapsed to a bar.
+- **Left:** fractions drawn as outlines (N5 Chemistry 2019 Q10, 8.13); a formula whose first letter MathType set 0.28 em
+  above the rest (old AH 2011 scheme Q6's "f_obs = f_s(…)"); a tall brace alone (`\Biggr\}` is far shorter than the
+  printed 75 pt pile: the look, 8.8); a rotated diagram label.

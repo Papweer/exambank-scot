@@ -4,8 +4,9 @@
 // where a drawn line crosses the line's letters' height in a gap between two of them (a box's side, a cell's border, a
 // placeholder's diagonal: AH CS 2019 Q4's seat numbers, each in its seat, were one line set with spaces), or where a
 // glyph stands RAISED em off the last one's baseline at the same level (no script: a key's digit in its corner).
-//   chunks(page, ids, ctx) -> each chunk's glyph ids (ids: one line's, in its order; no trailing spaces)
-//   spaceGaps(page, ids, fonts) -> the gaps (em) across the line's word spaces
+//   chunks(page, ids, ctx, ph?) -> each chunk's glyph ids (ids: one line's, in its order; no trailing spaces); a
+//   formula in the line an id −1 − its index in ph, read as one wide character (itemView)
+//   spaceGaps(page, ids, fonts, ph?) -> the gaps (em) across the line's word spaces
 //   isProse(page, ids): twelve printed glyphs or more, three in five letters
 //   new Rules(boxes).between(x0, x1, base, size): a rule's middle between x0 and x1 on a line, crossing its lower half em
 //   new Crossings(segments).between(x0, x1, base, size): a segment crossing the line from CROSS_TOP to its baseline
@@ -86,23 +87,40 @@ export class Crossings {
   }
 }
 
-export function spaceGaps(pg: PageModel, ids: ArrayLike<number>, fonts: readonly { family: Family }[]): number[] {
-  const g = pg.glyphs, ln = pg.lines(), out: number[] = [];
-  let prev = -1, spaced = false;
+/** a formula in a line of text (stage3-formulas): an item of the line, its id −1 − its index among the line's
+ *  placeholders, set as one wide character */
+export interface Placeholder { a0: number; a1: number; size: number; y: number; box: Box }
+export const PLACEHOLDER = "\uFFFC";
+
+/** a line's items read alike, glyphs (ids ≥ 0) and formulas (placeholders, ids < 0) */
+export function itemView(pg: PageModel, ph: readonly Placeholder[] = []) {
+  const g = pg.glyphs, ln = pg.lines(), at = (k: number) => ph[-1 - k]!;
+  return {
+    a0: (k: number) => (k >= 0 ? g.a0[k]! : at(k).a0), a1: (k: number) => (k >= 0 ? g.a1[k]! : at(k).a1),
+    size: (k: number) => (k >= 0 ? g.size[k]! : at(k).size), y: (k: number) => (k >= 0 ? ln.y[k]! : at(k).y),
+    lv: (k: number) => (k >= 0 ? ln.lv[k]! : 0), dir: (k: number) => (k >= 0 ? g.dir[k]! : 0),
+    ch: (k: number) => (k >= 0 ? ln.c.get(k) ?? g.c[k]! : PLACEHOLDER),
+    box: (k: number, j: number) => (k >= 0 ? g.box[4 * k + j]! : at(k).box[j]!),
+  };
+}
+
+export function spaceGaps(pg: PageModel, ids: ArrayLike<number>, fonts: readonly { family: Family }[], ph: readonly Placeholder[] = []): number[] {
+  const g = pg.glyphs, v = itemView(pg, ph), out: number[] = [];
+  let prev: number | null = null, spaced = false;
   for (let i = 0; i < ids.length; i++) {
     const k = ids[i]!;
-    if (isSpace(ln.c.get(k) ?? g.c[k]!)) { spaced = prev >= 0 && fonts[g.font[k]!]!.family !== "code"; continue; }
-    if (spaced && ln.lv[prev] === 0 && ln.lv[k] === 0) out.push((g.a0[k]! - g.a1[prev]!) / g.size[k]!);
+    if (isSpace(v.ch(k))) { spaced = prev !== null && fonts[g.font[k]!]!.family !== "code"; continue; }
+    if (spaced && prev !== null && v.lv(prev) === 0 && v.lv(k) === 0) out.push((v.a0(k) - v.a1(prev)) / v.size(k));
     prev = k; spaced = false;
   }
   return out;
 }
 
-export function isProse(pg: PageModel, ids: ArrayLike<number>): boolean {
-  const g = pg.glyphs, ln = pg.lines();
+export function isProse(pg: PageModel, ids: ArrayLike<number>, ph: readonly Placeholder[] = []): boolean {
+  const v = itemView(pg, ph);
   let printed = 0, letters = 0;
   for (let i = 0; i < ids.length; i++) {
-    const c = ln.c.get(ids[i]!) ?? g.c[ids[i]!]!;
+    const c = v.ch(ids[i]!);
     if (isSpace(c)) continue;
     printed++;
     if (isAlpha(c)) letters++;
@@ -110,18 +128,18 @@ export function isProse(pg: PageModel, ids: ArrayLike<number>): boolean {
   return printed >= 12 && letters >= 0.6 * printed;
 }
 
-export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx): number[][] {
-  const g = pg.glyphs, ln = pg.lines(), n = ids.length, ch = (k: number) => ln.c.get(k) ?? g.c[k]!;
+export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph: readonly Placeholder[] = []): number[][] {
+  const v = itemView(pg, ph), n = ids.length, ch = v.ch;
   const sp = new Uint8Array(n);
   let spaces = 0;
   for (let i = 0; i < n; i++) spaces += sp[i] = isSpace(ch(ids[i]!)) ? 1 : 0;
-  const gaps = spaceGaps(pg, ids, ctx.fonts), med = gaps.length ? median(gaps) : null;
+  const gaps = spaceGaps(pg, ids, ctx.fonts, ph), med = gaps.length ? median(gaps) : null;
   // (1) a justified line widens the cut
   let widest = ctx.widest;
   if (gaps.length >= 3) {
     const most = Math.max(...gaps);
     if (most - Math.min(...gaps) <= UNIFORM && most <= UNIFORM_MAX) widest = Math.max(widest, most + MISSING);
-    else if (isProse(pg, ids)) {                 // (a justified line of words, its sentence ends a little wider; a row
+    else if (isProse(pg, ids, ph)) {                 // (a justified line of words, its sentence ends a little wider; a row
       let alike = 0;                             // of numbers, a scale's, is not prose)
       for (const x of gaps) if (Math.abs(x - med!) <= UNIFORM) alike++;
       if (alike >= 0.6 * gaps.length && most <= Math.min(2 * med! + UNIFORM, PROSE_MAX)) widest = Math.max(widest, most + MISSING);
@@ -131,7 +149,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx): nu
   let vrules: Rules | null = null, strokes: Rules | null = null;
   if (ctx.vrules.length) {
     let lo = Infinity, hi = -Infinity;
-    for (let i = 0; i < n; i++) { const k = ids[i]!; lo = Math.min(lo, ln.y[k]! - g.size[k]! * 0.5); hi = Math.max(hi, ln.y[k]!); }
+    for (let i = 0; i < n; i++) { const k = ids[i]!; lo = Math.min(lo, v.y(k) - v.size(k) * 0.5); hi = Math.max(hi, v.y(k)); }
     const crossing = ctx.vrules.filter((v) => v[1] <= hi && v[3] >= lo);
     if (crossing.length) vrules = new Rules(crossing);
   }
@@ -140,7 +158,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx): nu
     for (let i = 0; i < n; i++) {
       if (sp[i]) continue;
       const k = ids[i]!;
-      lo = Math.min(lo, ln.y[k]!); hi = Math.max(hi, ln.y[k]!); big = Math.max(big, g.size[k]!);
+      lo = Math.min(lo, v.y(k)); hi = Math.max(hi, v.y(k)); big = Math.max(big, v.size(k));
     }
     if (lo === Infinity) lo = hi = 0;
     const crossing = ctx.strokes.filter((v) => v[1] <= hi && v[3] >= lo - 0.5 * big - 1.0);
@@ -164,7 +182,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx): nu
   };
   for (let i = 0; i < n; i++) {
     if (sp[i]) { if (cur.length) cur.push(i); continue; }
-    const k = ids[i]!, a = g.a0[k]!, e = g.a1[k]!, sz = g.size[k]!, jump = a - end;
+    const k = ids[i]!, a = v.a0(k), e = v.a1(k), sz = v.size(k), jump = a - end;
     if (cur.length) {
       let cut = jump > widest * sz, why = "chunks.gap";
       if (!cut && tabbed()) { cut = true; why = "chunks.tab"; }
@@ -173,7 +191,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx): nu
         while (sp[cur[last]!]) last--;
         if (BINARY.has(ch(ids[cur[last]!]!))) {
           cut = false;
-          if (TRACING) trace("chunks.operator", [glyphSubject(pg, k)], { jump: jump / sz });
+          if (TRACING) trace("chunks.operator", [k >= 0 ? glyphSubject(pg, k) : `${pg.doc}/${pg.index}/formula`], { jump: jump / sz });
         }
       }
       if (!cut && space !== null && (space + TAB[0]) * sz < jump && jump <= (space + TAB[1]) * sz) {
@@ -187,22 +205,22 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx): nu
           // spaces stretch: old Higher Chemistry 2010 Q4's "D the minimum …"; or one landing where the option's next
           // line starts: old 2012 Q24's "D Benzene undergoes …")
       }
-      if (!cut && vrules && g.dir[k] === 0 && vrules.between(end, a, ln.y[k]!, sz)) { cut = true; why = "chunks.rule"; }
-      if (!cut && strokes && g.dir[k] === 0 && jump >= 0.33 * sz && strokes.between(end, a, ln.y[k]!, sz)) { cut = true; why = "chunks.stroke"; }
-      if (!cut && g.dir[k] === 0) {                   // (a glyph on another baseline at the same level, no script: a key's digit
+      if (!cut && vrules && v.dir(k) === 0 && vrules.between(end, a, v.y(k), sz)) { cut = true; why = "chunks.rule"; }
+      if (!cut && strokes && v.dir(k) === 0 && jump >= 0.33 * sz && strokes.between(end, a, v.y(k), sz)) { cut = true; why = "chunks.stroke"; }
+      if (!cut && v.dir(k) === 0) {                   // (a glyph on another baseline at the same level, no script: a key's digit
         let p = cur.length - 1;                       //  in its corner, N5 CS 2014 Q17's "w" and "2")
         while (p > 0 && sp[cur[p]!]) p--;
         const q = ids[cur[p]!]!;
-        if (ln.lv[q] === ln.lv[k] && Math.abs(ln.y[k]! - ln.y[q]!) > RAISED * Math.max(sz, g.size[q]!)) { cut = true; why = "chunks.raised"; }
+        if (v.lv(q) === v.lv(k) && Math.abs(v.y(k) - v.y(q)) > RAISED * Math.max(sz, v.size(q))) { cut = true; why = "chunks.raised"; }
       }
-      if (!cut && ctx.crossings && g.dir[k] === 0 && jump >= CROSS_GAP * sz) {   // (across either letter's height: a box beside a
+      if (!cut && ctx.crossings && v.dir(k) === 0 && jump >= CROSS_GAP * sz) {   // (across either letter's height: a box beside a
         let p = cur.length - 1;                                                   //  bigger word ends at its baseline)
         while (p > 0 && sp[cur[p]!]) p--;
         const q = ids[cur[p]!]!;
-        if (ctx.crossings.between(end, a, ln.y[k]!, sz) || ctx.crossings.between(end, a, ln.y[q]!, g.size[q]!)) { cut = true; why = "chunks.crossing"; }
+        if (ctx.crossings.between(end, a, v.y(k), sz) || ctx.crossings.between(end, a, v.y(q), v.size(q))) { cut = true; why = "chunks.crossing"; }
       }
       if (cut) {
-        if (TRACING) trace(why, [glyphSubject(pg, k)], { jump: jump / sz, widest });
+        if (TRACING) trace(why, [k >= 0 ? glyphSubject(pg, k) : `${pg.doc}/${pg.index}/formula`], { jump: jump / sz, widest });
         close();
       }
     }
