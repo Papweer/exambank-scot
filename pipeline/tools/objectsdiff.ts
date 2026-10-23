@@ -16,6 +16,7 @@ import { loadCourse } from "../core/course.ts";
 import { QuestionContext, workerEnv } from "../run/context.ts";
 import { claimSide, styleOf } from "../structure/region.ts";
 import { buildFrame } from "../assemble/frame.ts";
+import { schemeFrames } from "../assemble/scheme.ts";
 import { joinWork, Snapshot } from "./regress.ts";
 
 export const X_TOL = 1.0, Y_TOL = 3.0, EDGE_TOL = 1.0;
@@ -25,7 +26,7 @@ if (!values.course) { process.stderr.write("usage: objectsdiff.ts --course C [id
 const course = loadCourse(values.course), env = workerEnv(), shown = Number(values.shown ?? 12);
 const snap = new Snapshot(`${course.path.snapshots}/py-final.sqlite`);
 const ids = positionals.length ? positionals : course.ids();
-const kinds = new Set((values.kinds ?? "slots,tables,spaces,texts,figures,frames").split(","));
+const kinds = new Set((values.kinds ?? "slots,tables,spaces,texts,figures,frames,schemes").split(","));
 
 interface Source { at: [number, number]; dy: number; page: number; doc: string }
 interface PySlot { kind: string; part: string | null; text: string; page: number; x: number; y: number }
@@ -94,7 +95,7 @@ function compareTables(id: string, side: string, mine: { page: number; box: read
   mine.forEach((m, i) => { if (!used.has(i)) note("tables: new only", `${id} ${side} p${m.page} at (${m.box[0]!.toFixed(1)}, ${m.box[1]!.toFixed(1)}) ${m.grid.xs.length - 1}×${m.grid.ys.length - 1}`); });
 }
 const note = (cls: string, line: string) => { const l = classes.get(cls) ?? classes.set(cls, []).get(cls)!; l.push(line); };
-let frMatched = 0, frTotal = 0;
+let frMatched = 0, frTotal = 0, mkMatched = 0, mkTotal = 0, hdMatched = 0, hdTotal = 0;
 let matched = 0, total = 0, tMatched = 0, tTotal = 0, sMatched = 0, sTotal = 0, xMatched = 0, xTotal = 0, fMatched = 0, fTotal = 0;
 interface PyFig { page: number; box: number[]; labels: string[] }
 function pyFigures(q: Record<string, unknown>, side: "pieces" | "ms"): PyFig[] {
@@ -198,6 +199,28 @@ for (const id of ids) {
       }
       mine.forEach((m, i) => { if (!used.has(i)) note(`texts: new only (${side})`, `${id} p${m.page} (${m.section.x.toFixed(1)}, ${m.section.y.toFixed(1)}) ${JSON.stringify(m.section.paras.map((pp) => paraText(pp.runs)).join(" ¶ ").slice(0, 90))}`); });
     }
+    if (kinds.has("schemes") && side === "ms") {
+      const { frames, head } = schemeFrames(ctx, made, styleOf(ctx.measures(made.doc)));
+      for (const [key2, py] of Object.entries((q.ms ?? {}) as Record<string, { marks?: string | null }>)) {
+        const f = frames.find((x) => x.key === key2);
+        mkTotal++;
+        if (!f) { note("schemes: python's frame only", `${id} ${key2}`); continue; }
+        if (String(f.marks ?? "") !== String(py.marks ?? "")) note("schemes: marks", `${id} ${key2} python ${py.marks ?? "none"} now ${f.marks ?? "none"}`);
+        else mkMatched++;
+      }
+      const ph = q.ms_head as { w: number; h: number; source: Source[]; objects: Obj[] } | undefined;
+      if (ph || head) {
+        hdTotal++;
+        const count = (objs: { t: string; k?: unknown }[]) => ["rect", "line", "text"].map((k) => objs.filter((o) => (o.t === "text" ? "text" : String(o.k)) === k).length).join("/");
+        const texts = (objs: { t: string; paras?: unknown }[]) => objs.filter((o) => o.t === "text").map((o) => paraText(((o.paras ?? []) as { runs: PyRun[] }[]).flatMap((pp) => pp.runs)).replace(/[⏎↵]/g, " ")).sort().join("|");
+        if (!ph || !head) note(`schemes: head ${ph ? "python's" : "new"} only`, id);
+        else if (Math.abs(ph.source[0]!.at[0] - head.regions[0]!.at[0]) > 1 || Math.abs(ph.source[0]!.at[1] - head.regions[0]!.at[1]) > 1.5) note("schemes: head origin", `${id} python (${ph.source[0]!.at.join(", ")}) now (${head.regions[0]!.at.join(", ")})`);
+        else if (Math.abs(ph.w - head.w) > 1 || Math.abs(ph.h - head.h) > 1.5) note("schemes: head size", `${id} python ${ph.w}×${ph.h} now ${head.w}×${head.h}`);
+        else if (texts(ph.objects as never) !== texts(head.objects as never)) note("schemes: head titles", `${id} python ${texts(ph.objects as never)} now ${texts(head.objects as never)}`);
+        else if (count(ph.objects as never) !== count(head.objects as never)) note("schemes: head shapes (rect/line/text)", `${id} python ${count(ph.objects as never)} now ${count(head.objects as never)}`);
+        else hdMatched++;
+      }
+    }
     if (kinds.has("frames")) {
       const style = styleOf(ctx.measures(made.doc));
       for (const [key2, py] of Object.entries((q[key] ?? {}) as Record<string, { w: number; h: number; source: Source[] }>)) {
@@ -263,6 +286,7 @@ if (kinds.has("spaces")) console.log(`${course.id}: ${sMatched} of ${sTotal} of 
 if (kinds.has("texts")) console.log(`${course.id}: ${xMatched} of ${xTotal} of Python's texts the same`);
 if (kinds.has("figures")) console.log(`${course.id}: ${fMatched} of ${fTotal} of Python's figures the same`);
 if (kinds.has("frames")) console.log(`${course.id}: ${frMatched} of ${frTotal} of Python's frames the same (origins, regions, w, h)`);
+if (kinds.has("schemes")) console.log(`${course.id}: ${mkMatched} of ${mkTotal} of Python's scheme frames' marks the same; ${hdMatched} of ${hdTotal} headers`);
 for (const [cls, lines] of [...classes].sort()) {
   console.log(`${cls}: ${lines.length}`);
   for (const l of lines.slice(0, shown)) console.log(`  ${l}`);

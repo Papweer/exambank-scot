@@ -1,0 +1,119 @@
+// Scheme frames (stage2-assembly 5.3): a question's marking frames with their max marks, and the header band.
+//   schemeFrames(ctx, ms, style) -> { frames, head }
+// A frame's `marks`: its max mark (the first marks slot in the page's Max mark column, else its first), else the
+// classification's marks for its part, else the paper's (its marks slots summed); a question marked whole falls back
+// on its total. Marks in the column by line adding up to the part's marks (the classification's) make its max mark. A frame printing more than one mark (a scheme marking each line of working) shows the others as their
+// printed text, its max mark the slot. The header band is the index's head region as one more frame: its shading as
+// rect shapes, its rules as lines, its titles as texts, from its leftmost rule.
+
+import type { Box } from "../core/geom.ts";
+import { layout } from "../core/site.ts";
+import { DrawKind } from "../pdf/paths.ts";
+import type { QuestionContext } from "../run/context.ts";
+import { claimSide, type Side } from "../structure/region.ts";
+import { buildSections, lineRecords, type Style } from "../structure/sections.ts";
+import { buildFrame } from "./frame.ts";
+import type { FrameIR, ObjIR, SlotIR, TextIR } from "./ir.ts";
+import { schemeGrid } from "./schemegrid.ts";
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const markText = (s: string) => s.trim().replace(/[•●+]+$/, "").trim();
+
+export interface SchemeFrame extends FrameIR { marks: string | null }
+
+/** every marks slot of a frame's objects, in reading order, with the list holding it */
+function marksSlots(objs: ObjIR[], out: { slot: SlotIR; list: ObjIR[]; abs: number }[] = [], ox = 0): typeof out {
+  for (const o of objs) {
+    if (o.t === "slot" && o.k === "marks") out.push({ slot: o, list: objs, abs: ox + o.x });
+    if (o.t === "table") {
+      let x = ox + o.x;
+      const xs = [x]; for (const w of o.cols) xs.push((x += w));
+      for (const c of o.cells) marksSlots(c.children, out, xs[c.c]!);
+    }
+    if (o.t === "group") marksSlots(o.children, out, ox + o.x);
+  }
+  return out;
+}
+
+/** the paper's mark for a part: its marks slots' numbers summed ("2,2": 4), or null */
+function printed(slots: readonly SlotIR[]): string | null {
+  if (!slots.length) return null;
+  let total = 0;
+  for (const s of slots) {
+    const t = markText(s.fill.s ?? "").replace(/^\(|\)$/g, "");
+    if (!/^\d{1,2}(?:,\d{1,2})*$/.test(t)) return null;
+    total += t.split(",").reduce((a, n) => a + Number(n), 0);
+  }
+  return String(total);
+}
+
+function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null {
+  const spec = ctx.spec(), head = spec.head;
+  if (!head) return null;
+  const pg = ctx.ruled(s.doc, head.page), ds = pg.drawings, g = pg.glyphs, rect = head.rect;
+  const within = (b: ArrayLike<number>) => b[0]! >= rect[0] - 1 && b[2]! <= rect[2] + 1 && b[1]! >= rect[1] - 0.5 && b[3]! <= rect[3] + 0.5;
+  const boxOf = (d: number): Box => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
+  const vx = [] as number[], objs: ObjIR[] = [], vrules: Box[] = [], drawn: Box[] = [];
+  const printedAt = { region: 0, page: head.page };
+  for (let d = 0; d < ds.n; d++) {
+    const b = boxOf(d);
+    if (!within(b)) continue;
+    if (ds.kind[d] === DrawKind.V) { vx.push(b[0]); vrules.push(b); }
+    if (ds.kind[d] !== DrawKind.SHAPE || (ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff)) drawn.push(b);
+    if (ds.kind[d] === DrawKind.SHAPE && ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff) {
+      objs.push({ t: "shape", k: "rect", id: -1, printed: { ...printedAt, box: b }, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1], fill: `#${ds.fill[d]!.toString(16).padStart(6, "0")}` });
+    } else if (ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) {
+      const h = ds.kind[d] === DrawKind.H, width = ds.stroke[d]! >= 0 && ds.width[d]! > 0 ? ds.width[d]! : h ? b[3] - b[1] : b[2] - b[0];
+      objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1], w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(Math.max(width, 0.25)) });
+    }
+  }
+  const mask = new Uint8Array(g.n);
+  for (let k = 0; k < g.n; k++) { const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (rect[0] <= cx && cx <= rect[2] && rect[1] <= cy && cy <= rect[3] && g.c[k]!.trim()) mask[k] = 1; }
+  const m = ctx.measures(s.doc), dm = ctx.doc(s.doc);
+  const tctx = { run: { size: style.size, space: m.text.space, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, house: m.profile.body.family === "house", code: m.profile.code, codeSize: m.profile.codeSize, fonts: dm.fonts, hasChar: () => true },
+    widest: m.text.widest, space: m.text.space, vrules, strokes: [], options: "", mcq: false, fonts: dm.fonts, style, cells: [], right: null, drawings: drawn, dirs: dm.dirs };   // (its rules part its titles)
+  for (const sec of buildSections(pg, lineRecords(pg, mask, tctx), tctx)) {
+    const places = layout.place(sec as never, style as never), last = places.length ? places[places.length - 1]!.baseline : 0;
+    objs.push({ t: "text", id: -1, printed: { ...printedAt, box: [sec.x, sec.y, sec.x + sec.w, sec.y + last] }, x: sec.x, y: sec.y, w: sec.w, h: last, paras: sec.paras });
+  }
+  const fx = vx.length ? Math.min(...vx) : rect[0], fy = rect[1];
+  for (const o of objs) { o.x = r2(o.x - fx); o.y = r2(o.y - fy); }
+  return { side: "head", key: "head", regions: [{ doc: s.doc, page: head.page, rect: [r2(rect[0]), r2(rect[1]), r2(rect[2]), r2(rect[3])], at: [r2(fx), r2(fy)], dy: 0 }],
+    w: r2(rect[2] - fx), h: r2(rect[3] - fy), objects: objs };
+}
+
+export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { frames: SchemeFrame[]; head: FrameIR | null } {
+  const spec = ctx.spec(), paper = ctx.node("side:paper", () => claimSide(ctx, "paper"));
+  const paperMarks = new Map<string | null, SlotIR[]>();
+  for (const sl of paper.slots) if (sl.kind === "marks") {
+    const l = paperMarks.get(sl.part) ?? paperMarks.set(sl.part, []).get(sl.part)!;
+    l.push({ t: "slot", k: "marks", id: sl.id, printed: { region: 0, page: sl.page, box: sl.box }, x: 0, y: 0, w: 0, h: 0, fill: { s: sl.text }, part: sl.part });
+  }
+  if (paperMarks.has(null) && !paperMarks.has("q")) paperMarks.set("q", paperMarks.get(null)!);
+  const grid = (page: number) => schemeGrid(ctx.ruled(s.doc, page), ctx.ixPage(s.doc, page).words);
+  const marksColumn = (page: number | undefined) =>   // (the page's Max mark column, else the header page's: a page
+    page === undefined ? null : grid(page).marks ?? (spec.head ? grid(spec.head.page).marks : null);   //  run on prints no titles)
+  const frames: SchemeFrame[] = [];
+  s.pieces.forEach((p, k) => {
+    if (p.key === "head") return;
+    const f = buildFrame(ctx, s, k, style), slots = marksSlots(f.objects);
+    const column = marksColumn(f.regions[0]?.page);
+    const fx = f.regions[0]?.at[0] ?? 0, inColumn = (abs: number) => !!column && column.x0 - 1 <= abs + fx && abs + fx <= column.x1 + 1;
+    const max = slots.find((x) => inColumn(x.abs)) ?? slots[0];
+    if (slots.length > 1) for (const x of slots) {   // (a scheme marking its lines: each other mark as printed)
+      if (x === max) continue;
+      const run = { ...x.slot.fill, s: x.slot.fill.s ?? "" }, w = r2(layout.textWidth(run.s, run.b ? "Bold" : "Regular", (run.size as number | undefined) ?? style.size) + 1);
+      const text: TextIR = { t: "text", id: x.slot.id, printed: x.slot.printed, x: x.slot.x, y: x.slot.y, w, h: x.slot.h, paras: [{ runs: [run] }] };
+      x.list[x.list.indexOf(x.slot)] = text;
+    }
+    const part = spec.parts.find((q) => q.label === p.key), given = part?.marks != null ? String(part.marks) : (p.key === "q" && spec.marks ? String(spec.marks) : null);
+    const inCol = slots.filter((x) => inColumn(x.abs)), sum = printed(inCol.map((x) => x.slot));
+    const own = inCol.length > 1 && sum === given ? sum                     // (marks by line adding up to the part's)
+      : !given && slots.length > 1 ? null                                    // (a part marked by its parts, one by one)
+      : max ? markText(max.slot.fill.s ?? "") || null : null;
+    const fromPaper = printed(paperMarks.get(p.key) ?? []), total = p.key === "q" && spec.marks ? String(spec.marks) : null;
+    frames.push({ ...f, marks: own ?? given ?? (slots.length > 1 ? total ?? fromPaper : fromPaper ?? total) ?? null });
+  });
+  return { frames, head: headFrame(ctx, s, style) };
+}
+

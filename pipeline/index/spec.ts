@@ -18,6 +18,7 @@ export interface SpecRegion { doc: SourceName; page: number; rect: Box }
 export interface PieceSpec { key: string; regions: SpecRegion[]; labels: { part: string; page: number; box: Box; text: string }[] }
 export interface QuestionSpec {
   id: QuestionId; paper: PaperKey; type: "mcq" | "written"; answer?: string;
+  marks: number;                    // the question's total (the facts')
   number: { page: number; box: Box };
   parts: { label: string; parent?: string; marks: number | null }[];
   pieces: PieceSpec[];
@@ -71,7 +72,7 @@ export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {
   }
   const answer = e.type === "mcq" ? file.key.find(([n]) => Number(n) === q)?.[1] : undefined;
   return {
-    id: `${file.paper}_p${part}_q${q}`, paper: file.paper, type: e.type, ...(answer ? { answer } : {}),
+    id: `${file.paper}_p${part}_q${q}`, paper: file.paper, type: e.type, marks: e.marks, ...(answer ? { answer } : {}),
     number: { page: e.page, box: e.box },
     parts: (e.parts ?? []).map((p) => ({ label: p.label, ...(p.parent ? { parent: p.parent } : {}), marks: p.marks })),
     pieces, msPieces,
