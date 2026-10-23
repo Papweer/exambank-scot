@@ -4,8 +4,8 @@
 // drawn green, what neither explains blue). With --collisions, each text over a line instead (every one with --all):
 // its print and its drawing placed, text black and lines grey, and both, the ink over a line the print does not
 // explain blue. With --lines, each frame's lines that fail (every one with --all; one with --frame K): the print's,
-// the drawing's, both. The rows are listed on stdout in order.
-//   node pipeline/tools/comparesheet.ts --course C [ids…] [--all | --word W | --collisions | --lines [--frame K]] [--most 80] --out sheet.png
+// the drawing's, both; with --pictures, each picture that fails so. The rows are listed on stdout in order.
+//   node pipeline/tools/comparesheet.ts --course C [ids…] [--all | --word W | --collisions | --lines [--frame K] | --pictures] [--most 80] --out sheet.png
 
 import fs from "node:fs";
 import path from "node:path";
@@ -17,7 +17,7 @@ import { compareQuestion } from "../compare/report.ts";
 import { QuestionContext, workerEnv } from "../run/context.ts";
 import type { DrawMeta } from "../compare/browser.ts";
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, all: { type: "boolean" }, word: { type: "string" }, collisions: { type: "boolean" }, lines: { type: "boolean" }, frame: { type: "string" }, most: { type: "string" }, out: { type: "string" } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, all: { type: "boolean" }, word: { type: "string" }, collisions: { type: "boolean" }, lines: { type: "boolean" }, pictures: { type: "boolean" }, frame: { type: "string" }, most: { type: "string" }, out: { type: "string" } } });
 if (!values.course || !values.out) { process.stderr.write("usage: comparesheet.ts --course C [ids…] [--all] [--most 80] --out sheet.png\n"); process.exit(2); }
 const course = loadCourse(values.course), dir = path.join(course.path.cache, "captures"), most = Number(values.most ?? 80), env = workerEnv();
 const ids = positionals.length ? positionals : fs.readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
@@ -25,7 +25,9 @@ const rows: { label: string; p: Mask; d: Mask; u: Mask; pl?: Mask; dl?: Mask }[]
 for (const id of ids) {
   if (rows.length >= most) break;
   const meta = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")) as DrawMeta, pngs = meta.columns.map((_, k) => new Uint8Array(fs.readFileSync(path.join(dir, `${id}-${k}.png`))));
-  compareQuestion(new QuestionContext(course, id as never, env), meta, pngs, { digest: null, checker: "" }, values.lines ? {
+  compareQuestion(new QuestionContext(course, id as never, env), meta, pngs, { digest: null, checker: "" }, values.pictures ? {
+    onPicture: (c) => { if ((values.all || c.failed) && rows.length < most) rows.push({ label: `${id} ${c.id}`, p: c.printed, d: c.drawn, u: c.unexplained }); },
+  } : values.lines ? {
     onLines: (c) => { if ((values.all || c.failed || values.frame) && (!values.frame || c.key === values.frame) && rows.length < most) rows.push({ label: `${id} ${c.key}`, p: c.printed, d: c.drawn, u: c.unexplained }); },
   } : values.collisions ? {
     onCollision: (c) => { if ((values.all || c.failed) && rows.length < most) rows.push({ label: `${id} ${c.id}`, p: c.printed, d: c.drawn, u: c.unexplained, pl: c.printedLines, dl: c.drawnLines }); },

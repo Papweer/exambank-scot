@@ -165,7 +165,9 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
 - **`text`**: a section in `sqa-font`: `w` (wrap width), `paras`, optional `size`, `lf`, `ps` (defaults from
   `style`). A paragraph: `runs`, optional `align` (`l`, `c`, `r`, `j`; `ja`: every line justified, the last too)
   and `hang` (a hanging first line: a `tab` run jumps to the others' edge). A run: `{"s"}` with optional `b`, `i`,
-  `u`, `sup`, `sub`, `size`, `color`, `ls` (letter spacing, em), `font` (`"code"`: set in `sqa-code`, the code
+  `u`, `sup`, `sub`, `size`, `color`, `ls` (letter spacing, em), `sy` (its vertical scale, where printed stretched or
+  squashed: drawn that tall at its size, which is its width's), `kern` (0: set without kerning, as printed), `font`
+  (`"code"`: set in `sqa-code`, the code
   family, a program's listing; `"serif"`: in `sqa-serif`, what a paper in the house font prints in Times: Computing
   Science's 2014-2017 code, flowcharts, mock web pages); `{"tex"}` with optional `size` and its own
   settings where they differ from the papers' on the whole (`shared/mathjax/style.json`), as printed: `ss` (its

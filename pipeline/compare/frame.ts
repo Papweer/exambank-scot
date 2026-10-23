@@ -6,10 +6,11 @@
 //   whole (the area rule, its place, its weight), any other letter by letter at its printed size.
 // - pictures: each figure's file drawn (some ink, at least PICTURE of the printed) and drawn as printed (SHAPE of
 //   both sides' ink explained, on the graphics and lines planes at LIGHT_INK, and no piece of PIECE pt² unexplained:
-//   an arrowhead, a leader).
+//   an arrowhead, a leader; in a figure holding a picture, what a pixel's erosion leaves of it, half that: a
+//   resampled picture's soft edges cross the threshold a pixel or two apart).
 // - lines: the frame's rules, shapes and underlines (the graphics plane but pictures and answer space, which the site
-//   rules its own way) against the print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart,
-//   of LINE_PIECE pt² or more.
+//   rules its own way, and on a re-set frame its texts, whose underlines go where they are re-set) against the
+//   print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE pt² or more.
 // - collisions: a text or slot drawn over a line or drawing (drawn lines grown by a pixel, below LINE_INK, as
 //   connected pieces) that its print does not touch: CROSS em² of its ink over one piece fails unless the print's
 //   text is over the same piece within an em (TOL). A text set on a shape's fill as printed passes wherever in the
@@ -22,7 +23,7 @@
 
 import { layout, metrics } from "../core/site.ts";
 import { filled } from "../../site/js/core/scheme.js";
-import { and, andNot, at, blobs, count, crop, dilate, labels, LIGHT_INK, mask, or, place, sample, type Mask, type Plane } from "../look/ink.ts";
+import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, sample, shift as shiftMask, type Mask, type Plane } from "../look/ink.ts";
 import { checkText, TOL, type TextInput } from "./words.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
@@ -44,7 +45,7 @@ type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: num
 export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number }
 export interface Check { n: number; bad: Bad[] }
 export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; lines: Check; objects: { n: number; cleared: number } }
-export interface WorkObject { region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; raised?: number[]; fill?: { s?: string } }   // (lb, lh:
+export interface WorkObject { region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; raised?: number[]; accept?: number[]; raster?: true; fill?: { s?: string } }   // (lb, lh:
                                     // each letter's box about its baseline, page coordinates or a turned text's own from its origin, and its face)
 
 export interface FrameInput {
@@ -61,6 +62,7 @@ export interface FrameInput {
   onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;   // (tools: each word's ink)
   onCollision?: (c: { id: string; printed: Mask; printedLines: Mask; drawn: Mask; drawnLines: Mask; unexplained: Mask; failed: boolean }) => void;   // (tools: each text over a line)
   onLines?: (c: { key: string; printed: Mask; drawn: Mask; unexplained: Mask; failed: boolean }) => void;   // (tools: a frame's lines)
+  onPicture?: (c: { id: string; printed: Mask; drawn: Mask; unexplained: Mask; failed: boolean }) => void;  // (tools: each picture)
 }
 
 /** every object with its place in the frame */
@@ -120,7 +122,7 @@ export function checkFrame(f: FrameInput): FrameReport {
     const words = layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never);
     let t: TextInput;
     if (o.rot === undefined) {
-      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, sides: sides(), scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord,
+      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, accept: w.accept, sides: sides(), scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord,
         printedPx: (b) => px(toFrame(w, b)), drawnPx: (b) => px([ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!]), drawnBox: (b) => [ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!] };
     } else {
       if (!w.origin) continue;
@@ -130,7 +132,7 @@ export function checkFrame(f: FrameInput): FrameReport {
       const at0 = px(toFrame(w, [w.origin[0]!, w.origin[1]!, w.origin[0]!, w.origin[1]!])), d0 = px([ox, oy, ox, oy]);
       const turned = (p: Plane, c: Box) => sample(p, c[0] - m * S * (u[0] + v[0]), c[1] - m * S * (u[1] + v[1]), u, v, W, H);   // (its own frame, m pt round)
       const local = (b: readonly number[]): Box => [(b[0]! + m) * S, (b[1]! + m) * S, (b[2]! + m) * S, (b[3]! + m) * S];
-      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord, printedPx: local, drawnPx: local, drawnBox: () => f.objects[o.id!] ?? [ox, oy, ox, oy],
+      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, accept: w.accept, scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord, printedPx: local, drawnPx: local, drawnBox: () => f.objects[o.id!] ?? [ox, oy, ox, oy],
         sides: { printedText: turned(P().text, at0), printedLines: turned(P().lines, at0), drawnText: turned(f.drawn.text, d0), drawnGraphics: turned(f.drawn.graphics, d0) } };
     }
     const r = checkText(t);
@@ -148,7 +150,9 @@ export function checkFrame(f: FrameInput): FrameReport {
     rep.pictures.n++;
     if (nb < PICTURE * na) { rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn empty or faint (${nb} px of ink, ${na} printed)` }); continue; }
     const fit = place(ma, mb, { dx: 3, dy: 3, tol: 2 }), share = 1 - fit.cost / Math.max(1, fit.ink);
-    const piece = blobs(fit.unexplained, Math.ceil(PIECE * S * S))[0];
+    const piece = blobs(f.work[o.id]!.raster ? erode(fit.unexplained, 1) : fit.unexplained, Math.ceil(PIECE * S * S * (f.work[o.id]!.raster ? 0.5 : 1)))[0];   // (a picture's
+                                    // soft edges cross the threshold apart where resampled: its pieces by what a pixel's erosion leaves)
+    f.onPicture?.({ id: o.id, printed: ma, drawn: shiftMask(mb, fit.dx, fit.dy), unexplained: fit.unexplained, failed: share < SHAPE || !!piece });
     if (share < SHAPE) rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn unlike its print (${Math.round(share * 100)}% of its ink explained)` });
     else if (piece) rep.pictures.bad.push({ id: o.id, box: box2([(Math.floor(pb[0]) + piece.box[0]) / S + x0, (Math.floor(pb[1]) + piece.box[1]) / S, (Math.floor(pb[0]) + piece.box[2]) / S + x0, (Math.floor(pb[1]) + piece.box[3]) / S]),
       why: `a piece of the picture not drawn as printed (${piece.area} px)` });
@@ -159,6 +163,10 @@ export function checkFrame(f: FrameInput): FrameReport {
     const keep: Plane = { w: W, h: H, data: new Uint8Array(W * H) };   // (0: compared; 255: a picture's or answer space's)
     const blank = (b: Box) => { for (let y = Math.max(0, Math.floor(b[1]) - tol); y < Math.min(H, Math.ceil(b[3]) + tol); y++) keep.data.fill(255, y * W + Math.max(0, Math.floor(b[0]) - tol), y * W + Math.min(W, Math.ceil(b[2]) + tol)); };
     for (const [o, ox, oy] of all) if (o.t === "img") { blank(px([ox, oy, ox + (o.w ?? 0), oy + (o.h ?? 0)])); if (o.id && f.work[o.id]) blank(px(toFrame(f.work[o.id]!, f.work[o.id]!.box))); }
+    if (!f.sameFace) for (const [o] of all) if (o.t === "text" && o.id) {   // (re-set text: its underlines go where it is re-set)
+      if (f.objects[o.id]) blank(px(f.objects[o.id]!));
+      if (f.work[o.id]) blank(px(toFrame(f.work[o.id]!, f.work[o.id]!.box)));
+    }
     for (const sp of f.frame.spaces ?? []) blank(px([sp.x0, sp.y, sp.x1, sp.y + sp.h]));
     const inside = mask(keep), mp = and(mask(crop(pl, [0, 0, W, H]), LINES_INK), inside), md = and(mask(crop(dg, [0, 0, W, H]), LINES_INK), inside);
     if (count(mp) || count(md)) {

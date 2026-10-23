@@ -71,6 +71,7 @@ pipeline/render/
 pipeline/checks/
   coverage.ts     from the ledger: lost, doubled, unnamed, outside, totals, empty scheme                            ~120
   layout.ts       each line's printed end against the model's, in the printed face, per row direction            ~120
+  spacing.ts      a house paper's letter pairs printed apart unlike sqa-font sets them                              ~60
   structure.ts    conflicts, slots and marks per part on both sides, figure labels far or long                      ~100
   reset.ts        the re-set report's verdicts                                                                       ~50
 pipeline/look/
@@ -207,6 +208,24 @@ Coverage's `missing_marks` goes: it duplicates the structure check's marks.
   - **circled numbers** are not width-checked;
   - **where it counts:** only where the comparison did not compare words (house-font paper sides are judged by words;
     `review.todo` already arbitrates).
+- **Spacing** (`checks/spacing.ts`, added 2026-10-23). Each pair of house-face letters of a run drawn in sqa-font,
+  level or turned (along its line), printed `PAIR_TOL` (0.03 em) or more off the gap sqa-font's advance, its kerning
+  (none where the run is printed unkerned, `kern: 0`) and the run's letter spacing give it, or `PAIR_PT` (0.3 pt) at
+  a large size (Higher GC 2024 Q3's 11 pt labels' "TO", 0.025 em tight, left their lines half a point short). It is a
+  flag, and the site sets the pair as sqa-font does (the user, 2026-10-23: spacing the site does not follow that runs
+  into nothing is left, and flagged here and by the comparison). Where it is a pattern the converter missed, the
+  converter is fixed (the 27 pairs of its first run: the font's own pairs printed once, which sqa-font now has; a
+  label printed unkerned; a halo read as a fake bold). What it leaves: a figure's labels set by a program on
+  Trebuchet MS's kerning table (Higher GC 2024 Q3: "TO" −0.055 em, "WA" −0.088), one drawing's figures (N5 GC 2016
+  Q4: every "1" 0.1 em and "2" 0.05 em narrower, the only such in 19,000 printed "1"s), a few single pairs ("1-D",
+  "e<", "5°"). Its failure carries the entry a correction would take.
+- **Corrections** (`core/corrections.ts`, `courses/<course>/corrections.json`). A one-off of one paper the site
+  corrects, written by hand after a check found it, pinned to its glyphs (question, document, page, printed text, the
+  first glyph's origin within `PIN` 1 pt) so it reaches nothing else; one that matches nothing fails its question's
+  export (stale). Only a one-off with no good general handling: a misprint (`show`: N5 GC 2024 Q4's scheme labels
+  (c)(iv) "(vi)") or spacing that, set the site's way, runs into something (`fit`: N5 GC 2016 Q4's "122" into its
+  dimension line, the word set at its printed width by its own letter spacing, its letters then judged by shape,
+  not by place).
 - **Structure** (`checks/structure.ts`):
   - **slots and marks** per part on both sides against the classification. Parts marked with another print no mark;
     no Max mark column means no per-part marks (old AH Mathematics);
@@ -340,9 +359,12 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
 **The other frame checks:**
 - **Pictures:** every picture and figure drawn (something inked in its box) and its shape matching (`place` on the
   lines plane against the red plane): `SHAPE` 0.8 of its ink explained, and no piece of `PIECE` (2 pt²) unexplained
-  (an arrowhead, a leader: a share alone let a fifth of a figure go).
+  (an arrowhead, a leader: a share alone let a fifth of a figure go). In a figure holding a picture, the pieces are
+  judged after a pixel's erosion of both sides, at half `PIECE`: a resampled picture's soft edges cross the threshold
+  a pixel or two apart.
 - **Lines:** the frame's rules, shapes and underlines (the red plane, `LINES_INK` 180: a light fill is none) against
-  the print's lines, outside pictures (their own check) and answer space (the site rules it its own way): a line
+  the print's lines, outside pictures (their own check), answer space (the site rules it its own way) and, on a
+  re-set frame, its texts' boxes (their underlines go where they are re-set): a line
   printed and not drawn, or drawn and not printed, `LINE_TOL` (1.5 pt: a CSS underline sits a point off) apart, of
   `LINE_PIECE` (2 pt²) or more.
 - **Collisions:** a text or slot drawn over a line or drawing its print does not touch. The drawn lines (grown by a

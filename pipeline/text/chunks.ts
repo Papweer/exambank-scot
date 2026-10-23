@@ -1,10 +1,15 @@
 // Chunks (stage1-text 5.6, from lines.py's chunks): a line cut where its glyphs leave a gap wider than the document's
 // widest word space (measured from the end of one printed glyph to the start of the next, so a space followed by a
-// tab's jump cuts too; a printed tab always does), or where a vertical rule or a slanted stroke stands between them.
+// tab's jump cuts too; a printed tab always does), where a vertical rule or a slanted stroke stands between them, or
+// where a drawn line crosses the line's letters' height in a gap between two of them (a box's side, a cell's border, a
+// placeholder's diagonal: AH CS 2019 Q4's seat numbers, each in its seat, were one line set with spaces), or where a
+// glyph stands RAISED em off the last one's baseline at the same level (no script: a key's digit in its corner).
 //   chunks(page, ids, ctx) -> each chunk's glyph ids (ids: one line's, in its order; no trailing spaces)
 //   spaceGaps(page, ids, fonts) -> the gaps (em) across the line's word spaces
 //   isProse(page, ids): twelve printed glyphs or more, three in five letters
 //   new Rules(boxes).between(x0, x1, base, size): a rule's middle between x0 and x1 on a line, crossing its lower half em
+//   new Crossings(segments).between(x0, x1, base, size): a segment crossing the line from CROSS_TOP to its baseline
+//     with its x there between x0 and x1
 // A justified line keeps its spaces: three or more alike (within UNIFORM, at most UNIFORM_MAX em), or a prose line's
 // spaces mostly alike (at most PROSE_MAX em). After a label ("•", "I", "(a)", "1.") a jump TAB em past a word space
 // cuts; so does an option's letter jumping past the line's spaces, and in a multiple-choice piece (ctx.starts) a jump
@@ -28,12 +33,16 @@ export const OPTION_JUMP = 0.2;     // em past the line's median space: an optio
                                     // justified line is spaced as its words are)
 export const TAB: [number, number] = [0.15, 4.0];   // em more than a word space after a label: a tab's jump
 export const LABEL = /^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\p{Nd}{1,2}[.)])$/u;   // (Python's \d: any digit)
+export const CROSS_TOP = 0.65;      // em over the baseline: a line crossing from there to the baseline divides the letters
+export const CROSS_GAP = 0.1;       // em: the room between two letters a crossing line needs (a box's side, not a glyph's edge)
+export const RAISED = 0.3;          // em: a glyph this far off the last one's baseline, at its level, starts a chunk of its own
 
 export interface ChunkCtx {
   widest: number;                   // the document's widest word space (em)
   space: number | null;             // the body's word space (em)
   vrules: readonly Box[];           // vertical rules (only those crossing the line can cut it)
   strokes: readonly Box[];          // slanted strokes, as their boxes (a structural formula's bonds)
+  crossings?: Crossings;            // the region's drawn lines, as segments (the converter's text; not the tools')
   starts: readonly number[] | null; // in a multiple-choice piece only: where its lines start
   options: string;                  // the course's option letters
   fonts: readonly { family: Family }[];   // DocModel.fonts: a code face's space is no word space
@@ -60,6 +69,20 @@ export class Rules {
     while (lo < hi) { const m = (lo + hi) >> 1; if (mid[m]! < from) lo = m + 1; else hi = m; }
     for (let i = lo; i < mid.length && mid[i]! <= to; i++) if (this.y0[i]! <= base && this.y1[i]! >= base - 0.5 * size) return true;
     return false;
+  }
+}
+
+/** drawn lines as straight segments [x0, y0, x1, y1], for the test of one crossing a line between two letters */
+export class Crossings {
+  private segs: number[][];
+  constructor(segs: readonly number[][]) { this.segs = segs.filter((s) => Math.abs(s[3]! - s[1]!) > 1); }   // (rising or falling: no rule along a line)
+  between(x0: number, x1: number, base: number, size: number): boolean {
+    const top = base - CROSS_TOP * size;
+    return this.segs.some(([ax, ay, bx, by]) => {
+      if (Math.min(ay!, by!) > top || Math.max(ay!, by!) < base) return false;   // (across the letters' height, top to baseline)
+      const at = (y: number) => ax! + ((bx! - ax!) * (y - ay!)) / (by! - ay!), xs = [at(top), at(base)];
+      return xs.every((x) => x0 - 0.3 <= x && x <= x1 + 0.3);
+    });
   }
 }
 
@@ -166,6 +189,18 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx): nu
       }
       if (!cut && vrules && g.dir[k] === 0 && vrules.between(end, a, ln.y[k]!, sz)) { cut = true; why = "chunks.rule"; }
       if (!cut && strokes && g.dir[k] === 0 && jump >= 0.33 * sz && strokes.between(end, a, ln.y[k]!, sz)) { cut = true; why = "chunks.stroke"; }
+      if (!cut && g.dir[k] === 0) {                   // (a glyph on another baseline at the same level, no script: a key's digit
+        let p = cur.length - 1;                       //  in its corner, N5 CS 2014 Q17's "w" and "2")
+        while (p > 0 && sp[cur[p]!]) p--;
+        const q = ids[cur[p]!]!;
+        if (ln.lv[q] === ln.lv[k] && Math.abs(ln.y[k]! - ln.y[q]!) > RAISED * Math.max(sz, g.size[q]!)) { cut = true; why = "chunks.raised"; }
+      }
+      if (!cut && ctx.crossings && g.dir[k] === 0 && jump >= CROSS_GAP * sz) {   // (across either letter's height: a box beside a
+        let p = cur.length - 1;                                                   //  bigger word ends at its baseline)
+        while (p > 0 && sp[cur[p]!]) p--;
+        const q = ids[cur[p]!]!;
+        if (ctx.crossings.between(end, a, ln.y[k]!, sz) || ctx.crossings.between(end, a, ln.y[q]!, g.size[q]!)) { cut = true; why = "chunks.crossing"; }
+      }
       if (cut) {
         if (TRACING) trace(why, [glyphSubject(pg, k)], { jump: jump / sz, widest });
         close();

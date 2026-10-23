@@ -83,12 +83,24 @@ Each character of sqa-font has a source (recorded per style in `shared/fonts/sqa
   size and place are measures, as an advance is: the shapes stay Trebuchet MS's.
 
 Every style has the same characters. A made glyph's width is Trebuchet 2010's where the papers print it, else its
-construction's. Kerning is the papers' letter gaps in Trebuchet 2010, kept for pairs whose occurrences agree; a pair
-reaches every character drawn with the same glyph (characters drawn alike share one). Vertical metrics are the
-layout's (`ASCENT`, `DESCENT`), the same for typo, hhea and win. sqa-code is the traced Courier New cut to sqa-font's
-characters, on sqa-font's vertical metrics, so code sits on text's baselines; sqa-serif is the traced Times New Roman
-made alike (`CUTS`), on Times New Roman's widths, which the papers' Times prints at (within 0.001 em; their Times is
-set unkerned, so sqa-serif has no pairs either).
+construction's. Kerning is the papers' letter gaps in Trebuchet 2010, kept for pairs whose occurrences agree
+(`KERN_AGREE`: three in four within `KERN_MIN` of their median; "‘A’" prints at −0.09 em six times in eight, −0.08
+twice); a pair printed only once is kept when kerned `KERN_ONE` (0.01 em) or more. The pairs printed once are the
+font's (pT and nT kerned as mT, Bold's LY as Regular's); the papers' other spacing shows as a pair printed otherwise
+elsewhere ("1-" 0.1 em tight once against 160 times unkerned), which the median rejects. Trebuchet
+2010 kerns no pair with a space. A pair reaches every character drawn with the same glyph (characters drawn alike
+share one). Vertical metrics are the layout's (`ASCENT`, `DESCENT`), the same for typo, hhea and win. sqa-code is the
+traced Courier New cut to sqa-font's characters, on sqa-font's vertical metrics, so code sits on text's baselines;
+sqa-serif is the traced Times New Roman made alike (`CUTS`), on Times New Roman's widths, which the papers' Times
+prints at (within 0.001 em), with the kerning of the papers' kerned Times documents (InDesign's: "We", "AY", "Te",
+" A"; `SERIF_AGREE`, four in five, two at least: a formula's MathType spacing in it agrees less). The Word schemes set
+their Times unkerned and are not read for it.
+
+Some figures' labels print on other spacing, which sqa-font does not follow: a program that set them on the font's
+older kerning table, Trebuchet MS's (Higher GC 2024 Q3's cooker hood: "TO" −0.055 em, "WA" −0.088, an L before a space
+−0.037, and none for OT, CA or AC), or kerning turned off (InDesign's "0", which the converter reads: `kern: 0`). The
+converter's spacing check flags each such pair; the site sets it as sqa-font does unless that makes the label run into
+its drawing (`courses/<course>/corrections.json`).
 
 The papers are read once each (not their supplementary sheets, `<year>_supp.pdf`: shown as printed, their drawings'
 title blocks set capitals letter by letter, which made the papers' "AV" and "AW" kerning look unsure) for their

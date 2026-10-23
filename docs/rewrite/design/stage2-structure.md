@@ -527,9 +527,9 @@ one part's row used by the next, with nothing across the border, is reviewed lik
     texts that no letter spacing or room fits.
   - **Code and Times runs carry their printed tracking** (`ls`) as house runs do: sqa-code and sqa-serif draw on
     their faces' own widths (Higher CS 2021's code was set 0.036 em tight and ran 12.8 pt past its box). The layout
-    check measures code by sqa-code's widths with that tracking (monospaced: its spacing is the tracking), Times as
-    printed (its advances and the document's kerning: Word kerns AH CS 2016-17's Times, InDesign does not, and one
-    sqa-serif cannot do both).
+    check measures code by sqa-code's widths with that tracking (monospaced: its spacing is the tracking), Times by
+    sqa-serif's widths and kerning (the kerning InDesign gives the papers' Times; Word's old schemes set it unkerned,
+    and are re-set).
   - **One level's label on a deeper part's row is that level's** (N5 CS 2016 Q19's "(iii)", printed on (iii)(A)'s row,
     which the index gives to (iii)(A): its slot showed "(A)").
   - **A scheme header's lines keep their colour** (N5 CS 2021's grey title bands, drawn as 12.8 pt lines, were black
@@ -539,3 +539,32 @@ one part's row used by the next, with nothing across the border, is reviewed lik
   - **A line ending in an arrowhead is no underline** (a leader: Higher GC 2021 Q2's "2·5", whose leader was cut to an
     underline of the number).
   - **Characters sqa-font lacks** take their lookalike ("⚫" "●", "◼" "■"; Chromium drew an emoji).
+- **2026-10-23, the converter's faults the word-by-word comparison found** (stage2-output 5.7: every word compared;
+  the spacing check, 5.3, added for what remained):
+  - **Tracking is a paragraph's** (InDesign sets it per paragraph, by hand, to keep a paragraph's breaks: mostly the
+    2017-19 papers): the median of its pairs, a line of `LINE_PAIRS` keeping its own where it differs; a justified
+    paragraph's spaces are its lines' own; Trebuchet MS runs by the mean (their widths all differ: fitted end to
+    end). Measured along a turned line too (Higher GC 2024 Q3's labels at 36° had none).
+  - **Kerning off** (`kern: 0`, InDesign's "0": drawings' titles and labels): every pair sqa-font kerns printed at
+    the advances, `UNKERNED` (0.06 em) of kerning together (N5 GC 2016 Q4's "Woodland Drive", "Wo" and "ve": two
+    pairs had to be 0.03 em each before), along turned lines too.
+  - **Small caps** (InDesign's, 0.65-0.92 of the size: "Ø30" in N5 D&M 2019 Q1) are set at their share of the size;
+    a glyph's vertical scale is `sy` (both ways: N5 CS's SecureBell box squashed when clamped at 1).
+  - **A halo is read before a fake bold:** a white copy a hair off its black letter is its halo (AH CS 2023 Q4's
+    "Size": the "ize" was read as a white bold, drawn on sqa-font Bold's widths).
+  - **Wider gaps** are set as combinations of the special spaces, and a stray space narrower than any ("d ays",
+    "A  4") is dropped; an underline runs on over a space put back between underlined letters.
+  - **A line is cut** where a drawn line crosses it between two letters (`Crossings`: from `CROSS_TOP`, 0.65 em up,
+    to the baseline, with `CROSS_GAP` 0.1 em of room: a box's side, not a glyph's edge), and at a glyph `RAISED` 0.3
+    em off the last one's baseline (N5 CS 2014 Q17's reset).
+  - **An inner upright stopping short makes a row edge** where a line printed across its column runs on past its end
+    (`across`: a glyph over it, or two either side of it a word space apart, `ACROSS` half a glyph's height) or where
+    it stops a line or more short (`ONE_LINE`, 20 pt: a figure under it); its rule is drawn in its own rows only (AH CS
+    schemes' code), and a cell keeps to its row.
+  - **Black and clipped text is drawn into its figure** (`DRAWN_TEXT`): Trebuchet's Black is a weight sqa-font has
+    not; a text a clip cuts by `CUT` (half) or more is part of its picture.
+  - **Corrections** (`core/corrections.ts`, stage2-output 5.3) for one-offs only: N5 GC 2024 Q4's misprinted "(vi)" and
+    2016 Q4's "122", whose printed spacing, set as sqa-font sets it, runs into its dimension line. The spacing
+    check's first run found 27 pairs printed apart unlike sqa-font: none needed a correction but "122"
+    (the font's own pairs printed once, a label unkerned, a halo, a figure's labels on another kerning table).
+

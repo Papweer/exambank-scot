@@ -36,6 +36,7 @@ export interface G {
   c: string; font: number; fname: string; sz: number; b: boolean; i: boolean; col: number; dir: [number, number];
   x: number; y: number; bb: Rect; sq: number; last?: number; px?: number; py?: number; ring?: number;
   raw: number; op: number; sy: number; ink: Rect | null; barcode: boolean;
+  adv?: number;                     // its advance along its direction (a turned glyph's box cannot give it near 45°)
 }
 
 const r2 = (v: number) => pyRound(v, 2);
@@ -113,10 +114,10 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
       const e = raw.kinds.ink.subarray(4 * kind, 4 * kind + 4);
       ink = transformRect([e[0]!, e[1]!, e[2]!, e[3]!], [mat[0], mat[1], mat[2], mat[3], ox, oy]) as Rect;
     }
-    let sz = fsize, y = oy, py: number | undefined;
+    let sz = fsize, y = oy, py: number | undefined, along = adv;
     let box: Rect = bb;
     if (Object.hasOwn(SUPERIOR, c) && c === given) {                   // (a superior sign named by hand: the sign as a script)
-      c = SUPERIOR[c]!; y = oy - SUPERIOR_RISE * sz; py = r2(oy); sz *= SUPERIOR_SIZE;
+      c = SUPERIOR[c]!; y = oy - SUPERIOR_RISE * sz; py = r2(oy); sz *= SUPERIOR_SIZE; along *= SUPERIOR_SIZE;
       box = [bb[0], y - 0.75 * sz, bb[0] + (bb[2] - bb[0]) * SUPERIOR_SIZE, y + 0.2 * sz];
     }
     const parts = [...c].length > 2 && c.includes("_") ? c.split("_") : [c];   // (a ligature named as Adobe names one)
@@ -127,7 +128,7 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
       const b: Rect = parts.length > 1 ? [box[0] + at, box[1], box[0] + at + share, box[3]] : box;
       out.push({ c: l, font: gl.font[g]!, fname: font.name, sz: r2(sz), b: font.bold, i: font.italic, col: settleBlack(ops.colour[op]!),
         dir: [r2(dx), r2(dy)], x: r2(ox + at), y: r2(y), bb: b.map(r2) as Rect, sq: ops.seq[op]!, ...(py !== undefined ? { py } : {}),
-        raw: g, op, sy: Math.hypot(mat[2], mat[3]) / fsize, ink, barcode: font.family === "barcode" });
+        raw: g, op, sy: Math.hypot(mat[2], mat[3]) / fsize, ink, barcode: font.family === "barcode", adv: (along * ws[k]!) / total });
       at += share;
     });
   }
@@ -271,7 +272,7 @@ function shafts(glyphs: G[]): G[] {
 const NEIGHBOURS = [[0, 0], [-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 0], [0, 1], [1, -1], [1, 0], [1, 1]] as const;
 const cellOf = (ky: number, kx: number) => (ky + 1e6) * 4e6 + (kx + 1e6);
 
-/** a glyph printed twice a hair apart is one bold glyph; printed again on its origin at another size, one glyph */
+/** a glyph printed twice a hair apart is one bold glyph (its halos gone: halos); printed again on its origin at another size, one glyph */
 function undouble(glyphs: G[]): G[] {
   const seen = new Map<string, Map<number, G>>(), out: G[] = [];   // (by character, then by cell)
   for (const g of glyphs) {
@@ -363,20 +364,26 @@ function drawnCircled(glyphs: G[], ds: Drawings): G[] {
 }
 
 export const READINGS = { printedCircled, ligatures, loneExtenders, minus, harpoons, settleCase, unflip, shafts, undouble, halos, inked, drawnCircled };
+/** the readings of a page's characters, in order (halos before fake bolds: a white copy a hair off its letter is its
+ *  halo, AH CS 2023 Q4's "Size", not a white bold) */
+export const CHAIN: readonly ((gs: G[]) => G[])[] = [printedCircled, ligatures, loneExtenders, minus, harpoons, settleCase, unflip, shafts, halos, undouble];
 
-/** lines.py's along and axes: (start, end) along the glyph's line, and its baseline across */
+/** lines.py's along and axes: (start, end) along the glyph's line, and its baseline across; a turned glyph's end by its
+ *  advance (its box, turned, holds its height too: near 45° the two cannot be told apart, and lines.py's guess added an
+ *  em, Higher GC's dimensions at 45° an em too long each) */
 function alongAcross(g: G): [number, number, number] {
   const [c, s] = g.dir, b = g.bb;
   const across = -s * g.x + c * g.y;
   if (s === 0 && c === 1) return [g.x, g.x + (b[2] - b[0]), across];
   const a = c * g.x + s * g.y, ac = Math.abs(c), as = Math.abs(s), bw = b[2] - b[0], bh = b[3] - b[1];
-  const adv = as < 0.01 ? bw : ac < 0.01 ? bh : Math.abs(ac * ac - as * as) > 0.2 ? Math.max((bw * ac - bh * as) / (ac * ac - as * as), 0) : ac * bw + as * bh;
+  const adv = as < 0.01 ? bw : ac < 0.01 ? bh : g.adv !== undefined ? g.adv
+    : Math.abs(ac * ac - as * as) > 0.2 ? Math.max((bw * ac - bh * as) / (ac * ac - as * as), 0) : ac * bw + as * bh;   // (from the box: exact but near 45°)
   return [a, a + adv, across];
 }
 
 export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings: Drawings): Glyphs {
   let gs = characters(doc, p, names);
-  gs = halos(undouble(shafts(unflip(settleCase(harpoons(minus(loneExtenders(ligatures(printedCircled(gs))))))))));
+  gs = CHAIN.reduce((a, read) => read(a), gs);
   gs = drawnCircled(inked(gs), drawings);
   const n = gs.length, dirIndex = new Map<string, number>();
   for (let k = 0; k < doc.dirs.length; k += 2) dirIndex.set(`${doc.dirs[k]},${doc.dirs[k + 1]}`, k / 2);

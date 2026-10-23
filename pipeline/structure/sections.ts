@@ -19,10 +19,10 @@ import { isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
-import { chunks, LABEL, Rules, spaceGaps, TAB } from "../text/chunks.ts";
+import { chunks, LABEL, Rules, spaceGaps, TAB, type Crossings } from "../text/chunks.ts";
 import { regionText } from "../text/rows.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
-import { runs, type Run, type RunCtx } from "./runs.ts";
+import { runs, track, type Run, type RunCtx } from "./runs.ts";
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
@@ -46,7 +46,7 @@ export interface Section {
 export interface TextCtx {
   run: RunCtx;
   widest: number; space: number;    // the document's widest word space, its body's (em)
-  vrules: readonly Box[]; strokes: readonly Box[];
+  vrules: readonly Box[]; strokes: readonly Box[]; crossings?: Crossings;
   options: string; mcq: boolean;    // the course's option letters; a multiple-choice piece
   fonts: readonly FontInfo[];
   style: Style;
@@ -70,7 +70,7 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
     return cell ? cell[2] - Math.max(x0 - cell[0], 1) : ctx.right;
   };
   lines.forEach((l, k) => {
-    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, strokes: ctx.strokes, starts, options: ctx.options, fonts: ctx.fonts });
+    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, strokes: ctx.strokes, starts, options: ctx.options, fonts: ctx.fonts, crossings: ctx.crossings });
     const base = ln.baseline[ln.line[l.find((q) => !sp(q))!]!]!;
     cs.forEach((c, ci) => {
       const printed = c.filter((q) => !sp(q));
@@ -205,17 +205,20 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       //  no justified paragraph, N5 2023 Q11; level lines short of the edge are, set beside a figure, Higher 2017 Q12,
       //  or in a box, AH 2016 Q2's test case)
       const end = Math.max(...fitted), atEdge = right === null || fitted.length > 1 || end >= right - NEAR_EDGE * style.size
-        || sec.lines.filter((l) => Math.abs(l.x1 - end) <= EDGE_TOL).length > 1;
+        || sec.lines.filter((l) => Math.abs(l.x1 - end) <= EDGE_TOL).length > 1
+        || (fitted.length === lns.length - 1 && lns.slice(0, -1).every((l) => spacing(pg, l, ctx) > 0 && spaceGaps(pg, l.glyphs, ctx.fonts).length >= 3));   // (its lines'
+                                      // spaces all stretched: justified in a box, AH CS 2016 Q2's playlist, Higher CS 2017 Q12)
       if (fitted.length && atEdge && end - Math.min(...fitted) <= EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
         p.align = last > 0 ? "ja" : "j";
         if (TRACING) trace("sections.justified", [glyphSubject(pg, lns[0]!.glyphs.find((k) => !isSpace(pg.glyphs.c[k]!)) ?? lns[0]!.glyphs[0]!)], { last });
         out.w = r2(end - x0);                           // (widths along the lines: a turned text's x is its page corner)
         p.runs = p.runs.map((r) => (r.br ? { lb: 1 } : r));
-      } else if (out.paras.length === 1 && n === 1 && spaceGaps(pg, lns[0]!.glyphs, ctx.fonts).length >= 3 && spacing(pg, lns[0]!, ctx) > 0) {
-        p.align = "ja";                               // (a line alone, its spaces all stretched: a justified paragraph's first)
-        out.w = r2(pe[0]! - x0);
+      } else if (n === 1 && (out.paras.length === 1 || Math.abs(pe[0]! - x0 - out.w) <= EDGE_TOL) && spaceGaps(pg, lns[0]!.glyphs, ctx.fonts).length >= 3 && spacing(pg, lns[0]!, ctx) > 0) {
+        p.align = "ja";                               // (a line alone, its spaces all stretched: a justified paragraph's first;
+        if (out.paras.length === 1) out.w = r2(pe[0]! - x0);   //  in a text of others, where it ends at its edge: N5 CS 2019 Q19)
       }
     }
+    for (const p of out.paras) track(layout.linesOf(p as never) as Run[][], !!p.align);   // (a paragraph's tracking: set for it, by hand)
     return out;
   });
 }

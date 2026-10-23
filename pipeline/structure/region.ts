@@ -25,7 +25,8 @@ import type { PageModel } from "../pdf/page.ts";
 import { NOBODY, PENDING } from "./claims.ts";
 import { mergePieces, sharedGroups } from "./shared.ts";
 import { runs, type AnswerRun } from "./answers.ts";
-import { underlines } from "./decorations.ts";
+import { segments, underlines } from "./decorations.ts";
+import { Crossings } from "../text/chunks.ts";
 import { Furn } from "../measures/furniture.ts";
 import { buildSections, lineRecords, workingApart, type Section, type Style, type TextCtx } from "./sections.ts";
 import { figures, PAD, type FigItem, type FigText } from "./figures.ts";
@@ -142,7 +143,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
   const cells = out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((cl) => [o.grid.xs[cl.c]!, o.grid.ys[cl.r]!, o.grid.xs[cl.c + cl.cs]!, o.grid.ys[cl.r + cl.rs]!] as Box) : []));
   const rules = [...(s.underlines.get(r.page)?.keys() ?? [])].filter((d) => regionDrawings.includes(d)).map(boxOf);
   const ctx: TextCtx = { ...text, run: { ...text.run, rules }, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: regionDrawings.map(boxOf),
-    vrules: regionDrawings.filter((d) => ds.kind[d] === DrawKind.V).map(boxOf), strokes: strokes(pg, regionDrawings) };
+    vrules: regionDrawings.filter((d) => ds.kind[d] === DrawKind.V).map(boxOf), strokes: strokes(pg, regionDrawings), crossings: crossings(pg, regionDrawings, rules) };
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
   for (const sec of s.side === "paper" ? workingApart(built, ctx.style) : built) {
     const id = s.next++, glyphs = sec.lines.flatMap((l) => l.glyphs);
@@ -245,6 +246,15 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
 export const CELL_PAST = 2;         // pt a text may reach past its cell's side and still be the cell's
 export const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
 export const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
+
+/** the region's drawn lines that cut a line of text where they cross it (chunks): every drawing's segments but a glyph's
+ *  outline (a formula's root, a drawn sign) and an underline */
+function crossings(pg: PageModel, drawings: readonly number[], rules: readonly Box[]): Crossings {
+  const read = new Set<number>(), ds = pg.drawings;
+  for (let k = 0; k < pg.glyphs.n; k++) if (pg.glyphs.outline[k]! >= 0) read.add(pg.glyphs.outline[k]!);
+  const under = new Set(rules.map((r) => r.join(",")));
+  return new Crossings(drawings.filter((d) => !read.has(d) && !under.has([ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!].join(","))).flatMap((d) => segments(pg, d)));
+}
 
 /** the slanted strokes that cut a line of text (chunks): a structural formula's bonds, as their boxes; not a root
  *  sign drawn in text (its stroke rises to its bar, the short stroke falling to its foot) (sections.py's _strokes) */

@@ -3,7 +3,7 @@
 //   sample(plane, x, y, u, v, W, H) -> Plane: W × H pixels along the axes u and v from (x, y), nearest (turned, scaled)
 //   mask(plane, ink) -> Mask: a bit per pixel darker than ink, rows of 32-bit words (bit x & 31 of word x >> 5)
 //   dilate(mask, rx, ry) -> Mask: grown rx pixels across and ry down, separably, by word shifts
-//   shift(mask, dx, dy), count(mask), or(a, b), and(a, b), andNot(a, b), at(mask, x, y)
+//   erode(mask, r): shrunk r pixels every way; shift(mask, dx, dy), count(mask), or(a, b), and(a, b), andNot(a, b), at(mask, x, y)
 //   place(a, b, { dx, dy, tol }) -> the offset of b (within ±dx, ±dy, nearest first) leaving the least ink unexplained:
 //     a's ink not within tol of b's, and b's (moved) not within tol of a's. It stops at the first offset that explains
 //     everything, else keeps the best (the earliest of equals). unexplained is both sides' in a's pixels (onlyA, onlyB
@@ -98,6 +98,16 @@ export function dilate(m: Mask, rx: number, ry = rx): Mask {
     }
   }
   return out;
+}
+
+/** shrunk r pixels every way (what of the ink is r pixels or more inside it: no fringe a pixel or two wide) */
+export function erode(m: Mask, r: number): Mask {
+  const inv: Mask = { ...m, bits: m.bits.map((v) => ~v >>> 0) };
+  trim(inv);
+  const grown = dilate(inv, r);
+  const out: Mask = { ...m, bits: grown.bits.map((v) => ~v >>> 0) };
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (x < r || y < r || x >= m.w - r || y >= m.h - r) out.bits[y * m.stride + (x >>> 5)]! &= ~(1 << (x & 31));
+  return trim(out);
 }
 
 export function shift(m: Mask, dx: number, dy: number): Mask {

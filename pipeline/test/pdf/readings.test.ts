@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { READINGS as R, type G } from "../../pdf/read.ts";
+import { CHAIN, READINGS as R, type G } from "../../pdf/read.ts";
 import { DrawKind, Item, type Drawings } from "../../pdf/paths.ts";
 
 let next = 0;
@@ -78,6 +78,11 @@ test("twins: the same glyph a hair over is one bold glyph; again at another size
 test("a white letter under the same letter in another colour is a halo", () => {
   const out = R.halos([g("S", 100, 100, { col: 0xFFFFFF }), g("s", 101, 100.5, { col: 0x336699 }), g("T", 120, 100, { col: 0xFFFFFF })]);
   assert.deepEqual(out.map((e) => e.c), ["s", "T"]);
+});
+
+test("a white copy a hair off its letter is its halo, read before a fake bold (AH CS 2023 Q4's \"Size\")", () => {
+  const out = CHAIN.reduce((a, read) => read(a), [g("z", 100, 100, { col: 0xFFFFFF }), g("z", 100.3, 100.2)]);
+  assert.deepEqual(out.map((e) => [e.c, e.col, e.b]), [["z", 0, false]]);
 });
 
 test("a digit centred in a drawn ring is a circled number, the ring its own", () => {

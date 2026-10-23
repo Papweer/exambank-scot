@@ -39,7 +39,8 @@ in every browser; embedding is unrestricted.
 sqa-code is Courier New's design (the papers' code face), traced, cut to the characters sqa-font has, on sqa-font's
 vertical metrics, so that a line of code sits on the same baselines as text; sqa-serif is Times New Roman's (the face
 Computing Science's 2014-2017 papers print their code in, and the mock pages and flowcharts on house papers) made
-alike, unkerned as the papers' Times is.
+alike, kerned as the papers kern their Times (Times New Roman's own pairs: "AY", "We", "11", measured from their letter
+positions as sqa-font's are; harvest_serif).
 
   .venv/bin/python tools/sqa_font.py          -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf,
                                                  sqa-code-*.ttf and sqa-serif-*.ttf (and .woff2, for the site),
@@ -95,6 +96,9 @@ OUT_DIR = os.path.join(SITE_DIR, "fonts")
 SOURCES_FILE = os.path.join(SHARED_DIR, "fonts", "sqa-font-sources.json")
 CACHE = os.path.join(ROOT, "cache", "fonts")
 HARVEST_VERSION = 3     # (a harvest kept on disk is read again when this changes; 3: the letters' widths, no fonts)
+SERIF_HARVEST_VERSION = 3   # (the same for the papers' Times: its pairs' gaps; 3: kerned documents' only, a space's pairs too)
+STRONG_PAIRS = {(ord(a), ord(b)) for a, b in ("AY", "AV", "AT", "Ta", "Te", "To", "Tr", "VA", "Va", "Ve", "We", "Wa", "Yo", "Ye", "LY")}   # (Times New
+                                                                      #  Roman kerns them by 0.05 em or more: a document's Times kerned or not)
 SYMBOL_FILE = "symbol.ttf"
 UPEM = trace_font.UPEM
 ASCENT, DESCENT = 1923, -455   # (the layout's, as the papers' Trebuchet sets them)
@@ -124,8 +128,12 @@ REGISTERED = {"left": 0.018, "bottom": 0.320, "top": 0.736, "adv": 0.451}
                                                                       # (the Royal Society of Chemistry's font): its
                                                                       # width, its ink's top, its shafts' centres
 KERN_MIN = 5            # thousandths of an em: smaller offsets are rounding, not kerning
-KERN_AGREE = 0.8        # share of a pair's occurrences within KERN_MIN of its median
-KERN_SEEN = 2           # occurrences needed before a pair's value is trusted
+KERN_AGREE = 0.75       # share of a pair's occurrences within KERN_MIN of its median (A’: 6 of 8 at −0.09 em, 2 at −0.08)
+KERN_ONE = 10           # thousandths of an em: a pair printed once is the font's kerning when kerned this much (the
+                        # papers' hand kerning is of pairs printed unkerned elsewhere, 1- and 12, which the median
+                        # rejects; the pairs printed once are the font's: pT and nT as mT, Bold's LY as Regular's)
+SERIF_SEEN = 2          # (the papers' Times: a formula's MathType spacing in it agrees less, and is no kerning: two
+SERIF_AGREE = 0.8       # occurrences at least, more of them agreeing)
 STAMP = 3_850_000_000   # fixed created/modified time (font epoch seconds, 2026), so a re-run writes identical bytes
 logging.getLogger("fontTools").setLevel(logging.ERROR)    # the PDFs' subsets carry odd timestamps and post tables
 
@@ -209,6 +217,52 @@ def _harvest(pdf):
         printed.pop("symbol_keys", None)
     out.update(widths={k: {u: Counter(c) for u, c in v.items()} for k, v in widths.items()}, gaps={k: dict(v) for k, v in gaps.items()},
                spaces=dict(spaces), printed={k: Counter(v) for k, v in printed.items()})
+    return out
+
+
+def times(name):
+    """the style of a Times font name (Times New Roman, TimesNewRomanPSMT, Times-Bold), else None"""
+    face = fonts.face_of(name).lower()
+    if "times" not in face:
+        return None
+    bold, italic = "bold" in face, "italic" in face or "oblique" in face
+    return "BoldItalic" if bold and italic else "Bold" if bold else "Italic" if italic else "Regular"
+
+
+def harvest_serif(pdf):
+    """the gaps between consecutive letters of a PDF's Times text, {style: {(code, code): [thousandths of an em]}}, as
+    harvest() reads Trebuchet 2010's (its own cache key: a change here reads only this again); only a paper set in
+    Trebuchet, whose Times sqa-serif draws, and whose Times is kerned (STRONG_PAIRS: InDesign kerns it; Word's old
+    schemes do not, and are re-set)"""
+    st = os.stat(pdf)
+    key = hashlib.sha1(f"serif{SERIF_HARVEST_VERSION}:{os.path.abspath(pdf)}:{st.st_size}:{int(st.st_mtime)}".encode()).hexdigest()
+    path = os.path.join(CACHE, key + ".pickle")
+    if os.path.exists(path):
+        with open(path, "rb") as fh:
+            return pickle.load(fh)
+    doc, gaps = pymupdf.open(pdf), defaultdict(lambda: defaultdict(list))
+    names = [f[3] for page in doc for f in page.get_fonts()]
+    if any(times(n) for n in names) and any(trebuchet(n) for n in names):
+        for page in doc:
+            for sp in page.get_texttrace():
+                style = times(sp["font"])
+                if not style or sp.get("type") == 3 or sp.get("opacity", 1) == 0 or abs(sp["dir"][1]) >= 1e-3 or sp["dir"][0] <= 0:
+                    continue
+                size = sp["size"]
+                for (u1, _, o1, b1), (u2, _, o2, _) in zip(sp["chars"], sp["chars"][1:]):
+                    if u1 < 32 or u2 <= 32 or chr(u2).isspace() or (chr(u1).isspace() and u1 != 32) or abs(o1[1] - o2[1]) > 0.01:
+                        continue                         # (a space and the letter after it: Times kerns " A")
+                    gap = (o2[0] - b1[2]) / size * 1000
+                    if -200 < gap < 60:
+                        gaps[style][(u1, u2)].append(gap)
+    strong = [g for st in gaps.values() for p, v in st.items() if p in STRONG_PAIRS for g in v]
+    if strong and statistics.median(strong) > -20:         # (a document whose Times is unkerned: Word's, the old schemes')
+        gaps = {}
+    out = {k: dict(v) for k, v in gaps.items()}
+    os.makedirs(CACHE, exist_ok=True)
+    with open(path + ".tmp", "wb") as fh:
+        pickle.dump(out, fh)
+    os.replace(path + ".tmp", path)
     return out
 
 
@@ -624,14 +678,15 @@ def _circle(pen, cx, cy, r, clockwise):
 
 # ---- kerning, metrics ------------------------------------------------------------------------------------------------
 
-def kerning(gaps, upem):
-    """{(code, code): font units} for the pairs whose occurrences agree"""
+def kerning(gaps, upem, agree=KERN_AGREE, seen=1):
+    """{(code, code): font units} for the pairs whose occurrences agree (seen of them at least; one only when kerned
+    KERN_ONE or more)"""
     out = {}
     for pair, v in gaps.items():
-        if len(v) < KERN_SEEN:
+        if len(v) < seen:
             continue
         med = statistics.median(v)
-        if abs(med) > KERN_MIN and sum(abs(x - med) <= KERN_MIN for x in v) / len(v) >= KERN_AGREE:
+        if abs(med) > (KERN_ONE if len(v) == 1 else KERN_MIN) and sum(abs(x - med) <= KERN_MIN for x in v) / len(v) >= agree:
             out[pair] = round(med * upem / 1000)
     return out
 
@@ -667,6 +722,11 @@ def metrics(font, pairs):
 def build(out_dir, pdfs=None):
     """the four styles, their metrics and their sources' record written into out_dir -> {style: stats}"""
     widths, gaps, spaces, printed = gather(sources() if pdfs is None else pdfs)
+    serif_gaps = defaultdict(lambda: defaultdict(list))         # (the papers' Times, for sqa-serif's kerning)
+    for pdf in (sources() if pdfs is None else pdfs):
+        for style, pairs in harvest_serif(pdf).items():
+            for p, v in pairs.items():
+                serif_gaps[style][p].extend(v)
     by_key = symbol_keys()                                    # (the Symbol glyphs printed without a name: by shape)
     for k, n in printed.pop("symbol_keys", Counter()).items():
         if k in by_key:
@@ -709,10 +769,10 @@ def build(out_dir, pdfs=None):
                       "kern_pairs": len(pairs)}
     regular = TTFont(os.path.join(out_dir, f"{FAMILY}-Regular.ttf"))
     for prefix, family, traced_family in CUTS:
-        for style, (font, n) in build_cut(out_dir, {ord(c) for c in everywhere} - set(CIRCLED), regular, traced_family,
-                                          family).items():
-            all_metrics[prefix + style] = metrics(font, {})
-            out[prefix + style] = {"chars": n}
+        for style, (font, n, pairs) in build_cut(out_dir, {ord(c) for c in everywhere} - set(CIRCLED), regular, traced_family,
+                                                 family, serif_gaps if family == SERIF_FAMILY else None).items():
+            all_metrics[prefix + style] = metrics(font, pairs)
+            out[prefix + style] = {"chars": n, "kern_pairs": len(pairs)}
     with open(os.path.join(out_dir, METRICS_FILE), "w") as fh:
         json.dump(all_metrics, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     with open(os.path.join(out_dir, "sources.json"), "w") as fh:
@@ -722,11 +782,12 @@ def build(out_dir, pdfs=None):
     return out
 
 
-def build_cut(out_dir, chars, text, traced_family, family):
+def build_cut(out_dir, chars, text, traced_family, family, gaps=None):
     """a family cut from a trace: sqa-code (a program's listing) from the traced Courier New, the face the papers print
     code in (every character 0.6 em), or sqa-serif from the traced Times New Roman, the face Computing Science's
-    2014-2017 papers print it in; cut to the characters sqa-font has, with sqa-font's vertical metrics (text: its
-    Regular), so that its lines sit on the same baselines as text -> {style: (font, characters)}"""
+    2014-2017 papers print it in, kerned by the papers' Times (gaps: harvest_serif's); cut to the characters sqa-font
+    has, with sqa-font's vertical metrics (text: its Regular), so that its lines sit on the same baselines as text ->
+    {style: (font, characters, kerned pairs)}"""
     out = {}
     for style in STYLES:
         font = TTFont(trace_font.traced_file(traced_family, style))
@@ -743,12 +804,14 @@ def build_cut(out_dir, chars, text, traced_family, family):
         hhea.ascent, hhea.descent, hhea.lineGap = (round(v * k) for v in (text["hhea"].ascent, text["hhea"].descent,
                                                                            text["hhea"].lineGap))
         _name(font, style, {"italic_angle": italic}, family)
+        have = set(font.getBestCmap())
+        pairs = add_kerning(font, {p: v for p, v in kerning(gaps.get(style, {}), font["head"].unitsPerEm, SERIF_AGREE, SERIF_SEEN).items() if p[0] in have and p[1] in have}) if gaps else {}
         font["head"].created = font["head"].modified = STAMP
         font.recalcTimestamp = False
         dest = os.path.join(out_dir, f"{family}-{style}.ttf")
         font.save(dest)
         _woff2(dest)
-        out[style] = (TTFont(dest), len(font.getBestCmap()))
+        out[style] = (font, len(font.getBestCmap()), pairs)   # (the font as made: read back, its glyphs are renamed)
     return out
 
 
@@ -817,7 +880,7 @@ def main():
         for style, st in stats.items():
             cut = next(((p, f, t) for p, f, t in CUTS if style.startswith(p)), None)
             if cut:
-                print(f"{cut[1]}-{style[len(cut[0]):]}: {st['chars']} characters ({cut[2]}, traced)")
+                print(f"{cut[1]}-{style[len(cut[0]):]}: {st['chars']} characters ({cut[2]}, traced), {st['kern_pairs']} kerned pairs")
                 continue
             print(f"{FAMILY}-{style}: {st['chars']} characters ({st['2010']} on Trebuchet 2010's widths, {st['ms']} on "
                   f"Trebuchet MS's, {st['symbol']} from Symbol, " + ", ".join(f"{st[f]} from {f}" for f in EXTRAS)

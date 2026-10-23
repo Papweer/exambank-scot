@@ -1,16 +1,17 @@
 // The layout check (stage2-output 5.3; checks.py's layout): every text line as the model places it, in the printed
 // face, against where it printed: its start and baseline within POS_TOL, its width within WIDTH_TOL.
 //   layoutCheck(ctx) -> { failures, counts: lines, unkerned, condensed, bad }
-// The measure: a house glyph (or a Symbol one) by sqa-font's advances and kerning, which are the house face's, and
-// a code glyph by sqa-code's (monospaced: its printed spacing is the run's tracking); any other by its printed
-// advance and the document's own kerning (the text profile's: Times as Word kerns it); a space put back by the
-// document's word space. On a house document a line is measured whole (InDesign can set a line unkerned: measured so
-// when that fits); on a document to be re-set, word by word with the line's tracking, as its spacing varies (old
-// justification, Word's equation spacing), a word set at another program's widths (its letters overlapping) aside as
-// condensed. A turned line is measured as its own line; circled numbers are not width-checked (sqa-font's are wider
+// The measure: a glyph as the site draws it (drawnAs: sqa-font's, sqa-code's or sqa-serif's advances and kerning, a
+// code face's printed spacing its run's tracking), any other by its printed advance and the document's own kerning;
+// a space put back by the document's word space; a word a correction fits (core/corrections.ts) at its printed width,
+// as the site sets it. On a house document a line is measured whole (InDesign can set a
+// line unkerned: measured so when that fits); on a document to be re-set, word by word with the line's tracking, as
+// its spacing varies (old justification, Word's equation spacing), a word set at another program's widths (its
+// letters overlapping) aside as condensed. A turned line is measured as its own line; circled numbers are not width-checked (sqa-font's are wider
 // by design). The texts: every side's, and the scheme header's titles.
 
 import { isSpace } from "../core/chars.ts";
+import { fitGlyphs } from "../core/corrections.ts";
 import { median } from "../core/stats.ts";
 import { face, layout } from "../core/site.ts";
 import { familyOf } from "../pdf/faces.ts";
@@ -28,14 +29,16 @@ export const DRIFT = 0.002;         // share of a line's width more for the word
 export const OVERLAP = 0.03;        // em: letters overlapping more than this were set at another program's widths
 const CIRCLED = /[①-⑳]/;
 
-export interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number }
+export interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number; fit: Set<number> }
 const ch = (d: Doc, k: number) => d.pg.lines().c.get(k) ?? d.pg.glyphs.c[k]!;
-/** a glyph measured by the site's own widths: the house face and Symbol (sqa-font's are theirs) and a code face
- *  (monospaced: sqa-code's widths, its printed spacing the run's tracking); Times is measured as printed, its
- *  advances and the document's kerning (Word kerns it, InDesign does not; sqa-serif cannot do both) */
+/** a glyph measured by the widths the site draws it on: sqa-font's for any glyph of a run in it (the house face's,
+ *  Symbol's, and Trebuchet MS's too: the site draws it on Trebuchet 2010's widths, so it is measured so), sqa-code's
+ *  for a code face's (monospaced: its printed spacing the run's tracking), sqa-serif's for Times (its widths and the
+ *  kerning the papers give it) */
 const drawnAs = (d: Doc, k: number, run: Run) => {
+  if (!run.font) return true;
   const f = familyOf(d.names[d.pg.glyphs.font[k]!]!);
-  return run.font === "code" ? f === "code" : run.font === "serif" ? false : f === "house" || f === "symbol";
+  return run.font === "code" ? f === "code" : f === "serif" || f === "text-serif";
 };
 
 /** a run's width in the printed face (kerned: sqa-font's pairs between house glyphs): its characters with their
@@ -44,22 +47,26 @@ export function printedWidth(d: Doc, run: Run, size: number, kerned: boolean): n
   const chars = run.s === undefined ? [] : [...run.s], gs = run._g;
   if (!gs || gs.length !== chars.length) return layout.runWidth(run as never, { size } as never);   // (a ligature: as the model sets it)
   const g = d.pg.glyphs, f = face(run as never);
-  let w = 0, seg = "", segSize = 0, prev = -1;
-  const flush = () => {
-    if (seg) w += kerned ? layout.textWidth(seg, f, segSize) : [...seg].reduce((a, c) => a + layout.textWidth(c, f, segSize), 0);
+  let w = 0, seg = "", segSize = 0, prev = -1, fitted = 0;
+  const flush = () => {                              // (a run printed unkerned, kern 0, measured so)
+    if (seg) w += kerned && run.kern !== 0 ? layout.textWidth(seg, f, segSize) : [...seg].reduce((a, c) => a + layout.textWidth(c, f, segSize), 0);
     seg = "";
   };
   chars.forEach((c, i) => {
     const k = gs[i]!;
     if (k < 0) { flush(); w += (c === " " ? d.space : layout.textWidth(c, f, 1)) * size; prev = -1; return; }   // (put back: a word space, or a fixed one)
-    if (drawnAs(d, k, run)) { if (seg && Math.abs(g.size[k]! - segSize) > 0.01) flush(); seg += c; segSize = g.size[k]!; prev = -1; return; }
+    if (d.fit.has(k)) {                              // (fitted: to the next fitted letter, the last to its end)
+      flush(); const nx = gs[i + 1]; w += (nx !== undefined && nx >= 0 && d.fit.has(nx) ? g.a0[nx]! : g.a1[k]!) - g.a0[k]!; fitted++; prev = -1; return;
+    }
+    const at = run.size !== undefined && Math.abs(run.size - g.size[k]!) > 0.3 ? size : g.size[k]!;   // (set at another size than its glyph's: a small cap)
+    if (drawnAs(d, k, run)) { if (seg && Math.abs(at - segSize) > 0.01) flush(); seg += c; segSize = at; prev = -1; return; }
     flush();
     if (prev >= 0 && g.font[prev] === g.font[k] && !isSpace(c)) w += (d.kern[d.names[g.font[k]!]!]?.[chars[i - 1]! + c] ?? 0) * g.size[k]!;
     w += g.a1[k]! - g.a0[k]!;
     prev = isSpace(c) ? -1 : k;
   });
   flush();
-  return w + (run.font === "serif" ? 0 : (run.ls ?? 0) * size * chars.length);   // (Times: its spacing is in its printed advances)
+  return w + (run.ls ?? 0) * size * (chars.length - fitted);
 }
 
 /** the line's tracking (em per letter pair): the median gap between letters of a word beyond their kerning */
@@ -108,7 +115,7 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
     const texts = [...s.objects.filter((o) => o.kind === "text").map((o) => ({ sec: o.section, piece: s.pieces[o.piece]?.key })),
       ...(side === "ms" ? headSections(ctx, s, style).map((sec) => ({ sec, piece: "head" })) : [])];   // (the header's titles)
     for (const { sec, piece } of texts) {
-      const d: Doc = { pg: ctx.page(s.doc, sec.page), names, kern: m.text.kern, space: m.text.space };
+      const pg = ctx.page(s.doc, sec.page), d: Doc = { pg, names, kern: m.text.kern, space: m.text.space, fit: fitGlyphs(ctx.course, ctx.id, s.doc, sec.page, pg) };
       const measure = (kerned: boolean) => (run: Run, st: unknown) => (run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run as never, st as never), kerned) : layout.runWidth(run as never, st as never));
       const placed = layout.place(sec as never, style as never, measure(true) as never);
       let plain: ReturnType<typeof layout.place> | null = null;

@@ -33,7 +33,7 @@ export function checker(chromium: string): string {
 
 type Json = Record<string, unknown>;
 
-export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint8Array[], stamps: { digest: string | null; checker: string }, hooks: Pick<FrameInput, "onWord" | "onCollision" | "onLines"> = {}): CompareReport {
+export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint8Array[], stamps: { digest: string | null; checker: string }, hooks: Pick<FrameInput, "onWord" | "onCollision" | "onLines" | "onPicture"> = {}): CompareReport {
   const dir = path.join(ctx.course.path.export, "q");
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.json`), "utf8")) as Json & { pieces: Record<string, ExportFrame>; ms?: Record<string, ExportFrame>; ms_head?: ExportFrame; style: { size: number }; ms_style?: { size: number } };
   const work = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.work.json`), "utf8")) as { objects: Record<string, WorkObject>; planes: Record<string, RegionPlanes[]>; face: Record<string, { house: boolean; size: number }> };

@@ -32,7 +32,7 @@ type Compared = { frames: Record<string, { words?: Check; pictures?: Check; coll
 export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string }
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
-const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font"] as const;   // (letter spacing is invisible by design)
+const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font", "sy", "kern"] as const;   // (letter spacing is invisible by design)
 
 /** the frames a side shows, by key: the paper's pieces; the scheme's frames and its header */
 export const framesOf = (q: Question, side: "paper" | "ms"): Record<string, Frame> =>
@@ -125,7 +125,7 @@ class Places {
 }
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
-const CHECKS = ["coverage", "layout", "structure", "reset"] as const;
+const CHECKS = ["coverage", "layout", "spacing", "structure", "reset"] as const;
 
 export function reviewEntry(q: Question, work: { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> },
   reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
@@ -146,7 +146,8 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
         why.push(`layout: ${plural(lines.length, "line")} off`);
         for (const l of lines) marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `layout check: ${l.message}`));
       }
-      for (const f of [...mine(reports.get("structure")), ...mine(reports.get("reset"))]) {
+      for (const l of mine(reports.get("spacing"))) { why.push(l.message); marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `spacing: ${l.message}`)); }
+      for (const f of [...mine(reports.get("export")), ...mine(reports.get("structure")), ...mine(reports.get("reset"))]) {
         why.push(f.message);
         const box = (f as { box?: number[] }).box;
         marks.push(...(box ? at.box(f.piece, box, f.message) : (f.ids ?? []).flatMap((id) => at.object(f.piece, id, f.message))));

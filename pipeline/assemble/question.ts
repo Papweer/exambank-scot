@@ -27,17 +27,38 @@ import { objectsOf, type Ink } from "../reset/rooms.ts";
 import { placed, printedLetters, type GlyphAt } from "../reset/overlaps.ts";
 import { frameSelections } from "../compare/original.ts";
 import type { RegionPlanes } from "../render/layers.ts";
-import { metrics } from "../core/site.ts";
+import { face, layout, metrics } from "../core/site.ts";
+import type { Run } from "../structure/runs.ts";
+import type { PageModel } from "../pdf/page.ts";
 import type { FontInfo } from "../pdf/page.ts";
+import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts";
 
 type Json = Record<string, unknown>;
+/** a word a correction fits set at its printed width: its letters a run of their own (split from the run they are in)
+ *  with the letter spacing that makes its letters span what they span in print (corrections.ts's fit) -> done? */
+function fitWord(o: { paras: { runs: Run[] }[] }, pins: readonly number[], pg: PageModel): boolean {
+  for (const p of o.paras) for (let i = 0; i < p.runs.length; i++) {
+    const r = p.runs[i]!, gs = r._g;
+    if (r.s === undefined || !gs) continue;
+    const from = gs.indexOf(pins[0]!), to = gs.indexOf(pins[pins.length - 1]!);
+    if (from < 0 || to < from) continue;
+    const chars = [...r.s], word = chars.slice(from, to + 1).join(""), size = pg.glyphs.size[pins[0]!]!;
+    const printed = pg.glyphs.a1[pins[pins.length - 1]!]! - pg.glyphs.a0[pins[0]!]!, model = layout.textWidth(word, face(r as never), size);
+    const ls = Math.round(((printed - model) / (size * [...word].length)) * 1000) / 1000;   // (after each letter, as the site sets it: what follows where it printed)
+    const part = (a: number, b: number, extra: Partial<Run> = {}): Run[] => (a < b ? [{ ...r, s: chars.slice(a, b).join(""), _g: gs.slice(a, b), ...extra }] : []);
+    p.runs.splice(i, 1, ...part(0, from), ...part(from, to + 1, { ls }), ...part(to + 1, chars.length));
+    return true;
+  }
+  return false;
+}
 /** a printed letter's face for the comparison (lh): "1" the house face, "b" its Black, "m" Trebuchet MS (sqa-font's
- *  design), "t" Times (sqa-serif's), "c" Courier (sqa-code's), "y" Symbol, "d" a dingbat face, "0" another face */
+ *  design), "t" Times New Roman (sqa-serif's), "c" Courier New (sqa-code's; the base-14 Times and Courier, which a viewer
+ *  fills with its own, the heavier Courier, are other faces), "y" Symbol, "d" a dingbat face, "0" another face */
 export function faceCode(f: FontInfo): string {
   if (f.family === "house") return /black/i.test(f.name) ? "b" : "1";
   if (/trebuchet/i.test(f.name)) return "m";
-  if (/times/i.test(f.name)) return "t";
-  if (/courier/i.test(f.name)) return "c";
+  if (/times ?new ?roman/i.test(f.name)) return "t";   // (the base-14 Times too is filled with the viewer's own)
+  if (/courier ?new/i.test(f.name)) return "c";
   if (f.family === "symbol") return "y";
   return f.family.startsWith("wingdings") || f.family === "zapf-dingbats" ? "d" : "0";
 }
@@ -48,13 +69,15 @@ type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends
   : { piece: string; ids: string[]; what: string[]; at: number[] }[] };
 export interface Work {
   objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;   // (page, box,
-    fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[] }>;   // origin: as printed; lb, lh: each letter's box about its baseline (a turned text's about
+    fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true; accept?: number[] }>;   // (accept: the letters a
+                                    // correction fits at their printed width, the course's corrections.json)   // origin: as printed; lb, lh: each letter's box about its baseline (a turned text's about
                                     // its printed corner, origin, along its line) and its face, faceCode's; raised: the letters printed as a raised full stop and
                                     // drawn as the middle dot they stand for (a decimal point: the papers' slip, flagged for review)
   claims: Record<string, { lost: number; conflicts: number }>;
   reset?: Partial<Record<"paper" | "ms", Named<ResetReport>>>;
   planes: Record<string, RegionPlanes[]>;            // (the comparison's printed planes: what each region replays, by frame key)
   face: Partial<Record<"paper" | "ms", { house: boolean; size: number }>>;   // (each side's body: the house face? its printed size)
+  corrections?: { stale: { side: "paper" | "ms"; what: string }[] };   // (the question's corrections that match nothing)
 }
 
 export function assembleQuestion(ctx: QuestionContext): { question: Json; work: Work } {
@@ -96,14 +119,46 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
       if (o.rot !== undefined && o.src) {               // (a turned text: about its printed corner, along its line and down)
         const a = (o.rot * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
         for (const k of ks) {
-          const sz = gl.size[k]!, dx = gl.x[k]! - o.src.x, dy = gl.y[k]! - o.src.y, u = dx * c + dy * sn, v = -dx * sn + dy * c;
+          const sz = gl.size[k]! * gl.sy[k]!, dx = gl.x[k]! - o.src.x, dy = gl.y[k]! - o.src.y, u = dx * c + dy * sn, v = -dx * sn + dy * c;
           lb.push(r2(u), r2(v - A * sz), r2(u + gl.a1[k]! - gl.a0[k]!), r2(v + D * sz));
         }
-      } else for (const k of ks) { const sz = gl.size[k]!; lb.push(r2(gl.a0[k]!), r2(gl.y[k]! - A * sz), r2(gl.a1[k]!), r2(gl.y[k]! + D * sz)); }
+      } else for (const k of ks) { const sz = gl.size[k]! * gl.sy[k]!; lb.push(r2(gl.a0[k]!), r2(gl.y[k]! - A * sz), r2(gl.a1[k]!), r2(gl.y[k]! + D * sz)); }   // (its height as printed)
       const ln = ctx.page(s.doc, o.printed.page).lines(), raised = ks.flatMap((k, j) => (ln.c.get(k) === "·" && gl.c[k] === "." ? [j] : []));
       boxes.set(o, { lb, lh: ks.map((k) => faceCode(fonts[gl.font[k]!]!)).join(""), ...(raised.length ? { raised } : {}) });
     }
   }
+  // the course's corrections of this question (core/corrections.ts): each pinned to its glyphs, applied to the text or
+  // slot holding them; one matching nothing is stale
+  const fixed = new Map<ObjIR, { accept?: number[]; fill?: string }>(), stale: Correction[] = [];
+  for (const c of ofQuestion(course, spec.id)) {
+    const s = [paper, ms].find((x) => x?.doc === c.doc), pins = s ? pinned(ctx.page(s.doc, c.page), c) : null;
+    const frames = s === paper ? pieces : [...scheme.frames, ...(scheme.head ? [scheme.head] : [])];
+    let hit = false;
+    if (s && pins) for (const f of frames) for (const [o] of objectsOf(f.objects)) {
+      if (o.printed.page !== c.page || hit) continue;
+      if (o.t === "text") {
+        const ks = letters.get(o);
+        if (!ks || !pins.every((k) => ks.includes(k))) continue;
+        hit = true;
+        const at = pins.map((k) => ks.indexOf(k)), mine = fixed.get(o) ?? {};
+        if (c.fit) { if (!fitWord(o, pins, ctx.page(s.doc, c.page))) { hit = false; continue; } mine.accept = [...(mine.accept ?? []), ...at]; }
+        if (c.show !== undefined) {                     // (letter for letter: the text's letters in its runs' characters)
+          const want = [...c.show].filter((x) => x.trim());
+          if (want.length !== at.length) { hit = false; continue; }
+          let j = 0;
+          for (const p of o.paras) for (const r of p.runs) if (r.s !== undefined) r.s = [...r.s].map((ch) => (!ch.trim() ? ch : at.includes(j) ? want[at.indexOf(j++)]! : (j++, ch))).join("");
+        }
+        fixed.set(o, mine);
+      } else if (o.t === "slot") {
+        const b = o.printed.box, pg = ctx.page(s.doc, c.page);
+        if (!pins.every((k) => pg.glyphs.x[k]! >= b[0] - PIN && pg.glyphs.x[k]! <= b[2] + PIN && pg.glyphs.y[k]! >= b[1] - PIN && pg.glyphs.y[k]! <= b[3] + PIN)) continue;
+        hit = true;
+        if (c.show !== undefined) fixed.set(o, { ...fixed.get(o), fill: c.show });
+      }
+    }
+    if (!hit) stale.push(c);
+  }
+  if (stale.length) work.corrections = { stale: stale.map((c) => ({ side: c.doc === paper.doc ? "paper" : "ms", what: `${c.doc} p${c.page} "${c.text}"` })) };
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
   if (needed(ctx.measures(paper.doc))) { const t = target(ctx, paper.doc, pstyle); resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper)); pOut = t.style; }
@@ -128,15 +183,23 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     ids.set(o, id);
     work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
       ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "text" && letters.get(o) ? { letters: letters.get(o)!, ...boxes.get(o) } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
+      ...(o.t === "text" && fixed.get(o)?.accept ? { accept: fixed.get(o)!.accept } : {}), ...(o.t === "slot" && fixed.get(o)?.fill !== undefined ? { fill: { ...o.fill, s: fixed.get(o)!.fill } } : {}),
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
-      case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ runs: p.runs.map(({ _g, ...r }) => r), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
+      case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ runs: p.runs.map(({ _g, _t, _ts, _ms, ...r }) => r), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
         ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
       case "slot": return { ...base, k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}) };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
         rules: o.rules, stroke: o.stroke };
-      case "group": return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => { if (c.t !== "img") return out(c, region); const img = { ...c, src: figureSrc(o.figure) }; atOf.set(img, atOf.get(c)!); return out(img, region); }) };
+      case "group": return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => {
+        if (c.t !== "img") return out(c, region);
+        const img = { ...c, src: figureSrc(o.figure) }, f = sides.flatMap((x) => x.objects).find((x) => x.id === o.figure && x.kind === "figure") as FigureObj | undefined;
+        atOf.set(img, atOf.get(c)!);
+        const written = out(img, region);
+        if (f?.pictures.length) work.objects[written.id as string]!.raster = true;   // (a picture in it: resampled where drawn, its edges soft)
+        return written;
+      }) };
       case "img": return { ...base, src: o.src, w: r2(o.w), h: r2(o.h) };
       case "shape": return { ...base, k: o.k, w: r2(o.w), h: r2(o.h), ...(o.stroke !== undefined && o.k === "line" ? { stroke: o.stroke } : {}), ...(o.color ? { color: o.color } : {}), ...(o.fill ? { fill: o.fill } : {}), ...(o.dash ? { dash: 1 } : {}) };
     }

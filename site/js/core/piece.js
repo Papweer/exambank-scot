@@ -48,13 +48,16 @@ function runSpan(run, x, baseline, sz, style, spacing) {
   el.textContent = run.s;
   const st = el.style;
   st.position = "absolute";
+  const base = baselineOffset(run, sz, a + d);
   st.left = `${x}px`;
-  st.top = `${baseline + shift - baselineOffset(run, sz, a + d)}px`;
+  st.top = `${baseline + shift - base}px`;
+  if (run.sy) Object.assign(st, { transform: `scaleY(${run.sy})`, transformOrigin: `0 ${base}px` });   // (printed stretched or squashed:
+                                                                                                      //  about its baseline)
   st.fontSize = `${sz}px`;
   st.lineHeight = String(a + d);
   setFace(st, run);
   st.whiteSpace = "pre";
-  st.fontKerning = "normal";
+  st.fontKerning = run.kern === 0 ? "none" : "normal";   // (kern 0: printed unkerned, a drawing's titles)
   st.fontVariantLigatures = "none";
   st.textRendering = "geometricPrecision";               // (the font's own advances: Chromium on Linux otherwise rounds
                                                          // each to whole pixels, a line 4.5% wider than layout.js sets it)

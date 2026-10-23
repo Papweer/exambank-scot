@@ -105,6 +105,7 @@ export interface TextInput {
   id: string; words: Word[][];      // (the model's words, in the text's own coordinates)
   lb: readonly number[]; lh: string; // each printed letter's box (pt) and face code
   raised?: readonly number[];        // the letters drawn as another (a raised full stop as a middle dot): judged by their place
+  accept?: readonly number[];        // the letters a correction fits at their printed width: judged letter by letter, not by place
   sides: InkSides; scale: number;    // px/pt
   printedPx: (b: readonly number[]) => Box;   // a printed letter's box (lb's) in the planes' px
   drawnPx: (b: readonly number[]) => Box;     // a box in the text's coordinates in the planes' px
@@ -132,13 +133,15 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
     if (!letters.length || CIRCLED.test(word.text)) continue;
     n++;
     const sizeOf = (k: number) => (t.lb[4 * k + 3]! - t.lb[4 * k + 1]!) / (t.A + t.D);
-    const em = Math.max(MIN_EM, ...letters.map((l) => sizeOf(l.k))) * S, box = t.drawnBox([word.x0, word.baseline - t.A * word.size, word.x1, word.baseline + t.D * word.size]);
+    const tall = word.size * Math.max(...word.chars.map((c) => c.sy ?? 1));   // (stretched or squashed letters: their height as drawn)
+    const em = Math.max(MIN_EM, ...letters.map((l) => sizeOf(l.k))) * S, box = t.drawnBox([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]);
     const fail = (why: string, area?: number) => out.push({ id: t.id, text: word.text, box: box.map(r2), ...(area !== undefined ? { area: r2(area * 1000) / 1000 } : {}), why });
-    const house = t.sameFace && letters.every((l) => t.lh[l.k] === "1" && sameDesign("1", l.ch.c, l.ch.f) && !t.raised?.includes(l.k));
+    const kerned = letters.some((l) => t.accept?.includes(l.k));   // (hand kerned in print: its letters' places as drawn are not its print's)
+    const house = t.sameFace && !kerned && letters.every((l) => t.lh[l.k] === "1" && sameDesign("1", l.ch.c, l.ch.f) && !t.raised?.includes(l.k));
     if (house) {
       const pb = letters.map((l) => t.printedPx(t.lb.slice(4 * l.k, 4 * l.k + 4)));
       const a: Box = [Math.min(...pb.map((b) => b[0])), Math.min(...pb.map((b) => b[1])), Math.max(...pb.map((b) => b[2])), Math.max(...pb.map((b) => b[3]))];
-      const ink = compareInk(t.sides, a, t.drawnPx([word.x0, word.baseline - t.A * word.size, word.x1, word.baseline + t.D * word.size]), { search: [Math.round(SHIFT[0] * S), Math.round(SHIFT[1] * S)], tol: Math.round(TOL * S) });
+      const ink = compareInk(t.sides, a, t.drawnPx([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]), { search: [Math.round(SHIFT[0] * S), Math.round(SHIFT[1] * S)], tol: Math.round(TOL * S) });
       const area = ink.most / (em * em), bad = ink.most >= Math.max(1, AREA * em * em);
       t.onWord?.({ id: t.id, text: word.text, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: bad });
       if (bad) fail(`"${word.text}" drawn unlike its print (${ink.most} px unexplained)`, area);
@@ -149,20 +152,20 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
     let worst = 0, worstWhy = "", inkP = 0, inkD = 0, off: [number, number] | null = null;
     const pBox = (k: number) => t.printedPx(t.lb.slice(4 * k, 4 * k + 4));
     const dBox = (ch: (typeof letters)[number]["ch"]) => {   // (its glyph's own advance from where it is drawn: the model gives a pair's
-      const x0 = Math.min(ch.x0, ch.x1 - textWidth(ch.c, ch.f, ch.size));   //  kerning to the second letter's advance)
-      return t.drawnPx([x0, ch.baseline - t.A * ch.size, ch.x1, ch.baseline + t.D * ch.size]);
+      const x0 = Math.min(ch.x0, ch.x1 - textWidth(ch.c, ch.f, ch.size)), h = ch.size * (ch.sy ?? 1);   //  kerning to the second letter's advance)
+      return t.drawnPx([x0, ch.baseline - t.A * h, ch.x1, ch.baseline + t.D * h]);
     };
     for (const [i, { k, ch }] of letters.entries()) { // (letter by letter, each at its printed size)
       const same = sameDesign(t.lh[k]!, ch.c, ch.f) && !t.raised?.includes(k), psz = sizeOf(k), lem = Math.max(MIN_EM, psz) * S;
       const near = [letters[i - 1], letters[i + 1]].filter((l) => l !== undefined);
       const ink = compareInk(t.sides, pBox(k), dBox(ch),
         { search: [Math.round(LETTER_SHIFT * psz * S), Math.round(LETTER_SHIFT * psz * S)], tol: Math.round((same ? TOL : FAR * psz) * S),
-          r: !t.sameFace && Math.abs(psz / ch.size - 1) > 0.02 ? psz / ch.size : 1, own: true,   // (re-set: at the printed size; in place, as drawn)
+          r: !t.sameFace && Math.abs(psz / (ch.size * (ch.sy ?? 1)) - 1) > 0.02 ? psz / (ch.size * (ch.sy ?? 1)) : 1, own: true,   // (re-set: at the printed size; in place, as drawn)
           besideA: near.map((l) => pBox(l.k)), besideB: near.map((l) => dBox(l.ch)) });
       const area = ink.most / (lem * lem), limit = same ? AREA_LETTER : AREA_OTHER;
       t.onWord?.({ id: t.id, text: ch.c, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: area >= limit });
       if (area >= limit && area / limit > worst) { worst = area / limit; worstWhy = `"${word.text}" drawn unlike its print at "${ch.c}" (${ink.most} px unexplained${same ? "" : ", another face"})`; }
-      if (same) { inkP += ink.inkP; inkD += ink.inkD; if (t.sameFace && (Math.abs(ink.off[0]) >= POS * S || Math.abs(ink.off[1]) >= POS * S) && !off) off = ink.off; }
+      if (same) { inkP += ink.inkP; inkD += ink.inkD; if (t.sameFace && !kerned && (Math.abs(ink.off[0]) >= POS * S || Math.abs(ink.off[1]) >= POS * S) && !off) off = ink.off; }
     }
     if (worst) fail(worstWhy, worst * AREA_LETTER);
     else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);

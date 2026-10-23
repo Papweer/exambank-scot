@@ -27,6 +27,7 @@ export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5, LIGHT = 0xa0, HUE = 0x50, 
 export const PAST = 11.0;           // pt: an upright running this far past the region (a line) is cut at its edge
 export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
 export const JUNCTION = 1.0;        // pt: a drawing no bigger both ways, touching two of the frame's rules, is where they meet
+export const ACROSS = 0.5;          // of a glyph's height: two glyphs this close either side of an upright are one line across it
 
 export interface Cell { r: number; c: number; rs: number; cs: number }
 export interface Grid {
@@ -220,12 +221,19 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   if (inV.length) ys = inV;
   if (ys.length < 2) return null;
   xs = xs.filter((x, k) => k === 0 || k === xs.length - 1 || covered(V, x, ys[0]!, ys[ys.length - 1]!) > EDGE);
+  const across = (b: Box, x: number) => {          // (a glyph of a line running on across x: one over it, or two either side
+    if (b[0] < x - 0.3 && b[2] > x + 0.3) return true;       //  of it a word space apart at most, on its line)
+    const h = b[3] - b[1], same = words.filter((o) => Math.abs((o[1] + o[3]) / 2 - (b[1] + b[3]) / 2) <= h / 2);
+    const left = Math.max(-Infinity, ...same.filter((o) => o[2] <= x).map((o) => o[2])), right = Math.min(Infinity, ...same.filter((o) => o[0] >= x).map((o) => o[0]));
+    return b[2] <= x && b[2] === left && right - left <= ACROSS * h;
+  };
   const stops: number[] = [];                      // (an inner upright stopping where a line printed across its column runs on
   for (const v of V) {                              //  past its end: its rule drawn in the rows it is, not through that line:
     if (v.at <= xs[0]! + TOUCH || v.at >= xs[xs.length - 1]! - TOUCH) continue;   //  AH CS schemes' code)
-    const crosses = (b: Box, below: boolean) => b[0] < v.at - TOUCH && b[2] > v.at + TOUCH && (below ? b[1] >= v.to - TOUCH && b[1] <= vBottom : b[3] <= v.from + TOUCH && b[3] >= vTop);
-    if (v.to < vBottom - TOUCH && words.some((b) => crosses(b, true))) stops.push(v.to);
-    if (v.from > vTop + TOUCH && words.some((b) => crosses(b, false))) stops.push(v.from);
+    const crosses = (b: Box, below: boolean) => (below ? b[1] >= v.to - TOUCH && b[1] <= vBottom : b[3] <= v.from + TOUCH && b[3] >= vTop) && across(b, v.at);
+    const runsOn = (y: number) => V.some((w) => w !== v && Math.abs(w.at - v.at) <= TOUCH && w.from <= y + TOUCH && w.to >= y - TOUCH && (w.to > y + TOUCH || w.from < y - TOUCH));
+    if (v.to < vBottom - TOUCH && !runsOn(v.to) && (words.some((b) => crosses(b, true)) || vBottom - v.to >= ONE_LINE)) stops.push(v.to);   // (a line or more short:
+    if (v.from > vTop + TOUCH && !runsOn(v.from) && (words.some((b) => crosses(b, false)) || v.from - vTop >= ONE_LINE)) stops.push(v.from);  //  a figure's under it)
   }
   ys = ys.filter((y, k) => k === 0 || k === ys.length - 1 || covered(H, y, xs[0]!, xs[xs.length - 1]!) > EDGE || stops.some((e) => Math.abs(e - y) <= TOUCH));
   const x0 = xs[0]!, x1 = xs[xs.length - 1]!, y0 = ys[0]!, y1 = ys[ys.length - 1]!;
@@ -243,7 +251,9 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
     if (owner.has(`${r},${c}`)) continue;
     let cs = 1, rs = 1;
     while (c + cs < nc && !right[r]![c + cs - 1]) cs++;
-    while (r + rs < nr && Array.from({ length: cs }, (_, k) => c + k).every((cc) => !below[r + rs - 1]![cc])) rs++;
+    const same = (rr: number) => (c === 0 || right[rr]![c - 1]!) && (c + cs === nc || right[rr]![c + cs - 1]!)   // (the row below ruled as this one
+      && Array.from({ length: cs - 1 }, (_, k) => right[rr]![c + k]!).every((x) => !x);                        //  at its sides: not where uprights stop)
+    while (r + rs < nr && Array.from({ length: cs }, (_, k) => c + k).every((cc) => !below[r + rs - 1]![cc]) && same(r + rs)) rs++;
     const cell = { r, c, rs, cs };
     for (let rr = r; rr < r + rs; rr++) for (let cc = c; cc < c + cs; cc++) if (!owner.has(`${rr},${cc}`)) owner.set(`${rr},${cc}`, cell);
   }

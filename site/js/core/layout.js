@@ -1,14 +1,15 @@
 // The layout model: where a text section's lines and runs go. The Python twin is tools/converter/layout.py; the
 // fixtures in tools/tests/layout_fixtures.json run against both (tests/layout.test.mjs, pytest), so they cannot drift.
 //   size(run, style)            a run's size: its own, a script's share of the body size, or the body size
-//   textWidth(s, face, size)    advances plus sqa-font's kerning pairs (within one run: the browser shapes each span)
+//   textWidth(s, face, size, kerned?)   advances plus sqa-font's kerning pairs (within one run: the browser shapes each
+//                               span; a run printed unkerned, kern 0, none)
 //   lineSize(runs, style)       the size a line is led by (a script at its size before scaling)
 //   step / first                lf x that size; a section's top to its first baseline (half-leading + ascent)
 //   place(section, style, measure?)   [{x, baseline, width, runs: [{run, x, width, spacing}]}] for each line; measure(run,
 //                               style) a run's width in place of the house fonts' (the converter's layout check passes the
 //                               printed fonts')
-//   wordsOf(section, style, measure?)  each line's words: [{text, x0, x1, baseline, size, chars: [{c, x0, x1, f, size, baseline}]}]
-//                               (size: its largest letter's; a letter's face, size and baseline), a word a run's
+//   wordsOf(section, style, measure?)  each line's words: [{text, x0, x1, baseline, size, chars: [{c, x0, x1, f, size, baseline, sy}]}]
+//                               (size: its largest letter's; a letter's face, size, baseline and vertical scale), a word a run's
 //                               characters between spaces (overlaps and the comparison pair them with printed words)
 //   textBox(section, style)     the section's height, from its top to its last line's text or formula depth
 import { getMetrics, faceTables, face } from "./fontmetrics.js";
@@ -29,13 +30,13 @@ export function scriptShift(run, style) {
   return 0;
 }
 
-export function textWidth(s, faceName, sz) {
+export function textWidth(s, faceName, sz, kerned = true) {
   const t = faceTables(faceName);
   let w = 0, prev = -1;
   for (const c of s) {
     const cp = c.codePointAt(0);
     w += t.adv.get(cp) ?? t.missing;
-    if (prev >= 0) w += t.kern.get(prev * 0x110000 + cp) ?? 0;
+    if (prev >= 0 && kerned) w += t.kern.get(prev * 0x110000 + cp) ?? 0;
     prev = cp;
   }
   return w * sz / t.upem;
@@ -46,8 +47,8 @@ export function runWidth(run, style) {
     const m = mathsBox(run, size(run, style));
     return m ? m.w : run._ph.w;
   }
-  const sz = size(run, style);                            // (letter spacing: after every character, as CSS sets it)
-  return textWidth(run.s, face(run), sz) + (run.ls || 0) * sz * [...run.s].length;
+  const sz = size(run, style);                            // (letter spacing: after every character, as CSS sets it; kern 0:
+  return textWidth(run.s, face(run), sz, run.kern !== 0) + (run.ls || 0) * sz * [...run.s].length;   //  printed unkerned)
 }
 
 export function width(runs, style, measure = runWidth) {
@@ -150,10 +151,10 @@ export function wordsOf(section, style, measure = runWidth) {
                                                       // fonts' advances fitted to the measured width)
       let cx = x, prev = null;
       for (const c of chars) {
-        const adv = (textWidth(prev === null ? c : prev + c, f, sz) - (prev === null ? 0 : textWidth(prev, f, sz)) + (run.ls || 0) * sz) * scale;
+        const kerned = run.kern !== 0, adv = (textWidth(prev === null ? c : prev + c, f, sz, kerned) - (prev === null ? 0 : textWidth(prev, f, sz, kerned)) + (run.ls || 0) * sz) * scale;
         if (c === " ") { end(); cx += adv + spacing; prev = c; continue; }
         if (!cur) cur = { text: "", x0: cx, x1: cx, baseline: line.baseline + scriptShift(run, st), size: sz, chars: [] };
-        cur.text += c; cur.chars.push({ c, x0: cx, x1: cx + adv, f, size: sz, baseline: line.baseline + scriptShift(run, st) }); cur.x1 = cx + adv; cur.size = Math.max(cur.size, sz);
+        cur.text += c; cur.chars.push({ c, x0: cx, x1: cx + adv, f, size: sz, baseline: line.baseline + scriptShift(run, st), sy: run.sy || 1 }); cur.x1 = cx + adv; cur.size = Math.max(cur.size, sz);
         cx += adv; prev = c;
       }
     }

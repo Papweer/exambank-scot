@@ -7,7 +7,8 @@
 // the shading and rules of their header), the sciences' "Space for working and answer", text in a face the site has
 // nothing like where course.json's unknown_faces is "drawn" (a display face; a sans face that is neither the
 // document's body nor Trebuchet MS, which sqa-font draws: Computing Science's mock pages in Calibri or Arial, a
-// logo in Arial Black, a poster in Helvetica Neue), the vocabulary's fixed phrases (with the lines they run
+// logo in Arial Black, a poster in Helvetica Neue; Trebuchet's Black, a weight sqa-font has not: its mock-ups' prices,
+// buttons and logos; text its clip cuts, a list box's last item half shown), the vocabulary's fixed phrases (with the lines they run
 // on to), a section's heading with the bold instructions under it, a paper's rule between its two columns, text and
 // drawings repeated at the same place on three or more pages, hidden text (white on no fill; under a later opaque
 // picture or paint-out), and the totals. The first reason that fits a row wins, in furniture.py's order; a later
@@ -238,8 +239,10 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     }
     hidden(pg, mark);
     if (paper && drawn) {                        // text in a face the site has nothing like: its figure's
-      const unknown = doc.fonts.map((f) => f.family === "other" || (f.family === "sans" && !SITE_SANS.test(stem(f.name)) && stem(f.name) !== body));
+      const unknown = doc.fonts.map((f) => f.family === "other" || (f.family === "sans" && !SITE_SANS.test(stem(f.name)) && stem(f.name) !== body)
+        || ((f.family === "house" || f.family === "sans") && /black|heavy/i.test(f.name)));   // (a weight sqa-font has not: Trebuchet's Black)
       for (let k = 0; k < g.n; k++) if (!mark[k] && !isSpace(g.c[k]!) && unknown[g.font[k]!]) mark[k] = Furn.DRAWN_TEXT;
+      clipped(doc, pg, mark);
     }
     const shades: Box[] = [], rules: Box[] = [];
     for (let d = 0; d < ds.n; d++) {
@@ -263,6 +266,25 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
 /** white text on no fill, and text a later opaque picture or white rectangle covers (hidden text left in the file:
  *  revised Higher Chemistry 2015 P Q17's "+ 1/2" under the "+ ½" set over it); a glyph printed twice shows if its
  *  last copy is painted after the cover */
+/** a mock-up's text its clip cuts (a list box's last item, half shown: AH CS 2017 Q4) is drawn as printed, its
+ *  figure's: a glyph whose ink runs CUT pt past its clip window, with the rest of its line's glyphs in that window */
+function clipped(doc: DocModel, pg: PageModel, mark: Uint8Array): void {
+  const g = pg.glyphs, raw = doc.raw.pages[pg.index]!, ws = raw.windows, ln = pg.lines();
+  const cut = (k: number) => {
+    if (g.op[k]! < 0) return false;
+    const w = raw.ops.window[g.op[k]!]!;
+    if (w <= 0) return false;
+    const b = g.ink.subarray(4 * k, 4 * k + 4);
+    return b[0]! < ws[4 * w]! - CUT || b[1]! < ws[4 * w + 1]! - CUT || b[2]! > ws[4 * w + 2]! + CUT || b[3]! > ws[4 * w + 3]! + CUT;
+  };
+  for (let l = 0; l < ln.n; l++) {
+    const ids = Array.from(ln.order.subarray(ln.start[l]!, ln.start[l + 1]!));
+    if (!ids.some((k) => !mark[k] && !isSpace(g.c[k]!) && cut(k))) continue;
+    for (const k of ids) if (!mark[k] && !isSpace(g.c[k]!) && g.op[k]! >= 0 && raw.ops.window[g.op[k]!] === raw.ops.window[g.op[ids.find(cut)!]!]) mark[k] = Furn.DRAWN_TEXT;
+  }
+}
+const CUT = 0.5;
+
 function hidden(pg: PageModel, mark: Uint8Array): void {
   const g = pg.glyphs, ds = pg.drawings, pics = pg.pictures, po = pg.paintOuts;
   const fills: number[] = [], covers: number[] = [], coverSeq: number[] = [];

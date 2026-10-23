@@ -1,0 +1,8 @@
+{
+  "about": "One-off differences of a paper that the site corrects: a misprint, or printed spacing the site does not follow where set its way the text runs into something (pipeline/core/corrections.ts).",
+  "corrections": [
+    {"q": "modern_2024_p1_q4", "doc": "modern_2024_ms", "page": 9, "text": "(vi)", "at": [105.38, 476.59], "show": "(iv)", "why": "a misprint: the scheme labels part (c)(iv) \"(vi)\", between (iii) and (v)"},
+    {"q": "modern_2024_p1_q4", "doc": "modern_2024_ms", "page": 10, "text": "(vi)", "at": [105.38, 204.26], "show": "(iv)", "why": "a misprint: the scheme labels part (d)(iv) \"(vi)\", between (iii) and (v)"},
+    {"q": "modern_2016_p1_q4", "doc": "modern_2016_paper", "page": 20, "text": "122", "at": [121.43, 331.65], "fit": true, "why": "the site plan's dimensions print \"12\" 0.1 em and \"2\" and the next 0.05 em closer than the font sets them (only in this drawing); set so, \"122\" runs into its dimension line (\"121\" and \"123\" run into nothing: left)"}
+  ]
+}

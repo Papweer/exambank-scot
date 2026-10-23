@@ -20,9 +20,11 @@ import { coverage } from "../checks/coverage.ts";
 import { layoutCheck } from "../checks/layout.ts";
 import { structureCheck } from "../checks/structure.ts";
 import { resetCheck } from "../checks/reset.ts";
+import { spacingCheck } from "../checks/spacing.ts";
 import type { Failure } from "./worker.ts";
 
-export interface StageFailure extends Failure { side?: string; piece?: string; ids?: string[]; text?: string; box?: number[] }   // (text: a line's; box: in the frame)
+export interface StageFailure extends Failure { side?: string; piece?: string; ids?: string[]; text?: string; box?: number[]; entry?: unknown }   // (text: a line's; box: in
+                                    // the frame; entry: what a correction of it would pin, the spacing check's)
 export interface Report { stage: string; ok: boolean; failures: StageFailure[]; counts: Record<string, number> }
 type Stage = (ctx: QuestionContext) => { failures: StageFailure[]; counts: Record<string, number> };
 
@@ -69,11 +71,12 @@ export const STAGES: Readonly<Record<string, Stage>> = {
     ctx.digest = hash.digest("hex").slice(0, 16);
     ctx.files.push({ path: `q/${ctx.id}.json`, text }, { path: `q/${ctx.id}.work.json`, text: canonical(work, { indent: 1 }) + "\n" });
     const count = (f: Record<string, { objects?: unknown[] }>) => Object.values(f).reduce((n, x) => n + (x.objects?.length ?? 0), 0);
-    return { failures: [], counts: { bytes: text.length, pieces: Object.keys(question.pieces as object).length, objects: count(question.pieces as never) + count(question.ms as never) } };
+    const failures = (work.corrections?.stale ?? []).map((t) => ({ code: "correction", side: t.side, message: `a correction matches nothing (stale): ${t.what}` }));   // (corrections.json)
+    return { failures, counts: { bytes: text.length, pieces: Object.keys(question.pieces as object).length, objects: count(question.pieces as never) + count(question.ms as never) } };
   },
-  coverage, layout: layoutCheck, structure: structureCheck, reset: resetCheck,
+  coverage, layout: layoutCheck, spacing: spacingCheck, structure: structureCheck, reset: resetCheck,
 };
-export const STAGE_ORDER: readonly string[] = ["spec", "claims", "export", "coverage", "layout", "structure", "reset"];
+export const STAGE_ORDER: readonly string[] = ["spec", "claims", "export", "coverage", "layout", "spacing", "structure", "reset"];
 
 export function runStages(ctx: QuestionContext, names: readonly string[]): Report[] {
   return names.map((stage) => {
