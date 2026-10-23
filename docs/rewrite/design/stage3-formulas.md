@@ -414,7 +414,9 @@ above and below them, faces), so no claim order runs first and nothing is circul
    - `ss`, `ss2`: first- and second-level script shares, from glyphs by their tree places;
    - `num`: numbers' size share, measured for **both** digit faces, the bug fixed with 5.11;
    - `arrow`: printed length in em;
-   - `digits` and `letters`: from `faces.formulaFace` (stage 1; no page render).
+   - `digits` and `letters`: from the glyphs' faces; MathType's unnamed fonts (family `mathtype`, `other`) by their
+     look against installed Times New Roman and Trebuchet MS (the user, 2026-10-23: the run may open installed copies,
+     each checked at start-up by `core/fonts.ts`), once per (document, font).
 3. **Typeset at the style** (`mathjax.typeset`) with the measured settings, `rel` and `bin` at the style's.
 4. **Fit `rel` and `bin`** by ridge least squares on the printed against typeset x drift of glyphs after each
    relation or binary operator on the baseline (`spacing.fit`: `KEEP` 0.03, `MOST` 0.6, `RIDGE` 1.0), paired by place.
@@ -577,7 +579,7 @@ The order follows the plan: N5 Physics first, then Higher and AH Physics, the Ch
 | 8.10 | The advance fit and the width target | `tools/fit-mathjax.ts`, `shared/mathjax/advances.json` | 8.8 | The width share within 5% before and after; the look's counts not worse. |
 | 8.11 | Physics courses end to end | — | 8.10 | `regress diff` classes accepted; the comparison run. |
 | 8.12 | Chemistry courses (text-set equations stay text) | — | 8.11 | As 8.11. |
-| 8.13 | AH Mathematics: formulas, originals, outline characters | — | 8.12, 7.2, 1.11 | As 8.11; originals by replay for every frame. |
+| 8.13 | AH Mathematics: formulas, originals, outline characters | `pdf/outlines.ts` | 8.12, 7.2, 1.11 | As 8.11; originals by replay for every frame. Outline characters (stage1-pdf 5.11) retried against installed Times New Roman, Symbol and MT Extra (the user, 2026-10-23), judged on the 34 formulas and AH Mathematics 2018-2019. |
 
 ## 10. Risks
 
@@ -616,3 +618,9 @@ gain `eq` and `ss2`; `style` gains `maths` and `eq`.
   Two `\overrightarrow{AC}` with an arrow length change height (0.26 em): over a base narrower than the arrow, the
   lengthened arrow glyph is drawn instead of a stretched one. The reading makes these vectors (5.5), so they are
   judged there.
+
+**The font rule revised** (the user, 2026-10-23): the run may open installed copies of the original fonts to compare
+against. `core/fonts.ts` checks the ones it needs at start-up (`shared/vocabulary.json` `references`: Times New Roman
+in four styles, Symbol, Trebuchet MS regular and italic, MT Extra, each with its hash) for every formula course's run,
+stopping with an error that names what is missing or another version. They serve MathType's unnamed faces (5.9) and
+outline characters (8.13), in place of outline-key votes and the traced fonts.

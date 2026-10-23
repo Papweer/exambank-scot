@@ -10,6 +10,7 @@ export const Code = {
   STALE_RAW: "stale-raw",
   MATHJAX: "mathjax",
   BAD_INPUT: "bad-input",
+  FONTS: "fonts",                   // an installed font the run compares against is missing or another version
 } as const;
 export type Code = typeof Code[keyof typeof Code];
 

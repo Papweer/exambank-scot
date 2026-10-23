@@ -94,8 +94,11 @@ Names: files lowercase (`rulelines.ts`), types PascalCase, functions camelCase, 
 - **Families** are the ids of `stage1-pdf.md` 4.3: role names for text faces (`house`, `sans`, `text-serif`,
   `serif`, `code`…), each encoding font's own short name (`symbol`, `wingdings`, `wingdings2`, `wingdings3`,
   `zapf-dingbats`).
-- **Installed copies** of the originals may be used by tools (the naming tool, the font pipeline), within copyright.
-  The run never opens one: its output must not depend on what a machine has installed.
+- **Installed copies** of the originals may be used within copyright, by tools (the naming tool, the font pipeline)
+  and by the run (the user, 2026-10-23): outline characters and MathType's unnamed faces are compared against them.
+  The run's fonts are listed in `shared/vocabulary.json` (`references`, each file with its hash) and checked at
+  start-up (`core/fonts.ts`): a missing one, or another version, stops the run with a clear error, so its output never
+  silently depends on the machine.
 
 ## 2. The code
 

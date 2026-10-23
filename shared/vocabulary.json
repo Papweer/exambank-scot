@@ -312,5 +312,18 @@
   "setupHead": "Questions",
   "setupVerbs": ["refer", "relate"],
   "ahead": "^(?:For\\s+questions?\\s+1\\b|Refer\\s+to\\s+(?:the\\s+)?supplementary\\s+sheets?\\b.*\\bquestions?\\s+1\\b)"
+ },
+ "references": {
+  "about": "Installed copies of the papers' fonts the run compares against (docs/typescript_rewrite.md 14.5, the user's revision of 2026-10-23): characters drawn as outlines, MathType's unnamed faces. Each file by name with its sha256 (16 hex digits), the version the run's output is made with; pipeline/core/fonts.ts looks for them in the system font folders at start-up and stops when one is missing or another version.",
+  "files": {
+   "times.ttf": "2cff2a03d8034801",
+   "timesi.ttf": "3a1c2bc8528bfa43",
+   "timesbd.ttf": "621b4a765fef5d25",
+   "timesbi.ttf": "2852329a38acf925",
+   "symbol.ttf": "bbf1192965e5266f",
+   "trebuc.ttf": "fe3e8bdd64c1c9f3",
+   "trebucit.ttf": "9c9dc0cd0fd6b1a0",
+   "mtextra.ttf": "e117624aacdf36da"
+  }
  }
 }

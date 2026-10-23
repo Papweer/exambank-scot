@@ -149,7 +149,9 @@ named.
 1. **Original fonts.** The site holds nothing of them; the repository refers to them minimally, with no renaming work;
    installed copies may be used by tools. The plan's 14.5, `architecture.md` section 1, `stage4-5-site.md` section 8.
    - A naming tool (task 1.12) uses installed copies to propose names for a new course's glyphs, written as data.
-   - The run itself never opens an installed font, so its output does not depend on the machine.
+   - Revised by the user 2026-10-23: the run may open installed copies too (outline characters, MathType's unnamed
+     faces), each one it needs listed with its hash and checked at start-up, so a missing or different font stops
+     it rather than changing its output.
 2. **Neutral dingbat ids** (`dingbats-a` to `-d`) were a needless translation layer: the families are `wingdings`,
    `wingdings2`, `wingdings3`, `zapf-dingbats` (`stage1-pdf.md` 4.3, `stage1-text.md` 4.5).
 

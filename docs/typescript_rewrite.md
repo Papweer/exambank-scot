@@ -1118,9 +1118,9 @@ Per-formula settings then become few and meaningful, and a formula typed in the 
   result.
 - **MT Extra's pieces** have no free lookalike, so they are matched against the document's own glyphs only.
 
-**Fonts:** nothing is stored but the character found, with the key that finds it again. Installed copies of the
-originals may be tried by the naming tool, which writes what it finds as data; the run itself never opens one (the
-user's revision, 14.5).
+**Fonts:** nothing is stored but the character found. Installed copies of the originals may be tried by the run
+itself (the user, 2026-10-23: 14.5), Times New Roman and Symbol first; the stage 1 trial, which the earlier rule
+limited to the project's traced fonts, is retried against them in stage 3.
 
 **Effort:** about 200 lines and a day's trial in stage 1, judged on the 34 known failures and AH Mathematics
 2018-2019. **Agreed:** try it (the user, 2026-10-22).
@@ -1189,10 +1189,13 @@ earlier decision to rename everything.
 
    No renaming work: the traced sources and the font tools keep their names. Encoding families take the font's own
    short name (`wingdings`, `symbol`).
-3. **Installed copies of the originals** may be used by tools, within copyright: the naming tool (glyphs a new course's
-   text layer cannot name) and the font pipeline. The run itself never opens one, so its output does not depend on
-   what a machine has installed. What a tool finds is stored as data (characters by key), never as outlines or
-   bitmaps.
+3. **Installed copies of the originals** may be used within copyright, by tools (the naming tool, the font pipeline)
+   and, revised by the user 2026-10-23, by the run itself: it compares characters drawn as outlines and MathType's
+   unnamed faces against installed Times New Roman, Symbol, Trebuchet MS and MT Extra. The fonts the run needs are
+   listed in `shared/vocabulary.json` (`references`, each file with its hash); the run looks for them at start-up and
+   stops with a clear error when one is missing or is another version, so its output never silently depends on the
+   machine. The user installs them on each machine that runs it. Nothing of them reaches the site: what the run finds
+   is characters and faces, never outlines or bitmaps.
 
 **Before publishing the repository on GitHub** (the user's step, when it comes):
 - **A fresh history.** Old commits carry the extracted font files.
@@ -1223,8 +1226,9 @@ earlier decision to rename everything.
   - overlaps checked at every level, cells and groups included.
 - **Code in the 2014-2017 Computing Science schemes** stays as printed (14.4).
 - **Fonts (revised by the user after the detailed design):** the site holds nothing of the original fonts; the
-  repository refers to them minimally, with no renaming work; installed copies may be used by tools within copyright,
-  never by the run; the papers' PDFs stay in the repository, and nothing extracts their fonts (14.5).
+  repository refers to them minimally, with no renaming work; installed copies may be used within copyright, by tools
+  and (2026-10-23) by the run, which checks at start-up that each one it needs is installed; the papers' PDFs stay in
+  the repository, and nothing extracts their fonts (14.5).
 - **Re-setting (14.1):** each document at its printed size, never above 11 pt (AH Chemistry's old and Revised papers
   at 10 pt, never scaled up); the old Times schemes in sqa-serif; letter spacing up to 5%; then room, one size per
   figure or table, or a flag.

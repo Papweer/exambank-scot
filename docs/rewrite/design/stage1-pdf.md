@@ -413,9 +413,9 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
   otherwise than Python did.
 - **Proposals.** For a new course's unresolved glyphs, the naming tool (`tools/names.ts`, 5.6) matches them against
   installed copies of the papers' fonts and writes proposals here, reviewed in git like any data.
-- **The run reads only this file.** It never opens an installed font, so its output never depends on what a machine
-  has installed (determinism). Using installed copies in a tool is fine; nothing of them reaches the site (the user,
-  2026-10-22).
+- **Names come only from this file.** The run names glyphs from it alone; the installed fonts it opens since the
+  user's revision of 2026-10-23 (outline characters, faces by look) are checked at start-up (`core/fonts.ts`), so its
+  output never silently depends on what a machine has installed. Nothing of them reaches the site.
 
 **Character classes** (`shared/chars.json`) are ranges of code points per predicate, generated once by
 `tools/gen_chars.py` from CPython 3.14's `unicodedata` and `str` predicates. The ranges cover `isalpha`, `isdigit`
@@ -683,7 +683,8 @@ glyphs:
    drawn alike (I, l) are written as a pair for the case reading. This is `names._shape_match`.
 4. **Proposals** go into `glyph_keys.json` with a note "proposed by the naming tool from <family>", for review in git.
 
-The run never opens an installed font.
+(The run itself may open installed copies too since the user's revision of 2026-10-23, for outline characters and
+faces by look, each checked at start-up; naming stays the tool's.)
 
 **Costs:** a summary is a pass over a document's glyph rows (milliseconds). The table is built once per run per course
 before the first question. With `--all-courses` there is one table per course.
@@ -756,10 +757,10 @@ the next text's clip; it is 103 pt), judged on contact sheets in task 1.9.
 
 - **Which fonts.** For each font object of family `mathtype` or `other` that prints at least one letter or digit, its
   face is decided once per document.
-- **References.** The reference characters are drawn from sqa-font (sans) and sqa-serif (serif), the site's own fonts
-  in `site/fonts/*.ttf`, each regular and italic. They are traced from the designs the papers print, so they tell
-  serif from sans as well as the originals would. Being in the repository, they keep the run independent of a
-  machine's installed fonts.
+- **References.** The reference characters are drawn from installed Times New Roman (serif) and Trebuchet MS (sans),
+  each regular and italic, the faces the papers print (the user's revision of 2026-10-23: the run may open installed
+  copies, each checked at start-up by `core/fonts.ts`). The design first used sqa-font and sqa-serif, the site's
+  traced fonts, to keep the run independent of a machine's fonts; the start-up check keeps that guarantee now.
 - **Comparison.** For each of up to 12 distinct letters and digits the font prints (by name), a bitmap drawn from its
   outline at 64 px an em is compared with each reference's bitmap of the same character:
   - each is cropped to its ink;
@@ -843,9 +844,10 @@ AH Mathematics 2018-2019's display formulas, today pictures, are judged too.
 
    Each reference is drawn the same way.
 
-   **Installed copies of the originals** (Times-like and Symbol-like faces) may also be tried by the naming tool
-   (5.6). What it finds is stored as data: a shape key, the hash of the shape's path normalised to its ink box, mapped
-   to a character in `glyph_keys.json`'s `shapes`. So the run still reads no installed font.
+   **Installed copies of the originals** (Times New Roman, Symbol, MT Extra) are references too: the user allowed the
+   run to open them on 2026-10-23, each one checked at start-up (`core/fonts.ts`). The trial below ran before that,
+   against the document's glyphs and the project's fonts only; stage 3 retries it against the installed fonts
+   (`stage3-formulas.md` 12).
 5. **Match.**
    - the best overlap must be at least `SHAPE_MIN` (0.85) and lead the next character by `SHAPE_LEAD` (0.05);
    - aspect ratios must be within 1.25 of each other;

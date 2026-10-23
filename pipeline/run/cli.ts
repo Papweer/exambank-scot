@@ -28,6 +28,7 @@ import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { allCourses, loadCourse } from "../core/course.ts";
+import { Code, PipelineError } from "../core/errors.ts";
 import { Pool } from "./pool.ts";
 import { Progress } from "./progress.ts";
 import type { Task } from "./worker.ts";
@@ -72,6 +73,13 @@ function courses(values: Values): string[] {
   if (!values.course?.length) throw new UsageError("name a course (--course C) or --all-courses");
   for (const c of values.course) loadCourse(c);
   return values.course;
+}
+
+/** the installed fonts a formula course's run compares against, there before it starts (core/fonts.ts: it stops with
+ *  an error naming what is missing) */
+async function fontsFor(ids: readonly string[]): Promise<void> {
+  if (!ids.some((c) => loadCourse(c).config.formulas !== false)) return;
+  (await import("../core/fonts.ts")).checkFonts();
 }
 
 /** a question's documents, as a task names them (its paper and its scheme) */
@@ -358,8 +366,11 @@ async function main(argv: string[]): Promise<number> {
     const [command, ...rest] = positionals;
     const run = command ? COMMANDS[command] : undefined;
     if (!run) throw new UsageError(command ? `no command ${command}` : "no command");
+    if (command === "serve") await fontsFor(allCourses());
+    else if (command === "convert" || command === "census" || command === "compare") await fontsFor(courses(values));
     return await run(values, rest);
   } catch (e) {
+    if (e instanceof PipelineError && e.code === Code.FONTS) { process.stderr.write(`${e.message}\n`); return 2; }
     if (!(e instanceof UsageError) && (e as { code?: string }).code !== "ERR_PARSE_ARGS_UNKNOWN_OPTION") throw e;
     process.stderr.write(`${(e as Error).message}\n${USAGE}\n`);
     return 2;
