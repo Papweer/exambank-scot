@@ -4,6 +4,11 @@ How every question of a course's past papers becomes the format of `docs/data_fo
 tables placed where the paper prints them, checked against the original. `tools/convert.py` is its command line,
 `tools/converter/` the package.
 
+This is the Python converter, whose export the site serves today. It is frozen (tag `python-final`) as the oracle for
+its TypeScript replacement in `pipeline/` (`docs/typescript_rewrite.md`; the design in `docs/rewrite/design/`), which
+converts and compares the nine courses without formulas already. This file is rewritten for the new pipeline at the
+cut-over (stage 5).
+
 ## Goals and limits
 
 - **Output**: a development export, `courses/<course>/review/site/q/<id>.json` with its drawing files, for each of
@@ -714,7 +719,9 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
 
 ## The comparison (`compare.py`)
 
-What clears items without anyone looking, and what tells the reviewer where to look:
+What clears items without anyone looking, and what tells the reviewer where to look. Python's comparison does not run
+any more: its page, `tools/devsite/pieces.html`, is the TypeScript comparison's since stage 2 (task 7.6;
+`docs/rewrite/design/stage2-output.md` 5.5-5.7), and its last reports are in the `py-final-compare` snapshot.
 
 - **Renders**: `tools/devsite/pieces.html` (through `tools/serve.py`) draws each piece and scheme frame with the
   rendering core, slots filled with the printed numbers, labels and marks; `tools/shoot.mjs` drives Chromium (hinting

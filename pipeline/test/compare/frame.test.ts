@@ -44,6 +44,14 @@ test("frame: a text drawn over a line it did not print over collides", () => {
   assert.equal(checkFrame(input({ text: letters(white()), graphics: g })).collisions.bad.length, 1);
 });
 
+test("frame: a text set on a fill as printed does not collide, wherever in the fill it is drawn", () => {
+  const fill = (): Plane => { const p = white(); for (let y = 2 * S; y < 25 * S; y++) for (let x = 5 * S; x < 95 * S; x++) p.data[y * p.w + x] = 40; return p; };
+  const printed = () => ({ text: letters(white()), lines: fill() });
+  assert.equal(checkFrame(input({ text: letters(white()), graphics: fill() }, { printed })).collisions.bad.length, 0);
+  assert.equal(checkFrame(input({ text: letters(white(), 1), graphics: fill() }, { printed })).collisions.bad.length, 0);
+  assert.equal(checkFrame(input({ text: letters(white(), 9), graphics: fill() }, { printed })).collisions.bad.length, 0);   // (3 pt: past SHIFT)
+});
+
 test("frame: a scheme's slot shows what it printed, brackets and stops aside", () => {
   const slot = { id: "o2", t: "slot", k: "marks", part: "a", x: 92, y: 5 };
   const run = (shown: string, printedText: string) => checkFrame(input({ text: letters(white()) }, {

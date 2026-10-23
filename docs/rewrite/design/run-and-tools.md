@@ -247,7 +247,8 @@ node pipeline/run/cli.ts <command> [--course C | --all-courses] [selection] [opt
   trace         trace PDFs into the raw cache (all of the course's, or named sources)
   index         stage1-index.md
   convert       the per-question stages (build, export, checks); --stages to choose
-  compare       the comparison (stage 2)
+  compare       the comparison (stage 2): the questions whose export digest or checker stamp changed (--force: all;
+                --sample: every tenth exported question)
   census        convert with rule counting on; writes the census report
   explain       tools/explain.ts
   regress       tools/regress.ts
@@ -261,6 +262,10 @@ options:   --workers N   --limit S (per question; default 60)   --stages a,b   -
   check; a full run is the real check (plan, section 15).
 - **`--failed`** is a query: the questions with a failing report (of that stage, if named), and those never run.
 - `npm` scripts: `pipeline` → `node pipeline/run/cli.ts`.
+- **One course a call** for a heavy run (measured in task 5.8): one call over the nine courses, a `convert` and then a
+  `compare` with nine pages and workers sized at 1,200 MB, ran the machine out of memory twice, since a worker keeps
+  every course's data it has seen and WebAssembly memory never shrinks. A run over several courses is a chain of
+  calls, a course each.
 
 ### 5.2 The pool (`run/pool.ts`, `run/worker.ts`)
 
@@ -282,6 +287,10 @@ export class Pool {
     worker). The rest is for a worker's documents (the LRU below) and MathJax (about 230 MB): measured again in task
     4.7, when workers hold both;
   - `--workers` overrides it;
+  - the comparison's pool reserves `PAGE_MB` (550) for each Chromium page as it draws (three browsers of two pages,
+    each window sized to its column: 3.2 GB on Higher GC, the heaviest figures) and takes what free memory is left at
+    `COMPARE_MB` (600) a worker, at most `COMPARE_MAX` (6; `run/cli.ts`); a compare worker held 400 MB on N5 D&M. A
+    run of a few questions opens no more browsers than they fill;
   - the main thread prints the size and the reason ("12 workers: 14 cores, 7.1 GB free").
 - **Workers are persistent.** Each loads mupdf at start and MathJax on its first formula (stage 3). Each keeps:
   - an LRU of documents (raw traces, `DocModel`s and open mupdf documents) bounded by bytes, default 400 MB a

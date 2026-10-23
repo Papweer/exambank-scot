@@ -1,5 +1,8 @@
 # Adding a course
 
+New subjects wait for the TypeScript rewrite (`docs/typescript_rewrite.md`), and this guide's conversion steps (the
+Python converter's) are rewritten for it at the cut-over; the papers, index and classification steps stay.
+
 Everything one course owns lives in `courses/<course>/` (`<level>-<subject>`: `higher-chemistry`, `n5-physics`). The
 tools work on one course at a time, named by `COURSE` in the environment (default `higher-physics`):
 

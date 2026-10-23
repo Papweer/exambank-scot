@@ -523,7 +523,8 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    classified and on the site, its challenging labels from the schemes' item statistics where printed; open: the
    review, the items in `docs/known_issues.md`), N5 Chemistry (done 2026-10-20: 2014-2026, converted, classified and
    on the site, the same way; open: the review);
-   next Biology and Human Biology (either/or parts,
+   next, after the TypeScript rewrite (`docs/typescript_rewrite.md`, which comes before any new subject), Biology and
+   Human Biology (either/or parts,
    the first choices); N5 and Higher Mathematics and Applications of Mathematics
    (Mathematics' profile and answer booklets as AH's); AH Statistics (its tables); Environmental Science.
 3. **The social subjects and business**: sources beside their questions, the learner's options, answer booklets,

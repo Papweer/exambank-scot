@@ -5,8 +5,8 @@ The conversion and comparison system moves from Python to TypeScript, run by Nod
 today and where it wastes time, and rules fitted to particular questions are replaced by general ones where a general
 rule can be stated. Output may change wherever each change is an improvement.
 
-Status: **settled; stage 0 done; detailed design written** (2026-10-22). Written 2026-10-22 and revised four times
-the same day with the user's answers:
+Status: **stages 0-2 done; stage 3 (formulas) next** (2026-10-23). The site still serves the Python converter's
+export until the cut-over (stage 5). Written 2026-10-22 and revised four times the same day with the user's answers:
 - the rewrite comes before any new subject;
 - the whole conversion is finished before the site goes public;
 - no working conversion has to be kept along the way.
@@ -107,6 +107,11 @@ written questions; the course totals come from the courses' `review/*.times.json
 | Comparison, every course | about half an hour | about 5 minutes |
 | After a change to the page reader | every page read again: 72-160 s a course, and the heavy page's redaction | the raw trace survives reader changes; retracing every PDF from scratch costs about 4 CPU-minutes |
 | AH Mathematics originals | 222 s a run | about 20 s |
+
+**Measured at stage 2's end** (the nine courses without formulas, 2026-10-23, `docs/rewrite/design/stage2-structure.md`
+task 5.8): their per-question stages in 9-23 s a course, about 2.5 minutes for the nine, one course a call (one call
+for several courses holds every course's documents: it ran the machine out of memory); the comparison in 135-241 s
+for the nine (the laptop's performance and normal power profiles); the target is about 5 minutes for all sixteen.
 
 ## 3. What the spikes showed
 
@@ -443,6 +448,13 @@ The largest single cost today. The detail is in [g](rewrite/g-comparison.md).
 - **Slots** are checked without pixels, by `scheme.js`'s `filled()` under Node. The figure branch goes:
   `look.pictures` and the far-label flag already cover it.
 - **Reports keep failures only** (agreed), and the review list turns them into marks directly.
+- **As built** (stage 2, `stage2-output.md` 5.5-5.7): up to three Chromiums of two pages each, at a real scale
+  factor with no emulation: each page's window is sized to the column it shows and captured whole by CDP with its
+  fast encoding (a clip is emulation, and under load its copy came before the tiles were rastered). The pool is fed
+  each question as it is drawn, so drawing and comparing overlap; the printed planes are replayed from selections the
+  question writer keeps in the work file, so the comparison reads neither claims nor the page model. Text multiplies
+  over the graphics as whole texts (each is its own stacking context on the site), and collisions are judged by the
+  line pieces a text touches. Compare workers are sized by memory (600 MB each, at most six).
 
 ### 4.11 Reports and caches
 

@@ -2,25 +2,39 @@
 <meta charset="utf-8">
 <title>Pieces</title>
 <!-- The comparison's page (docs/rewrite/design/stage2-output.md 5.6): a question's frames drawn by the site's
-     rendering core, packed for one capture, each plane of what is drawn in its own colour channel.
-       window.ready                 resolves once sqa-font's metrics are set and all twelve faces are loaded
-       window.draw(q, opts) -> meta  draws the question file q (its slots' printed text as `_fill`, a paper's; a scheme's
-                                    are filled as the scheme shows them, scheme.js's filled()) and resolves once every
-                                    face is ready and every picture decoded
+     rendering core, packed into columns, each captured whole as the window, each plane of what is drawn in its own
+     colour channel.
+       window.ready             resolves once sqa-font's metrics are set and all twelve faces are loaded
+       window.pack(q, opts) -> columns   packs the question file q (its slots' printed text as `_fill`, a paper's; a
+                                scheme's are filled as the scheme shows them, scheme.js's filled()), the last one's
+                                frames gone, the new ones not yet shown
+       window.show(k) -> meta   shows column k at the window's corner once the caller has sized the window to it (the
+                                first call adds the frames and waits for every face and picture, and returns the meta;
+                                later calls null)
+     The caller captures the whole window after each show (CDP's capture with no clip): a clip is emulation, which
+     Chromium applies and undoes around the copy, so a page under load gave captures with tiles not yet rastered and
+     a devicePixelRatio of 1 to the next question. No frame is waited for after a show: the capture's own redraw
+     commits it, and its tiles are rastered before it is drawn.
      Packing: the paper's pieces, then the scheme's frames, then its header row; each frame at whole CSS pixels (1 px
-     = 1 pt), GAP apart, down a column until the next would pass opts.maxPx device pixels, then the next column.
-     Planes, multiplied onto white: graphics (pictures, rules, shapes, answer lines) through #lumR, their luminance in
-     red with green and blue white, and underlines drawn cyan, so they are graphics too, as the papers print them;
-     text (runs and slots) drawn magenta, so green alone carries its ink, anti-aliased as drawn; formulas (stage 3)
-     through #lumB, in blue.
+     = 1 pt), GAP apart, down a column until the next would pass opts.maxPx device pixels (at opts.scale a CSS pixel),
+     then the next column.
+     Planes: graphics in red, their luminance with green and blue white: rules, shapes and answer lines recoloured so
+     (their colours are flat) and painted as the site paints them, pictures through #lumR multiplied; underlines
+     drawn cyan, so they are graphics too, as the papers print them; text (runs and slots) drawn magenta, each text
+     and slot over every graphic (z-index 2: the site lifts them to 1 with the rules) and multiplied as a whole, so
+     green alone carries its ink, anti-aliased as drawn, and a line under text stays in red. The site's z-index makes
+     each text a stacking context, so a multiply on its runs blended them only with each other: no text had ever
+     multiplied over a line. Formulas (stage 3) through #lumB, in blue. A filter or blend on every rule split the page into dozens of composited layers, which
+     the software compositor redrew whole on every frame.
      meta: {columns: [[x, y, w, h]] (CSS px: each a capture), frames: [{key ("paper/<piece>", "ms/<frame>",
      "ms/head"), column, clip: [x, y, w, h] (whole CSS px, in its column), origin: [x, y] (its frame's x = 0, y = 0,
      in its column), objects: {id: box} (drawn, in its frame), slots: {id: text shown}}]} -->
 <style>
   body { margin: 0; background: #fff; }
   .frame { position: absolute; background: #fff; overflow: visible; }
-  .run, .slot span { color: #f0f !important; -webkit-text-fill-color: #f0f !important; text-decoration-color: #0ff !important; mix-blend-mode: multiply; }
-  .img, .rules, .shape, .aspace { filter: url(#lumR); mix-blend-mode: multiply; }
+  .run, .slot span { color: #f0f !important; -webkit-text-fill-color: #f0f !important; text-decoration-color: #0ff !important; }
+  .text, .slot { z-index: 2 !important; mix-blend-mode: multiply; }   /* (each its own stacking context: the site's z-index 1) */
+  .img { filter: url(#lumR); mix-blend-mode: multiply; }
   .maths { filter: url(#lumB); mix-blend-mode: multiply; }
 </style>
 <body>
@@ -28,12 +42,14 @@
   <filter id="lumR" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
   <filter id="lumB" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/></filter>
 </svg>
+<div id="sheet" style="position: absolute; left: 0; top: 0; contain: strict"></div>
 <script type="module">
 import { setMetrics } from "/site/js/core/fontmetrics.js";
 import { renderPiece } from "/site/js/core/piece.js";
 import { addMaths } from "/site/js/core/maths.js";
 import { schemeRows, filled } from "/site/js/core/scheme.js";
 
+const LUMA = [0.2126, 0.7152, 0.0722];                        // (#lumR's, render/layers.ts's)
 const GAP = 8, FACES = ["sqa-font", "sqa-code", "sqa-serif"].flatMap(f => ["normal normal", "normal bold", "italic normal", "italic bold"].map(s => `${s} 12px "${f}"`));
 const css = document.createElement("style");                  // (the faces, from the site's fonts)
 css.textContent = ["sqa-font", "sqa-code", "sqa-serif"].flatMap(f => [["Regular", "normal", "normal"], ["Bold", "bold", "normal"], ["Italic", "normal", "italic"], ["BoldItalic", "bold", "italic"]]
@@ -44,10 +60,21 @@ window.ready = (async () => {
   await Promise.all(FACES.map(f => document.fonts.load(f)));
 })();
 
-window.draw = async (q, opts = {}) => {
+const lumR = c => {                                            // (a computed colour as #lumR makes it)
+  const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(c);
+  return m ? `rgba(${Math.round(LUMA[0] * m[1] + LUMA[1] * m[2] + LUMA[2] * m[3])}, 255, 255, ${m[4] ?? 1})` : c;
+};
+function recolour(sheet) {
+  for (const e of sheet.querySelectorAll(".rules path")) { const cs = getComputedStyle(e); e.style.stroke = lumR(cs.stroke); e.style.fill = lumR(cs.fill); }
+  for (const e of sheet.querySelectorAll(".shape")) e.style.backgroundColor = lumR(getComputedStyle(e).backgroundColor);
+  for (const e of sheet.querySelectorAll(".aspace")) e.style.color = lumR(getComputedStyle(e).color);
+}
+
+let held = null;                                               // (the packed question: its frames, columns, meta)
+window.pack = async (q, opts) => {
   await window.ready;
-  const dpr = window.devicePixelRatio || 1, maxH = Math.floor((opts.maxPx || 16000) / dpr), base = opts.base || "";
-  document.body.querySelectorAll(".frame").forEach(e => e.remove());
+  const maxH = Math.floor(opts.maxPx / opts.scale), base = opts.base || "", sheet = document.getElementById("sheet");
+  sheet.replaceChildren();                                     // (the last question gone before the window is sized)
   addMaths(q.maths || {});
   const order = ["stem", "q", ...(q.parts || []).map(p => p.label)], rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
   const list = [];                                             // [key, frame, style]
@@ -63,15 +90,33 @@ window.draw = async (q, opts = {}) => {
     if (y > 0 && y + h > maxH) { columns.push([x, 0, colW, y - GAP]); x += colW + GAP; y = 0; colW = 0; }
     el.classList.add("frame");
     Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });   // (renderPiece sets it relative)
-    document.body.appendChild(el);
     frames.push({ key, el, column: columns.length, clip: [x, y, w, h] });
     y += h + GAP; colW = Math.max(colW, w);
   }
   if (frames.length) columns.push([x, 0, colW, y - GAP]);
-  await document.fonts.ready;
-  await Promise.all([...document.querySelectorAll("img")].map(i => i.decode().catch(() => null)));
-  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // (layout settled)
-  return { columns, frames: frames.map(({ key, el, column, clip }) => {
+  held = { frames, columns, meta: null };
+  return columns;
+};
+
+window.show = async (k) => {
+  const { frames, columns } = held, [x, , w, h] = columns[k];
+  for (let i = 0; innerWidth !== w || innerHeight !== h; i++) {   // (the window sized to the column by the caller)
+    if (i === 100) throw new Error(`the window is ${innerWidth}×${innerHeight}, not ${w}×${h}`);
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  const sheet = document.getElementById("sheet");
+  if (!held.meta) {
+    Object.assign(sheet.style, { width: `${Math.max(...columns.map(c => c[0] + c[2]))}px`, height: `${Math.max(...columns.map(c => c[3]))}px` });
+    sheet.append(...frames.map(f => f.el));
+    recolour(sheet);
+    await document.fonts.ready;
+    await Promise.all([...sheet.querySelectorAll("img")].map(i => i.decode().catch(() => null)));
+  }
+  scrollTo(x, 0);                                              // (no frame waited for: the capture's own redraw commits
+                                                               // this, and its tiles are rastered before it is drawn)
+  if (scrollX !== x || scrollY !== 0) throw new Error(`scrolled to ${scrollX}, ${scrollY}, not ${x}, 0`);
+  if (held.meta) return null;
+  return held.meta = { columns, frames: frames.map(({ key, el, column, clip }) => {
     const col = columns[column], at = (el.frame || el).getBoundingClientRect(), ox = at.left + scrollX - col[0], oy = at.top + scrollY;
     const box = e => { const b = e.getBoundingClientRect(); return [b.left + scrollX - col[0] - ox, b.top + scrollY - oy, b.right + scrollX - col[0] - ox, b.bottom + scrollY - oy]; };
     const union = bs => bs.length ? [Math.min(...bs.map(b => b[0])), Math.min(...bs.map(b => b[1])), Math.max(...bs.map(b => b[2])), Math.max(...bs.map(b => b[3]))] : null;

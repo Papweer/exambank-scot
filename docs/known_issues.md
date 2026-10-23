@@ -2,6 +2,11 @@
 
 Problems found and left for later, so they are not forgotten. Remove an entry when it is fixed.
 
+The site still shows the Python converter's export, and the entries below are about it. The TypeScript converter
+(`docs/typescript_rewrite.md`: stages 0-2 done, the nine courses without formulas converted and compared) replaces it
+at the cut-over; entries it already fixes say so ("TS:"), and its own open findings are in the "Found while building"
+lists of `docs/rewrite/design/`.
+
 ## Classification data (courses/higher-physics/)
 
 - **The marks of 43 split sub-parts were never checked.** The (A)-(D) split generator (removed with the conversion)
@@ -218,7 +223,9 @@ are read (course.json `"formulas": false`).
 - **Text a picture prints in its own face, drawn in sqa-font** (mock web pages, apps, forms and flowcharts in Comic Sans,
   Segoe UI, Calibri, Myriad, Times, Arial; AH's linked lists and UML classes in Trebuchet MS): at its printed place, a
   few points wider or narrower than printed (most of the layout check's failures: N5 about 50 lines, Higher 30, AH
-  40). Re-setting those documents would fit them, but lose their comparison with the originals.
+  40). Re-setting those documents would fit them, but lose their comparison with the originals. TS: text in a face
+  none of the site's fonts draws is drawn into its figure as printed (the user, 2026-10-23), and Times is set in
+  sqa-serif.
 - **Small text in a picture read with a gap** ("d ays": Higher 2022 Q13's 6 pt delivery notes) and **rotated text's
   spacing** ("16th  October": N5 2024 Q20).
 - **Tables whose text leaves its cells** (N5 2014 Q11, 2019 Q5, 2023 Q14; Higher 2022 Q12; AH 2022 Q8, 2026 Q4), and
@@ -243,11 +250,12 @@ Checks (full run): N5 Graphic Communication layout 49/64, maths 64/64, coverage 
   the layout check measures a turned label beside others on one row as one line (about 11 pt or 16 pt too narrow):
   a check quirk, the labels themselves sit as printed. Most of Graphic Communication's layout failures.
 - **Drawing labels and mock pages a little wide or narrow** (0.5-2 pt: "AUXILIARY VIEW", "CHARGING STAND", a leaflet's
-  justified paragraph, "(✓)" in a question line: sqa-font's ✓ is Wingdings', 1609 units, against the papers'
-  ZapfDingbats at 1546): within sight of the original, outside the check's tolerance.
+  justified paragraph): within sight of the original, outside the check's tolerance. ("(✓)" was one: sqa-font's ✓ is
+  now traced from Zapf Dingbats' design, as the papers print it, since 2026-10-23.)
 - **Two lines of lettering read as one** (AH GC 2018 Q2 (d): "CENTRE OF THE CHEMICAL ENGINEERING REVOLUTION" and
   the line under it, set letter by letter, interleaved; N5 GC 2026 Q2 (b): "Front of studio" on a plan read without
-  its spaces): re-set in sqa-font, they need a look.
+  its spaces): re-set in sqa-font, they need a look. TS: AH GC 2018 Q2's lettering is drawn into its figure as
+  printed.
 - **Crops cutting a page-sized picture** (Higher GC 2016 Q2; AH GC 2016 Q1; Higher D&M 2022 Q1, 2024 Q7's scheme,
   2026 Q1): a flyer, a poster or a photograph printed past its part's region (to the page's edge), so the structure
   check flags it.

@@ -31,7 +31,7 @@ for (const c of courses) {
     const pngs = meta.columns.map((_, k) => new Uint8Array(fs.readFileSync(path.join(dir, `${id}-${k}.png`))));
     let most = 0, word = "", checked = false;
     compareQuestion(new QuestionContext(course, id as never, env), { ...meta, frames: meta.frames.filter((m) => m.key.startsWith("paper/")) }, pngs, { digest: null, checker: "" },
-      (w) => { checked = true; if (w.area > most) { most = w.area; word = w.text; } });
+      { onWord: (w) => { checked = true; if (w.area > most) { most = w.area; word = w.text; } } });
     if (!checked) continue;                           // (no word checked: a side not in the house face)
     all.push(most);
     const v = holds.get(id);

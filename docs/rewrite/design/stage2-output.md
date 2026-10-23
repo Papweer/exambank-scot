@@ -74,14 +74,15 @@ pipeline/checks/
   structure.ts    conflicts, slots and marks per part on both sides, figure labels far or long                      ~100
   reset.ts        the re-set report's verdicts                                                                       ~50
 pipeline/look/
-  ink.ts          Plane, Mask, crop, dilate, placement search, unexplained ink, blobs (union-find)                 ~190
+  ink.ts          Plane, Mask, crop, dilate, placement search, unexplained ink, labels and blobs (union-find)      ~190
 pipeline/compare/
-  browser.ts      Playwright Chromium, a pool of pages on pieces.html; draw(q) -> PNG bytes + frame meta          ~130
+  browser.ts      Playwright Chromiums at a real scale, pages on pieces.html, windows sized to columns; draw(q)    ~130
+                  -> PNG bytes + frame meta
   planes.ts       PNG (Chromium's) -> three Uint8Array planes, one pass                                             ~80
   original.ts     the frame's printed planes for the comparison (layers.ts), lazily, by need                      ~70
   frame.ts        per frame: words (area rule), pictures, collisions, slots, overrun lines, formulas-as-typeset   ~220
   report.ts       the report (failures only, counts), the stamp, the review list's marks                           ~100
-tools/devsite/pieces.html   window.draw(q): frames packed on whole pixels, planes by colour, ready only when drawn  ~120
+tools/devsite/pieces.html   window.pack(q), show(k): frames packed on whole pixels, planes by colour, a column shown  ~120
 ```
 
 ## 4. Data
@@ -229,15 +230,24 @@ export function blobs(m: Mask, minArea: number): { area: number; box: Box }[];  
 ### 5.5 The comparison process
 
 **Where it runs.** `cli compare` (or `convert --stages …,compare`) runs it in the run's pool:
-1. **The browsers.** The main thread launches `BROWSERS` Chromiums (Playwright, default 3) with `--disable-gpu-vsync
-   --disable-frame-rate-limit`, each keeping `PAGES` pages (default 3) open on `pieces.html`, served from memory with
-   `page.route`: no HTTP server. One browser captures one page at a time, so several browsers draw more at once.
+1. **The browsers.** The main thread launches up to `BROWSERS` Chromiums (Playwright, 3: as many as the stale
+   questions fill, `PAGES` to a browser) with `--disable-gpu-vsync --disable-frame-rate-limit`, a real scale factor
+   (`--force-device-scale-factor` 3) and `--disable-checker-imaging`, each keeping `PAGES` pages (2) open on
+   `pieces.html`, served from memory with `page.route`: no HTTP server. One browser captures one page at a time, so
+   several browsers draw more at once.
 2. **Drawing.** For each question whose export digest or checker stamp changed (stale), the main thread draws it on a
-   free page:
-   - `await page.evaluate(q => draw(q), question)` resolves when every font face is loaded, every image decoded and the
-     layout settled;
-   - then CDP's `Page.captureScreenshot` of each column (`optimizeForSpeed`: the same pixels as Playwright's
-     screenshot in half the time, a larger PNG).
+   free page, with no emulation at all (Playwright's context has no viewport, so no emulated scale either):
+   - `pack(q)` packs the frames into columns (the last question's frames gone, the new ones not shown);
+   - for each column, the page's window is sized to it (`Browser.setWindowBounds`), `show(k)` shows it at the
+     window's corner (the first adds the frames, waits for every face and picture, and returns the meta), and CDP's
+     `Page.captureScreenshot` takes the whole window (no clip; `optimizeForSpeed`). Its size is checked against the
+     column's.
+   - **Why so.** A clip, `captureBeyondViewport` and an emulated scale factor are all emulation, which Chromium
+     applies and undoes around each copy. Under load the copy came before the tiles the emulation exposed were
+     rastered (AH GC 2026 Q3: blank tiles in every draw of 16 on a loaded machine), and the next question read a
+     `devicePixelRatio` of 1 and packed one 16,572 px column. A window resize and a scroll go through a commit,
+     whose visible tiles are rastered before it is drawn: 0 of 40 draws differ under the same load, and a draw
+     takes 0.7 s there against 10. No frame is waited for after `show`: the capture's own redraw commits it.
 3. **Comparing.** The question goes to a worker as a `compare` task as soon as it is drawn (the pool's `Feed`). The
    worker:
    - decodes the planes (5.6);
@@ -254,25 +264,32 @@ export function blobs(m: Mask, minArea: number): { area: number; box: Box }[];  
 
 ### 5.6 `pieces.html` and the planes
 
-**`window.draw(q)`:**
+**`window.pack(q, opts)` and `window.show(k)`:**
 - **Packing.** Paper pieces, then scheme frames, then the header, each frame placed at whole CSS pixels, with an 8 px
   gap. Scheme frames are placed with `filled()` and `renderScheme`, so none sits at a fractional y.
-  - Frames fill columns down to `MAX_PX` (16,000 device pixels, under Chromium's 16,384 capture limit), then start the
-    next column.
-  - A question wider than the limit too (several columns of tall pieces) takes more than one capture. A frame taller
-    than the limit (a piece over many pages) is captured in slices.
-- **Meta.** It returns each frame's meta: clip, origin, object boxes, formula boxes, slot texts.
-- **Planes as colour channels**, with `mix-blend-mode: multiply`:
-  - **graphics:** `.img`, `.rules`, `div.shape`, `.aspace` and underlines, via `filter: url(#lumR)`: red = luminance,
-    green = blue = 255;
-  - **text:** runs and slots via `#lumG`, black text kept black for exact anti-aliasing;
+  - Frames fill columns down to `MAX_PX` (8,000 device pixels at `opts.scale`, the caller's: the page's own
+    `devicePixelRatio` is not read), then start the next column. A column is a window: 8,000 px is the tallest.
+  - A frame taller than the limit (a piece over many pages) goes in a column of its own.
+- **Meta.** `show` returns each frame's meta: clip, origin, object boxes, formula boxes, slot texts.
+- **Planes as colour channels:**
+  - **graphics** (red = luminance, green = blue = 255): pictures (`.img`) through `filter: url(#lumR)` and
+    `mix-blend-mode: multiply`; rules, shapes and answer lines recoloured to their luminance once shown (their colours
+    are flat, so the same pixels) and painted as the site paints them; underlines drawn cyan;
+  - **text:** runs and slots drawn magenta, so green alone carries their ink; each `.text` and `.slot` lifted to
+    `z-index` 2 and multiplied as a whole;
   - **formulas:** `.maths` via `#lumB`.
+  - **Why so.** The site gives texts, slots and rules `z-index` 1, which makes each a stacking context, so a multiply
+    on the runs blended them only with each other: no text had ever multiplied over a line, a line under text was
+    lost from the red plane, and the collision check saw only where they touched. A filter or blend on every rule
+    split the page into dozens of composited layers (47 on N5 D&M 2014 Q5, 5 now), which the software compositor
+    redrew whole on every frame: N5 D&M drew in 34 s, 15.5 s without.
 - **Fixes:**
   - white, light and coloured text become plain ink in their plane (`LIGHT` goes);
   - underlines go to graphics, as the original prints them;
   - `.aspace` goes to graphics, which fixes the false collisions.
-- **Readiness.** All 12 faces are preloaded (sqa-font, sqa-code, sqa-serif × 4); `draw` awaits `document.fonts.ready`
-  and every `<img>`'s `decode()`.
+- **Readiness.** All 12 faces are preloaded (sqa-font, sqa-code, sqa-serif × 4); the first `show` awaits
+  `document.fonts.ready` and every `<img>`'s `decode()`, and Chromium decodes no picture after the tiles it is in are
+  rastered (`--disable-checker-imaging`).
 
 **Decoding** (`compare/planes.ts`). Chromium writes RGB PNGs with the Up filter at zlib level 1:
 1. `zlib.inflateSync`;
@@ -299,8 +316,13 @@ house sans papers; sqa-code's and sqa-serif's faces where printed in theirs):
 **The other frame checks:**
 - **Pictures** (`look.pictures`): every picture and figure drawn (something inked in its box) and its shape matching
   (`place` on the lines plane against the red plane, `CLEAR` 0.93 of ink explained).
-- **Collisions:** text ink against dilated line ink as drawn, compared with the same as printed. A new contact of at
-  least `CROSS` em² fails (one AND of planes per frame, box sums).
+- **Collisions:** a text or slot drawn over a line or drawing its print does not touch. The drawn lines (grown by a
+  pixel, below `LINE_INK`) are split into connected pieces in a window an em round the text's two boxes; `CROSS` em²
+  of its ink over one piece fails unless the print's text is over the same piece within an em. A text set on a
+  shape's fill as printed passes wherever in the fill it is drawn; a text pushed onto a rule fails however much the
+  print's touches other lines. A text with a circled number is not checked (its ring is drawing in print). Counts
+  against the print's overlap, the first rule, failed every text on a fill once text multiplied over lines (N5 CS 21,
+  AH CS 17: mock pages' buttons and bars drawn a point or two off).
 - **Slots:** `filled()` from `scheme.js` under Node, against the printed slot texts. No pixels, and no capture needed
   for it.
 - **Lines pushed past their box** (agreed: only where the overrun meets something):
@@ -462,14 +484,33 @@ comparison's settings (`PAGES`, `SCALE`, `AREA`) live in `compare/frame.ts` and 
     ground counted as ink at `LIGHT_INK`).
   - **Known differences by design**, flagged: sqa-font's en and em dashes (shorter than Trebuchet's), its ® (larger
     than Trebuchet's raised one), its middle dot where a paper raised a full stop for the decimal point ("2·5": 0.07 em
-    wider), circled numbers' rings against a line, a logo's lettering read as one line (AH GC 2018 Q2).
+    wider). A circled number's ring against a line is not checked at all (its ring is drawing in print, text here),
+    and a logo's lettering in a display face (AH GC 2018 Q2, once read as one line) is drawn as printed.
   - **Speed: 16 minutes to 4.** The nine courses' comparison took 16 minutes (two phases, one Chromium of six pages
-    whose captures ran one at a time, every worker re-running the structure). Now: CDP's capture with fast encoding
-    (half Playwright's 390 ms a column), two browsers of two pages, each question compared as soon as it is drawn (the
+    whose captures ran one at a time, every worker re-running the structure). Then: CDP's capture with fast encoding
+    (half Playwright's 390 ms a column), browsers of two pages, each question compared as soon as it is drawn (the
     pool's `Feed`), both planes from one pass over a page, and the printed planes from selections the question writer
     keeps in the work file, so no structure or page model in the comparison (Higher GC 6.8 s a question to 1.0; the
-    figure files' CMYK hook, re-encoding every picture as JPEG, was 3.6 s of it). 241 s for the nine, a course a call.
+    figure files' CMYK hook, re-encoding every picture as JPEG, was 3.6 s of it). 241 s for the nine, a course a call,
+    on the laptop's normal power profile (135 s on its performance profile, with columns of 8,000 px). The capture
+    without emulation and the rules without filters (5.5, 5.6) made drawing faster again: N5 CS draws in 22 s on three
+    browsers (31 s before), N5 D&M in 23 (28). On the second machine (24 cores, 32 GB, from 2026-10-23) the nine
+    compare in 68 s, three courses at a time.
   - **Memory.** Other programs here hold 6-8 GB of the 15.7. Nine pages (400-700 MB each while drawing tall columns)
     and workers sized at 1,200 MB but recycled only past 1,800, in one call over nine courses, ran the machine out of
     memory: the pool now reserves `PAGE_MB` a page and takes what is left at `COMPARE_MB` (600) a worker, at most
-    `COMPARE_MAX` (6), and a course is one call. The lowest free memory in the full run: 4.4 GB.
+    `COMPARE_MAX` (6), and a course is one call. The lowest free memory in the full run: 4.4 GB. A page sized to its
+    column holds less: three browsers of two pages peak at 3.2 GB on Higher GC (its figures the heaviest), so
+    `PAGE_MB` is 550.
+  - **The capture race** (5.5): AH GC 2026 Q3 failed 66 words and 6 pictures in one full run and passed alone. Its
+    captures under load had tiles missing, and some of its draws packed one column of 16,572 px. Both came from the
+    emulation around each copy; neither shows without it.
+  - **Text had never multiplied over lines** (5.6): no pixel of any capture was inked in both the red and the green
+    plane, so a rule under a bullet was missing from the picture it belongs to (Higher GC 2018 Q2's and Higher CS 2019
+    Q11's "drawn unlike its print", which now pass). With it fixed, collisions are judged by the line pieces a text
+    touches (5.7). Over the nine courses they find 18 texts, every one a fault of the converter's, left open: a scheme row's column uprights drawn the row's
+    full height through a code line printed across them, where print stops them above it (N5 CS 2022 Q14, AH CS 2024
+    Q8: a row with one line of rules can draw no stub); numbers printed one to a cell set as one line with spaces,
+    their gaps narrower (AH CS 2019 Q4's seats, 12 texts; Higher CS 2016 Q14's calendar); a placeholder's "74 x 71"
+    and "Logo" set on one line across its diagonals (AH CS 2026 Q3); a voting mock's "C" set above its box, over the
+    border (N5 CS 2023 Q11); a dimension "122" a pixel onto its leader (N5 GC 2016 Q4).

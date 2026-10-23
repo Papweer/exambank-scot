@@ -2,12 +2,13 @@
 
 Past-paper questions from SQA exams, converted from the original PDFs into editable questions (text, maths and
 drawings placed as the paper prints them) with their marking schemes, classified, and served by a static website to
-browse, practise and build papers from. Seven courses are in: Higher Physics (2007-2026: old, Revised, CfE and
-current Higher), National 5 Physics (2014-2026), Advanced Higher Physics (2007-2026: old, Revised, CfE and current
-AH), Advanced Higher Mathematics (2007-2026), Higher Chemistry (2007-2026: old, Revised, CfE and current Higher),
-National 5 Chemistry (2014-2026) and Advanced Higher Chemistry (2007-2026: old, Revised, CfE and current AH).
-More subjects come next (`docs/adding_a_course.md`, step by step with each step's checks and pitfalls; what each
-SQA subject needs of the site, and the order of work: `docs/subjects.md`).
+browse, practise and build papers from. Sixteen courses are in: Physics (National 5 2014-2026; Higher and Advanced
+Higher 2007-2026: old, Revised, CfE and current), Advanced Higher Mathematics (2007-2026), Chemistry (National 5
+2014-2026; Higher and Advanced Higher 2007-2026), and from 2014-2016 to 2026 Computing Science, Graphic Communication
+and Design and Manufacture at National 5, Higher and Advanced Higher (AH Design and Manufacture from 2022). The
+conversion is moving to TypeScript first (`pipeline/`, `docs/typescript_rewrite.md`); more subjects come after it
+(`docs/adding_a_course.md`, step by step with each step's checks and pitfalls; what each SQA subject needs of the
+site, and the order of work: `docs/subjects.md`).
 
 ## Quick start
 
@@ -35,13 +36,16 @@ courses/<course>/     everything one course owns (the tools take COURSE from the
   review.json           the maintainer's verdicts from the review page (written by it while you work)
   *_overrides.json, maths_*.json, testset.json     fixes by hand, formulas by hand and by the model, the test set
   cache/, review/       made again by the tools (words, the converter's caches, reports, development export)
+  pipeline/             the same for the TypeScript pipeline (raw traces, reports.sqlite, export/, snapshots/)
 shared/               what serves every course: classification/ (the fields, the families' kinds of task), mathjax/
                       (MathJax tuned to MathType), fonts/traced/ (the traced fonts sqa-font is built from),
                       font_sources/ (more papers for sqa-font's widths and kerning), booklet_reference/ (the
                       2025 National 5 papers the generated papers copy), glyph_names.json (glyphs named by hand)
-tools/                the pipeline (Python, with the venv) and its development pages (devsite/: the review page)
+tools/                the Python pipeline (with the venv) and its development pages (devsite/: the review page)
+pipeline/             the TypeScript pipeline replacing tools/' converter (docs/typescript_rewrite.md); its output in
+                      courses/<course>/pipeline/
 site/                 the website: js/ (the app; core/ the rendering core), css/, page.html, data/ (the dataset),
-                      fonts/ (sqa-font); build.py, serve.py, publish.py and wrangler.jsonc (Cloudflare Workers),
+                      fonts/ (sqa-font, sqa-code, sqa-serif); build.py, serve.py, publish.py and wrangler.jsonc (Cloudflare Workers),
                       hide.py and hidden.json (what is taken off the site at its owners' request)
 tests/                the website's browser tests; the layout model's twins against each other
 docs/                 how it all works (below)
@@ -95,11 +99,11 @@ npm run test:editor                         # the whole question editor, a few m
 - `docs/editor.md`: the question editor as built, and its design rounds' picks.
 - `docs/adding_a_course.md`: a new subject, step by step, and where its papers are.
 - `docs/subjects.md`: every SQA subject's exams, what the site must handle for them and what to build.
-- `docs/fonts.md`: sqa-font and sqa-code: traced from the designs the papers print, built, checked.
+- `docs/fonts.md`: sqa-font, sqa-code and sqa-serif: traced from the designs the papers print, built, checked.
 - `docs/known_issues.md`: what is wrong and left for later.
-- `docs/typescript_rewrite.md`: the plan to move the conversion and comparison to TypeScript (simpler and faster),
-  with the module-by-module analysis it rests on in `docs/rewrite/` and the detailed design, task by task, in
-  `docs/rewrite/design/`.
+- `docs/typescript_rewrite.md`: the conversion and comparison moving to TypeScript (simpler and faster; stages 0-2
+  done), with the module-by-module analysis it rests on in `docs/rewrite/` and the detailed design, task by task, in
+  `docs/rewrite/design/` (its commands: `docs/rewrite/design/run-and-tools.md`).
 
 ## Working on it
 

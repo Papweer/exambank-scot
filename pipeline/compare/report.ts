@@ -2,7 +2,7 @@
 //   checker(chromium) -> the stamp of what makes a comparison: this code and what it imports (the checks, the ink
 //     primitives, the planes by replay, the site's core), the comparison's page, the site's fonts, MuPDF's and
 //     Chromium's versions; a report made with another is stale
-//   compareQuestion(ctx, meta, pngs, stamps) -> CompareReport: {digest, checker, frames: {key: checks}, objects: {n, cleared}}
+//   compareQuestion(ctx, meta, pngs, stamps, hooks?) -> CompareReport: {digest, checker, frames: {key: checks}, objects: {n, cleared}}
 // A frame's drawn planes are its clip of its column's capture; its printed ones are made by replay when a check
 // first wants them, from what the question writer kept in the work file (each region's selections, each letter's box
 // and face, each side's body): no structure and no page model here. A frame printed in the face the site draws (a
@@ -32,7 +32,7 @@ export function checker(chromium: string): string {
 
 type Json = Record<string, unknown>;
 
-export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint8Array[], stamps: { digest: string | null; checker: string }, onWord?: FrameInput["onWord"]): CompareReport {
+export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint8Array[], stamps: { digest: string | null; checker: string }, hooks: Pick<FrameInput, "onWord" | "onCollision"> = {}): CompareReport {
   const dir = path.join(ctx.course.path.export, "q");
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.json`), "utf8")) as Json & { pieces: Record<string, ExportFrame>; ms?: Record<string, ExportFrame>; ms_head?: ExportFrame; style: { size: number }; ms_style?: { size: number } };
   const work = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.work.json`), "utf8")) as { objects: Record<string, WorkObject>; planes: Record<string, RegionPlanes[]>; face: Record<string, { house: boolean; size: number }> };
@@ -52,7 +52,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
       key: fm.key, frame: frame as never, style: style as never, sameFace: face.house, scale: style.size / face.size,
       drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }) as { text: Plane; lines: Plane },
       objects: fm.objects as never, work: work.objects,
-      ...(side === "ms" && fills ? { slotFill: fills } : {}), ...(onWord ? { onWord } : {}),
+      ...(side === "ms" && fills ? { slotFill: fills } : {}), ...hooks,
     });
     const { objects, ...checks } = rep;
     out.frames[fm.key] = checks;

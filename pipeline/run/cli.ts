@@ -253,13 +253,14 @@ function forDrawing(dir: string, id: string): unknown {
   return q;
 }
 
-const COMPARE_MB = 600, PAGE_MB = 750, COMPARE_MAX = 6;   // a compare worker's memory (400 MB measured on N5 D&M, recycled
-                                    // past 1.5 times this), a page's as it draws (two browsers of two pages: 3 GB on N5 D&M):
+const COMPARE_MB = 600, PAGE_MB = 550, COMPARE_MAX = 6;   // a compare worker's memory (400 MB measured on N5 D&M, recycled
+                                    // past 1.5 times this), a page's as it draws (three browsers of two pages: 3.2 GB on
+                                    // Higher GC, its figures the heaviest):
                                     // the pool is what the free memory holds once the pages are reserved, at most COMPARE_MAX
                                     // (nine courses in one call at 1,200 MB a worker and 9 pages ran the machine out of memory)
 async function compare(values: Values, names: string[]): Promise<number> {
   const { Reports } = await import("./reports.ts");
-  const { Pieces } = await import("../compare/browser.ts");
+  const { Pieces, BROWSERS, PAGES } = await import("../compare/browser.ts");
   const { checker } = await import("../compare/report.ts");
   const { Feed } = await import("./pool.ts");
   const pieces = await Pieces.open(), stampNow = checker(pieces.version()), dbs = new Map<string, InstanceType<typeof Reports>>();
@@ -278,6 +279,7 @@ async function compare(values: Values, names: string[]): Promise<number> {
   if (!todo.length) { await pieces.close(); process.stderr.write("compare: nothing stale\n"); return 0; }
   const total = todo.reduce((n, t) => n + t.ids.length, 0), runs = new Map<string, number>(), failed: string[] = [], bad = new Map<string, number>(), tasks = new Map<string, Task>();
   for (const t of todo) runs.set(t.c, dbs.get(t.c)!.begin(process.argv.slice(2).join(" "), t.ids.length));
+  await pieces.grow(Math.min(BROWSERS, Math.ceil(total / PAGES)));   // (a few questions: no more browsers than they fill)
   const free = os.freemem() / 1e6 - pieces.pages * PAGE_MB, fit = Math.max(1, Math.min(COMPARE_MAX, os.availableParallelism() - 2, Math.floor(free / COMPARE_MB)));
   const pool = new Pool({ workers: workers(values) ?? fit, perWorkerMB: COMPARE_MB }), feed = new Feed();
   let drawn = 0, tDrawn = 0;

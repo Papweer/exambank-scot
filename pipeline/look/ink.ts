@@ -7,8 +7,8 @@
 //     a's ink not within tol of b's, and b's (moved) not within tol of a's. It stops at the first offset that explains
 //     everything, else keeps the best (the earliest of equals). unexplained is both sides' in a's pixels (onlyA, onlyB
 //     each's); ink, their ink together, for shares.
-//   blobs(mask, minArea) -> its 8-connected pieces of ink of minArea pixels or more, by area and box (two-pass
-//     union-find), in reading order
+//   labels(mask) -> each pixel's 8-connected piece of ink (two-pass union-find; -1 none)
+//   blobs(mask, minArea) -> its pieces of minArea pixels or more, by area and box, in reading order
 // Thresholds: INK (140) for text and dark lines, LIGHT_INK (220) for light drawings.
 
 export const INK = 140, LIGHT_INK = 220;
@@ -119,7 +119,8 @@ export function place(a: Mask, b: Mask, search: { dx: number; dy: number; tol: n
   return best!;
 }
 
-export function blobs(m: Mask, minArea = 1): { area: number; box: [number, number, number, number] }[] {
+/** each pixel's 8-connected piece of ink (its root's index, -1 none), by two-pass union-find */
+export function labels(m: Mask): Int32Array {
   const label = new Int32Array(m.w * m.h).fill(-1), parent: number[] = [];
   const find = (i: number): number => { while (parent[i] !== i) { parent[i] = parent[parent[i]!]!; i = parent[i]!; } return i; };
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {      // (first pass: labels, joined where they meet)
@@ -134,11 +135,16 @@ export function blobs(m: Mask, minArea = 1): { area: number; box: [number, numbe
     if (mine < 0) { mine = parent.length; parent.push(mine); }
     label[y * m.w + x] = mine;
   }
-  const out = new Map<number, { area: number; box: [number, number, number, number] }>();
-  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {      // (second pass: each root's area and box)
-    const l = label[y * m.w + x]!;
-    if (l < 0) continue;
-    const r = find(l), b = out.get(r);
+  for (let i = 0; i < label.length; i++) if (label[i]! >= 0) label[i] = find(label[i]!);   // (second pass: roots)
+  return label;
+}
+
+export function blobs(m: Mask, minArea = 1): { area: number; box: [number, number, number, number] }[] {
+  const label = labels(m), out = new Map<number, { area: number; box: [number, number, number, number] }>();
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {      // (each root's area and box)
+    const r = label[y * m.w + x]!;
+    if (r < 0) continue;
+    const b = out.get(r);
     if (!b) { out.set(r, { area: 1, box: [x, y, x + 1, y + 1] }); continue; }
     b.area++; b.box[0] = Math.min(b.box[0], x); b.box[1] = Math.min(b.box[1], y); b.box[2] = Math.max(b.box[2], x + 1); b.box[3] = Math.max(b.box[3], y + 1);
   }

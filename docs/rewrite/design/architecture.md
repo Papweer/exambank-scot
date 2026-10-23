@@ -116,21 +116,25 @@ pipeline/
     vocabulary.ts  shared/vocabulary.json typed and loaded once; label and phrase matchers
     trace.ts     rule trace hooks for explain and the census (no-ops unless on)
     spatial.ts   Grid, SortedIndex, UnionFind, grow()
+    packed.ts    objects of typed arrays as bytes (the raw cache, the measures' records)
+    png.ts       PNG files from pixels (the development server's originals, the tools' pictures)
+    root.ts      the repository's root
+    site.ts      site/js/core's layout model with sqa-font's metrics, as the site draws text
   pdf/         stage 1: from a PDF to a page model                                      (stage1-pdf)
     mupdf.ts, trace.ts, raw.ts, colour.ts, glyphkeys.ts, faces.ts, symbols.ts, names.ts, paths.ts, read.ts,
-    page.ts, replay.ts, outlines.ts
+    page.ts, replay.ts, shapes.ts   (the outline trial's outlines.ts dropped at task 1.11)
   text/        stage 1: rows, words, lines with scripts, chunks                         (stage1-text)
     rows.ts, chunks.ts
   measures/    stage 1: per document                                                    (stage1-text; maths styles: stage3)
     profile.ts, textprofile.ts, furniture.ts, document.ts
   index/       stage 1: the index command and its files                                 (stage1-index)
     doc.ts, questions.ts, scheme.ts, labels.ts, parts.ts, marks.ts, facts.ts, supplements.ts, credits.ts,
-    overrides.ts, write.ts, spec.ts, run.ts
+    overrides.ts, regions.ts (rules A and B), write.ts, spec.ts, run.ts
   structure/   rule lines (stage 1), the rest stage 2                                   (stage1-text, stage2-structure)
     rulelines.ts, claims.ts, regions.ts, shared.ts, slots.ts, tables.ts, decorations.ts, answers.ts, sections.ts,
     runs.ts, options.ts, figures.ts, region.ts
   assemble/    stage 2                                                                  (stage2-assembly)
-    ir.ts, frame.ts, schemegrid.ts, scheme.ts, spaces.ts, question.ts
+    ir.ts, frame.ts (spaces with it), schemegrid.ts, scheme.ts, question.ts
   reset/       stage 2                                                                  (stage2-assembly)
     reset.ts, rooms.ts, fit.ts, overlaps.ts
   render/      stage 2                                                                  (stage2-output)
@@ -145,14 +149,17 @@ pipeline/
     tree.ts, rules.ts, drawn.ts, axis.ts, constructs.ts, formulas.ts, latex.ts, settings.ts, styles.ts, mathjax.ts,
     answers.ts
   run/         pool, scheduler, watchdog, CLI (stage 1); context, reports, progress (stage 2)   (run-and-tools)
-    cli.ts, pool.ts, worker.ts, scheduler.ts, watchdog.ts, context.ts, reports.ts, progress.ts
-  tools/       regress.ts, explain.ts (stage 1); serve.ts, fit-area.ts (stage 2); fit-mathjax.ts (stage 3);
+    cli.ts, pool.ts, worker.ts, scheduler.ts, watchdog.ts, context.ts, stages.ts, reports.ts, progress.ts,
+    review.ts, reviewrun.ts (the review list)
+  tools/       regress.ts, explain.ts, names.ts (stage 1); serve.ts, fit-area.ts, verdicts.ts, shared.ts,
+               corepage.ts with drawcheck.ts and resetsheet.ts, comparesheet.ts (stage 2); fit-mathjax.ts (stage 3);
                export-site.ts, glyphsheet.ts, fontcheck.ts (stage 4); rekey.ts, pagediff.ts, measuresdiff.ts,
-               rowsdiff.ts, indexdiff.ts, with match.ts and accepted.ts (stage 1 oracle tools, deleted at stage 5)
+               rowsdiff.ts, indexdiff.ts, objectsdiff.ts, figdiff.ts, with match.ts and accepted.ts (oracle tools,
+               deleted at stage 5)
   test/        node:test units, one folder per area; fixtures/ (synthetic, or small extracts of page models)
   accepted.json  reviewed classes of difference
 site/js/core/  shared with the site and editor (plain JavaScript with .d.ts beside each module):
-               layout.js, maths.js, mjtune.js, rebreak.js, compact.js, frame.js, piece.js, scheme.js
+               layout.js, fontmetrics.js, maths.js, mjtune.js, rebreak.js, compact.js, frame.js, piece.js, scheme.js
 shared/vocabulary.json   faces, labels, titles, margin words, fixed phrases, working notes, footers, stamps,
                          commands, character tables (stage1-text 4.5)
 shared/glyph_keys.json   glyphs named by hand or by the naming tool, by outline key (stage1-pdf 4.3)
@@ -339,7 +346,8 @@ Section 5 of `docs/typescript_rewrite.md` gives the reasons. The shape:
   - the watchdog (`worker.terminate()` on overrun, the worker replaced);
   - the reports database (one writer, a transaction per paper);
   - progress (a line, and `courses/<c>/pipeline/progress.txt`);
-  - the Chromium page pool (comparison).
+  - the comparison's Chromiums (up to three browsers of two pages, `compare/browser.ts`), each question handed to the
+    pool as it is drawn, so drawing and comparing overlap.
 - **Workers** (`worker_threads`) each load mupdf once, and MathJax on their first formula.
   - They keep an LRU of documents (raw traces, page models and open mupdf documents), bounded by bytes.
   - They run `QuestionContext` nodes, and return results by message, transferring buffers rather than copying them.

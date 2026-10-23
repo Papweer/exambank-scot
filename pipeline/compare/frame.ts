@@ -12,14 +12,17 @@
 //   text is not checked; a text with no word checked is not counted.
 // - pictures: each figure's file drawn (some ink, at least PICTURE of the printed) and drawn as printed (SHAPE of
 //   both sides' ink explained, on the graphics and lines planes at LIGHT_INK).
-// - collisions: a text's or slot's ink over a line (drawn lines grown by a pixel, below LINE_INK) beyond what it
-//   printed over one (scaled by the document's re-set scale squared) by CROSS em².
+// - collisions: a text or slot drawn over a line or drawing (drawn lines grown by a pixel, below LINE_INK, as
+//   connected pieces) that its print does not touch: CROSS em² of its ink over one piece fails unless the print's
+//   text is over the same piece within an em (TOL). A text set on a shape's fill as printed passes wherever in the
+//   fill it is drawn; a text pushed onto a rule fails however much the print's touches other lines. A text with a
+//   circled number is not checked (its ring is drawing in print, text here, as in the words).
 // - slots: what a scheme's frame shows in each slot (scheme.js's filled()) against what it printed.
 // - overrun: a line drawn past its text's width by DRIFT that meets another object or printed ink.
 
 import { layout, metrics } from "../core/site.ts";
 import { filled } from "../../site/js/core/scheme.js";
-import { and, andNot, blobs, count, crop, dilate, LIGHT_INK, mask, or, place, shift as shiftMask, type Mask, type Plane } from "../look/ink.ts";
+import { and, andNot, at, blobs, count, crop, dilate, labels, LIGHT_INK, mask, or, place, shift as shiftMask, type Mask, type Plane } from "../look/ink.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
 
@@ -53,6 +56,7 @@ export interface FrameInput {
   work: Record<string, WorkObject>;
   slotFill?: Map<string, string>;   // a scheme frame: what each slot shows (filled())
   onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;   // (tools: each word's ink)
+  onCollision?: (c: { id: string; printed: Mask; printedLines: Mask; drawn: Mask; drawnLines: Mask; unexplained: Mask; failed: boolean }) => void;   // (tools: each text over a line)
 }
 
 /** every object with its place in the frame */
@@ -152,17 +156,46 @@ export function checkFrame(f: FrameInput): FrameReport {
     if (share < SHAPE) rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn unlike its print (${Math.round(share * 100)}% of its ink explained)` });
   }
   // collisions
-  let overD: Mask | null = null, overP: Mask | null = null;
-  const cross = CROSS * em * em;
+  let overD: Mask | null = null;
+  const cross = CROSS * em * em, near = Math.round(em);
   for (const [o] of all) {
     if ((o.t !== "text" && o.t !== "slot") || !o.id || !f.objects[o.id] || !f.work[o.id]) continue;
+    if (o.paras?.some((p) => p.runs.some((r) => CIRCLED.test(r.s ?? "")))) continue;   // (a circled number: the print's ring is drawing, sqa-font's text)
     rep.collisions.n++;
     overD ??= and(mask(f.drawn.text), dilate(mask(f.drawn.graphics, LINE_INK), 1));
-    overP ??= and(mask(P().text), dilate(mask(P().lines, LINE_INK), 1));
     const db = px(f.objects[o.id]!), pb = px(toFrame(f.work[o.id]!, f.work[o.id]!.box));
     const inBox = (m: Mask, b: Box) => { let s = 0; for (let y = Math.max(0, Math.floor(b[1])); y < Math.min(m.h, Math.ceil(b[3])); y++) for (let x = Math.max(0, Math.floor(b[0])); x < Math.min(m.w, Math.ceil(b[2])); x++) if ((m.bits[y * m.stride + (x >>> 5)]! >>> (x & 31)) & 1) s++; return s; };
-    const nd = inBox(overD, db), np = inBox(overP, pb) * f.scale * f.scale;
-    if (nd - np >= cross) rep.collisions.bad.push({ id: o.id, box: box2(f.objects[o.id]!), why: `runs into a line or a drawing (${nd} px of ink over one, ${Math.round(np)} as printed)` });
+    if (inBox(overD, db) < cross) continue;              // (most texts: no ink over a line at all)
+    // (one window round both boxes, an em more: the lines are where they printed on both sides)
+    const wx = Math.floor(Math.min(db[0], pb[0])) - near, wy = Math.floor(Math.min(db[1], pb[1])) - near;
+    const W = Math.ceil(Math.max(db[2], pb[2])) + near - wx, H = Math.ceil(Math.max(db[3], pb[3])) + near - wy;
+    const side = (text: Plane, lines: Plane, b: Box) => {
+      const t = mask(cut(text, wx, wy, W, H)), l = dilate(mask(cut(lines, wx, wy, W, H), LINE_INK), 1);
+      const own = and(t, within(t, b[0] - wx, b[1] - wy, b[2] - b[0], b[3] - b[1]));   // (its own box's: not a neighbour's)
+      return { t: own, l, over: and(own, l) };
+    };
+    const d = side(f.drawn.text, f.drawn.graphics, db), p = side(P().text, P().lines, pb), pNear = dilate(p.over, tolPx);
+    const part = labels(d.l), touched = new Map<number, { area: number; box: Box }>();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {   // (each line or drawing the drawn text is over, and how much)
+      if (!at(d.over, x, y)) continue;
+      const c = part[y * W + x]!, t = touched.get(c);
+      if (!t) touched.set(c, { area: 1, box: [x, y, x + 1, y + 1] }); else { t.area++; t.box = [Math.min(t.box[0], x), Math.min(t.box[1], y), Math.max(t.box[2], x + 1), Math.max(t.box[3], y + 1)]; }
+    }
+    let worst = 0;
+    const bad = new Set<number>();
+    for (const [c, t] of touched) {
+      if (t.area < cross) continue;
+      let printed = false;                               // (the print's text over the same line or drawing, within an em)
+      for (let y = Math.max(0, t.box[1] - near); y < Math.min(H, t.box[3] + near) && !printed; y++) for (let x = Math.max(0, t.box[0] - near); x < Math.min(W, t.box[2] + near); x++)
+        if (part[y * W + x] === c && at(pNear, x, y)) { printed = true; break; }
+      if (!printed) { worst = Math.max(worst, t.area); bad.add(c); }
+    }
+    if (f.onCollision) {
+      const unexplained = and(d.over, d.over);           // (a copy: the ink over the pieces that failed)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(unexplained, x, y) && !bad.has(part[y * W + x]!)) unexplained.bits[y * unexplained.stride + (x >>> 5)]! &= ~(1 << (x & 31));
+      f.onCollision({ id: o.id, printed: p.t, printedLines: p.l, drawn: d.t, drawnLines: d.l, unexplained, failed: worst > 0 });
+    }
+    if (worst) rep.collisions.bad.push({ id: o.id, box: box2(f.objects[o.id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)` });
   }
   // slots (a scheme's: what it shows against what it printed)
   const plain = (s: string) => s.replace(/\s/g, "").replace(/^\(|\)$/g, "").replace(/[.•●+]+$/, "").replace(/^\(|\)$/g, "");
