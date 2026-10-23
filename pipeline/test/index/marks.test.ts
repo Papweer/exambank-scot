@@ -46,6 +46,8 @@ test("a mark printed on a parent's line goes to its first sub-part: Higher Graph
   assert.equal(factsOf("higher-graphic-communication", "modern_2026").of(1, 1), "a:2 b:2 c:2 d:2 e:2 f:1 g.i:2 g.ii:2 h.i:2 h.ii:2 i:1");
 });
 
-test("a stem printing one mark before parts from (b) is reported as a missed label: AH Chemistry 2014 Q8", () => {
-  assert.ok(factsOf("ah-chemistry", "old_ah_2014").problems.some((p) => p.startsWith("old_ah_2014_paper 2_8: a missed label?")));
+test("AH Chemistry 2014 Q8's '(a )' read as its part (a), its mark the part's: no missed label left to report", () => {
+  const { of, problems } = factsOf("ah-chemistry", "old_ah_2014");
+  assert.equal(of(2, 8), "a:1 b.i:1 b.ii:1 b.iii:2");
+  assert.ok(!problems.some((p) => p.includes("a missed label?")));
 });

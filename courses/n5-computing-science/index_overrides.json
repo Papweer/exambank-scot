@@ -1,0 +1,39 @@
+{
+ "modern_2016": {
+  "1_19": [
+   {
+    "kind": "label",
+    "side": "paper",
+    "page": 23,
+    "at": [
+     151.1,
+     139
+    ],
+    "label": "A",
+    "why": "(b)(iii)'s two items are printed 'A' and 'B' without brackets, in the paper and in the scheme's response column"
+   },
+   {
+    "kind": "label",
+    "side": "paper",
+    "page": 23,
+    "at": [
+     213.4,
+     139
+    ],
+    "label": "B",
+    "why": "(b)(iii)'s two items are printed 'A' and 'B' without brackets, in the paper and in the scheme's response column"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 11,
+    "at": [
+     427,
+     139
+    ],
+    "label": "B",
+    "why": "(b)(iii)'s two items are printed 'A' and 'B' without brackets, in the paper and in the scheme's response column"
+   }
+  ]
+ }
+}

@@ -52,7 +52,7 @@ export function wordsInRect(page: IxPage, rect: Box, pad = 2): IxWord[] {
 }
 
 export function labelsIn(page: IxPage, rect: Box, scheme = false): Label[] {
-  const W = page.w, words = wordsInRect(page, rect), column = scheme ? questionColumn(page) : null;
+  const W = page.w, words = closed(wordsInRect(page, rect)), column = scheme ? questionColumn(page) : null;
   const numbers = scheme ? page.words.filter((w) => /^\p{Nd}{1,2}\.$/u.test(w.text) && w.box[0] < W * 0.16).map((w) => w.box[0]) : [];
   const out: Label[] = [];
   for (const w of words) {
@@ -66,6 +66,19 @@ export function labelsIn(page: IxPage, rect: Box, scheme = false): Label[] {
       && !/^\p{Nd}{1,2}\.?$/u.test(strip(o.text)) && !STRAY.has(strip(o.text)) && !(scheme && TOTALS.test(strip(o.text))))) continue;   // (other text to its left)
     if (line.some((o) => o.text.includes("continued"))) continue;
     out.push({ y: w.box[1], x: w.box[0], letter: lab[0], roman: lab[1], box: w.box, text: noSpace(w.text) });
+  }
+  return out;
+}
+
+/** a label printed with a space before its closing bracket, "(a" and ")" (AH Chemistry 2014 Q8, Q9): one word */
+function closed(words: IxWord[]): IxWord[] {
+  const out: IxWord[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i]!, o = words[i + 1];
+    if (o && /^\([a-z]{1,4}$/.test(w.text) && o.text === ")" && Math.abs(midY(o.box) - midY(w.box)) < 3 && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 6) {
+      out.push({ ...w, text: `${w.text})`, box: [w.box[0], Math.min(w.box[1], o.box[1]), o.box[2], Math.max(w.box[3], o.box[3])], ids: Int32Array.from([...w.ids, ...o.ids]) });
+      i++;
+    } else out.push(w);
   }
   return out;
 }

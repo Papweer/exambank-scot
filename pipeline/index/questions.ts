@@ -14,14 +14,13 @@ import { isSpace, strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { pyRound } from "../core/py.ts";
-import { readJsonOr } from "../core/json.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import type { Family } from "../pdf/faces.ts";
 import { boxOf } from "../text/rows.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { divider, inkTop, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
+import { indexOverrides, questionsAt } from "./overrides.ts";
 import { reach } from "./regions.ts";
-import path from "node:path";
 
 export interface Region { page: number; rect: [number, number, number, number] }
 export interface Question {
@@ -80,11 +79,10 @@ function twoColumn(ix: IxDoc, page: IxPage, cands: Candidate[]): boolean {
   return cands.some((c) => c.x > page.w * 0.42 && c.q <= n) && !cands.some((c) => c.q > n);
 }
 
-interface OldOverrides { [paper: string]: [number, number, number, number][] }
 
 export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
   const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");
-  const overrides = (readJsonOr<OldOverrides>(path.join(ix.course.dir, "question_overrides.json"), {})[ix.doc.source] ?? []);
+  const overrides = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_paper$/, ""));   // (numbers placed by hand)
   const restarts = ix.series.parts === 2, mcq = ix.series.mcq;
   const coverAfter = mcq ? mcq : 1, restartAfter = mcq ? mcq / 2 : 1;   // (G3: Paper 2 once Paper 1's questions are seen)
   const pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[] = [];

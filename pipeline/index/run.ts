@@ -14,7 +14,8 @@ import type { NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { readCredits, type CreditOverrides } from "./credits.ts";
 import { ixDoc } from "./doc.ts";
-import { readFacts, type Fixes, type QuestionFacts } from "./facts.ts";
+import { readFacts, type QuestionFacts } from "./facts.ts";
+import { indexOverrides, marksFixes } from "./overrides.ts";
 import { schemeNumbers } from "./marks.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
@@ -42,7 +43,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     parts.set(k, got);
   }
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
-  const fixes = readJsonOr<Fixes>(path.join(course.dir, "facts_overrides.json"), {});
+  const fixes = marksFixes(indexOverrides(course));
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes);
   const sheets = supp ? readSupplements(supp, p.ix, questions) : [];
   const credits = readCredits(p.doc, supp, questions, parts, readJsonOr<CreditOverrides>(path.join(course.dir, "credit_overrides.json"), {}));
@@ -60,13 +61,10 @@ export interface TreeChange { q: string; was: string; now: string; against: "ind
 
 const tree = (parts: readonly { label: string; parent: string | null }[]) => parts.map((p) => `${p.label}<${p.parent ?? ""}`).join(" ");
 
-/** the committed trees: the paper's index file, else (until 3.9) parts_<paper>.json */
+/** the committed trees: the paper's index file's */
 function committedTrees(course: Course, paper: string): Map<string, string> | null {
   const was = readIndex(course, paper);
-  if (was) return new Map(was.questions.filter((q) => q.parts).map((q) => [`${q.part}_${q.q}`, tree(q.parts!)]));
-  const old = path.join(course.path.index, `parts_${paper}.json`);
-  if (!fs.existsSync(old)) return null;
-  return new Map(Object.entries(readJson<Record<string, { parts: { label: string; parent: string | null }[] }>>(old)).filter(([, e]) => e.parts.length).map(([k, e]) => [k, tree(e.parts)]));
+  return was ? new Map(was.questions.filter((q) => q.parts).map((q) => [`${q.part}_${q.q}`, tree(q.parts!)])) : null;
 }
 
 export function treeChanges(course: Course, file: IndexFile, facts: readonly QuestionFacts[]): TreeChange[] {

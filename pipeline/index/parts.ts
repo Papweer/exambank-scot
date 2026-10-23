@@ -4,8 +4,7 @@
 // part it sets up (the current layout); the scheme's labels read in its rows and aligned to the paper's tree.
 //   readParts(paper, ms, question, scheme, overrides) -> QuestionParts
 
-import path from "node:path";
-import { readJsonOr } from "../core/json.ts";
+import { indexOverrides, labelsAt, type Inject } from "./overrides.ts";
 import { isSpace, isUpper, strip } from "../core/chars.ts";
 import { clearRun, runs } from "../structure/answers.ts";
 import type { Box } from "../core/geom.ts";
@@ -22,8 +21,8 @@ export interface QuestionParts {
   ms: Map<string, Region[]>;         // scheme rows by label
   msLab: Map<string, { page: number; rect: Box; text: string }>;
 }
-type Inject = [number, number, number, string | null, string | null];   // page, y, x, letter, roman
-export interface OldOverrides { [paper: string]: { [q: string]: { inject?: Inject[]; ms_inject?: Inject[] } } }
+/** each question's labels placed by hand (index_overrides.json's "label" kind), the paper's and the scheme's */
+export interface LabelFixes { [paper: string]: { [q: string]: { inject: Inject[]; ms_inject: Inject[] } } }
 
 export const SNAP = 18;             // pt: a scheme label's row starts at a rule this far above its top, its column's
                                     // (parts.py's 16 from MuPDF's word tops, which stand a little higher)
@@ -31,8 +30,12 @@ export const LEAD_WORDS = 4;        // words a line of a part's lead-in has at l
 export const PARA_LINES = 4;        // lines of a lead-in's paragraph its first sentence ends within
 type PartR = TreePart & { regions: Region[] };
 
-export function readOverrides(ix: IxDoc): OldOverrides {
-  return readJsonOr<OldOverrides>(path.join(ix.course.dir, "parts_overrides.json"), {});
+export function readOverrides(ix: IxDoc): LabelFixes {
+  const ov = indexOverrides(ix.course), out: LabelFixes = {};
+  for (const [paper, qs] of Object.entries(ov)) {
+    for (const q of Object.keys(qs)) (out[paper] ??= {})[q] = { inject: labelsAt(ov, paper, q, "paper"), ms_inject: labelsAt(ov, paper, q, "scheme") };
+  }
+  return out;
 }
 
 /** a region's labels with the overrides' in place of a label read where it stands */
@@ -216,8 +219,8 @@ function subRowCuts(ms: IxDoc, regions: Region[], letters: string[]): Region[][]
   });
 }
 
-export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: SchemeQuestion | null, overrides: OldOverrides): QuestionParts {
-  const paper = ix.doc.source.replace(/_paper$/, ""), key = `${q.part}_${q.q}`, fix = overrides[paper]?.[key] ?? {};
+export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: SchemeQuestion | null, overrides: LabelFixes): QuestionParts {
+  const paper = ix.doc.source.replace(/_paper$/, ""), key = `${q.part}_${q.q}`, fix = overrides[paper]?.[key] ?? { inject: [], ms_inject: [] };
   const column = ix.series.layout === "current" ? marksColumn(ix) : null, segs = q.regions;
   let found: Found[] = [];
   segs.forEach((s, si) => {

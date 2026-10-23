@@ -402,7 +402,11 @@
    },
    {
     "label": "a.ii.A",
-    "marks": 4
+    "marks": 2
+   },
+   {
+    "label": "a.ii.B",
+    "marks": 2
    },
    {
     "label": "b",

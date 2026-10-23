@@ -1,4 +1,5 @@
-// The index against the committed files and Python's converted regions (stage1-index 8; until stage 5).
+// The index against Python's (its files at the python-final tag once deleted) and its converted regions (stage1-index 8;
+// until stage 5).
 //   node pipeline/tools/indexdiff.ts COURSE [PAPER...] [--examples N] [--json FILE] [--record]
 // Questions: (part, number, page) against index/<paper>_paper.json, number boxes within 0.5 pt across and their
 // middles within 2 pt (word quads reach the font's ascender, glyph boxes are one em), the pages of their regions (a
@@ -9,10 +10,12 @@
 // against <paper>_supp.json and <paper>_credits.json. Regions: each piece's against Python's converted ones (py-final's
 // sources), rects within a point, and which piece each printed item lies in on both sides.
 
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadCourse } from "../core/course.ts";
+import { ROOT } from "../core/root.ts";
 import { readJson, readJsonOr } from "../core/json.ts";
 import { median } from "../core/stats.ts";
 import { pyRound } from "../core/py.ts";
@@ -20,14 +23,15 @@ import { ixDoc, type IxDoc } from "../index/doc.ts";
 import { empty, findQuestions } from "../index/questions.ts";
 import { readScheme } from "../index/scheme.ts";
 import { readOverrides, readParts, type QuestionParts } from "../index/parts.ts";
-import { readFacts, type Fixes } from "../index/facts.ts";
+import { readFacts } from "../index/facts.ts";
+import { indexOverrides, marksFixes } from "../index/overrides.ts";
 import { readSupplements, type Sheet } from "../index/supplements.ts";
 import { readCredits, type Credit, type CreditOverrides } from "../index/credits.ts";
 import { docMeasures } from "../measures/document.ts";
 import { buildNames } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
-import { Differences } from "./accepted.ts";
+import { Differences, type Example } from "./accepted.ts";
 import { Snapshot } from "./regress.ts";
 import type { Region } from "../index/questions.ts";
 import type { SchemeQuestion } from "../index/scheme.ts";
@@ -37,9 +41,29 @@ const { values, positionals } = parseArgs({ allowPositionals: true, options: { e
 const [course, ...only] = positionals;
 if (!course) throw new Error("usage: indexdiff.ts COURSE [PAPER...]");
 // (region differences judged one by one on the page: question → why; its side's every difference)
+// (part trees fixed by hand, the design's accepted fixes: a part (a) the paper prints unreadably, the question's every
+// difference from Python's following from it)
+const FIXED = new Set(["ah-chemistry/old_ah_2014 2_8", "ah-chemistry/revised_ah_2014 2_9", "ah-graphic-communication/modern_2019 1_1"]);
+const fixedQ = (e: Example) => FIXED.has(`${course}/${String(e.paper ?? "")} ${String(e.q ?? "").replace(":", "_")}`)
+  || FIXED.has(`${course}/${String(e.q ?? "").replace(/_p(\d+)_q(\d+)$/, " $1_$2")}`);
+// (papers whose number Python placed by hand, an old question override, which the index now reads: the box and the
+// paper's number column from the printed number)
+const PLACED = new Set(["higher-physics/modern_2016"]);
 const REVIEWED: Record<string, string> = {
   "higher-physics/revised_higher_2014_p1_q25": "\"independent marks\", a note in a row of its own between two rules over (b)(iii): with (b)(ii), the row before, where Python gave it to (iii); either reads",
 };
+// (Python's index files, the oracle: from the tag of its last run once the TypeScript index replaced them)
+const ORACLE = "python-final";
+function legacy<T>(file: string, fallback: T): T {
+  if (fs.existsSync(file)) return readJson<T>(file);
+  try {
+    return JSON.parse(execFileSync("git", ["show", `${ORACLE}:${path.relative(ROOT, file)}`], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] })) as T;
+  } catch {
+    return fallback;
+  }
+}
+const exists = (file: string) => legacy<unknown>(file, null) !== null;
+
 const GLYPH_BOX = 3.2;               // pt: a boundary at a line's glyph box top, MuPDF's word quad standing this much higher at most
 const INK_TOP = 9.0;                 // pt: a first region from its number's ink (G12), Python's 6 pt above the word quad
 const SCHEME_TOP = 20.0;             // pt: a scheme question's from its number line's ink or the row rule over it, Python's 9 pt above the quad
@@ -53,6 +77,8 @@ const c = loadCourse(course), names = buildNames(c), diffs = new Differences("in
   { id: "missed-labels", explains: (k, e) => k === "facts: problem" && String(e.problem).includes(": a missed label?") },
   { id: "supp-heads-from-glyphs", explains: (k) => k === "supplementary sheet heading box: the em box" },
   // (regions against Python's converted ones, --regions)
+  { id: "part-trees-fixed", explains: (_k, e) => fixedQ(e) },
+  { id: "numbers-read-not-placed", explains: (k, e) => (k === "question box" || k === "number column") && PLACED.has(`${course}/${String(e.paper)}`) },
   { id: "region-reviewed", explains: (k, e) => k.startsWith("regions: ") && `${course}/${String(e.q)}` in REVIEWED },
   { id: "empty-pieces", explains: (k) => k === "regions: an empty piece dropped" },
   { id: "region-sides-from-glyph-boxes", explains: (k, e) => /^regions: (paper|ms) (top|bottom)$/.test(k) && (e.d as number) > 1 && (e.d as number) <= GLYPH_BOX },
@@ -212,10 +238,10 @@ const partsOf = new Map<string, QuestionParts>();
 for (const paper of c.papers()) {
   if (only.length && !only.includes(paper)) continue;
   const file = path.join(c.path.index, `${paper}_paper.json`);
-  if (!fs.existsSync(file)) continue;
+  if (!exists(file)) continue;
   papers++;
   partsOf.clear();
-  const old = readJson<OldQuestion[]>(file), src = `${paper}_paper`, doc = loadDoc(c, src, names), ix = ixDoc(doc, docMeasures(doc, names));
+  const old = legacy<OldQuestion[]>(file, []), src = `${paper}_paper`, doc = loadDoc(c, src, names), ix = ixDoc(doc, docMeasures(doc, names));
   const { questions, numbers, twoColumn, gutters } = findQuestions(ix), key = (q: { part: number; q: number }) => `${q.part}:${q.q}`;
   twoPages += twoColumn.length;
   for (const p of gutters) diffs.note("two-column page without a rule", { paper, page: p });
@@ -241,8 +267,8 @@ for (const paper of c.papers()) {
   // the scheme: the key, and each written question's area
   const msFile = path.join(c.path.index, `${paper}_ms.json`), msSrc = `${paper}_ms`;
   let written: SchemeQuestion[] = [], schemeIx: IxDoc | null = null, areas = new Map<string, Region[]>();
-  if (fs.existsSync(msFile) && c.sources().includes(msSrc)) {
-    const oldMs = readJson<{ mcq: Record<string, string>; written: { part: number; q: number; segments: { page: number; rect: number[] }[] }[] }>(msFile);
+  if (exists(msFile) && c.sources().includes(msSrc)) {
+    const oldMs = legacy<{ mcq: Record<string, string>; written: { part: number; q: number; segments: { page: number; rect: number[] }[] }[] }>(msFile, { mcq: {}, written: [] });
     const msDoc = loadDoc(c, msSrc, names), msIx = ixDoc(msDoc, docMeasures(msDoc, names)), scheme = readScheme(msIx, questions);
     const keyOurs = JSON.stringify(scheme.key.map(([n, l]) => [String(n), l]).sort()), keyTheirs = JSON.stringify(Object.entries(oldMs.mcq).sort());
     if (keyOurs !== keyTheirs) diffs.note("scheme key", { paper, committed: keyTheirs.slice(0, 200), ours: keyOurs.slice(0, 200) });
@@ -276,8 +302,8 @@ for (const paper of c.papers()) {
     for (const [k, o] of sOurs) if (!oldMs.written.some((w) => key(w) === k)) diffs.note("scheme question: ours alone", { paper, q: k, page: o.page });
     // part trees (labels and parents, in order) and the scheme rows' labels against parts_<paper>.json: the gate
     const partsFile = path.join(c.path.index, `parts_${paper}.json`);
-    if (fs.existsSync(partsFile)) {
-      const oldParts = readJson<Record<string, { parts: { label: string; parent: string | null }[]; ms: Record<string, unknown[]> }>>(partsFile), overrides = readOverrides(ix);
+    if (exists(partsFile)) {
+      const oldParts = legacy<Record<string, { parts: { label: string; parent: string | null }[]; ms: Record<string, unknown[]> }>>(partsFile, {}), overrides = readOverrides(ix);
       for (const q of questions) {
         const k = `${q.part}_${q.q}`, was = oldParts[k];
         if (!was) continue;
@@ -297,7 +323,7 @@ for (const paper of c.papers()) {
     // facts against the classification file: type, marks and each marked part's marks, question by question
     const classFile = path.join(c.path.classification, `${paper}_paper.json`);
     if (fs.existsSync(classFile)) {
-      const fixes = readJsonOr<Fixes>(path.join(c.dir, "facts_overrides.json"), {}), { facts, problems } = readFacts(ix, msIx, questions, written, partsOf, fixes);
+      const fixes = marksFixes(indexOverrides(c)), { facts, problems } = readFacts(ix, msIx, questions, written, partsOf, fixes);
       const have = readJson<{ part: number; q: number; type: string; marks: number; parts: { label: string; marks: number }[] }[]>(classFile);
       const shape = (f: { type: string; marks: number; parts: { label: string; marks: number | null }[] }) => `${f.type} ${f.marks} ${f.parts.map((p) => `${p.label}:${p.marks}`).join(" ")}`;
       have.forEach((b, i) => {
@@ -315,7 +341,7 @@ for (const paper of c.papers()) {
   // heading boxes within a point (line boxes from glyphs)
   const suppFile = path.join(c.path.index, `${paper}_supp.json`);
   if (c.sources().includes(`${paper}_supp`)) {
-    const sheets = readSupplements(loadDoc(c, `${paper}_supp`, names), ix, questions), was = readJsonOr<Omit<Sheet, "text">[]>(suppFile, []);
+    const sheets = readSupplements(loadDoc(c, `${paper}_supp`, names), ix, questions), was = legacy<Omit<Sheet, "text">[]>(suppFile, []);
     const brief = (s: Omit<Sheet, "text">) => `${s.n} "${s.title}" p${s.pages.map((x) => `${x.page}${x.turn ? `↻${x.turn}` : ""}${x.head ? "h" : ""}`).join("+")}${s.spread ? " spread" : ""} for ${s.for.map((f) => `Q${f.q}${f.parts.length ? `(${f.parts.join(",")})` : ""}`).join(" ")}`;
     for (const b of was) if (!sheets.some((a) => a.n === b.n)) diffs.note("supplementary sheet: committed alone", { paper, committed: brief(b) });
     for (const a of sheets) {
@@ -369,7 +395,7 @@ for (const paper of c.papers()) {
   // credits against <paper>_credits.json: each question's, in order
   {
     const supp = c.sources().includes(`${paper}_supp`) ? loadDoc(c, `${paper}_supp`, names) : null;
-    const { credits, problems } = readCredits(doc, supp, questions, partsOf, creditFixes), was = readJsonOr<Record<string, Credit[]>>(path.join(c.path.index, `${paper}_credits.json`), {});
+    const { credits, problems } = readCredits(doc, supp, questions, partsOf, creditFixes), was = legacy<Record<string, Credit[]>>(path.join(c.path.index, `${paper}_credits.json`), {});
     for (const id of new Set([...Object.keys(was), ...Object.keys(credits)])) {
       const a = JSON.stringify(credits[id] ?? []), b = JSON.stringify(was[id] ?? []);
       if (a !== b) diffs.note("credits", { paper, q: id, committed: was[id], ours: credits[id] });

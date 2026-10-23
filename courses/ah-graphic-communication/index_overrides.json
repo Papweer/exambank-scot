@@ -1,0 +1,30 @@
+{
+ "modern_2019": {
+  "1_5": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 13,
+    "at": [
+     93.9,
+     75.4
+    ],
+    "label": "c.ii",
+    "why": "the scheme prints (c)(ii)'s row as '(c)', its '(ii)' left out"
+   }
+  ],
+  "1_1": [
+   {
+    "kind": "label",
+    "side": "paper",
+    "page": 1,
+    "at": [
+     340.6,
+     87.9
+    ],
+    "label": "a",
+    "why": "printed 'a)', its opening bracket left out"
+   }
+  ]
+ }
+}

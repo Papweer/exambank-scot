@@ -1,0 +1,60 @@
+{
+ "modern_2017": {
+  "1_4": [
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": null,
+    "why": "marked with its parts: the scheme gives its sub-parts' marks"
+   },
+   {
+    "kind": "marks",
+    "part": "a.i.A",
+    "marks": 1,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   },
+   {
+    "kind": "marks",
+    "part": "a.i.B",
+    "marks": 2,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   },
+   {
+    "kind": "marks",
+    "part": "a.ii.A",
+    "marks": 1,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   },
+   {
+    "kind": "marks",
+    "part": "a.ii.B",
+    "marks": 2,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   },
+   {
+    "kind": "marks",
+    "part": "a.iii.A",
+    "marks": 1,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   },
+   {
+    "kind": "marks",
+    "part": "a.iii.B",
+    "marks": 2,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   },
+   {
+    "kind": "marks",
+    "part": "a.iv.A",
+    "marks": 1,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   },
+   {
+    "kind": "marks",
+    "part": "a.iv.B",
+    "marks": 2,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   }
+  ]
+ }
+}

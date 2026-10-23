@@ -1006,16 +1006,52 @@
   "marks": 5,
   "parts": [
    {
-    "label": "q",
-    "marks": 5,
-    "topic": "ORG.synthesis",
+    "label": "a",
+    "marks": 1,
+    "topic": "ORG.isomerism",
     "skills": [],
     "kind": "recall",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "ORG.infrared",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 1,
+    "topic": "OFF.organic",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
     "challenging": true
+   },
+   {
+    "label": "b.iii",
+    "marks": 2,
+    "topic": "ORG.synthesis",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "on_course": "partial",

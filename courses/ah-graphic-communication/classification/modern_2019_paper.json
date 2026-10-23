@@ -6,8 +6,56 @@
   "marks": 16,
   "parts": [
    {
-    "label": "q",
-    "marks": 16,
+    "label": "a",
+    "marks": 2,
+    "topic": "CAD.concepts",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "DRAW.tolerances",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "DRAW.conventions",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 6,
+    "topic": "CAD.modelling",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 5,
     "topic": "CAD.modelling",
     "skills": [],
     "kind": "procedure",
@@ -15,7 +63,7 @@
     "depends_on": [],
     "given": "",
     "routine": false,
-    "challenging": false
+    "challenging": true
    }
   ],
   "on_course": "yes",

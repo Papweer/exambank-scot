@@ -1,0 +1,27 @@
+{
+ "modern_2026": {
+  "2_11": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 19,
+    "at": [
+     617,
+     75
+    ],
+    "label": "C",
+    "why": "the scheme misprints (b)(iii)(C) as '(c)' in the letter column"
+   }
+  ]
+ },
+ "old_higher_2013": {
+  "2_16": [
+   {
+    "kind": "marks",
+    "part": "b.ii",
+    "marks": 2,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   }
+  ]
+ }
+}

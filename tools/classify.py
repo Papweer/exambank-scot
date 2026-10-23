@@ -46,7 +46,7 @@ in "fixed", the maintainer's in review.json and the open-ended questions' (chall
 import argparse, glob, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import batches
-from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, SITE_DIR, series, question_id, load_json, save_json
+from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, SITE_DIR, series, question_id, load_json, save_json, load_supplements
 import taxonomy
 
 MODEL = os.environ.get("CLASSIFY_MODEL", "claude-opus-5-5")
@@ -273,7 +273,7 @@ def supp_text(e):
     import pymupdf
     paper = e["source"]["paper"]
     key = paper[:-len("_paper")]
-    sheets = load_json(os.path.join(COURSE_DIR, "index", f"{key}_supp.json"), [])
+    sheets = load_supplements(paper)
     folder, year = key.rsplit("_", 1)
     doc = pymupdf.open(os.path.join(COURSE_DIR, "papers", folder, f"{year}_supp.pdf"))
     out = []

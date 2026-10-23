@@ -29,7 +29,7 @@ import glob, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
 from common import COURSE, CONFIG, COURSE_DIR, SITE_DIR, PAPERS_DIR, source_label, calculator, newest_paper, load_pdf, load_json, save_json, \
-    series, question_entry
+    series, question_entry, load_supplements, load_credits
 import catalogue, taxonomy
 from converter import mathjax
 from converter.export import DEV_DIR
@@ -311,21 +311,20 @@ def supp_image(page, path):
 
 
 def supplements(keep):
-    """each paper's supplementary sheets (index/<folder>_<year>_supp.json: tools/supplements.py) as resources: the
+    """each paper's supplementary sheets (its index file's: pipeline/index/supplements.ts) as resources: the
     pages of each sheet as images (res/<paper>-supp/<sheet>-<k>.png|jpg), with its heading, the questions it serves,
     each page's turn and whether its pages make one picture across the fold -> {paper: [sheet numbers by question]}
     for the index (keep: the questions exported, their papers' sheets the only ones written)"""
     out = {}
-    for path in sorted(glob.glob(os.path.join(COURSE_DIR, "index", "*_supp.json"))):
-        key = os.path.basename(path)[:-len("_supp.json")]
-        paper = f"{key}_paper"
-        if paper not in keep:
+    for paper in sorted(keep):
+        key, found = paper[:-len("_paper")], load_supplements(paper)
+        if not found:
             continue
         doc = pymupdf.open(os.path.join(PAPERS_DIR, key.rsplit("_", 1)[0], f"{key.rsplit('_', 1)[1]}_supp.pdf"))
         folder = os.path.join(OUT, "res", f"{key}-supp")
         os.makedirs(folder, exist_ok=True)
         sheets = []
-        for s in load_json(path):
+        for s in found:
             pages = []
             for k, pg in enumerate(s["pages"], 1):
                 name, w, h = supp_image(doc[pg["page"]], os.path.join(folder, f"{s['n']}-{k}"))
@@ -342,11 +341,11 @@ def supplements(keep):
 
 
 def credits(merged_into):
-    """each question's credits (tools/credits.py: index/<folder>_<year>_credits.json), an identical copy's with them
+    """each question's credits (its paper's index file: pipeline/index/credits.ts), an identical copy's with them
     once: {question id: [credit]}"""
     found, out = {}, {}
-    for path in glob.glob(os.path.join(COURSE_DIR, "index", "*_credits.json")):
-        found.update(load_json(path))
+    for path in glob.glob(os.path.join(COURSE_DIR, "index", "*.json")):
+        found.update(load_credits(os.path.basename(path)[:-len(".json")]))
     for qid, cs in sorted(found.items(), key=lambda x: x[0] in merged_into):   # (each kept question's own first)
         own = out.setdefault(merged_into.get(qid, qid), [])
         own += [c for c in cs if c not in own]

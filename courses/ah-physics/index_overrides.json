@@ -1,0 +1,36 @@
+{
+ "old_ah_2013": {
+  "1_9": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 30,
+    "at": [
+     298.5,
+     92
+    ],
+    "label": "a",
+    "why": "the scheme prints (a) and (b) as bare 'A' and 'B', an item's letters"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 30,
+    "at": [
+     477.5,
+     92
+    ],
+    "label": "b",
+    "why": "the scheme prints (a) and (b) as bare 'A' and 'B', an item's letters"
+   }
+  ],
+  "1_7": [
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": 1,
+    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+   }
+  ]
+ }
+}

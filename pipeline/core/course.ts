@@ -167,12 +167,10 @@ export class Course {
     return this.idList;
   }
 
-  /** a paper's questions, from its index file: the new one per paper, else the old question index */
+  /** a paper's questions, from its index file */
   indexQuestions(paper: PaperKey): { part: number; q: number }[] {
-    const neu = path.join(this.path.index, `${paper}.json`);
-    if (fs.existsSync(neu)) return readJson<{ questions: { part: number; q: number }[] }>(neu).questions;
-    const old = path.join(this.path.index, `${paper}_paper.json`);
-    return fs.existsSync(old) ? readJson<{ part: number; q: number }[]>(old) : [];
+    const file = path.join(this.path.index, `${paper}.json`);
+    return fs.existsSync(file) ? readJson<{ questions: { part: number; q: number }[] }>(file).questions : [];
   }
 
   testset(): QuestionId[] {

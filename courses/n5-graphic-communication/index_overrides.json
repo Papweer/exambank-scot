@@ -1,0 +1,28 @@
+{
+ "modern_2024": {
+  "1_4": [
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 9,
+    "at": [
+     466.2,
+     105.4
+    ],
+    "label": "iv",
+    "why": "the scheme misprints (c)(iv) and (d)(iv) as '(vi)'"
+   },
+   {
+    "kind": "label",
+    "side": "scheme",
+    "page": 10,
+    "at": [
+     193.9,
+     105.4
+    ],
+    "label": "iv",
+    "why": "the scheme misprints (c)(iv) and (d)(iv) as '(vi)'"
+   }
+  ]
+ }
+}

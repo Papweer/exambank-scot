@@ -148,15 +148,41 @@ def load_words(name):
 
 
 @lru_cache(maxsize=None)
+def load_paper_index(key):
+    """a paper's index file, index/<key>.json (the TypeScript index: docs/rewrite/design/stage1-index.md 4.1); the
+    loaders below give the old files' shapes from it"""
+    return json.load(open(os.path.join(INDEX_DIR, key + ".json")))
+
+
+def _key(name):
+    return re.sub(r"_(paper|ms|supp)$", "", name)
+
+
+@lru_cache(maxsize=None)
 def load_index(name):
     """question index: [{part, q, page, box, segments: [{page, rect}], text}]"""
-    return json.load(open(os.path.join(INDEX_DIR, name + ".json")))
+    return [{"part": e["part"], "q": e["q"], "page": e["page"], "box": e["box"], "segments": e["regions"], "text": e["text"]}
+            for e in load_paper_index(_key(name))["questions"]]
 
 
 @lru_cache(maxsize=None)
 def load_ms_index(paper):
     """{mcq: {q: letter}, written: [{part, q, segments}]} for the paper's marking scheme"""
-    return json.load(open(os.path.join(INDEX_DIR, ms_of(paper) + ".json")))
+    f = load_paper_index(_key(paper))
+    return {"mcq": {n: letter for n, letter in f["key"]},
+            "written": [{"part": e["part"], "q": e["q"], "segments": e["scheme"]["regions"]} for e in f["questions"] if e.get("scheme")]}
+
+
+def load_supplements(paper):
+    """the paper's supplementary sheets: [{n, title, pages: [{page, turn, head?}], for, spread, text}]"""
+    path = os.path.join(INDEX_DIR, _key(paper) + ".json")
+    return load_paper_index(_key(paper))["supplements"] if os.path.exists(path) else []
+
+
+def load_credits(paper):
+    """the paper's credits: {question id: [credit]}"""
+    path = os.path.join(INDEX_DIR, _key(paper) + ".json")
+    return load_paper_index(_key(paper))["credits"] if os.path.exists(path) else {}
 
 
 def ms_segments(msi, part, q):
@@ -166,8 +192,20 @@ def ms_segments(msi, part, q):
 
 @lru_cache(maxsize=None)
 def load_parts_index(paper):
-    path = os.path.join(INDEX_DIR, "parts_" + paper_key(paper) + ".json")
-    return json.load(open(path)) if os.path.exists(path) else {}
+    """{"part_q": {stem, parts: [{label, parent, regions, lab: {page, rect, text}}], ms: {label: regions}, ms_lab}}"""
+    path = os.path.join(INDEX_DIR, _key(paper) + ".json")
+    if not os.path.exists(path):
+        return {}
+    lab = lambda l: {"page": l["page"], "rect": l["box"], "text": l["text"]} if l else None
+    out = {}
+    for e in load_paper_index(_key(paper))["questions"]:
+        if e["type"] != "written":
+            continue
+        sc = e.get("scheme") or {}
+        out[f"{e['part']}_{e['q']}"] = {"stem": e.get("stem", []), "parts": [{"label": p["label"], "parent": p["parent"], "regions": p["regions"], "lab": lab(p["lab"])}
+                                                                           for p in e.get("parts", [])],
+                                        "ms": sc.get("rows", {}), "ms_lab": {k: lab(v) for k, v in sc.get("labs", {}).items()}}
+    return out
 
 
 def question_entry(paper, part, q):

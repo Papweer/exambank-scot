@@ -293,19 +293,14 @@
   "stage": "index",
   "reason": "A question merged into an identical copy (classification/identical.json) keeps the facts its file was first written with, never read again: ours follow the paper's marks, the total the same (old and revised Higher Physics 2015 Q21 (a)(ii): (A) 2 and (B) 2, the file's (A) 4)",
   "accepted": "2026-10-23",
-  "counts": {
-   "higher-physics": 2
-  }
+  "counts": {}
  },
  {
   "id": "missed-labels",
   "stage": "index",
   "reason": "A stem printing one mark before parts starting past (a) or (i) is reported as a possible missed label, a report Python never made: AH Chemistry 2014 Q8 and revised Q9 (an unlabelled (a)) and AH Graphic Communication 2019 Q1 (\"a)\" printed without its bracket), labelled by hand in 3.9",
   "accepted": "2026-10-23",
-  "counts": {
-   "ah-chemistry": 2,
-   "ah-graphic-communication": 1
-  }
+  "counts": {}
  },
  {
   "id": "supp-heads-from-glyphs",
@@ -382,22 +377,22 @@
   "reason": "A region's top or foot at a line's top (a label's, a question's, a row's) stands at its glyph boxes' top, where Python's stood at MuPDF's word quads, which reach the font's ascender: 1.43 pt higher for 11 pt Arial, 3 pt for AH Mathematics' 12 pt Times lines under a fraction (3.2 pt at most)",
   "accepted": "2026-10-23",
   "counts": {
-   "ah-chemistry": 2206,
+   "ah-chemistry": 2205,
    "ah-computing-science": 837,
    "ah-design-and-manufacture": 323,
-   "ah-graphic-communication": 656,
+   "ah-graphic-communication": 647,
    "ah-mathematics": 1029,
    "ah-physics": 2300,
    "higher-chemistry": 3150,
    "higher-computing-science": 1183,
    "higher-design-and-manufacture": 746,
    "higher-graphic-communication": 890,
-   "higher-physics": 2412,
+   "higher-physics": 2420,
    "n5-chemistry": 1760,
    "n5-computing-science": 1563,
    "n5-design-and-manufacture": 1123,
    "n5-graphic-communication": 1070,
-   "n5-physics": 1645
+   "n5-physics": 1658
   }
  },
  {
@@ -406,10 +401,10 @@
   "reason": "A question's first region starts at its number line's ink top (G12), where Python's started 6 pt above the number's word quad (up to 9 pt lower); a scheme question's at its line's ink or the row rule over it (G5), where Python's started 9 pt above (up to 20 pt lower, old AH Mathematics' unruled schemes; scheme-ink-tops at the question level): checked on contact sheets",
   "accepted": "2026-10-23",
   "counts": {
-   "ah-chemistry": 875,
+   "ah-chemistry": 873,
    "ah-computing-science": 65,
    "ah-design-and-manufacture": 33,
-   "ah-graphic-communication": 51,
+   "ah-graphic-communication": 50,
    "ah-mathematics": 380,
    "ah-physics": 267,
    "higher-chemistry": 925,
@@ -430,7 +425,7 @@
   "reason": "A region's foot where the next question starts on its page: at that question's top (G12, G5), as region-ink-tops; or above Python's where Python's ran on into the next question's (old AH Mathematics 2008's scheme, 4.9 pt)",
   "accepted": "2026-10-23",
   "counts": {
-   "ah-chemistry": 446,
+   "ah-chemistry": 444,
    "ah-computing-science": 7,
    "ah-design-and-manufacture": 4,
    "ah-mathematics": 269,
@@ -503,7 +498,7 @@
    "ah-chemistry": 209,
    "ah-computing-science": 19,
    "ah-design-and-manufacture": 10,
-   "ah-graphic-communication": 121,
+   "ah-graphic-communication": 118,
    "ah-mathematics": 55,
    "ah-physics": 301,
    "higher-chemistry": 232,
@@ -620,6 +615,25 @@
   "accepted": "2026-10-23",
   "counts": {
    "higher-physics": 15
+  }
+ },
+ {
+  "id": "part-trees-fixed",
+  "stage": "index",
+  "reason": "Part trees fixed by hand (index_overrides.json, or the label reader's '(a )'): AH Chemistry 2014 Q8 and revised Q9 gain the part (a) they print as '(a )', AH Graphic Communication 2019 Q1 the (a) it prints as 'a)'; classified by hand from marked whole; each such question's every difference from Python's follows",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 19,
+   "ah-graphic-communication": 19
+  }
+ },
+ {
+  "id": "numbers-read-not-placed",
+  "stage": "index",
+  "reason": "A question number Python placed by hand (question_overrides.json: Higher Physics 2016 Paper 2 Q1 at 60, 132) that the index reads where it prints, 1.5 pt right and 3 pt lower; the paper's number column, a median of the boxes, moves with it",
+  "accepted": "2026-10-23",
+  "counts": {
+   "higher-physics": 2
   }
  }
 ]

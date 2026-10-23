@@ -18,7 +18,7 @@ PER_KEY = 20         # places kept per key and course (the new reader keys a gly
 
 def identical():
     import catalogue
-    _, merged_into = catalogue.merge_identical(catalogue.load())
+    _, merged_into = catalogue.merge_identical(catalogue.load(), found=True)
     path = os.path.join(CLASSIFICATION_DIR, "identical.json")
     out = {"about": "Identical questions merged, each dropped question's id with the id of the copy kept "
                     "(tools/catalogue.py merge_identical, 2026-10-22): reviewed data from here on.",
