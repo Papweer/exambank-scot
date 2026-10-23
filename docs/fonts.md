@@ -93,8 +93,12 @@ share one). Vertical metrics are the layout's (`ASCENT`, `DESCENT`), the same fo
 traced Courier New cut to sqa-font's characters, on sqa-font's vertical metrics, so code sits on text's baselines;
 sqa-serif is the traced Times New Roman made alike (`CUTS`), on Times New Roman's widths, which the papers' Times
 prints at (within 0.001 em), with the kerning of the papers' kerned Times documents (InDesign's: "We", "AY", "Te",
-" A"; `SERIF_AGREE`, four in five, two at least: a formula's MathType spacing in it agrees less). The Word schemes set
-their Times unkerned and are not read for it.
+" A", "T ", "Y "; `SERIF_AGREE`, four in five, two at least: a formula's MathType spacing in it agrees less). A pair
+printed once is kept only where it is Times New Roman's kind (`SERIF_ONE`: upright, two Latin letters or a letter and
+a full stop or comma, 0.05 em or more: "Av", "Vi", "LT", "Ye"), and a pair with a space only beside a Latin letter
+kerned `SERIF_SPACE` (0.015 em) or more: a formula's pairs printed once are digits, brackets and italic variables
+("8s" +0.051, "62" −0.023), and justified text moves a space by less. The Word schemes set their Times unkerned and
+are not read for it.
 
 Some figures' labels print on other spacing, which sqa-font does not follow: a program that set them on the font's
 older kerning table, Trebuchet MS's (Higher GC 2024 Q3's cooker hood: "TO" −0.055 em, "WA" −0.088, an L before a space

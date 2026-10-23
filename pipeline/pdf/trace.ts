@@ -16,7 +16,7 @@ import { Colours } from "./colour.ts";
 import { glyphKinds } from "./glyphkeys.ts";
 import { MUPDF_VERSION, forget, release, takeWarnings } from "./mupdf.ts";
 
-export const TRACE_VERSION = 2;               // (2: each glyph row's font)
+export const TRACE_VERSION = 3;               // (2: each glyph row's font; 3: a stroke's line cap)
 
 export const Op = {
   FILL_PATH: 0, STROKE_PATH: 1, CLIP_PATH: 2, CLIP_STROKE_PATH: 3,
@@ -71,7 +71,8 @@ export interface RawOps {                            // one row per device callb
   ctm: Float32Array;                                 // 6n (zeros for ops without one)
   first: Int32Array; count: Int32Array;              // its glyph rows, path commands or picture row
   pt: Int32Array;                                    // a path op's first coordinate in paths.pts, −1
-  extra: Float32Array;                               // 4n: paths [line width, dashed, even-odd, 0]; groups [isolated,
+  extra: Float32Array;                               // 4n: paths [line width, dashed, even-odd, line cap (0 butt, 1 round, 2
+                                                     // square, 3 triangle)]; groups [isolated,
                                                      // knockout, blend mode, alpha]; masks [luminosity]; tiles [xstep, ystep]
 }
 export interface RawGlyphs {                         // one row per showGlyph, in walk order
@@ -321,7 +322,7 @@ class PageTrace {
       }
     };
     const rgb = (cs: mupdf.ColorSpace, color: readonly number[]) => this.colours.rgb(cs, color);
-    const stroked = (st: mupdf.StrokeState) => [st.getLineWidth(), st.getDashes()?.length ? 1 : 0, 0, 0];
+    const stroked = (st: mupdf.StrokeState) => [st.getLineWidth(), st.getDashes()?.length ? 1 : 0, 0, st.getLineCap()];
     return new mupdf.Device({
       fillPath: guard((path, evenOdd, ctm, cs, color, alpha) => {
         try { this.path(Op.FILL_PATH, path, ctm, rgb(cs, color), alpha, [0, 0, evenOdd ? 1 : 0, 0]); } finally { release(path, cs); }

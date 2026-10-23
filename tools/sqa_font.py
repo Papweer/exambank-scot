@@ -96,7 +96,8 @@ OUT_DIR = os.path.join(SITE_DIR, "fonts")
 SOURCES_FILE = os.path.join(SHARED_DIR, "fonts", "sqa-font-sources.json")
 CACHE = os.path.join(ROOT, "cache", "fonts")
 HARVEST_VERSION = 3     # (a harvest kept on disk is read again when this changes; 3: the letters' widths, no fonts)
-SERIF_HARVEST_VERSION = 3   # (the same for the papers' Times: its pairs' gaps; 3: kerned documents' only, a space's pairs too)
+SERIF_HARVEST_VERSION = 4   # (the same for the papers' Times: its pairs' gaps; 3: kerned documents' only, a space's pairs too;
+                            # 4: a letter before a space too)
 STRONG_PAIRS = {(ord(a), ord(b)) for a, b in ("AY", "AV", "AT", "Ta", "Te", "To", "Tr", "VA", "Va", "Ve", "We", "Wa", "Yo", "Ye", "LY")}   # (Times New
                                                                       #  Roman kerns them by 0.05 em or more: a document's Times kerned or not)
 SYMBOL_FILE = "symbol.ttf"
@@ -133,7 +134,12 @@ KERN_ONE = 10           # thousandths of an em: a pair printed once is the font'
                         # papers' hand kerning is of pairs printed unkerned elsewhere, 1- and 12, which the median
                         # rejects; the pairs printed once are the font's: pT and nT as mT, Bold's LY as Regular's)
 SERIF_SEEN = 2          # (the papers' Times: a formula's MathType spacing in it agrees less, and is no kerning: two
-SERIF_AGREE = 0.8       # occurrences at least, more of them agreeing)
+SERIF_AGREE = 0.8       # occurrences at least, more of them agreeing; printed once, an upright pair of Latin letters, or
+SERIF_ONE = 50          # a letter and a full stop or comma, kerned this much: Times New Roman's "Av" −74, "Vi" −60, "LT"
+                        # −92, "Ye" −100, Bold's "Yo" −111, where a formula's pairs printed once are digits, brackets,
+                        # italic variables and small: "8s" +51, "62" −23, "eV" −17)
+SERIF_SPACE = 15        # a Latin letter and a space kerned this much (Times New Roman's " A" −56, "T " −18, "Y " and "L "
+                        # −37; justified text and formulas move a space by less, "g " −11, "B " −7, or after a sign, "π " +50)
 STAMP = 3_850_000_000   # fixed created/modified time (font epoch seconds, 2026), so a re-run writes identical bytes
 logging.getLogger("fontTools").setLevel(logging.ERROR)    # the PDFs' subsets carry odd timestamps and post tables
 
@@ -250,8 +256,8 @@ def harvest_serif(pdf):
                     continue
                 size = sp["size"]
                 for (u1, _, o1, b1), (u2, _, o2, _) in zip(sp["chars"], sp["chars"][1:]):
-                    if u1 < 32 or u2 <= 32 or chr(u2).isspace() or (chr(u1).isspace() and u1 != 32) or abs(o1[1] - o2[1]) > 0.01:
-                        continue                         # (a space and the letter after it: Times kerns " A")
+                    if u1 < 32 or u2 < 32 or (u1 == 32) == (u2 == 32) and u1 == 32 or any(chr(u).isspace() and u != 32 for u in (u1, u2)) or abs(o1[1] - o2[1]) > 0.01:
+                        continue                         # (a space beside a letter: Times kerns " A", "T " and "Y ")
                     gap = (o2[0] - b1[2]) / size * 1000
                     if -200 < gap < 60:
                         gaps[style][(u1, u2)].append(gap)
@@ -691,6 +697,12 @@ def kerning(gaps, upem, agree=KERN_AGREE, seen=1):
     return out
 
 
+def serif_letters(pair):
+    """a pair of Latin letters, or a letter and a full stop or comma (Times New Roman's own pairs, not a formula's)"""
+    latin = lambda u: chr(u).isascii() and chr(u).isalpha()
+    return latin(pair[0]) and (latin(pair[1]) or chr(pair[1]) in ".,")
+
+
 def add_kerning(font, pairs):
     """a kern feature of the pairs (code points) whose glyphs the font has -> {(glyph, glyph): value} kept"""
     glyph_of = font.getBestCmap()
@@ -805,7 +817,11 @@ def build_cut(out_dir, chars, text, traced_family, family, gaps=None):
                                                                            text["hhea"].lineGap))
         _name(font, style, {"italic_angle": italic}, family)
         have = set(font.getBestCmap())
-        pairs = add_kerning(font, {p: v for p, v in kerning(gaps.get(style, {}), font["head"].unitsPerEm, SERIF_AGREE, SERIF_SEEN).items() if p[0] in have and p[1] in have}) if gaps else {}
+        sg = (gaps or {}).get(style, {})
+        once = {p: v for p, v in sg.items() if len(v) == 1 and style in ("Regular", "Bold") and abs(v[0]) >= SERIF_ONE and serif_letters(p)}
+        found = {**kerning(sg, font["head"].unitsPerEm, SERIF_AGREE, SERIF_SEEN), **{p: round(v[0] * font["head"].unitsPerEm / 1000) for p, v in once.items()}}
+        found = {p: v for p, v in found.items() if 32 not in p or (abs(v) * 1000 / font["head"].unitsPerEm >= SERIF_SPACE and serif_letters((sum(p) - 32, ord("a"))))}
+        pairs = add_kerning(font, {p: v for p, v in found.items() if p[0] in have and p[1] in have}) if gaps else {}
         font["head"].created = font["head"].modified = STAMP
         font.recalcTimestamp = False
         dest = os.path.join(out_dir, f"{family}-{style}.ttf")

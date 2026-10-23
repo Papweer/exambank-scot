@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DrawKind, Item, pageDrawings } from "../../pdf/paths.ts";
+import { Cap, DrawKind, Item, lineCap, pageDrawings, type Drawings } from "../../pdf/paths.ts";
 import { Cmd, Op, type RawDoc, type RawPage } from "../../pdf/trace.ts";
 
 type Spec = { kind: number; cmds: [number, ...number[]][]; colour?: number; window?: number; width?: number };
@@ -70,4 +70,9 @@ test("a window of no width shows a stroke lying along it, not one crossing it; k
   assert.equal(pageDrawings(across, 0).drawings.n, 0);
   const shape = page([{ kind: Op.STROKE_PATH, cmds: [[M, 0, 0], [L, 30, 40]] }]);
   assert.equal(pageDrawings(shape, 0).drawings.kind[0], DrawKind.SHAPE);
+});
+
+test("a line's ends: a thick one's as printed (a fill's band butt, a stroke's own cap), a thin one's square (the site's)", () => {
+  const ds = { cap: Uint8Array.of(Cap.BUTT, Cap.ROUND, Cap.SQUARE) } as unknown as Drawings;
+  assert.deepEqual([lineCap(ds, 0, 12.78), lineCap(ds, 1, 2), lineCap(ds, 2, 4), lineCap(ds, 0, 0.48)], ["butt", "round", undefined, undefined]);
 });

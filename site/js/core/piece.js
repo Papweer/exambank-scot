@@ -172,7 +172,7 @@ function renderShape(obj) {
   const line = document.createElementNS(svg.namespaceURI, "path");
   line.setAttribute("d", `M${obj.x} ${obj.y}L${obj.x + (obj.w || 0)} ${obj.y + (obj.h || 0)}`);
   for (const [k, v] of Object.entries({ fill: "none", stroke: obj.color || "#000", "stroke-width": obj.stroke || 0.5,
-                                         "stroke-linecap": "square", ...(obj.dash ? { "stroke-dasharray": "3 2" } : {}) }))
+                                         "stroke-linecap": obj.cap || "square", ...(obj.dash ? { "stroke-dasharray": "3 2" } : {}) }))
     line.setAttribute(k, v);
   svg.appendChild(line);
   return svg;

@@ -183,8 +183,9 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
 - **`img`**: `src`, `w`, `h`: a drawing from the paper (an SVG with its text left out; a PNG for a very dense one)
   or a picture. `src` is a path in the course's data, or a data URL in your own questions.
 - **`shape`**: `k` (`line`: from `x`, `y` to `x` + `w`, `y` + `h`; `rect`), `w`, `h`, optional `stroke` (a line's
-  width, pt), `color` (a line's, where not black), `fill` (a rect's) and `dash`. The scheme's rules no table draws
-  and its header's shading; the editor cannot add one yet.
+  width, pt), `color` (a line's, where not black), `fill` (a rect's), `dash` and `cap` (a line's ends where not
+  square, `butt` or `round`: a thick line printed so, a header's band, ends at its points). The scheme's rules no
+  table draws and its header's shading; the editor cannot add one yet.
 - **`group`**: `w`, `h`, `children`, optional `role` (`figure`, `option`) and `key` (an option's letter).
 - **`table`**: `cols` and `rows` (sizes), `cells` (`{"r", "c", "rs", "cs", "children"}`: any objects, a table
   printed inside a cell too), `rules` (the lines drawn: `{"h": [[edge, c0, c1]], "v": [[edge, r0, r1]]}`; absent: a

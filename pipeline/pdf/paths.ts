@@ -37,9 +37,22 @@ export interface Drawings {
   fill: Int32Array; stroke: Int32Array;      // 0xRRGGBB (near-black as 0), −1 none
   width: Float32Array;            // stroke width, pt
   dash: Uint8Array;
+  cap: Uint8Array;                // how it ends, as a line (Cap): a fill's sides are its ends, a stroke's as its cap sets
   seq: Int32Array;                // the paint number (the fill's for a merged fill and stroke)
   op: Int32Array; op2: Int32Array;           // the raw op; a merged stroke's op, −1
   items: PathItems;
+}
+/** a line's ends as the site draws them: square (its own, joining a rule's corners), butt, round */
+export const Cap = { SQUARE: 0, BUTT: 1, ROUND: 2 } as const;
+const CAP_OF_PDF: Record<number, number> = { 0: Cap.BUTT, 1: Cap.ROUND, 2: Cap.SQUARE, 3: Cap.BUTT };   // (MuPDF's: butt, round,
+                                                                                                         //  square, triangle)
+export const CAP_MIN = 1;           // pt: a line this thick is exported with its own ends; a thinner one's square ends (the site's,
+                                    // joining a rule's corners) are within a quarter point of any
+/** a drawing drawn as a line of that width: its ends as the format writes them, where not the site's square ones (N5 CS
+ *  2021's grey header bands, filled rectangles drawn as 12.8 pt lines, ran 6.4 pt past their cells' rules) */
+export function lineCap(ds: Drawings, d: number, width: number): "butt" | "round" | undefined {
+  if (width < CAP_MIN || ds.cap[d] === Cap.SQUARE) return undefined;
+  return ds.cap[d] === Cap.ROUND ? "round" : "butt";
 }
 export interface PaintOuts {
   n: number; box: Float64Array; seq: Int32Array; op: Int32Array;
@@ -285,7 +298,8 @@ const windowOf = (page: RawPage, op: number): Rect => {
 export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; paintOuts: PaintOuts } {
   const page = raw.pages[p]!, ops = page.ops;
   // (1) PyMuPDF's drawings: path ops with items; a stroke joins the fill appended just before it with the same items
-  interface Path { op: number; op2: number; items: ItemList; rect: Rect; stroke: number; width: number; dash: boolean }
+  interface Path { op: number; op2: number; items: ItemList; rect: Rect; stroke: number; width: number; dash: boolean; cap: number }
+  const capOf = (op: number) => CAP_OF_PDF[ops.extra[4 * op + 3]!] ?? Cap.SQUARE;
   const paths: Path[] = [];
   let prev: { kind: "f" | "fs" | "s" | "clip" | "group"; items: ItemList | null; path: Path | null } | null = null;
   for (let op = 0; op < ops.n; op++) {
@@ -297,19 +311,19 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
     if (kind === Op.CLIP_PATH || kind === Op.CLIP_STROKE_PATH) { prev = { kind: "clip", items, path: null }; continue; }
     const m = 6 * op, factor = Math.sqrt(Math.abs(ops.ctm[m]! * ops.ctm[m + 3]! - ops.ctm[m + 1]! * ops.ctm[m + 2]!));
     if (kind === Op.STROKE_PATH && prev?.kind === "f" && prev.path && sameItems(prev.items!, items)) {
-      Object.assign(prev.path, { op2: op, stroke: ops.colour[op]!, width: factor * ops.extra[4 * op]!, dash: ops.extra[4 * op + 1] === 1 });
+      Object.assign(prev.path, { op2: op, stroke: ops.colour[op]!, width: factor * ops.extra[4 * op]!, dash: ops.extra[4 * op + 1] === 1, cap: capOf(op) });
       prev.kind = "fs";
       continue;
     }
     const path: Path = kind === Op.FILL_PATH
-      ? { op, op2: -1, items, rect, stroke: -1, width: 0, dash: false }
-      : { op, op2: -1, items, rect, stroke: ops.colour[op]!, width: factor * ops.extra[4 * op]!, dash: ops.extra[4 * op + 1] === 1 };
+      ? { op, op2: -1, items, rect, stroke: -1, width: 0, dash: false, cap: Cap.BUTT }
+      : { op, op2: -1, items, rect, stroke: ops.colour[op]!, width: factor * ops.extra[4 * op]!, dash: ops.extra[4 * op + 1] === 1, cap: capOf(op) };
     paths.push(path);
     prev = { kind: kind === Op.FILL_PATH ? "f" : "s", items, path };
   }
   // (2) parts that print, within their window; white fills apart
   const d = { kind: [] as number[], box: [] as number[], fill: [] as number[], stroke: [] as number[], width: [] as number[],
-    dash: [] as number[], seq: [] as number[], op: [] as number[], op2: [] as number[], start: [0], ikind: [] as number[],
+    dash: [] as number[], cap: [] as number[], seq: [] as number[], op: [] as number[], op2: [] as number[], start: [0], ikind: [] as number[],
     xy: [] as number[], cmd: [] as number[] };
   const po = { box: [] as number[], seq: [] as number[], op: [] as number[], cover: [] as number[] };
   for (const path of paths) {
@@ -332,6 +346,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
       d.stroke.push(path.stroke === -1 ? -1 : settleBlack(path.stroke));
       d.width.push(path.width);
       d.dash.push(path.stroke !== -1 && path.dash ? 1 : 0);
+      d.cap.push(path.cap);
       d.seq.push(ops.seq[path.op]!);
       d.op.push(path.op); d.op2.push(path.op2);
       for (const i of idx) {
@@ -343,7 +358,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
   }
   return {
     drawings: { n: d.kind.length, kind: Uint8Array.from(d.kind), box: Float64Array.from(d.box), fill: Int32Array.from(d.fill),
-      stroke: Int32Array.from(d.stroke), width: Float32Array.from(d.width), dash: Uint8Array.from(d.dash), seq: Int32Array.from(d.seq),
+      stroke: Int32Array.from(d.stroke), width: Float32Array.from(d.width), dash: Uint8Array.from(d.dash), cap: Uint8Array.from(d.cap), seq: Int32Array.from(d.seq),
       op: Int32Array.from(d.op), op2: Int32Array.from(d.op2),
       items: { start: Int32Array.from(d.start), kind: Uint8Array.from(d.ikind), xy: Float64Array.from(d.xy), cmd: Int32Array.from(d.cmd) } },
     paintOuts: { n: po.seq.length, box: Float64Array.from(po.box), seq: Int32Array.from(po.seq), op: Int32Array.from(po.op), cover: Uint8Array.from(po.cover) },

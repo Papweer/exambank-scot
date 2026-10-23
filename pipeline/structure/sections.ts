@@ -22,7 +22,7 @@ import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { chunks, LABEL, Rules, spaceGaps, TAB, type Crossings } from "../text/chunks.ts";
 import { regionText } from "../text/rows.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
-import { runs, track, type Run, type RunCtx } from "./runs.ts";
+import { asPrinted, runs, track, type Run, type RunCtx } from "./runs.ts";
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
@@ -218,7 +218,11 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
         if (out.paras.length === 1) out.w = r2(pe[0]! - x0);   //  in a text of others, where it ends at its edge: N5 CS 2019 Q19)
       }
     }
-    for (const p of out.paras) track(layout.linesOf(p as never) as Run[][], !!p.align);   // (a paragraph's tracking: set for it, by hand)
+    for (const p of out.paras) {
+      const lines = layout.linesOf(p as never) as Run[][];
+      track(lines, p.align);                          // (a paragraph's tracking: set for it, by hand)
+      if (!p.align) for (const ln of lines) asPrinted(pg, ln, ctx.run);   // (its spaces as printed: it is not justified)
+    }
     return out;
   });
 }

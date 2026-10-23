@@ -157,6 +157,10 @@ export function framePlanes(doc: OpenDoc, frame: FrameIR, claims: Claims, want: 
 - The last band is drawn `FOOT` (1 pt) past the frame's foot, the drawn planes cut so too: a rule printed across the
   foot (a scheme row's bottom border) is on both sides.
 - Furniture and other questions' items are never forwarded: content under a furniture box is no longer painted white.
+- **Answer space is the page's** (2026-10-23): its rules and boxes are not forwarded, as the site draws them with the
+  part's space, not in the frame (N5 D&M's sketch boxes beside their lines reach up into the piece, `top` < 0; the
+  comparison failed 17 frames on them), but those the frame draws as its shapes, a run no space takes (N5 GC 2017
+  Q2's lines beside its drawings), matched by their printed box.
 
 ## 5. Algorithms
 
@@ -208,6 +212,11 @@ Coverage's `missing_marks` goes: it duplicates the structure check's marks.
   - **circled numbers** are not width-checked;
   - **where it counts:** only where the comparison did not compare words (house-font paper sides are judged by words;
     `review.todo` already arbitrates).
+- **The layout check's measure** (2026-10-23): a space at the run's size, as the site draws it (a space glyph's
+  own size is no measure of it); on a document to be re-set, a word whose letters (three pairs or more) are
+  `CONDENSED` (0.007 em) tighter than its line's is set aside as condensed (Word's character spacing: Higher GC
+  2023's scheme words squeezed into their cells by 0.1-0.25 pt a letter); a word a correction fits at its printed
+  width.
 - **Spacing** (`checks/spacing.ts`, added 2026-10-23). Each pair of house-face letters of a run drawn in sqa-font,
   level or turned (along its line), printed `PAIR_TOL` (0.03 em) or more off the gap sqa-font's advance, its kerning
   (none where the run is printed unkerned, `kern: 0`) and the run's letter spacing give it, or `PAIR_PT` (0.3 pt) at

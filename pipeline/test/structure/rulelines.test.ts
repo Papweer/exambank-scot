@@ -18,7 +18,7 @@ function page(specs: { box: Box; strokes?: Box[] }[], w = 595): PageModel {
     start.push(kind.length);
   }
   const drawings: Drawings = { n, kind: Uint8Array.from(kinds), box: Float64Array.from(specs.flatMap((s) => [...s.box])), fill: new Int32Array(n).fill(-1),
-    stroke: new Int32Array(n), width: new Float32Array(n).fill(0.5), dash: new Uint8Array(n), seq: Int32Array.from(specs, (_, i) => i),
+    stroke: new Int32Array(n), width: new Float32Array(n).fill(0.5), dash: new Uint8Array(n), cap: new Uint8Array(n), seq: Int32Array.from(specs, (_, i) => i),
     op: new Int32Array(n), op2: new Int32Array(n).fill(-1),
     items: { start: Int32Array.from(start), kind: Uint8Array.from(kind), xy: Float64Array.from(xy), cmd: new Int32Array(kind.length) } };
   return { doc: "test", index: 0, w, h: 842, drawings } as unknown as PageModel;

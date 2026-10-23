@@ -7,7 +7,7 @@
 // as the site sets it. On a house document a line is measured whole (InDesign can set a
 // line unkerned: measured so when that fits); on a document to be re-set, word by word with the line's tracking, as
 // its spacing varies (old justification, Word's equation spacing), a word set at another program's widths (its
-// letters overlapping) aside as condensed. A turned line is measured as its own line; circled numbers are not width-checked (sqa-font's are wider
+// letters overlapping) or condensed (its letters CONDENSED tighter than its line's) aside as condensed. A turned line is measured as its own line; circled numbers are not width-checked (sqa-font's are wider
 // by design). The texts: every side's, and the scheme header's titles.
 
 import { isSpace } from "../core/chars.ts";
@@ -27,6 +27,9 @@ export const POS_TOL = 0.5, WIDTH_TOL = 0.5, WORD_TOL = 0.5;
 export const WORD_BREAK = 0.03;     // em: a gap this wide between two glyphs (no space) parts words
 export const DRIFT = 0.002;         // share of a line's width more for the word check (Word rounds its positions)
 export const OVERLAP = 0.03;        // em: letters overlapping more than this were set at another program's widths
+export const CONDENSED = 0.007;     // em: a word's letters (three pairs or more) set this much tighter than its line's (their
+                                    // median) were condensed (Word's character spacing: Higher GC 2023's scheme words squeezed
+                                    // into their cells by 0.1-0.25 pt a letter; a word's own spacing varies 0.005 at most)
 const CIRCLED = /[①-⑳]/;
 
 export interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number; fit: Set<number> }
@@ -58,7 +61,8 @@ export function printedWidth(d: Doc, run: Run, size: number, kerned: boolean): n
     if (d.fit.has(k)) {                              // (fitted: to the next fitted letter, the last to its end)
       flush(); const nx = gs[i + 1]; w += (nx !== undefined && nx >= 0 && d.fit.has(nx) ? g.a0[nx]! : g.a1[k]!) - g.a0[k]!; fitted++; prev = -1; return;
     }
-    const at = run.size !== undefined && Math.abs(run.size - g.size[k]!) > 0.3 ? size : g.size[k]!;   // (set at another size than its glyph's: a small cap)
+    const at = isSpace(c) || (run.size !== undefined && Math.abs(run.size - g.size[k]!) > 0.3) ? size : g.size[k]!;   // (set at another size than its
+                                    // glyph's: a small cap; a space, the run's: N5 GC 2021 Q1's "Ø 20", its space printed at 5 pt)
     if (drawnAs(d, k, run)) { if (seg && Math.abs(at - segSize) > 0.01) flush(); seg += c; segSize = at; prev = -1; return; }
     flush();
     if (prev >= 0 && g.font[prev] === g.font[k] && !isSpace(c)) w += (d.kern[d.names[g.font[k]!]!]?.[chars[i - 1]! + c] ?? 0) * g.size[k]!;
@@ -88,11 +92,17 @@ function words(d: Doc, rec: Rec): [number, number, boolean][] {
   const close = () => {
     if (!word.length) return;
     let m = 0;
+    const own: number[] = [];                        // (its pairs' gaps beyond their kerning, em)
     word.forEach((k, i) => {
       m += g.a1[k]! - g.a0[k]!;
-      if (i) { const a = word[i - 1]!; if (g.font[a] === g.font[k]) m += (d.kern[d.names[g.font[k]!]!]?.[ch(d, a) + ch(d, k)] ?? 0) * g.size[k]! + track * g.size[k]!; }
+      if (!i) return;
+      const a = word[i - 1]!;
+      if (g.font[a] !== g.font[k]) return;
+      const kern = d.kern[d.names[g.font[k]!]!]?.[ch(d, a) + ch(d, k)] ?? 0;
+      m += kern * g.size[k]! + track * g.size[k]!;
+      own.push((g.a0[k]! - g.a1[a]!) / g.size[k]! - kern);
     });
-    const condensed = word.some((k, i) => i > 0 && g.a0[k]! - g.a1[word[i - 1]!]! < -OVERLAP * g.size[k]!);
+    const condensed = word.some((k, i) => i > 0 && g.a0[k]! - g.a1[word[i - 1]!]! < -OVERLAP * g.size[k]!) || (own.length >= 3 && median(own) < track - CONDENSED);
     out.push([m, g.a1[word[word.length - 1]!]! - g.a0[word[0]!]!, condensed]);
     word = [];
   };

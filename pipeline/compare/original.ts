@@ -8,11 +8,11 @@
 // rule of the question's tables, frames and shapes running RUN pt or more down through the region (a scheme's column
 // rules pass through every row, but their centre is in one), and the furniture's pieces of a rule a region's rule runs
 // on into (a scheme's column rules under its header, repeated page after page), cut to its band as everything is.
-// Furniture, working notes and what lies outside the question are left out, but in the scheme's header band, whose
-// titles are what it shows.
+// Furniture, working notes, answer space (the page draws it with the part's space) and what lies outside the question
+// are left out, but in the scheme's header band, whose titles are what it shows.
 
 import type { Box } from "../core/geom.ts";
-import type { FrameIR, RegionIR } from "../assemble/ir.ts";
+import type { FrameIR, Printed, RegionIR } from "../assemble/ir.ts";
 import { framePlanes, planeSelections, SCALE, type Owned, type RegionPlanes } from "../render/layers.ts";
 import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -25,6 +25,8 @@ import type { Plane } from "../look/ink.ts";
 export interface ExportFrame { w: number; h: number; x0?: number; source: RegionIR[] }
 const TEXT: ReadonlySet<number> = new Set([Why.TEXT, Why.SLOT, Why.CELL, Why.OPTION, Why.RING]);
 const NOT: ReadonlySet<number> = new Set([Why.FURNITURE, Why.OUTSIDE, Why.NOTE]);
+const NOT_DRAWN: ReadonlySet<number> = new Set([...NOT, Why.ANSWER]);   // (answer space is the page's, drawn with the part's space:
+                                    // N5 D&M's sketch boxes beside their lines reach up into the piece, `top` < 0)
 const PAD = 1.5;                    // pt: an item this far outside its region is still the region's (EDGE)
 const RUN = 2;                      // pt
 const RULES: ReadonlySet<number> = new Set([Why.TABLE, Why.FRAME, Why.SHAPE]);
@@ -32,7 +34,9 @@ const JOIN = 0.5;                   // pt: a rule's piece ending this close to a
 
 /** a frame's items per region: its text's glyphs (the text plane), its drawings (underlines with them), pictures, a
  *  figure's drawn glyphs and the white it paints over its ink (the lines plane) */
-function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regions: readonly RegionIR[]): (r: number) => Owned {
+function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regions: readonly RegionIR[], shapes: readonly Printed[]): (r: number) => Owned {
+  const drawnAs = new Set(shapes.map((p) => `${p.page}:${p.box.map((v) => Math.round(v * 100)).join(",")}`));   // (answer rules the frame
+                                    // draws as its shapes, no space taking them: AH GC 2026 Q3's answer cells, N5 GC 2017 Q2's lines)
   return (r) => {
     const reg = regions[r]!, pg = ctx.page(s.doc, reg.page), m = s.members.get(reg.page), c = s.claims, rect: Box = reg.rect;
     const out = { glyphs: [] as number[], drawings: [] as number[], pictures: [] as number[], drawnGlyphs: [] as number[], paints: [] as number[] };
@@ -54,7 +58,9 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
     const db = pg.drawings.box, through = (d: number) => db[4 * d]! < rect[2] && db[4 * d + 2]! > rect[0] && Math.min(db[4 * d + 3]!, rect[3]) - Math.max(db[4 * d + 1]!, rect[1]) >= RUN;
     for (let d = 0; d < pg.drawings.n; d++) {
       const why = c.why(ItemKind.DRAWING, reg.page, d);
-      if (ours(m.drawing[d]!) && inside(db, d)) { if (head || !NOT.has(why)) out.drawings.push(d); }   // (underlines too: the page draws them as graphics)
+      const shape = () => drawnAs.has(`${reg.page}:${Array.from(db.subarray(4 * d, 4 * d + 4), (v) => Math.round(v * 100)).join(",")}`);
+      if (ours(m.drawing[d]!) && inside(db, d)) { if (head || !NOT_DRAWN.has(why) || (why === Why.ANSWER && shape())) out.drawings.push(d); }   // (underlines
+                                    // too: the page draws them as graphics)
       else if (RULES.has(why) && c.owner(ItemKind.DRAWING, reg.page, d) >= 0 && through(d)) out.drawings.push(d);
     }
     const kind = pg.drawings.kind, taken = new Set(out.drawings), line = (d: number) => (kind[d] === DrawKind.H ? [(db[4 * d + 1]! + db[4 * d + 3]!) / 2, db[4 * d]!, db[4 * d + 2]!] : [(db[4 * d]! + db[4 * d + 2]!) / 2, db[4 * d + 1]!, db[4 * d + 3]!]);
@@ -71,10 +77,10 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
   };
 }
 
-export function frameSelections(ctx: QuestionContext, s: Side, key: string, regions: readonly RegionIR[]): RegionPlanes[] {
+export function frameSelections(ctx: QuestionContext, s: Side, key: string, regions: readonly RegionIR[], shapes: readonly Printed[] = []): RegionPlanes[] {
   const piece = s.pieces.findIndex((p) => p.key === key);
   if (piece < 0) return [];
-  const of = owned(ctx, s, piece, key === "head", regions);
+  const of = owned(ctx, s, piece, key === "head", regions, shapes);
   return regions.map((r, k) => planeSelections(ctx.doc(s.doc).raw.pages[r.page]!, ctx.page(s.doc, r.page), of(k)));
 }
 

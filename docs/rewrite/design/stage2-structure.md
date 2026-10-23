@@ -552,8 +552,24 @@ one part's row used by the next, with nothing across the border, is reviewed lik
     a glyph's vertical scale is `sy` (both ways: N5 CS's SecureBell box squashed when clamped at 1).
   - **A halo is read before a fake bold:** a white copy a hair off its black letter is its halo (AH CS 2023 Q4's
     "Size": the "ize" was read as a white bold, drawn on sqa-font Bold's widths).
-  - **Wider gaps** are set as combinations of the special spaces, and a stray space narrower than any ("d ays",
-    "A  4") is dropped; an underline runs on over a space put back between underlined letters.
+  - **Spaces as printed.** A space's gap is measured in the em it is drawn at, not its glyph's (N5 GC 2021 Q1's
+    "Ø 20", its space printed at 5 pt, drawn 1.4 pt wide) or a script's ("1st iteration"); a space beside a sign
+    printed at another size is set as the text after it (AH CS 2026 Q1's 12 pt Times arrows, their 11 pt spaces). A
+    gap put back where no space was printed is set as printed when wider than a word space and the line's others
+    are not (Higher CS 2018 Q13's menu bar, 0.6 em apart), and in a paragraph that is not justified any single space
+    `WIDER` (0.06 em) off a word space, beyond its tracking, is (`asPrinted`: N5 CS 2023-2025's breadcrumbs, their
+    ">" 0.21-0.64 em apart). A stray space narrower than any ("d ays", "A  4") is dropped; an underline runs on over
+    a space put back between underlined letters.
+  - **A sign drawn in another design keeps its printed advance** (`SIGN_TOL`, 0.015 em: a run of its own whose letter
+    spacing gives the difference, `_adv`), so what follows it is where it printed: the papers' × and − in Trebuchet
+    2010 (303 and 164 of them, each 0.025 em narrower than sqa-font's, which are Symbol's), a raised full stop drawn
+    as the middle dot it stands for (0.065 em wider in Regular: "2·5"), Wingdings' □ (0.29 em wider), Zapf's ➔, the
+    prime, δ, ≥ and ≤. Not the house face's letters and digits, spaces, or circled numbers (sqa-font's rings are wider
+    by design: a narrower advance would run them into what follows).
+  - **Trebuchet MS is fitted line by line, end to end:** each line its own mean, its last letter's width in it (CSS
+    spaces after every letter: Higher GC 2026 Q3's "REMOVED FROM" a point long by its narrow MS "M"), its spaces
+    measured as the characters the run holds (a printed space read as a sixth space counted once: "Ø 7.5"), and a
+    justified paragraph's last line, unstretched, with its spaces.
   - **A line is cut** where a drawn line crosses it between two letters (`Crossings`: from `CROSS_TOP`, 0.65 em up,
     to the baseline, with `CROSS_GAP` 0.1 em of room: a box's side, not a glyph's edge), and at a glyph `RAISED` 0.3
     em off the last one's baseline (N5 CS 2014 Q17's reset).
@@ -561,6 +577,10 @@ one part's row used by the next, with nothing across the border, is reviewed lik
     (`across`: a glyph over it, or two either side of it a word space apart, `ACROSS` half a glyph's height) or where
     it stops a line or more short (`ONE_LINE`, 20 pt: a figure under it); its rule is drawn in its own rows only (AH CS
     schemes' code), and a cell keeps to its row.
+  - **A thick line ends as printed** (`cap`, `CAP_MIN` 1 pt and more: the trace keeps a stroke's cap, a fill's band is
+    butt): N5 CS 2021's grey header bands, filled rectangles drawn as 12.8 pt lines, ran 6.4 pt past their cells
+    under the site's square caps and hid the header's column rules (the lines check's 43 N5 CS scheme failures).
+    A thinner line keeps the site's square ends, which join a rule's corners.
   - **Black and clipped text is drawn into its figure** (`DRAWN_TEXT`): Trebuchet's Black is a weight sqa-font has
     not; a text a clip cuts by `CUT` (half) or more is part of its picture.
   - **Corrections** (`core/corrections.ts`, stage2-output 5.3) for one-offs only: N5 GC 2024 Q4's misprinted "(vi)" and

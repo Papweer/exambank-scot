@@ -87,7 +87,7 @@ test("a white copy a hair off its letter is its halo, read before a fake bold (A
 
 test("a digit centred in a drawn ring is a circled number, the ring its own", () => {
   const ring: Drawings = { n: 1, kind: Uint8Array.of(DrawKind.SHAPE), box: Float64Array.of(96, 86, 110, 100), fill: Int32Array.of(-1),
-    stroke: Int32Array.of(0), width: Float32Array.of(0.5), dash: Uint8Array.of(0), seq: Int32Array.of(0), op: Int32Array.of(0), op2: Int32Array.of(-1),
+    stroke: Int32Array.of(0), width: Float32Array.of(0.5), dash: Uint8Array.of(0), cap: Uint8Array.of(0), seq: Int32Array.of(0), op: Int32Array.of(0), op2: Int32Array.of(-1),
     items: { start: Int32Array.of(0, 4), kind: Uint8Array.of(Item.C, Item.C, Item.C, Item.C), xy: new Float64Array(32), cmd: new Int32Array(4) } };
   const [one] = R.drawnCircled([g("3", 100.5, 97, { sz: 10, bb: [100.5, 89, 105.5, 99] })], ring);
   assert.deepEqual([one!.c, one!.ring], ["③", 0]);

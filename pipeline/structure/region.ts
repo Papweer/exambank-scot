@@ -31,7 +31,7 @@ import { Furn } from "../measures/furniture.ts";
 import { buildSections, lineRecords, workingApart, type Section, type Style, type TextCtx } from "./sections.ts";
 import { figures, PAD, type FigItem, type FigText } from "./figures.ts";
 import type { RunCtx } from "./runs.ts";
-import { DrawKind, Item } from "../pdf/paths.ts";
+import { DrawKind, Item, lineCap } from "../pdf/paths.ts";
 import { hasChar, metrics } from "../core/site.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
 
@@ -42,7 +42,7 @@ export interface NoteObj { id: number; kind: "note"; piece: number; page: number
 export interface TextObj { id: number; kind: "text"; piece: number; page: number; box: Box; glyphs: number[]; section: Section }
 export interface FigureObj { id: number; kind: "figure"; piece: number; page: number; box: Box; cluster: Box; drawings: number[]; pictures: number[]; glyphs: number[]; labels: number[]; far: number[]; long: number[] }
 export interface FrameObj { id: number; kind: "frame"; piece: number; page: number; box: Box; items: number[] }   // a scheme's own rules
-export interface ShapeObj { id: number; kind: "shape"; piece: number; page: number; box: Box; drawing: number; width: number; colour: number; dash: boolean }
+export interface ShapeObj { id: number; kind: "shape"; piece: number; page: number; box: Box; drawing: number; width: number; colour: number; dash: boolean; cap?: "butt" | "round" }
 export type Obj = TableObj | SpaceObj | NoteObj | TextObj | FigureObj | FrameObj | ShapeObj;
 
 export interface Side {
@@ -237,7 +237,8 @@ function claimRegion(s: Side, pg: PageModel, piece: number, r: SpecRegion, text:
       const cut: Box = h ? [Math.max(b[0], r.rect[0]), b[1], Math.min(b[2], r.rect[2]), b[3]] : [b[0], Math.max(b[1], r.rect[1]), b[2], Math.min(b[3], r.rect[3])];
       if ((h ? cut[2] - cut[0] : cut[3] - cut[1]) <= 0) continue;
       const width = ds.stroke[d]! >= 0 && ds.width[d]! > 0 ? ds.width[d]! : h ? b[3] - b[1] : b[2] - b[0];
-      out.push({ id: s.next++, kind: "shape", piece, page: r.page, box: cut, drawing: d, width: Math.max(width, 0.25), colour: ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!, dash: ds.dash[d] === 1 });
+      const cap = lineCap(ds, d, width);
+      out.push({ id: s.next++, kind: "shape", piece, page: r.page, box: cut, drawing: d, width: Math.max(width, 0.25), colour: ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!, dash: ds.dash[d] === 1, ...(cap ? { cap } : {}) });
     }
   }
   return out;

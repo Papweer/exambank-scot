@@ -9,7 +9,7 @@
 
 import type { Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
-import { DrawKind } from "../pdf/paths.ts";
+import { DrawKind, lineCap } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { claimSide, type Side } from "../structure/region.ts";
 import { buildSections, lineRecords, type Section, type Style } from "../structure/sections.ts";
@@ -87,8 +87,9 @@ function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null 
     } else if (ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) {
       const h = ds.kind[d] === DrawKind.H, width = ds.stroke[d]! >= 0 && ds.width[d]! > 0 ? ds.width[d]! : h ? b[3] - b[1] : b[2] - b[0];
       const colour = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!;   // (its colour as printed: N5 CS 2021's grey title bands, thick lines)
+      const cap = lineCap(ds, d, width);
       objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1], w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(Math.max(width, 0.25)),
-        ...(colour > 0 ? { color: `#${colour.toString(16).padStart(6, "0")}` } : {}) });
+        ...(colour > 0 ? { color: `#${colour.toString(16).padStart(6, "0")}` } : {}), ...(cap ? { cap } : {}) });
     }
   }
   for (const sec of headSections(ctx, s, style)) {

@@ -88,7 +88,7 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
     case "shape": {
       const pg = ctx.page(s.doc, o.page), h = pg.drawings.kind[o.drawing] === DrawKind.H, [x0, y0, x1, y1] = o.box;
       const x = h ? x0 : (x0 + x1) / 2, y = h ? (y0 + y1) / 2 : y0, w = h ? x1 - x0 : 0, hh = h ? 0 : y1 - y0;
-      return { o, x, y, w, h: hh, ir: { t: "shape", k: "line", id: o.id, printed, x, y, w, h: hh, stroke: r2(o.width), ...(o.colour > 0 ? { color: `#${o.colour.toString(16).padStart(6, "0")}` } : {}), ...(o.dash ? { dash: 1 } : {}) } };
+      return { o, x, y, w, h: hh, ir: { t: "shape", k: "line", id: o.id, printed, x, y, w, h: hh, stroke: r2(o.width), ...(o.colour > 0 ? { color: `#${o.colour.toString(16).padStart(6, "0")}` } : {}), ...(o.dash ? { dash: 1 } : {}), ...(o.cap ? { cap: o.cap } : {}) } };
     }
     default: return null;                             // (answer spaces and working notes: spaces.ts)
   }
