@@ -524,7 +524,7 @@ filters and verdicts.
 | 4.5 | regress import and diff (page, measures and index snapshots too) | `tools/regress.ts` | 1 | 4.2 | Python's snapshot imports for every course; a self-diff is empty. Done (`regress.test.ts`): all 16 courses' py-final import (4,902 questions, about 3 s a course), each self-diff is empty, and every question put back together from its question and work file is Python's file, canonically. A page and measures snapshot diffs empty against the current results. Index snapshots join with task 3.8. |
 | 4.6 | explain skeleton: glyphs, rows, page `--svg`, index | `tools/explain.ts` | 1 | 2.5, 3.8 | Prints for a question of each course. Done: `explain --course C ID [glyphs\|rows]`, `SOURCE page N [--svg]`, `index PAPER`, on a written question of every course; the question from its spec (the committed index), its pieces' lines with script levels, chunks per line. |
 | 4.7 | Question context, reports database, progress | `run/context.ts`, `reports.ts`, `progress.ts` | 2 | 4.3 | `reports.test.ts`; N5 D&M converted end to end with reports written. Done: `QuestionContext` (memoised nodes, own times, documents charged to `doc_time`, the failing node named; a worker's documents in a 400 MB LRU), `run/stages.ts` (the stage registry; `spec` the only stage so far, the structure's and assembly's add theirs), `reports.sqlite` with the whole schema, `convert` with `--sample`, `--testset`, `--failed [stage]`, `--stages`, `--limit`; progress with stage failures as they arrive, own-time and load-time slow lists, `progress.txt`. N5 D&M: 102 questions through `spec` in 1 s, reports and times written. |
-| 4.8 | The review list in workers; side digests | `run/reports.ts` (`todo`), `tools/regress.ts` (Python's side digests) | 2 | 4.7, the checks | Shapes equal to Python's `questions.json` entries on N5 D&M (reasons may differ by design); every old verdict found "holds" or "changed", with the counts per course. |
+| 4.8 | The review list in workers; side digests | `run/reports.ts` (`todo`), `tools/regress.ts` (Python's side digests) | 2 | 4.7, the checks | Shapes equal to Python's `questions.json` entries on N5 D&M (reasons may differ by design); every old verdict found "holds" or "changed", with the counts per course. Done (`run/review.ts`, `reviewrun.ts`, the `todo` table, Python's side digests in each py-final snapshot, `tools/verdicts.ts`): N5 D&M's 102 entries have Python's shape and its reasons on 201 of 204 sides (the other 3: the layout lines Python's comparison cleared; there is no comparison yet). Verdicts: N5 D&M 24, of which 2 hold and 22 changed; Higher GC 36, 8 hold and 28 changed; the other courses' are not converted yet. The changes are the structure's known classes (scheme line shapes, tables, texts split or joined, justified paragraphs kept justified where Python's re-setting made them ragged). The export's digest is written with its reports. |
 | 4.9 | The development server and the review page's paths | `tools/serve.ts`, `tools/devsite/review.html` | 2 | 4.8 | The review page shows N5 D&M, opens originals, records a verdict with its digest, shows changed sides first. |
 | 4.10 | explain full, census, determinism test | `tools/explain.ts`, `core/trace.ts`, `test/run/determinism.test.ts` | 2 | 4.7 | `explain why` on a traced rule; census over N5 D&M; determinism passes. |
 
@@ -542,3 +542,15 @@ filters and verdicts.
 - `architecture.md` section 5's table is this part's 4.2, with `cache/measures.sqlite` holding vote summaries too.
 - The plan's 4.11 named `review/reports.sqlite`. The location is `courses/<course>/pipeline/reports.sqlite`, apart
   from Python's folders until stage 5.
+
+## Found while building
+
+- **4.8, the review list.**
+  - **A side's digest** takes a figure by its box, not its file's bytes: the two writers' files differ for the same
+    drawing, and how a figure looks is the comparison's. A text's width counts only where a paragraph is justified
+    (else it shows nothing), and each paragraph's alignment does; letter spacing does not (invisible by design).
+  - **Whether a verdict holds** is worked out when asked (`tools/verdicts.ts`, the server's question list), not kept
+    in the review list: `review.json` changes while the user reviews.
+  - **A figure's far or long labels** go in the work file (the export leaves them out); the review list reads them
+    there.
+

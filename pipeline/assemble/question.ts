@@ -29,9 +29,9 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: st.sup, sub: st.sub });
 
 type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
-  : { ids: string[]; what: string[]; at: number[] }[] };
+  : { piece: string; ids: string[]; what: string[]; at: number[] }[] };
 export interface Work {
-  objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; fill?: unknown }>;   // (page, box,
+  objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; fill?: unknown; far?: true; long?: true }>;   // (page, box,
   claims: Record<string, { lost: number; conflicts: number }>;                                                                     //  origin: as printed)
   reset?: Partial<Record<"paper" | "ms", Named<ResetReport>>>;
 }
@@ -83,7 +83,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     const id = `o${next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
     ids.set(o, id);
     work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
-      ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}) };
+      ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
+      ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
       case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ runs: p.runs.map(({ _g, ...r }) => r), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
@@ -115,7 +116,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
     const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
     (work.reset ??= {})[side] = { rebroken: name(r.rebroken), ls: name(r.ls), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
-      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2) })) };
+      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2) })) };
   }
   const question: Json = {
     format: 1, course: course.id, id: spec.id, origin: "official",

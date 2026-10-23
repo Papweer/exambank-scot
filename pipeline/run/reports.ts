@@ -1,8 +1,9 @@
 // The reports database (run-and-tools 4.7): courses/<course>/pipeline/reports.sqlite, written by the main thread as
 // results arrive. A report is a question's stage: ok, its failures (each with a cause code) and the numbers its check
 // measured; a question's own time per node and each document's loading time feed the scheduler's costs and the slow
-// lists. The comparison's reports and the review list come with their tasks (4.8, 7.x).
-//   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times); docs(run, docTimes); end(run, code, done)
+// lists; the review list's entry per question (run/review.ts). The comparison's reports come with 7.x.
+//   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times, digest); todo(run, qid, entry); docs(run, docTimes);
+//   end(run, code, done); todos() -> each question's entry
 //   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; costs() -> own ms per id
 //   reportsOf(qid) -> its reports; close()
 
@@ -23,7 +24,7 @@ CREATE INDEX IF NOT EXISTS report_failed ON report(ok, stage);`;
 
 export class Reports {
   private readonly db: DatabaseSync;
-  private readonly put: { report: StatementSync; time: StatementSync; clear: StatementSync; doc: StatementSync };
+  private readonly put: { report: StatementSync; time: StatementSync; clear: StatementSync; doc: StatementSync; todo: StatementSync };
 
   constructor(file: string) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -32,6 +33,7 @@ export class Reports {
     this.put = {
       report: this.db.prepare("INSERT OR REPLACE INTO report (qid, stage, ok, failures, counts, digest, run) VALUES (?, ?, ?, ?, ?, ?, ?)"),
       clear: this.db.prepare("DELETE FROM time WHERE qid = ?"),
+      todo: this.db.prepare("INSERT OR REPLACE INTO todo (qid, body, run) VALUES (?, ?, ?)"),
       time: this.db.prepare("INSERT OR REPLACE INTO time (qid, node, ms, run) VALUES (?, ?, ?, ?)"),
       doc: this.db.prepare(`INSERT INTO doc_time (source, node, ms, run) VALUES (?, ?, ?, ?) ON CONFLICT(source, node) DO UPDATE SET
                             ms = CASE WHEN run = excluded.run THEN max(ms, excluded.ms) ELSE excluded.ms END, run = excluded.run`),   // (its slowest load this run)
@@ -57,6 +59,16 @@ export class Reports {
       this.db.exec("ROLLBACK");
       throw e;
     }
+  }
+
+  /** a question's review list entry (run/review.ts), written with its reports */
+  todo(run: number, qid: string, body: unknown): void {
+    this.put.todo.run(qid, JSON.stringify(body), run);
+  }
+
+  /** every question's review list entry */
+  todos(): Map<string, unknown> {
+    return new Map(this.db.prepare("SELECT qid, body FROM todo ORDER BY qid").all().map((r) => [String(r.qid), JSON.parse(String(r.body))]));
   }
 
   docs(run: number, docTimes: readonly (readonly [string, number])[]): void {

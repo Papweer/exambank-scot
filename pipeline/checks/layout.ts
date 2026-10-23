@@ -127,7 +127,7 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
         const tol = sqa ? WIDTH_TOL : WORD_TOL + DRIFT * printedW;
         if (Math.abs(dx) > POS_TOL || Math.abs(dy) > POS_TOL || Math.abs(dw) > tol) {
           counts.bad++;
-          failures.push({ code: "layout", side, ...(piece ? { piece } : {}), message: `page ${rec.page} "${rec.runs.map((r) => r.s ?? "").join("").slice(0, 70)}": dx ${dx.toFixed(2)}, dy ${dy.toFixed(2)}, dw ${dw.toFixed(2)}` });
+          failures.push({ code: "layout", side, ...(piece ? { piece } : {}), text: rec.runs.map((r) => r.s ?? "").join(""), message: `page ${rec.page} "${rec.runs.map((r) => r.s ?? "").join("").slice(0, 70)}": dx ${dx.toFixed(2)}, dy ${dy.toFixed(2)}, dw ${dw.toFixed(2)}` });
         }
       });
     }

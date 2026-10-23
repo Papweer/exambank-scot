@@ -91,6 +91,7 @@ export class QuestionContext {
   readonly docTimes = new Map<string, number>();
   readonly files: { path: string; text?: string; bytes?: Uint8Array }[] = [];   // what its stages write (under the course's export folder)
   failedAt: string | null = null;
+  digest: string | null = null;     // the export's content hash (its JSON and its figure files'), once exported
   private readonly env: WorkerEnv;
   private readonly at?: (node: string) => void;
   private readonly memo = new Map<string, unknown>();
@@ -101,6 +102,11 @@ export class QuestionContext {
     this.id = id;
     this.env = env;
     this.at = at;
+  }
+
+  /** whether a node has been made (its value kept) */
+  has(name: string): boolean {
+    return this.memo.has(name);
   }
 
   node<T>(name: string, make: () => T): T {

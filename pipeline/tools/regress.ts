@@ -7,7 +7,8 @@
 // A snapshot is courses/<course>/pipeline/snapshots/<name>.sqlite: items (kind, key, canonical JSON, zstd). Python's
 // run gives per question its stage reports ("report.<stage>", each failure with its cause's code, convert.cause's
 // rules), its question less the working keys ("q"), the working keys ("work": every "_" key and "from", by the object's
-// id or path), its figure files' digests ("figures"), its stages' times ("times") and its comparison ("compare"). The
+// id or path), its figure files' digests ("figures"), its sides' digests ("digest": run/review.ts's, what an old
+// verdict judged), its stages' times ("times") and its comparison ("compare"). The
 // page model gives "page" (<source>:<page>) and "measures" (<source>). diff compares numbers within --tol, everything
 // else exactly, and prints each item's first differing paths; times count only when over twice as long and 5 s more.
 // Without OTHER it compares with the current results of the kinds NAME holds (pages and measures, until stage 2).
@@ -21,6 +22,7 @@ import { split, strip } from "../core/chars.ts";
 import { allCourses, loadCourse, type Course } from "../core/course.ts";
 import { canonical, writeAtomic } from "../core/json.ts";
 import { measureDoc } from "../measures/document.ts";
+import { sideDigest } from "../run/review.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 
@@ -140,6 +142,7 @@ export function importPython(course: Course, name = "py-final"): number {
       }
       const [q, work] = splitWork(d.question);
       snap.put("q", id, q); snap.put("work", id, work);
+      snap.put("digest", id, { paper: sideDigest(d.question as never, "paper"), ms: sideDigest(d.question as never, "ms") });   // (what an old verdict judged)
       snap.put("figures", id, d.figures ?? {});
       if (d.times) snap.put("times", id, d.times);
       const cf = path.join(compare, `${id}.compare.json`);

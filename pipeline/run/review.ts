@@ -1,0 +1,170 @@
+// The review list (run-and-tools 4.7; review.py's todo): per exported question, why each side still needs a look,
+// and each side's digest, so a verdict can say what it judged.
+//   sideDigest(q, side) -> hex: what the side shows, frame by frame (each object's kind, its text, its box to 1 pt (a
+//     text's width only where it is justified: else it shows nothing; each paragraph's alignment), a
+//     slot's kind and part, a frame's max mark; a figure by its box: the two writers' files differ in bytes, their look
+//     is the comparison's). Sub-point noise leaves it; a moved line, a changed word, a re-set size or a moved figure
+//     changes it. The same function digests Python's export (regress import), so an old verdict is judged against it.
+//   sideContent(q, side): what the digest covers, for a look at what changed
+//   reviewEntry(q, work, reports, compared) -> the review page's row: {id, type, marks, paper, ms, reset, todo: {side:
+//     {why, by, marks?, digest}}}
+// The reasons, as review.py's: a check not run; coverage's items and the paper's totals, marks or neighbours; the
+// layout check's lines where nothing compares them; the structure's and the re-setting's failures; paragraphs re-set
+// and re-broken; not compared (the comparison comes with 7.6-7.8); figures with labels far off or long. A reason
+// with a place is marked there: a line found by its text, an object by its id, a box in its frame.
+
+import crypto from "node:crypto";
+import { canonical } from "../core/json.ts";
+import { layout, metrics } from "../core/site.ts";
+import type { Report, StageFailure } from "./stages.ts";
+
+type Run = { s?: string; tex?: string; [k: string]: unknown };
+type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; role?: string; paras?: { runs: Run[]; align?: string }[];
+  size?: number; rot?: number; cols?: number[]; rows?: number[]; cells?: { r: number; c: number; rs?: number; cs?: number; children: Obj[] }[]; children?: Obj[]; far?: boolean; long?: boolean };
+type Frame = { objects?: Obj[]; spaces?: { y: number; h: number; k: string }[]; marks?: string | null };
+type Question = { id: string; type?: string; marks?: number; source: { paper: string; ms?: string }; pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame;
+  style?: Record<string, unknown>; ms_style?: Record<string, unknown> };
+export interface Mark { piece: string; box: number[]; title: string }
+export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string }
+export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
+
+const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font"] as const;   // (letter spacing is invisible by design)
+
+/** the frames a side shows, by key: the paper's pieces; the scheme's frames and its header */
+export const framesOf = (q: Question, side: "paper" | "ms"): Record<string, Frame> =>
+  side === "paper" ? q.pieces ?? {} : { ...(q.ms ?? {}), ...(q.ms_head ? { head: q.ms_head } : {}) };
+
+function seen(o: Obj): unknown {
+  const box = [o.x, o.y, (o.x ?? 0) + (o.w ?? 0), (o.y ?? 0) + (o.h ?? 0)].map((v) => Math.round(v ?? 0));
+  const kids = (xs: readonly Obj[] | undefined) => [...(xs ?? [])].map(seen).sort((a, b) => (canonical(a) < canonical(b) ? -1 : 1));
+  switch (o.t) {
+    case "text": return ["text", box.slice(0, (o.paras ?? []).some((p) => p.align) ? 3 : 2), o.size ?? null, o.rot ?? null, (o.paras ?? []).map((p) => [p.align ?? null, ...p.runs.map((r) =>
+      r.lb || r.br ? "/" : r.tab ? "\t" : [r.s ?? null, r.tex ?? null, ...VISIBLE.map((k) => r[k] ?? null)])])];   // (its width shows only justified)
+    case "slot": return ["slot", box.slice(0, 2), o.k, o.part ?? null];
+    case "table": return ["table", box.slice(0, 2), (o.cols ?? []).map(Math.round), (o.rows ?? []).map(Math.round), (o.cells ?? []).map((c) => [c.r, c.c, c.rs ?? 1, c.cs ?? 1, kids(c.children)])];
+    case "group": return [o.role === "figure" ? "figure" : "group", box, kids((o.children ?? []).filter((c) => c.t !== "img"))];
+    default: return [o.t, o.k ?? null, box];
+  }
+}
+
+/** what a side's digest covers, frame by frame (for a look at what changed) */
+export function sideContent(q: Question, side: "paper" | "ms"): unknown[] {
+  const frames = framesOf(q, side), out: unknown[] = [];
+  for (const key of Object.keys(frames).sort()) {
+    const f = frames[key]!;
+    out.push([key, f.marks ?? null, [...(f.objects ?? [])].map(seen).sort((a, b) => (canonical(a) < canonical(b) ? -1 : 1)),
+      (f.spaces ?? []).map((s) => [s.k, Math.round(s.y), Math.round(s.h)])]);
+  }
+  return out;
+}
+
+export const sideDigest = (q: Question, side: "paper" | "ms"): string => crypto.createHash("sha256").update(canonical(sideContent(q, side))).digest("hex").slice(0, 16);
+
+/** where things are drawn on one side: each frame's text lines (placed by the layout model) and its objects' boxes */
+class Places {
+  private placed = new Map<string, { lines: { id: string; chars: string; box: number[] }[]; boxes: Map<string, number[]> }>();
+  private used = new Set<string>();
+  private frames: Record<string, Frame>;
+  private style: Record<string, unknown>;
+  constructor(frames: Record<string, Frame>, style: Record<string, unknown>) { this.frames = frames; this.style = style; }
+
+  private of(name: string) {
+    let p = this.placed.get(name);
+    if (p) return p;
+    const reg = metrics("Regular"), a = reg.ascent / reg.upem, d = -reg.descent / reg.upem, lines: { id: string; chars: string; box: number[] }[] = [], boxes = new Map<string, number[]>();
+    const walk = (objs: readonly Obj[], ox: number, oy: number) => {
+      for (const o of objs) {
+        const x = ox + (o.x ?? 0), y = oy + (o.y ?? 0);
+        if (o.t === "text" && o.id) {
+          for (const ln of layout.place(o as never, this.style as never)) {
+            const sz = layout.lineSize(ln.runs.map((r) => r.run), this.style as never), base = y + ln.baseline;
+            const box = [x + ln.x, base - a * sz, x + ln.x + ln.width, base + d * sz];
+            lines.push({ id: o.id, chars: ln.runs.map((r) => (r.run as Run).s ?? "").join("").replace(/\s/g, ""), box });
+            const b = boxes.get(o.id);
+            boxes.set(o.id, b ? [Math.min(b[0]!, box[0]!), Math.min(b[1]!, box[1]!), Math.max(b[2]!, box[2]!), Math.max(b[3]!, box[3]!)] : box);
+          }
+        } else if (o.id && o.w !== undefined && o.h !== undefined) boxes.set(o.id, [x, y, x + o.w, y + o.h]);
+        if (o.t === "table") {
+          const xs = [x], ys = [y];
+          for (const w of o.cols ?? []) xs.push(xs[xs.length - 1]! + w);
+          for (const h of o.rows ?? []) ys.push(ys[ys.length - 1]! + h);
+          for (const c of o.cells ?? []) walk(c.children, xs[c.c]!, ys[c.r]!);
+        } else if (o.children) walk(o.children, x, y);
+      }
+    };
+    walk(this.frames[name]?.objects ?? [], 0, 0);
+    p = { lines, boxes };
+    this.placed.set(name, p);
+    return p;
+  }
+
+  private mark(piece: string, box: readonly number[], title: string): Mark[] { return [{ piece, box: box.map((v) => Math.round(v * 100) / 100), title }]; }
+
+  /** a line a check names by its text (the first not yet marked), else the text it falls in */
+  line(name: string | undefined, text: string, title: string): Mark[] {
+    if (!name || !this.frames[name]) return [];
+    const want = text.replace(/\s/g, ""), { lines, boxes } = this.of(name);
+    for (const [k, l] of lines.entries()) if (want && l.chars.startsWith(want) && !this.used.has(`${name}:${k}`)) { this.used.add(`${name}:${k}`); return this.mark(name, l.box, title); }
+    const whole = new Map<string, string>();
+    for (const l of lines) whole.set(l.id, (whole.get(l.id) ?? "") + l.chars);
+    const id = [...whole].find(([, c]) => want && c.includes(want))?.[0];
+    return id ? this.mark(name, boxes.get(id)!, title) : [];
+  }
+
+  box(name: string | undefined, box: readonly number[], title: string): Mark[] { return name && this.frames[name] ? this.mark(name, box, title) : []; }
+
+  /** an object by its id, in the named frame or whichever has it */
+  object(name: string | undefined, id: string, title: string): Mark[] {
+    for (const n of name && this.frames[name] ? [name] : Object.keys(this.frames)) { const b = this.of(n).boxes.get(id); if (b) return this.mark(n, b, title); }
+    return [];
+  }
+}
+
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const CHECKS = ["coverage", "layout", "structure", "reset"] as const;
+
+export function reviewEntry(q: Question, work: { objects?: Record<string, { far?: true; long?: true }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> },
+  reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
+  const todo: Record<string, SideTodo> = {}, reset: Record<string, boolean> = {};
+  for (const side of ["paper", "ms"] as const) {
+    const frames = framesOf(q, side);
+    if (!Object.keys(side === "paper" ? q.pieces ?? {} : q.ms ?? {}).length) continue;
+    const why: string[] = [], marks: Mark[] = [], at = new Places(frames, (side === "paper" ? q.style : q.ms_style) ?? {});
+    const isReset = !!work.reset?.[side], mine = (r: Report | undefined) => (r?.failures ?? []).filter((f: StageFailure) => f.side === side);
+    if (isReset) { const r = work.reset![side]!; reset[side] = !!(r.rebroken.length || r.shrunk.length || r.overlaps.length); }
+    if (CHECKS.some((c) => !reports.has(c))) why.push("not checked");
+    else {
+      const cov = mine(reports.get("coverage")), items = cov.filter((f) => ["lost", "doubled", "unnamed"].includes(f.code)).length;
+      if (items) why.push(`coverage: ${plural(items, "item")}`);
+      if (side === "paper" && cov.some((f) => ["outside", "totals", "marks"].includes(f.code))) why.push("coverage: the question's totals, marks or neighbours");
+      const lines = compared && side === "paper" && !isReset ? [] : mine(reports.get("layout"));
+      if (lines.length) {
+        why.push(`layout: ${plural(lines.length, "line")} off`);
+        for (const l of lines) marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `layout check: ${l.message}`));
+      }
+      for (const f of [...mine(reports.get("structure")), ...mine(reports.get("reset"))]) {
+        why.push(f.message);
+        const box = (f as { box?: number[] }).box;
+        marks.push(...(box ? at.box(f.piece, box, f.message) : (f.ids ?? []).flatMap((id) => at.object(f.piece, id, f.message))));
+      }
+    }
+    if (isReset) {
+      const rebroken = work.reset![side]!.rebroken;
+      if (rebroken.length) {
+        why.push(`re-set: ${plural(rebroken.length, "paragraph")} re-broken`);
+        for (const id of rebroken) marks.push(...at.object(undefined, id, "re-set: this paragraph was re-broken"));
+      }
+    }
+    if (!compared) why.push("not compared");
+    const figures = (pred: (o: Obj) => boolean) => Object.entries(frames).flatMap(([name, f]) => {
+      const out: [string, string][] = [], walk = (os: readonly Obj[]) => { for (const o of os) { if (o.t === "group" && o.role === "figure" && pred(o) && o.id) out.push([name, o.id]); for (const c of o.cells ?? []) walk(c.children); if (o.children) walk(o.children); } };
+      walk(f.objects ?? []);
+      return out;
+    });
+    const far = figures((o) => !!work.objects?.[o.id ?? ""]?.far), long = figures((o) => !!work.objects?.[o.id ?? ""]?.long);
+    if (far.length) { why.push(`figures: ${far.length} with labels far off`); for (const [n, id] of far) marks.push(...at.object(n, id, "figure: labels far from where they were printed")); }
+    if (long.length) { why.push(`figures: ${plural(long.length, "label")} of five words or more`); for (const [n, id] of long) marks.push(...at.object(n, id, "figure label of five words or more: a sentence the figure took?")); }
+    todo[side] = { why, by: isReset ? "checks" : "comparison", ...(marks.length ? { marks } : {}), digest: sideDigest(q, side) };
+  }
+  return { id: q.id, type: q.type, marks: q.marks, paper: q.source.paper, ...(q.source.ms ? { ms: q.source.ms } : {}), reset, todo };
+}

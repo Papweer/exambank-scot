@@ -20,7 +20,7 @@ import type { Ink } from "./rooms.ts";
 export const WORD_HIT = 1.0;        // pt: deeper than as printed by this much is an overlap (glyph boxes touch where ink does not)
 const UP = 0.7, DOWN = 0.2;         // em: a word's box about its baseline
 
-export interface Finding { a: ObjIR; b: ObjIR; what: [string, string]; at: Box }
+export interface Finding { piece: string; a: ObjIR; b: ObjIR; what: [string, string]; at: Box }   // (piece: its frame's key)
 /** a glyph as printed: its character(s) and its box (its advance, UP above and DOWN below its baseline) */
 export type GlyphAt = (page: number, k: number) => { c: string; box: Box };
 type Seg = readonly [number, number, number, number];
@@ -166,7 +166,7 @@ export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: numb
         : a.word ? a.now : b.word ? b.now : [Math.max(a.now[0], b.now[0]), Math.max(a.now[1], b.now[1]), Math.min(a.now[2], b.now[2]), Math.min(a.now[3], b.now[3])];
       const k = key(a.o, b.o), had = hits.get(k);
       if (had) had.at = [Math.min(had.at[0], at[0]), Math.min(had.at[1], at[1]), Math.max(had.at[2], at[2]), Math.max(had.at[3], at[3])];
-      else hits.set(k, { a: a.o, b: b.o, what: [name(a.o, a.word), name(b.o, b.word)], at });
+      else hits.set(k, { piece: frame.key, a: a.o, b: b.o, what: [name(a.o, a.word), name(b.o, b.word)], at });
     }
   }
   return [...hits.values()];

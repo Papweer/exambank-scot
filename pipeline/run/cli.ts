@@ -146,7 +146,8 @@ async function convert(values: Values, names: string[]): Promise<number> {
   const { Reports } = await import("./reports.ts");
   const { STAGES, STAGE_ORDER } = await import("./stages.ts");
   const { questionSpec } = await import("../index/spec.ts");
-  type Done = { reports: import("./stages.ts").Report[]; times: [string, number][]; docTimes: [string, number][]; files: { path: string; text?: string; bytes?: Uint8Array }[] };
+  type Done = { reports: import("./stages.ts").Report[]; times: [string, number][]; docTimes: [string, number][]; files: { path: string; text?: string; bytes?: Uint8Array }[];
+    digest: string | null; todo: unknown };
   const { writeIfChanged } = await import("../core/json.ts");
   const failedStage = values.failed && names[0] && names[0] in STAGES ? names.shift() : undefined;
   const stages = values.stages ? values.stages.split(",") : [...STAGE_ORDER];
@@ -191,7 +192,8 @@ async function convert(values: Values, names: string[]): Promise<number> {
       }
       const d = r.detail as Done;
       for (const f of d.files) writeIfChanged(path.join(loadCourse(r.course).path.export, f.path), f.text ?? f.bytes!);
-      db.write(at.run, r.key, d.reports, d.times);
+      db.write(at.run, r.key, d.reports, d.times, d.digest);
+      if (d.todo) db.todo(at.run, r.key, d.todo);
       db.docs(at.run, d.docTimes);
       progress.reports(r, d.reports);
       progress.own(r, d.times.reduce((n, [, ms]) => n + ms, 0));

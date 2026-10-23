@@ -8,6 +8,7 @@
 // assemble/question.ts, written under the course's pipeline/export/); the checks "coverage", "layout", "structure" and
 // "reset" (pipeline/checks/, stage2-output.md 5.2-5.3).
 
+import crypto from "node:crypto";
 import { Code, PipelineError } from "../core/errors.ts";
 import { isSpace } from "../core/chars.ts";
 import { ItemKind, Why } from "../structure/claims.ts";
@@ -21,7 +22,7 @@ import { structureCheck } from "../checks/structure.ts";
 import { resetCheck } from "../checks/reset.ts";
 import type { Failure } from "./worker.ts";
 
-export interface StageFailure extends Failure { side?: string; piece?: string; ids?: string[] }
+export interface StageFailure extends Failure { side?: string; piece?: string; ids?: string[]; text?: string; box?: number[] }   // (text: a line's; box: in the frame)
 export interface Report { stage: string; ok: boolean; failures: StageFailure[]; counts: Record<string, number> }
 type Stage = (ctx: QuestionContext) => { failures: StageFailure[]; counts: Record<string, number> };
 
@@ -63,7 +64,9 @@ export const STAGES: Readonly<Record<string, Stage>> = {
   },
   export(ctx) {
     const { question, work } = ctx.node("question", () => assembleQuestion(ctx));
-    const text = canonical(question) + "\n";
+    const text = canonical(question) + "\n", hash = crypto.createHash("sha256").update(text);
+    for (const f of ctx.files) if (f.bytes) hash.update(crypto.createHash("sha256").update(f.bytes).digest());   // (its figure files)
+    ctx.digest = hash.digest("hex").slice(0, 16);
     ctx.files.push({ path: `q/${ctx.id}.json`, text }, { path: `q/${ctx.id}.work.json`, text: canonical(work, { indent: 1 }) + "\n" });
     const count = (f: Record<string, { objects?: unknown[] }>) => Object.values(f).reduce((n, x) => n + (x.objects?.length ?? 0), 0);
     return { failures: [], counts: { bytes: text.length, pieces: Object.keys(question.pieces as object).length, objects: count(question.pieces as never) + count(question.ms as never) } };
