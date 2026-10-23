@@ -1,8 +1,12 @@
 // The run's progress (run-and-tools 5.6): one line while it runs (redrawn at most once a second on a terminal, every
-// 10 s otherwise), each failure as it arrives, and a summary at the end.
-//   new Progress(label, total, workers, reason); progress.result(r); progress.end(extra) -> the exit code
+// 10 s otherwise; the same line in each progress.txt named), each failure as it arrives, and a summary at the end:
+// counts per stage, failures by code, the slowest tasks (by their own time when the stages report it), the documents
+// slowest to load.
+//   new Progress(label, total, workers, reason, verbose?, files?); progress.result(r); progress.reports(r, reports);
+//   progress.own(r, ms); progress.loaded(course, source, ms); progress.end(extra) -> the exit code
 
 import fs from "node:fs";
+import type { Report } from "./stages.ts";
 import type { Result } from "./worker.ts";
 
 const SLOWEST = 10;
@@ -28,13 +32,42 @@ export class Progress {
   private shown = 0;
   private tty = process.stderr.isTTY;
   private verbose: boolean;
+  private files: readonly string[];
+  private stages = new Map<string, { ok: number; failed: number }>();
+  private stageFailures = new Map<string, number>();
+  private owns: { key: string; ms: number }[] = [];
+  private docs: { key: string; ms: number }[] = [];
 
-  constructor(label: string, total: number, workers: number, reason: string, verbose = false) {
+  constructor(label: string, total: number, workers: number, reason: string, verbose = false, files: readonly string[] = []) {
     this.label = label;
     this.total = total;
     this.workers = workers;
     this.verbose = verbose;
+    this.files = files;
     process.stderr.write(`${label}: ${total} tasks, ${workers} workers (${reason})\n`);
+  }
+
+  /** a task's stage reports: each failure printed as it arrives, the counts kept */
+  reports(r: Result, reports: readonly Report[]): void {
+    for (const rep of reports) {
+      const c = this.stages.get(rep.stage) ?? this.stages.set(rep.stage, { ok: 0, failed: 0 }).get(rep.stage)!;
+      if (rep.ok) { c.ok++; continue; }
+      c.failed++;
+      this.clear();
+      for (const f of rep.failures) {
+        this.stageFailures.set(f.code, (this.stageFailures.get(f.code) ?? 0) + 1);
+        process.stderr.write(`FAILED ${r.course} ${r.key} ${rep.stage} [${f.code}] ${f.message}${f.at ? ` (at ${f.at})` : ""}\n`);
+      }
+    }
+  }
+
+  /** a task's own time (its documents' loading taken out): the slowest list uses these when there are any */
+  own(r: Result, ms: number): void {
+    keep(this.owns, { key: `${r.course}/${r.key}`, ms });
+  }
+
+  loaded(course: string, source: string, ms: number): void {
+    keep(this.docs, { key: `${course}/${source}`, ms });
   }
 
   result(r: Result): void {
@@ -61,7 +94,11 @@ export class Progress {
   }
 
   private line(): void {
-    process.stderr.write(this.tty ? `\r\x1b[K${this.status()}` : `${this.status()}\n`);
+    const status = this.status();
+    process.stderr.write(this.tty ? `\r\x1b[K${status}` : `${status}\n`);
+    for (const f of this.files) {
+      try { fs.writeFileSync(f, status + "\n"); } catch { /* (its folder not made yet) */ }
+    }
   }
 
   private clear(): void {
@@ -73,12 +110,25 @@ export class Progress {
     const lines = [this.status()];
     const byCode = new Map<string, number>();
     for (const r of this.failed) byCode.set(r.error?.code ?? "?", (byCode.get(r.error?.code ?? "?") ?? 0) + 1);
+    for (const [c, n] of this.stageFailures) byCode.set(c, (byCode.get(c) ?? 0) + n);
+    if (this.stages.size) lines.push(`stages: ${[...this.stages].map(([s, c]) => `${s} ${c.ok} ok${c.failed ? `, ${c.failed} failed` : ""}`).join(" · ")}`);
     if (byCode.size) lines.push(`failures: ${[...byCode].map(([c, n]) => `${c} ${n}`).join(", ")}`);
-    const slowest = this.slow.sort((a, b) => b.ms - a.ms).slice(0, SLOWEST);
-    if (slowest.length) lines.push(`slowest: ${slowest.map((r) => `${r.course}/${r.key} ${(r.ms / 1000).toFixed(1)} s`).join(", ")}`);
+    const secs = (ms: number) => `${(ms / 1000).toFixed(ms < 1000 ? 2 : 1)} s`;
+    const slowest = this.owns.length ? top(this.owns) : top(this.slow.map((r) => ({ key: `${r.course}/${r.key}`, ms: r.ms })));
+    if (slowest.length) lines.push(`slowest${this.owns.length ? " (own time)" : ""}: ${slowest.map((x) => `${x.key} ${secs(x.ms)}`).join(", ")}`);
+    if (this.docs.length) lines.push(`slowest to load: ${top(this.docs).map((x) => `${x.key} ${secs(x.ms)}`).join(", ")}`);
     const facts = { ...extra, "peak memory": `${Math.round(peakRssMB())} MB` };
     lines.push(Object.entries(facts).map(([k, v]) => `${k} ${v}`).join(" · "));
     process.stderr.write(lines.join("\n") + "\n");
-    return this.failed.length ? 1 : 0;
+    for (const f of this.files) {
+      try { fs.writeFileSync(f, lines.join("\n") + "\n"); } catch { /* (as above) */ }
+    }
+    return this.failed.length || this.stageFailures.size ? 1 : 0;
   }
+}
+
+const top = (xs: { key: string; ms: number }[]) => xs.sort((a, b) => b.ms - a.ms).slice(0, SLOWEST);
+function keep(xs: { key: string; ms: number }[], x: { key: string; ms: number }): void {
+  xs.push(x);
+  if (xs.length > 4 * SLOWEST) xs.splice(0, xs.length, ...top(xs));
 }

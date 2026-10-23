@@ -5,6 +5,11 @@
 //     each paper's index file (stage1-index 5.11), written only when its bytes change; a paper whose part trees or
 //     marked labels differ from the committed index's or the classification's is listed and not written without
 //     --accept-parts (the labels key the paid classification); --check writes nothing and fails on any change
+//   node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]]
+//                                    [--stages a,b] [--limit S] [--workers N] [--verbose]
+//     the per-question stages (run/stages.ts), their reports into each course's pipeline/reports.sqlite; --failed: the
+//     questions with a failing report (of that stage) and those never run; --sample: every tenth question and the
+//     costliest tenth by the last run's times
 // Exit 0 when every task succeeded, 1 when any failed, 2 for a usage error.
 
 import fs from "node:fs";
@@ -16,7 +21,8 @@ import { Progress } from "./progress.ts";
 import type { Task } from "./worker.ts";
 
 const USAGE = `usage: node pipeline/run/cli.ts trace [--course C]… | --all-courses [sources…] [--workers N] [--force] [--verbose]
-       node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N] [--verbose]`;
+       node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N] [--verbose]
+       node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]] [--stages a,b] [--limit S] [--workers N] [--verbose]`;
 
 const OPTIONS = {
   course: { type: "string", multiple: true },
@@ -26,6 +32,11 @@ const OPTIONS = {
   verbose: { type: "boolean" },
   check: { type: "boolean" },
   "accept-parts": { type: "boolean" },
+  sample: { type: "boolean" },
+  testset: { type: "boolean" },
+  failed: { type: "boolean" },
+  stages: { type: "string" },
+  limit: { type: "string" },
 } as const;
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>["values"];
@@ -124,7 +135,75 @@ async function index(values: Values, names: string[]): Promise<number> {
   return end || (values.check && changed) || refused ? 1 : 0;
 }
 
-const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index };
+/** every tenth question, and the costliest tenth by the last run's own times */
+function sample(ids: readonly string[], costs: ReadonlyMap<string, number>): string[] {
+  const pick = new Set(ids.filter((_, i) => i % 10 === 0));
+  for (const id of [...ids].filter((x) => costs.has(x)).sort((a, b) => costs.get(b)! - costs.get(a)!).slice(0, Math.ceil(ids.length / 10))) pick.add(id);
+  return ids.filter((id) => pick.has(id));
+}
+
+async function convert(values: Values, names: string[]): Promise<number> {
+  const { Reports } = await import("./reports.ts");
+  const { STAGES, STAGE_ORDER } = await import("./stages.ts");
+  const { questionSpec } = await import("../index/spec.ts");
+  type Done = { reports: import("./stages.ts").Report[]; times: [string, number][]; docTimes: [string, number][] };
+  const failedStage = values.failed && names[0] && names[0] in STAGES ? names.shift() : undefined;
+  const stages = values.stages ? values.stages.split(",") : [...STAGE_ORDER];
+  for (const s of stages) if (!(s in STAGES)) throw new UsageError(`no stage ${s} (the stages: ${Object.keys(STAGES).join(", ")})`);
+  if (names.length && (values.failed || values.sample || values.testset)) throw new UsageError("name questions or choose them (--failed, --sample, --testset), not both");
+  const limit = values.limit === undefined ? undefined : Number(values.limit);
+  if (limit !== undefined && !(limit > 0)) throw new UsageError(`--limit takes seconds, not ${values.limit}`);
+  const tasks: Task[] = [], dbs = new Map<string, InstanceType<typeof Reports>>(), wanted = new Set(names), found = new Set<string>();
+  for (const c of courses(values)) {
+    const course = loadCourse(c), db = new Reports(course.path.reports), all = course.ids(), costs = db.costs();
+    let ids = all;
+    if (wanted.size) ids = all.filter((id) => wanted.has(id));
+    else if (values.failed) { const ran = db.ran(), failed = new Set(db.failed(failedStage)); ids = all.filter((id) => failed.has(id) || !ran.has(id)); }
+    else if (values.testset) ids = course.testset();
+    else if (values.sample) ids = sample(all, costs);
+    if (!ids.length) { db.close(); continue; }
+    dbs.set(c, db);
+    for (const id of ids) {
+      found.add(id);
+      const paper = course.paperOf(id), docs = [`${c}/${course.sourceOf(paper, "paper")}`, `${c}/${course.sourceOf(paper, "ms")}`];
+      const own = costs.get(id), spec = own === undefined ? questionSpec(course, id) : null;
+      const cost = own !== undefined ? own + 30 * docs.length : 50 * [...spec!.pieces, ...spec!.msPieces].reduce((n, p) => n + p.regions.length, 0);
+      tasks.push({ kind: "question", course: c, key: id, docs, cost, stages });
+    }
+  }
+  for (const id of wanted) if (!found.has(id)) throw new UsageError(`no question ${id} in ${[...courses(values)].join(", ")}`);
+  if (!tasks.length) { process.stderr.write("convert: nothing to do\n"); return 0; }
+  const pool = new Pool({ workers: workers(values), ...(limit ? { limits: { question: limit } } : {}) });
+  const progress = new Progress("convert", tasks.length, pool.size, pool.reason, values.verbose,
+    [...dbs.keys()].map((c) => path.join(loadCourse(c).path.pipeline, "progress.txt")));
+  const runs = new Map<string, { run: number; done: number }>(), args = process.argv.slice(2).join(" ");
+  for (const [c, db] of dbs) runs.set(c, { run: db.begin(args, tasks.filter((t) => t.course === c).length), done: 0 });
+  let code = 1;
+  try {
+    await pool.run(tasks, (r) => {
+      progress.result(r);
+      const db = dbs.get(r.course)!, at = runs.get(r.course)!;
+      at.done++;
+      if (!r.ok) {                      // (a timeout, a dead worker: every stage it owed fails with it)
+        db.write(at.run, r.key, stages.map((stage) => ({ stage, ok: false, counts: {}, failures: [r.error!] })));
+        return;
+      }
+      const d = r.detail as Done;
+      db.write(at.run, r.key, d.reports, d.times);
+      db.docs(at.run, d.docTimes);
+      progress.reports(r, d.reports);
+      progress.own(r, d.times.reduce((n, [, ms]) => n + ms, 0));
+      for (const [source, ms] of d.docTimes) progress.loaded(r.course, source, ms);
+    });
+    code = progress.end({ "peak worker": `${Math.round(pool.peakWorkerMB)} MB` });
+  } finally {
+    await pool.close();
+    for (const [c, db] of dbs) { const at = runs.get(c)!; db.end(at.run, code, at.done); db.close(); }
+  }
+  return code;
+}
+
+const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index, convert };
 
 async function main(argv: string[]): Promise<number> {
   try {

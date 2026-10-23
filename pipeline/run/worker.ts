@@ -62,20 +62,30 @@ export function serveTasks(handlers: Readonly<Record<string, Handler>>): void {
   });
 }
 
-const names = new Map<string, unknown>();           // (a course's name table, once a worker)
+let env: import("./context.ts").WorkerEnv | null = null;   // (the worker's documents and name tables, kept across tasks)
 
 const HANDLERS: Readonly<Record<string, Handler>> = {
   async index(task, at) {
     const { loadCourse } = await import("../core/course.ts");
-    const { buildNames } = await import("../pdf/names.ts");
+    const { workerEnv } = await import("./context.ts");
     const { indexPaper, treeChanges } = await import("../index/run.ts");
     const { indexText } = await import("../index/write.ts");
     const course = loadCourse(task.course);
+    env ??= workerEnv();
     at("names");
-    if (!names.has(task.course)) names.set(task.course, buildNames(course));
+    const names = env.names(course);
     at("index");
-    const { file, facts, problems } = indexPaper(course, task.key, names.get(task.course) as ReturnType<typeof buildNames>);
+    const { file, facts, problems } = indexPaper(course, task.key, names);
     return { text: indexText(file), changes: treeChanges(course, file, facts), facts, problems };
+  },
+  async question(task, at) {
+    const { loadCourse } = await import("../core/course.ts");
+    const { QuestionContext, workerEnv } = await import("./context.ts");
+    const { runStages, STAGE_ORDER } = await import("./stages.ts");
+    env ??= workerEnv();
+    const ctx = new QuestionContext(loadCourse(task.course), task.key, env, at);
+    const reports = runStages(ctx, task.stages ?? STAGE_ORDER);
+    return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes] };
   },
   async trace(task, at) {
     const { loadCourse } = await import("../core/course.ts");

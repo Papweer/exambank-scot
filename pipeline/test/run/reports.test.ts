@@ -1,0 +1,31 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { Reports } from "../../run/reports.ts";
+
+test("reports: written per question and stage, queried for --failed, costs from own times", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reports-")), db = new Reports(path.join(dir, "reports.sqlite"));
+  try {
+    const run = db.begin("convert --course x", 3);
+    db.write(run, "q1", [{ stage: "spec", ok: true, failures: [], counts: { regions: 3 } }], [["spec", 2], ["frames", 5]]);
+    db.write(run, "q2", [{ stage: "spec", ok: false, failures: [{ code: "thrown", message: "boom", at: "spec" }], counts: {} },
+      { stage: "frames", ok: true, failures: [], counts: {} }], [["spec", 1]]);
+    db.docs(run, [["modern_2024_paper", 400]]);
+    db.end(run, 1, 2);
+    assert.deepEqual(db.failed(), ["q2"]);
+    assert.deepEqual(db.failed("frames"), []);
+    assert.deepEqual([...db.ran()].sort(), ["q1", "q2"]);
+    assert.deepEqual(db.costs(), new Map([["q1", 7], ["q2", 1]]));
+    assert.deepEqual(db.reportsOf("q2")[1], { stage: "spec", ok: false, failures: [{ code: "thrown", message: "boom", at: "spec" }], counts: {} });
+    // a question run again: its report replaced, its times those of this run only
+    const again = db.begin("convert --failed", 1);
+    db.write(again, "q2", [{ stage: "spec", ok: true, failures: [], counts: {} }], [["spec", 3]]);
+    assert.deepEqual(db.failed(), []);
+    assert.equal(db.costs().get("q2"), 3);
+  } finally {
+    db.close();
+    fs.rmSync(dir, { recursive: true });
+  }
+});

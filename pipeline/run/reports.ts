@@ -1,0 +1,93 @@
+// The reports database (run-and-tools 4.7): courses/<course>/pipeline/reports.sqlite, written by the main thread as
+// results arrive. A report is a question's stage: ok, its failures (each with a cause code) and the numbers its check
+// measured; a question's own time per node and each document's loading time feed the scheduler's costs and the slow
+// lists. The comparison's reports and the review list come with their tasks (4.8, 7.x).
+//   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times); docs(run, docTimes); end(run, code, done)
+//   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; costs() -> own ms per id
+//   reportsOf(qid) -> its reports; close()
+
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync, type StatementSync } from "node:sqlite";
+import type { Report } from "./stages.ts";
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS run(id INTEGER PRIMARY KEY, started TEXT, ended TEXT, args TEXT, code TEXT, done INTEGER, total INTEGER);
+CREATE TABLE IF NOT EXISTS report(qid TEXT, stage TEXT, ok INTEGER, failures TEXT, counts TEXT, digest TEXT, run INTEGER,
+                                  PRIMARY KEY(qid, stage));
+CREATE TABLE IF NOT EXISTS time(qid TEXT, node TEXT, ms REAL, run INTEGER, PRIMARY KEY(qid, node));
+CREATE TABLE IF NOT EXISTS doc_time(source TEXT, node TEXT, ms REAL, run INTEGER, PRIMARY KEY(source, node));
+CREATE TABLE IF NOT EXISTS compare(qid TEXT PRIMARY KEY, body TEXT, digest TEXT, checker TEXT, run INTEGER);
+CREATE TABLE IF NOT EXISTS todo(qid TEXT PRIMARY KEY, body TEXT, run INTEGER);
+CREATE INDEX IF NOT EXISTS report_failed ON report(ok, stage);`;
+
+export class Reports {
+  private readonly db: DatabaseSync;
+  private readonly put: { report: StatementSync; time: StatementSync; clear: StatementSync; doc: StatementSync };
+
+  constructor(file: string) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    this.db = new DatabaseSync(file);
+    this.db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;" + SCHEMA);
+    this.put = {
+      report: this.db.prepare("INSERT OR REPLACE INTO report (qid, stage, ok, failures, counts, digest, run) VALUES (?, ?, ?, ?, ?, ?, ?)"),
+      clear: this.db.prepare("DELETE FROM time WHERE qid = ?"),
+      time: this.db.prepare("INSERT OR REPLACE INTO time (qid, node, ms, run) VALUES (?, ?, ?, ?)"),
+      doc: this.db.prepare("INSERT OR REPLACE INTO doc_time (source, node, ms, run) VALUES (?, ?, ?, ?)"),
+    };
+  }
+
+  begin(args: string, total: number): number {
+    const r = this.db.prepare("INSERT INTO run (started, args, total, done) VALUES (?, ?, ?, 0)").run(new Date().toISOString(), args, total);
+    return Number(r.lastInsertRowid);
+  }
+
+  /** a question's reports and its own times per node (the times replace its last run's: a node no longer made goes) */
+  write(run: number, qid: string, reports: readonly Report[], times: readonly (readonly [string, number])[] = [], digest: string | null = null): void {
+    this.db.exec("BEGIN");
+    try {
+      for (const r of reports) this.put.report.run(qid, r.stage, r.ok ? 1 : 0, JSON.stringify(r.failures), JSON.stringify(r.counts), digest, run);
+      if (times.length) {
+        this.put.clear.run(qid);
+        for (const [node, ms] of times) this.put.time.run(qid, node, Math.round(ms * 100) / 100, run);
+      }
+      this.db.exec("COMMIT");
+    } catch (e) {
+      this.db.exec("ROLLBACK");
+      throw e;
+    }
+  }
+
+  docs(run: number, docTimes: readonly (readonly [string, number])[]): void {
+    for (const [source, ms] of docTimes) this.put.doc.run(source, "load", Math.round(ms * 100) / 100, run);
+  }
+
+  end(run: number, code: number, done: number): void {
+    this.db.prepare("UPDATE run SET ended = ?, code = ?, done = ? WHERE id = ?").run(new Date().toISOString(), String(code), done, run);
+  }
+
+  failed(stage?: string): string[] {
+    const rows = stage
+      ? this.db.prepare("SELECT DISTINCT qid FROM report WHERE ok = 0 AND stage = ? ORDER BY qid").all(stage)
+      : this.db.prepare("SELECT DISTINCT qid FROM report WHERE ok = 0 ORDER BY qid").all();
+    return rows.map((r) => String(r.qid));
+  }
+
+  ran(): Set<string> {
+    return new Set(this.db.prepare("SELECT DISTINCT qid FROM report").all().map((r) => String(r.qid)));
+  }
+
+  /** each question's own time in its last run, ms (document loading not counted) */
+  costs(): Map<string, number> {
+    return new Map(this.db.prepare("SELECT qid, SUM(ms) AS ms FROM time GROUP BY qid").all().map((r) => [String(r.qid), Number(r.ms)]));
+  }
+
+  reportsOf(qid: string): Report[] {
+    return this.db.prepare("SELECT stage, ok, failures, counts FROM report WHERE qid = ? ORDER BY stage").all(qid).map((r) => ({
+      stage: String(r.stage), ok: r.ok === 1, failures: JSON.parse(String(r.failures)), counts: JSON.parse(String(r.counts)) }));
+  }
+
+  close(): void {
+    this.db.close();
+  }
+}

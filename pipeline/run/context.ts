@@ -1,0 +1,125 @@
+// The question context (run-and-tools 5.5): one question's work as lazy, memoised, timed nodes. A stage asks the
+// context for what it needs (ctx.spec(), ctx.doc(source), and the nodes the later stages add), each made once however
+// many stages ask; each node's own time is kept (its children's and its documents' loading taken out), and a
+// document's loading is charged to the document, so the slow lists show questions, not whichever came first.
+//   new QuestionContext(course, id, env, at?): at(node) is told each node as it starts (the watchdog's "where")
+//   ctx.node(name, make) -> make()'s value, once; ctx.doc(source); ctx.names(); ctx.spec()
+//   ctx.times: own ms per node; ctx.docTimes: ms per document loaded; ctx.failedAt: the node an error came from
+//   workerEnv(bytes): a worker's documents (least recently used out past `bytes`) and name tables, shared by its tasks
+// PIPELINE_FREEZE=1 deep-freezes each node's value, to catch a stage changing another's (documents are not frozen:
+// their pages are read on first use).
+
+import type { Course, QuestionId, SourceName } from "../core/course.ts";
+import { questionSpec, type QuestionSpec } from "../index/spec.ts";
+import { buildNames, type NameTable } from "../pdf/names.ts";
+import { loadDoc, type DocModel } from "../pdf/page.ts";
+
+export const DOC_BYTES = 400e6;      // a worker's documents, at most (about: 3 × their raw traces' arrays)
+const FREEZE = process.env.PIPELINE_FREEZE === "1";
+
+export interface WorkerEnv {
+  names(course: Course): NameTable;
+  doc(course: Course, source: SourceName): { doc: DocModel; ms: number };   // ms: its loading, 0 when held
+}
+
+/** the bytes of a value's typed arrays */
+function arrayBytes(v: unknown, seen = new Set<unknown>()): number {
+  if (!v || typeof v !== "object" || seen.has(v)) return 0;
+  seen.add(v);
+  if (ArrayBuffer.isView(v)) return v.byteLength;
+  let n = 0;
+  for (const x of Array.isArray(v) ? v : Object.values(v)) n += arrayBytes(x, seen);
+  return n;
+}
+
+export function workerEnv(limit = DOC_BYTES): WorkerEnv {
+  const names = new Map<string, NameTable>(), docs = new Map<string, { doc: DocModel; bytes: number }>();   // (in use order)
+  let held = 0;
+  const env: WorkerEnv = {
+    names(course) {
+      let n = names.get(course.id);
+      if (!n) names.set(course.id, (n = buildNames(course)));
+      return n;
+    },
+    doc(course, source) {
+      const key = `${course.id}/${source}`, hit = docs.get(key);
+      if (hit) { docs.delete(key); docs.set(key, hit); return { doc: hit.doc, ms: 0 }; }
+      const t0 = performance.now(), doc = loadDoc(course, source, env.names(course)), bytes = 3 * arrayBytes(doc.raw);
+      docs.set(key, { doc, bytes });
+      held += bytes;
+      for (const [k, v] of docs) {
+        if (held <= limit || k === key) break;
+        docs.delete(k);
+        held -= v.bytes;
+      }
+      return { doc, ms: performance.now() - t0 };
+    },
+  };
+  return env;
+}
+
+function deepFreeze(v: unknown, seen = new Set<unknown>()): void {
+  if (!v || typeof v !== "object" || seen.has(v) || ArrayBuffer.isView(v)) return;
+  seen.add(v);
+  Object.freeze(v);
+  for (const x of v instanceof Map ? v.values() : Object.values(v)) deepFreeze(x, seen);
+}
+
+export class QuestionContext {
+  readonly course: Course;
+  readonly id: QuestionId;
+  readonly times = new Map<string, number>();
+  readonly docTimes = new Map<string, number>();
+  failedAt: string | null = null;
+  private readonly env: WorkerEnv;
+  private readonly at?: (node: string) => void;
+  private readonly memo = new Map<string, unknown>();
+  private readonly open: number[] = [];          // per node being made: the ms its children took
+
+  constructor(course: Course, id: QuestionId, env: WorkerEnv, at?: (node: string) => void) {
+    this.course = course;
+    this.id = id;
+    this.env = env;
+    this.at = at;
+  }
+
+  node<T>(name: string, make: () => T): T {
+    if (this.memo.has(name)) return this.memo.get(name) as T;
+    this.at?.(name);
+    const t0 = performance.now();
+    this.open.push(0);
+    let value: T;
+    try {
+      value = make();
+    } catch (e) {
+      this.failedAt ??= name;
+      throw e;
+    } finally {
+      const total = performance.now() - t0, children = this.open.pop()!;
+      this.times.set(name, (this.times.get(name) ?? 0) + total - children);
+      if (this.open.length) this.open[this.open.length - 1]! += total;
+    }
+    if (FREEZE) deepFreeze(value);
+    this.memo.set(name, value);
+    return value;
+  }
+
+  doc(source: SourceName): DocModel {
+    const key = `doc:${source}`;
+    if (this.memo.has(key)) return this.memo.get(key) as DocModel;
+    this.at?.(key);
+    const t0 = performance.now(), { doc, ms } = this.env.doc(this.course, source);
+    if (ms) this.docTimes.set(source, ms);
+    if (this.open.length) this.open[this.open.length - 1]! += performance.now() - t0;   // (not the asking node's own time)
+    this.memo.set(key, doc);
+    return doc;
+  }
+
+  names(): NameTable {
+    return this.env.names(this.course);
+  }
+
+  spec(): QuestionSpec {
+    return this.node("spec", () => questionSpec(this.course, this.id));
+  }
+}
