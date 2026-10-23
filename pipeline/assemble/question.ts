@@ -5,7 +5,8 @@
 // paper's and the scheme's styles as measured, the paper's pieces (the stem, then each part printing text) with each
 // part's answer space on the part (a question without parts has its own on itself), the scheme's frames with their
 // max marks and the header band. Ids follow reading order: frames in order, each container's children by (y, x).
-// Re-setting, compaction and overlaps come with 6.7-6.8; figure files with 7.1 (an img's src names its file).
+// Each figure's file is made by replay as it is written (render/svg.ts), into ctx.files. Re-setting, compaction and
+// overlaps come with 6.7-6.8.
 
 import type { QuestionContext } from "../run/context.ts";
 import { readIndex } from "../index/write.ts";
@@ -14,6 +15,9 @@ import type { Style } from "../structure/sections.ts";
 import { buildFrame } from "./frame.ts";
 import type { FrameIR, ObjIR } from "./ir.ts";
 import { schemeFrames, type SchemeFrame } from "./scheme.ts";
+import { figureFile, selectionOf } from "../render/svg.ts";
+import { cmykHook } from "../render/cmyk.ts";
+import type { FigureObj } from "../structure/region.ts";
 
 type Json = Record<string, unknown>;
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -29,7 +33,20 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const pieces: FrameIR[] = paper.pieces.map((_, k) => buildFrame(ctx, paper, k, pstyle));
   const scheme = ms && mstyle ? schemeFrames(ctx, ms, mstyle) : { frames: [] as SchemeFrame[], head: null };
   const work: Work = { objects: {}, claims: {} };
-  let next = 1;
+  let next = 1, figs = 0;
+  const hooks = cmykHook(), sides = [paper, ...(ms ? [ms] : [])];
+  const figureSrc = (fig: number): string => {          // (its file made by replay, named in the order written)
+    const s = sides.find((x) => x.objects.some((o) => o.id === fig && o.kind === "figure"))!, f = s.objects.find((o) => o.id === fig) as FigureObj;
+    const pg = ctx.page(s.doc, f.page), po = pg.paintOuts, paints: number[] = [];
+    for (let i = 0; i < po.n; i++) {                   // (the white painted inside its box: drawn by it)
+      const cx = (po.box[4 * i]! + po.box[4 * i + 2]!) / 2, cy = (po.box[4 * i + 1]! + po.box[4 * i + 3]!) / 2;
+      if (f.cluster[0] <= cx && cx <= f.cluster[2] && f.cluster[1] <= cy && cy <= f.cluster[3]) paints.push(i);
+    }
+    const raw = ctx.doc(s.doc).raw.pages[f.page]!, sel = selectionOf(raw, pg, { ...f, paints });
+    const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, f.cluster, hooks), name = `q/${spec.id}/fig-${figs++}.${kind}`;
+    ctx.files.push({ path: name, bytes });
+    return name;
+  };
   const out = (o: ObjIR, region: number): Json => {     // (an object as the format writes it, its id in reading order)
     const id = `o${next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
     work.objects[id] = { at: [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, ...(o.t === "slot" ? { fill: o.fill } : {}) };
@@ -40,7 +57,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
       case "slot": return { ...base, k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}) };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
         rules: o.rules, stroke: o.stroke };
-      case "group": return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => (c.t === "img" ? out({ ...c, src: `q/${spec.id}/fig-${o.figure}.svg` }, region) : out(c, region))) };
+      case "group": return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => (c.t === "img" ? out({ ...c, src: figureSrc(o.figure) }, region) : out(c, region))) };
       case "img": return { ...base, src: o.src, w: r2(o.w), h: r2(o.h) };
       case "shape": return { ...base, k: o.k, w: r2(o.w), h: r2(o.h), ...(o.stroke !== undefined && o.k === "line" ? { stroke: o.stroke } : {}), ...(o.color ? { color: o.color } : {}), ...(o.fill ? { fill: o.fill } : {}), ...(o.dash ? { dash: 1 } : {}) };
     }

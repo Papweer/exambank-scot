@@ -1,0 +1,25 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loadCourse } from "../../core/course.ts";
+import { QuestionContext, workerEnv } from "../../run/context.ts";
+import { claimSide, type FigureObj } from "../../structure/region.ts";
+import { figureFile, round, roundPath, selectionOf } from "../../render/svg.ts";
+
+test("svg: path numbers rounded keep their separators (a point or a sign parted them: rounded, a space must)", () => {
+  assert.equal(roundPath("M12.004-0.004L3.001.5C1.23456 2.34567 .1 .2 3 4", 2), "M12 0L3 0.5C1.23 2.35 0.1 0.2 3 4");
+  assert.equal(round('<path transform="matrix(0.00048828,0,0,-0.00048828,12.34567,8)" d="M1.234 5.678"/>'),
+    '<path transform="matrix(0.0004883,0,0,-0.0004883,12.3457,8)" d="M1.23 5.68"/>');   // (a glyph's scale keeps 4 digits)
+});
+
+test("svg: a figure's file by replay holds its own drawings and drawn text, its box the figure's", () => {
+  const course = loadCourse("n5-design-and-manufacture"), ctx = new QuestionContext(course, "modern_2024_p1_q3", workerEnv()), s = claimSide(ctx, "paper");
+  const f = s.objects.find((o): o is FigureObj => o.kind === "figure")!, raw = ctx.doc(s.doc).raw.pages[f.page]!;
+  const sel = selectionOf(raw, ctx.page(s.doc, f.page), f);
+  assert.ok(sel.ops.some((v) => v === 1) && f.glyphs.length > 90);                 // (the hand-drawn table and its 99 letters)
+  const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, f.cluster), svg = new TextDecoder().decode(bytes);
+  const [, , w, h] = /viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/.exec(svg)!.slice(1).map(Number);
+  assert.equal(kind, "svg");
+  assert.ok(Math.abs(w! - (f.cluster[2] - f.cluster[0] + 2)) < 0.5 && Math.abs(h! - (f.cluster[3] - f.cluster[1] + 2)) < 0.5, `${w}×${h}`);
+  const paths = [...svg.matchAll(/\sd="([^"]*)"/g)].map((m) => m[1]).join(" ");
+  assert.ok(paths.length > 0 && !/\.\d{3,}/.test(paths), "path numbers to 2 places");
+});

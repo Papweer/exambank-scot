@@ -17,6 +17,7 @@ import { questionSpec, type QuestionSpec } from "../index/spec.ts";
 import { docMeasures, type DocMeasures } from "../measures/document.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
+import { openDoc, type OpenDoc } from "../pdf/replay.ts";
 
 export const DOC_BYTES = 400e6;      // a worker's documents, at most (about: 3 × their raw traces' arrays)
 const FREEZE = process.env.PIPELINE_FREEZE === "1";
@@ -25,6 +26,7 @@ export interface WorkerEnv {
   names(course: Course): NameTable;
   doc(course: Course, source: SourceName): { doc: DocModel; ms: number };   // ms: its loading, 0 when held
   measures(course: Course, source: SourceName): { measures: DocMeasures; ms: number };   // (kept with its document)
+  open(course: Course, source: SourceName): OpenDoc;   // the PDF open in MuPDF, for replay (kept with its document)
 }
 
 /** the bytes of a value's typed arrays */
@@ -38,7 +40,7 @@ function arrayBytes(v: unknown, seen = new Set<unknown>()): number {
 }
 
 export function workerEnv(limit = DOC_BYTES): WorkerEnv {
-  const names = new Map<string, NameTable>(), docs = new Map<string, { doc: DocModel; bytes: number; measures?: DocMeasures }>();   // (in use order)
+  const names = new Map<string, NameTable>(), docs = new Map<string, { doc: DocModel; bytes: number; measures?: DocMeasures; open?: OpenDoc }>();   // (in use order)
   let held = 0;
   const env: WorkerEnv = {
     names(course) {
@@ -56,8 +58,13 @@ export function workerEnv(limit = DOC_BYTES): WorkerEnv {
         if (held <= limit || k === key) break;
         docs.delete(k);
         held -= v.bytes;
+        v.open?.close();
       }
       return { doc, ms: performance.now() - t0 };
+    },
+    open(course, source) {
+      const { doc } = env.doc(course, source), held = docs.get(`${course.id}/${source}`)!;
+      return (held.open ??= openDoc(course.pdf(source), doc.raw));
     },
     measures(course, source) {
       const { doc, ms } = env.doc(course, source), held = docs.get(`${course.id}/${source}`)!;
@@ -82,7 +89,7 @@ export class QuestionContext {
   readonly id: QuestionId;
   readonly times = new Map<string, number>();
   readonly docTimes = new Map<string, number>();
-  readonly files: { path: string; text: string }[] = [];   // what its stages write (under the course's export folder)
+  readonly files: { path: string; text?: string; bytes?: Uint8Array }[] = [];   // what its stages write (under the course's export folder)
   failedAt: string | null = null;
   private readonly env: WorkerEnv;
   private readonly at?: (node: string) => void;
@@ -156,6 +163,11 @@ export class QuestionContext {
   ixPage(source: SourceName, i: number): IxPage {
     const ix = this.ix(source);
     return this.docWork(source, () => ix.page(i));
+  }
+
+  /** the document open in MuPDF, for replay */
+  pdf(source: SourceName): OpenDoc {
+    return this.docWork(source, () => this.env.open(this.course, source));
   }
 
   /** the document's measures (furniture, profiles), charged to the document as its loading is */

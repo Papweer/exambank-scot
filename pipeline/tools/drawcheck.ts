@@ -59,10 +59,10 @@ const browser = await chromium.launch(), page = await browser.newPage({ viewport
 page.on("pageerror", (e) => errors.push(`page error: ${e.message}`));
 try {
   await page.goto(`http://127.0.0.1:${port}/`);
-  await page.evaluate(() => (window as unknown as { ready: Promise<void> }).ready);
+  await page.evaluate(() => (globalThis as unknown as { ready: Promise<void> }).ready);
   let bad = 0;
   for (const id of ids) {
-    const problems = await page.evaluate((qid) => (window as unknown as { draw(id: string): Promise<string[]> }).draw(qid), id);
+    const problems = await page.evaluate((qid) => (globalThis as unknown as { draw(id: string): Promise<string[]> }).draw(qid), id);
     if (problems.length) { bad++; console.log(`${id}: ${problems.join("; ")}`); }
     if (values.shot && id === ids[0]) await page.screenshot({ path: values.shot, fullPage: true });
   }

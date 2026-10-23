@@ -7,6 +7,7 @@
 //   writeAtomic(path, data): written whole, always (a reader never sees half a file)
 
 import fs from "node:fs";
+import { threadId } from "node:worker_threads";
 import path from "node:path";
 
 const FLAT = 80;                    // characters: a flat array longer than this is written an item a line
@@ -85,9 +86,10 @@ export function canonical(value: unknown, opts: CanonicalOptions = {}): string {
   return out.join("");
 }
 
-export function writeIfChanged(file: string, text: string): boolean {
+export function writeIfChanged(file: string, text: string | Uint8Array): boolean {
   try {
-    if (fs.readFileSync(file, "utf8") === text) return false;
+    const now = fs.readFileSync(file);
+    if (typeof text === "string" ? now.toString("utf8") === text : Buffer.compare(now, text) === 0) return false;
   } catch {
     // (no file yet)
   }
@@ -97,7 +99,7 @@ export function writeIfChanged(file: string, text: string): boolean {
 
 export function writeAtomic(file: string, data: string | Uint8Array): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
+  const tmp = `${file}.${process.pid}.${threadId}.${Math.random().toString(36).slice(2, 8)}.tmp`;   // (worker threads share the pid)
   fs.writeFileSync(tmp, data);
   fs.renameSync(tmp, file);
 }

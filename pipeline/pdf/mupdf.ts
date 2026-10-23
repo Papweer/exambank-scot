@@ -11,10 +11,10 @@
 
 import path from "node:path";
 import * as mupdf from "mupdf";
-import { readJson } from "../core/json.ts";
+import fs from "node:fs";
 import { ROOT } from "../core/root.ts";
 
-export const MUPDF_VERSION = readJson<{ version: string }>(path.join(ROOT, "node_modules", "mupdf", "package.json")).version;
+export const MUPDF_VERSION = (JSON.parse(fs.readFileSync(path.join(ROOT, "node_modules", "mupdf", "package.json"), "utf8")) as { version: string }).version;   // (no core/json import: the trace's stamp stays its own code's)
 
 type Wrapper = { pointer: number; destroy(): void };
 
