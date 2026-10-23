@@ -7,8 +7,8 @@
 //   place(section, style, measure?)   [{x, baseline, width, runs: [{run, x, width, spacing}]}] for each line; measure(run,
 //                               style) a run's width in place of the house fonts' (the converter's layout check passes the
 //                               printed fonts')
-//   wordsOf(section, style, measure?)  each line's words: [{text, x0, x1, baseline, size, chars: [{c, x0, x1}]}] (size: its
-//                               largest letter's), a word a run's
+//   wordsOf(section, style, measure?)  each line's words: [{text, x0, x1, baseline, size, chars: [{c, x0, x1, f, size, baseline}]}]
+//                               (size: its largest letter's; a letter's face, size and baseline), a word a run's
 //                               characters between spaces (overlaps and the comparison pair them with printed words)
 //   textBox(section, style)     the section's height, from its top to its last line's text or formula depth
 import { getMetrics, faceTables, face } from "./fontmetrics.js";
@@ -153,7 +153,7 @@ export function wordsOf(section, style, measure = runWidth) {
         const adv = (textWidth(prev === null ? c : prev + c, f, sz) - (prev === null ? 0 : textWidth(prev, f, sz)) + (run.ls || 0) * sz) * scale;
         if (c === " ") { end(); cx += adv + spacing; prev = c; continue; }
         if (!cur) cur = { text: "", x0: cx, x1: cx, baseline: line.baseline + scriptShift(run, st), size: sz, chars: [] };
-        cur.text += c; cur.chars.push({ c, x0: cx, x1: cx + adv }); cur.x1 = cx + adv; cur.size = Math.max(cur.size, sz);
+        cur.text += c; cur.chars.push({ c, x0: cx, x1: cx + adv, f, size: sz, baseline: line.baseline + scriptShift(run, st) }); cur.x1 = cx + adv; cur.size = Math.max(cur.size, sz);
         cx += adv; prev = c;
       }
     }

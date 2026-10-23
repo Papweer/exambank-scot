@@ -11,9 +11,9 @@
 // The reasons, as review.py's: a check not run; coverage's items and the paper's totals, marks or neighbours; the
 // layout check's lines where nothing compares them; the structure's and the re-setting's failures; paragraphs re-set
 // and re-broken; the comparison's failures (a house paper's words that fail leave its objects not cleared; elsewhere
-// words, pictures, collisions, slots and overruns are what the eye should check), or not compared; figures with
-// labels far off or long. A reason
-// with a place is marked there: a line found by its text, an object by its id, a box in its frame.
+// words, pictures, collisions, slots, overruns and rules are what the eye should check), or not compared; figures with
+// labels far off or long; texts whose raised full stop (a decimal point) is drawn as a middle dot. A reason with a
+// place is marked there: a line found by its text, an object by its id, a box in its frame.
 
 import crypto from "node:crypto";
 import { canonical } from "../core/json.ts";
@@ -28,7 +28,7 @@ type Question = { id: string; type?: string; marks?: number; source: { paper: st
   style?: Record<string, unknown>; ms_style?: Record<string, unknown> };
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[] }[] };
-type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check }> };
+type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check }> };
 export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string }
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
@@ -127,7 +127,7 @@ class Places {
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const CHECKS = ["coverage", "layout", "structure", "reset"] as const;
 
-export function reviewEntry(q: Question, work: { objects?: Record<string, { far?: true; long?: true }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> },
+export function reviewEntry(q: Question, work: { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> },
   reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
   const todo: Record<string, SideTodo> = {}, reset: Record<string, boolean> = {};
   for (const side of ["paper", "ms"] as const) {
@@ -167,10 +167,10 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
       if (side === "paper" && !isReset) { const ids = new Set(words.map(([, b]) => b.id)); if (ids.size) why.push(`comparison: ${plural(ids.size, "object")} not cleared`); }
       else if (words.length) why.push(`look: ${plural(words.length, "word")} drawn unlike the print`);
       for (const [piece, b] of words) marks.push(...at.box(piece, b.box, `comparison: ${b.why}`));
-      for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"]] as const) {
+      for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"], ["lines", "rule"]] as const) {
         const bad = items(kind);
         if (!bad.length) continue;
-        why.push(`look: ${plural(bad.length, what)} ${{ pictures: "not drawn as printed", collisions: "running into a line", slots: "not as printed", overrun: "running past their text" }[kind]}`);
+        why.push(`look: ${plural(bad.length, what)} ${{ pictures: "not drawn as printed", collisions: "running into a line", slots: "not as printed", overrun: "running past their text", lines: "drawn or left out unlike the print" }[kind]}`);
         for (const [piece, b] of bad) marks.push(...at.box(piece, b.box, `look: ${b.why}`));
       }
     }
@@ -180,6 +180,8 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
       return out;
     });
     const far = figures((o) => !!work.objects?.[o.id ?? ""]?.far), long = figures((o) => !!work.objects?.[o.id ?? ""]?.long);
+    const raised = Object.entries(frames).flatMap(([name, f]) => { const out: [string, string][] = [], walk = (os: readonly Obj[]) => { for (const o of os) { if (o.t === "text" && o.id && work.objects?.[o.id]?.raised) out.push([name, o.id]); for (const c of o.cells ?? []) walk(c.children); if (o.children) walk(o.children); } }; walk(f.objects ?? []); return out; });
+    if (raised.length) { why.push(`printed: ${plural(raised.length, "text")} with a raised full stop for a decimal point, drawn as a middle dot`); for (const [n, id] of raised) marks.push(...at.object(n, id, "a decimal point printed as a raised full stop: drawn as the middle dot it stands for (does it fit?)")); }
     if (far.length) { why.push(`figures: ${far.length} with labels far off`); for (const [n, id] of far) marks.push(...at.object(n, id, "figure: labels far from where they were printed")); }
     if (long.length) { why.push(`figures: ${plural(long.length, "label")} of five words or more`); for (const [n, id] of long) marks.push(...at.object(n, id, "figure label of five words or more: a sentence the figure took?")); }
     todo[side] = { why, by: isReset ? "checks" : "comparison", ...(marks.length ? { marks } : {}), digest: sideDigest(q, side) };

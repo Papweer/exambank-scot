@@ -2,6 +2,8 @@
 // each, every page drawing a question and capturing its columns at SCALE device pixels per point.
 //   Pieces.open(pages?) -> Pieces (one browser); grow(n) (n browsers); draw(course, q) -> { meta, pngs } (a PNG per
 //   column); close()
+//   drawer(chromium) -> the stamp of what draws a question (this code, the page, the site's core it imports, the
+//     site's fonts, Chromium): a capture made with the same stamp of the same export is reused
 // The pages are served by route from the repository (site/, tools/devsite/) and a course's export (/export/<course>/:
 // its figure files), nothing listening. A page draws one question at a time; draw waits for a free one.
 // No emulation: Chromium runs at SCALE device pixels a CSS pixel itself, each page's window is sized to the column
@@ -14,6 +16,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium, type Browser, type CDPSession, type Page } from "playwright";
 import { ROOT } from "../core/root.ts";
+import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
+import { pathToFileURL } from "node:url";
 
 export const SCALE = 3, PAGES = 2, BROWSERS = 3, MAX_PX = 8000;   // (MAX_PX: a column's height, the tallest window; N5 CS's
                                     // 247 questions drawn in 18 s on two browsers of two pages, 15 s on three, 14 s on four)
@@ -22,7 +26,13 @@ const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javas
   ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ttf": "font/ttf" };
 
 export interface FrameMeta { key: string; column: number; clip: number[]; origin: number[]; objects: Record<string, number[]>; slots: Record<string, string> }
-export interface DrawMeta { columns: number[][]; frames: FrameMeta[] }
+export interface DrawMeta { columns: number[][]; frames: FrameMeta[]; drawer?: string; digest?: string | null }   // (drawer, digest: what drew it, of which export)
+
+export function drawer(chromium: string): string {
+  const core = ["fontmetrics.js", "piece.js", "maths.js", "scheme.js"].map((f) => moduleStamp(pathToFileURL(path.join(ROOT, "site", "js", "core", f)).href));
+  const fonts = fs.readdirSync(path.join(ROOT, "site", "fonts")).filter((f) => /\.(woff2|json)$/.test(f)).sort().map((f) => fileStamp(path.join(ROOT, "site", "fonts", f)));
+  return stamp(moduleStamp(new URL("./browser.ts", import.meta.url).href), fileStamp(path.join(ROOT, "tools", "devsite", "pieces.html")), ...core, ...fonts, chromium).slice(0, 16);
+}
 
 function local(url: string): string | null {
   const p = decodeURIComponent(new URL(url).pathname);

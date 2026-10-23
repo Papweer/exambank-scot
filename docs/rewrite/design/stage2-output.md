@@ -74,13 +74,14 @@ pipeline/checks/
   structure.ts    conflicts, slots and marks per part on both sides, figure labels far or long                      ~100
   reset.ts        the re-set report's verdicts                                                                       ~50
 pipeline/look/
-  ink.ts          Plane, Mask, crop, dilate, placement search, unexplained ink, labels and blobs (union-find)      ~190
+  ink.ts          Plane, Mask, crop, sample, dilate, placement search, unexplained ink, labels and blobs           ~200
 pipeline/compare/
   browser.ts      Playwright Chromiums at a real scale, pages on pieces.html, windows sized to columns; draw(q)    ~130
                   -> PNG bytes + frame meta
   planes.ts       PNG (Chromium's) -> three Uint8Array planes, one pass                                             ~80
   original.ts     the frame's printed planes for the comparison (layers.ts), lazily, by need                      ~70
-  frame.ts        per frame: words (area rule), pictures, collisions, slots, overrun lines, formulas-as-typeset   ~220
+  frame.ts        per frame: words, pictures, lines, collisions, slots, overrun lines, formulas-as-typeset          ~260
+  words.ts        every word: a house word whole (area, place, weight), any other letter by letter at its size    ~180
   report.ts       the report (failures only, counts), the stamp, the review list's marks                           ~100
 tools/devsite/pieces.html   window.pack(q), show(k): frames packed on whole pixels, planes by colour, a column shown  ~120
 ```
@@ -145,8 +146,15 @@ export function framePlanes(doc: OpenDoc, frame: FrameIR, claims: Claims, want: 
 - **Each region** of the frame is replayed into a draw device on a grey pixmap at its place in the frame:
   - **text:** the frame's text glyphs (owners of kind TEXT, CELL, OPTION, DRAWN_TEXT, plus slots' glyphs), forwarded
     with black colour;
-  - **lines:** its paths, pictures and shadings;
+  - **lines:** its paths, pictures and shadings, and the rules of the question's tables, frames and shapes running
+    2 pt or more down through the region whatever piece holds them (a scheme's column rules pass through every row,
+    their centre in one), with the furniture's pieces of a rule those run on into (a scheme's column rules under its
+    header, repeated page after page);
   - **formulas:** formula items (stage 3).
+- The header band's frame takes every item in its region, whatever piece holds it (its rules and titles are the
+  first row's members).
+- The last band is drawn `FOOT` (1 pt) past the frame's foot, the drawn planes cut so too: a rule printed across the
+  foot (a scheme row's bottom border) is on both sides.
 - Furniture and other questions' items are never forwarded: content under a furniture box is no longer painted white.
 
 ## 5. Algorithms
@@ -260,7 +268,10 @@ export function blobs(m: Mask, minArea: number): { area: number; box: Box }[];  
    watchdog limits compare tasks to 60 s.
 
 **Staleness** is the digest (`stage2-assembly.md` 4.2) with the checker stamp: `compare/`, `look/`, `pieces.html`,
-`site/js/core/*`, the font files, the mupdf version and Chromium's version.
+`site/js/core/*`, the font files and where sqa-font's glyphs come from (`sqa-font-sources.json`), the mupdf version
+and Chromium's version. **A capture is reused** when it was made of the same export by the same drawing (the drawer
+stamp, kept in its meta: `compare/browser.ts`, `pieces.html`, the site core it imports, the fonts, Chromium): a change
+to the checks alone compares again without drawing.
 
 ### 5.6 `pieces.html` and the planes
 
@@ -298,24 +309,42 @@ export function blobs(m: Mask, minArea: number): { area: number; box: Box }[];  
 
 About 30-40 ms per 2.76 Mpx.
 
-### 5.7 Frame checks (`compare/frame.ts`)
+### 5.7 Frame checks (`compare/frame.ts`, `compare/words.ts`)
 
-**Words: the area rule** (plan 4.10, agreed). It runs on frames whose printed face is the face the site draws (the
-house sans papers; sqa-code's and sqa-serif's faces where printed in theirs):
-1. **Words** come from `layout.wordsOf` (the model's word boxes, with their source glyph ranges from the work file).
-2. **Ink.** Each word's printed ink is the text plane (4.4) in its printed box; its drawn ink is the green plane in its
-   drawn box.
-3. **Placement.** The offset is the two boxes' difference, refined by `place` within ±2 pt across and ±0.67 pt down
-   (±0.25 em down too for another face), with `TOL` 0.67 pt.
-4. **Verdict.** A text object fails where its words' unexplained ink, gathered, holds a blob of at least `AREA` em².
-   - **Same face:** `AREA` is fitted (5.8), expected near 0.004 em², a fraction of a full stop.
-   - **Another face:** the formula look's `FAR` (0.15 em) and `BLOB` (0.025 em²).
-5. **One rule.** This replaces `CLEAR`, `TINY`, `CLEAR_TINY`, `SYMBOL_DRIFT`, `SYMBOL_CLEAR`, `LINE_PAD`, `MATHS_PAD`,
-   `MATHS_OVERHANG`, `SHIFT_X` and the formula marks count. Formulas are in their own plane on both sides.
+**Words** (plan 4.10; widened 2026-10-23 to every text, so that a clean comparison means the page is right). Every
+word of every text on every frame, its printed letters known from the work file (each letter's box about its
+baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Courier, Symbol, a dingbat face):
+1. **A house word** (a frame printed in the house face, every letter printed in it and drawn from Trebuchet's traced
+   design) is compared whole: its drawn ink placed on its printed within ±2 pt across and ±0.67 pt down, `TOL`
+   0.67 pt, each side's ink counted in its own box and where both crops look. It fails
+   - **unlike its print** where what neither side explains holds a blob of `AREA` (0.004) of the word's own em²
+     (its letters' size, `MIN_EM` 9 pt at least: a 40 pt digit's edges are not an 11 pt word's);
+   - **off its place** where it is drawn `POS` (0.75 pt) or more from its print: its placement's offset with the two
+     boxes' own (the placement takes the offset overlapping most within `TOL` of the first that explains all);
+   - **heavier or lighter** where its ink (summed darkness, so a stroke's weight wherever its edge falls between
+     pixels) is `WEIGHT` (1.3) times the print's or less than its share.
+2. **Any other word,** letter by letter: each letter placed by the ink in its own box (an overhang and a kerned
+   neighbour's ink are judged, not used to place it), the part its neighbours' boxes overlap left out, at its printed
+   size where the frame is re-set (`r`: the drawn letter sampled at the printed scale):
+   - **in its own design** (`sameDesign`: Trebuchet 2010 or MS drawn from Trebuchet MS's traced glyph, Symbol's from
+     Symbol's, Times in sqa-serif, Courier in sqa-code; `sqa-font-sources.json` says which glyph is whose): `AREA_LETTER`
+     (0.006 em²), its place (on a frame printed in the house face: nothing is re-set there) and its weight;
+   - **in another design** (Trebuchet's Black, a face the site has not, a raised full stop drawn as a middle dot: the
+     work file's `raised`): by its place, at the formula look's `FAR` (0.15 em) and `AREA_OTHER` (0.025 em²).
+3. **A turned text** is compared in its own frame: both sides' planes sampled along its line from its corner (the
+   printed letters' boxes kept so in the work file, about its printed corner).
+4. **Each side's line art** (its own lines, grown by 2 px) is no word's ink, and once placed neither is the other's
+   (a bullet at an arrow's end, a label on a bar, a digit's printed ring).
+5. **Circled numbers** are not checked: sqa-font's rings are another size by design.
 
 **The other frame checks:**
-- **Pictures** (`look.pictures`): every picture and figure drawn (something inked in its box) and its shape matching
-  (`place` on the lines plane against the red plane, `CLEAR` 0.93 of ink explained).
+- **Pictures:** every picture and figure drawn (something inked in its box) and its shape matching (`place` on the
+  lines plane against the red plane): `SHAPE` 0.8 of its ink explained, and no piece of `PIECE` (2 pt²) unexplained
+  (an arrowhead, a leader: a share alone let a fifth of a figure go).
+- **Lines:** the frame's rules, shapes and underlines (the red plane, `LINES_INK` 180: a light fill is none) against
+  the print's lines, outside pictures (their own check) and answer space (the site rules it its own way): a line
+  printed and not drawn, or drawn and not printed, `LINE_TOL` (1.5 pt: a CSS underline sits a point off) apart, of
+  `LINE_PIECE` (2 pt²) or more.
 - **Collisions:** a text or slot drawn over a line or drawing its print does not touch. The drawn lines (grown by a
   pixel, below `LINE_INK`) are split into connected pieces in a window an em round the text's two boxes; `CROSS` em²
   of its ink over one piece fails unless the print's text is over the same piece within an em. A text set on a
@@ -328,6 +357,8 @@ house sans papers; sqa-code's and sqa-serif's faces where printed in theirs):
 - **Lines pushed past their box** (agreed: only where the overrun meets something):
   - from the layout model alone: a line whose drawn end passes its section's `w` by more than `DRIFT` (2.25 pt);
   - it fails only if the overrun's box meets another object's box or printed ink (the lines plane).
+- **Text over text** is no check of its own: in place every word drawn off its print fails, and re-set text's
+  overlaps are the re-set check's.
 - **Formulas as typeset** (stage 3): the blue plane in each formula's box against the formula look's raster of the
   same SVG at the drawn size (`look/formula.ts`), with the strict tolerance. This checks the browser, not the reading.
 
@@ -335,7 +366,7 @@ house sans papers; sqa-code's and sqa-serif's faces where printed in theirs):
 
 ```json
 {"digest": "…", "checker": "…", "frames": {"paper/a": {"words": {"n": 212, "bad": [{"id": "o4", "text": "4−", "box": [], "area": 0.011}]},
-  "pictures": {"n": 2, "bad": []}, "collisions": {"n": 40, "bad": []}, "slots": {"n": 3, "bad": []}, "overrun": {"n": 18, "bad": []}}},
+  "pictures": {"n": 2, "bad": []}, "collisions": {"n": 40, "bad": []}, "slots": {"n": 3, "bad": []}, "overrun": {"n": 18, "bad": []}, "lines": {"n": 1, "bad": []}}},
  "objects": {"n": 31, "cleared": 31}}
 ```
 
@@ -509,8 +540,23 @@ comparison's settings (`PAGES`, `SCALE`, `AREA`) live in `compare/frame.ts` and 
     plane, so a rule under a bullet was missing from the picture it belongs to (Higher GC 2018 Q2's and Higher CS 2019
     Q11's "drawn unlike its print", which now pass). With it fixed, collisions are judged by the line pieces a text
     touches (5.7). Over the nine courses they find 18 texts, every one a fault of the converter's, left open: a scheme row's column uprights drawn the row's
-    full height through a code line printed across them, where print stops them above it (N5 CS 2022 Q14, AH CS 2024
-    Q8: a row with one line of rules can draw no stub); numbers printed one to a cell set as one line with spaces,
+    full height through a code line printed across them, where print stops them above it (N5 CS 2022 Q14, AH CS 2026
+    Q3: a row with one line of rules can draw no stub); numbers printed one to a cell set as one line with spaces,
     their gaps narrower (AH CS 2019 Q4's seats, 12 texts; Higher CS 2016 Q14's calendar); a placeholder's "74 x 71"
-    and "Logo" set on one line across its diagonals (AH CS 2026 Q3); a voting mock's "C" set above its box, over the
+    and "Logo" set on one line across its diagonals (AH CS 2024 Q8); a voting mock's "C" set above its box, over the
     border (N5 CS 2023 Q11); a dimension "122" a pixel onto its leader (N5 GC 2016 Q4).
+- **The comparison widened to everything** (2026-10-23, the user: "make sure the comparison catches all issues"): it
+  had compared 34% of the texts (19,633 of 57,836: no scheme's, no turned label's, no Times or code), and no table
+  rule or shape. With every word (5.7), the lines check and pictures by their pieces, the first run over the nine
+  courses failed 2,935 words, 3,890 lines and 105 pictures. Most were the check's own:
+  - the scheme header's rules and titles are the first row's members, so the header frame's print had none of them;
+    a scheme's column rules pass through every row with their centre in one; the furniture's repeated pieces of a
+    rule under the header; a row's bottom border printed across the frame's foot (4.4);
+  - a letter cut to its own box cut its overhang ("r", "T") differently on the two sides, and a kerned neighbour's ink
+    ("Te": Word's Trebuchet MS kerns it less) fell in its box: letters are now placed by their own ink and judged with
+    all of it, the neighbours' overlap aside, at the glyph's own advance from its origin (the model gives a pair's
+    kerning to the second letter);
+  - weight counted in pixels moved a stroke by a pixel's width; summed darkness does not;
+  - a crop's foot cut a "J"'s descender a pixel apart on the two sides ("JustDine"), and the print's lines masked
+    from both sides at the print's place left slivers of a bullet at an arrow's end (AH CS 2024 Q7).
+  The rest are the converter's (`stage2-structure.md`, Found while building, 2026-10-23).

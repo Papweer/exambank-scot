@@ -1,17 +1,15 @@
 // The frame checks (stage2-output 5.7): an exported frame as the site drew it (the capture's planes) against what it
 // was converted from (its printed planes), every box in the frame's coordinates (pt; its planes' pixels at SCALE
 // from its left edge, x0).
-//   checkFrame(f) -> FrameReport: {words, pictures, collisions, slots, overrun}, each {n, bad}
-// - words (the area rule): each word of a text, its printed ink (the text plane in the box of its letters' glyphs)
-//   against its drawn ink (the green plane in the model's box), placed by look/ink.ts's place within SHIFT across and
-//   down, TOL apart, the print's line art beside it no word's ink; a word fails where what the other side does not
-//   explain of each side's ink in its own box holds a blob of AREA em² (circled numbers aside, as in the layout
-//   check). Only on a frame printed in the face the site draws (a house paper), and only words printed in it: another
-//   face's letters differ by design (Trebuchet MS's curly quotes against sqa-font's left whole quotes unexplained even
-//   at the formula look's 0.15 em and 0.025 em²; a web page's Times in sqa-serif, a tick in Zapf Dingbats). A turned
-//   text is not checked; a text with no word checked is not counted.
+//   checkFrame(f) -> FrameReport: {words, pictures, collisions, slots, overrun, lines}, each {n, bad}
+// - words (compare/words.ts): every word of every text, in every face, a turned one in its own frame: a house word
+//   whole (the area rule, its place, its weight), any other letter by letter at its printed size.
 // - pictures: each figure's file drawn (some ink, at least PICTURE of the printed) and drawn as printed (SHAPE of
-//   both sides' ink explained, on the graphics and lines planes at LIGHT_INK).
+//   both sides' ink explained, on the graphics and lines planes at LIGHT_INK, and no piece of PIECE pt² unexplained:
+//   an arrowhead, a leader).
+// - lines: the frame's rules, shapes and underlines (the graphics plane but pictures and answer space, which the site
+//   rules its own way) against the print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart,
+//   of LINE_PIECE pt² or more.
 // - collisions: a text or slot drawn over a line or drawing (drawn lines grown by a pixel, below LINE_INK, as
 //   connected pieces) that its print does not touch: CROSS em² of its ink over one piece fails unless the print's
 //   text is over the same piece within an em (TOL). A text set on a shape's fill as printed passes wherever in the
@@ -19,34 +17,39 @@
 //   circled number is not checked (its ring is drawing in print, text here, as in the words).
 // - slots: what a scheme's frame shows in each slot (scheme.js's filled()) against what it printed.
 // - overrun: a line drawn past its text's width by DRIFT that meets another object or printed ink.
+// Text drawn over text is not a check of its own: in place (a house frame) a word off its print fails, and re-set
+// text's overlaps are the re-set check's (reset/overlaps.ts).
 
 import { layout, metrics } from "../core/site.ts";
 import { filled } from "../../site/js/core/scheme.js";
-import { and, andNot, at, blobs, count, crop, dilate, labels, LIGHT_INK, mask, or, place, shift as shiftMask, type Mask, type Plane } from "../look/ink.ts";
+import { and, andNot, at, blobs, count, crop, dilate, labels, LIGHT_INK, mask, or, place, sample, type Mask, type Plane } from "../look/ink.ts";
+import { checkText, TOL, type TextInput } from "./words.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
 
-export const AREA = 0.004;          // em²: unexplained ink a word may leave (to be fitted on the review verdicts: 7.9)
-export const SHIFT = [2, 0.67] as const, TOL = 0.67;   // pt: placement across and down; ink this close explains ink
+export { AREA } from "./words.ts";
 export const SHAPE = 0.8, PICTURE = 0.25, CROSS = 0.02, DRIFT = 2.25, LINE_INK = 110;   // (SHAPE: look.py's; the
                                     // words' 0.93 left 13 of Higher GC's figure files failing at 81-92% of ink explained)
-const PAD = 3;                      // px round a word's box
-const LINE_PAD = 2;                 // px: the print's line art, grown by this, is no word's ink (either side's)
+export const PIECE = 2;             // pt²: a piece of a picture unexplained (an arrowhead) fails it
+export const LINE_TOL = 1.5, LINE_PIECE = 2;   // pt: a line this close explains a line (a CSS underline sits a point off
+                                    // the printed one); pt²: a line printed and not drawn, or drawn and not printed
 const CIRCLED = /[\u2460-\u2473]/;
 const MIN_INK = 20;                 // px: a picture printing less is not compared (a white shape)
+const TURN_MARGIN = 1;              // em round a turned text's own frame
+const LINES_INK = 180;              // a rule or shape this dark is a line (a light fill is not)
 
 type Box = [number, number, number, number];
 type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; rot?: number; paras?: { runs: { s?: string }[]; align?: string }[];
   cols?: number[]; rows?: number[]; cells?: { r: number; c: number; children: Obj[] }[]; children?: Obj[]; size?: number; _fill?: { s?: string } | null; [k: string]: unknown };
 export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number }
 export interface Check { n: number; bad: Bad[] }
-export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; objects: { n: number; cleared: number } }
-export interface WorkObject { region: number; page: number; box: number[]; letters?: number[]; lb?: number[]; lh?: string; fill?: { s?: string } }   // (lb, lh: each
-                                    // letter's box about its baseline, page coordinates, and "1" where printed in the house face)
+export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; lines: Check; objects: { n: number; cleared: number } }
+export interface WorkObject { region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; raised?: number[]; fill?: { s?: string } }   // (lb, lh:
+                                    // each letter's box about its baseline, page coordinates or a turned text's own from its origin, and its face)
 
 export interface FrameInput {
   key: string;                      // "paper/<piece>", "ms/<frame>", "ms/head"
-  frame: ExportFrame & { objects: Obj[]; marks?: string | null };
+  frame: ExportFrame & { objects: Obj[]; marks?: string | null; spaces?: { k: string; y: number; h: number; x0: number; x1: number }[] };
   style: Record<string, unknown> & { size: number };
   sameFace: boolean;                // printed in the face the site draws
   scale: number;                    // the site's size over the printed (a re-set document's)
@@ -57,6 +60,7 @@ export interface FrameInput {
   slotFill?: Map<string, string>;   // a scheme frame: what each slot shows (filled())
   onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;   // (tools: each word's ink)
   onCollision?: (c: { id: string; printed: Mask; printedLines: Mask; drawn: Mask; drawnLines: Mask; unexplained: Mask; failed: boolean }) => void;   // (tools: each text over a line)
+  onLines?: (c: { key: string; printed: Mask; drawn: Mask; unexplained: Mask; failed: boolean }) => void;   // (tools: a frame's lines)
 }
 
 /** every object with its place in the frame */
@@ -75,7 +79,6 @@ function* placed(objs: readonly Obj[], ox = 0, oy = 0): Generator<[Obj, number, 
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const box2 = (b: readonly number[]) => b.map(r2);
-const union = (a: Box | null, b: Box): Box => (a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : [...b] as Box);
 /** a mask of m's size set in the w × h box at (x, y) */
 function within(m: Mask, x: number, y: number, w: number, h: number): Mask {
   const p: Plane = { w: m.w, h: m.h, data: new Uint8Array(m.w * m.h).fill(255) };
@@ -106,41 +109,33 @@ export function checkFrame(f: FrameInput): FrameReport {
   };
   let printed: { text: Plane; lines: Plane } | null = null;
   const P = () => (printed ??= f.printed());
-  const rep: FrameReport = { words: { n: 0, bad: [] }, pictures: { n: 0, bad: [] }, collisions: { n: 0, bad: [] }, slots: { n: 0, bad: [] }, overrun: { n: 0, bad: [] }, objects: { n: 0, cleared: 0 } };
+  const rep: FrameReport = { words: { n: 0, bad: [] }, pictures: { n: 0, bad: [] }, collisions: { n: 0, bad: [] }, slots: { n: 0, bad: [] }, overrun: { n: 0, bad: [] }, lines: { n: 0, bad: [] }, objects: { n: 0, cleared: 0 } };
   const all = [...placed(f.frame.objects)];
-  // words
-  const em = f.style.size * S, tolPx = Math.round(TOL * S);
+  // words: every text's, a turned one's in its own frame (its planes sampled along its line)
+  const sides = () => ({ printedText: P().text, printedLines: P().lines, drawnText: f.drawn.text, drawnGraphics: f.drawn.graphics });
   for (const [o, ox, oy] of all) {
-    if (!f.sameFace || o.t !== "text" || !o.id || o.rot !== undefined) continue;
+    if (o.t !== "text" || !o.id) continue;
     const w = f.work[o.id];
-    if (!w?.letters) continue;
-    let n = 0, ok = true, checked = false;
-    for (const line of layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never)) for (const word of line) {
-      const drawn: Box = [ox + word.x0, oy + word.baseline - A * word.size, ox + word.x1, oy + word.baseline + D * word.size];
-      let pb: Box | null = null, house = true;
-      for (const c of word.chars) {
-        if (!c.c.trim()) continue;
-        const j = n++;
-        if (j < w.letters.length && w.lb) { pb = union(pb, toFrame(w, [w.lb[4 * j]!, w.lb[4 * j + 1]!, w.lb[4 * j + 2]!, w.lb[4 * j + 3]!])); house &&= w.lh?.[j] === "1"; }
-      }
-      if (!pb || !house || CIRCLED.test(word.text)) continue;   // (a circled number: sqa-font's ring is another size than the print's, by design)
-      rep.words.n++;
-      checked = true;
-      const a = px(pb), b = px(drawn), W = Math.ceil(Math.max(a[2] - a[0], b[2] - b[0])) + 2 * PAD, H = Math.ceil(Math.max(a[3] - a[1], b[3] - b[1])) + 2 * PAD;
-      const art = dilate(mask(cut(P().lines, a[0] - PAD, a[1] - PAD, W, H)), LINE_PAD);   // (the print's line art by it: a digit's circle)
-      const ma = andNot(mask(cut(P().text, a[0] - PAD, a[1] - PAD, W, H)), art), mb = andNot(mask(cut(f.drawn.text, b[0] - PAD, b[1] - PAD, W, H)), art);
-      const fit = place(ma, mb, { dx: Math.round(SHIFT[0] * S), dy: Math.round(SHIFT[1] * S), tol: tolPx });
-      const inA = within(ma, PAD, PAD, a[2] - a[0], a[3] - a[1]), inB = within(ma, PAD + fit.dx, PAD + fit.dy, b[2] - b[0], b[3] - b[1]);   // (each side's in its own box:
-      const unexplained = or(and(fit.onlyA, inA), and(fit.onlyB, inB));                                                                 //  not a neighbour's)
-      const big = blobs(unexplained, Math.max(1, AREA * em * em));
-      f.onWord?.({ id: o.id, text: word.text, printed: ma, drawn: shiftMask(mb, fit.dx, fit.dy), unexplained, area: Math.max(0, ...blobs(unexplained).map((x) => x.area)) / (em * em), failed: big.length > 0 });
-      if (big.length) {
-        ok = false;
-        const most = Math.max(...big.map((x) => x.area));
-        rep.words.bad.push({ id: o.id, text: word.text, box: box2(drawn), area: r2((most / (em * em)) * 1000) / 1000, why: `"${word.text}" drawn unlike its print (${most} px unexplained)` });
-      }
+    if (!w?.letters || !w.lb || !w.lh) continue;
+    const words = layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never);
+    let t: TextInput;
+    if (o.rot === undefined) {
+      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, sides: sides(), scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord,
+        printedPx: (b) => px(toFrame(w, b)), drawnPx: (b) => px([ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!]), drawnBox: (b) => [ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!] };
+    } else {
+      if (!w.origin) continue;
+      const a = (o.rot * Math.PI) / 180, u: [number, number] = [Math.cos(a), Math.sin(a)], v: [number, number] = [-Math.sin(a), Math.cos(a)], m = TURN_MARGIN * f.style.size;
+      const ends = words.flat(), lu = Array.from({ length: w.lb.length >> 2 }, (_, k) => w.lb![4 * k + 2]!), lv = Array.from({ length: w.lb.length >> 2 }, (_, k) => w.lb![4 * k + 3]!);
+      const W = Math.ceil((Math.max(o.w ?? 0, ...ends.map((e) => e.x1), ...lu) + 2 * m) * S), H = Math.ceil((Math.max(0, ...ends.map((e) => e.baseline + D * e.size), ...lv) + 2 * m) * S);
+      const at0 = px(toFrame(w, [w.origin[0]!, w.origin[1]!, w.origin[0]!, w.origin[1]!])), d0 = px([ox, oy, ox, oy]);
+      const turned = (p: Plane, c: Box) => sample(p, c[0] - m * S * (u[0] + v[0]), c[1] - m * S * (u[1] + v[1]), u, v, W, H);   // (its own frame, m pt round)
+      const local = (b: readonly number[]): Box => [(b[0]! + m) * S, (b[1]! + m) * S, (b[2]! + m) * S, (b[3]! + m) * S];
+      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord, printedPx: local, drawnPx: local, drawnBox: () => f.objects[o.id!] ?? [ox, oy, ox, oy],
+        sides: { printedText: turned(P().text, at0), printedLines: turned(P().lines, at0), drawnText: turned(f.drawn.text, d0), drawnGraphics: turned(f.drawn.graphics, d0) } };
     }
-    if (checked) { rep.objects.n++; if (ok) rep.objects.cleared++; }
+    const r = checkText(t);
+    rep.words.n += r.n; rep.words.bad.push(...r.bad);
+    if (r.n) { rep.objects.n++; if (!r.bad.length) rep.objects.cleared++; }
   }
   // pictures
   for (const [o, ox, oy] of all) {
@@ -153,9 +148,29 @@ export function checkFrame(f: FrameInput): FrameReport {
     rep.pictures.n++;
     if (nb < PICTURE * na) { rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn empty or faint (${nb} px of ink, ${na} printed)` }); continue; }
     const fit = place(ma, mb, { dx: 3, dy: 3, tol: 2 }), share = 1 - fit.cost / Math.max(1, fit.ink);
+    const piece = blobs(fit.unexplained, Math.ceil(PIECE * S * S))[0];
     if (share < SHAPE) rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn unlike its print (${Math.round(share * 100)}% of its ink explained)` });
+    else if (piece) rep.pictures.bad.push({ id: o.id, box: box2([(Math.floor(pb[0]) + piece.box[0]) / S + x0, (Math.floor(pb[1]) + piece.box[1]) / S, (Math.floor(pb[0]) + piece.box[2]) / S + x0, (Math.floor(pb[1]) + piece.box[3]) / S]),
+      why: `a piece of the picture not drawn as printed (${piece.area} px)` });
+  }
+  // lines: the frame's rules, shapes and underlines as drawn against the print's, pictures and answer space aside
+  {
+    const pl = P().lines, dg = f.drawn.graphics, W = Math.min(pl.w, dg.w), H = Math.min(pl.h, dg.h), tol = Math.round(LINE_TOL * S);
+    const keep: Plane = { w: W, h: H, data: new Uint8Array(W * H) };   // (0: compared; 255: a picture's or answer space's)
+    const blank = (b: Box) => { for (let y = Math.max(0, Math.floor(b[1]) - tol); y < Math.min(H, Math.ceil(b[3]) + tol); y++) keep.data.fill(255, y * W + Math.max(0, Math.floor(b[0]) - tol), y * W + Math.min(W, Math.ceil(b[2]) + tol)); };
+    for (const [o, ox, oy] of all) if (o.t === "img") { blank(px([ox, oy, ox + (o.w ?? 0), oy + (o.h ?? 0)])); if (o.id && f.work[o.id]) blank(px(toFrame(f.work[o.id]!, f.work[o.id]!.box))); }
+    for (const sp of f.frame.spaces ?? []) blank(px([sp.x0, sp.y, sp.x1, sp.y + sp.h]));
+    const inside = mask(keep), mp = and(mask(crop(pl, [0, 0, W, H]), LINES_INK), inside), md = and(mask(crop(dg, [0, 0, W, H]), LINES_INK), inside);
+    if (count(mp) || count(md)) {
+      rep.lines.n++;
+      const missing = andNot(mp, dilate(md, tol)), extra = andNot(md, dilate(mp, tol)), was = rep.lines.bad.length;
+      for (const [m, what] of [[missing, "printed here is not drawn"], [extra, "drawn here is not printed"]] as const)
+        for (const b of blobs(m, Math.ceil(LINE_PIECE * S * S))) rep.lines.bad.push({ id: "", box: box2([b.box[0] / S + x0, b.box[1] / S, b.box[2] / S + x0, b.box[3] / S]), why: `a line ${what} (${b.area} px)` });
+      f.onLines?.({ key: f.key, printed: mp, drawn: md, unexplained: or(missing, extra), failed: rep.lines.bad.length > was });
+    }
   }
   // collisions
+  const em = f.style.size * S, tolPx = Math.round(TOL * S);
   let overD: Mask | null = null;
   const cross = CROSS * em * em, near = Math.round(em);
   for (const [o] of all) {

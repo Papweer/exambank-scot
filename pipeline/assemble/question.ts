@@ -28,8 +28,19 @@ import { placed, printedLetters, type GlyphAt } from "../reset/overlaps.ts";
 import { frameSelections } from "../compare/original.ts";
 import type { RegionPlanes } from "../render/layers.ts";
 import { metrics } from "../core/site.ts";
+import type { FontInfo } from "../pdf/page.ts";
 
 type Json = Record<string, unknown>;
+/** a printed letter's face for the comparison (lh): "1" the house face, "b" its Black, "m" Trebuchet MS (sqa-font's
+ *  design), "t" Times (sqa-serif's), "c" Courier (sqa-code's), "y" Symbol, "d" a dingbat face, "0" another face */
+export function faceCode(f: FontInfo): string {
+  if (f.family === "house") return /black/i.test(f.name) ? "b" : "1";
+  if (/trebuchet/i.test(f.name)) return "m";
+  if (/times/i.test(f.name)) return "t";
+  if (/courier/i.test(f.name)) return "c";
+  if (f.family === "symbol") return "y";
+  return f.family.startsWith("wingdings") || f.family === "zapf-dingbats" ? "d" : "0";
+}
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: st.sup, sub: st.sub });
 
@@ -37,7 +48,9 @@ type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends
   : { piece: string; ids: string[]; what: string[]; at: number[] }[] };
 export interface Work {
   objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;   // (page, box,
-    fill?: unknown; mark?: true; far?: true; long?: true }>;   // origin: as printed; lb, lh: each letter's box about its baseline and "1" where printed in the house face)
+    fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[] }>;   // origin: as printed; lb, lh: each letter's box about its baseline (a turned text's about
+                                    // its printed corner, origin, along its line) and its face, faceCode's; raised: the letters printed as a raised full stop and
+                                    // drawn as the middle dot they stand for (a decimal point: the papers' slip, flagged for review)
   claims: Record<string, { lost: number; conflicts: number }>;
   reset?: Partial<Record<"paper" | "ms", Named<ResetReport>>>;
   planes: Record<string, RegionPlanes[]>;            // (the comparison's printed planes: what each region replays, by frame key)
@@ -71,7 +84,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     return { c: pg.lines().c.get(k) ?? g.c[k]!, box: [g.a0[k]!, g.y[k]! - 0.7 * sz, g.a1[k]!, g.y[k]! + 0.2 * sz] };
   };
   const letters = new Map<ObjIR, number[] | null>();  // (each text's letters' glyphs as printed: the comparison pairs words by them,
-  const boxes = new Map<ObjIR, { lb: number[]; lh: string }>();   //  by their boxes about the baseline and their face)
+  const boxes = new Map<ObjIR, { lb: number[]; lh: string; raised?: number[] }>();   //  by their boxes about the baseline and their face)
   const reg = metrics("Regular"), A = reg.ascent / reg.upem, D = -reg.descent / reg.upem;
   for (const [frames, s] of [[pieces, paper], [[...scheme.frames, ...(scheme.head ? [scheme.head] : [])], ms]] as const) if (s) {
     const g = glyphOf(s), fonts = ctx.doc(s.doc).fonts;
@@ -80,8 +93,15 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
       letters.set(o, ks);
       if (!ks) continue;
       const gl = ctx.page(s.doc, o.printed.page).glyphs, lb: number[] = [];
-      for (const k of ks) { const sz = gl.size[k]!; lb.push(r2(gl.a0[k]!), r2(gl.y[k]! - A * sz), r2(gl.a1[k]!), r2(gl.y[k]! + D * sz)); }
-      boxes.set(o, { lb, lh: ks.map((k) => (fonts[gl.font[k]!]!.family === "house" ? "1" : "0")).join("") });
+      if (o.rot !== undefined && o.src) {               // (a turned text: about its printed corner, along its line and down)
+        const a = (o.rot * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
+        for (const k of ks) {
+          const sz = gl.size[k]!, dx = gl.x[k]! - o.src.x, dy = gl.y[k]! - o.src.y, u = dx * c + dy * sn, v = -dx * sn + dy * c;
+          lb.push(r2(u), r2(v - A * sz), r2(u + gl.a1[k]! - gl.a0[k]!), r2(v + D * sz));
+        }
+      } else for (const k of ks) { const sz = gl.size[k]!; lb.push(r2(gl.a0[k]!), r2(gl.y[k]! - A * sz), r2(gl.a1[k]!), r2(gl.y[k]! + D * sz)); }
+      const ln = ctx.page(s.doc, o.printed.page).lines(), raised = ks.flatMap((k, j) => (ln.c.get(k) === "·" && gl.c[k] === "." ? [j] : []));
+      boxes.set(o, { lb, lh: ks.map((k) => faceCode(fonts[gl.font[k]!]!)).join(""), ...(raised.length ? { raised } : {}) });
     }
   }
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};

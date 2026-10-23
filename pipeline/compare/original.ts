@@ -4,7 +4,10 @@
 //     the work file: `planes`, by the frame's key)
 //   printedPlanes(ctx, doc, frame, selections, want) -> { text?, lines? }   (frame: the export's, with its `source`)
 // A region's items are those of the frame's piece (membership) with their centre in the region: the text plane its
-// text and slots, the lines plane its drawings (underlines among them, as the page draws them) and pictures.
+// text and slots, the lines plane its drawings (underlines among them, as the page draws them) and pictures; and any
+// rule of the question's tables, frames and shapes running RUN pt or more down through the region (a scheme's column
+// rules pass through every row, but their centre is in one), and the furniture's pieces of a rule a region's rule runs
+// on into (a scheme's column rules under its header, repeated page after page), cut to its band as everything is.
 // Furniture, working notes and what lies outside the question are left out, but in the scheme's header band, whose
 // titles are what it shows.
 
@@ -14,6 +17,7 @@ import { framePlanes, planeSelections, SCALE, type Owned, type RegionPlanes } fr
 import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { ItemKind, Why } from "../structure/claims.ts";
+import { DrawKind } from "../pdf/paths.ts";
 import type { FigureObj, Side } from "../structure/region.ts";
 import { paintsIn } from "../render/svg.ts";
 import type { Plane } from "../look/ink.ts";
@@ -22,6 +26,9 @@ export interface ExportFrame { w: number; h: number; x0?: number; source: Region
 const TEXT: ReadonlySet<number> = new Set([Why.TEXT, Why.SLOT, Why.CELL, Why.OPTION, Why.RING]);
 const NOT: ReadonlySet<number> = new Set([Why.FURNITURE, Why.OUTSIDE, Why.NOTE]);
 const PAD = 1.5;                    // pt: an item this far outside its region is still the region's (EDGE)
+const RUN = 2;                      // pt
+const RULES: ReadonlySet<number> = new Set([Why.TABLE, Why.FRAME, Why.SHAPE]);
+const JOIN = 0.5;                   // pt: a rule's piece ending this close to another's is one rule with it
 
 /** a frame's items per region: its text's glyphs (the text plane), its drawings (underlines with them), pictures, a
  *  figure's drawn glyphs and the white it paints over its ink (the lines plane) */
@@ -35,19 +42,31 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
     // (drawn text is furniture its figure draws; the white it paints over its ink is its too)
     const drawn = new Set(figs.flatMap((f) => f.glyphs)), paints = new Set(figs.flatMap((f) => paintsIn(pg, f.cluster)));
     out.paints.push(...[...paints].filter((i) => inside(pg.paintOuts.box, i)));
+    const ours = (owner: number) => head || owner === piece;   // (the header band's items, whatever piece holds them: its
+                                                               //  rules and titles are the first row's members)
     for (let k = 0; k < pg.glyphs.n; k++) {
       if (drawn.has(k) && inside(pg.glyphs.box, k)) { out.drawnGlyphs.push(k); continue; }
-      if (m.glyph[k] !== piece || !inside(pg.glyphs.box, k)) continue;
+      if (!ours(m.glyph[k]!) || !inside(pg.glyphs.box, k)) continue;
       const why = c.why(ItemKind.GLYPH, reg.page, k);
       if (head || TEXT.has(why)) out.glyphs.push(k);
       else if (!NOT.has(why)) out.drawnGlyphs.push(k);   // (a figure's drawn text: in its file)
     }
+    const db = pg.drawings.box, through = (d: number) => db[4 * d]! < rect[2] && db[4 * d + 2]! > rect[0] && Math.min(db[4 * d + 3]!, rect[3]) - Math.max(db[4 * d + 1]!, rect[1]) >= RUN;
     for (let d = 0; d < pg.drawings.n; d++) {
-      if (m.drawing[d] !== piece || !inside(pg.drawings.box, d)) continue;
       const why = c.why(ItemKind.DRAWING, reg.page, d);
-      if (head || !NOT.has(why)) out.drawings.push(d);   // (underlines too: the page draws them as graphics)
+      if (ours(m.drawing[d]!) && inside(db, d)) { if (head || !NOT.has(why)) out.drawings.push(d); }   // (underlines too: the page draws them as graphics)
+      else if (RULES.has(why) && c.owner(ItemKind.DRAWING, reg.page, d) >= 0 && through(d)) out.drawings.push(d);
     }
-    for (let p = 0; p < pg.pictures.n; p++) if (m.picture[p] === piece && inside(pg.pictures.box, p) && (head || !NOT.has(c.why(ItemKind.PICTURE, reg.page, p)))) out.pictures.push(p);
+    const kind = pg.drawings.kind, taken = new Set(out.drawings), line = (d: number) => (kind[d] === DrawKind.H ? [(db[4 * d + 1]! + db[4 * d + 3]!) / 2, db[4 * d]!, db[4 * d + 2]!] : [(db[4 * d]! + db[4 * d + 2]!) / 2, db[4 * d + 1]!, db[4 * d + 3]!]);
+    for (let grew = true; grew;) {                   // (furniture pieces of a rule the region's rules run on into)
+      grew = false;
+      for (let d = 0; d < pg.drawings.n; d++) {
+        if (taken.has(d) || kind[d] === DrawKind.SHAPE || c.why(ItemKind.DRAWING, reg.page, d) !== Why.FURNITURE || !inside(db, d)) continue;
+        const [at, s0, s1] = line(d);
+        if ([...taken].some((j) => kind[j] === kind[d] && Math.abs(line(j)[0]! - at!) <= JOIN && (Math.abs(line(j)[1]! - s1!) <= JOIN || Math.abs(line(j)[2]! - s0!) <= JOIN))) { taken.add(d); out.drawings.push(d); grew = true; }
+      }
+    }
+    for (let p = 0; p < pg.pictures.n; p++) if (ours(m.picture[p]!) && inside(pg.pictures.box, p) && (head || !NOT.has(c.why(ItemKind.PICTURE, reg.page, p)))) out.pictures.push(p);
     return out;
   };
 }

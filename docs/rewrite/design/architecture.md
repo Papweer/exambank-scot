@@ -144,7 +144,7 @@ pipeline/
   look/        ink (stage 2), formula (stage 3)                                         (stage2-output, stage3)
     ink.ts, formula.ts
   compare/     stage 2                                                                  (stage2-output)
-    browser.ts, planes.ts, original.ts, frame.ts, report.ts
+    browser.ts, planes.ts, original.ts, frame.ts, words.ts, report.ts
   maths/       stage 3                                                                  (stage3-formulas)
     tree.ts, rules.ts, drawn.ts, axis.ts, constructs.ts, formulas.ts, latex.ts, settings.ts, styles.ts, mathjax.ts,
     answers.ts

@@ -6,7 +6,7 @@
 // lines plane its paths, pictures and shadings (tables, rules, figures, answer lines), in colour (CMYK through
 // MuPDF's ICC profiles, as the figure files convert it) and then by LUMA's luminance, as the comparison's page turns
 // the site's colour to grey: a fill is as dark on both sides. Each region is drawn into its band of the frame, cut to
-// it, one pass over its page for both planes. Furniture and other questions' items are never drawn, so nothing is
+// it (the last FOOT pt past the frame's foot: a rule printed across it), one pass over its page for both planes. Furniture and other questions' items are never drawn, so nothing is
 // painted white over content any more. The selections are made where the structure is at hand (the question writer)
 // and kept in the work file, so the comparison needs neither the structure nor the page model.
 
@@ -20,6 +20,7 @@ import type { Plane } from "../look/ink.ts";
 import { selectionOf } from "./svg.ts";
 
 export const SCALE = 3;
+export const FOOT = 1;              // pt drawn below a frame's foot: the rule printed across it (a scheme row's bottom border)
 export const LUMA = [0.2126, 0.7152, 0.0722] as const;   // (tools/devsite/pieces.html's #lumR)
 const [L0, L1, L2] = LUMA.map((v) => Math.round(v * 65536)) as [number, number, number];   // (in 16-bit fixed point)
 
@@ -56,11 +57,11 @@ export function planeSelections(raw: RawPage, pg: PageModel, own: Owned): Region
 }
 
 export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }, scale = SCALE): { text?: Plane; lines?: Plane } {
-  const x0 = Math.min(0, frame.x0 ?? 0), W = Math.ceil((frame.w - x0) * scale), H = Math.ceil(frame.h * scale);
+  const x0 = Math.min(0, frame.x0 ?? 0), W = Math.ceil((frame.w - x0) * scale), H = Math.ceil((frame.h + FOOT) * scale);
   const out: { text?: Plane; lines?: Plane } = {};
   for (const kind of ["text", "lines"] as const) if (want[kind]) out[kind] = { w: W, h: H, data: new Uint8Array(W * H).fill(255) };
   frame.regions.forEach((r, k) => {
-    const top = r.dy, bottom = k + 1 < frame.regions.length ? frame.regions[k + 1]!.dy : frame.h;
+    const top = r.dy, bottom = k + 1 < frame.regions.length ? frame.regions[k + 1]!.dy : frame.h + FOOT;
     const y0 = Math.round(top * scale), bh = Math.min(H - y0, Math.ceil((bottom - top) * scale));
     if (bh <= 0) return;
     const raw = doc.raw.pages[r.page]!, jobs: Job[] = [], done: (() => void)[] = [];

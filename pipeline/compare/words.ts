@@ -1,0 +1,172 @@
+// The comparison's words (stage2-output 5.7): each word of a text as drawn against its print, in grey planes at SCALE
+// px/pt (the frame's, or a turned text's own, along its line).
+//   compareInk(sides, printed, drawn, opts) -> the drawn ink placed on the printed: its offset, what neither side
+//     explains, both sides' ink (an ink primitive for words and letters)
+//   checkText(t) -> each word's verdict: drawn unlike its print, off its place, heavier or lighter
+// A word printed in the house face, on a frame in it, is compared whole: placed within SHIFT, TOL apart, failing
+// where what neither side explains holds a blob of AREA of its own em²; drawn POS or more from its print (the
+// placement's offset with the boxes' own); or drawn WEIGHT times heavier or lighter. Any other word letter by
+// letter, each at its printed size (a re-set text's, a scaled group's), within LETTER_SHIFT: a letter in the design
+// the site draws it in (Trebuchet MS in sqa-font, Times in sqa-serif, Courier in sqa-code: traced from them) at
+// AREA_LETTER, one in another (a face the site has not, Trebuchet's Black) at the formula look's FAR and AREA_OTHER,
+// by its place. Positions are checked where the frame is printed in the site's face (nothing is re-set there).
+// Each side's ink leaves out its own line art and, once placed, the other's (a digit's printed ring, a bullet at an
+// arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
+// foot). Circled numbers are not checked: sqa-font's rings are another size by design.
+
+import path from "node:path";
+import { and, andNot, at, blobs, count, crop, dilate, mask, or, place, sample, shift, type Mask, type Plane } from "../look/ink.ts";
+import { readJson } from "../core/json.ts";
+import { ROOT } from "../core/root.ts";
+import type { Word } from "../../site/js/core/layout.js";
+import { layout } from "../core/site.ts";
+const textWidth = layout.textWidth;
+
+export const AREA = 0.004;          // em² (the word's own): unexplained ink a house word may leave
+export const AREA_LETTER = 0.006;   // em²: a letter drawn in the design it printed in
+export const AREA_OTHER = 0.025, FAR = 0.15;   // em², em: a letter drawn in another design (the formula look's)
+export const SHIFT = [2, 0.67] as const, TOL = 0.67;   // pt: a word's placement across and down; ink this close explains ink
+export const LETTER_SHIFT = 0.15;   // em: a letter's placement, either way
+export const POS = 0.75;            // pt: a word (a letter) drawn this far from its print fails
+export const WEIGHT = 1.3;          // a word drawn this many times heavier or lighter than printed fails
+export const MIN_EM = 9;            // pt: the smallest em the areas are measured in (small print's pixels are coarse)
+const WEIGH_MIN = 0.02;             // em²: a word with less ink is not weighed
+const PAD = 3;                      // px round a box
+const LINE_PAD = 2;                 // px: line art, grown by this, is no word's ink
+const CIRCLED = /[①-⑳]/;
+type Box = [number, number, number, number];
+
+export interface InkSides { printedText: Plane; printedLines: Plane; drawnText: Plane; drawnGraphics: Plane }
+export interface Inked { dx: number; dy: number; off: [number, number]; most: number; unexplained: Mask; printed: Mask; drawn: Mask; inkP: number; inkD: number }   // (ink: darkness, px)
+
+/** a w × h mask set in the rectangle at (x, y) */
+function rect(w: number, h: number, x: number, y: number, rw: number, rh: number): Mask {
+  const p: Plane = { w, h, data: new Uint8Array(w * h).fill(255) };
+  for (let j = Math.max(0, Math.floor(y)); j < Math.min(h, Math.ceil(y + rh)); j++) p.data.fill(0, j * w + Math.max(0, Math.floor(x)), j * w + Math.min(w, Math.ceil(x + rw)));
+  return mask(p);
+}
+
+/** how dark a plane is where the mask is set: its grey's darkness summed (a stroke's weight, wherever its edge falls
+ *  between pixels) */
+function darkness(p: Plane, where: Mask): number {
+  let n = 0;
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (at(where, x, y)) n += 255 - p.data[y * p.w + x]!;
+  return n / 255;
+}
+
+/** the drawn ink in box b (px, scaled by r to the printed size) placed on the printed in box a (px); own: a letter,
+ *  placed by the ink in its own box (an overhang and a kerned neighbour's are judged, not used to place it) */
+export function compareInk(s: InkSides, a: Box, b: Box, o: { search: readonly [number, number]; tol: number; r?: number; own?: boolean; besideA?: readonly Box[]; besideB?: readonly Box[] }): Inked {
+  const r = o.r ?? 1, pw = a[2] - a[0], ph = a[3] - a[1], dw = (b[2] - b[0]) * r, dh = (b[3] - b[1]) * r;
+  const W = Math.ceil(Math.max(pw, dw)) + 2 * PAD, H = Math.ceil(Math.max(ph, dh)) + 2 * PAD;
+  const ax = Math.floor(a[0]) - PAD, ay = Math.floor(a[1]) - PAD;
+  const bx = r === 1 ? Math.floor(b[0]) - PAD : b[0] - PAD / r, by = r === 1 ? Math.floor(b[1]) - PAD : b[1] - PAD / r;
+  const take = (p: Plane) => (r === 1 ? crop(p, [bx, by, bx + W, by + H]) : sample(p, bx, by, [1 / r, 0], [0, 1 / r], W, H));
+  const artA = dilate(mask(crop(s.printedLines, [ax, ay, ax + W, ay + H])), LINE_PAD), artB = dilate(mask(take(s.drawnGraphics)), LINE_PAD);
+  let inA = rect(W, H, a[0] - ax, a[1] - ay, pw, ph), inB0 = r === 1 ? rect(W, H, b[0] - bx, b[1] - by, dw, dh) : rect(W, H, PAD, PAD, dw, dh);
+  for (const n of o.besideA ?? []) inA = andNot(inA, rect(W, H, n[0] - ax, n[1] - ay, n[2] - n[0], n[3] - n[1]));   // (where a neighbour's box overlaps
+  for (const n of o.besideB ?? []) inB0 = andNot(inB0, r === 1 ? rect(W, H, n[0] - bx, n[1] - by, n[2] - n[0], n[3] - n[1])   //  this one's, a kerned pair: its
+    : rect(W, H, PAD + (n[0] - b[0]) * r, PAD + (n[1] - b[1]) * r, (n[2] - n[0]) * r, (n[3] - n[1]) * r));               //  ink is the neighbour's too)
+  const pa = crop(s.printedText, [ax, ay, ax + W, ay + H]), pb = take(s.drawnText);
+  const ma = andNot(mask(pa), artA), mb = andNot(mask(pb), artB);
+  const fit = o.own ? place(and(ma, dilate(inA, 1)), and(mb, dilate(inB0, 1)), { dx: o.search[0], dy: o.search[1], tol: o.tol })   // (a letter: placed by its own
+    : place(ma, mb, { dx: o.search[0], dy: o.search[1], tol: o.tol });                                                            //  ink, judged with all of it)
+  if (o.own) { fit.onlyA = andNot(ma, shift(dilate(mb, o.tol), fit.dx, fit.dy)); fit.onlyB = andNot(shift(mb, fit.dx, fit.dy), dilate(ma, o.tol)); }
+  let best = -1, ox = fit.dx, oy = fit.dy;             // (its place: the nearest offset that overlaps most, within tol of the
+  for (let dy = fit.dy - o.tol; dy <= fit.dy + o.tol; dy++) for (let dx = fit.dx - o.tol; dx <= fit.dx + o.tol; dx++) {   //  fit: the
+    const v = count(and(ma, shift(mb, dx, dy))) - 1e-3 * (Math.abs(dx - fit.dx) + Math.abs(dy - fit.dy));   //  first that explains
+    if (v > best) { best = v; ox = dx; oy = dy; }                                                             //  all may be tol off)
+  }
+  const inB = shift(inB0, fit.dx, fit.dy), keep = andNot(rect(W, H, Math.max(0, fit.dx), Math.max(0, fit.dy), W - Math.abs(fit.dx), H - Math.abs(fit.dy)), or(artA, shift(artB, fit.dx, fit.dy)));
+  const unexplained = and(or(and(fit.onlyA, inA), and(fit.onlyB, inB)), keep), drawn = shift(mb, fit.dx, fit.dy);
+  const most = Math.max(0, ...blobs(unexplained).map((x) => x.area));
+  return { dx: fit.dx, dy: fit.dy, off: [bx - ax - ox, by - ay - oy], most, unexplained, printed: ma, drawn,
+    inkP: darkness(pa, andNot(inA, artA)), inkD: darkness(pb, andNot(inB0, artB)) };   // (each side's in its own box, its edges' grey with it)
+}
+
+/** where each of sqa-font's glyphs was traced from, per style (tools/sqa_font.py): a letter printed in a face is drawn
+ *  in its own design where the glyph came from that face (Trebuchet MS's traced letters stand for Trebuchet 2010's
+ *  too, its redrawing, and the dashes made on 2010's; Symbol's signs for Symbol's) */
+export const SOURCES_FILE = path.join(ROOT, "shared", "fonts", "sqa-font-sources.json");
+const SOURCES = readJson<{ styles: Record<string, Record<string, string>> }>(SOURCES_FILE).styles;
+const OF_FACE: Record<string, readonly string[]> = { "1": ["2010", "ms", "made", "derived"], m: ["2010", "ms", "derived"], y: ["symbol"],
+  d: ["dingbats", "wingdings", "wingdings2", "mtextra", "arial"] };
+const drawnDesign = (f: string) => (f.startsWith("Code") ? "code" : f.startsWith("Serif") ? "serif" : "font");
+/** a letter printed in the face lh codes drawn in its design: Times in sqa-serif, Courier in sqa-code, the house face,
+ *  Trebuchet MS, Symbol and the dingbats in sqa-font where its glyph is traced from that face */
+export function sameDesign(code: string, c: string, f: string): boolean {
+  const d = drawnDesign(f);
+  if (code === "t") return d === "serif";
+  if (code === "c") return d === "code";
+  return d === "font" && (OF_FACE[code]?.includes(SOURCES[f]?.[c] ?? "") ?? false);
+}
+
+export interface TextInput {
+  id: string; words: Word[][];      // (the model's words, in the text's own coordinates)
+  lb: readonly number[]; lh: string; // each printed letter's box (pt) and face code
+  raised?: readonly number[];        // the letters drawn as another (a raised full stop as a middle dot): judged by their place
+  sides: InkSides; scale: number;    // px/pt
+  printedPx: (b: readonly number[]) => Box;   // a printed letter's box (lb's) in the planes' px
+  drawnPx: (b: readonly number[]) => Box;     // a box in the text's coordinates in the planes' px
+  drawnBox: (b: readonly number[]) => number[];   // a word's box as reported (the frame's pt)
+  sameFace: boolean;                 // the frame printed in the face the site draws: words in place
+  A: number; D: number;              // the face's ascent and descent (em)
+  onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;
+}
+export interface WordBad { id: string; text: string; box: number[]; area?: number; why: string }
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const where = (off: [number, number], S: number): string => {
+  const x = off[0] / S, y = off[1] / S;
+  return Math.abs(x) >= Math.abs(y) ? `${r2(Math.abs(x))} pt ${x > 0 ? "right" : "left"} of its print` : `${r2(Math.abs(y))} pt ${y > 0 ? "below" : "above"} its print`;
+};
+
+/** each word of a text: { n words checked, its failures } */
+export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
+  const S = t.scale, out: WordBad[] = [];
+  let n = 0, j = 0;
+  for (const line of t.words) for (const word of line) {
+    const js: number[] = [];
+    for (const c of word.chars) js.push(c.c.trim() ? j++ : -1);
+    const letters = js.flatMap((k, i) => (k >= 0 && k < t.lh.length ? [{ k, ch: word.chars[i]! }] : []));
+    if (!letters.length || CIRCLED.test(word.text)) continue;
+    n++;
+    const sizeOf = (k: number) => (t.lb[4 * k + 3]! - t.lb[4 * k + 1]!) / (t.A + t.D);
+    const em = Math.max(MIN_EM, ...letters.map((l) => sizeOf(l.k))) * S, box = t.drawnBox([word.x0, word.baseline - t.A * word.size, word.x1, word.baseline + t.D * word.size]);
+    const fail = (why: string, area?: number) => out.push({ id: t.id, text: word.text, box: box.map(r2), ...(area !== undefined ? { area: r2(area * 1000) / 1000 } : {}), why });
+    const house = t.sameFace && letters.every((l) => t.lh[l.k] === "1" && sameDesign("1", l.ch.c, l.ch.f) && !t.raised?.includes(l.k));
+    if (house) {
+      const pb = letters.map((l) => t.printedPx(t.lb.slice(4 * l.k, 4 * l.k + 4)));
+      const a: Box = [Math.min(...pb.map((b) => b[0])), Math.min(...pb.map((b) => b[1])), Math.max(...pb.map((b) => b[2])), Math.max(...pb.map((b) => b[3]))];
+      const ink = compareInk(t.sides, a, t.drawnPx([word.x0, word.baseline - t.A * word.size, word.x1, word.baseline + t.D * word.size]), { search: [Math.round(SHIFT[0] * S), Math.round(SHIFT[1] * S)], tol: Math.round(TOL * S) });
+      const area = ink.most / (em * em), bad = ink.most >= Math.max(1, AREA * em * em);
+      t.onWord?.({ id: t.id, text: word.text, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: bad });
+      if (bad) fail(`"${word.text}" drawn unlike its print (${ink.most} px unexplained)`, area);
+      else if (Math.abs(ink.off[0]) >= POS * S || Math.abs(ink.off[1]) >= POS * S) fail(`"${word.text}" drawn ${where(ink.off, S)}`);
+      else if (ink.inkP >= WEIGH_MIN * em * em && (ink.inkD > WEIGHT * ink.inkP || ink.inkD * WEIGHT < ink.inkP)) fail(`"${word.text}" drawn ${ink.inkD > ink.inkP ? "heavier" : "lighter"} than printed (${r2(ink.inkD / ink.inkP)}× its ink)`);
+      continue;
+    }
+    let worst = 0, worstWhy = "", inkP = 0, inkD = 0, off: [number, number] | null = null;
+    const pBox = (k: number) => t.printedPx(t.lb.slice(4 * k, 4 * k + 4));
+    const dBox = (ch: (typeof letters)[number]["ch"]) => {   // (its glyph's own advance from where it is drawn: the model gives a pair's
+      const x0 = Math.min(ch.x0, ch.x1 - textWidth(ch.c, ch.f, ch.size));   //  kerning to the second letter's advance)
+      return t.drawnPx([x0, ch.baseline - t.A * ch.size, ch.x1, ch.baseline + t.D * ch.size]);
+    };
+    for (const [i, { k, ch }] of letters.entries()) { // (letter by letter, each at its printed size)
+      const same = sameDesign(t.lh[k]!, ch.c, ch.f) && !t.raised?.includes(k), psz = sizeOf(k), lem = Math.max(MIN_EM, psz) * S;
+      const near = [letters[i - 1], letters[i + 1]].filter((l) => l !== undefined);
+      const ink = compareInk(t.sides, pBox(k), dBox(ch),
+        { search: [Math.round(LETTER_SHIFT * psz * S), Math.round(LETTER_SHIFT * psz * S)], tol: Math.round((same ? TOL : FAR * psz) * S),
+          r: !t.sameFace && Math.abs(psz / ch.size - 1) > 0.02 ? psz / ch.size : 1, own: true,   // (re-set: at the printed size; in place, as drawn)
+          besideA: near.map((l) => pBox(l.k)), besideB: near.map((l) => dBox(l.ch)) });
+      const area = ink.most / (lem * lem), limit = same ? AREA_LETTER : AREA_OTHER;
+      t.onWord?.({ id: t.id, text: ch.c, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: area >= limit });
+      if (area >= limit && area / limit > worst) { worst = area / limit; worstWhy = `"${word.text}" drawn unlike its print at "${ch.c}" (${ink.most} px unexplained${same ? "" : ", another face"})`; }
+      if (same) { inkP += ink.inkP; inkD += ink.inkD; if (t.sameFace && (Math.abs(ink.off[0]) >= POS * S || Math.abs(ink.off[1]) >= POS * S) && !off) off = ink.off; }
+    }
+    if (worst) fail(worstWhy, worst * AREA_LETTER);
+    else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);
+    else if (inkP >= WEIGH_MIN * em * em && (inkD > WEIGHT * inkP || inkD * WEIGHT < inkP)) fail(`"${word.text}" drawn ${inkD > inkP ? "heavier" : "lighter"} than printed (${r2(inkD / inkP)}× its ink)`);
+  }
+  return { n, bad: out };
+}

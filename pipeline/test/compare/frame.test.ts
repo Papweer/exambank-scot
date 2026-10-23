@@ -61,3 +61,25 @@ test("frame: a scheme's slot shows what it printed, brackets and stops aside", (
   assert.equal(run("2", "(2)"), 0);
   assert.equal(run("3", "1"), 1);
 });
+
+test("frame: a house word drawn a point off its print fails; the same in another face's re-set text does not", () => {
+  const off = checkFrame(input({ text: letters(white(), 3) })).words.bad;
+  assert.equal(off.length, 1);
+  assert.match(off[0]!.why, /right of its print/);
+  const work = (lh: string) => ({ o1: { region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2], lb: input({ text: white() }).work.o1!.lb, lh } });
+  assert.equal(checkFrame(input({ text: letters(white(), 3) }, { sameFace: false, work: work("mmm") })).words.bad.length, 0);   // (each letter on its own, re-set)
+  assert.equal(checkFrame(input({ text: letters(white(), 1) }, { work: work("mmm") })).words.bad.length, 0);   // (Trebuchet MS in place, a pixel off)
+});
+
+test("frame: a word drawn heavier than its print fails by its weight", () => {
+  const heavy = (p: Plane): Plane => {          // (each letter's block two pixels wider either side: as bold is)
+    for (const c of chars.chars) {
+      const x0 = (10 + c.x0) * S, x1 = (10 + c.x1) * S, base = (5 + chars.baseline) * S, top = c.c === "." ? base - 4 : base - 18;
+      for (let y = Math.round(top); y < Math.round(base); y++) for (let x = Math.round(x0); x < Math.round(x1); x++) p.data[y * p.w + x] = 0;
+    }
+    return p;
+  };
+  const r = checkFrame(input({ text: heavy(white()) })).words.bad;
+  assert.equal(r.length, 1);
+  assert.match(r[0]!.why, /heavier/);
+});

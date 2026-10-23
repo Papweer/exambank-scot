@@ -1,5 +1,6 @@
 // Ink primitives (stage2-output 5.4): the comparison's operations on grey planes and bit-packed ink masks.
 //   crop(plane, box, pad) -> Plane: pixels [x0, x1) × [y0, y1) grown by pad, white past the plane's edge (never wraps)
+//   sample(plane, x, y, u, v, W, H) -> Plane: W × H pixels along the axes u and v from (x, y), nearest (turned, scaled)
 //   mask(plane, ink) -> Mask: a bit per pixel darker than ink, rows of 32-bit words (bit x & 31 of word x >> 5)
 //   dilate(mask, rx, ry) -> Mask: grown rx pixels across and ry down, separably, by word shifts
 //   shift(mask, dx, dy), count(mask), or(a, b), and(a, b), andNot(a, b), at(mask, x, y)
@@ -23,6 +24,17 @@ export function crop(p: Plane, box: Box, pad = 0): Plane {
   const out = new Uint8Array(w * h).fill(255), from = Math.max(0, x0), to = Math.min(p.w, x0 + w);
   if (to > from) for (let y = Math.max(0, -y0); y < h && y0 + y < p.h; y++) out.set(p.data.subarray((y0 + y) * p.w + from, (y0 + y) * p.w + to), y * w + from - x0);
   return { w, h, data: out };
+}
+
+/** a W × H plane sampled from p along two axes: pixel (i, j) is p's nearest to (x + i·u[0] + j·v[0], y + i·u[1] +
+ *  j·v[1]), white past its edges (a turned text in its own frame, a letter at another size) */
+export function sample(p: Plane, x: number, y: number, u: readonly [number, number], v: readonly [number, number], W: number, H: number): Plane {
+  const out = new Uint8Array(W * H).fill(255);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const sx = Math.floor(x + i * u[0] + j * v[0] + 0.5), sy = Math.floor(y + i * u[1] + j * v[1] + 0.5);
+    if (sx >= 0 && sy >= 0 && sx < p.w && sy < p.h) out[j * W + i] = p.data[sy * p.w + sx]!;
+  }
+  return { w: W, h: H, data: out };
 }
 
 const empty = (w: number, h: number): Mask => { const stride = (w + 31) >>> 5; return { w, h, stride, bits: new Uint32Array(stride * h) }; };

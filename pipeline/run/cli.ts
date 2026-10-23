@@ -16,8 +16,9 @@
 //   node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--sample] [--force] [--workers N]
 //     the comparison (stage2-output 5.5): each exported question whose export or the comparison's code changed since
 //     it was compared (--force: all; --sample: every tenth) drawn by the site's core in Chromium (its captures in the
-//     course's cache), each compared with its print in the workers as soon as it is drawn; reports and review list
-//     entries into the reports database
+//     course's cache; one of the same export drawn by the same code, page, fonts and Chromium is not drawn again), each
+//     compared with its print in the workers as soon as it is drawn; reports and review list entries into the reports
+//     database
 //   node pipeline/run/cli.ts serve [--port 8770]
 //     the development server (tools/serve.ts): the review page and what it reads, verdicts into review.json
 // Exit 0 when every task succeeded, 1 when any failed, 2 for a usage error.
@@ -260,10 +261,10 @@ const COMPARE_MB = 600, PAGE_MB = 550, COMPARE_MAX = 6;   // a compare worker's 
                                     // (nine courses in one call at 1,200 MB a worker and 9 pages ran the machine out of memory)
 async function compare(values: Values, names: string[]): Promise<number> {
   const { Reports } = await import("./reports.ts");
-  const { Pieces, BROWSERS, PAGES } = await import("../compare/browser.ts");
+  const { Pieces, BROWSERS, PAGES, drawer } = await import("../compare/browser.ts");
   const { checker } = await import("../compare/report.ts");
   const { Feed } = await import("./pool.ts");
-  const pieces = await Pieces.open(), stampNow = checker(pieces.version()), dbs = new Map<string, InstanceType<typeof Reports>>();
+  const pieces = await Pieces.open(), stampNow = checker(pieces.version()), drawStamp = drawer(pieces.version()), dbs = new Map<string, InstanceType<typeof Reports>>();
   const t0 = performance.now(), todo: { c: string; course: ReturnType<typeof loadCourse>; dir: string; captures: string; ids: string[]; digests: Map<string, string | null> }[] = [];
   for (const c of courses(values)) {                  // (what is stale: each course's questions drawn and compared since)
     const course = loadCourse(c), db = new Reports(course.path.reports), dir = path.join(course.path.export, "q"), { export: digests, compared } = db.digests();
@@ -279,7 +280,12 @@ async function compare(values: Values, names: string[]): Promise<number> {
   if (!todo.length) { await pieces.close(); process.stderr.write("compare: nothing stale\n"); return 0; }
   const total = todo.reduce((n, t) => n + t.ids.length, 0), runs = new Map<string, number>(), failed: string[] = [], bad = new Map<string, number>(), tasks = new Map<string, Task>();
   for (const t of todo) runs.set(t.c, dbs.get(t.c)!.begin(process.argv.slice(2).join(" "), t.ids.length));
-  await pieces.grow(Math.min(BROWSERS, Math.ceil(total / PAGES)));   // (a few questions: no more browsers than they fill)
+  const queue: { t: (typeof todo)[number]; id: string }[] = [], again: typeof queue = [];
+  for (const t of todo) for (const id of t.ids) {      // (a capture of the same export by the same drawing: compared again, not drawn)
+    const at = path.join(t.captures, id), meta = fs.existsSync(`${at}.json`) ? JSON.parse(fs.readFileSync(`${at}.json`, "utf8")) as { drawer?: string; digest?: string | null } : null;
+    (meta?.drawer === drawStamp && meta.digest === (t.digests.get(id) ?? null) ? again : queue).push({ t, id });
+  }
+  if (queue.length) await pieces.grow(Math.min(BROWSERS, Math.ceil(queue.length / PAGES)));   // (a few questions: no more browsers than they fill)
   const free = os.freemem() / 1e6 - pieces.pages * PAGE_MB, fit = Math.max(1, Math.min(COMPARE_MAX, os.availableParallelism() - 2, Math.floor(free / COMPARE_MB)));
   const pool = new Pool({ workers: workers(values) ?? fit, perWorkerMB: COMPARE_MB }), feed = new Feed();
   let drawn = 0, tDrawn = 0;
@@ -293,16 +299,19 @@ async function compare(values: Values, names: string[]): Promise<number> {
     for (const checks of Object.values(d.report.frames)) for (const [k, v] of Object.entries(checks)) if (v.bad.length) bad.set(k, (bad.get(k) ?? 0) + v.bad.length);
   });
   try {
-    const queue = todo.flatMap((t) => t.ids.map((id) => ({ t, id })));
+    const feedOne = (t: (typeof todo)[number], id: string, at: string) => {
+      const paper = t.course.paperOf(id), task: Task = { kind: "compare", course: t.c, key: id, docs: [`${t.c}/${t.course.sourceOf(paper, "paper")}`, `${t.c}/${t.course.sourceOf(paper, "ms")}`],
+        cost: 1000, capture: at, digest: t.digests.get(id) ?? null, checker: stampNow };
+      tasks.set(`${t.c}/${id}`, task);
+      feed.push(task);
+    };
+    for (const { t, id } of again) feedOne(t, id, path.join(t.captures, id));
     await Promise.all(Array.from({ length: pieces.pages }, async () => {   // (every page drawing while there is a question)
       for (let next = queue.shift(); next; next = queue.shift()) {
         const { t, id } = next, { meta, pngs } = await pieces.draw(t.c, forDrawing(t.dir, id)), at = path.join(t.captures, id);
-        fs.writeFileSync(`${at}.json`, JSON.stringify(meta));
+        fs.writeFileSync(`${at}.json`, JSON.stringify({ ...meta, drawer: drawStamp, digest: t.digests.get(id) ?? null }));
         pngs.forEach((b, k) => fs.writeFileSync(`${at}-${k}.png`, b));
-        const paper = t.course.paperOf(id), task: Task = { kind: "compare", course: t.c, key: id, docs: [`${t.c}/${t.course.sourceOf(paper, "paper")}`, `${t.c}/${t.course.sourceOf(paper, "ms")}`],
-          cost: 1000, capture: at, digest: t.digests.get(id) ?? null, checker: stampNow };
-        tasks.set(`${t.c}/${id}`, task);
-        feed.push(task);
+        feedOne(t, id, at);
         drawn++;
       }
     }));
@@ -318,7 +327,7 @@ async function compare(values: Values, names: string[]): Promise<number> {
     await pool.close();
     for (const t of todo) { const db = dbs.get(t.c)!; db.end(runs.get(t.c)!, failed.length ? 1 : 0, t.ids.length); db.close(); }
   }
-  process.stdout.write(`compare: ${drawn} of ${total} questions drawn in ${(tDrawn / 1000).toFixed(0)} s (${pieces.pages} pages), ${total - failed.length} compared in ${((performance.now() - t0) / 1000).toFixed(0)} s (${pool.size} workers, peak ${Math.round(pool.peakWorkerMB)} MB); failures: ${[...bad].map(([k, n]) => `${k} ${n}`).join(", ") || "none"}\n`);
+  process.stdout.write(`compare: ${drawn} of ${total} questions drawn in ${(tDrawn / 1000).toFixed(0)} s (${pieces.pages} pages${again.length ? `; ${again.length} captures reused` : ""}), ${total - failed.length} compared in ${((performance.now() - t0) / 1000).toFixed(0)} s (${pool.size} workers, peak ${Math.round(pool.peakWorkerMB)} MB); failures: ${[...bad].map(([k, n]) => `${k} ${n}`).join(", ") || "none"}\n`);
   for (const f of failed.slice(0, 20)) process.stdout.write(`FAILED ${f}\n`);
   return failed.length ? 1 : 0;
 }
