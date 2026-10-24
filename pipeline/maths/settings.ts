@@ -97,11 +97,13 @@ export function pointFit(expect: readonly Expect[], t: Typeset, size: number): {
 export const KEEP = 0.03;           // em: a formula spaced this much wider or narrower about its operators keeps its own
 export const MOST = 0.6;            // em: no space is wider (a wider gap is a misread or parts set apart)
 export const RIDGE = 1.0;           // the fit's pull towards the style's spaces (as one glyph more where they are right)
+export const FULL_SHARE = 0.9;      // a part drawn at this share of the formula's size or more is spaced (not a script)
 const BINARIES = "+−×±∓÷", OPENING = "([{", CLOSING = ")]}";
 
 /** the relation and binary spaces that line its glyphs up with the printed ones: each glyph has drifted from where
  *  printed, against the first, by what MathJax sets differently before it, and each relation or binary operator on
- *  the baseline that TeX spaces moves what follows by its space either side; least squares held towards the style's */
+ *  the baseline that TeX spaces moves what follows by its space either side; least squares held towards the style's.
+ *  With none on its baseline, each full-size part's own (a display fraction's numerator and denominator) */
 export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, style: Style): { rel?: number; bin?: number } {
   const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);
   const got = byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: g.s })), size);
@@ -121,12 +123,31 @@ export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, 
     if (a !== null) spaced[kind].push(k);
     if (b !== null) spaced[kind].push(k + 1);
   });
-  const kinds = (["rel", "bin"] as const).filter((k) => spaced[k].length);
+  const runs: { seq: typeof seq; spaced: typeof spaced }[] = [{ seq, spaced }];
+  if (!spaced.rel.length && !spaced.bin.length) {    // (no operator on its baseline: each full-size part's own, a fraction's
+    runs.length = 0;                                  //  typed with word spaces round its ×, old Higher Chemistry schemes')
+    for (const [p, ws] of want) {
+      const gs = got.get(p)!;
+      if (!p || ws.some((_, k) => (gs[k]!.s ?? 1) < FULL_SHARE)) continue;
+      const own = ws.map((w, k) => ({ x0: w.x, c: w.c, place: "", x1: gs[k]!.x })), sp: typeof spaced = { rel: [], bin: [] };
+      own.forEach(({ c }, k) => {
+        const a = k ? own[k - 1]!.c : null, b = k + 1 < own.length ? own[k + 1]!.c : null;
+        const kind = RELATIONS.has(c) && a && b && !RELATIONS.has(a) && !RELATIONS.has(b) ? "rel"
+          : BINARIES.includes(c) && a && b && !RELATIONS.has(a) && !BINARIES.includes(a) && !OPENING.includes(a) && !RELATIONS.has(b) && !BINARIES.includes(b) && !CLOSING.includes(b) ? "bin" : null;
+        if (kind) sp[kind].push(k, k + 1);
+      });
+      if (sp.rel.length || sp.bin.length) runs.push({ seq: own, spaced: sp });
+    }
+  }
+  const kinds = (["rel", "bin"] as const).filter((k) => runs.some((r) => r.spaced[k].length));
   if (!kinds.length) return {};
-  const drift = seq.map((g) => ((g.x0 - seq[0]!.x0) - (g.x1 - seq[0]!.x1)) / size);
-  const count = Object.fromEntries(kinds.map((kd) => [kd, seq.map((_, k) => spaced[kd].filter((at) => at <= k).length)])) as Record<string, number[]>;
   const dot = (x: number[], y: number[]) => x.reduce((s, v, i) => s + v * y[i]!, 0);
-  const m = kinds.map((p) => kinds.map((q) => dot(count[p]!, count[q]!) + (p === q ? RIDGE : 0))), v = kinds.map((p) => dot(count[p]!, drift));
+  const m = kinds.map((p) => kinds.map((q) => (p === q ? RIDGE : 0))), v = kinds.map(() => 0);
+  for (const r of runs) {                             // (the normal equations summed over the runs)
+    const drift = r.seq.map((g) => ((g.x0 - r.seq[0]!.x0) - (g.x1 - r.seq[0]!.x1)) / size);
+    const count = Object.fromEntries(kinds.map((kd) => [kd, r.seq.map((_, k) => r.spaced[kd].filter((at) => at <= k).length)])) as Record<string, number[]>;
+    kinds.forEach((p, i) => { v[i]! += dot(count[p]!, drift); kinds.forEach((q, j) => { m[i]![j]! += dot(count[p]!, count[q]!); }); });
+  }
   let delta: number[];
   if (kinds.length === 1) delta = [v[0]! / m[0]![0]!];
   else {

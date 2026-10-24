@@ -37,6 +37,14 @@ test("the spacing fit finds a relation's wider space and leaves a formula set as
   assert.ok(fit.rel !== undefined && Math.abs(fit.rel - (STYLE.space!.thickmathspace! + 0.1)) < 0.03, JSON.stringify(fit));
 });
 
+test("the spacing fit takes a fraction's parts where its baseline has no operator", () => {
+  const tex = "\\dfrac{65\\times59}{100}", t = typeset(tex), at = t.glyphs.findIndex((g) => g.c === "×");
+  assert.deepEqual(spacingFit(expectOf(tex, 12), t, 12, STYLE), {});
+  const wider = expectOf(tex, 12, (k) => (t.glyphs[k]!.place !== "num" ? 0 : k === at ? 0.1 * 12 : k > at ? 0.2 * 12 : 0));   // (Word's spaces round ×)
+  const fit = spacingFit(wider, t, 12, STYLE);
+  assert.ok(fit.bin !== undefined && Math.abs(fit.bin - (STYLE.space!.mediummathspace! + 0.1)) < 0.03, JSON.stringify(fit));
+});
+
 test("the point fit finds the space either side of a formula's decimal points", () => {
   const tex = "v=2{\\cdot}5+0{\\cdot}75", t = typeset(tex), size = 12;
   assert.deepEqual(pointFit(expectOf(tex, size), t, size), {});
