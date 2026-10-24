@@ -13,7 +13,8 @@
 //     flagged and sizes nothing (it would set the whole group at GROUP_MIN and still not fit: N5 CS 2014 Q17's key labels)
 //   scaleText(t, style, f): its sizes times f, its line pitch kept (it stays on its printed lines)
 // A line's limit is its room's right end in the text's frame (rooms.ts); lines may run TOL past it. A text's width
-// afterwards holds its lines and never crosses its narrowest room (it is where the editor re-wraps it).
+// afterwards holds its lines and never crosses its narrowest room (it is where the editor re-wraps it; a justified
+// text's too, its lines spread to it).
 
 import { layout } from "../core/site.ts";
 import { txAtoms, txBareBreaks, txLineRanges, txRebreak, txRuns } from "../../site/js/core/rebreak.js";
@@ -115,8 +116,11 @@ export function fitScale(t: TextIR, style: Style, limits: readonly number[]): nu
 
 /** a text's width once fitted: its lines held, its narrowest room not crossed (a justified one keeps its width) */
 function settleWidth(t: TextIR, style: Style, limits: readonly number[]): void {
-  if (t.paras.some((p) => p.align)) return;
   const ends = lines(t, style).map((l) => l.x + l.w);
+  if (t.paras.some((p) => p.align)) {                 // (justified: its width kept, but never past its narrowest room: an old
+    t.w = r2(Math.max(Math.max(0, ...ends), Math.min(t.w, ...limits)));   //  paper's text moved onto the newest grid has that
+    return;                                                               //  much less, Higher 2007 Q5's 9.8 pt)
+  }
   t.w = r2(Math.max(Math.max(0, ...ends), Math.min(t.w, ...limits)));
 }
 
