@@ -136,7 +136,7 @@ export async function showGlyphs(el) {
   }
   $("g-grid").onclick = e => { const c = e.target.closest(".g-card"); if (c) select(+c.dataset.i); };
   document.addEventListener("keydown", e => {
-    if (!document.body.classList.contains("glyphs") || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!document.body.classList.contains("glyphs") || ["SELECT", "INPUT", "TEXTAREA"].includes(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "j" || e.key === "ArrowRight") { select(sel + 1); e.preventDefault(); }
     else if (e.key === "k" || e.key === "ArrowLeft") { select(sel - 1); e.preventDefault(); }
   });

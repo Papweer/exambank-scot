@@ -483,9 +483,9 @@ function setZoom(d) {
 }
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) { e.target.blur(); return; }
-  if (e.target.tagName === "INPUT" && e.target.type !== "checkbox" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey
-      || e.altKey) return;                                 // (typing in a field; the Marks box keeps the keys working)
+  const t = e.target, field = t.tagName === "INPUT" && t.type !== "checkbox" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable;
+  if (e.key === "Escape" && field) { t.blur(); return; }
+  if (field || e.ctrlKey || e.metaKey || e.altKey) return;   // (typing in a field or a box; the Marks box keeps the keys working)
   if (e.key === "g") { toTab(document.body.classList.contains("glyphs") ? "questions" : "glyphs"); return; }
   if (document.body.classList.contains("glyphs") || document.body.classList.contains("outlines")) return;   // (the Glyphs tab's keys: glyphs.js)
   if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
