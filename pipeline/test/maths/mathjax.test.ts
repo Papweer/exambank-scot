@@ -31,13 +31,14 @@ test("a radical's bar stands at MathType's floor over a short radicand, its gap 
   assert.ok(Math.abs(two("\\sqrt{x^{2}}") - two("x^{2}")) < 1e-6 && Math.abs(two("\\dfrac{1}{x^{2}}") - two("\\dfrac{x^{2}}{1}") - (typeset("\\dfrac{1}{x^{2}}").glyphs.find((g) => g.c === "𝑥")!.y - typeset("\\dfrac{x^{2}}{1}").glyphs.find((g) => g.c === "𝑥")!.y)) < 1e-6);
 });
 
-test("a function's name spaced by its document's fn before it (after an operand) and to its argument (not a bracket)", () => {
-  const at = (tex: string, c: string, st = STYLE) => typeset(tex, {}, st).glyphs.find((g) => g.c === c)!.x;
-  const fn = { ...STYLE, fn: [0.1, 0.05] as [number, number] };
-  assert.ok(Math.abs(at("2\\sin x", "s", fn) - at("2\\sin x", "s") - 0.1) < 1e-6);
-  assert.ok(Math.abs(at("2\\sin x", "𝑥", fn) - at("2\\sin x", "𝑥") - 0.15) < 1e-6);
-  assert.ok(Math.abs(at("x+\\sin x", "s", fn) - at("x+\\sin x", "s")) < 1e-6);   // (after an operator: its own spaces)
-  assert.ok(Math.abs(at("\\sin(x)", "(", fn) - at("\\sin(x)", "(")) < 1e-6);   // (a bracket by its ink)
+test("a function's name set by its ink (fn) both sides, after a script by fn[1]; before a bracket by the bracket's ink", () => {
+  const at = (tex: string, c: string, fn: number) => typeset(tex, {}, { ...STYLE, fn: [fn, fn + 0.07] }).glyphs.find((g) => g.c === c)!.x;
+  assert.ok(Math.abs(at("2\\sin x", "𝑥", 0.3) - at("2\\sin x", "𝑥", 0.2) - 0.2) < 1e-6);   // (both sides)
+  assert.ok(Math.abs(at("2\\sin x", "s", 0.3) - at("2\\sin x", "s", 0.2) - 0.1) < 1e-6);
+  assert.ok(Math.abs(at("x+\\sin x", "s", 0.3) - at("x+\\sin x", "s", 0.2)) < 1e-6);   // (after an operator: its own)
+  assert.ok(Math.abs(at("x^{2}\\sin x", "s", 0.3) - at("x^{2}\\sin x", "s", 0.2) - 0.1) < 1e-6);   // (after a script: fn[1])
+  assert.ok(Math.abs(at("\\sin(x)", "(", 0.3) - at("\\sin(x)", "(", 0.2)) < 1e-6);
+  assert.ok(Math.abs(at("\\sin 3", "3", 0.2) - at("\\sin x", "𝑥", 0.2)) > 1e-3);      // (by the argument's bearing)
 });
 
 test("a letter's advance holds no italic correction; a subscript starts at its base's advance, a superscript after its italic correction", () => {

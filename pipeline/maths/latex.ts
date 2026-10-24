@@ -49,6 +49,8 @@ export const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-
 // Roman's 0.333), with U+FE00 on its face's full stop's advance (as the text's "·︀": the old papers' raised stop)
 export const STOP = { house: 0.302, serif: 0.25, ms: 0.367 }, MIDDLE_DOT = { house: 0.367, serif: 0.333 };
 export const TIGHT = 0.08;          // em: a dash closer than this to both neighbours joins them ("s–t"): no binary spacing
+export const TYPED = 0.03;          // em: a function's name closer than this to what follows is typed text ("sinθ" in Word:
+                                    // MathType sets its argument 0.18 em from its ink, its box 0.06 em at the least)
 export const FULL_LABEL = 0.8;      // of its arrow's size: a label printed this big is set at the formula's size
 const SIGNS = "+−-±∓×÷";            // operators MathJax takes for a sign, spacing nothing, when they open a formula (a
                                     // number's "× 10⁻²⁷" after its text: Higher 2015 Q12)
@@ -95,7 +97,7 @@ const join = (path: string, place: string) => (path ? `${path}/${place}` : place
 /** an upright word's LaTeX: function names as operators (the longest first, run together as MathType sets them,
  *  "lnsin", or after one letter, "isin" in r(cos θ + i sin θ)), any other word \text{} (three letters or more, where
  *  text) or \mathrm{} ("sine": a name with letters after it is a word) */
-function upright(word: string, text = true): string {
+function upright(word: string, text = true, typed = false): string {
   const parts: string[] = [];
   for (let k = 0; k < word.length;) {
     const name = BY_LENGTH.find((n) => word.startsWith(n, k));
@@ -105,7 +107,7 @@ function upright(word: string, text = true): string {
   }
   const names = parts.map((p) => FUNCTIONS.has(p));
   if (names.some(Boolean) && names[names.length - 1] && parts.every((t, i) => names[i] || t.length === 1))
-    return parts.map((t, i) => (names[i] ? (TEX_FUNCTIONS.has(t) ? "\\" + t : `\\operatorname{${t}}`) : `\\mathrm{${t}}`)).join("");
+    return parts.map((t, i) => (names[i] && !typed ? (TEX_FUNCTIONS.has(t) ? "\\" + t : `\\operatorname{${t}}`) : `\\mathrm{${t}}`)).join("");
   return (text && word.length >= 3 ? "\\text{" : "\\mathrm{") + word + "}";
 }
 
@@ -184,12 +186,12 @@ class Printer {
    *  bases, a product's dot told from a decimal point, a dash joining two names */
   line(row: Row, at: string): string {
     const atoms = longArrows(row.atoms), out: string[] = [], run: string[] = [];
-    let prevEnd: number | null = null, prevC: string | null = null, bars = 0, runPre = "";
-    const flush = (post = "") => {                    // (an upright word, its prescripts round it: ⁴₂He)
-      if (!run.length) return;
-      const w = upright(run.join(""));
+    let prevEnd: number | null = null, prevC: string | null = null, bars = 0, runPre = "", typed = false;
+    const flush = (post = "") => {                    // (an upright word, its prescripts round it: ⁴₂He; typed text's
+      if (!run.length) return;                        //  names as words, unspaced)
+      const w = upright(run.join(""), true, typed);
       out.push((runPre ? preWrap(runPre, w) : w) + post);
-      run.length = 0; runPre = "";
+      run.length = 0; runPre = ""; typed = false;
     };
     const ends = atoms.map((a) => (a.base ? [a.base.box[0], a.base.box[2]] as const : null));
     const tight = (n: number, em: number) => n > 0 && n < atoms.length - 1 && !!ends[n - 1] && !!ends[n + 1] && !!ends[n]
@@ -203,6 +205,8 @@ class Printer {
         const em = isCon(b!) ? this.size : b!.size;   // (a construct's em the formula's)
         let gap = start - prevEnd;
         if (a.presup || a.presub) gap = Math.min(start, ...[...glyphsOf(a.presup), ...glyphsOf(a.presub)].map((g) => g.box[0])) - prevEnd;
+        const joins = !isCon(b!) && asciiAlpha(b!.c) && !italic(b!) && !b!.acc && b!.cancel === undefined && !bold(b!);
+        if (run.length && !joins && gap < TYPED * em) typed = true;   // (a word ending against what follows: typed text)
         if (gap > QUAD * em) { flush(); out.push("\\quad "); }
         else if (gap > SPACE * em && c !== null && prevC !== null && !SIGNS_SPACED.has(c) && !SIGNS_SPACED.has(prevC) && !"′″‴'".includes(c)) { flush(); out.push("\\ "); }   // (a prime
                                                       //  is its letter's: f‴'s gap over f's narrow box no space)

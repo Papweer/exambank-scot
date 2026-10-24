@@ -454,20 +454,26 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (kids.length !== all.length) row.setChildren(kids);
     }
   }
-  // a function's name as far from what stands before it and from its argument as MathType sets it (style.fn, em more
-  // than TeX's thin space: [before, after], each document's own): before it after an operand (an operator's or a
-  // relation's own spaces elsewhere), after it before an argument but a bracket (that by its ink: spaceBrackets)
+  // a function's name set by its ink, as MathType sets it (stage3-formulas 8.19): style.fn[0] em from an operand's ink
+  // before it (fn[1] from a script's, at its size) and to its argument's after it, TeX's thin space part of it; a
+  // bracket either side by its own ink (spaceBrackets), an operator's or a relation's by theirs, a name with a script
+  // of its own as TeX sets it after it
   const applied = n => coreOf(n)?.isKind("mo") && coreOf(n).getText() === "\u2061";
-  function spaceFunctions(root, factory, [before, after]) {
-    const mml = factory.mmlFactory;
+  function spaceFunctions(root, factory, [fn, fnScript]) {
+    const mml = factory.mmlFactory, thin = SPACE.thinmathspace;
     for (const row of rowsOf(root)) {
       const all = row.childNodes, kids = [];
       all.forEach((n, i) => {
         const prev = all[i - 1], cls = coreOf(prev)?.texClass;
-        if (before && applied(all[i + 1]) && prev && operand(prev) && cls !== TEXCLASS.OPEN && cls !== TEXCLASS.PUNCT) kids.push(spaceOf(mml, before));
+        if (applied(all[i + 1]) && prev && !prev.isKind("mspace") && operand(prev) && cls !== TEXCLASS.OPEN) {
+          const es = scriptEdge(prev), ep = es ?? edgeOf(prev, true), en = edgeOf(n, false);
+          if (ep && en && !OPENS.includes(ep[1])) kids.push(spaceOf(mml, (es ? fnScript - bearing(es, true) * scale1 - (font.params.scriptspace ?? 0.05) : fn - bearing(ep, true)) - thin - bearing(en, false)));
+        }
         kids.push(n);
-        const next = all[i + 1];
-        if (after && applied(n) && next && !next.isKind("mspace") && !OPENS.includes(edgeOf(next, false)?.[1] ?? "")) kids.push(spaceOf(mml, after));
+        const name = all[i - 1], next = all[i + 1];
+        if (!applied(n) || !name || !next || next.isKind("mspace")) return;
+        const ea = edgeOf(name, true), eb = edgeOf(next, false);
+        if (ea && eb && !OPENS.includes(eb[1])) kids.push(spaceOf(mml, fn - thin - bearing(ea, true) - bearing(eb, false)));
       });
       if (kids.length !== all.length) row.setChildren(kids);
     }
@@ -521,7 +527,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     if (style.bracket) spaceBrackets(data.root, data.nodeFactory, style.bracket);
     if (style.op_ink) spaceOperators(data.root, data.nodeFactory, style.op_ink);
     spaceTrailing(data.root, data.nodeFactory, style.op_ink);
-    if (style.fn?.some(v => v)) spaceFunctions(data.root, data.nodeFactory, style.fn);
+    if (style.fn) spaceFunctions(data.root, data.nodeFactory, style.fn);
     if (style.frac) spaceFractions(data.root, data.nodeFactory, style.frac);
     if (numbers) data.root.walkTree(n => { if (sizeOf(n) !== 1) n.attributes.set("mathsize", numbers); });   // (a text point with its digits)
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });

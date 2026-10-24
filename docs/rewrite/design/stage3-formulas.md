@@ -888,11 +888,16 @@ denominators); the shared style's sup3 is sup2's, each document's measured again
 cramps). Flagged formulas: AH Mathematics 1,416 → 1,320, AH Physics 596 → 567, Higher Physics 359 → 338; the
 comparison's formulas 1,513 → 1,426, 562 → 537, 331 → 314.
 
-**8.19, function names' spaces** (2026-10-24). Out of a function's name to its argument MathType sets 0.037 em more
-than TeX's thin space at the median of 875 (AH Mathematics, AH and Higher Physics), into it from a digit 0.03 and a
-letter 0.012 more; by the document from -0.08 to 0.2 (Higher Physics' 2015 paper: "mg sin θ" 0.2 wider before, 0.08
-narrower after). mjtune's `spaceFunctions` sets each document's own (`style.fn`, before and after, measured over
-MathJax's function application; before it only after an operand, after it only before an argument but a bracket, that
-by its ink); the shared style's is TeX's (a one-sided shared 0.035 left Higher Physics' documents with too few names to
-measure 12 formulas worse). Flagged formulas: AH Mathematics 1,320 → 1,290, AH Physics 567 → 566, Higher Physics 338 →
-337.
+**8.19, function names' spaces** (2026-10-24). Measured step by step, the space after a function's name looked like
+each document's own (-0.08 to +0.2 em from TeX's); a per-document value (commit c84686329) cut AH Mathematics' flags
+by 30 but explained nothing. Raw from the pages there are two causes. MathType sets a name by its ink: 0.183 em from
+it to its argument's ink at the median of 532 (a digit's or a letter's, old and modern schemes alike, where their
+boxes stand 0.118 and 0.163 apart), 0.174-0.196 from a letter's, a digit's or a bracket's before it, 0.258 from a
+script's (as a bracket after one, 0.256). And some formulas are typed text (Word's "mg sin θ" in Higher Physics' 2015
+paper: a Trebuchet MS space before the name, none after it): its name set against what follows (closer than TYPED,
+0.03 em; MathType's least 0.06) is a word, `\mathrm{sin}`, unspaced, and a typed space beside it is kept (the printer
+dropped any space beside a name: MathJax spaces one). mjtune's `spaceFunctions` sets the name by its ink both sides
+(`style.fn`: [0.183, 0.258], shared), a bracket beside it by its own ink, an operator's or a relation's by theirs.
+Flagged formulas: AH Mathematics 1,290 → 1,293, AH Physics 566 → 565, Higher Physics 337 → 337 against the
+per-document values; the comparison's words in AH Mathematics 1,811 → 1,841 (lines after formulas still narrow: an
+integral's gap to its integrand, the space before dx, which the per-document value had padded).
