@@ -3,8 +3,8 @@
 // MathJax draws it; site/js/core/mjtune.js applies them). Pairs are two neighbours in one place of a formula read and
 // typeset alike, nothing drawn between them, neither a spaced operator nor a relation, the first no character drawn as
 // a shape (a stroke has no advance); a difference over half an em is a typed space, not an advance. A character is
-// corrected where it has MIN_PAIRS pairs from MIN_DOCS documents and its median and both quartiles lie KEEP em or
-// more on one side of zero (a difference the papers share wherever it stands, not one document's nor a context's: a
+// corrected where it has MIN_PAIRS pairs from MIN_DOCS documents (or FEW_PAIRS from MANY_DOCS: a Greek letter's 19
+// pairs from 13 documents) and its median and both quartiles lie KEEP em or more on one side of zero (a difference the papers share wherever it stands, not one document's nor a context's: a
 // function name's last letter carries the space after it, an italic letter MathType's correction before a bracket);
 // the measured median is added to what the table holds, so a run after a change measures what is left. A tall
 // bracket built of pieces takes its correction as the space after it (fence: narrowed, MathJax would set its pieces out
@@ -27,7 +27,7 @@ import { QuestionContext, workerEnv } from "../pipeline/run/context.ts";
 import { claimSide } from "../pipeline/structure/region.ts";
 
 const COURSES = ["n5-physics", "higher-physics", "ah-physics", "n5-chemistry", "higher-chemistry", "ah-chemistry", "ah-mathematics"];
-const MIN_PAIRS = 20, MIN_DOCS = 3, KEEP = 0.01, TYPED = 0.5;
+const MIN_PAIRS = 20, MIN_DOCS = 3, FEW_PAIRS = 10, MANY_DOCS = 5, KEEP = 0.01, TYPED = 0.5;
 const SPACED = "+−×±∓÷";
 const PIECES: Readonly<Record<string, string>> = { "⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[",
   "⎤": "]", "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{" };
@@ -83,7 +83,7 @@ const table: Record<string, number> = { ...(old.advances ?? {}) }, scripts = { s
 const fence: Record<string, number> = { ...((old as { fence?: Record<string, number> }).fence ?? {}) };
 for (const [key, { d, docs }] of [...found].sort((a, b) => Math.abs(median(b[1].d)) - Math.abs(median(a[1].d)))) {
   const m = median(d), side = (v: number) => Math.sign(v) === Math.sign(m) && Math.abs(v) >= KEEP;
-  const ok = d.length >= MIN_PAIRS && docs.size >= MIN_DOCS && side(m) && side(q(d, 0.25)) && side(q(d, 0.75));
+  const ok = ((d.length >= MIN_PAIRS && docs.size >= MIN_DOCS) || (d.length >= FEW_PAIRS && docs.size >= MANY_DOCS)) && side(m) && side(q(d, 0.25)) && side(q(d, 0.75));
   if (Math.abs(m) >= KEEP && d.length >= 10) console.log(`${ok ? "fit " : "    "} ${JSON.stringify(key).padEnd(12)} median ${m.toFixed(3)} p25 ${q(d, 0.25).toFixed(3)} p75 ${q(d, 0.75).toFixed(3)} pairs ${d.length} docs ${docs.size}`);
   if (!ok || /^\d\//.test(key)) continue;           // (digits: their faces are the house font's and Termes's own)
   const script = /^(sub|sup):(.+)$/.exec(key);
