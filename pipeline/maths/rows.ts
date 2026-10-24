@@ -107,6 +107,8 @@ function levels(glyphs: readonly MG[], cons: readonly Con[] = []): Map<MG, numbe
  *  sit where MathType scales them) */
 const LINE_CONS = ["frac", "sqrt", "over", "fence", "matrix", "vec"];
 
+const UNSCRIPTED = "/,;:";
+
 /** an item a subscript can follow: a closing bracket, a letter or digit, a construct */
 const closes = (t: Item | undefined) => !!t && (isCon(t) ? true : ")]}".includes(t.c) || isAlnum(t.c));
 
@@ -138,7 +140,8 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
     const run = prev?.pre[at], last = run?.[run.length - 1];   // (a prescript running on under its base: ⁰₋₁e's "−1", its 1
     if (prev?.base && last && t.box[0] - last.box[2] <= RUNS_ON * t.size && t.box[0] < prev.base.box[2]) { run!.push(t); continue; }   //  under the e)
     const pc = prev?.base ? (isCon(prev.base) ? (prev.base.node.k === "arrow" ? prev.base.node.head.c : "") : prev.base.c) : "";
-    if (prev?.base && !SIGNS_SPACED.has(pc)) {              // (an operator, an arrow, takes no scripts here)
+    if (prev?.base && !SIGNS_SPACED.has(pc) && !UNSCRIPTED.includes(pc)) {   // (an operator, an arrow, a slash or a comma takes
+                                                    //  no scripts here: N5 Chemistry 2020's "¹₁p / ¹₁H", the next base's)
       if (t.box[0] - prev.base.box[2] <= NEAR_BASE * t.size || prev.post[0].length || prev.post[1].length) { prev.post[at].push(t); continue; }
     }
     pending[at].push(t);

@@ -181,6 +181,12 @@ test("a Greek capital that looks Latin, set against a Latin letter, is the Latin
   assert.deepEqual(texs(np("Ν").filter((g) => g.c !== "p")), ["\\prescript{237}{93}{Ν}"]);   // (alone: Greek as printed)
 });
 
+test("scripts after a slash are the next letter's prescripts, never the slash's (N5 Chemistry 2020's \"¹₁p / ¹₁H\")", () => {
+  const gs = [{ c: "/", x: 100, y: 120, sz: 11, f: UP, w: 3 }, { c: "1", x: 103.2, y: 116, sz: 8, f: UP, w: 4 }, { c: "1", x: 103.2, y: 124, sz: 8, f: UP, w: 4 },
+    { c: "p", x: 107.4, y: 120, sz: 11, f: UP, w: 5.5 }];
+  assert.deepEqual(texs(gs), ["/\\prescript{1}{1}{\\mathrm{p}}"]);
+});
+
 test("brackets stretched upright round a line are tall brackets, unless the line is printed so as a whole", () => {
   const formula = (sy: number, all = 1) => [{ c: "(", x: 134.4, y: 421, sz: 11.5, sy, f: SYM, w: 3.8 }, { c: "F", x: 139.6, y: 420.2, sz: 11.65, f: IT, w: 7.1, sy: all },
     { c: "=", x: 150.5, y: 420.2, sz: 11.65, f: SYM, w: 6.4, sy: all }, { c: ")", x: 157.7, y: 421, sz: 11.5, sy, f: SYM, w: 3.8 },
