@@ -36,7 +36,8 @@ export interface Grid {
   cells: Cell[];
   rules: { h: [number, number, number][]; v: [number, number, number][] };   // [edge, from, to]: the segments drawn
   stroke: number;
-  drawings: number[];               // its rules on its edges (a line crossing one, a scheme's leader, is a figure's)
+  drawings: number[];               // its rules on its edges, within its extent (a line crossing one, a scheme's leader, is a
+                                    // figure's; an upright's piece past its last row, the scheme frame's)
   frame: boolean;                   // a scheme's own frame
 }
 
@@ -257,9 +258,10 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   };
   ys.forEach((y, e) => drawnRuns(nc, (c) => covered(H, y, xs[c]!, xs[c + 1]!) >= DIVIDES, (a, b) => rules.h.push([e, a, b])));
   xs.forEach((x, e) => drawnRuns(nr, (r) => covered(V, x, ys[r]!, ys[r + 1]!) >= DIVIDES, (a, b) => rules.v.push([e, a, b])));
-  const all = [...H0, ...V0], own = new Set<number>();
-  for (const s of H0) if (ys.some((e) => Math.abs(s.at - e) <= TOUCH)) own.add(drawing(s.piece));
-  for (const s of V0) if (xs.some((e) => Math.abs(s.at - e) <= TOUCH)) own.add(drawing(s.piece));
+  const all = [...H0, ...V0], own = new Set<number>();   // (its rules: on its edges and within its extent; an upright's piece below
+  const within = (s: Seg, lo: number, hi: number) => Math.min(s.to, hi) > Math.max(s.from, lo);   //  its last row is the scheme frame's)
+  for (const s of H0) if (ys.some((e) => Math.abs(s.at - e) <= TOUCH) && within(s, xs[0]!, xs[nc]!)) own.add(drawing(s.piece));
+  for (const s of V0) if (xs.some((e) => Math.abs(s.at - e) <= TOUCH) && within(s, ys[0]!, ys[nr]!)) own.add(drawing(s.piece));
   return { xs: xs.map(r2), ys: ys.map(r2), cells, rules, stroke: r2(median(all.map((s) => width(s.piece)))), drawings: [...own].sort((a, b) => a - b) };
 }
 

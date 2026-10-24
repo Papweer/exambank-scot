@@ -242,6 +242,9 @@ the end rule Python's tables used.
    - It is one definition, shared with the scheme grid of `stage2-assembly.md` 5.2, which takes the frame's rules from
      here.
    - `assemble._table_rules`' second definition (0.6 of the page, three uprights over 40%) goes.
+   - A grid owns the rule pieces on its edges only where they reach into its extent (2026-10-24): an upright's piece
+     below its last row (an old scheme's ruled band under a row's table, a mark "…" in it) had been the grid's, which
+     draws only its rows, so no one drew it (AH Chemistry: line failures 344 → 133); now it is the scheme frame's.
 8. **Cells.** Cell objects are created now; their `children` are filled at step 10 (5.10), after figures. Cell lookup
    is a binary search on `xs`/`ys`.
 
