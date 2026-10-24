@@ -9,7 +9,8 @@
 // rules pass through every row, but their centre is in one), and the furniture's pieces of a rule a region's rule runs
 // on into (a scheme's column rules under its header, repeated page after page), cut to its band as everything is.
 // Furniture, working notes, answer space (the page draws it with the part's space) and what lies outside the question
-// are left out, but in the scheme's header band, whose titles are what it shows.
+// are left out, but in the scheme's header band, whose titles are what it shows; so are formulas (their glyphs and
+// drawings: the frame's formula check replays each itself; in the lines plane they were "printed, not drawn").
 
 import type { Box } from "../core/geom.ts";
 import type { FrameIR, Printed, RegionIR } from "../assemble/ir.ts";
@@ -52,12 +53,14 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
       if (drawn.has(k) && inside(pg.glyphs.box, k)) { out.drawnGlyphs.push(k); continue; }
       if (!ours(m.glyph[k]!) || !inside(pg.glyphs.box, k)) continue;
       const why = c.why(ItemKind.GLYPH, reg.page, k);
+      if (why === Why.FORMULA) continue;              // (a formula's: the formula check's, by its own replay)
       if (head || TEXT.has(why)) out.glyphs.push(k);
       else if (!NOT.has(why)) out.drawnGlyphs.push(k);   // (a figure's drawn text: in its file)
     }
     const db = pg.drawings.box, through = (d: number) => db[4 * d]! < rect[2] && db[4 * d + 2]! > rect[0] && Math.min(db[4 * d + 3]!, rect[3]) - Math.max(db[4 * d + 1]!, rect[1]) >= RUN;
     for (let d = 0; d < pg.drawings.n; d++) {
       const why = c.why(ItemKind.DRAWING, reg.page, d);
+      if (why === Why.FORMULA) continue;              // (a fraction's bar, a root's sign, a character drawn as a shape: the formula's)
       const shape = () => drawnAs.has(`${reg.page}:${Array.from(db.subarray(4 * d, 4 * d + 4), (v) => Math.round(v * 100)).join(",")}`);
       if (ours(m.drawing[d]!) && inside(db, d)) { if (head || !NOT_DRAWN.has(why) || (why === Why.ANSWER && shape())) out.drawings.push(d); }   // (underlines
                                     // too: the page draws them as graphics)

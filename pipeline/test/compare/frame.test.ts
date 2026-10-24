@@ -83,3 +83,16 @@ test("frame: a word drawn heavier than its print fails by its weight", () => {
   assert.equal(r.length, 1);
   assert.match(r[0]!.why, /heavier/);
 });
+
+test("frame: on a re-set frame a rule the export moved with the text re-set above it is compared where it stands", () => {
+  const rule = (y: number): Plane => { const p = white(); for (let x = 20 * S; x < 80 * S; x++) for (let k = 0; k < 2; k++) p.data[(y * S + k) * p.w + x] = 0; return p; };
+  const shape = { id: "o2", t: "shape", k: "line", x: 20, y: 22, w: 60, h: 0, stroke: 0.6 };   // (printed at 25, placed 3 pt higher)
+  const base = input({ text: letters(white()) });
+  const run = (sameFace: boolean) => checkFrame(input({ text: letters(white()), graphics: rule(22) }, {
+    frame: { w: 100, h: 30, source: [{ doc: "x_2020_paper", page: 0, rect: [0, 0, 100, 30], at: [0, 0], dy: 0 }], objects: [text, shape] } as never,
+    sameFace, printed: () => ({ text: letters(white()), lines: rule(25) }),
+    work: { ...base.work, o2: { region: 0, page: 0, box: [20, 25, 80, 25.6] } },
+  })).lines.bad.length;
+  assert.equal(run(false), 0);
+  assert.ok(run(true) > 0);                           // (in the site's face nothing is re-set: a rule off its print)
+});

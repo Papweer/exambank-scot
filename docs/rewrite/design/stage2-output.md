@@ -408,7 +408,13 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
   meta giving each text's formula boxes in order and their heights over the baseline; a re-set frame's sampled at its
   printed size) against its printed ink (the work file's `formulas` per text: page, box, baseline, size, glyphs,
   drawings, replayed) by the formula look, so the browser's drawing and its look against the print are judged
-  together; and on a frame not re-set its place: its start and baseline 1 pt from where printed at most.
+  together; and on a frame not re-set its place: its start and baseline 1 pt from where printed at most; on a frame
+  printed in another face than the site draws (a Word scheme's Trebuchet MS or Times, drawn at the site's widths: a
+  line of it drifts as its words do) its baseline so, and along its line its gap from the text before it, within the
+  words' `POS_MS` (Higher Physics: 821 → 401 failures, most of them schemes' formulas a line's drift along).
+  A formula's own glyphs and drawings are in neither printed plane (they had been the lines plane's "a line printed
+  here is not drawn", 3,767 in Higher Physics); on a re-set frame a table or shape the export placed `MOVED` (1 pt)
+  or more from its print, moved with the text re-set above it, has its printed lines compared where it stands.
 
 **Reports keep failures only:**
 

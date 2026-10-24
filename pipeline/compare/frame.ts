@@ -10,7 +10,8 @@
 //   resampled picture's soft edges cross the threshold a pixel or two apart).
 // - lines: the frame's rules, shapes and underlines (the graphics plane but pictures and answer space, which the site
 //   rules its own way, and on a re-set frame its texts, whose underlines go where they are re-set) against the
-//   print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE pt² or more.
+//   print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE pt² or more. On a
+//   re-set frame a table's or shape's printed lines are taken where it stands (moved with the text re-set above it).
 // - collisions: a text or slot drawn over a line or drawing (drawn lines grown by a pixel, below LINE_INK, as
 //   connected pieces) that its print does not touch: CROSS em² of its ink over one piece fails unless the print's
 //   text is over the same piece within an em (TOL). A text set on a shape's fill as printed passes wherever in the
@@ -20,7 +21,9 @@
 // - overrun: a line drawn past its text's width by DRIFT that meets another object or printed ink.
 // - formulas: each formula as the page drew it (the blue plane) against its printed ink by the formula look (its
 //   drawing in the browser and its look against the print), and in a frame not re-set its place: its start and
-//   baseline FORMULA_POS pt from where printed at most.
+//   baseline FORMULA_POS pt from where printed at most; in a frame printed in another face (a Word scheme's Trebuchet
+//   MS or Times, drawn at the site's widths) its start by its gap from the text before it on its line, as printed,
+//   within the words' POS_MS (that text's last letter is another face's).
 // Text drawn over text is not a check of its own: in place (a house frame) a word off its print fails, and re-set
 // text's overlaps are the re-set check's (reset/overlaps.ts).
 
@@ -28,7 +31,7 @@ import { layout, metrics } from "../core/site.ts";
 import { walk } from "../../site/js/core/frame.js";
 import { filled } from "../../site/js/core/scheme.js";
 import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, sample, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
-import { checkText, TOL, type TextInput } from "./words.ts";
+import { checkText, POS_MS, TOL, type TextInput } from "./words.ts";
 import { lookAt, type Ink } from "../look/formula.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
@@ -48,6 +51,15 @@ const TONE = 40;                    // grey levels: a raster picture's pixel thi
 const FORMULA_PAD = 0.3;            // em round a drawn formula's box (its glyphs reach past MathJax's box)
 const FORMULA_INK = 170;            // the formula look's ink (look/formula.ts)
 const FORMULA_POS = 1.0;            // pt: a formula drawn this far from where printed is off its place
+const MOVED = 1.0;                  // pt: a re-set frame's table or shape placed this far from its print moved with the re-set
+const FORMULA_BACK = 1.5;           // em: in a frame printed in another face, the text this near before a formula places it along
+
+/** the distance (px) back from x to a plane's nearest ink in rows y0..y1, up to `back`; null where there is none */
+function inkBefore(p: Plane, x: number, y0: number, y1: number, back: number): number | null {
+  const r0 = Math.max(0, Math.round(y0)), r1 = Math.min(p.h, Math.round(y1)), x1 = Math.round(x);
+  for (let d = 1; d <= back && x1 - d >= 0; d++) for (let y = r0; y < r1; y++) if (p.data[y * p.w + x1 - d]! < LIGHT_INK) return d;
+  return null;
+}
 
 type Box = [number, number, number, number];
 type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; rot?: number; paras?: { runs: { s?: string }[]; align?: string }[];
@@ -170,8 +182,16 @@ export function checkFrame(f: FrameInput): FrameReport {
       const look = lookAt(f.formulaInk!(pf), ink, pf.size, S);
       if (!look.ok) rep.formulas.bad.push({ id: o.id!, why: `formula drawn unlike its print: ${look.why}`, box: box2(b.slice(0, 4)) });
       if (Math.abs(f.scale - 1) <= 0.005) {            // (in place: where drawn in the frame, against where printed)
-        const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), dx = b[0]! - at[0], dy = base - at[1];
-        if (Math.hypot(dx, dy) > FORMULA_POS) rep.formulas.bad.push({ id: o.id!, why: `formula drawn ${r2(dx)} pt along and ${r2(dy)} pt down from its printed place`, box: box2(b.slice(0, 4)) });
+        const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), dy = base - at[1];
+        let dx = b[0]! - at[0];
+        if (!f.sameFace) {                            // (its text drawn in another face, at the site's widths: along its line,
+          const back = Math.round(FORMULA_BACK * size * S);   //  its gap from the text before it)
+          const band = (y: number) => [(y - 0.6 * size) * S, y * S] as const;
+          const drawnGap = inkBefore(f.drawn.text, (b[0]! - x0) * S, ...band(base), back), printedGap = inkBefore(P().text, (at[0] - x0) * S, ...band(at[1]), back);
+          if (drawnGap !== null && printedGap !== null) dx = (drawnGap - printedGap) / S;
+        }
+        if (f.sameFace ? Math.hypot(dx, dy) > FORMULA_POS : Math.abs(dx) > POS_MS || Math.abs(dy) > FORMULA_POS)   // (a letter's ink
+          rep.formulas.bad.push({ id: o.id!, why: `formula drawn ${r2(dx)} pt along and ${r2(dy)} pt down from its printed place${f.sameFace ? "" : " (along: from the text before it)"}`, box: box2(b.slice(0, 4)) });   //  in another face: the words' POS_MS)
       }
     });
   }
@@ -208,7 +228,16 @@ export function checkFrame(f: FrameInput): FrameReport {
       if (f.work[o.id]) blank(px(toFrame(f.work[o.id]!, f.work[o.id]!.box)));
     }
     for (const sp of f.frame.spaces ?? []) blank(px([sp.x0, sp.y, sp.x1, sp.y + sp.h]));
-    const inside = mask(keep), mp = and(mask(crop(pl, [0, 0, W, H]), LINES_INK), inside), md = and(mask(crop(dg, [0, 0, W, H]), LINES_INK), inside);
+    const inside = mask(keep), md = and(mask(crop(dg, [0, 0, W, H]), LINES_INK), inside);
+    let mp = and(mask(crop(pl, [0, 0, W, H]), LINES_INK), inside);
+    if (!f.sameFace && f.key !== "ms/head") for (const [o, ox, oy] of all) {   // (re-set: a table or a shape moved with what was
+      if ((o.t !== "table" && o.t !== "shape") || !o.id || !f.work[o.id]) continue;   //  re-set above it, MOVED pt or more: its
+      const at = toFrame(f.work[o.id]!, f.work[o.id]!.box), pb = px(at);               //  printed lines where the export places it)
+      if (Math.abs(ox - at[0]) < MOVED && Math.abs(oy - at[1]) < MOVED) continue;
+      const dx = Math.round((ox - at[0]) * S), dy = Math.round((oy - at[1]) * S);
+      const r = rectMask(W, H, pb[0] - tol, pb[1] - tol, pb[2] - pb[0] + 2 * tol, pb[3] - pb[1] + 2 * tol);
+      mp = or(andNot(mp, r), shiftMask(and(mp, r), dx, dy));
+    }
     if (count(mp) || count(md)) {
       rep.lines.n++;
       const missing = andNot(mp, dilate(md, tol)), extra = andNot(md, dilate(mp, tol)), was = rep.lines.bad.length;
