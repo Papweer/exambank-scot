@@ -48,7 +48,10 @@ export function startMathJax(): Promise<void> {
     const MathJax = ((await import(spec)) as { default: Record<string, any> }).default;
     await MathJax.init(mathjaxConfig({ "mathjax-termes": path.join(ROOT, "node_modules", "@mathjax", "mathjax-termes-font") }));
     await MathJax.startup.output.font.loadDynamicFiles();   // (a synchronous typeset never waits for a range)
-    tuned = install(MathJax, JSON.parse(fs.readFileSync(path.join(SHARED, "glyphs.json"), "utf8")));
+    const advances = path.join(SHARED, "advances.json");   // (tools/fit-mathjax.ts: each character's printed advance and
+                                                           //  the scripts' shifts on it)
+    tuned = install(MathJax, JSON.parse(fs.readFileSync(path.join(SHARED, "glyphs.json"), "utf8")),
+      fs.existsSync(advances) ? JSON.parse(fs.readFileSync(advances, "utf8")) : {});
     A = MathJax.startup.adaptor as Adaptor;
   })());
 }

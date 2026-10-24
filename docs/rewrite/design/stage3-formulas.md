@@ -707,3 +707,30 @@ printed 0.1 em further from the digit before them; MathType's numbers set 0.45 e
 and fine shapes (a radical's sign, scripts a pixel or two off), now `maths-fine` apart from `maths-look`. A formula's
 limits and a root's index no longer count in its number and script shares (an integral's limits had made a run
 `ss` 1, `num` 0.578).
+
+**8.10, the advance fit and MathType's script rules** (2026-10-24). `tools/fit-mathjax.ts` pairs every glyph of the
+seven courses' formulas with MathJax's and writes `shared/mathjax/advances.json`, which `mjtune.js` applies (the
+converter, the site's editor and its build read it):
+- **Advances** (neighbours in one place, nothing between, no spaced operator; drawn strokes left out, a typed space
+  over half an em left out): kept where 20 pairs or more from 3 documents or more have median and both quartiles 0.01
+  em or more on one side (a function name's last letter carries the space after it; italic letters MathType corrects
+  before a bracket: neither is the glyph's width). Nine characters: "/" −0.18, Δ −0.15, π −0.15 and italic π −0.25, Ω
+  −0.10, ∈ −0.07, θ +0.08, ∫ +0.05, "(" +0.03. The house digits and Termes's Latin letters match the print within
+  0.01 em.
+- **Scripts on a character:** MathType sets a subscript right at its base's advance (MathJax's 0.033 em `extra_ic` gap
+  only before a superscript) and a superscript after the base's italic correction, which the letters' advances no
+  longer hold (`uncorrected` keeps it aside for this). What is left per base character is fitted too (`sub`, `sup`:
+  Greek bases and A, Q, R pull their subscripts in, d, T, y, r push their superscripts out).
+- **A tall bracket built of pieces** takes its correction as the space after it (`fence`: content 0.12 em nearer an
+  opening one, what follows 0.21 em nearer a closing one), on MathJax's stretched delimiter alone; narrowing its
+  pieces instead sets them out of line with its extender, and narrowing its width re-centres the curved pieces only.
+- **Found on the way:** MathJax's variants inherit their glyphs from the normal one, so a correction is made on a
+  variant's own glyphs only (else twice over); `settings()` swaps the upright letters' tables on each typeset, so the
+  corrections go into the swapped tables too; and the glyph table's own overrides (the papers' brackets and pieces)
+  come before the corrections, not after. A fit round after each change measures what is left; two rounds settle it.
+- **Piles** are printed with their rows as far apart as printed (`\\[x em]` past MathJax's 1.3 em pitch, or the
+  rows' ink with 0.3 em between): a choice of words in tall brackets is set 2.4 em apart.
+- **Measured** (the maths check's limits over N5, Higher and AH Physics): formulas flagged 124 → 114, 501 → 443,
+  812 → 735; formulas over 2 em within 5% of their printed width p95 1.022-1.024, p99 1.041-1.060; drift along the
+  line ("along") 46 → 35, 264 → 223, 436 → 346. Of the look's failures, most are now the tight marks alone
+  (`maths-fine`: 42, 140, 277 against 10, 75, 207 gross).

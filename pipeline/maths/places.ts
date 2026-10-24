@@ -22,7 +22,8 @@ const PIECE: Readonly<Record<string, string>> = { "⎛": "(", "⎜": "(", "⎝":
 const TALL = "()[]{}√|";
 
 export interface G { c: string; x: number; y: number | null; s: number | null }   // x, y in pt (y down from the baseline), s share
-export interface Pair { c: string; place: string; dx: number; dy: number | null; size: number | null }   // pt; printed over drawn
+export interface Pair { c: string; place: string; px: number; dx: number; dy: number | null; size: number | null }   // pt (px: its printed x
+                                    // from the formula's first glyph); printed over drawn
 export interface Places { same: boolean; differs: { place: string; printed: string; drawn: string }[]; pairs: Pair[]; width: [number, number];
   shifts: { place: string; dy: number }[] }   // each place's own shift, pt (printed over drawn, its median: what the vertical style misses)
 
@@ -71,7 +72,7 @@ export function places(expect: readonly Expect[], t: Typeset, size: number, num:
     if (ys.length) shifts.push({ place: p, dy: shift });
     ws.forEach((w, k) => {
       const g = gs[k]!;
-      pairs.push({ c: w.c, place: p, dx: (w.x - x0w) - (g.x - x0g), dy: w.y !== null && g.y !== null ? w.y - g.y - shift : null,
+      pairs.push({ c: w.c, place: p, px: w.x - x0w, dx: (w.x - x0w) - (g.x - x0g), dy: w.y !== null && g.y !== null ? w.y - g.y - shift : null,
         size: w.s && g.s ? w.s / g.s : null });
     });
   }

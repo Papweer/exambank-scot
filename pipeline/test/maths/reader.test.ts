@@ -183,10 +183,10 @@ test("tall brackets built of pieces each sit on the formula's baseline", () => {
   assert.deepEqual(texs(gs, [], 9.75), ["E=\\left(0.18\\right)+\\left(0.24\\right)"]);
 });
 
-test("a choice of words in tall brackets keeps its centring, lines of working their left edge", () => {
+test("a choice of words in tall brackets keeps its centring and its rows' distance, lines of working their left edge", () => {
   const tall = (c: string, x: number): G => ({ c, x, y: 520, sz: 11, sy: 4, f: SYM, w: 4, box: [x, 490, x + 4, 535] });
   const centred = [tall("(", 230), ...word("hydrogen", 239.2, { y: 503.3 }), ...word("hydroxide", 237.6, { y: 529.7 }), tall(")", 288)];
-  assert.deepEqual(texs(centred), ["\\left(\\begin{gathered}\\text{hydrogen}\\\\\\text{hydroxide}\\end{gathered}\\right)"]);
+  assert.deepEqual(texs(centred), ["\\left(\\begin{gathered}\\text{hydrogen}\\\\[1.10em]\\text{hydroxide}\\end{gathered}\\right)"]);   // (2.4 em apart)
   const left = [tall("(", 230), ...word("hydrogen", 237.6, { y: 503.3 }), ...word("hydroxide", 237.6, { y: 529.7 }), tall(")", 288)];
   assert.ok(texs(left)[0]!.includes("\\begin{aligned}&"), String(texs(left)[0]));
 });

@@ -13,6 +13,6 @@ export interface Tuned {
   typesetAsync(tex: string, own?: Own): Promise<Typeset>;
 }
 export function mathjaxConfig(paths: Record<string, string>): Record<string, unknown>;
-export function install(MathJax: unknown, glyphs: Glyphs): Tuned;
+export function install(MathJax: unknown, glyphs: Glyphs, tuning?: { advances?: Record<string, number>; sub?: Record<string, number>; sup?: Record<string, number>; fence?: Record<string, number> }): Tuned;
 export function sized(t: { svg: string; w: number; h: number; d: number }, size: number, sy?: number): { svg: string; w: number; h: number; d: number };
 export function strokedRules(svg: string, MathJax: unknown): string;

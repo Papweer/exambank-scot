@@ -87,16 +87,19 @@ function surdSizes(font) {
 
 // no italic correction on any letter (the variants share Termes's entries: each changed once)
 function uncorrected(font) {
-  for (const v of Object.values(font.variant))
+  const ics = new Map();                                // (what it takes off, by variant and code: a superscript's)
+  for (const [name, v] of Object.entries(font.variant))
     for (const [lo, hi] of LETTERS)
       for (let c = lo; c <= hi; c++) {
         const opts = v.chars[c]?.[3];
-        if (opts && (opts.ic || opts.oc)) { delete opts.ic; delete opts.oc; }
+        if (opts && (opts.ic || opts.oc)) { if (opts.ic) ics.set(`${name}:${c}`, opts.ic); delete opts.ic; delete opts.oc; }
       }
+  return ics;
 }
 
-export function install(MathJax, glyphs) {
+export function install(MathJax, glyphs, tuning = {}) {
   const out = MathJax.startup.output, font = out.font, chars = font.variant.normal.chars, A = MathJax.startup.adaptor;
+  const { advances = {}, sub: subShift = {}, sup: supShift = {}, fence = {} } = tuning;
   const number = glyphs.number || 11 / 12;                 // (the house digits' share of the size, as drawn)
   const digits = [..."0123456789"].map(c => c.codePointAt(0));
   // the digits' two faces at `number`: Termes's own scaled to it, the house font's (glyphs.json's, drawn at it); the
@@ -113,14 +116,55 @@ export function install(MathJax, glyphs) {
     chars[+code] = data;                                              //  is stretched from Termes's own pieces)
   for (const [code, data] of Object.entries(glyphs.largeop || {}))    // MathType's large ∫ ∑ ∏ (display style's)
     font.variant["-largeop"].chars[+code] = data;
+  for (const [code, d] of Object.entries(advances))       // each character's advance as the papers print it (advances.json:
+    for (const v of Object.values(font.variant)) {        //  tools/fit-mathjax.ts), in every variant drawing it, over the
+      const c = v.chars && Object.hasOwn(v.chars, +code) ? v.chars[+code] : null;   //  glyphs above (a variant's own: the
+      if (c) v.chars[+code] = [c[0], c[1], c[2] + d, ...c.slice(3)];                 //  others inherit the normal one's)
+    }
+  for (const code of Object.keys(lettersSerif)) lettersSerif[code] = chars[+code];   // (the letters settings() swaps in: Termes's
+                                                                                     //  as corrected; the house font's are its own)
   const sans = Object.fromEntries(digits.map(c => [c, chars[c]]));
-  uncorrected(font);
+  const ics = uncorrected(font);
+  // scripts as MathType sets them on a character: a subscript right at its base's advance (TeX's extra_ic gap only
+  // before a superscript), a superscript after a letter's italic correction, which its advance no longer holds
+  // then each script on a character shifted as the papers set it there (advances.json's sub and sup, by the base's last
+  // character: a letter, a fence's closing bracket)
+  const codeOf = core => {                                // (its last character's code, remapped where its variant does: smp)
+    const t = core?.node?.isToken ? [...core.node.getText()] : [];
+    if (!t.length) return null;
+    const c = t[t.length - 1].codePointAt(0), smp = font.variant[core.variant]?.chars[c]?.[3]?.smp;
+    return smp ?? c;
+  };
+  const lastToken = w => { while (w && !w.node.isToken && w.childNodes?.length) w = w.childNodes[w.childNodes.length - 1]; return w?.node?.isToken ? w : null; };
+  const icOf = core => {
+    const c = core?.node?.isKind?.("mi") && [...core.node.getText()].length === 1 ? codeOf(core) : null;
+    return c === null ? 0 : ics.get(`${core.variant}:${c}`) ?? ics.get(`normal:${c}`) ?? 0;
+  };
+  const shift = (table, w) => { const c = codeOf(w.baseIsChar ? w.baseCore : lastToken(w.baseChild)); return c === null ? 0 : (table[c] ?? 0) * w.baseScale; };
+  const scripted = kind => out.factory.getNodeClass(kind).prototype;
+  const gap = w => w.font.params.extra_ic;
+  const Sub = scripted("msub"), subOffset = Sub.getOffset, subWidth = Sub.getBaseWidth;
+  Sub.getBaseWidth = function () { return subWidth.call(this) - (this.baseIsChar ? gap(this) : 0); };
+  Sub.getOffset = function () { const [x, y] = subOffset.call(this); return [x + shift(subShift, this), y]; };
+  const Sup = scripted("msup"), supOffset = Sup.getOffset;
+  Sup.getOffset = function () { const [x, y] = supOffset.call(this); return [x + (this.baseIsChar ? icOf(this.baseCore) * this.baseScale : 0) + shift(supShift, this), y]; };
+  const Both = scripted("msubsup"), bothWidth = Both.getBaseWidth, bothIc = Both.getAdjustedIc;   // (its subscript at the
+  Both.getBaseWidth = function () { return bothWidth.call(this) - (this.baseIsChar ? gap(this) - shift(subShift, this) : 0); };   //  base width, its
+  Both.getAdjustedIc = function () {                                                                                             //  superscript the gap,
+    return bothIc.call(this) + (this.baseIsChar ? gap(this) + icOf(this.baseCore) * this.baseScale - shift(subShift, this) : 0) + shift(supShift, this);   //  the italic
+  };                                                                                                                             //  correction and its shift on)
   surdSizes(font);
   const params = { ...font.params }, SPACE = MathJax._.util.lengths.MATHSPACE, spaces = { ...SPACE };
   const N = MathJax._.core.MmlTree.MmlNodes;
   let style = {}, styleSpace = { ...SPACE }, script = 1 / Math.sqrt(2);
 
-  const Mo = out.factory.getNodeClass("mo"), getWH = Mo.prototype.getWH;   // a tall bracket over and under its
+  const Mo = out.factory.getNodeClass("mo"), stretched = Mo.prototype.getStretchedVariant;   // a tall bracket built of
+  Mo.prototype.getStretchedVariant = function (...a) {                     // pieces set as near what follows it as the
+    stretched.apply(this, a);                                              // papers set MathType's (advances.json's fence:
+    const d = this.size === -1 ? fence[this.getText().codePointAt(0)] : 0; //  its pieces stay as drawn)
+    if (d) this.bbox.R = (this.bbox.R ?? 0) + d;
+  };
+  const getWH = Mo.prototype.getWH;                                         // a tall bracket over and under its
   Mo.prototype.getWH = function (WH) {                                      // content by MathType's margin (style.fence,
     const s = getWH.call(this, WH);                                         // em each way; TeX's meet it)
     return WH.length === 2 && s > 0 ? s + 2 * (style.fence || 0) : s;

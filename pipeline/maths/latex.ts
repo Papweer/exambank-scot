@@ -373,12 +373,33 @@ class Printer {
       const pile = [body, ...rows], align = alignOf(pile);   //  choice of words centred, "(hydrogen / hydroxide)": as printed)
       const col = align === "left" ? 1 : 0;            // (aligned's second column, after its "&"; gathered's only one)
       const lines = pile.map((r, i) => this.line(r, join(at, `row${i}/col${col}`)));
-      inner = align === "centre" ? `\\begin{gathered}${lines.join("\\\\")}\\end{gathered}`
-        : `\\begin{aligned}${lines.map((l) => (align === "left" ? "&" + l : l)).join("\\\\")}\\end{aligned}`;
+      const breaks = pitches(pile, this.size).map((d) => (Math.abs(d) >= PITCH_KEEP ? `\\\\[${d.toFixed(2)}em]` : "\\\\"));   // (its
+      const joinedRows = (ls: string[]) => ls.map((l, i) => (i ? breaks[i - 1] : "") + l).join("");                             //  rows as far
+      inner = align === "centre" ? `\\begin{gathered}${joinedRows(lines)}\\end{gathered}`                                          //  apart as
+        : `\\begin{aligned}${joinedRows(lines.map((l) => (align === "left" ? "&" + l : l)))}\\end{aligned}`;                      //  printed)
     } else inner = this.line(body, at);
     this.delimExpect(close, at);
     return `${side(open, true)}${inner}${side(close, false)}`;
   }
+}
+
+export const PILE_PITCH = 1.3;      // em: MathJax's baselines in a pile of text rows (gathered, aligned)
+export const PILE_GAP = 0.3;        // em: and what it leaves between one row's ink and the next's at least
+const PITCH_KEEP = 0.05;            // em: a pile's row set this much further apart or closer than MathJax's gets its own gap
+
+/** each break of a pile: how much further apart (em) its rows were printed than MathJax sets them: their baselines'
+ *  distance less the larger of PILE_PITCH and the rows' ink with PILE_GAP between ("(hydrogen / hydroxide)" 2.4 em
+ *  apart, 1.1 em more) */
+function pitches(rows: readonly Row[], size: number): number[] {
+  const of = rows.map((r) => {
+    const gs = [...glyphsOf(r)], base = gs.filter((g) => g.lv === 0);
+    const y = base.length ? median(base.map((g) => g.y)) : gs.length ? median(gs.map((g) => g.y)) : 0;
+    return { y, top: gs.length ? Math.min(...gs.map((g) => g.ink[1])) : y, foot: gs.length ? Math.max(...gs.map((g) => g.ink[3])) : y };
+  });
+  return of.slice(1).map((b, i) => {
+    const a = of[i]!, natural = Math.max(PILE_PITCH, ((a.foot - a.y) + (b.y - b.top)) / size + PILE_GAP);
+    return (b.y - a.y) / size - natural;
+  });
 }
 
 /** how a pile's lines line up as printed: their left ends, middles or right ends nearest alike (left where they tie) */

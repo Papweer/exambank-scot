@@ -20,11 +20,14 @@ test("a style set again typesets as it did the first time", () => {
   assert.equal(shape(typeset(tex, {}, { ...STYLE })), first);
 });
 
-test("letters have no italic correction: f as wide as its advance, its power as far after it as after x", () => {
-  const f = typeset("f"), gap = (base: string) => glyph(typeset(`${base}^{2}`), "2").x - typeset(base).w;
-  assert.ok(Math.abs(f.w - 0.278) < 1e-9, `${f.w}`);
-  assert.ok(Math.abs(gap("f") - gap("x")) < 1e-9, `${gap("f")} ${gap("x")}`);
-  assert.ok(Math.abs(typeset("V").w - 0.611) < 1e-9);
+test("a letter's advance holds no italic correction; a subscript starts at its base's advance, a superscript after its italic correction", () => {
+  const file = path.join(ROOT, "shared", "mathjax", "advances.json");
+  const tuned = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {}, sub = tuned.sub ?? {}, sup = tuned.sup ?? {};
+  const code = (b: string) => String(0x1D44E + b.charCodeAt(0) - 0x61);          // (its mathematical italic: MathJax's)
+  const at = (b: string, script: string, shift: Record<string, number>) => glyph(typeset(`${b}${script}{2}`), "2").x - typeset(b).w - (shift[code(b)] ?? 0);
+  assert.ok(Math.abs(typeset("f").w - 0.278) < 1e-9, `${typeset("f").w}`);
+  for (const b of ["x", "v", "f"]) assert.ok(Math.abs(at(b, "_", sub)) < 1e-9, `${b}: ${at(b, "_", sub)}`);
+  assert.ok(at("f", "^", sup) > at("x", "^", sup) + 0.05, `${at("f", "^", sup)} ${at("x", "^", sup)}`);   // (f's correction 0.15 em, x's none)
 });
 
 test("both digit faces at the formula's number share: full size with num 1", () => {

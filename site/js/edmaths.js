@@ -15,7 +15,7 @@ function edMathJax() {
     window.MathJax = {
       ...CORE.mjtune.mathjaxConfig({ mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` }),
       startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => {
-        const tuned = CORE.mjtune.install(MathJax, SITE.mathjax.glyphs);
+        const tuned = CORE.mjtune.install(MathJax, SITE.mathjax.glyphs, SITE.mathjax.tuning);
         tuned.setStyle(SITE.mathjax.style);
         ok(tuned);
       }, fail); } },
