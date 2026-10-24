@@ -10,7 +10,7 @@
 // the export keeps it on the paragraph and on a run only where the run's differs). A sign the papers print at two
 // widths is the character with VARIANT after it where printed at its other one (× and − in Trebuchet 2010, sqa-font's
 // plain ones Symbol's; a raised full stop, the middle dot it stands for on a full stop's advance), as is a sign printed
-// in a later Times New Roman's heavier design (= + × /, the 2012-2015 schemes'; sqa-serif's plain ones are the 1998
+// in a later Times New Roman's heavier design (= + × / ±, the 2012-2015 schemes'; sqa-serif's plain ones are the 1998
 // design's: HEAVY, HEAVY_WIDE). A word space the
 // PDF left out (words placed apart, no space glyph) is put back; a space glyph stands for the special space its gap
 // matches (a sixth space, an em beside an equation's sign). Characters stay as printed but Greek capitals typed for
@@ -36,7 +36,8 @@ export const VARIANT = "\ufe00";    // a sign's other width (docs/fonts.md): Tre
 const TWO_WIDTHS = "×−°";           // Trebuchet 2010's larger degree sign
 // em: a sign in the heavier design, told by where its ink starts above the baseline (its "=" 0.12 and its "+" and ×
 // at it, Bold's 0.11 and at it, where the 1998 design's start 0.23, 0.07 and 0.13, Bold's 0.22, 0.07 and 0.12)
-const HEAVY: Readonly<Record<string, number>> = { "=": 0.175, "+": 0.035, "×": 0.07 };
+const HEAVY: Readonly<Record<string, number>> = { "=": 0.175, "+": 0.035, "×": 0.07, "±": 0.035 };   // (its ± on the baseline,
+                                    // the 1998 design's 0.069 up)
 const HEAVY_WIDE: Readonly<Record<string, number>> = { "/": 0.288 };   // em: told by its ink's width (its / 0.296, Bold's 0.326,
                                     // where the 1998 design's are 0.279 and 0.28)
 const NONE = 0x7fffffff;            // (no item: glyph ids are ≥ 0, formulas' < 0)            // (Symbol prints them 1,457 and 3,631 times, Trebuchet 2010 305 and 171: Symbol's the plain)

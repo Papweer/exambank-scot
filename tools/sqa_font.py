@@ -140,12 +140,13 @@ DEGREE = {"left": 0.035, "bottom": 0.408, "top": 0.714}
 VARIANT = "\ufe00"       # a sign printed at two widths: its other one, the character and this selector (docs/fonts.md)
 # em: the heavier signs the 2012-2015 schemes' Times New Roman prints (a later design's: = + × set lower, with strokes
 # 0.065 em thick, Bold's 0.088, where the 1998 design's are 0.04 and 0.064; its / wider, 0.07 em across its stroke,
-# Bold's 0.097, where the 1998 one's are 0.039 and 0.062), measured from the print (Higher Physics 2013, AH Chemistry
-# 2015): bars (x0, y0, x1, y1), a cross's box and stroke, a slash's box and stroke (across, its foot at the box's left);
+# Bold's 0.097, where the 1998 one's are 0.039 and 0.062; its ± on the baseline, 0.066 thick), measured from the print
+# (Higher Physics 2013 and 2014, AH Chemistry 2015): bars (x0, y0, x1, y1), a cross's box and stroke, a slash's box and stroke (across, its foot at the box's left);
 # sqa-serif's variants are drawn to them (no outline of the print's is read: bars, a cross, a slanted bar). An italic
 # style's at its upright one's, moved by its own "=" against it.
 HEAVY_SIGNS = {"Regular": {"=": [(0.03, 0.12, 0.535, 0.185), (0.03, 0.32, 0.535, 0.385)], "+": [(0.03, 0.22, 0.535, 0.285), (0.25, -0.002, 0.315, 0.505)],
-                           "×": {"box": (0.04, 0.007, 0.527, 0.495), "stroke": 0.067}, "/": {"slash": (-0.009, -0.014, 0.287, 0.675), "stroke": 0.07}},
+                           "×": {"box": (0.04, 0.007, 0.527, 0.495), "stroke": 0.067}, "/": {"slash": (-0.009, -0.014, 0.287, 0.675), "stroke": 0.07},
+                           "±": [(0.03, 0.0, 0.534, 0.066), (0.03, 0.28, 0.534, 0.346), (0.25, 0.122, 0.316, 0.568)]},
                "Bold": {"=": [(0.035, 0.107, 0.538, 0.195), (0.035, 0.31, 0.538, 0.398)], "+": [(0.033, 0.208, 0.538, 0.297), (0.241, -0.002, 0.329, 0.505)],
                         "×": {"box": (0.035, 0.0, 0.535, 0.5), "stroke": 0.088}, "/": {"slash": (-0.024, -0.019, 0.302, 0.691), "stroke": 0.097}}}
 TWO_WIDTHS = "×−"       # (printed in Symbol 1,457 and 3,631 times, in Trebuchet 2010 305 and 171: Symbol's the plain ones,
@@ -858,7 +859,7 @@ def slash(box, stroke):
 
 
 def heavy_signs(font, style):
-    """sqa-serif's heavier = + × / (HEAVY_SIGNS), each a glyph of its own (uniXXXX.v) reached by the character and
+    """sqa-serif's heavier = + × / ± (HEAVY_SIGNS), each a glyph of its own (uniXXXX.v) reached by the character and
     VARIANT, on the plain one's advance -> {character + VARIANT: advance}"""
     from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
     upm, cmap, glyf, hmtx = font["head"].unitsPerEm, font.getBestCmap(), font["glyf"], font["hmtx"]
