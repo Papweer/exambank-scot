@@ -110,7 +110,7 @@ function uncorrected(font) {
 
 export function install(MathJax, glyphs, tuning = {}) {
   const out = MathJax.startup.output, font = out.font, chars = font.variant.normal.chars, A = MathJax.startup.adaptor;
-  const { advances = {}, sub: subShift = {}, sup: supShift = {}, fence = {} } = tuning;
+  const { advances = {}, sub: subShift = {}, sup: supShift = {}, fence = {}, ink: printedInk = {} } = tuning;
   const number = glyphs.number || 11 / 12;                 // (the house digits' share of the size, as drawn)
   const digits = [..."0123456789.·"].map(c => c.codePointAt(0));   // (a text face's points drawn with its digits)
   // the digits' two faces at `number`: Termes's own scaled to it, the house font's (glyphs.json's, drawn at it); the
@@ -270,28 +270,46 @@ export function install(MathJax, glyphs, tuning = {}) {
     return b;
   };
   const DESCEND = ["mrow", "TeXAtom", "mstyle"];
-  const edgeOf = (n, right) => {                          // (the token at a node's left or right edge and its character)
+  const edgeOf = (n, right) => {                          // (the token at a node's left or right edge, its character and
+    let scale = 1, pad = 0;                               //  scale and the space after it: a script's, past its base)
     for (let k = 0; n && k < 12; k++) {
-      if (n.isToken) { const t = [...n.getText()]; return t.length ? [n, t[right ? t.length - 1 : 0]] : null; }
-      const scripted = n.isKind("msub") || n.isKind("msup") || n.isKind("msubsup");
-      if (!n.childNodes?.length || !(n.isInferred || DESCEND.some(kind => n.isKind(kind)) || (scripted && !right))) return null;
-      n = n.childNodes[right && !scripted ? n.childNodes.length - 1 : 0];
+      if (n.isToken) { const t = [...n.getText()]; return t.length ? [n, t[right ? t.length - 1 : 0], scale, pad] : null; }
+      const scripted = ["msub", "msup", "msubsup"].includes(n.kind);   // (its kind: isKind takes an msup for an msubsup)
+      if (scripted && right) {                            // (a script's last: the superscript, or the subscript alone)
+        const kid = n.childNodes[n.kind === "msubsup" ? 2 : 1] ?? n.childNodes[1];
+        if (!kid) return null;
+        scale *= scriptShare; pad += font.params.scriptspace || 0; n = kid; continue;
+      }
+      if (!n.childNodes?.length || !(n.isInferred || DESCEND.some(kind => n.isKind(kind)) || scripted)) return null;
+      n = n.childNodes[right ? n.childNodes.length - 1 : 0];
     }
     return null;
   };
   const sizeOf = t => (numbers && (t.isKind("mn") || (t.isKind("mo") && POINTS.includes(t.getText()))) ? numRatio : 1);
-  const bearing = (edge, right) => {                      // (em, at its drawn size)
-    if (!edge) return 0;
-    const [t, c] = edge, code = c.codePointAt(0);
-    let data = chars[code];
+  const bearing = (edge, right) => {                      // (em, at its drawn size: a script's at its share, and the
+    if (!edge) return 0;                                  //  space after it)
+    const [t, c, scale, pad] = edge, code = c.codePointAt(0);
+    let data = chars[code], drawn = code;
     if (t.isKind("mi")) {
       const v = t.attributes.get("mathvariant") || ([...t.getText()].length === 1 ? "italic" : "normal");
       data = font.variant[v]?.chars[code] ?? data;
-      if (data?.[3]?.smp) data = chars[data[3].smp];
+      if (data?.[3]?.smp) { drawn = data[3].smp; data = chars[drawn]; }
     }
-    return bearingOf(data)[right ? 1 : 0] * sizeOf(t);
+    const b = (t.isKind("mi") && printedInk[drawn]) || bearingOf(data);   // (a letter's as printed: Termes's sit apart)
+    return b[right ? 1 : 0] * sizeOf(t) * scale + (right ? pad : 0);
   };
-  const operand = n => n && !n.isKind("mspace") && !(coreOf(n)?.isKind("mo") && !"([{)]}".includes(coreOf(n).getText()));
+  // a row's neighbour by TeX's class: an operator (a binary one, a relation, punctuation), an opening or closing bracket
+  // (sized too: \bigl|), else an operand (a big operator, a point, a bar, a fence's whole); none past a row's ends
+  const classOf = n => {
+    if (!n) return null;
+    if (n.isKind("TeXAtom") && n.texClass !== TEXCLASS.ORD) return n.texClass;
+    const c = coreOf(n);
+    return c?.isKind("mo") ? c.texClass : TEXCLASS.ORD;
+  };
+  const isOp = n => [TEXCLASS.BIN, TEXCLASS.REL, TEXCLASS.PUNCT].includes(classOf(n));
+  const opening = n => classOf(n) === TEXCLASS.OPEN, closing = n => classOf(n) === TEXCLASS.CLOSE;
+  const operand = n => !!n && !n.isKind("mspace") && !isOp(n);
+  const leftOperand = n => operand(n) && !opening(n), rightOperand = n => operand(n) && !closing(n);
   const digitAt = (n, end) => { const e = n && edgeOf(n, end); return !!e && e[0].isKind("mn") && /\d/.test(e[1]); };
   const dotOf = n => { const c = coreOf(n); return c?.isKind("mo") ? c : null; };   // (a dot, bare or braced)
   function spacePoints(root, factory) {
@@ -323,10 +341,31 @@ export function install(MathJax, glyphs, tuning = {}) {
           return;
         }
         const dot = dotOf(n), c = dot?.getText();
-        if (c === "⋅" && n === dot && operand(all[i - 1]) && operand(all[i + 1])) { n.texClass = TEXCLASS.ORD; put(all[i - 1], n, all[i + 1], "⋅"); return; }
-        if (c === "·" && n === dot && operand(all[i - 1]) && operand(all[i + 1])) { n.texClass = TEXCLASS.ORD; put(all[i - 1], n, all[i + 1], "·"); return; }
+        if (c === "⋅" && n === dot && leftOperand(all[i - 1]) && rightOperand(all[i + 1])) { n.texClass = TEXCLASS.ORD; put(all[i - 1], n, all[i + 1], "⋅"); return; }
+        if (c === "·" && n === dot && leftOperand(all[i - 1]) && rightOperand(all[i + 1])) { n.texClass = TEXCLASS.ORD; put(all[i - 1], n, all[i + 1], "·"); return; }
         if (dot && (n === dot ? POINTS : BRACED).includes(c) && digitAt(all[i - 1], true) && digitAt(all[i + 1], false)) { put(all[i - 1], n, all[i + 1], "point"); return; }
         kids.push(n);
+      });
+      if (kids.length !== all.length) row.setChildren(kids);
+    }
+  }
+  // MathType's relations and binary operators spaced by their ink, as it sets them (stage3-formulas 8.11): the gap from
+  // each neighbour's ink to the operator's (inkOps: a formula's own rel and bin, else the style's ink.rel and ink.bin,
+  // em before and after), where its operators print in MathType's faces; a formula of Word's (own.box) has TeX's
+  function spaceOperators(root, factory, gaps) {
+    const mml = factory.mmlFactory;
+    for (const row of rowsOf(root)) {
+      const all = row.childNodes, kids = [];
+      all.forEach((n, i) => {
+        const kind = !n.isKind("mo") ? null : n.texClass === TEXCLASS.REL ? "rel" : n.texClass === TEXCLASS.BIN ? "bin" : null;   // (TeX's class)
+        const prev = all[i - 1], next = all[i + 1], sign = m => classOf(m) === TEXCLASS.BIN;
+        const a = kind === "rel" ? (prev && !opening(prev) && !isOp(prev) ? prev : null) : leftOperand(prev) ? prev : null;
+        const b = kind === "rel" ? (next && !closing(next) && (!isOp(next) || sign(next)) ? next : null) : rightOperand(next) ? next : null;
+        if (!kind || !gaps[kind] || (kind === "bin" && (!a || !b)) || (!a && !b)) { kids.push(n); return; }   // (a sign: TeX's)
+        const [g0, g1] = gaps[kind], ea = a && edgeOf(a, true);   // (its class kept: TeX's spaces none, a sign after it a sign)
+        if (a) kids.push(spaceOf(mml, g0 + (ea?.[3] ? style.ink.script || 0 : 0) - bearing(ea, true) - bearing(edgeOf(n, false), false)));   // (more after a script)
+        kids.push(n);
+        if (b) kids.push(spaceOf(mml, g1 - bearing(edgeOf(n, true), true) - bearing(edgeOf(b, false), false)));
       });
       if (kids.length !== all.length) row.setChildren(kids);
     }
@@ -358,13 +397,15 @@ export function install(MathJax, glyphs, tuning = {}) {
     const mml = factory.mmlFactory;
     for (const row of rowsOf(root)) {
       const all = row.childNodes, kids = [];
-      const classOf = (i, after) => {                     // (the atom beside the fraction: i its index, after: it follows it)
-        const op = opOf(all[i]);
+      const past = (i, way) => { while (all[i]?.isKind("mspace")) i += way; return i; };   // (past an operator's ink space)
+      const classOf = (at, after) => {                    // (the atom beside the fraction: at its index, after: it follows it)
+        const i = past(at, after ? 1 : -1), op = i >= 0 && i < all.length ? opOf(all[i]) : null;
         if (op === null || !op) return "ord";
         if ("([{⟨)]}⟩|".includes(op)) return "fence";      // (a bracket round it: MathType's fence sets its own gap)
         if (RELS.includes(op)) return "rel";
         if (!BINS.includes(op)) return "ord";
-        const before = i > 0 ? opOf(all[i - 1]) : "";      // (a sign after nothing, an operator or an opening bracket: unary)
+        const j = past(i - 1, -1), before = j >= 0 ? opOf(all[j]) : "";   // (a sign after nothing, an operator or an opening
+                                                          //  bracket: unary)
         return after || !(i === 0 || (before !== null && (RELS.includes(before) || BINS.includes(before) || "([{".includes(before)))) ? "bin" : "ord";
       };
       all.forEach((n, i) => {
@@ -395,7 +436,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     const w = this.node.getProperty("em");
     if (w !== undefined) bbox.w = w / (this.bbox.rscale || 1);
   };
-  let numbers = null, numRatio = 1, arrowLength = null, level2 = null;   // the numbers' size against `number`; the arrows' length; the
+  let numbers = null, numRatio = 1, arrowLength = null, level2 = null, inkOps = null, scriptShare = 0.7;   // the numbers' size against `number`; the arrows' length; the
   const labelled = n => {                                 // second-level scripts' multiplier. The arrow of \xrightarrow
     const p = n.isKind("mo") && n.parent;                 // and its like: an over or under script's stretchy base
     return !!p && (p.isKind("mover") || p.isKind("munder") || p.isKind("munderover")) && p.childNodes[0] === n &&
@@ -408,7 +449,8 @@ export function install(MathJax, glyphs, tuning = {}) {
     });                                                   //  \left...\right is an inner atom, a thin space either side)
     selectors(data.root);
     spacePoints(data.root, data.nodeFactory);
-    if (style.frac) spaceFractions(data.root, data.nodeFactory, style.frac);
+    if (inkOps) spaceOperators(data.root, data.nodeFactory, inkOps);
+    if (style.frac) spaceFractions(data.root, data.nodeFactory, inkOps ? { ...style.frac, rel: 0, bin: 0 } : style.frac);   // (by ink: the bar's)
     if (numbers) data.root.walkTree(n => { if (sizeOf(n) !== 1) n.attributes.set("mathsize", numbers); });   // (a text point with its digits)
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });
     if (level2) data.root.walkTree(n => {                 // (MathJax scales level 2 by the multiplier squared, to
@@ -436,8 +478,11 @@ export function install(MathJax, glyphs, tuning = {}) {
     N.math.MmlMath.defaults.scriptsizemultiplier = own.ss || script;
     N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = own.ss || script;
     level2 = own.ss2 ? Math.sqrt(own.ss2) : null;
-    SPACE.thickmathspace = (own.rel ?? styleSpace.thickmathspace) || 1e-4;     // (0 is no space to MathJax: none
-    SPACE.mediummathspace = (own.bin ?? styleSpace.mediummathspace) || 1e-4;   //  set, so a ten-thousandth of an em)
+    scriptShare = own.ss || script;
+    const ink = !own.box && style.ink?.rel && style.ink?.bin;                  // (MathType's: its operators by their ink)
+    inkOps = ink ? { rel: own.rel !== undefined ? [own.rel, own.rel] : style.ink.rel, bin: own.bin !== undefined ? [own.bin, own.bin] : style.ink.bin } : null;
+    SPACE.thickmathspace = (ink ? 0 : own.rel ?? styleSpace.thickmathspace) || 1e-4;   // (TeX's none where by ink; 0 is no
+    SPACE.mediummathspace = (ink ? 0 : own.bin ?? styleSpace.mediummathspace) || 1e-4; //  space to MathJax: a ten-thousandth)
     numbers = own.num ? `${(own.num / number * 100).toFixed(3)}%` : null;      // (the digits are drawn at `number`)
     numRatio = own.num ? own.num / number : 1;
     arrowLength = own.arrow || null;

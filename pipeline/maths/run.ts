@@ -24,14 +24,15 @@ import { documentStyle } from "./styles.ts";
 export interface FormulaRun { f: SideFormula; own: Own; sy: number; style: Style; typeset: Typeset }
 export type MathsEntry = MathsBox & { svg: string };
 
-const OWN = ["ss", "ss2", "rel", "bin", "num", "arrow", "digits", "letters"] as const;
+const OWN = ["ss", "ss2", "rel", "bin", "box", "num", "arrow", "digits", "letters"] as const;
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function settle(f: { tex: string; size: number; glyphs: SideFormula["glyphs"]; expect: SideFormula["expect"]; run: Run }, pg: PageModel, style: Style = STYLE): void {
   if (!mathJaxReady()) return;
   const set = settingsOf(f, f.expect, pg, style);
   const first = typeset(f.tex, set.own, style);   // (in its document's style, as it is drawn)
-  Object.assign(f.run, set.own, first.ok ? spacingFit(f.expect, first, f.size, style) : {}, set.sy !== 1 ? { sy: set.sy } : {});
+  const ink = !set.own.box && !!style.ink?.rel;      // (MathType's: spaced by its document's ink gaps, no fit of its own)
+  Object.assign(f.run, set.own, first.ok && !ink ? spacingFit(f.expect, first, f.size, style, !!set.own.box) : {}, set.sy !== 1 ? { sy: set.sy } : {});
 }
 
 export function ownOf(run: Run): Own {
