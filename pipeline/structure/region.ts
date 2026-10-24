@@ -180,6 +180,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
   const rules = [...(s.underlines.get(r.page)?.keys() ?? [])].filter((d) => regionDrawings.includes(d)).map(drawn);
   const outlines = new Set<number>();                // (the drawings glyphs were read from: a formula's root, a drawn sign)
   for (let k = 0; k < g.n; k++) if (g.outline[k]! >= 0) outlines.add(g.outline[k]!);
+  for (const ds of g.parts?.values() ?? []) for (const d of ds) outlines.add(d);
   const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
     .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
   const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: regionDrawings.map(drawn),

@@ -18,6 +18,13 @@
 //   POST /api/review/<course>           a verdict, JSON {key: "<id>:<paper|ms|labels>", status: ok | wrong | "", note}:
 //                                       recorded in courses/<course>/review.json under "question" with the side's
 //                                       current digest, the file written whole (the server its only writer)
+//   GET /api/outlines/<course>          the characters drawn as outlines, read (pdf/outlinereads.ts): per source with any,
+//                                       each cluster's place, em and characters (reading, rival, score, box) and what
+//                                       the user accepted of it ({chars} or null); read the first time, then cached
+//   GET /api/outline-image/<course>/<source>/<page>?box=x0,y0,x1,y1   that part of the page as PNG, OUTLINE_SCALE px a pt
+//   POST /api/outlines/<course>         JSON {source, key, chars: [one per shape, "" for none] | null}: the cluster's
+//                                       reading accepted with those characters (null: no longer), into
+//                                       courses/<course>/outlines.json, which the page model reads (a convert after)
 
 import fs from "node:fs";
 import http from "node:http";
@@ -28,9 +35,14 @@ import { encodePng } from "../core/png.ts";
 import { ROOT } from "../core/root.ts";
 import { release } from "../pdf/mupdf.ts";
 import { sideDigest } from "../run/review.ts";
+import { loadCourse, type Course, type SourceName } from "../core/course.ts";
+import { buildNames, type NameTable } from "../pdf/names.ts";
+import { loadDoc } from "../pdf/page.ts";
+import { accept, acceptedOutlines, documentOutlines, outlineKey, writeAccepted, type ReadCluster } from "../pdf/outlinereads.ts";
 import { Snapshot } from "./regress.ts";
 
 export const SCALE = 2, GAP = 6, EDGE = 1.0;   // px per pt; pt between a paper's pieces; pt either side of a scheme's frames
+export const OUTLINE_SCALE = 6, OUTLINE_PAD = 4;   // px per pt an outline cluster is drawn at; pt round it
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ttf": "font/ttf", ".woff2": "font/woff2", ".pdf": "application/pdf" };
 const SERVED = ["site", path.join("tools", "devsite"), "courses"].map((d) => path.join(fs.realpathSync(ROOT), d) + path.sep);
@@ -154,6 +166,59 @@ export function originalPng(c: string, id: string, side: "paper" | "ms", mark: {
   return { png: encodePng(W, H, out), markY };
 }
 
+const courses = new Map<string, { course: Course; names: NameTable; reads: Map<string, ReadCluster[]> }>();
+/** a course's outline readings, by source (each read once a server, its disk cache after) */
+function outlineReads(c: string): { course: Course; reads: Map<string, ReadCluster[]> } {
+  let k = courses.get(c);
+  if (!k) {
+    const course = loadCourse(c), names = buildNames(course), reads = new Map<string, ReadCluster[]>();
+    for (const src of course.sources()) {
+      const found = documentOutlines(loadDoc(course, src, names));
+      if (found.length) reads.set(src, found);
+    }
+    courses.set(c, (k = { course, names, reads }));
+  }
+  return k;
+}
+
+export function outlineList(c: string): unknown {
+  const { course, reads } = outlineReads(c), accepted = acceptedOutlines(course);
+  return [...reads].map(([source, cls]) => ({ source, clusters: cls.map((cl) => {
+    const key = outlineKey(cl.page, cl.box);
+    return { key, page: cl.page, box: cl.box, em: cl.em, chars: cl.chars.map((r) => ({ c: r.c, rival: r.rival, score: r.score, box: r.box })), accepted: accepted[source]?.[key] ?? null };
+  }) }));
+}
+
+export function recordOutline(c: string, body: unknown): void {
+  const b = body as { source?: unknown; key?: unknown; chars?: unknown };
+  const source = String(b.source ?? ""), key = String(b.key ?? ""), { course, reads } = outlineReads(c);
+  const cl = reads.get(source)?.find((x) => outlineKey(x.page, x.box) === key);
+  if (!cl) throw new Error("no such cluster");
+  const accepted = acceptedOutlines(course);
+  if (b.chars === null) delete accepted[source]?.[key];
+  else {
+    if (!Array.isArray(b.chars) || b.chars.length !== cl.chars.length || !b.chars.every((x) => typeof x === "string" && [...x].length <= 2)) throw new Error("one character a shape");
+    (accepted[source] ??= {})[key] = { ...accept(cl, b.chars as string[]), when: stamp() };
+  }
+  writeAccepted(course, accepted);
+}
+
+/** a part of a page as PNG */
+export function regionPng(c: string, source: string, page: number, box: number[]): Buffer {
+  const course = loadCourse(c), doc = mupdf.Document.openDocument(fs.readFileSync(course.pdf(source as SourceName)), "application/pdf");
+  const clip = [box[0]! - OUTLINE_PAD, box[1]! - OUTLINE_PAD, box[2]! + OUTLINE_PAD, box[3]! + OUTLINE_PAD], k = OUTLINE_SCALE;
+  const w = Math.ceil((clip[2]! - clip[0]!) * k), h = Math.ceil((clip[3]! - clip[1]!) * k);
+  const pg = doc.loadPage(page), pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, w, h], false);
+  pix.clear(255);
+  const dev = new mupdf.DrawDevice([k, 0, 0, k, -clip[0]! * k, -clip[1]! * k], pix);
+  try {
+    pg.run(dev, mupdf.Matrix.identity); dev.close();
+    const px = pix.getPixels(), n = pix.getNumberOfComponents(), rgb = new Uint8Array(w * h * 3);
+    for (let i = 0; i < w * h; i++) for (let ch = 0; ch < 3; ch++) rgb[3 * i + ch] = px[n * i + ch]!;
+    return encodePng(w, h, rgb);
+  } finally { release(dev, pix, pg, doc); }
+}
+
 /** a JSON value with its keys sorted, written as Python's json.dump(indent=1, sort_keys=True) writes it */
 const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as Json)[k])])) : v);
 const stamp = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -183,12 +248,16 @@ export function createServer(opts: ServeOptions = {}): http.Server {
     try {
       if (req.method === "POST") {
         const c = parts[2];
-        if (parts[0] !== "api" || parts[1] !== "review" || !c || !NAME.test(c) || !fs.existsSync(courseDir(c))) return send(res, 404);
+        if (parts[0] !== "api" || (parts[1] !== "review" && parts[1] !== "outlines") || !c || !NAME.test(c) || !fs.existsSync(courseDir(c))) return send(res, 404);
         if ((req.headers["content-type"] ?? "").split(";")[0]!.trim() !== "application/json") return send(res, 415);   // (another site's page cannot post JSON unasked)
         const chunks: Buffer[] = [];
         req.on("data", (d: Buffer) => chunks.push(d));
         req.on("end", () => {
-          try { recordVerdict(c, reviewFile(c), JSON.parse(Buffer.concat(chunks).toString("utf8"))); send(res, 204); }
+          try {
+            const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+            if (parts[1] === "outlines") recordOutline(c, body); else recordVerdict(c, reviewFile(c), body);
+            send(res, 204);
+          }
           catch (e) { send(res, 400, (e as Error).message, "text/plain"); }
         });
         return;
@@ -202,6 +271,11 @@ export function createServer(opts: ServeOptions = {}): http.Server {
         }
         if (!c || !NAME.test(c) || !fs.existsSync(courseDir(c))) return send(res, 404);
         if (what === "questions") { const l = questionList(c); return l ? send(res, 200, JSON.stringify(l)) : send(res, 404); }
+        if (what === "outlines") return send(res, 200, JSON.stringify(outlineList(c)));
+        if (what === "outline-image" && id && /^[a-z0-9_]+$/.test(id) && side && /^\d+$/.test(side)) {
+          const box = /^box=([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)$/.exec(url.search.slice(1));
+          return box ? send(res, 200, regionPng(c, id, Number(side), box.slice(1).map(Number)), "image/png") : send(res, 400);
+        }
         if (what === "report" && id && ID.test(id)) {
           const file = path.join(courseDir(c), "pipeline", "reports.sqlite");
           if (fs.existsSync(file)) {

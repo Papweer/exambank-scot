@@ -803,6 +803,12 @@ papers' characters only (Latin, Greek, maths signs; a Latin letter before its Gr
 by its contours ("cot"), a numerator kept apart from its denominator, a script matched at a script's size and a
 fraction's letter off the line. AH Mathematics 2019 P1: 26 clusters, 14 read whole, 85 of 112 characters, none wrong
 on the contact sheet (before: 0 whole, 6 of 81). The other outline formulas (AH and N5 Chemistry, the three Physics
-schemes, AH Mathematics 2018) are not MathType text drawn as outlines: few clusters, none read. Not wired into the page
-model: reading needs a page's text lines (its em and baseline), so a second pass over every page of every course,
-for AH Mathematics 2019, whose frames show their originals; the user's decision.
+schemes, AH Mathematics 2018) are not MathType text drawn as outlines: few clusters, none read. Wired in through the
+review (the user, 2026-10-24: "the formulas are put in the review with the result from reading the outlines, and I
+decide"): `pdf/outlinereads.ts` reads each document's clusters once (cached by its trace's key), the review page's
+Outlines tab shows each over its print with a field per shape, and what the user accepts (corrected or as read) goes
+to `courses/<course>/outlines.json`; the naming table carries it (in its digest only where there is any) and the page
+model appends each accepted character as a glyph on the drawings it was read from (claimed with it), its face by what
+it is (a letter MathType's italic, a sign Symbol's, ℝ MT Extra's), its box its ink and 0.05 em either side. A convert
+after reads its formula as any other: AH Mathematics 2019 Q10's "x = k, k ∈ ℝ" was "x=k,", is "x=k,\ k∈ℝ" with the
+cluster accepted. AH Mathematics: 32 clusters in 4 documents (2019's paper 26, 85 of 112 shapes read).

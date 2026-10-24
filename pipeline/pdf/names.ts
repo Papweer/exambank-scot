@@ -22,6 +22,7 @@ import { ROOT } from "../core/root.ts";
 import { moduleStamp, sha256, stamp } from "../core/stamp.ts";
 import { FAMILIES, familyOf } from "./faces.ts";
 import { rawDoc, rawKey, rawOf } from "./raw.ts";
+import { acceptedOutlines, type Accepted } from "./outlinereads.ts";
 import { blankCode, fontChar, isUnnamed } from "./symbols.ts";
 import { Op, glyphOrigin, type RawDoc, type RawPage } from "./trace.ts";
 
@@ -47,7 +48,9 @@ export interface NameTable {
   rename(key: bigint | null, place: string, text: string): string;
   lookup(key: bigint | null, place: string): string | null;
   votes: Map<bigint, Map<string, number>>;
-  digest: string;                 // of the votes and the hand keys: what every name came from (a cache's stamp)
+  digest: string;                 // of the votes and the hand keys: what every name came from (a cache's stamp), and of
+                                  // the outline characters read and accepted (outlinereads.ts), where there are any
+  outlines: Accepted;             // those: by source, by cluster
 }
 
 const hex = (key: bigint) => key.toString(16).padStart(16, "0");
@@ -163,11 +166,11 @@ export function voted(votes: Map<bigint, Map<string, number>>, key: bigint): str
   return top !== null && best >= AGREE * total ? top : null;
 }
 
-export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKeys): NameTable {
+export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKeys, outlines: Accepted = {}): NameTable {
   const tally = [...votes].map(([k, m]) => [hex(k), [...m].sort()] as const).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   return {
-    votes,
-    digest: sha256(JSON.stringify([tally, keys])),
+    votes, outlines,
+    digest: sha256(JSON.stringify(Object.keys(outlines).length ? [tally, keys, outlines] : [tally, keys])),
     rename: (key, place, text) => keys.positions[place]?.c ?? (key === null ? null : keys.keys[hex(key)]?.c ?? recased(votes, key, text)) ?? text,
     // (a glyph that prints nothing is a space: names.py named every unnamed glyph of the empty outline so, by hand)
     lookup: (key, place) => keys.positions[place]?.c
@@ -176,5 +179,5 @@ export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKe
 }
 
 export function buildNames(course: Course, keys: GlyphKeys = readGlyphKeys()): NameTable {
-  return namesFrom(courseVotes(course), keys);
+  return namesFrom(courseVotes(course), keys, acceptedOutlines(course));
 }

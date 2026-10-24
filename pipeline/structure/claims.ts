@@ -68,7 +68,8 @@ export class Claims {
     pc.why[kind][id] = why;
     if (kind === ItemKind.GLYPH) {                      // (its ring, and the outline it was read from, go with it)
       const g = this.models.get(page)!.glyphs;
-      for (const [d, w] of [[g.ring[id]!, Why.RING], [g.outline[id]!, why]] as const) if (d >= 0 && pc.owner[1][d] === NOBODY) { pc.owner[1][d] = owner; pc.why[1][d] = w; }
+      for (const [d, w] of [[g.ring[id]!, Why.RING], [g.outline[id]!, why], ...(g.parts?.get(id) ?? []).map((p) => [p, why] as const)] as const)
+        if (d >= 0 && pc.owner[1][d] === NOBODY) { pc.owner[1][d] = owner; pc.why[1][d] = w; }   // (all an outline character's drawings)
     }
     return true;
   }

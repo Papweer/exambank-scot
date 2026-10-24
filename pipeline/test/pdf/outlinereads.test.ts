@@ -1,0 +1,35 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { accept, BEARING, outlineFamily, withOutlines, type ReadCluster } from "../../pdf/outlinereads.ts";
+import type { Drawings } from "../../pdf/paths.ts";
+import { page } from "../text/glyphs.ts";
+
+const cluster: ReadCluster = { page: 6, box: [475, 284, 501, 292], em: 11, baseline: 292.2, chars: [
+  { c: "k", rival: null, score: 0.93, family: "serif-italic", box: [475.2, 283.9, 480.9, 292.3], drawings: [30], size: 11.9, base: 292.2 },
+  { c: null, rival: "e", score: 0.7, family: null, box: [484.3, 286.8, 489.7, 292.2], drawings: [31], size: 11, base: 292.2 },
+  { c: "ℝ", rival: null, score: 0.9, family: "maths-extra", box: [492, 284, 501, 292.2], drawings: [32, 33], size: 11, base: 292.2 },
+] };
+
+test("outlines: the user's characters taken, a shape left empty is none; each set in its face by what it is", () => {
+  const a = accept(cluster, ["k", "∈", ""]);
+  assert.deepEqual(a.chars.map((c) => [c.c, c.family, c.drawings]), [["k", "serif-italic", [30]], ["∈", "symbol", [31]]]);
+  assert.equal(a.chars[0]!.size, 11.9);              // (its reading's own size: the one the user kept)
+  assert.equal(a.chars[1]!.size, undefined);         // (typed: its cluster's)
+  assert.deepEqual(["x", "2", "+", "ℝ"].map((c) => outlineFamily(c, null)), ["serif-italic", "serif", "symbol", "maths-extra"]);
+  assert.equal(outlineFamily("x", { ...cluster.chars[0]!, c: "x", family: "serif" }), "serif");   // (read upright: upright)
+});
+
+test("outlines: an accepted cluster's characters are glyphs after the page's own, each on all its drawings", () => {
+  const pg = page([{ c: "x", x: 444, y: 292, sz: 12 }]), seq = new Int32Array(40).map((_, i) => 100 + i);
+  const fonts: string[] = [];
+  const g = withOutlines(pg.glyphs, { seq } as unknown as Drawings, accept(cluster, ["k", "∈", "ℝ"]), (f) => { fonts.push(f); return 7; });
+  assert.equal(g.n, 4);
+  assert.deepEqual(g.c, ["x", "k", "∈", "ℝ"]);
+  assert.deepEqual([g.outline[1], g.outline[3]], [30, 32]);
+  assert.deepEqual(g.parts?.get(3), [32, 33]);
+  assert.equal(g.seq[1], 130);
+  assert.equal(g.italic[1], 1);
+  assert.ok(Math.abs(g.box[4]! - (475.2 - BEARING * 11.9)) < 1e-9 && Math.abs(g.y[1]! - 292.2) < 1e-9);
+  assert.deepEqual(fonts, ["serif-italic", "symbol", "maths-extra"]);
+  assert.equal(pg.glyphs.n, 1);                      // (the page's own glyphs as they were)
+});

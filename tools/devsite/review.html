@@ -28,7 +28,10 @@
      verdict, a check failing, the labels' doubts) the list has a side per entry, and an entry given a verdict stays
      in it until you move on. Keys (shown on the page, ? hides them).
      Glyphs (the tab, or g): the glyph comparisons of tools/glyph_compare.py (tools/devsite/glyphs.js): each traced
-     font's characters over its source's, the ones drawn far apart flagged (docs/fonts.md). -->
+     font's characters over its source's, the ones drawn far apart flagged (docs/fonts.md).
+     Outlines (the tab): the course's characters printed as outlines, as read (tools/devsite/outlines.js): each cluster
+     over its print, a field per shape to accept or correct, kept in courses/<course>/outlines.json for the page
+     model (a convert after takes them). -->
 <style>
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
@@ -111,11 +114,12 @@
   .tabs button { font: inherit; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
   .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
   body.glyphs header > label, body.glyphs #find, body.glyphs #counts, body.glyphs #keys, body.glyphs .layout { display: none; }
-  body:not(.glyphs) #glyphs { display: none; }
+  body.outlines #find, body.outlines #counts, body.outlines #keys, body.outlines .layout { display: none; }
+  body:not(.glyphs) #glyphs, body:not(.outlines) #outlines { display: none; }
 </style>
 <header>
   <h1>Review</h1>
-  <nav class="tabs"><button data-tab="questions">Questions</button><button data-tab="glyphs">Glyphs</button></nav>
+  <nav class="tabs"><button data-tab="questions">Questions</button><button data-tab="glyphs">Glyphs</button><button data-tab="outlines">Outlines</button></nav>
   <label>Course <select id="course"></select></label>
   <label>Series <select id="series"><option value="">all</option></select></label>
   <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
@@ -149,12 +153,14 @@
   <main id="main"><p class="note">Loading…</p></main>
 </div>
 <div id="glyphs"></div>
+<div id="outlines"></div>
 <script type="module">
 import { loadMetrics } from "/site/js/core/fontmetrics.js";
 import { renderPiece } from "/site/js/core/piece.js";
 import { renderScheme } from "/site/js/core/scheme.js";
 import { addMaths } from "/site/js/core/maths.js";
 import { showGlyphs } from "/tools/devsite/glyphs.js";
+import { showOutlines } from "/tools/devsite/outlines.js";
 const stored = (() => { try { return localStorage.getItem("review-course"); } catch { return null; } })();   // (the last one chosen)
 const course = new URLSearchParams(location.search).get("course") || stored || "higher-physics";
 try { localStorage.setItem("review-course", course); } catch {}
@@ -481,7 +487,7 @@ document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" && e.target.type !== "checkbox" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey
       || e.altKey) return;                                 // (typing in a field; the Marks box keeps the keys working)
   if (e.key === "g") { toTab(document.body.classList.contains("glyphs") ? "questions" : "glyphs"); return; }
-  if (document.body.classList.contains("glyphs")) return;   // (the Glyphs tab's keys: glyphs.js)
+  if (document.body.classList.contains("glyphs") || document.body.classList.contains("outlines")) return;   // (the Glyphs tab's keys: glyphs.js)
   if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
   else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
   else if (e.key === "p") toSide("paper");
@@ -500,12 +506,14 @@ document.addEventListener("keydown", e => {
 });
 for (const id of ["series", "reset", "state", "checks", "doubt"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
 $("zoom").onchange = scale;
-// the tabs: the questions, or the glyph comparisons (drawn the first time they are shown); remembered
+// the tabs: the questions, the glyph comparisons or the outline readings (drawn the first time they are shown); remembered
 function toTab(t) {
   document.body.classList.toggle("glyphs", t === "glyphs");
+  document.body.classList.toggle("outlines", t === "outlines");
   for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", b.dataset.tab === t);
   try { localStorage.setItem("review-tab", t); } catch {}
   if (t === "glyphs") showGlyphs($("glyphs"));
+  if (t === "outlines") showOutlines($("outlines"), course);
 }
 for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => toTab(b.dataset.tab);
 toTab((() => { try { return localStorage.getItem("review-tab"); } catch { return null; } })() || "questions");

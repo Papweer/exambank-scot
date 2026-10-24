@@ -14,6 +14,7 @@ import { rawDoc } from "./raw.ts";
 import { buildRules, type RuleLines } from "../structure/rulelines.ts";
 import { buildLines, buildRows, type Lines, type Rows } from "../text/rows.ts";
 import { readGlyphs } from "./read.ts";
+import { OUTLINE_FONTS, withOutlines } from "./outlinereads.ts";
 import type { Encoding } from "./symbols.ts";
 import { FontFlag, type RawDoc } from "./trace.ts";
 
@@ -43,6 +44,7 @@ export interface Glyphs {           // one row per glyph as read (after the read
   op: Int32Array;                   // the raw op it was painted by (replay)
   ring: Int32Array;                 // a circled number's ring drawing, −1
   outline: Int32Array;              // the drawing an outline character was read from, −1
+  parts?: Map<number, readonly number[]>;   // an outline character's drawings, where it was read from more than one
   px: Float64Array; py: Float64Array;          // where it printed when it is read elsewhere (NaN otherwise)
   cls: Uint32Array;                 // character-class bits (core/chars.ts) of its first character
 }
@@ -80,6 +82,12 @@ export function fontInfo(raw: RawDoc, row: number): FontInfo {
 export function loadDoc(course: Course, source: SourceName, names: NameTable): DocModel {
   const raw = rawDoc(course, source);
   const fonts = Array.from({ length: raw.fonts.n }, (_, row) => fontInfo(raw, row));
+  const outlines = Object.entries(names.outlines?.[source] ?? {}), extra = new Map<string, number>();   // (characters read from
+  for (const [, cl] of outlines) for (const ch of cl.chars) if (!extra.has(ch.family)) {               //  outlines, accepted: their
+    extra.set(ch.family, fonts.length);                                                                 //  faces after the document's
+    fonts.push(OUTLINE_FONTS[ch.family] ?? OUTLINE_FONTS.symbol!);                                      //  own, all there from the start)
+  }
+  const fontOf = (family: string) => extra.get(family)!;
   const pages = new Map<number, PageModel>();
   const doc: DocModel = {
     course, source, hash: raw.hash, pages: raw.pages.length, fonts, dirs: [1, 0], raw,
@@ -90,7 +98,8 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
         const { drawings, paintOuts } = pageDrawings(raw, i);
         let rows: Rows | undefined, lines: Lines | undefined, rules: RuleLines | undefined;
         const made: PageModel = { doc: source, index: i, w: pyR2(box[2]! - box[0]!), h: pyR2(box[3]! - box[1]!), drawings, paintOuts,
-          pictures: pagePictures(raw, i), glyphs: readGlyphs(doc, i, names, drawings), rows: () => (rows ??= buildRows(made)),
+          pictures: pagePictures(raw, i), glyphs: outlines.filter(([key]) => key.startsWith(`${i}:`)).reduce((g, [, cl]) => withOutlines(g, drawings, cl, fontOf), readGlyphs(doc, i, names, drawings)),
+          rows: () => (rows ??= buildRows(made)),
           lines: () => (lines ??= buildLines(made)), rules: () => (rules ??= buildRules(made)) };
         pg = made;
         pages.set(i, pg);

@@ -175,7 +175,8 @@ export function docReferences(doc: DocModel): Reference[] {
     }
   }
   for (const [kind, c] of named) {
-    const ref = svgReference(c, doc.fonts[raw.kinds.font[kind]!]?.family ?? "", raw.kinds.outline[kind]!);
+    const f = doc.fonts[raw.kinds.font[kind]!], family = f ? `${f.family}${f.bold ? "-bold" : ""}${f.italic ? "-italic" : ""}` : "";   // (its face as
+    const ref = svgReference(c, family, raw.kinds.outline[kind]!);                                                                     //  outlinereads names it)
     if (ref) out.push(ref);
   }
   return out;
