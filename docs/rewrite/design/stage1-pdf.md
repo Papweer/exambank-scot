@@ -879,7 +879,7 @@ through the same review (the Outlines tab), each picture a cluster of its own.
    and a third tall (a speck).
 3. **Characters.** Blobs one over another joined as readCluster joins contours (an i's dot, a colon); bars (thin, 2.5
    times as long as thick) only with each other (=, ≡). A bar with ink over and under it, or longer than a minus (0.65
-   em), is a rule (`RULE` "─"): no character but its formula's fraction bar (step 7); one with a dot centred over and
+   em), is a rule (`RULE` "─"): no character but its formula's fraction bar (step 8); one with a dot centred over and
    under it is ÷; else it joins the one shape right over or under it about as wide (≤, ≥, ±). Three round solid dots
    in a row, alike and evenly apart, are one character, "…" (judged by their own size: a picture of the three alone
    says no em).
