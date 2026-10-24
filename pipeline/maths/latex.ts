@@ -202,7 +202,8 @@ class Printer {
         let gap = start - prevEnd;
         if (a.presup || a.presub) gap = Math.min(start, ...[...glyphsOf(a.presup), ...glyphsOf(a.presub)].map((g) => g.box[0])) - prevEnd;
         if (gap > QUAD * em) { flush(); out.push("\\quad "); }
-        else if (gap > SPACE * em && c !== null && prevC !== null && !SIGNS_SPACED.has(c) && !SIGNS_SPACED.has(prevC)) { flush(); out.push("\\ "); }
+        else if (gap > SPACE * em && c !== null && prevC !== null && !SIGNS_SPACED.has(c) && !SIGNS_SPACED.has(prevC) && !"′″‴'".includes(c)) { flush(); out.push("\\ "); }   // (a prime
+                                                      //  is its letter's: f‴'s gap over f's narrow box no space)
         else if (gap > SPACE * em && n === 1 && prevC !== null && SIGNS.includes(prevC) && !at) { flush(); out.push("\\ "); }   // (a sign
       }                                               //  opening the formula, spaced by none in MathJax: Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂")
       const pre = a.presup || a.presub ? this.prescripts(a, at) : "";
