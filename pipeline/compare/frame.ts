@@ -189,6 +189,7 @@ export function checkFrame(f: FrameInput): FrameReport {
   }
   // formulas: each as the page drew it (the blue plane) against its print, aligned by the formula look, and in place
   // its place in its text
+  const drawnFormulas = Object.values(f.maths ?? {}).flat();   // (every formula the page drew in the frame)
   if (f.drawn.formulas && f.formulaInk) for (const [o] of all) {
     const fw = o.id ? f.work[o.id]?.formulas : undefined, drawnBoxes = o.id ? f.maths?.[o.id] : undefined, w = o.id ? f.work[o.id] : undefined;
     if (!fw || !drawnBoxes || !w || o.rot !== undefined) continue;
@@ -197,7 +198,18 @@ export function checkFrame(f: FrameInput): FrameReport {
       rep.formulas.n++;
       if (!b) { rep.formulas.bad.push({ id: o.id!, why: "formula not drawn", box: box2(toFrame(w, pf.box)) }); return; }
       const size = pf.size * f.scale, pad = FORMULA_PAD * size, base = b[1]! + b[4]!;
-      const c = crop(f.drawn.formulas!, px([b[0]! - pad, b[1]! - pad, b[2]! + pad, b[3]! + pad]));
+      const cb = px([b[0]! - pad, b[1]! - pad, b[2]! + pad, b[3]! + pad]), c = crop(f.drawn.formulas!, cb), own = px(b);
+      const cx0 = Math.floor(cb[0]), cy0 = Math.floor(cb[1]), half = (pad / 2) * S;
+      for (const ob of drawnFormulas) {               // (another formula drawn within its pad, the next line's in a scheme's
+        if (ob === b) continue;                       //  cell: its box and half the pad round it no ink of this one's, but
+        const r = px(ob);                             //  where this one's own box is; its print is its own glyphs alone)
+        for (let y = Math.max(0, Math.floor(r[1] - half) - cy0); y < Math.min(c.h, Math.ceil(r[3] + half) - cy0); y++) {
+          for (let x = Math.max(0, Math.floor(r[0] - half) - cx0); x < Math.min(c.w, Math.ceil(r[2] + half) - cx0); x++) {
+            const X = x + cx0, Y = y + cy0;
+            if (!(X >= own[0] && X < own[2] && Y >= own[1] && Y < own[3])) c.data[y * c.w + x] = 255;
+          }
+        }
+      }
       let ink: Ink = { w: c.w, h: c.h, data: Uint8Array.from(c.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: (base - (b[1]! - pad)) * S };
       if (Math.abs(f.scale - 1) > 0.005) {            // (a re-set frame's: sampled at its printed size)
         const k = 1 / f.scale, W = Math.max(1, Math.round(c.w * k)), H = Math.max(1, Math.round(c.h * k)), sm = sample(c, 0, 0, [1 / k, 0], [0, 1 / k], W, H);

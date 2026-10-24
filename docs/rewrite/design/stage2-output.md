@@ -412,6 +412,11 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
   printed in another face than the site draws (a Word scheme's Trebuchet MS or Times, drawn at the site's widths: a
   line of it drifts as its words do) its baseline so, and along its line its gap from the text before it, within the
   words' `POS_MS` (Higher Physics: 821 → 401 failures, most of them schemes' formulas a line's drift along).
+  The drawn side is cut to the formula: another formula the page drew within its `FORMULA_PAD` (the next line's in
+  a scheme's cell) is whited out, its box and half the pad round it but where this one's own box is, as the print
+  is the formula's own glyphs alone (2026-10-25: a scheme's "uᵥ = 9·1 sin 24°" was "drawn 1.45 times as tall" with
+  the top of the line under it; formula findings AH Mathematics 1,507 → 1,319, Higher Physics 294 → 234, AH Physics
+  536 → 482, N5 Physics 88 → 77).
   A formula's own glyphs and drawings are in neither printed plane (they had been the lines plane's "a line printed
   here is not drawn", 3,767 in Higher Physics); on a re-set frame a table or shape the export placed `MOVED` (1 pt)
   or more from its print, moved with the text re-set above it, has its printed lines compared where it stands: moved
