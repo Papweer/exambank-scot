@@ -44,7 +44,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
                                     // draws as its shapes, no space taking them: AH GC 2026 Q3's answer cells, N5 GC 2017 Q2's lines)
   return (r) => {
     const reg = regions[r]!, pg = ctx.page(s.doc, reg.page), m = s.members.get(reg.page), c = s.claims, rect: Box = reg.rect;
-    const out: Owned & { drawnGlyphs: number[]; paints: number[] } = { glyphs: [], drawings: [], pictures: [], drawnGlyphs: [], paints: [] };
+    const out: Owned & { drawnGlyphs: number[]; paints: number[]; rings: number[] } = { glyphs: [], drawings: [], pictures: [], drawnGlyphs: [], paints: [], rings: [] };
     if (!m) return out;
     const figs = s.objects.filter((o): o is FigureObj => o.kind === "figure" && o.piece === piece && o.page === reg.page);
     const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return rect[0] - EDGE <= cx && cx <= rect[2] + EDGE && rect[1] - EDGE <= cy && cy <= rect[3] + EDGE; };
@@ -65,6 +65,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
     for (let d = 0; d < pg.drawings.n; d++) {
       const why = c.why(ItemKind.DRAWING, reg.page, d);
       if (why === Why.FORMULA) continue;              // (a fraction's bar, a root's sign, a character drawn as a shape: the formula's)
+      if (why === Why.RING) { if (ours(m.drawing[d]!) && inside(db, d)) out.rings.push(d); continue; }   // (a circled number's ring: with its digit)
       const shape = () => drawnAs.has(`${reg.page}:${Array.from(db.subarray(4 * d, 4 * d + 4), (v) => Math.round(v * 100)).join(",")}`);
       if (ours(m.drawing[d]!) && inside(db, d)) { if (head || !NOT_DRAWN.has(why) || (why === Why.ANSWER && shape())) out.drawings.push(d); }   // (underlines
                                     // too: the page draws them as graphics)
