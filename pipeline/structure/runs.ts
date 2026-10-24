@@ -353,7 +353,10 @@ const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): void {
   if (!ctx.spaces) return;
   const g = pg.glyphs, seq: { r: Run; i: number; k: number; c: string }[] = [];
-  for (const r of line) if (r.s !== undefined && r._g && !r.font && !r._ms) [...r.s].forEach((c, i) => seq.push({ r, i, k: r._g![i]!, c }));
+  for (const r of line) {                            // (a run it leaves out parts its neighbours: a formula's, not a gap)
+    if (r.s !== undefined && r._g && !r.font && !r._ms) [...r.s].forEach((c, i) => seq.push({ r, i, k: r._g![i]!, c }));
+    else seq.push({ r, i: -1, k: -1, c: "" });
+  }
   for (let j = seq.length - 2; j >= 1; j--) {         // (from the end: a replacement moves what follows it in its run)
     const a = seq[j - 1]!, sp = seq[j]!, b = seq[j + 1]!;
     if (sp.c !== " " || a.k < 0 || b.k < 0 || isSpace(a.c) || isSpace(b.c) || g.dir[a.k] !== g.dir[b.k]) continue;

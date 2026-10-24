@@ -51,6 +51,14 @@ test("runs: a line's spaces as wide as a breadcrumb's, all of them wide, are set
   assert.ok([...text(out)].length > 18 && text(out).replace(/\s+/g, " ") === "> website > vulpes", JSON.stringify(text(out)));
 });
 
+test("runs: a space before a run set in another face is measured to that run, not across it (Higher CS 2015 Q1's \"number −120\")", () => {
+  const specs = set("number", 100, kern), x = specs[specs.length - 1]!.x + width("r", 11);
+  specs.push({ c: " ", x, y: 100, sz: 11, w: width(" ", 11) }, { c: "−", x: x + width(" ", 11), y: 100, sz: 11, w: 6, font: 1 },
+    ...set("120", x + width(" ", 11) + 6, kern));
+  const out = runsOf(specs, (pg, rs) => asPrinted(pg, rs, ctx));
+  assert.deepEqual(out.map((r) => r.s), ["number ", "−", "120"]);
+});
+
 test("runs: a space beside a sign at another size is the text's (AH CS 2026 Q1's 12 pt Times arrow, its 11 pt spaces)", () => {
   const arrow: Spec = { c: "→", x: 0, y: 100, sz: 12, w: 12, font: 1 };
   const specs = [...set("2", 100, kern)], end = specs[0]!.x + width("2", 11);
