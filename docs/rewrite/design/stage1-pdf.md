@@ -870,14 +870,19 @@ mark bullets "●²"; 2019's "…", ℕ and ℤ). Kept as pictures they never fl
 course's formula–figure overlaps after re-setting were these. They are read as the outline characters are, and go
 through the same review (the Outlines tab), each picture a cluster of its own.
 
-1. **Candidates.** Pictures no taller than 3 em and no wider than 16 em of the page's text size (`smallPictures`).
+1. **Candidates.** Pictures no taller than 3 em and no wider than 16 em of the page's text size, none within 0.5 pt of
+   another (a tile of a larger picture: a photograph cut in strips, a dashed line drawn a dash a picture, which N5
+   Chemistry's and AH Physics' papers have by the hundred) (`smallPictures`).
 2. **Ink.** The picture's op replayed alone (its clips and masks with it: the 2023 bitmaps are a 2 × 2 colour image
    through a soft mask) at 128 px an em, darker than mid grey; its 8-connected blobs, specks of under 6 px left out. A
-   blob taller than 1.5 em, or wider than that and no bar, makes it no characters.
-3. **Characters.** Blobs one over another joined as readCluster joins contours (an i's dot, a colon, "="'s two bars);
-   three round solid dots in a row, alike and evenly apart, one character, "…" (judged by their own size: a picture of
-   the three alone says no em). A thin bar longer than a minus (0.65 em), or with ink over and under it, is a rule
-   (`RULE` "─"): no character but its formula's fraction bar (step 6).
+   blob taller than 1.5 em, or wider than that and no bar, makes it no characters; so does ink under half an em wide
+   and a third tall (a speck).
+3. **Characters.** Blobs one over another joined as readCluster joins contours (an i's dot, a colon); bars (thin, 2.5
+   times as long as thick) only with each other (=, ≡). A bar with ink over and under it, or longer than a minus (0.65
+   em), is a rule (`RULE` "─"): no character but its formula's fraction bar (step 7); one with a dot centred over and
+   under it is ÷; else it joins the one shape right over or under it about as wide (≤, ≥, ±). Three round solid dots
+   in a row, alike and evenly apart, are one character, "…" (judged by their own size: a picture of the three alone
+   says no em).
 4. **Size and baseline.** A bitmap is often scaled past the text beside it (2023's by 1.2–1.5), so the line's em and
    baseline are only the first guess: each shape that matches a reference at 0.9 or better, the reference 0.3 em tall or
    more, proposes the em and baseline that would place it; the proposal under which the shapes' placed matches sum
@@ -886,7 +891,9 @@ through the same review (the Outlines tab), each picture a cluster of its own.
    apart by their cell-for-cell overlap when one leads by 0.05. An unread shape's hint is now its nearest character
    (it was the runner-up). Sizes: a shape within a quarter of the cluster's em is at it (and on its baseline within
    0.15 em); a sign or a stop takes the size and baseline of the nearest letter or digit at its height.
-6. **Output.** Accepted, the characters are glyphs on the picture (`Glyphs.pics`): a glyph's claim takes its picture,
+6. **Listed** for review when it is characters: not bars alone, not a lone shape with no text on its line (a diagram's
+   circle), and half its shapes read or more (less is no text, or too little read to help).
+7. **Output.** Accepted, the characters are glyphs on the picture (`Glyphs.pics`): a glyph's claim takes its picture,
    the figures step leaves it, and the look check draws the picture cut to the formula's own glyphs and bars. Accepted
    rules are the page's `rulesRead`, each a bar for the formula whose glyphs came from its picture (`maths/rules.ts`).
 

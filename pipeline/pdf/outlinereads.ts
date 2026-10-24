@@ -46,6 +46,7 @@ const CODE = moduleStamp(import.meta.url);
 export const SMALL_SIGN = /^[+\-−=×÷±<>≤≥≠≈,.·:;'′″…→⇒∈∉]$/u;   // (a picture's signs and stops sized by their neighbours)
 export const SNAP = { size: 0.25, base: 0.15 } as const;   // a picture's character this near its cluster's size (share) and
                                                            // baseline (em) is at them
+export const PICTURE_READ = 0.5;    // a picture this share of whose shapes is read is listed (less: no text, or too little to help)
 export const PICTURE_PX = 2 * PX;   // px an em a picture is drawn at to be read (its bitmaps' own, about: AH Mathematics' 8 px a pt)
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r1box = (b: ArrayLike<number>): Box => [r1(b[0]!), r1(b[1]!), r1(b[2]!), r1(b[3]!)];
@@ -99,9 +100,9 @@ export function documentOutlines(doc: DocModel): ReadCluster[] {
       for (const pic of small.pics) {
         open ??= openDoc(course.pdf(doc.source), doc.raw);
         const read = readPicture(pg, pic, pictureBitmap(open, pg, pic, PICTURE_PX / small.em), small.em, all);
-        if (read) out.push(entry(read.cl, read.found));
-      }
-    }
+        if (read && read.found.filter((f) => f.c).length >= PICTURE_READ * read.found.length) out.push(entry(read.cl, read.found));   // (less read:
+      }                                                                                                                             //  no text, or
+    }                                                                                                                               //  left a picture)
   } finally {
     open?.close();
   }

@@ -378,10 +378,10 @@ function exact(a: Shape, b: Shape): number {
 
 // ── pictures: characters printed as a bitmap
 
-export const PICTURE = { h: 3, w: 16, blob: 1.5, bar: 0.15, long: 2.5, rule: 0.65 } as const;   // em: a picture this tall and wide
-                         // at most may be characters, none of its ink's blobs taller than blob (wider only as a bar, a rule
-                         // or an arrow); a bar no thicker than bar and long times its thickness; one longer than rule (a
-                         // minus is 0.56) a rule wherever it stands
+export const PICTURE = { h: 3, w: 16, least: [0.5, 0.3], blob: 1.5, bar: 0.15, long: 2.5, rule: 0.65 } as const;   // em: a picture
+                         // this tall and wide at most, its ink as wide or as tall as least at least, may be characters, none
+                         // of its ink's blobs taller than blob (wider only as a bar, a rule or an arrow); a bar no thicker
+                         // than bar and long times its thickness; one longer than rule (a minus is 0.56) a rule wherever
 export const SPECK = 6;                                // px: a blob of fewer is no ink (an edge's antialiasing)
 export const RULE = "─";                               // a rule read from a picture (a fraction's bar): no character, a bar
                                                        // for its formula (outlinereads.ts)
@@ -392,17 +392,23 @@ export const ELLIPSIS = { alike: 0.3, apart: [0.5, 4], solid: 0.6 } as const;   
 export interface Bitmap { ink: Uint8Array; w: number; h: number; x0: number; y0: number; scale: number }   // ink 1 a pixel
                                                        // inked, w × h; its top left corner on the page (pt); px a pt
 
-/** the page's pictures no bigger than a few characters (PICTURE, by the page's text size), and that size */
+/** the page's pictures no bigger than a few characters (PICTURE, by the page's text size), none touching another (a
+ *  tile of a larger picture: a photograph cut in strips, a dashed line drawn a dash a picture), and that size */
 export function smallPictures(pg: PageModel): { pics: number[]; em: number } {
   const words = pageWords(pg), pics = pg.pictures, out: number[] = [];
   if (!words.length) return { pics: out, em: 0 };
-  const em = textSize(words);
+  const em = textSize(words), b = pics.box;
+  const touch = (i: number, j: number) => b[4 * i]! <= b[4 * j + 2]! + TILE && b[4 * j]! <= b[4 * i + 2]! + TILE && b[4 * i + 1]! <= b[4 * j + 3]! + TILE && b[4 * j + 1]! <= b[4 * i + 3]! + TILE;
   for (let i = 0; i < pics.n; i++) {
-    const w = pics.box[4 * i + 2]! - pics.box[4 * i]!, h = pics.box[4 * i + 3]! - pics.box[4 * i + 1]!;
-    if (w > 0 && h > 0 && h <= PICTURE.h * em && w <= PICTURE.w * em) out.push(i);
+    const w = b[4 * i + 2]! - b[4 * i]!, h = b[4 * i + 3]! - b[4 * i + 1]!;
+    if (!(w > 0 && h > 0 && h <= PICTURE.h * em && w <= PICTURE.w * em)) continue;
+    let tile = false;
+    for (let j = 0; j < pics.n && !tile; j++) tile = j !== i && touch(i, j);
+    if (!tile) out.push(i);
   }
   return { pics: out, em };
 }
+export const TILE = 0.5;                               // pt: pictures this near each other are tiles of one
 
 /** a bitmap's blobs of ink (8-connected), each its pixels and box (px, end exclusive), specks left out */
 function inkBlobs(bm: Bitmap): { px: number[]; box: Box }[] {
@@ -425,10 +431,10 @@ function inkBlobs(bm: Bitmap): { px: number[]; box: Box }[] {
   return out;
 }
 
-/** a picture's ink read as characters: its blobs joined into characters as readCluster joins contours (a bar on its own
- *  or over another as long, three dots in a row one), each matched against the references at the picture's own size
- *  and baseline (fitScale: a bitmap is often scaled past the text beside it), null where its ink is no characters (none,
- *  or a blob too large for one); the line of text beside it gives the first guess */
+/** a picture's ink read as characters: its blobs joined into characters (pictureGroups), each matched against the
+ *  references at the picture's own size and baseline (fitScale: a bitmap is often scaled past the text beside it), null
+ *  where its ink is no characters (none, a blob too large for one, bars alone, one shape with no text on its line); the
+ *  line of text beside it gives the first guess */
 export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number, refs: readonly Reference[]): { cl: Cluster; found: Found[] } | null {
   const blobs = inkBlobs(bm);
   if (!blobs.length) return null;
@@ -437,6 +443,7 @@ export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number,
   const word = lineWord(pageWords(pg), all);
   let em = word?.size ?? em0, base = word?.base ?? NaN;
   const wd = (b: Box) => b[2] - b[0], ht = (b: Box) => b[3] - b[1];
+  if (wd(all) < PICTURE.least[0] * em && ht(all) < PICTURE.least[1] * em) return null;   // (ink smaller than a character's: a speck)
   if (blobs.some((b) => ht(b.box) > PICTURE.blob * em * bm.scale || (wd(b.box) > PICTURE.blob * em * bm.scale && ht(b.box) > PICTURE.bar * em * bm.scale))) return null;
   const shapes = (emPx: number) => pictureGroups(blobs, emPx).map((g) => {
     const W = wd(g.box), H = ht(g.box), img = new Uint8Array(W * H);
@@ -455,7 +462,9 @@ export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number,
     const m = matchShape({ bits: g.bits, aspect: g.aspect, bottom: Number.isNaN(base) ? 0 : (base - g.box[3]) / em, height: ht(g.box) / em }, Number.isNaN(base), refs);
     return { drawings: [], box: g.box, ...(g.kind === "dots" && !m.c ? { c: "…", score: 1, rival: null, ref: null } : m) };   // (three dots: an ellipsis,
   });                                                                                                              //  however placed)
-  return { cl: { page: pg.index, drawings: [], picture: pic, box: all, em, baseline: base }, found };
+  const chars = found.filter((f) => f.c !== RULE);
+  if (!chars.length || (chars.length === 1 && !word && chars[0]!.c !== "…")) return null;   // (a bar alone, a lone shape with no text on its line: a
+  return { cl: { page: pg.index, drawings: [], picture: pic, box: all, em, baseline: base }, found };   //  diagram's line or circle, no character)
 }
 
 /** a picture's blobs as characters, left to right: blobs one over another joined as readCluster joins contours (an i's

@@ -13,8 +13,8 @@ function bitmap(rects: [number, number, number, number][], dots: [number, number
 }
 
 test("pictures: three round dots in a row are one ellipsis, however small; a bar with ink over and under it a rule", () => {
-  const pg = page(word("so", 170, { y: 100, sz: 11 }));
-  const dots = readPicture(pg, 0, bitmap([], [[2, 9, 0.6], [4, 9, 0.6], [6, 9, 0.6]]), 11, []);
+  const pg = page(word("so", 205, { y: 100, sz: 11 }));
+  const dots = readPicture(pg, 0, bitmap([], [[2, 9, 1.2], [5, 9, 1.2], [8, 9, 1.2]]), 11, []);
   assert.deepEqual(dots?.found.map((f) => f.c), ["…"]);
   assert.equal(dots?.cl.picture, 0);
   const frac = readPicture(pg, 3, bitmap([[2, 2, 4, 5], [1, 6, 9, 6.6], [2, 7.5, 4, 10.5]]), 11, []);
@@ -22,7 +22,9 @@ test("pictures: three round dots in a row are one ellipsis, however small; a bar
                                                                        //  references)
   const le = readPicture(pg, 3, bitmap([[2, 2, 4, 5], [2, 5.8, 4, 6.3]]), 11, []);
   assert.equal(le?.found.length, 1);                 // (a bar right under a shape as wide: one character, ≤)
-  const ring = readPicture(pg, 0, bitmap([[1.7, 8.7, 2.3, 9.3], [3.7, 8.7, 4.3, 9.3]]), 11, []);
+  const ring = readPicture(pg, 0, bitmap([[1.4, 8.4, 2.6, 9.6], [6.4, 8.4, 7.6, 9.6]]), 11, []);
   assert.equal(ring?.found.length, 2);                // (two dots are no ellipsis)
   assert.equal(readPicture(pg, 0, bitmap([[1, 1, 30, 19]]), 11, []), null);   // (a blob too large for a character: no characters)
+  assert.equal(readPicture(pg, 0, bitmap([[1, 9, 12, 9.6]]), 11, []), null);    // (a bar alone: a line)
+  assert.equal(readPicture(page(word("so", 170, { y: 300 })), 0, bitmap([[2, 2, 4, 5]]), 11, []), null);   // (one shape, no text on its line)
 });
