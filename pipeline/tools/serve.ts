@@ -117,7 +117,7 @@ export function questionList(c: string): Entry[] | null {
   return items;
 }
 
-type Frame = { w: number; h: number; x0?: number; source: { doc: string; page: number; at: [number, number]; dy: number }[] };
+type Frame = { w: number; h: number; x0?: number; source: { doc: string; page: number; at: [number, number]; dy: number; rect?: [number, number, number, number] }[] };
 
 /** the original of a question's side, framed and stacked as the converted one is, each region grown to all it printed
  *  (its objects' printed boxes, from the work file: a re-set frame shorter than its print, the marks past its width, a
@@ -135,8 +135,9 @@ export function originalPng(c: string, id: string, side: "paper" | "ms", mark: {
     const x0 = Math.min(0, f.x0 ?? 0) - edge, ext = printedExtents(f as never, work);   //  its place in the block, frame
     const clips = f.source.map((s, k) => {                                               //  coordinates, after the one before)
       const bottom = k + 1 < f.source.length ? f.source[k + 1]!.dy : f.h, e = ext[k], b = [s.at[0] + x0, s.at[1], s.at[0] + f.w + edge, s.at[1] + bottom - s.dy];
-      return e ? [Math.min(b[0]!, e[0] - EDGE), Math.min(b[1]!, e[1] - EDGE), Math.max(b[2]!, e[2] + EDGE), Math.max(b[3]!, e[3] + EDGE)] : b;
-    });
+      const grown = e ? [Math.min(b[0]!, e[0] - EDGE), Math.min(b[1]!, e[1] - EDGE), Math.max(b[2]!, e[2] + EDGE), Math.max(b[3]!, e[3] + EDGE)] : b;
+      return s.rect ? [Math.max(grown[0]!, s.rect[0] - EDGE), grown[1]!, Math.min(grown[2]!, s.rect[2] + EDGE), grown[3]!] : grown;   // (across, within its region:
+    });                                                                                   //  a right column's question from its column, not the page's edge)
     const L = Math.min(...clips.map((b, k) => b[0]! - f.source[k]!.at[0])), R = Math.max(...clips.map((b, k) => b[2]! - f.source[k]!.at[0]));
     const lift = clips[0]![1]! - f.source[0]!.at[1], tops: number[] = [];
     let below = 0;
