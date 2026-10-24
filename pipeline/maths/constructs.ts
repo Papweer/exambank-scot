@@ -422,6 +422,9 @@ export class Builder {
       }
     }
     if (st.length < 2) return null;
+    const foot = st[st.length - 1]!;                  // (an extender within the stack's span is its own, however far its
+    for (const h of this.pool)                        //  font box overlaps the top's: 2025's ⎮ 8.3 pt into its ⌠)
+      if (!isCon(h) && h.c === "⎮" && !st.includes(h) && Math.abs(h.box[0] - g.box[0]) < 1.5 && h.box[1] >= g.box[1] - 0.5 && h.box[3] <= foot.box[3] + 0.5) st.splice(st.length - 1, 0, h);
     const box: Box = [Math.min(...st.map((h) => h.box[0])), st[0]!.box[1], Math.max(...st.map((h) => h.box[2])), st[st.length - 1]!.box[3]];
     const op: MG = { ...g, c: "∫", size: 1.5 * g.size, y: st[st.length - 1]!.y, a0: box[0], a1: box[2], box, ink: box, k: g.k };   // (as one ∫ at MathType's 1.5 em)
     let lim = limitsOf(op, this.pool.filter((t) => !st.includes(t as MG)), g.size);

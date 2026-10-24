@@ -946,5 +946,14 @@ editor's spacing: the per-document values have that cause, not none.
 **8.23, matrix rows** (2026-10-24). MathType sets a matrix's rows 1.499 em apart (baseline to baseline, the median of
 AH Mathematics' 235 row steps, quartiles 1.467-1.524); MathJax's stand on struts 4 pt apart, 1.4 em. mjtune sets a
 centred matrix's `rowspacing` to `style.matrix_row` (0.5 em past the struts: 1.5). Flagged formulas: AH Mathematics
-1,331 → 1,324.
+1,331 → 1,324. MathType keeps a matrix's brackets 0.098 em from its first column's ink and 0.096 from its last's (168 matrices) and
+its columns 0.916 em apart by box (matrix_gap holds it); spacing a matrix's brackets from its edge cells' ink (the cell
+glyph reaching furthest out) made AH Mathematics 1,324 → 1,333 (its closing side moved out where print has it nearer):
+undone, the matrix's edges left as TeX sets them.
+
+**8.24, a tall integral's extender** (2026-10-24). MathType builds a tall ∫ from Symbol's ⌠ ⎮ ⌡; their font boxes
+overlap far more than the stacking rule allowed (2025 AH scheme Q16: the ⎮ 8.3 pt into its ⌠, past 0.6 em), so the
+stack went ⌠ to ⌡ and left the ⎮ a glyph of its own ("⎮\mathop{\large\displaystyle\int}", drawn as an "I" before the
+∫). An extender at the stack's x within its span is now its own. AH Mathematics 1,324 → 1,319 flagged, the
+comparison's formulas 1,514 → 1,494.
 
