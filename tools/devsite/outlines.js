@@ -15,7 +15,8 @@ const CSS = `
   #outlines .o-card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
   #outlines .o-card.done { border-color: var(--ok); }
   #outlines .o-card.rejected { border-color: var(--bad); }
-  #outlines .o-reason { width: 22em; font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
+  #outlines .o-reject { display: flex; gap: 8px; align-items: start; }
+  #outlines .o-reason { flex: 1; min-width: 0; max-width: 60em; font: inherit; font-size: 15px; line-height: 1.4; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
   #outlines button.bad { border-color: var(--bad); color: var(--bad); }
   #outlines .o-head { display: flex; gap: 12px; align-items: baseline; font-size: 13px; color: var(--muted); }
   #outlines .o-head b { color: var(--ink); }
@@ -71,8 +72,9 @@ function card(course, cl) {
       <div class="o-fields">${cl.chars.map((r, i) => `<label>${i + 1}<input data-i="${i}" value="${esc(given(r))}" placeholder="${esc(r.rival ?? "")}" class="${r.c ? "" : "unread"}"
           title="${r.c ? `read ${esc(r.c)} (${r.score})` : `unread${r.rival ? `: nearest ${esc(r.rival)} (${r.score})` : ""}`}"></label>`).join("")}
         <button class="ok" data-act="accept">Accept</button>
-        <input class="o-reason" placeholder="why it is wrong" value="${esc(cl.rejected?.note ?? "")}"><button class="bad" data-act="reject">Reject</button>
-        ${cl.accepted || cl.rejected ? `<button data-act="clear">Clear</button>` : ""}</div>`;
+        ${cl.accepted || cl.rejected ? `<button data-act="clear">Clear</button>` : ""}</div>
+      <div class="o-reject"><textarea class="o-reason" rows="2" placeholder="why it is wrong (Enter rejects, Shift+Enter a new line)">${esc(cl.rejected?.note ?? "")}</textarea>
+        <button class="bad" data-act="reject">Reject</button></div>`;
     const save = async (chars, reject) => {
       const body = { source: cl.source, key: cl.key, chars, ...(reject !== undefined ? { reject } : {}) };
       const r = await fetch(`/api/outlines/${course}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -86,7 +88,7 @@ function card(course, cl) {
     el.querySelector('[data-act="reject"]').onclick = () => save(null, reason.value.trim());
     el.querySelector('[data-act="clear"]')?.addEventListener("click", () => save(null));
     for (const x of el.querySelectorAll("input[data-i]")) x.onkeydown = e => { if (e.key === "Enter") save(fields()); };
-    reason.onkeydown = e => { if (e.key === "Enter") save(null, reason.value.trim()); };
+    reason.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save(null, reason.value.trim()); } };
   };
   draw();
   return el;
