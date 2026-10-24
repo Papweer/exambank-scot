@@ -15,6 +15,8 @@
 //   withOutlines(glyphs, drawings, pictures, cluster, font) -> the page's glyphs with an accepted cluster's characters
 //     after them, each on its drawings (outline: its first; parts: all of them) or its picture (pics), which its claim takes
 //   rulesRead(cluster) -> its bars (RULE) read from a picture, each with the picture: its formula's (maths/rules.ts)
+//   acceptReadWhole(course, reads, rejected, when) -> the picture clusters read whole accepted unreviewed (auto: the
+//     user, 2026-10-24, to go over later on the Outlines tab), but a lone circle; the count
 
 import fs from "node:fs";
 import path from "node:path";
@@ -39,7 +41,8 @@ export interface ReadCluster { page: number; box: Box; em: number; baseline: num
                                     // the page's picture its characters are read from, theirs then no drawings)
 export interface AcceptedChar { c: string; family: string; box: Box; drawings: number[]; size?: number; base?: number }   // (size, base: its
                                     // own where its reading gave them: a script's)
-export interface AcceptedCluster { em: number; baseline: number; picture?: number; chars: AcceptedChar[]; when?: string }
+export interface AcceptedCluster { em: number; baseline: number; picture?: number; chars: AcceptedChar[]; when?: string; auto?: true }   // (auto:
+                                    // accepted as read, not yet reviewed)
 export type Accepted = Record<string, Record<string, AcceptedCluster>>;   // source -> outlineKey -> what the user accepted
 
 const CODE = moduleStamp(import.meta.url);
@@ -143,7 +146,24 @@ export function accept(cl: ReadCluster, chars: readonly string[]): AcceptedClust
   }) };
 }
 
-/** the accepted readings written back, sorted (the review server's: its one writer) */
+export const LONE_CIRCLE = /^[Oo0°○]$/;   // a picture read as one of these alone: most often a diagram's ball, never accepted unseen
+/** the picture clusters read whole, accepted as read and marked auto where nothing is accepted or rejected yet (the
+ *  user, 2026-10-24: accepted unreviewed, to be gone over later); a lone circle left for review */
+export function acceptReadWhole(course: Course, reads: ReadonlyMap<string, readonly ReadCluster[]>, rejected: ReadonlySet<string>, when: string): number {
+  const accepted = acceptedOutlines(course);
+  let n = 0;
+  for (const [source, cls] of reads) for (const cl of cls) {
+    const key = outlineKey(cl.page, cl.box);
+    if (cl.picture === undefined || !cl.chars.every((r) => r.c) || accepted[source]?.[key] || rejected.has(`${source}:${key}`)) continue;
+    if (cl.chars.length === 1 && LONE_CIRCLE.test(cl.chars[0]!.c!)) continue;
+    (accepted[source] ??= {})[key] = { ...accept(cl, cl.chars.map((r) => r.c!)), when, auto: true };
+    n++;
+  }
+  if (n) writeAccepted(course, accepted);
+  return n;
+}
+
+/** the accepted readings written back, sorted (the review server's: its one writer, but acceptReadWhole) */
 export function writeAccepted(course: Course, accepted: Accepted): void {
   const sorted = Object.fromEntries(Object.keys(accepted).sort().map((s) => [s, Object.fromEntries(Object.keys(accepted[s]!).sort().map((k) => [k, accepted[s]![k]!]))]));
   for (const [s, v] of Object.entries(sorted)) if (!Object.keys(v).length) delete sorted[s];

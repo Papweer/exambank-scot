@@ -893,7 +893,13 @@ through the same review (the Outlines tab), each picture a cluster of its own.
    0.15 em); a sign or a stop takes the size and baseline of the nearest letter or digit at its height.
 6. **Listed** for review when it is characters: not bars alone, not a lone shape with no text on its line (a diagram's
    circle), and half its shapes read or more (less is no text, or too little read to help).
-7. **Output.** Accepted, the characters are glyphs on the picture (`Glyphs.pics`): a glyph's claim takes its picture,
+7. **Accepted unreviewed** (the user, 2026-10-24): `tools/acceptpictures.ts COURSE` accepts the pictures read whole as
+   read, marked `auto`, where nothing is accepted or rejected yet, but a lone circle (O, o, 0, °: most often a
+   diagram's ball); the Outlines tab shows them dashed and alone when asked for, each confirmed by accepting it again.
+   Run for AH Mathematics only (191 of its 262): elsewhere the pictures read whole are mostly no text (AH Physics'
+   rows of "• •" are a spring's coils, its "O"s balls in diagrams) or misread (Ω as "O -", N5 Physics 2014's
+   low-resolution "5·0" as "5-0"), left for review.
+8. **Output.** Accepted, the characters are glyphs on the picture (`Glyphs.pics`): a glyph's claim takes its picture,
    the figures step leaves it, and the look check draws the picture cut to the formula's own glyphs and bars. Accepted
    rules are the page's `rulesRead`, each a bar for the formula whose glyphs came from its picture (`maths/rules.ts`).
 

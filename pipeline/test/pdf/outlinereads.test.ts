@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accept, BEARING, outlineFamily, withOutlines, type ReadCluster } from "../../pdf/outlinereads.ts";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import type { Course } from "../../core/course.ts";
+import { accept, acceptedOutlines, acceptReadWhole, BEARING, outlineFamily, withOutlines, type ReadCluster } from "../../pdf/outlinereads.ts";
 import type { Drawings, Pictures } from "../../pdf/paths.ts";
 import { page } from "../text/glyphs.ts";
 
@@ -46,4 +50,23 @@ test("outlines: a picture's characters are glyphs on the picture, which their cl
   assert.equal(g.seq[2], 77);
   const gone = withOutlines(pg.glyphs, { seq: new Int32Array(0) } as unknown as Drawings, { n: 2, seq: Int32Array.from([5, 6]) } as unknown as Pictures, a, () => 7);
   assert.equal(gone.n, 1);                           // (a picture the page no longer has: nothing read from it)
+});
+
+test("outlines: pictures read whole accepted unreviewed, but a lone circle, one already judged, an outline cluster", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "outlines-")), course = { dir } as unknown as Course;
+  const pic = (page: number, cs: string[], picture = 0): ReadCluster => ({ page, box: [100, 100 + page, 120, 110 + page], em: 11, baseline: 110, picture,
+    chars: cs.map((c, i) => ({ c, rival: null, score: 0.95, family: "serif-italic", box: [100 + 5 * i, 100, 104 + 5 * i, 110], drawings: [], size: 11, base: 110 })) });
+  try {
+    fs.writeFileSync(path.join(dir, "outlines.json"), JSON.stringify({ a: { "4:100,104,120,114": { em: 11, baseline: 110, chars: [], when: "mine" } } }));
+    const reads = new Map([["a", [pic(1, ["x", "=", "2"]), pic(2, ["O"]), pic(3, ["x", ""].map((c) => c || null) as string[]), pic(4, ["y"]), pic(5, ["z"]), { ...pic(6, ["k"]), picture: undefined }]]]);
+    const n = acceptReadWhole(course, reads, new Set(["a:5:100,105,120,115"]), "today");
+    const got = acceptedOutlines(course).a!;
+    assert.equal(n, 1);
+    assert.deepEqual(Object.keys(got).sort(), ["1:100,101,120,111", "4:100,104,120,114"]);
+    assert.equal(got["1:100,101,120,111"]!.auto, true);
+    assert.equal(got["1:100,101,120,111"]!.picture, 0);
+    assert.equal(got["4:100,104,120,114"]!.when, "mine");   // (the user's own, as it was)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

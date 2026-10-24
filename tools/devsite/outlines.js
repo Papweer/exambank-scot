@@ -7,6 +7,8 @@
 // after a convert); Reject marks it wrong with the reason typed beside it (review.json, under "outlines": left as
 // printed); Clear takes either back. Enter in a field accepts, in the reason rejects. The clusters most read come
 // first, those judged after the rest; those nothing of which was read (a figure's parts, mostly) only when asked for.
+// Pictures read whole were accepted as read, unreviewed (tools/acceptpictures.ts: auto, a dashed card): shown alone
+// when asked for, each confirmed by accepting it again.
 const SCALE = 6, PAD = 4;                                     // (the server's OUTLINE_SCALE and OUTLINE_PAD)
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -16,6 +18,7 @@ const CSS = `
   #outlines .o-card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
   #outlines .o-card.done { border-color: var(--ok); }
   #outlines .o-card.rejected { border-color: var(--bad); }
+  #outlines .o-card.auto { border-color: var(--ok); border-style: dashed; }
   #outlines .o-reject { display: flex; gap: 8px; align-items: start; }
   #outlines .o-reason { flex: 1; min-width: 0; max-width: 60em; font: inherit; font-size: 15px; line-height: 1.4; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
   #outlines button.bad { border-color: var(--bad); color: var(--bad); }
@@ -45,14 +48,17 @@ export async function showOutlines(root, course) {
   if (!res.ok) { root.innerHTML = `<p class="o-bar">No outlines: ${esc(await res.text())}</p>`; return; }
   const list = await res.json(), all = list.flatMap(s => s.clusters.map(cl => ({ ...cl, source: s.source })));
   const read = cl => cl.chars.filter(r => r.c).length / Math.max(1, cl.chars.length);
-  const judged = cl => !!(cl.accepted || cl.rejected), unread = cl => !judged(cl) && !read(cl);
+  const judged = cl => !!(cl.accepted || cl.rejected), unread = cl => !judged(cl) && !read(cl), auto = cl => !!cl.accepted?.auto;
   all.sort((a, b) => judged(a) - judged(b) || read(b) - read(a) || (a.source < b.source ? -1 : a.source > b.source ? 1 : a.page - b.page));
-  const done = all.filter(cl => cl.accepted).length, wrong = all.filter(cl => cl.rejected).length, none = all.filter(unread).length;
-  root.innerHTML = `<div class="o-bar"><b>${all.length}</b> clusters drawn as outlines or pictures in ${list.length} documents · ${done} accepted, ${wrong} rejected ·
+  const done = all.filter(cl => cl.accepted).length, wrong = all.filter(cl => cl.rejected).length, none = all.filter(unread).length, unseen = all.filter(auto).length;
+  root.innerHTML = `<div class="o-bar"><b>${all.length}</b> clusters drawn as outlines or pictures in ${list.length} documents · ${done} accepted (${unseen} unreviewed), ${wrong} rejected ·
     a field per shape: what it is, empty for a shape that is no character, ─ a picture's fraction bar · Enter accepts
-    <label><input type="checkbox" id="o-none"> the ${none} nothing of which was read</label></div>`;
-  const cards = all.map(cl => { const el = card(course, cl); el.hidden = unread(cl); root.appendChild(el); return [cl, el]; });
-  $("o-none").onchange = e => { for (const [cl, el] of cards) if (unread(cl)) el.hidden = !e.target.checked; };
+    <label><input type="checkbox" id="o-none"> the ${none} nothing of which was read</label>
+    <label><input type="checkbox" id="o-auto"> only the ${unseen} accepted unreviewed</label></div>`;
+  const cards = all.map(cl => { const el = card(course, cl); root.appendChild(el); return [cl, el]; });
+  const show = () => { const n = $("o-none").checked, a = $("o-auto").checked; for (const [cl, el] of cards) el.hidden = a ? !auto(cl) : unread(cl) && !n; };
+  $("o-none").onchange = $("o-auto").onchange = show;
+  show();
 }
 
 function card(course, cl) {
@@ -64,9 +70,9 @@ function card(course, cl) {
     return a ? a.c : "";
   };
   const draw = () => {
-    el.className = `o-card${cl.accepted ? " done" : cl.rejected ? " rejected" : ""}`;
+    el.className = `o-card${cl.accepted ? (cl.accepted.auto ? " auto" : " done") : cl.rejected ? " rejected" : ""}`;
     el.innerHTML = `<div class="o-head"><b>${esc(cl.source)}</b> page ${cl.page + 1} · ${cl.picture !== undefined ? "a picture · " : ""}${cl.chars.length} shapes, ${cl.chars.filter(r => r.c).length} read · em ${cl.em}
-        ${cl.accepted ? `<span style="color:var(--ok)">accepted ${esc(cl.accepted.when ?? "")}</span>` : ""}
+        ${cl.accepted ? `<span style="color:var(--ok)">accepted ${cl.accepted.auto ? "as read, unreviewed, " : ""}${esc(cl.accepted.when ?? "")}</span>` : ""}
         ${cl.rejected ? `<span style="color:var(--bad)">rejected ${esc(cl.rejected.when ?? "")}${cl.rejected.note ? `: ${esc(cl.rejected.note)}` : ""}</span>` : ""}</div>
       <div class="o-pic"><img src="/api/outline-image/${course}/${cl.source}/${cl.page}?box=${cl.box.join(",")}" alt="">
         ${cl.chars.map((r, i) => `<div class="o-box${r.c ? "" : " unread"}" style="left:${(r.box[0] - left) * SCALE}px;top:${(r.box[1] - top) * SCALE}px;width:${(r.box[2] - r.box[0]) * SCALE}px;height:${(r.box[3] - r.box[1]) * SCALE}px"><span>${i + 1}</span></div>`).join("")}</div>
