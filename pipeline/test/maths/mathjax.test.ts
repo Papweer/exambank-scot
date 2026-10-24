@@ -31,6 +31,15 @@ test("a radical's bar stands at MathType's floor over a short radicand, its gap 
   assert.ok(Math.abs(two("\\sqrt{x^{2}}") - two("x^{2}")) < 1e-6 && Math.abs(two("\\dfrac{1}{x^{2}}") - two("\\dfrac{x^{2}}{1}") - (typeset("\\dfrac{1}{x^{2}}").glyphs.find((g) => g.c === "𝑥")!.y - typeset("\\dfrac{x^{2}}{1}").glyphs.find((g) => g.c === "𝑥")!.y)) < 1e-6);
 });
 
+test("a function's name spaced by its document's fn before it (after an operand) and to its argument (not a bracket)", () => {
+  const at = (tex: string, c: string, st = STYLE) => typeset(tex, {}, st).glyphs.find((g) => g.c === c)!.x;
+  const fn = { ...STYLE, fn: [0.1, 0.05] as [number, number] };
+  assert.ok(Math.abs(at("2\\sin x", "s", fn) - at("2\\sin x", "s") - 0.1) < 1e-6);
+  assert.ok(Math.abs(at("2\\sin x", "𝑥", fn) - at("2\\sin x", "𝑥") - 0.15) < 1e-6);
+  assert.ok(Math.abs(at("x+\\sin x", "s", fn) - at("x+\\sin x", "s")) < 1e-6);   // (after an operator: its own spaces)
+  assert.ok(Math.abs(at("\\sin(x)", "(", fn) - at("\\sin(x)", "(")) < 1e-6);   // (a bracket by its ink)
+});
+
 test("a letter's advance holds no italic correction; a subscript starts at its base's advance, a superscript after its italic correction", () => {
   const file = path.join(ROOT, "shared", "mathjax", "advances.json");
   const tuned = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {}, sub = tuned.sub ?? {}, sup = tuned.sup ?? {};
