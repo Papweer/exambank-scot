@@ -185,6 +185,10 @@ test("scripts after a slash are the next letter's prescripts, never the slash's 
   const gs = [{ c: "/", x: 100, y: 120, sz: 11, f: UP, w: 3 }, { c: "1", x: 103.2, y: 116, sz: 8, f: UP, w: 4 }, { c: "1", x: 103.2, y: 124, sz: 8, f: UP, w: 4 },
     { c: "p", x: 107.4, y: 120, sz: 11, f: UP, w: 5.5 }];
   assert.deepEqual(texs(gs), ["/\\prescript{1}{1}{\\mathrm{p}}"]);
+  const power = [{ c: "(", x: 100, y: 120, sz: 11, f: UP, w: 3.7, sy: 1.3, box: [100, 110, 103.7, 124] as [number, number, number, number] },
+    { c: "x", x: 104, y: 120, sz: 11, f: IT, w: 5.5 }, { c: ")", x: 110, y: 120, sz: 11, f: UP, w: 3.7, sy: 1.3, box: [110, 110, 113.7, 124] as [number, number, number, number] },
+    { c: "2", x: 114, y: 114, sz: 7.3, f: UP, w: 3.7 }, { c: "×", x: 119.5, y: 120, sz: 11, f: SYM, w: 6 }, { c: "y", x: 126.5, y: 120, sz: 11, f: IT, w: 5.5 }];
+  assert.ok(!texs(power).join("").includes("prescript"), JSON.stringify(texs(power)));   // (a construct still takes its power)
 });
 
 test("brackets stretched upright round a line are tall brackets, unless the line is printed so as a whole", () => {
