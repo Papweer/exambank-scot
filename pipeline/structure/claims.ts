@@ -2,8 +2,8 @@
 // step claims only what nobody owns, so there is one owner per item by construction; a step that tries for an owned
 // item is refused and the conflict recorded (each a bug to fix). The furniture layer is copied in first.
 //   new Claims(pages, furniture); claim(kind, page, id, owner, why) -> claimed?; owner(); why(); give(kind, page, id,
-//   from, to): an item claimed for an object to come handed to it; claimAll(kind, page, ids, owner, why): each of ids
-//   not yet owned
+//   from, to, why?): an item claimed for an object to come handed to it (or the page's, as a total read as marks);
+//   claimAll(kind, page, ids, owner, why): each of ids not yet owned
 // Owners are the question's object ids (dense, the export's o<k>), or PAGE for furniture and what lies outside the
 // question's pieces. A working note ("Space for working and answer") is left to the answer space step (NOTE), not
 // copied in as furniture. A glyph claimed claims its ring drawing and the drawing it was read from (an outline
@@ -80,10 +80,13 @@ export class Claims {
     return n;
   }
 
-  /** an item claimed for an object to come (an underline before its text) given to it */
-  give(kind: ItemKind, page: number, id: number, from: number, to: number): void {
-    const own = this.at(page).owner[kind];
-    if (own[id] === from) own[id] = to;
+  /** an item claimed for an object to come (an underline before its text) given to it; with why, for that reason (a
+   *  question's total the page's furniture holds, read as its marks: the marks slot's) */
+  give(kind: ItemKind, page: number, id: number, from: number, to: number, why?: Why): void {
+    const pc = this.at(page);
+    if (pc.owner[kind][id] !== from) return;
+    pc.owner[kind][id] = to;
+    if (why !== undefined) pc.why[kind][id] = why;
   }
 
   owner(kind: ItemKind, page: number, id: number): number {

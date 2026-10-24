@@ -20,3 +20,13 @@ test("claims: furniture copied in, a second owner refused and recorded, a glyph'
   assert.deepEqual(c.conflicts, [{ kind: ItemKind.GLYPH, page: 0, id: 1, owner: 7, refused: 9, why: Why.TEXT }]);
   assert.equal(c.owner(ItemKind.DRAWING, 0, 0), NOBODY);
 });
+
+test("claims: the page's furniture given to an object with its reason (a total read as a question's marks); another owner's kept", () => {
+  const c = new Claims([page], furniture);
+  c.give(ItemKind.GLYPH, 0, 0, PAGE, 5, Why.SLOT);
+  assert.deepEqual([c.owner(ItemKind.GLYPH, 0, 0), c.why(ItemKind.GLYPH, 0, 0)], [5, Why.SLOT]);
+  assert.equal(c.claim(ItemKind.GLYPH, 0, 0, 5, Why.SLOT), false);
+  assert.deepEqual(c.conflicts, []);
+  c.give(ItemKind.GLYPH, 0, 0, PAGE, 6, Why.SLOT);                     // (not the page's now: stays the slot's)
+  assert.equal(c.owner(ItemKind.GLYPH, 0, 0), 5);
+});
