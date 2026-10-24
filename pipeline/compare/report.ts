@@ -43,7 +43,8 @@ function depthOf(frame: ExportFrame, work: Record<string, WorkObject>): number {
 export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint8Array[], stamps: { digest: string | null; checker: string }, hooks: Pick<FrameInput, "onWord" | "onCollision" | "onLines" | "onPicture"> = {}): CompareReport {
   const dir = path.join(ctx.course.path.export, "q");
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.json`), "utf8")) as Json & { pieces: Record<string, ExportFrame>; ms?: Record<string, ExportFrame>; ms_head?: ExportFrame; style: { size: number }; ms_style?: { size: number } };
-  const work = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.work.json`), "utf8")) as { objects: Record<string, WorkObject>; planes: Record<string, RegionPlanes[]>; face: Record<string, { house: boolean; size: number }> };
+  const work = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.work.json`), "utf8")) as { objects: Record<string, WorkObject>; planes: Record<string, RegionPlanes[]>; face: Record<string, { house: boolean; size: number }>;
+    columns?: Record<string, [number, number][]> };
   const columns = pngs.map((b) => (b.length ? planes(b) : null)), out: CompareReport = { digest: stamps.digest, checker: stamps.checker, frames: {}, objects: { n: 0, cleared: 0 } };
   const source = q.source as { paper: string; ms?: string };
   let fills: Map<string, string> | null = null;
@@ -61,7 +62,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
       drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }, depthOf(frame, work.objects)) as { text: Plane; lines: Plane; head: Plane },
       objects: fm.objects as never, work: work.objects, ...(fm.maths ? { maths: fm.maths } : {}),
       formulaInk: (pf) => printedInk(ctx, doc, pf.page, pf.glyphs, pf.drawings, pf.box as never, pf.base, pf.size),
-      ...(side === "ms" && fills ? { slotFill: fills } : {}), ...hooks,
+      ...(side === "ms" && fills ? { slotFill: fills } : {}), ...(work.columns?.[fm.key] ? { columns: work.columns[fm.key] } : {}), ...hooks,
     });
     const { objects, ...checks } = rep;
     out.frames[fm.key] = checks;

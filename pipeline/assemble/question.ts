@@ -22,6 +22,7 @@ import { originalFile, regionInk } from "../render/originals.ts";
 import { figureFile, PAD, paintsIn, selectionOf } from "../render/svg.ts";
 import { printedLetters, type Finding, type GlyphAt } from "../reset/overlaps.ts";
 import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
+import { widenLabels } from "../reset/labelcols.ts";
 import { courseGrid, gridMove } from "../reset/grid.ts";
 import type { Ink } from "../reset/rooms.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -89,6 +90,7 @@ export interface Work {
   planes: Record<string, RegionPlanes[]>;            // (the comparison's printed planes: what each region replays, by frame key)
   face: Partial<Record<"paper" | "ms", { house: boolean; size: number }>>;   // (each side's body: the house face? its printed size)
   corrections?: { stale: { side: "paper" | "ms"; what: string }[] };   // (the question's corrections that match nothing)
+  columns?: Record<string, [number, number][]>;      // (by frame key: the scheme's column boundaries moved, [x, dx], labelcols.ts)
 }
 
 export function assembleQuestion(ctx: QuestionContext): { question: Json; work: Work } {
@@ -182,10 +184,11 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     resets.paper = { ...resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper), grid?.moved), ...(grid ? { grid: grid.shift } : {}) };
     pOut = t.style;
   }
-  if (ms && mstyle && needed(ctx.measures(ms.doc))) {
-    const t = target(ctx, ms.doc, mstyle);
-    resets.ms = resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms));
-    mOut = t.style;
+  if (ms && mstyle) {
+    const reset = needed(ctx.measures(ms.doc)), t = reset ? target(ctx, ms.doc, mstyle) : null;
+    for (const [f, moves] of widenLabels(msFrames, t?.style ?? mstyle, `${q}.`)) if (moves.length) (work.columns ??= {})[f.side === "head" ? "ms/head" : `ms/${f.key}`] = moves;   // (the
+                                    // labels as the site sets them, their columns widened where they overran)
+    if (t) { resets.ms = resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms)); mOut = t.style; }
   }
   const ids = new Map<ObjIR, string>(), maths: Record<string, MathsEntry> = {};
   let next = 1, figs = 0, textSize = pOut.size, textSide: Side | null = null;   // (the frame being written's text size and side:

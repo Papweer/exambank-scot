@@ -52,6 +52,7 @@ const FORMULA_PAD = 0.3;            // em round a drawn formula's box (its glyph
 const FORMULA_INK = 170;            // the formula look's ink (look/formula.ts)
 const FORMULA_POS = 1.0;            // pt: a formula drawn this far from where printed is off its place
 const MOVED = 1.0;                  // pt: a re-set frame's table or shape placed this far from its print moved with the re-set
+const COLUMN_BAND = 1.5;            // pt either side of a moved column boundary: its rule's ink, moved with it
 const FORMULA_BACK = 1.5;           // em: in a frame printed in another face, the text this near before a formula places it along
 
 /** the distance (px) back from x to a plane's nearest ink in rows y0..y1, up to `back`; null where there is none */
@@ -85,6 +86,7 @@ export interface FrameInput {
   objects: Record<string, Box>;     // where the page drew each object (the frame's coordinates)
   work: Record<string, WorkObject>;
   slotFill?: Map<string, string>;   // a scheme frame: what each slot shows (filled())
+  columns?: readonly [number, number][];   // a scheme frame's column boundaries the site moved, [x, dx] (labelcols.ts)
   onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;   // (tools: each word's ink)
   onCollision?: (c: { id: string; printed: Mask; printedLines: Mask; drawn: Mask; drawnLines: Mask; unexplained: Mask; failed: boolean }) => void;   // (tools: each text over a line)
   onLines?: (c: { key: string; printed: Mask; drawn: Mask; unexplained: Mask; failed: boolean }) => void;   // (tools: a frame's lines)
@@ -230,6 +232,10 @@ export function checkFrame(f: FrameInput): FrameReport {
     for (const sp of f.frame.spaces ?? []) blank(px([sp.x0, sp.y, sp.x1, sp.y + sp.h]));
     const inside = mask(keep), md = and(mask(crop(dg, [0, 0, W, H]), LINES_INK), inside), deep = Math.max(H, pl.h);
     let mp = mask(crop(pl, [0, 0, W, deep]), LINES_INK);   // (blanked after its moves, as the drawn lines are where they stand;
+    for (const [x, dx] of f.columns ?? []) {              //  a column rule its labels' column widened moved: the band round
+      const r = rectMask(W, deep, Math.round((x - x0 - COLUMN_BAND) * S), 0, Math.round(2 * COLUMN_BAND * S), deep);   //  it moved with it)
+      mp = or(andNot(mp, r), shiftMask(and(mp, r), Math.round(dx * S), 0));
+    }
     if (!f.sameFace && f.key !== "ms/head") for (const [o, ox, oy] of all) {   //  all the print's depth: a rule moved up from
       if ((o.t !== "table" && o.t !== "shape") || !o.id || !f.work[o.id]) continue;   //  below the drawn foot. Re-set: a table or
       const at = toFrame(f.work[o.id]!, f.work[o.id]!.box), pb = px(at);               //  shape moved with what was re-set above it,
