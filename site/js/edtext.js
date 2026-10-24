@@ -588,8 +588,9 @@ const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
 const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
 const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
 let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, initial, pop}
-const FX_SETTINGS = ["ss", "rel", "bin", "num", "arrow", "digits", "letters", "sy"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone)
+const FX_SETTINGS = ["ss", "ss2", "rel", "bin", "dot", "num", "arrow", "digits", "letters", "sy", "eq"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone; its document's style)
 const fxOwnOf = r => Object.fromEntries(FX_SETTINGS.filter(k => r[k] != null).map(k => [k, r[k]]));
+const fxParams = own => ED.q?.maths_styles?.[own.eq ?? 0] ?? null;   // (its document's equation style: absent eq, the paper's)
 const FX_REL = { "=": "=", "\\approx": "≈", "\\ne": "≠", "\\neq": "≠", "<": "<", ">": ">", "\\le": "≤", "\\leq": "≤", "\\ge": "≥",
   "\\geq": "≥", "\\to": "→", "\\rightarrow": "→", "\\longrightarrow": "⟶", "\\leftarrow": "←", "\\Rightarrow": "⇒", "\\propto": "∝",
   "\\equiv": "≡", "\\sim": "∼" };
@@ -668,7 +669,7 @@ function txFxPreview() {                                    // what the formula 
     const tex = txFxTex(), pre = $(".ed-fxpre", FX.pop), err = $(".ed-fxerr", FX.pop);
     if (!tex) { pre.innerHTML = ""; err.hidden = true; return; }
     try {
-      const own = { ...FX.own }, r = await edTypeset(tex, FX.size, own);
+      const own = { ...FX.own }, r = await edTypeset(tex, FX.size, own, fxParams(own));
       if (!FX || txFxTex() !== tex || JSON.stringify(own) !== JSON.stringify(FX.own)) return;
       if (r.ok) {
         pre.innerHTML = r.svg;
@@ -699,7 +700,7 @@ async function txFxDone() {
   if (FX.mf && FX.mf.getValue("latex") === FX.initial && sameOwn && FX.target) return txFxClose();   // (nothing changed: the formula as it was)
   const tex = txFxTex();
   if (!tex) return FX.target ? txFxRemove() : txFxClose();
-  const own = { ...FX.own }, r = await edTypeset(tex, FX.size, own);
+  const own = { ...FX.own }, r = await edTypeset(tex, FX.size, own, fxParams(own));
   if (!r.ok) { const err = $(".ed-fxerr", FX.pop); err.hidden = false; err.textContent = "The formula has a gap or a mistake: finish it, or Cancel"; return; }
   addMaths({ [mathsKey(tex, FX.size, own)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
   const t = FX.target, fresh = FX.fresh, place = FX.place;

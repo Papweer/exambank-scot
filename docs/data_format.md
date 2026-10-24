@@ -103,7 +103,7 @@ These were decided with the user and every part of the project keeps them.
   the first piece (its titles, shading and rules), absent where the scheme prints none; multiple choice has none,
   its `answer` is the scheme.
 - `maths`: every formula typeset, keyed by size, its own settings and LaTeX (`<size>|<LaTeX>`, with what it has of
-  its own between: `/<script share>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, each to two places, then `t` for
+  its own between: `/<script share>`, `r<rel>`, `b<bin>`, `p<before>,<after>` (its `dot`), `n<num>`, `a<arrow>`, each to two places, then `t` for
   serif digits, `l` for sans upright letters and `y<sy>` for its vertical scale: `12.04/0.61r0.09|…`), so the site
   draws them without MathJax.
 - `maths_styles` (where it has formulas): each document's equation style, the paper's then the scheme's: the font
@@ -185,7 +185,8 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
   wider or narrower than a word space) are characters too. `{"tex"}` with optional `size` and its own
   settings where they differ from the papers' on the whole (`shared/mathjax/style.json`), as printed: `ss` (its
   scripts' share of its size; `ss2`, its second-level scripts' share where it differs from `ss`²), `rel` and `bin` (the space either side of its relations, = ≈ < →, and of its binary
-  operators, + − × ±: em, 0 to 1), `num` (its numbers' share of its size: 1 where they are as big as its letters, else
+  operators, + − × ±: em, 0 to 1), `dot` (the space more before and after each decimal point between two digits, em of
+  its place: `[0.1, 0]`, the point set further from the digit before it), `num` (its numbers' share of its size: 1 where they are as big as its letters, else
   MathType's 11 pt in 12 pt), `arrow` (its arrows' length, em: each drawn that long, its head as it is, a labelled
   one stretched to it at least; else Symbol's arrow, 0.99 em, a long one 1.6), `digits` ("serif": its digits in
   Termes's face, Times's clone, where printed in a serif face; else the house font's) and `letters` ("sans": its

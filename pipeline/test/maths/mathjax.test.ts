@@ -45,6 +45,18 @@ test("ss2 sizes the second level of scripts only", () => {
   s(two, "𝑏", 0.3);
 });
 
+test("dot spaces a decimal point between digits by its place's em, a number's own point too, and nothing else", () => {
+  const at = (t: Typeset, c: string, k = 0) => t.glyphs.filter((g) => g.c === c)[k]!.x;
+  for (const tex of ["1{\\cdot}5", "1.5"]) {
+    const plain = typeset(tex), spaced = typeset(tex, { dot: [0.1, 0.05] }), p = tex.includes(".") ? "." : "⋅";
+    assert.ok(Math.abs(at(spaced, p) - at(plain, p) - 0.1) < 1e-3 && Math.abs(at(spaced, "5") - at(plain, "5") - 0.15) < 1e-3, tex);
+  }
+  const s0 = typeset("x_{1{\\cdot}5}"), s1 = typeset("x_{1{\\cdot}5}", { dot: [0.1, 0] }), share = glyph(s0, "1").s;
+  assert.ok(Math.abs(at(s1, "⋅") - at(s0, "⋅") - 0.1 * share) < 1e-3, "in a script, its em");
+  const other = "a{\\cdot}b+x\\cdot5";              // (no point between digits: as it was)
+  assert.equal(shape(typeset(other, { dot: [0.1, 0.05] })), shape(typeset(other)));
+});
+
 test("places, TeX's errors, and sizes", () => {
   const t = typeset("\\dfrac{a}{b_{1}}+\\sqrt[3]{c}");
   assert.deepEqual(t.glyphs.map((g) => [g.c, g.place]), [["𝑎", "num"], ["𝑏", "den"], ["1", "den/sub"], ["+", ""], ["√", "rad"], ["3", "idx"], ["𝑐", "rad"]]);

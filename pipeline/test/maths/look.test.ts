@@ -2,7 +2,7 @@ import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { startMathJax, STYLE, typeset } from "../../maths/mathjax.ts";
 import { places } from "../../maths/places.ts";
-import { spacingFit } from "../../maths/settings.ts";
+import { pointFit, spacingFit } from "../../maths/settings.ts";
 import { drawnInk, lookAt, type Ink } from "../../look/formula.ts";
 import type { Expect } from "../../maths/tree.ts";
 
@@ -35,6 +35,14 @@ test("the spacing fit finds a relation's wider space and leaves a formula set as
   const wider = expectOf(tex, 12, (k) => (k === at ? 0.1 * 12 : k > at ? 0.2 * 12 : 0));   // (0.1 em more either side of "=")
   const fit = spacingFit(wider, t, 12, STYLE);
   assert.ok(fit.rel !== undefined && Math.abs(fit.rel - (STYLE.space!.thickmathspace! + 0.1)) < 0.03, JSON.stringify(fit));
+});
+
+test("the point fit finds the space either side of a formula's decimal points", () => {
+  const tex = "v=2{\\cdot}5+0{\\cdot}75", t = typeset(tex), size = 12;
+  assert.deepEqual(pointFit(expectOf(tex, size), t, size), {});
+  const points = t.glyphs.flatMap((g, k) => (g.c === "⋅" ? [k] : []));   // (each point 0.1 em on, what follows it 0.15)
+  const wider = expectOf(tex, size, (k) => points.reduce((d, p) => d + (k === p ? 0.1 : k > p ? 0.15 : 0), 0) * size);
+  assert.deepEqual(pointFit(wider, t, size), { dot: [0.1, 0.05] });
 });
 
 test("the look passes a formula against itself and a pixel's shift, and fails one missing a glyph", () => {

@@ -4,7 +4,8 @@
 // speech, and the Termes font) and build/mathlive/ (site/build.py copies them from node_modules). MathJax is set up and
 // tuned by the module the converter's is (core/mjtune.js: the same extensions, the papers' glyphs, MathType's spacing
 // and script sizes, SITE.mathjax), so a formula typeset here is drawn as the bank's are, its run's own settings too.
-//   edTypeset(tex, size, own) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt)
+//   edTypeset(tex, size, own, params?) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt;
+//     params: its document's equation style, the question's maths_styles[eq], over the shared style's)
 //   edMathLive() -> Promise<MathLive>                                (the visual formula editor, edtext.js)
 
 let edMJ = null;
@@ -27,9 +28,11 @@ function edMathJax() {
   });
 }
 let edTypesetting = Promise.resolve();                      // (one at a time: a formula's settings are MathJax-wide)
-function edTypeset(tex, size, own = {}) {
+function edTypeset(tex, size, own = {}, params = null) {
   const job = edTypesetting.then(async () => {
-    const t = await (await edMathJax()).typesetAsync(tex, own || {});
+    const tuned = await edMathJax(), style = SITE.mathjax.style;
+    tuned.setStyle(params ? { ...style, params: { ...style.params, ...params } } : style);
+    const t = await tuned.typesetAsync(tex, own || {});
     return { ok: t.ok, error: t.ok ? null : "This LaTeX has a mistake", ...CORE.mjtune.sized(t, size, (own && own.sy) || 1) };
   });
   edTypesetting = job.catch(() => {});

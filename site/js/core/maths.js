@@ -22,9 +22,10 @@ export function onMathsMiss(fn) {
   miss = fn;
 }
 
-export function mathsOwn(own = {}) {                    // own: a formula's run (or {eq, ss, ss2, rel, bin, num, arrow, digits, letters, sy})
+export function mathsOwn(own = {}) {                    // own: a formula's run (or {eq, ss, ss2, rel, bin, dot, num, arrow, digits, letters, sy})
   const f = (p, v) => v != null ? p + v.toFixed(2) : "";
-  return `${own.ss ? "/" + own.ss.toFixed(2) : ""}${own.eq != null ? "e" + own.eq : ""}${f("s", own.ss2)}${f("r", own.rel)}${f("b", own.bin)}${f("n", own.num)}${f("a", own.arrow)}` +
+  return `${own.ss ? "/" + own.ss.toFixed(2) : ""}${own.eq != null ? "e" + own.eq : ""}${f("s", own.ss2)}${f("r", own.rel)}${f("b", own.bin)}` +
+    `${own.dot ? "p" + own.dot.map(v => v.toFixed(2)).join(",") : ""}${f("n", own.num)}${f("a", own.arrow)}` +
     (own.digits === "serif" ? "t" : "") + (own.letters === "sans" ? "l" : "") + (own.sy ? "y" + own.sy.toFixed(2) : "");
 }
 

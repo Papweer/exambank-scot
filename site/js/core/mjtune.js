@@ -195,13 +195,50 @@ export function install(MathJax, glyphs, tuning = {}) {
     if (!long.has(key)) long.set(key, lengthened(arrows[c], len));
     return long.get(key);
   };
-  let numbers = null, arrowLength = null, level2 = null;  // the numbers' size against `number`; the arrows' length; the
+  // a decimal point set apart from its digits as the formula prints it (own.dot: em before and after it): a space put
+  // either side of each point between digits, a number's own "." parted from its digits to take them
+  const POINTS = "⋅·.";
+  const digitAt = (n, end) => { const t = n?.isKind?.("mn") ? n.getText() : ""; return /\d/.test(end ? t.slice(-1) : t.charAt(0)); };
+  const pointOf = n => n.isKind("TeXAtom") && n.childNodes[0]?.childNodes?.length === 1 && n.childNodes[0].childNodes[0].isKind("mo") &&
+    POINTS.includes(n.childNodes[0].childNodes[0].getText());
+  function spacePoints(root, factory, [before, after]) {
+    const mml = factory.mmlFactory;
+    const space = w => { const n = mml.create("mspace"); n.setProperty("point", w); return n; };
+    const token = (n, text) => {                          // (a part of a number: its attributes)
+      const t = mml.create("mn");
+      t.appendChild(mml.create("text").setText(text));
+      for (const a of n.attributes.getExplicitNames()) t.attributes.set(a, n.attributes.getExplicit(a));
+      return t;
+    };
+    const rows = [];
+    root.walkTree(n => { if (n.childNodes?.length && !n.isToken && (n.isKind("mrow") || n.isInferred || n.arity < 0)) rows.push(n); });
+    for (const row of rows) {
+      const kids = [];
+      row.childNodes.forEach((n, i, all) => {
+        if (n.isKind("mn") && /\d[.·]\d/.test(n.getText())) {   // (a number's own point: "1.6" in one token)
+          const [, a, p, b] = /^(.*\d)([.·])(\d.*)$/.exec(n.getText()) ?? [];
+          if (a !== undefined) { kids.push(token(n, a), space(before), token(n, p), space(after), token(n, b)); return; }
+        }
+        if (pointOf(n) && digitAt(all[i - 1], true) && digitAt(all[i + 1], false)) { kids.push(space(before), n, space(after)); return; }
+        kids.push(n);
+      });
+      if (kids.length !== row.childNodes.length) row.setChildren(kids);
+    }
+  }
+  const Mspace = out.factory.getNodeClass("mspace"), spaceBox = Mspace.prototype.computeBBox;   // (its width in its place's
+  Mspace.prototype.computeBBox = function (bbox, recompute) {                                       //  em: a space's own scale
+    spaceBox.call(this, bbox, recompute);                                                           //  undoes a script's)
+    const w = this.node.getProperty("point");
+    if (w !== undefined) bbox.w = w / (this.bbox.rscale || 1);
+  };
+  let numbers = null, arrowLength = null, level2 = null, point = null;   // the numbers' size against `number`; the arrows' length; the
   const labelled = n => {                                 // second-level scripts' multiplier. The arrow of \xrightarrow
     const p = n.isKind("mo") && n.parent;                 // and its like: an over or under script's stretchy base
     return !!p && (p.isKind("mover") || p.isKind("munder") || p.isKind("munderover")) && p.childNodes[0] === n &&
       arrows[n.getText().codePointAt(0)] !== undefined;
   };
   MathJax.startup.input[0].postFilters.add(({ data }) => {
+    if (point) spacePoints(data.root, data.nodeFactory, point);
     if (numbers) data.root.walkTree(n => { if (n.isKind("mn")) n.attributes.set("mathsize", numbers); });
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });
     if (level2) data.root.walkTree(n => {                 // (MathJax scales level 2 by the multiplier squared, to
@@ -233,6 +270,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     SPACE.mediummathspace = (own.bin ?? styleSpace.mediummathspace) || 1e-4;   //  set, so a ten-thousandth of an em)
     numbers = own.num ? `${(own.num / number * 100).toFixed(3)}%` : null;      // (the digits are drawn at `number`)
     arrowLength = own.arrow || null;
+    point = own.dot || null;
     for (const [c, glyph] of Object.entries(arrows)) chars[c] = own.arrow ? longArrow(c, own.arrow) : glyph;
     Object.assign(chars, own.digits === "serif" ? serif : sans);
     Object.assign(chars, own.letters === "sans" ? lettersSans : lettersSerif);
