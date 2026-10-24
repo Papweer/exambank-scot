@@ -185,8 +185,9 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
   Science's 2014-2017 code, flowcharts, mock web pages). Tracking, kerning and scale are hidden data, kept through
   edits as InDesign keeps them. A sign the papers print at two widths is the character and U+FE00 (a variation selector) where
   printed at its other one: "×" and "−" in Trebuchet 2010 (the plain ones Symbol's, sqa-font's design for them), "·"
-  for a raised full stop (the middle dot it stands for on a full stop's advance); sqa-font draws each variant from its
-  own glyph (docs/fonts.md). Special spaces (sixth, eighth, hair, en, em, and runs of them where a gap was printed
+  for a raised full stop (the middle dot it stands for on a full stop's advance), and in a `serif` run "=", "+" and "×"
+  in the heavier design the 2012-2015 schemes' Times New Roman prints; sqa-font and sqa-serif draw each variant from
+  its own glyph (docs/fonts.md). Special spaces (sixth, eighth, hair, en, em, and runs of them where a gap was printed
   wider or narrower than a word space) are characters too. `{"tex"}` with optional `size` and its own
   settings where they differ from the papers' on the whole (`shared/mathjax/style.json`), as printed: `ss` (its
   scripts' share of its size; `ss2`, its second-level scripts' share where it differs from `ss`²), `rel` and `bin` (the space either side of its relations, = ≈ < →, and of its binary

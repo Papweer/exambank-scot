@@ -114,7 +114,12 @@ and in Trebuchet 2010 (305 and 171), 0.025 em narrower: sqa-font's plain × and 
 "−︀" Trebuchet's on Trebuchet 2010's widths (in each style that prints them so). A raised full stop, which the papers
 print for a decimal point now and then, is "·︀": the middle dot it stands for, on a full stop's advance (0.302 em in
 Regular, the typed middle dot 0.367). Each variant is a glyph of its own (`uniXXXX.v`), reached through the cmap's
-format 14 subtable (a variation sequence); the metrics give it under the two characters, kerned with nothing. Chromium
+format 14 subtable (a variation sequence); the metrics give it under the two characters, kerned with nothing.
+sqa-serif has three: "=︀", "+︀" and "×︀", the heavier signs the 2012-2015 schemes' Times New Roman prints (a later
+design's than the 1998 one sqa-serif traces: set lower, at the maths axis, with strokes 0.065 em thick, Bold's
+0.088, where the 1998 design's are 0.04 and 0.064; `HEAVY_SIGNS`, measured from Higher Physics 2013's scheme). They
+are bars and a cross drawn to those measures (`heavy_signs`), no outline of the print's read; a scheme's sign takes
+one where its ink starts as low as the heavier design's (`runs.ts`' `HEAVY`). Chromium
 draws the sequence from the font (both widths measured as the metrics give them), and a selector no variant takes
 draws nothing. The editor's copy strips the selector and typing gives the plain character (docs/editor.md).
 

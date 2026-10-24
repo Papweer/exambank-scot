@@ -112,3 +112,13 @@ test("runs: an old scheme's Times text is set in sqa-serif, what it lacks (a six
   assert.ok(out.every((r) => (r.s === " " ? r.font === undefined : r.font === "serif")), JSON.stringify(out.map((r) => [r.s, r.font])));
   assert.ok(out.some((r) => r.s === " "), JSON.stringify(out.map((r) => r.s)));
 });
+
+test("runs: a Times sign printed in the heavier design (its ink set lower) is sqa-serif's variant", () => {
+  const serifCtx: RunCtx = { ...ctx, house: false, serifBody: true };
+  for (const [bottom, want] of [[0.12, "=\ufe00"], [0.23, "="]] as const) {
+    const specs = set("a=b", 100, kern, 0, { font: 1 }), pg = page(specs), eq = specs.findIndex((g) => g.c === "=");
+    pg.glyphs.ink.set([specs[eq]!.x, 100 - 0.4 * 11, specs[eq]!.x + 6, 100 - bottom * 11], 4 * eq);
+    const ln = pg.lines(), out = runs(pg, ln, Array.from(ln.order.subarray(ln.start[0]!, ln.start[1]!)), serifCtx);
+    assert.equal(out.map((r) => r.s).join(""), `a${want}b`, String(bottom));
+  }
+});

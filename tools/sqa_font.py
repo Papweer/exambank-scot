@@ -133,6 +133,14 @@ BARS = {"Regular": {"x": {"–": (0.0, 0.5), "—": (0.0, 1.0), "―": (0.0, 1.0
 # em: Trebuchet 2010's ® (AH Graphic Communication 2018, 36 pt): its ink's left, bottom and top, its advance
 REGISTERED = {"left": 0.018, "bottom": 0.320, "top": 0.736, "adv": 0.451}
 VARIANT = "\ufe00"       # a sign printed at two widths: its other one, the character and this selector (docs/fonts.md)
+# em: the heavier signs the 2012-2015 schemes' Times New Roman prints (a later design's: = + × set lower, with strokes
+# 0.065 em thick, Bold's 0.088, where the 1998 design's are 0.04 and 0.064), measured from the print (Higher Physics
+# 2013): bars (x0, y0, x1, y1), a cross's box and stroke; sqa-serif's variants are drawn to them (no outline of the
+# print's is read: bars and a cross). An italic style's at its upright one's, moved by its own "=" against it.
+HEAVY_SIGNS = {"Regular": {"=": [(0.03, 0.12, 0.535, 0.185), (0.03, 0.32, 0.535, 0.385)], "+": [(0.03, 0.22, 0.535, 0.285), (0.25, -0.002, 0.315, 0.505)],
+                           "×": {"box": (0.04, 0.007, 0.527, 0.495), "stroke": 0.067}},
+               "Bold": {"=": [(0.035, 0.107, 0.538, 0.195), (0.035, 0.31, 0.538, 0.398)], "+": [(0.033, 0.208, 0.538, 0.297), (0.241, -0.002, 0.329, 0.505)],
+                        "×": {"box": (0.035, 0.0, 0.535, 0.5), "stroke": 0.088}}}
 TWO_WIDTHS = "×−"       # (printed in Symbol 1,457 and 3,631 times, in Trebuchet 2010 305 and 171: Symbol's the plain ones,
                         #  2010's the variants; a raised full stop is the middle dot's, on a full stop's advance)
 KERN_MIN = 5            # thousandths of an em: smaller offsets are rounding, not kerning
@@ -800,10 +808,11 @@ def build(out_dir, pdfs=None):
                       "kern_pairs": len(pairs), "variants": len(variants)}
     regular = TTFont(os.path.join(out_dir, f"{FAMILY}-Regular.ttf"))
     for prefix, family, traced_family in CUTS:
-        for style, (font, n, pairs) in build_cut(out_dir, {ord(c) for c in everywhere} - set(CIRCLED), regular, traced_family,
+        for style, (font, n, pairs, heavy) in build_cut(out_dir, {ord(c) for c in everywhere} - set(CIRCLED), regular, traced_family,
                                                  family, serif_gaps if family == SERIF_FAMILY else None).items():
             all_metrics[prefix + style] = metrics(font, pairs)
-            out[prefix + style] = {"chars": n, "kern_pairs": len(pairs)}
+            all_metrics[prefix + style]["adv"].update(heavy)     # (the heavier signs' variants, on their advances)
+            out[prefix + style] = {"chars": n, "kern_pairs": len(pairs), **({"variants": len(heavy)} if heavy else {})}
     with open(os.path.join(out_dir, METRICS_FILE), "w") as fh:
         json.dump(all_metrics, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     with open(os.path.join(out_dir, "sources.json"), "w") as fh:
@@ -811,6 +820,65 @@ def build(out_dir, pdfs=None):
                    "styles": record}, fh, ensure_ascii=False, indent=1, sort_keys=True)
         fh.write("\n")
     return out
+
+
+def cross(box, stroke):
+    """a cross's outline (×): two arms of the stroke's width through the box's middle, square to their ends, each
+    reaching the box's corners' sides -> points (em), one contour"""
+    x0, y0, x1, y1 = box
+    cx, cy, w = (x0 + x1) / 2, (y0 + y1) / 2, stroke / 2
+    r = math.sqrt(0.5)
+    reach = (x1 - cx) / r - w                         # (an arm's half length: its end's outer corner at the box's side)
+    u, v = (r, r), (-r, r)
+    at = lambda a, b: (cx + a * u[0] + b * v[0], cy + a * u[1] + b * v[1])
+    return [at(reach, -w), at(reach, w), at(w, w), at(w, reach), at(-w, reach), at(-w, w), at(-reach, w), at(-reach, -w),
+            at(-w, -w), at(-w, -reach), at(w, -reach), at(w, -w)]
+
+
+def heavy_signs(font, style):
+    """sqa-serif's heavier = + × (HEAVY_SIGNS), each a glyph of its own (uniXXXX.v) reached by the character and
+    VARIANT, on the plain one's advance -> {character + VARIANT: advance}"""
+    from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
+    upm, cmap, glyf, hmtx = font["head"].unitsPerEm, font.getBestCmap(), font["glyf"], font["hmtx"]
+    upright = "Bold" if "Bold" in style else "Regular"
+    shapes, order, uvs, adv = HEAVY_SIGNS[upright], font.getGlyphOrder(), [], {}
+    pen = BoundsPen(font.getGlyphSet())
+    font.getGlyphSet()[cmap[ord("=")]].draw(pen)
+    plain = TTFont(trace_font.traced_file("times", upright)) if style != upright else None
+    dx = 0.0
+    if plain is not None:                             # (an italic's signs: its own "=" against its upright one's)
+        p2 = BoundsPen(plain.getGlyphSet()); plain.getGlyphSet()[plain.getBestCmap()[ord("=")]].draw(p2)
+        dx = (pen.bounds[0] - p2.bounds[0] * upm / plain["head"].unitsPerEm) / upm
+    for c, shape in shapes.items():
+        base = cmap.get(ord(c))
+        if base is None:
+            continue
+        contours = [[(a, b), (a, d), (c2, d), (c2, b)] for a, b, c2, d in shape] if isinstance(shape, list) else [cross(shape["box"], shape["stroke"])]
+        tt = TTGlyphPen(None)
+        for pts in contours:
+            pts = [(round((x + dx) * upm), round(y * upm)) for x, y in pts]
+            if sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1])) > 0:
+                pts = pts[::-1]                       # (TrueType's outer contours run clockwise)
+            tt.moveTo(pts[0])
+            for q in pts[1:]:
+                tt.lineTo(q)
+            tt.closePath()
+        name = f"{base}.v"
+        glyph = tt.glyph()
+        glyf[name] = glyph                            # (the glyph table's order takes it: the font's is the same list)
+        if name not in order:
+            order.append(name)
+        glyph.recalcBounds(glyf)
+        hmtx[name] = (hmtx[base][0], glyph.xMin)
+        uvs.append((ord(c), name))
+        adv[c + VARIANT] = hmtx[base][0]
+    font.setGlyphOrder(order)
+    font["maxp"].numGlyphs = len(order)
+    table = CmapSubtable.newSubtable(14)
+    table.platformID, table.platEncID, table.language, table.cmap = 0, 5, 0, {}
+    table.uvsDict = {ord(VARIANT): [(u, n) for u, n in uvs]}
+    font["cmap"].tables.append(table)
+    return adv
 
 
 def build_cut(out_dir, chars, text, traced_family, family, gaps=None):
@@ -842,12 +910,13 @@ def build_cut(out_dir, chars, text, traced_family, family, gaps=None):
         beside = lambda p: serif_letters((p[0] if p[1] == 32 else p[1], ord("a")))   # (the letter a space pair has)
         found = {p: v for p, v in found.items() if 32 not in p or (abs(v) * 1000 / font["head"].unitsPerEm >= SERIF_SPACE and beside(p))}
         pairs = add_kerning(font, {p: v for p, v in found.items() if p[0] in have and p[1] in have}) if gaps else {}
+        heavy = heavy_signs(font, style) if family == SERIF_FAMILY else {}
         font["head"].created = font["head"].modified = STAMP
         font.recalcTimestamp = False
         dest = os.path.join(out_dir, f"{family}-{style}.ttf")
         font.save(dest)
         _woff2(dest)
-        out[style] = (font, len(font.getBestCmap()), pairs)   # (the font as made: read back, its glyphs are renamed)
+        out[style] = (font, len(font.getBestCmap()), pairs, heavy)   # (the font as made: read back, its glyphs are renamed)
     return out
 
 
