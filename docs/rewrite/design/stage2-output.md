@@ -420,7 +420,10 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
   rising above the frame) is judged where the capture shows it: its printed ink cut to the same rows about its
   baseline (AH Mathematics 1,319 → 1,228: 2017 Q3's "f(x) = e^{x²−1}/(x²−1)" was "drawn 0.74 times as tall"). The
   look's height test needs the two heights apart by more than its rows' tolerance (`TOL_Y`) too: a label 3 px
-  printed and 4 drawn is no size.
+  printed and 4 drawn is no size. In another face, a formula its text starts with (within `LEADS`, 0.5 em, of its
+  left edge: a scheme's "n = k ”, “Let…") is judged by its own place, its text placed where printed: the ink before
+  it is another text's, at the site's widths (AH Mathematics 1,228 → 1,150; old and revised Higher Chemistry 2014's
+  six formulas opening their parts now show their own 2.2 pt off, which their label's gap had hidden).
   A formula's own glyphs and drawings are in neither printed plane (they had been the lines plane's "a line printed
   here is not drawn", 3,767 in Higher Physics); on a re-set frame a table or shape the export placed `MOVED` (1 pt)
   or more from its print, moved with the text re-set above it, has its printed lines compared where it stands: moved

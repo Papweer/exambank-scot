@@ -53,6 +53,7 @@ const TURN_MARGIN = 1;              // em round a turned text's own frame
 const LINES_INK = 180;              // a rule or shape this dark is a line (a light fill is not)
 const TONE = 40;                    // grey levels: a raster picture's pixel this near the drawn one's is explained
 const FORMULA_PAD = 0.3;            // em round a drawn formula's box (its glyphs reach past MathJax's box)
+const LEADS = 0.5;                  // em: a formula starting this near its text's left edge starts it
 const FORMULA_INK = 170;            // the formula look's ink (look/formula.ts)
 const FORMULA_POS = 1.0;            // pt: a formula drawn this far from where printed is off its place
 const MOVED = 1.0;                  // pt: a re-set frame's table or shape placed this far from its print moved with the re-set
@@ -190,7 +191,7 @@ export function checkFrame(f: FrameInput): FrameReport {
   // formulas: each as the page drew it (the blue plane) against its print, aligned by the formula look, and in place
   // its place in its text
   const drawnFormulas = Object.values(f.maths ?? {}).flat();   // (every formula the page drew in the frame)
-  if (f.drawn.formulas && f.formulaInk) for (const [o] of all) {
+  if (f.drawn.formulas && f.formulaInk) for (const [o, ox] of all) {
     const fw = o.id ? f.work[o.id]?.formulas : undefined, drawnBoxes = o.id ? f.maths?.[o.id] : undefined, w = o.id ? f.work[o.id] : undefined;
     if (!fw || !drawnBoxes || !w || o.rot !== undefined) continue;
     fw.forEach((pf, i) => {
@@ -228,8 +229,9 @@ export function checkFrame(f: FrameInput): FrameReport {
       if (Math.abs(f.scale - 1) <= 0.005) {            // (in place: where drawn in the frame, against where printed)
         const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), dy = base - at[1];
         let dx = b[0]! - at[0];
-        if (!f.sameFace) {                            // (its text drawn in another face, at the site's widths: along its line,
-          const back = Math.round(FORMULA_BACK * size * S);   //  its gap from the text before it)
+        if (!f.sameFace && b[0]! - ox > LEADS * size) {   // (its text drawn in another face, at the site's widths: along its line,
+          const back = Math.round(FORMULA_BACK * size * S);   //  its gap from the text before it; one its text starts with stands
+                                                              //  where its text is placed: the ink before it another's)
           const band = (y: number) => [(y - 0.6 * size) * S, y * S] as const;
           const drawnGap = inkBefore(f.drawn.text, (b[0]! - x0) * S, ...band(base), back), printedGap = inkBefore(P().text, (at[0] - x0) * S, ...band(at[1]), back);
           if (drawnGap !== null && printedGap !== null) dx = (drawnGap - printedGap) / S;
