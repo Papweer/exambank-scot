@@ -345,7 +345,7 @@ export function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: reado
   const tp = m.text, size = m.profile.body.size ?? 11, reg = metrics("Regular");
   const have = (want: Record<string, number>) => { const out: Record<string, number> = {}; for (const [c, nominal] of Object.entries(want)) if (c in reg.adv && Math.abs(reg.adv[c]! / reg.upem - nominal) < 0.01) out[c] = reg.adv[c]! / reg.upem; return Object.keys(out).length ? out : null; };
   const style = styleOf(m);
-  return { run: { size, space: tp.space, sup: style.sup.size, sub: style.sub.size, spaces: have(SPECIAL), wide: have(WIDE), house: m.profile.body.family === "house",
+  return { run: { size, space: tp.space, sup: style.sup.size, sub: style.sub.size, spaces: have(SPECIAL), wide: have(WIDE), house: m.profile.body.family === "house", serifBody: m.profile.body.family === "serif",
     docKern: m.profile.body.family === "house" ? null : docKern(tp.kerning),
     code: m.profile.code, codeSize: m.profile.codeSize, fonts, hasChar }, widest: tp.widest, space: tp.space, vrules: [], strokes: [], options, mcq, fonts, style, dirs };
 }

@@ -14,3 +14,4 @@ export * as layout from "../../site/js/core/layout.js";
 export { face } from "../../site/js/core/fontmetrics.js";
 export const metrics = (faceName: string): FaceMetrics => getMetrics()[faceName]!;
 export const hasChar = (c: string): boolean => c in getMetrics().Regular!.adv;
+export const hasSerifChar = (c: string): boolean => c in getMetrics().SerifRegular!.adv;   // (sqa-serif's: not ⇒ ∴ ∘ ⇌ yet)

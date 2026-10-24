@@ -771,6 +771,12 @@ and measured over the three Physics courses, came down to rules MathType sets by
   as wide as that line and narrower than the next ("1 mm thick / lead window"); a figure's path numbers were rounded
   in quadratic time (a question 34 s on neo); a document's equation style was measured by every worker at once
   (questions timed out): it is kept in the course's cache, measured once a run before the questions.
+- **The old schemes' Times body in sqa-serif** (stage2-assembly 5.6's policy, left for the courses that print it): a
+  document whose body is Times sets its Times text in sqa-serif where the font has the character (not ⇒ ∴ ∘ ⇌ yet, nor
+  the special spaces: a sixth space in a serif run had sent its line's letters 3.5 pt off the model in the browser; a
+  character sqa-serif lacks stays in the house face). The comparison now judges these words in their own design: the
+  2013 schemes print their =, ×, + heavier than Times New Roman's own (1.5-1.7× the ink; 890 "drawn lighter" in Higher
+  Physics), a difference of those prints the site does not draw.
 - **Measured** (flagged formulas, N5 / Higher / AH Physics): 114 / 443 / 735 at 8.10 → 123 / 396 / 674 (N5 reads 26
   more formulas: MathType's stretched brackets round marks and units). Left for review, by kind: Word's fractions
   (the numerator typed on the line and underlined, the bar under it, the denominator close: 30 of the old 2007 AH

@@ -458,8 +458,8 @@ and `.d.ts` files.
     text as anchors.
 - **6.7, re-setting.**
   - **Only sans bodies in stage 2.** Every stage 2 document re-set is in Trebuchet MS (the Word schemes, the
-    2014-2015 papers, at 11 or 11.04 pt): no Imprint or Times body. The old schemes' Times body in sqa-serif and the old
-    papers' grid move (R9) are left for stage 3, with the courses that print them; the target already takes the newest
+    2014-2015 papers, at 11 or 11.04 pt): no Imprint or Times body. The old schemes' Times body in sqa-serif (built in
+    stage 3, 8.11) and the old papers' grid move (R9) are left for stage 3, with the courses that print them; the target already takes the newest
     paper's spacing for an Imprint body. A scheme column widening into its neighbour's spare width is not built: no
     stage 2 text needs room past its own.
   - **Other texts are obstacles,** by their printed lines (5.6 listed non-text objects only): a line must not run into

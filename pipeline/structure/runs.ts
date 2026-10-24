@@ -18,8 +18,8 @@
 //   spaces as printed
 
 import { r2, type Box } from "../core/geom.ts";
-import { isDigit, isSpace } from "../core/chars.ts";
-import { face, metrics } from "../core/site.ts";
+import { isDigit, isSelector, isSpace } from "../core/chars.ts";
+import { face, hasSerifChar, metrics } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
@@ -72,6 +72,7 @@ export interface RunCtx {
   spaces: Record<string, number> | null;   // the special spaces sqa-font has, em (sixth, eighth, hair)
   wide: Record<string, number> | null;     // and the en and em spaces (beside an equation's sign only)
   house: boolean;                   // the document is set in the house font
+  serifBody?: boolean;              // its body is Times (an old scheme): its Times text set in sqa-serif where it has the character
   docKern: "kerned" | "unkerned" | "mixed" | null;   // a re-set document's kerning, decided once (docKern); null: a house
                                     // document's, each paragraph's own (paraKern)
   code: readonly Family[]; codeSize: Partial<Record<Family, number>>;   // the faces it prints code in
@@ -116,7 +117,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   const g = pg.glyphs, v = itemView(pg, ph), ch = v.ch, lv = v.lv, sp = (k: number) => isSpace(ch(k)), maths = (k: number) => k < 0;
   const fam = (k: number) => ctx.fonts[g.font[k]!]!.family;
   const isCode = (k: number) => ctx.code.includes(fam(k)) && (ctx.codeSize[fam(k)] === undefined || Math.abs(g.size[k]! - ctx.codeSize[fam(k)]!) <= CODE_SIZE_TOL);
-  const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : ctx.house && SERIF.includes(fam(k)) ? "serif" : null);
+  const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : SERIF.includes(fam(k)) && (ctx.house || (ctx.serifBody && hasSerifChar(ch(k)))) ? "serif" : null);
   const underlined = (k: number, any = false) => {
     if (g.dir[k] !== 0 || (!any && sp(k))) return false;
     const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2;
@@ -211,7 +212,8 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   };
   const out: Run[] = [];
   const add = (c: string, a: Attrs, k: number) => {
-    const last = out[out.length - 1];
+    if (a.font === "serif" && !hasSerifChar(c) && !isSelector(c)) { a = { ...a }; delete a.font; }   // (what sqa-serif has not, a
+    const last = out[out.length - 1];                                                                //  special space: the house face's)
     if (last?.s !== undefined && keyOf(last) === keyOf(a)) { last.s += c; last._g!.push(k); }
     else out.push({ s: c, ...a, _g: [k] });
   };

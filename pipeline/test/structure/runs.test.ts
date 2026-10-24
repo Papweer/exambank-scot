@@ -103,3 +103,12 @@ test("kerning: a re-set document is decided once, by the share of its strong pai
   assert.equal(docKern({ plain: 2, kerned: 2 }), "unkerned");     // (too few to tell: Word's, N5 GC 2026's short scheme)
 });
 
+
+test("runs: an old scheme's Times text is set in sqa-serif, what it lacks (a sixth space) in the house face", () => {
+  const serifCtx: RunCtx = { ...ctx, house: false, serifBody: true };
+  const specs = set("a", 100, kern, 0, { font: 1 }), x = specs[0]!.x + width("a", 11);
+  specs.push({ c: " ", x, y: 100, sz: 11, w: width(" ", 11), font: 1 }, ...set("b", x + width(" ", 11) + 11 / 6, kern, 0, { font: 1 }));
+  const pg = page(specs), ln = pg.lines(), out = runs(pg, ln, Array.from(ln.order.subarray(ln.start[0]!, ln.start[1]!)), serifCtx);
+  assert.ok(out.every((r) => (r.s === " " ? r.font === undefined : r.font === "serif")), JSON.stringify(out.map((r) => [r.s, r.font])));
+  assert.ok(out.some((r) => r.s === " "), JSON.stringify(out.map((r) => r.s)));
+});
