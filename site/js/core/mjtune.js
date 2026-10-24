@@ -170,7 +170,7 @@ export function install(MathJax, glyphs, tuning = {}) {
   surdSizes(font);
   const params = { ...font.params }, SPACE = MathJax._.util.lengths.MATHSPACE, spaces = { ...SPACE };
   const N = MathJax._.core.MmlTree.MmlNodes;
-  let style = {}, styleSpace = { ...SPACE }, script = 1 / Math.sqrt(2);
+  let style = {}, styleSpace = { ...SPACE }, script = 1 / Math.sqrt(2), scale1 = script;   // (scale1: this formula's scripts')
 
   // a tall bracket as MathType sets one: its normal glyph stretched upright, about the axis, to the height asked up to
   // style.stretch (em; pieces beyond it), and set as near what follows it as the papers set MathType's when built of
@@ -401,6 +401,12 @@ export function install(MathJax, glyphs, tuning = {}) {
     if (CLOSES.includes(ca)) return spaced(cc) ? null : b.close[1][kindOf(cc)];
     return null;
   };
+  const scriptEdge = n => {                               // (a scripted atom's right edge: its last script's, a power's
+    const k = n?.isKind("msup") || n?.isKind("msubsup") ? n.childNodes.length - 1 : n?.isKind("msub") || n?.isKind("mmultiscripts") ? 1 : -1;   //  over an
+                                                          //  index's; ⁴C₀'s index)
+    const e = k > 0 && n.childNodes[k] ? edgeOf(n.childNodes[k], true) : null;
+    return e && !"′″‴⁗".includes(e[1]) ? e : null;   // (a prime is its letter's: f′(x)'s bracket as after a letter)
+  };
   function spaceBrackets(root, factory, b) {
     const mml = factory.mmlFactory;
     for (const row of rowsOf(root)) {
@@ -410,9 +416,10 @@ export function install(MathJax, glyphs, tuning = {}) {
         let a = all[i - 1], pre = 0;                      // (after a function's name, its function application, or a big
         if (coreOf(a)?.isKind("mo") && coreOf(a).getText() === "\u2061" && i >= 2) { a = all[i - 2]; pre = SPACE.thinmathspace; }   //  operator:
         else if (coreOf(a)?.texClass === TEXCLASS.OP) pre = SPACE.thinmathspace;                                                   //  TeX's thin
-        const ea = edgeOf(a, true), ec = edgeOf(all[i], false), gap = ea && ec ? bracketGap(b, ea[1], ec[1]) : null;          //  space there)
-        if (gap !== null && gap !== undefined) {
-          kids.push(spaceOf(mml, gap - pre - bearing(ea, true) - bearing(ec, false)));
+        const ec = edgeOf(all[i], false), es = !edgeOf(a, true) && ec && OPENS.includes(ec[1]) ? scriptEdge(a) : null;   //  space there)
+        const ea = es ? es : edgeOf(a, true), gap = ea && ec ? bracketGap(b, ea[1], ec[1]) : null;   // (after a script: from its
+        if (gap !== null && gap !== undefined) {                                                      //  ink at its size, past
+          kids.push(spaceOf(mml, gap - pre - bearing(ea, true) * (es ? scale1 : 1) - bearing(ec, false)));   //  its script space)
           if (ea[0].isKind("mo")) ea[0].setProperty("inkR", true);   // (the bracket sides spaced so: a stretched one's
           if (ec[0].isKind("mo")) ec[0].setProperty("inkL", true);   //  own pad left to the others, a fraction or a script beside)
         }
@@ -528,7 +535,7 @@ export function install(MathJax, glyphs, tuning = {}) {
   }
 
   function settings(own = {}) {
-    N.math.MmlMath.defaults.scriptsizemultiplier = own.ss || script;
+    N.math.MmlMath.defaults.scriptsizemultiplier = scale1 = own.ss || script;
     N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = own.ss || script;
     level2 = own.ss2 ? Math.sqrt(own.ss2) : null;
     SPACE.thickmathspace = (own.rel ?? styleSpace.thickmathspace) || 1e-4;     // (0 is no space to MathJax: none

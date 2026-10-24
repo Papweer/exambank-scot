@@ -868,3 +868,8 @@ prime (113 steps of 0.12 em in AH Mathematics, none real). A binary sign ending 
 end: "uv −", "A(x − 3) +") is set as MathType sets it, spaced from what it follows (its document's ink gap, else the
 fitted medium space) and nothing after it, where TeX sets it as an ordinary atom, unspaced (printed 0.16-0.19 em
 further than drawn). Flagged formulas: AH Mathematics 1,485 → 1,436, AH Physics 600 → 598, Higher Physics 363 → 360.
+An opening bracket after a script is spaced from the script's ink, at its size and past TeX's script space, as after
+a letter (mjtune's spaceBrackets read only a base's edge: "kaⁿ(", "2⁷⁻ʳ(", "⁴C₀(" printed 0.13 em further than drawn,
+now 0.03); a prime is its letter's there too (f′(x)'s bracket as after f). Flagged formulas: AH Mathematics 1,436 →
+1,416, AH Physics 598 → 596, Higher Physics 360 → 359; AH Mathematics' compared words 1,892 → 1,904, two scheme lines
+whose house face already filled their room (2019 Q15 (b)'s notes) now squeezed by 1.5 pt more formula.
