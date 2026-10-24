@@ -113,7 +113,11 @@ selector, for its other print (`VARIANT`, `TWO_WIDTHS`). The papers print × and
 and in Trebuchet 2010 (305 and 171), 0.025 em narrower: sqa-font's plain × and − are Symbol's design, and "×︀" and
 "−︀" Trebuchet's on Trebuchet 2010's widths (in each style that prints them so). A raised full stop, which the papers
 print for a decimal point now and then, is "·︀": the middle dot it stands for, on a full stop's advance (0.302 em in
-Regular, the typed middle dot 0.367). Each variant is a glyph of its own (`uniXXXX.v`), reached through the cmap's
+Regular, the typed middle dot 0.367). A house paper's degree sign is "°︀": Trebuchet 2010 draws a larger ring, set
+lower, than Trebuchet MS (0.308 em across and 0.058 thick, its foot 0.408 em up, where MS's is 0.206 and 0.035 at
+0.524), so its "°" printed at 0.37 of the ink; the variant is Trebuchet MS's own ring scaled to that size and place
+(`DEGREE`, measured from AH Chemistry 2026; its bold prints the same ring), the plain one MS's for the schemes' Trebuchet
+MS. Each variant is a glyph of its own (`uniXXXX.v`), reached through the cmap's
 format 14 subtable (a variation sequence); the metrics give it under the two characters, kerned with nothing.
 sqa-serif has three: "=︀", "+︀" and "×︀", the heavier signs the 2012-2015 schemes' Times New Roman prints (a later
 design's than the 1998 one sqa-serif traces: set lower, at the maths axis, with strokes 0.065 em thick, Bold's

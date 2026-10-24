@@ -30,7 +30,8 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
   neighbours).
 A sign printed at two widths has a variant (TWO_WIDTHS, the character and VARIANT, a variation sequence in the cmap's
 format 14: its own glyph, uniXXXX.v, kerned with nothing): × and − Trebuchet 2010's record where Symbol's design is the
-plain one, the middle dot on a full stop's advance (a raised full stop); its source "2010".
+plain one, the middle dot on a full stop's advance (a raised full stop), and ° Trebuchet MS's ring at the larger size
+and lower place Trebuchet 2010 prints it (DEGREE); its source "2010".
 Every style has the same characters (a character only some styles' sources have is derived or made in the others,
 or the build stops naming it). The made glyphs' widths are Trebuchet 2010's where the papers print the character in
 it, else what their construction gives (a superscript or subscript digit the 1998 font's ¹'s). Kerning is measured from
@@ -132,6 +133,10 @@ BARS = {"Regular": {"x": {"–": (0.0, 0.5), "—": (0.0, 1.0), "―": (0.0, 1.0
         "Bold": {"x": {"–": (0.031, 0.469), "—": (0.031, 0.969), "―": (0.031, 0.969)}, "y": (0.245, 0.343)}}
 # em: Trebuchet 2010's ® (AH Graphic Communication 2018, 36 pt): its ink's left, bottom and top, its advance
 REGISTERED = {"left": 0.018, "bottom": 0.320, "top": 0.736, "adv": 0.451}
+# em: Trebuchet 2010's degree sign, a larger ring set lower than Trebuchet MS's (its ink 0.308 em across, 0.058 thick,
+# where MS's is 0.206 and 0.035), measured from the print (AH Chemistry 2026), its bold the same ring: a house
+# paper's "°" is MS's ring at that size and place, the variant (MS's own the plain one, the schemes' Trebuchet MS)
+DEGREE = {"left": 0.035, "bottom": 0.408, "top": 0.714}
 VARIANT = "\ufe00"       # a sign printed at two widths: its other one, the character and this selector (docs/fonts.md)
 # em: the heavier signs the 2012-2015 schemes' Times New Roman prints (a later design's: = + × set lower, with strokes
 # 0.065 em thick, Bold's 0.088, where the 1998 design's are 0.04 and 0.064), measured from the print (Higher Physics
@@ -521,6 +526,13 @@ def bars(style, recs):
     return {c: {"ops": rect(round(x0 * UPEM), y0, round(x1 * UPEM), y1), "adv": recs[c]["adv"]} for c, (x0, x1) in spec["x"].items()}
 
 
+def degree(ring, adv):
+    """Trebuchet MS's ° (Regular's ring, ring) at Trebuchet 2010's size and place (DEGREE), on the plain one's advance"""
+    x0, y0, _, y1 = bounds(ring["ops"])
+    r, s = DEGREE, (DEGREE["top"] - DEGREE["bottom"]) * UPEM / (y1 - y0)
+    return {"ops": moved(ring["ops"], (s, 0, 0, s, r["left"] * UPEM - s * x0, r["bottom"] * UPEM - s * y0)), "adv": adv}
+
+
 def registered(rec):
     """Trebuchet MS's ® at Trebuchet 2010's size and place (REGISTERED: its ink's height, left and bottom)"""
     x0, y0, _, y1 = bounds(rec["ops"])
@@ -778,6 +790,8 @@ def build(out_dir, pdfs=None):
         recs["®"], source["®"] = registered(recs["®"]), "made"
         if "·" in recs and "." in recs:               # (a raised full stop: the middle dot it stands for, on its advance)
             variants["·"] = refit(recs["·"], recs["."]["adv"])
+        if "°" in recs:                               # (a house paper's degree sign: DEGREE)
+            variants["°"] = degree(traced("trebuchet", "Regular")["°"], recs["°"]["adv"])
         for c in variants:
             source[c + VARIANT] = "2010"
         chosen[style] = (recs, source, kerned, variants)

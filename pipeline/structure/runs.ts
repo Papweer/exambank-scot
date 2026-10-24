@@ -32,8 +32,8 @@ import { UNDER } from "./decorations.ts";
 import { itemView, type Placeholder } from "../text/chunks.ts";
 
 export const MISSING_SPACE = 0.5, TRACK_MIN = 0.002, TRACK_PAIRS = 3, TOGETHER = 0.3, SPACE_KIND = 0.02, NARROW = 0.75;
-export const VARIANT = "\ufe00";    // a sign's other width (docs/fonts.md): Trebuchet 2010's × and −, a raised full stop
-const TWO_WIDTHS = "×−";
+export const VARIANT = "\ufe00";    // a sign's other width (docs/fonts.md): Trebuchet 2010's × and −, a raised full stop,
+const TWO_WIDTHS = "×−°";           // Trebuchet 2010's larger degree sign
 // em: a sign in the heavier design, told by where its ink starts above the baseline (its "=" 0.12 and its "+" and ×
 // at it, Bold's 0.11 and at it, where the 1998 design's start 0.23, 0.07 and 0.13, Bold's 0.22, 0.07 and 0.12)
 const HEAVY: Readonly<Record<string, number>> = { "=": 0.175, "+": 0.035, "×": 0.07 };
