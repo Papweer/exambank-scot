@@ -30,7 +30,7 @@
 import { layout, metrics } from "../core/site.ts";
 import { walk } from "../../site/js/core/frame.js";
 import { filled } from "../../site/js/core/scheme.js";
-import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, sample, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
+import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, rows, sample, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
 import { checkText, POS_MS, TOL, type TextInput } from "./words.ts";
 import { lookAt, type Ink } from "../look/formula.ts";
 import { SCALE } from "../render/layers.ts";
@@ -228,17 +228,17 @@ export function checkFrame(f: FrameInput): FrameReport {
       if (f.work[o.id]) blank(px(toFrame(f.work[o.id]!, f.work[o.id]!.box)));
     }
     for (const sp of f.frame.spaces ?? []) blank(px([sp.x0, sp.y, sp.x1, sp.y + sp.h]));
-    const inside = mask(keep), md = and(mask(crop(dg, [0, 0, W, H]), LINES_INK), inside);
-    let mp = mask(crop(pl, [0, 0, W, H]), LINES_INK);   // (blanked after its moves, as the drawn lines are where they stand)
-    if (!f.sameFace && f.key !== "ms/head") for (const [o, ox, oy] of all) {   // (re-set: a table or a shape moved with what was
-      if ((o.t !== "table" && o.t !== "shape") || !o.id || !f.work[o.id]) continue;   //  re-set above it, MOVED pt or more: its
-      const at = toFrame(f.work[o.id]!, f.work[o.id]!.box), pb = px(at);               //  printed lines where the export places it)
-      if (Math.abs(ox - at[0]) < MOVED && Math.abs(oy - at[1]) < MOVED) continue;
-      const dx = Math.round((ox - at[0]) * S), dy = Math.round((oy - at[1]) * S);
-      const r = rectMask(W, H, pb[0] - tol, pb[1] - tol, pb[2] - pb[0] + 2 * tol, pb[3] - pb[1] + 2 * tol);
+    const inside = mask(keep), md = and(mask(crop(dg, [0, 0, W, H]), LINES_INK), inside), deep = Math.max(H, pl.h);
+    let mp = mask(crop(pl, [0, 0, W, deep]), LINES_INK);   // (blanked after its moves, as the drawn lines are where they stand;
+    if (!f.sameFace && f.key !== "ms/head") for (const [o, ox, oy] of all) {   //  all the print's depth: a rule moved up from
+      if ((o.t !== "table" && o.t !== "shape") || !o.id || !f.work[o.id]) continue;   //  below the drawn foot. Re-set: a table or
+      const at = toFrame(f.work[o.id]!, f.work[o.id]!.box), pb = px(at);               //  shape moved with what was re-set above it,
+      if (Math.abs(ox - at[0]) < MOVED && Math.abs(oy - at[1]) < MOVED) continue;      //  MOVED pt or more: its printed lines where
+      const dx = Math.round((ox - at[0]) * S), dy = Math.round((oy - at[1]) * S);      //  the export places it)
+      const r = rectMask(W, deep, pb[0] - tol, pb[1] - tol, pb[2] - pb[0] + 2 * tol, pb[3] - pb[1] + 2 * tol);
       mp = or(andNot(mp, r), shiftMask(and(mp, r), dx, dy));
     }
-    mp = and(mp, inside);
+    mp = and(rows(mp, H), inside);
     if (count(mp) || count(md)) {
       rep.lines.n++;
       const head = P().head, above = head ? and(mask(crop(head, [0, 0, W, H]), LINES_INK), inside) : null;   // (a rule its region starts under:

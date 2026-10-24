@@ -18,7 +18,7 @@ import { FOOT, SCALE } from "../render/layers.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { fontStamps, type DrawMeta } from "./browser.ts";
 import { checkFrame, schemeFills, type FrameInput, type FrameReport, type WorkObject } from "./frame.ts";
-import { printedPlanes, type ExportFrame } from "./original.ts";
+import { printedExtents, printedPlanes, type ExportFrame } from "./original.ts";
 import type { RegionPlanes } from "../render/layers.ts";
 import type { SourceName } from "../core/course.ts";
 import { planes } from "./planes.ts";
@@ -32,6 +32,13 @@ export function checker(chromium: string): string {
 }
 
 type Json = Record<string, unknown>;
+
+/** how deep a frame's print runs (frame coordinates): its foot, or its last region's objects' print below it (a re-set
+ *  frame shorter than its print: what moved up from below its foot is still in the printed planes) */
+function depthOf(frame: ExportFrame, work: Record<string, WorkObject>): number {
+  const ext = printedExtents(frame as never, work as never), k = frame.source.length - 1, e = ext[k], r = frame.source[k];
+  return e && r ? Math.max(frame.h, e[3] - r.at[1] + r.dy + FOOT) : frame.h;
+}
 
 export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint8Array[], stamps: { digest: string | null; checker: string }, hooks: Pick<FrameInput, "onWord" | "onCollision" | "onLines" | "onPicture"> = {}): CompareReport {
   const dir = path.join(ctx.course.path.export, "q");
@@ -51,7 +58,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
     if (side === "ms") fills ??= schemeFills(q as never);
     const rep = checkFrame({
       key: fm.key, frame: frame as never, style: style as never, sameFace: face.house, scale: style.size / face.size,
-      drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }) as { text: Plane; lines: Plane; head: Plane },
+      drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }, depthOf(frame, work.objects)) as { text: Plane; lines: Plane; head: Plane },
       objects: fm.objects as never, work: work.objects, ...(fm.maths ? { maths: fm.maths } : {}),
       formulaInk: (pf) => printedInk(ctx, doc, pf.page, pf.glyphs, pf.drawings, pf.box as never, pf.base, pf.size),
       ...(side === "ms" && fills ? { slotFill: fills } : {}), ...hooks,

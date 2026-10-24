@@ -13,8 +13,9 @@
 //   GET /api/report/<course>/<id>       the comparison's report (the compare table's, else Python's file)
 //   GET /api/original/<course>/<id>/<paper|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>]   the question's original as PNG:
 //                                       each frame's regions rendered by MuPDF at SCALE, stacked as the page stacks the
-//                                       converted frames (review.py's question_png); a place outlined (X-Mark-Y: its
-//                                       top in px)
+//                                       converted frames (review.py's question_png), each region grown to all its
+//                                       objects printed (the work file's printed boxes); a place outlined (X-Mark-Y:
+//                                       its top in px)
 //   POST /api/review/<course>           a verdict, JSON {key: "<id>:<paper|ms|labels>", status: ok | wrong | "", note}:
 //                                       recorded in courses/<course>/review.json under "question" with the side's
 //                                       current digest, the file written whole (the server its only writer)
@@ -41,6 +42,7 @@ import { loadCourse, type Course, type SourceName } from "../core/course.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { accept, acceptedOutlines, documentOutlines, outlineKey, writeAccepted, type ReadCluster } from "../pdf/outlinereads.ts";
+import { printedExtents } from "../compare/original.ts";
 import { Snapshot } from "./regress.ts";
 
 export const SCALE = 2, GAP = 6, EDGE = 1.0;   // px per pt; pt between a paper's pieces; pt either side of a scheme's frames
@@ -117,7 +119,9 @@ export function questionList(c: string): Entry[] | null {
 
 type Frame = { w: number; h: number; x0?: number; source: { doc: string; page: number; at: [number, number]; dy: number }[] };
 
-/** the original of a question's side, framed and stacked as the converted one is -> PNG and the mark's top, or null */
+/** the original of a question's side, framed and stacked as the converted one is, each region grown to all it printed
+ *  (its objects' printed boxes, from the work file: a re-set frame shorter than its print, the marks past its width, a
+ *  last line's subscripts) -> PNG and the mark's top, or null */
 export function originalPng(c: string, id: string, side: "paper" | "ms", mark: { page: number; box: number[] } | null): { png: Buffer; markY: number | null } | null {
   const q = questionOf(c, id) as { pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame; parts?: { label: string }[] } | null;
   const pieces = q ? (side === "paper" ? q.pieces : q.ms) : null;
@@ -125,39 +129,55 @@ export function originalPng(c: string, id: string, side: "paper" | "ms", mark: {
   const order = ["stem", "q", ...(q.parts ?? []).map((p) => p.label)], rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
   const frames = Object.keys(pieces).filter((k) => !(pieces[k] as { same?: string }).same).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).map((k) => pieces[k]!);   // (merged parts: their piece's)
   if (side === "ms" && q.ms_head) frames.unshift(q.ms_head);
-  const gap = side === "ms" ? 0 : GAP, edge = side === "ms" ? EDGE : 0, left = Math.min(0, ...frames.map((f) => f.x0 ?? 0)) - edge;
+  const wf = exportOf(c, `${id}.work.json`), work = (fs.existsSync(wf) ? JSON.parse(fs.readFileSync(wf, "utf8")).objects : {}) as Record<string, { box?: number[]; region?: number }>;
+  const gap = side === "ms" ? 0 : GAP, edge = side === "ms" ? EDGE : 0;
+  const laid = frames.map((f) => {                    // (each region's clip, page coordinates: the frame's, grown to its print;
+    const x0 = Math.min(0, f.x0 ?? 0) - edge, ext = printedExtents(f as never, work);   //  its place in the block, frame
+    const clips = f.source.map((s, k) => {                                               //  coordinates, after the one before)
+      const bottom = k + 1 < f.source.length ? f.source[k + 1]!.dy : f.h, e = ext[k], b = [s.at[0] + x0, s.at[1], s.at[0] + f.w + edge, s.at[1] + bottom - s.dy];
+      return e ? [Math.min(b[0]!, e[0] - EDGE), Math.min(b[1]!, e[1] - EDGE), Math.max(b[2]!, e[2] + EDGE), Math.max(b[3]!, e[3] + EDGE)] : b;
+    });
+    const L = Math.min(...clips.map((b, k) => b[0]! - f.source[k]!.at[0])), R = Math.max(...clips.map((b, k) => b[2]! - f.source[k]!.at[0]));
+    const lift = clips[0]![1]! - f.source[0]!.at[1], tops: number[] = [];
+    let below = 0;
+    clips.forEach((b, k) => { const t = Math.max(below, f.source[k]!.dy + b[1]! - f.source[k]!.at[1] - lift); tops.push(t); below = t + b[3]! - b[1]!; });
+    return { f, clips, tops, L, R, h: below };
+  });
+  const left = Math.min(...laid.map((l) => l.L));
   const docs = new Map<string, mupdf.Document>(), blocks: { rgb: Uint8Array; w: number; h: number; x: number; y: number }[] = [];
   let y = 0, markY: number | null = null;
   try {
-    for (const f of frames) {
-      const x0 = Math.min(0, f.x0 ?? 0) - edge, W = Math.ceil((f.w + edge - x0) * SCALE), H = Math.ceil(f.h * SCALE), rgb = new Uint8Array(W * H * 3).fill(255);
+    for (const { f, clips, tops, L, R, h: fh } of laid) {
+      const W = Math.ceil((R - L) * SCALE), H = Math.ceil(fh * SCALE), rgb = new Uint8Array(W * H * 3).fill(255);
       f.source.forEach((s, k) => {
-        const top = s.dy, bottom = k + 1 < f.source.length ? f.source[k + 1]!.dy : f.h;
-        const m = /^(.+)_(\d{4})_(paper|ms)$/.exec(s.doc);
-        if (!m || bottom <= top) return;
+        const clip = clips[k]!, m = /^(.+)_(\d{4})_(paper|ms)$/.exec(s.doc);
+        if (!m || clip[3]! <= clip[1]!) return;
         let doc = docs.get(s.doc);
         if (!doc) docs.set(s.doc, (doc = mupdf.Document.openDocument(fs.readFileSync(path.join(courseDir(c), "papers", m[1]!, `${m[2]}_${m[3]}.pdf`)), "application/pdf")));
-        const clip = [s.at[0] + x0, s.at[1], s.at[0] + f.w + edge, s.at[1] + bottom - top], w = Math.ceil((clip[2]! - clip[0]!) * SCALE), h = Math.ceil((clip[3]! - clip[1]!) * SCALE);
+        const w = Math.ceil((clip[2]! - clip[0]!) * SCALE), h = Math.ceil((clip[3]! - clip[1]!) * SCALE), x0 = Math.round((clip[0]! - s.at[0] - L) * SCALE), y0 = Math.round(tops[k]! * SCALE);
         const pg = doc.loadPage(s.page), pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, w, h], false);
         pix.clear(255);
         const dev = new mupdf.DrawDevice([SCALE, 0, 0, SCALE, -clip[0]! * SCALE, -clip[1]! * SCALE], pix);
         try {
           pg.run(dev, mupdf.Matrix.identity); dev.close();
-          const px = pix.getPixels(), n = pix.getNumberOfComponents(), y0 = Math.round(top * SCALE);
-          for (let r = 0; r < h && y0 + r < H; r++) for (let x = 0; x < Math.min(w, W); x++) for (let ch = 0; ch < 3; ch++) rgb[3 * ((y0 + r) * W + x) + ch] = px[n * (r * w + x) + ch]!;
+          const px = pix.getPixels(), n = pix.getNumberOfComponents();
+          for (let r = 0; r < h && y0 + r < H; r++) for (let x = 0; x < w && x0 + x < W; x++) {
+            const o = 3 * ((y0 + r) * W + x0 + x), i = n * (r * w + x);
+            for (let ch = 0; ch < 3; ch++) rgb[o + ch] = Math.min(rgb[o + ch]!, px[i + ch]!);
+          }
           if (mark && mark.page === s.page && mark.box[0]! < clip[2]! && clip[0]! < mark.box[2]! && mark.box[1]! < clip[3]! && clip[1]! < mark.box[3]!) {
-            const bx = [mark.box[0]! - 2.5, mark.box[1]! - 2.5, mark.box[2]! + 2.5, mark.box[3]! + 2.5].map((v, i) => (v - clip[i % 2]!) * SCALE + (i % 2 ? y0 : 0));
+            const bx = [mark.box[0]! - 2.5, mark.box[1]! - 2.5, mark.box[2]! + 2.5, mark.box[3]! + 2.5].map((v, i) => (v - clip[i % 2]!) * SCALE + (i % 2 ? y0 : x0));
             const t = Math.round(1.2 * SCALE), put = (px2: number, py: number) => { if (px2 >= 0 && py >= 0 && px2 < W && py < H) rgb.set([217, 26, 26], 3 * (Math.round(py) * W + Math.round(px2))); };
             for (let d = 0; d < t; d++) {
               for (let x = bx[0]!; x <= bx[2]!; x++) { put(x, bx[1]! + d); put(x, bx[3]! - d); }
               for (let yy = bx[1]!; yy <= bx[3]!; yy++) { put(bx[0]! + d, yy); put(bx[2]! - d, yy); }
             }
-            markY = (y + top + mark.box[1]! - clip[1]!) * SCALE;
+            markY = (y + tops[k]! + mark.box[1]! - clip[1]!) * SCALE;
           }
         } finally { release(dev, pix, pg); }
       });
-      blocks.push({ rgb, w: W, h: H, x: Math.round((x0 - left) * SCALE), y: Math.round(y * SCALE) });
-      y += f.h + gap;
+      blocks.push({ rgb, w: W, h: H, x: Math.round((L - left) * SCALE), y: Math.round(y * SCALE) });
+      y += fh + gap;
     }
   } finally { for (const d of docs.values()) release(d); }
   const W = Math.max(...blocks.map((b) => b.x + b.w)), H = Math.max(...blocks.map((b) => b.y + b.h)), out = new Uint8Array(W * H * 3).fill(255);

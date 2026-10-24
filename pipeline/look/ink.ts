@@ -4,7 +4,7 @@
 //   mask(plane, ink) -> Mask: a bit per pixel darker than ink, rows of 32-bit words (bit x & 31 of word x >> 5)
 //   dilate(mask, rx, ry) -> Mask: grown rx pixels across and ry down, separably, by word shifts
 //   erode(mask, r): shrunk r pixels every way; shift(mask, dx, dy), count(mask), or(a, b), and(a, b), andNot(a, b), at(mask, x, y),
-//   unset(mask, x, y); rectMask(w, h, x, y, rw, rh): a w × h mask set in a rectangle
+//   unset(mask, x, y); rectMask(w, h, x, y, rw, rh): a w × h mask set in a rectangle; rows(mask, h): its first h rows
 //   place(a, b, { dx, dy, tol }) -> the offset of b (within ±dx, ±dy, nearest first) leaving the least ink unexplained:
 //     a's ink not within tol of b's, and b's (moved) not within tol of a's. It stops at the first offset that explains
 //     everything, else keeps the best (the earliest of equals). unexplained is both sides' in a's pixels (onlyA, onlyB
@@ -61,6 +61,9 @@ export function rectMask(w: number, h: number, x: number, y: number, rw: number,
   for (let j = Math.max(0, Math.floor(y)); j < Math.min(h, Math.ceil(y + rh)); j++) for (let i = x0; i < x1; i++) m.bits[j * m.stride + (i >>> 5)]! |= 1 << (i & 31);
   return m;
 }
+
+/** its first h rows (h at most its height) */
+export const rows = (m: Mask, h: number): Mask => (h >= m.h ? m : { w: m.w, h, stride: m.stride, bits: m.bits.slice(0, h * m.stride) });
 
 export function count(m: Mask): number {
   let n = 0;
