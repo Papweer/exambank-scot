@@ -160,6 +160,8 @@ function renderTable(obj, style, opts) {
 
 // a shape (docs/data_format.md): a line from (x, y) to (x + w, y + h), `stroke` thick (pt), its `color`, dashed where
 // `dash`; a rect filled with `fill` (a header's shading), under the text
+const BAND = 2;                     // pt: a line this thick or more is a band of shading (an old scheme header's grey title band)
+
 function renderShape(obj) {
   if (obj.k === "rect") {
     const el = document.createElement("div");
@@ -170,7 +172,8 @@ function renderShape(obj) {
   }
   if (obj.k !== "line") return null;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "rules");
+  svg.setAttribute("class", (obj.stroke || 0.5) >= BAND ? "shape" : "rules");   // (a line as thick as a band is shading:
+                                                                                  //  under the text, as a filled shape)
   Object.assign(svg.style, { position: "absolute", left: "0", top: "0", width: "1px", height: "1px", overflow: "visible" });
   const line = document.createElementNS(svg.namespaceURI, "path");
   line.setAttribute("d", `M${obj.x} ${obj.y}L${obj.x + (obj.w || 0)} ${obj.y + (obj.h || 0)}`);

@@ -65,7 +65,7 @@ const lumR = c => {                                            // (a computed co
   return m ? `rgba(${Math.round(LUMA[0] * m[1] + LUMA[1] * m[2] + LUMA[2] * m[3])}, 255, 255, ${m[4] ?? 1})` : c;
 };
 function recolour(sheet) {
-  for (const e of sheet.querySelectorAll(".rules path")) { const cs = getComputedStyle(e); e.style.stroke = lumR(cs.stroke); e.style.fill = lumR(cs.fill); }
+  for (const e of sheet.querySelectorAll(".rules path, svg.shape path")) { const cs = getComputedStyle(e); e.style.stroke = lumR(cs.stroke); e.style.fill = lumR(cs.fill); }
   for (const e of sheet.querySelectorAll(".shape")) e.style.backgroundColor = lumR(getComputedStyle(e).backgroundColor);
   for (const e of sheet.querySelectorAll(".aspace")) e.style.color = lumR(getComputedStyle(e).color);
 }
