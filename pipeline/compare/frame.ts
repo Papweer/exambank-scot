@@ -297,14 +297,16 @@ export function checkFrame(f: FrameInput): FrameReport {
     }
     if (worst) rep.collisions.bad.push({ id: o.id, box: box2(f.objects[o.id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)` });
   }
-  // slots (a scheme's: what it shows against what it printed)
+  // slots (a scheme's: what it shows against what it printed; a label in any case, the site's labels being the paper's,
+  // an old scheme's "A" for (a) or a modern one's "(c)" for (C))
   const plain = (s: string) => s.replace(/\s/g, "").replace(/^\(|\)$/g, "").replace(/[.•●+]+$/, "").replace(/^\(|\)$/g, "");
   if (f.slotFill) for (const [o] of all) {
     if (o.t !== "slot" || !o.id || !f.work[o.id]?.fill) continue;
     const shown = f.slotFill.get(o.id) ?? "", printedText = f.work[o.id]!.fill!.s ?? "";
     if (o.k === "num" && !shown) continue;              // (a number shown once, in the first frame)
     rep.slots.n++;
-    if (plain(shown) !== plain(printedText)) rep.slots.bad.push({ id: o.id, box: box2(f.objects[o.id] ?? [o.x ?? 0, o.y ?? 0, o.x ?? 0, o.y ?? 0]), why: `shows "${shown}", printed "${printedText}"` });
+    const same = o.k === "label" ? plain(shown).toLowerCase() === plain(printedText).toLowerCase() : plain(shown) === plain(printedText);
+    if (!same) rep.slots.bad.push({ id: o.id, box: box2(f.objects[o.id] ?? [o.x ?? 0, o.y ?? 0, o.x ?? 0, o.y ?? 0]), why: `shows "${shown}", printed "${printedText}"` });
   }
   // overrun: a line past its text's width that meets something
   for (const [o, ox, oy] of all) {
