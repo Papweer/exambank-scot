@@ -2,6 +2,7 @@
 export interface Glyphs { number?: number; normal?: Record<string, unknown>; arrows?: Record<string, unknown>;
   delimiters?: Record<string, unknown>; letters?: Record<string, unknown>; largeop?: Record<string, unknown> }
 export interface Style { script?: number; number?: number; fence?: number; strut?: [number, number]; stretch?: number;
+  stretch_pad?: { open?: [number, number]; close?: [number, number] };
   frac?: { over?: number; ord?: number; rel?: number; bin?: number }; close_sup?: number; surd_gap?: number;
   space?: Record<string, number>; params?: Record<string, number>; [k: string]: unknown }
 export interface Own { ss?: number; ss2?: number; rel?: number; bin?: number; num?: number; arrow?: number; dot?: [number, number];

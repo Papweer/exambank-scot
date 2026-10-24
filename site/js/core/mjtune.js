@@ -164,6 +164,8 @@ export function install(MathJax, glyphs, tuning = {}) {
   const Mo = out.factory.getNodeClass("mo"), stretched = Mo.prototype.getStretchedVariant, VERTICAL = "v";
   Mo.prototype.getStretchedVariant = function (WH, exact) {
     this.vscale = null;
+    this.spaced ??= [this.bbox.L ?? 0, this.bbox.R ?? 0];   // (its spaces before any of these: a second stretch adds none)
+    [this.bbox.L, this.bbox.R] = this.spaced;
     stretched.call(this, WH, exact);
     if (this.stretch.dir !== VERTICAL || !style.stretch) return void spaceAfter(this);
     const c = this.getText().codePointAt(0), normal = this.font.getDelimiter(c)?.sizes?.[0];
@@ -173,10 +175,13 @@ export function install(MathJax, glyphs, tuning = {}) {
     this.setDelimSize(this.stretch.c || c, 0);
     this.vscale = D / normal;
     this.invalidateBBox();
+    const [L, R] = style.stretch_pad?.[")]}⟩".includes(String.fromCodePoint(c)) ? "close" : "open"] ?? [0, 0];   // (MathType's
+    this.bbox.L = this.spaced[0] + L;                                                                             //  spaces round
+    this.bbox.R = this.spaced[1] + R;                                                                             //  its fence)
   };
   const spaceAfter = mo => {
     const d = mo.size === -1 ? fence[mo.getText().codePointAt(0)] : 0;
-    if (d) mo.bbox.R = (mo.bbox.R ?? 0) + d;
+    if (d) mo.bbox.R = mo.spaced[1] + d;
   };
   const moBox = Mo.prototype.computeBBox, moSvg = Mo.prototype.toSVG;
   Mo.prototype.computeBBox = function (bbox, recompute) {

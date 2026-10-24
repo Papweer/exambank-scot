@@ -60,7 +60,9 @@ test("dot spaces a decimal point between digits by its place's em, a number's ow
 test("a tall bracket round a line is its glyph stretched to MathType's reach, spaced as what it holds; taller ones are pieces", () => {
   const line = typeset("x\\left(y\\right)z"), plain = typeset("x(y)z"), at = (t: Typeset, c: string) => glyph(t, c).x;
   assert.deepEqual(line.glyphs.map((g) => g.c), plain.glyphs.map((g) => g.c));   // (its normal glyph, not pieces)
-  assert.ok(["(", ")", "𝑧"].every((c) => Math.abs(at(line, c) - at(plain, c)) < 1e-3), "no thin space either side");
+  const [, o] = STYLE.stretch_pad!.open!, [cb, ca] = STYLE.stretch_pad!.close!;   // (no thin space either side: MathType's spaces)
+  assert.ok(Math.abs(at(line, "(") - at(plain, "(")) < 1e-3 && Math.abs(at(line, "𝑦") - at(plain, "𝑦") - o) < 1e-3, "opening");
+  assert.ok(Math.abs(at(line, ")") - at(plain, ")") - o - cb) < 1e-3 && Math.abs(at(line, "𝑧") - at(plain, "𝑧") - o - cb - ca) < 1e-3, "closing");
   const stretch = Number(/scale\(1 ([\d.]+)\)/.exec(line.svg)?.[1]), strut = STYLE.strut!, a = 0.25;
   assert.ok(Math.abs(stretch - (2 * Math.max(strut[0] - a, strut[1] + a) + 2 * STYLE.fence!) / GLYPHS.delimiters["40"].sizes[0]) < 1e-3, String(stretch));
   assert.ok(Math.abs(line.h - (a + (2 * Math.max(strut[0] - a, strut[1] + a) + 2 * STYLE.fence!) / 2)) < 0.01, `its height ${line.h}`);
