@@ -421,6 +421,31 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (kids.length !== all.length) row.setChildren(kids);
     }
   }
+  // operators set by their ink, as MathType sets them (stage3-formulas 8.16): a relation's or binary operator's gaps
+  // from its operands' ink, its document's own (style.op_ink, em: [before, after] by character), with the formula's
+  // fit (its rel or bin less the style's) on both; set as an ordinary atom with those spaces beside it, a side with no
+  // ink to measure (a fraction or script beside it) its fitted space; a sign TeX takes as unary as MathJax sets it
+  function spaceOperators(root, factory, opInk) {
+    const mml = factory.mmlFactory;
+    for (const row of rowsOf(root)) {
+      if ((row.attributes.get("scriptlevel") ?? 0) > 0) continue;
+      const all = row.childNodes, kids = [];
+      all.forEach((n, i) => {
+        const core = coreOf(n), c = core?.isKind("mo") ? core.getText() : null, gap = c !== null ? opInk[c] : undefined;
+        const cls = core?.texClass, spaced = cls === TEXCLASS.BIN || cls === TEXCLASS.REL;
+        const opensBefore = i > 0 && "([{".includes(edgeOf(all[i - 1], true)?.[1] ?? ""), closesAfter = i + 1 < all.length && ")]}".includes(edgeOf(all[i + 1], false)?.[1] ?? "");
+        if (!gap || !spaced || i === 0 || i + 1 >= all.length || !operand(all[i - 1]) || !operand(all[i + 1]) || opensBefore || closesAfter) { kids.push(n); return; }
+        const fitted = cls === TEXCLASS.REL ? SPACE.thickmathspace : SPACE.mediummathspace;   // (the formula's fit: its spaces'
+        const d = fitted - (cls === TEXCLASS.REL ? styleSpace.thickmathspace : styleSpace.mediummathspace);   //  change, on the ink's)
+        const ea = edgeOf(all[i - 1], true), eo = edgeOf(n, false), eb = edgeOf(all[i + 1], false), er = edgeOf(n, true);
+        const pre = coreOf(all[i - 1])?.texClass === TEXCLASS.OP ? SPACE.thinmathspace : 0;
+        core.texClass = TEXCLASS.ORD;
+        kids.push(spaceOf(mml, ea && eo ? gap[0] + d - pre - bearing(ea, true) - bearing(eo, false) : fitted), n,
+                  spaceOf(mml, eb && er ? gap[1] + d - bearing(er, true) - bearing(eb, false) : fitted));
+      });
+      if (kids.length !== all.length) row.setChildren(kids);
+    }
+  }
   const Mfrac = out.factory.getNodeClass("mfrac"), fracBox = Mfrac.prototype.getFractionBBox;
   const overOf = () => style.frac?.over ?? 0.1;
   Mfrac.prototype.getFractionBBox = function (bbox, display, t) { fracBox.call(this, bbox, display, t); bbox.w += 2 * (overOf() - 0.1); };
@@ -454,6 +479,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     selectors(data.root);
     spacePoints(data.root, data.nodeFactory);
     if (style.bracket) spaceBrackets(data.root, data.nodeFactory, style.bracket);
+    if (style.op_ink) spaceOperators(data.root, data.nodeFactory, style.op_ink);
     if (style.frac) spaceFractions(data.root, data.nodeFactory, style.frac);
     if (numbers) data.root.walkTree(n => { if (sizeOf(n) !== 1) n.attributes.set("mathsize", numbers); });   // (a text point with its digits)
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });

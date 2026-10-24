@@ -845,3 +845,15 @@ document's style measures its gaps (MIN_PLACES and KEEP), and keeps them only wh
 brackets nearer the print than their boxes do (both typeset, the misses summed): the old AH Mathematics schemes'
 brackets stand on their boxes. Flagged formulas: AH Mathematics 1,631 → 1,562, AH Physics 633 → 626, Higher Physics
 359 → 359.
+
+**8.16, operators by their ink, with each formula's fit** (2026-10-24). Around MathType's relations and binary
+operators the ink gaps hold within 0.01-0.03 em in a document ("=" 0.26-0.28 before, 0.25-0.26 after; "×" and "+"
+0.19-0.21 either side) where the box gaps spread 0.03-0.10 with the glyphs beside them. Spaced by their ink alone
+(this morning's experiment, again) the formulas came out worse (AH Mathematics 1,562 → 1,720 flagged): each formula's
+fit of its operator spaces cancels what else is set wider or narrower than printed, and the flags are drift and
+width. Now mjtune's `spaceOperators` sets a spaced operator as an ordinary atom with spaces that make its ink gaps its
+document's (`style.op_ink`, by character) plus the formula's fit (its rel or bin less the style's), a side with no ink
+to measure (a fraction, a script) its fitted space; a sign TeX takes as unary as it was. A document keeps it where its
+formulas, each with its fit, come out nearer the print than on their boxes (each glyph's step from the one before,
+summed; drift from the first instead left AH Mathematics 34 formulas worse). Flagged formulas: AH Mathematics 1,562 →
+1,543, AH Physics 626 → 602, Higher Physics 359 → 364; the comparison's words and formulas fewer in all three.

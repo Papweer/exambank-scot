@@ -97,6 +97,15 @@ test("brackets set by their ink (style.bracket): a neighbour with more side bear
   assert.ok(Math.abs(close(typeset(frac)) - close(typeset(frac, {}, boxed))) < 1e-3, "a fraction inside: as on its boxes");
 });
 
+test("operators set by their ink (style.op_ink): an operand with more side bearing set nearer; a unary sign as it was", () => {
+  const ink = { ...STYLE, op_ink: { "+": [0.2, 0.2] as [number, number] } }, at = (t: Typeset, c: string) => glyph(t, c).x;
+  const one = typeset("1+3", {}, ink), two = typeset("2+3", {}, ink), b1 = typeset("1+3"), b2 = typeset("2+3");
+  assert.ok(Math.abs(at(b1, "+") - at(b2, "+")) < 1e-3, "on their boxes: the + at one place");
+  assert.ok(at(one, "+") < at(two, "+") - 0.02, `by ink: after "1" (wide bearings) nearer: ${at(one, "+")} ${at(two, "+")}`);
+  const u = typeset("(+3)", {}, ink), ub = typeset("(+3)");
+  assert.ok(Math.abs(at(u, "3") - at(ub, "3")) < 1e-3, "a sign after an opening bracket: unary, as it was");
+});
+
 test("a taller closing bracket holds what it holds further from it (close_grow); an operator off its gaps' middle by its document's op_shift", () => {
   const flat = { ...STYLE, close_grow: { from: 1.2, per: 0 } }, tex = "\\left(\\dfrac{a}{b}\\right)";
   const grown = typeset(tex), not = typeset(tex, {}, flat), close = (t: Typeset) => Math.max(...t.glyphs.filter((g) => "⎞⎠⎟)".includes(g.c)).map((g) => g.x));

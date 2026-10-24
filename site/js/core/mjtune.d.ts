@@ -6,7 +6,8 @@ export interface Style { script?: number; number?: number; fence?: number; strut
   stretch_pad?: { open?: [number, number]; close?: [number, number] };
   op_shift?: Record<string, number>;
   close_grow?: { from: number; per: number };
-  bracket?: { open: [Side, Side]; close: [Side, Side] };
+  bracket?: { open: [Side, Side]; close: [Side, Side] } | null;   // (null: a document setting its brackets on their boxes)
+  op_ink?: Record<string, [number, number]>;
   frac?: { over?: number; ord?: number; rel?: number; bin?: number }; ink?: Record<string, [number, number]>; cdot?: Record<string, [number, number]>; point?: [number, number]; close_sup?: number; surd_gap?: number;
   space?: Record<string, number>; params?: Record<string, number>; [k: string]: unknown }
 export interface Own { ss?: number; ss2?: number; rel?: number; bin?: number; num?: number; arrow?: number;

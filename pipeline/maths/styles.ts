@@ -35,7 +35,7 @@ import { print } from "./latex.ts";
 import { mathJaxReady, STYLE, typeset, type Style } from "./mathjax.ts";
 import { canon, TIGHT } from "./latex.ts";
 import { byPlace, places } from "./places.ts";
-import { settingsOf } from "./settings.ts";
+import { settingsOf, spacingFit } from "./settings.ts";
 import type { Expect, Item, MathNode, MG } from "./tree.ts";
 import type { Typeset } from "./mathjax.ts";
 
@@ -147,6 +147,21 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
       return t.ok ? [{ f, pr, set, t }] : [];
     }))) style = boxed;
   }
+  // its operators' ink gaps (MathType's), kept where they set its formulas nearer the print than their boxes do with
+  // each formula's fit
+  const opInk = new Map<string, [number[], number[]]>();
+  for (const { f } of found) operatorInk(f.glyphs, f.size, opInk);
+  const inkOf: Record<string, [number, number]> = {};
+  for (const [c, [b, a]] of opInk) if (b.length >= MIN_PLACES) inkOf[c] = [round3(median(b)), round3(median(a))];
+  if (Object.keys(inkOf).length) {
+    const fitted = (st: Style) => found.flatMap(({ f, page }) => {
+      const pr = print(f.tree, f.baseline, { size: f.size }), set = settingsOf(f, pr.expect, ctx.page(doc, page), st), first = typeset(pr.tex, set.own, st);
+      const own = first.ok ? { ...set.own, ...spacingFit(pr.expect, first, f.size, st) } : set.own, t = typeset(pr.tex, own, st);
+      return t.ok ? [{ f, pr, set: { own }, t }] : [];
+    });
+    const withInk: Style = { ...style, op_ink: inkOf };
+    if (formulaMiss(fitted(withInk)) < formulaMiss(fitted(style))) style = withInk;
+  }
   for (const { f, pr, set, t } of typesets()) {
     const pl = places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12);
     fenceGaps(f.tree, pr.expect, pl, f.size, grows, style.close_grow?.from ?? 1.2);
@@ -177,6 +192,33 @@ function bracketInk(glyphs: readonly MG[], expect: readonly Expect[], size: numb
   }
 }
 const OPENS = "([", CLOSES = ")]";
+
+/** how far from where printed the drawing sets each glyph from the one before it (em, summed over the document; its
+ *  drift from the formula's first instead leaves AH Mathematics 34 formulas worse off) */
+function formulaMiss(sets: readonly { f: { size: number }; pr: { expect: readonly Expect[] }; set: { own: { num?: number } }; t: Typeset }[]): number {
+  let miss = 0;
+  for (const { f, pr, set, t } of sets) {
+    const pl = places(pr.expect, t, f.size, set.own.num ?? STYLE.number ?? 11 / 12);
+    if (!pl.same) continue;
+    const ps = [...pl.pairs].sort((a, b) => a.px - b.px);
+    for (let i = 1; i < ps.length; i++) if (ps[i - 1]!.place === ps[i]!.place) miss += Math.abs(ps[i]!.dx - ps[i - 1]!.dx) / f.size;
+  }
+  return miss;
+}
+
+/** each printed relation or binary operator between two operands on its line (a letter, a digit, a bracket closing
+ *  before it or opening after it, at its size or so): the gaps from their ink to its, em, by character */
+function operatorInk(glyphs: readonly MG[], size: number, out: Map<string, [number[], number[]]>): void {
+  const gs = glyphs.filter((g) => g.k >= 0 && g.dir === 0).sort((a, b) => a.x - b.x);
+  for (let i = 1; i + 1 < gs.length; i++) {
+    const a = gs[i - 1]!, o = gs[i]!, b = gs[i + 1]!;
+    if (!OPERATORS_INK.includes(o.c) || !/^[\p{L}\d)\]]$/u.test(a.c) || !/^[\p{L}\d(\[]$/u.test(b.c)) continue;
+    if (Math.abs(a.y - o.y) > 1 || Math.abs(b.y - o.y) > 1 || a.size < 0.8 * o.size || b.size < 0.8 * o.size) continue;
+    const e = out.get(o.c) ?? out.set(o.c, [[], []]).get(o.c)!;
+    e[0].push((o.ink[0] - a.ink[2]) / size); e[1].push((b.ink[0] - o.ink[2]) / size);
+  }
+}
+const OPERATORS_INK = "=+−×÷±<>≤≥≈";
 
 /** how far from where printed the drawing sets what stands beside its brackets (em, summed over the document) */
 function bracketMiss(sets: readonly { f: { size: number }; pr: { expect: readonly Expect[] }; set: { own: { num?: number } }; t: Typeset }[]): number {
@@ -263,9 +305,10 @@ function printedGaps(glyphs: readonly MG[], size: number, out: Record<"⋅" | "p
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number]; stretch_pad?: Style["stretch_pad"];
-  op_shift?: Record<string, number> } {
+  op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; close_grow?: Style["close_grow"] } {
   return { params: st.params ?? {}, ...(st.ink !== STYLE.ink ? { ink: st.ink } : {}), ...(st.cdot !== STYLE.cdot ? { cdot: st.cdot } : {}),
-    ...(st.point ? { point: st.point } : {}), ...(st.stretch_pad !== STYLE.stretch_pad ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}) };
+    ...(st.point ? { point: st.point } : {}), ...(st.stretch_pad !== STYLE.stretch_pad ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}),
+    ...(st.bracket !== STYLE.bracket ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}), ...(st.close_grow !== STYLE.close_grow ? { close_grow: st.close_grow } : {}) };
 }
 const POINTS = "·.";
 
