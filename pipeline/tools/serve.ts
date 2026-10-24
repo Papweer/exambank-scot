@@ -22,9 +22,11 @@
 //                                       each cluster's place, em and characters (reading, rival, score, box) and what
 //                                       the user accepted of it ({chars} or null); read the first time, then cached
 //   GET /api/outline-image/<course>/<source>/<page>?box=x0,y0,x1,y1   that part of the page as PNG, OUTLINE_SCALE px a pt
-//   POST /api/outlines/<course>         JSON {source, key, chars: [one per shape, "" for none] | null}: the cluster's
-//                                       reading accepted with those characters (null: no longer), into
-//                                       courses/<course>/outlines.json, which the page model reads (a convert after)
+//   POST /api/outlines/<course>         JSON {source, key, chars: [one per shape, "" for none] | null, reject?: reason}:
+//                                       the cluster's reading accepted with those characters, into
+//                                       courses/<course>/outlines.json, which the page model reads (a convert after);
+//                                       or rejected, with the reason, into review.json under "outlines" (status wrong,
+//                                       its acceptance gone); chars null and no reject: neither any longer
 
 import fs from "node:fs";
 import http from "node:http";
@@ -181,26 +183,33 @@ function outlineReads(c: string): { course: Course; reads: Map<string, ReadClust
   return k;
 }
 
-export function outlineList(c: string): unknown {
+export function outlineList(c: string, file = path.join(courseDir(c), "review.json")): unknown {
   const { course, reads } = outlineReads(c), accepted = acceptedOutlines(course);
+  const rejected = ((readJson(file) as { outlines?: Record<string, Verdict> } | null)?.outlines) ?? {};
   return [...reads].map(([source, cls]) => ({ source, clusters: cls.map((cl) => {
     const key = outlineKey(cl.page, cl.box);
-    return { key, page: cl.page, box: cl.box, em: cl.em, chars: cl.chars.map((r) => ({ c: r.c, rival: r.rival, score: r.score, box: r.box })), accepted: accepted[source]?.[key] ?? null };
+    return { key, page: cl.page, box: cl.box, em: cl.em, chars: cl.chars.map((r) => ({ c: r.c, rival: r.rival, score: r.score, box: r.box })),
+      accepted: accepted[source]?.[key] ?? null, rejected: rejected[`${source}:${key}`] ?? null };
   }) }));
 }
 
-export function recordOutline(c: string, body: unknown): void {
-  const b = body as { source?: unknown; key?: unknown; chars?: unknown };
+export function recordOutline(c: string, file: string, body: unknown): void {
+  const b = body as { source?: unknown; key?: unknown; chars?: unknown; reject?: unknown };
   const source = String(b.source ?? ""), key = String(b.key ?? ""), { course, reads } = outlineReads(c);
   const cl = reads.get(source)?.find((x) => outlineKey(x.page, x.box) === key);
   if (!cl) throw new Error("no such cluster");
-  const accepted = acceptedOutlines(course);
-  if (b.chars === null) delete accepted[source]?.[key];
+  const accepted = acceptedOutlines(course), reject = b.reject === undefined ? null : String(b.reject).slice(0, 500);
+  if (b.chars === null || reject !== null) delete accepted[source]?.[key];
   else {
     if (!Array.isArray(b.chars) || b.chars.length !== cl.chars.length || !b.chars.every((x) => typeof x === "string" && [...x].length <= 2)) throw new Error("one character a shape");
     (accepted[source] ??= {})[key] = { ...accept(cl, b.chars as string[]), when: stamp() };
   }
   writeAccepted(course, accepted);
+  const data = (readJson(file) as { outlines?: Record<string, Verdict> } | null) ?? {}, entries = (data.outlines ??= {});   // (a rejection:
+  if (reject !== null) entries[`${source}:${key}`] = { status: "wrong", note: reject, when: stamp() };                            //  a verdict)
+  else delete entries[`${source}:${key}`];
+  if (!Object.keys(entries).length) delete data.outlines;
+  writeReview(file, data);
 }
 
 /** a part of a page as PNG */
@@ -232,6 +241,11 @@ export function recordVerdict(c: string, file: string, body: unknown): void {
     const [id, side] = key.split(":") as [string, string], digest = digestNow(c, todos(c)?.get(id), id, side);
     entries[key] = { status, note: String(b.note ?? "").slice(0, 500), when: stamp(), ...(digest ? { digest } : {}) };
   } else delete entries[key];
+  writeReview(file, data);
+}
+
+/** review.json written whole (the server its only writer) */
+function writeReview(file: string, data: unknown): void {
   const tmp = `${file}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(sorted(data), null, 1));
   fs.renameSync(tmp, file);
@@ -255,7 +269,7 @@ export function createServer(opts: ServeOptions = {}): http.Server {
         req.on("end", () => {
           try {
             const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-            if (parts[1] === "outlines") recordOutline(c, body); else recordVerdict(c, reviewFile(c), body);
+            if (parts[1] === "outlines") recordOutline(c, reviewFile(c), body); else recordVerdict(c, reviewFile(c), body);
             send(res, 204);
           }
           catch (e) { send(res, 400, (e as Error).message, "text/plain"); }
@@ -271,7 +285,7 @@ export function createServer(opts: ServeOptions = {}): http.Server {
         }
         if (!c || !NAME.test(c) || !fs.existsSync(courseDir(c))) return send(res, 404);
         if (what === "questions") { const l = questionList(c); return l ? send(res, 200, JSON.stringify(l)) : send(res, 404); }
-        if (what === "outlines") return send(res, 200, JSON.stringify(outlineList(c)));
+        if (what === "outlines") return send(res, 200, JSON.stringify(outlineList(c, reviewFile(c))));
         if (what === "outline-image" && id && /^[a-z0-9_]+$/.test(id) && side && /^\d+$/.test(side)) {
           const box = /^box=([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)$/.exec(url.search.slice(1));
           return box ? send(res, 200, regionPng(c, id, Number(side), box.slice(1).map(Number)), "image/png") : send(res, 400);
