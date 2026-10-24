@@ -184,14 +184,24 @@ export function install(MathJax, glyphs, tuning = {}) {
     if (this.stretch.dir !== VERTICAL || !style.stretch) return void spaceAfter(this);
     const c = this.getText().codePointAt(0), normal = this.font.getDelimiter(c)?.sizes?.[0];
     const D = Math.max(this.getSize("minsize", 0), Math.min(this.getSize("maxsize", Infinity), this.getWH(WH)));
+    const grow = style.close_grow && ")]}⟩".includes(String.fromCodePoint(c)) ? style.close_grow.per * Math.max(0, D - style.close_grow.from) : 0;
+    if (grow) this.bbox.L = this.spaced[0] + grow;        // (what a closing bracket holds, further from it as it is taller)
     if (!normal || D <= normal || D > style.stretch) return void spaceAfter(this);
     if (this.size === -1) { this.stretch = this.font.getDelimiter(c); this.invalidateBBox(); }
     this.setDelimSize(this.stretch.c || c, 0);
     this.vscale = D / normal;
     this.invalidateBBox();
     const [L, R] = style.stretch_pad?.[")]}⟩".includes(String.fromCodePoint(c)) ? "close" : "open"] ?? [0, 0];   // (MathType's
-    this.bbox.L = this.spaced[0] + L;                                                                             //  spaces round
+    this.bbox.L = this.spaced[0] + L + grow;                                                                      //  spaces round
     this.bbox.R = this.spaced[1] + R;                                                                             //  its fence)
+  };
+  // an operator off its gap's middle as MathType sets it (style.op_shift, em right, by character: its document's
+  // own): the space before it more by that, after it less (TeX spaces an atom on its left: its right space negative)
+  const space = Mo.prototype.getSpace;
+  Mo.prototype.getSpace = function () {
+    space.call(this);
+    const d = style.op_shift?.[this.node.getText()];
+    if (d && (this.bbox.L ?? 0) > 1e-3) { this.bbox.L += d; this.bbox.R = (this.bbox.R ?? 0) - d; }   // (a spaced one: not unary)
   };
   const spaceAfter = mo => {
     const d = mo.size === -1 ? fence[mo.getText().codePointAt(0)] : 0;

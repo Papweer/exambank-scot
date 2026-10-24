@@ -812,3 +812,21 @@ model appends each accepted character as a glyph on the drawings it was read fro
 it is (a letter MathType's italic, a sign Symbol's, ℝ MT Extra's), its box its ink and 0.05 em either side. A convert
 after reads its formula as any other: AH Mathematics 2019 Q10's "x = k, k ∈ ℝ" was "x=k,", is "x=k,\ k∈ℝ" with the
 cluster accepted. AH Mathematics: 32 clusters in 4 documents (2019's paper 26, 85 of 112 shapes read).
+
+**8.14, brackets and operators by document** (2026-10-24). The maths check's commonest flag was a closing bracket
+along from where printed. Paired glyph by glyph, gap by gap: a closing bracket's inside space grows with its height
+in every course (printed less drawn, median, em: 0 under 1.1 em tall, 0.005-0.036 at 1.1-1.5, about 0.04 at 1.5-2,
+0.09-0.15 at 2-2.6, 0.16-0.2 taller; AH Mathematics, AH and Higher Physics alike), an opening one's not; the Physics
+papers' stretched brackets keep 0.036 em more inside an opening one and 0.072 inside a closing one (`stretch_pad`, 8.11)
+and AH Mathematics' less (0.03-0.047 before a closing one); and MathType sets an operator off its gaps' middle, by
+document ("=" and "×" 0.02-0.03 em right in the Physics schemes, AH Mathematics 2016's "=" 0.027 left), which each
+formula's fit of its operator spaces cannot take (one space either side). Now: a closing bracket's inside space grows
+by `close_grow` (0.11 em an em of height past 1.2 em, shared; each document's own from its brackets 0.4 em taller
+than that or more); and a document's style measures its brackets' inside spaces (`stretch_pad`'s inner sides, beside
+what no fit moves: no operator or relation) and its operators' places (`op_shift`, by character, MIN_PLACES and KEEP
+as the other measures; mjtune moves the operator's left space by it and its right space against it, a unary one not).
+The question carries both in `maths_styles`. Flagged formulas: Higher Physics 383 → 359, AH Physics 649 → 633, AH
+Mathematics 1,653 → 1,631. Left: AH Mathematics' "1" set closer to a bracket than other digits (−0.12 em before a
+closing one, 90 in half the course; the Physics papers not); a minus after an integral sign spaced as a binary
+operator by MathType, unary by TeX (0.15 em); a "+" printed in another face than MathType's, each side 0.05 em short
+of its fit.

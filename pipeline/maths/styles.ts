@@ -8,11 +8,18 @@
 // Symbol's ⋅, by its ink, a gap from its digits' ink that each document has its own of (its spacing preferences:
 // 0.17-0.23 em; ink["⋅"]); a text face's point sits on its box (point: a Word scheme's Times middle dot condensed 0.09
 // em into its digits), but where its ink gaps vary less than its box's (INK_SHARE) by its ink too (ink.point: the
-// 2019-20 schemes' Trebuchet MS middle dot); Word's Cambria Math · on its box (cdot["·"]).
+// 2019-20 schemes' Trebuchet MS middle dot); Word's Cambria Math · on its box (cdot["·"]). Its stretched brackets'
+// spaces (stretch_pad, MIN_PLACES of a side, KEEP em or more from the style's): MathType sets what a stretched bracket
+// holds further from it in the Physics papers (the shared style's), not in AH Mathematics' (0.04 em less inside a
+// closing one), measured inside them beside what no fit moves (no operator or relation). Its operators' places in
+// their gaps (op_shift, by character, MIN_PLACES and KEEP em the same): MathType sets an "=" or "×" up to 0.03 em right
+// of the gaps' middle in the Physics papers, AH Mathematics' "=" on it; each formula's fit sets the gaps' size. A tall
+// closing bracket's space more inside it (close_grow's per, em an em of height past its from: the shared 0.11, its
+// tall brackets' own, GROW_LEVER em past from at least).
 //   documentStyle(ctx, doc) -> Style: once a course run a document (kept in the course's cache, stamped by this code,
 //     MathJax's tables and the document); the shared style where MathJax is not started, the course reads no formulas
 //     or nothing moves
-//   styleEntry(style) -> {params, ink?, cdot?, point?}: as a question carries it (maths_styles), its dots' where its own
+//   styleEntry(style) -> {params, ink?, cdot?, point?, stretch_pad?, op_shift?}: as a question carries it (maths_styles), its dots' where its own
 
 import fs from "node:fs";
 import path from "node:path";
@@ -29,7 +36,7 @@ import { mathJaxReady, STYLE, typeset, type Style } from "./mathjax.ts";
 import { canon, TIGHT } from "./latex.ts";
 import { byPlace, places } from "./places.ts";
 import { settingsOf } from "./settings.ts";
-import type { Expect, MG } from "./tree.ts";
+import type { Expect, Item, MathNode, MG } from "./tree.ts";
 import type { Typeset } from "./mathjax.ts";
 
 export const MIN_PLACES = 5;        // a place kind measured fewer times leaves its parameter as it is
@@ -122,7 +129,77 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     return Math.abs(mb) >= DOT_KEEP || Math.abs(ma) >= DOT_KEEP ? [round3(mb), round3(ma)] : null;
   };
   const word = kept("·"), point = inkSet ? null : kept("point"), [b0, a0] = style.cdot?.["·"] ?? [0, 0];
-  return { ...style, ...(word ? { cdot: { ...style.cdot, "·": [round3(b0 + word[0]), round3(a0 + word[1])] } } : {}), ...(point ? { point } : {}) };
+  style = { ...style, ...(word ? { cdot: { ...style.cdot, "·": [round3(b0 + word[0]), round3(a0 + word[1])] } } : {}), ...(point ? { point } : {}) };
+  // its stretched brackets' spaces: each side's printed step against the drawn, beside what no fit moves
+  const pads: Record<"open" | "close", [number[], number[]]> = { open: [[], []], close: [[], []] }, sides = new Map<string, number[]>(), grows: number[] = [];
+  for (const { f, pr, set, t } of typesets()) {
+    const pl = places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12);
+    fenceGaps(f.tree, pr.expect, pl, f.size, pads, grows, style.close_grow?.from ?? 1.2);
+    opSides(pl, f.size, sides);
+  }
+  if (style.close_grow && grows.length >= MIN_PLACES && Math.abs(median(grows)) >= GROW_KEEP)   // (what a tall closing bracket holds:
+    style = { ...style, close_grow: { ...style.close_grow, per: round3(Math.max(0, style.close_grow.per + median(grows))) } };   //  its document's rate)
+  const shift: Record<string, number> = { ...(style.op_shift ?? {}) };
+  for (const [c, xs] of sides) if (xs.length >= MIN_PLACES && Math.abs(median(xs)) >= KEEP) shift[c] = round3((shift[c] ?? 0) + median(xs));
+  if (Object.keys(shift).length) style = { ...style, op_shift: shift };
+  const had = style.stretch_pad ?? {}, pad = { open: [...(had.open ?? [0, 0])], close: [...(had.close ?? [0, 0])] } as Record<"open" | "close", [number, number]>;
+  let padMoved = false;
+  for (const [side, i] of [["open", 1], ["close", 0]] as const) {   // (inside them: what stands before an opening one or after
+    const xs = pads[side][i];                                        //  a closing one, a function's name, a script, varies by it)
+    if (xs.length < MIN_PLACES || Math.abs(median(xs)) < KEEP) continue;
+    pad[side][i] = round3(pad[side][i] + median(xs)); padMoved = true;
+  }
+  return padMoved ? { ...style, stretch_pad: pad } : style;
+}
+
+/** each stretched bracket pair of a formula read and typeset alike (a fence of one line): the printed step from what
+ *  stands before each bracket to it, and from it to what follows, less the drawn (em); where the neighbour is no
+ *  operator or relation (each formula's own fit moves their spaces) */
+function fenceGaps(tree: MathNode, expect: readonly Expect[], pl: ReturnType<typeof places>, size: number, out: Record<"open" | "close", [number[], number[]]>,
+  grows: number[], from: number): void {
+  if (!pl.same || !expect.length) return;
+  const x0 = Math.min(...expect.map((e) => e.x)), pairs = [...pl.pairs].sort((a, b) => a.px - b.px);
+  const at = (k: number) => { const e = expect.find((x) => x.k === k); return e ? pairs.findIndex((p) => p.c === e.c && Math.abs(p.px - (e.x - x0)) < 0.05) : -1; };
+  const free = (i: number) => i >= 0 && i < pairs.length && !SPACED.test(pairs[i]!.c);
+  const step = (a: number, b: number) => (free(a) && free(b) && pairs[a]!.place === pairs[b]!.place ? (pairs[b]!.dx - pairs[a]!.dx) / size : null);
+  const note = (xs: number[], v: number | null) => { if (v !== null) xs.push(v); };
+  for (const n of fencesOf(tree)) {
+    const o = n.open?.glyphs[0] ? at(n.open.glyphs[0].k) : -1, c = n.close?.glyphs[0] ? at(n.close.glyphs[0].k) : -1;
+    if (o >= 0) { note(out.open[0], step(o - 1, o)); note(out.open[1], step(o, o + 1)); }
+    if (c >= 0) { note(out.close[0], step(c - 1, c)); note(out.close[1], step(c, c + 1)); }
+    const h = (n.close?.height ?? 0) / size;            // (a tall one's: what it holds whatever its place, by its height past from)
+    if (c > 0 && h >= from + GROW_LEVER && free(c - 1)) grows.push((pairs[c]!.dx - pairs[c - 1]!.dx) / size / (h - from));
+  }
+}
+const GROW_LEVER = 0.4, GROW_KEEP = 0.005;   // (em of height past close_grow's from a bracket measured needs; em an em)
+const SPACED = /^[+−\-–×±∓÷=<>≤≥≈≠∈∉→⇌]$/u;   // (an operator or relation: its space each formula's fit sets)
+
+/** each operator or relation between two operands in its place: how far right of where it is drawn it printed, against
+ *  the middle of its gaps (half its printed step before less the drawn, less the same after: the fit sets the rest) */
+function opSides(pl: ReturnType<typeof places>, size: number, out: Map<string, number[]>): void {
+  if (!pl.same) return;
+  const ps = [...pl.pairs].sort((a, b) => a.px - b.px);
+  for (let i = 1; i + 1 < ps.length; i++) {
+    const a = ps[i - 1]!, o = ps[i]!, b = ps[i + 1]!;
+    if (!SPACED.test(o.c) || SPACED.test(a.c) || SPACED.test(b.c) || a.place !== o.place || b.place !== o.place) continue;
+    (out.get(o.c) ?? out.set(o.c, []).get(o.c)!).push(((o.dx - a.dx) - (b.dx - o.dx)) / 2 / size);
+  }
+}
+
+/** a tree's fences of one line (a pile's or a matrix's brackets are spaced otherwise) */
+function* fencesOf(t: Item | MathNode | null | undefined): Generator<Extract<MathNode, { k: "fence" }>> {
+  if (!t) return;
+  if ("kind" in t) { if (t.kind === "c") yield* fencesOf(t.node); return; }
+  switch (t.k) {
+    case "row": for (const a of t.atoms) for (const x of [a.presup, a.presub, a.base, a.sub, a.sup]) yield* fencesOf(x); return;
+    case "frac": case "case": yield* fencesOf(t.num); yield* fencesOf(t.den); return;
+    case "sqrt": yield* fencesOf(t.index); yield* fencesOf(t.body); return;
+    case "over": case "vec": yield* fencesOf(t.body); return;
+    case "fence": if (!t.rows?.length) yield t; yield* fencesOf(t.body); return;
+    case "matrix": for (const row of t.cells) for (const c of row) yield* fencesOf(c); return;
+    case "bigop": yield* fencesOf(t.lower); yield* fencesOf(t.upper); return;
+    case "arrow": yield* fencesOf(t.over); yield* fencesOf(t.under); return;
+  }
 }
 
 /** MathType's operator dot: Symbol's, set apart from its digits (one set tight is a point, as the printer prints it) */
@@ -147,9 +224,10 @@ function printedGaps(glyphs: readonly MG[], size: number, out: Record<"⋅" | "p
 
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
-export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number] } {
+export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number]; stretch_pad?: Style["stretch_pad"];
+  op_shift?: Record<string, number> } {
   return { params: st.params ?? {}, ...(st.ink !== STYLE.ink ? { ink: st.ink } : {}), ...(st.cdot !== STYLE.cdot ? { cdot: st.cdot } : {}),
-    ...(st.point ? { point: st.point } : {}) };
+    ...(st.point ? { point: st.point } : {}), ...(st.stretch_pad !== STYLE.stretch_pad ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}) };
 }
 const POINTS = "·.";
 

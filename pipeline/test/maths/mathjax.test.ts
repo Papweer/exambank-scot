@@ -88,6 +88,17 @@ test("a tall bracket round a line is its glyph stretched to MathType's reach, sp
   assert.ok(typeset("\\left(\\dfrac{\\dfrac{a}{b}}{c}\\right)").glyphs.some((g) => g.c === "⎛"));
 });
 
+test("a taller closing bracket holds what it holds further from it (close_grow); an operator off its gaps' middle by its document's op_shift", () => {
+  const flat = { ...STYLE, close_grow: { from: 1.2, per: 0 } }, tex = "\\left(\\dfrac{a}{b}\\right)";
+  const grown = typeset(tex), not = typeset(tex, {}, flat), close = (t: Typeset) => Math.max(...t.glyphs.filter((g) => "⎞⎠⎟)".includes(g.c)).map((g) => g.x));
+  const d = close(grown) - close(not);
+  assert.ok(d > 0.05 && d < 0.3, `its closing bracket ${d} em further`);
+  assert.ok(Math.abs(typeset("\\left(y\\right)").w - typeset("\\left(y\\right)", {}, flat).w) < 1e-3, "a line's: none");
+  const shifted = { ...STYLE, op_shift: { "=": 0.03 } }, a = typeset("x=y", {}, shifted), b = typeset("x=y");
+  assert.ok(Math.abs(glyph(a, "=").x - glyph(b, "=").x - 0.03) < 1e-3 && Math.abs(glyph(a, "𝑦").x - glyph(b, "𝑦").x) < 1e-3, "= moved right, y where it was");
+  assert.ok(Math.abs(glyph(typeset("-y", {}, { ...STYLE, op_shift: { "−": 0.03 } }), "𝑦").x - glyph(typeset("-y"), "𝑦").x) < 1e-3, "a unary minus: not moved");
+});
+
 test("a fraction's bar over its parts by frac.over; beside it more space by its neighbour's class, none at a row's end", () => {
   const f = STYLE.frac!, plain = { ...STYLE, frac: { over: 0.1, ord: 0, rel: 0, bin: 0 } }, bar = (t: Typeset) => t.rules[0]!;
   const gaps = (tex: string) => { const a = typeset(tex), b = typeset(tex, {}, plain); return [bar(a).x - bar(b).x, bar(a).w - bar(b).w, a.w - b.w]; };
