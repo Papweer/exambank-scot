@@ -88,9 +88,24 @@ const sp = (t: Item) => !isCon(t) && isSpace(t.c);
 const lvOf = (t: Item) => (isCon(t) ? 0 : t.lv);
 const along = (t: Item): [number, number] => (isCon(t) ? [t.box[0], t.box[2]] : [t.a0, t.a1]);
 
+const TWINS: Readonly<Record<string, string>> = Object.fromEntries([..."ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ"].map((c, i) => [c, "ABEZHIKMNOPTYX"[i]!]));
+export const TWIN_GAP = 0.1;        // em: a Greek capital this near a Latin letter on its line is a letter of its Latin word
+
+/** a Greek capital that looks Latin set against a Latin letter on its line is the Latin one (a nuclide's "Np", its N
+ *  Symbol's: Higher Physics 2025 Q6), as the text step reads one in a Latin word */
+function latinTwins(gs: MG[]): MG[] {
+  return gs.map((g) => {
+    const t = TWINS[g.c];
+    if (!t) return g;
+    const latin = gs.some((h) => h !== g && /^[A-Za-z]$/.test(h.c) && h.dir === g.dir && h.lv === g.lv && Math.abs(h.y - g.y) < 0.1 * g.size
+      && Math.abs(h.size - g.size) < 0.2 * g.size && Math.max(h.box[0] - g.box[2], g.box[0] - h.box[2]) < TWIN_GAP * g.size);
+    return latin ? { ...g, c: t } : g;
+  });
+}
+
 export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn: MG[]; cons: Con[] } {
   const { pg, fonts, body, codeFaces } = input;
-  let glyphs = input.glyphs.map((k) => glyphOf(pg, k, fonts, body, codeFaces));
+  let glyphs = latinTwins(input.glyphs.map((k) => glyphOf(pg, k, fonts, body, codeFaces)));
   glyphs = accents(glyphs);                                // (an accented glyph is maths: kinds)
   const sh0 = new Shapes(pg, input.drawings);
   const struck = cancels(glyphs, sh0);                     // (and a struck one)

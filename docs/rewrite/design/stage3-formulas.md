@@ -752,7 +752,9 @@ and measured over the three Physics courses, came down to rules MathType sets by
   among as a tall bracket (a line printed scaled as a whole is not); MathJax's fences hold at least `strut` and are
   drawn as the normal glyph stretched about the axis up to `stretch` (a vertical scale on the mo's group; the walk
   takes a glyph's size from its scale across). A formula of digits in stretched brackets ("(1)", a mark in a
-  MathType object) takes its size from the brackets', its digits then full size.
+  MathType object) takes its size from the brackets', its digits then full size. What a stretched bracket holds stands
+  0.036 em further from the opening one and 0.072 from the closing one than MathJax sets it, what follows 0.048
+  further (`stretch_pad`).
 - **Fences spaced as ordinary atoms:** TeX's `\left...\right` is an inner atom with a thin space either side;
   MathType's fence has none (the fit's correction after a closing bracket of pieces had held it: −0.21 → −0.14 em).
 - **Fractions:** MathType's bar runs 0.05 em past its parts (TeX's 0.1) and the fraction has more space beside it
@@ -769,3 +771,9 @@ and measured over the three Physics courses, came down to rules MathType sets by
   as wide as that line and narrower than the next ("1 mm thick / lead window"); a figure's path numbers were rounded
   in quadratic time (a question 34 s on neo); a document's equation style was measured by every worker at once
   (questions timed out): it is kept in the course's cache, measured once a run before the questions.
+- **Measured** (flagged formulas, N5 / Higher / AH Physics): 114 / 443 / 735 at 8.10 → 123 / 396 / 674 (N5 reads 26
+  more formulas: MathType's stretched brackets round marks and units). Left for review, by kind: Word's fractions
+  (the numerator typed on the line and underlined, the bar under it, the denominator close: 30 of the old 2007 AH
+  scheme's 43 fractions, 7 in three Higher schemes; no MathJax fraction sets so); maths letters printed in Imprint
+  (the 2007-08 papers: italic V 0.19 em wider than Termes's, R 0.13, H 0.14; two to five documents each, too few to
+  fit); Word-set nuclides (2017 Higher paper Q8: the element in plain Times, its prescripts further off).

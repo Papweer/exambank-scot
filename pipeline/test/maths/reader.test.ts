@@ -173,6 +173,14 @@ test("a mark's stretched brackets stay the text's", () => {
   assert.deepEqual(texs([...word("h = 2.10", 250, { y: 474 }), ...mark]), []);
 });
 
+test("a Greek capital that looks Latin, set against a Latin letter, is the Latin one (a nuclide's Np, its N Symbol's)", () => {
+  const np = (n: string) => [{ c: "2", x: 100, y: 116, sz: 8, f: UP, w: 4 }, { c: "3", x: 104, y: 116, sz: 8, f: UP, w: 4 }, { c: "7", x: 108, y: 116, sz: 8, f: UP, w: 4 },
+    { c: "9", x: 104, y: 124, sz: 8, f: UP, w: 4 }, { c: "3", x: 108, y: 124, sz: 8, f: UP, w: 4 }, { c: n, x: 112, y: 120, sz: 11, f: SYM, w: 7.9 },
+    { c: "p", x: 119.9, y: 120, sz: 11, f: UP, w: 5.5 }];   // (Higher Physics 2025 Q6's ²³⁷₉₃Np)
+  assert.deepEqual(texs(np("Ν")), ["\\prescript{237}{93}{\\mathrm{Np}}"]);
+  assert.deepEqual(texs(np("Ν").filter((g) => g.c !== "p")), ["\\prescript{237}{93}{Ν}"]);   // (alone: Greek as printed)
+});
+
 test("brackets stretched upright round a line are tall brackets, unless the line is printed so as a whole", () => {
   const formula = (sy: number, all = 1) => [{ c: "(", x: 134.4, y: 421, sz: 11.5, sy, f: SYM, w: 3.8 }, { c: "F", x: 139.6, y: 420.2, sz: 11.65, f: IT, w: 7.1, sy: all },
     { c: "=", x: 150.5, y: 420.2, sz: 11.65, f: SYM, w: 6.4, sy: all }, { c: ")", x: 157.7, y: 421, sz: 11.5, sy, f: SYM, w: 3.8 },
