@@ -166,6 +166,8 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     if (!sp(k) || i === 0 || i === chunk.length - 1 || sp(chunk[i - 1]!) || sp(chunk[i + 1]!)) return;
     spaceAt.push(i); spaceGapsOf.push((v.a0(chunk[i + 1]!) - v.a1(chunk[i - 1]!)) / Math.max(v.size(chunk[i - 1]!), v.size(chunk[i + 1]!)));   // (in the text's em)
   });
+  const plainGaps = spaceGapsOf.filter((_, j) => !maths(chunk[spaceAt[j]! - 1]!) && !maths(chunk[spaceAt[j]! + 1]!));
+  const wordGap = plainGaps.length ? median(plainGaps) : null;   // (the line's word space between words, em)
   const wide = (gap: number, others: readonly number[]) =>   // (wider than a word space, the chunk's others not: set as printed,
     ctx.spaces && gap > ctx.space + WIDER && (!others.length || others.some((o) => o <= ctx.space + SPACE_KIND))   //  a word
       ? spacesFor(gap, { " ": SITE_SPACE, ...ctx.spaces }) : null;                                               //  space and more)
@@ -185,9 +187,10 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     for (const c of Object.keys(spaces)) if (best === null || Math.abs(spaces[c]! - gap) < Math.abs(spaces[best]! - gap)) best = c;
     if (best !== null && Math.abs(spaces[best]! - gap) <= SPACE_KIND) return best;
     if (ctx.house && (maths(before) || maths(after))) {   // MathType's padding beside a formula, over the word space (AH
-      const word = (g.box[4 * k + 2]! - g.box[4 * k]!) / g.size[k]!;   //  Mathematics' "Find dy/dx in": 0.24 em)
-      if (PADDING[0] <= gap - word && gap - word <= PADDING[1]) return " " + (spacesFor(gap - word, ctx.spaces) ?? "");
-    }
+      const own = (g.box[4 * k + 2]! - g.box[4 * k]!) / g.size[k]!;   //  Mathematics' "Find dy/dx in": 0.24 em): over the line's
+      const word = wordGap !== null && wordGap >= own ? wordGap : own;   //  word space where a justified line
+      if (PADDING[0] <= gap - word && gap - word <= PADDING[1]) return " " + (spacesFor(gap - word, ctx.spaces) ?? "");   //  stretched it
+    }                                                 //  (its stretch no padding), else the space glyph's (a unit's thin space no word's)
     return wide(gap, [...spaceGapsOf.filter((_, j) => j !== spaceAt.indexOf(i)), ...putGaps.values()]) ?? signSpaces(before, after, gap) ?? " ";
   };
   const apart = (i: number): boolean => {             // (a space left out between chunk[i] and the glyph before)

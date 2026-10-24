@@ -331,7 +331,9 @@ compare).
   - `MISSING_SPACE` (0.5 of a word space): a wider gap without a space glyph is a space;
   - special spaces by width (`SPACE_KIND` 0.02 em: sixth, eighth, thin; en and em only beside an equation's sign,
     `WIDE_AFTER` "→⇌+", `WIDE_GAP` 0.45 em, the fewest spaces up to five);
-  - MathType's padding beside formulas (`PADDING` 0.08-0.6 em);
+  - MathType's padding beside formulas (`PADDING` 0.08-0.6 em past the line's word space: a justified line's stretched
+    one, measured from the line's other spaces, so its stretch is no padding; the space glyph's where they are
+    narrower);
   - no space round a decimal point between digits (`POINTS`);
   - an operator's two gaps judged together (`TOGETHER` 0.3).
 - **Tracking:** letters printed `TRACK_MIN` (0.002 em) closer or further apart over `TRACK_PAIRS` (3) pairs give

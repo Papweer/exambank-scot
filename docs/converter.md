@@ -162,7 +162,12 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   that gap (`+\ \tfrac{7}{2}`: MathJax spaces a leading sign by nothing; Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂").
   In a paper printed in the house font, MathType's padding beside an inline formula (a word space and 0.08-0.6 em
   more, or a gap against a stop) is kept as the fixed spaces that fit (`runs.PADDING`: AH Mathematics' "Find dy/dx in
-  terms of t.", 0.24 em before its fraction), so its lines keep their printed width; a re-set paper's are not. A
+  terms of t.", 0.24 em before its fraction), so its lines keep their printed width; a re-set paper's are not. The
+  padding is what the gap holds past the line's own word space where a justified line stretched it (the space glyph's
+  width else, and where the line's other spaces are narrower, a unit's "m s⁻¹"): measured past the glyph's width, a
+  justified line's stretch went into the fixed spaces, which the browser does not stretch, and the line's words drifted
+  left of their print by a third of a point a space (Higher Physics' word findings 262 -> 133, AH Mathematics' 313 ->
+  256, the layout check unchanged). A
   space takes its own glyph's face: one in a code face is one space (sqa-code's is Courier's), a word space after a
   name set in code is the text's ("the `Order` class": AH Computing Science 2025 Q3).
 - **Code**: text in a monospaced face (Courier New, Consolas: `faces.CODE`) is code, a run `{"font": "code"}` the
