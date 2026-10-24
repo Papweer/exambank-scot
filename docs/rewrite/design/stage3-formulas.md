@@ -783,3 +783,16 @@ and measured over the three Physics courses, came down to rules MathType sets by
   scheme's 43 fractions, 7 in three Higher schemes; no MathJax fraction sets so); maths letters printed in Imprint
   (the 2007-08 papers: italic V 0.19 em wider than Termes's, R 0.13, H 0.14; two to five documents each, too few to
   fit); Word-set nuclides (2017 Higher paper Q8: the element in plain Times, its prescripts further off).
+
+**8.13, outline characters retried** (2026-10-24): stage 1's trial (`pdf/outlines.ts`, `tools/outlines.ts`, back from
+history) against the installed Times New Roman (four faces), Symbol and MT Extra (their private codes read through the
+encodings) as well as the document's glyphs and the project's fonts. Four fixes made it read: the references' bitmap
+flipped about its exact top (it sat a row low), cells inked by their area (not one sample), the score the share of
+both shapes' ink the other explains within a cell (a pixel's offset or stroke no difference), and the references the
+papers' characters only (Latin, Greek, maths signs; a Latin letter before its Greek twin); a shape holding a word split
+by its contours ("cot"), a numerator kept apart from its denominator, a script matched at a script's size and a
+fraction's letter off the line. AH Mathematics 2019 P1: 26 clusters, 14 read whole, 85 of 112 characters, none wrong
+on the contact sheet (before: 0 whole, 6 of 81). The other outline formulas (AH and N5 Chemistry, the three Physics
+schemes, AH Mathematics 2018) are not MathType text drawn as outlines: few clusters, none read. Not wired into the page
+model: reading needs a page's text lines (its em and baseline), so a second pass over every page of every course,
+for AH Mathematics 2019, whose frames show their originals; the user's decision.
