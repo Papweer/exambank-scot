@@ -580,15 +580,15 @@ one part's row used by the next, with nothing across the border, is reviewed lik
     "Ø 20", its space printed at 5 pt, drawn 1.4 pt wide) or a script's ("1st iteration"); a space beside a sign
     printed at another size is set as the text after it (AH CS 2026 Q1's 12 pt Times arrows, their 11 pt spaces). A
     gap put back where no space was printed is set as printed when wider than a word space and the line's others
-    are not (Higher CS 2018 Q13's menu bar, 0.6 em apart). Where the line has three other gaps or more and their
-    median is a word space stretched by at most `STRETCH` (0.4 em: a justified line's), a space is judged against
-    that median instead (`LINE_GAPS`): wider by `WIDER`, a word space and fixed spaces for the rest, so the stretch
-    stays the word space's; narrower in a stretched line, fixed spaces only (Higher Physics 2019 Q8's "4·1 × 10²⁶",
-    its no-break spaces at 0.255 em in a line stretched to 0.485); alike, word spaces however wide (AH Physics 2016
-    Q3's "The comet can be…" had every space set as two fixed sixths, one space after a superscript measured
-    narrow). Word findings: AH Physics 197 -> 147, Higher Chemistry 198 -> 160, AH Chemistry 304 -> 265, AH
-    Mathematics 256 -> 245, Higher Physics 133 -> 126, N5 Chemistry 73 -> 67, N5 Physics 48 -> 45; two overlaps more in
-    old AH Chemistry 2010 (a bond's "–" printed in another face, kept apart from its re-set line). In a paragraph
+    are not (Higher CS 2018 Q13's menu bar, 0.6 em apart). In a line a justification stretched (three other gaps or
+    more alike within `ALIKE`, 0.02 em, their median past a word space by `WIDER` up to `STRETCH`, 0.4 em: wider are
+    columns or ticks), a space is judged against that median instead (`LINE_GAPS`): wider by `WIDER`, a word space
+    and fixed spaces for the rest, so the stretch stays the word space's; narrower, fixed spaces only (Higher Physics
+    2019 Q8's "4·1 × 10²⁶", its no-break spaces at 0.255 em in a line stretched to 0.485); alike, word spaces however
+    wide (AH Physics 2016 Q3's "The comet can be…" had every space set as two fixed sixths, one space after a
+    superscript measured narrow). Word findings: AH Physics 197 -> 148, AH Chemistry 304 -> 255, Higher Chemistry 198
+    -> 155, AH Mathematics 256 -> 249, Higher Physics 133 -> 126, N5 Chemistry 73 -> 68, N5 Physics 48 -> 43; no other
+    finding more, the technology courses as they were (all sixteen courses, 2026-10-25). In a paragraph
     that is not justified any single space
     `WIDER` (0.06 em) off a word space, beyond its tracking, is (`asPrinted`: N5 CS 2023-2025's breadcrumbs, their
     ">" 0.21-0.64 em apart). A stray space narrower than any ("d ays", "A  4") is dropped; an underline runs on over

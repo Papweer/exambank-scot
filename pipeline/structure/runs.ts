@@ -42,8 +42,9 @@ const HEAVY_WIDE: Readonly<Record<string, number>> = { "/": 0.288 };   // em: to
                                     // where the 1998 design's are 0.279 and 0.28)
 const NONE = 0x7fffffff;            // (no item: glyph ids are ≥ 0, formulas' < 0)            // (Symbol prints them 1,457 and 3,631 times, Trebuchet 2010 305 and 171: Symbol's the plain)
 export const WIDER = 0.06;          // em: a space this much wider (or narrower) than a word space is set as printed
-export const LINE_GAPS = 3, STRETCH = 0.4;   // a line's word gap: the median of this many other gaps or more, at most this
-                                    // much (em) past a word space (a justified line's stretch; wider gaps are columns, ticks)
+export const LINE_GAPS = 3, STRETCH = 0.4, ALIKE = 0.02;   // a justified line's stretched word gap: the median of its other
+                                    // gaps, this many alike within ALIKE em (a justification stretches each the same), past
+                                    // a word space by WIDER to STRETCH em (wider are columns, ticks)
 export const NO_ROOM = 0.03;        // em: a space with less room than this between its letters is none
 export const SY_TOL = 0.02;         // a glyph's vertical scale this far from 1 is printed scaled
 export const STRAY = 0.5;           // a space set at less than this share of its letters' size is none
@@ -172,14 +173,16 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   const wordGap = plainGaps.length ? median(plainGaps) : null;   // (the line's word space between words, em)
   const wide = (gap: number, others: readonly number[]): string | null => {   // (a space unlike the chunk's others)
     if (!ctx.spaces) return null;
-    const word = others.length >= LINE_GAPS ? median(others) : null;
-    if (word !== null && word <= ctx.space + STRETCH) {   // against the line's own word gap, which a justified line stretched:
-      if (gap > word + WIDER && gap > ctx.space + WIDER) {   // wider, a word space and fixed spaces for the rest (the stretch
-        const rest = spacesFor(gap - word, ctx.spaces);      //  the word space's); narrower in a stretched line, fixed spaces
+    const word = others.length >= LINE_GAPS ? median(others) : null;   // (a justified line's: its gaps stretched alike, past
+    const stretched = word !== null && word > ctx.space + WIDER && word <= ctx.space + STRETCH   //  a word space)
+      && others.filter((o) => Math.abs(o - word) <= ALIKE).length >= LINE_GAPS;
+    if (stretched) {                                  // against the line's own word gap, which a justified line stretched:
+      if (gap > word! + WIDER) {                          // wider, a word space and fixed spaces for the rest (the stretch
+        const rest = spacesFor(gap - word!, ctx.spaces);     //  the word space's); narrower in a stretched line, fixed spaces
         return rest ? " " + rest : null;                     //  only (a no-break space the justification left alone, "4·1 ×
       }                                                      //  10²⁶"); alike, word spaces however wide
-      return gap < word - WIDER && word > ctx.space + WIDER ? spacesFor(gap, ctx.spaces) : null;
-    }                                                 // (few others, or gaps no word space: a word space's, those wider set as
+      return gap < word! - WIDER ? spacesFor(gap, ctx.spaces) : null;
+    }                                                 // (else, a line not stretched: against a word space, those wider set as
     return gap > ctx.space + WIDER && (!others.length || others.some((o) => o <= ctx.space + SPACE_KIND))   //  printed, a word space
       ? spacesFor(gap, { " ": SITE_SPACE, ...ctx.spaces }) : null;                                          //  and more)
   };
