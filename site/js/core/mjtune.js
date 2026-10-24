@@ -454,6 +454,24 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (kids.length !== all.length) row.setChildren(kids);
     }
   }
+  // a function's name as far from what stands before it and from its argument as MathType sets it (style.fn, em more
+  // than TeX's thin space: [before, after], each document's own): before it after an operand (an operator's or a
+  // relation's own spaces elsewhere), after it before an argument but a bracket (that by its ink: spaceBrackets)
+  const applied = n => coreOf(n)?.isKind("mo") && coreOf(n).getText() === "\u2061";
+  function spaceFunctions(root, factory, [before, after]) {
+    const mml = factory.mmlFactory;
+    for (const row of rowsOf(root)) {
+      const all = row.childNodes, kids = [];
+      all.forEach((n, i) => {
+        const prev = all[i - 1], cls = coreOf(prev)?.texClass;
+        if (before && applied(all[i + 1]) && prev && operand(prev) && cls !== TEXCLASS.OPEN && cls !== TEXCLASS.PUNCT) kids.push(spaceOf(mml, before));
+        kids.push(n);
+        const next = all[i + 1];
+        if (after && applied(n) && next && !next.isKind("mspace") && !OPENS.includes(edgeOf(next, false)?.[1] ?? "")) kids.push(spaceOf(mml, after));
+      });
+      if (kids.length !== all.length) row.setChildren(kids);
+    }
+  }
   // a sign ending a formula spaced from what it follows, as MathType sets it ("uv −": a formula run to a line's end),
   // where TeX sets a binary operator ending its list as an ordinary atom, unspaced: its gap before it by its ink where
   // its document's (style.op_ink), else the formula's fitted space; none after it
@@ -503,6 +521,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     if (style.bracket) spaceBrackets(data.root, data.nodeFactory, style.bracket);
     if (style.op_ink) spaceOperators(data.root, data.nodeFactory, style.op_ink);
     spaceTrailing(data.root, data.nodeFactory, style.op_ink);
+    if (style.fn?.some(v => v)) spaceFunctions(data.root, data.nodeFactory, style.fn);
     if (style.frac) spaceFractions(data.root, data.nodeFactory, style.frac);
     if (numbers) data.root.walkTree(n => { if (sizeOf(n) !== 1) n.attributes.set("mathsize", numbers); });   // (a text point with its digits)
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });

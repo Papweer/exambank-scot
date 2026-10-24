@@ -885,3 +885,12 @@ style sets it 0.13 em lower (sup3), MathType as on a line (printed 0.105 em high
 denominators); the shared style's sup3 is sup2's, each document's measured against what holds it (the 2007 scheme
 cramps). Flagged formulas: AH Mathematics 1,416 → 1,320, AH Physics 596 → 567, Higher Physics 359 → 338; the
 comparison's formulas 1,513 → 1,426, 562 → 537, 331 → 314.
+
+**8.19, function names' spaces** (2026-10-24). Out of a function's name to its argument MathType sets 0.037 em more
+than TeX's thin space at the median of 875 (AH Mathematics, AH and Higher Physics), into it from a digit 0.03 and a
+letter 0.012 more; by the document from -0.08 to 0.2 (Higher Physics' 2015 paper: "mg sin θ" 0.2 wider before, 0.08
+narrower after). mjtune's `spaceFunctions` sets each document's own (`style.fn`, before and after, measured over
+MathJax's function application; before it only after an operand, after it only before an argument but a bracket, that
+by its ink); the shared style's is TeX's (a one-sided shared 0.035 left Higher Physics' documents with too few names to
+measure 12 formulas worse). Flagged formulas: AH Mathematics 1,320 → 1,290, AH Physics 567 → 566, Higher Physics 338 →
+337.

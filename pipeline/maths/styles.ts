@@ -19,11 +19,13 @@
 // what holds them: MathType sets them as on a line (the shared style's), the 2007 scheme lower, as TeX's cramped style.
 // Its radicals (surd), as printed: the bar's top over its line over a radicand under SURD_TALL (floor: MathType's sign
 // at its normal size, 0.93-0.99 em, the 2010-12 schemes' 0.83-0.84), over a taller radicand's top (over), the sign's
-// foot under the radicand's or its line (foot).
+// foot under the radicand's or its line (foot). Its function names' spaces (fn, before and after): the step into a
+// name from an operand and out of it to its argument (not a bracket), against TeX's thin space (the 2017 scheme 0.1 em
+// wider after, Higher Physics' 2015 paper 0.2 wider before and 0.08 narrower after).
 //   documentStyle(ctx, doc) -> Style: once a course run a document (kept in the course's cache, stamped by this code,
 //     MathJax's tables and the document); the shared style where MathJax is not started, the course reads no formulas
 //     or nothing moves
-//   styleEntry(style) -> {params, ink?, cdot?, point?, stretch_pad?, op_shift?, bracket?, op_ink?, close_grow?, matrix_gap?, surd?}:
+//   styleEntry(style) -> {params, ink?, cdot?, point?, stretch_pad?, op_shift?, bracket?, op_ink?, close_grow?, matrix_gap?, surd?, fn?}:
 //     as a question carries it (maths_styles), each where its own
 
 import fs from "node:fs";
@@ -39,7 +41,7 @@ import { readFormulas } from "./formulas.ts";
 import { print } from "./latex.ts";
 import { mathJaxReady, STYLE, typeset, type Style } from "./mathjax.ts";
 import { canon, TIGHT } from "./latex.ts";
-import { byPlace, places } from "./places.ts";
+import { byPlace, places, type Pair } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
 import { isCon, type Expect, type Item, type MathNode, type MG, type Row } from "./tree.ts";
 import type { PageModel } from "../pdf/page.ts";
@@ -177,11 +179,17 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     const withInk: Style = { ...style, op_ink: inkOf };
     if (formulaMiss(fitted(withInk)) < formulaMiss(fitted(style))) style = withInk;
   }
+  const fns: [number[], number[]] = [[], []];
   for (const { f, pr, set, t } of typesets()) {
     const pl = places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12);
     fenceGaps(f.tree, pr.expect, pl, f.size, grows, style.close_grow?.from ?? 1.2);
     opSides(pl, f.size, sides);
     matrixSteps(pl, f.size, steps);
+    functionSteps(pl, t, f.size, fns);
+  }
+  if (style.fn) {                                       // (a function's name from what stands beside it: its own spacing)
+    const fn = style.fn.map((v, k) => (fns[k]!.length >= MIN_PLACES && Math.abs(median(fns[k]!)) >= KEEP ? round3(v + median(fns[k]!)) : v)) as [number, number];
+    if (fn[0] !== style.fn[0] || fn[1] !== style.fn[1]) style = { ...style, fn };
   }
   if (style.matrix_gap !== undefined && steps.length >= MIN_PLACES && Math.abs(median(steps)) >= KEEP)   // (its matrices' columns:
     style = { ...style, matrix_gap: round3(style.matrix_gap + median(steps)) };                          //  its own spacing)
@@ -259,6 +267,26 @@ function bracketInk(glyphs: readonly MG[], expect: readonly Expect[], size: numb
   }
 }
 const OPENS = "([", CLOSES = ")]";
+
+/** each step into a function's name from an operand before it and out of it to its argument (on one line, over
+ *  MathJax's function application; an argument but a bracket: that by its ink): printed less drawn, em */
+function functionSteps(pl: ReturnType<typeof places>, t: Typeset, size: number, out: [number[], number[]]): void {
+  if (!pl.same || !t.glyphs.some((g) => g.c === "\u2061")) return;
+  const line = pl.pairs.filter((p) => p.place === "").sort((a, b) => a.px - b.px);
+  const drawn = [...byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: g.s })), size).get("") ?? []];
+  const marks = t.glyphs.filter((g) => g.place === "" && g.c === "\u2061").map((g) => g.x * size);   // (pt, as drawn's)
+  if (drawn.length !== line.length) return;
+  const upright = (k: number) => /^[a-z]$/.test(t.glyphs.find((g) => g.place === "" && Math.abs(g.x * size - drawn[k]!.x) < 1e-6)?.c ?? "");
+  for (const x of marks) {
+    const last = drawn.findLastIndex((g) => g.x < x - 1e-6);
+    if (last < 0) continue;
+    if (last + 1 < line.length && !OPENS.includes(line[last + 1]!.c)) out[1].push((line[last + 1]!.dx - line[last]!.dx) / size);
+    let first = last;
+    while (first > 0 && upright(first - 1)) first--;
+    const a = line[first - 1];
+    if (a && /[\p{L}\p{Nd})\]]/u.test(a.c) && !upright(first - 1)) out[0].push((line[first]!.dx - a.dx) / size);
+  }
+}
 
 /** each step in a matrix from a row's column to the next (its last glyph to the next's first): printed less drawn, em */
 function matrixSteps(pl: ReturnType<typeof places>, size: number, out: number[]): void {
@@ -385,11 +413,11 @@ function printedGaps(glyphs: readonly MG[], size: number, out: Record<"⋅" | "p
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number]; stretch_pad?: Style["stretch_pad"];
-  op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; close_grow?: Style["close_grow"]; matrix_gap?: number; surd?: Style["surd"] } {
+  op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; close_grow?: Style["close_grow"]; matrix_gap?: number; surd?: Style["surd"]; fn?: [number, number] } {
   return { params: st.params ?? {}, ...(st.ink !== STYLE.ink ? { ink: st.ink } : {}), ...(st.cdot !== STYLE.cdot ? { cdot: st.cdot } : {}),
     ...(st.point ? { point: st.point } : {}), ...(st.stretch_pad !== STYLE.stretch_pad ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}),
     ...(st.bracket !== STYLE.bracket ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}), ...(st.close_grow !== STYLE.close_grow ? { close_grow: st.close_grow } : {}),
-    ...(st.matrix_gap !== STYLE.matrix_gap ? { matrix_gap: st.matrix_gap } : {}), ...(st.surd !== STYLE.surd ? { surd: st.surd } : {}) };
+    ...(st.matrix_gap !== STYLE.matrix_gap ? { matrix_gap: st.matrix_gap } : {}), ...(st.surd !== STYLE.surd ? { surd: st.surd } : {}), ...(st.fn !== STYLE.fn ? { fn: st.fn } : {}) };
 }
 const POINTS = "·.";
 
