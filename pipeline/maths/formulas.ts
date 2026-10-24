@@ -471,8 +471,10 @@ function record(members: Item[], input: ReadInput): FormulaRead {
   const box: Box = [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
   const a0 = Math.min(...onLine.map((t) => along(t)[0])), a1 = Math.max(...onLine.map((t) => along(t)[1]));
   const lineGlyphs = onLine.filter((t): t is MG => !isCon(t));
-  const sizedOn = sized(lineGlyphs).filter((g) => !BIG_OPS.includes(g.c));   // (a big operator never sets the size)
-  let lead: Item | undefined = sizedOn.length ? sizedOn.reduce((a, b) => (b.size > a.size ? b : a)) : onLine.find(isCon);
+  const sizedOn = sized(lineGlyphs).filter((g) => !BIG_OPS.includes(g.c)), level0 = sizedOn.filter((g) => lvOf(g) === 0);   // (a big operator never
+  const largest = (gs: MG[]) => gs.reduce((a, b) => (b.size > a.size ? b : a));                                            //  sets the size; a
+  let lead: Item | undefined = level0.length ? largest(level0) : onLine.find(isCon) ?? (sizedOn.length ? largest(sizedOn) : undefined);   //  bracket pair
+                                    // with a power on it, "(tan 2x)⁻¹", is its line, not the power, the line's only glyphs)
   if (!lead) lead = onLine[0]!;
   const base = onLine.filter((t) => lvOf(t) === lvOf(lead!));
   const level = base.filter((t) => isCon(t) || !BIG_OPS.includes(t.c));   // (a big operator set lower than its row: not its baseline)
