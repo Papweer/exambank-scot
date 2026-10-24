@@ -292,26 +292,28 @@ const COMPARE_MB = 600, PAGE_MB = 550, COMPARE_MAX = 6;   // a compare worker's 
                                     // pages are reserved, at most COMPARE_MAX (nine courses in one call at 1,200 MB a worker
                                     // and 9 pages ran the machine out of memory)
 async function compare(values: Values, names: string[]): Promise<number> {
-  const { Reports } = await import("./reports.ts");
+  const { Reports, compareKey } = await import("./reports.ts");
   const { Pieces, BROWSERS, PAGES, drawer } = await import("../compare/browser.ts");
   const { checker } = await import("../compare/report.ts");
   const { Feed } = await import("./pool.ts");
   const pieces = await Pieces.open(), stampNow = checker(pieces.version()), drawStamp = drawer(pieces.version()), dbs = new Map<string, InstanceType<typeof Reports>>();
-  const t0 = performance.now(), todo: { c: string; course: ReturnType<typeof loadCourse>; dir: string; captures: string; ids: string[]; digests: Map<string, string | null> }[] = [];
+  const t0 = performance.now(), todo: { c: string; course: ReturnType<typeof loadCourse>; dir: string; captures: string; ids: string[]; digests: Map<string, string | null>; keys: Map<string, string> }[] = [];
   for (const c of courses(values)) {                  // (what is stale: each course's questions drawn and compared since)
     const course = loadCourse(c), db = new Reports(course.path.reports), dir = path.join(course.path.export, "q"), { export: digests, compared } = db.digests();
     const exported = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".work.json")).map((f) => f.slice(0, -5)).sort() : [];
-    const ids = (names.length ? exported.filter((id) => names.includes(id)) : values.sample ? exported.filter((_, i) => i % 10 === 0) : exported)
-      .filter((id) => values.force || compared.get(id)?.digest !== digests.get(id) || compared.get(id)?.checker !== stampNow);
+    const keys = new Map((names.length ? exported.filter((id) => names.includes(id)) : values.sample ? exported.filter((_, i) => i % 10 === 0) : exported)
+      .map((id) => [id, compareKey(digests.get(id) ?? null, path.join(dir, `${id}.work.json`))]));   // (its export and its work file: the
+    const ids = [...keys.keys()].filter((id) => values.force || compared.get(id)?.digest !== keys.get(id) || compared.get(id)?.checker !== stampNow);   //  selections it replays)
     if (!ids.length) { db.close(); continue; }
     dbs.set(c, db);
     const captures = path.join(course.path.cache, "captures");
     fs.mkdirSync(captures, { recursive: true });
-    todo.push({ c, course, dir, captures, ids, digests });
+    todo.push({ c, course, dir, captures, ids, digests, keys });
   }
   if (!todo.length) { await pieces.close(); process.stderr.write("compare: nothing stale\n"); return 0; }
   const total = todo.reduce((n, t) => n + t.ids.length, 0), runs = new Map<string, number>(), failed: string[] = [], bad = new Map<string, number>(), tasks = new Map<string, Task>();
   for (const t of todo) runs.set(t.c, dbs.get(t.c)!.begin(process.argv.slice(2).join(" "), t.ids.length));
+  const keyOf = new Map(todo.flatMap((t) => t.ids.map((id) => [`${t.c}/${id}`, t.keys.get(id)!] as const)));
   const queue: { t: (typeof todo)[number]; id: string }[] = [], again: typeof queue = [];
   for (const t of todo) for (const id of t.ids) {      // (a capture of the same export by the same drawing: compared again, not drawn)
     const at = path.join(t.captures, id), meta = fs.existsSync(`${at}.json`) ? JSON.parse(fs.readFileSync(`${at}.json`, "utf8")) as { drawer?: string; digest?: string | null } : null;
@@ -326,7 +328,7 @@ async function compare(values: Values, names: string[]): Promise<number> {
     if (values.verbose) process.stdout.write(`  ${r.course}/${r.key} ${r.ok ? "ok" : "failed"} ${(r.ms / 1000).toFixed(1)} s\n`);
     if (!r.ok) { failed.push(`${r.course}/${r.key}: ${r.error?.message}`); return; }
     const d = r.detail as { report: { frames: Record<string, Record<string, { bad: unknown[] }>> }; todo: unknown };
-    db.compare(runs.get(r.course)!, r.key, d.report, task.digest ?? null, stampNow);
+    db.compare(runs.get(r.course)!, r.key, d.report, keyOf.get(`${r.course}/${r.key}`) ?? null, stampNow);
     if (d.todo) db.todo(runs.get(r.course)!, r.key, d.todo);
     for (const checks of Object.values(d.report.frames)) for (const [k, v] of Object.entries(checks)) if (v.bad.length) bad.set(k, (bad.get(k) ?? 0) + v.bad.length);
   });

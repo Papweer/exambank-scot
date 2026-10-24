@@ -1,19 +1,25 @@
 // The reports database (run-and-tools 4.7): courses/<course>/pipeline/reports.sqlite, written by the main thread as
 // results arrive. A report is a question's stage: ok, its failures (each with a cause code) and the numbers its check
 // measured; a question's own time per node and each document's loading time feed the scheduler's costs and the slow
-// lists; the review list's entry per question (run/review.ts); each question's comparison report, with the export
-// digest and the checker it was made with.
+// lists; the review list's entry per question (run/review.ts); each question's comparison report, with its key (the
+// export digest and its work file's: the selections the comparison replays, compareKey) and the checker it was made with.
 //   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times, digest); todo(run, qid, entry); docs(run, docTimes);
 //   compare(run, qid, report, digest, checker); end(run, code, done); todos() -> each question's entry; digests() -> the
 //   exports' digests and the comparisons'
 //   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; costs() -> own ms per id
 //   reportsOf(qid) -> its reports; close()
+//   compareKey(digest, workFile) -> "<export digest>:<work file's>"; exportOf(key) -> the export digest it was made of
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import type { Report } from "./stages.ts";
 import { r2 } from "../core/geom.ts";
+
+export const compareKey = (digest: string | null, workFile: string): string =>
+  `${digest ?? ""}:${fs.existsSync(workFile) ? crypto.createHash("sha256").update(fs.readFileSync(workFile)).digest("hex").slice(0, 12) : ""}`;
+export const exportOf = (key: string | null): string | null => (key === null ? null : key.split(":")[0]!);
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS run(id INTEGER PRIMARY KEY, started TEXT, ended TEXT, args TEXT, code TEXT, done INTEGER, total INTEGER);

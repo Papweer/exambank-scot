@@ -15,7 +15,7 @@
 
 import type { Box } from "../core/geom.ts";
 import type { FrameIR, Printed, RegionIR } from "../assemble/ir.ts";
-import { framePlanes, planeSelections, SCALE, type Owned, type RegionPlanes } from "../render/layers.ts";
+import { framePlanes, HEAD, planeSelections, SCALE, type Owned, type RegionPlanes } from "../render/layers.ts";
 import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { ItemKind, Why } from "../structure/claims.ts";
@@ -41,7 +41,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
                                     // draws as its shapes, no space taking them: AH GC 2026 Q3's answer cells, N5 GC 2017 Q2's lines)
   return (r) => {
     const reg = regions[r]!, pg = ctx.page(s.doc, reg.page), m = s.members.get(reg.page), c = s.claims, rect: Box = reg.rect;
-    const out = { glyphs: [] as number[], drawings: [] as number[], pictures: [] as number[], drawnGlyphs: [] as number[], paints: [] as number[] };
+    const out: Owned & { drawnGlyphs: number[]; paints: number[] } = { glyphs: [], drawings: [], pictures: [], drawnGlyphs: [], paints: [] };
     if (!m) return out;
     const figs = s.objects.filter((o): o is FigureObj => o.kind === "figure" && o.piece === piece && o.page === reg.page);
     const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return rect[0] - EDGE <= cx && cx <= rect[2] + EDGE && rect[1] - EDGE <= cy && cy <= rect[3] + EDGE; };
@@ -77,6 +77,11 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
       }
     }
     for (let p = 0; p < pg.pictures.n; p++) if (ours(m.picture[p]!) && inside(pg.pictures.box, p) && (head || !NOT.has(c.why(ItemKind.PICTURE, reg.page, p)))) out.pictures.push(p);
+    if (r === 0 && !head) out.above = Array.from({ length: pg.drawings.n }, (_, d) => d).filter((d) => {   // (a rule printed just above
+      if (kind[d] !== DrawKind.H) return false;                                                            //  the first region, whoever's:
+      const cy = (db[4 * d + 1]! + db[4 * d + 3]!) / 2;                                                   //  an old scheme's header rule
+      return rect[1] - HEAD <= cy && cy <= rect[1] && db[4 * d]! < rect[2] && db[4 * d + 2]! > rect[0];  //  its first row's top rule is)
+    });
     return out;
   };
 }

@@ -9,6 +9,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { QuestionContext } from "./context.ts";
 import type { Report } from "./stages.ts";
+import { exportOf } from "./reports.ts";
 import { reviewEntry, type ReviewEntry } from "./review.ts";
 
 const dbs = new Map<string, DatabaseSync>();
@@ -25,7 +26,7 @@ export function reviewOf(ctx: QuestionContext, reports: readonly Report[], compa
     }
     if (!compared) {                                  // (the comparison of this export, if one was made)
       const c = db.prepare("SELECT body, digest FROM compare WHERE qid = ?").get(ctx.id) as { body: string; digest: string | null } | undefined;
-      if (c && c.digest && c.digest === digest) compared = JSON.parse(c.body);
+      if (c && c.digest && exportOf(c.digest) === digest) compared = JSON.parse(c.body);   // (its work file may have changed since)
     }
   }
   let q: unknown, work: unknown;

@@ -30,10 +30,11 @@ const [L0, L1, L2] = LUMA.map((v) => Math.round(v * 65536)) as [number, number, 
 
 /** what a frame owns on a page: its text's and slots' glyphs, its other items; a figure's drawn glyphs and the white
  *  it paints over its ink go with the lines (its file draws them) */
-export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[]; drawnGlyphs?: number[]; paints?: number[] }
+export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[]; drawnGlyphs?: number[]; paints?: number[]; above?: number[] }   // (above: the
+                                    // rules printed in the HEAD pt above the first region, whoever's: they only explain, the head plane's)
 /** a selection packed: its whole and partial ops, its path commands and glyph rows */
 export interface Packed { whole: number[]; part: number[]; cmds: number[]; glyphs: number[] }
-export interface RegionPlanes { text: Packed | null; lines: Packed | null }
+export interface RegionPlanes { text: Packed | null; lines: Packed | null; above?: Packed | null }
 
 const indices = (a: Uint8Array | undefined, v?: number): number[] => {
   const out: number[] = [];
@@ -57,7 +58,8 @@ function unpack(p: Packed, raw: RawPage): Selection {
 
 export function planeSelections(raw: RawPage, pg: PageModel, own: Owned): RegionPlanes {
   return { text: pack(selectionOf(raw, pg, { drawings: [], pictures: [], glyphs: own.glyphs })),
-    lines: pack(selectionOf(raw, pg, { drawings: own.drawings, pictures: own.pictures, glyphs: own.drawnGlyphs ?? [], paints: own.paints ?? [] })) };
+    lines: pack(selectionOf(raw, pg, { drawings: own.drawings, pictures: own.pictures, glyphs: own.drawnGlyphs ?? [], paints: own.paints ?? [] })),
+    ...(own.above?.length ? { above: pack(selectionOf(raw, pg, { drawings: own.above, pictures: [], glyphs: [] })) } : {}) };
 }
 
 export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }, scale = SCALE): { text?: Plane; lines?: Plane; head?: Plane } {
@@ -91,6 +93,25 @@ export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly R
               const v = luma(3 * (r * W + x));
               for (let t = 0; t < m && t < H; t++) if (v < h[t * W + x]!) h[t * W + x] = v;
             }
+          }
+        } finally {
+          release(dev); release(pix);
+        }
+      });
+    }
+    const others = k === 0 && out.head ? selections[0]?.above : null;
+    if (others) {                                     // (another's rule just above the first region: a header's bottom rule,
+      const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceGray, [0, -m, W, 2 * m], false);   //  the rule a frame's top
+      pix.clear(255);                                                                        //  rule stands for: the head
+      const dev = new mupdf.DrawDevice(mupdf.Matrix.identity, pix);                          //  plane's, from HEAD above
+      jobs.push({ sel: unpack(others, raw), target: dev, hooks: {} });                       //  to HEAD below its top)
+      done.push(() => {
+        try {
+          dev.close();
+          const px = pix.getPixels(), h = out.head!.data;
+          for (let r = 0; r < 2 * m; r++) for (let x = 0; x < W; x++) {
+            const v = px[r * W + x]!;
+            for (let t = 0; t < m && t < H; t++) if (v < h[t * W + x]!) h[t * W + x] = v;
           }
         } finally {
           release(dev); release(pix);
