@@ -104,6 +104,11 @@ export class QuestionContext {
     this.at = at;
   }
 
+  /** another question of the course, sharing this one's documents (the old papers' grid: the newest paper's frames) */
+  other(id: QuestionId): QuestionContext {
+    return new QuestionContext(this.course, id, this.env);
+  }
+
   /** whether a node has been made (its value kept) */
   has(name: string): boolean {
     return this.memo.has(name);

@@ -287,9 +287,14 @@ export function schemeGrid(doc: DocModel, page: number): SchemeGrid;   // memois
   papers come down to 11 pt; Higher Chemistry's 11 pt papers stay.
 - **Leading and scripts** of the old papers come from the newest paper of the course (`lf`, `ps`, scripts), as
   `reset.target` does today; sizes are the document's.
-- **The old papers' grid move** (R9): label levels' text starts move onto the newest paper's grid. The grid is measured
-  per course, as the median x (from the number edge) of the first word after each label level in the newest paper,
-  replacing 25/50/79/101 pt.
+- **The old papers' grid move** (R9; built 2026-10-24, `reset/grid.ts`): label levels' text starts move onto the
+  newest paper's grid. The grid is measured per course, as the median x (from the page's number column) of the first
+  text after each label level in the newest paper, replacing 25/50/79/101 pt; a multiple-choice stem is a level of its
+  own (Higher Physics 2026: stems 24.8 pt, a structured question's text 25.9, parts 48.6, subparts 77.8; the old
+  papers' 19.8-21.9, 47.8-51.0, 76.2-79.4). A label moves with its level's text, everything else with the column it
+  starts in; the number and the marks stay, and a question printed in a second column measures from its own number.
+  The newest paper is the newest in the current layout (`Course.newest`: `papers().at(-1)` was the alphabetical last,
+  `revised_higher_2015`, itself an old paper, whose spacing the old papers took).
 
 **Per frame:**
 1. **Note the printed measures** of every text: printed lines (x0, x1, baseline, top, bottom, glyphs), anchors (slots
@@ -459,7 +464,7 @@ and `.d.ts` files.
 - **6.7, re-setting.**
   - **Only sans bodies in stage 2.** Every stage 2 document re-set is in Trebuchet MS (the Word schemes, the
     2014-2015 papers, at 11 or 11.04 pt): no Imprint or Times body. The old schemes' Times body in sqa-serif (built in
-    stage 3, 8.11) and the old papers' grid move (R9) are left for stage 3, with the courses that print them; the target already takes the newest
+    stage 3, 8.11) and the old papers' grid move (R9, built in stage 3) were left for stage 3, with the courses that print them; the target already takes the newest
     paper's spacing for an Imprint body. A scheme column widening into its neighbour's spare width is not built: no
     stage 2 text needs room past its own.
   - **Other texts are obstacles,** by their printed lines (5.6 listed non-text objects only): a line must not run into

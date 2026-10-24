@@ -20,8 +20,9 @@ import { cmykHook } from "../render/cmyk.ts";
 import type { RegionPlanes } from "../render/layers.ts";
 import { originalFile, regionInk } from "../render/originals.ts";
 import { figureFile, PAD, paintsIn, selectionOf } from "../render/svg.ts";
-import { printedLetters, type GlyphAt } from "../reset/overlaps.ts";
+import { printedLetters, type Finding, type GlyphAt } from "../reset/overlaps.ts";
 import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
+import { courseGrid, gridMove } from "../reset/grid.ts";
 import type { Ink } from "../reset/rooms.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { segments } from "../structure/decorations.ts";
@@ -76,7 +77,7 @@ function faceCode(f: FontInfo): string {
 const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: st.sup, sub: st.sub });
 
 type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
-  : { piece: string; ids: string[]; what: string[]; at: number[] }[] };
+  : T[K] extends Finding[] ? { piece: string; ids: string[]; what: string[]; at: number[] }[] : T[K] };
 export interface Work {
   objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;
     fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true;
@@ -176,8 +177,10 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
   if (needed(ctx.measures(paper.doc))) {
-    const t = target(ctx, paper.doc, pstyle);
-    resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper)); pOut = t.style;
+    const t = target(ctx, paper.doc, pstyle);       // (an old paper's label columns onto the newest paper's grid first)
+    const grid = ctx.measures(paper.doc).profile.body.family === "text-serif" ? gridMove(pieces, courseGrid(ctx), spec.type === "mcq") : null;
+    resets.paper = { ...resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper), grid?.moved), ...(grid ? { grid: grid.shift } : {}) };
+    pOut = t.style;
   }
   if (ms && mstyle && needed(ctx.measures(ms.doc))) {
     const t = target(ctx, ms.doc, mstyle);
@@ -267,7 +270,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
     const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
     (work.reset ??= {})[side] = { rebroken: name(r.rebroken), track: name(r.track), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
-      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2) })) };
+      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2) })),
+      ...(r.grid ? { grid: r.grid } : {}) };
   }
   const question: Json = {
     format: 1, course: course.id, id: spec.id, origin: "official",

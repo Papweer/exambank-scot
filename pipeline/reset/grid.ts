@@ -1,0 +1,109 @@
+// The old papers' grid move (stage2-assembly 5.6, R9): an old paper (its body the old papers' serif) starts the text
+// after each label level a little apart from where the newest paper does; re-set, each level's text column moves onto
+// the course's newest paper's grid: a label with its level's text, everything else with the column it starts in, the
+// question's number and the marks where they are (its number's edge the frame's origin; marks at its right edge). The grid is the newest paper's own: each level's median start (the
+// first text after its labels, from the question number's edge), its multiple-choice stems a level of their own.
+//   levelOf(slot, mcq) -> the level a slot labels: a question's number ("num", a multiple-choice one's "mcq"), a part's
+//     "(a)", a subpart's "(i)", a sub-subpart's "(A)"; a mark none
+//   starts(frames, mcq) -> each level's text starts in a side's frames: the x of the text next on each label's line,
+//     from its question number's edge
+//   courseGrid(ctx) -> each level's start in the course's newest paper (kept on disk, stamped by this code and the paper)
+//   gridMove(frames, grid, mcq) -> {shift, moved}: each level's shift, and each object's (a side's frames moved onto the
+//     grid, in place; the re-set takes moved: a text's room to its column's edge is less by its move)
+
+import fs from "node:fs";
+import path from "node:path";
+import { median } from "../core/stats.ts";
+import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
+import { r2 } from "../core/geom.ts";
+import type { QuestionContext } from "../run/context.ts";
+import { claimSide, styleOf } from "../structure/region.ts";
+import { buildFrame } from "../assemble/frame.ts";
+import type { FrameIR, ObjIR, SlotIR } from "../assemble/ir.ts";
+
+export type Level = "num" | "mcq" | "part" | "sub" | "subsub";
+export type Grid = Partial<Record<Level, number>>;
+export const LINE = 3;              // pt: a thing whose top is this close to a label's is on its line
+export const EDGE = 1;              // pt: a thing starting this far before a column's start is in it
+export const COLUMN = 40;           // pt: a number this far from the frame's origin stands in a column of its own
+
+export function levelOf(s: SlotIR, mcq: boolean): Level | null {
+  if (s.k === "num") return mcq ? "mcq" : "num";
+  if (s.k !== "label" || !s.part) return null;
+  return (["part", "sub", "subsub"] as const)[s.part.split(".").length - 1] ?? null;
+}
+
+const slotsOf = (f: FrameIR) => f.objects.filter((o): o is SlotIR => o.t === "slot");
+/** the question number's edge in its frames: the frames' origin (the page's number column), but for a question whose
+ *  number stands in another column (an old paper's multiple choice on two columns) that number's */
+const originOf = (frames: readonly FrameIR[]) => {
+  const x = frames.flatMap(slotsOf).find((s) => s.k === "num")?.x ?? 0;
+  return Math.abs(x) > COLUMN ? x : 0;
+};
+
+export function starts(frames: readonly FrameIR[], mcq: boolean): Partial<Record<Level, number[]>> {
+  const out: Partial<Record<Level, number[]>> = {}, origin = originOf(frames);
+  for (const f of frames) for (const s of slotsOf(f)) {
+    const lv = levelOf(s, mcq);
+    if (!lv) continue;
+    const beside = f.objects.filter((o) => (o.t === "text" || o.t === "slot") && Math.abs(o.y - s.y) < LINE && o.x > s.x);
+    const next = beside.reduce<ObjIR | null>((a, o) => (!a || o.x < a.x ? o : a), null);
+    if (next?.t === "text") (out[lv] ??= []).push(next.x - origin);   // (not "(a)" followed by "(i)")
+  }
+  return out;
+}
+
+const grids = new Map<string, Grid>();
+
+export function courseGrid(ctx: QuestionContext): Grid {
+  const course = ctx.course, hit = grids.get(course.id);
+  if (hit) return hit;
+  const newest = course.newest(), ids = newest ? course.ids().filter((id) => course.paperOf(id) === newest) : [];
+  let grid: Grid = {};
+  if (newest && ids.length) {
+    const file = path.join(course.path.cache, "grid.json"), src = course.pdf(course.sourceOf(newest, "paper"));
+    const now = stamp(moduleStamp(import.meta.url), fileStamp(src));
+    try {
+      const kept = JSON.parse(fs.readFileSync(file, "utf8")) as { stamp: string; grid: Grid };
+      if (kept.stamp === now) grid = kept.grid;
+      else throw new Error("stale");
+    } catch {
+      const all: Partial<Record<Level, number[]>> = {};
+      for (const id of ids) {
+        const q = ctx.other(id), side = claimSide(q, "paper"), style = styleOf(q.measures(side.doc));
+        const found = starts(side.pieces.map((_, k) => buildFrame(q, side, k, style)), q.spec().type === "mcq");
+        for (const [lv, xs] of Object.entries(found) as [Level, number[]][]) (all[lv] ??= []).push(...xs);
+      }
+      grid = Object.fromEntries(Object.entries(all).map(([lv, xs]) => [lv, r2(median(xs))]));
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;   // (worker threads share a pid)
+      fs.writeFileSync(tmp, JSON.stringify({ stamp: now, grid }));
+      fs.renameSync(tmp, file);
+    }
+  }
+  grids.set(course.id, grid);
+  return grid;
+}
+
+export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): { shift: Grid; moved: Map<ObjIR, number> } {
+  const own = starts(frames, mcq), origin = originOf(frames), moved = new Map<ObjIR, number>();
+  const cols = (Object.entries(own) as [Level, number[]][]).filter(([lv]) => grid[lv] !== undefined)
+    .map(([lv, xs]) => ({ lv, x: median(xs) })).sort((a, b) => a.x - b.x);
+  if (!cols.length) return { shift: {}, moved };
+  const shift = Object.fromEntries(cols.map((c) => [c.lv, r2(grid[c.lv]! - c.x)])) as Grid;
+  const columnOf = (x: number) => {                   // (the last column starting at or before it)
+    let d = shift[cols[0]!.lv]!;
+    for (const c of cols) if (x - origin >= c.x - EDGE) d = shift[c.lv]!;
+    return d;
+  };
+  for (const f of frames) for (const o of f.objects) {
+    if (o.t === "slot" && o.k !== "label") continue;  // (the number at its edge, marks at the frame's right edge)
+    const lv = o.t === "slot" ? levelOf(o, mcq) : null;
+    if (lv && shift[lv] === undefined && o.t === "slot") continue;
+    let d = lv ? shift[lv]! : columnOf(o.x);
+    if (o.t !== "text" && d > 0) d = Math.max(0, Math.min(d, f.w - (o.x + o.w)));   // (a figure or table to the edge at most:
+    o.x = r2(o.x + d);                                                               //  past it, it is cut; a text re-breaks)
+    if (d) moved.set(o, d);
+  }
+  return { shift, moved };
+}

@@ -3,7 +3,8 @@
 //   needed(measures) -> the document's body is not the house sans (modern papers are compared, never re-set)
 //   target(ctx, doc, style) -> { style, scale }: its sizes times min(1, HOUSE_SIZE / body); the old papers (their
 //     serif body) take the newest paper's leading, paragraph step and scripts
-//   resetFrames(frames, printed, target, scale, ink, glyph) -> the report: a side's frames re-set in place
+//   resetFrames(frames, printed, target, scale, ink, glyph, moved?) -> the report: a side's frames re-set in place (moved:
+//     each object's grid move, grid.ts, made just before: what it moved from, and its room to the edge less by it)
 // Per frame: each text's printed measures noted (its model's line tops and height in the printed style, its letters'
 // glyphs); every size scaled (code keeps its printed size: sqa-code is set as printed); each line's limit from its
 // rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
@@ -11,9 +12,8 @@
 // level with; and last, what now runs into something it stood apart from in print (overlaps.ts).
 // The report: { rebroken, track, scaled: [{ group, scale }], shrunk, overflow, overlaps: [{ a, b, what, at }] } (objects;
 // the writer names them by their ids).
-// Not yet: an old scheme's Times body in sqa-serif and the old papers' grid move (R9): no stage 2 course prints either
-// (stage 3, with the courses that do); a scheme column widening into its neighbour's spare width (no stage 2 text
-// needs it, 6.7's counts).
+// An old paper's label columns move onto the newest paper's grid first (grid.ts, R9). Not yet: a scheme column widening
+// into its neighbour's spare width (no text needs it, stage 2's 6.7 counts).
 
 import { compact } from "../../site/js/core/compact.js";
 import { layout } from "../core/site.ts";
@@ -30,11 +30,13 @@ import { trace, TRACING } from "../core/trace.ts";
 import { limit, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
 import { overlaps, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
 import { r2 } from "../core/geom.ts";
+import type { Grid } from "./grid.ts";
 
 export const HOUSE_SIZE = 11;
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
 
-export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: Finding[] }
+export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: Finding[];
+  grid?: Grid }                     // (an old paper's: each level's shift onto the newest paper's grid, grid.ts)
 
 export const needed = (m: DocMeasures): boolean => m.profile.body.family !== "house";
 
@@ -42,7 +44,7 @@ export function target(ctx: QuestionContext, doc: SourceName, style: Style): { s
   const scale = Math.min(1, HOUSE_SIZE / style.size);
   let out: Style = { ...style, size: r2(style.size * scale), ps: r2(style.ps * scale) };
   if (ctx.measures(doc).profile.body.family === "text-serif") {        // (the modern papers' spacing: the newest paper's)
-    const newest = ctx.course.papers().at(-1);
+    const newest = ctx.course.newest();
     if (newest) { const m = styleOf(ctx.measures(ctx.course.sourceOf(newest, "paper"))); out = { ...out, lf: m.lf, ps: m.ps, sup: m.sup, sub: m.sub }; }
   }
   return { style: out, scale };
@@ -103,13 +105,16 @@ function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map
   }
 }
 
-export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt): ResetReport {
+export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt,
+  moved: ReadonlyMap<ObjIR, number> = new Map()): ResetReport {
   const report: ResetReport = { rebroken: [], track: [], scaled: [], shrunk: [], overflow: [], overlaps: [] };
   for (const frame of frames) {
     const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
     const before = new Map<ObjIR, { x: number; y: number; rows?: number[] }>(), letters = new Map<TextIR, number[] | null>();
+    const shiftOf = new Map<ObjIR, number>();         // (each object's grid move: a top-level one's, its children's too)
+    for (const o of frame.objects) { const d = moved.get(o); if (d) for (const [c] of objectsOf([o])) shiftOf.set(c, d); }
     for (const [o, x, y] of placed(frame.objects)) {
-      before.set(o, { x, y, ...(o.t === "table" ? { rows: [...o.rows] } : {}) });
+      before.set(o, { x: x - (shiftOf.get(o) ?? 0), y, ...(o.t === "table" ? { rows: [...o.rows] } : {}) });
       if (o.t === "text") letters.set(o, printedLetters(o, glyph));
     }
     for (const [o, holder] of objectsOf(frame.objects)) {
@@ -125,8 +130,9 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       if (t.rot !== undefined || !t.src) continue;
       const r = t.printed.region, at = frame.regions[r]!, edge = at.at[0] + frame.w;
       const obs = obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
-      const right = holder?.t === "table" ? edge       // (in a cell: to what is drawn beside it, its rule, the next cell's text;
-        : t.src.lines[0]!.right ?? edge;              //  else its column's edge, a section's lines sharing its first's: a hang is no inset)
+      const right = (holder?.t === "table" ? edge      // (in a cell: to what is drawn beside it, its rule, the next cell's text;
+        : t.src.lines[0]!.right ?? edge) - (shiftOf.get(t) ?? 0);   //  else its column's edge, a section's lines sharing its first's: a hang
+                                                      //  is no inset; less its grid move, the edge staying where it is)
       const limits = t.src.lines.map((l) => limit(obs, l, t, right) - t.src!.x);
       const f: Fitting = { t, limits, code: isCode(t), inGroup: !!holder && holder.t !== "text" };
       fitting.set(t, f);
