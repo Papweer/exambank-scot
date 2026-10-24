@@ -9,7 +9,7 @@
 //     up (its height within its place, after the place's own shift: MathType stacks a fraction taller than TeX), and
 //     its size (its share of the formula's size, printed over drawn; a drawn digit's within the numbers' share)
 // Pieces of a tall bracket count as one bracket, a prime and a degree sign on the baseline wherever set (MathJax
-// raises them), a bold letter as the letter.
+// raises them; its ″ and ‴ as their primes), a bold letter as the letter.
 
 import { median } from "../core/stats.ts";
 import { canon } from "./latex.ts";
@@ -20,6 +20,7 @@ const PIECE: Readonly<Record<string, string>> = { "⎛": "(", "⎜": "(", "⎝":
   "⎤": "]", "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{", "∘": "°", "⎷": "√", "⌠": "∫", "⎮": "",
   "⌡": "", "⃗": "→", "⎯": "", "¯": "", "‾": "", "ˉ": "", "⁡": "", "⁢": "" };
 const TALL = "()[]{}√|";
+const PRIME = 0.24;                 // of its own size: a prime from the one before it in MathJax's ″ and ‴ (each its glyph)
 
 export interface G { c: string; x: number; y: number | null; s: number | null }   // x, y in pt (y down from the baseline), s share
 export interface Pair { c: string; place: string; px: number; dx: number; dy: number | null; size: number | null }   // pt (px: its printed x
@@ -36,7 +37,8 @@ export function byPlace(items: readonly (G & { place: string })[], size: number)
                                                       //  letter; the weight is the look's to see)
     if (!c || !c.trim()) continue;
     if (c === "°" || [...c].every((ch) => "'′".includes(ch))) {
-      for (let k = 0; k < [...c].length; k++) norm.push({ c: c === "°" ? "°" : "'", place: "", x: it.x + k * 0.01, y: null, s: null });
+      const step = c === "°" ? 0 : PRIME * (it.s ?? 1) * size;   // (f‴'s third prime as far along as drawn, not at its first)
+      for (let k = 0; k < [...c].length; k++) norm.push({ c: c === "°" ? "°" : "'", place: "", x: it.x + k * Math.max(step, 0.01), y: null, s: null });
       continue;
     }
     norm.push({ ...it, c });

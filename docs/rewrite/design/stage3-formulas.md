@@ -857,3 +857,14 @@ to measure (a fraction, a script) its fitted space; a sign TeX takes as unary as
 formulas, each with its fit, come out nearer the print than on their boxes (each glyph's step from the one before,
 summed; drift from the first instead left AH Mathematics 34 formulas worse). Flagged formulas: AH Mathematics 1,562 →
 1,543, AH Physics 626 → 602, Higher Physics 359 → 364; the comparison's words and formulas fewer in all three.
+
+**8.17, matrices, primes and a trailing sign** (2026-10-24). MathType sets a matrix's columns 0.9 em apart where TeX
+sets 1 em (`style.matrix_gap`, measured per document; a pile of working, aligned otherwise, keeps its own), and an
+augmented matrix as close to its brackets as any matrix: mjtune takes the array's 0.5 em end padding off its frame
+(`framespacing`; `@{}` in its column spec gave MathJax empty columns, which shifted every cell's place). A prime is its
+letter's: no typed space before it however far its ink stands past a narrow box (f‴). MathJax draws ″ and ‴ as one
+glyph each, its primes 0.24 em of its size apart; the places split it so, where they stood all three at its first
+prime (113 steps of 0.12 em in AH Mathematics, none real). A binary sign ending a formula (a formula run to a line's
+end: "uv −", "A(x − 3) +") is set as MathType sets it, spaced from what it follows (its document's ink gap, else the
+fitted medium space) and nothing after it, where TeX sets it as an ordinary atom, unspaced (printed 0.16-0.19 em
+further than drawn). Flagged formulas: AH Mathematics 1,485 → 1,436, AH Physics 600 → 598, Higher Physics 363 → 360.

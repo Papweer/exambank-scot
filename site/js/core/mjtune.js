@@ -446,6 +446,20 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (kids.length !== all.length) row.setChildren(kids);
     }
   }
+  // a sign ending a formula spaced from what it follows, as MathType sets it ("uv −": a formula run to a line's end),
+  // where TeX sets a binary operator ending its list as an ordinary atom, unspaced: its gap before it by its ink where
+  // its document's (style.op_ink), else the formula's fitted space; none after it
+  function spaceTrailing(root, factory, opInk) {
+    let row = root;
+    while (row.childNodes?.length === 1 && row.childNodes[0].isInferred) row = row.childNodes[0];
+    const all = row.childNodes, i = all.length - 1, n = all[i], core = coreOf(n), c = core?.isKind("mo") ? core.getText() : null;
+    if (i < 1 || c === null || !BINS.includes(c) || !operand(all[i - 1])) return;
+    const ea = edgeOf(all[i - 1], true), eo = edgeOf(n, false), gap = opInk?.[c];
+    const pre = coreOf(all[i - 1])?.texClass === TEXCLASS.OP ? SPACE.thinmathspace : 0;
+    const d = SPACE.mediummathspace - styleSpace.mediummathspace;
+    core.texClass = TEXCLASS.ORD;
+    row.setChildren([...all.slice(0, i), spaceOf(factory.mmlFactory, gap && ea && eo ? gap[0] + d - pre - bearing(ea, true) - bearing(eo, false) : SPACE.mediummathspace - pre), n]);
+  }
   const Mfrac = out.factory.getNodeClass("mfrac"), fracBox = Mfrac.prototype.getFractionBBox;
   const overOf = () => style.frac?.over ?? 0.1;
   Mfrac.prototype.getFractionBBox = function (bbox, display, t) { fracBox.call(this, bbox, display, t); bbox.w += 2 * (overOf() - 0.1); };
@@ -480,6 +494,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     spacePoints(data.root, data.nodeFactory);
     if (style.bracket) spaceBrackets(data.root, data.nodeFactory, style.bracket);
     if (style.op_ink) spaceOperators(data.root, data.nodeFactory, style.op_ink);
+    spaceTrailing(data.root, data.nodeFactory, style.op_ink);
     if (style.frac) spaceFractions(data.root, data.nodeFactory, style.frac);
     if (numbers) data.root.walkTree(n => { if (sizeOf(n) !== 1) n.attributes.set("mathsize", numbers); });   // (a text point with its digits)
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });
