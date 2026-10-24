@@ -2,7 +2,8 @@
 // by replay (render/layers.ts), from the side's ledger.
 //   frameSelections(ctx, side, key, regions) -> per region, what each plane replays (the question writer keeps it in
 //     the work file: `planes`, by the frame's key)
-//   printedPlanes(ctx, doc, frame, selections, want) -> { text?, lines? }   (frame: the export's, with its `source`)
+//   printedPlanes(ctx, doc, frame, selections, want) -> { text?, lines?, head? }   (frame: the export's, with its `source`;
+//     head: the lines printed just above its top, layers.ts')
 // A region's items are those of the frame's piece (membership) with their centre in the region: the text plane its
 // text and slots, the lines plane its drawings (underlines among them, as the page draws them) and pictures; and any
 // rule of the question's tables, frames and shapes running RUN pt or more down through the region (a scheme's column
@@ -87,7 +88,7 @@ export function frameSelections(ctx: QuestionContext, s: Side, key: string, regi
   return regions.map((r, k) => planeSelections(ctx.doc(s.doc).raw.pages[r.page]!, ctx.page(s.doc, r.page), of(k)));
 }
 
-export function printedPlanes(ctx: QuestionContext, doc: SourceName, frame: ExportFrame, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }): { text?: Plane; lines?: Plane } {
+export function printedPlanes(ctx: QuestionContext, doc: SourceName, frame: ExportFrame, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }): { text?: Plane; lines?: Plane; head?: Plane } {
   const ir = { side: "paper", key: "", regions: frame.source, w: frame.w, h: frame.h, ...(frame.x0 !== undefined ? { x0: frame.x0 } : {}), objects: [] } as FrameIR;
   return framePlanes(ctx.pdf(doc), ir, selections, want, SCALE);
 }

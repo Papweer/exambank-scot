@@ -51,7 +51,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
     if (side === "ms") fills ??= schemeFills(q as never);
     const rep = checkFrame({
       key: fm.key, frame: frame as never, style: style as never, sameFace: face.house, scale: style.size / face.size,
-      drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }) as { text: Plane; lines: Plane },
+      drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }) as { text: Plane; lines: Plane; head: Plane },
       objects: fm.objects as never, work: work.objects, ...(fm.maths ? { maths: fm.maths } : {}),
       formulaInk: (pf) => printedInk(ctx, doc, pf.page, pf.glyphs, pf.drawings, pf.box as never, pf.base, pf.size),
       ...(side === "ms" && fills ? { slotFill: fills } : {}), ...hooks,

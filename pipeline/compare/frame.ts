@@ -79,7 +79,7 @@ export interface FrameInput {
   sameFace: boolean;                // printed in the face the site draws
   scale: number;                    // the site's size over the printed (a re-set document's)
   drawn: { graphics: Plane; text: Plane; formulas?: Plane };
-  printed: () => { text: Plane; lines: Plane };
+  printed: () => { text: Plane; lines: Plane; head?: Plane };   // (head: the lines printed just above its top, on its top rows)
   formulaInk?: (pf: WorkFormula) => Ink;   // a formula's printed ink (look/formula.ts, by replay)
   maths?: Record<string, number[][]>;      // where the page drew each text's formulas (the capture's meta)
   objects: Record<string, Box>;     // where the page drew each object (the frame's coordinates)
@@ -133,7 +133,7 @@ export function checkFrame(f: FrameInput): FrameReport {
     const r = f.frame.source[w.region] ?? f.frame.source[0]!;
     return [b[0]! - r.at[0], b[1]! - r.at[1] + r.dy, b[2]! - r.at[0], b[3]! - r.at[1] + r.dy];
   };
-  let printed: { text: Plane; lines: Plane } | null = null;
+  let printed: { text: Plane; lines: Plane; head?: Plane } | null = null;
   const P = () => (printed ??= f.printed());
   const rep: FrameReport = { words: { n: 0, bad: [] }, pictures: { n: 0, bad: [] }, collisions: { n: 0, bad: [] }, slots: { n: 0, bad: [] }, overrun: { n: 0, bad: [] }, lines: { n: 0, bad: [] }, formulas: { n: 0, bad: [] }, objects: { n: 0, cleared: 0 } };
   const all = placed(f.frame.objects);
@@ -241,7 +241,8 @@ export function checkFrame(f: FrameInput): FrameReport {
     mp = and(mp, inside);
     if (count(mp) || count(md)) {
       rep.lines.n++;
-      const missing = andNot(mp, dilate(md, tol)), extra = andNot(md, dilate(mp, tol)), was = rep.lines.bad.length;
+      const head = P().head, above = head ? and(mask(crop(head, [0, 0, W, H]), LINES_INK), inside) : null;   // (a rule its region starts under:
+      const missing = andNot(mp, dilate(md, tol)), extra = andNot(md, dilate(above ? or(mp, above) : mp, tol)), was = rep.lines.bad.length;   //  it explains a rule drawn on its top)
       for (const [m, what] of [[missing, "printed here is not drawn"], [extra, "drawn here is not printed"]] as const)
         for (const b of blobs(m, Math.ceil(LINE_PIECE * S * S))) rep.lines.bad.push({ id: "", box: box2([b.box[0] / S + x0, b.box[1] / S, b.box[2] / S + x0, b.box[3] / S]), why: `a line ${what} (${b.area} px)` });
       f.onLines?.({ key: f.key, printed: mp, drawn: md, unexplained: or(missing, extra), failed: rep.lines.bad.length > was });

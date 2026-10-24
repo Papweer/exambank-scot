@@ -1,7 +1,8 @@
 // A frame's printed planes (stage2-output 4.4) for the comparison: what the frame was converted from, drawn by replay
 // at SCALE px/pt in the frame's coordinates (from its left edge, x0, to w; 0 to h), grey, 255 white.
 //   planeSelections(raw, pg, owned) -> { text, lines }: what each plane replays of a region's page (packed: index lists)
-//   framePlanes(doc, frame, selections, want, scale) -> { text?, lines? }
+//   framePlanes(doc, frame, selections, want, scale) -> { text?, lines?, head? }   (head: the lines printed in the HEAD pt
+//     above the frame's top, put on its top rows: a rule the frame starts under, cut from its plane)
 // The text plane draws the frame's own text (its texts' and slots' glyphs, figure labels with them) in black; the
 // lines plane its paths, pictures and shadings (tables, rules, figures, answer lines), in colour (CMYK through
 // MuPDF's ICC profiles, as the figure files convert it) and then by LUMA's luminance, as the comparison's page turns
@@ -22,6 +23,8 @@ import { selectionOf } from "./svg.ts";
 
 export const SCALE = 3;
 export const FOOT = 1;              // pt drawn below a frame's foot: the rule printed across it (a scheme row's bottom border)
+export const HEAD = 1;              // pt looked at above a frame's top: the rule its region starts under (an old scheme row's
+                                    // top border, its table's box starting at the rule's foot)
 export const LUMA = [0.2126, 0.7152, 0.0722] as const;   // (tools/devsite/pieces.html's #lumR)
 const [L0, L1, L2] = LUMA.map((v) => Math.round(v * 65536)) as [number, number, number];   // (in 16-bit fixed point)
 
@@ -57,10 +60,11 @@ export function planeSelections(raw: RawPage, pg: PageModel, own: Owned): Region
     lines: pack(selectionOf(raw, pg, { drawings: own.drawings, pictures: own.pictures, glyphs: own.drawnGlyphs ?? [], paints: own.paints ?? [] })) };
 }
 
-export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }, scale = SCALE): { text?: Plane; lines?: Plane } {
-  const x0 = Math.min(0, frame.x0 ?? 0), W = Math.ceil((frame.w - x0) * scale), H = Math.ceil((frame.h + FOOT) * scale);
-  const out: { text?: Plane; lines?: Plane } = {};
+export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }, scale = SCALE): { text?: Plane; lines?: Plane; head?: Plane } {
+  const x0 = Math.min(0, frame.x0 ?? 0), W = Math.ceil((frame.w - x0) * scale), H = Math.ceil((frame.h + FOOT) * scale), m = Math.ceil(HEAD * scale);
+  const out: { text?: Plane; lines?: Plane; head?: Plane } = {};
   for (const kind of ["text", "lines"] as const) if (want[kind]) out[kind] = { w: W, h: H, data: new Uint8Array(W * H).fill(255) };
+  if (want.lines) out.head = { w: W, h: H, data: new Uint8Array(W * H).fill(255) };
   frame.regions.forEach((r, k) => {
     const top = r.dy, bottom = k + 1 < frame.regions.length ? frame.regions[k + 1]!.dy : frame.h + FOOT;
     const y0 = Math.round(top * scale), bh = Math.min(H - y0, Math.ceil((bottom - top) * scale));
@@ -69,7 +73,8 @@ export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly R
     for (const kind of ["text", "lines"] as const) {  // (one pass over the page for both planes)
       const plane = out[kind], packed = selections[k]?.[kind];
       if (!plane || !packed) continue;
-      const rgb = kind === "lines", pix = new mupdf.Pixmap(rgb ? mupdf.ColorSpace.DeviceRGB : mupdf.ColorSpace.DeviceGray, [0, 0, W, bh], false);
+      const rgb = kind === "lines", above = rgb && k === 0 ? m : 0;   // (the first region's lines from HEAD above it)
+      const pix = new mupdf.Pixmap(rgb ? mupdf.ColorSpace.DeviceRGB : mupdf.ColorSpace.DeviceGray, [0, -above, W, bh], false);
       pix.clear(255);
       const dev = new mupdf.DrawDevice(mupdf.Matrix.identity, pix);
       jobs.push({ sel: unpack(packed, raw), target: dev, hooks: kind === "text" ? { textColour: [mupdf.ColorSpace.DeviceGray, [0]] } : {} });
@@ -78,7 +83,15 @@ export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly R
           dev.close();
           const px = pix.getPixels(), d = plane.data;
           if (!rgb) for (let y = 0; y < bh; y++) d.set(px.subarray(y * W, y * W + W), (y0 + y) * W);
-          else for (let i = 0, j = 0, o = y0 * W, n = W * bh; i < n; i++, j += 3, o++) d[o] = (L0 * px[j]! + L1 * px[j + 1]! + L2 * px[j + 2]! + 32768) >>> 16;
+          else {
+            const luma = (j: number) => (L0 * px[j]! + L1 * px[j + 1]! + L2 * px[j + 2]! + 32768) >>> 16;
+            for (let i = 0, j = 3 * W * above, o = y0 * W, n = W * bh; i < n; i++, j += 3, o++) d[o] = luma(j);
+            const h = out.head!.data;                     // (above the frame: each column's darkest, on its top rows)
+            for (let r = 0; r < above; r++) for (let x = 0; x < W; x++) {
+              const v = luma(3 * (r * W + x));
+              for (let t = 0; t < m && t < H; t++) if (v < h[t * W + x]!) h[t * W + x] = v;
+            }
+          }
         } finally {
           release(dev); release(pix);
         }
