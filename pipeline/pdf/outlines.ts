@@ -218,8 +218,16 @@ function glyphlike(pg: PageModel, d: number, em: number): boolean {
   return n >= 3 && rects < n;
 }
 
+/** a short filled bar: a minus drawn as a shape (BAR: at most its height, its width between the two, em) */
+function bar(pg: PageModel, d: number, em: number): boolean {
+  const ds = pg.drawings, w = ds.box[4 * d + 2]! - ds.box[4 * d]!, h = ds.box[4 * d + 3]! - ds.box[4 * d + 1]!;
+  return ds.fill[d] !== -1 && ds.stroke[d] === -1 && h <= BAR.h * em && BAR.w[0] * em <= w && w <= BAR.w[1] * em;
+}
+const BAR = { h: 0.12, w: [0.2, 0.8] } as const;
+
 /** the page's clusters: three or more character shapes within half an em of one another, a word of text on their
- *  line within an em and a half, detailed (DETAIL items a shape on average) with a curve among them */
+ *  line within an em and a half, detailed (DETAIL items a shape on average) with a curve among them; a bar in or
+ *  beside one (a minus) joins it */
 export function outlineClusters(pg: PageModel): Cluster[] {
   const g = pg.glyphs, ds = pg.drawings, ls = pg.lines(), out: Cluster[] = [];
   const words: { box: Box; size: number; base: number }[] = [];
@@ -253,6 +261,13 @@ export function outlineClusters(pg: PageModel): Cluster[] {
       for (let i = ds.items.start[d]!; i < ds.items.start[d + 1]!; i++) { items++; if (ds.items.kind[i] === Item.C) curve = true; }
     }
     if (items / group.length < DETAIL || !curve || group.length > 60) continue;
+    for (let d = 0; d < ds.n; d++) {                 // (a minus drawn as a bar, too few items to look like a character: one
+      if (taken.has(d) || !bar(pg, d, em0)) continue; //  in or beside the cluster is one of its characters)
+      const b = box(d), cy = (b[1] + b[3]) / 2;
+      if (b[0] < x1 + 0.5 * em0 && x0 - 0.5 * em0 < b[2] && y0 <= cy && cy <= y1) {
+        taken.add(d); group.push(d); x0 = Math.min(x0, b[0]); x1 = Math.max(x1, b[2]);
+      }
+    }
     const mid = (y0 + y1) / 2;
     const near = words.filter((w) => w.box[1] < mid && mid < w.box[3] + 0.5 * w.size && (Math.abs(w.box[2] - x0) < 1.5 * w.size || Math.abs(w.box[0] - x1) < 1.5 * w.size || (w.box[0] > x0 && w.box[2] < x1)));
     near.sort((a, b) => Math.min(Math.abs(a.box[2] - x0), Math.abs(a.box[0] - x1)) - Math.min(Math.abs(b.box[2] - x0), Math.abs(b.box[0] - x1)));
