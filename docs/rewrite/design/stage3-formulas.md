@@ -935,3 +935,11 @@ width. Flagged formulas: AH Mathematics 1,306 → 1,331, AH Physics 564 → 556,
 1,306 → 1,335 with the operator fix alone, as formulas fitted round the box spacing lost their fit; 7 of AH Physics'
 are InDesign's tracked text, "2πf", no space printed, read whole now).
 
+**8.22, one style per document, not per editor** (2026-10-24). Each formula's editor told by its faces (Word's Cambria
+Math, the old schemes' Type 1 Times, Imprint, RO_MathPhys) or a printed space (typed text), and those set on boxes in
+a boxed copy of their document's style (`eq` 2 and 3), made AH Mathematics 1,331 → 1,389 (every old scheme's
+formulas boxed) and, kept to Word's and typed text, 1,331 → 1,342, AH Physics 556 → 559, Higher Physics 309 → 315:
+undone. A document's style measures its own formulas' ink gaps, which are its editor's spacing preferences (MathType's
+constant over the modern papers; the old schemes' authors' own, Word's 0.33-0.39 em), so it already holds its
+editor's spacing: the per-document values have that cause, not none.
+
