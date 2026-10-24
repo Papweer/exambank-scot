@@ -119,11 +119,13 @@ lower, than Trebuchet MS (0.308 em across and 0.058 thick, its foot 0.408 em up,
 (`DEGREE`, measured from AH Chemistry 2026; its bold prints the same ring), the plain one MS's for the schemes' Trebuchet
 MS. Each variant is a glyph of its own (`uniXXXX.v`), reached through the cmap's
 format 14 subtable (a variation sequence); the metrics give it under the two characters, kerned with nothing.
-sqa-serif has three: "=︀", "+︀" and "×︀", the heavier signs the 2012-2015 schemes' Times New Roman prints (a later
-design's than the 1998 one sqa-serif traces: set lower, at the maths axis, with strokes 0.065 em thick, Bold's
-0.088, where the 1998 design's are 0.04 and 0.064; `HEAVY_SIGNS`, measured from Higher Physics 2013's scheme). They
-are bars and a cross drawn to those measures (`heavy_signs`), no outline of the print's read; a scheme's sign takes
-one where its ink starts as low as the heavier design's (`runs.ts`' `HEAVY`). Chromium
+sqa-serif has four: "=︀", "+︀", "×︀" and "/︀", the heavier signs the 2012-2015 schemes' Times New Roman prints (a
+later design's than the 1998 one sqa-serif traces: set lower, at the maths axis, with strokes 0.065 em thick, Bold's
+0.088, where the 1998 design's are 0.04 and 0.064; its slash wider, 0.07 em across its stroke, Bold's 0.097, where
+the 1998 one's are 0.039 and 0.062; `HEAVY_SIGNS`, measured from Higher Physics 2013's and AH Chemistry 2015's
+schemes). They are bars, a cross and a slanted bar drawn to those measures (`heavy_signs`), no outline of the
+print's read; a scheme's sign takes one where its ink starts as low as the heavier design's (`runs.ts`' `HEAVY`),
+its slash where its ink is as wide (`HEAVY_WIDE`). Chromium
 draws the sequence from the font (both widths measured as the metrics give them), and a selector no variant takes
 draws nothing. The editor's copy strips the selector and typing gives the plain character (docs/editor.md).
 

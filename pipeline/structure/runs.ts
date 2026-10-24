@@ -10,8 +10,8 @@
 // the export keeps it on the paragraph and on a run only where the run's differs). A sign the papers print at two
 // widths is the character with VARIANT after it where printed at its other one (× and − in Trebuchet 2010, sqa-font's
 // plain ones Symbol's; a raised full stop, the middle dot it stands for on a full stop's advance), as is a sign printed
-// in a later Times New Roman's heavier design (= + ×, the 2012-2015 schemes'; sqa-serif's plain ones are the 1998
-// design's: HEAVY). A word space the
+// in a later Times New Roman's heavier design (= + × /, the 2012-2015 schemes'; sqa-serif's plain ones are the 1998
+// design's: HEAVY, HEAVY_WIDE). A word space the
 // PDF left out (words placed apart, no space glyph) is put back; a space glyph stands for the special space its gap
 // matches (a sixth space, an em beside an equation's sign). Characters stay as printed but Greek capitals typed for
 // Latin ones in a Latin word, and Latin letters typed for Greek ones sqa-font lacks.
@@ -37,6 +37,8 @@ const TWO_WIDTHS = "×−°";           // Trebuchet 2010's larger degree sign
 // em: a sign in the heavier design, told by where its ink starts above the baseline (its "=" 0.12 and its "+" and ×
 // at it, Bold's 0.11 and at it, where the 1998 design's start 0.23, 0.07 and 0.13, Bold's 0.22, 0.07 and 0.12)
 const HEAVY: Readonly<Record<string, number>> = { "=": 0.175, "+": 0.035, "×": 0.07 };
+const HEAVY_WIDE: Readonly<Record<string, number>> = { "/": 0.288 };   // em: told by its ink's width (its / 0.296, Bold's 0.326,
+                                    // where the 1998 design's are 0.279 and 0.28)
 const NONE = 0x7fffffff;            // (no item: glyph ids are ≥ 0, formulas' < 0)            // (Symbol prints them 1,457 and 3,631 times, Trebuchet 2010 305 and 171: Symbol's the plain)
 export const WIDER = 0.06;          // em: a space this much wider (or narrower) than a word space is set as printed
 export const NO_ROOM = 0.03;        // em: a space with less room than this between its letters is none
@@ -269,7 +271,8 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     if (c in TWINS && latinWord(i)) c = TWINS[c]!;
     add(c, a, k);
     if (!a.font && ((TWO_WIDTHS.includes(c) && ctx.fonts[g.font[k]!]!.name.startsWith(HOUSE)) || (c === "·" && g.c[k] === "."))) add(VARIANT, a, -1);
-    else if (a.font === "serif" && HEAVY[c] !== undefined && (g.y[k]! - g.ink[4 * k + 3]!) / g.size[k]! < HEAVY[c]!) add(VARIANT, a, -1);
+    else if (a.font === "serif" && ((HEAVY[c] !== undefined && (g.y[k]! - g.ink[4 * k + 3]!) / g.size[k]! < HEAVY[c]!)
+      || (HEAVY_WIDE[c] !== undefined && (g.ink[4 * k + 2]! - g.ink[4 * k]!) / g.size[k]! > HEAVY_WIDE[c]!))) add(VARIANT, a, -1);
     prev = [k, a]; spaced = false;
     if (lv(k) === 0) base = prev;
   });
