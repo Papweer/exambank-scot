@@ -78,14 +78,15 @@ function fmt(v: number, places: number, significant = 0): string {
 /** path data with its numbers rounded, written again token by token: a number rounded to a whole one keeps a space
  *  from the next (in "12.004-.004" the point and the sign part them; rounded, "12 0" must) */
 export function roundPath(d: string, places: number): string {
-  let out = "";
-  for (const m of d.matchAll(/([A-Za-z])|(-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/g)) {
-    if (m[1]) { out += m[1]; continue; }
+  const out: string[] = [];
+  let number = false;                               // (whether the last token was a number: the test on the string
+  for (const m of d.matchAll(/([A-Za-z])|(-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/g)) {   //  itself flattened it each time)
+    if (m[1]) { out.push(m[1]); number = false; continue; }
     const v = fmt(Number(m[2]), places);
-    if (/[\d.]$/.test(out) && !v.startsWith("-")) out += " ";
-    out += v;
+    out.push(number && !v.startsWith("-") ? ` ${v}` : v);
+    number = true;
   }
-  return out;
+  return out.join("");
 }
 
 /** an SVG's numbers rounded: path data to 2 places, matrices to 4, positions and sizes to 2 */
