@@ -77,7 +77,7 @@ test("a point is drawn on its face's advance, a variant on its own; an operator 
 });
 
 test("a tall bracket round a line is its glyph stretched to MathType's reach, spaced as what it holds; taller ones are pieces", () => {
-  const line = typeset("x\\left(y\\right)z"), plain = typeset("x(y)z"), at = (t: Typeset, c: string) => glyph(t, c).x;
+  const boxed = { ...STYLE, bracket: undefined }, line = typeset("x\\left(y\\right)z", {}, boxed), plain = typeset("x(y)z", {}, boxed), at = (t: Typeset, c: string) => glyph(t, c).x;
   assert.deepEqual(line.glyphs.map((g) => g.c), plain.glyphs.map((g) => g.c));   // (its normal glyph, not pieces)
   const [, o] = STYLE.stretch_pad!.open!, [cb, ca] = STYLE.stretch_pad!.close!;   // (no thin space either side: MathType's spaces)
   assert.ok(Math.abs(at(line, "(") - at(plain, "(")) < 1e-3 && Math.abs(at(line, "𝑦") - at(plain, "𝑦") - o) < 1e-3, "opening");
@@ -86,6 +86,15 @@ test("a tall bracket round a line is its glyph stretched to MathType's reach, sp
   assert.ok(Math.abs(stretch - (2 * Math.max(strut[0] - a, strut[1] + a) + 2 * STYLE.fence!) / GLYPHS.delimiters["40"].sizes[0]) < 1e-3, String(stretch));
   assert.ok(Math.abs(line.h - (a + (2 * Math.max(strut[0] - a, strut[1] + a) + 2 * STYLE.fence!) / 2)) < 0.01, `its height ${line.h}`);
   assert.ok(typeset("\\left(\\dfrac{\\dfrac{a}{b}}{c}\\right)").glyphs.some((g) => g.c === "⎛"));
+});
+
+test("brackets set by their ink (style.bracket): a neighbour with more side bearing set nearer; beside a fraction the stretched bracket's own pad", () => {
+  const boxed = { ...STYLE, bracket: undefined }, at = (t: Typeset, c: string) => glyph(t, c).x;
+  const one = typeset("3(1)"), two = typeset("3(2)"), b1 = typeset("3(1)", {}, boxed), b2 = typeset("3(2)", {}, boxed);
+  assert.ok(Math.abs(at(b1, "1") - at(b2, "2")) < 1e-3, "on their boxes: the digit after the bracket at one place");
+  assert.ok(at(one, "1") < at(two, "2") - 0.02, `by ink: "1" (wide bearings) nearer the bracket than "2": ${at(one, "1")} ${at(two, "2")}`);
+  const frac = "\\left(\\dfrac{a}{b}\\right)", close = (t: Typeset) => Math.max(...t.glyphs.filter((g) => "⎞⎠⎟)".includes(g.c)).map((g) => g.x));
+  assert.ok(Math.abs(close(typeset(frac)) - close(typeset(frac, {}, boxed))) < 1e-3, "a fraction inside: as on its boxes");
 });
 
 test("a taller closing bracket holds what it holds further from it (close_grow); an operator off its gaps' middle by its document's op_shift", () => {

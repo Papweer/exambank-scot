@@ -830,3 +830,18 @@ Mathematics 1,653 → 1,631. Left: AH Mathematics' "1" set closer to a bracket t
 closing one, 90 in half the course; the Physics papers not); a minus after an integral sign spaced as a binary
 operator by MathType, unary by TeX (0.15 em); a "+" printed in another face than MathType's, each side 0.05 em short
 of its fit.
+
+**8.15, brackets by their ink** (2026-10-24). The formula look's commonest jump (the gap where a formula's drift
+steps most) was "f(" (94 in AH Mathematics, printed 0.31 em wider), then "1)" (−0.14), "′(" and the like: MathType
+sets a bracket by its ink. In AH Mathematics' 2,500 bracket neighbours the gap from an ordinary's ink to a bracket's
+holds at 0.17-0.18 em outside one (letters, digits, primes, another bracket alike) and 0.10-0.11 inside (an italic
+letter's box 0.03 nearer), while the box gaps run from −0.04 to 0.3 em with the glyphs' side bearings (f's ink
+overhangs its box, "1" stands in a wide one). mjtune's `spaceBrackets` now puts a space beside each bracket and an
+ordinary in a row (not a script's) that makes its drawn ink gap the document's (`style.bracket`: open [before,
+inside], close [inside, after], by a letter or other neighbour; after a function's name or a big operator, less TeX's
+thin space there); an operator or relation keeps its fitted space; a sign just inside an opening bracket is unary. A
+bracket's side the ink cannot set (a fraction or script beside it) keeps the stretched bracket's `stretch_pad`. A
+document's style measures its gaps (MIN_PLACES and KEEP), and keeps them only where that sets what stands beside its
+brackets nearer the print than their boxes do (both typeset, the misses summed): the old AH Mathematics schemes'
+brackets stand on their boxes. Flagged formulas: AH Mathematics 1,631 → 1,562, AH Physics 633 → 626, Higher Physics
+359 → 359.

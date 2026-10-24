@@ -191,9 +191,9 @@ export function install(MathJax, glyphs, tuning = {}) {
     this.setDelimSize(this.stretch.c || c, 0);
     this.vscale = D / normal;
     this.invalidateBBox();
-    const [L, R] = style.stretch_pad?.[")]}⟩".includes(String.fromCodePoint(c)) ? "close" : "open"] ?? [0, 0];   // (MathType's
-    this.bbox.L = this.spaced[0] + L + grow;                                                                      //  spaces round
-    this.bbox.R = this.spaced[1] + R;                                                                             //  its fence)
+    const [L, R] = style.stretch_pad?.[")]}⟩".includes(String.fromCodePoint(c)) ? "close" : "open"] ?? [0, 0];   // (MathType's spaces round
+    this.bbox.L = this.spaced[0] + (this.node.getProperty("inkL") ? 0 : L) + grow;                              //  its fence, where its ink
+    this.bbox.R = this.spaced[1] + (this.node.getProperty("inkR") ? 0 : R);                                     //  sets none)
   };
   // an operator off its gap's middle as MathType sets it (style.op_shift, em right, by character: its document's
   // own): the space before it more by that, after it less (TeX spaces an atom on its left: its right space negative)
@@ -386,6 +386,41 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (kids.length !== all.length) row.setChildren(kids);
     }
   }
+  // brackets set by their ink, as MathType sets them (stage3-formulas 8.15): the gap from an ordinary's ink to a
+  // bracket's, and from a bracket's to what it holds, its document's own (style.bracket, em: open [before, inside],
+  // close [inside, after], each by the neighbour, a letter's or other: an italic letter's box reaches past its nearest
+  // ink); beside an operator or a relation its own space (each formula's fit), a sign just inside an opening bracket
+  // unary; a script's row as MathJax sets it
+  const OPENS = "([", CLOSES = ")]";
+  const kindOf = c => (/\p{L}/u.test(c) ? "letter" : "other");
+  const bracketGap = (b, ca, cc) => {                     // (the gap wanted between two atoms' edge characters, or none)
+    const spaced = c => RELS.includes(c) || BINS.includes(c);
+    if (OPENS.includes(ca)) return spaced(cc) && !"−-+±".includes(cc) ? null : b.open[1][kindOf(cc)];
+    if (CLOSES.includes(cc)) return spaced(ca) ? null : b.close[0][kindOf(ca)];
+    if (OPENS.includes(cc)) return spaced(ca) ? null : b.open[0][kindOf(ca)];
+    if (CLOSES.includes(ca)) return spaced(cc) ? null : b.close[1][kindOf(cc)];
+    return null;
+  };
+  function spaceBrackets(root, factory, b) {
+    const mml = factory.mmlFactory;
+    for (const row of rowsOf(root)) {
+      if ((row.attributes.get("scriptlevel") ?? 0) > 0) continue;
+      const all = row.childNodes, kids = all.length ? [all[0]] : [];
+      for (let i = 1; i < all.length; i++) {
+        let a = all[i - 1], pre = 0;                      // (after a function's name, its function application, or a big
+        if (coreOf(a)?.isKind("mo") && coreOf(a).getText() === "\u2061" && i >= 2) { a = all[i - 2]; pre = SPACE.thinmathspace; }   //  operator:
+        else if (coreOf(a)?.texClass === TEXCLASS.OP) pre = SPACE.thinmathspace;                                                   //  TeX's thin
+        const ea = edgeOf(a, true), ec = edgeOf(all[i], false), gap = ea && ec ? bracketGap(b, ea[1], ec[1]) : null;          //  space there)
+        if (gap !== null && gap !== undefined) {
+          kids.push(spaceOf(mml, gap - pre - bearing(ea, true) - bearing(ec, false)));
+          if (ea[0].isKind("mo")) ea[0].setProperty("inkR", true);   // (the bracket sides spaced so: a stretched one's
+          if (ec[0].isKind("mo")) ec[0].setProperty("inkL", true);   //  own pad left to the others, a fraction or a script beside)
+        }
+        kids.push(all[i]);
+      }
+      if (kids.length !== all.length) row.setChildren(kids);
+    }
+  }
   const Mfrac = out.factory.getNodeClass("mfrac"), fracBox = Mfrac.prototype.getFractionBBox;
   const overOf = () => style.frac?.over ?? 0.1;
   Mfrac.prototype.getFractionBBox = function (bbox, display, t) { fracBox.call(this, bbox, display, t); bbox.w += 2 * (overOf() - 0.1); };
@@ -418,6 +453,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     });                                                   //  \left...\right is an inner atom, a thin space either side)
     selectors(data.root);
     spacePoints(data.root, data.nodeFactory);
+    if (style.bracket) spaceBrackets(data.root, data.nodeFactory, style.bracket);
     if (style.frac) spaceFractions(data.root, data.nodeFactory, style.frac);
     if (numbers) data.root.walkTree(n => { if (sizeOf(n) !== 1) n.attributes.set("mathsize", numbers); });   // (a text point with its digits)
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });

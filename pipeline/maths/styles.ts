@@ -131,10 +131,25 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   const word = kept("·"), point = inkSet ? null : kept("point"), [b0, a0] = style.cdot?.["·"] ?? [0, 0];
   style = { ...style, ...(word ? { cdot: { ...style.cdot, "·": [round3(b0 + word[0]), round3(a0 + word[1])] } } : {}), ...(point ? { point } : {}) };
   // its stretched brackets' spaces: each side's printed step against the drawn, beside what no fit moves
-  const pads: Record<"open" | "close", [number[], number[]]> = { open: [[], []], close: [[], []] }, sides = new Map<string, number[]>(), grows: number[] = [];
+  const sides = new Map<string, number[]>(), grows: number[] = [], inks = new Map<string, number[]>();
+  for (const { f } of found) bracketInk(f.glyphs, print(f.tree, f.baseline, { size: f.size }).expect, f.size, inks);
+  if (style.bracket) {                                // (its brackets' ink gaps: each side's, by its neighbour)
+    const b = JSON.parse(JSON.stringify(style.bracket)) as NonNullable<Style["bracket"]>;
+    let moved = false;
+    for (const [key, xs] of inks) {
+      const [side, i, kind] = key.split(":") as ["open" | "close", "0" | "1", "letter" | "other"], had = b[side][Number(i) as 0 | 1][kind];
+      if (xs.length >= MIN_PLACES && Math.abs(median(xs) - had) >= KEEP) { b[side][Number(i) as 0 | 1][kind] = round3(median(xs)); moved = true; }
+    }
+    if (moved) style = { ...style, bracket: b };
+    const { bracket: _, ...boxed } = style;            // (set so where that puts what stands beside them nearer the print than
+    if (bracketMiss(typesets()) > bracketMiss(found.flatMap(({ f, page }) => {   //  their boxes do: the old schemes' brackets not)
+      const pr = print(f.tree, f.baseline, { size: f.size }), set = settingsOf(f, pr.expect, ctx.page(doc, page), boxed), t = typeset(pr.tex, set.own, boxed);
+      return t.ok ? [{ f, pr, set, t }] : [];
+    }))) style = boxed;
+  }
   for (const { f, pr, set, t } of typesets()) {
     const pl = places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12);
-    fenceGaps(f.tree, pr.expect, pl, f.size, pads, grows, style.close_grow?.from ?? 1.2);
+    fenceGaps(f.tree, pr.expect, pl, f.size, grows, style.close_grow?.from ?? 1.2);
     opSides(pl, f.size, sides);
   }
   if (style.close_grow && grows.length >= MIN_PLACES && Math.abs(median(grows)) >= GROW_KEEP)   // (what a tall closing bracket holds:
@@ -142,31 +157,54 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   const shift: Record<string, number> = { ...(style.op_shift ?? {}) };
   for (const [c, xs] of sides) if (xs.length >= MIN_PLACES && Math.abs(median(xs)) >= KEEP) shift[c] = round3((shift[c] ?? 0) + median(xs));
   if (Object.keys(shift).length) style = { ...style, op_shift: shift };
-  const had = style.stretch_pad ?? {}, pad = { open: [...(had.open ?? [0, 0])], close: [...(had.close ?? [0, 0])] } as Record<"open" | "close", [number, number]>;
-  let padMoved = false;
-  for (const [side, i] of [["open", 1], ["close", 0]] as const) {   // (inside them: what stands before an opening one or after
-    const xs = pads[side][i];                                        //  a closing one, a function's name, a script, varies by it)
-    if (xs.length < MIN_PLACES || Math.abs(median(xs)) < KEEP) continue;
-    pad[side][i] = round3(pad[side][i] + median(xs)); padMoved = true;
+  return style;
+}
+
+/** each printed bracket beside an ordinary in one place (no operator or relation: the fit's; a sign just inside an
+ *  opening one is unary): the gap from one's ink to the other's, em, by "side:index:kind" (open 0 before it, 1
+ *  inside; close 0 inside, 1 after; the neighbour a letter or other) */
+function bracketInk(glyphs: readonly MG[], expect: readonly Expect[], size: number, out: Map<string, number[]>): void {
+  const at = new Map(glyphs.filter((g) => g.k >= 0).map((g) => [g.k, g])), ex = [...expect].sort((a, b) => a.x - b.x);
+  const spaced = (c: string) => SPACED.test(c), kind = (c: string) => (/\p{L}/u.test(c) ? "letter" : "other");
+  for (let i = 1; i < ex.length; i++) {
+    const a = ex[i - 1]!, b = ex[i]!, ga = at.get(a.k), gb = at.get(b.k);
+    if (!ga || !gb || a.place !== b.place) continue;
+    const key = OPENS.includes(a.c) ? (spaced(b.c) && !"−-+±".includes(b.c) ? null : `open:1:${kind(b.c)}`)
+      : CLOSES.includes(b.c) ? (spaced(a.c) ? null : `close:0:${kind(a.c)}`)
+      : OPENS.includes(b.c) ? (spaced(a.c) ? null : `open:0:${kind(a.c)}`)
+      : CLOSES.includes(a.c) ? (spaced(b.c) ? null : `close:1:${kind(b.c)}`) : null;
+    if (key) (out.get(key) ?? out.set(key, []).get(key)!).push((gb.ink[0] - ga.ink[2]) / size);
   }
-  return padMoved ? { ...style, stretch_pad: pad } : style;
+}
+const OPENS = "([", CLOSES = ")]";
+
+/** how far from where printed the drawing sets what stands beside its brackets (em, summed over the document) */
+function bracketMiss(sets: readonly { f: { size: number }; pr: { expect: readonly Expect[] }; set: { own: { num?: number } }; t: Typeset }[]): number {
+  let miss = 0;
+  for (const { f, pr, set, t } of sets) {
+    const pl = places(pr.expect, t, f.size, set.own.num ?? STYLE.number ?? 11 / 12);
+    if (!pl.same) continue;
+    const ps = [...pl.pairs].sort((a, b) => a.px - b.px);
+    for (let i = 1; i < ps.length; i++) {
+      const a = ps[i - 1]!, b = ps[i]!;
+      if (a.place === b.place && (OPENS + CLOSES).split("").some((c) => a.c === c || b.c === c)) miss += Math.abs(b.dx - a.dx) / f.size;
+    }
+  }
+  return miss;
 }
 
 /** each stretched bracket pair of a formula read and typeset alike (a fence of one line): the printed step from what
  *  stands before each bracket to it, and from it to what follows, less the drawn (em); where the neighbour is no
  *  operator or relation (each formula's own fit moves their spaces) */
-function fenceGaps(tree: MathNode, expect: readonly Expect[], pl: ReturnType<typeof places>, size: number, out: Record<"open" | "close", [number[], number[]]>,
-  grows: number[], from: number): void {
+function fenceGaps(tree: MathNode, expect: readonly Expect[], pl: ReturnType<typeof places>, size: number, grows: number[], from: number): void {
   if (!pl.same || !expect.length) return;
   const x0 = Math.min(...expect.map((e) => e.x)), pairs = [...pl.pairs].sort((a, b) => a.px - b.px);
   const at = (k: number) => { const e = expect.find((x) => x.k === k); return e ? pairs.findIndex((p) => p.c === e.c && Math.abs(p.px - (e.x - x0)) < 0.05) : -1; };
   const free = (i: number) => i >= 0 && i < pairs.length && !SPACED.test(pairs[i]!.c);
   const step = (a: number, b: number) => (free(a) && free(b) && pairs[a]!.place === pairs[b]!.place ? (pairs[b]!.dx - pairs[a]!.dx) / size : null);
-  const note = (xs: number[], v: number | null) => { if (v !== null) xs.push(v); };
+  void step;
   for (const n of fencesOf(tree)) {
-    const o = n.open?.glyphs[0] ? at(n.open.glyphs[0].k) : -1, c = n.close?.glyphs[0] ? at(n.close.glyphs[0].k) : -1;
-    if (o >= 0) { note(out.open[0], step(o - 1, o)); note(out.open[1], step(o, o + 1)); }
-    if (c >= 0) { note(out.close[0], step(c - 1, c)); note(out.close[1], step(c, c + 1)); }
+    const c = n.close?.glyphs[0] ? at(n.close.glyphs[0].k) : -1;
     const h = (n.close?.height ?? 0) / size;            // (a tall one's: what it holds whatever its place, by its height past from)
     if (c > 0 && h >= from + GROW_LEVER && free(c - 1)) grows.push((pairs[c]!.dx - pairs[c - 1]!.dx) / size / (h - from));
   }
