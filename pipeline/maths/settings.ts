@@ -14,17 +14,15 @@ import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { byPlace } from "./places.ts";
-import { RELATIONS as TEXT_RELATIONS } from "../pdf/symbols.ts";
+import { RELATIONS } from "../pdf/symbols.ts";
 import type { Own, Style, Typeset } from "./mathjax.ts";
-import { digitsFace, faceOf, opsFace, type Expect, type MG } from "./tree.ts";
+import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
 
 export const SS_KEEP = 0.02;        // a script share this far from the style's is the formula's own
 export const NUM_KEEP = 0.03;       // the numbers' share likewise
 export const SY_KEEP = 0.05;        // a vertical scale this far from 1 is kept (the print's own, never a style's)
 const APART = ["over", "under", "idx"];   // places sized as MathType sizes them (a big operator's limits, a root's index)
 const SANS: readonly Family[] = ["sans", "house"];
-export const OPERATORS = "+−×±∓÷";   // (binary operators)
-export const RELATIONS: ReadonlySet<string> = new Set([...TEXT_RELATIONS, ..."∈∉⊂⊃⊆⊇≪≫≅⇌⟶∴"]);   // (relations: TeX's in a formula)
 
 export interface Settings { size: number; own: Own; sy: number }
 
@@ -52,7 +50,6 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   if (digitsFace(f.glyphs)) own.digits = "serif";
   const lf = faceOf(f.glyphs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it));
   if (lf && SANS.includes(lf)) own.letters = "sans";
-  if (opsFace(f.glyphs) === "text") own.box = true;   // (its operators on their boxes: not MathType's, Word's)
   // its vertical scale: its glyphs' own, kept when it differs from 1
   const ks = f.glyphs.filter((g) => g.k >= 0).map((g) => pg.glyphs.sy[g.k]!);
   const sy = ks.length ? median(ks) : 1;
@@ -65,21 +62,20 @@ export const KEEP = 0.03;           // em: a formula spaced this much wider or n
 export const MOST = 0.6;            // em: no space is wider (a wider gap is a misread or parts set apart)
 export const RIDGE = 1.0;           // the fit's pull towards the style's spaces (as one glyph more where they are right)
 export const FULL_SHARE = 0.9;      // a part drawn at this share of the formula's size or more is spaced (not a script)
-const BINARIES = OPERATORS, OPENING = "([{", CLOSING = ")]}";
+const BINARIES = "+−×±∓÷", OPENING = "([{", CLOSING = ")]}";
 
 /** the relation and binary spaces that line its glyphs up with the printed ones: each glyph has drifted from where
  *  printed, against the first, by what MathJax sets differently before it, and each relation or binary operator on
  *  the baseline that TeX spaces moves what follows by its space either side; least squares held towards the style's.
  *  With none on its baseline, each full-size part's own (a display fraction's numerator and denominator) */
-export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, style: Style, box = false): { rel?: number; bin?: number } {
+export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, style: Style): { rel?: number; bin?: number } {
   const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);
   const got = byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: g.s })), size);
   const text = (m: Map<string, { c: string }[]>) => [...m].map(([p, v]) => p + ":" + v.map((g) => g.c).join("")).sort().join("|");
   if (text(want) !== text(got)) return {};          // (not set alike: the maths check names it)
   const seq = [...want].flatMap(([p, ws]) => ws.map((w, k) => ({ x0: w.x, c: w.c, place: p, x1: got.get(p)![k]!.x }))).sort((a, b) => a.x0 - b.x0);
   if (!seq.length) return {};
-  const mean = (g: [number, number]) => (g[0] + g[1]) / 2, ink = !box && style.ink?.rel && style.ink?.bin;   // (MathType's: the ink gaps)
-  const space = ink ? { rel: mean(style.ink!.rel!), bin: mean(style.ink!.bin!) } : { rel: style.space?.thickmathspace ?? 0.2328, bin: style.space?.mediummathspace ?? 0.1472 };
+  const space = { rel: style.space?.thickmathspace ?? 0.2328, bin: style.space?.mediummathspace ?? 0.1472 };
   const spaced: Record<"rel" | "bin", number[]> = { rel: [], bin: [] };
   seq.forEach(({ c, place }, k) => {
     const a = k ? seq[k - 1]!.c : null, b = k + 1 < seq.length ? seq[k + 1]!.c : null;

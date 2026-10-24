@@ -17,7 +17,7 @@ import type { Family } from "../pdf/faces.ts";
 import { ACCENTS, EXTENDER, OVER_HEADS } from "./drawn.ts";
 import { FULL } from "./constructs.ts";
 import { FUNCTIONS } from "./formulas.ts";
-import { digitsFace, glyphsOf, isCon, MATHTYPE_FACES, opsFace, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type MathNode, type Row } from "./tree.ts";
+import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 
 export const SYMBOL_TEX: Readonly<Record<string, string>> = {
   "×": "\\times", "→": "\\rightarrow", "←": "\\leftarrow", "≈": "\\approx", "≤": "\\le", "≥": "\\ge", "±": "\\pm", "∓": "\\mp",
@@ -48,7 +48,6 @@ export const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-
 // style: the 2022-2026 schemes), with U+FE01 Trebuchet MS's (Word's); a middle dot the digits' face's (Times New
 // Roman's 0.333), with U+FE00 on its face's full stop's advance (as the text's "·︀": the old papers' raised stop)
 export const STOP = { house: 0.302, serif: 0.25, ms: 0.367 }, MIDDLE_DOT = { house: 0.367, serif: 0.333 };
-const OPS = "=+−-–×±∓÷<>≤≥≈";
 export const TIGHT = 0.08;          // em: a dash closer than this to both neighbours joins them ("s–t"): no binary spacing
 export const FULL_LABEL = 0.8;      // of its arrow's size: a label printed this big is set at the formula's size
 const SIGNS = "+−-±∓×÷";            // operators MathJax takes for a sign, spacing nothing, when they open a formula (a
@@ -133,7 +132,6 @@ class Printer {
   readonly size: number;
   baseline = 0;
   serif = false;                    // its digits in a serif face (settings.ts' digitsFace)
-  mathtype = false;                 // its operators in MathType's faces (spaced by their ink): one in a text face is text
   constructor(ctx: PrintCtx) { this.size = ctx.size; }
 
   private add(c: string, place: string, g: MG, y: boolean, share: boolean): void {
@@ -251,10 +249,7 @@ class Printer {
         flush(); out.push("." + this.variant(b, atoms[n + 1]?.base));   // (a full stop: its variant by its step)
       } else if ("-–−".includes(b.c) && !pre && !post && tight(n, b.size)) {
         flush(); out.push(b.c !== "−" ? `\\text{${b.c}}` : "{-}");   // (a dash joining two names, no binary minus)
-      } else {                                       // (an operator typed as text in a MathType formula: on its box, unspaced)
-        const t = this.mathtype && OPS.includes(b.c) && !MATHTYPE_FACES.includes(b.family) && !bold(b) ? `{${this.ch(b)}}` : this.ch(b);
-        flush(); out.push((pre ? preWrap(pre, t) : t) + post);
-      }
+      } else { flush(); out.push((pre ? preWrap(pre, this.ch(b)) : this.ch(b)) + post); }
       prevC = b.c;
       prevEnd = Math.max(b.box[2], ...[...glyphsOf(a.sup), ...glyphsOf(a.sub)].map((g) => g.box[2]));
     });
@@ -510,7 +505,6 @@ export function print(tree: Row, baseline: number, ctx: PrintCtx): { tex: string
   const p = new Printer(ctx);
   p.baseline = baseline;
   p.serif = digitsFace(glyphsOf(tree)) === "serif";
-  p.mathtype = opsFace(glyphsOf(tree)) === "mathtype";
   const tex = p.line(tree, "").trim();
   return { tex, expect: p.expect };
 }

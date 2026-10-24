@@ -28,8 +28,8 @@ import { print } from "./latex.ts";
 import { mathJaxReady, STYLE, typeset, type Style } from "./mathjax.ts";
 import { canon, TIGHT } from "./latex.ts";
 import { byPlace, places } from "./places.ts";
-import { OPERATORS, RELATIONS, settingsOf } from "./settings.ts";
-import { MATHTYPE_FACES as MATHTYPE, type Expect, type MG } from "./tree.ts";
+import { settingsOf } from "./settings.ts";
+import type { Expect, MG } from "./tree.ts";
 import type { Typeset } from "./mathjax.ts";
 
 export const MIN_PLACES = 5;        // a place kind measured fewer times leaves its parameter as it is
@@ -102,17 +102,12 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     style = { ...style, params };
   }
   // its points: by their ink, MathType's operator dot and a text point where its ink gaps hold steadier than its boxes'
-  const printed = { "⋅": inkGaps(), point: inkGaps(), rel: inkGaps(), bin: inkGaps() };
+  const printed = { "⋅": inkGaps(), point: inkGaps() };
   for (const { f } of found) printedGaps(f.glyphs, f.size, printed);
   const ink = { ...(style.ink ?? {}) } as Record<string, [number, number]>;
   const near = (got: [number, number], had: [number, number] | undefined) => !!had && Math.abs(got[0] - had[0]) < DOT_KEEP && Math.abs(got[1] - had[1]) < DOT_KEEP;
-  for (const kind of ["⋅", "rel", "bin"] as const) {   // (MathType's operators: each kind's gaps, its document's own)
-    const op = printed[kind];
-    if (op.ink[0].length < MIN_PLACES) continue;
-    const g: [number, number] = [round3(median(op.ink[0])), round3(median(op.ink[1]))];
-    if (!near(g, ink[kind])) ink[kind] = g;
-  }
-  const pt = printed.point;
+  const op = printed["⋅"], pt = printed.point;
+  if (op.ink[0].length >= MIN_PLACES) { const g: [number, number] = [round3(median(op.ink[0])), round3(median(op.ink[1]))]; if (!near(g, ink["⋅"])) ink["⋅"] = g; }
   const spread = (xs: [number[], number[]]) => xs.reduce((sum, v) => sum + quartile(v, 0.75) - quartile(v, 0.25), 0);
   const inkSet = pt.ink[0].length >= MIN_PLACES && spread(pt.box) >= SPREAD && spread(pt.ink) < INK_SHARE * spread(pt.box);
   if (inkSet) ink.point = [round3(median(pt.ink[0])), round3(median(pt.ink[1]))];
@@ -136,28 +131,19 @@ const operatorDot = (a: MG, d: MG, b: MG) => (d.family === "symbol" || d.family 
 const quartile = (xs: readonly number[], p: number) => [...xs].sort((a, b) => a - b)[Math.floor(p * (xs.length - 1))]!;
 const inkGaps = () => ({ ink: [[], []] as [number[], number[]], box: [[], []] as [number[], number[]] });
 
-/** each printed point between two digits (on one line), and each of MathType's relations and binary operators between
- *  two glyphs at its size or so: the gaps from its neighbours' ink to its own and from their boxes to its box, in its
- *  formula's em, by its kind (MathType's operator dot, Symbol's; a text face's point; a relation; a binary operator) */
-function printedGaps(glyphs: readonly MG[], size: number, out: Record<"⋅" | "point" | "rel" | "bin", ReturnType<typeof inkGaps>>): void {
+/** each printed point between two digits (on one line): the gaps from its digits' ink to its own and from their boxes
+ *  to its box, in its formula's em, by its kind: MathType's operator dot (Symbol's) or a text face's point */
+function printedGaps(glyphs: readonly MG[], size: number, out: Record<"⋅" | "point", ReturnType<typeof inkGaps>>): void {
   const gs = glyphs.filter((g) => g.k >= 0 && g.dir === 0).sort((a, b) => a.x - b.x);
-  const note = (e: ReturnType<typeof inkGaps>, a: MG, d: MG, b: MG) => {
-    e.ink[0].push((d.ink[0] - a.ink[2]) / size); e.ink[1].push((b.ink[0] - d.ink[2]) / size);
-    e.box[0].push((d.box[0] - a.box[2]) / size); e.box[1].push((b.box[0] - d.box[2]) / size);
-  };
   for (let i = 1; i + 1 < gs.length; i++) {
-    const a = gs[i - 1]!, d = gs[i]!, b = gs[i + 1]!, kind = RELATIONS.has(d.c) ? "rel" : OPERATORS.includes(d.c) ? "bin" : null;
-    if (kind) {
-      if (MATHTYPE.includes(d.family) && BEFORE.test(a.c) && AFTER.test(b.c) && [a, b].every((g) => Math.abs(g.y - d.y) < 0.5 && g.size > FULL * d.size)) note(out[kind], a, d, b);
-      continue;
-    }
+    const a = gs[i - 1]!, d = gs[i]!, b = gs[i + 1]!;
     if (!POINTS.includes(canon(d.c)) || !isDigit(a.c) || !isDigit(b.c) || Math.abs(a.y - b.y) > 0.5 || Math.abs(a.y - d.y) > 0.5) continue;
     if (d.family === "word-maths") continue;
-    note(out[operatorDot(a, d, b) ? "⋅" : "point"], a, d, b);
+    const e = out[operatorDot(a, d, b) ? "⋅" : "point"];
+    e.ink[0].push((d.ink[0] - a.ink[2]) / size); e.ink[1].push((b.ink[0] - d.ink[2]) / size);
+    e.box[0].push((d.box[0] - a.box[2]) / size); e.box[1].push((b.box[0] - d.box[2]) / size);
   }
 }
-const BEFORE = /[\p{L}\p{N})\]]/u, AFTER = /[\p{L}\p{N}(\[]/u, FULL = 0.8;   // (an operator's operands: letters, digits,
-                                                                              //  brackets, at its size or so)
 
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 

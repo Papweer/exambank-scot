@@ -152,12 +152,3 @@ export function digitsFace(gs: Iterable<MG>): "serif" | null {
   const df = faceOf([...gs].filter((g) => isDigit(g.c)));
   return df && SERIF.includes(df) ? "serif" : null;
 }
-
-export const MATHTYPE_FACES: readonly Family[] = ["symbol", "maths-extra", "mathtype"];   // (MathType's: it sets their operators by ink)
-const OPERATOR_CHARS = "=+−×±∓÷<>≤≥≈→";
-
-/** "mathtype" where most of a formula's operators print in MathType's faces (spaced by their ink); else "text" */
-export function opsFace(gs: Iterable<MG>): "mathtype" | "text" | null {
-  const of = faceOf([...gs].filter((g) => OPERATOR_CHARS.includes(g.c)));
-  return of === null ? null : MATHTYPE_FACES.includes(of) ? "mathtype" : "text";
-}

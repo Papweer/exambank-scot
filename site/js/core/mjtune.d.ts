@@ -5,7 +5,7 @@ export interface Style { script?: number; number?: number; fence?: number; strut
   stretch_pad?: { open?: [number, number]; close?: [number, number] };
   frac?: { over?: number; ord?: number; rel?: number; bin?: number }; ink?: Record<string, [number, number]>; cdot?: Record<string, [number, number]>; point?: [number, number]; close_sup?: number; surd_gap?: number;
   space?: Record<string, number>; params?: Record<string, number>; [k: string]: unknown }
-export interface Own { ss?: number; ss2?: number; rel?: number; bin?: number; num?: number; arrow?: number; box?: true;
+export interface Own { ss?: number; ss2?: number; rel?: number; bin?: number; num?: number; arrow?: number;
   digits?: "serif" | null; letters?: "sans" | null }
 export interface Typeset { ok: boolean; error: string | null; w: number; h: number; d: number; svg: string; node: unknown }
 export interface Tuned {
@@ -16,6 +16,6 @@ export interface Tuned {
 }
 export const VARIANTS: Readonly<Record<string, string>>;
 export function mathjaxConfig(paths: Record<string, string>): Record<string, unknown>;
-export function install(MathJax: unknown, glyphs: Glyphs, tuning?: { advances?: Record<string, number>; sub?: Record<string, number>; sup?: Record<string, number>; fence?: Record<string, number>; ink?: Record<string, [number, number]> }): Tuned;
+export function install(MathJax: unknown, glyphs: Glyphs, tuning?: { advances?: Record<string, number>; sub?: Record<string, number>; sup?: Record<string, number>; fence?: Record<string, number> }): Tuned;
 export function sized(t: { svg: string; w: number; h: number; d: number }, size: number, sy?: number): { svg: string; w: number; h: number; d: number };
 export function strokedRules(svg: string, MathJax: unknown): string;

@@ -11,10 +11,7 @@
 // of line with its extender).
 // A script's first glyph against the glyph before it in its base's place (a letter, a fence's closing bracket) gives
 // the shift a subscript or superscript set on that character takes (MathType's italic corrections, larger than
-// Termes's; an exponent tucked against a closing bracket), by the same rules. And each letter's side bearings as the
-// papers print it (ink: its ink's left and right from its box, em of its size, the medians of MIN_PAIRS from MIN_DOCS
-// documents): mjtune spaces MathType's operators by their neighbours' ink, and Termes's letters sit in their boxes up
-// to 0.05 em apart from Times New Roman's (digits and signs are drawn from traces of the faces that print them).
+// Termes's; an exponent tucked against a closing bracket), by the same rules.
 //   node tools/fit-mathjax.ts [--course C]… [--write]   (without --write: the table it would write, and the evidence)
 
 import fs from "node:fs";
@@ -39,7 +36,6 @@ const FILE = path.join(ROOT, "shared", "mathjax", "advances.json");
 const args = process.argv.slice(2), courses = args.flatMap((a, i) => (args[i - 1] === "--course" ? [a] : []));
 await startMathJax();
 const env = workerEnv(300e6), found = new Map<string, { d: number[]; docs: Set<string> }>();
-const bearings = new Map<string, { l: number[]; r: number[]; docs: Set<string> }>();   // (each letter's printed, by its drawn code)
 const note = (key: string, d: number, doc: string) => { const e = found.get(key) ?? found.set(key, { d: [], docs: new Set() }).get(key)!; e.d.push(d); e.docs.add(doc); };
 for (const c of courses.length ? courses : COURSES) {
   const course = loadCourse(c);
@@ -55,16 +51,9 @@ for (const c of courses.length ? courses : COURSES) {
         const tg = r.typeset.glyphs, got = byPlace(tg.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: g.s })), size);
         const code = new Map(tg.map((g) => [`${g.place}|${(g.x * size).toFixed(3)}`, g.c]));
         const xs = [...got.values()].flat().map((g) => g.x);
-        const printed = new Map(f.glyphs.filter((g) => g.k >= 0 && g.dir === 0).map((g) => [g.box[0].toFixed(3), g]));
         for (const [p, ws] of want) {
           const gs = got.get(p);
           if (!gs || gs.map((g) => g.c).join("") !== ws.map((g) => g.c).join("")) continue;
-          ws.forEach((w, k) => {                     // (a letter's printed bearings, under the code MathJax draws it by)
-            const g = printed.get(w.x.toFixed(3)), cp = code.get(`${p}|${gs[k]!.x.toFixed(3)}`) ?? gs[k]!.c;
-            if (!g || !/^\p{L}$/u.test(cp) || g.ink[2] <= g.ink[0]) return;
-            const e = bearings.get(cp) ?? bearings.set(cp, { l: [], r: [], docs: new Set() }).get(cp)!;
-            e.l.push((g.ink[0] - g.box[0]) / g.size); e.r.push((g.box[2] - g.ink[2]) / g.size); e.docs.add(s.doc);
-          });
           for (let k = 0; k + 1 < ws.length; k++) {
             const a = gs[k]!, b = gs[k + 1]!;
             if (strokes.has(ws[k]!.x.toFixed(3)) || xs.some((x) => x > a.x + 0.01 && x < b.x - 0.01)) continue;
@@ -103,11 +92,8 @@ for (const [key, { d, docs }] of [...found].sort((a, b) => Math.abs(median(b[1].
   const codes = [key];
   for (const c of codes) { const cp = String(c.codePointAt(0)); table[cp] = Math.round(((table[cp] ?? 0) + m) * 1000) / 1000; }
 }
-const ink: Record<string, [number, number]> = {};
-for (const [cp, e] of [...bearings].sort((a, b) => a[0].codePointAt(0)! - b[0].codePointAt(0)!))
-  if (e.l.length >= MIN_PAIRS && e.docs.size >= MIN_DOCS) ink[String(cp.codePointAt(0))] = [Math.round(median(e.l) * 1000) / 1000, Math.round(median(e.r) * 1000) / 1000];
 if (args.includes("--write")) {
-  fs.writeFileSync(FILE, JSON.stringify({ _: "each character's advance correction, the shift of a subscript or superscript set on it, and the space after a tall bracket built of pieces, em (tools/fit-mathjax.ts): the papers' against MathJax's; each letter's side bearings as printed (ink: its ink's left and right from its box, em)",
-    advances: table, sub: scripts.sub, sup: scripts.sup, fence, ink }, null, 1) + "\n");
-  console.log(`written: ${Object.keys(table).length} advances, ${Object.keys(scripts.sub).length} subscript and ${Object.keys(scripts.sup).length} superscript shifts, ${Object.keys(fence).length} fences, ${Object.keys(ink).length} letters' bearings`);
-} else console.log(JSON.stringify({ advances: table, ...scripts, fence, ink }));
+  fs.writeFileSync(FILE, JSON.stringify({ _: "each character's advance correction, the shift of a subscript or superscript set on it, and the space after a tall bracket built of pieces, em (tools/fit-mathjax.ts): the papers' against MathJax's",
+    advances: table, sub: scripts.sub, sup: scripts.sup, fence }, null, 1) + "\n");
+  console.log(`written: ${Object.keys(table).length} advances, ${Object.keys(scripts.sub).length} subscript and ${Object.keys(scripts.sup).length} superscript shifts, ${Object.keys(fence).length} fences`);
+} else console.log(JSON.stringify({ advances: table, ...scripts, fence }));
