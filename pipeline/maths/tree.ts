@@ -35,6 +35,7 @@ export interface MG {
   cancel?: number;        // the stroke struck through it
   ring?: number;          // a circled number's ring
   sy?: number;            // its upright scale, where printed stretched (MathType's tall bracket: its glyph stretched)
+  spaced?: true;          // a space character printed before it on its line (typed text's space: Word's; MathType prints none)
 }
 
 /** a construct, finished: one atom for the levels above it */

@@ -409,6 +409,15 @@ export function install(MathJax, glyphs, tuning = {}) {
     const e = k > 0 && n.childNodes[k] ? edgeOf(n.childNodes[k], true) : null;
     return e && !"′″‴⁗".includes(e[1]) ? e : null;   // (a prime is its letter's: f′(x)'s bracket as after a letter)
   };
+  // what stands before a gap MathType sets by ink: its edge glyph, and how far its box runs past that glyph's ink (a
+  // script's: its bearing at its size and TeX's script space, less style.script_gap, em: MathType's ink gap after a
+  // script that much wider than after a letter, before an operator, a relation, a bracket or a name alike)
+  const before = a => {
+    const e = edgeOf(a, true);
+    if (e) return { edge: e, past: bearing(e, true) };
+    const s = scriptEdge(a);
+    return s ? { edge: s, past: bearing(s, true) * scale1 + (font.params.scriptspace ?? 0.05) - (style.script_gap ?? 0) } : null;
+  };
   function spaceBrackets(root, factory, b) {
     const mml = factory.mmlFactory;
     for (const row of rowsOf(root)) {
@@ -418,10 +427,10 @@ export function install(MathJax, glyphs, tuning = {}) {
         let a = all[i - 1], pre = 0;                      // (after a function's name, its function application, or a big
         if (coreOf(a)?.isKind("mo") && coreOf(a).getText() === "\u2061" && i >= 2) { a = all[i - 2]; pre = SPACE.thinmathspace; }   //  operator:
         else if (coreOf(a)?.texClass === TEXCLASS.OP) pre = SPACE.thinmathspace;                                                   //  TeX's thin
-        const ec = edgeOf(all[i], false), es = !edgeOf(a, true) && ec && OPENS.includes(ec[1]) ? scriptEdge(a) : null;   //  space there)
-        const ea = es ? es : edgeOf(a, true), gap = ea && ec ? bracketGap(b, ea[1], ec[1]) : null;   // (after a script: from its
-        if (gap !== null && gap !== undefined) {                                                      //  ink at its size, past
-          kids.push(spaceOf(mml, gap - pre - bearing(ea, true) * (es ? scale1 : 1) - bearing(ec, false)));   //  its script space)
+        const ec = edgeOf(all[i], false), bf = edgeOf(a, true) || (ec && OPENS.includes(ec[1])) ? before(a) : null;   //  space there;
+        const ea = bf?.edge, gap = ea && ec ? bracketGap(b, ea[1], ec[1]) : null;                     //  an opening one after
+        if (gap !== null && gap !== undefined) {                                                      //  a script too)
+          kids.push(spaceOf(mml, gap - pre - bf.past - bearing(ec, false)));
           if (ea[0].isKind("mo")) ea[0].setProperty("inkR", true);   // (the bracket sides spaced so: a stretched one's
           if (ec[0].isKind("mo")) ec[0].setProperty("inkL", true);   //  own pad left to the others, a fraction or a script beside)
         }
@@ -432,8 +441,9 @@ export function install(MathJax, glyphs, tuning = {}) {
   }
   // operators set by their ink, as MathType sets them (stage3-formulas 8.16): a relation's or binary operator's gaps
   // from its operands' ink, its document's own (style.op_ink, em: [before, after] by character), with the formula's
-  // fit (its rel or bin less the style's) on both; set as an ordinary atom with those spaces beside it, a side with no
-  // ink to measure (a fraction or script beside it) its fitted space; a sign TeX takes as unary as MathJax sets it
+    // fit (its rel or bin less the style's) on both; set as an ordinary atom with those spaces beside it (after a script
+  // from the script's ink, before), a side with no ink to measure (a fraction beside it) its fitted space; a sign TeX
+  // takes as unary as MathJax sets it
   function spaceOperators(root, factory, opInk) {
     const mml = factory.mmlFactory;
     for (const row of rowsOf(root)) {
@@ -442,33 +452,35 @@ export function install(MathJax, glyphs, tuning = {}) {
       all.forEach((n, i) => {
         const core = coreOf(n), c = core?.isKind("mo") ? core.getText() : null, gap = c !== null ? opInk[c] : undefined;
         const cls = core?.texClass, spaced = cls === TEXCLASS.BIN || cls === TEXCLASS.REL;
-        const opensBefore = i > 0 && "([{".includes(edgeOf(all[i - 1], true)?.[1] ?? ""), closesAfter = i + 1 < all.length && ")]}".includes(edgeOf(all[i + 1], false)?.[1] ?? "");
+        const pe = i > 0 ? edgeOf(all[i - 1], true)?.[1] : undefined, ne = i + 1 < all.length ? edgeOf(all[i + 1], false)?.[1] : undefined;
+        const opensBefore = !!pe && "([{".includes(pe), closesAfter = !!ne && ")]}".includes(ne);   // (no edge, a script's or a
+                                                          //  fraction's: no bracket; "" is in every string)
         if (!gap || !spaced || i === 0 || i + 1 >= all.length || !operand(all[i - 1]) || !operand(all[i + 1]) || opensBefore || closesAfter) { kids.push(n); return; }
         const fitted = cls === TEXCLASS.REL ? SPACE.thickmathspace : SPACE.mediummathspace;   // (the formula's fit: its spaces'
         const d = fitted - (cls === TEXCLASS.REL ? styleSpace.thickmathspace : styleSpace.mediummathspace);   //  change, on the ink's)
-        const ea = edgeOf(all[i - 1], true), eo = edgeOf(n, false), eb = edgeOf(all[i + 1], false), er = edgeOf(n, true);
+        const bf = before(all[i - 1]), eo = edgeOf(n, false), eb = edgeOf(all[i + 1], false), er = edgeOf(n, true);
         const pre = coreOf(all[i - 1])?.texClass === TEXCLASS.OP ? SPACE.thinmathspace : 0;
         core.texClass = TEXCLASS.ORD;
-        kids.push(spaceOf(mml, ea && eo ? gap[0] + d - pre - bearing(ea, true) - bearing(eo, false) : fitted), n,
+        kids.push(spaceOf(mml, bf && eo ? gap[0] + d - pre - bf.past - bearing(eo, false) : fitted), n,
                   spaceOf(mml, eb && er ? gap[1] + d - bearing(er, true) - bearing(eb, false) : fitted));
       });
       if (kids.length !== all.length) row.setChildren(kids);
     }
   }
-  // a function's name set by its ink, as MathType sets it (stage3-formulas 8.19): style.fn[0] em from an operand's ink
-  // before it (fn[1] from a script's, at its size) and to its argument's after it, TeX's thin space part of it; a
+  // a function's name set by its ink, as MathType sets it (stage3-formulas 8.19): style.fn em from an operand's ink
+  // before it (a script's, before) and to its argument's after it, TeX's thin space part of it; a
   // bracket either side by its own ink (spaceBrackets), an operator's or a relation's by theirs, a name with a script
   // of its own as TeX sets it after it
   const applied = n => coreOf(n)?.isKind("mo") && coreOf(n).getText() === "\u2061";
-  function spaceFunctions(root, factory, [fn, fnScript]) {
+  function spaceFunctions(root, factory, fn) {
     const mml = factory.mmlFactory, thin = SPACE.thinmathspace;
     for (const row of rowsOf(root)) {
       const all = row.childNodes, kids = [];
       all.forEach((n, i) => {
         const prev = all[i - 1], cls = coreOf(prev)?.texClass;
         if (applied(all[i + 1]) && prev && !prev.isKind("mspace") && operand(prev) && cls !== TEXCLASS.OPEN) {
-          const es = scriptEdge(prev), ep = es ?? edgeOf(prev, true), en = edgeOf(n, false);
-          if (ep && en && !OPENS.includes(ep[1])) kids.push(spaceOf(mml, (es ? fnScript - bearing(es, true) * scale1 - (font.params.scriptspace ?? 0.05) : fn - bearing(ep, true)) - thin - bearing(en, false)));
+          const bf = before(prev), en = edgeOf(n, false);
+          if (bf && en && !OPENS.includes(bf.edge[1])) kids.push(spaceOf(mml, fn - bf.past - thin - bearing(en, false)));
         }
         kids.push(n);
         const name = all[i - 1], next = all[i + 1];
@@ -487,11 +499,11 @@ export function install(MathJax, glyphs, tuning = {}) {
     while (row.childNodes?.length === 1 && row.childNodes[0].isInferred) row = row.childNodes[0];
     const all = row.childNodes, i = all.length - 1, n = all[i], core = coreOf(n), c = n?.isKind("mo") ? n.getText() : null;
     if (i < 1 || c === null || !BINS.includes(c) || !operand(all[i - 1])) return;   // (a braced sign, {-}, an ordinary: a hyphen)
-    const ea = edgeOf(all[i - 1], true), eo = edgeOf(n, false), gap = opInk?.[c];
+    const bf = before(all[i - 1]), eo = edgeOf(n, false), gap = opInk?.[c];
     const pre = coreOf(all[i - 1])?.texClass === TEXCLASS.OP ? SPACE.thinmathspace : 0;
     const d = SPACE.mediummathspace - styleSpace.mediummathspace;
     core.texClass = TEXCLASS.ORD;
-    row.setChildren([...all.slice(0, i), spaceOf(factory.mmlFactory, gap && ea && eo ? gap[0] + d - pre - bearing(ea, true) - bearing(eo, false) : SPACE.mediummathspace - pre), n]);
+    row.setChildren([...all.slice(0, i), spaceOf(factory.mmlFactory, gap && bf && eo ? gap[0] + d - pre - bf.past - bearing(eo, false) : SPACE.mediummathspace - pre), n]);
   }
   const Mfrac = out.factory.getNodeClass("mfrac"), fracBox = Mfrac.prototype.getFractionBBox;
   const overOf = () => style.frac?.over ?? 0.1;

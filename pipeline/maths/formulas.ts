@@ -19,7 +19,7 @@ import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { Builder, conGlyphs, marks, stretchedGlyph, tallGlyph, BRACKET_PIECES, BIG_OPS, FULL, type BuildCtx } from "./constructs.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
 import { bars } from "./rules.ts";
-import { levelSubscripts, rowOf, sized } from "./rows.ts";
+import { levelSubscripts, markSpaces, rowOf, sized } from "./rows.ts";
 import { APART, BASELINE, NEAR, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
 import { isCon, SIGNS_SPACED, type Con, type Item, type MG, type Row } from "./tree.ts";
 
@@ -458,6 +458,7 @@ const numberGlyph = (g: MG) => (isDigit(g.c) || ".,·".includes(g.c)) && g.role 
 /** a formula's record: its glyphs and drawings, box, baseline, size (its maths faces' on its line; none there, its
  *  fractions' and roots' full-size glyphs'; only numbers, theirs at the numbers' share of it), and its tree */
 function record(members: Item[], input: ReadInput): FormulaRead {
+  markSpaces(members);                                // (its typed spaces, before its line leaves its space characters)
   const onLine = members.filter((t) => !sp(t));
   const glyphs: MG[] = [], drawings = new Set<number>();
   for (const t of members) {

@@ -918,3 +918,20 @@ too; braces are built from Symbol's pieces as the other brackets are. The advanc
 relations, their error a relation's spacing (MathType's by ink, TeX's thick space), not an advance; left to the
 spacing rules (the Converter Issue Map's step 3), not corrected.
 
+**8.21, MathType's spacing by ink, raw from the print** (2026-10-24). Measured from the printed glyphs alone (not
+against the drawing), MathType keeps one ink gap round each operator whatever stands beside it: + 0.211-0.218 em before
+(after a letter, a digit, ")" or a fraction) and 0.206-0.214 after, × 0.197-0.204 and 0.202-0.213, = 0.275-0.283 and
+0.254-0.266 (quartiles within 0.015). After a script every gap is wider by about 0.09 em (+ 0.091, = 0.094, × 0.094,
+another relation 0.084, a bracket 0.086, a function's name 0.075): one rule, `style.script_gap` (0.088), in mjtune's
+`before` for operators, brackets, names and a trailing sign alike (a script's box runs past its ink by its bearing at
+its size and TeX's script space, less that gap). Word's Cambria formulas (0.33-0.39 em), the old schemes' (0.25-0.36,
+spread) and a third editor's (RO_MathPhys, 0.5-0.68) space otherwise: the per-document spread was the editor's.
+Two bugs found on the way: `"([{".includes(edge ?? "")` is true for no edge, so every operator after a script or
+beside a fraction skipped its ink spacing (set on boxes); and the printer took f's box gap before "(" (its ink 0.19 em
+past its narrow box) for a typed space, "f\ (x)", which the formula's fit then made up for at the "=" (62 of AH
+Mathematics' biggest steps). A gap is now measured from where a glyph's ink or box reaches, and a space character
+printed in it (Word's typed text: "v = f λ", Higher Physics 2019; MathType prints none) is a typed space whatever its
+width. Flagged formulas: AH Mathematics 1,306 → 1,331, AH Physics 564 → 556, Higher Physics 321 → 309 (AH Mathematics
+1,306 → 1,335 with the operator fix alone, as formulas fitted round the box spacing lost their fit; 7 of AH Physics'
+are InDesign's tracked text, "2πf", no space printed, read whole now).
+

@@ -112,7 +112,18 @@ const UNSCRIPTED: ReadonlySet<string> = new Set("/,;:");   // (a set: a construc
 /** an item a subscript can follow: a closing bracket, a letter or digit, a construct */
 const closes = (t: Item | undefined) => !!t && (isCon(t) ? true : ")]}".includes(t.c) || isAlnum(t.c));
 
+/** each glyph a space character is printed before on its line marked spaced (a typed space, whatever its width) */
+export function markSpaces(items: readonly Item[]): void {
+  for (const s of items) {
+    if (isCon(s) || !isSpace(s.c)) continue;
+    const next = items.filter((t): t is MG => !isCon(t) && !isSpace(t.c) && t.box[0] >= s.box[0] - 0.5 && Math.abs(t.y - s.y) < 0.3 * t.size)
+      .sort((a, b) => a.box[0] - b.box[0])[0];
+    if (next) next.spaced = true;
+  }
+}
+
 export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
+  markSpaces(items);
   let its = items.filter((t) => isCon(t) || !isSpace(t.c));
   if (!its.length) return { k: "row", atoms: [] };
   its = caseFractions(its, ctx);

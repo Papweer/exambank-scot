@@ -3,8 +3,9 @@
 // MathJax's vocabulary: maths/mathjax.ts' walk gives the same for what it sets).
 //   print(tree, ctx) -> {tex, expect}; canon(c): a character as both sides are compared; boldForm(c)
 // Lines: italic letters are variables; upright letters \mathrm (units, labels; function names as operators: \sin,
-// \operatorname{cosec}; a word of three letters or more \text); upright Greek \mathrm{λ}; a gap of a word space between
-// two operands keeps a space, a wider one \quad; a product's dot told from a decimal point; a dash joining two names no
+// \operatorname{cosec}; a word of three letters or more \text); upright Greek \mathrm{λ}; a space character printed
+// between two operands, or a gap of a word space from where the first's ink or box ends, keeps a space, a wider one
+// \quad; a product's dot told from a decimal point; a dash joining two names no
 // minus. Scripts' lines: words of letters as one \mathrm{} or \mathit{}; a function name an operator only with an operand
 // after it ("e^{cot x ln x}"), else a label ("v_{(max)}").
 
@@ -114,6 +115,9 @@ function upright(word: string, text = true, typed = false): string {
 const FUNCTION = /^(?:\\mathrm\{[A-Za-z]\})*(?:\\([a-z]+)|\\operatorname\{([a-z]+)\})(?:[\^_]\{.*\})*$/;
 const isFunction = (piece: string) => { const m = FUNCTION.exec(piece); return !!m && FUNCTIONS.has(m[1] ?? m[2] ?? ""); };
 
+/** where a glyph ends on its line: its box's end, or its ink's where that runs past it (an italic f's overhang) */
+const reach = (g: MG): number => Math.max(g.box[2], g.ink[2]);
+
 /** the pieces of a line joined; a control word never runs into the letter after it ("\times s") */
 function joined(parts: readonly string[]): string {
   let tex = "";
@@ -207,8 +211,9 @@ class Printer {
         if (a.presup || a.presub) gap = Math.min(start, ...[...glyphsOf(a.presup), ...glyphsOf(a.presub)].map((g) => g.box[0])) - prevEnd;
         const joins = !isCon(b!) && asciiAlpha(b!.c) && !italic(b!) && !b!.acc && b!.cancel === undefined && !bold(b!);
         if (run.length && !joins && gap < TYPED * em) typed = true;   // (a word ending against what follows: typed text)
+        const typedSpace = !isCon(b!) && !!b!.spaced;  // (a space character printed: a typed space, whatever its width)
         if (gap > QUAD * em) { flush(); out.push("\\quad "); }
-        else if (gap > SPACE * em && c !== null && prevC !== null && !SIGNS_SPACED.has(c) && !SIGNS_SPACED.has(prevC) && !"′″‴'".includes(c)) { flush(); out.push("\\ "); }   // (a prime
+        else if ((gap > SPACE * em || typedSpace) && c !== null && prevC !== null && !SIGNS_SPACED.has(c) && !SIGNS_SPACED.has(prevC) && !"′″‴'".includes(c)) { flush(); out.push("\\ "); }   // (a prime
                                                       //  is its letter's: f‴'s gap over f's narrow box no space)
         else if (gap > SPACE * em && n === 1 && prevC !== null && SIGNS.includes(prevC) && !at) { flush(); out.push("\\ "); }   // (a sign
       }                                               //  opening the formula, spaced by none in MathJax: Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂")
@@ -258,7 +263,9 @@ class Printer {
         flush(); out.push(b.c !== "−" ? `\\text{${b.c}}` : "{-}");   // (a dash joining two names, no binary minus)
       } else { flush(); out.push((pre ? preWrap(pre, this.ch(b)) : this.ch(b)) + post); }
       prevC = b.c;
-      prevEnd = Math.max(b.box[2], ...[...glyphsOf(a.sup), ...glyphsOf(a.sub)].map((g) => g.box[2]));
+      prevEnd = Math.max(reach(b), ...[...glyphsOf(a.sup), ...glyphsOf(a.sub)].map(reach));   // (where it ends: its ink past
+                                                      //  its box too, f's 0.19 em past its narrow box no typed space before "("
+                                                      //  where none is printed: MathType's; Word's spaces are characters)
     });
     flush();
     const parts = out.filter((t, k) => !(t === "\\ " && [k - 1, k + 1].some((m) => m >= 0 && m < out.length && isFunction(out[m]!))));   // (MathJax
