@@ -229,7 +229,7 @@ export function checkFrame(f: FrameInput): FrameReport {
     }
     for (const sp of f.frame.spaces ?? []) blank(px([sp.x0, sp.y, sp.x1, sp.y + sp.h]));
     const inside = mask(keep), md = and(mask(crop(dg, [0, 0, W, H]), LINES_INK), inside);
-    let mp = and(mask(crop(pl, [0, 0, W, H]), LINES_INK), inside);
+    let mp = mask(crop(pl, [0, 0, W, H]), LINES_INK);   // (blanked after its moves, as the drawn lines are where they stand)
     if (!f.sameFace && f.key !== "ms/head") for (const [o, ox, oy] of all) {   // (re-set: a table or a shape moved with what was
       if ((o.t !== "table" && o.t !== "shape") || !o.id || !f.work[o.id]) continue;   //  re-set above it, MOVED pt or more: its
       const at = toFrame(f.work[o.id]!, f.work[o.id]!.box), pb = px(at);               //  printed lines where the export places it)
@@ -238,6 +238,7 @@ export function checkFrame(f: FrameInput): FrameReport {
       const r = rectMask(W, H, pb[0] - tol, pb[1] - tol, pb[2] - pb[0] + 2 * tol, pb[3] - pb[1] + 2 * tol);
       mp = or(andNot(mp, r), shiftMask(and(mp, r), dx, dy));
     }
+    mp = and(mp, inside);
     if (count(mp) || count(md)) {
       rep.lines.n++;
       const missing = andNot(mp, dilate(md, tol)), extra = andNot(md, dilate(mp, tol)), was = rep.lines.bad.length;

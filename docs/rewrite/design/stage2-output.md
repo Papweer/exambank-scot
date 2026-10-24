@@ -414,7 +414,9 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
   words' `POS_MS` (Higher Physics: 821 → 401 failures, most of them schemes' formulas a line's drift along).
   A formula's own glyphs and drawings are in neither printed plane (they had been the lines plane's "a line printed
   here is not drawn", 3,767 in Higher Physics); on a re-set frame a table or shape the export placed `MOVED` (1 pt)
-  or more from its print, moved with the text re-set above it, has its printed lines compared where it stands.
+  or more from its print, moved with the text re-set above it, has its printed lines compared where it stands: moved
+  first, then cut where texts stand, as the drawn lines are (2026-10-24: cut first, a moved table's rules lost
+  their pieces under a text to it and kept them where the text was; Higher Physics 407 → 130 line failures).
 
 **Reports keep failures only:**
 
