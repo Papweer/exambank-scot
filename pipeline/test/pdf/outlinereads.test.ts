@@ -59,13 +59,19 @@ test("outlines: pictures read whole accepted unreviewed, but a lone circle, one 
   try {
     fs.writeFileSync(path.join(dir, "outlines.json"), JSON.stringify({ a: { "4:100,104,120,114": { em: 11, baseline: 110, chars: [], when: "mine" } } }));
     const reads = new Map([["a", [pic(1, ["x", "=", "2"]), pic(2, ["O"]), pic(3, ["x", ""].map((c) => c || null) as string[]), pic(4, ["y"]), pic(5, ["z"]), { ...pic(6, ["k"]), picture: undefined }]]]);
-    const n = acceptReadWhole(course, reads, new Set(["a:5:100,105,120,115"]), "today");
+    const n = acceptReadWhole(course, reads, new Set(["a:5:100,105,120,115"]), "today").accepted;
     const got = acceptedOutlines(course).a!;
     assert.equal(n, 1);
     assert.deepEqual(Object.keys(got).sort(), ["1:100,101,120,111", "4:100,104,120,114"]);
     assert.equal(got["1:100,101,120,111"]!.auto, true);
     assert.equal(got["1:100,101,120,111"]!.picture, 0);
     assert.equal(got["4:100,104,120,114"]!.when, "mine");   // (the user's own, as it was)
+    const again = new Map([["a", [pic(1, ["x", "=", "z"]), pic(7, ["n"])]]]);   // (read anew: the auto one follows; the user's stays)
+    assert.deepEqual(acceptReadWhole(course, again, new Set(), "later"), { accepted: 2, dropped: 0 });
+    assert.deepEqual(acceptedOutlines(course).a!["1:100,101,120,111"]!.chars.map((c) => c.c), ["x", "=", "z"]);
+    const lost = new Map([["a", [pic(1, ["x", ""].map((c) => c || null) as string[])]]]);   // (no longer whole; one read no more)
+    assert.deepEqual(acceptReadWhole(course, lost, new Set(), "then"), { accepted: 0, dropped: 2 });
+    assert.deepEqual(Object.keys(acceptedOutlines(course).a!), ["4:100,104,120,114"]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

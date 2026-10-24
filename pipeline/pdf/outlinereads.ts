@@ -16,7 +16,7 @@
 //     after them, each on its drawings (outline: its first; parts: all of them) or its picture (pics), which its claim takes
 //   rulesRead(cluster) -> its bars (RULE) read from a picture, each with the picture: its formula's (maths/rules.ts)
 //   acceptReadWhole(course, reads, rejected, when) -> the picture clusters read whole accepted unreviewed (auto: the
-//     user, 2026-10-24, to go over later on the Outlines tab), but a lone circle; the count
+//     user, 2026-10-24, to go over later on the Outlines tab), but a lone circle; auto ones read again follow the reading
 
 import fs from "node:fs";
 import path from "node:path";
@@ -148,19 +148,28 @@ export function accept(cl: ReadCluster, chars: readonly string[]): AcceptedClust
 
 export const LONE_CIRCLE = /^[Oo0°○]$/;   // a picture read as one of these alone: most often a diagram's ball, never accepted unseen
 /** the picture clusters read whole, accepted as read and marked auto where nothing is accepted or rejected yet (the
- *  user, 2026-10-24: accepted unreviewed, to be gone over later); a lone circle left for review */
-export function acceptReadWhole(course: Course, reads: ReadonlyMap<string, readonly ReadCluster[]>, rejected: ReadonlySet<string>, when: string): number {
-  const accepted = acceptedOutlines(course);
-  let n = 0;
+ *  user, 2026-10-24: accepted unreviewed, to be gone over later); a lone circle left for review. An auto acceptance is
+ *  the reading's own: read again it follows the reading (gone where no longer read whole, or where its cluster is no
+ *  longer read at all); the user's acceptances and rejections stay as they are. The count accepted, and dropped */
+export function acceptReadWhole(course: Course, reads: ReadonlyMap<string, readonly ReadCluster[]>, rejected: ReadonlySet<string>, when: string): { accepted: number; dropped: number } {
+  const accepted = acceptedOutlines(course), seen = new Set<string>();
+  let n = 0, dropped = 0, changed = false;
   for (const [source, cls] of reads) for (const cl of cls) {
-    const key = outlineKey(cl.page, cl.box);
-    if (cl.picture === undefined || !cl.chars.every((r) => r.c) || accepted[source]?.[key] || rejected.has(`${source}:${key}`)) continue;
-    if (cl.chars.length === 1 && LONE_CIRCLE.test(cl.chars[0]!.c!)) continue;
-    (accepted[source] ??= {})[key] = { ...accept(cl, cl.chars.map((r) => r.c!)), when, auto: true };
-    n++;
+    const key = outlineKey(cl.page, cl.box), had = accepted[source]?.[key];
+    if (cl.picture === undefined || (had && !had.auto) || rejected.has(`${source}:${key}`)) continue;
+    seen.add(`${source}:${key}`);
+    const whole = cl.chars.every((r) => r.c) && !(cl.chars.length === 1 && LONE_CIRCLE.test(cl.chars[0]!.c!));
+    if (!whole) { if (had) { delete accepted[source]![key]; dropped++; changed = true; } continue; }
+    const now = accept(cl, cl.chars.map((r) => r.c!));
+    if (had && JSON.stringify(had.chars) === JSON.stringify(now.chars)) continue;
+    (accepted[source] ??= {})[key] = { ...now, when, auto: true };
+    n++; changed = true;
   }
-  if (n) writeAccepted(course, accepted);
-  return n;
+  for (const [source, cls] of Object.entries(accepted)) for (const [key, cl] of Object.entries(cls)) {   // (an auto acceptance whose
+    if (cl.auto && !seen.has(`${source}:${key}`)) { delete cls[key]; dropped++; changed = true; }          //  cluster is read no more)
+  }
+  if (changed) writeAccepted(course, accepted);
+  return { accepted: n, dropped };
 }
 
 /** the accepted readings written back, sorted (the review server's: its one writer, but acceptReadWhole) */

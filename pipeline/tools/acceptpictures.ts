@@ -1,6 +1,7 @@
 // Picture readings accepted unreviewed (the user, 2026-10-24): each course's formulas printed as bitmaps that were read
-// whole (pdf/outlinereads.ts), accepted as read and marked auto, unless already accepted or rejected; the review page's
-// Outlines tab lists them apart, to be gone over later. Run after the readings change, then convert.
+// whole (pdf/outlinereads.ts), accepted as read and marked auto, unless the user accepted or rejected them (an auto one
+// follows its reading: run again after the reader changes, then convert); the review page's Outlines tab lists them
+// apart, to be gone over later.
 //   node pipeline/tools/acceptpictures.ts COURSE…
 
 import path from "node:path";
@@ -19,6 +20,6 @@ for (const c of process.argv.slice(2)) {
     if (found.length) reads.set(src, found);
   }
   const review = readJsonOr<{ outlines?: Record<string, unknown> }>(path.join(course.dir, "review.json"), {});   // (rejections: never)
-  const n = acceptReadWhole(course, reads, new Set(Object.keys(review.outlines ?? {})), when);
-  console.log(`${c}: ${n} picture readings accepted unreviewed`);
+  const { accepted, dropped } = acceptReadWhole(course, reads, new Set(Object.keys(review.outlines ?? {})), when);
+  console.log(`${c}: ${accepted} picture readings accepted unreviewed (new or read anew), ${dropped} unreviewed ones dropped`);
 }
