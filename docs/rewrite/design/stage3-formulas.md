@@ -693,3 +693,17 @@ Every difference listed was read; what is left is better than Python's, an accep
   denominators set lower and subscripts dropped further than the style's (N5 2024 Q10's p₁/T₁ = p₂/T₂), the choice
   piles' rows set apart twice as far as `gathered`'s, prescripts stacked further apart. The styles per document
   (8.9) and the advance fit (8.10) are for these.
+
+**8.9, styles per document** (2026-10-24). One style per document, not per editor: every formula of the document
+read from its pages (all but furniture), typeset with the shared style and paired glyph by glyph; each place kind's
+median shift (numerators, denominators, first-level sub- and superscripts; 5 at least, beyond 0.01 em) moves the font
+parameter that sets it, twice over. Per document the shifts are consistent where the shared style's medians are near
+zero: Higher Physics' old schemes set their subscripts 0.11-0.125 em higher (now 0.000), modern schemes their
+superscripts 0.03 em lower, papers 0.01-0.06 em higher. Runs carry `eq` (the scheme's 1) so the two documents' styles
+never share a maths key; the question's `maths_styles` lists them. Measured over N5, Higher and AH Physics the
+flagged formulas hardly change (128 → 124, 510 → 501, 808 → 812): what the maths check flags is mostly along the
+line (closing brackets drifting 0.3-0.8 em after MathJax's wider tall brackets and fraction spacing; decimal points
+printed 0.1 em further from the digit before them; MathType's numbers set 0.45 em apart where Trebuchet's are 0.52)
+and fine shapes (a radical's sign, scripts a pixel or two off), now `maths-fine` apart from `maths-look`. A formula's
+limits and a root's index no longer count in its number and script shares (an integral's limits had made a run
+`ss` 1, `num` 0.578).

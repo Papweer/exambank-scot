@@ -35,6 +35,8 @@ import { slots, type Slot } from "./slots.ts";
 import { grids, type Grid } from "./tables.ts";
 import { readFormulas, type FormulaRead, type ReadInput } from "../maths/formulas.ts";
 import { settle } from "../maths/run.ts";
+import { documentStyle } from "../maths/styles.ts";
+import type { Style as MathsStyle } from "../maths/mathjax.ts";
 import type { Family } from "../pdf/faces.ts";
 import { NUMBER, print } from "../maths/latex.ts";
 import type { Expect } from "../maths/tree.ts";
@@ -89,7 +91,7 @@ function ours(pieces: readonly PieceSpec[], piece: number, r: SpecRegion): (b: A
 }
 
 /** one piece region's structure steps, in the claim order (stage2-structure 5.2): its objects */
-function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: SpecRegion, text: Omit<TextCtx, "cells" | "right" | "drawings" | "run"> & { run: Omit<RunCtx, "rules"> }, maths: MathsCtx | null): Obj[] {
+function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: SpecRegion, text: Omit<TextCtx, "cells" | "right" | "drawings" | "run"> & { run: Omit<RunCtx, "rules"> }, maths: (MathsCtx & { style: MathsStyle }) | null): Obj[] {
   const out: Obj[] = [], c = s.claims, ds = pg.drawings, g = pg.glyphs, of = ours(s.pieces, piece, r);
   const inDrawing = (d: number) => of(ds.box.subarray(4 * d, 4 * d + 4), pg.w, pg.h) && c.why(ItemKind.DRAWING, r.page, d) !== Why.FURNITURE && c.why(ItemKind.DRAWING, r.page, d) !== Why.OUTSIDE;
   const words: Box[] = [];
@@ -122,13 +124,15 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
   for (let d = 0; d < ds.n; d++) if (inDrawing(d)) regionDrawings.push(d);
   const unclaimed = (kind: ItemKind, ids: number[]) => ids.filter((i) => c.owner(kind, r.page, i) === NOBODY);
   if (maths) {
-    const read = readFormulas({ pg, glyphs: unclaimed(ItemKind.GLYPH, regionGlyphs), drawings: unclaimed(ItemKind.DRAWING, regionDrawings), ...maths });
+    const { style: _, ...reading } = maths;
+    const read = readFormulas({ pg, glyphs: unclaimed(ItemKind.GLYPH, regionGlyphs), drawings: unclaimed(ItemKind.DRAWING, regionDrawings), ...reading });
     for (const f of read.formulas) {
       if (TRACING) trace("formulas.formula", f.glyphs.filter((h) => h.k >= 0).map((h) => glyphSubject(pg, h.k)), { size: f.size });
       const id = s.formulas.length, { tex, expect } = print(f.tree, f.baseline, { size: f.size });
       const run: Run = { tex, _f: id, _ph: { w: r2(f.a1 - f.a0), h: r2(f.baseline - f.box[1]), d: r2(f.box[3] - f.baseline) },
         ...(Math.abs(f.size - text.style.size) > SIZE_TOL ? { size: r2(f.size) } : {}) };
-      settle({ tex, size: f.size, glyphs: f.glyphs, expect, run }, pg);   // (its own settings, while MathJax runs)
+      if (s.side === "ms") run.eq = 1;                // (the scheme's document's style: the question's maths_styles[1])
+      settle({ tex, size: f.size, glyphs: f.glyphs, expect, run }, pg, maths.style);   // (its own settings, while MathJax runs)
       s.formulas.push({ ...f, id, piece, region: rno, page: r.page, tex, expect, run });
       c.claimAll(ItemKind.GLYPH, r.page, f.glyphs.filter((h) => h.k >= 0).map((h) => h.k), PENDING, Why.FORMULA);
       c.claimAll(ItemKind.DRAWING, r.page, f.drawings, PENDING, Why.FORMULA);
@@ -342,7 +346,7 @@ export function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: reado
 type MathsCtx = Omit<ReadInput, "pg" | "glyphs" | "drawings">;
 
 /** what the formula reader needs of its document: its body face, size, widest word space and script share */
-function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[]): MathsCtx {
+export function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[]): MathsCtx {
   return { fonts, body: m.profile.body.family, codeFaces, size: m.profile.body.size ?? 11, widest: m.text.widest, ss: m.text.sup.size ?? 0.67, number: NUMBER, hasChar };
 }
 
@@ -375,7 +379,7 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
     ruled: ctx.course.config.answer_space === "ruled", formulas: [], next };
   const text = textContext(m, dm.fonts, dm.dirs, ctx.course.config.options ?? "ABCD", side === "paper" && spec.type === "mcq");
-  const maths = ctx.course.config.formulas === false ? null : mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[]);
+  const maths = ctx.course.config.formulas === false ? null : { ...mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[]), style: documentStyle(ctx, doc) };
   pieces.forEach((p, k) => p.regions.forEach((r, rno) => {
     for (const o of claimRegion(s, ctx.ruled(doc, r.page), k, rno, r, text, maths)) { s.objects.push(o); s.regionOf.set(o.id, rno); }
   }));

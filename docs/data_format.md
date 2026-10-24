@@ -106,6 +106,10 @@ These were decided with the user and every part of the project keeps them.
   its own between: `/<script share>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, each to two places, then `t` for
   serif digits, `l` for sans upright letters and `y<sy>` for its vertical scale: `12.04/0.61r0.09|…`), so the site
   draws them without MathJax.
+- `maths_styles` (where it has formulas): each document's equation style, the paper's then the scheme's: the font
+  parameters MathJax sets its formulas' parts by where the document's differ from the shared style (`num1`, `denom1`,
+  `sub1`, `sub2`, `sup1`-`sup3`, em), measured from all of that document's formulas; a formula run's `eq` names its
+  own. The site draws from `maths`; the editor typesets with these.
 - `credits` (where its paper printed any): the acknowledgements of others' material in it, as the paper's
   "Acknowledgement of copyright" page prints them (`tools/credits.py`): `[{"text", "parts"?, "what"?}]`, `text` the
   credit ("Rob Byron/shutterstock.com"), `parts` the parts it names (none: the whole question), `what` the rest of
@@ -186,7 +190,8 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
   one stretched to it at least; else Symbol's arrow, 0.99 em, a long one 1.6), `digits` ("serif": its digits in
   Termes's face, Times's clone, where printed in a serif face; else the house font's) and `letters` ("sans": its
   upright Latin and Greek letters in the house font's face, where printed in a sans one; else Termes's) and `sy`
-  (its vertical scale, where printed squashed or stretched: drawn to that height at its width); the editor changes
+  (its vertical scale, where printed squashed or stretched: drawn to that height at its width) and `eq` (its
+  document's equation style, the question's `maths_styles[eq]`: absent the paper's, 1 the scheme's); the editor changes
   `rel`, `bin`, `num` and `arrow`. `{"lb": 1}` (a soft break), `{"br": 1}` (a
   forced one), `{"tab": 1}`. Lines end only at `lb`, `br` or the paragraph's end.
 - **`img`**: `src`, `w`, `h`: a drawing from the paper (an SVG with its text left out; a PNG for a very dense one)

@@ -4,9 +4,11 @@
 // miss handler), so the layout measures each formula as MathJax draws it, at whatever size the text is set.
 //   settle(f, pg, style): f's run given its own settings (MathJax started; else left as read)
 //   ownOf(run) -> Own: a run's own settings as MathJax takes them
-//   entryOf(run, size) -> {w, h, d, svg} | null: the formula drawn at a size (null: it does not compile)
+//   useStyles(styles): the question's document styles (maths/styles.ts), as its runs' eq name them
+//   entryOf(run, size) -> {w, h, d, svg} | null: the formula drawn at a size in its style (null: it does not compile)
 //   mathsMisses(): the site's maths cache asks entryOf (once a worker, after MathJax starts)
-//   formulaRuns(ctx, side) -> FormulaRun[]: the side's formulas typeset with their runs' settings (once a side)
+//   formulaRuns(ctx, side) -> FormulaRun[]: the side's formulas typeset with their runs' settings in their document's
+//     style (once a side)
 //   mathsOf(runs, size) -> {key: entry}: the export's maths entries for formula runs in text of that size (none
 //     without MathJax: a tool's export, its formulas drawn as their printed boxes)
 
@@ -17,8 +19,9 @@ import type { Run } from "../structure/runs.ts";
 import type { Side, SideFormula } from "../structure/region.ts";
 import { mathJaxReady, sized, STYLE, typeset, type Own, type Style, type Typeset } from "./mathjax.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
+import { documentStyle } from "./styles.ts";
 
-export interface FormulaRun { f: SideFormula; own: Own; sy: number; typeset: Typeset }
+export interface FormulaRun { f: SideFormula; own: Own; sy: number; style: Style; typeset: Typeset }
 export type MathsEntry = MathsBox & { svg: string };
 
 const OWN = ["ss", "ss2", "rel", "bin", "num", "arrow", "digits", "letters"] as const;
@@ -36,8 +39,15 @@ export function ownOf(run: Run): Own {
   return out as Own;
 }
 
+let table: Style[] = [STYLE];
+/** the question's styles (the paper's document's, the scheme's), as its runs' eq name them */
+export function useStyles(styles: Style[]): void {
+  table = styles;
+}
+const styleOf = (run: Run): Style => table[run.eq ?? 0] ?? STYLE;
+
 export function entryOf(run: Run, size: number): MathsEntry | null {
-  const t = typeset(run.tex!, ownOf(run));
+  const t = typeset(run.tex!, ownOf(run), styleOf(run));
   if (!t.ok) return null;
   const d = sized(t, size, run.sy ?? 1);
   return { w: r3(d.w), h: r3(d.h), d: r3(d.d), svg: d.svg };
@@ -51,7 +61,10 @@ export function mathsMisses(): void {
 }
 
 export function formulaRuns(ctx: QuestionContext, s: Side): FormulaRun[] {
-  return ctx.node(`maths:${s.side}`, () => s.formulas.map((f) => ({ f, own: ownOf(f.run), sy: f.run.sy ?? 1, typeset: typeset(f.tex, ownOf(f.run)) })));
+  return ctx.node(`maths:${s.side}`, () => {
+    const style = documentStyle(ctx, s.doc);
+    return s.formulas.map((f) => ({ f, own: ownOf(f.run), sy: f.run.sy ?? 1, style, typeset: typeset(f.tex, ownOf(f.run), style) }));
+  });
 }
 
 /** the export's entries: each formula run of a text set at `size` (its own size where it has one) */

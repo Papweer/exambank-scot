@@ -26,7 +26,8 @@ import type { Ink } from "../reset/rooms.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { segments } from "../structure/decorations.ts";
 import { claimSide, styleOf, type FigureObj, type Side } from "../structure/region.ts";
-import { mathsOf, type MathsEntry } from "../maths/run.ts";
+import { mathsOf, useStyles, type MathsEntry } from "../maths/run.ts";
+import { documentStyle } from "../maths/styles.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame } from "./frame.ts";
@@ -94,6 +95,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const paper = ctx.node("side:paper", () => claimSide(ctx, "paper")), pstyle = styleOf(ctx.measures(paper.doc));
   const hasMs = spec.msPieces.length > 0 || !!spec.head;
   const ms: Side | null = hasMs ? ctx.node("side:ms", () => claimSide(ctx, "ms")) : null, mstyle = ms ? styleOf(ctx.measures(ms.doc)) : null;
+  const mathsStyles = [documentStyle(ctx, paper.doc), ...(ms ? [documentStyle(ctx, ms.doc)] : [])];
+  useStyles(mathsStyles);                             // (each formula typeset in its document's style, as its eq names it)
   const pieces: FrameIR[] = paper.pieces.map((_, k) => buildFrame(ctx, paper, k, pstyle));
   const scheme = ms && mstyle ? schemeFrames(ctx, ms, mstyle) : { frames: [] as SchemeFrame[], head: null };
   const work: Work = { objects: {}, planes: {}, face: {} };
@@ -274,7 +277,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     ...(credits?.length ? { credits } : {}),
     style: publicStyle(pOut), ...(mOut ? { ms_style: publicStyle(mOut) } : {}),
     pieces: piecesOut, ms: msOut, ...(head ? { ms_head: head } : {}),
-    maths,
+    maths, ...(Object.keys(maths).length ? { maths_styles: mathsStyles.map((st) => st.params ?? {}) } : {}),
   };
   return { question, work };
 }

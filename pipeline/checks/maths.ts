@@ -2,11 +2,11 @@
 // glyphs MathJax sets otherwise (maths/places.ts: structure), that is drawn WIDTH wider or narrower than printed, with
 // a glyph ACROSS em off along or HEIGHT em up or down from where printed, or SIZE times larger or smaller; and whose
 // ink differs from the printed (look/formula.ts). The limits are tight: a difference the eye sees, flagged and fixed at
-// its root. Codes: maths-compile, maths-structure, maths-place, maths-look (each formula's worst).
+// its root. Codes: maths-compile, maths-structure, maths-place, maths-look, maths-fine (only the look's tight marks:
+// shapes and places a little off), each formula's worst.
 //   mathsCheck(ctx) -> { failures, counts: formulas, failing }
 
 import { drawnInk, lookAt, printedInk } from "../look/formula.ts";
-import { STYLE } from "../maths/mathjax.ts";
 import { places } from "../maths/places.ts";
 import { formulaRuns } from "../maths/run.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -31,7 +31,7 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
       counts.formulas!++;
       if (!r.typeset.ok) fail("maths-compile", `does not compile: ${r.typeset.error}`);
       else {
-        const pl = places(f.expect, r.typeset, f.size, r.own.num ?? STYLE.number ?? 11 / 12);
+        const pl = places(f.expect, r.typeset, f.size, r.own.num ?? r.style.number ?? 11 / 12);
         if (!pl.same) fail("maths-structure", `set otherwise: ${pl.differs.map((d) => `${d.place || "base"} "${d.printed}" drawn "${d.drawn}"`).join("; ")}`);
         else {
           const em = f.size, worst = <T>(xs: T[], k: (t: T) => number) => xs.reduce<T | null>((a, b) => (a === null || k(b) > k(a) ? b : a), null);
@@ -44,7 +44,7 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
           if (sz && Math.max(sz.size!, 1 / sz.size!) > SIZE) fail("maths-place", `"${sz.c}" printed ${sz.size!.toFixed(2)} times its drawn size`);
         }
         const look = lookAt(printedInk(ctx, s.doc, f.page, f.glyphs.filter((g) => g.k >= 0).map((g) => g.k), f.drawings, f.box, f.baseline, f.size), drawnInk(r.typeset, f.size, r.sy), f.size);
-        if (!look.ok) fail("maths-look", `looks otherwise: ${look.why}`);
+        if (!look.ok) fail(look.fine ? "maths-fine" : "maths-look", `looks otherwise: ${look.why}`);
       }
       if (!why.length) continue;
       counts.failing!++;

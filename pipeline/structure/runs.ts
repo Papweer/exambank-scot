@@ -54,6 +54,7 @@ export interface Run {
   tab?: 1; lb?: 1; br?: 1;
   tex?: string;                     // a formula's LaTeX (stage 3): the run is the formula; its own settings (maths/run.ts):
   ss?: number; ss2?: number; rel?: number; bin?: number; num?: number; arrow?: number; digits?: "serif"; letters?: "sans";
+  eq?: number;                      // its document's style: the question's maths_styles[eq] (0 where absent: the paper's)
   _f?: number;                      // its formula (the side's index)
   _ph?: { w: number; h: number; d: number };   // its printed width, height over its baseline and depth under it (pt)
   _g?: number[];

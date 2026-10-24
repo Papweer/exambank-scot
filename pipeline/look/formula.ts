@@ -36,6 +36,7 @@ export const PAD = 0.3;             // em round a printed formula's box (a radic
 export interface Ink { w: number; h: number; data: Uint8Array; base: number }   // data: 1 ink; base: the baseline's row
 export interface Look {
   ok: boolean; why: string;
+  fine: boolean;                              // failing only by the tight tolerance's marks (shapes and places a little off)
   far: [[number, Box][], [number, Box][]];   // printed then drawn: each mark (em², its box in px of the drawn ink)
   closeMarks: [[number, Box][], [number, Box][]];   // and of ink unexplained within the tight tolerance (TOL_Y, TOL_X)
   near: [number, number];                     // each side's share of ink unexplained within the tolerance
@@ -224,7 +225,7 @@ export function lookAt(printed: Ink, drawn: Ink, size: number, scale = SCALE): L
   const any = (k: Ink) => k.data.some((v) => v === 1);
   if (!any(printed) || !any(drawn)) {
     const ok = !any(printed) && !any(drawn);
-    return { ok, why: ok ? "" : any(printed) ? "nothing drawn" : "nothing printed", ...none };
+    return { ok, why: ok ? "" : any(printed) ? "nothing drawn" : "nothing printed", fine: false, ...none };
   }
   const above = Math.max(Math.round(printed.base), Math.round(drawn.base));
   const rows = above + Math.max(printed.h - Math.round(printed.base), drawn.h - Math.round(drawn.base));
@@ -240,7 +241,7 @@ export function lookAt(printed: Ink, drawn: Ink, size: number, scale = SCALE): L
     return [x0 + from, b[1] + shift, x1 + from, b[3] + shift];
   };
   const sum = (c: Cols) => c.ink.reduce((s, v) => s + v, 0);
-  const look: Omit<Look, "ok" | "why"> = {
+  const look: Omit<Look, "ok" | "why" | "fine"> = {
     far: [marks(farO, rows).map(([a, b]) => [a / em / em, drawnBox(b, true)]), marks(farR, rows).map(([a, b]) => [a / em / em, drawnBox(b, false)])],
     closeMarks: [marks(nearO, rows).map(([a, b]) => [a / em / em, drawnBox(b, true)]), marks(nearR, rows).map(([a, b]) => [a / em / em, drawnBox(b, false)])],
     near: [sum(nearO) / Math.max(sum(o), 1), sum(nearR) / Math.max(sum(r), 1)],
@@ -251,10 +252,12 @@ export function lookAt(printed: Ink, drawn: Ink, size: number, scale = SCALE): L
     const big = side.filter(([a]) => a >= BLOB);
     if (big.length) why.push(`${k ? "drawn, not printed" : "printed, not drawn"}: ${big.length} mark${big.length > 1 ? "s" : ""} (up to ${Math.max(...big.map(([a]) => a)).toFixed(3)} em²)`);
   });
+  const gross = why.length;
   look.closeMarks.forEach((side, k) => {
     const big = side.filter(([a]) => a >= CLOSE_BLOB);
     if (big.length && !why.some((w) => w.startsWith(k ? "drawn" : "printed"))) why.push(`${k ? "drawn" : "printed"} apart: ${big.length} mark${big.length > 1 ? "s" : ""} (up to ${Math.max(...big.map(([a]) => a)).toFixed(3)} em²)`);
   });
   if (!(1 / SIZE <= look.tall && look.tall <= SIZE)) why.push(`drawn ${look.tall.toFixed(2)} times as tall as printed`);
-  return { ok: !why.length, why: why.join("; "), ...look };
+  const tall = !(1 / SIZE <= look.tall && look.tall <= SIZE);
+  return { ok: !why.length, why: why.join("; "), fine: !gross && !tall && why.length > 0, ...look };
 }

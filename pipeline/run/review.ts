@@ -141,7 +141,7 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
       }
       for (const l of mine(reports.get("spacing"))) { why.push(l.message); marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `spacing: ${l.message}`)); }
       const maths = mine(reports.get("maths"));        // (the maths check's formulas, by their worst reason)
-      for (const [code, what] of [["maths-compile", "not compiling"], ["maths-structure", "set otherwise than read"], ["maths-place", "set off their print"], ["maths-look", "drawn unlike their print"]] as const) {
+      for (const [code, what] of [["maths-compile", "not compiling"], ["maths-structure", "set otherwise than read"], ["maths-place", "set off their print"], ["maths-look", "drawn unlike their print"], ["maths-fine", "drawn a little unlike their print"]] as const) {
         const n = maths.filter((f) => f.code === code).length;
         if (n) why.push(`maths: ${plural(n, "formula")} ${what}`);
       }

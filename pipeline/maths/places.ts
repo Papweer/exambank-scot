@@ -23,7 +23,8 @@ const TALL = "()[]{}√|";
 
 export interface G { c: string; x: number; y: number | null; s: number | null }   // x, y in pt (y down from the baseline), s share
 export interface Pair { c: string; place: string; dx: number; dy: number | null; size: number | null }   // pt; printed over drawn
-export interface Places { same: boolean; differs: { place: string; printed: string; drawn: string }[]; pairs: Pair[]; width: [number, number] }
+export interface Places { same: boolean; differs: { place: string; printed: string; drawn: string }[]; pairs: Pair[]; width: [number, number];
+  shifts: { place: string; dy: number }[] }   // each place's own shift, pt (printed over drawn, its median: what the vertical style misses)
 
 /** glyphs by place, in order along: tall brackets drawn in pieces as one, primes and degree signs on the baseline */
 export function byPlace(items: readonly (G & { place: string })[], size: number): Map<string, G[]> {
@@ -59,7 +60,7 @@ export function places(expect: readonly Expect[], t: Typeset, size: number, num:
   const text = (m: Map<string, G[]>, p: string) => (m.get(p) ?? []).map((g) => g.c).join("");
   const differs = [...new Set([...want.keys(), ...got.keys()])].sort().filter((p) => text(want, p) !== text(got, p))
     .map((p) => ({ place: p, printed: text(want, p), drawn: text(got, p) }));
-  const pairs: Pair[] = [];
+  const pairs: Pair[] = [], shifts: Places["shifts"] = [];
   const all = (m: Map<string, G[]>) => [...m.values()].flat();
   const x0w = Math.min(...all(want).map((g) => g.x)), x0g = Math.min(...all(got).map((g) => g.x));
   for (const [p, ws] of want) {
@@ -67,6 +68,7 @@ export function places(expect: readonly Expect[], t: Typeset, size: number, num:
     if (!gs || text(want, p) !== text(got, p)) continue;
     const ys = ws.map((w, k) => (w.y !== null && gs[k]!.y !== null ? w.y - gs[k]!.y! : null)).filter((v): v is number => v !== null);
     const shift = ys.length ? median(ys) : 0;          // (the place's own shift: MathType's parts stand apart from TeX's)
+    if (ys.length) shifts.push({ place: p, dy: shift });
     ws.forEach((w, k) => {
       const g = gs[k]!;
       pairs.push({ c: w.c, place: p, dx: (w.x - x0w) - (g.x - x0g), dy: w.y !== null && g.y !== null ? w.y - g.y - shift : null,
@@ -74,5 +76,5 @@ export function places(expect: readonly Expect[], t: Typeset, size: number, num:
     });
   }
   const span = (m: Map<string, G[]>) => { const xs = all(m).map((g) => g.x); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; };
-  return { same: !differs.length, differs, pairs, width: [span(want), span(got)] };
+  return { same: !differs.length, differs, pairs, width: [span(want), span(got)], shifts };
 }

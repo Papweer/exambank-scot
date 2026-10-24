@@ -22,6 +22,7 @@ export const SS_KEEP = 0.02;        // a script share this far from the style's 
 export const NUM_KEEP = 0.03;       // the numbers' share likewise
 export const SY_KEEP = 0.05;        // a vertical scale this far from 1 is kept (the print's own, never a style's)
 const SERIF: readonly Family[] = ["serif", "text-serif", "word-maths"];
+const APART = ["over", "under", "idx"];   // places sized as MathType sizes them (a big operator's limits, a root's index)
 const SANS: readonly Family[] = ["sans", "house"];
 
 export interface Settings { size: number; own: Own; sy: number }
@@ -35,15 +36,16 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   const own: Own = {};
   // numbers: the digits on the formula's own level against its size
   const number = style.number ?? 11 / 12, script = style.script ?? 0.6621;
-  const digits = placed.filter(({ e, g }) => isDigit(g.c) && levelOf(e.place) === 0 && !e.place.includes("num") && !e.place.includes("den"));
+  const aside = (place: string) => place.split("/").some((p) => APART.includes(p));   // (limits, an index: sized their own way)
+  const digits = placed.filter(({ e, g }) => isDigit(g.c) && levelOf(e.place) === 0 && !aside(e.place) && !e.place.includes("num") && !e.place.includes("den"));
   const num = digits.length ? median(digits.map(({ e }) => e.share!)) : number;
   if (Math.abs(num - number) > NUM_KEEP) own.num = round(num);
   // scripts: a letter's share as it is, a digit's over the numbers' share
   const share = ({ e, g }: { e: Expect; g: MG }) => e.share! / (isDigit(g.c) ? num : 1);
-  const one = placed.filter(({ e, g }) => levelOf(e.place) === 1 && /[\p{L}\p{N}]/u.test(g.c)).map(share);
+  const one = placed.filter(({ e, g }) => levelOf(e.place) === 1 && !aside(e.place) && /[\p{L}\p{N}]/u.test(g.c)).map(share);
   const ss = one.length ? median(one) : script;
   if (Math.abs(ss - script) > SS_KEEP) own.ss = round(ss);
-  const two = placed.filter(({ e, g }) => levelOf(e.place) === 2 && /[\p{L}\p{N}]/u.test(g.c)).map(share);
+  const two = placed.filter(({ e, g }) => levelOf(e.place) === 2 && !aside(e.place) && /[\p{L}\p{N}]/u.test(g.c)).map(share);
   if (two.length) { const ss2 = median(two); if (Math.abs(ss2 - (own.ss ?? script) ** 2) > SS_KEEP) own.ss2 = round(ss2); }
   // faces, by the most of each kind
   const faceOf = (gs: readonly MG[]): Family | null => {
