@@ -2,7 +2,9 @@
 //   lines(t, style) -> each model line's start, natural width and letters (their sizes summed, for tracking)
 //   over(t, style, limits) -> how far its furthest line runs past its limit (pt)
 //   fitText(f, style) -> the step that fitted it: "fits"; "track" (over by at most TRACK_MAX: one negative tracking for
-//     the whole text, the least that fits every line; code goes no further); "group" (in a figure or table: its
+//     the whole text, the least that fits every line; code goes no further); "stands" (no tracking fits it, but it is
+//     over by SLACK at most: left at its size, as a font's wider advance by a fraction of a point is no reason to set
+//     a whole table smaller, AH Mathematics' schemes' lone "•" 0.68 pt over); "group" (in a figure or table: its
 //     group decides, fitGroup); "rebroken" (a paragraph with soft breaks re-broken at its room, forced breaks kept,
 //     rebreak.js's rule); "shrunk" (a label of LABEL_WORDS words or fewer set to its room, no smaller than GROUP_MIN);
 //     "overflow" (still over: listed for review)
@@ -22,9 +24,10 @@ import { r2 } from "../core/geom.ts";
 
 export const TRACK_MAX = 0.05, GROUP_MIN = 0.85, LABEL_WORDS = 3;
 export const TOL = 0.25;            // pt a line may run past its limit (rounding, the widths' last digit)
+export const SLACK = 1;             // pt a text no tracking fits may still run past its limit, left as it is
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
-export type Step = "fits" | "track" | "group" | "rebroken" | "shrunk" | "overflow";
+export type Step = "fits" | "track" | "stands" | "group" | "rebroken" | "shrunk" | "overflow";
 export interface Fitting { t: TextIR; limits: number[]; code: boolean; inGroup: boolean; tracked?: number }   // (tracked: the
                                     // tracking the fit gave it, em, undone where its group's size alone fits it)
 
@@ -126,7 +129,8 @@ export function fitText(f: Fitting, style: Style): Step {
     if (v !== null && fits(t, style, limits)) { step = "track"; f.tracked = v; }
     else {
       if (v !== null) letterSpace(t, -v);
-      if (f.code) step = "overflow";
+      if (over(t, style, limits) <= SLACK) step = "stands";
+      else if (f.code) step = "overflow";
       else if (f.inGroup) return "group";
       else if (rebreak(t, style, Math.min(...limits))) {
         const W = Math.min(...limits);

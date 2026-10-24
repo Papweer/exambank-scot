@@ -140,7 +140,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       const wasOver = TRACING ? over(t, style, limits) : 0, step = fitText(f, style);   // (how far over its room it was)
       if (TRACING && step !== "fits") trace(`reset.${step}`, subjectOf(frame, t), { over: r2(wasOver) });
       if (step === "group") (pending.get(holder!) ?? pending.set(holder!, []).get(holder!)!).push(f);
-      else if (step !== "fits") report[step].push(t);
+      else if (step !== "fits" && step !== "stands") report[step].push(t);
     }
     for (const [holder, waiting] of pending) {
       const { scale: s, over: still } = fitGroup(groups.get(holder)!, waiting, style);

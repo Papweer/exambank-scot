@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fitGroup, fitText, lines, over, TOL, GROUP_MIN, type Fitting } from "../../reset/fit.ts";
+import { fitGroup, fitText, lines, over, SLACK, TOL, GROUP_MIN, type Fitting } from "../../reset/fit.ts";
 import { CLEAR, limit, type Obstacle } from "../../reset/rooms.ts";
 import type { TextIR } from "../../assemble/ir.ts";
 import type { Run } from "../../structure/runs.ts";
@@ -26,6 +26,14 @@ test("fit: 3% over takes one negative tracking, the least that fits every line (
   assert.ok(tr.every((v) => v !== undefined && v < 0 && Number.isInteger(v) && v === tr[0]), JSON.stringify(tr));
   assert.ok(over(t, style, f.limits) <= TOL);
   assert.ok(-tr[0]! / 1000 >= least && -tr[0]! / 1000 <= least + 0.001, `${tr[0]} against ${least * 1000}`);
+});
+
+test("fit: a lone sign a fraction of a point over (no tracking fits one letter) stands at its size, its table untouched", () => {
+  const t = text([[{ s: "•" }]], 6), e = ends(t)[0]!;
+  const f = fitting(t, [e - 0.68], { inGroup: true });
+  assert.equal(fitText(f, style), "stands");
+  assert.equal(t.size, undefined);
+  assert.equal(fitText(fitting(text([[{ s: "•" }]], 6), [e - SLACK - 0.1], { inGroup: true }), style), "group");   // (further over: its group decides)
 });
 
 test("fit: 8% over in a figure gives all its labels one size; code is never re-broken or set smaller", () => {
