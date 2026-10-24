@@ -1,12 +1,13 @@
-// MathJax tuned to look like MathType (stage3-formulas.md 5.10): the papers' digits, circled numbers, operators,
-// brackets, arrows and big operators over Termes's (shared/mathjax/glyphs.json, tools/mathjax_glyphs.py), MathType's
+// MathJax tuned to look like MathType (stage3-formulas.md 5.10): the papers' letters (Times New Roman's, traced), digits,
+// circled numbers, operators, brackets, arrows and big operators over Termes's (shared/mathjax/glyphs.json,
+// tools/mathjax_glyphs.py), MathType's
 // spacing, script sizes and font parameters (a style: shared/mathjax/style.json's shape, a document's own vertical
 // metrics merged in), and a formula's own settings, as its run carries them (docs/data_format.md): ss and ss2 (its
 // first- and second-level scripts' share of its size), rel and bin (the space either side of its relations and of its
 // binary operators, em), num (its numbers' share of its size), arrow (its arrows' length, em: each drawn that long, its
 // shaft lengthened as tools/mathjax_glyphs.py's lengthened; a labelled arrow, \xrightarrow, stretched to it at least),
-// digits ("serif": Termes's, Times's clone, as the Word schemes print them; else the house font's, MathType's
-// Trebuchet) and letters ("sans": its upright letters in the house font's face; else Termes's). Decimal points as
+// digits ("serif": Times New Roman's, as the Word schemes print them; else the house font's, MathType's Trebuchet) and
+// letters ("sans": its upright letters in the house font's face; else Times New Roman's). Decimal points as
 // printed: a point's variant picked by the variation selector after it (VARIANTS), operator dots and a document's text
 // points spaced by the style's ink, cdot and point. One module for the converter (pipeline/maths/mathjax.ts, under Node) and
 // the editor (edmaths.js), so a formula typeset in either is drawn the same.
@@ -113,9 +114,9 @@ export function install(MathJax, glyphs, tuning = {}) {
   const { advances = {}, sub: subShift = {}, sup: supShift = {}, fence = {} } = tuning;
   const number = glyphs.number || 11 / 12;                 // (the house digits' share of the size, as drawn)
   const digits = [..."0123456789.·"].map(c => c.codePointAt(0));   // (a text face's points drawn with its digits)
-  // the digits' two faces at `number`: Termes's own scaled to it, the house font's (glyphs.json's, drawn at it); the
-  // upright letters' two: Termes's and the house font's (glyphs.json's "letters")
-  const serif = Object.fromEntries(digits.map(c => [c, scaled(chars[c], number)]));
+  // the digits' two faces at `number`: Times New Roman's (glyphs.json's "serif", traced) and the house font's (its
+  // "normal", drawn at it); the upright letters' two: Times New Roman's (its "normal") and the house font's (its "letters")
+  const serif = Object.fromEntries(digits.map(c => [c, glyphs.serif?.[c] ?? scaled(chars[c], number)]));
   serif[0xB7] = advanced(serif[0xB7], TIMES_MIDDLE_DOT * number);
   const lettersSans = glyphs.letters || {};
   const lettersSerif = Object.fromEntries(Object.keys(lettersSans).map(c => [c, chars[+c]]));
@@ -133,7 +134,7 @@ export function install(MathJax, glyphs, tuning = {}) {
       const c = v.chars && Object.hasOwn(v.chars, +code) ? v.chars[+code] : null;   //  glyphs above (a variant's own: the
       if (c) v.chars[+code] = [c[0], c[1], c[2] + d, ...c.slice(3)];                 //  others inherit the normal one's)
     }
-  for (const code of Object.keys(lettersSerif)) lettersSerif[code] = chars[+code];   // (the letters settings() swaps in: Termes's
+  for (const code of Object.keys(lettersSerif)) lettersSerif[code] = chars[+code];   // (the letters settings() swaps in: Times New Roman's
                                                                                      //  as corrected; the house font's are its own)
   const sans = Object.fromEntries(digits.map(c => [c, chars[c]]));
   for (const face of [serif, sans])                       // (the variants: fixed, but the middle dot on its face's stop)

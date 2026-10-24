@@ -726,7 +726,7 @@ function txFxAt() {                                        // the relations, bin
 const FX_STEP = {                                           // a stepped setting: its step, bounds, what it is without one of its own
   rel: { step: 0.05, min: 0, max: 1, std: () => SITE.mathjax.style.space.thickmathspace, label: c => `Space around ${c}`, every: "Every =, ≈, <, → in this formula" },
   bin: { step: 0.05, min: 0, max: 1, std: () => SITE.mathjax.style.space.mediummathspace, label: c => `Space around ${c}`, every: "Every +, −, ×, ± in this formula" },
-  arrow: { step: 0.1, min: 0.5, max: 4, std: c => SITE.mathjax.glyphs.arrows?.[c.codePointAt(0)]?.[2] ?? 1, label: () => "Arrow length", every: "Every arrow in this formula" },
+  arrow: { step: 0.1, min: 0.5, max: 4, std: c => SITE.mathjax.arrows?.[c.codePointAt(0)] ?? 1, label: () => "Arrow length", every: "Every arrow in this formula" },
 };
 function txFxOwn() {                                        // the formula's own settings for what is picked: its spaces, arrows, numbers' size
   const box = FX && $(".ed-fxown", FX.pop);

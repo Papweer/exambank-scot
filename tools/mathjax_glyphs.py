@@ -1,11 +1,17 @@
-"""The papers' glyphs for MathJax (docs/converter.md, "MathJax"): the 2016+ papers set formulas with MathType,
-variables and upright letters in Times New Roman (MathJax's Termes is its clone, kept), numbers in Trebuchet MS and
-operators and brackets in Symbol. This writes those glyphs in MathJax's font format, which tools/mathcheck.mjs puts
-over Termes's in the normal variant:
+"""The papers' glyphs for MathJax (docs/converter.md, "MathJax"): the papers set formulas with MathType,
+variables and upright letters in Times New Roman (italic Latin and Greek 90% and 80% of their formulas' letters, upright
+Latin 69%), upright Greek, operators and brackets in Symbol (81%, 80%), numbers in Trebuchet MS or Times New Roman.
+This writes those glyphs in MathJax's font format, which site/js/core/mjtune.js puts over Termes's in the normal
+variant (Termes is a clone of Linotype's Times, on its widths, not Times New Roman's):
 
   .venv/bin/python tools/mathjax_glyphs.py   -> shared/mathjax/glyphs.json  {"number": NUMBER, "normal": {code: [h, d,
                                                                             w, {"p": path}]}, "arrows": {…}, "delimiters": {…}}
 
+Letters: Times New Roman's, traced (tools/trace_font.py: shared/fonts/traced/times-*.ttf), at MathJax's mathematical
+codes (italic, bold, bold italic: Latin and Greek; h italic at U+210E), its upright Latin at the plain codes; an italic
+glyph's italic correction its ink past its advance ("ic": MathType sets a superscript after it); upright Greek is
+Symbol's. "serif": the digits and points in Times New Roman at NUMBER, which a formula printing its numbers in Times
+draws (its `digits`: "serif").
 Digits come from sqa-font (Trebuchet MS's, traced, on Trebuchet 2010's widths), at NUMBER of the size (MathType sets numbers at 11 pt
 in 12 pt maths: shared/mathjax/style.json "number", written beside them as "number": site/js/core/mjtune.js draws Termes's
 digits at the same share, so a formula's `num` sizes both faces alike), and so do the circled numbers ① to ⑳ at full size (a step's number
@@ -48,6 +54,24 @@ STRETCH = {"(": "⎛⎜⎝", ")": "⎞⎟⎠", "[": "⎡⎢⎣", "]": "⎤⎥⎦
 PAD = {}               # em either side of a glyph (none: MathType's operator dot \cdot is Symbol's as printed, spaced by
                        # style.json's cdot; a text face's point, "·" or ".", is drawn with the digits)
 NUMBER = json.load(open(MATHJAX_STYLE))["number"]
+UPPER = [c for c in range(0x391, 0x3AA) if c != 0x3A2]   # Greek capitals and small letters (with final sigma), in
+LOWER = list(range(0x3B1, 0x3CA))                        # Unicode's order, as the mathematical blocks keep it
+
+
+def math_codes():
+    """{(style, code): the character it draws}: Latin and Greek at MathJax's mathematical codes, by Times New Roman's
+    style (U+1D455, italic h, is U+210E; the Greek blocks' ϴ in the capitals' unused slot is left out)"""
+    out = {}
+    for style, latin, greek in [("Italic", 0x1D434, 0x1D6E2), ("Bold", 0x1D400, 0x1D6A8), ("BoldItalic", 0x1D468, 0x1D71C)]:
+        for k, c in enumerate([*range(0x41, 0x5B), *range(0x61, 0x7B)]):
+            out[(style, 0x210E if style == "Italic" and latin + k == 0x1D455 else latin + k)] = c
+        for k, c in enumerate(range(0x391, 0x3AA)):   # (0x3A2's slot is ϴ: none in Times New Roman)
+            if c != 0x3A2: out[(style, greek + k)] = c
+        for k, c in enumerate(LOWER):
+            out[(style, greek + 26 + k)] = c
+    for c in [*range(0x41, 0x5B), *range(0x61, 0x7B)]:
+        out[("Regular", c)] = c
+    return out
 
 
 def _glyph(font, name, k=1.0, pad=0.0):
@@ -63,6 +87,16 @@ def _glyph(font, name, k=1.0, pad=0.0):
     p = pen.getCommands()                              # MathJax writes the leading M itself
     return [round(k * y1 / upem, 3), round(-k * y0 / upem, 3), round(k * w + 2 * pad, 3),
             {"p": p[1:] if p.startswith("M") else p}]
+
+
+def italic(font, name):
+    """an italic glyph with its italic correction: its ink past its advance, em"""
+    g = _glyph(font, name)
+    bp = BoundsPen(font.getGlyphSet())
+    font.getGlyphSet()[name].draw(bp)
+    over = (bp.bounds[2] - font["hmtx"][name][0]) / font["head"].unitsPerEm if bp.bounds else 0
+    if over > 0.005: g[3]["ic"] = round(over, 3)
+    return g
 
 
 ARGS = {"M": "xy", "L": "xy", "T": "xy", "H": "x", "V": "y", "Q": "xyxy", "S": "xyxy", "C": "xyxyxy", "Z": ""}
@@ -106,8 +140,16 @@ def main():
     delimiters = {ord(c): {"sizes": [round(normal[ord(c)][0] + normal[ord(c)][1], 3)],      # beyond the plain glyph:
                            "stretch": [ord(p) for p in parts]} for c, parts in STRETCH.items()}  # the pieces
     letters = {ord(c): _glyph(sqa, cmap[ord(c)]) for c in LETTERS if ord(c) in cmap}
+    times = {st: TTFont(trace_font.traced_file("times", st)) for st in ["Regular", "Italic", "Bold", "BoldItalic"]}
+    for (st, code), c in math_codes().items():           # Times New Roman's letters, MathType's
+        f = times[st]; tm = f.getBestCmap()
+        if c in tm: normal[code] = italic(f, tm[c]) if "Italic" in st else _glyph(f, tm[c])
+    for c in [*UPPER, *LOWER]:                            # upright Greek: Symbol's
+        if c in scmap: normal[c] = _glyph(sym, scmap[c])
+    tr = times["Regular"].getBestCmap()
+    serif = {ord(c): _glyph(times["Regular"], tr[ord(c)], NUMBER) for c in DIGITS if ord(c) in tr}
     largeop = {ord(c): _glyph(sym, name(code), LARGEOP_EM) for c, code in LARGEOP.items()}
-    json.dump({"number": NUMBER, "normal": normal, "arrows": arrows, "delimiters": delimiters, "letters": letters, "largeop": largeop},
+    json.dump({"number": NUMBER, "normal": normal, "arrows": arrows, "delimiters": delimiters, "letters": letters, "largeop": largeop, "serif": serif},
               open(OUT, "w"), separators=(",", ":"))
     print(f"{len(normal)} glyphs, {len(arrows)} arrows, {len(letters)} letters and {len(largeop)} large operators -> "
           f"{os.path.relpath(OUT)}")

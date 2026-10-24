@@ -792,11 +792,14 @@ imports under Node and the editor takes from the site's core: a formula typed in
 bank's (checked formula for formula when the module was made: all 16,948 then cached, and the editor's against the
 bank's).
 
-**Looking like MathType.** The papers set variables and upright letters in Times New Roman (Termes is its clone),
+**Looking like MathType.** The papers set variables and upright letters in Times New Roman (Termes, MathJax's own, is a
+clone of Linotype's Times, on its widths: replaced by Times New Roman's, traced, since 2026-10-24),
 numbers in Trebuchet MS and = + − × ⋅ ± ( ) [ ] in Symbol, with scripts at 58-67% (TeX: 71%), tighter spaces round
 relations and operators and no null delimiter space beside a fraction. So:
 
-- `tools/mathjax_glyphs.py` writes `shared/mathjax/glyphs.json`: the digits and the circled numbers ① to ⑳ (Termes has
+- `tools/mathjax_glyphs.py` writes `shared/mathjax/glyphs.json`: the letters (italic, bold and bold italic Latin and
+  Greek at MathJax's mathematical codes, upright Latin) from Times New Roman, traced, an italic letter's italic
+  correction its ink past its advance; upright Greek from Symbol; the digits and the circled numbers ① to ⑳ (Termes has
   none) from `sqa-font`, the operators, brackets and arrows from Symbol, traced (its arrow 0.99 em, as printed;
   Termes's is 0.85), in MathJax's font format; tall brackets are built from Symbol's pieces, long arrows
   (`\longrightarrow`) are Symbol's lengthened to TeX's 1.6 em. The arrows replace the plain glyphs alone: a labelled
@@ -827,7 +830,7 @@ relations and operators and no null delimiter space beside a fraction. So:
 - A table's rules (an augmented matrix's separator) are stroked in the SVG itself, a fraction bar's thickness:
   MathJax leaves them to its stylesheet, which the site does not load.
 - **Faces**: a formula's digits are Trebuchet's (`sqa-font`'s, MathType's numbers) unless printed in a serif face
-  (`digits`: "serif", Termes's: the Word schemes), its upright letters Termes's unless printed in a sans face
+  (`digits`: "serif", Times New Roman's: the Word schemes), its upright letters Times New Roman's unless printed in a sans face
   (`letters`: "sans", `sqa-font`'s Latin and Greek: the units, nuclides and decay series typed in Trebuchet, Higher
   2022 P1 Q13). The face by the font's family where its name says it; else (MathType's anonymous exports, "CIDFont+F1",
   Times in one formula and Trebuchet in the next though the text trace names them alike) by the formula's own printed

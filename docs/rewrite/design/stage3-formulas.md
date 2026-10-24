@@ -901,3 +901,14 @@ dropped any space beside a name: MathJax spaces one). mjtune's `spaceFunctions` 
 Flagged formulas: AH Mathematics 1,290 → 1,293, AH Physics 566 → 565, Higher Physics 337 → 337 against the
 per-document values; the comparison's words in AH Mathematics 1,811 → 1,841 (lines after formulas still narrow: an
 integral's gap to its integrand, the space before dx, which the per-document value had padded).
+
+**8.20, the papers' letters** (2026-10-24, the user: formula glyphs traced closer to the papers' fonts). The papers'
+formulas print their italic letters in Times New Roman Italic (90% of Latin, 80% of Greek), upright Latin in Times
+New Roman (69%; Trebuchet 20%), upright Greek, operators and brackets in Symbol (81%, 80%) over the seven formula
+courses. MathJax drew its letters from Termes, a clone of Linotype's Times on its widths, not Monotype's Times New
+Roman: the advance fit needed 16 letter corrections (italic φ −0.23 em, q +0.078). `tools/mathjax_glyphs.py` now
+writes Times New Roman's letters, traced (italic, bold, bold italic Latin and Greek at MathJax's mathematical codes,
+upright Latin; an italic letter's correction its ink past its advance), upright Greek from Symbol, a formula's serif
+digits from Times New Roman. The advance fit from an empty table then keeps 7 (no letter: the slash, ∫, ∈, ∴, …, °
+and upright θ) and the script shifts MathType's placement holds. Flagged formulas: AH Mathematics 1,293 → 1,298, AH
+Physics 565 → 563, Higher Physics 337 → 322; the comparison's formulas 1,593 → 1,514, 583 → 545, 341 → 307.

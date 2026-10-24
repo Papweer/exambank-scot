@@ -1,7 +1,8 @@
 // MathJax and MathLive in the editor (docs/editor.md, "Text and formulas": the site shows formulas from each
 // question's maths cache, and loads MathJax only to typeset LaTeX the user changes). Both are loaded the first time a
 // formula is opened, from build/mathjax/ (MathJax 4's loader, core, TeX input and SVG output, without its menu and
-// speech, and the Termes font) and build/mathlive/ (site/build.py copies them from node_modules). MathJax is set up and
+// speech, and the Termes font, and the papers' glyphs, mathjax/glyphs.json) and build/mathlive/ (site/build.py copies them
+// from node_modules). MathJax is set up and
 // tuned by the module the converter's is (core/mjtune.js: the same extensions, the papers' glyphs, MathType's spacing
 // and script sizes, SITE.mathjax), so a formula typeset here is drawn as the bank's are, its run's own settings too.
 //   edTypeset(tex, size, own, doc?) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt;
@@ -17,11 +18,12 @@ function edMathJax() {
       ...CORE.mjtune.mathjaxConfig({ mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` }),
       startup: { typeset: false, ready() {
         MathJax.startup.defaultReady();
-        MathJax.startup.promise.then(() => MathJax.startup.output.font.loadDynamicFiles()).then(() => {   // (every range of
-          const tuned = CORE.mjtune.install(MathJax, SITE.mathjax.glyphs, SITE.mathjax.tuning);         //  the font first, as
-          tuned.setStyle(SITE.mathjax.style);                                                               //  the converter: the
-          ok(tuned);                                                                                        //  tuning changes
-        }, fail);                                                                                           //  glyphs in them all)
+        const glyphs = fetch(new URL(SITE.mathjax.glyphs, document.baseURI)).then(r => r.json());       // (the papers' glyphs:
+        Promise.all([glyphs, MathJax.startup.promise.then(() => MathJax.startup.output.font.loadDynamicFiles())]).then(([g]) => {   //  every
+          const tuned = CORE.mjtune.install(MathJax, g, SITE.mathjax.tuning);                               //  range of the font
+          tuned.setStyle(SITE.mathjax.style);                                                               //  first, as the
+          ok(tuned);                                                                                        //  converter: the tuning
+        }, fail);                                                                                           //  changes glyphs in them all)
       } },
     };
     const s = document.createElement("script");

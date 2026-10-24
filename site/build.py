@@ -321,9 +321,13 @@ def copy_scripts(out):
 
 def write_app(courses, out):
     """app.js, app.css and the fonts (sqa-font, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
+    glyphs = (ROOT / "shared" / "mathjax" / "glyphs.json").read_bytes()   # (the editor's alone: fetched with MathJax, not
+    (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
+    (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
-                        "glyphs": json.loads((ROOT / "shared" / "mathjax" / "glyphs.json").read_text()),   #  tunes it)
+                        "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
+                        "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
                         "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
     js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
                     *((SITE / "js" / f).read_text() for f in SCRIPTS)]).encode()

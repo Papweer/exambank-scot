@@ -9,7 +9,8 @@ display face) that is not its document's body is drawn into its figure as printe
 All are traced from images of the designs the papers print, so no font program of anyone else's is in them;
 sqa-font's widths and kerning are measured from the papers, the others' are their designs' (the papers print them
 so). The layout model measures text with their metrics (`site/fonts/metrics.json`), MathJax draws a formula's digits
-from sqa-font and its operators from the traced Symbol (`shared/mathjax/glyphs.json`).
+from sqa-font, its letters from the traced Times New Roman and its operators, brackets and upright Greek from the
+traced Symbol (`shared/mathjax/glyphs.json`).
 
 ## Why traced
 
