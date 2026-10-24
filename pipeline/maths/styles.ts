@@ -3,13 +3,20 @@
 // the style, and paired glyph by glyph (maths/places.ts); each place kind's median shift (a numerator, a denominator,
 // a first-level subscript or superscript, MIN_PLACES of them at least, beyond KEEP em) moves the font parameter that
 // sets it, twice over (MathJax takes the larger of several rules, so one step can fall short). Old schemes set their
-// subscripts 0.12 em higher than the style; modern schemes their superscripts 0.03 em lower (Higher Physics).
+// subscripts 0.12 em higher than the style; modern schemes their superscripts 0.03 em lower (Higher Physics). Its
+// decimal points (MIN_PLACES of a kind, kept DOT_KEEP em or more from the style's): MathType sets its operator dot,
+// Symbol's ⋅, by its ink, a gap from its digits' ink that each document has its own of (its spacing preferences:
+// 0.17-0.23 em; ink["⋅"]); a text face's point sits on its box (point: a Word scheme's Times middle dot condensed 0.09
+// em into its digits), but where its ink gaps vary less than its box's (INK_SHARE) by its ink too (ink.point: the
+// 2019-20 schemes' Trebuchet MS middle dot); Word's Cambria Math · on its box (cdot["·"]).
 //   documentStyle(ctx, doc) -> Style: once a course run a document (kept in the course's cache, stamped by this code,
 //     MathJax's tables and the document); the shared style where MathJax is not started, the course reads no formulas
 //     or nothing moves
+//   styleEntry(style) -> {params, ink?, cdot?, point?}: as a question carries it (maths_styles), its dots' where its own
 
 import fs from "node:fs";
 import path from "node:path";
+import { isDigit } from "../core/chars.ts";
 import { median } from "../core/stats.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
@@ -19,11 +26,18 @@ import { mathsContext } from "../structure/region.ts";
 import { readFormulas } from "./formulas.ts";
 import { print } from "./latex.ts";
 import { mathJaxReady, STYLE, typeset, type Style } from "./mathjax.ts";
-import { places } from "./places.ts";
+import { canon, TIGHT } from "./latex.ts";
+import { byPlace, places } from "./places.ts";
 import { settingsOf } from "./settings.ts";
+import type { Expect, MG } from "./tree.ts";
+import type { Typeset } from "./mathjax.ts";
 
 export const MIN_PLACES = 5;        // a place kind measured fewer times leaves its parameter as it is
 export const KEEP = 0.01;           // em: a median shift smaller than this moves nothing
+export const DOT_KEEP = 0.02;       // em: decimal points set this much further from (or nearer to) a digit keep their own
+export const INK_SHARE = 0.5;       // a document's points whose ink gaps spread less than this share of their boxes' gaps
+                                    // are set by their ink (the spreads: quartile ranges, before and after summed)
+export const SPREAD = 0.03;         // em: unless their boxes' spread less than this (set by their boxes, whatever the ink)
 const ROUNDS = 2;
 
 const styles = new Map<string, Style>();
@@ -67,13 +81,14 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     for (let i = 0; i < pg.drawings.n; i++) if (!fu?.drawing[i]) d.push(i);
     for (const f of readFormulas({ pg, glyphs: g, drawings: d, ...maths }).formulas) found.push({ f, page: p });
   }
+  const typesets = () => found.flatMap(({ f, page }) => {
+    const pr = print(f.tree, f.baseline, { size: f.size }), set = settingsOf(f, pr.expect, ctx.page(doc, page), style), t = typeset(pr.tex, set.own, style);
+    return t.ok ? [{ f, pr, set, t }] : [];
+  });
   for (let round = 0; round < ROUNDS; round++) {
     const shifts: Record<Kind, number[]> = { num: [], den: [], sub: [], sup: [] };
-    for (const { f, page } of found) {
-      const pr = print(f.tree, f.baseline, { size: f.size }), set = settingsOf(f, pr.expect, ctx.page(doc, page), style), t = typeset(pr.tex, set.own, style);
-      if (!t.ok) continue;
+    for (const { f, pr, set, t } of typesets())
       for (const s of places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12).shifts) if (s.place in PARAMS) shifts[s.place as Kind].push(s.dy / f.size);
-    }
     const params: Record<string, number> = { ...(style.params ?? {}) };
     let moved = false;
     for (const kind of Object.keys(PARAMS) as Kind[]) {
@@ -86,5 +101,76 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     if (!moved) break;
     style = { ...style, params };
   }
-  return style;
+  // its points: by their ink, MathType's operator dot and a text point where its ink gaps hold steadier than its boxes'
+  const printed = { "⋅": inkGaps(), point: inkGaps() };
+  for (const { f } of found) printedGaps(f.glyphs, f.size, printed);
+  const ink = { ...(style.ink ?? {}) } as Record<string, [number, number]>;
+  const near = (got: [number, number], had: [number, number] | undefined) => !!had && Math.abs(got[0] - had[0]) < DOT_KEEP && Math.abs(got[1] - had[1]) < DOT_KEEP;
+  const op = printed["⋅"], pt = printed.point;
+  if (op.ink[0].length >= MIN_PLACES) { const g: [number, number] = [round3(median(op.ink[0])), round3(median(op.ink[1]))]; if (!near(g, ink["⋅"])) ink["⋅"] = g; }
+  const spread = (xs: [number[], number[]]) => xs.reduce((sum, v) => sum + quartile(v, 0.75) - quartile(v, 0.25), 0);
+  const inkSet = pt.ink[0].length >= MIN_PLACES && spread(pt.box) >= SPREAD && spread(pt.ink) < INK_SHARE * spread(pt.box);
+  if (inkSet) ink.point = [round3(median(pt.ink[0])), round3(median(pt.ink[1]))];
+  if (JSON.stringify(ink) !== JSON.stringify(style.ink ?? {})) style = { ...style, ink };
+  // what is left on their boxes: each kind's median against where the style puts them
+  const gaps: Record<"·" | "point", [number[], number[]]> = { "·": [[], []], point: [[], []] };
+  for (const { f, pr, t } of typesets()) pointGaps(f.glyphs, pr.expect, t, f.size, gaps);
+  const kept = (kind: "·" | "point"): [number, number] | null => {
+    const [b, a] = gaps[kind];
+    if (b.length < MIN_PLACES) return null;
+    const mb = median(b), ma = median(a);
+    return Math.abs(mb) >= DOT_KEEP || Math.abs(ma) >= DOT_KEEP ? [round3(mb), round3(ma)] : null;
+  };
+  const word = kept("·"), point = inkSet ? null : kept("point"), [b0, a0] = style.cdot?.["·"] ?? [0, 0];
+  return { ...style, ...(word ? { cdot: { ...style.cdot, "·": [round3(b0 + word[0]), round3(a0 + word[1])] } } : {}), ...(point ? { point } : {}) };
+}
+
+/** MathType's operator dot: Symbol's, set apart from its digits (one set tight is a point, as the printer prints it) */
+const operatorDot = (a: MG, d: MG, b: MG) => (d.family === "symbol" || d.family === "maths-extra")
+  && !(d.box[0] - a.box[2] < TIGHT * d.size && b.box[0] - d.box[2] < TIGHT * d.size);
+const quartile = (xs: readonly number[], p: number) => [...xs].sort((a, b) => a - b)[Math.floor(p * (xs.length - 1))]!;
+const inkGaps = () => ({ ink: [[], []] as [number[], number[]], box: [[], []] as [number[], number[]] });
+
+/** each printed point between two digits (on one line): the gaps from its digits' ink to its own and from their boxes
+ *  to its box, in its formula's em, by its kind: MathType's operator dot (Symbol's) or a text face's point */
+function printedGaps(glyphs: readonly MG[], size: number, out: Record<"⋅" | "point", ReturnType<typeof inkGaps>>): void {
+  const gs = glyphs.filter((g) => g.k >= 0 && g.dir === 0).sort((a, b) => a.x - b.x);
+  for (let i = 1; i + 1 < gs.length; i++) {
+    const a = gs[i - 1]!, d = gs[i]!, b = gs[i + 1]!;
+    if (!POINTS.includes(canon(d.c)) || !isDigit(a.c) || !isDigit(b.c) || Math.abs(a.y - b.y) > 0.5 || Math.abs(a.y - d.y) > 0.5) continue;
+    if (d.family === "word-maths") continue;
+    const e = out[operatorDot(a, d, b) ? "⋅" : "point"];
+    e.ink[0].push((d.ink[0] - a.ink[2]) / size); e.ink[1].push((b.ink[0] - d.ink[2]) / size);
+    e.box[0].push((d.box[0] - a.box[2]) / size); e.box[1].push((b.box[0] - d.box[2]) / size);
+  }
+}
+
+const round3 = (v: number) => Math.round(v * 1000) / 1000;
+
+export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number] } {
+  return { params: st.params ?? {}, ...(st.ink !== STYLE.ink ? { ink: st.ink } : {}), ...(st.cdot !== STYLE.cdot ? { cdot: st.cdot } : {}),
+    ...(st.point ? { point: st.point } : {}) };
+}
+const POINTS = "·.";
+
+/** each decimal point's (a point between two digits in one place, read and typeset alike) printed steps from the digit
+ *  before it and to the digit after, less the drawn ones, in its place's em: Word's operator dot (·), or a text
+ *  face's point */
+function pointGaps(glyphs: readonly MG[], expect: readonly Expect[], t: Typeset, size: number, out: Record<"·" | "point", [number[], number[]]>): void {
+  const at = new Map(glyphs.filter((g) => g.k >= 0).map((g) => [g.box[0].toFixed(3), g]));   // (a printed glyph by its place:
+  const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);   //  its origin)
+  const got = byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: g.s })), size);
+  for (const [p, ws] of want) {
+    const gs = got.get(p);
+    if (!gs || gs.map((g) => g.c).join("") !== ws.map((g) => g.c).join("")) continue;
+    for (let k = 1; k + 1 < ws.length; k++) {
+      const [prev, pt, next] = [k - 1, k, k + 1].map((j) => at.get(ws[j]!.x.toFixed(3)));
+      if (!pt || !prev || !next || !POINTS.includes(ws[k]!.c) || !isDigit(prev.c) || !isDigit(next.c)) continue;
+      if (operatorDot(prev, pt, next)) continue;     // (MathType's: by its ink)
+      const kind = pt.family === "word-maths" ? "·" : "point";
+      const em = size * (gs[k]!.s ?? 1);
+      out[kind][0].push(((ws[k]!.x - ws[k - 1]!.x) - (gs[k]!.x - gs[k - 1]!.x)) / em);
+      out[kind][1].push(((ws[k + 1]!.x - ws[k]!.x) - (gs[k + 1]!.x - gs[k]!.x)) / em);
+    }
+  }
 }

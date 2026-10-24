@@ -5,9 +5,6 @@
 //     scale (sy, the print's own, kept from SY_KEEP)
 //   spacingFit(expect, t, size, style) -> {rel?, bin?}: the space either side of its relations and binary operators
 //     that best puts its glyphs where printed (spacing.py's fit), where it differs from the style's by KEEP or more
-//   pointFit(expect, t, size) -> {dot?}: the space more before and after its decimal points that puts them where
-//     printed, where either is DOT_KEEP or more (the schemes set them 0-0.15 em further from the digit before, or 0.09
-//     from the digit after, formula by formula)
 // Faces: digits in a serif face (Times, Word's equation font, the old papers' text serif) are drawn in Termes; upright
 // letters in a sans face in the house face. MathType's unnamed faces are judged by their look against the installed
 // fonts (8.13); until then they count as neither.
@@ -19,12 +16,11 @@ import type { PageModel } from "../pdf/page.ts";
 import { byPlace } from "./places.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
 import type { Own, Style, Typeset } from "./mathjax.ts";
-import type { Expect, MG } from "./tree.ts";
+import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
 
 export const SS_KEEP = 0.02;        // a script share this far from the style's is the formula's own
 export const NUM_KEEP = 0.03;       // the numbers' share likewise
 export const SY_KEEP = 0.05;        // a vertical scale this far from 1 is kept (the print's own, never a style's)
-const SERIF: readonly Family[] = ["serif", "text-serif", "word-maths"];
 const APART = ["over", "under", "idx"];   // places sized as MathType sizes them (a big operator's limits, a root's index)
 const SANS: readonly Family[] = ["sans", "house"];
 
@@ -51,15 +47,7 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   const two = placed.filter(({ e, g }) => levelOf(e.place) === 2 && !aside(e.place) && /[\p{L}\p{N}]/u.test(g.c)).map(share);
   if (two.length) { const ss2 = median(two); if (Math.abs(ss2 - (own.ss ?? script) ** 2) > SS_KEEP) own.ss2 = round(ss2); }
   // faces, by the most of each kind
-  const faceOf = (gs: readonly MG[]): Family | null => {
-    const n = new Map<Family, number>();
-    for (const g of gs) n.set(g.family, (n.get(g.family) ?? 0) + 1);
-    let best: Family | null = null;
-    for (const [k, v] of n) if (best === null || v > n.get(best)!) best = k;
-    return best;
-  };
-  const df = faceOf(f.glyphs.filter((g) => isDigit(g.c)));
-  if (df && SERIF.includes(df)) own.digits = "serif";
+  if (digitsFace(f.glyphs)) own.digits = "serif";
   const lf = faceOf(f.glyphs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it));
   if (lf && SANS.includes(lf)) own.letters = "sans";
   // its vertical scale: its glyphs' own, kept when it differs from 1
@@ -69,30 +57,6 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
 }
 
 const round = (v: number) => Math.round(v * 1000) / 1000;
-
-export const DOT_KEEP = 0.02;       // em: a decimal point set this much further from (or nearer to) a digit keeps its own
-const POINTS = "·⋅.";
-
-/** the space either side of its decimal points (a point between two digits in one place, read and typeset alike)
- *  that puts them where printed: the median of its points' gaps, printed against drawn, in their place's em */
-export function pointFit(expect: readonly Expect[], t: Typeset, size: number): { dot?: [number, number] } {
-  const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);
-  const got = byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: g.s })), size);
-  const before: number[] = [], after: number[] = [];
-  for (const [p, ws] of want) {
-    const gs = got.get(p);
-    if (!gs || gs.map((g) => g.c).join("") !== ws.map((g) => g.c).join("")) continue;
-    for (let k = 1; k + 1 < ws.length; k++) {
-      if (!POINTS.includes(ws[k]!.c) || !isDigit(ws[k - 1]!.c) || !isDigit(ws[k + 1]!.c)) continue;
-      const em = size * (gs[k]!.s ?? 1);
-      before.push(((ws[k]!.x - ws[k - 1]!.x) - (gs[k]!.x - gs[k - 1]!.x)) / em);
-      after.push(((ws[k + 1]!.x - ws[k]!.x) - (gs[k + 1]!.x - gs[k]!.x)) / em);
-    }
-  }
-  if (!before.length) return {};
-  const b = median(before), a = median(after);
-  return Math.abs(b) >= DOT_KEEP || Math.abs(a) >= DOT_KEEP ? { dot: [Math.round(b * 100) / 100, Math.round(a * 100) / 100] } : {};
-}
 
 export const KEEP = 0.03;           // em: a formula spaced this much wider or narrower about its operators keeps its own
 export const MOST = 0.6;            // em: no space is wider (a wider gap is a misread or parts set apart)

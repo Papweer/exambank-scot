@@ -4,8 +4,8 @@
 // speech, and the Termes font) and build/mathlive/ (site/build.py copies them from node_modules). MathJax is set up and
 // tuned by the module the converter's is (core/mjtune.js: the same extensions, the papers' glyphs, MathType's spacing
 // and script sizes, SITE.mathjax), so a formula typeset here is drawn as the bank's are, its run's own settings too.
-//   edTypeset(tex, size, own, params?) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt;
-//     params: its document's equation style, the question's maths_styles[eq], over the shared style's)
+//   edTypeset(tex, size, own, doc?) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt;
+//     doc: its document's equation style, the question's maths_styles[eq] ({params, cdot?, point?}), over the shared style)
 //   edMathLive() -> Promise<MathLive>                                (the visual formula editor, edtext.js)
 
 let edMJ = null;
@@ -15,11 +15,14 @@ function edMathJax() {
     const base = new URL("mathjax/", document.baseURI).href;
     window.MathJax = {
       ...CORE.mjtune.mathjaxConfig({ mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` }),
-      startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => {
-        const tuned = CORE.mjtune.install(MathJax, SITE.mathjax.glyphs, SITE.mathjax.tuning);
-        tuned.setStyle(SITE.mathjax.style);
-        ok(tuned);
-      }, fail); } },
+      startup: { typeset: false, ready() {
+        MathJax.startup.defaultReady();
+        MathJax.startup.promise.then(() => MathJax.startup.output.font.loadDynamicFiles()).then(() => {   // (every range of
+          const tuned = CORE.mjtune.install(MathJax, SITE.mathjax.glyphs, SITE.mathjax.tuning);         //  the font first, as
+          tuned.setStyle(SITE.mathjax.style);                                                               //  the converter: the
+          ok(tuned);                                                                                        //  tuning changes
+        }, fail);                                                                                           //  glyphs in them all)
+      } },
     };
     const s = document.createElement("script");
     s.src = `${base}startup.js`;
@@ -28,10 +31,10 @@ function edMathJax() {
   });
 }
 let edTypesetting = Promise.resolve();                      // (one at a time: a formula's settings are MathJax-wide)
-function edTypeset(tex, size, own = {}, params = null) {
+function edTypeset(tex, size, own = {}, doc = null) {
   const job = edTypesetting.then(async () => {
     const tuned = await edMathJax(), style = SITE.mathjax.style;
-    tuned.setStyle(params ? { ...style, params: { ...style.params, ...params } } : style);
+    tuned.setStyle(doc ? { ...style, ...doc, params: { ...style.params, ...doc.params } } : style);
     const t = await tuned.typesetAsync(tex, own || {});
     return { ok: t.ok, error: t.ok ? null : "This LaTeX has a mistake", ...CORE.mjtune.sized(t, size, (own && own.sy) || 1) };
   });

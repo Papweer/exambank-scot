@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { canonical } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
-import { install, mathjaxConfig, sized as drawnAt, type Own, type Style, type Tuned } from "../../site/js/core/mjtune.js";
+import { install, mathjaxConfig, sized as drawnAt, VARIANTS, type Own, type Style, type Tuned } from "../../site/js/core/mjtune.js";
 
 export type { Own, Style } from "../../site/js/core/mjtune.js";
 export interface Placed { c: string; x: number; y: number; s: number; place: string }      // em; s: its scale
@@ -77,7 +77,8 @@ function walk(node: unknown, m: M, place: string[], out: Typeset): void {
   const tag = a.kind(node), mml = a.getAttribute(node, "data-mml-node") ?? "";
   const data = a.getAttribute(node, "data-c");
   if (tag === "path" && data) {
-    out.glyphs.push({ c: String.fromCodePoint(parseInt(data, 16)), x: m[4] / 1000, y: m[5] / 1000, s: Math.abs(m[0]), place: place.join("/") });   // (its size
+    const c = String.fromCodePoint(parseInt(data, 16));   // (a point's variant: the point it draws)
+    out.glyphs.push({ c: VARIANTS[c]?.[0] ?? c, x: m[4] / 1000, y: m[5] / 1000, s: Math.abs(m[0]), place: place.join("/") });   // (its size
                                     // across: a stretched bracket's upright scale is its height's, not its size's)
   } else if (tag === "rect") {
     const n = (k: string) => Number(a.getAttribute(node, k)) || 0, y = n("y"), h = n("height");

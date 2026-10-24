@@ -6,9 +6,10 @@
 // binary operators, em), num (its numbers' share of its size), arrow (its arrows' length, em: each drawn that long, its
 // shaft lengthened as tools/mathjax_glyphs.py's lengthened; a labelled arrow, \xrightarrow, stretched to it at least),
 // digits ("serif": Termes's, Times's clone, as the Word schemes print them; else the house font's, MathType's
-// Trebuchet) and letters ("sans": its upright letters in the house font's face; else Termes's). One module for the
-// converter (pipeline/maths/mathjax.ts, under Node) and the editor (edmaths.js), so a formula typeset in either is
-// drawn the same.
+// Trebuchet) and letters ("sans": its upright letters in the house font's face; else Termes's). Decimal points as
+// printed: a point's variant picked by the variation selector after it (VARIANTS), operator dots and a document's text
+// points spaced by the style's ink, cdot and point. One module for the converter (pipeline/maths/mathjax.ts, under Node) and
+// the editor (edmaths.js), so a formula typeset in either is drawn the same.
 //   mathjaxConfig(paths) -> MathJax's configuration (its loader's paths given: the font's, under Node or the site)
 //   install(MathJax, glyphs) -> {setStyle, settings, typesetOne, typesetAsync}: the tuning put in place once per
 //       MathJax; hooks read the current style when they run, so a style is set (setStyle) without reinstalling
@@ -67,6 +68,16 @@ const lengthened = ([h, d, w, opts], len) => [h, d, len, { ...opts, p: moved(opt
 // a radical's sign `add` em taller: its points above its middle moved up
 const taller = ([h, d, w, opts], add) => [h + add, d, w, { ...opts, p: moved(opts.p, "y", (h - d) * 500, add * 1000) }];
 
+// a glyph on an advance of w em, its ink centred on it
+const advanced = ([h, d, w0, opts], w) => [h, d, w, { ...opts, p: mapPath(opts.p, (n, axis, s) => (axis === "x" ? String(Math.round(n + (w - w0) * 500)) : s)) }];
+
+// a point's variants, picked by a variation selector after the point (docs/data_format.md, a formula's `tex`), each
+// drawn from a private code (Supplementary Private Use Area-A: Termes has glyphs of its own in the BMP's): Times New
+// Roman's full stop, Trebuchet MS's (0.367 em, Trebuchet 2010's 0.302), a middle dot on its face's full stop's advance.
+// The faces' widths are the installed fonts' (Times New Roman's middle dot 0.333 em, Termes's 0.25)
+export const VARIANTS = { "\u{F0000}": ".\uFE00", "\u{F0001}": ".\uFE01", "\u{F0002}": "·\uFE00" };
+const TIMES_MIDDLE_DOT = 0.333, MS_STOP = 0.367;
+
 // a glyph drawn at k of its size
 const scaled = ([h, d, w, opts], k) => [h * k, d * k, w * k,
   { ...opts, p: mapPath(opts.p, n => String(Math.round(n * k))), ...(opts.sk ? { sk: opts.sk * k } : {}) }];
@@ -101,10 +112,11 @@ export function install(MathJax, glyphs, tuning = {}) {
   const out = MathJax.startup.output, font = out.font, chars = font.variant.normal.chars, A = MathJax.startup.adaptor;
   const { advances = {}, sub: subShift = {}, sup: supShift = {}, fence = {} } = tuning;
   const number = glyphs.number || 11 / 12;                 // (the house digits' share of the size, as drawn)
-  const digits = [..."0123456789"].map(c => c.codePointAt(0));
+  const digits = [..."0123456789.·"].map(c => c.codePointAt(0));   // (a text face's points drawn with its digits)
   // the digits' two faces at `number`: Termes's own scaled to it, the house font's (glyphs.json's, drawn at it); the
   // upright letters' two: Termes's and the house font's (glyphs.json's "letters")
   const serif = Object.fromEntries(digits.map(c => [c, scaled(chars[c], number)]));
+  serif[0xB7] = advanced(serif[0xB7], TIMES_MIDDLE_DOT * number);
   const lettersSans = glyphs.letters || {};
   const lettersSerif = Object.fromEntries(Object.keys(lettersSans).map(c => [c, chars[+c]]));
   for (const [code, data] of Object.entries(glyphs.normal || {}))
@@ -124,6 +136,8 @@ export function install(MathJax, glyphs, tuning = {}) {
   for (const code of Object.keys(lettersSerif)) lettersSerif[code] = chars[+code];   // (the letters settings() swaps in: Termes's
                                                                                      //  as corrected; the house font's are its own)
   const sans = Object.fromEntries(digits.map(c => [c, chars[c]]));
+  for (const face of [serif, sans])                       // (the variants: fixed, but the middle dot on its face's stop)
+    Object.assign(face, { 0xF0000: serif[0x2E], 0xF0001: advanced(sans[0x2E], MS_STOP * number), 0xF0002: advanced(face[0xB7], face[0x2E][2]) });
   const ics = uncorrected(font);
   // scripts as MathType sets them on a character: a subscript right at its base's advance (TeX's extra_ic gap only
   // before a superscript), a superscript after a letter's italic correction, which its advance no longer holds
@@ -231,37 +245,106 @@ export function install(MathJax, glyphs, tuning = {}) {
     if (!long.has(key)) long.set(key, lengthened(arrows[c], len));
     return long.get(key);
   };
-  // a decimal point set apart from its digits as the formula prints it (own.dot: em before and after it): a space put
-  // either side of each point between digits, a number's own "." parted from its digits to take them
-  const POINTS = "⋅·.";
-  const digitAt = (n, end) => { const t = n?.isKind?.("mn") ? n.getText() : ""; return /\d/.test(end ? t.slice(-1) : t.charAt(0)); };
-  const pointOf = n => n.isKind("TeXAtom") && n.childNodes[0]?.childNodes?.length === 1 && n.childNodes[0].childNodes[0].isKind("mo") &&
-    POINTS.includes(n.childNodes[0].childNodes[0].getText());
   const spaceOf = (mml, w) => { const n = mml.create("mspace"); n.setProperty("em", w); return n; };   // (its place's em)
   const rowsOf = root => {                                // (every row of atoms: an mrow's, an inferred one's)
     const rows = [];
     root.walkTree(n => { if (n.childNodes?.length && !n.isToken && (n.isKind("mrow") || n.isInferred || n.arity < 0)) rows.push(n); });
     return rows;
   };
-  function spacePoints(root, factory, [before, after]) {
-    const mml = factory.mmlFactory, space = w => spaceOf(mml, w);
+  // the dots between two operands spaced as printed (stage3-formulas 8.11): MathType sets its operator dot (⋅, \cdot: a
+  // product's or a decimal point) by its ink, a gap from its neighbours' ink its document's own (style.ink["⋅"], em
+  // before and after), as some schemes set a text face's point between digits (style.ink.point); other text points
+  // (and Symbol's set tight, {\cdot}) stand on their boxes, a document's own space more either side (style.point), and
+  // Word's Cambria Math "·" its box's space either side (style.cdot["·"])
+  const POINTS = [".", "·", ...Object.keys(VARIANTS)];   // (a text face's points: drawn with the digits)
+  const BRACED = [...POINTS, "⋅"];                        // (and Symbol's set tight, {\cdot}: a point)
+  const bearings = new WeakMap();
+  const bearingOf = data => {                             // (a glyph's ink from its box's left and right edges, em)
+    if (!data?.[3]?.p) return [0, 0];
+    let b = bearings.get(data);
+    if (!b) {
+      let lo = Infinity, hi = -Infinity;
+      mapPath(data[3].p, (n, axis, str) => { if (axis === "x") { lo = Math.min(lo, n); hi = Math.max(hi, n); } return str; });
+      bearings.set(data, b = lo <= hi ? [lo / 1000, data[2] - hi / 1000] : [0, 0]);
+    }
+    return b;
+  };
+  const DESCEND = ["mrow", "TeXAtom", "mstyle"];
+  const edgeOf = (n, right) => {                          // (the token at a node's left or right edge and its character)
+    for (let k = 0; n && k < 12; k++) {
+      if (n.isToken) { const t = [...n.getText()]; return t.length ? [n, t[right ? t.length - 1 : 0]] : null; }
+      const scripted = n.isKind("msub") || n.isKind("msup") || n.isKind("msubsup");
+      if (!n.childNodes?.length || !(n.isInferred || DESCEND.some(kind => n.isKind(kind)) || (scripted && !right))) return null;
+      n = n.childNodes[right && !scripted ? n.childNodes.length - 1 : 0];
+    }
+    return null;
+  };
+  const sizeOf = t => (numbers && (t.isKind("mn") || (t.isKind("mo") && POINTS.includes(t.getText()))) ? numRatio : 1);
+  const bearing = (edge, right) => {                      // (em, at its drawn size)
+    if (!edge) return 0;
+    const [t, c] = edge, code = c.codePointAt(0);
+    let data = chars[code];
+    if (t.isKind("mi")) {
+      const v = t.attributes.get("mathvariant") || ([...t.getText()].length === 1 ? "italic" : "normal");
+      data = font.variant[v]?.chars[code] ?? data;
+      if (data?.[3]?.smp) data = chars[data[3].smp];
+    }
+    return bearingOf(data)[right ? 1 : 0] * sizeOf(t);
+  };
+  const operand = n => n && !n.isKind("mspace") && !(coreOf(n)?.isKind("mo") && !"([{)]}".includes(coreOf(n).getText()));
+  const digitAt = (n, end) => { const e = n && edgeOf(n, end); return !!e && e[0].isKind("mn") && /\d/.test(e[1]); };
+  const dotOf = n => { const c = coreOf(n); return c?.isKind("mo") ? c : null; };   // (a dot, bare or braced)
+  function spacePoints(root, factory) {
+    const mml = factory.mmlFactory, ink = style.ink || {}, cdot = style.cdot || {};
     const token = (n, text) => {                          // (a part of a number: its attributes)
       const t = mml.create("mn");
       t.appendChild(mml.create("text").setText(text));
       for (const a of n.attributes.getExplicitNames()) t.attributes.set(a, n.attributes.getExplicit(a));
       return t;
     };
+    const spaces = (prev, dot, next, kind) => {           // (before and after a dot, em: by ink, or its box's)
+      const gap = ink[kind];
+      if (gap) return [gap[0] - bearing(edgeOf(prev, true), true) - bearing(edgeOf(dot, false), false),
+                       gap[1] - bearing(edgeOf(dot, true), true) - bearing(edgeOf(next, false), false)];
+      return kind === "point" ? style.point || null : cdot[kind] || null;
+    };
     for (const row of rowsOf(root)) {
-      const kids = [];
-      row.childNodes.forEach((n, i, all) => {
-        if (n.isKind("mn") && /\d[.·]\d/.test(n.getText())) {   // (a number's own point: "1.6" in one token)
-          const [, a, p, b] = /^(.*\d)([.·])(\d.*)$/.exec(n.getText()) ?? [];
-          if (a !== undefined) { kids.push(token(n, a), space(before), token(n, p), space(after), token(n, b)); return; }
+      const all = row.childNodes, kids = [];
+      const put = (prev, dot, next, kind, before = [], after = []) => {
+        const sp = spaces(prev, dot, next, kind);
+        kids.push(...before, ...(sp ? [spaceOf(mml, sp[0]), dot, spaceOf(mml, sp[1])] : [dot]), ...after);
+      };
+      all.forEach((n, i) => {
+        const t = n.isKind("mn") ? [...n.getText()] : [];
+        const at = t.findIndex((c, k) => k > 0 && POINTS.includes(c) && /\d/.test(t[k - 1]) && (k + 1 < t.length ? /\d/.test(t[k + 1]) : digitAt(all[i + 1], false)));
+        if (at > 0) {                                     // (a number's own point: "1.6" in one token, or "1" + a variant)
+          const a = token(n, t.slice(0, at).join("")), p = token(n, t[at]), b = at + 1 < t.length ? token(n, t.slice(at + 1).join("")) : null;
+          put(a, p, b ?? all[i + 1], "point", [a], b ? [b] : []);
+          return;
         }
-        if (pointOf(n) && digitAt(all[i - 1], true) && digitAt(all[i + 1], false)) { kids.push(space(before), n, space(after)); return; }
+        const dot = dotOf(n), c = dot?.getText();
+        if (c === "⋅" && n === dot && operand(all[i - 1]) && operand(all[i + 1])) { n.texClass = TEXCLASS.ORD; put(all[i - 1], n, all[i + 1], "⋅"); return; }
+        if (c === "·" && n === dot && operand(all[i - 1]) && operand(all[i + 1])) { n.texClass = TEXCLASS.ORD; put(all[i - 1], n, all[i + 1], "·"); return; }
+        if (dot && (n === dot ? POINTS : BRACED).includes(c) && digitAt(all[i - 1], true) && digitAt(all[i + 1], false)) { put(all[i - 1], n, all[i + 1], "point"); return; }
         kids.push(n);
       });
-      if (kids.length !== row.childNodes.length) row.setChildren(kids);
+      if (kids.length !== all.length) row.setChildren(kids);
+    }
+  }
+  // a point's variation selector (VARIANTS: TeX reads it as an operator of its own) taken into the point before it,
+  // which becomes the variant's private code
+  const CODES = Object.fromEntries(Object.entries(VARIANTS).map(([code, v]) => [v, code]));
+  function selectors(root) {
+    const found = [];
+    root.walkTree(n => { if (n.isToken && /^[\uFE00-\uFE0F]$/.test(n.getText()) && n.parent) found.push(n); });
+    for (const sel of found) {
+      const row = sel.parent, i = row.childNodes.indexOf(sel);
+      let prev = row.childNodes[i - 1];
+      while (prev && !prev.isToken && prev.childNodes?.length) prev = prev.childNodes[prev.childNodes.length - 1];
+      const t = prev?.isToken ? prev.getText() : "", code = CODES[t.slice(-1) + sel.getText()];
+      if (!code) continue;                                // (a selector no point takes: drawn as MathJax draws it)
+      prev.childNodes[0].setText(t.slice(0, -1) + code);
+      row.setChildren(row.childNodes.filter(k => k !== sel));
     }
   }
   // a fraction as MathType sets one (style.frac): its bar over its parts by `over` em each side (MathJax's 0.1), and
@@ -312,7 +395,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     const w = this.node.getProperty("em");
     if (w !== undefined) bbox.w = w / (this.bbox.rscale || 1);
   };
-  let numbers = null, arrowLength = null, level2 = null, point = null;   // the numbers' size against `number`; the arrows' length; the
+  let numbers = null, numRatio = 1, arrowLength = null, level2 = null;   // the numbers' size against `number`; the arrows' length; the
   const labelled = n => {                                 // second-level scripts' multiplier. The arrow of \xrightarrow
     const p = n.isKind("mo") && n.parent;                 // and its like: an over or under script's stretchy base
     return !!p && (p.isKind("mover") || p.isKind("munder") || p.isKind("munderover")) && p.childNodes[0] === n &&
@@ -323,9 +406,10 @@ export function install(MathJax, glyphs, tuning = {}) {
     data.root.walkTree(n => {                             // a bracket pair spaced as what it holds is (MathType's
       if (n.isKind("mrow") && n.texClass === TEXCLASS.INNER && n.getProperty("open") !== undefined) n.texClass = TEXCLASS.ORD;   //  fence: TeX's
     });                                                   //  \left...\right is an inner atom, a thin space either side)
-    if (point) spacePoints(data.root, data.nodeFactory, point);
+    selectors(data.root);
+    spacePoints(data.root, data.nodeFactory);
     if (style.frac) spaceFractions(data.root, data.nodeFactory, style.frac);
-    if (numbers) data.root.walkTree(n => { if (n.isKind("mn")) n.attributes.set("mathsize", numbers); });
+    if (numbers) data.root.walkTree(n => { if (sizeOf(n) !== 1) n.attributes.set("mathsize", numbers); });   // (a text point with its digits)
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });
     if (level2) data.root.walkTree(n => {                 // (MathJax scales level 2 by the multiplier squared, to
       if (n.attributes.get("scriptlevel") < 2) return;    //  0.4 at least)
@@ -355,8 +439,8 @@ export function install(MathJax, glyphs, tuning = {}) {
     SPACE.thickmathspace = (own.rel ?? styleSpace.thickmathspace) || 1e-4;     // (0 is no space to MathJax: none
     SPACE.mediummathspace = (own.bin ?? styleSpace.mediummathspace) || 1e-4;   //  set, so a ten-thousandth of an em)
     numbers = own.num ? `${(own.num / number * 100).toFixed(3)}%` : null;      // (the digits are drawn at `number`)
+    numRatio = own.num ? own.num / number : 1;
     arrowLength = own.arrow || null;
-    point = own.dot || null;
     for (const [c, glyph] of Object.entries(arrows)) chars[c] = own.arrow ? longArrow(c, own.arrow) : glyph;
     Object.assign(chars, own.digits === "serif" ? serif : sans);
     Object.assign(chars, own.letters === "sans" ? lettersSans : lettersSerif);

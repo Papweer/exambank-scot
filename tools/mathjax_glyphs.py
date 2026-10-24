@@ -32,7 +32,7 @@ from common import MATHJAX_GLYPHS, MATHJAX_STYLE, SITE_DIR
 import trace_font
 
 OUT = MATHJAX_GLYPHS
-DIGITS = "0123456789"
+DIGITS = "0123456789.·"   # (and the points between them, a text face's: drawn with the digits, in their face)
 CIRCLED = [chr(c) for c in range(0x2460, 0x2474)]
 LETTERS = [chr(c) for c in [*range(0x41, 0x5B), *range(0x61, 0x7B), *range(0x391, 0x3AA), *range(0x3B1, 0x3CA)]
            if c != 0x3A2]
@@ -45,9 +45,8 @@ LARGEOP_EM = 1.5
 LONG = {"⟶": "→", "⟵": "←", "⟷": "↔", "⟹": "⇒", "⟸": "⇐", "⟺": "⇔"}   # a long arrow: its arrow at LONG_EM
 LONG_EM = 1.6
 STRETCH = {"(": "⎛⎜⎝", ")": "⎞⎟⎠", "[": "⎡⎢⎣", "]": "⎤⎥⎦"}
-PAD = {"⋅": 0.05}      # em either side of a glyph: the decimal point (\cdot), which the papers print as MathType's
-                       # Symbol dot with 0.1 em either side, or as Times' or Trebuchet's dot 0.33-0.37 em wide (Symbol's
-                       # is 0.25): halfway to each (the point's step to the next digit printed 0.09 em longer at median)
+PAD = {}               # em either side of a glyph (none: MathType's operator dot \cdot is Symbol's as printed, spaced by
+                       # style.json's cdot; a text face's point, "·" or ".", is drawn with the digits)
 NUMBER = json.load(open(MATHJAX_STYLE))["number"]
 
 

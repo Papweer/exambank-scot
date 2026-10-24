@@ -27,7 +27,7 @@ import type { QuestionContext } from "../run/context.ts";
 import { segments } from "../structure/decorations.ts";
 import { claimSide, styleOf, type FigureObj, type Side } from "../structure/region.ts";
 import { mathsOf, useStyles, type MathsEntry } from "../maths/run.ts";
-import { documentStyle } from "../maths/styles.ts";
+import { documentStyle, styleEntry } from "../maths/styles.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame } from "./frame.ts";
@@ -277,7 +277,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     ...(credits?.length ? { credits } : {}),
     style: publicStyle(pOut), ...(mOut ? { ms_style: publicStyle(mOut) } : {}),
     pieces: piecesOut, ms: msOut, ...(head ? { ms_head: head } : {}),
-    maths, ...(Object.keys(maths).length ? { maths_styles: mathsStyles.map((st) => st.params ?? {}) } : {}),
+    maths, ...(Object.keys(maths).length ? { maths_styles: mathsStyles.map(styleEntry) } : {}),
   };
   return { question, work };
 }

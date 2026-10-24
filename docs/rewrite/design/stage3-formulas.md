@@ -740,11 +740,21 @@ converter, the site's editor and its build read it):
 
 **8.11, MathType's layout rules** (2026-10-24). What the maths check still flagged, grouped by where the drift starts
 and measured over the three Physics courses, came down to rules MathType sets by and MathJax does not:
-- **Decimal points** (`dot`, a run's own setting): the schemes set a point 0-0.15 em further from the digit before
-  it than MathJax, or 0.09 em from the digit after (the 2022-26 schemes' "."), varying within a document, so each
-  formula's own (its points' median, kept from 0.02 em); mjtune puts the space either side of each point between
-  digits, parting a number's own "." from its digits to take it. A script's space is in its own em: MathJax gives an
-  mspace a scale undoing the script's, so the width is set in its wrapper's box.
+- **Decimal points** (2026-10-24; a run's own `dot` before): a point's spacing is set by its character, its face and
+  how its program spaces it. MathType sets its operator dot (Symbol's ⋅, `\cdot`) by its ink, a gap from its digits'
+  ink (0.218 and 0.217 em at the median of 42 documents, 0.06-0.27 by the document, its spacing preferences: a
+  document's own in its style, `ink["⋅"]`); one set tight (`{\cdot}`, typed as text) is a point. A text face's point
+  stands on its face's box (Times New Roman's full stop 0.25 em and middle dot 0.333, Trebuchet MS's 0.367 and 0.367,
+  Trebuchet 2010's 0.302 and 0.367; Termes's middle dot is 0.25, drawn on Times New Roman's): the printer writes the
+  character whose advance the point's printed step to the next digit is nearest (`.`, `.` + U+FE00 Times New Roman's
+  among house digits, `.` + U+FE01 Trebuchet MS's, `·`, `·` + U+FE00 on its face's full stop's advance; mjtune draws
+  each variant from a private code). The 2019-20 schemes set their Trebuchet MS middle dot by its ink too (its ink
+  gaps spreading 0.01 em in a document where its boxes' spread 0.03-0.10: `ink.point`), two schemes condense their
+  Times middle dot 0.09 em into its digits (`point`, the document's); Word's Cambria Math dot is a binary operator
+  0.218 em either side of its box (`cdot["·"]`). A text point is drawn at its numbers' size. Flagged formulas over
+  the seven formula courses: 3,072 with each formula's own `dot` → 3,055. MathType spaces its other operators by
+  their ink as well (×, + and = keep their ink gaps within 0.01-0.03 em in a document while their boxes' gaps vary
+  0.03-0.10 with the digit beside them).
 - **Stretched brackets:** MathType's fence template draws its normal bracket glyph stretched upright (Symbol's "(",
   1.24-1.33 round a line in Higher Physics' 223 pairs) from 0.33-0.35 em under the baseline to 0.78-0.84 over it
   whatever the line holds, and builds brackets of pieces only from 2.2 em (stretched glyphs 0.7-2.5 em tall, median

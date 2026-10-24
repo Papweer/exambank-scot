@@ -7,6 +7,7 @@
 // Places use MathJax's vocabulary (maths/mathjax.ts): "" on the baseline; "sup", "sub", "num", "den", "rad", "idx",
 // "under", "over"; "row<i>/col<j>" in a matrix; joined by "/".
 
+import { isDigit } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import type { Family, Role } from "../pdf/faces.ts";
 import { BINARY } from "../pdf/symbols.ts";
@@ -133,4 +134,21 @@ export function drawingsOf(t: Item | MathNode | null | undefined, out = new Set<
   };
   walk(t);
   return out;
+}
+
+const SERIF: readonly Family[] = ["serif", "text-serif", "word-maths"];
+
+/** the face most of these glyphs print in */
+export function faceOf(gs: Iterable<MG>): Family | null {
+  const n = new Map<Family, number>();
+  for (const g of gs) n.set(g.family, (n.get(g.family) ?? 0) + 1);
+  let best: Family | null = null;
+  for (const [k, v] of n) if (best === null || v > n.get(best)!) best = k;
+  return best;
+}
+
+/** "serif" where most of a formula's digits print in a serif face (drawn in Termes, on Times New Roman's widths) */
+export function digitsFace(gs: Iterable<MG>): "serif" | null {
+  const df = faceOf([...gs].filter((g) => isDigit(g.c)));
+  return df && SERIF.includes(df) ? "serif" : null;
 }

@@ -13,14 +13,15 @@ import path from "node:path";
 import { isAlpha, isAlnum, isDigit } from "../core/chars.ts";
 import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
+import type { Family } from "../pdf/faces.ts";
 import { ACCENTS, EXTENDER, OVER_HEADS } from "./drawn.ts";
 import { FULL } from "./constructs.ts";
 import { FUNCTIONS } from "./formulas.ts";
-import { glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type MathNode, type Row } from "./tree.ts";
+import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 
 export const SYMBOL_TEX: Readonly<Record<string, string>> = {
   "×": "\\times", "→": "\\rightarrow", "←": "\\leftarrow", "≈": "\\approx", "≤": "\\le", "≥": "\\ge", "±": "\\pm", "∓": "\\mp",
-  "∝": "\\propto", "·": "{\\cdot}", "∙": "{\\cdot}", "⋅": "{\\cdot}", "−": "-", "–": "-", "∞": "\\infty", "°": "^{\\circ}",
+  "∝": "\\propto", "·": "{·}", "∙": "{·}", "⋅": "{\\cdot}", "−": "-", "–": "-", "∞": "\\infty", "°": "^{\\circ}",
   "⇒": "\\Rightarrow", "∑": "\\sum", "∫": "\\int", "≠": "\\ne", "÷": "\\div", "∴": "\\therefore", "′": "'", "%": "\\%",
   "{": "\\{", "}": "\\}", "&": "\\&", "#": "\\#", "_": "\\_", "~": "\\sim", "∼": "\\sim", "√": "\\surd", "∆": "\\Delta",
   "Δ": "\\Delta", "ℏ": "\\hbar", "∘": "\\circ", "⊗": "\\otimes", "⊙": "\\odot", "↑": "\\uparrow", "↓": "\\downarrow",
@@ -37,6 +38,16 @@ const SIZED = ["\\big", "\\Big", "\\bigg", "\\Bigg"];  // TeX's fixed bracket si
 const SIZE_SWITCHES: readonly [string, number][] = [["\\large", 1.2], ["\\Large", 1.44], ["\\LARGE", 1.728], ["\\huge", 2.074], ["\\Huge", 2.488]];
 export const QUAD = 1.0;            // em: a gap wider than this between two items is a quad
 export const SPACE = 0.22;          // em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
+export const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-extra"];   // a decimal point in these faces is
+                                    // MathType's (Word's) operator dot, spaced either side (style.json's cdot): Symbol's ⋅
+                                    // 0.1 em, Cambria Math's · 0.22 em; a text face's point ("·", ".") has no space, its
+                                    // own advance (the three Physics courses' 3,000 points)
+// a text face's point is the character whose advance (em) its printed step to the digit after it (else its own
+// advance) is nearest (docs/data_format.md, a formula's `tex`): a full stop the digits' face's (Trebuchet 2010's, or Times New
+// Roman's in a formula of serif digits), with U+FE00 Times New Roman's among house digits (MathType's point in its text
+// style: the 2022-2026 schemes), with U+FE01 Trebuchet MS's (Word's); a middle dot the digits' face's (Times New
+// Roman's 0.333), with U+FE00 on its face's full stop's advance (as the text's "·︀": the old papers' raised stop)
+export const STOP = { house: 0.302, serif: 0.25, ms: 0.367 }, MIDDLE_DOT = { house: 0.367, serif: 0.333 };
 export const TIGHT = 0.08;          // em: a dash closer than this to both neighbours joins them ("s–t"): no binary spacing
 export const FULL_LABEL = 0.8;      // of its arrow's size: a label printed this big is set at the formula's size
 const SIGNS = "+−-±∓×÷";            // operators MathJax takes for a sign, spacing nothing, when they open a formula (a
@@ -120,6 +131,7 @@ class Printer {
   readonly expect: Expect[] = [];
   readonly size: number;
   baseline = 0;
+  serif = false;                    // its digits in a serif face (settings.ts' digitsFace)
   constructor(ctx: PrintCtx) { this.size = ctx.size; }
 
   private add(c: string, place: string, g: MG, y: boolean, share: boolean): void {
@@ -154,7 +166,18 @@ class Printer {
     if (asciiAlpha(c)) return c;
     if (c.codePointAt(0)! >= 0x1D400 && c.codePointAt(0)! <= 0x1D7FF) return c.normalize("NFKC");
     if (greek(c)) return italic(g) || c !== c.toLowerCase() ? c : `\\mathrm{${c}}`;
+    if (c === ".") return c + this.variant(g);
     return SYMBOL_TEX[c] ?? c;
+  }
+
+  /** a point's variation selector (STOP, MIDDLE_DOT): the one whose advance its printed step to the digit after it
+   *  (else its advance) is nearest, none where that is its face's own */
+  variant(g: MG, next?: Item | null): string {
+    const step = next && !isCon(next) && isDigit(next.c) && next.box[0] > g.box[0] ? next.box[0] - g.box[0] : g.a1 - g.a0;
+    const w = step / g.size, face = this.serif ? "serif" : "house";
+    const ways: [string, number][] = g.c === "." ? [["", STOP[face]], ["\uFE00", STOP.serif], ["\uFE01", STOP.ms]]
+      : [["", MIDDLE_DOT[face]], ["\uFE00", STOP[face]]];
+    return ways.reduce((a, b) => (Math.abs(b[1] - w) < Math.abs(a[1] - w) ? b : a))[0];
   }
 
   /** a row as a line (tex.py's _emit): spaces from the gaps, upright letters as words, scripts after and before their
@@ -215,10 +238,15 @@ class Printer {
           const own = runPre; runPre = "";
           out.push((own ? preWrap(own, `\\mathrm{${b.c}}`) : `\\mathrm{${b.c}}`) + post);
         } else { run.push(b.c); if (post) flush(post); }
-      } else if ("·∙⋅".includes(b.c) && !pre && !post) {   // a product's dot, spaced as MathType spaces it; a decimal point
-        const next = atoms[n + 1]?.base;                   // between digits
-        const decimal = tight(n, b.size) || (prevC !== null && isDigit(prevC) && !!next && !isCon(next) && isDigit(next.c));
-        flush(); out.push(decimal ? "{\\cdot}" : "\\cdot");
+      } else if ("·∙⋅".includes(b.c) && !pre && !post) {   // a dot by the face that prints it: MathType's Symbol ⋅ its
+        const next = atoms[n + 1]?.base;                   // operator dot, \cdot; Word's maths dot "·" (each spaced as
+        const between = prevC !== null && isDigit(prevC) && !!next && !isCon(next) && isDigit(next.c);   //  printed, style
+        const point = tight(n, b.size) || (between && !OPERATOR_DOTS.includes(b.family));            //  cdot); a text
+        const symbol = b.family === "symbol" || b.family === "maths-extra";                          //  face's point "·"
+        flush(); out.push(point ? (symbol ? "{\\cdot}" : `{·${this.variant(b, next)}}`) : b.family === "word-maths" ? "·" : "\\cdot");   // (Symbol's
+                                                                                                    //  set tight: its glyph, unspaced)
+      } else if (b.c === "." && !pre && !post && !b.acc && b.cancel === undefined && !bold(b)) {
+        flush(); out.push("." + this.variant(b, atoms[n + 1]?.base));   // (a full stop: its variant by its step)
       } else if ("-–−".includes(b.c) && !pre && !post && tight(n, b.size)) {
         flush(); out.push(b.c !== "−" ? `\\text{${b.c}}` : "{-}");   // (a dash joining two names, no binary minus)
       } else { flush(); out.push((pre ? preWrap(pre, this.ch(b)) : this.ch(b)) + post); }
@@ -476,6 +504,7 @@ function longArrows(atoms: readonly Atom[]): Atom[] {
 export function print(tree: Row, baseline: number, ctx: PrintCtx): { tex: string; expect: Expect[] } {
   const p = new Printer(ctx);
   p.baseline = baseline;
+  p.serif = digitsFace(glyphsOf(tree)) === "serif";
   const tex = p.line(tree, "").trim();
   return { tex, expect: p.expect };
 }
