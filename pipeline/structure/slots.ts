@@ -144,6 +144,15 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
   }
   out.push(...labels(ctx, doc, spec.msPieces));
   if (spec.type === "mcq") return out;
-  for (const p of spec.msPieces) for (const m of schemeMarks(ix, p.regions.map((r) => ({ page: r.page, rect: [...r.rect] as [number, number, number, number] })))) out.push(markSlot(m, p.key));
+  const tops = new Set(spec.parts.filter((pt) => !pt.label.includes(".")).map((pt) => pt.label));
+  const restated = (m: MarkWord): string | null => {   // (a question's row restating its parts, each with its marks: old AH
+    const mid = (m.word.box[1] + m.word.box[3]) / 2;  //  Mathematics 2013's "(a) |z + i| = 1   2": the line's first word)
+    const first = ctx.ixPage(doc, m.page).words.filter((w) => w.text.trim() && Math.abs((w.box[1] + w.box[3]) / 2 - mid) < same && w.box[2] < m.word.box[0])
+      .sort((a, b) => a.box[0] - b.box[0]).find((w) => !NUM.test(w.text.trim()));   // (after the question's number, on its first row)
+    const label = first && /^\(?([a-z])\)$/.exec(first.text.trim())?.[1];
+    return label && tops.has(label) ? label : null;
+  };
+  for (const p of spec.msPieces) for (const m of schemeMarks(ix, p.regions.map((r) => ({ page: r.page, rect: [...r.rect] as [number, number, number, number] }))))
+    out.push(markSlot(m, (p.key === "q" || p.key === "stem") && spec.parts.length ? restated(m) ?? p.key : p.key));
   return out;
 }
