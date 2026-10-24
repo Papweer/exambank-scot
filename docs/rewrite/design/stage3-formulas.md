@@ -943,3 +943,8 @@ undone. A document's style measures its own formulas' ink gaps, which are its ed
 constant over the modern papers; the old schemes' authors' own, Word's 0.33-0.39 em), so it already holds its
 editor's spacing: the per-document values have that cause, not none.
 
+**8.23, matrix rows** (2026-10-24). MathType sets a matrix's rows 1.499 em apart (baseline to baseline, the median of
+AH Mathematics' 235 row steps, quartiles 1.467-1.524); MathJax's stand on struts 4 pt apart, 1.4 em. mjtune sets a
+centred matrix's `rowspacing` to `style.matrix_row` (0.5 em past the struts: 1.5). Flagged formulas: AH Mathematics
+1,331 → 1,324.
+

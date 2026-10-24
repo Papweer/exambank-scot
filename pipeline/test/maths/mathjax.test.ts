@@ -41,6 +41,13 @@ test("a function's name set by its ink (fn) both sides, after a script too; befo
   assert.ok(Math.abs(at("\\sin 3", "3", 0.2) - at("\\sin x", "𝑥", 0.2)) > 1e-3);      // (by the argument's bearing)
 });
 
+test("a matrix's rows matrix_row apart past their struts: 1.5 em baseline to baseline at MathType's 0.5", () => {
+  const ys = (st: typeof STYLE) => typeset("\\begin{pmatrix}2 & 0 \\\\ 1 & 3\\end{pmatrix}", {}, st).glyphs.filter((g) => g.place.startsWith("row")).map((g) => g.y);
+  const pitch = (st: typeof STYLE) => Math.max(...ys(st)) - Math.min(...ys(st));
+  assert.ok(Math.abs(pitch({ ...STYLE, matrix_row: 0.5 }) - 1.5) < 1e-6, `${pitch({ ...STYLE, matrix_row: 0.5 })}`);
+  assert.ok(Math.abs(pitch({ ...STYLE, matrix_row: 0.7 }) - 1.7) < 1e-6);
+});
+
 test("a letter's advance holds no italic correction; a subscript starts at its base's advance, a superscript after its italic correction", () => {
   const file = path.join(ROOT, "shared", "mathjax", "advances.json");
   const tuned = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {}, sub = tuned.sub ?? {}, sup = tuned.sup ?? {};

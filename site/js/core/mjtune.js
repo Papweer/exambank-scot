@@ -549,11 +549,12 @@ export function install(MathJax, glyphs, tuning = {}) {
       n.attributes.set("scriptsizemultiplier", level2);
       n.attributes.set("scriptminsize", "0em");
     });
-    if (style.matrix_gap) data.root.walkTree(n => {       // a matrix's columns as far apart as MathType sets them (style.matrix_gap,
-      if (!n.isKind("mtable")) return;                    //  em: TeX's 1; a pile of working, its columns aligned otherwise, as it is)
-      const align = String(n.attributes.get("columnalign") ?? "center").split(/\s+/);
-      if (!align.every(a => a === "center")) return;
+    if (style.matrix_gap) data.root.walkTree(n => {       // a matrix's columns and rows as far apart as MathType sets them
+      if (!n.isKind("mtable")) return;                    //  (style.matrix_gap, em: TeX's 1; style.matrix_row, em between its rows'
+      const align = String(n.attributes.get("columnalign") ?? "center").split(/\s+/);   //  struts: TeX's 4 pt; a pile of working,
+      if (!align.every(a => a === "center")) return;                                       //  its columns aligned otherwise, as it is)
       n.attributes.set("columnspacing", `${style.matrix_gap}em`);
+      if (style.matrix_row !== undefined) n.attributes.set("rowspacing", `${style.matrix_row}em`);
       if (n.attributes.get("data-latex") === "{array}")   // (an augmented matrix as near its brackets as any: TeX's array
         n.attributes.set("framespacing", "0em .125em");   //  pads its ends 0.5 em)
     });
