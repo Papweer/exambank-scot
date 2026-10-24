@@ -215,7 +215,15 @@ export function checkFrame(f: FrameInput): FrameReport {
         const k = 1 / f.scale, W = Math.max(1, Math.round(c.w * k)), H = Math.max(1, Math.round(c.h * k)), sm = sample(c, 0, 0, [1 / k, 0], [0, 1 / k], W, H);
         ink = { w: W, h: H, data: Uint8Array.from(sm.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: ink.base * k };
       }
-      const look = lookAt(f.formulaInk!(pf), ink, pf.size, S);
+      const vis0 = Math.max(0, -cy0), vis1 = Math.min(c.h, f.drawn.formulas!.h - cy0), kk = ink.h / Math.max(c.h, 1);
+      let printedInk = f.formulaInk!(pf);
+      if (vis0 > 0 || vis1 < c.h) {                   // (a formula reaching past the frame's capture, a tall fraction on its first
+        const top = vis0 * kk - ink.base, bottom = vis1 * kk - ink.base, pi = printedInk;   //  line: both sides compared where
+        const data = Uint8Array.from(pi.data);                                              //  the capture shows it)
+        for (let y = 0; y < pi.h; y++) if (y - pi.base < top || y - pi.base >= bottom) data.fill(0, y * pi.w, (y + 1) * pi.w);
+        printedInk = { ...pi, data };
+      }
+      const look = lookAt(printedInk, ink, pf.size, S);
       if (!look.ok) rep.formulas.bad.push({ id: o.id!, why: `formula drawn unlike its print: ${look.why}`, box: box2(b.slice(0, 4)) });
       if (Math.abs(f.scale - 1) <= 0.005) {            // (in place: where drawn in the frame, against where printed)
         const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), dy = base - at[1];

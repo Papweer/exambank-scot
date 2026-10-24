@@ -8,7 +8,8 @@
 //     formula a little differently everywhere; a glyph in the wrong place or size, missing or extra, leaves ink of one
 //     side the other cannot explain), judged: ink of one side the other cannot explain within FAR em, BLOB em² of it
 //     in one place, fails, as does CLOSE_BLOB em² of it unexplained even within the tight tolerance (a glyph its
-//     neighbours seem to explain from afar) and a formula drawn SIZE times taller or shorter than printed
+//     neighbours seem to explain from afar) and a formula drawn SIZE times taller or shorter than printed (by more
+//     than TOL_Y)
 // Ink is a bit per pixel (grey under INK), its baseline's row kept so both sides stand on one row.
 
 import * as mupdf from "mupdf";
@@ -272,7 +273,8 @@ export function lookAt(printed: Ink, drawn: Ink, size: number, scale = SCALE): L
     const big = side.filter(([a]) => a >= CLOSE_BLOB);
     if (big.length && !why.some((w) => w.startsWith(k ? "drawn" : "printed"))) why.push(`${k ? "drawn" : "printed"} apart: ${big.length} mark${big.length > 1 ? "s" : ""} (up to ${Math.max(...big.map(([a]) => a)).toFixed(3)} em²)`);
   });
-  if (!(1 / SIZE <= look.tall && look.tall <= SIZE)) why.push(`drawn ${look.tall.toFixed(2)} times as tall as printed`);
-  const tall = !(1 / SIZE <= look.tall && look.tall <= SIZE);
+  const tall = !(1 / SIZE <= look.tall && look.tall <= SIZE) && Math.abs(rowSpan(r, rows) - rowSpan(o, rows)) > ty;   // (within the
+  if (tall) why.push(`drawn ${look.tall.toFixed(2)} times as tall as printed`);                                       //  rows' own
+                                                      //  tolerance no size: a tiny label's 3 px printed and 4 drawn)
   return { ok: !why.length, why: why.join("; "), fine: !gross && !tall && why.length > 0, ...look };
 }

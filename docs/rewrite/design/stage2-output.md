@@ -416,7 +416,11 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
   a scheme's cell) is whited out, its box and half the pad round it but where this one's own box is, as the print
   is the formula's own glyphs alone (2026-10-25: a scheme's "uᵥ = 9·1 sin 24°" was "drawn 1.45 times as tall" with
   the top of the line under it; formula findings AH Mathematics 1,507 → 1,319, Higher Physics 294 → 234, AH Physics
-  536 → 482, N5 Physics 88 → 77).
+  536 → 482, N5 Physics 88 → 77). A formula reaching past the frame's capture (a tall fraction on its first line,
+  rising above the frame) is judged where the capture shows it: its printed ink cut to the same rows about its
+  baseline (AH Mathematics 1,319 → 1,228: 2017 Q3's "f(x) = e^{x²−1}/(x²−1)" was "drawn 0.74 times as tall"). The
+  look's height test needs the two heights apart by more than its rows' tolerance (`TOL_Y`) too: a label 3 px
+  printed and 4 drawn is no size.
   A formula's own glyphs and drawings are in neither printed plane (they had been the lines plane's "a line printed
   here is not drawn", 3,767 in Higher Physics); on a re-set frame a table or shape the export placed `MOVED` (1 pt)
   or more from its print, moved with the text re-set above it, has its printed lines compared where it stands: moved
