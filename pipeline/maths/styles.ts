@@ -131,7 +131,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   const word = kept("·"), point = inkSet ? null : kept("point"), [b0, a0] = style.cdot?.["·"] ?? [0, 0];
   style = { ...style, ...(word ? { cdot: { ...style.cdot, "·": [round3(b0 + word[0]), round3(a0 + word[1])] } } : {}), ...(point ? { point } : {}) };
   // its stretched brackets' spaces: each side's printed step against the drawn, beside what no fit moves
-  const sides = new Map<string, number[]>(), grows: number[] = [], inks = new Map<string, number[]>();
+  const sides = new Map<string, number[]>(), grows: number[] = [], inks = new Map<string, number[]>(), steps: number[] = [];
   for (const { f } of found) bracketInk(f.glyphs, print(f.tree, f.baseline, { size: f.size }).expect, f.size, inks);
   if (style.bracket) {                                // (its brackets' ink gaps: each side's, by its neighbour)
     const b = JSON.parse(JSON.stringify(style.bracket)) as NonNullable<Style["bracket"]>;
@@ -166,7 +166,10 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     const pl = places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12);
     fenceGaps(f.tree, pr.expect, pl, f.size, grows, style.close_grow?.from ?? 1.2);
     opSides(pl, f.size, sides);
+    matrixSteps(pl, f.size, steps);
   }
+  if (style.matrix_gap !== undefined && steps.length >= MIN_PLACES && Math.abs(median(steps)) >= KEEP)   // (its matrices' columns:
+    style = { ...style, matrix_gap: round3(style.matrix_gap + median(steps)) };                          //  its own spacing)
   if (style.close_grow && grows.length >= MIN_PLACES && Math.abs(median(grows)) >= GROW_KEEP)   // (what a tall closing bracket holds:
     style = { ...style, close_grow: { ...style.close_grow, per: round3(Math.max(0, style.close_grow.per + median(grows))) } };   //  its document's rate)
   const shift: Record<string, number> = { ...(style.op_shift ?? {}) };
@@ -192,6 +195,19 @@ function bracketInk(glyphs: readonly MG[], expect: readonly Expect[], size: numb
   }
 }
 const OPENS = "([", CLOSES = ")]";
+
+/** each step in a matrix from a row's column to the next (its last glyph to the next's first): printed less drawn, em */
+function matrixSteps(pl: ReturnType<typeof places>, size: number, out: number[]): void {
+  if (!pl.same) return;
+  const cells = new Map<string, typeof pl.pairs>();
+  for (const p of pl.pairs) if (/row\d+\/col\d+$/.test(p.place)) (cells.get(p.place) ?? cells.set(p.place, []).get(p.place)!).push(p);
+  for (const [place, ps] of cells) {
+    const m = /^(.*)\/col(\d+)$/.exec(place)!, next = cells.get(`${m[1]}/col${Number(m[2]) + 1}`);
+    if (!next) continue;
+    const a = ps.reduce((x, y) => (y.px > x.px ? y : x)), b = next.reduce((x, y) => (y.px < x.px ? y : x));
+    out.push((b.dx - a.dx) / size);
+  }
+}
 
 /** how far from where printed the drawing sets each glyph from the one before it (em, summed over the document; its
  *  drift from the formula's first instead leaves AH Mathematics 34 formulas worse off) */
@@ -305,10 +321,11 @@ function printedGaps(glyphs: readonly MG[], size: number, out: Record<"⋅" | "p
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number]; stretch_pad?: Style["stretch_pad"];
-  op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; close_grow?: Style["close_grow"] } {
+  op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; close_grow?: Style["close_grow"]; matrix_gap?: number } {
   return { params: st.params ?? {}, ...(st.ink !== STYLE.ink ? { ink: st.ink } : {}), ...(st.cdot !== STYLE.cdot ? { cdot: st.cdot } : {}),
     ...(st.point ? { point: st.point } : {}), ...(st.stretch_pad !== STYLE.stretch_pad ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}),
-    ...(st.bracket !== STYLE.bracket ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}), ...(st.close_grow !== STYLE.close_grow ? { close_grow: st.close_grow } : {}) };
+    ...(st.bracket !== STYLE.bracket ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}), ...(st.close_grow !== STYLE.close_grow ? { close_grow: st.close_grow } : {}),
+    ...(st.matrix_gap !== STYLE.matrix_gap ? { matrix_gap: st.matrix_gap } : {}) };
 }
 const POINTS = "·.";
 

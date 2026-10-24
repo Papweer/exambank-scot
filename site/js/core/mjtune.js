@@ -488,6 +488,11 @@ export function install(MathJax, glyphs, tuning = {}) {
       n.attributes.set("scriptsizemultiplier", level2);
       n.attributes.set("scriptminsize", "0em");
     });
+    if (style.matrix_gap) data.root.walkTree(n => {       // a matrix's columns as far apart as MathType sets them (style.matrix_gap,
+      if (!n.isKind("mtable")) return;                    //  em: TeX's 1; a pile of working, its columns aligned otherwise, as it is)
+      const align = String(n.attributes.get("columnalign") ?? "center").split(/\s+/);
+      if (align.every(a => a === "center")) n.attributes.set("columnspacing", `${style.matrix_gap}em`);
+    });
     if (style.close_sup) data.root.walkTree(n => {        // a power on a closing bracket raised as MathType raises
       const b = (n.isKind("msup") || n.isKind("msubsup")) && n.childNodes[0];   // it (style.close_sup, em: TeX's
       if (b && b.isKind("mo") && ")]}".includes(b.getText()))                   //  sits as on a letter)

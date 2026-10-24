@@ -342,7 +342,8 @@ class Printer {
         this.delimExpect(n.close, at);
         const ch = n.open?.char ?? "(";
         if (n.seps.length) {
-          const cols = n.cells[0]!.map((_, k) => "c" + (n.seps.includes(k + 1) ? "|" : "")).join("");
+          const cols = "@{}" + n.cells[0]!.map((_, k) => "c" + (n.seps.includes(k + 1) ? "|" : "")).join("") + "@{}";   // (no padding at
+                                    // its ends: MathType's augmented matrix as close to its brackets as a matrix)
           return `\\left${ch}\\begin{array}{${cols}}${body}\\end{array}\\right${n.close?.char ?? ")"}`;
         }
         const env = ch === "[" ? "bmatrix" : "pmatrix";
