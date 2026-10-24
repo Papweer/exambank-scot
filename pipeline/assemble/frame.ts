@@ -10,7 +10,7 @@
 // blank under a working note (answerSpaces); a run no space takes, something printed beside it, is drawn as its rules.
 
 import { r2, type Box } from "../core/geom.ts";
-import { layout, metrics } from "../core/site.ts";
+import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import { readIndex } from "../index/write.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
@@ -39,10 +39,10 @@ type SlotAt = Omit<SlotObj, "kind"> & { kind: "slot"; slot: SlotObj["kind"] };  
 type Placeable = Obj | SlotAt;
 interface Placed { o: Placeable; x: number; y: number; w: number; h: number; ir: ObjIR }
 
-/** a text's height as the layout sets it: its last line's baseline and the face's descent at its size */
+/** a text's height as the layout sets it: its last line's baseline and the deepest it draws below it (the face's
+ *  descent, a subscript's, a formula's depth: a frame ending on one holds all of it, the original's crop with it) */
 export function textHeight(t: Pick<TextIR, "paras" | "w" | "size" | "lf" | "ps">, style: Style): number {
-  const places = layout.place(t as never, style as never), m = metrics("Regular");
-  return (places.length ? places[places.length - 1]!.baseline : 0) + (-m.descent / m.upem) * (t.size ?? style.size);
+  return layout.textBox(t as never, style as never);
 }
 
 /** a section's printed lines, as the IR keeps them */

@@ -19,7 +19,7 @@
 //   wordsOf(section, style, measure?)  each line's words: [{text, x0, x1, baseline, size, chars: [{c, x0, x1, f, size, baseline, sx, sy}]}]
 //                               (size: its largest letter's; a letter's face, size, baseline and scales), a word a run's
 //                               characters between spaces (overlaps and the comparison pair them with printed words)
-//   textBox(section, style)     the section's height, from its top to its last line's text or formula depth
+//   textBox(section, style)     the section's height, from its top to its last line's text, subscript or formula depth
 import { getMetrics, faceTables, face, isSelector } from "./fontmetrics.js";
 import { mathsBox } from "./maths.js";
 
@@ -190,15 +190,16 @@ export function wordsOf(section, style, measure = runWidth) {
   });
 }
 
-/** the section's height: its last line's baseline and the deepest descent on it, a formula's included */
+/** the section's height: its last line's baseline and the deepest descent on it, a formula's and a subscript's included */
 export function textBox(section, style) {
   const st = sectionStyle(section, style);
-  const lines = place(section, style), m = getMetrics().Regular;
+  const lines = place(section, style), m = getMetrics().Regular, d = -m.descent / m.upem;
   if (!lines.length) return 0;
   const last = lines[lines.length - 1];
-  let depth = -m.descent / m.upem * lineSize(last.runs.map((r) => r.run), st);
+  let depth = d * lineSize(last.runs.map((r) => r.run), st);
   for (const { run } of last.runs) {
     if ("tex" in run) { const b = mathsBox(run, size(run, st)); if (b) depth = Math.max(depth, b.d ?? b.depth ?? 0); }
+    else if (run.sub && run.s) depth = Math.max(depth, scriptShift(run, st) + d * size(run, st));
   }
   return last.baseline + depth;
 }
