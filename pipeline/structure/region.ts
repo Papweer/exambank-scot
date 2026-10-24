@@ -12,6 +12,7 @@
 // border of two rows is both rows'.
 // Object ids are dense per question, the export's o<k>: the paper side's from 1, the scheme's after them.
 
+import { isSpace } from "../core/chars.ts";
 import type { SourceName } from "../core/course.ts";
 import { boxOf, r2, union, type Box } from "../core/geom.ts";
 import { hasChar, metrics } from "../core/site.ts";
@@ -136,6 +137,12 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
       s.formulas.push({ ...f, id, piece, region: rno, page: r.page, tex, expect, run });
       c.claimAll(ItemKind.GLYPH, r.page, f.glyphs.filter((h) => h.k >= 0).map((h) => h.k), PENDING, Why.FORMULA);
       c.claimAll(ItemKind.DRAWING, r.page, f.drawings, PENDING, Why.FORMULA);
+      const inner: number[] = [];                     // (the spaces inside it are its own, its typed spaces: no text's
+      for (const k of regionGlyphs) {                 //  besides: Higher Physics 2016 Q12's "× 10⁻¹⁹ J")
+        const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2;
+        if (isSpace(g.c[k]!) && f.a0 < cx && cx < f.a1 && f.box[1] <= cy && cy <= f.box[3] && c.owner(ItemKind.GLYPH, r.page, k) === NOBODY) inner.push(k);
+      }
+      c.claimAll(ItemKind.GLYPH, r.page, inner, PENDING, Why.FORMULA);
     }
   }
   // 6. decorations: underlines among the rules nobody has (rings went with their glyphs)

@@ -68,3 +68,12 @@ test("sections: a Word scheme's paragraphs are all kern 0, decided once for its 
   assert.ok(paper.length && paper.every((o) => o.section.paras.every((p) => p.kern === undefined)));
 });
 
+
+test("sections: the spaces inside a formula are its own, no text's after it (Higher Physics 2016 Q12's \"× 10⁻¹⁹ J\")", () => {
+  const os = claimSide(new QuestionContext(loadCourse("higher-physics"), "modern_2016_p1_q12", env), "paper").objects
+    .filter((x): x is TextObj => x.kind === "text" && x.page === 7);
+  const o = os.find((x) => plain(x).startsWith("2·67"));
+  assert.ok(o, os.map(plain).join(" | "));
+  const runs = o!.section.paras[0]!.runs;
+  assert.deepEqual(runs.map((r) => r.s ?? "{}"), ["2·67 ", "{}", "\u2006J"]);   // ("J" 0.17 em after it: a sixth space, not two spaces)
+});
