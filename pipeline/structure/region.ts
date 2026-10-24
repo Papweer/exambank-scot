@@ -206,9 +206,10 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
     const half = ds.stroke[d]! >= 0 ? Math.max(0, ds.width[d]! / 2 - PAD) : 0, b = drawn(d);
     items.push({ kind: "drawing", id: d, box: half ? [b[0] - half, b[1] - half, b[2] + half, b[3] + half] : b });
   }
+  const read = new Set(g.pics?.values() ?? []);      // (pictures characters were read from: a formula printed as a bitmap)
   for (let i = 0; i < pics.n; i++) {                 // (a scheme's picture printed across two rows: each row's part of it)
     const b: Box = [pics.box[4 * i]!, pics.box[4 * i + 1]!, pics.box[4 * i + 2]!, pics.box[4 * i + 3]!];
-    if (c.why(ItemKind.PICTURE, r.page, i) === Why.FURNITURE) continue;
+    if (c.why(ItemKind.PICTURE, r.page, i) === Why.FURNITURE || read.has(i)) continue;
     if (s.side === "ms" && b[2] > r.rect[0] && b[0] < r.rect[2] && (b[1] < r.rect[1] || b[3] > r.rect[3])) {
       const top = Math.max(b[1], r.rect[1]), foot = Math.min(b[3], r.rect[3]);
       if (foot - top > ROW_PICTURE) items.push({ kind: "picture", id: i, box: [b[0], top, b[2], foot] });

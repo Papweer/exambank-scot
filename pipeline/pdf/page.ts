@@ -14,7 +14,7 @@ import { rawDoc } from "./raw.ts";
 import { buildRules, type RuleLines } from "../structure/rulelines.ts";
 import { buildLines, buildRows, type Lines, type Rows } from "../text/rows.ts";
 import { readGlyphs } from "./read.ts";
-import { OUTLINE_FONTS, withOutlines } from "./outlinereads.ts";
+import { OUTLINE_FONTS, rulesRead, withOutlines, type RuleRead } from "./outlinereads.ts";
 import type { Encoding } from "./symbols.ts";
 import { FontFlag, type RawDoc } from "./trace.ts";
 
@@ -45,6 +45,7 @@ export interface Glyphs {           // one row per glyph as read (after the read
   ring: Int32Array;                 // a circled number's ring drawing, −1
   outline: Int32Array;              // the drawing an outline character was read from, −1
   parts?: Map<number, readonly number[]>;   // an outline character's drawings, where it was read from more than one
+  pics?: Map<number, number>;       // a character read from a picture (a formula printed as a bitmap): the picture
   px: Float64Array; py: Float64Array;          // where it printed when it is read elsewhere (NaN otherwise)
   cls: Uint32Array;                 // character-class bits (core/chars.ts) of its first character
 }
@@ -52,6 +53,7 @@ export interface Glyphs {           // one row per glyph as read (after the read
 export interface PageModel {
   doc: SourceName; index: number; w: number; h: number;
   glyphs: Glyphs; drawings: Drawings; pictures: Pictures; paintOuts: PaintOuts;
+  rulesRead: readonly RuleRead[];   // bars read from its pictures (outlinereads.ts: a formula printed as a bitmap's)
   rows(): Rows;                     // text/rows.ts, built once, on first use
   lines(): Lines;                   // text/rows.ts: segments with scripts attached, once, on first use
   rules(): RuleLines;               // structure/rulelines.ts: pieces, chains and levels of its rules, once, on first use
@@ -95,10 +97,11 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
       let pg = pages.get(i);
       if (!pg) {
         const box = raw.pages[i]!.box;
-        const { drawings, paintOuts } = pageDrawings(raw, i);
+        const { drawings, paintOuts } = pageDrawings(raw, i), pictures = pagePictures(raw, i), here = outlines.filter(([key]) => key.startsWith(`${i}:`));
         let rows: Rows | undefined, lines: Lines | undefined, rules: RuleLines | undefined;
         const made: PageModel = { doc: source, index: i, w: pyR2(box[2]! - box[0]!), h: pyR2(box[3]! - box[1]!), drawings, paintOuts,
-          pictures: pagePictures(raw, i), glyphs: outlines.filter(([key]) => key.startsWith(`${i}:`)).reduce((g, [, cl]) => withOutlines(g, drawings, cl, fontOf), readGlyphs(doc, i, names, drawings)),
+          pictures, glyphs: here.reduce((g, [, cl]) => withOutlines(g, drawings, pictures, cl, fontOf), readGlyphs(doc, i, names, drawings)),
+          rulesRead: here.flatMap(([, cl]) => rulesRead(cl, pictures)),
           rows: () => (rows ??= buildRows(made)),
           lines: () => (lines ??= buildLines(made)), rules: () => (rules ??= buildRules(made)) };
         pg = made;

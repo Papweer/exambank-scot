@@ -1,9 +1,10 @@
 // A region's horizontal rules as the formula reader takes them (stage3-formulas 5.2, maths.py's _bars): each candidate
 // bar once, with what the decision list reads of it. constructs.ts decides what each is (a fraction's bar, a
 // vinculum, an overline, an underline or a figure's line).
-//   bars(pg, drawings, sh) -> Bar[]: the region's solid level rules no thicker than BAR_MAX, a rule drawn in steps one
-//   bar (rule lines' stepped), BAR_LENGTH long; the vinculum of each root drawn with its sign; the level lines a root
-//   sign's strokes hold besides (one path holds the tick and the fraction bar under the vinculum)
+//   bars(pg, drawings, sh, pics) -> Bar[]: the region's solid level rules no thicker than BAR_MAX, a rule drawn in steps
+//   one bar (rule lines' stepped), BAR_LENGTH long; the vinculum of each root drawn with its sign; the level lines a root
+//   sign's strokes hold besides (one path holds the tick and the fraction bar under the vinculum); the bars read from
+//   the pictures its glyphs were read from (a formula printed as a bitmap: pg.rulesRead)
 //   runsOn(bar, sh): another rule at its height runs on from an end (graph paper drawn a square at a time)
 //   headed(bar, sh): an arrowhead at an end (a reaction's arrow drawn as a rule and a head: AH Chemistry 2016 Q8)
 //   pieced(bar, ...): a piece of an underline broken at its spaces
@@ -24,7 +25,7 @@ export interface Bar {
   sign?: Radical;                   // the root sign drawn with it
 }
 
-export function bars(pg: PageModel, drawings: readonly number[], sh: Shapes): Bar[] {
+export function bars(pg: PageModel, drawings: readonly number[], sh: Shapes, pics: ReadonlySet<number> = new Set()): Bar[] {
   const ds = pg.drawings, rl = pg.rules(), p = rl.pieces, out: Bar[] = [];
   const ids: number[] = [], roots = radicals(sh), signs = new Set(roots.flatMap((r) => r.drawings));   // (a root's vinculum drawn
   for (const d of drawings) {                                                                         //  again as a rule is its)
@@ -46,6 +47,7 @@ export function bars(pg: PageModel, drawings: readonly number[], sh: Shapes): Ba
       if (b[2] - b[0] >= BAR_LENGTH[0]) out.push({ n: out.length, drawings: [], x0: b[0], x1: b[2], y: yb, top: b[1], bottom: b[3], steps: 1 });
     }
   }
+  for (const r of pg.rulesRead) if (pics.has(r.pic)) out.push({ n: out.length, drawings: [], x0: r.box[0], x1: r.box[2], y: (r.box[1] + r.box[3]) / 2, top: r.box[1], bottom: r.box[3], steps: 1 });
   return out;
 }
 

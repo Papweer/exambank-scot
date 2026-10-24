@@ -19,8 +19,9 @@
 //   POST /api/review/<course>           a verdict, JSON {key: "<id>:<paper|ms|labels>", status: ok | wrong | "", note}:
 //                                       recorded in courses/<course>/review.json under "question" with the side's
 //                                       current digest, the file written whole (the server its only writer)
-//   GET /api/outlines/<course>          the characters drawn as outlines, read (pdf/outlinereads.ts): per source with any,
-//                                       each cluster's place, em and characters (reading, rival, score, box) and what
+//   GET /api/outlines/<course>          the characters drawn as outlines or printed as pictures, read (pdf/outlinereads.ts):
+//                                       per source with any, each cluster's place, em, picture (where one) and characters
+//                                       (reading, rival, score, box) and what
 //                                       the user accepted of it ({chars} or null); read the first time, then cached
 //   GET /api/outline-image/<course>/<source>/<page>?box=x0,y0,x1,y1   that part of the page as PNG, OUTLINE_SCALE px a pt
 //   POST /api/outlines/<course>         JSON {source, key, chars: [one per shape, "" for none] | null, reject?: reason}:
@@ -209,7 +210,7 @@ export function outlineList(c: string, file = path.join(courseDir(c), "review.js
   const rejected = ((readJson(file) as { outlines?: Record<string, Verdict> } | null)?.outlines) ?? {};
   return [...reads].map(([source, cls]) => ({ source, clusters: cls.map((cl) => {
     const key = outlineKey(cl.page, cl.box);
-    return { key, page: cl.page, box: cl.box, em: cl.em, chars: cl.chars.map((r) => ({ c: r.c, rival: r.rival, score: r.score, box: r.box })),
+    return { key, page: cl.page, box: cl.box, em: cl.em, ...(cl.picture !== undefined ? { picture: cl.picture } : {}), chars: cl.chars.map((r) => ({ c: r.c, rival: r.rival, score: r.score, box: r.box })),
       accepted: accepted[source]?.[key] ?? null, rejected: rejected[`${source}:${key}`] ?? null };
   }) }));
 }

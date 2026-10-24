@@ -40,7 +40,7 @@ export function page(specs: Spec[]): PageModel {
   });
   const empty = { n: 0 } as never;
   let rows: ReturnType<typeof buildRows> | undefined, lines: ReturnType<typeof buildLines> | undefined;
-  const pg = { doc: "test", index: 0, w: 600, h: 800, glyphs: g, drawings: empty, pictures: empty, paintOuts: empty,
+  const pg = { doc: "test", index: 0, w: 600, h: 800, glyphs: g, drawings: empty, pictures: empty, paintOuts: empty, rulesRead: [],
     rows: () => (rows ??= buildRows(pg)), lines: () => (lines ??= buildLines(pg)) } as unknown as PageModel;
   return pg;
 }

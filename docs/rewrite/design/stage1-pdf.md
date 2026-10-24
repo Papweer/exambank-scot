@@ -862,6 +862,40 @@ formulas whose characters all match. The trial is kept if it reads them without 
 otherwise it is dropped and the 34 stay as they are, reported. Only the characters found are stored, with the keys
 that find them again.
 
+### 5.12 Characters printed as bitmaps (`outlines.ts` `readPicture`)
+
+AH Mathematics' schemes print many formulas as pictures: Word kept MathType's preview bitmap instead of the equation
+(207 small pictures in 66 questions; 2023's schemes most, 97, down to whole answers such as "y = 2e⁵ˣ − 3e²ˣ" and the
+mark bullets "●²"; 2019's "…", ℕ and ℤ). Kept as pictures they never flow with the re-set text around them: most of the
+course's formula–figure overlaps after re-setting were these. They are read as the outline characters are, and go
+through the same review (the Outlines tab), each picture a cluster of its own.
+
+1. **Candidates.** Pictures no taller than 3 em and no wider than 16 em of the page's text size (`smallPictures`).
+2. **Ink.** The picture's op replayed alone (its clips and masks with it: the 2023 bitmaps are a 2 × 2 colour image
+   through a soft mask) at 128 px an em, darker than mid grey; its 8-connected blobs, specks of under 6 px left out. A
+   blob taller than 1.5 em, or wider than that and no bar, makes it no characters.
+3. **Characters.** Blobs one over another joined as readCluster joins contours (an i's dot, a colon, "="'s two bars);
+   three round solid dots in a row, alike and evenly apart, one character, "…" (judged by their own size: a picture of
+   the three alone says no em). A thin bar longer than a minus (0.65 em), or with ink over and under it, is a rule
+   (`RULE` "─"): no character but its formula's fraction bar (step 6).
+4. **Size and baseline.** A bitmap is often scaled past the text beside it (2023's by 1.2–1.5), so the line's em and
+   baseline are only the first guess: each shape that matches a reference at 0.9 or better, the reference 0.3 em tall or
+   more, proposes the em and baseline that would place it; the proposal under which the shapes' placed matches sum
+   highest wins, if it beats the line's by 0.2 a shape (`fitScale`; within 0.6–2.5 times the page's text size).
+5. **Match** as 5.11, with one addition for both: shapes alike within a cell (8 and B, × and x at 24 px) are told
+   apart by their cell-for-cell overlap when one leads by 0.05. An unread shape's hint is now its nearest character
+   (it was the runner-up). Sizes: a shape within a quarter of the cluster's em is at it (and on its baseline within
+   0.15 em); a sign or a stop takes the size and baseline of the nearest letter or digit at its height.
+6. **Output.** Accepted, the characters are glyphs on the picture (`Glyphs.pics`): a glyph's claim takes its picture,
+   the figures step leaves it, and the look check draws the picture cut to the formula's own glyphs and bars. Accepted
+   rules are the page's `rulesRead`, each a bar for the formula whose glyphs came from its picture (`maths/rules.ts`).
+
+**Measured** (AH Mathematics, 2026-10-24, a test copy of the accepted readings on the run machine with every picture
+read whole accepted as read): 207 of the 326 picture clusters read whole; in the 66 questions with pictures, the
+questions failing the re-set check went from 28 to 9 (its findings from 47 to 12) while the maths check's findings went
+from 170 to 193 with some 200 formulas more to check (left: ℕ, ℤ and "…" placed by Word apart from MathJax's
+spacing). Nothing changes until the user accepts a reading.
+
 ## 6. Interfaces
 
 - **Reads:**

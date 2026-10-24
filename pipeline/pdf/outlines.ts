@@ -1,7 +1,11 @@
 // Outline characters, the trial (stage1-pdf 5.11): formulas whose characters are drawn as filled paths, not text
-// (AH Mathematics 2018-2019's MathType set as outlines), read back as characters by their shapes.
+// (AH Mathematics 2018-2019's MathType set as outlines), or printed as bitmaps (its schemes' MathType saved as pictures,
+// 2016-2026), read back as characters by their shapes.
 //   outlineClusters(pg) -> the page's clusters of character-like shapes beside its text, each with its em and baseline
 //   readCluster(cluster, refs) -> each character found in it: the drawings it is, its box, the character matched or null
+//   smallPictures(pg) -> the pictures that may be characters, and the page's text size
+//   readPicture(pg, pic, bitmap, refs) -> a picture's ink as a cluster of its own and its characters (a bar RULE), null
+//     when its ink is no characters
 //   docReferences(doc) -> the document's own printed glyphs as reference shapes; fontReferences(file, family) -> a font's
 // Shapes are compared as 24 × 24 bitmaps of their ink (drawn at 64 px an em, cropped, reduced), as names.py did: the
 // best overlap (shared ink over all ink) at least SHAPE_MIN and SHAPE_LEAD ahead of the next character, aspect ratios
@@ -27,7 +31,8 @@ export const DETAIL = 10;                              // path items a shape, on
 type Contour = [number, number][];
 export interface Shape { bits: Uint8Array; aspect: number; bottom: number; height: number }   // bottom, height: em, from the baseline up
 export interface Reference { c: string; family: string; shape: Shape; d: string }   // d: its outline, em, y up
-export interface Cluster { page: number; drawings: number[]; box: Box; em: number; baseline: number }
+export interface Cluster { page: number; drawings: number[]; box: Box; em: number; baseline: number; picture?: number }   // (picture: the
+                                                        // one a bitmap's characters are read from; drawings then none)
 export interface Found { drawings: number[]; box: Box; c: string | null; score: number; rival: string | null; ref: Reference | null }
 
 // ── drawing a shape
@@ -119,40 +124,53 @@ export function raster(contours: Contour[], scale: number, yUp: boolean): { bits
       if (wind !== 0) for (let x = Math.max(0, Math.ceil(xs[i]![0] - 0.5)); x < Math.min(W, Math.ceil(xs[i + 1]![0] - 0.5)); x++) img[row * W + x] = 1;
     }
   }
-  const bits = new Uint8Array(SHAPE * SHAPE);         // (each cell inked where half its area or more is: a pixel's
-  for (let r = 0; r < SHAPE; r++) for (let c = 0; c < SHAPE; c++) {   //  sample shifted a row or column at 24 px)
+  return { bits: reduce(img, W, H), aspect: (x1 - x0) / (y1 - y0) };
+}
+
+/** an image of ink (W × H, 1 inked) reduced to SHAPE × SHAPE: each cell inked where half its area or more is (a pixel's
+ *  sample shifted a row or column at 24 px) */
+function reduce(img: Uint8Array, W: number, H: number): Uint8Array {
+  const bits = new Uint8Array(SHAPE * SHAPE);
+  for (let r = 0; r < SHAPE; r++) for (let c = 0; c < SHAPE; c++) {
     const ya = Math.floor((r * H) / SHAPE), yb = Math.max(ya + 1, Math.floor(((r + 1) * H) / SHAPE));
     const xa = Math.floor((c * W) / SHAPE), xb = Math.max(xa + 1, Math.floor(((c + 1) * W) / SHAPE));
     let ink = 0;
     for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) ink += img[y * W + x]!;
     bits[r * SHAPE + c] = ink * 2 >= (yb - ya) * (xb - xa) ? 1 : 0;
   }
-  return { bits, aspect: (x1 - x0) / (y1 - y0) };
+  return bits;
 }
 
 /** the share of both shapes' ink the other explains within a cell (a pixel's offset or a heavier stroke is no
  *  difference; a missing or added stroke is) */
 export function overlap(a: Shape, b: Shape): number {
   if (Math.max(a.aspect, b.aspect) / Math.max(Math.min(a.aspect, b.aspect), 1e-6) > ASPECT) return 0;
-  const near = (m: Uint8Array, i: number) => {
-    const r = Math.floor(i / SHAPE), c = i % SHAPE;
-    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-      const rr = r + dr, cc = c + dc;
-      if (rr >= 0 && rr < SHAPE && cc >= 0 && cc < SHAPE && m[rr * SHAPE + cc]) return true;
-    }
-    return false;
-  };
+  const nearA = spread(a.bits), nearB = spread(b.bits);
   let inkA = 0, inkB = 0, okA = 0, okB = 0;
   for (let i = 0; i < a.bits.length; i++) {
-    if (a.bits[i]) { inkA++; if (near(b.bits, i)) okA++; }
-    if (b.bits[i]) { inkB++; if (near(a.bits, i)) okB++; }
+    if (a.bits[i]) { inkA++; okA += nearB[i]!; }
+    if (b.bits[i]) { inkB++; okB += nearA[i]!; }
   }
   return inkA + inkB ? (okA + okB) / (inkA + inkB) : 0;
 }
 
+const spreads = new WeakMap<Uint8Array, Uint8Array>();
+/** a shape's bits spread a cell every way (1 where it has ink within a cell), once a shape */
+function spread(m: Uint8Array): Uint8Array {
+  let out = spreads.get(m);
+  if (out) return out;
+  out = new Uint8Array(m.length);
+  for (let r = 0; r < SHAPE; r++) for (let c = 0; c < SHAPE; c++) {
+    if (!m[r * SHAPE + c]) continue;
+    for (let rr = Math.max(0, r - 1); rr <= Math.min(SHAPE - 1, r + 1); rr++) for (let cc = Math.max(0, c - 1); cc <= Math.min(SHAPE - 1, c + 1); cc++) out[rr * SHAPE + cc] = 1;
+  }
+  spreads.set(m, out);
+  return out;
+}
+
 // ── references
 
-const CANDIDATE = /^[A-Za-z0-9\u0391-\u03A9\u03B1-\u03C9ϕϑϵℕℤℚℝℂ+\-−×÷=<>()[\]{}|√∫∑∏±·.,:;'′″∞∂∇≤≥≠≈→←⇒∈∪∩°%/!]$/u;   // (the papers'
+const CANDIDATE = /^[A-Za-z0-9\u0391-\u03A9\u03B1-\u03C9ϕϑϵℕℤℚℝℂ+\-−×÷=<>()[\]{}|√∫∑∏±·.,:;'′″∞∂∇≤≥≠≈→←⇒∈∪∩°%/!…⋯•]$/u;   // (the papers'
                                                     // characters: Latin, Greek and maths signs, no letter they never print)
 
 /** a reference from an outline in em, y up: its ink's bottom and height in em */
@@ -228,17 +246,34 @@ const BAR = { h: 0.12, w: [0.2, 0.8] } as const;
 /** the page's clusters: three or more character shapes within half an em of one another, a word of text on their
  *  line within an em and a half, detailed (DETAIL items a shape on average) with a curve among them; a bar in or
  *  beside one (a minus) joins it */
-export function outlineClusters(pg: PageModel): Cluster[] {
-  const g = pg.glyphs, ds = pg.drawings, ls = pg.lines(), out: Cluster[] = [];
-  const words: { box: Box; size: number; base: number }[] = [];
+interface Word { box: Box; size: number; base: number }
+/** the page's printed characters, left to right, each its size and its line's baseline */
+function pageWords(pg: PageModel): Word[] {
+  const g = pg.glyphs, ls = pg.lines(), words: Word[] = [];
   for (let l = 0; l < ls.n; l++) {
     for (let i = ls.start[l]!; i < ls.start[l + 1]!; i++) {
       const k = ls.order[i]!;
-      if (!isSpace(g.c[k]!) && g.dir[k] === 0) words.push({ box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!], size: g.size[k]!, base: ls.y[k]! });
+      if (!isSpace(g.c[k]!) && g.dir[k] === 0 && g.raw[k]! >= 0) words.push({ box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!], size: g.size[k]!, base: ls.y[k]! });
     }
   }
+  const size = textSize(words);
+  return words.filter((w) => w.size >= TINY * size);   // (no glyph far smaller than the page's text: an invisible one)
+}
+const TINY = 0.4;
+const textSize = (words: readonly Word[]): number => words.map((w) => w.size).sort((a, b) => a - b)[words.length >> 1]!;
+
+/** the character of text on a cluster's line nearest it, within an em and a half either side or inside it: its em and
+ *  baseline are the cluster's */
+function lineWord(words: readonly Word[], [x0, y0, x1, y1]: Box): Word | null {
+  const mid = (y0 + y1) / 2, gap = (w: Word) => Math.min(Math.abs(w.box[2] - x0), Math.abs(w.box[0] - x1));
+  const near = words.filter((w) => w.box[1] < mid && mid < w.box[3] + 0.5 * w.size && (Math.abs(w.box[2] - x0) < 1.5 * w.size || Math.abs(w.box[0] - x1) < 1.5 * w.size || (w.box[0] > x0 && w.box[2] < x1)));
+  return near.length ? near.reduce((a, b) => (gap(b) < gap(a) ? b : a)) : null;
+}
+
+export function outlineClusters(pg: PageModel): Cluster[] {
+  const ds = pg.drawings, out: Cluster[] = [], words = pageWords(pg);
   if (!words.length) return out;
-  const em0 = words.map((w) => w.size).sort((a, b) => a - b)[words.length >> 1]!;
+  const em0 = textSize(words);
   const cand = Array.from({ length: ds.n }, (_, d) => d).filter((d) => glyphlike(pg, d, em0));
   const box = (d: number): Box => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
   const taken = new Set<number>();
@@ -268,11 +303,8 @@ export function outlineClusters(pg: PageModel): Cluster[] {
         taken.add(d); group.push(d); x0 = Math.min(x0, b[0]); x1 = Math.max(x1, b[2]);
       }
     }
-    const mid = (y0 + y1) / 2;
-    const near = words.filter((w) => w.box[1] < mid && mid < w.box[3] + 0.5 * w.size && (Math.abs(w.box[2] - x0) < 1.5 * w.size || Math.abs(w.box[0] - x1) < 1.5 * w.size || (w.box[0] > x0 && w.box[2] < x1)));
-    near.sort((a, b) => Math.min(Math.abs(a.box[2] - x0), Math.abs(a.box[0] - x1)) - Math.min(Math.abs(b.box[2] - x0), Math.abs(b.box[0] - x1)));
-    const em = near.length ? near[0]!.size : (y1 - y0) / 0.7;
-    out.push({ page: pg.index, drawings: group.sort((a, b) => ds.box[4 * a]! - ds.box[4 * b]!), box: [x0, y0, x1, y1], em, baseline: near.length ? near[0]!.base : NaN });
+    const near = lineWord(words, [x0, y0, x1, y1]);
+    out.push({ page: pg.index, drawings: group.sort((a, b) => ds.box[4 * a]! - ds.box[4 * b]!), box: [x0, y0, x1, y1], em: near?.size ?? (y1 - y0) / 0.7, baseline: near?.base ?? NaN });
   }
   return out;
 }
@@ -301,25 +333,208 @@ export function readCluster(pg: PageModel, cl: Cluster, refs: readonly Reference
   return groups.map(({ contours, ...grp }) => {
     const r = raster(contours, PX / cl.em, false);
     if (!r) return { ...grp, c: null, score: 0, rival: null, ref: null };
-    const shape: Shape = { ...r, bottom: (cl.baseline - grp.box[3]) / cl.em, height: (grp.box[3] - grp.box[1]) / cl.em };
-    const best = new Map<string, { score: number; ref: Reference }>();
-    for (const ref of refs) {
-      const placed = Number.isNaN(cl.baseline) || (Math.abs(ref.shape.bottom - shape.bottom) <= PLACE && Math.abs(ref.shape.height - shape.height) <= PLACE);
-      const script = !placed && shape.height >= SCRIPT[0] * ref.shape.height && shape.height <= SCRIPT[1] * ref.shape.height && /^[0-9a-z+\-−]$/.test(ref.c);
-      const apart = !placed && Math.abs(ref.shape.height - shape.height) <= PLACE && /^[\p{L}\p{N}]$/u.test(ref.c);
-      if (!placed && !script && !apart) continue;      // (a script: a digit, small letter or sign at a script's size, anywhere; a
-                                                       //  fraction's letter or digit, full size off the line)
-      const s = overlap(shape, ref.shape);
-      if (s > (best.get(ref.c)?.score ?? 0)) best.set(ref.c, { score: s, ref });
-    }
-    const ranked = [...best].sort((a, b) => b[1].score - a[1].score);
-    if (!ranked.length) return { ...grp, c: null, score: 0, rival: null, ref: null };
-    let [top, { score, ref }] = ranked[0]!;
-    const same = ranked.filter(([, v]) => score - v.score < SHAPE_LEAD && overlap(v.ref.shape, ref.shape) >= SAME_SHAPE).map(([c]) => c);
-    const rival = ranked.find(([c]) => !same.includes(c));
-    const latin = same.find((c) => /^[A-Za-z0-9]$/.test(c));   // (one shape, two characters: the Latin one, not its Greek twin)
-    if (latin && latin !== top) { top = latin; ref = best.get(latin)!.ref; }
-    const ok = score >= SHAPE_MIN && score - (rival?.[1].score ?? 0) >= SHAPE_LEAD;
-    return { ...grp, c: ok ? top : null, score, rival: rival?.[0] ?? null, ref: ok ? ref : null };
+    return { ...grp, ...matchShape({ ...r, bottom: (cl.baseline - grp.box[3]) / cl.em, height: (grp.box[3] - grp.box[1]) / cl.em }, Number.isNaN(cl.baseline), refs) };
   });
+}
+
+/** a shape's character: the reference it overlaps best, placed as it is on the line (anywhere where free: no line known),
+ *  at least SHAPE_MIN and SHAPE_LEAD ahead of the next character's */
+function matchShape(shape: Shape, free: boolean, refs: readonly Reference[]): Pick<Found, "c" | "score" | "rival" | "ref"> {
+  const best = new Map<string, { score: number; ref: Reference }>();
+  for (const ref of refs) {
+    const placed = free || (Math.abs(ref.shape.bottom - shape.bottom) <= PLACE && Math.abs(ref.shape.height - shape.height) <= PLACE);
+    const script = !placed && shape.height >= SCRIPT[0] * ref.shape.height && shape.height <= SCRIPT[1] * ref.shape.height && /^[0-9a-z+\-−]$/.test(ref.c);
+    const apart = !placed && Math.abs(ref.shape.height - shape.height) <= PLACE && /^[\p{L}\p{N}]$/u.test(ref.c);
+    if (!placed && !script && !apart) continue;        // (a script: a digit, small letter or sign at a script's size, anywhere; a
+                                                       //  fraction's letter or digit, full size off the line)
+    const s = overlap(shape, ref.shape);
+    if (s > (best.get(ref.c)?.score ?? 0)) best.set(ref.c, { score: s, ref });
+  }
+  const ranked = [...best].sort((a, b) => b[1].score - a[1].score);
+  if (!ranked.length) return { c: null, score: 0, rival: null, ref: null };
+  let [top, { score, ref }] = ranked[0]!;
+  const same = ranked.filter(([, v]) => score - v.score < SHAPE_LEAD && overlap(v.ref.shape, ref.shape) >= SAME_SHAPE).map(([c]) => c);
+  const rival = ranked.find(([c]) => !same.includes(c));
+  const latin = /^\p{Script=Greek}$/u.test(top) ? same.find((c) => /^[A-Za-z0-9]$/.test(c)) : undefined;   // (one shape, two characters:
+  if (latin) { top = latin; ref = best.get(latin)!.ref; }                                                         //  the Latin one, not its Greek twin)
+  let ok = score >= SHAPE_MIN && score - (rival?.[1].score ?? 0) >= SHAPE_LEAD;
+  if (!ok && score >= SHAPE_MIN) {                    // (characters alike within a cell, 8 and B: the one alike cell for cell, well ahead)
+    const close = ranked.filter(([c, v]) => score - v.score < SHAPE_LEAD && !(same.includes(c) && c !== top)).map(([c, v]) => [c, exact(shape, v.ref.shape), v.ref] as const).sort((a, b) => b[1] - a[1]);
+    if (close.length > 1 && close[0]![1] - close[1]![1] >= EXACT_LEAD) {
+      const [c, , r] = close[0]!;
+      return { c, score: best.get(c)!.score, rival: close[1]![0], ref: r };
+    }
+  }
+  return { c: ok ? top : null, score, rival: ok ? rival?.[0] ?? null : top, ref: ok ? ref : null };   // (unread: the nearest its hint)
+}
+
+export const EXACT_LEAD = 0.05;
+/** the share of both shapes' ink they share cell for cell (no allowance: what tells shapes alike within a cell apart) */
+function exact(a: Shape, b: Shape): number {
+  let both = 0, either = 0;
+  for (let i = 0; i < a.bits.length; i++) { both += a.bits[i]! & b.bits[i]!; either += a.bits[i]! | b.bits[i]!; }
+  return either ? both / either : 0;
+}
+
+// ── pictures: characters printed as a bitmap
+
+export const PICTURE = { h: 3, w: 16, blob: 1.5, bar: 0.15, long: 2.5, rule: 0.65 } as const;   // em: a picture this tall and wide
+                         // at most may be characters, none of its ink's blobs taller than blob (wider only as a bar, a rule
+                         // or an arrow); a bar no thicker than bar and long times its thickness; one longer than rule (a
+                         // minus is 0.56) a rule wherever it stands
+export const SPECK = 6;                                // px: a blob of fewer is no ink (an edge's antialiasing)
+export const RULE = "─";                               // a rule read from a picture (a fraction's bar): no character, a bar
+                                                       // for its formula (outlinereads.ts)
+export const ELLIPSIS = { alike: 0.3, apart: [0.5, 4], solid: 0.6 } as const;   // three round dots in a row, alike and on one
+                         // foot within alike of their size, apart by apart times it, evenly within alike, each solid (this
+                         // share of its box inked, an o a ring): one character, an ellipsis (MathType's …, on its own a
+                         // picture), by their own size (a picture of the three alone says no em)
+export interface Bitmap { ink: Uint8Array; w: number; h: number; x0: number; y0: number; scale: number }   // ink 1 a pixel
+                                                       // inked, w × h; its top left corner on the page (pt); px a pt
+
+/** the page's pictures no bigger than a few characters (PICTURE, by the page's text size), and that size */
+export function smallPictures(pg: PageModel): { pics: number[]; em: number } {
+  const words = pageWords(pg), pics = pg.pictures, out: number[] = [];
+  if (!words.length) return { pics: out, em: 0 };
+  const em = textSize(words);
+  for (let i = 0; i < pics.n; i++) {
+    const w = pics.box[4 * i + 2]! - pics.box[4 * i]!, h = pics.box[4 * i + 3]! - pics.box[4 * i + 1]!;
+    if (w > 0 && h > 0 && h <= PICTURE.h * em && w <= PICTURE.w * em) out.push(i);
+  }
+  return { pics: out, em };
+}
+
+/** a bitmap's blobs of ink (8-connected), each its pixels and box (px, end exclusive), specks left out */
+function inkBlobs(bm: Bitmap): { px: number[]; box: Box }[] {
+  const seen = new Uint8Array(bm.w * bm.h), out: { px: number[]; box: Box }[] = [], stack: number[] = [];
+  for (let start = 0; start < seen.length; start++) {
+    if (!bm.ink[start] || seen[start]) continue;
+    const px: number[] = [];
+    let x0 = bm.w, y0 = bm.h, x1 = 0, y1 = 0;
+    seen[start] = 1; stack.push(start);
+    while (stack.length) {
+      const i = stack.pop()!, x = i % bm.w, y = (i - x) / bm.w;
+      px.push(i); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy, j = ny * bm.w + nx;
+        if (nx >= 0 && nx < bm.w && ny >= 0 && ny < bm.h && bm.ink[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
+      }
+    }
+    if (px.length >= SPECK) out.push({ px, box: [x0, y0, x1, y1] });
+  }
+  return out;
+}
+
+/** a picture's ink read as characters: its blobs joined into characters as readCluster joins contours (a bar on its own
+ *  or over another as long, three dots in a row one), each matched against the references at the picture's own size
+ *  and baseline (fitScale: a bitmap is often scaled past the text beside it), null where its ink is no characters (none,
+ *  or a blob too large for one); the line of text beside it gives the first guess */
+export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number, refs: readonly Reference[]): { cl: Cluster; found: Found[] } | null {
+  const blobs = inkBlobs(bm);
+  if (!blobs.length) return null;
+  const pt = (b: Box): Box => [bm.x0 + b[0] / bm.scale, bm.y0 + b[1] / bm.scale, bm.x0 + b[2] / bm.scale, bm.y0 + b[3] / bm.scale];
+  const all = pt([Math.min(...blobs.map((b) => b.box[0])), Math.min(...blobs.map((b) => b.box[1])), Math.max(...blobs.map((b) => b.box[2])), Math.max(...blobs.map((b) => b.box[3]))]);
+  const word = lineWord(pageWords(pg), all);
+  let em = word?.size ?? em0, base = word?.base ?? NaN;
+  const wd = (b: Box) => b[2] - b[0], ht = (b: Box) => b[3] - b[1];
+  if (blobs.some((b) => ht(b.box) > PICTURE.blob * em * bm.scale || (wd(b.box) > PICTURE.blob * em * bm.scale && ht(b.box) > PICTURE.bar * em * bm.scale))) return null;
+  const shapes = (emPx: number) => pictureGroups(blobs, emPx).map((g) => {
+    const W = wd(g.box), H = ht(g.box), img = new Uint8Array(W * H);
+    for (const i of g.px) { const x = i % bm.w, y = (i - x) / bm.w; img[(y - g.box[1]) * W + (x - g.box[0])] = 1; }
+    return { box: pt(g.box), bits: reduce(img, W, H), aspect: W / H, kind: g.kind };
+  });
+  let got = shapes(em * bm.scale);
+  const fit = fitScale(got, refs, em0, word ? { em, base } : null);
+  if (fit) {
+    if (Math.abs(fit.em / em - 1) > 0.1) got = shapes(fit.em * bm.scale);
+    em = fit.em; base = fit.base;
+  }
+  const rule = (g: { box: Box; kind?: string }) => g.kind === "rule" || (!g.kind && ht(g.box) <= PICTURE.bar * em && wd(g.box) > PICTURE.rule * em);   // (a bar
+  const found = got.map((g): Found => {                                                                                                 //  longer than a minus too)
+    if (rule(g)) return { drawings: [], box: g.box, c: RULE, score: 1, rival: null, ref: null };
+    const m = matchShape({ bits: g.bits, aspect: g.aspect, bottom: Number.isNaN(base) ? 0 : (base - g.box[3]) / em, height: ht(g.box) / em }, Number.isNaN(base), refs);
+    return { drawings: [], box: g.box, ...(g.kind === "dots" && !m.c ? { c: "…", score: 1, rival: null, ref: null } : m) };   // (three dots: an ellipsis,
+  });                                                                                                              //  however placed)
+  return { cl: { page: pg.index, drawings: [], picture: pic, box: all, em, baseline: base }, found };
+}
+
+/** a picture's blobs as characters, left to right: blobs one over another joined as readCluster joins contours (an i's
+ *  dot, a colon), bars (thin, long for their height) only with each other (=, ≡); then each bar with ink over and under
+ *  it a rule (a fraction's bar), else joined to the one shape right over or under it (≤, ≥, ±; ÷'s dots); three round
+ *  solid dots in a row, alike, evenly apart, one (an ellipsis, by their own size: the picture's may be any) */
+function pictureGroups(blobs: readonly { px: number[]; box: Box }[], emPx: number): { px: number[]; box: Box; kind?: "dots" | "rule" }[] {
+  type G = { px: number[]; box: Box; kind?: "dots" | "rule"; thin: boolean };
+  const wd = (b: Box) => b[2] - b[0], ht = (b: Box) => b[3] - b[1], cx = (b: Box) => (b[0] + b[2]) / 2;
+  const thin = (b: Box) => ht(b) <= PICTURE.bar * emPx && wd(b) >= PICTURE.long * ht(b), dot = (b: Box) => wd(b) <= DOT * emPx && ht(b) <= DOT * emPx;
+  const over = (a: Box, b: Box) => Math.max(0, b[1] - a[3], a[1] - b[3]);
+  const merge = (g: G, b: { px: number[]; box: Box }) => { g.px.push(...b.px); g.box = [Math.min(g.box[0], b.box[0]), Math.min(g.box[1], b.box[1]), Math.max(g.box[2], b.box[2]), Math.max(g.box[3], b.box[3])]; };
+  let groups: G[] = [];
+  for (const b of [...blobs].sort((p, q) => p.box[0] - q.box[0] || p.box[1] - q.box[1])) {
+    const t = thin(b.box);
+    const g = groups.find((x) => x.thin === t && (t
+      ? Math.abs(x.box[0] - b.box[0]) <= 0.1 * emPx && Math.abs(x.box[2] - b.box[2]) <= 0.1 * emPx && over(x.box, b.box) <= JOIN * emPx
+      : Math.min(x.box[2], b.box[2]) - Math.max(x.box[0], b.box[0]) > 0.6 * Math.min(wd(x.box), wd(b.box)) && over(x.box, b.box) <= (dot(b.box) && dot(x.box) ? 2.5 : 1) * JOIN * emPx));
+    if (g) merge(g, b);
+    else groups.push({ px: [...b.px], box: [...b.box], thin: t });
+  }
+  for (const bar of groups.filter((g) => g.thin)) {  // (a bar: a fraction's, or part of the sign over or under it)
+    const on = (g: G) => !g.thin && bar.box[0] <= cx(g.box) && cx(g.box) <= bar.box[2];
+    const above = groups.filter((g) => on(g) && g.box[3] <= bar.box[1] + 1 && bar.box[1] - g.box[3] <= emPx);
+    const below = groups.filter((g) => on(g) && g.box[1] >= bar.box[3] - 1 && g.box[1] - bar.box[3] <= emPx);
+    const near = [...above, ...below].filter((g) => over(g.box, bar.box) <= JOIN * emPx);
+    const divide = above.length === 1 && below.length === 1 && near.length === 2 && near.every((g) => dot(g.box) && Math.abs(cx(g.box) - cx(bar.box)) <= 0.1 * emPx);
+    if (divide) { for (const g of near) { merge(bar, g); groups = groups.filter((x) => x !== g); } bar.thin = false; continue; }   // (÷)
+    if (above.length && below.length) { bar.kind = "rule"; continue; }
+    const sign = near.length === 1 && wd(near[0]!.box) <= 1.3 * wd(bar.box) && wd(bar.box) <= 1.3 * wd(near[0]!.box) ? near[0]! : null;
+    if (sign) { merge(sign, bar); groups = groups.filter((x) => x !== bar); }   // (≤ ≥ ±: the bar under or over its sign)
+  }
+  groups.sort((p, q) => p.box[0] - q.box[0]);
+  for (let i = 0; i + 2 < groups.length; i++) {
+    const [a, b, c] = [groups[i]!, groups[i + 1]!, groups[i + 2]!], g1 = b.box[0] - a.box[2], g2 = c.box[0] - b.box[2], d = Math.max(wd(a.box), ht(a.box));
+    const round = (x: G) => !x.thin && Math.abs(wd(x.box) - ht(x.box)) <= ELLIPSIS.alike * d && Math.abs(wd(x.box) - wd(a.box)) <= ELLIPSIS.alike * d
+      && Math.abs(x.box[3] - a.box[3]) <= ELLIPSIS.alike * d && x.px.length >= ELLIPSIS.solid * wd(x.box) * ht(x.box);
+    if (![a, b, c].every(round)) continue;
+    if (g1 < ELLIPSIS.apart[0] * d || g2 < ELLIPSIS.apart[0] * d || Math.max(g1, g2) > ELLIPSIS.apart[1] * d || Math.abs(g1 - g2) > ELLIPSIS.alike * d) continue;
+    groups.splice(i, 3, { px: [...a.px, ...b.px, ...c.px], box: [a.box[0], Math.min(a.box[1], b.box[1], c.box[1]), c.box[2], Math.max(a.box[3], b.box[3], c.box[3])], kind: "dots", thin: false });
+  }
+  return groups.map(({ thin: _, ...g }) => g);
+}
+
+export const FIT = { alike: 0.9, tall: 0.3, range: [0.6, 2.5], most: 200, gain: 0.2 } as const;   // a shape this alike a reference
+                         // this tall (em) or more says its size and baseline; within range of the page's text size; the
+                         // most of them tried; over the line's, by gain a shape at least
+/** a picture's size and baseline (pt): of those its shapes alike their references say, the one the most of them are
+ *  read placed at, by their summed overlap; the line's (line) unless one reads its shapes better by FIT.gain a shape;
+ *  null where none says one */
+function fitScale(shapes: readonly { box: Box; bits: Uint8Array; aspect: number }[], refs: readonly Reference[], text: number, line: { em: number; base: number } | null): { em: number; base: number } | null {
+  const pairs = shapes.map((sh) => refs.flatMap((ref) => {
+    const score = overlap({ ...sh, bottom: 0, height: 0 }, ref.shape);
+    return score >= SHAPE_MIN ? [{ ref, score }] : [];
+  }));
+  const tries = new Map<string, { em: number; base: number }>();
+  shapes.forEach((sh, i) => {
+    for (const { ref, score } of pairs[i]!) {
+      if (score < FIT.alike || ref.shape.height < FIT.tall) continue;
+      const em = (sh.box[3] - sh.box[1]) / ref.shape.height, base = sh.box[3] + ref.shape.bottom * em;
+      if (em < FIT.range[0] * text || em > FIT.range[1] * text) continue;
+      const key = `${Math.round(em * 10)},${Math.round(base * 5)}`;
+      if (!tries.has(key) && tries.size < FIT.most) tries.set(key, { em, base });
+    }
+  });
+  const read = (t: { em: number; base: number }) => {
+    let sum = 0;
+    shapes.forEach((sh, i) => {
+      const bottom = (t.base - sh.box[3]) / t.em, height = (sh.box[3] - sh.box[1]) / t.em;
+      let m = 0;
+      for (const { ref, score } of pairs[i]!) if (score > m && Math.abs(ref.shape.bottom - bottom) <= PLACE && Math.abs(ref.shape.height - height) <= PLACE) m = score;
+      sum += m;
+    });
+    return sum;
+  };
+  let best: { em: number; base: number } | null = null, top = 0;
+  for (const t of tries.values()) {
+    const sum = read(t);
+    if (sum > top + 1e-9) { top = sum; best = t; }
+  }
+  return line && (!best || top < read(line) + FIT.gain * shapes.length) ? line : best;
 }

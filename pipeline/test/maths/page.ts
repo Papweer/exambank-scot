@@ -59,7 +59,7 @@ export function mathsPage(gs: G[], ds: D[] = []): PageModel {
     seq: new Int32Array(m), op: new Int32Array(m), op2: new Int32Array(m).fill(-1),
     items: { start: Int32Array.from(starts), kind: Uint8Array.from(kinds), xy: Float64Array.from(xy), cmd: new Int32Array(kinds.length) } };
   let rows: ReturnType<typeof buildRows> | undefined, lines: ReturnType<typeof buildLines> | undefined, rules: ReturnType<typeof buildRules> | undefined;
-  const pg = { doc: "test", index: 0, w: 600, h: 800, glyphs: g, drawings, pictures: { n: 0 }, paintOuts: { n: 0 },
+  const pg = { doc: "test", index: 0, w: 600, h: 800, glyphs: g, drawings, pictures: { n: 0 }, paintOuts: { n: 0 }, rulesRead: [],
     rows: () => (rows ??= buildRows(pg)), lines: () => (lines ??= buildLines(pg)), rules: () => (rules ??= buildRules(pg)) } as unknown as PageModel;
   return pg;
 }

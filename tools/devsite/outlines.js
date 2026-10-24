@@ -1,7 +1,8 @@
-// The review page's Outlines tab: the characters printed as outlines, not text (pdf/outlinereads.ts: AH Mathematics'
-// MathType formulas drawn as shapes), read against the reference fonts. For each cluster: the print (the server's PNG
-// of it) with each shape's box numbered over it, and a field per shape holding what it was read as (empty where
-// unread, its nearest rival the hint; a shape that is no character left empty). Accept keeps the cluster's reading as
+// The review page's Outlines tab: the characters printed as outlines or bitmaps, not text (pdf/outlinereads.ts: AH
+// Mathematics' MathType formulas drawn as shapes, its schemes' saved as pictures), read against the reference fonts.
+// For each cluster: the print (the server's PNG of it) with each shape's box numbered over it, and a field per shape
+// holding what it was read as (empty where unread, the nearest character the hint; a shape that is no character left
+// empty; ─ a bar a picture's fraction is drawn with, its formula's rule). Accept keeps the cluster's reading as
 // the fields have it (courses/<course>/outlines.json, which the page model takes as glyphs: its formula is read as any,
 // after a convert); Reject marks it wrong with the reason typed beside it (review.json, under "outlines": left as
 // printed); Clear takes either back. Enter in a field accepts, in the reason rejects. The clusters most read come
@@ -47,8 +48,8 @@ export async function showOutlines(root, course) {
   const judged = cl => !!(cl.accepted || cl.rejected), unread = cl => !judged(cl) && !read(cl);
   all.sort((a, b) => judged(a) - judged(b) || read(b) - read(a) || (a.source < b.source ? -1 : a.source > b.source ? 1 : a.page - b.page));
   const done = all.filter(cl => cl.accepted).length, wrong = all.filter(cl => cl.rejected).length, none = all.filter(unread).length;
-  root.innerHTML = `<div class="o-bar"><b>${all.length}</b> clusters drawn as outlines in ${list.length} documents · ${done} accepted, ${wrong} rejected ·
-    a field per shape: what it is, empty for a shape that is no character · Enter accepts
+  root.innerHTML = `<div class="o-bar"><b>${all.length}</b> clusters drawn as outlines or pictures in ${list.length} documents · ${done} accepted, ${wrong} rejected ·
+    a field per shape: what it is, empty for a shape that is no character, ─ a picture's fraction bar · Enter accepts
     <label><input type="checkbox" id="o-none"> the ${none} nothing of which was read</label></div>`;
   const cards = all.map(cl => { const el = card(course, cl); el.hidden = unread(cl); root.appendChild(el); return [cl, el]; });
   $("o-none").onchange = e => { for (const [cl, el] of cards) if (unread(cl)) el.hidden = !e.target.checked; };
@@ -64,7 +65,7 @@ function card(course, cl) {
   };
   const draw = () => {
     el.className = `o-card${cl.accepted ? " done" : cl.rejected ? " rejected" : ""}`;
-    el.innerHTML = `<div class="o-head"><b>${esc(cl.source)}</b> page ${cl.page + 1} · ${cl.chars.length} shapes, ${cl.chars.filter(r => r.c).length} read · em ${cl.em}
+    el.innerHTML = `<div class="o-head"><b>${esc(cl.source)}</b> page ${cl.page + 1} · ${cl.picture !== undefined ? "a picture · " : ""}${cl.chars.length} shapes, ${cl.chars.filter(r => r.c).length} read · em ${cl.em}
         ${cl.accepted ? `<span style="color:var(--ok)">accepted ${esc(cl.accepted.when ?? "")}</span>` : ""}
         ${cl.rejected ? `<span style="color:var(--bad)">rejected ${esc(cl.rejected.when ?? "")}${cl.rejected.note ? `: ${esc(cl.rejected.note)}` : ""}</span>` : ""}</div>
       <div class="o-pic"><img src="/api/outline-image/${course}/${cl.source}/${cl.page}?box=${cl.box.join(",")}" alt="">

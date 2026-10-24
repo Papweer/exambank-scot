@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { accept, BEARING, outlineFamily, withOutlines, type ReadCluster } from "../../pdf/outlinereads.ts";
-import type { Drawings } from "../../pdf/paths.ts";
+import type { Drawings, Pictures } from "../../pdf/paths.ts";
 import { page } from "../text/glyphs.ts";
 
 const cluster: ReadCluster = { page: 6, box: [475, 284, 501, 292], em: 11, baseline: 292.2, chars: [
@@ -17,12 +17,13 @@ test("outlines: the user's characters taken, a shape left empty is none; each se
   assert.equal(a.chars[1]!.size, undefined);         // (typed: its cluster's)
   assert.deepEqual(["x", "2", "+", "ℝ"].map((c) => outlineFamily(c, null)), ["serif-italic", "serif", "symbol", "maths-extra"]);
   assert.equal(outlineFamily("x", { ...cluster.chars[0]!, c: "x", family: "serif" }), "serif");   // (read upright: upright)
+  assert.equal(outlineFamily("4", { ...cluster.chars[0]!, c: "4", family: "sqa-font-Regular" }), "house");   // (read in the house face: in it)
 });
 
 test("outlines: an accepted cluster's characters are glyphs after the page's own, each on all its drawings", () => {
   const pg = page([{ c: "x", x: 444, y: 292, sz: 12 }]), seq = new Int32Array(40).map((_, i) => 100 + i);
   const fonts: string[] = [];
-  const g = withOutlines(pg.glyphs, { seq } as unknown as Drawings, accept(cluster, ["k", "∈", "ℝ"]), (f) => { fonts.push(f); return 7; });
+  const g = withOutlines(pg.glyphs, { seq } as unknown as Drawings, { n: 0 } as unknown as Pictures, accept(cluster, ["k", "∈", "ℝ"]), (f) => { fonts.push(f); return 7; });
   assert.equal(g.n, 4);
   assert.deepEqual(g.c, ["x", "k", "∈", "ℝ"]);
   assert.deepEqual([g.outline[1], g.outline[3]], [30, 32]);
@@ -32,4 +33,17 @@ test("outlines: an accepted cluster's characters are glyphs after the page's own
   assert.ok(Math.abs(g.box[4]! - (475.2 - BEARING * 11.9)) < 1e-9 && Math.abs(g.y[1]! - 292.2) < 1e-9);
   assert.deepEqual(fonts, ["serif-italic", "symbol", "maths-extra"]);
   assert.equal(pg.glyphs.n, 1);                      // (the page's own glyphs as they were)
+});
+
+test("outlines: a picture's characters are glyphs on the picture, which their claim takes, no drawing", () => {
+  const pg = page([{ c: "x", x: 444, y: 292, sz: 12 }]), pictured: ReadCluster = { ...cluster, picture: 2, chars: cluster.chars.map((r) => ({ ...r, drawings: [] })) };
+  const a = accept(pictured, ["k", "", "ℤ"]);
+  assert.equal(a.picture, 2);
+  const g = withOutlines(pg.glyphs, { seq: new Int32Array(0) } as unknown as Drawings, { n: 3, seq: Int32Array.from([5, 6, 77]) } as unknown as Pictures, a, () => 7);
+  assert.deepEqual(g.c, ["x", "k", "ℤ"]);
+  assert.deepEqual([g.outline[1], g.outline[2]], [-1, -1]);
+  assert.deepEqual([...(g.pics ?? [])], [[1, 2], [2, 2]]);
+  assert.equal(g.seq[2], 77);
+  const gone = withOutlines(pg.glyphs, { seq: new Int32Array(0) } as unknown as Drawings, { n: 2, seq: Int32Array.from([5, 6]) } as unknown as Pictures, a, () => 7);
+  assert.equal(gone.n, 1);                           // (a picture the page no longer has: nothing read from it)
 });

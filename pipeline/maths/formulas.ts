@@ -114,7 +114,8 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
   const sh = new Shapes(pg, rest);
   const horiz = glyphs.filter((g) => g.dir === 0 && !isSpace(g.c));
   const drawn = drawnCharacters(horiz, sh);
-  const ctx: BuildCtx = { sh, bars: bars(pg, rest, sh), size: input.size, widest: input.widest, ss: input.ss };
+  const pics = new Set(input.glyphs.flatMap((k) => { const p = pg.glyphs.pics?.get(k); return p === undefined ? [] : [p]; }));   // (pictures read: their bars)
+  const ctx: BuildCtx = { sh, bars: bars(pg, rest, sh, pics), size: input.size, widest: input.widest, ss: input.ss };
   const builder = new Builder([...glyphs, ...drawn], ctx), top = builder.build();
   const consumed = new Set<MG>(top.flatMap((c) => [...conGlyphs(c)]));
   const restGlyphs = [...glyphs, ...drawn].filter((g) => !consumed.has(g));

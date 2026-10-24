@@ -6,8 +6,8 @@
 //   claimAll(kind, page, ids, owner, why): each of ids not yet owned
 // Owners are the question's object ids (dense, the export's o<k>), or PAGE for furniture and what lies outside the
 // question's pieces. A working note ("Space for working and answer") is left to the answer space step (NOTE), not
-// copied in as furniture. A glyph claimed claims its ring drawing and the drawing it was read from (an outline
-// character) with it. Items drawn by two objects (a column rule through two rows) are recorded in alsoDrawn, not
+// copied in as furniture. A glyph claimed claims its ring drawing and the drawing or picture it was read from (an
+// outline character, a bitmap's) with it. Items drawn by two objects (a column rule through two rows) are recorded in alsoDrawn, not
 // claimed twice.
 
 import { Furn, type FurniturePage } from "../measures/furniture.ts";
@@ -70,6 +70,8 @@ export class Claims {
       const g = this.models.get(page)!.glyphs;
       for (const [d, w] of [[g.ring[id]!, Why.RING], [g.outline[id]!, why], ...(g.parts?.get(id) ?? []).map((p) => [p, why] as const)] as const)
         if (d >= 0 && pc.owner[1][d] === NOBODY) { pc.owner[1][d] = owner; pc.why[1][d] = w; }   // (all an outline character's drawings)
+      const pic = g.pics?.get(id);
+      if (pic !== undefined && pc.owner[2][pic] === NOBODY) { pc.owner[2][pic] = owner; pc.why[2][pic] = why; }
     }
     return true;
   }
@@ -90,6 +92,8 @@ export class Claims {
     if (kind === ItemKind.GLYPH) {                      // (its ring and the drawings it was read from go with it, as claimed)
       const g = this.models.get(page)!.glyphs;
       for (const d of [g.ring[id]!, g.outline[id]!, ...(g.parts?.get(id) ?? [])]) if (d >= 0 && pc.owner[1][d] === from) pc.owner[1][d] = to;
+      const pic = g.pics?.get(id);
+      if (pic !== undefined && pc.owner[2][pic] === from) pc.owner[2][pic] = to;
     }
   }
 
