@@ -621,3 +621,15 @@ comparison's settings (`PAGES`, `SCALE`, `AREA`) live in `compare/frame.ts` and 
     rows, and row 0's negative end counted from the array's end (found in the stage 2 review, 2026-10-23: 6 Word
     scheme words after a bullet, "•WHERE", "•Crop", failed for it; `look/ink.ts` `rectMask` builds it directly).
   The rest are the converter's (`stage2-structure.md`, Found while building, 2026-10-23).
+- **Formulas' widths counted once** (2026-10-24, the Converter Issue Map's first step). The comparison laid out a
+  text's formulas at their printed placeholders' widths (`_ph.w`): the question's maths cache was never loaded, so its
+  model of the drawn page put every word after a formula where the print has it while the capture drew it where the
+  site does. Each word after a formula drawn a point wider or narrower failed (about 2,900 words in the seven formula
+  courses: "drawn 1.67 pt right of its print" after AH Physics 2022 Q15's ε_r, drawn 1.59 pt wider), and a re-set
+  scheme's letters were cropped where they are not drawn. `compareQuestion` now loads the question's maths cache
+  (`addMaths`, as the site does), and in place each word is judged against where it stands with every formula at its
+  printed width (the site's layout with the placeholders' widths: justified lines too, the difference spread over
+  their spaces); the words a line's formulas carry are their finding, one a line ("formula drawn 1.59 pt wider than
+  printed, carrying 9 words of the line along"). Words: AH Mathematics 1,841 → 310, AH Physics 613 → 255, Higher
+  Physics 505 → 263, AH Chemistry 403 → 319, Higher Chemistry 281 → 198, N5 Chemistry 140 → 80, N5 Physics 137 → 48;
+  formulas 299 more (one a line: AH Mathematics 166, median 1.15 pt, most drawn wider).

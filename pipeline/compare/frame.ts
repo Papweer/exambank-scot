@@ -23,11 +23,15 @@
 //   drawing in the browser and its look against the print), and in a frame not re-set its place: its start and
 //   baseline FORMULA_POS pt from where printed at most; in a frame printed in another face (a Word scheme's Trebuchet
 //   MS or Times, drawn at the site's widths) its start by its gap from the text before it on its line, as printed,
-//   within the words' POS_MS (that text's last letter is another face's).
+//   within the words' POS_MS (that text's last letter is another face's). In place, a formula's width off its print is
+//   its finding where it carries words: the words of its line its width alone puts off their print (each judged against
+//   where it stands with every formula at its printed width, the site's layout again: words.ts' carry) are reported
+//   once, as its line's formulas' (one finding a line, their width's difference and the words carried).
 // Text drawn over text is not a check of its own: in place (a house frame) a word off its print fails, and re-set
 // text's overlaps are the re-set check's (reset/overlaps.ts).
 
 import { layout, metrics } from "../core/site.ts";
+import type { Measure } from "../../site/js/core/layout.js";
 import { walk } from "../../site/js/core/frame.js";
 import { filled } from "../../site/js/core/scheme.js";
 import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, rows, sample, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
@@ -93,6 +97,10 @@ export interface FrameInput {
   onPicture?: (c: { id: string; printed: Mask; drawn: Mask; unexplained: Mask; failed: boolean }) => void;  // (tools: each picture)
 }
 
+/** a run's width with a formula at its printed width (its placeholder's: the formulas' widths are theirs to report) */
+const printedWidth: Measure = (run, style) => { const r = run as { tex?: string; _ph?: { w: number } }; return r.tex !== undefined && r._ph ? r._ph.w : layout.runWidth(run, style); };
+const hasFormula = (o: Obj): boolean => !!o.paras?.some((p) => p.runs.some((r) => "tex" in r));
+
 /** every object with its place in the frame (the site core's walk: a cell's in its cell, a group's in the group) */
 const placed = (objs: readonly Obj[]): [Obj, number, number][] => [...walk(objs)].map(([o, ox, oy]) => [o, ox + (o.x ?? 0), oy + (o.y ?? 0)]);
 
@@ -146,9 +154,17 @@ export function checkFrame(f: FrameInput): FrameReport {
     const w = f.work[o.id];
     if (!w?.letters || !w.lb || !w.lh) continue;
     const words = layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never);
-    let t: TextInput;
+    let t: TextInput, lines: ReturnType<typeof layout.place> | null = null;
     if (o.rot === undefined) {
-      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, sides: sides(), scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord,
+      let carry: number[][] | undefined;              // (in place: each word against where it stands with every formula at
+      if (f.sameFace && hasFormula(o)) {             //  its printed width, the site's layout again)
+        const asPrinted = layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never, printedWidth);
+        if (asPrinted.length === words.length && asPrinted.every((ln, l) => ln.length === words[l]!.length)) {
+          carry = words.map((ln, l) => ln.map((wd, k) => wd.x0 - asPrinted[l]![k]!.x0));
+          lines = layout.place({ ...o, x: 0, y: 0 } as never, f.style as never);
+        }
+      }
+      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, sides: sides(), scale: S, sameFace: f.sameFace, carry, A, D, onWord: f.onWord,
         printedPx: (b) => px(toFrame(w, b)), drawnPx: (b) => px([ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!]), drawnBox: (b) => [ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!] };
     } else {
       if (!w.origin) continue;
@@ -164,6 +180,12 @@ export function checkFrame(f: FrameInput): FrameReport {
     const r = checkText(t);
     rep.words.n += r.n; rep.words.bad.push(...r.bad);
     if (r.n) { rep.objects.n++; if (!r.bad.length) rep.objects.cleared++; }
+    if (lines) for (const l of new Set(r.carried.map((c) => c.line))) {   // (the words a line's formulas carry: one finding,
+      const fs = lines[l]!.runs.filter(({ run }) => "tex" in run), moved = r.carried.filter((c) => c.line === l);   //  the formulas')
+      const d = fs.reduce((s, { run, width }) => s + width - printedWidth(run, f.style as never), 0), most = fs.reduce((a, b) => (Math.abs(b.width - printedWidth(b.run, f.style as never)) > Math.abs(a.width - printedWidth(a.run, f.style as never)) ? b : a));
+      rep.formulas.bad.push({ id: o.id, why: `${fs.length > 1 ? "formulas" : "formula"} drawn ${r2(Math.abs(d))} pt ${d > 0 ? "wider" : "narrower"} than printed, carrying ${moved.length} word${moved.length > 1 ? "s" : ""} of the line along`,
+        box: box2([ox + most.x, oy + lines[l]!.baseline - f.style.size, ox + most.x + most.width, oy + lines[l]!.baseline]) });
+    }
   }
   // formulas: each as the page drew it (the blue plane) against its print, aligned by the formula look, and in place
   // its place in its text

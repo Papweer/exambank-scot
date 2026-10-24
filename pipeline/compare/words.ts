@@ -5,7 +5,8 @@
 //   checkText(t) -> each word's verdict: drawn unlike its print, off its place, heavier or lighter
 // A word printed in the house face, on a frame in it, is compared whole: placed within SHIFT, TOL apart, failing
 // where what neither side explains holds a blob of AREA of its own em²; drawn POS or more from its print (the
-// placement's offset with the boxes' own); or drawn WEIGHT times heavier or lighter. Any other word letter by
+// placement's offset with the boxes' own, less what the formulas before it on its line moved it: carry, their widths
+// theirs to report); or drawn WEIGHT times heavier or lighter. Any other word letter by
 // letter, each at its printed size (a re-set text's, a scaled group's), within LETTER_SHIFT: a letter in the design
 // the site draws it in (Trebuchet MS in sqa-font, Times in sqa-serif, Courier in sqa-code: traced from them) at
 // AREA_LETTER, one in another (a face the site has not, Trebuchet's Black) at the formula look's FAR and AREA_OTHER,
@@ -107,6 +108,8 @@ export interface TextInput {
   drawnPx: (b: readonly number[]) => Box;     // a box in the text's coordinates in the planes' px
   drawnBox: (b: readonly number[]) => number[];   // a word's box as reported (the frame's pt)
   sameFace: boolean;                 // the frame printed in the face the site draws: words in place
+  carry?: readonly (readonly number[])[];   // pt each line's each word drawn along from where it stands with each formula
+                                     // before it at its printed width (the formulas' widths, theirs to report)
   A: number; D: number;              // the face's ascent and descent (em)
   onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;
 }
@@ -120,16 +123,19 @@ const where = (off: [number, number], S: number): string => {
   return Math.abs(x) >= Math.abs(y) ? `${r2(Math.abs(x))} pt ${x > 0 ? "right" : "left"} of its print` : `${r2(Math.abs(y))} pt ${y > 0 ? "below" : "above"} its print`;
 };
 
-/** each word of a text: { n words checked, its failures } */
-export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
-  const S = t.scale, out: WordBad[] = [];
+/** each word of a text: { n words checked, its failures, the words in place but for the formulas' widths before them
+ *  (each one's line) } */
+export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: { line: number; box: number[] }[] } {
+  const S = t.scale, out: WordBad[] = [], carried: { line: number; box: number[] }[] = [];
   let n = 0, j = 0;
-  for (const line of t.words) for (const word of line) {
+  for (const [l, line] of t.words.entries()) for (const [wi, word] of line.entries()) {
     const js: number[] = [];
     for (const c of word.chars) js.push(c.c.trim() ? j++ : -1);
     const letters = js.flatMap((k, i) => (k >= 0 && k < t.lh.length ? [{ k, ch: word.chars[i]! }] : []));
     if (!letters.length || CIRCLED.test(word.text)) continue;
     n++;
+    const carryPx = (t.carry?.[l]?.[wi] ?? 0) * S;     // (what the formulas before it moved it)
+    const apart = (off: [number, number], along: number) => Math.abs(off[0]) >= along * S || Math.abs(off[1]) >= POS * S;
     const sizeOf = (k: number) => (t.lb[4 * k + 3]! - t.lb[4 * k + 1]!) / (t.A + t.D);
     const tall = word.size * Math.max(...word.chars.map((c) => c.sy ?? 1));   // (stretched or squashed letters: their height as drawn)
     const em = Math.max(MIN_EM, ...letters.map((l) => sizeOf(l.k))) * S, box = t.drawnBox([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]);
@@ -141,12 +147,13 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
       const ink = compareInk(t.sides, a, t.drawnPx([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]), { search: [Math.round(SHIFT[0] * S), Math.round(SHIFT[1] * S)], tol: Math.round(TOL * S) });
       const area = ink.most / (em * em), bad = ink.most >= Math.max(1, AREA * em * em);
       t.onWord?.({ id: t.id, text: word.text, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: bad });
+      const own: [number, number] = [ink.off[0] - carryPx, ink.off[1]];
       if (bad) fail(`"${word.text}" drawn unlike its print (${ink.most} px unexplained)`, area);
-      else if (Math.abs(ink.off[0]) >= POS * S || Math.abs(ink.off[1]) >= POS * S) fail(`"${word.text}" drawn ${where(ink.off, S)}`);
-      else { const heavy = weight(word.text, ink.inkP, ink.inkD, em); if (heavy) fail(heavy); }
+      else if (apart(own, POS)) fail(`"${word.text}" drawn ${where(own, S)}`);
+      else { const heavy = weight(word.text, ink.inkP, ink.inkD, em); if (heavy) fail(heavy); else if (apart(ink.off, POS)) carried.push({ line: l, box: box.map(r2) }); }
       continue;
     }
-    let worst = 0, worstWhy = "", inkP = 0, inkD = 0, off: [number, number] | null = null;
+    let worst = 0, worstWhy = "", inkP = 0, inkD = 0, off: [number, number] | null = null, moved = false;
     const pBox = (k: number) => t.printedPx(t.lb.slice(4 * k, 4 * k + 4));
     const dBox = (ch: (typeof letters)[number]["ch"]) => {   // (its glyph's own advance from where it is drawn: the model gives a pair's
       const x0 = Math.min(ch.x0, ch.x1 - layout.textWidth(ch.c, ch.f, ch.size) * (ch.sx ?? 1)), h = ch.size * (ch.sy ?? 1);   //  kerning to the second
@@ -164,11 +171,16 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
       t.onWord?.({ id: t.id, text: ch.c, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: area >= limit });
       if (area >= limit && area / limit > worst) { worst = area / limit; worstWhy = `"${word.text}" drawn unlike its print at "${ch.c}" (${ink.most} px unexplained${same ? "" : ", another face"})`; }
       const along = t.lh[k] === "m" ? POS_MS : POS;
-      if (same) { inkP += ink.inkP; inkD += ink.inkD; if (t.sameFace && (Math.abs(ink.off[0]) >= along * S || Math.abs(ink.off[1]) >= POS * S) && !off) off = ink.off; }
+      if (same) {
+        inkP += ink.inkP; inkD += ink.inkD;
+        const own: [number, number] = [ink.off[0] - carryPx, ink.off[1]];
+        if (t.sameFace && apart(own, along) && !off) off = own;
+        else if (t.sameFace && apart(ink.off, along)) moved = true;
+      }
     }
     if (worst) fail(worstWhy, worst * AREA_LETTER);
     else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);
-    else { const heavy = weight(word.text, inkP, inkD, em); if (heavy) fail(heavy); }
+    else { const heavy = weight(word.text, inkP, inkD, em); if (heavy) fail(heavy); else if (moved) carried.push({ line: l, box: box.map(r2) }); }
   }
-  return { n, bad: out };
+  return { n, bad: out, carried };
 }

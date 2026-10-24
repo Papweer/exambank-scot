@@ -6,7 +6,8 @@
 // A frame's drawn planes are its clip of its column's capture; its printed ones are made by replay when a check
 // first wants them, from what the question writer kept in the work file (each region's selections, each letter's box
 // and face, each side's body): no structure and no page model here. A frame printed in the face the site draws (a
-// house paper) has its words checked by the area rule.
+// house paper) has its words checked by the area rule. Its text is laid out with its formulas' typeset boxes, from the
+// question's maths cache, as the site lays it out.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -24,6 +25,7 @@ import type { SourceName } from "../core/course.ts";
 import { planes } from "./planes.ts";
 import { printedInk } from "../look/formula.ts";
 import { SOURCES_FILE } from "./words.ts";
+import { addMaths, clearMaths } from "../../site/js/core/maths.js";
 
 export interface CompareReport { digest: string | null; checker: string; frames: Record<string, Omit<FrameReport, "objects">>; objects: { n: number; cleared: number } }
 
@@ -45,6 +47,8 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.json`), "utf8")) as Json & { pieces: Record<string, ExportFrame>; ms?: Record<string, ExportFrame>; ms_head?: ExportFrame; style: { size: number }; ms_style?: { size: number } };
   const work = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.work.json`), "utf8")) as { objects: Record<string, WorkObject>; planes: Record<string, RegionPlanes[]>; face: Record<string, { house: boolean; size: number }>;
     columns?: Record<string, [number, number][]> };
+  clearMaths();                                       // (its formulas as the site sets them: the layout measures each by
+  addMaths(q.maths as never);                         //  its typeset box, as drawn, not its printed placeholder)
   const columns = pngs.map((b) => (b.length ? planes(b) : null)), out: CompareReport = { digest: stamps.digest, checker: stamps.checker, frames: {}, objects: { n: 0, cleared: 0 } };
   const source = q.source as { paper: string; ms?: string };
   let fills: Map<string, string> | null = null;
