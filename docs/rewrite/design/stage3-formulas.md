@@ -867,7 +867,9 @@ glyph each, its primes 0.24 em of its size apart; the places split it so, where 
 prime (113 steps of 0.12 em in AH Mathematics, none real). A binary sign ending a formula (a formula run to a line's
 end: "uv −", "A(x − 3) +") is set as MathType sets it, spaced from what it follows (its document's ink gap, else the
 fitted medium space) and nothing after it, where TeX sets it as an ordinary atom, unspaced (printed 0.16-0.19 em
-further than drawn). Flagged formulas: AH Mathematics 1,485 → 1,436, AH Physics 600 → 598, Higher Physics 363 → 360.
+further than drawn); one set against what it follows is a hyphen ("x-axis": `\text{-}` or `{-}`, unspaced; the
+comparison's words after such formulas, set where printed, fewer: AH Mathematics 1,900 → 1,811, AH Physics 622 → 612,
+Higher Physics 522 → 510). Flagged formulas: AH Mathematics 1,485 → 1,436, AH Physics 600 → 598, Higher Physics 363 → 360.
 An opening bracket after a script is spaced from the script's ink, at its size and past TeX's script space, as after
 a letter (mjtune's spaceBrackets read only a base's edge: "kaⁿ(", "2⁷⁻ʳ(", "⁴C₀(" printed 0.13 em further than drawn,
 now 0.03); a prime is its letter's there too (f′(x)'s bracket as after f). Flagged formulas: AH Mathematics 1,436 →

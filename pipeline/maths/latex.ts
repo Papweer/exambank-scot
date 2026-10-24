@@ -194,6 +194,8 @@ class Printer {
     const ends = atoms.map((a) => (a.base ? [a.base.box[0], a.base.box[2]] as const : null));
     const tight = (n: number, em: number) => n > 0 && n < atoms.length - 1 && !!ends[n - 1] && !!ends[n + 1] && !!ends[n]
       && ends[n]![0] - ends[n - 1]![1] < TIGHT * em && ends[n + 1]![0] - ends[n]![1] < TIGHT * em;
+    const tightEnd = (n: number, em: number) => n > 0 && n === atoms.length - 1 && !!ends[n - 1] && !!ends[n]   // (a hyphen
+      && ends[n]![0] - ends[n - 1]![1] < TIGHT * em;                                                           //  ending it: "x-axis")
     atoms.forEach((a, n) => {
       const b = a.base, start = b ? b.box[0] : null, c = !b ? null : isCon(b) ? conChar(b) : b.c;   // (a construct "": a gap before
                                                       //  it is a space, as before a glyph; after it none)
@@ -248,7 +250,7 @@ class Printer {
                                                                                                     //  set tight: its glyph, unspaced)
       } else if (b.c === "." && !pre && !post && !b.acc && b.cancel === undefined && !bold(b)) {
         flush(); out.push("." + this.variant(b, atoms[n + 1]?.base));   // (a full stop: its variant by its step)
-      } else if ("-–−".includes(b.c) && !pre && !post && tight(n, b.size)) {
+      } else if ("-–−".includes(b.c) && !pre && !post && (tight(n, b.size) || tightEnd(n, b.size))) {
         flush(); out.push(b.c !== "−" ? `\\text{${b.c}}` : "{-}");   // (a dash joining two names, no binary minus)
       } else { flush(); out.push((pre ? preWrap(pre, this.ch(b)) : this.ch(b)) + post); }
       prevC = b.c;

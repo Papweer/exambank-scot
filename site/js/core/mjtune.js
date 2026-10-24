@@ -478,8 +478,8 @@ export function install(MathJax, glyphs, tuning = {}) {
   function spaceTrailing(root, factory, opInk) {
     let row = root;
     while (row.childNodes?.length === 1 && row.childNodes[0].isInferred) row = row.childNodes[0];
-    const all = row.childNodes, i = all.length - 1, n = all[i], core = coreOf(n), c = core?.isKind("mo") ? core.getText() : null;
-    if (i < 1 || c === null || !BINS.includes(c) || !operand(all[i - 1])) return;
+    const all = row.childNodes, i = all.length - 1, n = all[i], core = coreOf(n), c = n?.isKind("mo") ? n.getText() : null;
+    if (i < 1 || c === null || !BINS.includes(c) || !operand(all[i - 1])) return;   // (a braced sign, {-}, an ordinary: a hyphen)
     const ea = edgeOf(all[i - 1], true), eo = edgeOf(n, false), gap = opInk?.[c];
     const pre = coreOf(all[i - 1])?.texClass === TEXCLASS.OP ? SPACE.thinmathspace : 0;
     const d = SPACE.mediummathspace - styleSpace.mediummathspace;
