@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Claims, ItemKind, NOBODY, PAGE, Why } from "../../structure/claims.ts";
+import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "../../structure/claims.ts";
 
 // a page of three glyphs (the second ringed by drawing 1, the third read from drawing 2's outline) and three drawings
 const page = { index: 0, w: 100, h: 100,
@@ -29,4 +29,12 @@ test("claims: the page's furniture given to an object with its reason (a total r
   assert.deepEqual(c.conflicts, []);
   c.give(ItemKind.GLYPH, 0, 0, PAGE, 6, Why.SLOT);                     // (not the page's now: stays the slot's)
   assert.equal(c.owner(ItemKind.GLYPH, 0, 0), 5);
+});
+
+test("claims: a glyph given on gives the drawing it was read from with it (an outline character a formula takes)", () => {
+  const c = new Claims([page], furniture);
+  c.claim(ItemKind.GLYPH, 0, 2, PENDING, Why.FORMULA);
+  assert.equal(c.owner(ItemKind.DRAWING, 0, 2), PENDING);
+  c.give(ItemKind.GLYPH, 0, 2, PENDING, 4);
+  assert.deepEqual([c.owner(ItemKind.GLYPH, 0, 2), c.owner(ItemKind.DRAWING, 0, 2)], [4, 4]);
 });

@@ -87,6 +87,10 @@ export class Claims {
     if (pc.owner[kind][id] !== from) return;
     pc.owner[kind][id] = to;
     if (why !== undefined) pc.why[kind][id] = why;
+    if (kind === ItemKind.GLYPH) {                      // (its ring and the drawings it was read from go with it, as claimed)
+      const g = this.models.get(page)!.glyphs;
+      for (const d of [g.ring[id]!, g.outline[id]!, ...(g.parts?.get(id) ?? [])]) if (d >= 0 && pc.owner[1][d] === from) pc.owner[1][d] = to;
+    }
   }
 
   owner(kind: ItemKind, page: number, id: number): number {
