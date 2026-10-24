@@ -59,6 +59,13 @@ test("runs: a space before a run set in another face is measured to that run, no
   assert.deepEqual(out.map((r) => r.s), ["number ", "−", "120"]);
 });
 
+test("runs: a superscript's own word space is measured at its size (Higher Physics 2025 Q10's \"10⁻¹⁹ J\")", () => {
+  const base = set("10", 100, kern), x = base[1]!.x + width("0", 11), sup = set("19", x, kern, 0, { y: 96, sz: 7.33 }).map((g) => ({ ...g, w: width(g.c, 7.33) }));
+  const end = sup[1]!.x + width("9", 7.33), space = width(" ", 7.33);
+  const out = runsOf([...base, ...sup, { c: " ", x: end, y: 96, sz: 7.33, w: space }, ...set("J", end + space, kern)], (pg, rs) => asPrinted(pg, rs, ctx));
+  assert.deepEqual(out.map((r) => [r.s, r.sup]), [["10", undefined], ["19 ", 1], ["J", undefined]]);
+});
+
 test("runs: a space beside a sign at another size is the text's (AH CS 2026 Q1's 12 pt Times arrow, its 11 pt spaces)", () => {
   const arrow: Spec = { c: "→", x: 0, y: 100, sz: 12, w: 12, font: 1 };
   const specs = [...set("2", 100, kern)], end = specs[0]!.x + width("2", 11);

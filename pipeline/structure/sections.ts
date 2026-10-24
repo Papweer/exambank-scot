@@ -252,7 +252,9 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
         || sec.lines.filter((l) => Math.abs(l.x1 - end) <= EDGE_TOL).length > 1
         || (fitted.length === lns.length - 1 && lns.slice(0, -1).every((l) => spacing(pg, l, ctx) > 0 && spaceGaps(pg, l.items, ctx.fonts, l.ph).length >= 3));   // (its lines'
                                       // spaces all stretched: justified in a box, AH CS 2016 Q2's playlist, Higher CS 2017 Q12)
-      if (fitted.length && atEdge && end - Math.min(...fitted) <= EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
+      if (fitted.length && atEdge && end - Math.min(...fitted) <= EDGE_TOL && tail <= end + EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
+                                      // (its last line no longer than the others: N5 Physics 2019 Q12's label "1 mm thick / lead
+                                      //  window", its first line's spaces wide, is set flush left)
         p.align = last > 0 ? "ja" : "j";
         if (TRACING) trace("sections.justified", [glyphSubject(pg, lns[0]!.glyphs.find((k) => !isSpace(pg.glyphs.c[k]!)) ?? lns[0]!.glyphs[0]!)], { last });
         out.w = r2(end - x0);                           // (widths along the lines: a turned text's x is its page corner)

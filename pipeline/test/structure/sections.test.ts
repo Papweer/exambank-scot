@@ -45,6 +45,12 @@ test("sections: a working note printed as its text's last paragraph is a text of
   assert.ok(!plain(find(os, "mantissa (including the sign bit)")).includes("Space for working"));
 });
 
+test("sections: a last line longer than the line before it is no justified paragraph's (N5 Physics 2019 Q12's label)", () => {
+  const o = claimSide(new QuestionContext(loadCourse("n5-physics"), "modern_2019_p2_q12", env), "paper").objects
+    .filter((x): x is TextObj => x.kind === "text" && x.page === 44).find((x) => /^1\s*mm\s*thick/.test(plain(x)));   // (its spaces narrow ones)
+  assert.ok(o && o.section.paras[0]!.align === undefined && o.section.w >= 61.97, JSON.stringify([o?.section.paras[0]?.align, o?.section.w]));
+});
+
 test("sections: level lines short of the edge, set beside a figure, are justified (Higher CS 2017 Q12)", () => {
   const o = find(other("higher-computing-science", "modern_2017_p1_q12", "paper"), "A program is used to calculate parking charges");
   assert.equal(o.section.paras[1]!.align, "j");      // (its first paragraph's one fitted line ends 2 pt short: no edge)

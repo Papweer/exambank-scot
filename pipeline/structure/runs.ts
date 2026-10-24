@@ -360,7 +360,9 @@ export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): voi
   for (let j = seq.length - 2; j >= 1; j--) {         // (from the end: a replacement moves what follows it in its run)
     const a = seq[j - 1]!, sp = seq[j]!, b = seq[j + 1]!;
     if (sp.c !== " " || a.k < 0 || b.k < 0 || isSpace(a.c) || isSpace(b.c) || g.dir[a.k] !== g.dir[b.k]) continue;
-    const em = Math.max(g.size[a.k]!, g.size[b.k]!);   // (the text's, not a script's: "31st May")
+    const r = sp.r, em = r.sup || r.sub ? r.size ?? ctx.size * (r.sup ? ctx.sup : ctx.sub)   // (the size it is drawn at: a
+      : Math.max(g.size[a.k]!, g.size[b.k]!);         //  script's own, Higher Physics 2025 Q10's "10⁻¹⁹ J"; else the text's, not
+                                                      //  a script's: "31st May")
     const tr = (sp.r.track ?? 0) / 1000, gap = (g.a0[b.k]! - g.a1[a.k]!) / em - 2 * tr;   // (CSS spaces after the letter and the space)
     if (Math.abs(gap - ctx.space) <= WIDER) continue;
     const put = spacesFor(gap, { " ": SITE_SPACE, ...ctx.spaces });
