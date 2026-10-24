@@ -9,7 +9,8 @@
 // others are flagged); on a document to be re-set, word by word with the line's tracking, as its spacing varies (old
 // justification, Word's equation spacing), a word set at another program's widths (its letters overlapping) or
 // condensed (its letters CONDENSED tighter than its line's) aside as condensed. A turned line is measured as its own
-// line; circled numbers are not width-checked (sqa-font's are wider by design). The texts: every side's, and the
+// line; circled numbers are not width-checked (sqa-font's are wider by design); a formula is measured at its printed
+// width (its own width is the comparison's: the words it carries). The texts: every side's, and the
 // scheme header's titles.
 
 import { isSelector, isSpace } from "../core/chars.ts";
@@ -137,8 +138,9 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
       const pg = ctx.page(s.doc, sec.page);
       if (!tracked.has(sec.page)) tracked.set(sec.page, trackedGlyphs(ctx.course, ctx.id, s.doc, sec.page, pg));
       const d: Doc = { pg, names, kern: m.text.kern, space: m.text.space, tracked: tracked.get(sec.page)! };
-      const measure = (run: Run, st: { kern?: number }) => (run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run as never, st as never), st.kern !== 0) : layout.runWidth(run as never, st as never));   // (its
-                                    // paragraph's kerning: kern 0, printed unkerned)
+      const measure = (run: Run, st: { kern?: number }) => (run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run as never, st as never), st.kern !== 0)   // (its
+        : run.tex !== undefined && run._ph ? run._ph.w : layout.runWidth(run as never, st as never));   // paragraph's kerning: kern 0, printed unkerned;
+                                    // a formula at its printed width: its own width is the comparison's to report, with what it carries)
       const placed = layout.place(sec as never, style as never, measure as never);
       placed.forEach((p, i) => {
         const rec = sec.lines[i];

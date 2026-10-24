@@ -633,3 +633,7 @@ comparison's settings (`PAGES`, `SCALE`, `AREA`) live in `compare/frame.ts` and 
   printed, carrying 9 words of the line along"). Words: AH Mathematics 1,841 → 310, AH Physics 613 → 255, Higher
   Physics 505 → 263, AH Chemistry 403 → 319, Higher Chemistry 281 → 198, N5 Chemistry 140 → 80, N5 Physics 137 → 48;
   formulas 299 more (one a line: AH Mathematics 166, median 1.15 pt, most drawn wider).
+  The layout check measured a line's formulas by their typeset width and its text by the printed fonts', so a
+  formula's width error was its line's too: it now measures a formula at its printed width (its own width the
+  comparison's, with the words it carries). Failing lines: AH Mathematics 358 → 98, AH Physics 211 → 30, Higher
+  Physics 196 → 41, N5 Physics 67 → 17, AH Chemistry 179 → 130, Higher Chemistry 186 → 162, N5 Chemistry 120 → 88.
