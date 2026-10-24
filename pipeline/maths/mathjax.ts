@@ -77,7 +77,8 @@ function walk(node: unknown, m: M, place: string[], out: Typeset): void {
   const tag = a.kind(node), mml = a.getAttribute(node, "data-mml-node") ?? "";
   const data = a.getAttribute(node, "data-c");
   if (tag === "path" && data) {
-    out.glyphs.push({ c: String.fromCodePoint(parseInt(data, 16)), x: m[4] / 1000, y: m[5] / 1000, s: Math.abs(m[3]), place: place.join("/") });
+    out.glyphs.push({ c: String.fromCodePoint(parseInt(data, 16)), x: m[4] / 1000, y: m[5] / 1000, s: Math.abs(m[0]), place: place.join("/") });   // (its size
+                                    // across: a stretched bracket's upright scale is its height's, not its size's)
   } else if (tag === "rect") {
     const n = (k: string) => Number(a.getAttribute(node, k)) || 0, y = n("y"), h = n("height");
     out.rules.push({ x: (m[0] * n("x") + m[4]) / 1000, y: (m[3] * (y + h) + m[5]) / 1000, w: Math.abs(m[0] * n("width")) / 1000,

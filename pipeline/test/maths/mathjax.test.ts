@@ -57,6 +57,26 @@ test("dot spaces a decimal point between digits by its place's em, a number's ow
   assert.equal(shape(typeset(other, { dot: [0.1, 0.05] })), shape(typeset(other)));
 });
 
+test("a tall bracket round a line is its glyph stretched to MathType's reach, spaced as what it holds; taller ones are pieces", () => {
+  const line = typeset("x\\left(y\\right)z"), plain = typeset("x(y)z"), at = (t: Typeset, c: string) => glyph(t, c).x;
+  assert.deepEqual(line.glyphs.map((g) => g.c), plain.glyphs.map((g) => g.c));   // (its normal glyph, not pieces)
+  assert.ok(["(", ")", "𝑧"].every((c) => Math.abs(at(line, c) - at(plain, c)) < 1e-3), "no thin space either side");
+  const stretch = Number(/scale\(1 ([\d.]+)\)/.exec(line.svg)?.[1]), strut = STYLE.strut!, a = 0.25;
+  assert.ok(Math.abs(stretch - (2 * Math.max(strut[0] - a, strut[1] + a) + 2 * STYLE.fence!) / GLYPHS.delimiters["40"].sizes[0]) < 1e-3, String(stretch));
+  assert.ok(Math.abs(line.h - (a + (2 * Math.max(strut[0] - a, strut[1] + a) + 2 * STYLE.fence!) / 2)) < 0.01, `its height ${line.h}`);
+  assert.ok(typeset("\\left(\\dfrac{\\dfrac{a}{b}}{c}\\right)").glyphs.some((g) => g.c === "⎛"));
+});
+
+test("a fraction's bar over its parts by frac.over; beside it more space by its neighbour's class, none at a row's end", () => {
+  const f = STYLE.frac!, plain = { ...STYLE, frac: { over: 0.1, ord: 0, rel: 0, bin: 0 } }, bar = (t: Typeset) => t.rules[0]!;
+  const gaps = (tex: string) => { const a = typeset(tex), b = typeset(tex, {}, plain); return [bar(a).x - bar(b).x, bar(a).w - bar(b).w, a.w - b.w]; };
+  const near = (got: number[], want: number[]) => assert.ok(got.every((v, i) => Math.abs(v - want[i]!) < 1e-3), `${got} against ${want}`);
+  near(gaps("x\\dfrac{a}{b}y"), [f.ord!, 2 * (f.over! - 0.1), 2 * f.ord! + 2 * (f.over! - 0.1)]);
+  near(gaps("v=\\dfrac{a}{b}=c"), [f.rel!, 2 * (f.over! - 0.1), 2 * f.rel! + 2 * (f.over! - 0.1)]);
+  near(gaps("V=-\\dfrac{a}{b}"), [f.ord!, 2 * (f.over! - 0.1), f.ord! + 2 * (f.over! - 0.1)]);   // (a unary minus: no operator)
+  near(gaps("2+\\dfrac{a}{b}+3"), [f.bin!, 2 * (f.over! - 0.1), 2 * f.bin! + 2 * (f.over! - 0.1)]);
+});
+
 test("places, TeX's errors, and sizes", () => {
   const t = typeset("\\dfrac{a}{b_{1}}+\\sqrt[3]{c}");
   assert.deepEqual(t.glyphs.map((g) => [g.c, g.place]), [["𝑎", "num"], ["𝑏", "den"], ["1", "den/sub"], ["+", ""], ["√", "rad"], ["3", "idx"], ["𝑐", "rad"]]);

@@ -737,3 +737,35 @@ converter, the site's editor and its build read it):
   812 → 735; formulas over 2 em within 5% of their printed width p95 1.022-1.024, p99 1.041-1.060; drift along the
   line ("along") 46 → 35, 264 → 223, 436 → 346. Of the look's failures, most are now the tight marks alone
   (`maths-fine`: 42, 140, 277 against 10, 75, 207 gross).
+
+**8.11, MathType's layout rules** (2026-10-24). What the maths check still flagged, grouped by where the drift starts
+and measured over the three Physics courses, came down to rules MathType sets by and MathJax does not:
+- **Decimal points** (`dot`, a run's own setting): the schemes set a point 0-0.15 em further from the digit before
+  it than MathJax, or 0.09 em from the digit after (the 2022-26 schemes' "."), varying within a document, so each
+  formula's own (its points' median, kept from 0.02 em); mjtune puts the space either side of each point between
+  digits, parting a number's own "." from its digits to take it. A script's space is in its own em: MathJax gives an
+  mspace a scale undoing the script's, so the width is set in its wrapper's box.
+- **Stretched brackets:** MathType's fence template draws its normal bracket glyph stretched upright (Symbol's "(",
+  1.24-1.33 round a line in Higher Physics' 223 pairs) from 0.33-0.35 em under the baseline to 0.78-0.84 over it
+  whatever the line holds, and builds brackets of pieces only from 2.2 em (stretched glyphs 0.7-2.5 em tall, median
+  1.3; pieces median 2.7). The reader takes a bracket in a maths face printed stretched 5% more than what it stands
+  among as a tall bracket (a line printed scaled as a whole is not); MathJax's fences hold at least `strut` and are
+  drawn as the normal glyph stretched about the axis up to `stretch` (a vertical scale on the mo's group; the walk
+  takes a glyph's size from its scale across). A formula of digits in stretched brackets ("(1)", a mark in a
+  MathType object) takes its size from the brackets', its digits then full size.
+- **Fences spaced as ordinary atoms:** TeX's `\left...\right` is an inner atom with a thin space either side;
+  MathType's fence has none (the fit's correction after a closing bracket of pieces had held it: −0.21 → −0.14 em).
+- **Fractions:** MathType's bar runs 0.05 em past its parts (TeX's 0.1) and the fraction has more space beside it
+  than TeX gives its neighbour: 0.14-0.17 em against an ordinary atom or a unary sign, 0.015-0.03 against a relation,
+  0.04-0.06 against a binary operator (1,635 one-fraction formulas); `style.frac`, put in as spaces beside each
+  fraction by its neighbour's class (none at a row's ends).
+- **The advance fit** takes a correction from 10 pairs in 5 documents too (Termes's italic λ is 0.23 em wider than
+  the papers', 19 pairs in 13 documents); λ, ω, ∴, …, ° and more script shifts on Greek and italic letters.
+- **The editor** kept neither `ss2` nor `eq` through an edit, and typeset every formula in the shared style: it keeps
+  them and typesets with the question's `maths_styles[eq]`.
+- **Found on the way** (stage 2's): the line spacing check measured a space before a formula, a Times sign or code
+  to the glyph after it (setting "the wavelength, λ." 7.5 pt too wide); a superscript's own space at the text's size
+  ("10⁻¹⁹ J"'s word space made a sixth); a label's first line with wide spaces made its paragraph justified, the frame
+  as wide as that line and narrower than the next ("1 mm thick / lead window"); a figure's path numbers were rounded
+  in quadratic time (a question 34 s on neo); a document's equation style was measured by every worker at once
+  (questions timed out): it is kept in the course's cache, measured once a run before the questions.

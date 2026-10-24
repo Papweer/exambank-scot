@@ -16,7 +16,7 @@ import { median } from "../core/stats.ts";
 import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 
-import { Builder, conGlyphs, marks, tallGlyph, BRACKET_PIECES, BIG_OPS, FULL, type BuildCtx } from "./constructs.ts";
+import { Builder, conGlyphs, marks, stretchedGlyph, tallGlyph, BRACKET_PIECES, BIG_OPS, FULL, type BuildCtx } from "./constructs.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
 import { bars } from "./rules.ts";
 import { levelSubscripts, rowOf, sized } from "./rows.ts";
@@ -78,7 +78,8 @@ export function glyphOf(pg: PageModel, k: number, fonts: readonly FontInfo[], bo
   const box: Box = [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!];
   const ink: Box = Number.isNaN(g.ink[4 * k]!) ? box : [g.ink[4 * k]!, g.ink[4 * k + 1]!, g.ink[4 * k + 2]!, g.ink[4 * k + 3]!];
   return { kind: "g", k, c: ln.c.get(k) ?? g.c[k]!, size: g.size[k]!, x: g.x[k]!, y: ln.y[k]!, a0: g.a0[k]!, a1: g.a1[k]!, box, ink, b: !!g.bold[k], it: !!g.italic[k],
-    family: f.family, role: roleIn(f.family, body, codeFaces), font: g.font[k]!, dir: g.dir[k]!, lv: ln.lv[k]!, line: ln.line[k]!, ...(g.ring[k]! >= 0 ? { ring: g.ring[k]! } : {}) };
+    family: f.family, role: roleIn(f.family, body, codeFaces), font: g.font[k]!, dir: g.dir[k]!, lv: ln.lv[k]!, line: ln.line[k]!, ...(g.ring[k]! >= 0 ? { ring: g.ring[k]! } : {}),
+    ...(Math.abs(g.sy[k]! - 1) > 0.01 ? { sy: g.sy[k]! } : {}) };
 }
 
 type Kind = "seed" | "maths" | "between" | null;
@@ -488,7 +489,9 @@ function formulaSize(base: Item[], input: ReadInput): number {
   for (const g of letters) if (!lead || g.size > lead.size) lead = g;
   const maths = lead ? letters.filter((g) => g.size >= 0.8 * lead!.size || Math.abs(g.y - lead!.y) <= 0.02 * lead!.size).map((g) => g.size) : [];
   const numbers = plain.filter(numberGlyph).map((g) => g.size).length ? plain.filter(numberGlyph).map((g) => g.size) : full.filter(numberGlyph).map((g) => g.size);
-  let sz = maths.length ? median(maths) : numbers.length ? median(numbers) / NUMBER : median(base.map((t) => t.size));
+  const fences = base.filter(isCon).flatMap((c) => [...conGlyphs(c)]).filter((g) => stretchedGlyph(g, 1));   // (a stretched bracket keeps
+  let sz = maths.length ? median(maths) : fences.length ? median(fences.map((g) => g.size))                     //  the formula's size: "(1)",
+    : numbers.length ? median(numbers) / NUMBER : median(base.map((t) => t.size));                              //  its digits full size)
   if (!plain.length && inner.length && inner.every(numberGlyph) && Math.max(...inner.map((h) => h.size)) <= CASE * input.size && !inner.some((h) => h.family === "serif" || h.family === "text-serif" || h.family === "word-maths"))
     sz = input.size / NUMBER;                         // (a case fraction: numbers set small in a line of text, "½N₂(g)", at
   return sz;                                          //  its size, as the "½" of "1½" is)

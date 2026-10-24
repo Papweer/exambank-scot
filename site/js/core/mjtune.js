@@ -158,16 +158,47 @@ export function install(MathJax, glyphs, tuning = {}) {
   const N = MathJax._.core.MmlTree.MmlNodes;
   let style = {}, styleSpace = { ...SPACE }, script = 1 / Math.sqrt(2);
 
-  const Mo = out.factory.getNodeClass("mo"), stretched = Mo.prototype.getStretchedVariant;   // a tall bracket built of
-  Mo.prototype.getStretchedVariant = function (...a) {                     // pieces set as near what follows it as the
-    stretched.apply(this, a);                                              // papers set MathType's (advances.json's fence:
-    const d = this.size === -1 ? fence[this.getText().codePointAt(0)] : 0; //  its pieces stay as drawn)
-    if (d) this.bbox.R = (this.bbox.R ?? 0) + d;
+  // a tall bracket as MathType sets one: its normal glyph stretched upright, about the axis, to the height asked up to
+  // style.stretch (em; pieces beyond it), and set as near what follows it as the papers set MathType's when built of
+  // pieces (advances.json's fence: its pieces stay as drawn)
+  const Mo = out.factory.getNodeClass("mo"), stretched = Mo.prototype.getStretchedVariant, VERTICAL = "v";
+  Mo.prototype.getStretchedVariant = function (WH, exact) {
+    this.vscale = null;
+    stretched.call(this, WH, exact);
+    if (this.stretch.dir !== VERTICAL || !style.stretch) return void spaceAfter(this);
+    const c = this.getText().codePointAt(0), normal = this.font.getDelimiter(c)?.sizes?.[0];
+    const D = Math.max(this.getSize("minsize", 0), Math.min(this.getSize("maxsize", Infinity), this.getWH(WH)));
+    if (!normal || D <= normal || D > style.stretch) return void spaceAfter(this);
+    if (this.size === -1) { this.stretch = this.font.getDelimiter(c); this.invalidateBBox(); }
+    this.setDelimSize(this.stretch.c || c, 0);
+    this.vscale = D / normal;
+    this.invalidateBBox();
+  };
+  const spaceAfter = mo => {
+    const d = mo.size === -1 ? fence[mo.getText().codePointAt(0)] : 0;
+    if (d) mo.bbox.R = (mo.bbox.R ?? 0) + d;
+  };
+  const moBox = Mo.prototype.computeBBox, moSvg = Mo.prototype.toSVG;
+  Mo.prototype.computeBBox = function (bbox, recompute) {
+    moBox.call(this, bbox, recompute);
+    if (!this.vscale) return;
+    const a = this.font.params.axis_height;
+    bbox.h = a + (bbox.h - a) * this.vscale;
+    bbox.d = (bbox.d + a) * this.vscale - a;
+  };
+  Mo.prototype.toSVG = function (parents) {
+    moSvg.call(this, parents);
+    const g = this.vscale && this.dom?.[0];
+    if (!g) return;
+    const a = this.fixed(this.font.params.axis_height), was = A.getAttribute(g, "transform") || "";
+    A.setAttribute(g, "transform", `translate(0 ${a}) scale(1 ${this.vscale.toFixed(4)}) translate(0 -${a}) ${was}`.trim());
   };
   const getWH = Mo.prototype.getWH;                                         // a tall bracket over and under its
   Mo.prototype.getWH = function (WH) {                                      // content by MathType's margin (style.fence,
-    const s = getWH.call(this, WH);                                         // em each way; TeX's meet it)
-    return WH.length === 2 && s > 0 ? s + 2 * (style.fence || 0) : s;
+    if (WH.length === 2 && style.strut)                                     // em each way; TeX's meet it), what it holds
+      WH = [Math.max(WH[0], style.strut[0]), Math.max(WH[1], style.strut[1])];   // at least a line's height and depth
+    const s = getWH.call(this, WH);                                         // (style.strut: MathType's fences reach as
+    return WH.length === 2 && s > 0 ? s + 2 * (style.fence || 0) : s;       //  far round a line of letters as round "y")
   };
   // a radical's vinculum over its radicand by MathType's gap: TeX's clearance and style.surd_gap more, the sign as
   // much taller (a root's index the same: mroot is an msqrt)
@@ -201,18 +232,21 @@ export function install(MathJax, glyphs, tuning = {}) {
   const digitAt = (n, end) => { const t = n?.isKind?.("mn") ? n.getText() : ""; return /\d/.test(end ? t.slice(-1) : t.charAt(0)); };
   const pointOf = n => n.isKind("TeXAtom") && n.childNodes[0]?.childNodes?.length === 1 && n.childNodes[0].childNodes[0].isKind("mo") &&
     POINTS.includes(n.childNodes[0].childNodes[0].getText());
+  const spaceOf = (mml, w) => { const n = mml.create("mspace"); n.setProperty("em", w); return n; };   // (its place's em)
+  const rowsOf = root => {                                // (every row of atoms: an mrow's, an inferred one's)
+    const rows = [];
+    root.walkTree(n => { if (n.childNodes?.length && !n.isToken && (n.isKind("mrow") || n.isInferred || n.arity < 0)) rows.push(n); });
+    return rows;
+  };
   function spacePoints(root, factory, [before, after]) {
-    const mml = factory.mmlFactory;
-    const space = w => { const n = mml.create("mspace"); n.setProperty("point", w); return n; };
+    const mml = factory.mmlFactory, space = w => spaceOf(mml, w);
     const token = (n, text) => {                          // (a part of a number: its attributes)
       const t = mml.create("mn");
       t.appendChild(mml.create("text").setText(text));
       for (const a of n.attributes.getExplicitNames()) t.attributes.set(a, n.attributes.getExplicit(a));
       return t;
     };
-    const rows = [];
-    root.walkTree(n => { if (n.childNodes?.length && !n.isToken && (n.isKind("mrow") || n.isInferred || n.arity < 0)) rows.push(n); });
-    for (const row of rows) {
+    for (const row of rowsOf(root)) {
       const kids = [];
       row.childNodes.forEach((n, i, all) => {
         if (n.isKind("mn") && /\d[.·]\d/.test(n.getText())) {   // (a number's own point: "1.6" in one token)
@@ -225,10 +259,52 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (kids.length !== row.childNodes.length) row.setChildren(kids);
     }
   }
+  // a fraction as MathType sets one (style.frac): its bar over its parts by `over` em each side (MathJax's 0.1), and
+  // beside it, past the space its neighbour's class gives, `ord` em more against an ordinary atom or a sign that is no
+  // operator there (a unary minus), `rel` against a relation, `bin` against a binary operator; none at a row's ends or
+  // against a bracket
+  const RELS = "=≈≠<>≤≥≪≫∝≡→←↔⇒⇌⟶∴", BINS = "+−-×÷±∓·⋅";
+  const coreOf = n => { while (n && (n.isKind("mstyle") || n.isKind("TeXAtom") || n.isInferred || (n.isKind("mrow") && !n.getProperty("open"))) && n.childNodes.length === 1) n = n.childNodes[0]; return n; };
+  const opOf = n => { const c = coreOf(n); return c?.isKind("mo") ? c.getText() : null; };
+  function spaceFractions(root, factory, frac) {
+    const mml = factory.mmlFactory;
+    for (const row of rowsOf(root)) {
+      const all = row.childNodes, kids = [];
+      const classOf = (i, after) => {                     // (the atom beside the fraction: i its index, after: it follows it)
+        const op = opOf(all[i]);
+        if (op === null || !op) return "ord";
+        if ("([{⟨)]}⟩|".includes(op)) return "fence";      // (a bracket round it: MathType's fence sets its own gap)
+        if (RELS.includes(op)) return "rel";
+        if (!BINS.includes(op)) return "ord";
+        const before = i > 0 ? opOf(all[i - 1]) : "";      // (a sign after nothing, an operator or an opening bracket: unary)
+        return after || !(i === 0 || (before !== null && (RELS.includes(before) || BINS.includes(before) || "([{".includes(before)))) ? "bin" : "ord";
+      };
+      all.forEach((n, i) => {
+        if (!coreOf(n)?.isKind("mfrac")) { kids.push(n); return; }
+        if (i > 0) kids.push(spaceOf(mml, frac[classOf(i - 1, false)] ?? 0));
+        kids.push(n);
+        if (i + 1 < all.length) kids.push(spaceOf(mml, frac[classOf(i + 1, true)] ?? 0));
+      });
+      if (kids.length !== all.length) row.setChildren(kids);
+    }
+  }
+  const Mfrac = out.factory.getNodeClass("mfrac"), fracBox = Mfrac.prototype.getFractionBBox;
+  const overOf = () => style.frac?.over ?? 0.1;
+  Mfrac.prototype.getFractionBBox = function (bbox, display, t) { fracBox.call(this, bbox, display, t); bbox.w += 2 * (overOf() - 0.1); };
+  Mfrac.prototype.makeFraction = function (display, t) {  // (MathJax's, its parts and bar set by over)
+    const svg = this.dom, { numalign, denomalign } = this.node.attributes.getList("numalign", "denomalign");
+    const [num, den] = this.childNodes, nbox = num.getOuterBBox(), dbox = den.getOuterBBox(), tex = this.font.params, a = tex.axis_height;
+    const pad = this.node.getProperty("withDelims") ? 0 : tex.nulldelimiterspace, over = overOf();
+    const W = Math.max((nbox.L + nbox.w + nbox.R) * nbox.rscale, (dbox.L + dbox.w + dbox.R) * dbox.rscale);
+    const { T, u, v } = this.getTUV(display, t);
+    num.toSVG(svg); num.place(this.getAlignX(W, nbox, numalign) + over + pad, a + T + Math.max(nbox.d * nbox.rscale, u));
+    den.toSVG(svg); den.place(this.getAlignX(W, dbox, denomalign) + over + pad, a - T - Math.max(dbox.h * dbox.rscale, v));
+    this.adaptor.append(svg[0], this.svg("rect", { width: this.fixed(W + 2 * over), height: this.fixed(t), x: this.fixed(pad), y: this.fixed(a - t / 2) }));
+  };
   const Mspace = out.factory.getNodeClass("mspace"), spaceBox = Mspace.prototype.computeBBox;   // (its width in its place's
   Mspace.prototype.computeBBox = function (bbox, recompute) {                                       //  em: a space's own scale
     spaceBox.call(this, bbox, recompute);                                                           //  undoes a script's)
-    const w = this.node.getProperty("point");
+    const w = this.node.getProperty("em");
     if (w !== undefined) bbox.w = w / (this.bbox.rscale || 1);
   };
   let numbers = null, arrowLength = null, level2 = null, point = null;   // the numbers' size against `number`; the arrows' length; the
@@ -237,8 +313,13 @@ export function install(MathJax, glyphs, tuning = {}) {
     return !!p && (p.isKind("mover") || p.isKind("munder") || p.isKind("munderover")) && p.childNodes[0] === n &&
       arrows[n.getText().codePointAt(0)] !== undefined;
   };
+  const TEXCLASS = MathJax._.core.MmlTree.MmlNode.TEXCLASS;
   MathJax.startup.input[0].postFilters.add(({ data }) => {
+    data.root.walkTree(n => {                             // a bracket pair spaced as what it holds is (MathType's
+      if (n.isKind("mrow") && n.texClass === TEXCLASS.INNER && n.getProperty("open") !== undefined) n.texClass = TEXCLASS.ORD;   //  fence: TeX's
+    });                                                   //  \left...\right is an inner atom, a thin space either side)
     if (point) spacePoints(data.root, data.nodeFactory, point);
+    if (style.frac) spaceFractions(data.root, data.nodeFactory, style.frac);
     if (numbers) data.root.walkTree(n => { if (n.isKind("mn")) n.attributes.set("mathsize", numbers); });
     if (arrowLength) data.root.walkTree(n => { if (labelled(n)) n.attributes.set("minsize", `${arrowLength}em`); });
     if (level2) data.root.walkTree(n => {                 // (MathJax scales level 2 by the multiplier squared, to

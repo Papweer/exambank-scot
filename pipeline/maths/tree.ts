@@ -33,6 +33,7 @@ export interface MG {
   acc?: MG;               // MathType's accent set over it (˙ ^ ~ →)
   cancel?: number;        // the stroke struck through it
   ring?: number;          // a circled number's ring
+  sy?: number;            // its upright scale, where printed stretched (MathType's tall bracket: its glyph stretched)
 }
 
 /** a construct, finished: one atom for the levels above it */

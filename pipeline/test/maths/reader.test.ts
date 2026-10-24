@@ -173,6 +173,15 @@ test("a mark's stretched brackets stay the text's", () => {
   assert.deepEqual(texs([...word("h = 2.10", 250, { y: 474 }), ...mark]), []);
 });
 
+test("brackets stretched upright round a line are tall brackets, unless the line is printed so as a whole", () => {
+  const formula = (sy: number, all = 1) => [{ c: "(", x: 134.4, y: 421, sz: 11.5, sy, f: SYM, w: 3.8 }, { c: "F", x: 139.6, y: 420.2, sz: 11.65, f: IT, w: 7.1, sy: all },
+    { c: "=", x: 150.5, y: 420.2, sz: 11.65, f: SYM, w: 6.4, sy: all }, { c: ")", x: 157.7, y: 421, sz: 11.5, sy, f: SYM, w: 3.8 },
+    ...word("IlB", 163.4, { y: 420.2, sz: 11.65, f: IT, sy: all })];   // (AH Physics 2023 scheme Q10's "(F =) IlB")
+  assert.deepEqual(texs(formula(1.316), [], 11.65), ["\\left(F=\\right)IlB"]);
+  assert.deepEqual(texs(formula(1), [], 11.65), ["(F=)IlB"]);
+  assert.deepEqual(texs(formula(1.057, 1.057), [], 11.65), ["(F=)IlB"]);
+});
+
 test("tall brackets built of pieces each sit on the formula's baseline", () => {
   const pieces = (x: number, open: boolean) => [{ c: open ? "⎛" : "⎞", x, y: 339.59, w: 3.7 }, { c: open ? "⎜" : "⎟", x, y: 346.87, w: 3.7 }, { c: open ? "⎝" : "⎠", x, y: 352.44, w: 3.7 }]
     .map((g) => ({ ...g, sz: 9.75, f: SYM, box: [g.x, g.y - 8, g.x + 3.7, g.y + 1.8] as [number, number, number, number] }));

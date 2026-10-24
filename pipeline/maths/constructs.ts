@@ -61,6 +61,11 @@ const alnum = (t: Item): boolean => (isCon(t) ? t.alnum : isAlnum(t.c));
 const inkOf = (t: Item): Box => (isCon(t) ? t.ink ?? t.box : t.ink);
 export const tallGlyph = (g: MG) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.box[3] - g.box[1] >= TALL_GLYPH * g.size;   // (its box: the
                                     // reading set it to its ink where that runs a third past it, MathType's tall variants)
+export const STRETCHED = 1.05;      // a bracket glyph in a maths face printed stretched upright this much more than what it stands
+                                    // among is a tall bracket: MathType's normal glyph stretched round what it holds (a line printed
+                                    // scaled as a whole is not: AH Physics 2026 scheme Q15's Trebuchet "(1,1)"; nor the text's
+                                    // brackets stretched round a mark or a unit, N5 Physics 2015 scheme Q9's "(1)")
+export const stretchedGlyph = (g: MG, sy: number) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.role !== "text" && (g.sy ?? 1) >= STRETCHED * sy;
 
 /** a construct's atom: its box (its items' and drawings'), its home row's baseline, its size (its glyphs' median) */
 export function makeCon(node: MathNode, items: Item[], drawings: number[], axis: number | null, ctx: BuildCtx, pool: readonly Item[], small = false, bars: [number, number][] = []): Con {
@@ -338,7 +343,8 @@ export class Builder {
     const glyphs = this.pool.filter((t): t is MG => !isCon(t) && !this.marks.has(t as MG));   // (a mark's brackets, though
     const out: Delim[] = [];                                                                    //  stretched, are the text's:
     for (const st of stacks(glyphs.filter((g) => g.c in BRACKET))) out.push(delim(st));        //  2024 scheme Q1's "(1)")
-    for (const g of glyphs) if (!(g.c in BRACKET) && tallGlyph(g)) out.push(delim([g]));
+    const others = glyphs.filter((g) => !"()[]{}".includes(g.c)), sy = others.length ? median(others.map((g) => g.sy ?? 1)) : 1;
+    for (const g of glyphs) if (!(g.c in BRACKET) && (tallGlyph(g) || stretchedGlyph(g, sy))) out.push(delim([g]));
     return out.sort((a, b) => a.box[0] - b.box[0]);
   }
 
