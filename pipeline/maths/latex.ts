@@ -39,7 +39,8 @@ export const QUAD = 1.0;            // em: a gap wider than this between two ite
 export const SPACE = 0.22;          // em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
 export const TIGHT = 0.08;          // em: a dash closer than this to both neighbours joins them ("s–t"): no binary spacing
 export const FULL_LABEL = 0.8;      // of its arrow's size: a label printed this big is set at the formula's size
-const SIGNS = "+−-±∓";              // operators MathJax takes for a sign, spacing nothing, when they open a formula
+const SIGNS = "+−-±∓×÷";            // operators MathJax takes for a sign, spacing nothing, when they open a formula (a
+                                    // number's "× 10⁻²⁷" after its text: Higher 2015 Q12)
 
 const STYLE = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "style.json"), "utf8")) as { script: number; number: number };
 const GLYPHS = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "glyphs.json"), "utf8")) as { number: number; largeop: Record<string, [number, number, number, unknown]>; delimiters: Record<string, { sizes: number[] }> };
