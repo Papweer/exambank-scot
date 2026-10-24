@@ -812,13 +812,13 @@ relations and operators and no null delimiter space beside a fraction. So:
 - A tall bracket reaches 0.08 em over and under what it holds (`style.json` "fence"; TeX's meets it): fitted by the
   brackets' printed height, median printed over drawn 1.0 in AH Mathematics and AH Physics (0.95 and 0.92 with TeX's;
   formulas with tall brackets passing the maths check's look 176 to 197 of 300 in AH Physics).
-- A radical's sign is as tall as its radicand needs, as MathType's: Termes has seven sizes 0.38 em apart, and MathJax
-  centres the radicand in the first tall enough, its vinculum riding up to 0.19 em above; `mjtune.js` gives the sign
-  steps of 0.04 em up to 6 em (Termes's size below each, its upper half lengthened). Its vinculum stands 0.11 em
-  further over the radicand than TeX's clearance (`style.json` "surd_gap": MathType's gap to the radicand's ink 0.24 em
-  at the median, TeX's 0.15; 0.08-0.14 tried, 0.11 best), a patch of MathJax's radical that adds the gap under the
-  vinculum alone: TeX's `surd_height` adds room above it too, and raised (0.12) the same formulas looked worse, 179 to
-  131 of 261.
+- A radical as MathType sets it (`style.json` "surd", each document's own measured): its vinculum's top 0.955 em over
+  its line at the least (MathType's sign at its normal size holds x-height letters, digits and capitals under one bar
+  height, where TeX's bar stands by its radicand's top), 0.247 em over a taller radicand's top; the sign from the bar
+  down to 0.085 em under the radicand's foot or its line, as asked (not a bracket's reach round its content), in steps
+  of 0.04 em up to 6 em (Termes's size below each, its upper half lengthened). The 2010-12 schemes' floor is 0.83-0.84
+  em. A power in a denominator or under a radical stands as high as on a line (sup3 as sup2: TeX's cramped style sets
+  it 0.13 em lower, the 2007 scheme as TeX; each document's own).
 - A power on a closing bracket rises 0.56 em at least (`style.json` "close_sup": MathType's 0.59-0.72 at the median
   after ")" or "]", where TeX sets it as on a letter, 0.42; formulas with one passing the look 27 to 40 of 55 in
   Higher, 64 to 77 of 121 in AH Physics), set as MathML's `superscriptshift` on it.

@@ -13,11 +13,22 @@ before(() => startMathJax());
 
 test("a style set again typesets as it did the first time", () => {
   const tex = "E=\\dfrac{1}{2}mv^{2}+\\sqrt{x}", first = shape(typeset(tex));
-  const other = { ...STYLE, params: { ...STYLE.params, num1: 0.9, sup1: 0.5 }, surd_gap: 0.3, space: { thickmathspace: 0.5 } };
+  const other = { ...STYLE, params: { ...STYLE.params, num1: 0.9, sup1: 0.5 }, surd: { floor: 1.2, over: 0.3, foot: 0.2 }, space: { thickmathspace: 0.5 } };
   forgetTypesets();
   assert.notEqual(shape(typeset(tex, {}, other)), first);
   forgetTypesets();
   assert.equal(shape(typeset(tex, {}, { ...STYLE })), first);
+});
+
+test("a radical's bar stands at MathType's floor over a short radicand, its gap over a tall one's top; a power under it as high as on a line", () => {
+  const top = (tex: string) => -Math.min(...typeset(tex).rules.filter((r) => r.place === "rad").map((r) => r.y)), surd = STYLE.surd!;   // (over a
+                                                      //  fraction's bar there)
+  assert.ok(Math.abs(top("\\sqrt{3}") - top("\\sqrt{y}")) < 1e-6, `${top("\\sqrt{3}")} ${top("\\sqrt{y}")}`);   // (one bar height)
+  assert.ok(Math.abs(top("\\sqrt{3}") - surd.floor) < 0.02, `${top("\\sqrt{3}")}`);
+  const tall = typeset("\\dfrac{1}{2}"), over = top("\\sqrt{\\dfrac{1}{2}}") - tall.h;
+  assert.ok(Math.abs(over - surd.over) < 0.02, `${over}`);
+  const two = (tex: string) => typeset(tex).glyphs.find((g) => g.c === "2")!.y;
+  assert.ok(Math.abs(two("\\sqrt{x^{2}}") - two("x^{2}")) < 1e-6 && Math.abs(two("\\dfrac{1}{x^{2}}") - two("\\dfrac{x^{2}}{1}") - (typeset("\\dfrac{1}{x^{2}}").glyphs.find((g) => g.c === "𝑥")!.y - typeset("\\dfrac{x^{2}}{1}").glyphs.find((g) => g.c === "𝑥")!.y)) < 1e-6);
 });
 
 test("a letter's advance holds no italic correction; a subscript starts at its base's advance, a superscript after its italic correction", () => {

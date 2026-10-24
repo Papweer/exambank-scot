@@ -124,14 +124,6 @@ lists of `docs/rewrite/design/`.
 
 ## AH Mathematics (courses/ah-mathematics/, 2026-10-19)
 
-- **The old schemes' radicals sit tighter than MathType's (about 11 more radicals fail the look since 2026-10-20).**
-  A radical's sign is sized to fit and its vinculum stands MathType's gap over the radicand (`style.json` "surd_gap",
-  fitted on the physics courses: their radicals passing the look rose, Higher 73 to 54 failing formulas with the
-  formulas' baselines fixed alongside); the 2007-2012 schemes' equation editor hugs the radicand, so their vinculum is
-  drawn 0.1 em high. They passed before by chance (Termes's oversized signs). A fix: the gap as a document's measure
-  (the editor would have to set it), or Termes's sizes for those schemes. The course is shown from its originals: the
-  editor alone shows these.
-
 - **Lines a point or two off their printed width (75 questions fail the layout check).** MathType's padding beside an
   inline formula is kept as fixed spaces since 2026-10-20 (`runs.PADDING`: 224 questions passed, 271 now); what is
   left is mostly formulas MathJax sets a little wider or narrower than printed ("Find an expression for Sₙ,", 0.8 pt

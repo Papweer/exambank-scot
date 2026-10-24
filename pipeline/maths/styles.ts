@@ -15,11 +15,16 @@
 // their gaps (op_shift, by character, MIN_PLACES and KEEP em the same): MathType sets an "=" or "×" up to 0.03 em right
 // of the gaps' middle in the Physics papers, AH Mathematics' "=" on it; each formula's fit sets the gaps' size. A tall
 // closing bracket's space more inside it (close_grow's per, em an em of height past its from: the shared 0.11, its
-// tall brackets' own, GROW_LEVER em past from at least).
+// tall brackets' own, GROW_LEVER em past from at least). Its powers in a denominator or under a radical (sup3), against
+// what holds them: MathType sets them as on a line (the shared style's), the 2007 scheme lower, as TeX's cramped style.
+// Its radicals (surd), as printed: the bar's top over its line over a radicand under SURD_TALL (floor: MathType's sign
+// at its normal size, 0.93-0.99 em, the 2010-12 schemes' 0.83-0.84), over a taller radicand's top (over), the sign's
+// foot under the radicand's or its line (foot).
 //   documentStyle(ctx, doc) -> Style: once a course run a document (kept in the course's cache, stamped by this code,
 //     MathJax's tables and the document); the shared style where MathJax is not started, the course reads no formulas
 //     or nothing moves
-//   styleEntry(style) -> {params, ink?, cdot?, point?, stretch_pad?, op_shift?}: as a question carries it (maths_styles), its dots' where its own
+//   styleEntry(style) -> {params, ink?, cdot?, point?, stretch_pad?, op_shift?, bracket?, op_ink?, close_grow?, matrix_gap?, surd?}:
+//     as a question carries it (maths_styles), each where its own
 
 import fs from "node:fs";
 import path from "node:path";
@@ -36,7 +41,8 @@ import { mathJaxReady, STYLE, typeset, type Style } from "./mathjax.ts";
 import { canon, TIGHT } from "./latex.ts";
 import { byPlace, places } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
-import type { Expect, Item, MathNode, MG } from "./tree.ts";
+import { isCon, type Expect, type Item, type MathNode, type MG, type Row } from "./tree.ts";
+import type { PageModel } from "../pdf/page.ts";
 import type { Typeset } from "./mathjax.ts";
 
 export const MIN_PLACES = 5;        // a place kind measured fewer times leaves its parameter as it is
@@ -46,14 +52,18 @@ export const INK_SHARE = 0.5;       // a document's points whose ink gaps spread
                                     // are set by their ink (the spreads: quartile ranges, before and after summed)
 export const SPREAD = 0.03;         // em: unless their boxes' spread less than this (set by their boxes, whatever the ink)
 const ROUNDS = 2;
+const SURD_TALL = 0.78;             // em: a radicand reaching this high over its line sets its bar by its top (MathType's
+                                    // normal sign holds x-height letters, digits and capitals under one bar height)
 
 const styles = new Map<string, Style>();
 
-type Kind = "num" | "den" | "sub" | "sup";
-/** each kind's parameters and the way a part printed lower (shift > 0) moves them */
+type Kind = "num" | "den" | "sub" | "sup" | "cramped";
+/** each kind's parameters and the way a part printed lower (shift > 0) moves them (cramped: a power in a denominator or
+ *  under a radical, against what holds it: TeX sets it lower, sup3, MathType as on a line, the shared style's) */
 const PARAMS: Readonly<Record<Kind, [string, 1 | -1][]>> = {
-  num: [["num1", -1]], den: [["denom1", 1]], sub: [["sub1", 1], ["sub2", 1]], sup: [["sup1", -1], ["sup2", -1], ["sup3", -1]],
+  num: [["num1", -1]], den: [["denom1", 1]], sub: [["sub1", 1], ["sub2", 1]], sup: [["sup1", -1], ["sup2", -1]], cramped: [["sup3", -1]],
 };
+const CRAMPED = /(^|\/)(den|rad)\/sup$/;
 const DEFAULTS: Readonly<Record<string, number>> = { sup1: 0.413, sup2: 0.363, sup3: 0.289, sub1: 0.15, sub2: 0.247, num1: 0.676, denom1: 0.686 };   // (Termes's)
 
 export function documentStyle(ctx: QuestionContext, doc: SourceName): Style {
@@ -93,9 +103,14 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     return t.ok ? [{ f, pr, set, t }] : [];
   });
   for (let round = 0; round < ROUNDS; round++) {
-    const shifts: Record<Kind, number[]> = { num: [], den: [], sub: [], sup: [] };
-    for (const { f, pr, set, t } of typesets())
-      for (const s of places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12).shifts) if (s.place in PARAMS) shifts[s.place as Kind].push(s.dy / f.size);
+    const shifts: Record<Kind, number[]> = { num: [], den: [], sub: [], sup: [], cramped: [] };
+    for (const { f, pr, set, t } of typesets()) {
+      const own = places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12).shifts, at = new Map(own.map((s) => [s.place, s.dy]));
+      for (const s of own) {
+        if (s.place in PARAMS && s.place !== "cramped") shifts[s.place as Kind].push(s.dy / f.size);
+        else if (CRAMPED.test(s.place)) shifts.cramped.push((s.dy - (at.get(s.place.slice(0, -4)) ?? 0)) / f.size);
+      }
+    }
     const params: Record<string, number> = { ...(style.params ?? {}) };
     let moved = false;
     for (const kind of Object.keys(PARAMS) as Kind[]) {
@@ -175,7 +190,56 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   const shift: Record<string, number> = { ...(style.op_shift ?? {}) };
   for (const [c, xs] of sides) if (xs.length >= MIN_PLACES && Math.abs(median(xs)) >= KEEP) shift[c] = round3((shift[c] ?? 0) + median(xs));
   if (Object.keys(shift).length) style = { ...style, op_shift: shift };
+  // its radicals: the bar's top over its line where the radicand is short (floor), over the radicand's top where it
+  // is tall (over), the sign's foot under the radicand's or its line (foot), as printed
+  const floors: number[] = [], overs: number[] = [], feet: number[] = [];
+  for (const { f, page } of found) for (const r of rootsOf(f.tree)) {
+    const pg = ctx.page(doc, page), top = barTopOf(r, pg), body = inkTop(r.body);
+    if (top === null || body === null) continue;
+    const bar = (f.baseline - top) / f.size, radicand = (f.baseline - body) / f.size;
+    (radicand < SURD_TALL ? floors : overs).push(radicand < SURD_TALL ? bar : bar - radicand);
+    if (r.sign) feet.push((r.sign.ink[3] - Math.max(f.baseline, inkFoot(r.body) ?? f.baseline)) / f.size);
+  }
+  if (style.surd) {
+    const surd = { ...style.surd }, own = (xs: number[], had: number) => (xs.length >= MIN_PLACES && Math.abs(median(xs) - had) >= KEEP ? round3(median(xs)) : had);
+    surd.floor = own(floors, surd.floor); surd.over = own(overs, surd.over); surd.foot = own(feet, surd.foot);
+    if (JSON.stringify(surd) !== JSON.stringify(style.surd)) style = { ...style, surd };
+  }
   return style;
+}
+
+/** a printed radical's bar top (pt, y down): its sign's top, or its drawn bar's where higher */
+function barTopOf(r: Extract<MathNode, { k: "sqrt" }>, pg: PageModel): number | null {
+  const tops = [...(r.sign ? [r.sign.ink[1]] : []), ...r.bar.map((i) => pg.drawings.box[4 * i + 1]!)];
+  return tops.length ? Math.min(...tops) : null;
+}
+
+/** a row's ink top (pt, y down): its glyphs' and constructs', its scripts' */
+function inkTop(row: Row | undefined): number | null {
+  let top = Infinity;
+  for (const a of row?.atoms ?? []) {
+    if (a.base) top = Math.min(top, isCon(a.base) ? (a.base.ink ?? a.base.box)[1] : a.base.ink[1]);
+    for (const s of [a.sup, a.presup]) { const t = inkTop(s); if (t !== null) top = Math.min(top, t); }
+  }
+  return top < Infinity ? top : null;
+}
+
+/** a row's ink foot (pt, y down): its glyphs' and constructs', its subscripts' */
+function inkFoot(row: Row | undefined): number | null {
+  let foot = -Infinity;
+  for (const a of row?.atoms ?? []) {
+    if (a.base) foot = Math.max(foot, isCon(a.base) ? (a.base.ink ?? a.base.box)[3] : a.base.ink[3]);
+    for (const s of [a.sub, a.presub]) { const t = inkFoot(s); if (t !== null) foot = Math.max(foot, t); }
+  }
+  return foot > -Infinity ? foot : null;
+}
+
+/** the radicals on a formula's line: its rows' and its brackets' (not a script's, a fraction's or another radical's) */
+function* rootsOf(node: MathNode): Generator<Extract<MathNode, { k: "sqrt" }>> {
+  if ("atoms" in node) {
+    for (const a of node.atoms) if (a.base && isCon(a.base)) yield* rootsOf(a.base.node);
+  } else if (node.k === "sqrt") yield node;
+  else if (node.k === "fence") yield* rootsOf(node.body);
 }
 
 /** each printed bracket beside an ordinary in one place (no operator or relation: the fit's; a sign just inside an
@@ -321,11 +385,11 @@ function printedGaps(glyphs: readonly MG[], size: number, out: Record<"⋅" | "p
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number]; stretch_pad?: Style["stretch_pad"];
-  op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; close_grow?: Style["close_grow"]; matrix_gap?: number } {
+  op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; close_grow?: Style["close_grow"]; matrix_gap?: number; surd?: Style["surd"] } {
   return { params: st.params ?? {}, ...(st.ink !== STYLE.ink ? { ink: st.ink } : {}), ...(st.cdot !== STYLE.cdot ? { cdot: st.cdot } : {}),
     ...(st.point ? { point: st.point } : {}), ...(st.stretch_pad !== STYLE.stretch_pad ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}),
     ...(st.bracket !== STYLE.bracket ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}), ...(st.close_grow !== STYLE.close_grow ? { close_grow: st.close_grow } : {}),
-    ...(st.matrix_gap !== STYLE.matrix_gap ? { matrix_gap: st.matrix_gap } : {}) };
+    ...(st.matrix_gap !== STYLE.matrix_gap ? { matrix_gap: st.matrix_gap } : {}), ...(st.surd !== STYLE.surd ? { surd: st.surd } : {}) };
 }
 const POINTS = "·.";
 

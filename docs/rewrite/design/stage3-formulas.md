@@ -166,7 +166,7 @@ export interface FormulaSettings {
 
 ```json
 "style": {"size": 11, "lf": 1.2, "ps": 5.65, "sup": {…}, "sub": {…},
-  "maths": {"num1": 0.676, "denom1": 0.686, "sup1": 0.363, "sub1": 0.15, "surd_gap": 0.11, "rule": 0.04},
+  "maths": {"num1": 0.676, "denom1": 0.686, "sup1": 0.363, "sub1": 0.15, "rule": 0.04},
   "eq": [{"name": "MathType", "ss": 0.63, "ss2": 0.5, "num": 0.917, "rel": 0.23, "bin": 0.15, "digits": null, "letters": null},
          {"name": "Word", "ss": 0.73, "ss2": 0.6, "num": 1, "rel": 0.28, "bin": 0.22, "digits": "serif", "letters": null}]}
 ```
@@ -468,8 +468,8 @@ above and below them, faces), so no claim order runs first and nothing is circul
   `mathjax_glyphs.py` stays Python (fontTools) and writes both. This is the serif-digit bug fix.
 - **`ss2`:** the second-level script multiplier (MathJax's `scriptscriptminsize` and `scriptsizemultiplier` at level 2)
   is set from `own.ss2`.
-- **Equation styles:** `setStyle(style.maths)` sets the vertical font parameters (`num1`, `denom1`, `sup1`, `sub1`,
-  `surd_gap`) before typesetting that document's formulas.
+- **Equation styles:** `setStyle(style.maths)` sets the vertical font parameters (`num1`, `denom1`, `sup1`, `sub1`)
+  and the radical's (`surd`) before typesetting that document's formulas.
 
 ### 5.11 The formula look (`look/formula.ts`)
 
@@ -873,3 +873,15 @@ a letter (mjtune's spaceBrackets read only a base's edge: "kaⁿ(", "2⁷⁻ʳ("
 now 0.03); a prime is its letter's there too (f′(x)'s bracket as after f). Flagged formulas: AH Mathematics 1,436 →
 1,416, AH Physics 598 → 596, Higher Physics 360 → 359; AH Mathematics' compared words 1,892 → 1,904, two scheme lines
 whose house face already filled their room (2019 Q15 (b)'s notes) now squeezed by 1.5 pt more formula.
+
+**8.18, radicals and cramped powers** (2026-10-24). MathType's sign at its normal size holds its bar 0.955 em over the
+line whatever it holds (√3's and √y's alike, where TeX's stands by its radicand's top: 0.15 em too high over a digit,
+0.04 too low over x-height letters), and 0.247 em over a taller radicand's top; its foot 0.065-0.09 em under the
+radicand's or its line (AH Mathematics, AH and Higher Physics' 382 radicals). mjtune's radical sets its bar so
+(`style.surd`: floor, over, foot) and its sign as asked from there down (it went through a bracket's reach, symmetric
+round the axis with the fence's margin: 0.42 em under the line where MathType's is 0.09). Each document's own measured
+from its print (the 2010-12 schemes' floor 0.83-0.84 em). A power in a denominator or under a radical: TeX's cramped
+style sets it 0.13 em lower (sup3), MathType as on a line (printed 0.105 em higher than drawn at the median of 1,020 in
+denominators); the shared style's sup3 is sup2's, each document's measured against what holds it (the 2007 scheme
+cramps). Flagged formulas: AH Mathematics 1,416 → 1,320, AH Physics 596 → 567, Higher Physics 359 → 338; the
+comparison's formulas 1,513 → 1,426, 562 → 537, 331 → 314.

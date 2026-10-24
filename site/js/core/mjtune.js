@@ -224,28 +224,29 @@ export function install(MathJax, glyphs, tuning = {}) {
   };
   const getWH = Mo.prototype.getWH;                                         // a tall bracket over and under its
   Mo.prototype.getWH = function (WH) {                                      // content by MathType's margin (style.fence,
+    if (WH.length === 2 && style.surd && this.getText() === "\u221A") return WH[0] + WH[1];   // (a radical's sign: as asked)
     if (WH.length === 2 && style.strut)                                     // em each way; TeX's meet it), what it holds
       WH = [Math.max(WH[0], style.strut[0]), Math.max(WH[1], style.strut[1])];   // at least a line's height and depth
     const s = getWH.call(this, WH);                                         // (style.strut: MathType's fences reach as
     return WH.length === 2 && s > 0 ? s + 2 * (style.fence || 0) : s;       //  far round a line of letters as round "y")
   };
-  // a radical's vinculum over its radicand by MathType's gap: TeX's clearance and style.surd_gap more, the sign as
-  // much taller (a root's index the same: mroot is an msqrt)
+  // a radical's vinculum as MathType sets it (stage3-formulas 8.18): its top style.surd.over em over its radicand's
+  // top, never lower than style.surd.floor em over its line (MathType's sign at its normal size: √3's bar and √y's at
+  // one height, where TeX's stand by their radicands'), the sign from it down to style.surd.foot em under the
+  // radicand's foot or its line, what a size step gives more below that (a root's index the same: mroot is an msqrt)
   const Msqrt = out.factory.getNodeClass("msqrt"), { getStretchedSurd, getPQ } = Msqrt.prototype;
-  const clearance = node => {
-    const t = node.font.params.rule_thickness;
-    return node.font.params.surd_height + (node.node.attributes.get("displaystyle") ? node.font.params.x_height : t) / 4;
-  };
+  const barTop = h => Math.max(style.surd.floor, h + style.surd.over);
   Msqrt.prototype.getStretchedSurd = function () {
-    if (!style.surd_gap) return getStretchedSurd.call(this);
-    const { h, d } = this.childNodes[this.base].getOuterBBox();
-    this.surdH = h + d + this.font.params.rule_thickness + clearance(this) + style.surd_gap;
-    this.surd.getStretchedVariant([this.surdH - d, d], true);
+    if (!style.surd) return getStretchedSurd.call(this);
+    const { h, d } = this.childNodes[this.base].getOuterBBox(), D = Math.max(0, d) + style.surd.foot;
+    this.surdH = barTop(h) + D;
+    this.surd.getStretchedVariant([this.surdH - D, D], true);
   };
-  Msqrt.prototype.getPQ = function (sbox) {               // (a sign taller than asked: the radicand centred in it)
-    if (!style.surd_gap) return getPQ.call(this, sbox);
+  Msqrt.prototype.getPQ = function (sbox) {
+    if (!style.surd) return getPQ.call(this, sbox);
     const p = this.node.attributes.get("displaystyle") ? this.font.params.x_height : this.font.params.rule_thickness;
-    return [p, clearance(this) + style.surd_gap + Math.max(0, sbox.h + sbox.d - this.surdH) / 2];
+    const { h } = this.childNodes[this.base].getOuterBBox();
+    return [p, barTop(h) - h - this.font.params.rule_thickness];
   };
 
   const arrows = Object.fromEntries(ARROWS.filter(c => chars[c]).map(c => [c, chars[c]]));
