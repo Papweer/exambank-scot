@@ -3,7 +3,7 @@
 //   LIMITS: seconds per kind; limitOf(kind, overrides)
 //   watch(seconds, onOverrun) -> cancel
 
-export const LIMITS: Readonly<Record<string, number>> = { question: 60, compare: 60, trace: 300, index: 120 };
+export const LIMITS: Readonly<Record<string, number>> = { question: 60, compare: 60, trace: 300, index: 120, style: 300 };
 const DEFAULT_LIMIT = 60;
 
 export function limitOf(kind: string, overrides: Readonly<Record<string, number>> = {}): number {

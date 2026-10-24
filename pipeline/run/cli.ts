@@ -213,6 +213,16 @@ async function convert(values: Values, names: string[]): Promise<number> {
   for (const id of wanted) if (!found.has(id)) throw new UsageError(`no question ${id} in ${[...courses(values)].join(", ")}`);
   if (!tasks.length) { process.stderr.write("convert: nothing to do\n"); return 0; }
   const pool = new Pool({ workers: workers(values), ...(limit ? { limits: { question: limit } } : {}) });
+  const styles = new Map<string, Task>();             // (each formula document's equation style first, once: its questions
+  for (const t of tasks) {                            //  find it in the course's cache; a style that fails is measured there)
+    if (loadCourse(t.course).config.formulas !== false)
+      for (const d of t.docs) if (!styles.has(d)) styles.set(d, { kind: "style", course: t.course, key: t.key, docs: [d], cost: 1 });
+  }
+  if (styles.size) {
+    const t0 = performance.now(), failed: string[] = [];
+    await pool.run([...styles.values()], (r) => { if (!r.ok) failed.push(`${r.course}/${r.key} (${r.error?.message})`); });
+    process.stderr.write(`convert: ${styles.size} documents' equation styles in ${((performance.now() - t0) / 1000).toFixed(0)} s${failed.length ? `; failed: ${failed.join(", ")}` : ""}\n`);
+  }
   const progress = new Progress("convert", tasks.length, pool.size, pool.reason, values.verbose,
     [...dbs.keys()].map((c) => path.join(loadCourse(c).path.pipeline, "progress.txt")));
   const runs = new Map<string, { run: number; done: number }>(), args = process.argv.slice(2).join(" ");

@@ -706,7 +706,10 @@ line (closing brackets drifting 0.3-0.8 em after MathJax's wider tall brackets a
 printed 0.1 em further from the digit before them; MathType's numbers set 0.45 em apart where Trebuchet's are 0.52)
 and fine shapes (a radical's sign, scripts a pixel or two off), now `maths-fine` apart from `maths-look`. A formula's
 limits and a root's index no longer count in its number and script shares (an integral's limits had made a run
-`ss` 1, `num` 0.578).
+`ss` 1, `num` 0.578). Measuring a document takes 2-6 s alone and up to 45 s with every worker of a run measuring the
+same one at once (questions timed out on neo), so a style is kept in the course's cache (`maths-styles/<doc>.json`,
+stamped by `styles.ts`, MathJax's tables and the PDF), and a convert measures each formula document once, in a `style`
+task, before its questions (44 documents in 27 s for N5 Physics on neo's 24 workers).
 
 **8.10, the advance fit and MathType's script rules** (2026-10-24). `tools/fit-mathjax.ts` pairs every glyph of the
 seven courses' formulas with MathJax's and writes `shared/mathjax/advances.json`, which `mjtune.js` applies (the

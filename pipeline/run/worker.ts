@@ -12,7 +12,7 @@ import { Code, PipelineError } from "../core/errors.ts";
 const wasmModule: { HEAPU8?: Uint8Array } = ((globalThis as Record<string, unknown>).$libmupdf_wasm_Module ??= {}) as never;
 
 export interface Task {
-  kind: string;                       // "trace", "index", "question", "compare" (and a test's own)
+  kind: string;                       // "trace", "index", "style", "question", "compare" (and a test's own)
   course: string;
   key: string;                        // a source, paper or question id
   docs: string[];                     // the sources it reads (the scheduler's affinity)
@@ -101,6 +101,17 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     at("review");
     return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes], files: ctx.files, digest: ctx.digest, todo: reviewOf(ctx, reports),
       ...(traced ? { census: [...traced.census].map(([rule, c]) => [rule, c.events, c.subjects]) } : {}) };
+  },
+  async style(task, at) {                           // (a document's equation style, before its questions: maths/styles.ts)
+    const { loadCourse } = await import("../core/course.ts");
+    const { QuestionContext, workerEnv } = await import("./context.ts");
+    const { documentStyle } = await import("../maths/styles.ts");
+    env ??= workerEnv();
+    at("mathjax");
+    await (await import("../maths/mathjax.ts")).startMathJax();
+    const ctx = new QuestionContext(loadCourse(task.course), task.key, env, at);
+    at("style");
+    return task.docs.map((d) => documentStyle(ctx, d.slice(d.indexOf("/") + 1) as never));
   },
   async compare(task, at) {
     const fs = await import("node:fs");
