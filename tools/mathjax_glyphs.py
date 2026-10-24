@@ -10,7 +10,8 @@ variant (Termes is a clone of Linotype's Times, on its widths, not Times New Rom
 Letters: Times New Roman's, traced (tools/trace_font.py: shared/fonts/traced/times-*.ttf), at MathJax's mathematical
 codes (italic, bold, bold italic: Latin and Greek; h italic at U+210E), its upright Latin at the plain codes; an italic
 glyph's italic correction its ink past its advance ("ic": MathType sets a superscript after it); upright Greek is
-Symbol's. "serif": the digits and points in Times New Roman at NUMBER, which a formula printing its numbers in Times
+Symbol's, and the relations, signs and braces the papers print in it (SYMBOL_MORE); MT Extra's ℓ, …, ∘; Times New
+Roman's slash, !, %, ;, :, the comma and ½. "serif": the digits and points in Times New Roman at NUMBER, which a formula printing its numbers in Times
 draws (its `digits`: "serif").
 Digits come from sqa-font (Trebuchet MS's, traced, on Trebuchet 2010's widths), at NUMBER of the size (MathType sets numbers at 11 pt
 in 12 pt maths: shared/mathjax/style.json "number", written beside them as "number": site/js/core/mjtune.js draws Termes's
@@ -50,7 +51,11 @@ LARGEOP = {"∫": 0xF2, "∑": 0xE5, "∏": 0xD5}   # MathType's big operators: 
 LARGEOP_EM = 1.5
 LONG = {"⟶": "→", "⟵": "←", "⟷": "↔", "⟹": "⇒", "⟸": "⇐", "⟺": "⇔"}   # a long arrow: its arrow at LONG_EM
 LONG_EM = 1.6
-STRETCH = {"(": "⎛⎜⎝", ")": "⎞⎟⎠", "[": "⎡⎢⎣", "]": "⎤⎥⎦"}
+STRETCH = {"(": "⎛⎜⎝", ")": "⎞⎟⎠", "[": "⎡⎢⎣", "]": "⎤⎥⎦", "{": "⎧⎪⎩⎨", "}": "⎫⎪⎭⎬"}   # (top, extender, foot, middle)
+SYMBOL_MORE = "∈∉<>≥≤≠≈°∴∝∞•÷∂∇{}⊂⊃∪∩∠⊥⎧⎨⎩⎫⎬⎭⎪"   # Symbol's, by the character (the papers print them in it: 52-100%)
+ALIKE = {"∆": "Δ"}                                    # (the increment as Symbol's Delta)
+MTEXTRA = "ℓ…∘⋯⋮ℝℤℚℕℂ∓"                               # MT Extra's (ℓ 92%, … 82%, ∘ 100%)
+TIMES = "/!%;:,½\""                                   # Times New Roman's (the slash 34% and Imprint's and Times' more, ! 91%)
 PAD = {}               # em either side of a glyph (none: MathType's operator dot \cdot is Symbol's as printed, spaced by
                        # style.json's cdot; a text face's point, "·" or ".", is drawn with the digits)
 NUMBER = json.load(open(MATHJAX_STYLE))["number"]
@@ -134,6 +139,13 @@ def main():
     name = lambda code: scmap[ord(trace_font.symbol_code(code))]   # (Symbol's code -> its character's traced glyph)
     for c, code in SYMBOL.items():
         normal[ord(c)] = _glyph(sym, name(code), pad=PAD.get(c, 0.0))
+    for c in SYMBOL_MORE:
+        if ord(c) in scmap: normal[ord(c)] = _glyph(sym, scmap[ord(c)])
+    for c, like in ALIKE.items():
+        normal[ord(c)] = _glyph(sym, scmap[ord(like)])
+    mte = TTFont(trace_font.traced_file("mtextra", "Regular")); mcmap = mte.getBestCmap()
+    for c in MTEXTRA:
+        if ord(c) in mcmap: normal[ord(c)] = _glyph(mte, mcmap[ord(c)])
     arrows = {ord(c): _glyph(sym, name(code)) for c, code in ARROWS.items()}
     for c, arrow in LONG.items():
         arrows[ord(c)] = lengthened(arrows[ord(arrow)], LONG_EM)
@@ -148,6 +160,8 @@ def main():
         if c in scmap: normal[c] = _glyph(sym, scmap[c])
     tr = times["Regular"].getBestCmap()
     serif = {ord(c): _glyph(times["Regular"], tr[ord(c)], NUMBER) for c in DIGITS if ord(c) in tr}
+    for c in TIMES:
+        if ord(c) in tr: normal[ord(c)] = _glyph(times["Regular"], tr[ord(c)])
     largeop = {ord(c): _glyph(sym, name(code), LARGEOP_EM) for c, code in LARGEOP.items()}
     json.dump({"number": NUMBER, "normal": normal, "arrows": arrows, "delimiters": delimiters, "letters": letters, "largeop": largeop, "serif": serif},
               open(OUT, "w"), separators=(",", ":"))

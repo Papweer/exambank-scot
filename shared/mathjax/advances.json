@@ -1,13 +1,9 @@
 {
  "_": "each character's advance correction, the shift of a subscript or superscript set on it, and the space after a tall bracket built of pieces, em (tools/fit-mathjax.ts): the papers' against MathJax's",
  "advances": {
-  "47": -0.183,
-  "176": 0.015,
+  "176": 0.054,
   "952": 0.152,
-  "8230": 0.115,
-  "8712": -0.074,
-  "8747": 0.059,
-  "8756": 0.186
+  "8747": 0.059
  },
  "sub": {
   "67": 0.022,
@@ -24,7 +20,7 @@
   "120596": -0.052
  },
  "sup": {
-  "41": -0.062,
+  "41": -0.058,
   "969": 0.047,
   "8462": -0.02,
   "119860": -0.037,

@@ -911,4 +911,10 @@ writes Times New Roman's letters, traced (italic, bold, bold italic Latin and Gr
 upright Latin; an italic letter's correction its ink past its advance), upright Greek from Symbol, a formula's serif
 digits from Times New Roman. The advance fit from an empty table then keeps 7 (no letter: the slash, ∫, ∈, ∴, …, °
 and upright θ) and the script shifts MathType's placement holds. Flagged formulas: AH Mathematics 1,293 → 1,298, AH
-Physics 565 → 563, Higher Physics 337 → 322; the comparison's formulas 1,593 → 1,514, 583 → 545, 341 → 307.
+Physics 565 → 563, Higher Physics 337 → 322; the comparison's formulas 1,593 → 1,514, 583 → 545, 341 → 307. The relations, signs and braces the papers print in Symbol (∈ < > ≥ ≤ ≠ ≈ ° ∴ ∝ ∞ • ÷ { } and the brace pieces:
+52-100% Symbol's), MT Extra's ℓ … ∘ (82-100%) and Times New Roman's slash, !, %, ;, :, the comma and ½ replace Termes's
+too; braces are built from Symbol's pieces as the other brackets are. The advance fit from empty again keeps °, upright
+θ and ∫ (the slash's −0.183 and the ellipsis's +0.115 were Termes's glyphs). ∈ and ∴ came out −0.11 and −0.15 em:
+relations, their error a relation's spacing (MathType's by ink, TeX's thick space), not an advance; left to the
+spacing rules (the Converter Issue Map's step 3), not corrected.
+
