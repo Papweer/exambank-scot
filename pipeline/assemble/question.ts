@@ -9,7 +9,10 @@
 // face is re-set (reset/reset.ts): its style is the re-set one, the work file holds its report; each object's `at` in
 // the work file is where it printed, before re-setting moved it.
 
+import path from "node:path";
+import { compact } from "../../site/js/core/compact.js";
 import { isSelector } from "../core/chars.ts";
+import { readJsonOr } from "../core/json.ts";
 import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts";
 import { r2 } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
@@ -33,8 +36,8 @@ import { mathsOf, useStyles, type MathsEntry } from "../maths/run.ts";
 import { documentStyle, styleEntry } from "../maths/styles.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
-import { buildFrame } from "./frame.ts";
-import { objectsOf, placed, type FrameIR, type ObjIR } from "./ir.ts";
+import { buildFrame, textHeight } from "./frame.ts";
+import { objectsOf, placed, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
 import { schemeFrames, type SchemeFrame } from "./scheme.ts";
 
 type Json = Record<string, unknown>;
@@ -173,6 +176,29 @@ function applyCorrections(ctx: QuestionContext, sided: readonly [Side, FrameIR[]
   return { fills, stale };
 }
 
+/** words a printed paper lost, put back by hand (the course's text_overrides.json: {question id: [{piece ("stem", "a.i",
+ *  "ms.<key>" for a marking row), after (the words a run ends with, once in the piece), runs (text runs and line breaks
+ *  put in after it), why}]}; nothing of them is in the PDF, so no rule can read them: HP 2019 P2 Q3's scheme cell cut
+ *  off at its foot), before re-setting; the frame grows under the text (compact.js) -> those whose words are not found
+ *  once (stale) */
+function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFrames: readonly FrameIR[], pstyle: Style, mstyle: Style | null): string[] {
+  const stale: string[] = [];
+  const fixes = readJsonOr<Record<string, { piece: string; after: string; runs: Run[] }[]>>(path.join(ctx.course.dir, "text_overrides.json"), {})[ctx.spec().id] ?? [];
+  for (const fix of fixes) {
+    const ms = fix.piece.startsWith("ms."), key = ms ? fix.piece.slice(3) : fix.piece, style = ms ? mstyle : pstyle;
+    const frame = (ms ? msFrames : pieces).find((f) => f.key === key && f.side !== "head");
+    const spots: [TextIR, Run[], number][] = [];
+    if (frame && style) for (const [o] of objectsOf(frame.objects)) if (o.t === "text") for (const p of o.paras) p.runs.forEach((r, k) => { if (r.s?.endsWith(fix.after)) spots.push([o, p.runs, k]); });
+    if (spots.length !== 1) { stale.push(`text_overrides.json ${fix.piece} "${fix.after}" found ${spots.length} times`); continue; }
+    const [t, runs, k] = spots[0]!, was: [number, number] = [t.y, t.y + textHeight(t, style!)];
+    runs.splice(k + 1, 0, ...fix.runs.map((r) => ({ ...r })));
+    const h = textHeight(t, style!);
+    compact(frame!, { height: (o) => (o === t ? h : undefined), was: (o) => (o === t ? was : undefined) });
+    t.h = r2(h);
+  }
+  return stale;
+}
+
 export function assembleQuestion(ctx: QuestionContext): { question: Json; work: Work } {
   const spec = ctx.spec(), course = ctx.course, m = /_p(\d+)_q(\d+)$/.exec(spec.id)!, part = Number(m[1]), q = Number(m[2]);
   const paper = ctx.node("side:paper", () => claimSide(ctx, "paper")), pstyle = styleOf(ctx.measures(paper.doc));
@@ -196,8 +222,9 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const sided: [Side, FrameIR[]][] = [[paper, pieces], ...(ms ? [[ms, msFrames] as [Side, FrameIR[]]] : [])];
   const letters = new Map<ObjIR, number[] | null>(), boxes = new Map<ObjIR, LetterBoxes>();
   for (const [s, frames] of sided) printedBoxes(ctx, s, frames, letters, boxes);
-  const { fills, stale } = applyCorrections(ctx, sided, letters);
-  if (stale.length) work.corrections = { stale: stale.map((c) => ({ side: c.doc === paper.doc ? "paper" : "ms", what: `${c.doc} p${c.page} "${c.text}"` })) };
+  const { fills, stale } = applyCorrections(ctx, sided, letters), lost = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
+  if (stale.length || lost.length) work.corrections = { stale: [...stale.map((c) => ({ side: c.doc === paper.doc ? "paper" as const : "ms" as const, what: `${c.doc} p${c.page} "${c.text}"` })),
+    ...lost.map((what) => ({ side: "paper" as const, what }))] };
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
   if (needed(ctx.measures(paper.doc))) {
