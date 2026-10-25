@@ -62,8 +62,8 @@ export function name(o: ObjIR, word?: string): string {
     const ws = o.paras.map((p) => p.runs.map((r) => r.s ?? " ").join("")).join(" ").split(/\s+/).filter(Boolean);
     return ws.length ? `"${ws.slice(0, 4).join(" ")}${ws.length > 4 ? "…" : ""}"` : "a text";
   }
-  if (o.t === "slot") return { marks: "a mark", num: "the question number", label: "a part label" }[o.k];
-  return o.t === "group" ? "a figure" : `a ${o.t}`;
+  if (o.t === "slot") return { marks: "a mark", num: "the question number", label: "a part label", key: "an option letter" }[o.k];
+  return o.t === "group" ? (o.role === "option" ? `option ${o.key}` : "a figure") : `a ${o.t}`;
 }
 
 export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: number; rows?: number[] }>, letters: Map<TextIR, number[] | null>,

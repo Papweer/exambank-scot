@@ -14,7 +14,7 @@
 
 import { isSpace } from "../core/chars.ts";
 import type { SourceName } from "../core/course.ts";
-import { boxOf, r2, union, type Box } from "../core/geom.ts";
+import { boxOf, meets as near, r2, union, type Box } from "../core/geom.ts";
 import { hasChar, metrics } from "../core/site.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
 import type { PieceSpec, SpecRegion } from "../index/spec.ts";
@@ -27,7 +27,8 @@ import { Crossings } from "../text/chunks.ts";
 import { runs, type AnswerRun } from "./answers.ts";
 import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "./claims.ts";
 import { diagonal, segments, underlines } from "./decorations.ts";
-import { figures, PAD, type FigItem, type FigText } from "./figures.ts";
+import { figures, GAP, PAD, type FigItem, type FigText } from "./figures.ts";
+import { chooseLetters, optionLetter, TOL } from "./options.ts";
 import { EDGE, membership, type PageMembers } from "./regions.ts";
 import { docKern, type Run, type RunCtx } from "./runs.ts";
 import { buildSections, lineRecords, workingApart, type Section, type Style, type TextCtx } from "./sections.ts";
@@ -117,7 +118,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
   claimUnderlines(cl);
   claimAnswers(cl);
   claimTexts(cl, text);
-  claimFigures(cl, text.style.size);
+  claimFigures(cl, text.style.size, text.mcq ? text.options : null);
   placeInCells(cl);
   if (s.side === "ms") schemeRules(cl);
   return cl.out;
@@ -255,8 +256,9 @@ function claimTexts(cl: Claiming, text: RegionText): void {
   }
 }
 
-/** 9. figures: the drawings, pictures and drawn text nobody has, clustered, with their labels */
-function claimFigures(cl: Claiming, textSize: number): void {
+/** 9. figures: the drawings, pictures and drawn text nobody has, clustered, with their labels (a multiple-choice
+ *  piece's option letters no figure's, its options' values only a figure's on their line: the course's letters, keys) */
+function claimFigures(cl: Claiming, textSize: number, keys: string | null): void {
   const { s, pg, c, piece, r, of, out } = cl, ds = pg.drawings, g = pg.glyphs, pics = pg.pictures;
   const items: FigItem[] = [];
   for (const d of unclaimed(cl, ItemKind.DRAWING, cl.drawings)) {
@@ -280,7 +282,21 @@ function claimFigures(cl: Claiming, textSize: number): void {
     words: t.section.paras.map((p) => p.runs.map((q) => q.s ?? " ").join("")).join(" ").split(/\s+/).filter(Boolean), rot: t.section.rot !== undefined }));
   const cells = out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((q) => [o.grid.xs[q.c]!, o.grid.ys[q.r]!, o.grid.xs[q.c + q.cs]!, o.grid.ys[q.r + q.rs]!] as Box) : []));
   const cellOf = (b: Box) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return cells.findIndex((q) => q[0] <= cx && cx <= q[2] && q[1] <= cy && cy <= q[3]); };
-  for (const f of figures(items, figTexts, (box, t) => cellOf(box) === cellOf(t.box))) {   // (a figure in a cell: its labels in it)
+  const letters = keys ? texts.flatMap((t) => { const key = t.section.paras.length === 1 ? optionLetter(t.section.paras[0]!.runs.map((x) => x.s ?? "").join(""), keys) : null;
+    return key ? [{ key, x: t.section.x, y: t.section.y, id: t.id, t }] : []; }) : [];
+  const chosen = Object.values((keys && chooseLetters(letters, keys)) ?? {}), options = new Set(chosen.map((l) => l.id));
+  const values = new Map<number, readonly [number, number]>();   // (an option's value, a text on its letter's line right of it:
+  for (const t of texts) {                           //  that line's band)
+    if (options.has(t.id)) continue;
+    const l = chosen.find(({ t: o }) => t.section.x >= o.section.lines[0]!.x1 - 1 && t.section.lines.some((ln) => Math.abs(ln.base - o.section.lines[0]!.base) <= OPTION_LINE));
+    if (l) values.set(t.id, [l.t.section.lines[0]!.top, l.t.section.lines[0]!.bottom]);
+  }
+  const onLine = (box: Box, id: number) => { const v = values.get(id); return !v || (box[1] < v[1] && box[3] > v[0]); };   // (a structural formula's
+                                                     // bonds from the atoms on its option's line, never a figure elsewhere: AH Chemistry 2011 Q31's stem)
+  const first = chosen.length ? Math.min(...chosen.map(({ t: l }) => l.section.y)) - TOL : Infinity;   // (the options' top)
+  const stemFigure = (box: Box, t: FigText) => box[3] >= first || t.box[1] < first || near(t.box, box, GAP);   // (a figure above the options takes
+                                                     // a text among them only touching it, never by a chain of labels: old Higher Chemistry 2008 Q7's graph)
+  for (const f of figures(items, figTexts, (box, t) => !options.has(t.id) && onLine(box, t.id) && stemFigure(box, t) && cellOf(box) === cellOf(t.box))) {   // (a figure in a cell: its labels in it)
     const id = s.next++;
     if (TRACING) {
       const subject = (m: FigItem) => (m.kind === "drawing" ? drawingSubject(pg, m.id) : m.kind === "picture" ? pictureSubject(pg, m.id) : glyphSubject(pg, m.id));
@@ -353,6 +369,8 @@ export const THROUGH = 0.5;         // a scheme's upright down this share of a r
 export const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
 export const STROKE_TOL = 1.5;      // pt: a slanted stroke's points lie this near its box's diagonal
 export const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
+export const OPTION_LINE = 1.5;     // pt: a text with a line this near an option letter's baseline, right of it, is that option's value
+                                    // (a figure's label only where the figure reaches that line)
 
 /** the region's drawn lines that cut a line of text where they cross it (chunks): every drawing's segments but a glyph's
  *  outline (a formula's root, a drawn sign) and an underline */

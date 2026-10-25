@@ -249,6 +249,25 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
   part spaces, stage2-assembly 6.6).
 - **N5 GC's committed `course_reports.json`** predates 2024 Q4 (d)'s part tree (`reports.py`, old or new, now keys its
   bands to d.i-d.iii): left as committed, a classification data refresh for the maintainer.
+- **Multiple-choice options were never built** (stage2-structure 5.6 deferred them to stage 3's sciences; the structure
+  check said "options come with stage 3"): no multiple-choice question had option groups, so the site boxed no answer.
+  Built (`structure/options.ts` the letters, `assemble/options.ts` the groups and row keys), ported from `options.py`
+  rather than by cells (5.9): a letter set at a graph's middle splits it between two cells. What each option holds is
+  decided on the frame as printed and the groups made of the objects as set (re-setting would scale a group's texts as a
+  figure's labels). Rules the papers asked for: an option's value starts a section on its letter's line (revised AH
+  Chemistry 2013 Q10's equations had been one text); an option's letter is no figure's label, its value only one on its
+  line (a structural formula's bonds), a figure above the options takes none of their texts but by touch (old Higher
+  Chemistry 2008 Q7's graph took options A-C's second lines); bonds and the one-word atoms they touch are kept on one row
+  (glycerol's CH₂OH above its letter); Symbol's Α, Β, Ε read as A, B, E (old AH Chemistry 2010 Q22's table); a key slot
+  keeps its letter's printed baseline; an option over a page break keeps each member's region. Checked against Python's
+  option groups on all 2,236 multiple-choice questions: 2,175 hold the same content, 44 fill options Python left empty,
+  2 more find their options (5 Python did not), 15 differ and were judged on sheets (13 better or neutral); the
+  comparison of every one unchanged but two Higher Physics lines measured differently now the letter is a slot (no
+  drawing moved). Left: 5 questions with no options found (Python none either: two whose first letter is read into its
+  line, AH Chemistry 2017 Q28 and N5 2016 Q1; letters labelling a graph's curves, revised Higher 2014 Q22; options in a
+  table among carbon atoms' C, N5 2019 Q16 and AH 2024 Q25), flagged by the structure check; N5 Chemistry 2019 Q10's four
+  fractions one drawing across the options (Python read them as empty formulas); revised AH Chemistry 2014 Q22's
+  drawn bond taking a line of B as its label (as Python).
 
 ## 13. Risks
 

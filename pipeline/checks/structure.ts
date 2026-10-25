@@ -3,10 +3,9 @@
 // part on the paper and in the scheme (a part marked with another prints none, so the classification's parts without
 // marks need none; a scheme with no Max mark column prints no part's marks: old AH Mathematics; a scheme frame whose
 // marks print as text, by line or by alternative, marks its own part); a marking row for every leaf part or one above
-// it.
+// it; a multiple-choice question's options found (option groups or a table's row keys: assemble/options.ts).
 // Counted for review, not failures: figures whose labels lie far from them or run long (far, long).
 //   structureCheck(ctx) -> { failures, counts }
-// Options (multiple choice) come with stage 3: no stage 2 course prints them.
 
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
@@ -52,6 +51,8 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     }
   }
   if (!num) failures.push({ code: "slots", side: "paper", message: "no question number" });
+  if (spec.type === "mcq" && !work.options?.kind)
+    failures.push({ code: "options", side: "paper", message: `no options found (letters read: ${work.options?.keys.join(" ") || "none"})` });
   if (spec.type === "written") {
     const parents = new Set(spec.parts.map((p) => p.parent).filter(Boolean)), leaves = spec.parts.map((p) => p.label).filter((l) => !parents.has(l));
     const units = new Set(spec.parts.filter((p) => p.marks).map((p) => p.label)), hasMs = spec.msPieces.length > 0;

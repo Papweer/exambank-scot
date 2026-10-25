@@ -18,13 +18,16 @@ export interface TextIR extends Base {
   t: "text"; paras: Para[]; rot?: number; size?: number; lf?: number; ps?: number; mark?: true;   // (mark: a scheme's printed mark set as text)
   src?: { x: number; y: number; lines: PrintedLine[] };   // where it printed: its model origin and lines (not exported)
 }
-export interface SlotIR extends Base { t: "slot"; k: "num" | "label" | "marks"; part?: string | null; steps?: number[]; fill: Run }
+export interface SlotIR extends Base { t: "slot"; k: "num" | "label" | "marks" | "key"; part?: string | null; steps?: number[]; fill: Run;
+  key?: string }                    // (a table row's option letter: its key slot's own; an option group's slot takes the group's)
 export interface CellIR { r: number; c: number; rs?: number; cs?: number; children: ObjIR[] }
-export interface TableIR extends Base { t: "table"; cols: number[]; rows: number[]; cells: CellIR[]; rules: { h: number[][]; v: number[][] }; stroke: number }
+export interface TableIR extends Base { t: "table"; cols: number[]; rows: number[]; cells: CellIR[]; rules: { h: number[][]; v: number[][] }; stroke: number;
+  rowkeys?: string[] }              // (the option each row is: a "which row is correct?" table)
 export interface GroupIR extends Base { t: "group"; role: "figure"; children: ObjIR[]; far?: boolean; long?: boolean; figure: number }
+export interface OptionIR extends Base { t: "group"; role: "option"; key: string; children: ObjIR[] }   // (a multiple-choice option: assemble/options.ts)
 export interface ImgIR extends Base { t: "img"; src: string }
 export interface ShapeIR extends Base { t: "shape"; k: "line" | "rect"; stroke?: number; color?: string; fill?: string; dash?: 1; cap?: "butt" | "round" }
-export type ObjIR = TextIR | SlotIR | TableIR | GroupIR | ImgIR | ShapeIR;
+export type ObjIR = TextIR | SlotIR | TableIR | GroupIR | OptionIR | ImgIR | ShapeIR;
 export interface RegionIR { doc: SourceName; page: number; rect: Box; at: [number, number]; dy: number }
 export type SpaceStyle = { k: "lines"; first: number; pitch: number; x0: number; x1: number } | { k: "box"; top: number; pad: number; x0: number; x1: number };
 export type SpaceIR = { y: number; h: number; note?: number } & (SpaceStyle | { k: "blank" });

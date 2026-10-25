@@ -499,7 +499,8 @@ one part's row used by the next, with nothing across the border, is reviewed lik
   lines end 46 pt inside), so an em would lose spaces Python found, and `EDGE` finds all 397 of N5 D&M's. `EDGE` stays.
 - **5.6, options.** None of stage 2's nine courses prints multiple choice (every series' `mcq` is 0), so options by
   cells (5.9) have nothing to be checked on until stage 3's sciences. `options.ts` is written with 8.11-8.12, against
-  their option groups; the objects step has its place for it (step 10).
+  their option groups; the objects step has its place for it (step 10). It was not: built at stage 4 (stage4-5-site
+  section 12), ported from `options.py` rather than by cells, after assembly.
 - **5.6, a label's touch.** "Touches the figure's box" taken as within `GAP` (8 pt) lost real labels 8.0-8.4 pt from
   their drawings ("Peg", "Insert": N5 D&M 2017 Q1). Measured against Python's labels on N5 D&M and Higher GC at 8, 16,
   24, 40 and 120 pt, `LABEL_FAR` (40 pt) matches best and still refuses texts far from every drawing; a label chains

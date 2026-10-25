@@ -14,7 +14,8 @@
 // starting at its left (or its hang), nothing printed between; a break is soft where the next word would not have
 // fitted before the edge, else hard; a paragraph with every line but its last at the edge and its spaces stretched or
 // squeezed is justified (j; ja with its last line fitted too). In a multiple-choice piece an option's letter alone
-// joins no other line, nor any line it. Each paragraph then gets its tracking and its kerning (runs.ts).
+// joins no other line, nor any line it, and a line beside one starts a section (an option's value). Each paragraph
+// then gets its tracking and its kerning (runs.ts).
 
 import { isSpace } from "../core/chars.ts";
 import { r2, type Box } from "../core/geom.ts";
@@ -177,9 +178,11 @@ function spacing(pg: PageModel, rec: Rec, ctx: TextCtx): number {
 }
 
 const letter = (rec: Rec, options: string) => { const t = rec.runs.map((r) => r.s ?? "").join("").trim(); return t.length === 1 && options.includes(t); };
+const BESIDE = 1.5;                  // pt: a line whose baseline is this near a lone option letter's, right of it, is set beside it
 
 export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section[] {
-  const style = ctx.style;
+  const style = ctx.style, letters = ctx.mcq ? recs.filter((r) => letter(r, ctx.options)) : [];
+  const beside = (rec: Rec) => letters.some((l) => l !== rec && Math.abs(l.base - rec.base) <= BESIDE && l.x1 <= rec.x0 + 1);
   type Sec = Section & { _x: number; _model: number; _ps?: number };
   const between = (a: Rec, b: Rec) => {               // (something printed between two lines over their extent)
     const x0 = Math.min(a.x0, b.x0), x1 = Math.max(a.x1, b.x1);
@@ -194,7 +197,8 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
   const step = (sec: Sec, rec: Rec, pred: number): "line" | "para" | null => {
     const last = sec.lines[sec.lines.length - 1]!;
     if (!last.alone || last.dir !== rec.dir) return null;
-    if (ctx.mcq && (letter(rec, ctx.options) || sec.lines.some((l) => letter(l, ctx.options)))) return null;   // (an option's letter alone)
+    if (ctx.mcq && (letter(rec, ctx.options) || sec.lines.some((l) => letter(l, ctx.options)) || beside(rec))) return null;   // (an option's letter
+                                                      // alone; an option's value starts on its letter's line: revised AH Chemistry 2013 Q10's equations)
     const st = rec.base - sec._model;
     const kind = Math.abs(st - pred) <= STEP_TOL ? "line" : Math.abs(st - pred - (sec._ps ?? style.ps)) <= STEP_TOL ? "para" : null;
     if (kind === null) return null;

@@ -38,6 +38,7 @@ import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame, textHeight } from "./frame.ts";
 import { objectsOf, placed, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
+import { applyOptions, planOptions, type OptionsReport } from "./options.ts";
 import { schemeFrames, type SchemeFrame } from "./scheme.ts";
 
 type Json = Record<string, unknown>;
@@ -95,6 +96,7 @@ export interface Work {
   face: Partial<Record<"paper" | "ms", { house: boolean; size: number }>>;   // (each side's body: the house face? its printed size)
   corrections?: { stale: { side: "paper" | "ms"; what: string }[] };   // (the question's corrections that match nothing)
   columns?: Record<string, [number, number][]>;      // (by frame key: the scheme's column boundaries moved, [x, dx], labelcols.ts)
+  options?: OptionsReport;                           // (a multiple-choice question's options: groups, row keys, or none found)
 }
 
 /** a side's ink by object (the re-set rooms'): a figure's strokes and pictures, a table's rules, as drawn */
@@ -225,6 +227,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const { fills, stale } = applyCorrections(ctx, sided, letters), lost = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
   if (stale.length || lost.length) work.corrections = { stale: [...stale.map((c) => ({ side: c.doc === paper.doc ? "paper" as const : "ms" as const, what: `${c.doc} p${c.page} "${c.text}"` })),
     ...lost.map((what) => ({ side: "paper" as const, what }))] };
+  const plans = spec.type === "mcq" ? pieces.map((f) => [f, planOptions(f, course.config.options ?? "ABCD")] as const) : [];   // (what each
+                                                    // option holds, as printed: assemble/options.ts)
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
   if (needed(ctx.measures(paper.doc))) {
@@ -238,6 +242,10 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     for (const [f, moves] of widenLabels(msFrames, t?.style ?? mstyle, `${q}.`)) if (moves.length) (work.columns ??= {})[f.side === "head" ? "ms/head" : `ms/${f.key}`] = moves;   // (the
                                     // labels as the site sets them, their columns widened where they overran)
     if (t) { resets.ms = resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms)); mOut = t.style; }
+  }
+  for (const [f, plan] of plans) {                     // (the options made groups of the objects as set)
+    applyOptions(f, plan, pOut);
+    if (plan.kind || !work.options) work.options = { kind: plan.kind, keys: plan.keys };
   }
   const ids = new Map<ObjIR, string>(), maths: Record<string, MathsEntry> = {};
   let next = 1, figs = 0, textSize = pOut.size, textSide: Side | null = null;   // (the frame being written's text size and side:
@@ -256,7 +264,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
       ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "text" && letters.get(o) ? { letters: letters.get(o)!, ...boxes.get(o) } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
       ...(o.t === "slot" && fills.has(o) ? { fill: { ...o.fill, s: fills.get(o) } } : {}),
-      ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
+      ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.role === "figure" && o.far ? { far: true as const } : {}),
+      ...(o.t === "group" && o.role === "figure" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
       case "text": for (const p of o.paras) mathsOf(p.runs, o.size ?? textSize, maths);   // (its formulas as the site draws them,
@@ -267,10 +276,12 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
         }
         return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs, p.kern), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
         ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
-      case "slot": return { ...base, k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}) };
+      case "slot": return { ...base, k: o.k, ...(o.k !== "num" && o.k !== "key" ? { part: o.part ?? null } : {}), ...(o.key ? { key: o.key } : {}), ...(o.steps ? { steps: o.steps } : {}) };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
-        rules: o.rules, stroke: o.stroke };
-      case "group": return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => {
+        rules: o.rules, stroke: o.stroke, ...(o.rowkeys ? { rowkeys: o.rowkeys } : {}) };
+      case "group": if (o.role === "option") return { ...base, role: "option", key: o.key, w: r2(o.w), h: r2(o.h),
+        children: o.children.map((c) => out(c, c.printed.region)) };   // (an option run on over a page: each member its own region)
+        return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => {
         if (c.t !== "img") return out(c, region);
         const img = { ...c, src: figureSrc(o.figure) };
         atOf.set(img, atOf.get(c)!);
