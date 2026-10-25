@@ -29,7 +29,7 @@ const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function settle(f: { tex: string; size: number; glyphs: SideFormula["glyphs"]; expect: SideFormula["expect"]; run: Run }, pg: PageModel, style: Style = STYLE): void {
   if (!mathJaxReady()) return;
-  const set = settingsOf(f, f.expect, pg, style);
+  const set = settingsOf(f, f.expect, pg, style, f.tex);
   const first = typeset(f.tex, set.own, style);   // (in its document's style, as it is drawn)
   Object.assign(f.run, set.own, first.ok ? spacingFit(f.expect, first, f.size, style) : {}, set.sy !== 1 ? { sy: set.sy } : {});
 }

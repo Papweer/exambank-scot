@@ -98,7 +98,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   }
   const prints = new Map(found.map(({ f }) => [f, print(f.tree, f.baseline, { size: f.size })]));   // (a tree's LaTeX: no style's)
   const typesets = () => found.flatMap(({ f, page }) => {
-    const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), style), t = typeset(pr.tex, set.own, style);
+    const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), style, pr.tex), t = typeset(pr.tex, set.own, style);
     return t.ok ? [{ f, pr, set, t }] : [];
   });
   for (let round = 0; round < ROUNDS; round++) {
@@ -157,7 +157,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     if (moved) style = { ...style, bracket: b };
     const { bracket: _, ...boxed } = style;            // (set so where that puts what stands beside them nearer the print than
     if (bracketMiss(typesets()) > bracketMiss(found.flatMap(({ f, page }) => {   //  their boxes do: the old schemes' brackets not)
-      const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), boxed), t = typeset(pr.tex, set.own, boxed);
+      const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), boxed, pr.tex), t = typeset(pr.tex, set.own, boxed);
       return t.ok ? [{ f, pr, set, t }] : [];
     }))) style = boxed;
   }
@@ -169,7 +169,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   for (const [c, [b, a]] of opInk) if (b.length >= MIN_PLACES) inkOf[c] = [round3(median(b)), round3(median(a))];
   if (Object.keys(inkOf).length) {
     const fitted = (st: Style) => found.flatMap(({ f, page }) => {
-      const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), st), first = typeset(pr.tex, set.own, st);
+      const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), st, pr.tex), first = typeset(pr.tex, set.own, st);
       const own = first.ok ? { ...set.own, ...spacingFit(pr.expect, first, f.size, st) } : set.own, t = typeset(pr.tex, own, st);
       return t.ok ? [{ f, pr, set: { own }, t }] : [];
     });

@@ -1081,3 +1081,10 @@ structural formulae and fractions set as text over a line (bonds through letters
 than their cells (AH Physics 2025 Q16), split fractions whose parts are separate texts, a printed fraction missing its
 denominator (old AH Physics 2011 Q7), schemes whose marks slots are not found for some parts and two AH Mathematics
 parts' marks (index work), texts whose font box but not ink leaves its cell, a bitmap degree sign no reading matched.
+
+**Found at stage 4** (2026-10-25): the arrow length (5.9, `arrow`, `ARROW_KEEP`) was never measured: a printed arrow
+was drawn at the tuned font's length (Higher 2026 P2 Q6's nuclear equations print theirs 1.08 em, the font's is 0.987).
+`settingsOf` now measures each plain arrow (its head and the extenders run on from it, by their font boxes) and keeps
+the median where it differs by more than `ARROW_KEEP`; a labelled arrow (`\xrightarrow`) MathJax sizes to its labels
+(set to a length it drew old Higher 2016 P1 Q10's decay chain out of order). On the 96 questions with arrows: two
+AH Mathematics formulas and one Higher Physics line no longer flagged, nothing flagged anew.

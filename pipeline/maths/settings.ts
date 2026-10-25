@@ -2,18 +2,22 @@
 // printed, measured from its glyphs by their places in its tree (the printer's expect).
 //   settingsOf(f, expect, pg, style) -> Settings: its size, and where they differ from the style beyond their
 //     tolerances, its script shares (ss, ss2), its numbers' share (num), its digits' and letters' faces, its vertical
-//     scale (sy, the print's own, kept from SY_KEEP)
+//     scale (sy, the print's own, kept from SY_KEEP), its arrows' length (arrow, kept from ARROW_KEEP)
 //   spacingFit(expect, t, size, style) -> {rel?, bin?}: the space either side of its relations and binary operators
 //     that best puts its glyphs where printed (spacing.py's fit), where it differs from the style's by KEEP or more
 // Faces: digits in a serif face (Times, Word's equation font, the old papers' text serif) are drawn in Termes; upright
 // letters in a sans face in the house face. MathType's unnamed faces are judged by their look against the installed
 // fonts (8.13); until then they count as neither.
 
+import fs from "node:fs";
+import path from "node:path";
 import { isDigit } from "../core/chars.ts";
+import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
 import { lookOf, type Family } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { byPlace } from "./places.ts";
+import { EXTENDER, growRun } from "./drawn.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
 import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
 import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
@@ -21,6 +25,21 @@ import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
 export const SS_KEEP = 0.02;        // a script share this far from the style's is the formula's own
 export const NUM_KEEP = 0.03;       // the numbers' share likewise
 export const SY_KEEP = 0.05;        // a vertical scale this far from 1 is kept (the print's own, never a style's)
+export const ARROW_KEEP = 0.05;     // em: an arrow printed this much longer or shorter than the tuned font's keeps its length
+const LONG = 1.6;                   // em: a long arrow's (⟶, \longrightarrow), an arrow printed with its shaft extended
+/** the tuned font's arrows' lengths, em (shared/mathjax/glyphs.json: each arrow's advance) */
+const ARROW_LENGTH: Readonly<Record<string, number>> = Object.fromEntries(Object.entries(
+  (JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "glyphs.json"), "utf8")) as { arrows: Record<string, [number, number, number]> }).arrows)
+  .map(([code, g]) => [String.fromCodePoint(Number(code)), g[2]]));
+
+/** each arrow's printed length in em and the tuned font's for it: its head and the extenders run on from it (Symbol draws
+ *  a long arrow in pieces), by their font boxes */
+function arrowLengths(glyphs: readonly MG[], size: number): [number, number][] {
+  return glyphs.filter((g) => g.c in ARROW_LENGTH).map((h) => {
+    const run = growRun(h, glyphs, (e) => e.c === EXTENDER);
+    return [(Math.max(...run.map((g) => g.box[2])) - Math.min(...run.map((g) => g.box[0]))) / size, run.length > 1 ? LONG : ARROW_LENGTH[h.c]!];
+  });
+}
 const APART = ["over", "under", "idx"];   // places sized as MathType sizes them (a big operator's limits, a root's index)
 
 export interface Settings { size: number; own: Own; sy: number }
@@ -28,7 +47,7 @@ export interface Settings { size: number; own: Own; sy: number }
 /** the script levels a place is under: its "sup" and "sub" steps */
 export const levelOf = (place: string): number => place.split("/").filter((p) => p === "sup" || p === "sub").length;
 
-export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: readonly Expect[], pg: PageModel, style: Style): Settings {
+export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: readonly Expect[], pg: PageModel, style: Style, tex = ""): Settings {
   const byK = new Map(f.glyphs.filter((g) => g.k >= 0).map((g) => [g.k, g]));
   const placed = expect.filter((e) => e.k >= 0 && e.share !== null && byK.has(e.k)).map((e) => ({ e, g: byK.get(e.k)! }));
   const own: Own = {};
@@ -49,6 +68,10 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   if (digitsFace(f.glyphs)) own.digits = "serif";
   const lf = faceOf(f.glyphs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it));
   if (lf && lookOf(lf) === "sans") own.letters = "sans";
+  // its arrows' length: the printed one's (a nuclear equation's →, 1.08 em: Higher 2026 P2 Q6), where it differs from the
+  // tuned font's
+  const arrows = /\\x(?:right|left)arrow/.test(tex) ? [] : arrowLengths(f.glyphs, f.size);   // (a labelled one MathJax sizes to its labels)
+  if (arrows.length) { const len = median(arrows.map(([l]) => l)); if (Math.abs(len - arrows[0]![1]) > ARROW_KEEP) own.arrow = round(len); }
   // its vertical scale: its glyphs' own, kept when it differs from 1
   const ks = f.glyphs.filter((g) => g.k >= 0).map((g) => pg.glyphs.sy[g.k]!);
   const sy = ks.length ? median(ks) : 1;
