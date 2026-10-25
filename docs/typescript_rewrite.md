@@ -1,13 +1,15 @@
-# The TypeScript rewrite (plan)
+# The TypeScript rewrite (plan; done, kept as the record)
 
 The conversion and comparison system moves from Python to TypeScript, run by Node 26. The two goals are
 **simplification** and **speed**. It is not a line-by-line port: each part is redesigned around what the code does
 today and where it wastes time, and rules fitted to particular questions are replaced by general ones where a general
 rule can be stated. Output may change wherever each change is an improvement.
 
-Status: **stages 0-3 done; stage 4 (the site) next** (2026-10-25). Every course converts and compares in TypeScript;
-the site still serves the Python converter's last export until stage 4 exports the new one, and the Python converter
-is deleted at the cut-over (stage 5). Written 2026-10-22 and revised four times the same day with the user's answers:
+Status: **done** (2026-10-25). Every course converts, compares and is exported to the site in TypeScript; the
+Python converter, its tools and caches were deleted at the cut-over (stage 5; the tag `python-final` keeps the code).
+What stage 4 and 5 did, task by task, is in `docs/rewrite/design/stage4-5-site.md`; the pipeline as built is
+`docs/converter.md`. The rest of this file is the plan as written, kept as the record. Written 2026-10-22 and revised
+four times the same day with the user's answers:
 - the rewrite comes before any new subject;
 - the whole conversion is finished before the site goes public;
 - no working conversion has to be kept along the way.

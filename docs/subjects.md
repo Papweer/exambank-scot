@@ -243,9 +243,9 @@ subject" name the needs by their words in italics.
 - **Mathematics**: AH matrices, vectors, sigma, Argand diagrams. The converter's maths reader takes fractions, roots
   (drawn in strokes too), tall brackets, scripts, overlines and, since AH Physics, ∫ and ∑ with their limits stacked
   (`pipeline/maths/`), and struck-through working (`\cancel`); since AH Mathematics, matrices and
-  column vectors, tall integrals in pieces, primes and exponent fractions, and formulas drawn as outlines found and
-  sent to the model; not piles of working inside one bracket (by hand); the MathJax tuning was fitted on Higher
-  Physics' MathType (`tools/fit_mathjax.py`).
+  column vectors, tall integrals in pieces, primes and exponent fractions, piles of working inside one bracket, and
+  formulas drawn as outlines or printed as pictures read by their shapes; what no rule reads is flagged for review
+  (no model); the MathJax tuning was fitted on the papers' MathType (`tools/fit-mathjax.ts`, `tools/fit-fences.ts`).
 - **Computing Science**: code in Courier New with "Line n" labels and tab indents; SQL, HTML, CSS, JavaScript, PHP
   (AH); SQA's reference language. Done (2026-10-21): text printed in Courier New or Consolas is code, a run `{"font":
   "code"}` drawn, measured and edited in `sqa-code` (Courier New's design, the papers' own code face, traced, on
@@ -285,7 +285,7 @@ subject" name the needs by their words in italics.
   - Engineering Science's data booklets (N4/N5 7 pages, Higher 11, AH 21; republished January 2026); Electronics'
     4-page data sheet; AH Accounting's variance formulae.
 - **Now**: `sheets` are the course's, from the newest paper's pages or a file's pages with text, as page images opened
-  beside Practice and printed after a cover (`tools/export_site.py`).
+  beside Practice and printed after a cover (`pipeline/tools/export-site.ts`).
 - **To build**: sheets by series or year (a paper names its edition); materials (2) for what serves one paper.
 
 ### 10. Versions and changes — *versions*
@@ -315,8 +315,8 @@ subject" name the needs by their words in italics.
 
 - **Topics**: what a course's questions are found by: units and topics from the course specification, and for the
   social subjects their options (History's parts, RMPS's religions and issues, Modern Studies' studies).
-- **Kinds and command words**: only the sciences' exist (`shared/classification/kinds/sciences.md`, `COMMANDS` in
-  `tools/export_site.py`, `profiles.js`). The command words are English verbs, sentences split at ASCII punctuation;
+- **Kinds and command words**: only the sciences' exist (`shared/classification/kinds/sciences.md`, `commands` in
+  `shared/vocabulary.json`, `profiles.js`). The command words are English verbs, sentences split at ASCII punctuation;
   other families need phrases ("Evaluate the usefulness of", "How fully"). The export passes only some of
   `course.json` to the site (`profile()`: series, share codes, options, units' short names, exam, sample), so every
   course gets the sciences' kinds, command words and booklets.

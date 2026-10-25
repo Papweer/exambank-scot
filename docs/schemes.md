@@ -37,7 +37,8 @@ Physics, old AH Mathematics):
   number and total columns); old AH Mathematics 2007-12 (no table: number at the left margin, working line by line,
   marks at the right margin, a rule between questions; 2010-12 a "Marks awarded for" column); old AH Mathematics
   2013 (the question printed again over its answers, its labels bracketed, "(a) Find A².", the answers' rows labelled
-  bare in the label column, "a": the bare ones mark the rows, `parts.py` `reprinted`, the reprint the lead row).
+  bare in the label column, "a": the bare ones mark the rows, `pipeline/index/labels.ts` `reprinted`, the reprint
+  the lead row).
 - **Accounting**: printed spreadsheet ranges, no table header, hairline grids, red marks and ticks, double rules
   under totals, a scale of its own on each page.
 
@@ -104,6 +105,12 @@ and the site (`site/js/core/scheme.js`):
   scheme's weight (bold in the old physics schemes).
 - **Marks**: the max mark is the marks slot's; a piece marking its lines (old AH Mathematics) shows each mark as
   printed text and takes its max mark from the paper ("2,2" summed) or the question's total.
+- **Merged parts**: parts whose printed content crosses their border (one cell spanning their rows: the old
+  chemistry and physics schemes' answers to (i) and (ii) together) are one frame under the first part's key, the
+  others `{"same": first}`; the frame has no mark of its own, each marks slot showing its own part's. The site draws
+  it wherever any of its parts is shown (a part kept alone in Practice or a built paper keeps the whole frame), and
+  the editor edits it under its first part. 184 merged parts in 135 questions, almost all scheme rows of the old
+  chemistry and physics papers (`docs/data_format.md`, `pieces` and `ms`).
 - **Old outer margins**: cut from every piece and the header at the margin's left rule (the user's decision above).
 - **Re-setting**: a frame's texts stay within the rules beside them, set up to a fifth smaller rather than crossing
   one; a nested table's rows grow with its text and its cell's row with it.

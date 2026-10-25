@@ -6,9 +6,9 @@ browse, practise and build papers from. Sixteen courses are in: Physics (Nationa
 Higher 2007-2026: old, Revised, CfE and current), Advanced Higher Mathematics (2007-2026), Chemistry (National 5
 2014-2026; Higher and Advanced Higher 2007-2026), and from 2014-2016 to 2026 Computing Science, Graphic Communication
 and Design and Manufacture at National 5, Higher and Advanced Higher (AH Design and Manufacture from 2022). The
-conversion is in TypeScript (`pipeline/`, `docs/converter.md`); its last stages, the site export and the cut-over,
-are under way (`docs/typescript_rewrite.md`). Adding a course: `docs/adding_a_course.md`; what each SQA subject needs
-of the site: `docs/subjects.md`.
+conversion, from the PDFs to the site's dataset, is in TypeScript (`pipeline/`, `docs/converter.md`); it replaced a
+Python converter in 2026 (`docs/typescript_rewrite.md`, the record). Adding a course: `docs/adding_a_course.md`; what
+each SQA subject needs of the site: `docs/subjects.md`.
 
 ## Quick start
 
@@ -34,18 +34,17 @@ courses/<course>/     everything one course owns:
   reports/              the course reports; prose.json the older ones read by hand, intended.json what they meant
   course_reports.json   what the part-by-part reports say of each part (tools/reports.py)
   review.json           the maintainer's verdicts from the review page (written by it while you work)
-  *_overrides.json, corrections.json, outlines.json, maths_hand.json, testset.json     fixes and readings by hand
-  maths_model.json      the old Python fallback's paid formula answers, set aside (never read by the run)
+  *_overrides.json, corrections.json, outlines.json, testset.json     fixes and readings by hand, the test set
+  maths_model.json, maths_hand.json     the Python converter's formula readings (paid, by hand), set aside: never read
   pipeline/             made by the pipeline: reports.sqlite, export/ (the development export), cache/, snapshots/
-  cache/, review/       the Python converter's caches and last export (the site's data until stage 4; gone at stage 5)
 shared/               what serves every course: vocabulary.json (the face table, phrases, fonts the run checks),
                       glyph_keys.json (glyphs named by hand), chars.json, classification/ (the fields, the families'
                       kinds of task), mathjax/ (MathJax tuned to MathType), fonts/traced/ and font_sources/ (sqa-font's
                       sources), booklet_reference/ (the 2025 National 5 papers the generated papers copy)
 pipeline/             the TypeScript pipeline: reading, the index, structure, formulas, assembly, re-setting, writers,
                       checks, the comparison, the run, tools (docs/converter.md)
-tools/                the Python that stays (classification, course reports, fonts, export_site.py until stage 4) and the
-                      frozen Python converter (tools/converter/, deleted at stage 5); devsite/ the review page
+tools/                the Python: classification, course reports, item statistics, answer spaces, fonts; the MathJax
+                      fits (fit-mathjax.ts, fit-fences.ts); devsite/ the review page
 site/                 the website: js/ (the app; core/ the rendering core), css/, page.html, data/ (the dataset),
                       fonts/ (sqa-font, sqa-code, sqa-serif); build.py, serve.py, publish.py and wrangler.jsonc (Cloudflare Workers),
                       hide.py and hidden.json (what is taken off the site at its owners' request)
@@ -61,10 +60,11 @@ node pipeline/run/cli.ts index --course C [--check]      # each paper's index fi
 node pipeline/run/cli.ts convert --course C [ids…]       # every question converted and checked (--failed, --sample)
 node pipeline/run/cli.ts compare --course C [ids…]       # each question drawn by the site's core and compared with its print
 node pipeline/run/cli.ts serve                           # the review page: http://127.0.0.1:8770/tools/devsite/review.html
+node pipeline/run/cli.ts export-site --course C          # the site's dataset, site/data/<course>/, from the export
 node pipeline/tools/explain.ts …                         # why a rule decided what it did (glyphs, rows, objects, formulas)
 .venv/bin/python tools/reports.py --show                 # the course reports read part by part
 .venv/bin/python tools/itemstats.py                      # the schemes' item statistics, part by part
-.venv/bin/python tools/export_site.py                    # the site's dataset (Python's export until stage 4's export-site)
+.venv/bin/python tools/answer_space.py                   # a booklet course's answer spaces, from its answer booklets
 .venv/bin/python tools/classify.py run --papers P        # the labels, by a model (paid: a batch), then merge
 .venv/bin/python tools/classify.py challenging           # the labels against what the reports say of each part
 .venv/bin/python tools/check.py                          # the classification's consistency
@@ -81,8 +81,10 @@ One course per call; `--all-courses` runs every course. Options, checks, the com
 ```
 npm run check                                # the pipeline type-checked
 npm run test:pipeline                        # the pipeline's unit tests, about 15 s (test:slow: the slow ones)
-npm test                                     # the core and the website (its build, served from its own copy), about 20 s
+npm test                                     # the core, the website (its build, served from its own copy) and the
+                                             # fonts check (no font of the papers' named on the site), about 25 s
 npm run test:editor                          # the whole question editor, a few minutes
+.venv/bin/python -m pytest tools/tests       # sqa-font, sqa-code and sqa-serif as built
 node pipeline/tools/regress.ts save NAME --course C     # before a change; `diff NAME` after, by value
 ```
 
@@ -101,8 +103,8 @@ node pipeline/tools/regress.ts save NAME --course C     # before a change; `diff
 - `docs/subjects.md`: every SQA subject's exams, what the site must handle for them and what to build.
 - `docs/fonts.md`: sqa-font, sqa-code and sqa-serif: traced from the designs the papers print, built, checked.
 - `docs/known_issues.md`: what is wrong and left for later.
-- `docs/typescript_rewrite.md`: the rewrite's plan and decisions (stages 0-3 done), with the detailed design, task by
-  task, in `docs/rewrite/design/`.
+- `docs/typescript_rewrite.md`: the rewrite's plan and decisions (done, 2026-10-25), with the detailed design, task by
+  task, in `docs/rewrite/design/`: the record.
 
 ## Working on it
 

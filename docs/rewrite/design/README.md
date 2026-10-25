@@ -3,7 +3,10 @@
 The detailed design of the TypeScript rewrite planned in `docs/typescript_rewrite.md`, written 2026-10-22 from the
 code, nine analysis appendices of the Python modules (deleted 2026-10-25 with stages 1-3 built; `git show
 53bf00a29:docs/rewrite/` has them; "appendix d §3" and the like refer to them) and new measurements on the papers.
-Implementation follows these files task by task.
+Implementation followed these files task by task. **Done 2026-10-25, every stage built**: these files are kept as the
+record, each task's row saying what was built and checked, each file's "Found while building" what the papers taught
+along the way. Files and tools they name that the cut-over deleted (the Python converter, its index tools and caches)
+are at the tag `python-final`; the pipeline as built is `docs/converter.md`.
 
 ## The files
 

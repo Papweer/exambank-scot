@@ -38,8 +38,9 @@ sides: AH Mathematics 1,041 / 280 / 4, AH Physics 453 / 192 / 10, Higher Physics
 - **The old AH Mathematics schemes** (the maintainer's review, 2026-10-25): formula looks inside formulas (a
   summation run into the fraction below, 2011 Q8; derivatives merged, 2010 Q13), re-set overlaps where a formula at
   its printed size is wider than its print (2014 Q13), the maintainer's rule and line notes (2012 Q1, Q3, Q7).
-- **MathType's piles of working inside one bracket** (AH Physics 2024-2025 schemes, 5 formulas) are given by hand in
-  `maths_hand.json` as `aligned` rows.
+- **The Python converter's formula readings are set aside**: `maths_model.json` (paid) and `maths_hand.json` (by hand:
+  AH Mathematics, the physics courses) are read by nothing. What they gave, MathType's piles of working among it, is
+  read by rule (`pipeline/maths/constructs.ts`) or flagged on the review page.
 
 ## Sources
 
@@ -54,7 +55,12 @@ sides: AH Mathematics 1,041 / 280 / 4, AH Physics 453 / 192 / 10, Higher Physics
 
 ## The site
 
-- **⇌ and → cannot be typed in the editor** without a character palette (stage 4, `stage4-5-site.md` 9.3).
-- **Supplementary sheets' text is not searchable** (they are page images; stage 4, 9.4).
+- **The Graphic Communication courses' paper files are the heaviest** (12-15 MB each course compressed): their renders
+  drawn at the site's density, 8/3 px/pt (`pipeline/render/pictures.ts` `SITE_PX`), where the Python site's were
+  2 px/pt, 20-40% lighter.
+- **Five multiple-choice questions have no options found** (their answer not boxed): AH Chemistry 2017 Q28 and N5
+  Chemistry 2016 Q1 (the first letter read into its line), revised Higher Chemistry 2014 Q22 (letters labelling a
+  graph's curves), N5 Chemistry 2019 Q16 and AH Chemistry 2024 Q25 (options in a table among carbon atoms' C); the
+  structure check flags them.
 - **Ticked drawn options** ("Identify the correct sectional plan by ticking (✓) a box") are answered on paper: no
   ticking on screen.

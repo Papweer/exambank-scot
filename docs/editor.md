@@ -102,6 +102,16 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
   for the binary operators; a digit, "Numbers": Smaller (MathType's 11 pt in 12 pt) or Full size. By the caret
   between two (an = and a digit), both show. "Prints as" shows the change at once; Done keeps it, Cancel leaves the
   formula as it was.
+- **This formula** (folded under the field, 2026-10-25): the whole formula's settings as the converter fitted them to
+  the paper. "Set as" the paper's or the scheme's equation style (`eq`, where the question has both); steppers for
+  its scripts' share (`ss`), its scripts' scripts' (`ss2`, while not ss²) and its height (`sy`, drawn squashed or
+  stretched), each with Standard; "Digits" house or serif and "Upright letters" serif or house (`digits`, `letters`).
+  A value back at what the style gives is not stored. A new formula in a marking row takes the scheme's equation
+  style.
+- **Symbols** (the text bar's button), in three rows: signs and units; a reaction's arrows, ⇌ → ← ↔, typed as text as
+  the papers set chemistry's equations; a step's number, ① to ⑳.
+- A part printed in another part's frame (a merged marking row: `docs/schemes.md`) is edited under its first part;
+  the parts panel's warnings read a merged part's marking from that row.
 
 ## Tables and options
 

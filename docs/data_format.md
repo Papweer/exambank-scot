@@ -101,11 +101,16 @@ These were decided with the user and every part of the project keeps them.
   the scheme's left rule as printed, with `marks`, its max mark (its marks slot's, or else its part's from the paper:
   a scheme marking each line of working shows those marks as printed text); `ms_head`, the header row printed over
   the first piece (its titles, shading and rules), absent where the scheme prints none; multiple choice has none,
-  its `answer` is the scheme.
+  its `answer` is the scheme. A part printed in another part's frame (their printed content crosses their border: a
+  scheme cell spanning two parts' rows, a figure across two parts) has `{"same": "<the first part>"}` in place of a
+  frame of its own, in `pieces` or `ms`; that frame holds both parts' slots (each with its `part`), its marks slots
+  showing their own parts' marks, and the site draws it wherever either part is shown.
 - `maths`: every formula typeset, keyed by size, its own settings and LaTeX (`<size>|<LaTeX>`, with what it has of
   its own between: `/<script share>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, each to two places, then `t` for
   serif digits, `l` for sans upright letters and `y<sy>` for its vertical scale: `12.04/0.61r0.09|…`), so the site
-  draws them without MathJax.
+  draws them without MathJax. On the site, an SVG draws each glyph by `<use href="#g…">` from its course's glyph sheet
+  (`glyphs.svg`, below: the ids the hash of the outline, one sheet for every formula of the course); in the development
+  export and in a copy in your library the outlines are in the SVG itself.
 - `maths_styles` (where it has formulas): each document's equation style, the paper's then the scheme's, measured
   from all of that document's formulas: `params`, the font parameters MathJax sets its formulas' parts by where the
   document's differ from the shared style (`num1`, `denom1`, `sub1`, `sub2`, `sup1`-`sup3`, em); `ink`, where its
@@ -113,8 +118,12 @@ These were decided with the user and every part of the project keeps them.
   dot, `\cdot`, as its spacing preferences set it; `"point"` its text points between digits, where it sets them by
   their ink, em); `cdot`, where its own, the space either side of Word's Cambria Math dot (`{"·": [0.19, 0.19]}`, em);
   `point`, where its own, the space more before and after each of its text points between two digits (`[-0.04, 0]`:
-  a Word scheme's middle dot condensed into its digits). A formula run's `eq` names its own. The site draws from
-  `maths`; the editor typesets with these.
+  a Word scheme's middle dot condensed into its digits); and where its own, as fitted to the print
+  (`pipeline/maths/styles.ts`): `op_ink` and `op_shift` (an operator's ink gaps, a × set by its ink, and its place in
+  its gap, em), `bracket` (a stretched bracket's ink gaps to what stands inside it, by side and by its neighbour, a
+  letter or other), `stretch_pad` (a stretched bracket's inside spaces), `matrix_gap` (a matrix's column spacing) and
+  `surd` (a radical as MathType sets it: its bar's `floor` over the line, its height `over` its radicand, its sign's
+  `foot` under it). A formula run's `eq` names its own. The site draws from `maths`; the editor typesets with these.
 - `credits` (where its paper printed any): the acknowledgements of others' material in it, as the paper's
   "Acknowledgement of copyright" page prints them (read by the index): `[{"text", "parts"?, "what"?}]`, `text` the
   credit ("Rob Byron/shutterstock.com"), `parts` the parts it names (none: the whole question), `what` the rest of
@@ -205,8 +214,9 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
   (0.367), `·` and U+FE00 a middle dot on its face's full stop's advance (the old papers' raised full stop, as the
   text's); mjtune draws each variant from its own glyph. `{"lb": 1}` (a soft break), `{"br": 1}` (a forced one),
   `{"tab": 1}`. Lines end only at `lb`, `br` or the paragraph's end.
-- **`img`**: `src`, `w`, `h`: a drawing from the paper (an SVG with its text left out; a PNG for a very dense one)
-  or a picture. `src` is a path in the course's data, or a data URL in your own questions.
+- **`img`**: `src`, `w`, `h`: a drawing from the paper (an SVG, its text drawn as outlines, its pictures at the site's
+  density; a PNG for one over 2 MB as SVG or using blend modes) or a picture. `src` is a path in the course's data,
+  or a data URL in your own questions.
 - **`shape`**: `k` (`line`: from `x`, `y` to `x` + `w`, `y` + `h`; `rect`), `w`, `h`, optional `stroke` (a line's
   width, pt), `color` (a line's, where not black), `fill` (a rect's), `dash` and `cap` (a line's ends where not
   square, `butt` or `round`: a thick line printed so, a header's band, ends at its points). The scheme's rules no
@@ -229,24 +239,35 @@ advances plus `sqa-font`'s kerning pairs within a run (none in a paragraph of `k
 last line only when it would run over). So the converter can predict every line's position and width exactly, and
 the site draws what it predicted.
 
+## The development export
+
+The converter writes each question to `courses/<course>/pipeline/export/q/` (not in git; `docs/converter.md`): `<id>.json`
+the question in this format (keys sorted), `<id>/` its figure files and originals, and `<id>.work.json` what it was
+made from, which the checks, the comparison and the review page read and the site never sees: `objects`, by object
+id, where each printed (`page`, `box`, `region`, `at`; a slot's printed text, `fill`; a text's letters' boxes and
+faces, a formula's glyphs and drawings, a figure drawn as a raster); `planes`, what each frame's regions replay for
+the comparison; `face`, each side's body face and size; `reset`, each re-set text's decision; `corrections` that match
+nothing, the scheme's moved `columns` and a multiple-choice question's `options`.
+
 ## The site's dataset
 
-The site export writes it from the converter's development export and the classification (in git); until stage 4's
-`export-site` (`docs/rewrite/design/stage4-5-site.md`), `tools/export_site.py` from the Python converter's last export:
+The site export (`node pipeline/run/cli.ts export-site`, `pipeline/tools/export-site.ts`) writes it from the
+development export, the index and the classification (in git):
 
 ```
 site/data/courses.json               [{id, name, level, subject}]: every course exported
 site/data/<course>/index.json        one entry per question: what Browse, Practice and the builder filter by (its
                                      section of the exam, `section`: mcq or written; noncalc or calc in Mathematics;
                                      `supp`: the numbers of its paper's supplementary sheets it uses)
-site/data/<course>/search.json       {id: its words} for free-text search
+site/data/<course>/search.json       {id: its words, its supplementary sheets' with them} for free-text search
 site/data/<course>/taxonomy.json     units, topics, kinds, relationships (each typeset as its sheet prints it)
 site/data/<course>/profile.json      the course's facts the site shows (from course.json: docs/adding_a_course.md;
                                      its family's, profiles.js FAMILIES, under them)
+site/data/<course>/glyphs.svg        every glyph its formulas draw, once, by id (a course with formulas)
 site/data/<course>/q/<id>.json       the full question
 site/data/<course>/q/<id>/           its drawing files (and its originals' SVGs, a course shown as printed)
 site/data/<course>/res/<id>.json     its sheets (data sheet, relationships sheet), a page image each
-site/data/<course>/res/<paper>-supp.json   a paper's supplementary sheets (tools/supplements.py's index):
+site/data/<course>/res/<paper>-supp.json   a paper's supplementary sheets (its index file's supplements):
                                      [{n, title, for: [{q, parts}], spread, pages: [{src, turn, head}]}], each page an
                                      image beside it (JPEG for photographs, PNG for line art, 150 dpi, the footer cut;
                                      `turn` 90 or 270 for a page printed turned, `head` the heading's box)
@@ -254,7 +275,9 @@ site/data/<course>/res/<paper>-supp.json   a paper's supplementary sheets (tools
 
 `site/build.py` turns each course's into what the site fetches (`docs/site.md`): `data/<course>/course.json` (the
 profile, index, search text, taxonomy, typeset relationships, sheets, supplementary sheets (`supps`: by paper, each
-sheet's pages with their crops, aspect, turn and heading as fractions of the page) and every paper's version), one file per paper
+sheet's pages with their crops, aspect, turn and heading as fractions of the page), every paper's version and the
+glyph sheet's, `glyphs`, which the app fetches with the course's first paper and puts in the page once before any
+formula is drawn), one file per paper
 with its questions in full and their drawings (`data/<course>/papers/<paper>.json`), and the sheets' pages. A course
 shown as printed puts what only the editor needs, its questions' formulas (`maths`) and the converted frames'
 drawings, in a file of its own (`papers/<paper>.edit.json`, `{maths: {id: …}, figs}`; course.json's `edits` its

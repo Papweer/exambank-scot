@@ -50,7 +50,8 @@ change of address with `onRoute(fn)` (their windows close when left).
   page rule would restyle the questions.
 - `build.py` writes `build/index.html` (a small page), `build/_headers` (how long browsers keep the files: a year for
   those fetched with `?v=`, the rest checked again on every visit; Cloudflare Workers reads it), `build/app.js` (the
-  list of courses with the fonts' metrics and the MathJax tuning's data as `SITE`, the rendering core as `CORE`, the scripts),
+  list of courses with the fonts' metrics and the MathJax tuning's data as `SITE`, the rendering core as `CORE`, the
+  scripts, all without their comments: `without_comments`),
   `build/app.css` and `build/fonts/` (sqa-font), each course's data (`build/data/<course>/`), MathJax and MathLive
   (for the editor, loaded the first time a formula is changed) and the QR code maker (qrcode-generator, loaded the
   first time a share window shows a code; the site fetches nothing from elsewhere but Google Fonts). Every file the
@@ -58,7 +59,9 @@ change of address with `onRoute(fn)` (their windows close when left).
   MathLive's and the QR code maker's own loads do not, and are checked again).
 - A course's data is fetched when it is chosen (`data/<course>/course.json`: its profile, index, search text,
   taxonomy, typeset relationships, sheets and papers' versions) and its questions a paper at a time
-  (`data/<course>/papers/<paper>.json`, with their drawings), as the pages need them. A course shown as printed
+  (`data/<course>/papers/<paper>.json`, with their drawings), as the pages need them; a course with formulas also has
+  its glyph sheet (`data/<course>/glyphs.svg`, every glyph its formulas draw, once), fetched with its first paper and
+  put in the page before a formula is drawn (`maths.js` `useGlyphs`). A course shown as printed
   (`docs/data_format.md`, "Originals") has its questions' originals there, which every page draws (`ui.js`
   `printed`), and what only the editor needs, their formulas and converted drawings, in the paper's edit file,
   fetched when the editor first opens one of its questions.
@@ -92,7 +95,7 @@ taxonomy's order (a unit with no question on the course is grey). Each page keep
 (`perCourse`). The course picker lists the courses the site takes (`nav.js`, `CATALOGUE`: those whose questions can
 be practised one at a time, `docs/subjects.md`), each by level; one without questions yet is greyed out and cannot be
 picked. `site/data/courses.json` lists the courses with questions by level, then subject (N5, Higher, AH): the first
-is the one a first visit opens; a course not classified yet stays out of it (`tools/export_site.py`).
+is the one a first visit opens; a course not classified yet stays out of it (`pipeline/tools/export-site.ts`).
 
 The exam's sections decide what the pages offer (`app.js`: `courseTypes()`, the kinds of question the exam has;
 `sectioned()`, more than one): a course whose exam is one written section (Advanced Higher Physics) has no question
@@ -116,6 +119,7 @@ has a tab for each sheet of the question in hand and opens the first by itself, 
 closed for the set: `suppFollow`); the question page has a "Supplementary sheet(s)" tab; a built paper puts the
 sheets its questions use after the question paper, with a cover of their own, each sheet's heading re-set with the
 built paper's numbers in a white box over the printed one (`booklet.js`'s `bdSupps`, the recipe's `supps` step).
+Browse's search finds a word printed on a sheet: a question's search text holds its sheets' words.
 The technologies family (`FAMILIES.technologies`) numbers a booklet throughout and prints sections by number only
 (`sectionNames: false`); a course answered in an answer booklet (`answers: "booklet"`) takes its `bookletAnswers`
 recipes: the question paper and an answer booklet whose parts take `answer_space.json`'s space.

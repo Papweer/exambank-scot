@@ -5,9 +5,6 @@ what serves every course lives in `shared/`. Only questions that can be practise
 (`docs/subjects.md`, "What the site leaves out"). Every step's output is looked at by hand: each step below ends
 with what to check before the next. When a course teaches something new, add it here as a pitfall.
 
-A new course reaches the site through stage 4's site export (`docs/typescript_rewrite.md`): until it is built, the
-site serves the Python converter's last export, which a new course is not in.
-
 ## The order of work
 
 1. The papers, course reports and specification (step 1), `course.json` (2), the index (3).
@@ -18,7 +15,8 @@ site serves the Python converter's last export, which a new course is not in.
 
 Rules throughout:
 - A fix is a general rule about the documents, never code for one question (`CLAUDE.md`); what no rule can do goes by
-  hand (the course's overrides, `corrections.json`, `maths_hand.json`) and is listed in `docs/known_issues.md`.
+  hand (`index_overrides.json`, `corrections.json`, `text_overrides.json`) or stays flagged for review, and is listed
+  in `docs/known_issues.md`.
 - The only paid run is the classification, once per question, through the Batch API (step 5).
 
 ## 1. The papers
@@ -118,17 +116,18 @@ node pipeline/run/cli.ts convert --course C                 # every question, on
 node pipeline/run/cli.ts convert --course C --failed [stage]  # after each fix: only what failed
 node pipeline/run/cli.ts compare --course C                 # drawn by the site's core and compared with the print
 node pipeline/tools/explain.ts --course C ID [glyphs | rows | claims | reset | why SELECTOR]
-node pipeline/tools/regress.ts save pre-C --all-courses     # before the first change: the baseline
-node pipeline/tools/regress.ts diff pre-C --all-courses     # after a block of fixes: every course, by value
+node pipeline/tools/regress.ts save pre-C --all-courses --pages --measures   # a reading change's baseline; diff pre-C after
 ```
 
 The loop: group what fails by stage and cause; take the commonest, look at one example with `explain.ts`, write the
 rule, rerun the failures; when a block of fixes is done, run every course and read each difference in the other
-courses (each must be an improvement). Heavy runs on the second machine, one course per call.
+courses (each must be an improvement): every course's `pipeline/reports.sqlite` copied before the first change is
+the baseline, its stage reports and comparison against the run's after, question by question (`docs/converter.md`,
+"Checking a change"). Heavy runs on the second machine, one course per call.
 
 - Glyphs nothing names fail coverage ("unnamed"): `pipeline/tools/names.ts --course C` proposes names by shape; names
   by hand go in `shared/glyph_keys.json`.
-- Formulas the rules cannot read stay flagged (no model); `maths_hand.json` only for what no rule can read.
+- Formulas the rules cannot read stay flagged for review (no model, no hand readings).
 - One-off hand changes the SQA made in one place (a visible problem only) go in `corrections.json`, pinned to their
   glyphs.
 
@@ -147,6 +146,8 @@ Pitfalls:
 - New papers bring new kerning pairs and widths: rebuild sqa-font (`tools/sqa_font.py`; look at every changed width
   and lost pair), then `tools/mathjax_glyphs.py` and the tests.
 - A new subject brings what the pipeline takes for granted (below): read its first full run with that list in mind.
+- A multiple-choice question whose options are not found fails the structure check: letters set where the reader
+  does not look for them (inside a table among chemical symbols, labelling a graph's curves) need a general rule.
 
 ## 5. The classification
 
@@ -173,19 +174,29 @@ clean. Wrong labels are fixed by hand in the classification files (`fixed`), nev
 
 ## 6. Export and the site
 
-- The site's export writes `site/data/<course>/` and lists the course in `site/data/courses.json` (stage 4's
-  `export-site`; the classification reads the development export); `site/build.py` builds the site.
+```
+node pipeline/run/cli.ts export-site --course C   # site/data/<course>/, the course listed in site/data/courses.json
+.venv/bin/python site/build.py                    # the site, into site/build/ (each course's size printed)
+```
+
+- The export reads the development export, the index and the classification (`docs/converter.md`, stage 10); the
+  classification's tools read the development export too.
 - The site's profiles (`site/js/profiles.js`): the family's over `BASE`, the course's own facts over that.
 
-Check: `npm test` and `npm run test:editor`; the course's Browse, a question page, Practice (a custom set, a full
-exam) and the paper builder's booklet and scheme looked at in the browser; for a course with supplementary sheets,
-one in Practice, on its question page and in a built paper.
+Check: `npm test` (the site walked, the fonts check) and `npm run test:editor`; the course's Browse, a question page,
+Practice (a custom set, a full exam) and the paper builder's booklet and scheme looked at in the browser; for a course
+with supplementary sheets, one in Practice, on its question page and in a built paper, and a word printed only on a
+sheet found by search; every question and scheme opened once (a walk of the course's pages, on the second machine).
 
 Pitfalls:
 - A course whose exam has a new shape (no multiple choice, sections to choose between, two written papers) meets the
   site's assumptions about sections, full exams and booklets: walk every page with it.
 - New command words change the other courses' labels too: list the sentences they match on every course first.
 - A question set again in a later year is one question on the site (the newest copy, the others in its `also_in`).
+- Photographs and renders weigh most: the converter draws a picture down to the site's density, but a course of many
+  (Graphic Communication's) still has the heaviest paper files: compare its build sizes with a like course's.
+- A part printed in another's frame (its content crossing their border) is drawn with that frame: look at one kept
+  alone in Practice and in a built paper.
 
 ## Finishing
 

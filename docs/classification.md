@@ -9,7 +9,7 @@ model leave doubt (decided with the user, 2026-10-17).
 | Field | For | Made by | Defined in | The site |
 |---|---|---|---|---|
 | type, marks, parts (labels, marks), answer, also in | question, part | the index (`node pipeline/run/cli.ts index`) and the classification file's facts | — | everywhere |
-| command words | part, question | rules (`tools/export_site.py`, `COMMANDS`) | the family's command words | Browse |
+| command words | part, question | rules (`pipeline/tools/sitequestion.ts`, `shared/vocabulary.json` `commands`) | the family's command words | Browse |
 | topic, and skills | part | model | the course's Topics (skills: its `SKILLS` topics) | Browse, Practice, the builder |
 | kind | part | model | the family's kinds | Browse, the booklets |
 | relationships | part | model | the course's Relationships | Browse |
@@ -27,8 +27,8 @@ parts that match, Practice shows only those. A question carries them only when i
 - `shared/classification/fields.md`: what each field means, for every course, and how a question's labels follow
   from its parts'. `shared/classification/kinds/<family>.md`: a subject family's kinds of task (`sciences`: recall,
   formula, graph, calculation, explanation, experimental, open). A family's command words are in
-  `tools/export_site.py` (`COMMANDS`; `shared/vocabulary.json` with stage 4's export) and the site's `profiles.js`
-  (`commands`).
+  `shared/vocabulary.json` (`commands`: each family's verbs and lead-ins, read by `pipeline/tools/sitequestion.ts`)
+  and the site's `profiles.js` (`commands`).
 - `courses/<course>/course.json`: the course's id, name, level, subject and family (and its series and other facts:
   `docs/adding_a_course.md`).
 - `courses/<course>/taxonomy.md`: the course's own vocabulary, in four sections: **Topics** (its units, each a `###
