@@ -7,8 +7,7 @@
 // pairs from 13 documents) and its median and both quartiles lie KEEP em or more on one side of zero (a difference the papers share wherever it stands, not one document's nor a context's: a
 // function name's last letter carries the space after it, an italic letter MathType's correction before a bracket);
 // the measured median is added to what the table holds, so a run after a change measures what is left. A tall
-// bracket built of pieces takes its correction as the space after it (fence: narrowed, MathJax would set its pieces out
-// of line with its extender).
+// bracket built of pieces is fitted by its ink (tools/fit-fences.ts: MathType's tall brackets are placed otherwise).
 // A script's first glyph against the glyph before it in its base's place (a letter, a fence's closing bracket) gives
 // the shift a subscript or superscript set on that character takes (MathType's italic corrections, larger than
 // Termes's; an exponent tucked against a closing bracket), by the same rules.
@@ -60,8 +59,8 @@ for (const c of courses.length ? courses : COURSES) {
             if (RELATIONS.has(a.c) || RELATIONS.has(b.c) || SPACED.includes(a.c) || SPACED.includes(b.c)) continue;
             const d = ((ws[k + 1]!.x - ws[k]!.x) - (b.x - a.x)) / (size * (a.s ?? 1));
             if (Math.abs(d) > TYPED) continue;
-            const cp = code.get(`${p}|${a.x.toFixed(3)}`) ?? a.c, key = /\d/.test(cp) ? `${cp}/${r.own.digits === "serif" ? "serif" : "sans"}` : PIECES[cp] ? `${PIECES[cp]}*` : cp;
-            note(key, d, s.doc);
+            const cp = code.get(`${p}|${a.x.toFixed(3)}`) ?? a.c, key = /\d/.test(cp) ? `${cp}/${r.own.digits === "serif" ? "serif" : "sans"}` : cp;
+            if (!PIECES[cp]) note(key, d, s.doc);         // (a bracket of pieces: by its ink, tools/fit-fences.ts)
           }
         }
         for (const [p, ws] of want) {                // (each script's first glyph against the glyph before it in its base's place)
@@ -80,7 +79,6 @@ for (const c of courses.length ? courses : COURSES) {
 const q = (xs: number[], p: number) => [...xs].sort((x, y) => x - y)[Math.floor(p * (xs.length - 1))]!;
 const old = (fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : {}) as { advances?: Record<string, number>; sub?: Record<string, number>; sup?: Record<string, number> };
 const table: Record<string, number> = { ...(old.advances ?? {}) }, scripts = { sub: { ...(old.sub ?? {}) }, sup: { ...(old.sup ?? {}) } };
-const fence: Record<string, number> = { ...((old as { fence?: Record<string, number> }).fence ?? {}) };
 for (const [key, { d, docs }] of [...found].sort((a, b) => Math.abs(median(b[1].d)) - Math.abs(median(a[1].d)))) {
   const m = median(d), side = (v: number) => Math.sign(v) === Math.sign(m) && Math.abs(v) >= KEEP;
   const ok = ((d.length >= MIN_PAIRS && docs.size >= MIN_DOCS) || (d.length >= FEW_PAIRS && docs.size >= MANY_DOCS)) && side(m) && side(q(d, 0.25)) && side(q(d, 0.75));
@@ -88,12 +86,10 @@ for (const [key, { d, docs }] of [...found].sort((a, b) => Math.abs(median(b[1].
   if (!ok || /^\d\//.test(key)) continue;           // (digits: their faces are the house font's and Termes's own)
   const script = /^(sub|sup):(.+)$/.exec(key);
   if (script) { const t = scripts[script[1] as "sub" | "sup"], cp = String(script[2]!.codePointAt(0)); t[cp] = Math.round(((t[cp] ?? 0) + m) * 1000) / 1000; continue; }
-  if (key.endsWith("*")) { const cp = String(key.codePointAt(0)); fence[cp] = Math.round(((fence[cp] ?? 0) + m) * 1000) / 1000; continue; }
   const codes = [key];
   for (const c of codes) { const cp = String(c.codePointAt(0)); table[cp] = Math.round(((table[cp] ?? 0) + m) * 1000) / 1000; }
 }
 if (args.includes("--write")) {
-  fs.writeFileSync(FILE, JSON.stringify({ _: "each character's advance correction, the shift of a subscript or superscript set on it, and the space after a tall bracket built of pieces, em (tools/fit-mathjax.ts): the papers' against MathJax's",
-    advances: table, sub: scripts.sub, sup: scripts.sup, fence }, null, 1) + "\n");
-  console.log(`written: ${Object.keys(table).length} advances, ${Object.keys(scripts.sub).length} subscript and ${Object.keys(scripts.sup).length} superscript shifts, ${Object.keys(fence).length} fences`);
-} else console.log(JSON.stringify({ advances: table, ...scripts, fence }));
+  fs.writeFileSync(FILE, JSON.stringify({ ...old, advances: table, sub: scripts.sub, sup: scripts.sup }, null, 1) + "\n");   // (a tall
+  console.log(`written: ${Object.keys(table).length} advances, ${Object.keys(scripts.sub).length} subscript and ${Object.keys(scripts.sup).length} superscript shifts`);   //  bracket's spaces kept: fit-fences')
+} else console.log(JSON.stringify({ advances: table, ...scripts }));

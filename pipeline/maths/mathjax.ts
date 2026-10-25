@@ -70,11 +70,16 @@ function transform(t: string | null): M {
 }
 
 /** each glyph's and rule's place (em from the origin, y down) through MathJax's SVG: its MathML node per group */
-function walk(node: unknown, m: M, place: string[], out: Typeset): void {
+function walk(node: unknown, m: M, place: string[], out: Typeset, root = false): void {
   const a = A!;
   if (a.kind(node) === "#text") return;
-  m = mul(m, transform(a.getAttribute(node, "transform")));
   const tag = a.kind(node), mml = a.getAttribute(node, "data-mml-node") ?? "";
+  if (tag === "svg" && !root) {
+    const n = (k: string) => Number(a.getAttribute(node, k)) || 0;   // (a nested viewport, a stretched bracket's extender's:
+    const [vx, vy, vw, vh] = (a.getAttribute(node, "viewBox") ?? `0 0 ${n("width")} ${n("height")}`).split(/[ ,]+/).map(Number) as [number, number, number, number];
+    const sx = vw ? n("width") / vw : 1, sy = vh ? n("height") / vh : 1;   //  placed at x, y, its viewBox fitted, as fills() takes it)
+    m = mul(m, [sx, 0, 0, sy, n("x") - vx * sx, n("y") - vy * sy]);
+  } else m = mul(m, transform(a.getAttribute(node, "transform")));
   const data = a.getAttribute(node, "data-c");
   if (tag === "path" && data) {
     const c = String.fromCodePoint(parseInt(data, 16));   // (a point's variant: the point it draws)
@@ -154,7 +159,7 @@ export function typeset(tex: string, own: Own = {}, style: Style = STYLE): Types
   if (current !== style) { tuned.setStyle(style); current = style; }
   const t = tuned.typesetOne(tex, own);
   const out: Typeset = { ok: t.ok, error: t.error, w: t.w, h: t.h, d: t.d, glyphs: [], rules: [], svg: t.svg, node: t.node };
-  walk(t.node, [1, 0, 0, 1, 0, 0], [], out);
+  walk(t.node, [1, 0, 0, 1, 0, 0], [], out, true);
   memo.set(key, out);
   if (memo.size > MEMO) memo.delete(memo.keys().next().value!);
   return out;

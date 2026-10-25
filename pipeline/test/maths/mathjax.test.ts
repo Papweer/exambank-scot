@@ -134,12 +134,9 @@ test("operators set by their ink (style.op_ink): an operand with more side beari
   assert.ok(Math.abs(at(u, "3") - at(ub, "3")) < 1e-3, "a sign after an opening bracket: unary, as it was");
 });
 
-test("a taller closing bracket holds what it holds further from it (close_grow); an operator off its gaps' middle by its document's op_shift", () => {
-  const flat = { ...STYLE, close_grow: { from: 1.2, per: 0 } }, tex = "\\left(\\dfrac{a}{b}\\right)";
-  const grown = typeset(tex), not = typeset(tex, {}, flat), close = (t: Typeset) => Math.max(...t.glyphs.filter((g) => "⎞⎠⎟)".includes(g.c)).map((g) => g.x));
-  const d = close(grown) - close(not);
-  assert.ok(d > 0.05 && d < 0.3, `its closing bracket ${d} em further`);
-  assert.ok(Math.abs(typeset("\\left(y\\right)").w - typeset("\\left(y\\right)", {}, flat).w) < 1e-3, "a line's: none");
+test("a tall bracket's pieces placed as one (its extender in a viewport of its own); an operator off its gaps' middle by its document's op_shift", () => {
+  const t = typeset("\\left(\\dfrac{\\dfrac{1}{2}}{\\dfrac{3}{4}}\\right)"), at = (cs: string) => t.glyphs.filter((g) => cs.includes(g.c)).map((g) => g.x);
+  for (const cs of ["⎛⎜⎝", "⎞⎟⎠"]) { const xs = at(cs); assert.ok(xs.length === 3 && Math.max(...xs) - Math.min(...xs) < 1e-3, `${cs}: ${xs}`); }
   const shifted = { ...STYLE, op_shift: { "=": 0.03 } }, a = typeset("x=y", {}, shifted), b = typeset("x=y");
   assert.ok(Math.abs(glyph(a, "=").x - glyph(b, "=").x - 0.03) < 1e-3 && Math.abs(glyph(a, "𝑦").x - glyph(b, "𝑦").x) < 1e-3, "= moved right, y where it was");
   assert.ok(Math.abs(glyph(typeset("-y", {}, { ...STYLE, op_shift: { "−": 0.03 } }), "𝑦").x - glyph(typeset("-y"), "𝑦").x) < 1e-3, "a unary minus: not moved");

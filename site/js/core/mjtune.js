@@ -111,7 +111,7 @@ function uncorrected(font) {
 
 export function install(MathJax, glyphs, tuning = {}) {
   const out = MathJax.startup.output, font = out.font, chars = font.variant.normal.chars, A = MathJax.startup.adaptor;
-  const { advances = {}, sub: subShift = {}, sup: supShift = {}, fence = {} } = tuning;
+  const { advances = {}, sub: subShift = {}, sup: supShift = {}, fence = {}, fence_l: fenceL = {}, fence_glyph: fenceGlyph = {} } = tuning;
   const number = glyphs.number || 11 / 12;                 // (the house digits' share of the size, as drawn)
   const digits = [..."0123456789.·"].map(c => c.codePointAt(0));   // (a text face's points drawn with its digits)
   // the digits' two faces at `number`: Times New Roman's (glyphs.json's "serif", traced) and the house font's (its
@@ -174,27 +174,28 @@ export function install(MathJax, glyphs, tuning = {}) {
   let style = {}, styleSpace = { ...SPACE }, script = 1 / Math.sqrt(2), scale1 = script;   // (scale1: this formula's scripts')
 
   // a tall bracket as MathType sets one: its normal glyph stretched upright, about the axis, to the height asked up to
-  // style.stretch (em; pieces beyond it), and set as near what follows it as the papers set MathType's when built of
-  // pieces (advances.json's fence: its pieces stay as drawn)
+  // style.stretch (em; pieces beyond it), its sides set by the papers' ink (stage3-formulas 8.25): a side spaceBrackets
+  // set by ink keeps that ink gap (its pieces' bearing for the normal glyph's it was set by); another (a fraction or a
+  // matrix beside it) MathType's, as fitted to the printed ink (tools/fit-fences.ts: style.stretch_pad for a stretched
+  // glyph, advances.json's fence and fence_l, right and left, for one of pieces; fence_glyph, [left, right], what an
+  // ink-set side of pieces keeps more)
   const Mo = out.factory.getNodeClass("mo"), stretched = Mo.prototype.getStretchedVariant, VERTICAL = "v";
   Mo.prototype.getStretchedVariant = function (WH, exact) {
     this.vscale = null;
     this.spaced ??= [this.bbox.L ?? 0, this.bbox.R ?? 0];   // (its spaces before any of these: a second stretch adds none)
     [this.bbox.L, this.bbox.R] = this.spaced;
     stretched.call(this, WH, exact);
-    if (this.stretch.dir !== VERTICAL || !style.stretch) return void spaceAfter(this);
+    if (this.stretch.dir !== VERTICAL || !style.stretch) return void spacePieces(this);
     const c = this.getText().codePointAt(0), normal = this.font.getDelimiter(c)?.sizes?.[0];
     const D = Math.max(this.getSize("minsize", 0), Math.min(this.getSize("maxsize", Infinity), this.getWH(WH)));
-    const grow = style.close_grow && ")]}⟩".includes(String.fromCodePoint(c)) ? style.close_grow.per * Math.max(0, D - style.close_grow.from) : 0;
-    if (grow) this.bbox.L = this.spaced[0] + grow;        // (what a closing bracket holds, further from it as it is taller)
-    if (!normal || D <= normal || D > style.stretch) return void spaceAfter(this);
+    if (!normal || D <= normal || D > style.stretch) return void spacePieces(this);
     if (this.size === -1) { this.stretch = this.font.getDelimiter(c); this.invalidateBBox(); }
     this.setDelimSize(this.stretch.c || c, 0);
     this.vscale = D / normal;
     this.invalidateBBox();
-    const [L, R] = style.stretch_pad?.[")]}⟩".includes(String.fromCodePoint(c)) ? "close" : "open"] ?? [0, 0];   // (MathType's spaces round
-    this.bbox.L = this.spaced[0] + (this.node.getProperty("inkL") ? 0 : L) + grow;                              //  its fence, where its ink
-    this.bbox.R = this.spaced[1] + (this.node.getProperty("inkR") ? 0 : R);                                     //  sets none)
+    const [L, R] = style.stretch_pad?.[")]}⟩".includes(String.fromCodePoint(c)) ? "close" : "open"] ?? [0, 0];   // (a stretched glyph's ink
+    this.bbox.L = this.spaced[0] + (this.node.getProperty("inkL") ? 0 : L);                                     //  across is its normal
+    this.bbox.R = this.spaced[1] + (this.node.getProperty("inkR") ? 0 : R);                                     //  glyph's)
   };
   // an operator off its gap's middle as MathType sets it (style.op_shift, em right, by character: its document's
   // own): the space before it more by that, after it less (TeX spaces an atom on its left: its right space negative)
@@ -204,9 +205,16 @@ export function install(MathJax, glyphs, tuning = {}) {
     const d = style.op_shift?.[this.node.getText()];
     if (d && (this.bbox.L ?? 0) > 1e-3) { this.bbox.L += d; this.bbox.R = (this.bbox.R ?? 0) - d; }   // (a spaced one: not unary)
   };
-  const spaceAfter = mo => {
-    const d = mo.size === -1 ? fence[mo.getText().codePointAt(0)] : 0;
-    if (d) mo.bbox.R = mo.spaced[1] + d;
+  const spacePieces = mo => {                               // (a bracket of pieces: MathType keeps what stands by it as far
+    if (mo.size !== -1) return;                             //  from its stem as from its normal glyph's, its hooks reaching
+    const c = mo.getText().codePointAt(0), parts = (mo.font.getDelimiter(c)?.stretch ?? []).filter(Boolean);   //  further in:
+    if (!parts.length || !chars[c]) return;                 //  an ink-set side by the stems' places in their boxes, the other
+    const open = "([{⟨".includes(String.fromCodePoint(c)), n = bearingOf(chars[c]), wn = chars[c][2];   //  fitted, fence_l and fence)
+    const wp = Math.max(...parts.map(p => chars[p][2])), stem = Math.min(...parts.map(p => bearingOf(chars[p])[open ? 0 : 1]));
+    const sn = n[open ? 0 : 1], inside = (wn - sn) - (wp - stem), outside = sn - stem;   // (the stem's side: outside it)
+    const [gl, gr] = fenceGlyph[c] ?? [0, 0];               // (what the stems leave, by character: fence_glyph)
+    mo.bbox.L = mo.spaced[0] + (mo.node.getProperty("inkL") ? (open ? outside : inside) + gl : fenceL[c] ?? 0);
+    mo.bbox.R = mo.spaced[1] + (mo.node.getProperty("inkR") ? (open ? inside : outside) + gr : fence[c] ?? 0);
   };
   const moBox = Mo.prototype.computeBBox, moSvg = Mo.prototype.toSVG;
   Mo.prototype.computeBBox = function (bbox, recompute) {

@@ -957,3 +957,20 @@ stack went ⌠ to ⌡ and left the ⎮ a glyph of its own ("⎮\mathop{\large\di
 ∫). An extender at the stack's x within its span is now its own. AH Mathematics 1,324 → 1,319 flagged, the
 comparison's formulas 1,514 → 1,494.
 
+**8.25, tall brackets by their ink** (2026-10-25). The user, reviewing AH Mathematics: what a tall bracket holds
+stands left, against its opening bracket, wide of its closing one. Printed, MathType keeps it 0.11-0.14 em from
+either bracket's ink at every height (formulas with one bracket pair and nothing else as tall: parentheses up to 1.4
+em 0.138 and 0.138; stretched glyphs 1.4-2.2 em 0.131 and 0.139; pieces 0.115 and 0.112; matrices 0.128 and 0.135);
+drawn, the stretched ones stood at 0.089 and 0.188, those of pieces at −0.057 and 0.244, matrices −0.056 and 0.306.
+Two causes. Glyph places were read past nested SVG viewports, where MathJax draws a stretched bracket's extender: its
+place came out 0.12 em left of its hooks, so the advance fit (8.10) read a tall bracket of pieces 0.12 em off, and
+fitted the space after an opening one at −0.177 em (fence) and a closing one's inside space growing with its height
+(close_grow, 8.14); MathType's taller brackets, bigger glyphs where MathJax stretches its normal one, are not placed
+as MathJax's anyway. The places are read through nested viewports now (mathjax.ts); close_grow is gone, the shared
+and each document's; and tools/fit-fences.ts fits a tall bracket's spaces to the printed ink: a side beside a
+fraction, a matrix or a script into style.json's stretch_pad (a stretched glyph) or advances.json's fence and fence_l
+(pieces, right and left, by character); a side of pieces beside a glyph, set by the ink rule (8.15) for its normal
+glyph, keeps what stands by it as far from the stem as the normal glyph does (its hooks reach further in), what is
+left into fence_glyph (square brackets' 0.056 em). Inside gaps, printed less drawn, now within 0.03 em for both
+kinds of parenthesis and both sides. The advance fit no longer fits brackets of pieces.
+

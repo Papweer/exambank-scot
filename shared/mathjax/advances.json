@@ -1,5 +1,5 @@
 {
- "_": "each character's advance correction, the shift of a subscript or superscript set on it, and the space after a tall bracket built of pieces, em (tools/fit-mathjax.ts): the papers' against MathJax's",
+ "_": "each character's advance correction and the shift of a subscript or superscript set on it (tools/fit-mathjax.ts: the papers' against MathJax's, by place), and a tall bracket's of pieces spaces (tools/fit-fences.ts, by ink: fence the right side's, fence_l the left's, beside a construct; fence_glyph [left, right] what a side beside a glyph keeps past its stem's distance), em",
  "advances": {
   "176": 0.054,
   "952": 0.152,
@@ -33,8 +33,18 @@
   "120596": -0.025
  },
  "fence": {
-  "40": -0.177,
+  "40": 0.015,
   "41": -0.236,
-  "91": -0.123
+  "91": 0.008
+ },
+ "fence_l": {
+  "40": -0.151,
+  "93": 0.026
+ },
+ "fence_glyph": {
+  "91": [
+   0,
+   0.056
+  ]
  }
 }

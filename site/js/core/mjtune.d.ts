@@ -5,7 +5,6 @@ type Side = { letter: number; other: number };
 export interface Style { script?: number; number?: number; fence?: number; strut?: [number, number]; stretch?: number;
   stretch_pad?: { open?: [number, number]; close?: [number, number] };
   op_shift?: Record<string, number>;
-  close_grow?: { from: number; per: number };
   bracket?: { open: [Side, Side]; close: [Side, Side] } | null;   // (null: a document setting its brackets on their boxes)
   op_ink?: Record<string, [number, number]>;
   matrix_gap?: number;
