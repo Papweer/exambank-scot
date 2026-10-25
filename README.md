@@ -95,7 +95,7 @@ node pipeline/tools/regress.ts save NAME --course C     # before a change; `diff
 - `docs/classification.md`: the labels, their definitions, the model pass, its checks and review.
 - `docs/site.md`: the website: building, serving, addresses, how it is put together, hosting, going live step by
   step, what is not built yet.
-- `docs/website_design.md`: each page as its design rounds decided; `docs/site_text.md`: the site's wording.
+- `docs/website_design.md`: each page as its design rounds decided.
 - `docs/editor.md`: the question editor as built, and its design rounds' picks.
 - `docs/adding_a_course.md`: a new subject, step by step, with each step's checks and pitfalls.
 - `docs/subjects.md`: every SQA subject's exams, what the site must handle for them and what to build.
