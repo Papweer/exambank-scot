@@ -15,7 +15,7 @@ import type { Family } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { byPlace } from "./places.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
-import type { Own, Style, Typeset } from "./mathjax.ts";
+import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
 import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
 
 export const SS_KEEP = 0.02;        // a script share this far from the style's is the formula's own
@@ -34,7 +34,7 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   const placed = expect.filter((e) => e.k >= 0 && e.share !== null && byK.has(e.k)).map((e) => ({ e, g: byK.get(e.k)! }));
   const own: Own = {};
   // numbers: the digits on the formula's own level against its size
-  const number = style.number ?? 11 / 12, script = style.script ?? 0.6621;
+  const number = numberShare(style), script = style.script ?? 0.6621;
   const aside = (place: string) => place.split("/").some((p) => APART.includes(p));   // (limits, an index: sized their own way)
   const digits = placed.filter(({ e, g }) => isDigit(g.c) && levelOf(e.place) === 0 && !aside(e.place) && !e.place.includes("num") && !e.place.includes("den"));
   const num = digits.length ? median(digits.map(({ e }) => e.share!)) : number;
@@ -64,6 +64,26 @@ export const RIDGE = 1.0;           // the fit's pull towards the style's spaces
 export const FULL_SHARE = 0.9;      // a part drawn at this share of the formula's size or more is spaced (not a script)
 const BINARIES = "+−×±∓÷", OPENING = "([{", CLOSING = ")]}";
 
+/** how TeX spaces a sign between its neighbours (null: none, the line's end): a relation not set against another (at
+ *  either end of the line too, where ends), a binary operator between two operands */
+function spacingKind(c: string, a: string | null, b: string | null, ends: boolean): "rel" | "bin" | null {
+  if (RELATIONS.has(c) && (ends || (a !== null && b !== null)) && !(a && RELATIONS.has(a)) && !(b && RELATIONS.has(b))) return "rel";
+  if (BINARIES.includes(c) && a && b && !RELATIONS.has(a) && !BINARIES.includes(a) && !OPENING.includes(a) && !RELATIONS.has(b) && !BINARIES.includes(b) && !CLOSING.includes(b)) return "bin";
+  return null;
+}
+/** a sequence's spaced glyphs by kind: each sign's neighbours, the ones its space moves */
+function spacedIn(seq: readonly { c: string; place: string }[], ends: boolean): Record<"rel" | "bin", number[]> {
+  const out: Record<"rel" | "bin", number[]> = { rel: [], bin: [] };
+  seq.forEach(({ c, place }, k) => {
+    if (place) return;
+    const a = k ? seq[k - 1]!.c : null, b = k + 1 < seq.length ? seq[k + 1]!.c : null, kind = spacingKind(c, a, b, ends);
+    if (!kind) return;
+    if (a !== null) out[kind].push(k);
+    if (b !== null) out[kind].push(k + 1);
+  });
+  return out;
+}
+
 /** the relation and binary spaces that line its glyphs up with the printed ones: each glyph has drifted from where
  *  printed, against the first, by what MathJax sets differently before it, and each relation or binary operator on
  *  the baseline that TeX spaces moves what follows by its space either side; least squares held towards the style's.
@@ -76,30 +96,14 @@ export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, 
   const seq = [...want].flatMap(([p, ws]) => ws.map((w, k) => ({ x0: w.x, c: w.c, place: p, x1: got.get(p)![k]!.x }))).sort((a, b) => a.x0 - b.x0);
   if (!seq.length) return {};
   const space = { rel: style.space?.thickmathspace ?? 0.2328, bin: style.space?.mediummathspace ?? 0.1472 };
-  const spaced: Record<"rel" | "bin", number[]> = { rel: [], bin: [] };
-  seq.forEach(({ c, place }, k) => {
-    const a = k ? seq[k - 1]!.c : null, b = k + 1 < seq.length ? seq[k + 1]!.c : null;
-    if (place) return;
-    let kind: "rel" | "bin" | null = null;
-    if (RELATIONS.has(c) && !(a && RELATIONS.has(a)) && !(b && RELATIONS.has(b))) kind = "rel";
-    else if (BINARIES.includes(c) && a && b && !RELATIONS.has(a) && !BINARIES.includes(a) && !OPENING.includes(a) && !RELATIONS.has(b) && !BINARIES.includes(b) && !CLOSING.includes(b)) kind = "bin";
-    if (!kind) return;
-    if (a !== null) spaced[kind].push(k);
-    if (b !== null) spaced[kind].push(k + 1);
-  });
+  const spaced = spacedIn(seq, true);
   const runs: { seq: typeof seq; spaced: typeof spaced }[] = [{ seq, spaced }];
   if (!spaced.rel.length && !spaced.bin.length) {    // (no operator on its baseline: each full-size part's own, a fraction's
     runs.length = 0;                                  //  typed with word spaces round its ×, old Higher Chemistry schemes')
     for (const [p, ws] of want) {
       const gs = got.get(p)!;
       if (!p || ws.some((_, k) => (gs[k]!.s ?? 1) < FULL_SHARE)) continue;
-      const own = ws.map((w, k) => ({ x0: w.x, c: w.c, place: "", x1: gs[k]!.x })), sp: typeof spaced = { rel: [], bin: [] };
-      own.forEach(({ c }, k) => {
-        const a = k ? own[k - 1]!.c : null, b = k + 1 < own.length ? own[k + 1]!.c : null;
-        const kind = RELATIONS.has(c) && a && b && !RELATIONS.has(a) && !RELATIONS.has(b) ? "rel"
-          : BINARIES.includes(c) && a && b && !RELATIONS.has(a) && !BINARIES.includes(a) && !OPENING.includes(a) && !RELATIONS.has(b) && !BINARIES.includes(b) && !CLOSING.includes(b) ? "bin" : null;
-        if (kind) sp[kind].push(k, k + 1);
-      });
+      const own = ws.map((w, k) => ({ x0: w.x, c: w.c, place: "", x1: gs[k]!.x })), sp = spacedIn(own, false);
       if (sp.rel.length || sp.bin.length) runs.push({ seq: own, spaced: sp });
     }
   }

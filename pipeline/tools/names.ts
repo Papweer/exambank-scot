@@ -20,7 +20,7 @@ import { allCourses, loadCourse } from "../core/course.ts";
 import { readJson, writeAtomic } from "../core/json.ts";
 import { courseVotes, GLYPH_KEYS, buildNames, voted, textName, type GlyphKeys } from "../pdf/names.ts";
 import { rawDoc } from "../pdf/raw.ts";
-import { overlap, SHAPE, shapeOf, type Shape } from "../pdf/shapes.ts";
+import { iou as overlap, shapeOf, type Shape } from "../pdf/outlines.ts";
 
 export const SHAPE_MIN = 0.85, SHAPE_LEAD = 0.05, SAME_SHAPE = 0.95, PLACE = 0.08;
 
@@ -130,4 +130,3 @@ if (values.write && !values.frozen && proposals.length) {
   writeAtomic(GLYPH_KEYS, JSON.stringify(file, null, 1) + "\n");
   console.log(`${proposals.length} proposals written to ${GLYPH_KEYS}`);
 }
-void SHAPE;

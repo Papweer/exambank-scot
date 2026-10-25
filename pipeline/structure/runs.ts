@@ -19,6 +19,7 @@
 //   its kern 0); track(lines, align, kerned?): the tracking of runs set together; asPrinted(pg, line, ctx): a line's
 //   spaces as printed
 
+import { hex } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { isDigit, isSelector, isSpace } from "../core/chars.ts";
 import { face, hasSerifChar, metrics } from "../core/site.ts";
@@ -171,7 +172,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     }
     sz *= small.get(k) ?? 1;
     if (Math.abs(sz - want) > (lv(k) ? 0.3 : 0.05)) a.size = r2(sz);
-    if (g.color[k]) a.color = `#${g.color[k]!.toString(16).padStart(6, "0")}`;
+    if (g.color[k]) a.color = hex(g.color[k]!);
     if (!f && ctx.house && MS.test(ctx.fonts[g.font[k]!]!.name)) a._ms = 1;   // (on a house paper: a re-set one is fitted as a whole)
     if (underlined(k)) a.u = 1;
     return a;

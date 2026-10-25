@@ -14,7 +14,8 @@
 
 import * as mupdf from "mupdf";
 import type { Box } from "../core/geom.ts";
-import { fills, type Matrix, type Typeset } from "../maths/mathjax.ts";
+import { walkPath } from "../core/svgpath.ts";
+import { fills, mul, type Matrix, type Typeset } from "../maths/mathjax.ts";
 import { release } from "../pdf/mupdf.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { SourceName } from "../core/course.ts";
@@ -46,28 +47,11 @@ export interface Look {
 }
 
 type M = Matrix;
-const mul = (m: M, n: M): M => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
-  m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
 
-/** an SVG path's absolute commands (MathJax's: M L H V Q C Z) as a mupdf path; quadratics raised to cubics */
+/** an SVG path (MathJax's) as a mupdf path (core/svgpath.ts) */
 function pathOf(d: string): mupdf.Path {
-  const p = new mupdf.Path(), tok = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
-  let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0;
-  const num = () => Number(tok[i++]);
-  while (i < tok.length) {
-    if (/[A-Za-z]/.test(tok[i]!)) cmd = tok[i++]!;
-    switch (cmd) {
-      case "M": x = num(); y = num(); p.moveTo(x, y); sx = x; sy = y; cmd = "L"; break;
-      case "L": x = num(); y = num(); p.lineTo(x, y); break;
-      case "H": x = num(); p.lineTo(x, y); break;
-      case "V": y = num(); p.lineTo(x, y); break;
-      case "Q": { const cx = num(), cy = num(), ex = num(), ey = num();
-        p.curveTo(x + (2 / 3) * (cx - x), y + (2 / 3) * (cy - y), ex + (2 / 3) * (cx - ex), ey + (2 / 3) * (cy - ey), ex, ey); x = ex; y = ey; break; }
-      case "C": { const a = num(), b = num(), c = num(), e = num(); x = num(); y = num(); p.curveTo(a, b, c, e, x, y); break; }
-      case "Z": case "z": p.closePath(); x = sx; y = sy; if (i < tok.length && !/[A-Za-z]/.test(tok[i]!)) i++; break;
-      default: throw new Error(`a path command MathJax never draws: ${cmd}`);
-    }
-  }
+  const p = new mupdf.Path();
+  walkPath(d, p, true);
   return p;
 }
 

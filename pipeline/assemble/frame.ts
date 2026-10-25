@@ -10,6 +10,7 @@
 // their cell, a figure's labels in their figure. A paper's answer spaces: each run of answer lines or box, and the
 // blank under a working note (answerSpaces); a run no space takes, something printed beside it, is drawn as its rules.
 
+import { hex } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { clusters, median } from "../core/stats.ts";
@@ -94,7 +95,7 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
     case "shape": {
       const pg = ctx.page(s.doc, o.page), h = pg.drawings.kind[o.drawing] === DrawKind.H, [x0, y0, x1, y1] = o.box;
       const x = h ? x0 : (x0 + x1) / 2, y = h ? (y0 + y1) / 2 : y0, w = h ? x1 - x0 : 0, hh = h ? 0 : y1 - y0;
-      return { o, x, y, w, h: hh, ir: { t: "shape", k: "line", id: o.id, printed, x, y, w, h: hh, stroke: r2(o.width), ...(o.colour > 0 ? { color: `#${o.colour.toString(16).padStart(6, "0")}` } : {}), ...(o.dash ? { dash: 1 } : {}), ...(o.cap ? { cap: o.cap } : {}) } };
+      return { o, x, y, w, h: hh, ir: { t: "shape", k: "line", id: o.id, printed, x, y, w, h: hh, stroke: r2(o.width), ...(o.colour > 0 ? { color: hex(o.colour) } : {}), ...(o.dash ? { dash: 1 } : {}), ...(o.cap ? { cap: o.cap } : {}) } };
     }
     default: return null;                             // (answer spaces and working notes: buildFrame's)
   }

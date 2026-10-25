@@ -7,6 +7,7 @@
 //   readPicture(pg, pic, bitmap, refs) -> a picture's ink as a cluster of its own and its characters (a bar RULE), null
 //     when its ink is no characters
 //   docReferences(doc) -> the document's own printed glyphs as reference shapes; fontReferences(file, family) -> a font's
+//   shapeOf(d) -> an outline's shape; overlap(a, b), iou(a, b): two shapes alike, with a cell's allowance or cell for cell
 // Shapes are compared as 24 × 24 bitmaps of their ink (drawn at 64 px an em, cropped, reduced), as names.py did: the
 // best overlap (shared ink over all ink) at least SHAPE_MIN and SHAPE_LEAD ahead of the next character, aspect ratios
 // within 1.25, bottom and height within PLACE em of the reference's. References are the document's printed glyphs, the
@@ -17,6 +18,7 @@ import fs from "node:fs";
 import * as mupdf from "mupdf";
 import { isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
+import { walkPath } from "../core/svgpath.ts";
 import { glyphKinds } from "./glyphkeys.ts";
 import type { DocModel, PageModel } from "./page.ts";
 import { DrawKind, Item } from "./paths.ts";
@@ -37,34 +39,17 @@ export interface Found { drawings: number[]; box: Box; c: string | null; score: 
 
 // ── drawing a shape
 
-/** contours of an SVG path's data (absolute and relative M L H V C Q Z), curves flattened */
+/** contours of an SVG path's data (core/svgpath.ts), curves flattened */
 function svgContours(d: string): Contour[] {
   const out: Contour[] = [];
-  let cur: Contour = [], cmd = "", rel = false, cx = 0, cy = 0, sx = 0, sy = 0;
-  const nums: number[] = [];
+  let cur: Contour = [], x = 0, y = 0, sx = 0, sy = 0;
   const flush = () => { if (cur.length > 2) out.push(cur); cur = []; };
-  const need: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, Q: 4, Z: 0 };
-  const run = () => {
-    const ox = rel ? cx : 0, oy = rel ? cy : 0, a = nums;
-    if (cmd === "M") { flush(); cx = sx = a[0]! + ox; cy = sy = a[1]! + oy; cur.push([cx, cy]); cmd = "L"; return; }
-    if (cmd === "L") { cx = a[0]! + ox; cy = a[1]! + oy; cur.push([cx, cy]); }
-    else if (cmd === "H") { cx = a[0]! + ox; cur.push([cx, cy]); }
-    else if (cmd === "V") { cy = a[0]! + oy; cur.push([cx, cy]); }
-    else if (cmd === "C") { bezier(cur, cx, cy, a[0]! + ox, a[1]! + oy, a[2]! + ox, a[3]! + oy, a[4]! + ox, a[5]! + oy); cx = a[4]! + ox; cy = a[5]! + oy; }
-    else if (cmd === "Q") {
-      const qx = a[0]! + ox, qy = a[1]! + oy, ex = a[2]! + ox, ey = a[3]! + oy;
-      bezier(cur, cx, cy, cx + (2 / 3) * (qx - cx), cy + (2 / 3) * (qy - cy), ex + (2 / 3) * (qx - ex), ey + (2 / 3) * (qy - ey), ex, ey); cx = ex; cy = ey;
-    }
-  };
-  for (const [tok] of d.matchAll(/[MLHVCQZmlhvcqz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g)) {
-    if (/[A-Za-z]/.test(tok)) {
-      cmd = tok.toUpperCase(); rel = tok !== cmd; nums.length = 0;
-      if (cmd === "Z") { cx = sx; cy = sy; flush(); }
-      continue;
-    }
-    nums.push(Number(tok));
-    if (nums.length === need[cmd]) { run(); nums.length = 0; }
-  }
+  walkPath(d, {
+    moveTo(px, py) { flush(); cur.push([px, py]); x = sx = px; y = sy = py; },
+    lineTo(px, py) { cur.push([px, py]); x = px; y = py; },
+    curveTo(x1, y1, x2, y2, px, py) { bezier(cur, x, y, x1, y1, x2, y2, px, py); x = px; y = py; },
+    closePath() { x = sx; y = sy; flush(); },
+  });
   flush();
   return out;
 }
@@ -173,13 +158,19 @@ function spread(m: Uint8Array): Uint8Array {
 const CANDIDATE = /^[A-Za-z0-9\u0391-\u03A9\u03B1-\u03C9ϕϑϵℕℤℚℝℂ+\-−×÷=<>()[\]{}|√∫∑∏±·.,:;'′″∞∂∇≤≥≠≈→←⇒∈∪∩°%/!…⋯•]$/u;   // (the papers'
                                                     // characters: Latin, Greek and maths signs, no letter they never print)
 
-/** a reference from an outline in em, y up: its ink's bottom and height in em */
-function svgReference(c: string, family: string, d: string): Reference | null {
+/** an outline's shape (its path data in em, y up): its ink's bitmap, aspect ratio, bottom and height in em */
+export function shapeOf(d: string): Shape | null {
   const contours = svgContours(d);
   let y0 = Infinity, y1 = -Infinity;
   for (const k of contours) for (const [, y] of k) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const r = raster(contours, PX, true);
-  return r ? { c, family, shape: { ...r, bottom: y0, height: y1 - y0 }, d } : null;
+  return r ? { ...r, bottom: y0, height: y1 - y0 } : null;
+}
+
+/** a reference from an outline in em, y up */
+function svgReference(c: string, family: string, d: string): Reference | null {
+  const shape = shapeOf(d);
+  return shape ? { c, family, shape, d } : null;
 }
 
 /** the document's printed glyphs, one reference a distinct outline (its character as the page names it) */
@@ -369,6 +360,8 @@ function matchShape(shape: Shape, free: boolean, refs: readonly Reference[]): Pi
 }
 
 export const EXACT_LEAD = 0.05;
+/** shared ink over all ink, cell for cell, 0 where the aspect ratios differ by more than ASPECT (the naming tool's) */
+export const iou = (a: Shape, b: Shape): number => (Math.max(a.aspect, b.aspect) / Math.max(Math.min(a.aspect, b.aspect), 1e-6) > ASPECT ? 0 : exact(a, b));
 /** the share of both shapes' ink they share cell for cell (no allowance: what tells shapes alike within a cell apart) */
 function exact(a: Shape, b: Shape): number {
   let both = 0, either = 0;

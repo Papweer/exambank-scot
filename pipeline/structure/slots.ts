@@ -10,9 +10,10 @@
 // (a mark set on a parent's line); one in a stem goes to the next part when that prints none. A mark printed by steps
 // ("2,2"), or one of several for one part, keeps its numbers (steps).
 
-import { boxOf, type Box } from "../core/geom.ts";
+import { boxOf, centreAt, type Box } from "../core/geom.ts";
 import { isSpace } from "../core/chars.ts";
 import { marksColumn, paperMarks, schemeMarks, type MarkWord } from "../index/marks.ts";
+import { bodySize } from "../measures/document.ts";
 import type { PieceSpec } from "../index/spec.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { PageModel } from "../pdf/page.ts";
@@ -38,9 +39,7 @@ export interface Slot {
 function glyphsIn(pg: PageModel, box: ArrayLike<number>): number[] {
   const g = pg.glyphs, out: number[] = [];
   for (let k = 0; k < g.n; k++) {
-    if (isSpace(g.c[k]!)) continue;
-    const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2;
-    if (box[0]! - PAD <= cx && cx <= box[2]! + PAD && box[1]! - PAD <= cy && cy <= box[3]! + PAD) out.push(k);
+    if (!isSpace(g.c[k]!) && centreAt(g.box, k, box, PAD)) out.push(k);
   }
   return out.sort((a, b) => g.box[4 * a]! - g.box[4 * b]! || a - b);
 }
@@ -109,7 +108,7 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     if (ids.length) out.push({ kind: "num", part: null, page: spec.number.page, box: boxOf(pg.glyphs.box, ids), glyphs: ids, text: text(pg, ids) });
     out.push(...labels(ctx, doc, spec.pieces));
     if (spec.type === "mcq") return out;              // (multiple choice prints no marks)
-    const ix = ctx.ix(doc), column = ctx.docWork(doc, () => marksColumn(ix)), body = ctx.measures(doc).profile.body.size ?? 11;
+    const ix = ctx.ix(doc), column = ctx.docWork(doc, () => marksColumn(ix)), body = bodySize(ctx.measures(doc));
     for (const p of spec.pieces) for (const r of p.regions) ctx.ixPage(doc, r.page);   // (the document's work, read once)
     const words: MarkWord[] = [], seen = new Set<string>();   // (piece by piece, as the facts read them: parts may print
     for (const p of spec.pieces) {                            //  the same words, old 2017 Q4 (a)(ii)-(iv)'s "(B) … 2")
@@ -129,7 +128,7 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     return [...out, ...marks];
   }
   const doc = `${spec.paper}_ms`, ix = ctx.ix(doc), q = Number(/_q(\d+)$/.exec(spec.id)![1]), seen = new Set<string>();
-  const same = LINE * (ctx.measures(doc).profile.body.size ?? 11);   // (a number set lower than its row's first line: N5 2017's "1.")
+  const same = LINE * bodySize(ctx.measures(doc));   // (a number set lower than its row's first line: N5 2017's "1.")
   ctx.docWork(doc, () => ix.maxColumns());
   for (const p of spec.msPieces) for (const r of p.regions) {   // (the number on a row's first line of content, leftmost
     const mid = (w: { box: Box }) => (w.box[1] + w.box[3]) / 2;   // on it: a row's, and each page's reprint of it)

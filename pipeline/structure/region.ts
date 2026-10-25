@@ -18,15 +18,15 @@ import { boxOf, r2, union, type Box } from "../core/geom.ts";
 import { hasChar, metrics } from "../core/site.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
 import type { PieceSpec, SpecRegion } from "../index/spec.ts";
-import type { DocMeasures } from "../measures/document.ts";
+import { bodySize, type DocMeasures } from "../measures/document.ts";
 import { Furn } from "../measures/furniture.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { asLine, DrawKind, Item } from "../pdf/paths.ts";
+import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { Crossings } from "../text/chunks.ts";
 import { runs, type AnswerRun } from "./answers.ts";
 import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "./claims.ts";
-import { segments, underlines } from "./decorations.ts";
+import { diagonal, segments, underlines } from "./decorations.ts";
 import { figures, PAD, type FigItem, type FigText } from "./figures.ts";
 import { EDGE, membership, type PageMembers } from "./regions.ts";
 import { docKern, type Run, type RunCtx } from "./runs.ts";
@@ -296,6 +296,7 @@ export const SIZE_TOL = 0.05;       // pt: a formula's size this close to the te
 export const CELL_PAST = 2;         // pt a text may reach past its cell's side and still be the cell's
 export const THROUGH = 0.5;         // a scheme's upright down this share of a region it does not centre in is its column rule too
 export const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
+export const STROKE_TOL = 1.5;      // pt: a slanted stroke's points lie this near its box's diagonal
 export const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
 
 /** the region's drawn lines that cut a line of text where they cross it (chunks): every drawing's segments but a glyph's
@@ -308,27 +309,13 @@ function crossings(pg: PageModel, drawings: readonly number[], rules: readonly B
 /** the slanted strokes that cut a line of text (chunks): a structural formula's bonds, as their boxes; not a root
  *  sign drawn in text (its stroke rises to its bar, the short stroke falling to its foot) (sections.py's _strokes) */
 function strokes(pg: PageModel, drawings: readonly number[], outlines: ReadonlySet<number>): Box[] {
-  const ds = pg.drawings, it = ds.items;
-  const diagonal = (d: number, rising: boolean) => {
-    let [x0, y0, x1, y1] = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
-    if (!rising) [y0, y1] = [y1, y0];
-    const pts: [number, number][] = [];
-    for (let j = it.start[d]!; j < it.start[d + 1]!; j++) {
-      const xy = it.xy.subarray(8 * j, 8 * j + 8);
-      if (it.kind[j] === Item.L) pts.push([xy[0]!, xy[1]!], [xy[2]!, xy[3]!]);
-      else if (it.kind[j] === Item.RE) return false;
-      else if (it.kind[j] === Item.C) pts.push([xy[0]!, xy[1]!], [xy[2]!, xy[3]!], [xy[4]!, xy[5]!], [xy[6]!, xy[7]!]);
-    }
-    if (!pts.length) return false;
-    const len = Math.hypot(x1 - x0, y1 - y0);
-    return pts.every(([px, py]) => Math.abs((y1 - y0) * (px - x0) + (x1 - x0) * (py - y1)) / len <= 1.5);
-  };
+  const ds = pg.drawings;
   const cands: [number, boolean][] = [];
   for (const d of drawings) {
     const w = ds.box[4 * d + 2]! - ds.box[4 * d]!, h = ds.box[4 * d + 3]! - ds.box[4 * d + 1]!;
     if (outlines.has(d) || ds.kind[d] !== DrawKind.SHAPE || h < 3 || h > 40 || w < 1 || w > 40) continue;
-    const up = diagonal(d, true);
-    if (up || diagonal(d, false)) cands.push([d, up]);
+    const up = diagonal(pg, d, STROKE_TOL, true);
+    if (up || diagonal(pg, d, STROKE_TOL, false)) cands.push([d, up]);
   }
   if (!cands.length) return [];
   const box = (d: number): Box => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
@@ -345,13 +332,13 @@ const SPECIAL = { "\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24 }, WIDE = {
 /** a document's text style, as the layout model reads it (its measured size, leading, paragraph step, scripts) */
 export function styleOf(m: DocMeasures): Style {
   const tp = m.text;
-  return { size: m.profile.body.size ?? 11, lf: tp.lf, ps: tp.ps, sup: { size: tp.sup.size ?? 0.67, up: tp.sup.up ?? 0.4 }, sub: { size: tp.sub.size ?? 0.67, down: tp.sub.down ?? 0.25 }, space: tp.space };
+  return { size: bodySize(m), lf: tp.lf, ps: tp.ps, sup: { size: tp.sup.size ?? 0.67, up: tp.sup.up ?? 0.4 }, sub: { size: tp.sub.size ?? 0.67, down: tp.sub.down ?? 0.25 }, space: tp.space };
 }
 
 /** what the text step needs of its document: the style, its spaces, its code faces, its kerning (a re-set document's,
  *  decided once; an InDesign house paper's per paragraph) */
 export function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: readonly number[], options: string, mcq: boolean) {
-  const tp = m.text, size = m.profile.body.size ?? 11, reg = metrics("Regular");
+  const tp = m.text, size = bodySize(m), reg = metrics("Regular");
   const have = (want: Record<string, number>) => { const out: Record<string, number> = {}; for (const [c, nominal] of Object.entries(want)) if (c in reg.adv && Math.abs(reg.adv[c]! / reg.upem - nominal) < 0.01) out[c] = reg.adv[c]! / reg.upem; return Object.keys(out).length ? out : null; };
   const style = styleOf(m);
   return { run: { size, space: tp.space, sup: style.sup.size, sub: style.sub.size, spaces: have(SPECIAL), wide: have(WIDE), house: m.profile.body.family === "house", serifBody: m.profile.body.family === "serif",
@@ -363,7 +350,7 @@ type MathsCtx = Omit<ReadInput, "pg" | "glyphs" | "drawings">;
 
 /** what the formula reader needs of its document: its body face, size, widest word space and script share */
 export function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[]): MathsCtx {
-  return { fonts, body: m.profile.body.family, codeFaces, size: m.profile.body.size ?? 11, widest: m.text.widest, ss: m.text.sup.size ?? 0.67, number: NUMBER, hasChar };
+  return { fonts, body: m.profile.body.family, codeFaces, size: bodySize(m), widest: m.text.widest, ss: m.text.sup.size ?? 0.67, number: NUMBER, hasChar };
 }
 
 export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {

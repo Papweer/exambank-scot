@@ -16,7 +16,7 @@
 // are left out, but in the scheme's header band, whose titles are what it shows; so are formulas (their glyphs and
 // drawings: the frame's formula check replays each itself; in the lines plane they were "printed, not drawn").
 
-import type { Box } from "../core/geom.ts";
+import { centreAt, type Box } from "../core/geom.ts";
 import type { FrameIR, Printed, RegionIR } from "../assemble/ir.ts";
 import { framePlanes, HEAD, planeSelections, SCALE, type Owned, type RegionPlanes } from "../render/layers.ts";
 import type { SourceName } from "../core/course.ts";
@@ -47,7 +47,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
     const out: Owned & { drawnGlyphs: number[]; paints: number[]; rings: number[] } = { glyphs: [], drawings: [], pictures: [], drawnGlyphs: [], paints: [], rings: [] };
     if (!m) return out;
     const figs = s.objects.filter((o): o is FigureObj => o.kind === "figure" && o.piece === piece && o.page === reg.page);
-    const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return rect[0] - EDGE <= cx && cx <= rect[2] + EDGE && rect[1] - EDGE <= cy && cy <= rect[3] + EDGE; };
+    const inside = (b: ArrayLike<number>, i: number) => centreAt(b, i, rect, EDGE);
     // (drawn text is furniture its figure draws; the white it paints over its ink is its too)
     const drawn = new Set(figs.flatMap((f) => f.glyphs)), paints = new Set(figs.flatMap((f) => paintsIn(pg, f.cluster)));
     out.paints.push(...[...paints].filter((i) => inside(pg.paintOuts.box, i)));

@@ -8,8 +8,11 @@
 // arrowhead (a small shape filled with ink) holding it, makes it a wire's, an arrow's shaft, a leader or a graph's
 // line (a thin rule within 1.5 pt of its height is no other: an underline drawn in pieces, stepping under a
 // subscript).
+//   segments(pg, d): a drawing's path as straight segments; onLine(pg, x, y, e, tol): the point lies on drawing e's line;
+//   diagonal(pg, d, tol, rising): every point of a drawing lies along its box's rising (or falling) diagonal
 
 import { isSpace } from "../core/chars.ts";
+import { segmentDistance } from "../core/geom.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { HEAD } from "./tables.ts";
@@ -33,18 +36,41 @@ export function segments(pg: PageModel, d: number): number[][] {
   return out;
 }
 
-const distance = (x: number, y: number, s: number[]) => {
-  const [x0, y0, x1, y1] = s as [number, number, number, number], dx = x1 - x0, dy = y1 - y0;
-  const t = dx || dy ? Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))) : 0;
-  return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
+/** drawing e's box grown by tol holds the point */
+const nearBox = (pg: PageModel, x: number, y: number, e: number, tol: number) => {
+  const b = pg.drawings.box;
+  return !(x < b[4 * e]! - tol || x > b[4 * e + 2]! + tol || y < b[4 * e + 1]! - tol || y > b[4 * e + 3]! + tol);
 };
+
+/** the point lies within tol of drawing e's line (geometry.joins) */
+export function onLine(pg: PageModel, x: number, y: number, e: number, tol: number): boolean {
+  return nearBox(pg, x, y, e, tol) && segments(pg, e).some((s) => segmentDistance(x, y, s) <= tol);
+}
+
+/** every point of a drawing lies within tol of its box's rising diagonal (a slash: a stroke, or a thin filled band), or
+ *  its falling one (a bond leaning the other way); a rectangle never */
+export function diagonal(pg: PageModel, d: number, tol: number, rising: boolean): boolean {
+  const ds = pg.drawings, it = ds.items;
+  let [x0, y0, x1, y1] = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
+  if (!rising) [y0, y1] = [y1, y0];
+  const pts: [number, number][] = [];
+  for (let j = it.start[d]!; j < it.start[d + 1]!; j++) {
+    const xy = it.xy.subarray(8 * j, 8 * j + 8);
+    if (it.kind[j] === Item.L) pts.push([xy[0]!, xy[1]!], [xy[2]!, xy[3]!]);
+    else if (it.kind[j] === Item.RE) return false;
+    else if (it.kind[j] === Item.C) pts.push([xy[0]!, xy[1]!], [xy[2]!, xy[3]!], [xy[4]!, xy[5]!], [xy[6]!, xy[7]!]);
+  }
+  if (!pts.length) return false;
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  return pts.every(([px, py]) => Math.abs((y1 - y0) * (px - x0) + (x1 - x0) * (py - y1)) / len <= tol);
+}
 
 /** the point (x, y) lies on drawing e's line, within JOIN, or in it where it is an arrowhead */
 function joins(pg: PageModel, x: number, y: number, e: number): boolean {
   const ds = pg.drawings, b = ds.box;
-  if (x < b[4 * e]! - JOIN || x > b[4 * e + 2]! + JOIN || y < b[4 * e + 1]! - JOIN || y > b[4 * e + 3]! + JOIN) return false;
+  if (!nearBox(pg, x, y, e, JOIN)) return false;
   if (ds.kind[e] === DrawKind.SHAPE && ds.fill[e]! >= 0 && ds.fill[e] !== 0xffffff && b[4 * e + 2]! - b[4 * e]! < HEAD && b[4 * e + 3]! - b[4 * e + 1]! < HEAD) return true;
-  return segments(pg, e).some((s) => distance(x, y, s) <= JOIN);   // (above: its end in an arrowhead, a leader's: Higher GC 2021 Q2's "2·5")
+  return onLine(pg, x, y, e, JOIN);                 // (above: its end in an arrowhead, a leader's: Higher GC 2021 Q2's "2·5")
 }
 
 export function underlines(pg: PageModel, glyphs: readonly number[], rules: readonly number[], drawings: readonly number[]): Map<number, number[]> {

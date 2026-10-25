@@ -32,8 +32,7 @@ export const SYMBOL_TEX: Readonly<Record<string, string>> = {
 };                                                    //  box's electrons: old AH Chemistry's, set in Cambria Math)
 const LONG: Readonly<Record<string, string>> = { "→": "⟶", "⇒": "⟹" };   // an arrow printed long (its head after a shaft)
 const LABELLED: Readonly<Record<string, string>> = { "→": "\\xrightarrow", "⟶": "\\xrightarrow", "←": "\\xleftarrow", "⟵": "\\xleftarrow" };
-const TEX_FUNCTIONS = new Set(["sin", "cos", "tan", "sec", "cot", "csc", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan", "log",
-  "ln", "lg", "exp", "lim", "max", "min", "det", "arg"]);   // MathJax's own; others as \operatorname (cosec)
+const TEX_FUNCTIONS = new Set([...FUNCTIONS].filter((f) => f !== "cosec"));   // MathJax's own; others as \operatorname (cosec)
 const BY_LENGTH = [...FUNCTIONS].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
 const SIZED = ["\\big", "\\Big", "\\bigg", "\\Bigg"];  // TeX's fixed bracket sizes
 const SIZE_SWITCHES: readonly [string, number][] = [["\\large", 1.2], ["\\Large", 1.44], ["\\LARGE", 1.728], ["\\huge", 2.074], ["\\Huge", 2.488]];

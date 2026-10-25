@@ -4,7 +4,7 @@
 // Rows are grouped by direction (in the page's order of first appearance, as lines.rows' dict), sorted by (across,
 // along), cut where the baseline moves BASELINE from the row's first glyph, each sorted along; a space lying on its
 // row's letters is dropped; a row of primes alone a little above another row joins it; rows are ordered by (top, left).
-// Words split a row at spaces and at gaps wider than WORD_GAP em.
+// Words split a row at spaces and at gaps wider than WORD_GAP em (wordGap: two glyphs that far apart).
 //   wordsOf(page, ids), textOf(page, ids): lines.py's words and text over any of a page's glyphs in order (a row, or a
 //   segment of its words without their spaces; their box: core/geom.ts boxOf over the glyph boxes)
 //   regionText(page, mask): the page's rows and lines through a glyph mask (stage1-text 5.5), each in its order
@@ -100,10 +100,7 @@ export function buildRows(pg: PageModel): Rows {
       out.order[at] = k;
       out.row[k] = ri;
       if (space[k]) { open = false; prev = k; at++; continue; }
-      if (open && prev >= 0 && !space[prev]) {
-        const gap = g.a0[k]! - (g.a0[prev]! + (box(prev, 2) - box(prev, 0)));
-        if (gap > WORD_GAP * g.size[k]!) open = false;
-      }
+      if (open && prev >= 0 && !space[prev] && wordGap(pg, prev, k)) open = false;
       if (!open) { wordStarts.push(at); open = true; }
       out.word[k] = wordStarts.length - 1;
       prev = k;
@@ -144,13 +141,17 @@ export function wordsOf(pg: PageModel, ids: ArrayLike<number>): number[][] {
   for (let i = 0; i < ids.length; i++) {
     const k = ids[i]!;
     if (isSpace(g.c[k]!)) { if (cur.length) { out.push(cur); cur = []; } prev = k; continue; }
-    if (cur.length && prev >= 0 && !isSpace(g.c[prev]!) && g.a0[k]! - (g.a0[prev]! + (g.box[4 * prev + 2]! - g.box[4 * prev]!)) > WORD_GAP * g.size[k]!) {
-      out.push(cur); cur = [];
-    }
+    if (cur.length && prev >= 0 && !isSpace(g.c[prev]!) && wordGap(pg, prev, k)) { out.push(cur); cur = []; }
     cur.push(k); prev = k;
   }
   if (cur.length) out.push(cur);
   return out;
+}
+
+/** glyph k starts more than WORD_GAP em of its size past the end of glyph prev's box along their line: another word */
+export function wordGap(pg: PageModel, prev: number, k: number): boolean {
+  const g = pg.glyphs;
+  return g.a0[k]! - (g.a0[prev]! + (g.box[4 * prev + 2]! - g.box[4 * prev]!)) > WORD_GAP * g.size[k]!;
 }
 
 export function textOf(pg: PageModel, ids: ArrayLike<number>): string {
@@ -217,6 +218,7 @@ export function buildLines(pg: PageModel): Lines {
   const base = (sg: number[]) => median(sg.map(across));
   const size = (sg: number[]) => { const s = sg.filter((k) => !space(k)); return s.length ? median(s.map((k) => g.size[k]!)) : g.size[sg[0]!]!; };
   const levelDir = (k: number) => g.dir[k] === 0;
+  const along = (k: number) => (levelDir(k) ? g.x[k]! : g.a0[k]!);   // (a level glyph by its origin)
   // (1) segments: rows split APART em, then where a base stands between script glyphs
   let segs: number[][] = [];
   for (let r = 0; r < rows.n; r++) {
@@ -275,7 +277,6 @@ export function buildLines(pg: PageModel): Lines {
     const list = lines.get(r);
     if (list) list.push(...sg); else lines.set(r, [...sg]);
   });
-  const along = (k: number) => (levelDir(k) ? g.x[k]! : g.a0[k]!);
   const keyed = [...lines.values()].map((ids, i) => {
     const sorted = ids.map((k, p) => ({ k, p })).sort((a, b) => along(a.k) - along(b.k) || a.p - b.p).map((e) => e.k);
     const zero = sorted.filter((k) => lv[k] === 0);
@@ -396,7 +397,7 @@ export function buildLines(pg: PageModel): Lines {
   }
 
   function sortAlong(list: number[]): void {
-    const sorted = list.map((k, p) => ({ k, p })).sort((a, b) => (levelDir(a.k) ? g.x[a.k]! : g.a0[a.k]!) - (levelDir(b.k) ? g.x[b.k]! : g.a0[b.k]!) || a.p - b.p);
+    const sorted = list.map((k, p) => ({ k, p })).sort((a, b) => along(a.k) - along(b.k) || a.p - b.p);
     sorted.forEach((e, i) => { list[i] = e.k; });
   }
 }

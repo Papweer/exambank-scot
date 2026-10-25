@@ -14,7 +14,7 @@ import { median } from "../core/stats.ts";
 import { FAMILIES } from "../pdf/faces.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { segments } from "../structure/decorations.ts";
+import { diagonal, onLine } from "../structure/decorations.ts";
 import type { MG } from "./tree.ts";
 
 export const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it (geometry.py)
@@ -55,39 +55,14 @@ export class Shapes {
     for (let j = it.start[d]!; j < it.start[d + 1]!; j++) out.push({ kind: it.kind[j]!, p: it.xy.subarray(8 * j, 8 * j + 8) });
     return out;
   }
-  /** the point lies on drawing e's line, within JOIN (geometry.joins) */
-  joins(x: number, y: number, e: number): boolean {
-    const b = this.box(e);
-    if (x < b[0] - JOIN || x > b[2] + JOIN || y < b[1] - JOIN || y > b[3] + JOIN) return false;
-    return segments(this.pg, e).some((s) => distance(x, y, s) <= JOIN);
-  }
   /** another of the region's drawings than these passes within JOIN of the point */
   joinedAt(x: number, y: number, not: (e: number) => boolean): boolean {
-    return this.near([x, y, x, y], JOIN).some((e) => !not(e) && this.joins(x, y, e));
+    return this.near([x, y, x, y], JOIN).some((e) => !not(e) && onLine(this.pg, x, y, e, JOIN));
   }
 }
 
-function distance(x: number, y: number, s: readonly number[]): number {
-  const [x0, y0, x1, y1] = s as [number, number, number, number], dx = x1 - x0, dy = y1 - y0;
-  const t = dx || dy ? Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))) : 0;
-  return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
-}
-
-/** every point of a drawing lies along its box's rising diagonal (a slash: a stroke, or a thin filled band), or its
- *  falling one */
-export function onDiagonal(sh: Shapes, d: number, tol = 1.0, rising = true): boolean {
-  let [x0, y0, x1, y1] = sh.box(d);
-  if (!rising) [y0, y1] = [y1, y0];
-  const pts: [number, number][] = [];
-  for (const { kind, p } of sh.items(d)) {
-    if (kind === Item.L) pts.push([p[0]!, p[1]!], [p[2]!, p[3]!]);
-    else if (kind === Item.RE) return false;
-    else if (kind === Item.C) pts.push([p[0]!, p[1]!], [p[2]!, p[3]!], [p[4]!, p[5]!], [p[6]!, p[7]!]);
-  }
-  if (!pts.length) return false;
-  const len = Math.hypot(x1 - x0, y1 - y0);
-  return pts.every(([px, py]) => Math.abs((y1 - y0) * (px - x0) + (x1 - x0) * (py - y1)) / len <= tol);
-}
+/** every point of a drawing lies along its box's rising diagonal (a slash), or its falling one, within tol pt */
+export const onDiagonal = (sh: Shapes, d: number, tol = 1.0, rising = true): boolean => diagonal(sh.pg, d, tol, rising);
 
 const gap = (a: Box, b: Box) => Math.max(0, b[0] - a[2], a[0] - b[2]);
 const overlapY = (a: Box, b: Box) => Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
@@ -147,7 +122,7 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, n = 0): MG[] {
       continue;                                       // slashes drawn as one shape, "V²/R = 2·7²/3·6": every stroke a slash's shape)
     }
     const curve = items.some((it) => it.kind === Item.C);
-    const slashy = !(h < 0.5 * near.small || h > 2.0 * near.big || w > 1.3 * near.big || w < 0.2 * h);
+    const slashy = slashSized(w, h, near.small, near.big);
     const curvy = curve && !(w > 0.45 * near.big || h < 0.8 * near.small || h < 2.0 * w);
     if (!slashy && !curvy) continue;                  // (neither a slash nor a bracket at any size here: a graph's lines)
     if (sh.kind(d) === DrawKind.SHAPE && h > 0 && w > 0 && onDiagonal(sh, d)) {   // a slash, stroked or filled
@@ -183,6 +158,10 @@ function modulus(near: Near, r: Box, d: number, n: number): MG | null {
                                                                                                            //  old 2013 AH scheme Q10's |z − 1|²)
 }
 
+/** a slash's size for its text's (glyphs from small to big pt): half the smallest to twice the biggest tall, no wider than
+ *  1.3 em of it, leaning a fifth as far across as it rises at least */
+const slashSized = (w: number, h: number, small: number, big: number) => h >= 0.5 * small && h <= 2.0 * big && w <= 1.3 * big && w >= 0.2 * h;
+
 /** a slanted stroke as a slash; null where it is no slash where it stands; false where it has no slash's shape. A
  *  slash is a character's size and leans (a fifth as far across as it rises, at least), stands beside a letter or digit
  *  along that glyph's height, and alone: a line joined to another drawing at an end is the diagram's (an angle's ray, a
@@ -190,11 +169,11 @@ function modulus(near: Near, r: Box, d: number, n: number): MG | null {
  *  ring); a stroke leaning the other way near it makes it a structural formula's bond (Higher Chemistry 2016 Q6) */
 function slash(near: Near, bb: Box, ends: [number, number][], d: number, sh: Shapes, bonds: () => Box[]): MG | null | false {
   const w = bb[2] - bb[0], h = bb[3] - bb[1];
-  if (h < 0.5 * near.small || h > 2.0 * near.big || w > 1.3 * near.big || w < 0.2 * h) return false;
+  if (!slashSized(w, h, near.small, near.big)) return false;
   const by = near.around(bb, 0.4 * near.big).filter((g) => g.box[1] < bb[3] && g.box[3] > bb[1] && gap(g.box, bb) < 0.4 * g.size);
   if (!by.length) return false;
   const sz = median(by.map((g) => g.size));
-  if (!(0.5 * sz <= h && h <= 2.0 * sz && w <= 1.3 * sz && w >= 0.2 * h)) return false;
+  if (!slashSized(w, h, sz, sz)) return false;
   const beside = by.filter((g) => isAlnum(g.c) && overlapY(g.box, bb) >= 0.5 * (g.box[3] - g.box[1]));
   if (!beside.length) return null;
   if (by.some((g) => isAlnum(g.c) && ends.some(([x, y]) => g.box[0] + 0.15 * (g.box[2] - g.box[0]) <= x && x <= g.box[2] - 0.15 * (g.box[2] - g.box[0]) && g.box[1] <= y && y <= g.box[3]))) return null;

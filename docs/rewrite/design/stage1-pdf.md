@@ -207,8 +207,7 @@ pipeline/pdf/
   read.ts       RawDoc + names -> DocModel and PageModel: the five readings                ~420
   page.ts       PageModel, DocModel and their builders; loadDoc()                          ~120
   replay.ts     the filter device: replay chosen ops (and glyphs, subpaths) to any device  ~120
-  outlines.ts   outline characters matched to glyphs (the trial; dropped at task 1.11)     ~200
-  shapes.ts     glyph shapes as small bitmaps, for the naming tool's shape match            ~130
+  outlines.ts   outline characters matched to glyphs; glyph shapes as small bitmaps (the naming tool's shape match too) ~540
 pipeline/core/chars.ts          character classes from a frozen table                      ~60
 shared/chars.json               the table, generated once from Python's Unicode predicates
 tools/gen_chars.py              its one-off generator (gone 2026-10-23, stage 1 accepted; git history)

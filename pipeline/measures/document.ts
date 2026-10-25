@@ -1,7 +1,7 @@
 // A document's measures (stage1-text 4.4): its profile, text profile, furniture, totals and footer lines, made in one
 // pass over its pages and kept as one record per document in the course's pipeline/cache/measures.sqlite.
 //   docMeasures(doc, names) -> DocMeasures (from the cache when its stamp holds, else measured and cached)
-//   measureDoc(doc) -> DocMeasures (measured)
+//   measureDoc(doc) -> DocMeasures (measured); bodySize(measures)
 // The stamp: the raw trace's key, the names' digest, this code and what it imports (the page model, rows, rule lines,
 // the vocabulary), the vocabulary file and the course's course.json.
 
@@ -26,6 +26,9 @@ export interface DocMeasures {
   totals: Total[];                  // question totals "(9)" (papers)
   footer: Float64Array;             // per page: the footer line (common.footer_y)
 }
+
+/** the document's body size (pt), 11 where it shows none */
+export const bodySize = (m: DocMeasures): number => m.profile.body.size ?? 11;
 
 const MAGIC = 0x3153454d;           // "MES1", little-endian
 const CODE = new URL("./document.ts", import.meta.url).href;

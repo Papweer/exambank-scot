@@ -9,7 +9,7 @@
 // The writer (assemble/question.ts) places each region's file in the frame where the page printed it (the region's
 // origin and step), then copies of the frame's slots at their printed places, under the converted slots' ids.
 
-import type { Box } from "../core/geom.ts";
+import { centreAt, type Box } from "../core/geom.ts";
 import { isSpace } from "../core/chars.ts";
 import { Furn } from "../measures/furniture.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -27,7 +27,7 @@ export function regionInk(ctx: QuestionContext, s: Side, piece: number, region: 
   const r = region.rect, slotted = new Set(s.slots.filter((x) => x.page === region.page).flatMap((x) => x.glyphs));
   const box = [Infinity, Infinity, -Infinity, -Infinity], out: RegionInk = { box: box as unknown as Box, glyphs: [], drawings: [], pictures: [], paints: [] };
   const grow = (b: ArrayLike<number>, i: number) => { box[0] = Math.min(box[0]!, b[4 * i]!); box[1] = Math.min(box[1]!, b[4 * i + 1]!); box[2] = Math.max(box[2]!, b[4 * i + 2]!); box[3] = Math.max(box[3]!, b[4 * i + 3]!); };
-  const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return r[0] - EDGE <= cx && cx <= r[2] + EDGE && r[1] - EDGE <= cy && cy <= r[3] + EDGE; };
+  const inside = (b: ArrayLike<number>, i: number) => centreAt(b, i, r, EDGE);
   const g = pg.glyphs, ds = pg.drawings, ps = pg.pictures;
   const kept = (why: number | undefined) => head || !why;   // (the header band's titles and rules are furniture: what it holds)
   for (let k = 0; k < g.n; k++) if (m.glyph[k] === piece && !isSpace(g.c[k]!) && !slotted.has(k) && kept(fu?.glyph[k] ?? Furn.NONE) && inside(g.box, k)) { out.glyphs.push(k); grow(g.ink, k); }

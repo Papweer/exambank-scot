@@ -118,6 +118,8 @@ pipeline/
     chars.ts     the character-class table (generated once, frozen as shared/chars.json) and its bit tests
     vocabulary.ts  shared/vocabulary.json typed and loaded once; label and phrase matchers
     trace.ts     rule trace hooks for explain and the census (no-ops unless on)
+    colours.ts   colour classes the stages judge by (dark ink, pale or coloured: no table's rule), hex
+    svgpath.ts   SVG path data walked as absolute commands (the outline readers, the formula look)
     spatial.ts   Grid, SortedIndex, UnionFind, grow()
     packed.ts    objects of typed arrays as bytes (the raw cache, the measures' records)
     png.ts       PNG files from pixels (the development server's originals, the tools' pictures)
@@ -125,7 +127,7 @@ pipeline/
     site.ts      site/js/core's layout model with sqa-font's metrics, as the site draws text
   pdf/         stage 1: from a PDF to a page model                                      (stage1-pdf)
     mupdf.ts, trace.ts, raw.ts, colour.ts, glyphkeys.ts, faces.ts, symbols.ts, names.ts, paths.ts, read.ts,
-    page.ts, replay.ts, shapes.ts   (the outline trial's outlines.ts dropped at task 1.11)
+    page.ts, replay.ts, outlines.ts, outlinereads.ts   (outlines.ts: outline characters; their shapes, the naming tool's shape match too)
   text/        stage 1: rows, words, lines with scripts, chunks                         (stage1-text)
     rows.ts, chunks.ts
   measures/    stage 1: per document                                                    (stage1-text; maths styles: stage3)

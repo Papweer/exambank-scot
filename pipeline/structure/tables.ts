@@ -17,6 +17,7 @@
 // text are no tables. On a scheme's side the table's own frame (its borders across BORDER of its width, and the
 // uprights reaching two) is split from what is drawn inside its cells.
 
+import { pale } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { UnionFind } from "../core/spatial.ts";
 import { clusters, median } from "../core/stats.ts";
@@ -24,7 +25,7 @@ import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 
 export const TOUCH = 1.6, THIN = 2.5, GRAPH = 14, BEYOND = 3.0, MIN_RULE = 2.0, NARROW = 20.0, ONE_LINE = 20.0;
-export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5, LIGHT = 0xa0, HUE = 0x50, BORDER = 0.9, HEAD = 8.0, AT_HEAD = 1.5;
+export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5, BORDER = 0.9, HEAD = 8.0, AT_HEAD = 1.5;
 export const PAST = 11.0;           // pt: an upright running this far past the region (a line) is cut at its edge
 export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
 export const JUNCTION = 1.0;        // pt: a drawing no bigger both ways, touching two of the frame's rules, is where they meet
@@ -54,11 +55,6 @@ function covered(segs: readonly Seg[], at: number, lo: number, hi: number): numb
   for (const [a, b] of cover) if (b > end) { total += b - Math.max(a, end); end = b; }
   return total / Math.max(hi - lo, 1e-6);
 }
-
-const pale = (rgb: number) => {
-  const r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
-  return Math.min(r, g, b) >= LIGHT || Math.max(r, g, b) - Math.min(r, g, b) > HUE;
-};
 
 /** groups of rules that meet: an H and a V crossing or touching, or two rules at one place continuing each other */
 function components(rules: readonly Rule[], ids: readonly number[]): number[][] {

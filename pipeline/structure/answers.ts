@@ -6,6 +6,7 @@
 //   clearRun(page, run, drawings, near): nothing drawn across or beside its lines (a drawing's long centre line through
 //     its outlines is no answer line), no picture beside them
 
+import { dark } from "../core/colours.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import { isSpace } from "../core/chars.ts";
@@ -27,7 +28,7 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
   if (!ruled) return [];
   const ds = pg.drawings, g = pg.glyphs, pics = pg.pictures, W = pg.w;
   const r = (d: number): R => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
-  const black = (d: number) => { const c = ds.stroke[d] !== -1 ? ds.stroke[d]! : ds.fill[d] !== -1 ? ds.fill[d]! : 0; return (c >> 16 & 255) <= 0x40 && (c >> 8 & 255) <= 0x40 && (c & 255) <= 0x40; };
+  const black = (d: number) => dark(ds.stroke[d] !== -1 ? ds.stroke[d]! : ds.fill[d] !== -1 ? ds.fill[d]! : 0);
   const inside = (b: R) => rect[1] - 1 <= (b[1] + b[3]) / 2 && (b[1] + b[3]) / 2 <= rect[3] + 1;
   const thin = (d: number) => ds.width[d]! <= LINE_W;
   const hs = drawings.filter((d) => !taken.has(d) && ds.kind[d] === DrawKind.H && thin(d) && black(d) && Math.abs(r(d)[3] - r(d)[1]) < 0.6 && inside(r(d))).sort((a, b) => r(a)[1] - r(b)[1]);

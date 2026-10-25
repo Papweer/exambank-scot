@@ -18,9 +18,10 @@ import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { TWINS } from "../pdf/symbols.ts";
 
 import { Builder, conDrawings, conGlyphs, marks, stretchedGlyph, tallGlyph, BRACKET_PIECES, FULL, type BuildCtx } from "./constructs.ts";
+import { HOME } from "./axis.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
 import { bars } from "./rules.ts";
-import { levelSubscripts, markSpaces, rowOf, sized } from "./rows.ts";
+import { DISPLAY, levelSubscripts, markSpaces, rowOf, sized } from "./rows.ts";
 import { APART, BASELINE, BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
 import { isCon, SIGNS_SPACED, type Con, type Item, type MG, type Row } from "./tree.ts";
 
@@ -145,11 +146,11 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
 function homeless(cons: readonly Con[], ctx: BuildCtx): void {
   for (const p of cons) {
     if (p.line >= 0) continue;
-    const by = cons.filter((q) => q !== p && q.line >= 0 && p.axis - 0.1 * p.size <= q.y && q.y <= p.axis + 0.7 * p.size
-      && Math.min(Math.abs(q.box[0] - p.box[2]), Math.abs(q.box[2] - p.box[0])) <= (ctx.widest + 0.5) * p.size);
+    const gap = (q: Con) => Math.min(Math.abs(q.box[0] - p.box[2]), Math.abs(q.box[2] - p.box[0]));   // (its row by its axis, as axis.ts homes it)
+    const by = cons.filter((q) => q !== p && q.line >= 0 && p.axis + HOME[0] * p.size <= q.y && q.y <= p.axis + HOME[1] * p.size && gap(q) <= (ctx.widest + 0.5) * p.size);
     if (!by.length) continue;
     let best = by[0]!;
-    for (const q of by) if (Math.min(Math.abs(q.box[0] - p.box[2]), Math.abs(q.box[2] - p.box[0])) < Math.min(Math.abs(best.box[0] - p.box[2]), Math.abs(best.box[2] - p.box[0]))) best = q;
+    for (const q of by) if (gap(q) < gap(best)) best = q;
     p.y = best.y; p.line = best.line;
   }
 }
@@ -401,7 +402,8 @@ function functionWords(ln: readonly Item[], kinds: readonly Kind[]): [number, nu
   return out;
 }
 
-const mathtypeFace = (t: Item) => !isCon(t) && (MATHS_ONLY.includes(t.family) || t.family === "symbol" || t.family === "mathtype");
+/** set in a face only formulas use, or Symbol's (a sign MathType set: not a text face's) */
+const formulaFace = (t: Item) => !isCon(t) && (MATHS_ONLY.includes(t.family) || t.family === "symbol");
 const touch = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= TOUCH * Math.max(a.size, b.size);
 const num = (t: Item) => !isCon(t) && (isDigit(t.c) || ".·∙".includes(t.c));
 const inNumber = (a: Item, b: Item) => num(a) && num(b) && lvOf(a) === lvOf(b) && along(b)[0] - along(a)[1] < 0.1 * b.size;
@@ -434,7 +436,7 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
   const reaches = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= (widest + (SIGNS_SPACED.has(ch(a)) || SIGNS_SPACED.has(ch(b)) ? OPERATOR_ROOM : 0)) * Math.max(a.size, b.size);
   while (i > 0 && text.length && text[text.length - 1] === ln[i - 1] && (inNumber(ln[i - 1]!, ln[i]!) || baseOf(ln[i - 1]!, ln[i]!) || prescript(ln, i) || stackedOn(ln[i - 1]!, ln[i]!)
       || (kinds[i - 1] === "between" && !sp(ln[i - 1]!) && !".,;:".includes(ch(ln[i - 1]!)) && (touch(ln[i - 1]!, ln[i]!)
-        || ((isCon(ln[i]!) ? mathtypeFace(ln[i - 1]!) : mathtypeFace(ln[i]!)) && reaches(ln[i - 1]!, ln[i]!)))))) {   // (before a construct,
+        || ((isCon(ln[i]!) ? formulaFace(ln[i - 1]!) : formulaFace(ln[i]!)) && reaches(ln[i - 1]!, ln[i]!)))))) {   // (before a construct,
                                                       //  a MathType sign: "γ = [fraction]"; never a text face's "=" before Word's)
     i--; text.pop();                                  // (never start inside a number, nor after the base of a script, nor
   }                                                   //  after a sign or bracket set against it: "−9.8", "(2×")
@@ -536,7 +538,7 @@ function formulaSize(base: Item[], input: ReadInput): number {
   const kept = new Set(sized(glyphs)), subs = levelSubscripts(glyphs);
   const plain = glyphs.filter((g) => kept.has(g) && !subs.has(g) && !BIG_OPS.includes(g.c));
   let inner = base.filter(isCon).flatMap((c) => sized([...conGlyphs(c)]));
-  if (plain.length || inner.some((h) => !BIG_OPS.includes(h.c) && h.size >= FULL * Math.max(...inner.map((k) => k.size)) / 1.5)) inner = inner.filter((h) => !BIG_OPS.includes(h.c));
+  if (plain.length || inner.some((h) => !BIG_OPS.includes(h.c) && h.size >= FULL * Math.max(...inner.map((k) => k.size)) / DISPLAY)) inner = inner.filter((h) => !BIG_OPS.includes(h.c));
   const top = Math.max(0, ...inner.map((h) => h.size)), full = inner.filter((h) => h.size >= FULL * top);
   const letters = [...plain, ...full].filter((g) => !numberGlyph(g) && !ARROWS.includes(g.c));
   let lead: MG | null = null;
@@ -546,7 +548,7 @@ function formulaSize(base: Item[], input: ReadInput): number {
   const fences = base.filter(isCon).flatMap((c) => [...conGlyphs(c)]).filter((g) => stretchedGlyph(g, 1));   // (a stretched bracket keeps
   let sz = maths.length ? median(maths) : fences.length ? median(fences.map((g) => g.size))                     //  the formula's size: "(1)",
     : numbers.length ? median(numbers) / NUMBER : median(base.map((t) => t.size));                              //  its digits full size)
-  if (lead && BIG_OPS.includes(lead.c)) sz = lead.size / 1.5;   // (a big operator alone at full size, its limits small: the text's size
+  if (lead && BIG_OPS.includes(lead.c)) sz = lead.size / DISPLAY;   // (a big operator alone at full size, its limits small: the text's size
                                                                 //  it is set larger than, as its limits are read: old AH 2007 scheme
                                                                 //  Q4's 18 pt ∫ over its own line, 12 pt)
   if (!plain.length && inner.length && inner.every(numberGlyph) && Math.max(...inner.map((h) => h.size)) <= CASE * input.size && !inner.some((h) => h.family === "serif" || h.family === "text-serif" || h.family === "word-maths"))

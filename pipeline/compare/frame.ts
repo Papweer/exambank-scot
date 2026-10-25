@@ -42,9 +42,9 @@ import { layout, metrics } from "../core/site.ts";
 import type { Measure } from "../../site/js/core/layout.js";
 import { walk } from "../../site/js/core/frame.js";
 import { filled } from "../../site/js/core/scheme.js";
-import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, rows, sample, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
+import { and, andNot, at, blobs, count, countIn, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, rows, sample, set, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
 import { checkText, POS_ALONG, POS_DOWN, POS_DOWN_OTHER, POS_MS, TOL, type LineMove, type TextInput } from "./words.ts";
-import { lookAt, PAD as PRINT_PAD, type Ink } from "../look/formula.ts";
+import { INK as FORMULA_INK, lookAt, PAD as PRINT_PAD, type Ink } from "../look/formula.ts";   // (FORMULA_INK: the formula look's ink)
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
 import { r2 } from "../core/geom.ts";
@@ -62,7 +62,6 @@ const TURN_MARGIN = 1;              // em round a turned text's own frame
 const LINES_INK = 180;              // a rule or shape this dark is a line (a light fill is not)
 const TONE = 40;                    // grey levels: a raster picture's pixel this near the drawn one's is explained
 const FORMULA_PAD = 0.3;            // em round a drawn formula's box (its glyphs reach past MathJax's box)
-const FORMULA_INK = 170;            // the formula look's ink (look/formula.ts)
 const FORMULA_POS = 1.0;            // pt: a formula drawn this far from where printed is off its place
 const KEEPS = 0.02;                 // a re-set frame whose letters' median scale is this close to 1 keeps its lines' starts
 const ROW = 1.0;                    // pt: a re-set frame's lines and formulas printed on one line, their baselines this close
@@ -143,7 +142,7 @@ function lineMask(p: Plane): Mask {
   for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
     const v = p.data[y * p.w + x]!;
     if (v < LINE_INK || v >= LINES_INK) continue;
-    if ((!at(light, x, y - 2) && !at(light, x, y + 2)) || (!at(light, x - 2, y) && !at(light, x + 2, y))) out.bits[y * out.stride + (x >>> 5)]! |= 1 << (x & 31);
+    if ((!at(light, x, y - 2) && !at(light, x, y + 2)) || (!at(light, x - 2, y) && !at(light, x + 2, y))) set(out, x, y);
   }
   return out;
 }
@@ -159,6 +158,17 @@ export function schemeFills(q: { source: { q: number }; ms?: Record<string, { ob
   return out;
 }
 
+/** what each of a frame's checks reads: its scale and left edge (x0), the face's ascent and descent, its boxes in px,
+ *  a printed page box in the frame, its printed planes (made when first wanted), its objects placed, and the report */
+interface Checking {
+  f: FrameInput; S: number; x0: number; A: number; D: number;
+  px(b: readonly number[]): Box; toFrame(w: WorkObject, b: readonly number[]): Box;
+  P(): { text: Plane; lines: Plane; head?: Plane };
+  rep: FrameReport; all: [Obj, number, number][];
+}
+/** a re-set frame's printed line, or a formula alone on one: its move (along where judged, down) and its container */
+interface RowItem { id: string; what: string; box: number[]; base: number; move: [number | null, number]; same: boolean; formula: boolean; within: string }
+
 export function checkFrame(f: FrameInput): FrameReport {
   const S = SCALE, x0 = Math.min(0, f.frame.x0 ?? 0), reg = metrics("Regular"), A = reg.ascent / reg.upem, D = -reg.descent / reg.upem;
   const px = (b: readonly number[]): Box => [(b[0]! - x0) * S, b[1]! * S, (b[2]! - x0) * S, b[3]! * S];
@@ -170,10 +180,34 @@ export function checkFrame(f: FrameInput): FrameReport {
   const P = () => (printed ??= f.printed());
   const rep: FrameReport = { words: { n: 0, bad: [] }, pictures: { n: 0, bad: [] }, collisions: { n: 0, bad: [] }, slots: { n: 0, bad: [] }, overrun: { n: 0, bad: [] }, lines: { n: 0, bad: [] }, formulas: { n: 0, bad: [] }, objects: { n: 0, cleared: 0 } };
   const all = placed(f.frame.objects);
-  const moved = new Map<string, LineMove[]>(), within = new Map<string, string>();   // (each re-set text's lines as drawn against
-                                                      //  printed; each object's container, by its origin)
+  const c: Checking = { f, S, x0, A, D, px, toFrame, P, rep, all };
+  const within = new Map<string, string>();         // (each object's container, by its origin)
   for (const [o, ox, oy] of all) if (o.id) within.set(o.id, `${r2(ox - (o.x ?? 0))},${r2(oy - (o.y ?? 0))}`);
-  // words: every text's, a turned one's in its own frame (its planes sampled along its line)
+  const moved = checkWords(c);                      // (each re-set text's lines as drawn against printed)
+  // a re-set frame's rows: each of its texts' lines and each formula alone on its line, by its printed baseline, against
+  // the other objects printed on its line (those in the design they printed in, else all; one in its printed design
+  // against its likes only), and where the frame keeps its printed sizes (an old scheme's Times) its start against
+  // theirs in its own container (a table's cell: a label column widens): moved apart from them, it fails. Re-setting
+  // moves a whole block (a grid's column, what lies under a text that grew, a paragraph's lines on the site's leading),
+  // not one line
+  const keeps = !f.sameFace && moved.size > 0 && Math.abs(median([...moved.values()].flat().map((m) => m.s)) - 1) <= KEEPS;
+  const items: RowItem[] = [];
+  for (const [id, ls] of moved) for (const m of ls) items.push({ id, what: `the line "${m.text}…"`, box: m.box, base: m.base, move: [keeps && m.along ? m.move[0] : null, m.move[1]], same: m.same, formula: false, within: within.get(id)! });
+  checkFormulas(c, moved, keeps, within, items);
+  checkRows(c, items);
+  checkPictures(c);
+  checkLines(c);
+  checkCollisions(c);
+  checkSlots(c);
+  checkOverrun(c);
+  return rep;
+}
+
+/** the words: every text's, a turned one's in its own frame (its planes sampled along its line) -> each re-set
+ *  text's lines' moves */
+function checkWords(c: Checking): Map<string, LineMove[]> {
+  const { f, S, A, D, px, toFrame, P, rep, all } = c;
+  const moved = new Map<string, LineMove[]>();
   const sides = () => ({ printedText: P().text, printedLines: P().lines, drawnText: f.drawn.text, drawnGraphics: f.drawn.graphics });
   for (const [o, ox, oy] of all) {
     if (o.t !== "text" || !o.id) continue;
@@ -216,15 +250,12 @@ export function checkFrame(f: FrameInput): FrameReport {
         box: box2([ox + most.x, oy + lines[l]!.baseline - f.style.size, ox + most.x + most.width, oy + lines[l]!.baseline]) });
     }
   }
-  // a re-set frame's rows: each of its texts' lines and each formula alone on its line, by its printed baseline, against
-  // the other objects printed on its line (those in the design they printed in, else all; one in its printed design
-  // against its likes only), and where the frame keeps its printed sizes (an old scheme's Times) its start against
-  // theirs in its own container (a table's cell: a label column widens): moved apart from them, it fails. Re-setting
-  // moves a whole block (a grid's column, what lies under a text that grew, a paragraph's lines on the site's leading),
-  // not one line
-  const keeps = !f.sameFace && moved.size > 0 && Math.abs(median([...moved.values()].flat().map((m) => m.s)) - 1) <= KEEPS;
-  const items: { id: string; what: string; box: number[]; base: number; move: [number | null, number]; same: boolean; formula: boolean; within: string }[] = [];
-  for (const [id, ls] of moved) for (const m of ls) items.push({ id, what: `the line "${m.text}…"`, box: m.box, base: m.base, move: [keeps && m.along ? m.move[0] : null, m.move[1]], same: m.same, formula: false, within: within.get(id)! });
+  return moved;
+}
+
+/** the formulas: each as the page drew it against its print, and its place; those alone on a line among the rows' items */
+function checkFormulas(c: Checking, moved: ReadonlyMap<string, LineMove[]>, keeps: boolean, within: ReadonlyMap<string, string>, items: RowItem[]): void {
+  const { f, S, x0, px, toFrame, P, rep, all } = c;
   // formulas: each as the page drew it (the blue plane) against its print, aligned by the formula look, and in place
   // its place in its text (a re-set text's: against its line's move; one alone on its line, against its printed line's)
   const drawnFormulas = Object.values(f.maths ?? {}).flat();   // (every formula the page drew in the frame)
@@ -292,6 +323,11 @@ export function checkFrame(f: FrameInput): FrameReport {
       }
     });
   }
+}
+
+/** a re-set frame's rows: each line or lone formula against the rest of its printed line */
+function checkRows(c: Checking, items: RowItem[]): void {
+  const { rep } = c;
   items.sort((a, b) => a.base - b.base);
   for (let i = 0; i < items.length;) {                // (a printed line: baselines ROW apart at most from its first)
     let k = i;
@@ -308,7 +344,11 @@ export function checkFrame(f: FrameInput): FrameReport {
     }
     i = k;
   }
-  // pictures
+}
+
+/** the pictures */
+function checkPictures(c: Checking): void {
+  const { f, S, x0, px, toFrame, P, rep, all } = c;
   for (const [o, ox, oy] of all) {
     if (o.t !== "img" || !o.id || !f.work[o.id]) continue;
     const pb = px(toFrame(f.work[o.id]!, f.work[o.id]!.box)), db = px([ox, oy, ox + (o.w ?? 0), oy + (o.h ?? 0)]);
@@ -327,6 +367,11 @@ export function checkFrame(f: FrameInput): FrameReport {
     else if (piece) rep.pictures.bad.push({ id: o.id, box: box2([(Math.floor(pb[0]) + piece.box[0]) / S + x0, (Math.floor(pb[1]) + piece.box[1]) / S, (Math.floor(pb[0]) + piece.box[2]) / S + x0, (Math.floor(pb[1]) + piece.box[3]) / S]),
       why: `a piece of the picture not drawn as printed (${piece.area} px)` });
   }
+}
+
+/** the lines */
+function checkLines(c: Checking): void {
+  const { f, S, x0, px, toFrame, P, rep, all } = c;
   // lines: the frame's rules, shapes and underlines as drawn against the print's, pictures and answer space aside
   {
     const pl = P().lines, dg = f.drawn.graphics, W = Math.min(pl.w, dg.w), H = Math.min(pl.h, dg.h), tol = Math.round(LINE_TOL * S);
@@ -365,12 +410,16 @@ export function checkFrame(f: FrameInput): FrameReport {
       f.onLines?.({ key: f.key, printed: mp, drawn: md, unexplained: or(missing, extra), failed: rep.lines.bad.length > was });
     }
   }
+}
+
+/** the collisions */
+function checkCollisions(c: Checking): void {
+  const { f, S, px, toFrame, P, rep, all } = c;
   // collisions (a text's formulas with it: the page's formula plane in their drawn boxes, the print's by each one's replay)
   const em = f.style.size * S, tolPx = Math.round(TOL * S);
   let overD: Mask | null = null, overF: Mask | null = null, lineInk: Mask | null = null;
   const lines = () => (lineInk ??= dilate(lineMask(f.drawn.graphics), 1));
   const cross = CROSS * em * em, crossF = CROSS_FORMULA * em * em, near = Math.round(em);
-  const inBox = (m: Mask, b: Box) => { let s = 0; for (let y = Math.max(0, Math.floor(b[1])); y < Math.min(m.h, Math.ceil(b[3])); y++) for (let x = Math.max(0, Math.floor(b[0])); x < Math.min(m.w, Math.ceil(b[2])); x++) if ((m.bits[y * m.stride + (x >>> 5)]! >>> (x & 31)) & 1) s++; return s; };
   for (const [o] of all) {
     if ((o.t !== "text" && o.t !== "slot") || !o.id || !f.objects[o.id] || !f.work[o.id]) continue;
     if (o.paras?.some((p) => p.runs.some((r) => CIRCLED.test(r.s ?? "")))) continue;   // (a circled number: the print's ring is drawing, sqa-font's text)
@@ -380,7 +429,7 @@ export function checkFrame(f: FrameInput): FrameReport {
     const db = px(f.objects[o.id]!), pb = px(toFrame(w, w.box));
     const fd = f.drawn.formulas && w.formulas ? (f.maths?.[o.id] ?? []).map((b) => px(b)) : [];   // (its formulas as drawn)
     if (fd.length) overF ??= and(mask(f.drawn.formulas!, FORMULA_INK), lines());
-    if (inBox(overD, db) < cross && !fd.some((b) => inBox(overF!, b) >= crossF)) continue;   // (most texts: no ink over a line at all)
+    if (countIn(overD, db) < cross && !fd.some((b) => countIn(overF!, b) >= crossF)) continue;   // (most texts: no ink over a line at all)
     const fp = fd.length ? w.formulas!.map((pf) => { const pad = PRINT_PAD * pf.size; return px(toFrame(w, [pf.box[0]! - pad, pf.box[1]! - pad, pf.box[2]! + pad, pf.box[3]! + pad])); }) : [];
     // (one window round every box, an em more: the lines are where they printed on both sides)
     const boxes = [db, pb, ...fd, ...fp], wx = Math.floor(Math.min(...boxes.map((b) => b[0]))) - near, wy = Math.floor(Math.min(...boxes.map((b) => b[1]))) - near;
@@ -396,7 +445,7 @@ export function checkFrame(f: FrameInput): FrameReport {
       if (!fd.length) return;
       const m = mask(cut(f.drawn.formulas!, wx, wy, W, H), FORMULA_INK);
       for (const b of fd) for (let y = Math.max(0, Math.floor(b[1]) - wy); y < Math.min(H, Math.ceil(b[3]) - wy); y++)
-        for (let x = Math.max(0, Math.floor(b[0]) - wx); x < Math.min(W, Math.ceil(b[2]) - wx); x++) if (at(m, x, y)) { own.bits[y * own.stride + (x >>> 5)]! |= 1 << (x & 31); fOwn.bits[y * fOwn.stride + (x >>> 5)]! |= 1 << (x & 31); }
+        for (let x = Math.max(0, Math.floor(b[0]) - wx); x < Math.min(W, Math.ceil(b[2]) - wx); x++) if (at(m, x, y)) { set(own, x, y); set(fOwn, x, y); }
     });
     const printedSide = () => side(P().text, P().lines, pb, (own) => {
       if (!fp.length || !f.formulaInk) return;
@@ -404,7 +453,7 @@ export function checkFrame(f: FrameInput): FrameReport {
         const ink = f.formulaInk!(pf), x0 = Math.floor(fp[i]![0]) - wx, y0 = Math.floor(fp[i]![1]) - wy;
         for (let y = 0; y < ink.h; y++) for (let x = 0; x < ink.w; x++) {
           const X = x + x0, Y = y + y0;
-          if (ink.data[y * ink.w + x] && X >= 0 && Y >= 0 && X < W && Y < H) own.bits[Y * own.stride + (X >>> 5)]! |= 1 << (X & 31);
+          if (ink.data[y * ink.w + x] && X >= 0 && Y >= 0 && X < W && Y < H) set(own, X, Y);
         }
       });
     });
@@ -451,6 +500,11 @@ export function checkFrame(f: FrameInput): FrameReport {
     }
     if (worst) rep.collisions.bad.push({ id: o.id, box: box2(f.objects[o.id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)` });
   }
+}
+
+/** the slots */
+function checkSlots(c: Checking): void {
+  const { f, rep, all } = c;
   // slots (a scheme's: what it shows against what it printed; a label in any case, the site's labels being the paper's,
   // an old scheme's "A" for (a) or a modern one's "(c)" for (C))
   const plain = (s: string) => s.replace(/\s/g, "").replace(/^\(|\)$/g, "").replace(/[.•●+]+$/, "").replace(/^\(|\)$/g, "");
@@ -462,6 +516,11 @@ export function checkFrame(f: FrameInput): FrameReport {
     const same = o.k === "label" ? plain(shown).toLowerCase() === plain(printedText).toLowerCase() : plain(shown) === plain(printedText);
     if (!same) rep.slots.bad.push({ id: o.id, box: box2(f.objects[o.id] ?? [o.x ?? 0, o.y ?? 0, o.x ?? 0, o.y ?? 0]), why: `shows "${shown}", printed "${printedText}"` });
   }
+}
+
+/** the overrun */
+function checkOverrun(c: Checking): void {
+  const { f, A, D, px, P, rep, all } = c;
   // overrun: a line past its text's width that meets something
   for (const [o, ox, oy] of all) {
     if (o.t !== "text" || !o.id || o.rot !== undefined || (o.paras ?? []).some((p) => p.align)) continue;
@@ -476,5 +535,4 @@ export function checkFrame(f: FrameInput): FrameReport {
       if (hit || ink) rep.overrun.bad.push({ id: o.id, box: box2(over), why: `a line runs ${r2(end - (o.w ?? 0))} pt past its text's width into ${hit ? "another object" : "printed ink"}` });
     }
   }
-  return rep;
 }

@@ -11,7 +11,7 @@
 // would cut goes to the region holding its centre. Lines setting up several questions go to the first (G8).
 
 import { isSpace, strip } from "../core/chars.ts";
-import { boxOf, midY, type Box } from "../core/geom.ts";
+import { boxOf, centreAt, midY, type Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { pyRound } from "../core/py.ts";
 import { vocabulary } from "../core/vocabulary.ts";
@@ -188,7 +188,7 @@ function startY(ix: IxDoc, page: IxPage, a: Candidate, x0: number, x1: number): 
  *  content (a paper's ruled answer space is; a scheme table's borders are not) */
 export function empty(ix: IxDoc, p: number, r: Box, rules = true): boolean {
   const pg = ix.doc.page(p), fu = ix.measures.furniture[p]!, g = pg.glyphs;
-  const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return r[0] <= cx && cx <= r[2] && r[1] <= cy && cy <= r[3]; };
+  const inside = (b: ArrayLike<number>, i: number) => centreAt(b, i, r);
   for (let k = 0; k < g.n; k++) if (!fu.glyph[k] && !isSpace(g.c[k]!) && inside(g.box, k)) return false;
   for (let d = 0; d < pg.drawings.n; d++) if (!fu.drawing[d] && (rules || pg.drawings.kind[d] === DrawKind.SHAPE) && inside(pg.drawings.box, d)) return false;
   for (let i = 0; i < pg.pictures.n; i++) if (inside(pg.pictures.box, i)) return false;

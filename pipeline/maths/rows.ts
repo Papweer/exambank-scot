@@ -31,6 +31,7 @@ export const LEVEL_SUB = 0.75;      // of its letter's size: a glyph this small 
 export const NEAR_BASE = 0.6;       // em of a script: it attaches to the base ending this close before it
 export const RAISED = 0.45;         // em: a small fraction's bar this far over its line's baseline or more is an exponent
 export const LOWERED = 0.1;         // em: and this far under it or more a subscript (e^{½x}, "8^{⅓}"; "t(½)" its content)
+export const DISPLAY = 1.5;         // MathType sets a big operator this many times its line's text size (∫ at 18 pt in 12 pt)
 export const CASE_APART = 0.4;      // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
 const RUNS_ON = 0.15;               // em: a script this near the one before it continues it
 const SHIFTED = 0.15;               // em: each standing this far above or below its slash's middle
@@ -193,22 +194,27 @@ export function limitsOf(op: MG, items: readonly Item[], em: number): { upper: I
     const own = gs.filter((t) => Math.abs(t.y - first.y) <= 0.3 * em), taken = new Set(own);
     const row = items.filter((t) => t !== op && side * (centreY(t) - (side > 0 ? y1 : y0)) > 0 && Math.abs(t.y - first.y) <= 0.3 * em)
       .sort((a, b) => a.box[0] - b.box[0]);
-    for (let grown = true; grown;) {                  // (a limit wider than its sign, "20·0" over a ∫: the run its middle
-      grown = false;                                  //  glyphs are in, as long as it stays centred on the sign)
-      for (const t of row) {
-        if (taken.has(t)) continue;
-        const next = [...taken].some((h) => Math.max(h.box[0] - t.box[2], t.box[0] - h.box[2]) <= LIMIT_RUN * Math.max(h.size, t.size));
-        if (!next) continue;
-        const box = boxOfItems([...taken, t]);
-        if (Math.abs((box[0] + box[2]) / 2 - (x0 + x1) / 2) > LIMIT_CENTRED * em) continue;
-        taken.add(t); grown = true;
-      }
-    }
+    runOn(taken, row, (t) => {                        // (a limit wider than its sign, "20·0" over a ∫: the run its middle
+      const box = boxOfItems([...taken, t]);          //  glyphs are in, as long as it stays centred on the sign)
+      return Math.abs((box[0] + box[2]) / 2 - (x0 + x1) / 2) <= LIMIT_CENTRED * em;
+    });
     out[side < 0 ? "upper" : "lower"] = [...taken];
   }
   return out;
 }
 const LIMIT_RUN = 0.3;                // em: a limit's glyphs this close together are one run
+
+/** a limit's run: the items within LIMIT_RUN (of the larger's size) of one taken, each as ok allows, until none joins */
+function runOn(taken: Set<Item>, cands: readonly Item[], ok: (t: Item) => boolean): void {
+  for (let grown = true; grown;) {
+    grown = false;
+    for (const t of cands) {
+      if (taken.has(t) || !ok(t)) continue;
+      if (![...taken].some((h) => Math.max(h.box[0] - t.box[2], t.box[0] - h.box[2]) <= LIMIT_RUN * Math.max(h.size, t.size))) continue;
+      taken.add(t); grown = true;
+    }
+  }
+}
 const LIMIT_CENTRED = 0.3;            // em: and it stands centred on its sign within this
 export const LIMIT_REACH = 0.3;
 export const SIDE_LIMIT = 0.5;        // em: a limit set beside its sign starts this close after it (MathType's 0.1-0.2)
@@ -234,14 +240,7 @@ export function sideLimits(ink: Box, items: readonly Item[], em: number, free: (
     const starts = small.filter((t) => at(t) && t.box[0] <= ink[2] + SIDE_LIMIT * em && !middle.some((m) => m.box[2] <= t.box[0] + 0.1 * em));
     if (!starts.length) continue;
     const taken = new Set<Item>(starts);
-    for (let grown = true; grown;) {
-      grown = false;
-      for (const t of small) {
-        if (taken.has(t) || !at(t)) continue;
-        if (![...taken].some((q) => Math.max(q.box[0] - t.box[2], t.box[0] - q.box[2]) <= LIMIT_RUN * Math.max(q.size, t.size))) continue;
-        taken.add(t); grown = true;
-      }
-    }
+    runOn(taken, small, at);
     out[side < 0 ? "upper" : "lower"] = [...taken];
   }
   return out;
@@ -285,7 +284,7 @@ function bigOps(items: Item[], ctx: RowCtx): Item[] {
   const body = text.length ? Math.max(...text) : 0;
   for (const op of glyphs.filter((g) => BIG_OPS.includes(g.c) && body && g.size > BIG * body)) {
     const small = items.filter((t) => t !== op && t.size < 0.85 * body);
-    const lim = limitsOf(op, small, op.size / 1.5), all = [...lim.upper, ...lim.lower], used = new Set<Item>([op, ...all]);
+    const lim = limitsOf(op, small, op.size / DISPLAY), all = [...lim.upper, ...lim.lower], used = new Set<Item>([op, ...all]);
     const box = boxOfItems([...used]);
     const con: Con = { kind: "c", node: { k: "bigop", op, height: op.ink[3] - op.ink[1], ...(lim.upper.length ? { upper: rowOf(lim.upper, ctx) } : {}), ...(lim.lower.length ? { lower: rowOf(lim.lower, ctx) } : {}) },
       items: [...used], drawings: [], box, y: op.y, axis: (op.box[1] + op.box[3]) / 2, size: body, small: false, alnum: all.some((t) => isCon(t) ? t.alnum : isAlnum(t.c)), line: op.line, bars: [] };

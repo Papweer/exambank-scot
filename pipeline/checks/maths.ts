@@ -9,6 +9,7 @@
 
 import { drawnInk, lookAt, printedInk } from "../look/formula.ts";
 import { places } from "../maths/places.ts";
+import { numberShare } from "../maths/mathjax.ts";
 import { formulaRuns } from "../maths/run.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
@@ -40,7 +41,7 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
       if (EMPTY.test(f.tex)) bad.push("brackets round nothing");   // (what they held read as text beside them)
       if (!r.typeset.ok) { fail("maths-compile", `does not compile: ${r.typeset.error}`); bad.push("does not compile"); }
       else {
-        const pl = places(f.expect, r.typeset, f.size, r.own.num ?? r.style.number ?? 11 / 12);
+        const pl = places(f.expect, r.typeset, f.size, r.own.num ?? numberShare(r.style));
         if (!pl.same) { fail("maths-structure", `set otherwise: ${pl.differs.map((d) => `${d.place || "base"} "${d.printed}" drawn "${d.drawn}"`).join("; ")}`); bad.push("set otherwise than read"); }
         else {
           const em = f.size, worst = <T>(xs: T[], k: (t: T) => number) => xs.reduce<T | null>((a, b) => (a === null || k(b) > k(a) ? b : a), null);

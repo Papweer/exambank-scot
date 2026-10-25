@@ -9,7 +9,8 @@
 // from its leftmost rule.
 //   headSections(ctx, ms, style) -> the header band's titles, as printed (the layout check reads them too)
 
-import { r2, type Box } from "../core/geom.ts";
+import { hex } from "../core/colours.ts";
+import { centreAt, r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -68,7 +69,7 @@ export function headSections(ctx: QuestionContext, s: Side, style: Style): Secti
     const vrules = out.filter(({ d }) => ds.kind[d] === DrawKind.V).map(({ b }) => b);
     const drawn = out.filter(({ d }) => ds.kind[d] !== DrawKind.SHAPE || (ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff)).map(({ b }) => b);
     const mask = new Uint8Array(g.n);
-    for (let k = 0; k < g.n; k++) { const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (rect[0] <= cx && cx <= rect[2] && rect[1] <= cy && cy <= rect[3] && g.c[k]!.trim()) mask[k] = 1; }
+    for (let k = 0; k < g.n; k++) if (centreAt(g.box, k, rect) && g.c[k]!.trim()) mask[k] = 1;
     const dm = ctx.doc(s.doc), base = textContext(ctx.measures(s.doc), dm.fonts, dm.dirs, "", false);   // (titles: no special
     const tctx: TextCtx = { ...base, style, vrules, drawings: drawn, cells: [], right: null,             //  spaces, every
       run: { ...base.run, size: style.size, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, hasChar: () => true } };   //  character as printed)
@@ -84,11 +85,11 @@ function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null 
   for (const { d, b } of out) {
     if (ds.kind[d] === DrawKind.V) vx.push(b[0]);
     if (ds.kind[d] === DrawKind.SHAPE && ds.fill[d]! >= 0 && ds.fill[d] !== 0xffffff) {
-      objs.push({ t: "shape", k: "rect", id: -1, printed: { ...printedAt, box: b }, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1], fill: `#${ds.fill[d]!.toString(16).padStart(6, "0")}` });
+      objs.push({ t: "shape", k: "rect", id: -1, printed: { ...printedAt, box: b }, x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1], fill: hex(ds.fill[d]!) });
     } else if (ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) {
       const h = ds.kind[d] === DrawKind.H, { width, colour, cap } = asLine(ds, d);   // (its colour as printed: N5 CS 2021's grey
       objs.push({ t: "shape", k: "line", id: -1, printed: { ...printedAt, box: b }, x: h ? b[0] : (b[0] + b[2]) / 2, y: h ? (b[1] + b[3]) / 2 : b[1],   //  title bands)
-        w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(width), ...(colour > 0 ? { color: `#${colour.toString(16).padStart(6, "0")}` } : {}), ...(cap ? { cap } : {}) });
+        w: h ? b[2] - b[0] : 0, h: h ? 0 : b[3] - b[1], stroke: r2(width), ...(colour > 0 ? { color: hex(colour) } : {}), ...(cap ? { cap } : {}) });
     }
   }
   for (const sec of headSections(ctx, s, style)) {

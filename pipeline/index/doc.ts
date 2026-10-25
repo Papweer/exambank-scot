@@ -17,7 +17,7 @@ import { vocabulary } from "../core/vocabulary.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
-import { WORD_GAP } from "../text/rows.ts";
+import { wordGap } from "../text/rows.ts";
 
 export const TALL = 20;             // pt: a drawing no larger than this either way rises with its line's ink (G12)
 export const REACH = 30;            // pt: how far above a line its ink may rise
@@ -115,8 +115,8 @@ function wordsOf(ix: IxDoc, p: number): IxWord[] {
     for (let i = lines.start[l]!; i < lines.start[l + 1]!; i++) {
       const k = lines.order[i]!;
       if (isSpace(ch(k))) { flush(); prev = -1; continue; }
-      const wide = prev >= 0 ? g.box[4 * prev + 2]! - g.box[4 * prev]! : 0, gap = prev >= 0 ? g.a0[k]! - (g.a0[prev]! + wide) : 0;
-      if (cur.length && prev >= 0 && (gap > WORD_GAP * g.size[k]! || (g.a0[k]! < g.a0[prev]! + wide / 2 && Math.abs(g.y[k]! - g.y[prev]!) > 0.5 * g.size[k]!))) flush();   // (or stacked: a fraction's 8 over 3)
+      const wide = prev >= 0 ? g.box[4 * prev + 2]! - g.box[4 * prev]! : 0;
+      if (cur.length && prev >= 0 && (wordGap(pg, prev, k) || (g.a0[k]! < g.a0[prev]! + wide / 2 && Math.abs(g.y[k]! - g.y[prev]!) > 0.5 * g.size[k]!))) flush();   // (or stacked: a fraction's 8 over 3)
       cur.push(k); prev = k;
     }
     flush();

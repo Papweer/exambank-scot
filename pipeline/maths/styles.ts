@@ -38,7 +38,7 @@ import type { QuestionContext } from "../run/context.ts";
 import { mathsContext } from "../structure/region.ts";
 import { readFormulas } from "./formulas.ts";
 import { print } from "./latex.ts";
-import { mathJaxReady, STYLE, typeset, type Style } from "./mathjax.ts";
+import { mathJaxReady, numberShare, STYLE, typeset, type Style } from "./mathjax.ts";
 import { canon, TIGHT } from "./latex.ts";
 import { byPlace, places } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
@@ -96,14 +96,15 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     for (let i = 0; i < pg.drawings.n; i++) if (!fu?.drawing[i]) d.push(i);
     for (const f of readFormulas({ pg, glyphs: g, drawings: d, ...maths }).formulas) found.push({ f, page: p });
   }
+  const prints = new Map(found.map(({ f }) => [f, print(f.tree, f.baseline, { size: f.size })]));   // (a tree's LaTeX: no style's)
   const typesets = () => found.flatMap(({ f, page }) => {
-    const pr = print(f.tree, f.baseline, { size: f.size }), set = settingsOf(f, pr.expect, ctx.page(doc, page), style), t = typeset(pr.tex, set.own, style);
+    const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), style), t = typeset(pr.tex, set.own, style);
     return t.ok ? [{ f, pr, set, t }] : [];
   });
   for (let round = 0; round < ROUNDS; round++) {
     const shifts: Record<Kind, number[]> = { num: [], den: [], sub: [], sup: [], cramped: [] };
     for (const { f, pr, set, t } of typesets()) {
-      const own = places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12).shifts, at = new Map(own.map((s) => [s.place, s.dy]));
+      const own = places(pr.expect, t, f.size, set.own.num ?? numberShare(style)).shifts, at = new Map(own.map((s) => [s.place, s.dy]));
       for (const s of own) {
         if (s.place in PARAMS && s.place !== "cramped") shifts[s.place as Kind].push(s.dy / f.size);
         else if (CRAMPED.test(s.place)) shifts.cramped.push((s.dy - (at.get(s.place.slice(0, -4)) ?? 0)) / f.size);
@@ -145,7 +146,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   style = { ...style, ...(word ? { cdot: { ...style.cdot, "·": [round3(b0 + word[0]), round3(a0 + word[1])] } } : {}), ...(point ? { point } : {}) };
   // its stretched brackets' spaces: each side's printed step against the drawn, beside what no fit moves
   const sides = new Map<string, number[]>(), inks = new Map<string, number[]>(), steps: number[] = [];
-  for (const { f } of found) bracketInk(f.glyphs, print(f.tree, f.baseline, { size: f.size }).expect, f.size, inks);
+  for (const { f } of found) bracketInk(f.glyphs, prints.get(f)!.expect, f.size, inks);
   if (style.bracket) {                                // (its brackets' ink gaps: each side's, by its neighbour)
     const b = JSON.parse(JSON.stringify(style.bracket)) as NonNullable<Style["bracket"]>;
     let moved = false;
@@ -156,7 +157,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     if (moved) style = { ...style, bracket: b };
     const { bracket: _, ...boxed } = style;            // (set so where that puts what stands beside them nearer the print than
     if (bracketMiss(typesets()) > bracketMiss(found.flatMap(({ f, page }) => {   //  their boxes do: the old schemes' brackets not)
-      const pr = print(f.tree, f.baseline, { size: f.size }), set = settingsOf(f, pr.expect, ctx.page(doc, page), boxed), t = typeset(pr.tex, set.own, boxed);
+      const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), boxed), t = typeset(pr.tex, set.own, boxed);
       return t.ok ? [{ f, pr, set, t }] : [];
     }))) style = boxed;
   }
@@ -168,7 +169,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   for (const [c, [b, a]] of opInk) if (b.length >= MIN_PLACES) inkOf[c] = [round3(median(b)), round3(median(a))];
   if (Object.keys(inkOf).length) {
     const fitted = (st: Style) => found.flatMap(({ f, page }) => {
-      const pr = print(f.tree, f.baseline, { size: f.size }), set = settingsOf(f, pr.expect, ctx.page(doc, page), st), first = typeset(pr.tex, set.own, st);
+      const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), st), first = typeset(pr.tex, set.own, st);
       const own = first.ok ? { ...set.own, ...spacingFit(pr.expect, first, f.size, st) } : set.own, t = typeset(pr.tex, own, st);
       return t.ok ? [{ f, pr, set: { own }, t }] : [];
     });
@@ -176,7 +177,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     if (formulaMiss(fitted(withInk)) < formulaMiss(fitted(style))) style = withInk;
   }
   for (const { f, pr, set, t } of typesets()) {
-    const pl = places(pr.expect, t, f.size, set.own.num ?? style.number ?? 11 / 12);
+    const pl = places(pr.expect, t, f.size, set.own.num ?? numberShare(style));
     opSides(pl, f.size, sides);
     matrixSteps(pl, f.size, steps);
   }
@@ -268,18 +269,23 @@ function matrixSteps(pl: ReturnType<typeof places>, size: number, out: number[])
   }
 }
 
-/** how far from where printed the drawing sets each glyph from the one before it (em, summed over the document; its
- *  drift from the formula's first instead leaves AH Mathematics 34 formulas worse off) */
-function formulaMiss(sets: readonly { f: { size: number }; pr: { expect: readonly Expect[] }; set: { own: { num?: number } }; t: Typeset }[]): number {
+type Fitted = { f: { size: number }; pr: { expect: readonly Expect[] }; set: { own: { num?: number } }; t: Typeset };
+/** how far from where printed the drawing sets each glyph from the one before it in its place (em, summed over the
+ *  document), of the pairs `which` takes */
+function missOf(sets: readonly Fitted[], which: (a: { c: string }, b: { c: string }) => boolean): number {
   let miss = 0;
   for (const { f, pr, set, t } of sets) {
-    const pl = places(pr.expect, t, f.size, set.own.num ?? STYLE.number ?? 11 / 12);
+    const pl = places(pr.expect, t, f.size, set.own.num ?? numberShare(STYLE));
     if (!pl.same) continue;
     const ps = [...pl.pairs].sort((a, b) => a.px - b.px);
-    for (let i = 1; i < ps.length; i++) if (ps[i - 1]!.place === ps[i]!.place) miss += Math.abs(ps[i]!.dx - ps[i - 1]!.dx) / f.size;
+    for (let i = 1; i < ps.length; i++) if (ps[i - 1]!.place === ps[i]!.place && which(ps[i - 1]!, ps[i]!)) miss += Math.abs(ps[i]!.dx - ps[i - 1]!.dx) / f.size;
   }
   return miss;
 }
+/** every glyph's (its drift from the formula's first instead leaves AH Mathematics 34 formulas worse off) */
+const formulaMiss = (sets: readonly Fitted[]) => missOf(sets, () => true);
+/** what stands beside a bracket */
+const bracketMiss = (sets: readonly Fitted[]) => missOf(sets, (a, b) => (OPENS + CLOSES).split("").some((c) => a.c === c || b.c === c));
 
 /** each printed relation or binary operator between two operands on its line (a letter, a digit, a bracket closing
  *  before it or opening after it, at its size or so): the gaps from their ink to its, em, by character */
@@ -295,20 +301,6 @@ function operatorInk(glyphs: readonly MG[], size: number, out: Map<string, [numb
 }
 const OPERATORS_INK = "=+−×÷±<>≤≥≈";
 
-/** how far from where printed the drawing sets what stands beside its brackets (em, summed over the document) */
-function bracketMiss(sets: readonly { f: { size: number }; pr: { expect: readonly Expect[] }; set: { own: { num?: number } }; t: Typeset }[]): number {
-  let miss = 0;
-  for (const { f, pr, set, t } of sets) {
-    const pl = places(pr.expect, t, f.size, set.own.num ?? STYLE.number ?? 11 / 12);
-    if (!pl.same) continue;
-    const ps = [...pl.pairs].sort((a, b) => a.px - b.px);
-    for (let i = 1; i < ps.length; i++) {
-      const a = ps[i - 1]!, b = ps[i]!;
-      if (a.place === b.place && (OPENS + CLOSES).split("").some((c) => a.c === c || b.c === c)) miss += Math.abs(b.dx - a.dx) / f.size;
-    }
-  }
-  return miss;
-}
 
 /** each stretched bracket pair of a formula read and typeset alike (a fence of one line): the printed step from what
  *  stands before each bracket to it, and from it to what follows, less the drawn (em); where the neighbour is no

@@ -6,7 +6,7 @@
 //   typeset(tex, own, style) -> Typeset;  sized(t, size, sy) -> Sized (pt, y down from the baseline)
 //   forgetTypesets(): the memo emptied (tests)
 //   fills(t) -> every path and rule it draws with its matrix and clips, and its viewBox (the formula look draws them)
-//   STYLE: shared/mathjax/style.json, the tuning's style; ROLE: a MathML node's children's places
+//   STYLE: shared/mathjax/style.json, the tuning's style; numberShare(style); ROLE: a MathML node's children's places
 // Places: "" on the baseline; "sup", "sub", "num", "den", "rad", "idx", "over", "under" joined by "/"; a prescript's
 // "sup" or "sub"; a matrix cell's "row0/col1".
 
@@ -30,6 +30,8 @@ export interface Sized { svg: string; w: number; h: number; d: number; glyphs: P
 
 const SHARED = path.join(ROOT, "shared", "mathjax");
 export const STYLE = JSON.parse(fs.readFileSync(path.join(SHARED, "style.json"), "utf8")) as Style;
+/** a style's numbers' share of the maths size (the house digits' 11 pt in 12) */
+export const numberShare = (s: Style): number => s.number ?? 11 / 12;
 const MEMO = 4000;                      // typesets a worker keeps (each about 7 KB of SVG and its LiteDOM tree)
 
 export const ROLE: Readonly<Record<string, readonly string[]>> = {
@@ -59,8 +61,19 @@ export function startMathJax(): Promise<void> {
 }
 
 type M = [number, number, number, number, number, number];
-const mul = (m: M, n: M): M => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
+/** m then n's frame: the matrix of n applied inside m (an SVG group's transform under its parent's) */
+export const mul = (m: M, n: M): M => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
   m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+
+/** a nested viewport (an svg element: a stretched bracket's extender's) placed at x, y, its viewBox fitted to its
+ *  size: its matrix under m, and its box */
+function viewport(a: Adaptor, node: unknown, m: M): { m: M; box: { x: number; y: number; w: number; h: number; m: M } } {
+  const n = (k: string) => Number(a.getAttribute(node, k)) || 0;
+  const [vx, vy, vw, vh] = (a.getAttribute(node, "viewBox") ?? `0 0 ${n("width")} ${n("height")}`).split(/[ ,]+/).map(Number) as [number, number, number, number];
+  const box = { x: n("x"), y: n("y"), w: n("width"), h: n("height"), m };
+  const sx = vw ? box.w / vw : 1, sy = vh ? box.h / vh : 1;
+  return { m: mul(m, [sx, 0, 0, sy, box.x - vx * sx, box.y - vy * sy]), box };
+}
 
 function transform(t: string | null): M {
   let m: M = [1, 0, 0, 1, 0, 0];
@@ -76,12 +89,8 @@ function walk(node: unknown, m: M, place: string[], out: Typeset, root = false):
   const a = A!;
   if (a.kind(node) === "#text") return;
   const tag = a.kind(node), mml = a.getAttribute(node, "data-mml-node") ?? "";
-  if (tag === "svg" && !root) {
-    const n = (k: string) => Number(a.getAttribute(node, k)) || 0;   // (a nested viewport, a stretched bracket's extender's:
-    const [vx, vy, vw, vh] = (a.getAttribute(node, "viewBox") ?? `0 0 ${n("width")} ${n("height")}`).split(/[ ,]+/).map(Number) as [number, number, number, number];
-    const sx = vw ? n("width") / vw : 1, sy = vh ? n("height") / vh : 1;   //  placed at x, y, its viewBox fitted, as fills() takes it)
-    m = mul(m, [sx, 0, 0, sy, n("x") - vx * sx, n("y") - vy * sy]);
-  } else m = mul(m, transform(a.getAttribute(node, "transform")));
+  if (tag === "svg" && !root) m = viewport(a, node, m).m;
+  else m = mul(m, transform(a.getAttribute(node, "transform")));
   const data = a.getAttribute(node, "data-c");
   if (tag === "path" && data) {
     const c = String.fromCodePoint(parseInt(data, 16));   // (a point's variant: the point it draws)
@@ -129,12 +138,9 @@ export function fills(t: Typeset): { fills: Fill[]; viewBox: [number, number, nu
   const visit = (node: unknown, m: M, clips: Fill["clips"]): void => {
     if (a.kind(node) === "#text") return;
     const tag = a.kind(node), n = (k: string) => Number(a.getAttribute(node, k)) || 0;
-    if (tag === "svg" && node !== t.node) {           // (a nested viewport: placed at x, y, its viewBox fitted to its size)
-      const [vx, vy, vw, vh] = (a.getAttribute(node, "viewBox") ?? `0 0 ${n("width")} ${n("height")}`).split(/[ ,]+/).map(Number) as [number, number, number, number];
-      const box = { x: n("x"), y: n("y"), w: n("width"), h: n("height"), m };
-      const sx = vw ? box.w / vw : 1, sy = vh ? box.h / vh : 1;
-      m = mul(m, [sx, 0, 0, sy, box.x - vx * sx, box.y - vy * sy]);
-      clips = [...clips, box];
+    if (tag === "svg" && node !== t.node) {           // (a nested viewport: its matrix, and its box as a clip)
+      const v = viewport(a, node, m);
+      m = v.m; clips = [...clips, v.box];
     } else m = mul(m, transform(a.getAttribute(node, "transform")));
     if (tag === "path") { const d = a.getAttribute(node, "d"); if (d) out.push({ d, m, clips }); }
     else if (tag === "rect") {

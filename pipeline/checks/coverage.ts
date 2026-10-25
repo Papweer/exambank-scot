@@ -8,6 +8,7 @@
 // Counts: each side's furniture, slot glyphs, glyphs, drawings and pictures accounted for.
 
 import { isSpace } from "../core/chars.ts";
+import { centreAt } from "../core/geom.ts";
 import { readIndex } from "../index/write.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
@@ -59,8 +60,7 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
     const rows = new Map<number, string>();
     for (let k = 0; k < g.n; k++) {
       if (isSpace(g.c[k]!) || fu.glyph[k] !== Furn.NONE) continue;
-      const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2;
-      if (areas.some((a) => inside(cx, cy, a))) continue;
+      if (areas.some((a) => centreAt(g.box, k, a))) continue;
       const y = Math.round(g.y[k]!);
       rows.set(y, (rows.get(y) ?? "") + g.c[k]);
     }
