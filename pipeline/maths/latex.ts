@@ -18,7 +18,7 @@ import type { Family } from "../pdf/faces.ts";
 import { ACCENTS, EXTENDER, OVER_HEADS } from "./drawn.ts";
 import { FULL } from "./constructs.ts";
 import { FUNCTIONS } from "./formulas.ts";
-import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type MathNode, type Row } from "./tree.ts";
+import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
 
 export const SYMBOL_TEX: Readonly<Record<string, string>> = {
   "×": "\\times", "→": "\\rightarrow", "←": "\\leftarrow", "≈": "\\approx", "≤": "\\le", "≥": "\\ge", "±": "\\pm", "∓": "\\mp",
@@ -527,5 +527,3 @@ export function print(tree: Row, baseline: number, ctx: PrintCtx): { tex: string
   const tex = p.line(tree, "").trim();
   return { tex, expect: p.expect };
 }
-
-export type { MathNode };

@@ -13,6 +13,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { writeAtomic } from "../core/json.ts";
 import { median } from "../core/stats.ts";
 import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { r2 } from "../core/geom.ts";
@@ -75,10 +76,7 @@ export function courseGrid(ctx: QuestionContext): Grid {
         for (const [lv, xs] of Object.entries(found) as [Level, number[]][]) (all[lv] ??= []).push(...xs);
       }
       grid = Object.fromEntries(Object.entries(all).map(([lv, xs]) => [lv, r2(median(xs))]));
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;   // (worker threads share a pid)
-      fs.writeFileSync(tmp, JSON.stringify({ stamp: now, grid }));
-      fs.renameSync(tmp, file);
+      writeAtomic(file, JSON.stringify({ stamp: now, grid }));
     }
   }
   grids.set(course.id, grid);

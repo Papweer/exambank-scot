@@ -311,7 +311,7 @@ async function compare(values: Values, names: string[]): Promise<number> {
     todo.push({ c, course, dir, captures, ids, digests, keys });
   }
   if (!todo.length) { await pieces.close(); process.stderr.write("compare: nothing stale\n"); return 0; }
-  const total = todo.reduce((n, t) => n + t.ids.length, 0), runs = new Map<string, number>(), failed: string[] = [], bad = new Map<string, number>(), tasks = new Map<string, Task>();
+  const total = todo.reduce((n, t) => n + t.ids.length, 0), runs = new Map<string, number>(), failed: string[] = [], bad = new Map<string, number>();
   for (const t of todo) runs.set(t.c, dbs.get(t.c)!.begin(process.argv.slice(2).join(" "), t.ids.length));
   const keyOf = new Map(todo.flatMap((t) => t.ids.map((id) => [`${t.c}/${id}`, t.keys.get(id)!] as const)));
   const queue: { t: (typeof todo)[number]; id: string }[] = [], again: typeof queue = [];
@@ -324,7 +324,7 @@ async function compare(values: Values, names: string[]): Promise<number> {
   const pool = new Pool({ workers: workers(values) ?? fit, perWorkerMB: COMPARE_MB }), feed = new Feed();
   let drawn = 0, tDrawn = 0;
   const comparing = pool.run(feed, (r) => {           // (each question compared as soon as it is drawn)
-    const db = dbs.get(r.course)!, task = tasks.get(`${r.course}/${r.key}`)!;
+    const db = dbs.get(r.course)!;
     if (values.verbose) process.stdout.write(`  ${r.course}/${r.key} ${r.ok ? "ok" : "failed"} ${(r.ms / 1000).toFixed(1)} s\n`);
     if (!r.ok) { failed.push(`${r.course}/${r.key}: ${r.error?.message}`); return; }
     const d = r.detail as { report: { frames: Record<string, Record<string, { bad: unknown[] }>> }; todo: unknown };
@@ -334,9 +334,7 @@ async function compare(values: Values, names: string[]): Promise<number> {
   });
   try {
     const feedOne = (t: (typeof todo)[number], id: string, at: string) => {
-      const task: Task = { kind: "compare", course: t.c, key: id, docs: docsOf(t.c, id), cost: 1000, capture: at, digest: t.digests.get(id) ?? null, checker: stampNow };
-      tasks.set(`${t.c}/${id}`, task);
-      feed.push(task);
+      feed.push({ kind: "compare", course: t.c, key: id, docs: docsOf(t.c, id), cost: 1000, capture: at, digest: t.digests.get(id) ?? null, checker: stampNow });
     };
     for (const { t, id } of again) feedOne(t, id, path.join(t.captures, id));
     await Promise.all(Array.from({ length: pieces.pages }, async () => {   // (every page drawing while there is a question)

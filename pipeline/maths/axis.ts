@@ -10,7 +10,7 @@
 // underlined) and set in that row.
 
 import { median } from "../core/stats.ts";
-import { SCRIPT_SIZE } from "../text/rows.ts";
+import { BASELINE, SCRIPT_SIZE } from "../text/rows.ts";
 import { sized, type RowCtx } from "./rows.ts";
 import type { Bar } from "./rules.ts";
 import { glyphsOf, isCon, type Con, type Item, type MG } from "./tree.ts";
@@ -19,7 +19,6 @@ export const AXIS = 0.3;            // em: a row's baseline under the axis of wh
 export const HOME: readonly [number, number] = [-0.1, 0.7];   // em under the axis: where a construct's row's baseline lies
 export const OWN_ROW = 0.45;        // em under a construct's bar: its own line's baseline lies within this (a
                                     // denominator's lies 0.6 em and more under)
-const BASELINE = 0.5;               // pt: glyphs on one baseline (rows.ts)
 const BAND = [0.8, 0.3] as const;   // em of a row's size over and under its baseline: its text's band
 const PART = 0.5;                   // em: a construct this close over or under a bar is its part, no script (constructs.ts' HUG)
 const SCRIPT_REACH = 1.0;           // em of a row's size: a construct small against it whose axis lies this near its baseline

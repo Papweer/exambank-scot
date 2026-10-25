@@ -29,6 +29,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isDigit } from "../core/chars.ts";
+import { canonical, writeAtomic } from "../core/json.ts";
 import { median } from "../core/stats.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
@@ -41,7 +42,7 @@ import { mathJaxReady, STYLE, typeset, type Style } from "./mathjax.ts";
 import { canon, TIGHT } from "./latex.ts";
 import { byPlace, places } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
-import { isCon, type Expect, type Item, type MathNode, type MG, type Row } from "./tree.ts";
+import { isCon, type Expect, type MathNode, type MG, type Row } from "./tree.ts";
 import type { PageModel } from "../pdf/page.ts";
 import type { Typeset } from "./mathjax.ts";
 
@@ -79,10 +80,7 @@ export function documentStyle(ctx: QuestionContext, doc: SourceName): Style {
     if (kept.stamp === stampNow) { styles.set(key, kept.style); return kept.style; }
   } catch { /* none yet */ }
   style = measured(ctx, doc);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;   // (worker threads share a pid)
-  fs.writeFileSync(tmp, JSON.stringify({ stamp: stampNow, style }));
-  fs.renameSync(tmp, file);
+  writeAtomic(file, JSON.stringify({ stamp: stampNow, style }));
   styles.set(key, style);
   return style;
 }
@@ -353,11 +351,13 @@ const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
 export function styleEntry(st: Style): { params: Record<string, number>; ink?: Style["ink"]; cdot?: Style["cdot"]; point?: [number, number]; stretch_pad?: Style["stretch_pad"];
   op_shift?: Record<string, number>; bracket?: Style["bracket"]; op_ink?: Style["op_ink"]; matrix_gap?: number; surd?: Style["surd"] } {
-  return { params: st.params ?? {}, ...(st.ink !== STYLE.ink ? { ink: st.ink } : {}), ...(st.cdot !== STYLE.cdot ? { cdot: st.cdot } : {}),
-    ...(st.point ? { point: st.point } : {}), ...(st.stretch_pad !== STYLE.stretch_pad ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}),
-    ...(st.bracket !== STYLE.bracket ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}),
-    ...(st.matrix_gap !== STYLE.matrix_gap ? { matrix_gap: st.matrix_gap } : {}), ...(st.surd !== STYLE.surd ? { surd: st.surd } : {}) };
+  const own = (k: "ink" | "cdot" | "stretch_pad" | "bracket" | "matrix_gap" | "surd") => !sameValue(st[k], STYLE[k]);   // (by value: a
+  return { params: st.params ?? {}, ...(own("ink") ? { ink: st.ink } : {}), ...(own("cdot") ? { cdot: st.cdot } : {}),   //  style read from the
+    ...(st.point ? { point: st.point } : {}), ...(own("stretch_pad") ? { stretch_pad: st.stretch_pad } : {}), ...(st.op_shift ? { op_shift: st.op_shift } : {}),   //  cache is a copy, never
+    ...(own("bracket") ? { bracket: st.bracket ?? null } : {}), ...(st.op_ink ? { op_ink: st.op_ink } : {}),          //  the shared style's own
+    ...(own("matrix_gap") ? { matrix_gap: st.matrix_gap } : {}), ...(own("surd") ? { surd: st.surd } : {}) };       //  objects)
 }
+const sameValue = (a: unknown, b: unknown) => (a === undefined || b === undefined ? a === b : canonical(a) === canonical(b));
 const POINTS = "·.";
 
 /** each decimal point's (a point between two digits in one place, read and typeset alike) printed steps from the digit

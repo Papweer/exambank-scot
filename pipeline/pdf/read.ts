@@ -268,7 +268,7 @@ function shafts(glyphs: G[]): G[] {
   return glyphs;
 }
 
-const NEIGHBOURS = [[0, 0], [-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 0], [0, 1], [1, -1], [1, 0], [1, 1]] as const;
+const NEIGHBOURS = [[0, 0], [-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]] as const;   // (its own cell first)
 const cellOf = (ky: number, kx: number) => (ky + 1e6) * 4e6 + (kx + 1e6);
 
 /** a glyph printed twice a hair apart is one bold glyph (its halos read first: halos); printed again on its origin at

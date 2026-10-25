@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bar, IT, read, SANS, stroke, SYM, TEXT, TEXT_IT, UP, word, type G } from "./page.ts";
+import { bar, IT, read, SANS, stroke, SYM, TEXT_IT, UP, word, type G } from "./page.ts";
 
 const texts = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.text.replace(/\s/g, ""));
 const texs = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.tex);

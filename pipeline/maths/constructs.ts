@@ -140,13 +140,12 @@ export class Builder {
     const cands: Cand[] = [];
     for (const bar of ctx.bars) cands.push({ key: bar.x1 - bar.x0, run: () => this.onBar(bar) });
     const delims = this.delims();
-    for (const [left, right] of pairs(delims)) cands.push({ key: (right?.box[2] ?? left.box[2]) - left.box[0] + (right ? 0 : 0), run: () => this.fence(left, right) });
+    for (const [left, right] of pairs(delims)) cands.push({ key: (right?.box[2] ?? left.box[2]) - left.box[0], run: () => this.fence(left, right) });
     for (const op of this.pool.filter((t): t is MG => !isCon(t) && BIG_OPS.includes(t.c))) cands.push({ key: op.box[2] - op.box[0] + 1.5 * op.size, run: () => this.limited(op) });
-    for (const st of stacks(this.pool.filter((t): t is MG => !isCon(t) && INTEGRAL_PIECES.includes(t.c))).filter((s) => s[0]!.c === "⌠")) cands.push({ key: 1.5 * st[0]!.size + 1.5 * st[0]!.size, run: () => this.tallIntegral(st) });
+    for (const st of stacks(this.pool.filter((t): t is MG => !isCon(t) && INTEGRAL_PIECES.includes(t.c))).filter((s) => s[0]!.c === "⌠")) cands.push({ key: 3 * st[0]!.size, run: () => this.tallIntegral(st) });
     for (const [run, under] of overArrows(this.pool.filter((t): t is MG => !isCon(t)))) cands.push({ key: Math.max(...run.map((g) => g.box[2])) - Math.min(...run.map((g) => g.box[0])), run: () => this.vector(run, under) });
     for (const h of this.pool.filter((t): t is MG => !isCon(t) && ARROW_HEADS.includes(t.c))) cands.push({ key: 3 * h.size, run: () => this.labelled(h) });
-    cands.forEach((c, i) => ((c as Cand & { i: number }).i = i));
-    cands.sort((a, b) => a.key - b.key || (a as Cand & { i: number }).i - (b as Cand & { i: number }).i);
+    cands.sort((a, b) => a.key - b.key);              // (a stable sort: ties in the order found)
     for (const c of cands) c.run();
     return this.pool.filter(isCon);
   }
@@ -224,7 +223,7 @@ export class Builder {
         const num = this.withScripts(above, y, -1), den = this.withScripts(below, y, 1);   //  small labels over and under a
         const all = [...num, ...den];                 //  long line are a structural formula's carbon numbers, Higher
         const top = Math.max(...all.map((t) => t.size));   //  Chemistry 2015 Q13's "HO²₃C")
-        const small = top < this.scriptCut(top);
+        const small = top < this.scriptCut();
         return this.finish({ k: "frac", bar: [...bar.drawings], num: this.row(num), den: this.row(den), small }, all, [...bar.drawings], y, small, [], [[x0, x1]]);
       }
     }
@@ -371,9 +370,8 @@ export class Builder {
 
   /** a script cut: below it, a part is at a script's size (its largest glyph against the text's, by the document's
    *  script share: nearer its script size than its full size, in log ratio) */
-  private scriptCut(_top: number): number {
-    const s = this.ctx.ss;
-    return this.ctx.size * Math.sqrt(s);              // (the geometric mean of full and script: nearer which, in log ratio)
+  private scriptCut(): number {
+    return this.ctx.size * Math.sqrt(this.ctx.ss);              // (the geometric mean of full and script: nearer which, in log ratio)
   }
 
   // ── tall brackets (maths.py's _tall_brackets; tex.py's matrices) ──
@@ -428,7 +426,7 @@ export class Builder {
     for (const t of mid) byRow[rowOfItem(t)]!.push(t);
     const held = new Set(mid.filter(isCon).flatMap((t) => [...conDrawings(t)]));   // (a root's vinculum in a fraction is held too)
     const between = this.ctx.bars.some((b) => !b.drawings.some((d) => held.has(d))
-      && left.box[2] < (b.x0 + b.x1) / 2 && (b.x0 + b.x1) / 2 < right.box[0] && base[0]! < b.y && b.y < base[base.length - 1]! && this.pool.length >= 0);
+      && left.box[2] < (b.x0 + b.x1) / 2 && (b.x0 + b.x1) / 2 < right.box[0] && base[0]! < b.y && b.y < base[base.length - 1]!);
     const spans: [number, number][] = [];
     for (const [x0, x1] of mid.map((t) => [t.box[0], t.box[2]] as [number, number]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
       const last = spans[spans.length - 1];

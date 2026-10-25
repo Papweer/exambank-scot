@@ -355,7 +355,7 @@ export function buildLines(pg: PageModel): Lines {
     list.forEach((sg, k) => {
       if (!sg.length || sg.some((q) => !"()[]{}".includes(ch(q)))) return;
       const against = (b: number, other: number[]) => Math.abs(base(other) - across(b)) <= BRACKET_DRIFT * g.size[b]!
-        && other.some((q) => Math.abs(a0(q) - a1(b)) <= 0.6 * g.size[b]! || Math.abs(a1(q) - a0(b)) <= 0.6 * g.size[b]!);
+        && other.some((q) => Math.abs(a0(q) - a1(b)) <= NEAR * g.size[b]! || Math.abs(a1(q) - a0(b)) <= NEAR * g.size[b]!);
       for (let j = 0; j < list.length; j++) {
         const other = list[j]!;
         if (j === k || moved.has(j) || !other.length || dirOf(other[0]!) !== dirOf(sg[0]!) || other.length < 2 || !sg.every((b) => against(b, other))) continue;

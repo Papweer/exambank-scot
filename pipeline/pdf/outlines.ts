@@ -312,7 +312,7 @@ export function outlineClusters(pg: PageModel): Cluster[] {
 /** a cluster's characters: its shapes, those whose ink overlaps across joined (an "i"'s dot over its stem), each
  *  matched against the references */
 export function readCluster(pg: PageModel, cl: Cluster, refs: readonly Reference[]): Found[] {
-  const ds = pg.drawings, groups: { drawings: number[]; contours: Contour[]; box: Box }[] = [];
+  const groups: { drawings: number[]; contours: Contour[]; box: Box }[] = [];
   const boxOf = (cs: readonly Contour[]): Box => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const c of cs) for (const [x, y] of c) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }

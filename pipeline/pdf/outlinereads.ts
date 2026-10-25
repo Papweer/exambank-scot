@@ -18,10 +18,9 @@
 //   acceptReadWhole(course, reads, rejected, when) -> the picture clusters read whole accepted unreviewed (auto: the
 //     user, 2026-10-24, to go over later on the Outlines tab), but a lone circle; auto ones read again follow the reading
 
-import fs from "node:fs";
 import path from "node:path";
 import * as mupdf from "mupdf";
-import type { Course, SourceName } from "../core/course.ts";
+import type { Course } from "../core/course.ts";
 import type { Box } from "../core/geom.ts";
 import { referenceFonts } from "../core/fonts.ts";
 import { readJsonOr, writeAtomic } from "../core/json.ts";
@@ -244,5 +243,3 @@ export function rulesRead(cl: AcceptedCluster, pictures: Pictures): RuleRead[] {
   const pic = cl.picture !== undefined && cl.picture < pictures.n ? cl.picture : -1;
   return pic < 0 ? [] : cl.chars.filter((ch) => ch.c === RULE).map((ch) => ({ box: ch.box, pic }));
 }
-
-export type { SourceName };

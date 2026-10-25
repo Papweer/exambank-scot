@@ -25,7 +25,7 @@ import { face, hasSerifChar, metrics } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
-import { BINARY } from "../pdf/symbols.ts";
+import { BINARY, TWINS } from "../pdf/symbols.ts";
 import type { Lines } from "../text/rows.ts";
 import { KERN_TOL } from "../measures/textprofile.ts";
 import { UNDER } from "./decorations.ts";
@@ -56,7 +56,6 @@ export const HOUSE = "Trebuchet2010";
 const MS = /^trebuchet(?!2010)/i;   // (Trebuchet MS: sqa-font's shapes, other widths)
 const SITE_SPACE = metrics("Regular").adv[" "]! / metrics("Regular").upem;   // (sqa-font's word space, em)
 const POINTS = "·⋅∙.";
-const TWINS: Record<string, string> = Object.fromEntries([..."ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ"].map((c, i) => [c, "ABEZHIKMNOPTYX"[i]!]));
 const LOOKALIKES: Record<string, string> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→", "⚫": "●", "◼": "■" };   // (where sqa-font lacks the first:
                                                                                                  //  Higher GC 2026 Q3's key, an emoji else)
 

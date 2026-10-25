@@ -12,7 +12,7 @@ import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
-import { BIG_OPS } from "../text/rows.ts";
+import { BIG, BIG_OPS } from "../text/rows.ts";   // (BIG: a big operator this much larger than its line's text has its limits over and under)
 import { boxOfItems, centreX, centreY, isCon, SIGNS_SPACED, type Atom, type Con, type Item, type MG, type Row } from "./tree.ts";
 
 export interface RowCtx {
@@ -31,7 +31,6 @@ export const LEVEL_SUB = 0.75;      // of its letter's size: a glyph this small 
 export const NEAR_BASE = 0.6;       // em of a script: it attaches to the base ending this close before it
 export const RAISED = 0.45;         // em: a small fraction's bar this far over its line's baseline or more is an exponent
 export const LOWERED = 0.1;         // em: and this far under it or more a subscript (e^{½x}, "8^{⅓}"; "t(½)" its content)
-export const BIG = 1.2;             // a big operator this much larger than its line's text has its limits over and under
 export const CASE_APART = 0.4;      // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
 const RUNS_ON = 0.15;               // em: a script this near the one before it continues it
 const SHIFTED = 0.15;               // em: each standing this far above or below its slash's middle

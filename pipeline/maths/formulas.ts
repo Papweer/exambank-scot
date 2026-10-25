@@ -15,6 +15,7 @@ import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
+import { TWINS } from "../pdf/symbols.ts";
 
 import { Builder, conDrawings, conGlyphs, marks, stretchedGlyph, tallGlyph, BRACKET_PIECES, FULL, type BuildCtx } from "./constructs.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
@@ -34,7 +35,6 @@ export const CASE = 0.85;           // of the text's size: a fraction of numbers
 const OP_NEAR = 0.5;                // em of a big operator: the item after it starts this close
 const STACKED_SUB = 0.8;            // em: a subscript under a superscript stands this far under its base's baseline at most
 const SAME_BASE = 0.1;              // em: lines whose baselines lie this close are one row where a construct joins them
-export const OUTLINE_INSIDE = 0.8;  // share of a shape's box inside a formula's box: a character drawn as an outline
 export const FUNCTIONS = new Set(["sin", "cos", "tan", "sec", "cot", "csc", "cosec", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan",
   "log", "ln", "lg", "exp", "lim", "max", "min", "det", "arg"]);   // upright words that are maths (\sin), set against a formula
 const QUOTES = "“”‘";               // double quotation marks and an opening single one: the text's (a ’ may be a prime)
@@ -92,7 +92,6 @@ const sp = (t: Item) => !isCon(t) && isSpace(t.c);
 const lvOf = (t: Item) => (isCon(t) ? 0 : t.lv);
 const along = (t: Item): [number, number] => (isCon(t) ? [t.box[0], t.box[2]] : [t.a0, t.a1]);
 
-const TWINS: Readonly<Record<string, string>> = Object.fromEntries([..."ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ"].map((c, i) => [c, "ABEZHIKMNOPTYX"[i]!]));
 export const TWIN_GAP = 0.1;        // em: a Greek capital this near a Latin letter on its line is a letter of its Latin word
 
 /** a Greek capital that looks Latin set against a Latin letter on its line is the Latin one (a nuclide's "Np", its N
@@ -523,7 +522,7 @@ function record(members: Item[], input: ReadInput): FormulaRead {
   const level = base.filter((t) => isCon(t) || !BIG_OPS.includes(t.c));   // (a big operator set lower than its row: not its baseline)
   const baseline = median((level.length ? level : base.length ? base : onLine).map((t) => t.y));
   const size = formulaSize(base.length ? base : onLine, input);
-  const line = mostCommon(onLine.map((t) => (isCon(t) ? t.line : t.line)).filter((l) => l >= 0));
+  const line = mostCommon(onLine.map((t) => t.line).filter((l) => l >= 0));
   return { items: members, glyphs, drawings: [...drawings].sort((a, b) => a - b), box, baseline, size, a0, a1, line, tree: rowOf(onLine, input),
     text: [...glyphs].sort((a, b) => a.a0 - b.a0).map((g) => g.c).join(""), outline: false };
 }
@@ -555,7 +554,6 @@ function formulaSize(base: Item[], input: ReadInput): number {
   return sz;                                          //  its size, as the "½" of "1½" is)
 }
 
-
 function mostCommon(xs: readonly number[]): number {
   if (!xs.length) return -1;
   const n = new Map<number, number>();
@@ -563,5 +561,3 @@ function mostCommon(xs: readonly number[]): number {
   for (const x of xs) { n.set(x, (n.get(x) ?? 0) + 1); if (n.get(x)! > n.get(best)!) best = x; }
   return best;
 }
-
-

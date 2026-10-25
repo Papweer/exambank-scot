@@ -116,12 +116,9 @@ export function fitScale(t: TextIR, style: Style, limits: readonly number[]): nu
 
 /** a text's width once fitted: its lines held, its narrowest room not crossed (a justified one keeps its width) */
 function settleWidth(t: TextIR, style: Style, limits: readonly number[]): void {
-  const ends = lines(t, style).map((l) => l.x + l.w);
-  if (t.paras.some((p) => p.align)) {                 // (justified: its width kept, but never past its narrowest room: an old
-    t.w = r2(Math.max(Math.max(0, ...ends), Math.min(t.w, ...limits)));   //  paper's text moved onto the newest grid has that
-    return;                                                               //  much less, Higher 2007 Q5's 9.8 pt)
-  }
-  t.w = r2(Math.max(Math.max(0, ...ends), Math.min(t.w, ...limits)));
+  const ends = lines(t, style).map((l) => l.x + l.w);   // (a justified one's too: never past its narrowest room, an old
+  t.w = r2(Math.max(Math.max(0, ...ends), Math.min(t.w, ...limits)));   //  paper's text moved onto the newest grid has that much
+                                                                        //  less, Higher 2007 Q5's 9.8 pt)
 }
 
 export function fitText(f: Fitting, style: Style): Step {

@@ -106,5 +106,7 @@ export function isUnnamed(ch: string): boolean {
   return ch === "�" || o < 32 || (o >= 0x7F && o < 0xA0) || (o >= 0xE000 && o <= 0xF8FF && !PUA_PIECES.has(o));
 }
 
+/** Greek capitals drawn as Latin ones, by the Latin letter each looks like (typed for it in a Latin word) */
+export const TWINS: Readonly<Record<string, string>> = Object.fromEntries([..."ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ"].map((c, i) => [c, "ABEZHIKMNOPTYX"[i]!]));
 export const BINARY = new Set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼⟶⟹");   // MathJax spaces them; no scripts; never a line's last
 export const RELATIONS = new Set("=≈≠<>≤≥→←↔⇒⇐⇔∝≡∼");
