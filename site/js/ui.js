@@ -200,11 +200,14 @@ function printedSteps(q) {
   for (const p of Object.values(q.pieces || {})) walk(p.objects);
   return out;
 }
+// a question's pieces in reading order, those of parts printed in another's frame (`same`: Higher CS 2021 Q8's (b) in
+// (a)'s) drawn with it; framesKept(frames, keep): the parts kept and the frames they are printed in (pieces or ms)
 function orderedPieces(q) {
   const order = ["stem", ...(q.parts || []).map(p => p.label)];
   const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
-  return Object.entries(q.pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]));
+  return Object.entries(q.pieces || {}).filter(([, p]) => !p.same).sort((a, b) => rank(a[0]) - rank(b[0]));
 }
+const framesKept = (frames, keep) => new Set([...keep].flatMap(k => [k, frames?.[k]?.same].filter(Boolean)));
 // Where a multiple-choice question prints its answer: the option of that letter (a group), or its row of a table of
 // options, as boxes [x, y, w, h] in a piece's frame. An option whose box runs into another option's (its bounds not
 // told apart: structural formulas set higher and lower than their letters) boxes its letter alone
@@ -240,7 +243,7 @@ const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated resul
 function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, keep = null, cut = null, shown = [] } = {}) {   // (a question of your own made new: no paper, number 1)
   q = printed(q);
   addMaths(q.maths);
-  const pieces = orderedPieces(q), kept = keep && new Set(keep), metas = C.byId[q.id]?.parts || q.parts || [];
+  const pieces = orderedPieces(q), kept = keep && framesKept(q.pieces, keep), metas = C.byId[q.id]?.parts || q.parts || [];
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), colW = Math.max(...pieces.map(([, p]) => p.w));
   const el = document.createElement("div");
   el.className = "qdraw";

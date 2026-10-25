@@ -136,8 +136,9 @@ function tick() {
 function trimmed(q, keep, n = null) {                      // the question with only the pieces kept (null: all); a scheme numbered n
   const source = n == null ? q.source : { ...q.source, q: n };   // (a question's number is drawQuestion's num: the printed one's place kept)
   if (!keep) return { ...q, source };
-  return { ...q, source, pieces: Object.fromEntries(Object.entries(q.pieces).filter(([k]) => k === "stem" || keep.has(k))),
-           ms: Object.fromEntries(Object.entries(q.ms || {}).filter(([k]) => k === "q" || keep.has(k))) };
+  const pieces = framesKept(q.pieces, keep), ms = framesKept(q.ms, keep);   // (a part kept keeps the frame it is printed in)
+  return { ...q, source, pieces: Object.fromEntries(Object.entries(q.pieces).filter(([k]) => k === "stem" || pieces.has(k))),
+           ms: Object.fromEntries(Object.entries(q.ms || {}).filter(([k]) => k === "q" || ms.has(k))) };
 }
 function partWithLeadIns(q, label) {
   const keep = new Set([label]), byLabel = Object.fromEntries((q.parts || []).map(p => [p.label, p]));

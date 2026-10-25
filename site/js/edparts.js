@@ -49,7 +49,7 @@ function ptGrid(q) {
   const T = [[], [], []], L = [[], [], []], R = [[], [], []];
   for (const [k, pc] of Object.entries(q.pieces || {})) {
     if (k === "stem") continue;
-    for (const o of pc.objects) {
+    for (const o of pc.objects || []) {
       if (o.t !== "slot" || o.k !== "label" || !o.part) continue;
       const d = ptDepth(o.part);
       if (d > PT_MAX) continue;
@@ -159,7 +159,7 @@ function ptApply(q, roots) {
     if (o.t === "slot" && o.part) o.part = o.part === "+" ? null : map.get(o.part) ?? null;
     retarget(edKids(o));
   } };
-  for (const [k, pc] of Object.entries(pieces)) { retarget(pc.objects); for (const o of pc.objects) if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; }
+  for (const [k, pc] of Object.entries(pieces)) { retarget(pc.objects); for (const o of pc.objects || []) if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; }
   for (const [k, row] of Object.entries(ms)) { retarget(row.objects); const own = list => { for (const o of list) { if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; own(edKids(o) || []); } }; own(row.objects); }
   q.pieces = pieces; q.ms = ms;
   const order = q.parts.map(p => p.label), lead = new Set(q.parts.filter(p => order.some(l => l.startsWith(`${p.label}.`))).map(p => p.label));

@@ -60,8 +60,8 @@ function dtWarnings(q = ED.q) {
   if (q.type === "mcq") { if (!q.answer) out.push({ key: "q", text: "No right answer is chosen" }); return out; }
   for (const p of dtLeaves(q)) {
     if (!p.marks) out.push({ key: p.label, text: `${label(p.label)} has no marks` });
-    const ms = q.ms?.[p.label];
-    if (!ms || !dtHolds(ms.objects)) out.push({ key: p.label, text: `${label(p.label)}'s marking is empty` });
+    const own = q.ms?.[p.label], ms = own?.same ? q.ms[own.same] : own;   // (a part marked in another's row: that row)
+    if (!ms || !dtHolds(ms.objects || [])) out.push({ key: p.label, text: `${label(p.label)}'s marking is empty` });
   }
   return out;
 }

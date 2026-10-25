@@ -163,7 +163,9 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-tnote[data-warn="true"] { color: var(--warn); font-weight: 600; }
 @container app (max-width: 999px) { .ea-ttools .btn.ed-tb .lbl, .ea-ttools .ed-aids .lbl { display: none; } .ed-tnote { flex-basis: 100%; text-align: left; } }
 .ed-sympop { width: auto; }
-.ed-syms { display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; }
+.ed-syms { display: grid; grid-template-columns: repeat(8, 40px); gap: 4px; }
+.ed-symhead { font-size: 12px; color: var(--subtext0); margin: 8px 0 4px; }
+.ed-symhead:first-child { margin-top: 0; }
 .ed-sym { height: 40px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: var(--base); color: var(--text); font: 16px sqa-font; cursor: pointer; }
 .ed-sym:hover { border-color: var(--overlay1); }
 .ed-fxpop { width: min(420px, calc(100vw - 16px)); padding: 12px; }
@@ -192,6 +194,11 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-fxset { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 .ed-fxown .stepper output { min-width: 58px; }
 .ed-fxown .ed-seg { width: auto; flex: 1; }
+.ed-fxmore > summary { cursor: pointer; font-size: .84em; font-weight: 600; color: var(--subtext0); }
+.ed-fxall { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.ed-fxall .stepper output { min-width: 44px; }
+.ed-fxall .ed-seg { width: auto; flex: 1; }
+.ed-fxall .ed-fxlbl { min-width: 7.5em; }
 .ed-fxtabs { display: flex; }
 .ed-fxtabs button { flex: 1; }
 .ed-fxpal { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; max-height: 168px; overflow-y: auto; }

@@ -497,8 +497,11 @@ function txCeReconcile() {                                  // an input method's
 }
 
 // ---------- the text tools (edpage.js shows them in the toolbar's row while a text is typed in) ----------
-const TX_SYMBOLS = ["×", "·", "−", "±", "°", "Ω", "μ", "λ", "θ", "Δ", "π", "ρ", "≈", "→", "⇌", "⁻¹", "²", "³",
-                    "①", "②", "③", "④", "⑤", "⑥"];   // (a step's number: sqa-font draws ① to ⑳)
+const TX_SYMBOLS = [                                        // (rows: signs and units, a reaction's arrows, a step's number)
+  ["Signs", ["×", "·", "−", "±", "°", "Ω", "μ", "λ", "θ", "Δ", "π", "ρ", "≈", "⁻¹", "²", "³"]],
+  ["Reactions", ["⇌", "→", "←", "↔"]],                       // (chemistry's equations are text: sqa-font's arrows, as printed)
+  ["Steps", Array.from({ length: 20 }, (_, i) => String.fromCodePoint(0x2460 + i))],   // (① to ⑳: sqa-font draws them)
+];
 function txRefocus() { ET?.ce?.focus({ preventScroll: true }); }
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("[data-tx]") && ev.pointerType === "mouse") ev.preventDefault(); });   // (the caret keeps the keys)
 document.addEventListener("click", ev => {
@@ -516,7 +519,8 @@ document.addEventListener("click", ev => {
     case "redo": return txRedo();
     case "aids": TX.aids = !TX.aids; store.set("ed-aids", TX.aids); return edRefreshChrome();
     case "align": return txEdit(o => { for (const p of o.paras) { if (d.v === "l") delete p.align; else p.align = d.v; } });
-    case "sym": return edPop(t, `<div class="pop-pad ed-syms">${TX_SYMBOLS.map(s => `<button class="ed-sym" data-tx="ins" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`, "ed-sympop");
+    case "sym": return edPop(t, `<div class="pop-pad">${TX_SYMBOLS.map(([name, row]) => `<div class="ed-symhead">${name}</div><div class="ed-syms">${row
+      .map(s => `<button class="ed-sym" data-tx="ins" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`).join("")}</div>`, "ed-sympop");
     case "ins": {
       edPopClose(); txRefocus();
       const v = d.v;
@@ -601,6 +605,8 @@ function txFormula(target) {                                // target: null (a n
   const o = fresh ? null : target?.ref ? edFind(edObjects(target.ref.fk, ED.q), target.ref.id) : txObj();
   if (!o && !fresh) return;
   let tex = "", size = null, own = {}, at = null;
+  const fresh0 = !target || fresh, inScheme = fresh0 && edSplit(fresh ? target.at.fk : ET?.ref?.fk ?? "q:")[0] === "ms";
+  if (inScheme && ED.q?.maths_styles?.length > 1) own = { eq: 1 };   // (a new one in the scheme: the scheme's equation style)
   if (fresh) size = edStyle(target.at.fk).size;
   else if (target?.ref) { const r = o.paras[0].runs.find(x => "tex" in x); tex = r.tex; size = r.size ?? o.size ?? edStyle(target.ref.fk).size; own = fxOwnOf(r); at = target; }
   else if (target) { const a = txAtoms(o.paras[target.p]).atoms[target.i]; tex = a.tex; size = a.size ?? o.size ?? edStyle(ET.ref.fk).size; own = fxOwnOf(a); at = target; }
@@ -613,12 +619,15 @@ function txFormula(target) {                                // target: null (a n
     <div class="ed-mfbox"><span class="hint">Loading…</span></div>
     <div class="ed-fxprints"><span class="ed-fxlbl">Prints as</span><div class="ed-fxpre" aria-live="polite"></div></div><div class="ed-fxerr" hidden></div>
     <div class="ed-fxown" hidden></div>
+    <details class="ed-fxmore"><summary>This formula</summary><div class="ed-fxall"></div></details>
     <div class="tabs ed-fxtabs">${Object.keys(TX_PAL).map(n => `<button data-fx="tab" data-v="${n}" aria-selected="${n === tab}"><span class="lbl">${n}</span></button>`).join("")}</div>
     <div class="ed-fxpal">${keys(tab)}</div>
     <details class="ed-fxlatex"><summary>LaTeX</summary><textarea class="ed-fxsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="2" aria-label="The formula in LaTeX">${esc(tex)}</textarea></details>
     <div class="ed-fxacts">${at ? btn("Remove", "trash", { sm: true, kind: "ghost", attrs: 'data-fx="remove"' }) : ""}<span class="grow"></span>${btn("Cancel", "", { sm: true, attrs: 'data-fx="cancel"' })}${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-fx="done"' })}</div></div>`, "ed-fxpop", true);
   FX = { target: at, fresh, place: fresh ? target.at : null, tex, size, own, own0: { ...own }, pop, keys };   // (place: where a new one goes)
+  txFxAll();
   txFxPlace(at);
+  $(".ed-fxmore", pop).addEventListener("toggle", () => txFxPlace(at));   // (taller open: placed again, in view)
   pop.addEventListener("keydown", ev => {                   // (Enter: done; Esc: as it was)
     if (ev.key === "Enter" && !ev.shiftKey && !ev.target.closest("textarea")) { ev.preventDefault(); txFxDone(); }
     if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); txFxClose(); }
@@ -756,6 +765,42 @@ function txFxOwnSet(d) {                                    // a setting changed
   txFxOwn();
   txFxPreview();
 }
+// The formula's own settings for all of it, as the converter fitted them to the paper (docs/data_format.md): its
+// document's equation style (the paper's or the scheme's, where the question has both), its scripts' share of its size,
+// its second-level scripts' (ss² unless its own), its height (squashed or stretched as printed), its digits' face and its
+// upright letters'. One set back to what the style gives is not stored.
+const FX_ALL = {
+  ss: { step: 0.02, min: 0.4, max: 1, std: () => SITE.mathjax.style.script, label: "Scripts", title: "A script's share of the formula's size" },
+  ss2: { step: 0.02, min: 0.16, max: 1, std: () => (FX.own.ss ?? SITE.mathjax.style.script) ** 2, label: "Scripts on scripts", title: "A script's script: its share of the formula's size" },
+  sy: { step: 0.05, min: 0.5, max: 2, std: () => 1, label: "Height", title: "Drawn squashed or stretched to this share of its height, at its width" },
+};
+function txFxAll() {
+  const box = FX && $(".ed-fxall", FX.pop);
+  if (!box) return;
+  const seg = (k, label, opts) => `<div class="ed-fxset"><span class="ed-fxlbl">${label}</span><div class="tabs ed-seg" role="radiogroup" aria-label="${label}">${opts
+    .map(([v, l, t]) => `<button role="radio" data-fx="all" data-k="${k}" data-v="${v}" aria-checked="${String(String(FX.own[k] ?? "") === v)}" title="${t}">${l}</button>`).join("")}</div></div>`;
+  box.innerHTML = [
+    ED.q?.maths_styles?.length > 1 ? seg("eq", "Set as", [["", "The paper", "Spaced as the paper's formulas"], ["1", "The scheme", "Spaced as the marking instructions' formulas"]]) : "",
+    ...Object.entries(FX_ALL).map(([k, S]) => {
+      const v = FX.own[k] ?? S.std(), mine = FX.own[k] != null;
+      return `<div class="ed-fxset"><span class="ed-fxlbl" title="${esc(S.title)}">${S.label}</span><span class="stepper">${iconbtn("minus", "Smaller", `data-fx="all" data-k="${k}" data-d="-1"${v <= S.min ? " disabled" : ""}`)}<output>${v.toFixed(2)}</output>${iconbtn("plus", "Larger", `data-fx="all" data-k="${k}" data-d="1"${v >= S.max ? " disabled" : ""}`)}</span>${btn("Standard", "", { sm: true, kind: "ghost", attrs: `data-fx="all" data-k="${k}" data-d="0"${mine ? "" : " disabled"}` })}</div>`;
+    }),
+    seg("digits", "Digits", [["", "House", "The house font's digits"], ["serif", "Serif", "Serif digits, as a paper printed them"]]),
+    seg("letters", "Upright letters", [["", "Serif", "Serif upright letters"], ["sans", "House", "The house font's, as a paper printed them in a sans face"]]),
+  ].join("");
+}
+function txFxAllSet(d) {
+  const k = d.k;
+  if (d.v !== undefined) { if (d.v === "") delete FX.own[k]; else FX.own[k] = k === "eq" ? +d.v : d.v; }
+  else if (d.d === "0") delete FX.own[k];
+  else {
+    const S = FX_ALL[k], v = Math.round(Math.min(S.max, Math.max(S.min, (FX.own[k] ?? S.std()) + S.step * +d.d)) * 100) / 100;
+    if (Math.abs(v - S.std()) < 0.005) delete FX.own[k]; else FX.own[k] = v;
+  }
+  if (FX.own.ss2 != null && Math.abs(FX.own.ss2 - FX_ALL.ss2.std()) < 0.005) delete FX.own.ss2;   // (ss² now: not its own)
+  txFxAll();
+  txFxPreview();
+}
 function txFxRemove() {
   const t = FX?.target;
   txFxClose();
@@ -778,6 +823,7 @@ document.addEventListener("click", ev => {
   if (d.fx === "tab") { store.set("ed-fxtab", d.v); for (const b of $$('[data-fx="tab"]', FX.pop)) b.setAttribute("aria-selected", String(b.dataset.v === d.v));
     $(".ed-fxpal", FX.pop).innerHTML = FX.keys(d.v); return txFxKeys(FX.pop); }
   if (d.fx === "own") return txFxOwnSet(d);
+  if (d.fx === "all") return txFxAllSet(d);
   if (d.fx === "done") return txFxDone();
   if (d.fx === "cancel") return txFxClose();
   if (d.fx === "remove") return txFxRemove();

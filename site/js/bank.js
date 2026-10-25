@@ -78,7 +78,7 @@ async function bkPortable(q) {                              // (its formulas dra
 }
 
 // ---------- yours as the course's entries ----------
-const bkWords = q => Object.values(q.pieces || {}).flatMap(p => p.objects).flatMap(function words(o) {
+const bkWords = q => Object.values(q.pieces || {}).flatMap(p => p.objects || []).flatMap(function words(o) {
   return o.t === "text" ? o.paras.flatMap(p => p.runs.map(r => r.s || "")) : (o.children || o.cells?.flatMap(c => c.children || []) || []).flatMap(words);
 }).join(" ").replace(/\s+/g, " ").trim();
 function bkEntry(q) {                                       // an index entry, as the bank's (site/build.py makes theirs)

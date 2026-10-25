@@ -342,6 +342,25 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-
   check(shown && !await note(".bd-book .bd-block"), "the builder draws a working space under its note; closed, the note goes with it");
 }
 
+// ---------- merged frames drawn whole (a part printed in another's frame: `same`): Higher Computing Science 2021 Q8's
+// (b) in (a)'s piece, old Higher Chemistry 2007 Q12's (a)(ii) in (a)(i)'s marking row; a part kept alone keeps it ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-science"))) {
+  await page.evaluate(async () => { await loadCourse("higher-computing-science"); await need(["modern_2021_p1_q8"]); });
+  const piece = await page.evaluate(() => {
+    const q = C.q.modern_2021_p1_q8, words = keep => drawQuestion(q, { keep }).el.textContent;
+    return { same: q.pieces.b.same, alone: words(["b"]), both: words(["a", "b"]), a: Object.keys(trimmed(q, new Set(["b"])).pieces).join() };
+  });
+  check(piece.same === "a" && piece.a === "a,b,stem" && piece.alone === piece.both && /\(b\)/.test(piece.alone), "a part printed in another's frame: kept alone, its frame drawn whole", JSON.stringify({ ...piece, alone: piece.alone.slice(0, 80), both: piece.both.slice(0, 80) }));
+}
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"))) {
+  await page.evaluate(async () => { await loadCourse("higher-chemistry"); await need(["old_higher_2007_p2_q12"]); });
+  const row = await page.evaluate(() => {
+    const q = C.q.old_higher_2007_p2_q12, words = k => drawScheme(trimmed(q, new Set([k]))).el.textContent;
+    return { same: q.ms["a.ii"].same, i: words("a.i"), ii: words("a.ii") };
+  });
+  check(row.same === "a.i" && row.i === row.ii && /\(ii\)/.test(row.ii), "a part marked in another's row: kept alone, the row drawn whole", JSON.stringify(row).slice(0, 200));
+}
+
 // ---------- credits (N5 Computing Science 2019 Q15(b)(ii)'s picture): under the question on its page, a part's with its
 // label; a built paper's last page lists them, as the papers do, only while the part is kept ----------
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-science"))) {

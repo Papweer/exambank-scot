@@ -277,6 +277,10 @@ async function typing() {
   await page.evaluate(() => { const o = txObj(); ET.a = ET.f = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }; txDraw(); });
   await page.keyboard.type(" 3.5");
   check((await text()).slice(-4) === " 3.5", `typing: a 2025 paper's decimal point stays "."`, (await text()).slice(-4));
+  await page.click('[data-tx="sym"]');
+  await page.click('.ed-sympop .ed-sym[data-v="⇌"]');
+  check((await text()).slice(-1) === "⇌", "typing: the symbols' reactions row puts ⇌ in, as text", (await text()).slice(-3));
+  await page.keyboard.press("Control+z");
   await page.keyboard.press("Escape");
   check(await page.evaluate(() => ET) === null && await picked(page) === "o2", "typing: Esc ends the typing, the text still picked");
   // an older paper's: "·"; words highlighted bring the compact bar
@@ -404,7 +408,35 @@ async function formulas() {
     check((await atom()).num === (before.num ? null : 1), "spacing: a digit picked shows the numbers' size, changed and kept", JSON.stringify(await atom()));
     await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z");
     check(JSON.stringify(await atom()) === JSON.stringify(before), "spacing: undo puts both back", JSON.stringify(await atom()));
+    // the formula's own settings for all of it (This formula): its height and its digits' face changed and kept; one set
+    // back to its style's is not stored
+    const own = () => page.evaluate(eq => { const a = txAtoms(edFind(edObjects(eq.fk), eq.id).paras[eq.p]).atoms[eq.i]; return { sy: a.sy ?? null, digits: a.digits ?? null }; }, eq);
+    const high = () => page.evaluate(() => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("height")));
+    const o0 = await own();
+    await reopen();
+    await page.click(".ed-fxmore > summary");
+    const h0 = await high();
+    await page.click('[data-fx="all"][data-k="sy"][data-d="1"]');
+    await page.click('[data-fx="all"][data-k="sy"][data-d="1"]');
+    await page.waitForFunction(h0 => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("height")) > h0, h0, { timeout: 5000 }).catch(() => {});
+    check(await high() > h0, "formula settings: a greater height draws it taller", `${h0} -> ${await high()}`);
+    await page.click(`[data-fx="all"][data-k="digits"][data-v="${o0.digits ? "" : "serif"}"]`);
+    await page.click('[data-fx="done"]');
+    await pause(600);
+    const o1 = await own();
+    check(o1.sy > (o0.sy ?? 1) && o1.digits === (o0.digits ? null : "serif"), "formula settings: its height and digits changed and kept", JSON.stringify({ o0, o1 }));
+    await reopen();
+    await page.click(".ed-fxmore > summary");
+    await page.click('[data-fx="all"][data-k="sy"][data-d="0"]');
+    await page.click(`[data-fx="all"][data-k="digits"][data-v="${o0.digits ?? ""}"]`);
+    await page.click('[data-fx="done"]');
+    await pause(600);
+    check(JSON.stringify(await own()) === JSON.stringify({ sy: null, digits: o0.digits }), "formula settings: Standard leaves it the style's, not stored", JSON.stringify(await own()));
   }
+  // a scheme row printed for two parts (revised Higher 2014 P1 Q29: (b)'s marking in (a)'s row): edited under its first
+  await open(page, "revised_higher_2014_p1_q29");                                                        // part
+  const merged = await page.evaluate(() => ({ same: ED.q.ms?.b?.same ?? null, rows: [...document.querySelectorAll(".ed-msblock")].map(b => b.dataset.ms), objs: edObjects("ms:a").length }));
+  check(merged.same === "a" && merged.rows.includes("a") && !merged.rows.includes("b") && merged.objs > 0, "a merged scheme row: edited under its first part", JSON.stringify(merged));
   // an arrow's length, as printed (Higher 2026 P2 Q6's nuclear equations: 1.08 em): picked, it shows and changes
   await open(page, "modern_2026_p2_q6");
   const ar = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") { let hit = null;

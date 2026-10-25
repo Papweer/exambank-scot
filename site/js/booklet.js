@@ -171,7 +171,8 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const q = printed(C.q[id]), labels = bdLabels(id);
     book.ids.push(id);
     addMaths(q.maths);
-    const pieces = orderedPieces(q).filter(([key]) => key === "stem" || bdKeeps(id, key));
+    const pieces = orderedPieces(q).filter(([key]) => key === "stem" || bdKeeps(id, key)
+      || Object.entries(q.pieces).some(([k, p]) => p.same === key && bdKeeps(id, k)));   // (a frame printing a part kept)
     const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
     const units = [];
     let cur = [];
