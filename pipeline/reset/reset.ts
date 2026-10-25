@@ -6,9 +6,11 @@
 //   resetFrames(frames, printed, target, scale, ink, glyph, moved?) -> the report: a side's frames re-set in place (moved:
 //     each object's grid move, grid.ts, made just before: what it moved from, and its room to the edge less by it)
 // Per frame: each text's printed measures noted (its model's line tops and height in the printed style, its letters'
-// glyphs); every size scaled (code keeps its printed size: sqa-code is set as printed); each line's limit from its
+// glyphs); every size scaled (code, Times and formulas keep their printed size: sqa-code and sqa-serif are set as
+// printed, a formula at MathType's size as on the modern papers); each line's limit from its
 // rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
-// one size; what lies under a text that grew moves down (compact.js), slots and marks riding the line they printed
+// one size; each text on its printed first baseline (its top moving with its first line's height); what lies under a
+// text that grew moves down (compact.js), slots and marks riding the line they printed
 // level with; and last, what now runs into something it stood apart from in print (overlaps.ts).
 // The report: { rebroken, track, scaled: [{ group, scale }], shrunk, overflow, overlaps: [{ a, b, what, at }] } (objects;
 // the writer names them by their ids).
@@ -34,6 +36,8 @@ import type { Grid } from "./grid.ts";
 
 export const HOUSE_SIZE = 11;
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
+const BASE_MOVE = 0.05;             // pt: a text's first baseline moved less than this by its sizes stays (a body of 11.04 pt
+                                    // re-set at 11: rounding)
 
 export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: Finding[];
   grid?: Grid }                     // (an old paper's: each level's shift onto the newest paper's grid, grid.ts)
@@ -61,15 +65,20 @@ const isCode = (t: TextIR) => {                       // (a text printing only c
   return rs.length > 0 && rs.every((r) => r.font === "code" || r.font === "serif");
 };
 
-/** a text's sizes times scale; code keeps its printed size */
+/** a text's sizes times scale; code, Times and formulas keep their printed size */
 function scaleRuns(t: TextIR, printed: Style, scale: number): void {
   if (scale === 1) return;
   for (const p of t.paras) p.runs = p.runs.map((r): Run => {
+    if (r.tex !== undefined) return r.size !== undefined ? r : { ...r, size: r2(layout.size(r as never, printed as never)) };   // (as the modern
+                                                      //  papers' are: MathType's size, never the text's re-set one)
     if (r.font === "code" || r.font === "serif") return r.size !== undefined || r.s === undefined ? r : { ...r, size: r2(layout.size(r as never, printed as never)) };
     return r.size !== undefined ? { ...r, size: r2(r.size * scale) } : r;
   });
   if (t.ps !== undefined) t.ps = r2(t.ps * scale);
 }
+
+/** a text's first baseline, from its top, as the layout sets it */
+const firstBase = (t: TextIR, style: Style): number => layout.place(t as never, style as never)[0]?.baseline ?? 0;
 
 /** each line's top in a text, from its top, as the layout sets it */
 function lineTops(t: TextIR, style: Style): number[] {
@@ -125,6 +134,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       was.set(o, [o.y, o.y + textHeight(o, printed)]);
     }
     const obstacles = new Map<number, Obstacle[]>(), fitting = new Map<TextIR, Fitting>(), groups = new Map<ObjIR, Fitting[]>(), pending = new Map<ObjIR, Fitting[]>();
+    const base0 = new Map<TextIR, number>(texts.map(([t]) => [t, firstBase(t, printed)]));   // (each text's first baseline as printed)
     for (const [t, holder] of texts) {
       scaleRuns(t, printed, scale);
       if (t.rot !== undefined || !t.src) continue;
@@ -147,6 +157,11 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       if (s < 1) report.scaled.push({ group: holder, scale: s });
       report.overflow.push(...still.map((f) => f.t));
       if (TRACING && s < 1) for (const f of waiting) trace("reset.scaled", subjectOf(frame, f.t), { scale: s });
+    }
+    for (const [t] of texts) {                        // (each text on its printed baseline: its first line's height changed with
+      if (t.rot !== undefined) continue;              //  its sizes, a formula's kept or the text's scaled, moves its top, not
+      const d = base0.get(t)! - firstBase(t, style);  //  its line: what shares its printed line stays level with it)
+      if (Math.abs(d) >= BASE_MOVE) t.y = r2(t.y + d);
     }
     const anchors = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>();
     const lists = (objs: readonly ObjIR[]): void => {

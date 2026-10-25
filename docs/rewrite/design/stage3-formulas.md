@@ -315,7 +315,10 @@ baseline and an axis) for the levels above it:
 6. **Arrows** (one arrow-run builder, idea 7). A head (→←↔⇌…) with its shaft extenders (⎯, the shaft rules of 5.2) is
    one arrow with its length; labels over and under are the nearest rows within `ARROW_LABEL` (1.5 em), never another
    formula's scripts (M7, M8). `ARROW_KEEP` (0.05 em): an arrow printed this much longer or shorter keeps its length.
-7. **Vectors and accents.** An arrow over two or three italic maths-face letters within 1.2 em is a vector (M10).
+7. **Vectors and accents.** An arrow over two or three italic maths-face letters within 1.2 em is a vector (M10): a
+   maths face by its family, Times too on an old scheme where it is the text's face (Python's test; by the document's
+   role the old AH Maths schemes' PQ→ was read as `\xrightarrow` with PQ under it and the "hod" of "Method" over it,
+   2012 Q5, 2008 Q14's AC→ too).
    MathType's accents fold into their base (`accents`).
 
 **Anchors by cost (idea 4).** Where a satellite (a row, a script run, a limit run, a label, an accent) could attach to

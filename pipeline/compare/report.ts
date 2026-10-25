@@ -62,7 +62,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
     const drawn = { graphics: crop(col.graphics, at), text: crop(col.text, at), formulas: crop(col.formulas, at) };
     if (side === "ms") fills ??= schemeFills(q as never);
     const rep = checkFrame({
-      key: fm.key, frame: frame as never, style: style as never, sameFace: face.house, scale: style.size / face.size,
+      key: fm.key, frame: frame as never, style: style as never, sameFace: face.house,
       ...(work.reset?.[side]?.rebroken.length ? { rebroken: new Set(work.reset[side]!.rebroken) } : {}),
       drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }, depthOf(frame, work.objects)) as { text: Plane; lines: Plane; head: Plane },
       objects: fm.objects as never, work: work.objects, ...(fm.maths ? { maths: fm.maths } : {}),

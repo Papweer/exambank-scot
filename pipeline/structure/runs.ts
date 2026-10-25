@@ -281,7 +281,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       spaced = true;
       return;
     }
-    const a: Attrs = maths(k) ? {} : attrs(k);
+    let a: Attrs = maths(k) ? {} : attrs(k);
     if (prev && !spaced && lv(k) === 0) {
       const gap = (v.a0(k) - v.a1(prev[0])) / v.size(k);
       let put = "";
@@ -302,6 +302,11 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       return;
     }
     let c = ch(k);
+    const st = ctx.hasChar(c) ? null : styled(c);     // (a Word equation's word in a text, which the house face has not: its
+    if (st) {                                         //  letters, in the serif they print like, bold or italic)
+      c = st.c;
+      a = { ...a, ...(st.b ? { b: 1 } : {}), ...(st.i ? { i: 1 } : {}), ...(hasSerifChar(c) ? { font: "serif" as const } : {}) };
+    }
     if (c in LOOKALIKES && !ctx.hasChar(c)) c = LOOKALIKES[c]!;
     if (c in TWINS && latinWord(i)) c = TWINS[c]!;
     add(c, a, k);
@@ -320,6 +325,18 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   }
   track([out], undefined, "kerned");
   return out;
+}
+
+/** a mathematical alphanumeric character (Cambria Math sets a Word equation's words so: "𝑘𝐽", "𝐚𝐧𝐝") as the letter or
+ *  digit it styles and whether it is bold and italic; null for another (script, fraktur, double-struck, sans, monospace) */
+function styled(c: string): { c: string; b: boolean; i: boolean } | null {
+  const o = c.codePointAt(0)!, plain = () => c.normalize("NFKC");
+  if (o === 0x210e) return { c: "h", b: false, i: true };   // (italic h: Planck's constant, the italic alphabet's gap)
+  for (const [from, each] of [[0x1d400, 52], [0x1d6a8, 58]] as const) {   // (Latin, Greek: bold, italic, bold italic)
+    const n = Math.floor((o - from) / each);
+    if (o >= from && n < 3) return { c: plain(), b: n !== 1, i: n > 0 };
+  }
+  return o >= 0x1d7ce && o <= 0x1d7d7 ? { c: plain(), b: true, i: false } : null;   // (bold digits)
 }
 
 /** a chunk's small caps: house-face capitals printed narrower than sqa-font's (SMALL_CAPS of their width: the font's

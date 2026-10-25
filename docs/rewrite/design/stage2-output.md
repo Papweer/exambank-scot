@@ -438,8 +438,8 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
 - **Text over text** is no check of its own: in place every word drawn off its print fails, and re-set text's
   overlaps are the re-set check's.
 - **Formulas** (stage 3, built 2026-10-24): each formula as the page drew it (the blue plane in its box, the capture's
-  meta giving each text's formula boxes in order and their heights over the baseline; a re-set frame's sampled at its
-  printed size) against its printed ink (the work file's `formulas` per text: page, box, baseline, size, glyphs,
+  meta giving each text's formula boxes in order and their heights over the baseline; one drawn at another size than
+  printed, a fitted group's, sampled at its printed size) against its printed ink (the work file's `formulas` per text: page, box, baseline, size, glyphs,
   drawings, replayed) by the formula look, so the browser's drawing and its look against the print are judged
   together; and on a frame not re-set its place: its start and baseline 1 pt from where printed at most; on a frame
   printed in another face than the site draws (a Word scheme's Trebuchet MS or Times, drawn at the site's widths: a

@@ -122,3 +122,9 @@ test("runs: a Times sign printed in the heavier design (its ink set lower) is sq
     assert.equal(out.map((r) => r.s).join(""), `a${want}b`, String(bottom));
   }
 });
+
+test("runs: a Word equation's word in a text is set as its letters, bold or italic, in the serif it printed like", () => {
+  const pg = page(set("𝑘𝐽 𝐚𝐧𝐝", 100, () => 0)), ln = pg.lines();
+  const out = runs(pg, ln, Array.from(ln.order.subarray(ln.start[0]!, ln.start[1]!)), { ...ctx, hasChar: (c) => c.codePointAt(0)! < 0x1d400 }).filter((r) => r.s?.trim());
+  assert.deepEqual(out.map((r) => [r.s, r.b, r.i, r.font]), [["kJ", undefined, 1, "serif"], ["and", 1, undefined, "serif"]]);
+});

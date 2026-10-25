@@ -11,6 +11,7 @@ import { isAlnum, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import { median } from "../core/stats.ts";
+import { FAMILIES } from "../pdf/faces.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { segments } from "../structure/decorations.ts";
@@ -252,10 +253,11 @@ export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
     if (!mathtypeFace(h)) {                           // (one arrow as wide as the letters under it)
       const x0 = h.box[0], x1 = h.box[2];
       const over = glyphs.filter((g) => g !== h && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
-      if (over.length >= 2 && over.length <= 3 && over.every((g) => /^\p{L}$/u.test(g.c) && g.it && (g.role === "maths"))
+      if (over.length >= 2 && over.length <= 3 && over.every((g) => /^\p{L}$/u.test(g.c) && g.it && FAMILIES[g.family].role === "maths")
           && Math.abs(Math.min(...over.map((g) => g.box[0])) - x0) <= 0.3 * h.size && Math.abs(Math.max(...over.map((g) => g.box[2])) - x1) <= 0.3 * h.size)
-        out.push([[h], over]);                        // (a vector's letters are italic in a maths face: the next line's
-      continue;                                       //  "we" under an arrow in text is no vector)
+        out.push([[h], over]);                        // (a vector's letters are italic in a maths face, Times on an old
+      continue;                                       //  scheme too, its text's: the next line's "we" under an arrow in
+                                                      //  text is no vector)
     }
     const run = growRun(h, glyphs, (e) => e.c === EXTENDER && mathtypeFace(e));
     const x0 = Math.min(...run.map((g) => g.box[0])), x1 = Math.max(...run.map((g) => g.box[2]));

@@ -21,7 +21,7 @@ function letters(p: Plane, dx = 0, skip = ""): Plane {
 function input(drawn: { text: Plane; graphics?: Plane }, more: Partial<FrameInput> = {}): FrameInput {
   return {
     key: "paper/a", frame: { w: 100, h: 30, source: [{ doc: "x_2020_paper", page: 0, rect: [0, 0, 100, 30], at: [0, 0], dy: 0 }], objects: [text] } as never,
-    style, sameFace: true, scale: 1, drawn: { text: drawn.text, graphics: drawn.graphics ?? white() }, printed: () => ({ text: letters(white()), lines: white() }),
+    style, sameFace: true, drawn: { text: drawn.text, graphics: drawn.graphics ?? white() }, printed: () => ({ text: letters(white()), lines: white() }),
     objects: { o1: [10, 5, 90, 20] }, work: { o1: { region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2],
       lb: chars.chars.flatMap((c) => [10 + c.x0, 5 + chars.baseline - A * 11, 10 + c.x1, 5 + chars.baseline + D * 11]), lh: "111" } },
     ...more,

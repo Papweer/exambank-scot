@@ -475,7 +475,17 @@ and `.d.ts` files.
     and a justified text keeps its `w`.
   - **A text's `w`** afterwards holds its lines and does not cross its narrowest room (R4), on re-set texts only: the
     modern papers keep Python's widths for the comparison.
-  - **Code keeps its printed size** while the body scales (sqa-code as printed), and only takes tracking.
+  - **Code keeps its printed size** while the body scales (sqa-code as printed), and only takes tracking. So do an
+    old scheme's Times runs (sqa-serif as printed) and every formula (2026-10-25, the user: at MathType's size, as on
+    the modern papers, drawn/printed width 0.997; set at the body's 11/12 they were 0.90-0.92, smaller than the Times
+    text beside them and, alone on a line, a point or two above it: old AH Maths schemes' texts off their printed line
+    165 → 19, its formulas alone on a line 113 → 9).
+  - **Each text stays on its printed first baseline** (2026-10-25): its sizes change its first line's height (a text
+    scaled, a formula kept), and its top moves by that, not its line (`BASE_MOVE`, 0.05 pt, less is rounding: an
+    11.04 pt body set at 11). Kept by its top, an old paper's sentence sat 1.6-2 pt above the formula-led text after
+    it on its line, an old 2014 scheme's lines 2-3 pt above their print (a smaller bold vector first): AH Maths' texts
+    and formulas off their printed line 46 and 30 → 14 and 15; Higher Physics' words failing 319 → 276, formulas
+    260 → 230, rules 31 → 21, malformed sides 8 → 5; AH Physics' words 329 → 267, formulas 497 → 455.
 - **6.8, overlaps.** One sweep per frame in frame coordinates covers its cells and figures too (and what lies across
   their edges). A text whose runs do not pair with its glyphs takes its printed words where they are drawn less its own
   move, so only a move can make it overlap (Python fell back to boxes, which hold every line's reach). Two rigid things

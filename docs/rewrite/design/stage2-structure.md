@@ -343,6 +343,11 @@ compare).
 - **Scripts:** a space after a script takes its base's size (2017 P2 Q13).
 - **Twins and lookalikes** (a Greek capital in a Latin word; Ʌ→Λ, Ʃ→Σ, ➔→→ where sqa-font lacks them): from the
   vocabulary's `characters` tables.
+- **A Word equation's words** in a text (Cambria Math sets them as mathematical alphanumerics: "𝑘𝐽", "𝑙𝑜𝑠𝑡", old AH
+  Maths 2013 scheme Q11's bold "𝐚𝐧𝐝" between two fractions): each its letter or digit, bold or italic as its alphabet
+  is, in sqa-serif (the serif they print like). Left as they were, the house face had none of them: the browser drew
+  another font at another width than the layout measured, and the formula after them ran into them (2026-10-25: 36
+  runs in 8 questions, AH Maths, AH Physics, Higher Physics and Chemistry).
 
 **Efficiency:** the previous and next printed glyph of each position is precomputed per chunk, so `_space_char`'s copy
 per space goes.

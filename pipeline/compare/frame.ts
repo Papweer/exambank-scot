@@ -94,7 +94,6 @@ export interface FrameInput {
   style: Record<string, unknown> & { size: number };
   sameFace: boolean;                // printed in the face the site draws
   rebroken?: ReadonlySet<string>;   // a re-set side's texts re-broken (their lines not the print's: no place judged)
-  scale: number;                    // the site's size over the printed (a re-set document's)
   drawn: { graphics: Plane; text: Plane; formulas?: Plane };
   printed: () => { text: Plane; lines: Plane; head?: Plane };   // (head: the lines printed just above its top, on its top rows)
   formulaInk?: (pf: WorkFormula) => Ink;   // a formula's printed ink (look/formula.ts, by replay)
@@ -232,12 +231,12 @@ export function checkFrame(f: FrameInput): FrameReport {
   if (f.drawn.formulas && f.formulaInk) for (const [o] of all) {
     const fw = o.id ? f.work[o.id]?.formulas : undefined, drawnBoxes = o.id ? f.maths?.[o.id] : undefined, w = o.id ? f.work[o.id] : undefined;
     if (!fw || !drawnBoxes || !w || o.rot !== undefined) continue;
-    const leads: boolean[] = [];                      // (each of its formulas: the first run of a line of its text)
+    const leads: boolean[] = [], sizes: number[] = [];   // (each of its formulas: the first run of a line of its text; its size)
     for (const para of (o as { paras?: { runs?: { tex?: string; lb?: number; s?: string }[] }[] }).paras ?? []) {
       let first = true;
       for (const r of para.runs ?? []) {
         if (r.lb) { first = true; continue; }
-        if (r.tex !== undefined) leads.push(first);
+        if (r.tex !== undefined) { leads.push(first); sizes.push(layout.size(r as never, f.style as never)); }
         if (r.tex !== undefined || (r.s && r.s.trim())) first = false;
       }
     }
@@ -245,7 +244,7 @@ export function checkFrame(f: FrameInput): FrameReport {
       const b = drawnBoxes[i];
       rep.formulas.n++;
       if (!b) { rep.formulas.bad.push({ id: o.id!, why: "formula not drawn", box: box2(toFrame(w, pf.box)) }); return; }
-      const size = pf.size * f.scale, pad = FORMULA_PAD * size, base = b[1]! + b[4]!;
+      const size = sizes[i] ?? pf.size, pad = FORMULA_PAD * size, base = b[1]! + b[4]!;
       const cb = px([b[0]! - pad, b[1]! - pad, b[2]! + pad, b[3]! + pad]), c = crop(f.drawn.formulas!, cb), own = px(b);
       const cx0 = Math.floor(cb[0]), cy0 = Math.floor(cb[1]), half = (pad / 2) * S;
       for (const ob of drawnFormulas) {               // (another formula drawn within its pad, the next line's in a scheme's
@@ -259,8 +258,8 @@ export function checkFrame(f: FrameInput): FrameReport {
         }
       }
       let ink: Ink = { w: c.w, h: c.h, data: Uint8Array.from(c.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: (base - (b[1]! - pad)) * S };
-      if (Math.abs(f.scale - 1) > 0.005) {            // (a re-set frame's: sampled at its printed size)
-        const k = 1 / f.scale, W = Math.max(1, Math.round(c.w * k)), H = Math.max(1, Math.round(c.h * k)), sm = sample(c, 0, 0, [1 / k, 0], [0, 1 / k], W, H);
+      if (Math.abs(size / pf.size - 1) > 0.005) {     // (one drawn at another size, a group's fitted: sampled at its printed)
+        const k = pf.size / size, W = Math.max(1, Math.round(c.w * k)), H = Math.max(1, Math.round(c.h * k)), sm = sample(c, 0, 0, [1 / k, 0], [0, 1 / k], W, H);
         ink = { w: W, h: H, data: Uint8Array.from(sm.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: ink.base * k };
       }
       const vis0 = Math.max(0, -cy0), vis1 = Math.min(c.h, f.drawn.formulas!.h - cy0), kk = ink.h / Math.max(c.h, 1);
