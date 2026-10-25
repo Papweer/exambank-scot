@@ -26,9 +26,11 @@ list went with it on 2026-10-25; `git show 53bf00a29:docs/known_issues.md` has i
 
 ## The converter (open classes)
 
-Per course in the last full run (2026-10-25), formula findings / questions failing the maths stage / malformed
-sides: AH Mathematics 1,041 / 280 / 4, AH Physics 453 / 192 / 10, Higher Physics 230 / 155 / 5, N5 Physics
-75 / 54 / 0, AH Chemistry 94 / 49 / 12, Higher Chemistry 95 / 60 / 3, N5 Chemistry 63 / 36 / 4.
+Per course in the last full run (2026-10-25, the cut-over's), formula findings / questions failing the maths stage /
+malformed sides: AH Mathematics 1,040 / 280 / 4, AH Physics 453 / 192 / 10, Higher Physics 231 / 155 / 5, N5 Physics
+75 / 54 / 0, AH Chemistry 94 / 49 / 14, Higher Chemistry 95 / 60 / 4, N5 Chemistry 63 / 36 / 6 (the chemistry
+courses' malformed sides include the five multiple-choice questions whose options are not found, below). Every
+course: 7,568 paper and scheme sides, 2,395 cleared by the comparison, 2,174 failing a check, 46 malformed.
 
 - **Left alone on purpose** (`stage3-formulas.md` 8.28): labels and texts in another face placed a few points off
   their marks (hand-lettered notes on ruled lines, a map's "north"); re-set old papers' structural formulae and
