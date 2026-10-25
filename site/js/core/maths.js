@@ -6,8 +6,31 @@
 // its box) and LaTeX,
 // giving each formula's SVG and its width, height above the baseline and depth below it in pt. The layout model measures formulas from it; piece.js draws them. (tools/converter/layout.py's
 // maths_key builds the same key.)
+// The site's formulas draw their glyphs from the course's glyph sheet (site/data/<course>/glyphs.svg,
+// pipeline/tools/glyphsheet.ts: <use href="#g…">, ids the glyphs' content), which the page holds before it draws one
+// (useGlyphs); a formula typeset in the browser (the editor's) draws its own.
 const cache = new Map();
 let miss = null;                                        // (the converter's: a formula typeset when first measured)
+const sheets = new Set();
+
+/** a course's glyph sheet put in the page, once (sheets of several courses side by side agree: an id is its outline) */
+export function useGlyphs(key, text) {
+  if (sheets.has(key) || typeof document === "undefined") return;
+  sheets.add(key);
+  const holder = document.createElement("div");
+  holder.setAttribute("aria-hidden", "true");
+  holder.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";   // (not display:none: its paths are drawn by <use>)
+  holder.innerHTML = text;
+  document.body.appendChild(holder);
+}
+
+/** a formula's SVG drawing its glyphs itself, from the sheets in the page: a question kept apart from the bank's */
+export function inlineGlyphs(svg) {
+  return svg.replace(/<use href="#(g[0-9a-f]{12})"([^>]*)\/>/g, (m, id, rest) => {
+    const d = document.getElementById(id)?.getAttribute("d");
+    return d ? `<path d="${d}"${rest}/>` : m;
+  });
+}
 
 export function addMaths(entries) {
   for (const [key, v] of Object.entries(entries || {})) cache.set(key, v);

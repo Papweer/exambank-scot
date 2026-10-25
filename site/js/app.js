@@ -49,7 +49,7 @@ async function readCourse(meta) {
   const entries = data.index, years = entries.map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
                    tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, papers: data.papers,
-                   edits: data.edits || {}, editLoads: new Map(),
+                   edits: data.edits || {}, editLoads: new Map(), glyphs: data.glyphs || null, glyphLoad: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (one with no question on the course a grey)
   let slot = 0;
@@ -144,10 +144,15 @@ function pointAt(q, urls) {                                 // each of a questio
   };
   point(q.pieces); point(q.ms); point(q.ms_head);
 }
+const loadGlyphs = course => course.glyphs ? (course.glyphLoad ||= fetch(`data/${course.id}/glyphs.svg?v=${course.glyphs}`)
+  .then(r => { if (!r.ok) throw new Error(`glyphs: ${r.status}`); return r.text(); })     // (the course's glyph sheet: in the
+  .then(text => CORE.maths.useGlyphs(course.id, text))                                      //  page before its formulas are drawn)
+  .catch(err => { course.glyphLoad = null; throw err; })) : Promise.resolve();
 function loadPaper(paper) {
   const course = C;
-  if (!course.loads.has(paper)) course.loads.set(paper, fetch(`data/${course.id}/papers/${paper}.json?v=${course.papers[paper]}`).then(r => { if (!r.ok) throw new Error(`${paper}: ${r.status}`); return r.json(); })
-    .then(({ questions, figs }) => {
+  if (!course.loads.has(paper)) course.loads.set(paper, Promise.all([fetch(`data/${course.id}/papers/${paper}.json?v=${course.papers[paper]}`)
+    .then(r => { if (!r.ok) throw new Error(`${paper}: ${r.status}`); return r.json(); }), loadGlyphs(course)])
+    .then(([{ questions, figs }]) => {
       const urls = figUrls(figs);
       for (const [id, q] of Object.entries(questions)) { pointAt(q, urls); course.q[id] = q; }
     }).catch(err => { course.loads.delete(paper); throw err; }));

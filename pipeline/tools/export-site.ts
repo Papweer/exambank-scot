@@ -8,6 +8,7 @@
 //                                      relationships sheet prints them (the course's relationships.json)
 //   site/data/<c>/profile.json         the course's series, exam, sample question… (what the site shows of it)
 //   site/data/<c>/q/<id>.json, q/<id>/ the question (tools/sitequestion.ts) and its figure files and originals
+//   site/data/<c>/glyphs.svg           every glyph its formulas draw, once (tools/glyphsheet.ts): a formula's SVG <use>s them
 //   site/data/<c>/res/<id>.json, res/<id>/        the course's sheets (data sheet, relationships sheet) as page images
 //   site/data/<c>/res/<paper>-supp.json, -supp/   a paper's supplementary sheets (Graphic Communication's), each sheet's
 //                                      pages as images; an index entry's `supp`, the sheets of its paper it uses
@@ -23,11 +24,12 @@ import * as mupdf from "mupdf";
 import { loadCourse, type Course } from "../core/course.ts";
 import { canonical, readJson, readJsonOr, writeIfChanged } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
-import { fileStamp, stamp } from "../core/stamp.ts";
+import { fileStamp, sha256, stamp } from "../core/stamp.ts";
 import { readIndex, type IndexFile } from "../index/write.ts";
 import type { Credit } from "../index/credits.ts";
 import { startMathJax, typeset } from "../maths/mathjax.ts";
 import { release } from "../pdf/mupdf.ts";
+import { GlyphSheet } from "./glyphsheet.ts";
 import { RENDER, sheetImage, textLength } from "./sheets.ts";
 import { commandWords, indexEntry, labelsOf, plainText, siteQuestion, type Booklet, type Entry } from "./sitequestion.ts";
 
@@ -116,13 +118,14 @@ function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: 
   return e.type in exam || !Object.keys(exam).length ? e.type : Object.keys(exam)[0]!;
 }
 
-/** page images, rendered again only when their PDF or the rendering changes: {json path: {key, files, json}} */
-type Rendered = Record<string, { key: string; files: string[]; json: string }>;
+/** page images, rendered again only when their PDF or the rendering changes, or a file is not as rendered: {json path:
+ *  {key, files: {path: sha256}, json}} */
+type Rendered = Record<string, { key: string; files: Record<string, string>; json: string }>;
 
 function rendered(out: Out, cache: Rendered, rel: string, pdf: string, make: () => { files: [string, Uint8Array][]; json: Json }): string | null {
   const key = stamp(fileStamp(pdf), RENDER), hit = cache[rel];
-  if (hit?.key === key && hit.files.every((f) => out.has(f))) {
-    for (const f of hit.files) out.keep(f);
+  if (hit?.key === key && Object.entries(hit.files).every(([f, sha]) => out.has(f) && fileStamp(path.join(out.dir, f)) === sha)) {
+    for (const f of Object.keys(hit.files)) out.keep(f);
     out.write(rel, hit.json);
     return hit.json;
   }
@@ -130,7 +133,7 @@ function rendered(out: Out, cache: Rendered, rel: string, pdf: string, make: () 
   for (const [f, bytes] of files) out.write(f, bytes);
   const text = JSON.stringify(json, null, 1) + "\n";
   out.write(rel, text);
-  cache[rel] = { key, files: files.map(([f]) => f), json: text };
+  cache[rel] = { key, files: Object.fromEntries(files.map(([f, bytes]) => [f, sha256(bytes)])), json: text };
   return text;
 }
 
@@ -242,13 +245,14 @@ export async function exportSite(courseId: string): Promise<string> {
   const indexes = new Map(course.papers().map((p) => [p, readIndex(course, p)!] as const).filter(([, f]) => f));
   const credited = credits(course, indexes), { ask, order } = commandWords(course.config.family);
   const booklet = course.config.answers === "booklet" ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
-  const index: Json[] = [], search: Json = {};
+  const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet();
   let figures = 0;
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
     const q = siteQuestion(e, labels, dev, ask, order, booklet);
     const cs = credited.get(e.id);
     if (cs?.length) q.credits = cs; else delete q.credits;
+    for (const m of Object.values((q.maths ?? {}) as Record<string, { svg: string }>)) m.svg = glyphs.use(m.svg);
     out.write(`q/${e.id}.json`, canonical(q) + "\n");
     const files = path.join(exp, "q", e.id);
     if (fs.existsSync(files)) for (const f of fs.readdirSync(files).sort()) { out.write(`q/${e.id}/${f}`, fs.readFileSync(path.join(files, f))); figures++; }
@@ -256,6 +260,7 @@ export async function exportSite(courseId: string): Promise<string> {
     index.push(indexEntry(e, q, sectionOf(course, e, labels.unit, printed)));
     search[e.id] = plainText(q);
   }
+  if (glyphs.size) out.write("glyphs.svg", glyphs.text());
   const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
   const supp = supplements(course, out, cache, [...new Set(kept.map((e) => e.paper))].sort(), indexes);
   kept.forEach((e, i) => { const s = supp.get(e.paper)?.get(e.q); if (s?.length) index[i]!.supp = s; });

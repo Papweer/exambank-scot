@@ -6,3 +6,5 @@ export function mathsKey(tex: string, sz: number, own?: Record<string, unknown>)
 export function mathsBox(run: { tex: string; [k: string]: unknown }, sz: number): MathsBox | null;
 export function clearMaths(): void;
 export function onMathsMiss(fn: ((run: { tex: string; [k: string]: unknown }, sz: number) => MathsBox | null) | null): void;
+export function useGlyphs(key: string, text: string): void;
+export function inlineGlyphs(svg: string): string;

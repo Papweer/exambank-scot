@@ -15,6 +15,8 @@ site/publish.py):
     build/data/<course>/papers/<paper>.edit.json   a course shown as printed (course.json "originals"): what only the
                                            question editor needs, its questions' formulas and drawings, its pages
                                            drawing each frame's original (docs/data_format.md, "Originals")
+    build/data/<course>/glyphs.svg         its formulas' glyph sheet (pipeline/tools/glyphsheet.ts): the page holds it
+                                           before drawing one of its formulas, which <use> its glyphs
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets, and of its papers'
                                            supplementary sheets (<paper>-supp-<sheet>-<n>.png|jpg)
     build/mathjax/, build/mathlive/        MathJax 4 (TeX in, SVG out, the Termes font) and MathLive, from node_modules:
@@ -279,6 +281,9 @@ def build_course(course, out):
     search = {k: v for k, v in json.loads((data / "search.json").read_text()).items() if k not in off}
     profile = json.loads((data / "profile.json").read_text())
     papers = write_papers(data, index, out / "papers", set(hidden.get("pictures", {})))
+    glyphs = (data / "glyphs.svg").read_bytes() if (data / "glyphs.svg").exists() else None
+    if glyphs:                                            # (the glyphs its formulas draw: export-site's sheet)
+        (out / "glyphs.svg").write_bytes(glyphs)
     body = {
         "id": cid,
         "profile": profile,
@@ -293,6 +298,7 @@ def build_course(course, out):
         "papers": {paper: v for paper, (_, v, _) in sorted(papers.items())},
         **({"edits": {paper: e[1] for paper, (_, _, e) in sorted(papers.items()) if e}}
            if any(e for _, _, e in papers.values()) else {}),
+        **({"glyphs": version(glyphs)} if glyphs else {}),
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
     (out / "course.json").write_bytes(text)

@@ -71,7 +71,11 @@ function bkShort(q) { for (const o of bkImages(q)) if (o.src.startsWith("data:")
 async function bkLink(q) {                                  // a bank question's drawings known by their data URLs: a copy of one shows
   for (const o of bkImages(q)) if (o.src.startsWith("blob:")) await bkDataOf(o.src).catch(() => {});   //  them by the bank's own URLs
 }
-async function bkPortable(q) { for (const o of bkImages(q)) if (o.src.startsWith("blob:")) o.src = await bkDataOf(o.src); return q; }
+async function bkPortable(q) {                              // (its formulas drawing their own glyphs, not the course's sheet's)
+  for (const o of bkImages(q)) if (o.src.startsWith("blob:")) o.src = await bkDataOf(o.src);
+  for (const m of Object.values(q.maths || {})) if (m.svg) m.svg = CORE.maths.inlineGlyphs(m.svg);
+  return q;
+}
 
 // ---------- yours as the course's entries ----------
 const bkWords = q => Object.values(q.pieces || {}).flatMap(p => p.objects).flatMap(function words(o) {
