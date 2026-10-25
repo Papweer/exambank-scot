@@ -990,3 +990,48 @@ overlaps (boxes meeting: AH Maths 28 sides by them alone, most of them looking r
 and tall brackets differ from their print's 1.5-2.9 times, past the √10's 1.73). The review list carries each side's
 malformations, and the review page's Checks filter "malformed" shows those sides alone: AH Maths 32 of 692 sides
 (collisions 37 texts, formulas 14), both of the user's two among them and none of the 34 sides they passed.
+
+**8.27, the malformations read again** (2026-10-25). The user: "Can you work on fixing these big issues." Each of AH
+Mathematics' 32 malformed sides traced to its rule, fixed where it is general:
+- *A construct's row.* A construct takes as its row one it is set small against (its script) by the row's size, its
+  text's (`sized()`, never a big ∫ of the row: old 2011 Q11's root under a bar homed on "Find ∫"), and only a row whose
+  text's band it overlaps (not the line over it: 2017 Q6's limit). A construct right on a bar or under one (0.5 em) is
+  that fraction's part, no script (old 2010 Q4's −√3/2 by a matrix's minus); and where its row is one of scripts, its
+  own row is its home (a mark's "•¹" left of a bracket pair: 2025 Q2). Text on a formula's baseline, where the page's
+  line took a denominator's, is level with the formula (2021 P2 Q4's "state dy/dt", its "state" a superscript).
+- *A fraction's part runs on only over its side of the bar* (never the line beside a small fraction: 2012 Q11's
+  "x . [x over √(1 − x²)] dx"), along its own glyphs' baseline (not the line a root homes to: 2017 Q6), stops at a
+  product's dot and a big operator (2013 Q6's ⅓ beside its ∫), never into another bar's parts ("1/y · dy/dx" side by
+  side, which read as two overlines: 2017 Q3); it fits its bar by its full-size glyphs (scripts may run past: 2026
+  Q6's "3ⁿ over 2") and is as wide as its scripts make it (2014 Q2's "2¹⁰⁻³ʳ over x¹⁰⁺ʳ").
+- *Bars that are no fraction's:* a vertical rule meeting an end or crossing it (a short division's "7⌊276", a table's
+  rules: 2019 Q12), a shape hanging from an end (a long division's bracket: 2015 Q17); never a drawing a construct took
+  or a root's sign drawn as line art (an arrowhead: 2017 Q6's 1/√10, the root's sign under the bar's end; a joint: old
+  AH Physics 2008 Q2's sign in three strokes, one holding the fraction's bar; a root or bracket round a fraction holds
+  its bar's end lower down than a hanging shape).
+- *Big operators' limits beside them* (MathType's tall ∫, its limits at its top right and foot): script-size and
+  typed, on the sign's half, after it with nothing of the integrand between, never a bracket's pieces or a fraction's
+  part (`sideLimits`, printed `\nolimits`); centred limits of full-size type are the next line's, by the text's size,
+  not the sign's (2026 Q6's "− 1/30" 2.8 pt under its foot; old 2013 Q9's ∑ set barely larger than its text). A tall
+  bracket's scripts reach its top and foot (an evaluation's "0" under its "]"; a fraction's never: the small line
+  under it, old AH Physics 2013 Q3); a row of constructs alone is leveled by its full ones (2018 Q8's
+  "[…]^{π/2}_{π/6}").
+- *Drawn characters:* a drawing a glyph was read from is that glyph (2019 Q1's outlined 5 read as a √); a drawing on a
+  glyph is one on its ink, not its font box (a modulus's bar in the 1's bearing: 2013 Q10); a modulus's bar stands on
+  the full-size text's baseline beside it (not a power's); a determinant's bars (up to 6 em) are delimiters, paired as
+  "|…|" and printed `vmatrix` (2014 Q5); bars nested in a fence's fractions are held by them (2010 Q4's matrix of
+  halves and √3/2); a matrix of small fractions is one by them.
+- *Function names* in the text face a formula runs through ("ln|1 + tan 3x|"), and a function name a scripted letter
+  ends or its scripts follow ("sin⁻¹x", "sin⁻¹ x"), are the formula's; but min and max, words and units too ("l⁻¹
+  min⁻¹": old Higher Chemistry 2014 Q7).
+- *Scheme marks:* a number with a free fraction bar just over or under it is a fraction's part, never a mark (2018
+  Q11's "−½" in the "Max mark" column); the index's scheme marks it corrected now equal the papers' (seven parts in
+  five papers, AH Mathematics 2018, 2025, 2026, old 2015 and revised Higher Chemistry 2013).
+
+Every course converted and compared against the code before (neo, both trees): malformed sides AH Mathematics 32 → 5
+(formula malformations 14 → 0, collisions 37 → 2, the comparison's formula findings 1,144 → 1,091), AH Physics 12 → 11,
+Higher Physics 10 → 8, the rest as they were but AH Chemistry's old 2008 paper Q7 (its ½'s 2 now touching the energy
+level under it: the document's style no longer counts a table of answers read as a fraction, so its denominators sit
+0.056 em lower, by its ½s alone). Left in AH Mathematics: two parts' marks the index reads otherwise (old 2009 Q13, old
+2010 Q16: index overrides to look at), a degree sign printed as a bitmap no reading matched (2026 P2 Q14), the 2013
+scheme's furniture hairline drawn faint (Q16).

@@ -10,6 +10,9 @@
 
 import { strip } from "../core/chars.ts";
 import { midY as mid, type Box } from "../core/geom.ts";
+import type { PageModel } from "../pdf/page.ts";
+import { DrawKind } from "../pdf/paths.ts";
+import { BAR_MAX } from "../maths/rules.ts";
 import type { IxDoc, IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
 
@@ -29,6 +32,28 @@ function grouped(words: readonly IxWord[], w: IxWord): boolean {
  *  the notes running across a scheme's "Max mark" column) */
 const stacked = (words: readonly IxWord[], w: IxWord) => words.some((o) => o !== w && o.row === w.row
   && Math.min(o.box[2], w.box[2]) - Math.max(o.box[0], w.box[0]) > 0.5 * Math.min(o.box[2] - o.box[0], w.box[2] - w.box[0]) && (o.box[3] <= mid(w.box) || o.box[1] >= mid(w.box)));
+
+/** a number with a fraction's bar just over or under it (half its height off at most), spanning its middle, no longer
+ *  than BAR_SPAN of its height and its ends free (a cell's rule is longer, or meets the column's rules): a fraction's
+ *  part, never a mark (2018 AH Mathematics scheme Q11's "−½" set in the notes running across the "Max mark" column,
+ *  its 1 and 2 an index row apart) */
+function barred(pg: PageModel, w: IxWord): boolean {
+  const ds = pg.drawings, h = w.box[3] - w.box[1], cx = (w.box[0] + w.box[2]) / 2;
+  const meets = (x: number, y: number) => {          // (a vertical rule at an end)
+    for (let e = 0; e < ds.n; e++) if (ds.kind[e] === DrawKind.V && Math.abs((ds.box[4 * e]! + ds.box[4 * e + 2]!) / 2 - x) <= FREE && ds.box[4 * e + 1]! - FREE <= y && y <= ds.box[4 * e + 3]! + FREE) return true;
+    return false;
+  };
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] !== DrawKind.H) continue;
+    const x0 = ds.box[4 * d]!, y0 = ds.box[4 * d + 1]!, x1 = ds.box[4 * d + 2]!, y1 = ds.box[4 * d + 3]!, y = (y0 + y1) / 2;
+    if (y1 - y0 > BAR_MAX || x0 > cx || x1 < cx || x1 - x0 > BAR_SPAN * h) continue;
+    if (!((y <= w.box[1] && w.box[1] - y <= 0.5 * h) || (y >= w.box[3] && y - w.box[3] <= 0.5 * h))) continue;
+    if (!meets(x0, y) && !meets(x1, y)) return true;
+  }
+  return false;
+}
+const BAR_SPAN = 6;                 // of a number's height: a fraction's bar over it is no longer
+const FREE = 1.5;                   // pt: a rule's end this near a vertical rule meets it
 
 /** a number with a multiplication or division sign set against it on its line ("2 × 6·02 × 10⁻²³", a denominator
  *  running into a scheme's "Max mark" column: old Higher Chemistry 2013 Q3): a term of a product, never a mark (other
@@ -90,7 +115,7 @@ export function schemeMarks(ms: IxDoc, regions: readonly Region[]): MarkWord[] {
     for (const w of ms.page(r.page).words) {
       const t = strip(w.text), cx = (w.box[0] + w.box[2]) / 2;
       if (DIGITS.test(t) && col[0] <= cx && cx <= col[1] && y0 <= mid(w.box) && mid(w.box) <= y1 && !grouped(ms.page(r.page).words, w)
-        && !stacked(ms.page(r.page).words, w) && !operand(ms.page(r.page).words, w)) out.push({ word: w, page: r.page, value: Number(t) });
+        && !stacked(ms.page(r.page).words, w) && !operand(ms.page(r.page).words, w) && !barred(ms.page(r.page).model, w)) out.push({ word: w, page: r.page, value: Number(t) });
     }
   }
   return out;

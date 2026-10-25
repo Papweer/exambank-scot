@@ -16,15 +16,19 @@ import { median } from "../core/stats.ts";
 import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 
-import { Builder, conGlyphs, marks, stretchedGlyph, tallGlyph, BRACKET_PIECES, BIG_OPS, FULL, type BuildCtx } from "./constructs.ts";
+import { Builder, conDrawings, conGlyphs, marks, stretchedGlyph, tallGlyph, BRACKET_PIECES, FULL, type BuildCtx } from "./constructs.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
 import { bars } from "./rules.ts";
 import { levelSubscripts, markSpaces, rowOf, sized } from "./rows.ts";
-import { APART, BASELINE, NEAR, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
+import { APART, BASELINE, BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
 import { isCon, SIGNS_SPACED, type Con, type Item, type MG, type Row } from "./tree.ts";
 
 export const OPERATOR_ROOM = 0.35;  // em more a formula may leave beside an operator than the widest word space
 export const TOUCH = 0.15;          // em: glyphs this close are set against each other
+const FUNCTION_ROOM = 0.3;          // em: a scripted function name stands this close before what it takes (a thin space)
+const FENCES = ["fence", "delim", "matrix"];   // the constructs of tall brackets
+const WORDS_TOO = new Set(["min", "max"]);   // function names that are words or units in the text ("l⁻¹ min⁻¹": old Higher
+                                    // Chemistry 2014 Q7): never taken in a formula's stride or with their scripts
 export const CASE = 0.85;           // of the text's size: a fraction of numbers set no larger is a case fraction (Higher
                                     // Chemistry 2015's ½ at 0.82, the other papers' at 0.63)
 const OP_NEAR = 0.5;                // em of a big operator: the item after it starts this close
@@ -107,10 +111,17 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
   const { pg, fonts, body, codeFaces } = input;
   let glyphs = latinTwins(input.glyphs.map((k) => glyphOf(pg, k, fonts, body, codeFaces)));
   glyphs = accents(glyphs);                                // (an accented glyph is maths: kinds)
-  const sh0 = new Shapes(pg, input.drawings);
+  const read = new Set<number>();                          // (the drawings a glyph was read from are that glyph: never a root's
+  for (const k of input.glyphs) {                          //  sign, a slash, a bar; 2019 AH Q1's outlined 5 read as a √; but a
+    if (pg.glyphs.c[k] === "√") continue;                  //  √'s, which may hold its vinculum)
+    if (pg.glyphs.outline[k]! >= 0) read.add(pg.glyphs.outline[k]!);
+    for (const d of pg.glyphs.parts?.get(k) ?? []) read.add(d);
+  }
+  const drawings = read.size ? input.drawings.filter((d) => !read.has(d)) : input.drawings;
+  const sh0 = new Shapes(pg, drawings);
   const struck = cancels(glyphs, sh0);                     // (and a struck one)
   glyphs = glyphs.map((g) => (struck.has(g) ? { ...g, cancel: struck.get(g)! } : g));
-  const rest = input.drawings.filter((d) => ![...struck.values()].includes(d));   // (a cancel's stroke is no slash)
+  const rest = drawings.filter((d) => ![...struck.values()].includes(d));   // (a cancel's stroke is no slash)
   const sh = new Shapes(pg, rest);
   const horiz = glyphs.filter((g) => g.dir === 0 && !isSpace(g.c));
   const drawn = drawnCharacters(horiz, sh);
@@ -216,7 +227,10 @@ function reattached(lines: Item[][]): Item[][] {
         if (sp(t) || lvOf(t) !== 0 || sz > SCRIPT_SIZE * t.size || (!isCon(t) && !isAlnum(t.c))) continue;
         const under = m.some((h) => lvOf(h) > 0 && !sp(h) && Math.min(along(h)[1], a1) - Math.max(along(h)[0], a0) > 0);   // (under a raised
         const deep = under ? STACKED_SUB : SUB[1];   //  script of that line: a prescript stack's lower half, set deeper, ⁰₋₁e)
-        const up = t.y - b, level = SUP[0] * t.size <= up && up <= SUP[1] * t.size ? 1 : SUB[0] * t.size <= -up && -up <= deep * t.size ? -1 : 0;
+        const tall = isCon(t) && FENCES.includes(t.node.k);   // (a tall bracket's scripts at its top and foot: an evaluation's "0"
+        const foot = tall ? Math.max(0, t.box[3] - t.y) : 0, head = tall ? Math.max(0, t.y - t.box[1] - t.size) : 0;   //  under its "]", 2017
+        const up = t.y - b, level = SUP[0] * t.size <= up && up <= SUP[1] * t.size + head ? 1 : SUB[0] * t.size <= -up && -up <= deep * t.size + foot ? -1 : 0;   //  AH scheme
+                                                      //  Q6; never a fraction's: the small line under it, old AH Physics 2013 Q3)
         if (!level || a0 > along(t)[1] + NEAR * t.size || a1 < along(t)[0] - NEAR * t.size) continue;
         const gap = Math.max(0, a0 - along(t)[1], along(t)[0] - a1);
         if (!best || Math.abs(up) < Math.abs(best.up) - TIE * t.size || (Math.abs(Math.abs(up) - Math.abs(best.up)) <= TIE * t.size && gap < best.gap)) best = { line: m, level, up, gap };
@@ -284,6 +298,7 @@ function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   const seeds = new Set([...italicSeeds(ln), ...stacked(ln)]);
   const kinds = ln.map((t) => kindOf(t, seeds, input));
   for (const [a, b] of setApartWords(ln, seeds)) for (let m = a; m < b; m++) kinds[m] = null;
+  for (const [a, b] of functionWords(ln, kinds)) for (let m = a; m < b; m++) kinds[m] = "between";
   const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)));   // (a scheme's marks are the text's, "(1)" in stretched brackets too)
   ln.forEach((t, m) => { if (!isCon(t) && mark.has(t)) kinds[m] = null; });
   return kinds;
@@ -368,6 +383,25 @@ function setApartWords(line: readonly Item[], seeds: ReadonlySet<Item>): [number
   return out;
 }
 
+/** the text face's function names a formula takes in its stride: a word of FUNCTIONS (no letter set against either
+ *  side) followed within FUNCTION_ROOM by maths, a bracket or a digit ("ln|1 + tan 3x|": old AH 2013 scheme Q6, its
+ *  tan upright Times between the modulus's bars), [start, end) runs: "between", taken only inside a formula */
+function functionWords(ln: readonly Item[], kinds: readonly Kind[]): [number, number][] {
+  const out: [number, number][] = [], letter = (k: number) => k >= 0 && k < ln.length && !isCon(ln[k]!) && isAlpha(ch(ln[k]!)) && lvOf(ln[k]!) === 0;
+  for (let k = 0; k < ln.length;) {
+    if (!letter(k) || kinds[k] !== null) { k++; continue; }
+    let j = k;
+    while (j < ln.length && letter(j) && kinds[j] === null && (j === k || touch(ln[j - 1]!, ln[j]!))) j++;
+    const word = ln.slice(k, j).map(ch).join("");
+    let next = j;
+    while (next < ln.length && sp(ln[next]!)) next++;
+    if (FUNCTIONS.has(word) && !WORDS_TOO.has(word) && !letter(k - 1) && next < ln.length && kinds[next] !== null && !".,;:".includes(ch(ln[next]!))
+        && along(ln[next]!)[0] - along(ln[j - 1]!)[1] <= FUNCTION_ROOM * ln[next]!.size) out.push([k, j]);
+    k = j;
+  }
+  return out;
+}
+
 const mathtypeFace = (t: Item) => !isCon(t) && (MATHS_ONLY.includes(t.family) || t.family === "symbol" || t.family === "mathtype");
 const touch = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= TOUCH * Math.max(a.size, b.size);
 const num = (t: Item) => !isCon(t) && (isDigit(t.c) || ".·∙".includes(t.c));
@@ -440,15 +474,22 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
   return { i, last, end };
 }
 
-/** the number of glyphs before ln[i] that are a function name set against it (a word of its own), or 0 */
+/** the number of glyphs before ln[i] that are a function name set against it (a word of its own), its scripts with it
+ *  ("sin⁻¹ x", a thin space on: FUNCTION_ROOM), or 0; or that are a function name with ln[i], its last letter, scripted
+ *  ("sin⁻¹x", its n the formula's seed: old AH 2012 scheme Q11) */
 function functionBefore(ln: readonly Item[], i: number, text: readonly Item[]): number {
-  for (let n = 6; n > 1; n--) {
+  for (let n = 8; n >= 1; n--) {
     if (i - n < 0 || text.length < n) continue;
     let ok = true;
     for (let m = 0; m < n; m++) if (text[text.length - n + m] !== ln[i - n + m]) { ok = false; break; }
     if (!ok) continue;
-    const word = ln.slice(i - n, i);
-    if (FUNCTIONS.has(word.map(ch).join("")) && word.every((t) => lvOf(t) === 0) && (i - n === 0 || !isAlpha(ch(ln[i - n - 1]!))) && touch(word[word.length - 1]!, ln[i]!)) return n;
+    const word = ln.slice(i - n, i), apart = i - n === 0 || !isAlpha(ch(ln[i - n - 1]!)), level = word.every((t) => lvOf(t) === 0);
+    if (n > 1 && FUNCTIONS.has(word.map(ch).join("")) && level && apart && touch(word[word.length - 1]!, ln[i]!)) return n;
+    const k = word.findIndex((t) => lvOf(t) !== 0), name = k > 1 ? word.slice(0, k) : [], scripts = k > 1 ? word.slice(k) : [];
+    if (name.length && FUNCTIONS.has(name.map(ch).join("")) && !WORDS_TOO.has(name.map(ch).join("")) && name.every((t, m) => m === 0 || touch(name[m - 1]!, t)) && apart && scripts.every((t) => lvOf(t) !== 0)
+      && touch(name[name.length - 1]!, scripts[0]!) && along(ln[i]!)[0] - along(scripts[scripts.length - 1]!)[1] <= FUNCTION_ROOM * ln[i]!.size) return n;
+    if (FUNCTIONS.has(word.map(ch).join("") + ch(ln[i]!)) && level && lvOf(ln[i]!) === 0 && apart && [...word, ln[i]!].every((t, m, w) => m === 0 || touch(w[m - 1]!, t))
+      && (i + 1 >= ln.length || !isAlpha(ch(ln[i + 1]!)) || lvOf(ln[i + 1]!) !== 0)) return n;
   }
   return 0;
 }
@@ -485,11 +526,6 @@ function record(members: Item[], input: ReadInput): FormulaRead {
   const line = mostCommon(onLine.map((t) => (isCon(t) ? t.line : t.line)).filter((l) => l >= 0));
   return { items: members, glyphs, drawings: [...drawings].sort((a, b) => a - b), box, baseline, size, a0, a1, line, tree: rowOf(onLine, input),
     text: [...glyphs].sort((a, b) => a.a0 - b.a0).map((g) => g.c).join(""), outline: false };
-}
-
-function* conDrawings(c: Con): Generator<number> {
-  yield* c.drawings;
-  for (const t of c.items) if (isCon(t)) yield* conDrawings(t);
 }
 
 /** maths.py's _placeholder sizes: its maths faces' (variables, operators) on its line, never a scaled glyph nor a

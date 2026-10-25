@@ -1,7 +1,8 @@
 // What the pipeline reads of a question or a page, in text (run-and-tools 6.2; the skeleton of stage 1: the page model
 // and the index, before the converter's stages exist).
 //   node pipeline/tools/explain.ts --course C ID                     the question's pieces, regions and each piece's lines
-//   node pipeline/tools/explain.ts --course C ID glyphs [--in p3:x0,y0,x1,y1]   each glyph: character, family, size, sy, box
+//   node pipeline/tools/explain.ts --course C ID glyphs [--in p3:x0,y0,x1,y1]   each glyph: character, family, size, sy, box, its
+//                                                                  line's baseline, line and level
 //   node pipeline/tools/explain.ts --course C ID rows [--piece K]    each piece's rows, lines (levels) and chunks
 //   node pipeline/tools/explain.ts --course C SOURCE page N [--svg out.svg]   a page's items, coloured by kind and furniture
 //   node pipeline/tools/explain.ts --course C index PAPER            a paper's index: questions, parts, marks, rows, problems
@@ -89,12 +90,12 @@ function glyphs(id: string): void {
     areas = areas.filter((r) => r.page === Number(m[1])).map((r) => ({ ...r, rect: [Number(m[2]), Number(m[3]), Number(m[4]), Number(m[5])] as Box }));
   }
   for (const r of areas) {
-    const d = doc(r.doc), pg = d.page(r.page), g = pg.glyphs, fu = docMeasures(d, names!).furniture[r.page]!.glyph;
+    const d = doc(r.doc), pg = d.page(r.page), g = pg.glyphs, ln = pg.lines(), fu = docMeasures(d, names!).furniture[r.page]!.glyph;
     console.log(`${r.doc} p${r.page} ${box(r.rect)}`);
     for (let k = 0; k < g.n; k++) {
       if (isSpace(g.c[k]!) || !inside(g.box.subarray(4 * k, 4 * k + 4), r.rect)) continue;
       const f = d.fonts[g.font[k]!]!;
-      console.log(`  g:${r.page}:${k} ${JSON.stringify(g.c[k])} ${f.family}${g.bold[k] ? " bold" : ""}${g.italic[k] ? " italic" : ""} ${g.size[k]!.toFixed(2)}${g.sy[k] !== 1 ? ` sy ${g.sy[k]!.toFixed(2)}` : ""} box ${box(g.box.subarray(4 * k, 4 * k + 4))}${fu[k] ? `  furniture ${fu[k]}` : ""}`);
+      console.log(`  g:${r.page}:${k} ${JSON.stringify(g.c[k])} ${f.family}${g.bold[k] ? " bold" : ""}${g.italic[k] ? " italic" : ""} ${g.size[k]!.toFixed(2)}${g.sy[k] !== 1 ? ` sy ${g.sy[k]!.toFixed(2)}` : ""} box ${box(g.box.subarray(4 * k, 4 * k + 4))} y ${ln.y[k]!.toFixed(1)} line ${ln.line[k]} lv ${ln.lv[k]}${fu[k] ? `  furniture ${fu[k]}` : ""}`);
     }
   }
 }

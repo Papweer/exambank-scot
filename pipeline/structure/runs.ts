@@ -121,11 +121,17 @@ function spacesFor(gap: number, spaces: Record<string, number>): string | null {
   return fits.reduce((best, f) => ([...f[1]].length < [...best[1]].length || ([...f[1]].length === [...best[1]].length && Math.abs(f[0] - gap) < Math.abs(best[0] - gap)) ? f : best))[1];
 }
 
+const ON_FORMULA = 0.5;             // pt: text this near a formula's baseline stands on it
 /** a formula in a line: where it printed, and its run */
 export interface FormulaItem extends Placeholder { run: Run }
 
 export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: RunCtx, ph: readonly FormulaItem[] = []): Run[] {
-  const g = pg.glyphs, v = itemView(pg, ph), ch = v.ch, lv = v.lv, sp = (k: number) => isSpace(ch(k)), maths = (k: number) => k < 0;
+  const g = pg.glyphs, v = itemView(pg, ph), ch = v.ch, sp = (k: number) => isSpace(ch(k)), maths = (k: number) => k < 0;
+  const own = chunk.filter(maths).map((k) => v.y(k));   // (its own formulas' baselines)
+  const onFormula = own.length && !chunk.some((k) => k >= 0 && !isSpace(ch(k)) && v.lv(k) === 0) ? median(own) : null;   // (the page
+  const lv = (k: number) => (onFormula !== null && k >= 0 && Math.abs(v.y(k) - onFormula) <= ON_FORMULA ? 0 : v.lv(k));   //  line's baseline a
+                                                      //  formula's denominator: the text on the formula's own is level with it,
+                                                      //  2021 AH scheme Q4's "state dy/dt")
   const fam = (k: number) => ctx.fonts[g.font[k]!]!.family;
   const isCode = (k: number) => ctx.code.includes(fam(k)) && (ctx.codeSize[fam(k)] === undefined || Math.abs(g.size[k]! - ctx.codeSize[fam(k)]!) <= CODE_SIZE_TOL);
   const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : SERIF.includes(fam(k)) && (ctx.house || (ctx.serifBody && hasSerifChar(ch(k)))) ? "serif" : null);

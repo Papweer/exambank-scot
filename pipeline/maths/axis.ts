@@ -11,7 +11,8 @@
 
 import { median } from "../core/stats.ts";
 import { SCRIPT_SIZE } from "../text/rows.ts";
-import type { RowCtx } from "./rows.ts";
+import { sized, type RowCtx } from "./rows.ts";
+import type { Bar } from "./rules.ts";
 import { glyphsOf, isCon, type Con, type Item, type MG } from "./tree.ts";
 
 export const AXIS = 0.3;            // em: a row's baseline under the axis of what is centred on it (MathType's 0.22-0.31 em)
@@ -19,6 +20,8 @@ export const HOME: readonly [number, number] = [-0.1, 0.7];   // em under the ax
 export const OWN_ROW = 0.45;        // em under a construct's bar: its own line's baseline lies within this (a
                                     // denominator's lies 0.6 em and more under)
 const BASELINE = 0.5;               // pt: glyphs on one baseline (rows.ts)
+const BAND = [0.8, 0.3] as const;   // em of a row's size over and under its baseline: its text's band
+const PART = 0.5;                   // em: a construct this close over or under a bar is its part, no script (constructs.ts' HUG)
 const SCRIPT_REACH = 1.0;           // em of a row's size: a construct small against it whose axis lies this near its baseline
 const WORD_NUMERATOR = 0.1;         // em: a fraction whose numerator stands this near a row's baseline is set in that row,
 const UNDERLINED = 0.25;            // where its bar lies this close under the numerator (an underline's place; MathType's
@@ -36,11 +39,12 @@ export function rowsOf(glyphs: readonly MG[]): MG[][] {
 
 const BUILT = "⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎫⎬⎭⎪⌠⎮⌡", PIECES = BUILT + "()[]{}|";
 
-export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], ctx: RowCtx & { widest: number }, hasAxis: boolean): [number, number] {
+export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], ctx: RowCtx & { widest: number; bars?: readonly Bar[] }, hasAxis: boolean): [number, number] {
   const [x0, , x1] = con.box, sz = con.size, axis = con.axis;
   const rows = rowsOf(pool.filter((t): t is MG => !isCon(t) && t.dir === 0 && !BUILT.includes(t.c)));   // (a built bracket's pieces
                                                       //  stand on no baseline: the next pair's ⎜ is no row, 2025 scheme Q2)
-  const near = (r: readonly MG[]) => Math.min(...r.map((g) => Math.min(Math.abs(g.box[0] - x1), Math.abs(g.box[2] - x0)))) <= (ctx.widest + 0.5) * sz;
+  const reachOf = (g: MG) => Math.min(Math.abs(g.box[0] - x1), Math.abs(g.box[2] - x0)) <= (ctx.widest + 0.5) * sz;
+  const near = (r: readonly MG[]) => r.some(reachOf);
   const base = (r: readonly MG[]) => median(r.map((g) => g.y));
   let home = rows.filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + HOME[1] * sz && near(r));
   const lineOf = (r: readonly MG[]) => {             // (a row's line: its glyph's nearest the construct, the row may
@@ -49,10 +53,17 @@ export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], c
     for (const g of r) if (g.line >= 0 && (!nearest || gap(g) < gap(nearest))) nearest = g;
     return nearest ? nearest.line : -1;
   };
+  const inner = glyphs.filter((g) => g.dir === 0 && !PIECES.includes(g.c) && g.c.trim());
+  const reach = hasAxis ? OWN_ROW : HOME[1], bars = con.bars;
+  const beside = (g: MG) => bars.every((b) => !(b[0] <= (g.box[0] + g.box[2]) / 2 && (g.box[0] + g.box[2]) / 2 <= b[1]));
+  const own = () => rowsOf(inner).filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + reach * sz && Math.max(...r.map((g) => g.size)) >= SCRIPT_SIZE * sz && r.some(beside));
+  const ownBest = (rows: MG[][]) => { let best = rows[0]!; for (const r of rows) if (Math.abs(base(r) - axis - AXIS * sz) < Math.abs(base(best) - axis - AXIS * sz)) best = r; return best; };
   if (home.length) {
     const key = (r: readonly MG[]) => [r.every((g) => "()[]{}".includes(g.c)) ? 1 : 0, Math.max(...r.map((g) => g.size)) < SCRIPT_SIZE * sz ? 1 : 0, Math.abs(base(r) - axis - AXIS * sz)];
     let best = home[0]!;
     for (const r of home) { const a = key(r), b = key(best); if (a[0]! < b[0]! || (a[0] === b[0] && (a[1]! < b[1]! || (a[1] === b[1] && a[2]! < b[2]!)))) best = r; }
+    const mine = key(best)[1] ? own() : [];           // (a row of scripts beside it only where its own row is none: never a
+    if (mine.length) return [base(ownBest(mine)), -1];   //  mark's "•¹" left of a bracket pair, 2025 AH scheme Q2)
     return [base(best), lineOf(best)];
   }
   if (con.node.k === "frac") {                        // (Word's fraction: its numerator typed on the text's line and
@@ -61,22 +72,22 @@ export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], c
     const on = axis - y <= UNDERLINED * sz ? rows.find((r) => Math.abs(base(r) - y) <= WORD_NUMERATOR * sz && near(r)) : undefined;
     if (on) return [base(on), lineOf(on)];
   }
-  const big = (r: readonly MG[]) => Math.max(...r.map((g) => g.size));   // (a construct set small against a row beside it,
-  const scripted = rows.filter((r) => near(r) && SCRIPT_SIZE * big(r) >= sz && Math.abs(axis - base(r)) <= SCRIPT_REACH * big(r));   //  its
-  if (scripted.length) {                              //  script: t₍½₎'s bracketed half, 2018 AH scheme Q15)
+  // (a construct set small against a row beside it, its script: t₍½₎'s bracketed half, 2018 AH scheme Q15; the row's
+  // size its text's, not a big ∫'s: old AH 2011 Q11's √ under a bar; never one on a bar or under one, a fraction's
+  // part: old 2010 AH scheme Q4's −√3/2 by a matrix's minus)
+  const big = (r: readonly MG[]) => Math.max(...sized(r).map((g) => g.size));
+  const cx = (x0 + x1) / 2, part = ctx.bars?.some((b) => b.x0 - 0.5 <= cx && cx <= b.x1 + 0.5
+    && ((b.top - con.box[3] >= -0.25 && b.top - con.box[3] <= PART * sz) || (con.box[1] - b.bottom >= -0.25 && con.box[1] - b.bottom <= PART * sz)));
+  const band = (r: readonly MG[]) => con.box[3] >= base(r) - BAND[0] * big(r) && con.box[1] <= base(r) + BAND[1] * big(r);   // (against the row:
+  const scripted = part ? [] : rows.filter((r) => near(r) && band(r) && SCRIPT_SIZE * big(r) >= sz && Math.abs(axis - base(r)) <= SCRIPT_REACH * big(r));   //  in its
+                                                      //  text's band, not the line over it: 2017 AH scheme Q6's ∫ limit)
+  if (scripted.length) {
     const gap = (r: readonly MG[]) => Math.min(...r.map((g) => Math.max(0, g.box[0] - x1, x0 - g.box[2])));
     let best = scripted[0]!;
     for (const r of scripted) if (gap(r) < gap(best)) best = r;
     return [base(best), lineOf(best)];
   }
-  const inner = glyphs.filter((g) => g.dir === 0 && !PIECES.includes(g.c) && g.c.trim());
-  const reach = hasAxis ? OWN_ROW : HOME[1], bars = con.bars;
-  const beside = (g: MG) => bars.every((b) => !(b[0] <= (g.box[0] + g.box[2]) / 2 && (g.box[0] + g.box[2]) / 2 <= b[1]));
-  home = rowsOf(inner).filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + reach * sz && Math.max(...r.map((g) => g.size)) >= SCRIPT_SIZE * sz && r.some(beside));
-  if (home.length) {
-    let best = home[0]!;
-    for (const r of home) if (Math.abs(base(r) - axis - AXIS * sz) < Math.abs(base(best) - axis - AXIS * sz)) best = r;
-    return [base(best), -1];
-  }
+  home = own();
+  if (home.length) return [base(ownBest(home)), -1];
   return [axis + AXIS * sz, -1];
 }

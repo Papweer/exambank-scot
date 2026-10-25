@@ -11,11 +11,13 @@ import { isAlnum, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { DrawKind } from "../pdf/paths.ts";
-import { headed, runsOn, type Bar } from "./rules.ts";
+import { headed, joined, runsOn, type Bar } from "./rules.ts";
 import { drawnSurd, EXTENDER, growRun, overArrows, type Shapes } from "./drawn.ts";
 import { homeOf } from "./axis.ts";
-import { caseFractions, rowOf, limitsOf, type RowCtx } from "./rows.ts";
+import { caseFractions, rowOf, limitsOf, sideLimits, sized, type RowCtx } from "./rows.ts";
+import { BIG_OPS } from "../text/rows.ts";
 import { boxOfItems, centreX, centreY, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
+import { drawingSubject, trace, TRACING } from "../core/trace.ts";
 
 export const NUM = 1.1;             // em: a numerator's baseline sits within this above its bar
 export const DEN = 1.5;             // em: a denominator's within this under it
@@ -35,14 +37,16 @@ export const HUG = 0.5;            // em: a construct this close under a bar (ov
 export const FULL = 0.85;           // of a part's largest glyph: its glyphs this big are full size
 export const LINKED = 0.75;         // em: a part's row this far from the last row joined or less is the part's
 export const TALL_GLYPH = 1.3;      // of its size: a bracket glyph whose ink is this tall is a tall bracket
+export const TALL_BAR = 2.0;        // of its size: a drawn modulus bar this tall is a delimiter round rows (a determinant's)
 export const LIMIT_REACH = 0.3;     // em of its line: a big operator's limit stands this close to its top or foot
 export const ARROW_LABEL = 1.5;     // em of its arrow: a label's baseline is no further over or under the arrow's
 export const TEXT_APART = 0.8;      // em: a row nearer an arrow than this is no line of text: its label
 export const ARROW_HEADS = "→←⟶⟵";
-export const BIG_OPS = "∫∑∏∮";
+
 export const INTEGRAL_PIECES = "⌠⎮⌡";
 export const MARK_CHARS = "0123456789½¼¾";
-export const ENDS = "=<>≤≥≈≠≡∝→←⇒+−-×÷±";   // signs that end a fraction's part where it runs on past its bar
+export const ENDS = "=<>≤≥≈≠≡∝→←⇒+−-×÷±.·⋅∙";   // signs that end a fraction's part where it runs on past its bar (a
+                                    // product's dot too: old AH 2012 scheme Q11's "x . [x over √(1 − x²)]", its dot on the line)
 const BRACKET: Readonly<Record<string, string | null>> = { "⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[",
   "⎤": "]", "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": null };
 const TOPS = "⎛⎞⎡⎤⎧⎫", FEET = "⎝⎠⎣⎦⎩⎭";
@@ -85,6 +89,11 @@ export function makeCon(node: MathNode, items: Item[], drawings: number[], axis:
 export function* conGlyphs(c: Con): Generator<MG> {
   for (const t of c.items) if (isCon(t)) yield* conGlyphs(t); else { yield t; if (t.acc) yield t.acc; }
 }
+/** a construct's drawings and those of the constructs in it */
+export function* conDrawings(c: Con): Generator<number> {
+  yield* c.drawings;
+  for (const t of c.items) if (isCon(t)) yield* conDrawings(t); else if (t.drawn) yield* t.drawn;
+}
 
 /** bracket pieces stacked into tall brackets, top down: a piece continues the stack whose first piece stands at its x
  *  (1.5 pt) and whose foot it starts at (from 1.5 em above it to 0.5 em below), unless that stack is ended and the
@@ -106,12 +115,15 @@ export class Builder {
   pool: Item[];                     // what is not yet in a construct, in the region's order (constructs at the end)
   private marks: Set<MG>;
   private big: number;              // the region's largest glyph size
+  private signs: Set<number>;       // the drawings of its roots drawn as line art (Word's): never a bar's joint (old AH Physics
+                                    // 2008 scheme Q2's sign in three strokes, one holding the fraction's bar under its vinculum)
 
   constructor(glyphs: readonly MG[], ctx: BuildCtx) {
     this.ctx = ctx;
     this.pool = glyphs.filter((g) => g.dir === 0 && !isSpace(g.c));
     this.marks = marks(this.pool as MG[]);
     this.big = Math.max(0, ...this.pool.map((t) => t.size));
+    this.signs = new Set(ctx.bars.flatMap((b) => b.sign?.drawings ?? []));
   }
 
   private alive(t: Item) { return this.pool.includes(t); }
@@ -169,11 +181,13 @@ export class Builder {
       && inkOf(t)[1] >= bar.top - 0.25));                                                                                          //  stands lower)
     const before = this.pool.filter((t): t is MG => !isCon(t) && t.c === "√" && Math.abs(t.box[2] - x0) <= SURD_GAP * t.size && t.box[1] - 2 <= y && y <= t.box[3]);
     const under = overlined(inside, x0, x1, y, size);
+    const others = ctx.bars.filter((e) => e !== bar);   // (another bar's parts: never this one's run-on, "1/y · dy/dx" side by side)
+    const own = (t: Item) => !others.some((e) => e.x0 - 0.5 <= centreX(t) && centreX(t) <= e.x1 + 0.5 && Math.abs(centreY(t) - e.y) <= 1.2 * Math.max(t.size, size));
     let overIt = inside.filter((t) => 0 < y - t.y && y - t.y <= 1.2 * Math.max(t.size, size));
     if (under.length && overIt.length) {              // (an overline has nothing on it; a line above running on past it
       const pad = Math.max(1.0, OVERHANG * size);       //  stands on nothing of its: N5 2018 scheme Q2's "s = v̄t")
       overIt = byRows(overIt).flatMap((row) => row.filter((t) => y - t.y <= 0.35 * t.size
-        || (y - t.box[3] <= 0.5 * t.size && ((e) => x0 - pad <= e[0] && e[1] <= x1 + pad)(this.extent(row)))));
+        || (y - t.box[3] <= 0.5 * t.size && ((e) => x0 - pad <= e[0] && e[1] <= x1 + pad)(this.extent(row, own)))));
     }
     if (under.length && !overIt.length && !before.length && !runsOn(bar, ctx.sh))
       return this.finish({ k: "over", bar: [...bar.drawings], body: this.row(under) }, under, [...bar.drawings], null);
@@ -189,12 +203,19 @@ export class Builder {
       }
     }
     above = this.raised(above, bar);
-    const ea = above.length ? this.extent(above) : null, eb = below.length ? this.extent(below) : null;
-    const worded = (part: readonly Item[]) => part.some(alnum);
-    if (ea && eb && !headed(bar, ctx.sh) && !runsOn(bar, ctx.sh) && !this.pieced(bar, above) && worded(above) && worded(below) && !this.ruled(bar, above, below)
+    const full = (part: readonly Item[]) => { const top = Math.max(...part.map((t) => t.size)); return part.filter((t) => isCon(t) || t.size >= FULL * top); };   // (a
+    const ea = above.length ? this.extent(full(above), (t) => own(t) && inkOf(t)[3] <= bar.bottom + 0.25) : null;   //  part's scripts may run past its bar: 2026
+    const eb = below.length ? this.extent(full(below), (t) => own(t) && inkOf(t)[1] >= bar.top - 0.25) : null;      //  AH scheme Q6's "3ⁿ over 2", its n past)
+    const worded = (part: readonly Item[]) => part.some(alnum), taken = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
+    if (TRACING) trace("constructs.bar", bar.drawings.map((d) => drawingSubject(ctx.sh.pg, d)), { x0, x1, above: above.length, below: below.length,
+      ...(ea ? { ea0: ea[0], ea1: ea[1] } : {}), ...(eb ? { eb0: eb[0], eb1: eb[1] } : {}), over, headed: +headed(bar, ctx.sh, taken), runsOn: +runsOn(bar, ctx.sh),
+      pieced: +this.pieced(bar, above), ruled: +(ea !== null && eb !== null && this.ruled(bar, above, below)), joined: +joined(bar, ctx.sh, new Set([...taken, ...this.signs])) });
+    if (ea && eb && !headed(bar, ctx.sh, taken) && !runsOn(bar, ctx.sh) && !joined(bar, ctx.sh, new Set([...taken, ...this.signs])) && !this.pieced(bar, above) && worded(above) && worded(below) && !this.ruled(bar, above, below)
         && x0 - over <= Math.min(ea[0], eb[0]) && Math.max(ea[1], eb[1]) <= x1 + over) {
-      const wide = Math.max(ea[1] - ea[0], eb[1] - eb[0]);
+      const wa = this.extent(above, (t) => own(t) && inkOf(t)[3] <= bar.bottom + 0.25), wb = this.extent(below, (t) => own(t) && inkOf(t)[1] >= bar.top - 0.25);
+      const wide = Math.max(wa[1] - wa[0], wb[1] - wb[0]);   // (its widest part with its scripts: old 2014 AH scheme Q2's "2¹⁰⁻³ʳ over x¹⁰⁺ʳ")
       const slack = [...above, ...below].every((t) => t.size <= 0.8 * size) ? Math.min(1.5 * size, Math.max(0.6 * size, 1.5 * wide)) : 1.5 * size;
+      if (TRACING) trace("constructs.fraction", bar.drawings.map((d) => drawingSubject(ctx.sh.pg, d)), { length: x1 - x0, wide, slack }, x1 - x0 - wide <= slack);
       if (x1 - x0 - wide <= slack) {                  // (a fraction of small type no wider than its widest part by much: two
         const num = this.withScripts(above, y, -1), den = this.withScripts(below, y, 1);   //  small labels over and under a
         const all = [...num, ...den];                 //  long line are a structural formula's carbon numbers, Higher
@@ -209,6 +230,14 @@ export class Builder {
       return this.finish({ k: "sqrt", sign: before[0]!, bar: [...bar.drawings], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...before, ...index, ...body], [...bar.drawings], null);
     }
     return null;
+  }
+
+  /** what no bar no construct has taken stands over or under (within 1.2 em): a fraction's part, though its bar is to
+   *  be read yet (a side limit never is one: 2016 AH scheme Q16's "(T − T_F)" under its bar, at its ∫'s foot) */
+  private unbarred(): (t: Item) => boolean {
+    const taken = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
+    const open = this.ctx.bars.filter((b) => !b.drawings.some((d) => taken.has(d)));
+    return (t) => !open.some((b) => b.x0 - 0.5 <= centreX(t) && centreX(t) <= b.x1 + 0.5 && Math.abs(centreY(t) - b.y) <= 1.2 * Math.max(t.size, this.ctx.size));
   }
 
   /** a root drawn as one shape with its vinculum (Word), hugging what it holds: the radicand right under the bar, the
@@ -271,10 +300,17 @@ export class Builder {
   }
 
   /** (left, right) of a part with the text running on from it along its rows (0.4 em apart at most: a word space); a
-   *  relation or operator sign ends it, and so does a mark ("(½)") */
-  private extent(part: readonly Item[]): [number, number] {
-    const ys = part.map((t) => t.y);
-    const row = this.pool.filter((t) => ys.some((y) => Math.abs(t.y - y) < 0.05) && !BRACKET_PIECES.includes(C(t)) && !ENDS.includes(C(t)) && !(t.kind === "g" && this.marks.has(t)))
+   *  relation or operator sign ends it, and so does a mark ("(½)"); a fraction's part runs on only over what lies on its
+   *  side of the bar (ours: never the line beside a small fraction, old AH 2012 scheme Q11's "x . [x over √(1 − x²)] dx",
+   *  its root homed on that line) */
+  private extent(part: readonly Item[], ours: (t: Item) => boolean = () => true): [number, number] {
+    const ys = part.map((t) => {                      // (a construct's row its own glyphs' baseline, not the line it homes
+      if (!isCon(t)) return t.y;                      //  to: a root under a small bar on the note's line, 2017 AH scheme Q6)
+      const own = sized([...conGlyphs(t)]);
+      return own.length ? median(own.map((g) => g.y)) : t.y;
+    });
+    const row = this.pool.filter((t) => ys.some((y) => Math.abs(t.y - y) < 0.05) && ours(t) && !BRACKET_PIECES.includes(C(t)) && !ENDS.includes(C(t)) && !BIG_OPS.includes(C(t))
+      && !(t.kind === "g" && this.marks.has(t)))   // (a big operator ends it too: old 2013 AH scheme Q6's "∫ (⅓ du)/u", the ⅓'s 3 on its line)
       .sort((a, b) => a.box[0] - b.box[0]);
     let lo = Math.min(...part.map((t) => t.box[0])), hi = Math.max(...part.map((t) => t.box[2]));
     for (let grown = true; grown;) {
@@ -345,7 +381,8 @@ export class Builder {
     for (const st of stacks(glyphs.filter((g) => g.c in BRACKET))) out.push(delim(st));        //  2024 scheme Q1's "(1)")
     const others = glyphs.filter((g) => !"()[]{}".includes(g.c)), sy = others.length ? median(others.map((g) => g.sy ?? 1)) : 1;
     for (const g of glyphs) if (!(g.c in BRACKET) && (tallGlyph(g) || stretchedGlyph(g, sy))) out.push(delim([g]));
-    return out.sort((a, b) => a.box[0] - b.box[0]);
+    for (const g of glyphs) if (g.drawn && g.c === "|" && g.box[3] - g.box[1] >= TALL_BAR * g.size) out.push(delim([g]));   // (a determinant's
+    return out.sort((a, b) => a.box[0] - b.box[0]);                                                                         //  bars, drawn)
   }
 
   private fence(left: Delim, right: Delim | null): Con | null {
@@ -375,8 +412,9 @@ export class Builder {
     if (!right || !mid.length) return right ? { k: "fence", open: left, close: right, body: this.row(mid) } : { k: "delim", d: left, open: !")]}⟩".includes(left.char) };
     mid = caseFractions(mid, this.ctx, this.ctx.size);   // (a case fraction inside, "(ᵛ/_c)²": one row, no pile)
     const sz = Math.max(...mid.filter(alnum).map((t) => t.size), 0) || this.ctx.size;
-    const top = Math.max(...mid.map((t) => t.size));
-    const full = (t: Item) => (isCon(t) ? !t.small : t.size >= 0.8 * top && !BIG_OPS.includes(t.c));
+    const top = Math.max(...mid.map((t) => t.size)), smallCons = !mid.some((t) => (isCon(t) ? !t.small : t.size >= 0.8 * top && isAlnum(t.c)));
+    const full = (t: Item) => (isCon(t) ? !t.small || smallCons : t.size >= 0.8 * top && !BIG_OPS.includes(t.c));   // (entries all small
+                                                      //  fractions: they are its rows, old 2010 AH scheme Q4's rotation matrix)
     const ys = mid.filter(full).map((t) => t.y).sort((a, b) => a - b), rows: number[][] = [];
     for (const y of ys) { const last = rows[rows.length - 1]; if (last && y - last[last.length - 1]! <= MATRIX_ROW * sz) last.push(y); else rows.push([y]); }
     if (rows.length < 2) return { k: "fence", open: left, close: right, body: this.row(mid) };
@@ -384,7 +422,8 @@ export class Builder {
     const rowOfItem = (t: Item) => { const y = full(t) ? t.y : centreY(t); return cut.filter((c) => y > c).length; };
     const byRow: Item[][] = base.map(() => []);
     for (const t of mid) byRow[rowOfItem(t)]!.push(t);
-    const between = this.ctx.bars.some((b) => !b.drawings.some((d) => mid.some((t) => isCon(t) && t.drawings.includes(d)))
+    const held = new Set(mid.filter(isCon).flatMap((t) => [...conDrawings(t)]));   // (a root's vinculum in a fraction is held too)
+    const between = this.ctx.bars.some((b) => !b.drawings.some((d) => held.has(d))
       && left.box[2] < (b.x0 + b.x1) / 2 && (b.x0 + b.x1) / 2 < right.box[0] && base[0]! < b.y && b.y < base[base.length - 1]! && this.pool.length >= 0);
     const spans: [number, number][] = [];
     for (const [x0, x1] of mid.map((t) => [t.box[0], t.box[2]] as [number, number]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
@@ -401,11 +440,13 @@ export class Builder {
 
   private limited(op: MG): Con | null {
     if (!this.alive(op)) return null;
-    const lim = limitsOf(op, this.pool, op.size / 1.5);
-    const em = op.size / 1.5, all = [...lim.upper, ...lim.lower];
-    const small = all.every((t) => t.size < FULL * em);
-    if (!(all.some(isCon) || (small && all.length))) return null;
-    return this.finish({ k: "bigop", op, height: op.ink[3] - op.ink[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}) }, [op, ...all], [], null);
+    const em = op.size / 1.5, text = Math.max(em, this.ctx.size), found = limitsOf(op, this.pool, em);   // (full size: the text's; old
+    const limit = (side: Item[]) => (side.some((h) => h.size >= FULL * text) ? [] : side);               //  AH 2013 scheme Q9's ∑ is set
+    const centred = { upper: limit(found.upper), lower: limit(found.lower) }, beside = !centred.upper.length && !centred.lower.length;   //  barely larger)
+    const lim = beside ? sideLimits(op.ink, this.pool.filter((t) => t !== op), text, this.unbarred()) : centred, all = [...lim.upper, ...lim.lower];
+    if (!all.length) return null;
+    return this.finish({ k: "bigop", op, height: op.ink[3] - op.ink[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}),
+      ...(beside ? { side: true as const } : {}) }, [op, ...all], [], null);
   }
 
   /** a tall integral drawn in pieces stacked at one x, ⌠ over ⎮ over ⌡ (AH Mathematics 2019, 2022 and 2025 schemes): one
@@ -427,11 +468,14 @@ export class Builder {
       if (!isCon(h) && h.c === "⎮" && !st.includes(h) && Math.abs(h.box[0] - g.box[0]) < 1.5 && h.box[1] >= g.box[1] - 0.5 && h.box[3] <= foot.box[3] + 0.5) st.splice(st.length - 1, 0, h);
     const box: Box = [Math.min(...st.map((h) => h.box[0])), st[0]!.box[1], Math.max(...st.map((h) => h.box[2])), st[st.length - 1]!.box[3]];
     const op: MG = { ...g, c: "∫", size: 1.5 * g.size, y: st[st.length - 1]!.y, a0: box[0], a1: box[2], box, ink: box, k: g.k };   // (as one ∫ at MathType's 1.5 em)
-    let lim = limitsOf(op, this.pool.filter((t) => !st.includes(t as MG)), g.size);
-    if (!lim.upper.concat(lim.lower).some(isCon) && lim.upper.concat(lim.lower).some((h) => h.size >= FULL * g.size)) lim = { upper: [], lower: [] };   // (a line's text over it
-    const all = [...lim.upper, ...lim.lower];                                                                                                          //  is no limit)
-    return this.finish({ k: "bigop", op: { ...op, drawn: [], acc: undefined }, height: box[3] - box[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}) },
-      [...st, ...all], [], (box[1] + box[3]) / 2, false, st);
+    const rest = this.pool.filter((t) => !st.includes(t as MG)), text = Math.max(g.size, this.ctx.size), limit = (side: Item[]) => (side.some((h) => h.size >= FULL * text) ? [] : side);
+    const centred = limitsOf(op, rest, g.size);       // (a side holding full-size type is a line's, over or under it, no limit:
+    let lim = { upper: limit(centred.upper), lower: limit(centred.lower) };   //  2026 AH scheme Q6's next line's "− 1/30" 2.8 pt under its foot)
+    const beside = !lim.upper.length && !lim.lower.length;
+    if (beside) lim = sideLimits(box, rest, g.size, this.unbarred());
+    const all = [...lim.upper, ...lim.lower];
+    return this.finish({ k: "bigop", op: { ...op, drawn: [], acc: undefined }, height: box[3] - box[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}),
+      ...(beside && all.length ? { side: true as const } : {}) }, [...st, ...all], [], (box[1] + box[3]) / 2, false, st);
   }
 
   // ── arrows ──
@@ -490,11 +534,11 @@ function delim(st: MG[]): Delim {
  *  it or more: one opened later may be on another row, 2018 scheme Q11's cells); the rest alone */
 function pairs(delims: readonly Delim[]): [Delim, Delim | null][] {
   const overlapV = (a: Delim, b: Delim) => Math.max(0, Math.min(a.box[3], b.box[3]) - Math.max(a.box[1], b.box[1])) / Math.max(Math.min(a.box[3] - a.box[1], b.box[3] - b.box[1]), 1e-6);
-  const open: Delim[] = [], out: [Delim, Delim | null][] = [], paired = new Set<Delim>();
-  for (const d of [...delims].sort((a, b) => a.box[0] - b.box[0])) {
-    if (opens(d.glyphs)) { open.push(d); continue; }
+  const open: Delim[] = [], out: [Delim, Delim | null][] = [], paired = new Set<Delim>(), bar = (d: Delim) => d.char === "|";
+  for (const d of [...delims].sort((a, b) => a.box[0] - b.box[0])) {   // (a bar closes the open bar it faces, else opens)
+    if (opens(d.glyphs) && !bar(d) || (bar(d) && !open.some((o) => bar(o) && overlapV(o, d) >= 0.5))) { open.push(d); continue; }
     for (let k = open.length - 1; k >= 0; k--) {
-      if (overlapV(open[k]!, d) < 0.5) continue;
+      if (overlapV(open[k]!, d) < 0.5 || bar(open[k]!) !== bar(d)) continue;
       out.push([open[k]!, d]); paired.add(open[k]!); paired.add(d);
       open.splice(k, 1);
       break;

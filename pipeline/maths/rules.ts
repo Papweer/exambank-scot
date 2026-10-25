@@ -6,8 +6,11 @@
 //   sign's strokes hold besides (one path holds the tick and the fraction bar under the vinculum); the bars read from
 //   the pictures its glyphs were read from (a formula printed as a bitmap: pg.rulesRead)
 //   runsOn(bar, sh): another rule at its height runs on from an end (graph paper drawn a square at a time)
-//   headed(bar, sh): an arrowhead at an end (a reaction's arrow drawn as a rule and a head: AH Chemistry 2016 Q8)
+//   headed(bar, sh, taken): an arrowhead at an end (a reaction's arrow drawn as a rule and a head: AH Chemistry 2016 Q8),
+//   never a drawing a construct took (a root's sign under the bar's end: 2017 AH Q6's ∫ limit 1/√10)
 //   pieced(bar, ...): a piece of an underline broken at its spaces
+//   joined(bar, sh, taken): a vertical rule meets an end or crosses it (a short division's bracket, a table's rules: 2019 AH
+//   scheme Q12), or a shape hangs from an end (a long division's bracket)
 
 import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
@@ -61,15 +64,31 @@ export function runsOn(bar: Bar, sh: Shapes): boolean {
   });
 }
 
+/** a vertical rule reaching the bar's line at an end (within JOIN) or across it (a short division's "7⌊276" with its rule
+ *  under the 276, a table's rules: 2019 AH Mathematics scheme Q12's working), or a shape holding an end (a long
+ *  division's bracket under its bar's start: old 2015 AH scheme Q17); never a construct's (taken); a fraction's bar
+ *  stands free, a modulus bar beside it a point or more off */
+export function joined(bar: Bar, sh: Shapes, taken: ReadonlySet<number> = new Set()): boolean {
+  return sh.near([bar.x0 - JOIN, bar.top - JOIN, bar.x1 + JOIN, bar.bottom + JOIN], 0).some((e) => {
+    if (bar.drawings.includes(e) || taken.has(e)) return false;
+    const b = sh.box(e), x = (b[0] + b[2]) / 2;
+    if (sh.kind(e) === DrawKind.V) return bar.x0 - JOIN <= x && x <= bar.x1 + JOIN && b[1] - JOIN <= bar.y && bar.y <= b[3] + JOIN;
+    if (sh.kind(e) !== DrawKind.SHAPE || b[3] - b[1] < 4 * JOIN) return false;   // (a shape hanging from an end: its top at
+    return [bar.x0, bar.x1].some((x) => b[0] - JOIN <= x && x <= b[2] + JOIN && Math.abs(b[1] - bar.y) <= 2 * JOIN);   //  the bar; a root's
+                                                      //  sign or a bracket round a fraction holds its bar's end lower down)
+  });
+}
+export const JOIN = 0.5;            // pt: a vertical rule this near a bar's end meets it
+
 /** an arrowhead holding one of its ends (within AT_HEAD): a small shape filled with ink, at least twice the bar's
  *  thickness tall and under HEAD, no narrower than HEAD_ASPECT of its height (a bracket drawn beside a fraction is
  *  narrow); the bar an arrow's shaft (AH Chemistry 2016 Q8's reaction arrow, its head a filled 10 × 5 pt curve, with
  *  the step's ① over it and AlCl₃ under it: no fraction) */
-export function headed(bar: Bar, sh: Shapes): boolean {
+export function headed(bar: Bar, sh: Shapes, taken: ReadonlySet<number> = new Set()): boolean {
   const pg = sh.pg, ds = pg.drawings, thick = Math.max(bar.bottom - bar.top, 0.1);
   for (const x of [bar.x0, bar.x1]) {
     for (const e of sh.near([x - AT_HEAD, bar.y - AT_HEAD, x + AT_HEAD, bar.y + AT_HEAD], 0)) {
-      if (bar.drawings.includes(e) || ds.kind[e] !== DrawKind.SHAPE || ds.fill[e]! < 0 || ds.fill[e] === 0xffffff) continue;
+      if (bar.drawings.includes(e) || taken.has(e) || ds.kind[e] !== DrawKind.SHAPE || ds.fill[e]! < 0 || ds.fill[e] === 0xffffff) continue;
       const b = sh.box(e);
       if (b[3] - b[1] >= HEAD || b[2] - b[0] >= 2 * HEAD || b[3] - b[1] < 2 * thick || b[2] - b[0] < HEAD_ASPECT * (b[3] - b[1])) continue;
       if (x < b[0] - AT_HEAD || x > b[2] + AT_HEAD) continue;

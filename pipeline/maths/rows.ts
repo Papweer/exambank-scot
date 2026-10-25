@@ -9,8 +9,10 @@
 // for the next base as a prescript.
 
 import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
+import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
+import { BIG_OPS } from "../text/rows.ts";
 import { boxOfItems, centreX, centreY, isCon, SIGNS_SPACED, type Atom, type Con, type Item, type MG, type Row } from "./tree.ts";
 
 export interface RowCtx {
@@ -33,7 +35,6 @@ export const BIG = 1.2;             // a big operator this much larger than its 
 export const CASE_APART = 0.4;      // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
 const RUNS_ON = 0.15;               // em: a script this near the one before it continues it
 const SHIFTED = 0.15;               // em: each standing this far above or below its slash's middle
-const BIG_OPS = "∫∑∏∮";
 const SCALED = "()[]{}|√" + BIG_OPS + "⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎫⎬⎭⎪" + "⌠⎮⌡";
 
 /** what MathType scales to what it holds or stands beside (a bracket, a big operator, a radical sign, a piece): never a
@@ -129,10 +130,12 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
   its = caseFractions(its, ctx);
   its = bigOps(its, ctx);
   const glyphs = its.filter((t): t is MG => !isCon(t)), cons = its.filter(isCon), lv = levels(glyphs, cons);
-  const main = mainOf(glyphs);
-  const order = its.map((t, i) => ({ t, i })).sort((a, b) => a.t.box[0] - b.t.box[0] || a.i - b.i).map((e) => e.t);
-  if (main.length) {                                  // (a small fraction set raised after its base is its exponent)
-    const base = median(main.map((g) => g.y)), em = Math.max(...main.map((g) => g.size));
+  const glyphMain = mainOf(glyphs), main: readonly Item[] = glyphMain.length ? glyphMain : cons.filter((c) => !c.small && LINE_CONS.includes(c.node.k));
+  const order = its.map((t, i) => ({ t, i })).sort((a, b) => a.t.box[0] - b.t.box[0] || centreX(a.t) - centreX(b.t) || a.i - b.i).map((e) => e.t);   // (a tie by
+                                                      //  middles: a modulus's bar drawn in the 1's bearing, old 2013 AH scheme Q6)
+  if (main.length) {                                  // (a small fraction set raised after its base is its exponent; a row of
+    const base = median(main.map((g) => g.y)), em = Math.max(...main.map((g) => g.size));   //  constructs alone by its full ones:
+                                                                                             //  2018 AH scheme Q8's "[…]^{π/2}_{π/6}")
     order.forEach((t, k) => {
       if (!isCon(t) || !(t.small || t.size < SMALL * em)) return;   // (or any construct set small: a bracketed half)
       let l = t.axis < base - RAISED * em ? 1 : t.axis > base + LOWERED * em ? -1 : 0;
@@ -204,6 +207,41 @@ export function limitsOf(op: MG, items: readonly Item[], em: number): { upper: I
 const LIMIT_RUN = 0.3;                // em: a limit's glyphs this close together are one run
 const LIMIT_CENTRED = 0.3;            // em: and it stands centred on its sign within this
 export const LIMIT_REACH = 0.3;
+export const SIDE_LIMIT = 0.5;        // em: a limit set beside its sign starts this close after it (MathType's 0.1-0.2)
+const SIDE_THIRD = 1 / 3;             // of the sign's height: a side limit's middle lies in its top or foot this deep
+const SIDE_PAST = 0.5;                // em: and this far past its sign's top or foot at most
+
+/** the limits set beside a big operator (MathType's tall ∫ "from 0 to 1/√10", 2017 AH Mathematics Q6): no larger than
+ *  its line's text (em; that ∫'s 0 is the text's 11 pt, typed), starting within SIDE_LIMIT em after the sign's ink with
+ *  nothing of what it integrates before them, the upper one's middle in the sign's top third and within SIDE_PAST em
+ *  over its top (the line above is no limit), the lower one's in its foot's, each on its half of the sign; each with
+ *  the run it starts there, LIMIT_RUN apart (a case fraction's three: old AH 2011 Q11's π⁄4); never what free()
+ *  refuses (a bar's part) */
+export function sideLimits(ink: Box, items: readonly Item[], em: number, free: (t: Item) => boolean): { upper: Item[]; lower: Item[] } {
+  const h = ink[3] - ink[1], out = { upper: [] as Item[], lower: [] as Item[] };
+  const after = items.filter((t) => t.box[0] >= ink[2] - 0.2 * em);
+  const middle = after.filter((t) => centreY(t) > ink[1] + SIDE_THIRD * h && centreY(t) < ink[3] - SIDE_THIRD * h);
+  const small = after.filter((t) => t.size <= em && free(t) && (isCon(t) || !scaled(t)));   // (never a bracket or its pieces: old 2015
+                                                                                          //  AH scheme Q17's ⎛⎜⎝ after its ∫)
+  const mid = (ink[1] + ink[3]) / 2;
+  for (const side of [-1, 1] as const) {             // (on its half of the sign: the integrand spans both, old 2013 AH
+    const at = (t: Item) => (side < 0 ? ink[1] - SIDE_PAST * em <= centreY(t) && centreY(t) <= ink[1] + SIDE_THIRD * h && t.box[3] <= mid + 0.1 * em   //  scheme Q6's
+      : ink[3] - SIDE_THIRD * h <= centreY(t) && centreY(t) <= ink[3] + SIDE_PAST * em && t.box[1] >= mid - 0.1 * em);                                  //  "(⅓ du)/u")
+    const starts = small.filter((t) => at(t) && t.box[0] <= ink[2] + SIDE_LIMIT * em && !middle.some((m) => m.box[2] <= t.box[0] + 0.1 * em));
+    if (!starts.length) continue;
+    const taken = new Set<Item>(starts);
+    for (let grown = true; grown;) {
+      grown = false;
+      for (const t of small) {
+        if (taken.has(t) || !at(t)) continue;
+        if (![...taken].some((q) => Math.max(q.box[0] - t.box[2], t.box[0] - q.box[2]) <= LIMIT_RUN * Math.max(q.size, t.size))) continue;
+        taken.add(t); grown = true;
+      }
+    }
+    out[side < 0 ? "upper" : "lower"] = [...taken];
+  }
+  return out;
+}
 
 /** a case fraction: "½" set as a smaller digit raised at a slash's upper left and one lowered at its lower right (the
  *  slash a glyph or drawn: Higher 2014-2015 schemes' "E = ½ × 0·16 × 5000"), as one atom */

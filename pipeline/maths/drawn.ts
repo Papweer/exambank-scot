@@ -110,6 +110,7 @@ const drawnGlyph = (c: string, n: number, d: number, sz: number, box: Box, y: nu
   kind: "g", k: -1 - n, c, size: sz, x: box[0], y, a0: box[0], a1: box[2], box, ink: box, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [d],
 });
 
+export const MODULUS_TALL = 6.0;    // em: a modulus's or determinant's bar is no taller
 const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying on a glyph's box: that glyph's own (a
                                         // slash across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
 /** brackets MathType drew as shapes (narrow, tall, beside a line's text, in facing pairs: "(" or ")" by the way the
@@ -126,10 +127,12 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, n = 0): MG[] {
   }).map((d) => sh.box(d)));
   for (const d of sh.ids) {
     const r = sh.box(d), w = r[2] - r[0], h = r[3] - r[1], items = sh.items(d);
-    if (near.around(r, 0).some((g) => Math.min(g.box[2], r[2]) - Math.max(g.box[0], r[0]) >= ON_GLYPH[0] * w
-        && Math.min(g.box[3], r[3]) - Math.max(g.box[1], r[1]) >= ON_GLYPH[1] * h)) continue;   // (drawn on a glyph: its shadow or
-                                                      //  outline, the 2025 AH paper Q8 diagram's "BARRIER", never a character)
-    if (sh.kind(d) === DrawKind.V && items.length === 1 && 0.8 * near.small <= h && h <= 3.0 * near.big) {
+    if (near.around(r, 0).some((g) => Math.min(g.ink[2], r[2]) - Math.max(g.ink[0], r[0]) >= Math.max(ON_GLYPH[0] * w, 0)
+        && Math.min(g.ink[2], r[2]) >= Math.max(g.ink[0], r[0]) && Math.min(g.ink[3], r[3]) - Math.max(g.ink[1], r[1]) >= ON_GLYPH[1] * h)) continue;   // (drawn on a
+                                                      //  glyph's ink: its shadow or outline, the 2025 AH paper Q8 diagram's "BARRIER",
+                                                      //  never a character; a font box past a modulus's bar is none, old 2013 AH
+                                                      //  scheme Q10's "|z − 1|", its 1's advance 0.3 pt over)
+    if (sh.kind(d) === DrawKind.V && items.length === 1 && 0.8 * near.small <= h && h <= MODULUS_TALL * near.big) {
       const bar = modulus(near, r, d, n + out.length);
       if (bar && !sh.near(r, 0.5).some((e) => e !== d)) out.push(bar);   // (a stroke meeting another is a diagram's: a
       continue;                                                            //  graph's grid beside its labels, N5 2024 P2 Q1)
@@ -164,15 +167,17 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, n = 0): MG[] {
   return out.filter((g) => g.c === "/" || paired(g, out));
 }
 
-/** an upright stroke as a modulus's bar: a character tall (0.8 to 3 em of the glyphs beside it), a letter or digit
- *  within half an em of it along most of its height */
+/** an upright stroke as a modulus's bar: a character tall or a determinant's rows (0.8 to MODULUS_TALL em of the glyphs
+ *  beside it: old AH 2014 scheme Q5's three rows), a letter or digit within half an em of it along most of its height */
 function modulus(near: Near, r: Box, d: number, n: number): MG | null {
   const beside = near.around(r, 0.5 * near.big).filter((g) => g.box[1] < r[3] && g.box[3] > r[1] && gap(g.box, r) < 0.5 * g.size
     && overlapY(g.box, r) >= 0.5 * (g.box[3] - g.box[1]));
   if (!beside.some((g) => isAlnum(g.c))) return null;
   const sz = median(beside.map((g) => g.size));
-  if (!(0.8 * sz <= r[3] - r[1] && r[3] - r[1] <= 3.0 * sz)) return null;
-  return drawnGlyph("|", n, d, sz, [r[0] - 0.3, r[1], r[2] + 0.3, r[3]], median(beside.map((g) => g.y)));
+  if (!(0.8 * sz <= r[3] - r[1] && r[3] - r[1] <= MODULUS_TALL * sz)) return null;
+  const top = Math.max(...beside.map((g) => g.size)), full = beside.filter((g) => g.size >= 0.8 * top);   // (its baseline the text's
+  return drawnGlyph("|", n, d, sz, [r[0] - 0.3, r[1], r[2] + 0.3, r[3]], median(full.map((g) => g.y)));     //  beside it, not a power's:
+                                                                                                           //  old 2013 AH scheme Q10's |z − 1|²)
 }
 
 /** a slanted stroke as a slash; null where it is no slash where it stands; false where it has no slash's shape. A

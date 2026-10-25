@@ -359,7 +359,7 @@ class Printer {
           const cols = n.cells[0]!.map((_, k) => "c" + (n.seps.includes(k + 1) ? "|" : "")).join("");
           return `\\left${ch}\\begin{array}{${cols}}${body}\\end{array}\\right${n.close?.char ?? ")"}`;
         }
-        const env = ch === "[" ? "bmatrix" : "pmatrix";
+        const env = ch === "[" ? "bmatrix" : ch === "|" ? "vmatrix" : "pmatrix";
         return `\\begin{${env}}${body}\\end{${env}}`;
       }
       case "delim": {
@@ -372,9 +372,9 @@ class Printer {
         const tall = n.height / (LARGE_OP * body);
         const sw = tall >= SIZE_SWITCHES[0]![1] - 0.1 ? SIZE_SWITCHES.reduce((best, s) => (Math.abs(Math.log(s[1] / tall)) < Math.abs(Math.log(best[1] / tall)) ? s : best))[0] : "";
         const op = `\\mathop{${sw}\\displaystyle${({ "∫": "\\int", "∑": "\\sum", "∏": "\\prod", "∮": "\\oint" } as Record<string, string>)[n.op.c] ?? "\\int"}}`;
-        let tex = op + (n.upper || n.lower ? "\\limits" : "");
-        if (n.lower) tex += `_{${this.scriptPart(n.lower, join(at, "under"))}}`;
-        if (n.upper) tex += `^{${this.scriptPart(n.upper, join(at, "over"))}}`;
+        let tex = op + (n.upper || n.lower ? (n.side ? "\\nolimits" : "\\limits") : "");   // (limits beside it: its scripts)
+        if (n.lower) tex += `_{${this.scriptPart(n.lower, join(at, n.side ? "sub" : "under"))}}`;
+        if (n.upper) tex += `^{${this.scriptPart(n.upper, join(at, n.side ? "sup" : "over"))}}`;
         return tex;
       }
       case "arrow": {
