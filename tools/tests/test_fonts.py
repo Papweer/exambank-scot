@@ -36,11 +36,20 @@ def _kerning(font):
     return out
 
 
+def _variants(font):
+    """{a sign and its selector: its glyph} from the cmap's variation sequences (format 14: a sign printed at two widths,
+    its other one; a glyph of None is the sign's own)"""
+    cmap = font.getBestCmap()
+    return {chr(u) + chr(vs): g or cmap[u] for t in font["cmap"].tables if t.format == 14
+            for vs, pairs in t.uvsDict.items() for u, g in pairs}
+
+
 @pytest.mark.parametrize("family, style, key", FACES)
 def test_the_metrics_are_the_fonts_own(family, style, key):
     font, m = _font(style, family=family), METRICS[key]
     assert (m["upem"], m["ascent"], m["descent"]) == (font["head"].unitsPerEm, font["hhea"].ascent, font["hhea"].descent)
-    assert m["adv"] == {chr(u): font["hmtx"][g][0] for u, g in font.getBestCmap().items()}
+    glyphs = {chr(u): g for u, g in font.getBestCmap().items()} | _variants(font)
+    assert m["adv"] == {c: font["hmtx"][g][0] for c, g in glyphs.items()}
     assert m["kern"] == (_kerning(font) if "GPOS" in font else {})
 
 
