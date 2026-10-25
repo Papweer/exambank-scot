@@ -24,7 +24,7 @@ Termes's; = + − × ⋅ ± ( ) [ ] and the bracket pieces
 ⎛⎜⎝ ⎞⎟⎠ ⎡⎢⎣ ⎤⎥⎦ from
 Symbol (the papers' SymbolMT), traced (tools/trace_font.py: shared/fonts/traced/symbol-Regular.ttf), by its codes. "arrows": → ← ↔ ⇒ ⇐ ⇔ from Symbol (0.99 em, as the papers print them:
 Termes's are 0.85), their long forms ⟶ ⟵ ⟷ ⟹ ⟸ ⟺ the same lengthened to TeX's 1.6 em (lengthened: a formula's own arrow
-length draws its arrows the same way, tools/mathcheck.mjs), put over the normal variant's alone (a labelled arrow,
+length draws its arrows the same way, pipeline/maths/settings.ts), put over the normal variant's alone (a labelled arrow,
 \\xrightarrow, is stretched from Termes's pieces, which stay). Heights, depths and widths are in em, paths in
 thousandths of an em, y up (Termes's own form). "delimiters": each bracket taller than its plain glyph is built from the
 pieces (curved ends, a straight middle: MathType's), not from Termes's larger curved sizes.
@@ -109,7 +109,7 @@ ARGS = {"M": "xy", "L": "xy", "T": "xy", "H": "x", "V": "y", "Q": "xyxy", "S": "
 
 def lengthened(glyph, length):
     """an arrow glyph drawn `length` em long: every point right of its middle moved on (the shaft grows, its heads are
-    as they were; tools/mathcheck.mjs does the same for a formula's own arrow length)"""
+    as they were; pipeline/maths/settings.ts measures a formula's own arrow length)"""
     h, d, w, opts = glyph
     dx, mid, cmd, k = (length - w) * 1000, w * 500, "M", 0
 

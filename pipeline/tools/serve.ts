@@ -2,15 +2,14 @@
 // it reads, localhost only. Never part of the public site.
 //   node pipeline/run/cli.ts serve [--port 8770]     then http://127.0.0.1:8770/tools/devsite/review.html
 // Serves, read only, site/, tools/devsite/ and courses/ (realpath-guarded under the repository); a course's
-// /courses/<c>/review/site/q/… from its pipeline/export/q/ where the new pipeline exported it (else Python's files,
-// for the courses not converted yet: the page works for both); a question of the new export with its slots' printed
-// text joined from its work file, as the page draws slots as printed.
+// development export at /export/<c>/q/… (its pipeline/export/q/), a question with its slots' printed text joined from
+// its work file, as the page draws slots as printed.
 //   GET /api/courses                    every course with a review list: [{id, name}]
-//   GET /api/questions/<course>         its review list (the todo rows, else Python's questions.json), each side with
-//                                       its verdict's state: "holds" when the side shows what the verdict judged (its
-//                                       digest, or Python's for a verdict given before digests), else "changed",
+//   GET /api/questions/<course>         its review list (the todo rows), each side with its verdict's state: "holds"
+//                                       when the side shows what the verdict judged (its digest, or for a verdict
+//                                       given before digests Python's, the py-final snapshot's), else "changed",
 //                                       which also leads the side's reasons
-//   GET /api/report/<course>/<id>       the comparison's report (the compare table's, else Python's file)
+//   GET /api/report/<course>/<id>       the comparison's report (the compare table's)
 //   GET /api/original/<course>/<id>/<paper|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>]   the question's original as PNG:
 //                                       each frame's regions rendered by MuPDF at SCALE, stacked as the page stacks the
 //                                       converted frames (review.py's question_png), each region grown to all its
@@ -61,10 +60,8 @@ export interface ServeOptions { review?: (course: string) => string }   // (wher
 
 const courseDir = (c: string) => path.join(ROOT, "courses", c);
 const exportOf = (c: string, rest: string) => path.join(courseDir(c), "pipeline", "export", "q", rest);
-const pythonOf = (c: string, rest: string) => path.join(courseDir(c), "review", "site", "q", rest);
 const readJson = (f: string): unknown => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null);
-/** a question's export: the new pipeline's, else Python's */
-const questionOf = (c: string, id: string) => (readJson(exportOf(c, `${id}.json`)) ?? readJson(pythonOf(c, `${id}.json`))) as Json | null;
+const questionOf = (c: string, id: string) => readJson(exportOf(c, `${id}.json`)) as Json | null;
 
 /** a question of the new export as the review page reads it: each slot with the text it printed (`_fill`, from the
  *  work file: the page draws slots as printed) */
@@ -91,7 +88,7 @@ function todos(c: string): Map<string, Entry> | null {
   } finally { db.close(); }
 }
 
-/** a side's digest now: the review list's, else Python's export's */
+/** a side's digest now: the review list's, else its export's */
 function digestNow(c: string, entry: Entry | undefined, id: string, side: string): string | null {
   if (side !== "paper" && side !== "ms") return null;
   const d = entry?.todo?.[side]?.digest;
@@ -101,9 +98,9 @@ function digestNow(c: string, entry: Entry | undefined, id: string, side: string
 }
 
 export function questionList(c: string): Entry[] | null {
-  const rows = todos(c), python = rows ? null : (readJson(path.join(courseDir(c), "review", "site", "questions.json")) as Entry[] | null);
-  const items = rows ? [...rows.values()] : python;
-  if (!items) return null;
+  const rows = todos(c);
+  if (!rows) return null;
+  const items = [...rows.values()];
   const verdicts = ((readJson(path.join(courseDir(c), "review.json")) as { question?: Record<string, Verdict> } | null)?.question) ?? {};
   const snapFile = path.join(courseDir(c), "pipeline", "snapshots", "py-final.sqlite"), snap = fs.existsSync(snapFile) ? new Snapshot(snapFile) : null;
   try {
@@ -318,8 +315,7 @@ export function createServer(opts: ServeOptions = {}): http.Server {
             const db = new DatabaseSync(file, { readOnly: true });
             try { const r = db.prepare("SELECT body FROM compare WHERE qid = ?").get(id) as { body: string } | undefined; if (r) return send(res, 200, r.body); } finally { db.close(); }
           }
-          const py = path.join(courseDir(c), "review", `${id}.compare.json`);
-          return fs.existsSync(py) ? send(res, 200, fs.readFileSync(py)) : send(res, 404);
+          return send(res, 404);
         }
         if (what === "original" && id && ID.test(id) && (side === "paper" || side === "ms")) {
           const m = /^mark=(\d+):([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)$/.exec(url.search.slice(1));
@@ -329,8 +325,9 @@ export function createServer(opts: ServeOptions = {}): http.Server {
         return send(res, 404);
       }
       let file = path.join(ROOT, p);
-      const q = /^\/courses\/([a-z0-9-]+)\/review\/site\/q\/(.+)$/.exec(p);       // (the new export over Python's)
-      if (q && fs.existsSync(exportOf(q[1]!, q[2]!))) {
+      const q = /^\/export\/([a-z0-9-]+)\/q\/(.+)$/.exec(p);                         // (a course's development export)
+      if (q) {
+        if (!fs.existsSync(exportOf(q[1]!, q[2]!))) return send(res, 404);
         const qid = /^([a-z0-9_]+)\.json$/.exec(q[2]!)?.[1];
         if (qid) return send(res, 200, JSON.stringify(forReview(q[1]!, qid)));
         file = exportOf(q[1]!, q[2]!);

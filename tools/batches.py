@@ -1,6 +1,6 @@
 """The Message Batches API: every paid model request goes through it, at half the price, however long a batch takes
-(the maintainer, 2026-10-18); the classification (tools/classify.py) and the maths fallback (converter/maths_model.py)
-use it. The key is ANTHROPIC_API_KEY in .env, never printed.
+(the maintainer, 2026-10-18); the classification (tools/classify.py) uses it. The key is ANTHROPIC_API_KEY in .env,
+never printed.
 
   http(url, body=None, raw=False)   one API request (GET, or POST with a JSON body), retried while the API is busy
   submit(requests) -> batch id       a batch of [{"custom_id", "params": a Messages request}]

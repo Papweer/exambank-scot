@@ -39,7 +39,7 @@ const BASE = {
   units_short: {},                                         // a unit's short name (else the taxonomy's)
   kinds: {},                                               // a question kind's name (else KIND_NAMES)
   // the command words a question asks with (the SQA's in the sciences), those asking for the same thing as one: [id,
-  // what Browse calls them]; which ones each part asks with is the index's `commands` (tools/export_site.py)
+  // what Browse calls them]; which ones each part asks with is the index's `commands` (pipeline/tools/sitequestion.ts)
   commands: [["calculate", "Calculate or determine"], ["state", "State, name or identify"], ["explain", "Explain or justify"],
              ["show", "Show that"], ["describe", "Describe"], ["suggest", "Suggest or predict"], ["draw", "Sketch or draw"],
              ["compare", "Compare"]],
@@ -110,7 +110,7 @@ const BASE = {
 // question paper (the questions with their marks, no space) whose answers go in an answer booklet of its own: the
 // question paper's number of each part in the QUESTION NUMBER margin where its space starts, then two pages of
 // additional space and the marker's grid (the builder shows them by a button of their own); the commands are its
-// family's (tools/export_site.py), the kinds' names shared/classification/kinds/mathematics.md's, the formulas the
+// family's (pipeline/tools/sitequestion.ts), the kinds' names shared/classification/kinds/mathematics.md's, the formulas the
 // formulae list's
 const MATHS_WRITE = c => c.space ? `Write your answers clearly in the spaces provided in the answer booklet. The size of the space provided for an answer is not an indication of how much to write. You do not need to use all the space.`
                                  : "Write your answers clearly on separate paper, giving the question and part number beside each answer.";
@@ -139,7 +139,7 @@ const mathsAnswers = of => [                               // (an answer booklet
 ];
 // Computing Science (its papers from 2021): one question and answer booklet, Section 1 and then a choice of Section 2
 // (Database design and development) or Section 3 (Web design and development), each section's name in its heading
-// (course.json's exam); the commands its family's (tools/export_site.py), the kinds' names
+// (course.json's exam); the commands its family's (pipeline/tools/sitequestion.ts), the kinds' names
 // shared/classification/kinds/computing.md's
 const csTotal = c => Object.entries(c.marks).reduce((s, [k, m]) => {      // (a choice counted once: its larger option)
   const alt = C.profile.exam?.[k]?.or;

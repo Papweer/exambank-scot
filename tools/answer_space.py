@@ -16,8 +16,10 @@ subject's writing).
 import json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE_DIR, PAPERS_DIR, CLASSIFICATION_DIR, CONFIG, SERIES, ROOT, question_id, save_json
-from vocabulary import ROMAN
+from common import COURSE_DIR, PAPERS_DIR, CLASSIFICATION_DIR, CONFIG, SERIES, SHARED_DIR, ROOT, question_id, save_json
+
+with open(os.path.join(SHARED_DIR, "vocabulary.json")) as _fh:
+    ROMAN = json.load(_fh)["labels"]["roman"]           # a sub-part's roman numeral (i-viii), the pipeline's pattern
 
 OUT = os.path.join(COURSE_DIR, "answer_space.json")
 MARGIN = 125          # pt: the QUESTION NUMBER column's right edge (its numbers start 60-70 pt in)

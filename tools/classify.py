@@ -274,7 +274,7 @@ SUPP_TEXT = 1500     # characters of a supplementary sheet's words given with a 
 
 def supp_text(e):
     """the words of the supplementary sheets a question uses (Graphic Communication's, printed apart from the paper:
-    tools/supplements.py), each under its heading, cut at SUPP_TEXT characters: what its layouts and drawings say"""
+    the index's supplements), each under its heading, cut at SUPP_TEXT characters: what its layouts and drawings say"""
     import pymupdf
     paper = e["source"]["paper"]
     key = paper[:-len("_paper")]

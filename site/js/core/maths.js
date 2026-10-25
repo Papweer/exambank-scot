@@ -4,8 +4,8 @@
 // relations and of its binary operators, em, its numbers' share of its size and its arrows' length, em; t: its digits
 // in Times's face; l: its upright letters in the house font's; y: its vertical scale, drawn squashed or stretched to
 // its box) and LaTeX,
-// giving each formula's SVG and its width, height above the baseline and depth below it in pt. The layout model measures formulas from it; piece.js draws them. (tools/converter/layout.py's
-// maths_key builds the same key.)
+// giving each formula's SVG and its width, height above the baseline and depth below it in pt. The layout model measures formulas from it; piece.js draws them. (The pipeline keys
+// the formulas it typesets by this mathsKey: pipeline/maths/run.ts.)
 // The site's formulas draw their glyphs from the course's glyph sheet (site/data/<course>/glyphs.svg,
 // pipeline/tools/glyphsheet.ts: <use href="#g…">, ids the glyphs' content), which the page holds before it draws one
 // (useGlyphs); a formula typeset in the browser (the editor's) draws its own.

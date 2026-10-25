@@ -4,7 +4,6 @@
   "type": "module",
   "scripts": {
     "test": "node tests/core.test.mjs && node tests/site.test.mjs && node pipeline/tools/fontcheck.ts",
-    "test:layout": "node tests/layout.test.mjs",
     "test:editor": "node tests/editor.test.mjs",
     "check": "tsc -p tsconfig.json",
     "test:pipeline": "node --test \"pipeline/test/**/*.test.ts\"",

@@ -15,7 +15,7 @@ A character is flagged when its dist or its ink passes the comparison's limits, 
 ADV_TOL em; one the candidate lacks is listed as missing. "used" counts its occurrences in the questions
 (site/data/<course>/q/), in code or in text as the comparison's characters are.
 
-Written to tools/devsite/glyphs/ (not in git; tools/serve.py serves it): index.json lists the comparisons, and each
+Written to tools/devsite/glyphs/ (not in git; the review server serves it): index.json lists the comparisons, and each
 has <comparison>/report.json (what it is, its limits, its styles) and <comparison>/<Style>.json (each character's
 measures and both outlines as SVG paths, 100 units an em, y down: the tab draws them over each other).
 """
@@ -31,7 +31,7 @@ from fontTools.pens.transformPen import TransformPen
 import trace_font
 from common import ROOT, SITE_DIR
 
-OUT = os.path.join(ROOT, "tools", "devsite", "glyphs")    # (served by tools/serve.py; not in git)
+OUT = os.path.join(ROOT, "tools", "devsite", "glyphs")    # (the review server serves it; not in git)
 STYLES = trace_font.STYLES
 ADV_TOL = 0.001                 # em: advances further apart move every character after them
 TRACED = {"px": 2048, "dist": 0.0015, "ink": 0.01}           # (a trace: within a font unit or so)

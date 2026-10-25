@@ -3,12 +3,9 @@
 <title>Review</title>
 <!-- The review page (docs/converter.md, "Review"): each question as converted beside its original, side by side, to
      check by eye before a course goes on the site: its paper side, its marking scheme and its labels.
-     Build the list:  node pipeline/run/cli.ts convert --course <course>   (the review list is written with the reports;
-                      a course the new pipeline has not converted keeps Python's: .venv/bin/python tools/convert.py
-                      --all --stage questions)
+     Build the list:  node pipeline/run/cli.ts convert --course <course>   (the review list is written with the reports)
      Serve:           node pipeline/run/cli.ts serve      then open /tools/devsite/review.html (the Course menu, or
-                      ?course=<course>, chooses the course: every course with a review list). Under Python's
-                      tools/serve.py the page reads Python's files.
+                      ?course=<course>, chooses the course: every course with a review list).
      A side whose content changed since its verdict (the verdict's digest is not the side's now) is to look at again:
      its dot a ring in amber, its reasons led by "changed since your verdict", its question listed first.
      Paper and Scheme: the original is the server's render of the question's regions (/api/original); the converted
@@ -21,7 +18,7 @@
      never cleared whole, so it is always to look at. A multiple-choice question has no
      scheme side.
      Labels: the question's labels as the site has them (site/data/<course>/index.json, after tools/classify.py merge
-     and tools/export_site.py) beside its original: its unit and whether it is on the course, and for each marked part
+     and export-site) beside its original: its unit and whether it is on the course, and for each marked part
      its topic and skills, kind, relationships, routine or not and challenging or not with the model's reasons and
      doubts (classification/runs.json) and the course reports' results (course_reports.json), what it uses. A wrong
      label is fixed in the paper's classification file (the field listed in its "fixed", so a rerun keeps it).
@@ -165,7 +162,7 @@ import { showOutlines } from "/tools/devsite/outlines.js";
 const stored = (() => { try { return localStorage.getItem("review-course"); } catch { return null; } })();   // (the last one chosen)
 const course = new URLSearchParams(location.search).get("course") || stored || "higher-physics";
 try { localStorage.setItem("review-course", course); } catch {}
-const base = `/courses/${course}/review/site/`;
+const base = `/export/${course}/`;                       // (its development export, as the server gives it)
 const $ = id => document.getElementById(id);
 let items = [], verdicts = {}, shown = [], cur = 0, side = "paper", data = null;   // shown: the list's entries, {it, s}
 let series = [], index = {}, tax = {}, answers = {}, reports = {};              // (the labels and what explains them)
@@ -179,8 +176,8 @@ async function load() {
   await loadMetrics("/site/fonts/metrics.json");
   for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
   let profile, entries, runs;
-  [items, profile, entries, tax, runs, reports, verdicts] = await Promise.all([   // (the list: the server's, else Python's file under tools/serve.py)
-    json(`/api/questions/${course}`, null).then(l => l ?? json(base + "questions.json", [])),
+  [items, profile, entries, tax, runs, reports, verdicts] = await Promise.all([
+    json(`/api/questions/${course}`, []),
     json(`/site/data/${course}/profile.json`), json(`/site/data/${course}/index.json`, []), json(`/site/data/${course}/taxonomy.json`),
     json(`/courses/${course}/classification/runs.json`), json(`/courses/${course}/course_reports.json`),
     json(`/courses/${course}/review.json`).then(r => r.question || {})]);
@@ -364,7 +361,7 @@ async function show() {
 // a question's labels: its unit, topics and whether it is on the course; for each marked part its labels, the model's
 // reasons where it gave them (and its doubts) and the course reports' results
 function labelsHtml(it, e) {
-  if (!e) return `<p class="note">Not in the site's dataset yet: run tools/classify.py merge, then tools/export_site.py.</p>`;
+  if (!e) return `<p class="note">Not in the site's dataset yet: run tools/classify.py merge, then node pipeline/run/cli.ts export-site.</p>`;
   const printed = l => l === "q" ? "whole question" : l.split(".").map(p => `(${p})`).join("");
   const topic = t => t ? `${escape(tax.topics?.[t] || t)} <span class="note">${t}</span>` : `<span class="unsure">none</span>`;
   const rel = c => { const r = tax.relationships?.[c]; return `<span class="rel" title="${escape(c)}">${r?.svg || escape(r?.text || c)}</span>`; };
@@ -416,8 +413,7 @@ function markTodo(it, els) {
 // (or sits further from its printed place than a formula's width explains), each formula whose marks differ, and
 // each figure (its element has a size; a text object's has none, so its words are marked one by one)
 async function markMisses(it, els) {
-  let res = await fetch(`/api/report/${course}/${it.id}`);
-  if (!res.ok) res = await fetch(`/courses/${course}/review/${it.id}.compare.json`);   // (under tools/serve.py)
+  const res = await fetch(`/api/report/${course}/${it.id}`);
   if (!res.ok) return;
   const rep = await res.json();
   for (const [key, objs] of Object.entries(rep.pieces || {})) {

@@ -1,4 +1,4 @@
-// A sheet's page as the site shows it (stage4-5-site 4, from export_site.py's sheet_png and supp_image): an image of the
+// A sheet's page as the site shows it (stage4-5-site 4, as Python's export made them): an image of the
 // page without the paper's footer, rendered by mupdf.js.
 //   sheetImage(page, how) -> { bytes, ext, w, h }: w and h the image's size in pt
 // A course's sheet (data sheet, relationships sheet) is line art at SHEET_DPI, cut above its printed "page NN" (the paper

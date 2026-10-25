@@ -1,8 +1,10 @@
-// The site core's shared modules, in Node: compaction (compact.js) and re-breaking (rebreak.js), on small made-up
-// frames and texts.   node tests/core.test.mjs   (run first by npm test; well under a second)
+// The site core's shared modules, in Node: the layout model (layout.js) against its golden placements
+// (tests/layout_golden.json), compaction (compact.js) and re-breaking (rebreak.js) on small made-up frames and texts.
+//   node tests/core.test.mjs   (run first by npm test; under a second)
 import fs from "node:fs";
 import { setMetrics } from "../site/js/core/fontmetrics.js";
-import { place } from "../site/js/core/layout.js";
+import { place, textBox, wordsOf } from "../site/js/core/layout.js";
+import { addMaths } from "../site/js/core/maths.js";
 import { compact } from "../site/js/core/compact.js";
 import { txAtoms, txRuns, txReflow, TX_OVER } from "../site/js/core/rebreak.js";
 
@@ -11,6 +13,38 @@ const STYLE = { lf: 1.2, ps: 5.65, size: 11, sub: { down: 0.2727, size: 0.6661 }
 let bad = 0, n = 0;
 const check = (ok, what, detail = "") => { n++; if (!ok) { bad++; console.log(`FAIL ${what}${detail ? `: ${detail}` : ""}`); } };
 const near = (a, b) => Math.abs(a - b) < 0.01;
+
+// layout.js: every golden text placed as it was (each line's x, baseline and width, its runs' x and width)
+const golden = JSON.parse(fs.readFileSync(new URL("./layout_golden.json", import.meta.url)));
+addMaths(golden.maths);
+{
+  const close = (a, b) => Math.abs(a - b) < 1e-3, off = [];
+  for (const c of golden.cases) {
+    const got = place(c.section, c.style);
+    const ok = got.length === c.expect.length && got.every((l, i) => {
+      const e = c.expect[i];
+      return close(l.x, e.x) && close(l.baseline, e.baseline) && close(l.width, e.width) && l.runs.length === e.runs.length
+        && l.runs.every((r, k) => close(r.x, e.runs[k][0]) && close(r.width, e.runs[k][1]));
+    });
+    if (!ok) off.push(c.id);
+  }
+  check(!off.length, `layout: the ${golden.cases.length} golden texts placed as they were`, off.slice(0, 5).join(" "));
+}
+// the hooks the converter uses: words end where their line does (unjustified), a text's height reaches its last line
+{
+  const off = [];
+  for (const c of golden.cases.slice(0, 200)) {
+    const lines = place(c.section, c.style), words = wordsOf(c.section, c.style);
+    const plain = c.section.paras.every((p) => !p.align && !p.runs.some((r) => r.tab || "tex" in r));
+    lines.forEach((l, i) => {
+      const last = words[i].at(-1);
+      if (plain && last && Math.abs(last.x1 - (l.x + l.width)) > 0.01 && !/ $/.test(String(l.runs.at(-1)?.run.s ?? ""))) off.push(`${c.id}: words end apart from their line`);
+    });
+    if (lines.length && textBox(c.section, c.style) < lines.at(-1).baseline) off.push(`${c.id}: a height above its last baseline`);
+  }
+  check(!off.length, "layout: words end with their line, a text's height reaches its last line", off.slice(0, 5).join("; "));
+}
+
 const text = (id, x, y, w, h) => ({ id, t: "text", x, y, w, h, paras: [{ runs: [{ s: id }] }] });
 // heights now: a map by id (what grew), the rest their h
 const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });

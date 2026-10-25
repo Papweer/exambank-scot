@@ -21,7 +21,7 @@ const ADAPTED = { q: "Modified from an original question © Qualifications Scotl
                   ms: "Modified from original marking instructions © Qualifications Scotland. This version is not the original." };
 const NOTE_ROOM = 20;                                      // pt: the sheet's margin under a question with the line in it
 // The acknowledgements a question's paper printed for others' material in it (photographs, logos, extracts:
-// tools/credits.py), those of the parts drawn (drawn: the keys of the pieces drawn; a credit naming no part is the
+// the index's credits), those of the parts drawn (drawn: the keys of the pieces drawn; a credit naming no part is the
 // whole question's): under the question's sheet, off the paper, in Browse and Practice (sheetInto), on a built paper's
 // last page (booklet.js)
 const CREDITS_HEAD = "Acknowledgement of copyright";

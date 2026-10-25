@@ -1,4 +1,4 @@
-// A question as the site gets it (stage4-5-site 4, from export_site.py): the development export's question with its
+// A question as the site gets it (stage4-5-site 4, as Python's export made it): the development export's question with its
 // classification (each marked part's labels and the command words it asks with, the question's labels from its parts'),
 // its parts' givens as runs and, in a course answered in a separate booklet, each part's space there; its index entry;
 // its words for search.

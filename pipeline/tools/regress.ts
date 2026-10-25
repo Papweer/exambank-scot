@@ -1,34 +1,28 @@
-// regress (run-and-tools 6.1): snapshots of results, Python's last run imported as one, and the differences between
-// two by value.
-//   node pipeline/tools/regress.ts import py-final (--course C | --all-courses)
+// regress (run-and-tools 6.1): snapshots of results and the differences between two by value.
 //   node pipeline/tools/regress.ts save NAME (--course C | --all-courses) [--pages] [--measures] [--sources A,B]
 //   node pipeline/tools/regress.ts diff NAME [OTHER] (--course C | --all-courses) [--tol 0.01] [--json FILE] [--shown 6]
 //   node pipeline/tools/regress.ts list (--course C | --all-courses)
-// A snapshot is courses/<course>/pipeline/snapshots/<name>.sqlite: items (kind, key, canonical JSON, zstd). Python's
-// run gives per question its stage reports ("report.<stage>", each failure with its cause's code, convert.cause's
-// rules), its question less the working keys ("q"), the working keys ("work": every "_" key and "from", by the object's
-// id or path), its figure files' digests ("figures"), its sides' digests ("digest": run/review.ts's, what an old
-// verdict judged), its stages' times ("times") and its comparison ("compare"). The
-// page model gives "page" (<source>:<page>) and "measures" (<source>). diff compares numbers within --tol, everything
-// else exactly, and prints each item's first differing paths; times count only when over twice as long and 5 s more.
-// Without OTHER it compares with the current results of the kinds NAME holds (pages and measures, until stage 2).
+// A snapshot is courses/<course>/pipeline/snapshots/<name>.sqlite: items (kind, key, canonical JSON, zstd). The page
+// model gives "page" (<source>:<page>) and "measures" (<source>); py-final, Python's last run imported before the
+// cut-over removed it, holds per question its stage reports ("report.<stage>"), its question ("q") and working keys
+// ("work"), its sides' digests ("digest": what an old verdict judged, verdicts.ts), its figure files' digests
+// ("figures"), its times ("times") and its comparison ("compare"). diff compares numbers within --tol, everything else
+// exactly, and prints each item's first differing paths; times count only when over twice as long and 5 s more.
+// Without OTHER it compares with the current results of the kinds NAME holds (pages and measures).
 
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
-import { split, strip } from "../core/chars.ts";
 import { allCourses, loadCourse, type Course } from "../core/course.ts";
 import { canonical, writeAtomic } from "../core/json.ts";
 import { measureDoc } from "../measures/document.ts";
-import { sideDigest } from "../run/review.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 
 export const SHOWN = 6;             // differing paths shown per item
 export const SLOWER = 5.0;          // s: an item twice as long as in the snapshot, and this much more, is slower
-const STAGES = ["coverage", "figures", "layout", "maths", "reset", "structure"];
 
 /** a snapshot's file: items by kind and key, and a little about it */
 export class Snapshot {
@@ -64,96 +58,6 @@ export class Snapshot {
 
 /** typed arrays as plain arrays (a value as canonical JSON writes it) */
 const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (_k, x: unknown) => (ArrayBuffer.isView(x) ? Array.from(x as Float64Array) : x)) ?? "null");
-
-const stripChars = (s: string, chars: string) => { let a = 0, b = s.length; while (a < b && chars.includes(s[a]!)) a++; while (b > a && chars.includes(s[b - 1]!)) b--; return s.slice(a, b); };
-
-/** convert.py's cause: a failure's reason with its particulars left out, what failures of one kind share */
-export function cause(why: string): string {
-  let w = why.replace(/\{.*\}/g, "{…}").replace(/'[^']*'|"[^"]*"/g, "…").replace(/\b(in )?(paper|ms)\b\s+[\w.]+/g, "");
-  w = w.replace(/\bo\d+\b|\bp\d+\b|-?\d+(\.\d+)?|\b[A-Z](-[A-Z]|[A-Z]+)\b/g, "");
-  const flat = stripChars(w.replace(/\s+/g, " "), " :;,.()…"), at = flat.indexOf(":");
-  const head = at < 0 ? flat : flat.slice(0, at), rest = at < 0 ? "" : flat.slice(at + 1);
-  const words = split(rest).map((x) => stripChars(x, "(),;.")).filter((x) => x && x !== "…" && x !== "{…}");
-  if (!strip(head)) return [...words.join(" ")].slice(0, 60).join("");
-  return [...(strip(head) + (split(head).length <= 1 && words.length ? ": " + words.slice(0, 4).join(" ") : ""))].slice(0, 60).join("");
-}
-
-/** a question's working keys (every "_" key, and "from") apart: [the question, {object id or path: {key: value}}];
- *  an id the question repeats (AH Mathematics' originals and their objects) is addressed by its path */
-export function splitWork(question: unknown): [unknown, Record<string, Record<string, unknown>>] {
-  const work: Record<string, Record<string, unknown>> = {}, ids = new Map<string, number>();
-  const count = (v: unknown): void => {
-    if (Array.isArray(v)) { v.forEach(count); return; }
-    if (!v || typeof v !== "object") return;
-    const o = v as Record<string, unknown>;
-    if (typeof o.id === "string") ids.set(o.id, (ids.get(o.id) ?? 0) + 1);
-    Object.values(o).forEach(count);
-  };
-  count(question);
-  const walk = (v: unknown, at: string): unknown => {
-    if (Array.isArray(v)) return v.map((x, i) => walk(x, `${at}[${i}]`));
-    if (!v || typeof v !== "object") return v;
-    const o = v as Record<string, unknown>, out: Record<string, unknown> = {};
-    const where = typeof o.id === "string" && ids.get(o.id) === 1 ? o.id : at || ".";
-    for (const [k, x] of Object.entries(o)) {
-      if (k.startsWith("_") || k === "from") (work[where] ??= {})[k] = x;
-      else out[k] = walk(x, at ? `${at}.${k}` : k);
-    }
-    return out;
-  };
-  return [walk(question, ""), work];
-}
-
-/** splitWork undone: the question with its working keys back where they were */
-export function joinWork(question: unknown, work: Record<string, Record<string, unknown>>): unknown {
-  const ids = new Map<string, number>();
-  const count = (v: unknown): void => {
-    if (Array.isArray(v)) { v.forEach(count); return; }
-    if (!v || typeof v !== "object") return;
-    const o = v as Record<string, unknown>;
-    if (typeof o.id === "string") ids.set(o.id, (ids.get(o.id) ?? 0) + 1);
-    Object.values(o).forEach(count);
-  };
-  count(question);
-  const walk = (v: unknown, at: string): unknown => {
-    if (Array.isArray(v)) return v.map((x, i) => walk(x, `${at}[${i}]`));
-    if (!v || typeof v !== "object") return v;
-    const o = v as Record<string, unknown>, out: Record<string, unknown> = {};
-    for (const [k, x] of Object.entries(o)) out[k] = walk(x, at ? `${at}.${k}` : k);
-    return Object.assign(out, work[typeof o.id === "string" && ids.get(o.id) === 1 ? o.id : at || "."] ?? {});
-  };
-  return walk(question, "");
-}
-
-export function importPython(course: Course, name = "py-final"): number {
-  const dir = path.join(course.dir, "cache", "regress", name), compare = path.join(course.dir, "cache", "regress", `${name}-compare`);
-  if (!fs.existsSync(dir)) throw new Error(`${course.id}: no ${dir}`);
-  const file = path.join(course.path.snapshots, `${name}.sqlite`);
-  fs.rmSync(file, { force: true }); fs.rmSync(`${file}-wal`, { force: true }); fs.rmSync(`${file}-shm`, { force: true });
-  const snap = new Snapshot(file, true);
-  let n = 0;
-  snap.transaction(() => {
-    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
-      const id = f.slice(0, -5), d = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as Record<string, unknown>;
-      for (const st of STAGES) {
-        if (!d[st] || st === "figures") continue;     // (Python's snapshot keeps the figure digests under "figures")
-        const r = d[st] as { bad?: unknown[] };
-        snap.put(`report.${st}`, id, { ...r, ...(Array.isArray(r.bad) ? { bad: r.bad.map((b) => (b && typeof b === "object" && "why" in b ? { ...b, code: cause(String((b as { why: unknown }).why)) } : b)) } : {}) });
-      }
-      const [q, work] = splitWork(d.question);
-      snap.put("q", id, q); snap.put("work", id, work);
-      snap.put("digest", id, { paper: sideDigest(d.question as never, "paper"), ms: sideDigest(d.question as never, "ms") });   // (what an old verdict judged)
-      snap.put("figures", id, d.figures ?? {});
-      if (d.times) snap.put("times", id, d.times);
-      const cf = path.join(compare, `${id}.compare.json`);
-      if (fs.existsSync(cf)) snap.put("compare", id, JSON.parse(fs.readFileSync(cf, "utf8")));
-      n++;
-    }
-    snap.meta("origin", "python"); snap.meta("from", path.relative(course.dir, dir)); snap.meta("made", new Date().toISOString());
-  });
-  snap.close();
-  return n;
-}
 
 /** a page as a snapshot keeps it: its glyphs, drawings and pictures, a row each */
 export function pageValue(doc: DocModel, pg: PageModel): unknown {
@@ -224,11 +128,11 @@ export function diffSnapshots(a: Snapshot, b: { get(kind: string, key: string): 
   return out;
 }
 
-/** the current results of what a snapshot holds, made when asked for (pages and measures; questions come with stage
- *  2); a page the document no longer has is gone */
+/** the current results of what a snapshot holds, made when asked for (pages and measures); a page the document no
+ *  longer has is gone */
 function current(course: Course, snap: Snapshot, names: NameTable): { get(kind: string, key: string): unknown; keys(): [string, string][] } {
   const unknown = snap.kinds().filter((k) => k !== "page" && k !== "measures");
-  if (unknown.length) throw new Error(`no current results for ${unknown.join(", ")} before stage 2: name the other snapshot`);
+  if (unknown.length) throw new Error(`no current results for ${unknown.join(", ")}: name the other snapshot`);
   const docs = new Map<string, DocModel>(), doc = (src: string) => docs.get(src) ?? docs.set(src, loadDoc(course, src, names)).get(src)!;
   const keys = snap.keys().filter(([kind, key]) => kind === "measures" || Number(key.slice(key.lastIndexOf(":") + 1)) < doc(key.slice(0, key.lastIndexOf(":"))).pages);
   return {
@@ -250,17 +154,15 @@ if (import.meta.main) {
     shown: { type: "string" } } });
   const [command, name, other] = positionals;
   const courses = values["all-courses"] ? allCourses() : values.course ? [values.course] : [];
-  if (!command || !courses.length) throw new Error("usage: regress.ts import|save|diff|list [NAME [OTHER]] (--course C | --all-courses)");
+  if (!command || !courses.length) throw new Error("usage: regress.ts save|diff|list [NAME [OTHER]] (--course C | --all-courses)");
   const tol = Number(values.tol ?? 0.01), shown = Number(values.shown ?? SHOWN), report: Record<string, ItemDiff[]> = {};
   let bad = 0;
   for (const c of courses) {
     const course = loadCourse(c), file = (n: string) => path.join(course.path.snapshots, `${n}.sqlite`);
-    if (command === "import") {
-      console.log(`${c}: ${importPython(course, name ?? "py-final")} questions imported`);
-    } else if (command === "save") {
+    if (command === "save") {
       if (!name) throw new Error("save NAME");
       const kinds = new Set([...(values.pages ? ["page"] : []), ...(values.measures ? ["measures"] : [])]);
-      if (!kinds.size) throw new Error("save: --pages and/or --measures (questions come with stage 2)");
+      if (!kinds.size) throw new Error("save: --pages and/or --measures");
       const snap = new Snapshot(file(name), true);
       const n = saveCurrent(course, snap, kinds, values.sources ? values.sources.split(",") : null, buildNames(course));
       snap.meta("origin", "pipeline"); snap.meta("made", new Date().toISOString()); snap.close();

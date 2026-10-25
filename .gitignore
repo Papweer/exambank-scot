@@ -3,11 +3,8 @@
 node_modules
 __pycache__/
 
-# made again by the pipeline: words per page and the converter's caches (courses/<course>/cache/), its reports,
-# development export and comparison renders (courses/<course>/review/); the font builder's harvests (cache/fonts/)
-courses/*/cache/
+# made again: the pipeline's shared caches (cache/pipeline/) and the font builder's harvests (cache/fonts/)
 /cache/
-courses/*/review/
 # the TypeScript pipeline's caches, development export, reports and snapshots (pipeline/; docs/rewrite/design)
 courses/*/pipeline/
 # the glyph comparisons (tools/glyph_compare.py) the review page's Glyphs tab draws

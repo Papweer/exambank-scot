@@ -1,5 +1,5 @@
 {
- "_about": "The taxonomy's relationship codes as the relationships sheet (papers/relationships_sheet.pdf, 2026) prints them: its two Advanced Higher pages, its page of Higher relationships and its additional relationships, in the fullest of its forms where it prints one relationship more than once (ω = 2πf = 2π/T, F = mv²/r = mrω²); LaTeX for a formula, words for a code the sheet has no formula for (geometry, the methods). tools/export_site.py typesets them; tools/check.py checks every code has one.",
+ "_about": "The taxonomy's relationship codes as the relationships sheet (papers/relationships_sheet.pdf, 2026) prints them: its two Advanced Higher pages, its page of Higher relationships and its additional relationships, in the fullest of its forms where it prints one relationship more than once (ω = 2πf = 2π/T, F = mv²/r = mrω²); LaTeX for a formula, words for a code the sheet has no formula for (geometry, the methods). pipeline/tools/export-site.ts typesets them; tools/check.py checks every code has one.",
  "v=ds/dt": {"tex": "v=\\dfrac{ds}{dt}"},
  "a=dv/dt": {"tex": "a=\\dfrac{dv}{dt}=\\dfrac{d^{2}s}{dt^{2}}"},
  "v=u+at": {"tex": "v=u+at"},

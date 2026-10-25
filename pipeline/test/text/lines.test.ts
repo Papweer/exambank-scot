@@ -11,7 +11,7 @@ function lines(specs: Spec[]) {
     .map((k) => ({ c: ln.c.get(k) ?? pg.glyphs.c[k]!, lv: ln.lv[k]!, y: ln.y[k]! })));
 }
 
-// (Python's cases, tools/tests/test_text.py)
+// (Python's cases, from its unit tests)
 test("a superscript attaches to its base", () => {
   const base = word("m s", 100), end = base.at(-1)!.x + base.at(-1)!.w!;
   const [ln, more] = lines([...base, ...word("−1", end, { y: 95.6, sz: 7.33 })]);

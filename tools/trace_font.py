@@ -48,7 +48,7 @@ from fontTools.svgLib.path import parse_path
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 import fonts
 from common import ROOT, SHARED_DIR
-from converter.symbols import symbol_char, is_unnamed, _WINGDINGS, _WINGDINGS2, _MTEXTRA
+from symbols import symbol_char, is_unnamed, _WINGDINGS, _WINGDINGS2, _MTEXTRA
 
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 CORE = os.path.join(ROOT, "cache", "font_sources", "corefonts")

@@ -28,7 +28,7 @@ function spaced(words: string[], gap: number | number[], x = 100): Spec[] {
   return out;
 }
 
-// (Python's cases, tools/tests/test_text.py)
+// (Python's cases, from its unit tests)
 test("a wide gap cuts, a justified line stretched alike does not", () => {
   const value = word("value", 100);                  // (Python's 100 pt apart would be two lines: 2 em)
   assert.deepEqual(cut([...value, ...word("(1)", end(value) + 2 * SZ)]), ["value", "(1)"]);

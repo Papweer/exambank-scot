@@ -55,7 +55,7 @@ positions as sqa-font's are; harvest_serif).
                                                  kerning)
   .venv/bin/python tools/sqa_font.py --check  what would change, nothing written
 
-The metrics file is what the layout model (tools/converter/layout.py, site/js/core/layout.js) measures text with: per
+The metrics file is what the layout model (site/js/core/layout.js) measures text with: per
 face (Regular, Bold, Italic, BoldItalic: sqa-font's; CodeRegular … CodeBoldItalic: sqa-code's; SerifRegular …
 SerifBoldItalic: sqa-serif's) the units per em, ascent and descent, every character's advance and the kerning pairs,
 in font units.
@@ -86,7 +86,7 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 import fonts
 import trace_font
 from common import ROOT, SHARED_DIR, SITE_DIR
-from converter.symbols import symbol_char, is_unnamed
+from symbols import symbol_char, is_unnamed
 
 FAMILY = "sqa-font"
 CODE_FAMILY = "sqa-code"

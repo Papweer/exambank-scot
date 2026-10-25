@@ -23,6 +23,9 @@ test("serve: a verdict is recorded with the side's digest, only as JSON, the fil
     assert.deepEqual(fs.readdirSync(dir), ["review.json"]);
     const list = await (await fetch(`${base}/api/questions/n5-design-and-manufacture`)).json() as { id: string; todo: Record<string, { digest?: string }> }[];
     assert.ok(list.length > 50 && list.every((q) => q.todo.paper));
+    const q = await (await fetch(`${base}/export/n5-design-and-manufacture/q/modern_2024_p1_q2.json`)).json() as { id: string; pieces: object };
+    assert.ok(q.id === "modern_2024_p1_q2" && Object.keys(q.pieces).length, "a question from the development export");
+    assert.equal((await fetch(`${base}/export/n5-design-and-manufacture/q/nothing.json`)).status, 404);
     assert.equal((await fetch(`${base}/courses/../.env`)).status, 404);
   } finally {
     server.close();

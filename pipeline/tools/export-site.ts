@@ -1,4 +1,4 @@
-// The site's dataset for a course (stage4-5-site 4, replacing export_site.py; format 1: docs/data_format.md), from the
+// The site's dataset for a course (stage4-5-site 4, replacing Python's export; format 1: docs/data_format.md), from the
 // development export (courses/<c>/pipeline/export/q/: run `cli.ts convert` first), the index files, the classification
 // (classification/<paper>.json, identical.json) and course.json:
 //   site/data/courses.json             [{id, name, level, subject}] of every course exported and classified, by level

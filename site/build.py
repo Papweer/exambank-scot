@@ -10,7 +10,7 @@ site/publish.py):
     build/favicon.svg, favicon-32.png      the logo (LOGO) as the browser tab's icon, and as a phone's home-screen icon
     build/apple-touch-icon.png             (180 px, square: the phone rounds it)
     build/data/<course>/course.json        a course's index, search text, taxonomy, typeset relationships (from the
-                                           dataset: tools/export_site.py), its sheets and papers
+                                           dataset: pipeline/tools/export-site.ts), its sheets and papers
     build/data/<course>/papers/<paper>.json    a paper's questions in full, with their drawings
     build/data/<course>/papers/<paper>.edit.json   a course shown as printed (course.json "originals"): what only the
                                            question editor needs, its questions' formulas and drawings, its pages
@@ -291,7 +291,7 @@ def write_sheets(course, data, order, out):
 
 
 def write_supps(course, data, out):
-    """Each paper's supplementary sheets (res/<paper>-supp.json, tools/export_site.py), their pages copied beside the
+    """Each paper's supplementary sheets (res/<paper>-supp.json, pipeline/tools/export-site.ts), their pages copied beside the
     course's sheets: {paper: [{n, title, for, spread, pages: [{src: url?v=, crop, aspect, turn, head}]}]}. A page's crop
     is what is printed with a little margin round it, as fractions of the page (a page of a spread keeps its edge at the
     fold, so its picture meets the other page's); head, where its printed heading is (fractions of the page: the

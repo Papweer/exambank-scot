@@ -1,5 +1,5 @@
 {
- "_about": "The taxonomy's relationship codes as the relationships sheet (papers/relationships_sheet.pdf, 2025) prints them, in the shorter of its forms where it gives two (random uncertainty as ΔR): LaTeX for a formula, words for a code the sheet has no formula for. tools/export_site.py typesets them; tools/check.py checks every code has one.",
+ "_about": "The taxonomy's relationship codes as the relationships sheet (papers/relationships_sheet.pdf, 2025) prints them, in the shorter of its forms where it gives two (random uncertainty as ΔR): LaTeX for a formula, words for a code the sheet has no formula for. pipeline/tools/export-site.ts typesets them; tools/check.py checks every code has one.",
  "d=vt": {
   "tex": "d=\\bar{v}t"
  },

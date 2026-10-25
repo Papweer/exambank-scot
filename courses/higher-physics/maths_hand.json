@@ -1,5 +1,5 @@
 {
- "about": "Formulas read by hand where the rules and the model could not (tools/converter/maths_model.py). Keys: source:page:box as maths_model.key_of gives them. {\"tex\": …} gives the LaTeX; {\"not_formula\": …} keeps the glyphs as text (a table, a diagram's labels).",
+ "about": "Formulas read by hand where the Python converter's rules and model could not (that converter removed at stage 5: the TypeScript pipeline reads no hand readings, flagging what it cannot read for review). Keys: source:page:box as the Python converter gave them. {\"tex\": …} gives the LaTeX; {\"not_formula\": …} keeps the glyphs as text (a table, a diagram's labels).",
  "formulas": {
   "modern_2017_paper:23:164,373,212,407": {
    "not_formula": "a table's heading and a cell (Symbol, Σ⁺): milestone 5"

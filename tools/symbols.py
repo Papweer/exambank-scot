@@ -1,7 +1,6 @@
-"""Characters as the papers encode them: the Adobe Symbol encoding (Symbol fonts read as ASCII, or private-use codes
-F020-F0FF), MathType's MT Extra and Wingdings in theirs, the pieces of tall brackets, and the canonical forms the
-checks compare (characters the papers use interchangeably)."""
-import re, unicodedata
+"""Characters as the papers encode them, for the font pipeline (sqa_font.py, trace_font.py: which character each
+traced glyph is): the Adobe Symbol encoding (Symbol fonts read as ASCII, or private-use codes F020-F0FF), MathType's
+MT Extra and Wingdings in theirs, the pieces of tall brackets. The converter's own tables are pipeline/pdf/symbols.ts."""
 
 # Adobe Symbol encoding, for runs in Symbol fonts whose characters came through as private-use (F020-F0FF) or Latin-1
 _SYMBOL = {
@@ -32,14 +31,13 @@ _PUA_PIECES.update({0xF8F5: "⎮", 0xF8E7: "⎯", 0xF8E6: "⏐"})   # Adobe's pr
 
 
 # Wingdings (private-use F0xx codes): the bullets, ticks, crosses and boxes the schemes use; a code missing here is
-# unnamed (font_char), never Symbol's (Higher Graphic Communication 2025's ★ had read as ↔, its ⬟ as À)
+# unnamed, never Symbol's (Higher Graphic Communication 2025's ★ had read as ↔, its ⬟ as À)
 _WINGDINGS = {0x6C: "●", 0x6D: "❍", 0x6E: "■", 0x6F: "□", 0x70: "◻", 0x71: "❑", 0x72: "❒", 0x74: "⧫", 0x75: "◆",
               0x76: "❖", 0x9E: "·", 0x9F: "•", 0xA0: "▪", 0xA1: "○", 0xA7: "▪", 0xA8: "◻", 0xAB: "★", 0xD8: "➢",
               0xDF: "←", 0xE0: "➔", 0xE8: "➔", 0xFB: "✗", 0xFC: "✓", 0xFD: "☒", 0xFE: "☑"}
 _WINGDINGS2 = {0x4F: "✗", 0x50: "✓", 0x51: "☒", 0x52: "☑", 0x57: "⌀", 0x95: "·", 0x96: "•", 0x97: "•", 0x98: "•",
                0xC0: "⬟", 0xCA: "+"}                    # (0x57, a circle struck through: N5 Graphic Communication
                                                         #  2016's diameters; 0xCA a heavy plus, a carbocation's charge)
-_WINGDINGS3 = {0x22: "→", 0xB4: "→"}                    # (arrows, as the schemes use them: in equations)
 # MathType's MT Extra (private-use F0xx codes or the low code): its glyph names, descriptive and mostly outside the Adobe
 # Glyph List, and what they show; a code not here is no Symbol character either (0x26 is the dot accent, 0x6F the ring
 # old 2007's degree sign is set with)
@@ -58,43 +56,6 @@ _MTEXTRA = {
     0x76: ("harpoonrightnosp", "⇀"), 0x77: ("harpoonleftnosp", "↼"), 0x88: ("horizontalharpoonextender", "⎯"),
     0xA1: ("Rbb", "ℝ"), 0xA2: ("Zbb", "ℤ"), 0xA3: ("Cbb", "ℂ"), 0xA4: ("Qbb", "ℚ"), 0xA5: ("Nbb", "ℕ"),
 }
-MTEXTRA = {name: c for name, c in _MTEXTRA.values()}          # (by glyph name: the reference font's, names.py)
-
-
-# the Royal Society of Chemistry's font (Higher Chemistry 2015 on: equations' arrows): its text layer names its
-# arrows by other characters' codes, the same in every subset (the outlines checked by eye, 2026-10-20)
-_RSC = {"Ý": "⇌", "∏": "⇌", "↓": "→"}
-
-
-def is_symbol_font(name):
-    return "symbol" in name.lower()
-
-
-def font_char(ch, font):
-    """a character as the PDF gave it, in its font -> the character it stands for (None when unknown)"""
-    o = ord(ch)
-    if "mtextra" in re.sub(r"[^a-z]", "", font.lower()) and (0xF020 <= o <= 0xF0FF or 0x20 <= o <= 0xFF):
-        hit = _MTEXTRA.get(o - 0xF000 if o >= 0xF000 else o)
-        return hit[1] if hit else None
-    if "royalsocietyofchemistry" in re.sub(r"[^a-z]", "", font.lower()):
-        return _RSC.get(ch, ch)
-    hit = dingbat_char(ch, font)
-    if hit is None and "wingding" in font.lower() and (0xF021 <= o <= 0xF0FF or 0x21 <= o <= 0xFF) and o != 0xA0:
-        return None              # (a Wingdings code no table knows: unnamed, for names.py to name by its outline or the
-                                 # coverage check to report, never read as Symbol's: Higher Graphic Communication 2025's
-                                 # ★ read "↔", Symbol's 0xAB)
-    return hit or symbol_char(ch, is_symbol_font(font))
-
-
-def dingbat_char(ch, font):
-    """a Wingdings character (private-use F0xx or its low code) -> what it shows, or None"""
-    low = font.lower().replace(" ", "")
-    table = _WINGDINGS2 if "wingdings2" in low else _WINGDINGS3 if "wingdings3" in low else \
-        _WINGDINGS if "wingdings" in low else None
-    if table is None:
-        return None
-    o = ord(ch)
-    return table.get(o - 0xF000 if 0xF000 <= o <= 0xF0FF else o)
 
 
 def symbol_char(ch, in_symbol_font):
@@ -115,19 +76,6 @@ def symbol_char(ch, in_symbol_font):
     return ch
 
 
-IGNORABLE = ((0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x115F, 0x1160), (0x17B4, 0x17B5),
-             (0x180B, 0x180F), (0x200B, 0x200F), (0x202A, 0x202E), (0x2060, 0x206F), (0x3164, 0x3164),
-             (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF), (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3),
-             (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF))   # Unicode's Default_Ignorable_Code_Point: codes that print nothing
-
-
-def blank_code(u):
-    """a code for what prints nothing: a space, a format character (Cf) or a default-ignorable one; a glyph so coded
-    that has ink is unnamed (names.py names it: the 2018 AH paper's decimal points coded U+200B, a zero-width space,
-    "1·31" read "1​31"), and no character is named so"""
-    return u == 32 or unicodedata.category(chr(u)) == "Cf" or any(a <= u <= b for a, b in IGNORABLE)
-
-
 def is_unnamed(ch):
     """a character the PDF could not name: U+FFFD, a control code, or a private-use code no table explains (a name of
     several characters, a ligature named by place, is a name)"""
@@ -135,27 +83,3 @@ def is_unnamed(ch):
         return False
     o = ord(ch)
     return ch == "�" or o < 32 or 0x7F <= o < 0xA0 or (0xE000 <= o <= 0xF8FF and o not in _PUA_PIECES)
-
-
-# characters the papers use interchangeably (for comparisons only: the content keeps what was printed)
-_CANON = str.maketrans({
-    "\u2219": "·", "\u22c5": "·", "\u2022": "·", "\u00b7": "·",           # decimal point: middle dot
-    "\u2212": "−", "\u2013": "−", "\uf02d": "−",                           # minus (en dash is used as minus in old papers)
-    "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u200a": " ", "\u2002": " ", "\u2003": " ", "\u2006": " ",
-    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\ufb01": "fi", "\ufb02": "fl",
-    "\u2223": "|",                                                         # a sized bar (MathJax's \big|): a bar
-    "\u00d7": "×", "\u2a2f": "×", "\u2206": "Δ", "\u00b5": "μ",
-})
-
-
-BINARY = set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼⟶⟹")   # binary operators and relations: MathJax spaces them, they take no
-                                        # scripts, a line is never cut just after one, a formula leaves more room by one
-RELATIONS = set("=≈≠<>≤≥→←↔⇒⇐⇔∝≡∼")      # relations alone (as checks.by_place reads them: a long arrow is its head)
-
-
-def canon(text):
-    """normalise the characters the papers use interchangeably; control characters become U+FFFD (unknown glyph);
-    mathematical alphanumerics (𝑚𝑣 set from a maths font) become plain letters"""
-    text = unicodedata.normalize("NFC", text).translate(_CANON)
-    text = "".join(unicodedata.normalize("NFKC", c) if 0x1D400 <= ord(c) <= 0x1D7FF else c for c in text)
-    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "�", text)
