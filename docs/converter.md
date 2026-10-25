@@ -6,8 +6,7 @@ tables placed where the paper prints them, checked against the original. The pip
 `docs/rewrite/design/` (start with its `README.md` and `architecture.md`); this file is the overview and the commands.
 
 It replaced a Python converter in 2026 (`docs/typescript_rewrite.md`); that code is kept only at the tag
-`python-final`, and its last run as the `py-final` snapshot of each course (the verdicts given before digests are
-judged by it).
+`python-final`, and its last run as the `py-final` snapshot of each course (`regress.ts diff` can compare with it).
 
 ## Goals and limits
 
@@ -18,8 +17,7 @@ judged by it).
 - **Checked.** Every question is checked by rules (coverage, layout, spacing, structure, re-setting, maths) and drawn by
   the site's own core and compared with its print; what stays flagged goes to the review page.
 - **No model.** The formula conversion has no model answers: what the rules cannot read is flagged for review
-  (`courses/<c>/maths_model.json` and `maths_hand.json`, the Python converter's paid and hand readings, are set aside
-  and never read).
+  (`courses/<c>/maths_model.json`, the Python converter's paid readings, is set aside and never read).
 
 ## Inputs
 

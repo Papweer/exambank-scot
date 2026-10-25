@@ -5,7 +5,7 @@
 // A snapshot is courses/<course>/pipeline/snapshots/<name>.sqlite: items (kind, key, canonical JSON, zstd). The page
 // model gives "page" (<source>:<page>) and "measures" (<source>); py-final, Python's last run imported before the
 // cut-over removed it, holds per question its stage reports ("report.<stage>"), its question ("q") and working keys
-// ("work"), its sides' digests ("digest": what an old verdict judged, verdicts.ts), its figure files' digests
+// ("work"), its sides' digests ("digest"), its figure files' digests
 // ("figures"), its times ("times") and its comparison ("compare"). diff compares numbers within --tol, everything else
 // exactly, and prints each item's first differing paths; times count only when over twice as long and 5 s more.
 // Without OTHER it compares with the current results of the kinds NAME holds (pages and measures).

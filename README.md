@@ -35,7 +35,7 @@ courses/<course>/     everything one course owns:
   course_reports.json   what the part-by-part reports say of each part (tools/reports.py)
   review.json           the maintainer's verdicts from the review page (written by it while you work)
   *_overrides.json, corrections.json, outlines.json, testset.json     fixes and readings by hand, the test set
-  maths_model.json, maths_hand.json     the Python converter's formula readings (paid, by hand), set aside: never read
+  maths_model.json      the Python converter's paid formula readings, set aside: never read
   pipeline/             made by the pipeline: reports.sqlite, export/ (the development export), cache/, snapshots/
 shared/               what serves every course: vocabulary.json (the face table, phrases, fonts the run checks),
                       glyph_keys.json (glyphs named by hand), chars.json, classification/ (the fields, the families'

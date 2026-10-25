@@ -1,6 +1,6 @@
 // The user's verdicts against what each side shows now (run-and-tools 4.7, 4.8's check): a verdict holds when the
-// digest of the side it judged (its own, or Python's from the py-final snapshot for a verdict given before digests)
-// equals the side's current one (the review list's), else the side changed since it.
+// digest of the side it judged (its own) equals the side's current one (the review list's), else the side changed
+// since it.
 //   node pipeline/tools/verdicts.ts (--course C | --all-courses) [--shown 5]
 // Labels verdicts judge the classification, not the export, and are not counted.
 
@@ -9,7 +9,6 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { allCourses, loadCourse, type Course } from "../core/course.ts";
 import { Reports } from "../run/reports.ts";
-import { Snapshot } from "./regress.ts";
 
 export interface Verdict { status: string; note?: string; when?: string; digest?: string }
 export type State = "holds" | "changed" | "not converted" | "unknown";
@@ -20,15 +19,13 @@ export function verdictStates(course: Course): { key: string; verdict: Verdict; 
   if (!fs.existsSync(file)) return [];
   const verdicts = (JSON.parse(fs.readFileSync(file, "utf8")) as { question?: Record<string, Verdict> }).question ?? {};
   const todos = fs.existsSync(course.path.reports) ? new Reports(course.path.reports).todos() as Map<string, { todo: Record<string, { digest: string }> }> : new Map();
-  const snapFile = path.join(course.path.snapshots, "py-final.sqlite"), snap = fs.existsSync(snapFile) ? new Snapshot(snapFile) : null;
   const out: { key: string; verdict: Verdict; state: State }[] = [];
   for (const [key, verdict] of Object.entries(verdicts)) {
     const [id, side] = key.split(":") as [string, string];
     if (side !== "paper" && side !== "ms") continue;
-    const now = todos.get(id)?.todo[side]?.digest, judged = verdict.digest ?? (snap?.get("digest", id) as Record<string, string> | undefined)?.[side];
+    const now = todos.get(id)?.todo[side]?.digest, judged = verdict.digest;
     out.push({ key, verdict, state: !now ? "not converted" : !judged ? "unknown" : judged === now ? "holds" : "changed" });
   }
-  snap?.close();
   return out;
 }
 

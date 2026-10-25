@@ -6,8 +6,7 @@
 // its work file, as the page draws slots as printed.
 //   GET /api/courses                    every course with a review list: [{id, name}]
 //   GET /api/questions/<course>         its review list (the todo rows), each side with its verdict's state: "holds"
-//                                       when the side shows what the verdict judged (its digest, or for a verdict
-//                                       given before digests Python's, the py-final snapshot's), else "changed",
+//                                       when the side shows what the verdict judged (its digest), else "changed",
 //                                       which also leads the side's reasons
 //   GET /api/report/<course>/<id>       the comparison's report (the compare table's)
 //   GET /api/original/<course>/<id>/<paper|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>]   the question's original as PNG:
@@ -43,7 +42,6 @@ import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { accept, acceptedOutlines, documentOutlines, outlineKey, writeAccepted, type ReadCluster } from "../pdf/outlinereads.ts";
 import { printedExtents } from "../compare/original.ts";
-import { Snapshot } from "./regress.ts";
 
 export const SCALE = 2, GAP = 6, EDGE = 1.0;   // px per pt; pt between a paper's pieces; pt either side of a scheme's frames
 export const OUTLINE_SCALE = 6, OUTLINE_PAD = 4;   // px per pt an outline cluster is drawn at; pt round it
@@ -102,16 +100,13 @@ export function questionList(c: string): Entry[] | null {
   if (!rows) return null;
   const items = [...rows.values()];
   const verdicts = ((readJson(path.join(courseDir(c), "review.json")) as { question?: Record<string, Verdict> } | null)?.question) ?? {};
-  const snapFile = path.join(courseDir(c), "pipeline", "snapshots", "py-final.sqlite"), snap = fs.existsSync(snapFile) ? new Snapshot(snapFile) : null;
-  try {
-    for (const it of items) for (const [side, t] of Object.entries(it.todo ?? {})) {
-      const v = verdicts[`${it.id}:${side}`];
-      if (!v) continue;
-      const judged = v.digest ?? (snap?.get("digest", it.id) as Record<string, string> | undefined)?.[side], now = digestNow(c, it, it.id, side);
-      t.verdict = judged && now && judged !== now ? "changed" : "holds";
-      if (t.verdict === "changed") t.why = ["changed since your verdict", ...t.why];
-    }
-  } finally { snap?.close(); }
+  for (const it of items) for (const [side, t] of Object.entries(it.todo ?? {})) {
+    const v = verdicts[`${it.id}:${side}`];
+    if (!v) continue;
+    const judged = v.digest, now = digestNow(c, it, it.id, side);
+    t.verdict = judged && now && judged !== now ? "changed" : "holds";
+    if (t.verdict === "changed") t.why = ["changed since your verdict", ...t.why];
+  }
   return items;
 }
 

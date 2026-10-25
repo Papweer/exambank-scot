@@ -26,11 +26,14 @@ list went with it on 2026-10-25; `git show 53bf00a29:docs/known_issues.md` has i
 
 ## The converter (open classes)
 
-Per course in the last full run (2026-10-25, the cut-over's), formula findings / questions failing the maths stage /
-malformed sides: AH Mathematics 1,040 / 280 / 4, AH Physics 453 / 192 / 10, Higher Physics 231 / 155 / 5, N5 Physics
-75 / 54 / 0, AH Chemistry 94 / 49 / 14, Higher Chemistry 95 / 60 / 4, N5 Chemistry 63 / 36 / 6 (the chemistry
-courses' malformed sides include the five multiple-choice questions whose options are not found, below). Every
-course: 7,568 paper and scheme sides, 2,395 cleared by the comparison, 2,174 failing a check, 46 malformed.
+Per course in the last full run (2026-10-25, the cut-over's, then the courses whose hand fixes were cut), formula
+findings / questions failing the maths stage / malformed sides: AH Mathematics 1,028 / 278 / 4, AH Physics 447 / 192 /
+9, Higher Physics 231 / 155 / 5, N5 Physics 75 / 54 / 0, AH Chemistry 94 / 49 / 14, Higher Chemistry 95 / 60 / 4, N5
+Chemistry 63 / 36 / 6 (the chemistry courses' malformed sides include the five multiple-choice questions whose options
+are not found, below). Every course: 7,568 paper and scheme sides, 2,399 cleared by the comparison, 2,170 failing a
+check, 46 malformed; none reviewed (the user's verdicts and hand fixes were cut on 2026-10-25, to be done again: N5
+Graphic Communication 2024 Q4's misprinted "(vi)" labels and 2016 Q4's "122" running into its dimension line are
+flagged again, Higher Physics 2019 P2 Q3's scheme ends where its print is cut off).
 
 - **Left alone on purpose** (`stage3-formulas.md` 8.28): labels and texts in another face placed a few points off
   their marks (hand-lettered notes on ruled lines, a map's "north"); re-set old papers' structural formulae and
@@ -40,9 +43,9 @@ course: 7,568 paper and scheme sides, 2,395 cleared by the comparison, 2,174 fai
 - **The old AH Mathematics schemes** (the maintainer's review, 2026-10-25): formula looks inside formulas (a
   summation run into the fraction below, 2011 Q8; derivatives merged, 2010 Q13), re-set overlaps where a formula at
   its printed size is wider than its print (2014 Q13), the maintainer's rule and line notes (2012 Q1, Q3, Q7).
-- **The Python converter's formula readings are set aside**: `maths_model.json` (paid) and `maths_hand.json` (by hand:
-  AH Mathematics, the physics courses) are read by nothing. What they gave, MathType's piles of working among it, is
-  read by rule (`pipeline/maths/constructs.ts`) or flagged on the review page.
+- **The Python converter's paid formula readings are set aside** (`maths_model.json`, read by nothing; its hand
+  readings were deleted 2026-10-25). What they gave, MathType's piles of working among it, is read by rule
+  (`pipeline/maths/constructs.ts`) or flagged on the review page.
 
 ## Sources
 
