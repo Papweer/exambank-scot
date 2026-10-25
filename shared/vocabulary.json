@@ -1,5 +1,5 @@
 {
- "about": "The pipeline's words and names as data (docs/rewrite/design): what the papers print that the pipeline reads as structure, not content. faces: the papers' font names by family, first match wins, on the name without its subset tag, case-insensitive; a name matching none is family \"other\" (roles, encodings and formula faces are behaviour, in pipeline/pdf/faces.ts). labels: pattern fragments of part labels. titles: the column titles of answer booklets and marking tables, as phrases. margin: the margin note. fixed: furniture phrases, matched on a row's compact text (spaces dropped, lower case): # a number, @ a letter, a dash any dash; where start, whole or anywhere; until: the terminator a phrase runs on to. acknowledgements, footer, sectionHeading, headingEnd and workingNote: regular expressions (Python's: \\d any digit), footer's on a word's text, the others' on compact text. A course adds to these in its course.json \"vocabulary\" (lists appended).",
+ "about": "The pipeline's words and names as data (docs/rewrite/design): what the papers print that the pipeline reads as structure, not content. faces: the papers' font names by family, first match wins, on the name without its subset tag, case-insensitive; a name matching none is family \"other\" (roles, encodings and formula faces are behaviour, in pipeline/pdf/faces.ts). labels: pattern fragments of part labels. titles: the column titles of answer booklets and marking tables, as phrases. margin: the margin note. fixed: furniture phrases, matched on a row's compact text (spaces dropped, lower case): # a number, @ a letter, a dash any dash; where start, whole or anywhere; until: the terminator a phrase runs on to. acknowledgements, footer, sectionHeading, headingEnd and workingNote: regular expressions (Python's: \\d any digit), footer's on a word's text, the others' on compact text. A course adds to these in its course.json \"vocabulary\" (lists appended). commands: the site's command words, by subject family (its own about).",
  "faces": [
   {
    "match": "trebuchet ?2010",
@@ -324,6 +324,54 @@
    "trebuc.ttf": "fe3e8bdd64c1c9f3",
    "trebucit.ttf": "9c9dc0cd0fd6b1a0",
    "mtextra.ttf": "e117624aacdf36da"
+  }
+ },
+ "commands": {
+  "about": "The command words a marked part asks with, by subject family (the SQA's in the sciences; mathematics' as the maintainer approved them, 2026-10-19), those asking for the same thing as one name (site/js/profiles.js names them): each [name, pattern], a regular expression matched case-insensitively. A task verb counts at a sentence's start or after a lead-in: one of `after` (a clause ending in a comma, \"and\", \"must\", \"should\", \"also\") or of its family's own `after` (mathematics' \"to\" and \"hence\": a method the question names is a command of its own); in a sentence with none so, after \"Use … to\" or in a lead-in phrase with no comma (pipeline/tools/sitequestion.ts). The negative look-aheads are the families' exclusions: old Higher Physics' \"Write your answers\", AH Physics' \"balance\" of anything but an equation.",
+  "after": ["(?<=, )", "(?<=\\band )", "(?<=\\bmust )", "(?<=\\bshould )", "(?<=\\balso )"],
+  "families": {
+   "sciences": {"verbs": [
+    ["calculate", "calculate|determine|estimate|find|establish|give (?:an )?estimate"],
+    ["state", "state|name|identify|write(?! your answers?\\b)|balance (?:the|this|each)\\b|give(?! (?:an )?estimate)(?! (?:a |an |one |two )?(?:reasons?|explanations?)\\b)"],
+    ["explain", "explain|justify|give (?:a |an |one |two )?(?:reasons?|explanations?)"],
+    ["show", "show(?:,? by calculation,?)? that|show by calculation|show (?:whether|the \\w+ (?:on|of|in) )"],
+    ["describe", "describe"],
+    ["suggest", "suggest|predict"],
+    ["draw", "sketch|draw|redraw|plot|complete the (?:\\w+ ){0,3}(?:diagram|sketch|graph|drawing)|add (?:a|another) line|mark on|label|circle"],
+    ["compare", "compare"]
+   ]},
+   "mathematics": {"verbs": [
+    ["find", "find|calculate|determine|evaluate|obtain|work out|estimate"],
+    ["express", "express|simplify|expand|factorise|factorize|rewrite|write (?!down)(?:\\w+ ){0,5}in (?:the )?form"],
+    ["solve", "solve"],
+    ["calculus", "differentiate|integrate"],
+    ["show", "show(?:,? by \\w+,?)? that|verify"],
+    ["prove", "prove|disprove|(?:give|find|provide) a counter-?example|decide whether"],
+    ["state", "state|write down|give(?! (?:a |an |one )?reasons?)|identify|name"],
+    ["sketch", "sketch|draw|plot|show (?:\\w+ ){0,5}on (?:an? )?(?:argand )?diagram|illustrate|mark on"],
+    ["explain", "explain|justify|give (?:a |an |one )?reasons?|comment|interpret|describe"],
+    ["use", "(?:use|using) (?:the |a |an |your )?(?:\\w+(?:-\\w+)? ){0,4}(?:algorithm|theorem|rule|method|substitution|formula|integration|differentiation|elimination|expansion|series|induction)|by (?:\\w+ ){0,2}(?:induction|contradiction|contrapositive|parts)"]
+   ], "after": ["(?<=\\bto )", "(?<=\\bhence )"]},
+   "computing": {"verbs": [
+    ["write", "write(?! your answers?\\b)(?! down)|implement|amend|edit (?:the|this)|correct (?:the|this|line)|(?:using|in) (?:a|an|the) (?:programming|mark-?up|scripting|query) language"],
+    ["design", "design|refine|using a design (?:technique|notation)|draw (?:a |an |the )?(?:\\w+ ){0,2}(?:wireframe|diagram|flowchart|chart)|create (?:a |an )?(?:wireframe|query design)"],
+    ["complete", "complete"],
+    ["calculate", "calculate|convert|determine|work out|show (?:all )?(?:your )?working"],
+    ["state", "state|name|identify|give(?! (?:a |an |one |two )?(?:reasons?|explanations?)\\b)"],
+    ["describe", "describe"],
+    ["explain", "explain|justify|give (?:a |an |one |two )?(?:reasons?|explanations?)"],
+    ["compare", "compare"]
+   ]},
+   "technologies": {"verbs": [
+    ["state", "state|name|identify|select|list|give(?! (?:a |an |one |two |three )?(?:reasons?|explanations?)\\b)"],
+    ["outline", "outline"],
+    ["describe", "describe"],
+    ["explain", "explain|justify|give (?:a |an |one |two |three )?(?:reasons?|explanations?)"],
+    ["discuss", "discuss|evaluate"],
+    ["compare", "compare"],
+    ["calculate", "calculate|determine|work out"],
+    ["draw", "sketch|draw|annotate|apply (?:\\w+ ){0,2}(?:hatching|conventions?)|add (?:\\w+ ){0,3}(?:hatching|dimensions|symbols?|conventions?)|complete (?:the |a )?(?:\\w+ ){0,3}(?:view|drawing|section|sketch|development|elevation|plan)|circle|label"]
+   ]}
   }
  }
 }

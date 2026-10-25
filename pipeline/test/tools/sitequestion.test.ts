@@ -1,0 +1,63 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { commandWords, givenRuns, indexEntry, labelsOf, plainText, siteQuestion, type Entry } from "../../tools/sitequestion.ts";
+
+const text = (...paras: string[]) => ({ t: "text", paras: paras.map((s) => ({ runs: [{ s }] })) });
+const piece = (...objects: object[]) => ({ objects });
+
+test("command words: at a sentence's start or after a lead-in, in the family's order; the families' exclusions hold", () => {
+  const { ask, order } = commandWords("sciences");
+  assert.deepEqual(order.slice(0, 3), ["calculate", "state", "explain"]);
+  assert.deepEqual(ask(piece(text("Using the graph, determine the speed. State and explain your answer."))), ["calculate", "state", "explain"]);
+  assert.deepEqual(ask(piece(text("Use the graph to calculate the speed."))), ["calculate"]);   // ("Use … to")
+  assert.deepEqual(ask(piece(text("Write your answers in the spaces provided."))), []);         // (old Higher Physics)
+  assert.deepEqual(ask(piece(text("A sentence that states nothing."))), []);
+  assert.deepEqual(ask(piece({ t: "group", role: "figure", children: [text("Calculate:"), text("speed")] })), ["calculate"]);   // (a figure's whole sentence)
+  assert.deepEqual(ask(piece({ t: "group", role: "option", children: [text("Calculate the speed.")] })), []);
+  assert.deepEqual(commandWords("mathematics").ask(piece(text("Use the Euclidean algorithm to find x."))), ["find", "use"]);   // (after "to")
+});
+
+test("a question's labels come from its parts': the content unit and the kind with most marks, routine only when one part", () => {
+  const p = (label: string, marks: number, topic: string, kind: string, extra = {}) => ({ label, marks, topic, kind, skills: [], relationships: [], ...extra });
+  const e = { parts: [p("a", 1, "DYN.motion", "recall", { relationships: ["v=u+at"] }), p("b", 4, "SKILLS.graphs", "analysis"), p("c", 2, "ELEC.circuits", "recall", { skills: ["SKILLS.graphs"] })] } as unknown as Entry;
+  assert.deepEqual(labelsOf(e), { unit: "ELEC", kind: "analysis", topics: ["DYN.motion", "SKILLS.graphs", "ELEC.circuits"], relationships: ["v=u+at"] });
+  const one = { parts: [p("q", 2, "DYN.motion", "recall", { routine: true, challenging: false })] } as unknown as Entry;
+  assert.equal(labelsOf(one).routine, true);
+  assert.deepEqual(labelsOf({ parts: [{ label: "q", marks: 2 }] } as unknown as Entry), {});
+});
+
+test("a given's powers become superscript runs", () => {
+  assert.deepEqual(givenRuns("3.0 × 10⁻⁴ m s^2"), [{ s: "3.0 × 10" }, { s: "−4", sup: 1 }, { s: " m s" }, { s: "2", sup: 1 }]);
+});
+
+test("the site's question: parts' labels and command words (the nearest ancestor's), a booklet's spaces, the index entry", () => {
+  const e = { id: "x_2024_p1_q1", type: "written", marks: 3, also_in: [], on_course: "yes", course_note: "",
+    parts: [{ label: "a.i", marks: 1, topic: "T.x", kind: "recall", skills: [], relationships: [], given: "2⁻", depends_on: [] },
+      { label: "a.ii", marks: 2, topic: "T.x", kind: "recall", skills: [], relationships: [], depends_on: ["a.i"] }] } as unknown as Entry;
+  const dev = () => ({ type: "written", marks: 3, source: { label: "N5 2024 Q1" },
+    parts: [{ label: "a", marks: null }, { label: "a.i", parent: "a", marks: 1, space: 30, space_style: { k: "lines" } }, { label: "a.ii", parent: "a", marks: 2, space: 40 }],
+    pieces: { stem: piece(text("Describe a thing.")), "a.i": piece(text("Explain it.")), "a.ii": piece(text("The thing.")) } });
+  const { ask, order } = commandWords("sciences"), labels = labelsOf(e);
+  const q = siteQuestion(e, labels, dev(), ask, order, null);
+  assert.deepEqual(q.parts.map((p: any) => [p.label, p.marks, p.space, p.meta.commands]), [["a", null, undefined, []], ["a.i", 1, 30, ["explain"]], ["a.ii", 2, 40, ["describe"]]]);
+  assert.deepEqual(q.parts[1].given, [{ s: "2" }, { s: "−", sup: 1 }]);
+  assert.deepEqual(q.parts[2].depends_on, ["a.i"]);
+  assert.deepEqual(q.meta.commands, ["explain", "describe"]);
+  const b = siteQuestion(e, labels, dev(), ask, order, { spaces: { x_2024_p1_q1: { "a.i": 100 } }, per_mark: 65.9 });
+  assert.deepEqual(b.parts.map((p: any) => [p.space, p.space_style]), [[undefined, undefined], [100, undefined], [131.8, undefined]]);
+  const x = indexEntry(e, q, "written");
+  assert.deepEqual([x.section, x.unit, x.parts[0].given, x.parts[1].kind], ["written", "T", null, "recall"]);
+});
+
+test("a booklet's question that is one part takes its own space there", () => {
+  const e = { id: "x_2024_p1_q2", type: "written", marks: 4, also_in: [], parts: [{ label: "q", marks: 4 }] } as unknown as Entry;
+  const q = siteQuestion(e, {}, { type: "written", marks: 4, parts: [], space: 12, pieces: { stem: piece() } }, commandWords("mathematics").ask, [], { spaces: {}, per_mark: 170.4 });
+  assert.equal(q.space, 681.6);
+  const own = siteQuestion(e, {}, { type: "written", marks: 4, parts: [], space: 12, pieces: { stem: piece() } }, commandWords("mathematics").ask, [], { spaces: { x_2024_p1_q2: { q: 235.7 } }, per_mark: 170.4 });
+  assert.equal(own.space, 235.7);
+});
+
+test("search words: the stem first, formulas' characters, a sign's second width as typed", () => {
+  const q = { parts: [{ label: "a" }], pieces: { a: piece(text("Find 90°︀ here.")), stem: piece({ t: "text", paras: [{ runs: [{ s: "A" }, { tex: "\\frac{v}{2}" }] }] }) } };
+  assert.equal(plainText(q), "A v 2 Find 90° here.");
+});

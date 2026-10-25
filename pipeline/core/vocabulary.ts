@@ -28,6 +28,10 @@ export interface VocabularyFile {
     cover: string; paperTwo: string; paperTwoWith: string; blank: string;   // page's or a line's words
     ends: string; pageEnds: string; section: string; setupHead: string; setupVerbs: string[]; ahead: string;
   };
+  commands: {                                     // the site's command words by subject family (tools/sitequestion.ts)
+    after: string[];
+    families: Record<string, { verbs: [string, string][]; after?: string[] }>;
+  };
 }
 type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" | "workingNote";
 export interface Vocabulary extends VocabularyFile {

@@ -222,7 +222,7 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
 
 | # | Task | Depends | Check |
 |---|---|---|---|
-| 9.1 | `export-site.ts` (without the glyph sheet); `classify.py`, `check.py`, `answer_space.py` on the development export | stage 3 | A course exported; classification runs on it unchanged in output; `npm test`. |
+| 9.1 | `export-site.ts` (without the glyph sheet); `classify.py`, `check.py`, `answer_space.py` on the development export | stage 3 | A course exported; classification runs on it unchanged in output; `npm test`. Done (`tools/export-site.ts`, `sitequestion.ts`, `sheets.ts`; common.py's `catalogue()`): N5 D&M exported in 1.2 s, a second run writing nothing; against Python's export every site-owned field equal (meta, labels, command words, sections, credits, profile, taxonomy) but the converter's accepted answer spaces (stage2-assembly 6.6); all 102 questions and schemes drawn on the built site without an error; `npm test` passes. Classification offline over all 16 courses, Python's dataset against the development export (no API call): `merge` (the classification files) and `challenging` identical everywhere; `report` and `compare` identical but for the free checks' counts, which read the converted marking text (Higher Physics 241 → 246 of 517), and three questions whose classification files label parts the stale Python export did not have (AH Chemistry 2014 Q8/Q9, AH GC 2019 Q1); `check.py` and `reports.py` unchanged. |
 | 9.2 | The glyph sheet: global cache, sheet per course, `maths.js` loads it | 9.1 | Screenshot sample identical; `site/data` size before and after. |
 | 9.3 | The site and editor for merged frames, the popover's settings, equation styles, the palette | 9.1 | `npm run test:editor`; the five merged cases drawn whole. |
 | 9.4 | Search over supplementary sheets | 9.1 | A sheet's word finds its question. |
@@ -232,7 +232,25 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
 | 10.2 | The docs rewritten | 10.1 | Each doc reviewed against the code; font names only in the face table (`fontcheck.ts` over `docs/` too). |
 | 10.3 | The final full run and the review | 10.2 | The user's review of what stays flagged. |
 
-## 12. Risks
+## 12. Found while building
+
+- **`text_overrides.json` was not applied** by the TypeScript assembly (stage2-assembly 5.7 meant it to be): HP 2019 P2
+  Q3's scheme lost its put-back line. Applied in `assemble/question.ts` before re-setting, the frame growing under the
+  text (`compact.js`); a fix matching nothing fails the export as a stale correction does. The comparison flags the
+  question (its table's foot drawn a line lower than printed, as the override means): a verdict on the review page.
+- **Booklet spaces** (`answer_space.json`) were not applied by assembly either (stage2-assembly 5.5). They are the site's,
+  not the print's, so `export-site` applies them, as `export_site.py` did; and a question that is one part now takes its
+  own booklet space ("q"), which Python never gave it (AH Mathematics' answer booklet drew such a question with none).
+- **Signs at their second width** (U+FE00 after the sign, format 1) are dropped from search text and from
+  classification's text (`classify.py` `VS`), so "E=V+Ir" and "90°" are found as typed.
+- **The export's keys are sorted** (`core/json.ts`): `pieces` and `ms` are no longer in reading order. The site orders
+  scheme frames by its parts (`scheme.js`); search text and `classify.py`'s request text follow the parts too.
+- **`answer_space.py`** on the development export: the D&M booklets' space a mark 65.9 → 67.4 pt (the converter's
+  part spaces, stage2-assembly 6.6).
+- **N5 GC's committed `course_reports.json`** predates 2024 Q4 (d)'s part tree (`reports.py`, old or new, now keys its
+  bands to d.i-d.iii): left as committed, a classification data refresh for the maintainer.
+
+## 13. Risks
 
 - **The glyph sheet** rewrites every formula SVG of the site. `npm test`'s screenshot sample before and after
   catches a glyph drawn wrongly.

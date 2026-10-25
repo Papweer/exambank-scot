@@ -6,16 +6,17 @@ its number to the next one on the page or the foot of the writing area, with the
 
   COURSE=ah-mathematics .venv/bin/python tools/answer_space.py   -> courses/<course>/answer_space.json
       {"spaces": {"<question id>": {"<part label>": pt}}, "per_mark": pt}: per_mark, the booklets' median space a mark
-      over every part they give, for the questions of papers whose booklets are not published (tools/export_site.py)
+      over every part they give, for the questions of papers whose booklets are not published (pipeline/tools/export-site.ts)
 
 A course none of whose booklets is published (Higher and AH Design and Manufacture) takes per_mark from the course
 course.json "answer_space_like" names, one answered in its papers: the median space a mark of its exported parts
-(site/data/<that course>/q/, exported first; N5 Design and Manufacture's answer spaces, the same subject's writing).
+(its development export, courses/<that course>/pipeline/export/q/; N5 Design and Manufacture's answer spaces, the same
+subject's writing).
 """
 import json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE_DIR, PAPERS_DIR, CLASSIFICATION_DIR, CONFIG, SERIES, SITE_DIR, question_id, save_json
+from common import COURSE_DIR, PAPERS_DIR, CLASSIFICATION_DIR, CONFIG, SERIES, ROOT, question_id, save_json
 from vocabulary import ROMAN
 
 OUT = os.path.join(COURSE_DIR, "answer_space.json")
@@ -105,8 +106,8 @@ def main():
                   + (f"; not in the booklet: {missing}" if missing else ""))
     like = CONFIG.get("answer_space_like")
     if not per_mark and like:                               # (no booklet published: the like course's answer spaces)
-        folder = os.path.join(SITE_DIR, "data", like, "q")
-        for f in sorted(f for f in os.listdir(folder) if f.endswith(".json")):
+        folder = os.path.join(ROOT, "courses", like, "pipeline", "export", "q")
+        for f in sorted(f for f in os.listdir(folder) if f.endswith(".json") and not f.endswith(".work.json")):
             per_mark += [p["space"] / p["marks"] for p in json.load(open(os.path.join(folder, f))).get("parts", [])
                          if p.get("marks") and p.get("space")]
         print(f"no booklet published: {len(per_mark)} parts of {like}")

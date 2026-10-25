@@ -4,8 +4,8 @@
 """
 import glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import CLASSIFICATION_DIR, load_index, load_parts_index, is_mcq
-import catalogue, taxonomy
+from common import CLASSIFICATION_DIR, load_index, load_parts_index, is_mcq, catalogue, question_id
+import taxonomy
 
 problems = []
 
@@ -23,9 +23,12 @@ def main():
         problem(f"relationships.json: no LaTeX or words for {c}")
     for c in sorted(shown - codes):
         problem(f"relationships.json: {c} is no taxonomy code")
+    labelled = {}
     for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
         paper = os.path.basename(path)[:-len(".json")]
         entries = json.load(open(path))
+        labelled.update({question_id(paper, e["part"], e["q"]): "on_course" in e and all("topic" in p for p in e["parts"])
+                         for e in entries})
         if [(e["part"], e["q"]) for e in entries] != [(e["part"], e["q"]) for e in load_index(paper)]:
             problem(f"{paper}: the questions are not the index's, in its order")
         pindex = load_parts_index(paper)
@@ -55,8 +58,7 @@ def main():
                     problem(f"{at} {p['label']}: a given, but it depends on no part")
             if e.get("on_course", "yes") not in ("yes", "partial", "no"):
                 problem(f"{at}: on_course {e['on_course']}")
-    kept, _ = catalogue.merge_identical(catalogue.load())
-    unlabelled = [e["id"] for e in kept if "on_course" not in e or not all("topic" in p for p in e["parts"])]
+    unlabelled = [e["id"] for e in catalogue() if not labelled[e["id"]]]
     if unlabelled:
         problem(f"{len(unlabelled)} questions on the site without every label (tools/classify.py run, then merge): "
                 f"{' '.join(unlabelled[:5])}")

@@ -15,7 +15,7 @@ Naming: a *source* is one PDF, named "<folder>_<year>_<kind>" where kind is pape
 "old_higher_2010_ms"), from papers/<folder>/<year>_<kind>.pdf. A question is identified by its paper and (part, q),
 and on the site by its id, "<folder>_<year>_p<part>_q<q>" (e.g. modern_2024_p2_q3).
 """
-import json, os, re
+import glob, json, os, re
 from functools import lru_cache
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +25,7 @@ PAPERS_DIR = os.path.join(COURSE_DIR, "papers")
 CACHE_DIR = os.path.join(COURSE_DIR, "cache")             # word boxes per page (not in git)
 INDEX_DIR = os.path.join(COURSE_DIR, "index")             # question / marking-scheme / parts indexes
 CLASSIFICATION_DIR = os.path.join(COURSE_DIR, "classification")   # <paper>.json per paper; runs.json the model's answers
+EXPORT_DIR = os.path.join(COURSE_DIR, "pipeline", "export", "q")  # the pipeline's development export (cli.ts convert)
 SHARED_DIR = os.path.join(ROOT, "shared")
 SITE_DIR = os.path.join(ROOT, "site")
 MATHJAX_STYLE = os.path.join(SHARED_DIR, "mathjax", "style.json")     # MathType's spacing and sizes (fit_mathjax.py)
@@ -213,6 +214,43 @@ def question_entry(paper, part, q):
         if e["part"] == part and e["q"] == q:
             return e
     raise KeyError((paper, part, q))
+
+
+def load_question(qid):
+    """a question as the pipeline exported it (EXPORT_DIR: format 1, docs/data_format.md)"""
+    return json.load(open(os.path.join(EXPORT_DIR, f"{qid}.json")))
+
+
+@lru_cache(maxsize=None)
+def catalogue():
+    """the questions the site shows, as the site lists them (pipeline/tools/export-site.ts): each question of the
+    classification files (classification/<paper>.json) with its id, source paper, type and marks, the parts its index
+    file prints (label, parent, and marks from the classification file: None for a part marked by its parts), the
+    supplementary sheets it uses (supp) and its identical copies' sources (also_in), the newest series' first, newest
+    year first; a copy merged into another (classification/identical.json) left out"""
+    rank = {s["id"]: i for i, s in enumerate(SERIES)}
+    entries = []
+    for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
+        paper = os.path.basename(path)[:-len(".json")]
+        printed = {(e["part"], e["q"]): e for e in load_paper_index(paper_key(paper))["questions"]}
+        supp = {}
+        for s in load_supplements(paper):
+            for f in s["for"]:
+                supp.setdefault(f["q"], []).append(s["n"])
+        for e in json.load(open(path)):
+            marks = {p["label"]: p["marks"] for p in e["parts"]}
+            tree = printed[(e["part"], e["q"])].get("parts", []) if e["type"] == "written" else []
+            entries.append({"id": question_id(paper, e["part"], e["q"]), "source": {"paper": paper}, "part": e["part"], "q": e["q"],
+                            "type": e["type"], "marks": e["marks"], "also_in": [],
+                            "parts": [{"label": p["label"], "parent": p["parent"], "marks": marks.get(p["label"])} for p in tree],
+                            **({"supp": supp[e["q"]]} if e["q"] in supp else {})})
+    ordered = sorted(entries, key=lambda e: (rank[series_of(e["source"]["paper"])], -year_of(e["source"]["paper"])))
+    merged = load_json(os.path.join(CLASSIFICATION_DIR, "identical.json"), {}).get("merged", {})
+    by_id = {e["id"]: e for e in ordered}
+    for e in ordered:
+        if merged.get(e["id"]) in by_id:
+            by_id[merged[e["id"]]]["also_in"].append(source_label(e["source"]["paper"], e["part"], e["q"]))
+    return [e for e in ordered if e["id"] not in merged]
 
 
 def load_json(path, default=None):

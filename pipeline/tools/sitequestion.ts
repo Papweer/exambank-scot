@@ -1,0 +1,174 @@
+// A question as the site gets it (stage4-5-site 4, from export_site.py): the development export's question with its
+// classification (each marked part's labels and the command words it asks with, the question's labels from its parts'),
+// its parts' givens as runs and, in a course answered in a separate booklet, each part's space there; its index entry;
+// its words for search.
+//   labelsOf(entry) -> the question's labels from its parts' (classification fields.md)
+//   commandWords(family) -> {ask(piece): the command words its own text asks with, in the family's order; order}
+//   siteQuestion(entry, dev, ask, booklet) -> the site's question (dev changed in place)
+//   indexEntry(entry, q, section) -> its index.json entry;  plainText(q) -> its words for search
+
+import { vocabulary } from "../core/vocabulary.ts";
+
+type Json = Record<string, any>;
+
+/** a marked part in a classification file (shared/classification/fields.md) */
+export interface ClassPart {
+  label: string; marks: number; topic?: string; skills?: string[]; kind?: string; relationships?: string[];
+  depends_on?: string[]; given?: string; routine?: boolean; challenging?: boolean;
+}
+/** a question of a classification file, with what the catalogue adds: its paper ("<folder>_<year>_paper"), id and the
+ *  sources of its identical copies (also_in) */
+export interface Entry {
+  part: number; q: number; type: "mcq" | "written"; marks: number; parts: ClassPart[]; on_course?: string; course_note?: string;
+  paper: string; id: string; also_in: string[];
+}
+export interface Labels {
+  unit?: string; kind?: string; topics?: string[]; relationships?: string[]; routine?: boolean; challenging?: boolean;
+}
+
+/** the first key with the most (Python's max over a dict: the first of equals) */
+const most = (m: Map<string, number>): string => {
+  let best = "", n = -Infinity;
+  for (const [k, v] of m) if (v > n) { best = k; n = v; }
+  return best;
+};
+
+/** a question's labels from its parts': its topics and skills, the content unit and the kind with most marks, every
+ *  relationship; routine and challenging only for a question that is one part, as its part's ({} when unlabelled) */
+export function labelsOf(e: Entry): Labels {
+  const parts = e.parts.filter((p) => p.topic !== undefined);
+  if (!parts.length) return {};
+  const units = new Map<string, number>(), kinds = new Map<string, number>();
+  for (const p of parts) {
+    const u = p.topic!.split(".")[0]!;
+    units.set(u, (units.get(u) ?? 0) + p.marks);
+    kinds.set(p.kind!, (kinds.get(p.kind!) ?? 0) + p.marks);
+  }
+  const content = new Map([...units].filter(([u]) => u !== "SKILLS"));
+  const one = e.parts.length === 1 && e.parts[0]!.label === "q";
+  return { unit: most(content.size ? content : units), kind: most(kinds),
+    topics: [...new Set(parts.flatMap((p) => [p.topic!, ...(p.skills ?? [])]))],
+    relationships: [...new Set(parts.flatMap((p) => p.relationships ?? []))],
+    ...(one ? { routine: parts[0]!.routine, challenging: parts[0]!.challenging } : {}) };
+}
+
+const SUP: Record<string, string> = Object.fromEntries([..."⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺"].map((c, i) => [c, "0123456789−+"[i]!]));
+
+/** a given (plain text, powers as superscript characters or ^x) as runs */
+export function givenRuns(text: string): Json[] {
+  const runs: Json[] = [], cs = [...text];
+  for (let k = 0; k < cs.length; k++) {
+    let c = cs[k]!, sup = false;
+    if (c === "^" && k + 1 < cs.length) { k++; c = cs[k]!; sup = true; } else if (SUP[c]) { c = SUP[c]!; sup = true; }
+    const last = runs.at(-1);
+    if (last && !!last.sup === sup) last.s += c;
+    else runs.push({ s: c, ...(sup ? { sup: 1 } : {}) });
+  }
+  return runs;
+}
+
+/** a piece's sentences: its text objects' paragraphs, and those inside figures that are whole sentences (the question's
+ *  words a figure took as labels, "Calculate:"), never a label or an option's content */
+function sentences(objs: readonly Json[], inFigure = false, out: string[] = []): string[] {
+  for (const o of objs) {
+    if (o.t === "text") {
+      for (const para of o.paras) {
+        const text = para.runs.map((r: Json) => r.s || r.tex || " ").join("").replace(/\s+/g, " ").trim();
+        for (const s of text.split(/(?<=[.?!:;])\s+/)) if (s && (!inFigure || ".:?".includes(s.at(-1)!))) out.push(s);
+      }
+    } else if (o.t === "group" && o.role !== "option") sentences(o.children, true, out);
+  }
+  return out;
+}
+
+/** the command words a piece's own text asks with (vocabulary.json `commands`: a task verb at a sentence's start or after
+ *  a lead-in; in a sentence with none so, "Use … to <verb>" or a lead-in phrase with no comma before it), in the family's
+ *  order */
+export function commandWords(family: string): { ask: (piece: Json | undefined) => string[]; order: string[] } {
+  const c = vocabulary().commands, fam = c.families[family] ?? c.families.sciences!;
+  const verb = fam.verbs.map(([name, w]) => `(?<${name}>${w})`).join("|"), after = [...c.after, ...(fam.after ?? [])].join("|");
+  const at = new RegExp(`(?:^|${after})(?:${verb})\\b`, "gi");
+  const use = new RegExp(`^(?:use|using)\\b[^.,]*?\\bto (?:${verb})\\b`, "i"), led = new RegExp(`^(?:using|by|on|for)\\b[^,]*?\\b(?:${verb})\\b`, "i");
+  const named = (m: RegExpMatchArray) => Object.entries(m.groups ?? {}).find(([, v]) => v !== undefined)?.[0];
+  const order = fam.verbs.map(([name]) => name);
+  return { order, ask: (piece) => {
+    const found = new Set<string>();
+    for (const s of sentences(piece?.objects ?? [])) {
+      const ms = [...s.matchAll(at)];
+      if (!ms.length) { const m = use.exec(s) ?? led.exec(s); if (m) ms.push(m); }
+      for (const m of ms) { const n = named(m); if (n) found.add(n); }
+    }
+    return order.filter((n) => found.has(n));
+  } };
+}
+
+/** a course answered in a separate booklet (course.json "answers": "booklet"): its answer_space.json and the most space a
+ *  part takes there, a page's writing area */
+export interface Booklet { spaces: Record<string, Record<string, number>>; per_mark: number | null }
+const PAGE_SPACE = 690.0;
+
+/** a marked part's space in the booklet: the SQA's booklet's where it is published, else its marks at the booklets'
+ *  space a mark ("q": a question that is one part) */
+function bookletSpace(b: Booklet, id: string, label: string, marks: number | undefined): number | undefined {
+  const got = b.spaces[id]?.[label];
+  if (got !== undefined || !marks || b.per_mark === null) return got;
+  return Math.min(PAGE_SPACE, Math.round(marks * b.per_mark * 10) / 10);
+}
+
+/** the site's question: the export's with its source label, classification and parts' metadata (a marked part's command
+ *  words its own, else its nearest ancestor's: the stem's last) */
+export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Json | undefined) => string[], order: readonly string[],
+  booklet: Booklet | null): Json {
+  const own = new Map(Object.entries(q.pieces as Json).map(([key, piece]) => [key, ask(piece)]));
+  const parent = new Map((q.parts as Json[]).map((p) => [p.label as string, (p.parent as string | undefined) ?? "stem"]));
+  const asked = (label: string | undefined): string[] => {
+    while (label && !own.get(label)?.length) label = parent.get(label);
+    return (label && own.get(label)) || [];
+  };
+  const marked = new Map(e.parts.map((p) => [p.label, p]));
+  q.parts = (q.parts as Json[]).map((p) => {
+    const m = marked.get(p.label), space = booklet ? bookletSpace(booklet, e.id, p.label, m?.marks) : p.space;
+    const { space: _s, space_style: ruled, marks: _m, ...rest } = p;
+    return { ...rest, marks: m?.marks ?? null, ...(space !== undefined ? { space } : {}), ...(ruled && !booklet ? { space_style: ruled } : {}),
+      meta: { topic: m?.topic ?? null, skills: m?.skills ?? [], kind: m?.kind ?? null, formulas: m?.relationships ?? [],
+        routine: m?.routine ?? null, challenging: m?.challenging ?? null, commands: m?.marks ? asked(p.label) : [] },
+      ...(m?.depends_on?.length ? { depends_on: m.depends_on } : {}), ...(m?.given ? { given: givenRuns(m.given) } : {}) };
+  });
+  if (booklet && !q.parts.length && q.type === "written") {      // (a question that is one part: its own space in the booklet)
+    delete q.space; delete q.space_style;
+    const space = bookletSpace(booklet, e.id, "q", e.marks);
+    if (space !== undefined) q.space = space;
+  }
+  const asks = new Set<string>(q.parts.length ? q.parts.flatMap((p: Json) => p.meta.commands) : asked("stem"));
+  q.meta = { unit: labels.unit ?? null, topics: labels.topics ?? null, kind: labels.kind ?? null,
+    ...(labels.routine !== undefined ? { routine: labels.routine, challenging: labels.challenging } : {}),
+    in_spec: e.on_course ?? null, spec_notes: e.course_note ?? null, formulas: labels.relationships ?? [],
+    commands: order.filter((c) => asks.has(c)) };
+  return q;
+}
+
+export function indexEntry(e: Entry, q: Json, section: string): Json {
+  return { id: e.id, source: q.source, also_in: e.also_in, type: q.type, section, marks: q.marks, ...q.meta, answer: q.answer ?? null,
+    parts: (q.parts as Json[]).map((p) => ({ label: p.label, parent: p.parent ?? null, marks: p.marks, space: p.space ?? null, ...p.meta,
+      depends_on: p.depends_on ?? [], given: p.given ?? null })) };
+}
+
+/** a piece's keys in reading order: the stem, then the parts', then any other (sorted) */
+export function pieceOrder(q: Json, of: Json): string[] {
+  const order = ["stem", "q", ...(q.parts as Json[]).map((p) => p.label as string)], rank = (k: string) => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
+  return Object.keys(of).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/** a question's words, for search: its text runs and its formulas' characters, stem and parts in order */
+export function plainText(q: Json): string {
+  const out: string[] = [];
+  const walk = (objs: readonly Json[]) => {
+    for (const o of objs) {
+      for (const para of o.paras ?? []) out.push(para.runs.map((r: Json) => r.s || (r.tex ?? "").replace(/\\[A-Za-z]+|[{}^_\\]/g, " ")).join(" "));
+      walk(o.children ?? []);
+      for (const cell of o.cells ?? []) walk(cell.children);
+    }
+  };
+  for (const key of pieceOrder(q, q.pieces)) walk(q.pieces[key].objects ?? []);
+  return out.join(" ").replace(/[︀-️]/g, "").replace(/\s+/g, " ").trim();   // (a sign's second width, "90°" + U+FE00, found as typed)
+}

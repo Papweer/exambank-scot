@@ -27,7 +27,7 @@ beside these in `classify.py challenging`.
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE, COURSE_DIR, CONFIG, SITE_DIR, source_label, question_id, save_json
+from common import COURSE, COURSE_DIR, CONFIG, source_label, question_id, save_json, catalogue
 
 REPORTS = os.path.join(COURSE_DIR, "reports")
 OUT = os.path.join(COURSE_DIR, "course_reports.json")
@@ -300,7 +300,7 @@ def entries(paper, index, kept):
 
 
 def main():
-    index = {e["id"]: e for e in json.load(open(os.path.join(SITE_DIR, "data", COURSE, "index.json")))}
+    index = {e["id"]: e for e in catalogue()}
     kept = {label: e["id"] for e in index.values() for label in e.get("also_in", [])}
     facts, unread, missing = {}, 0, []
     for paper in READ:

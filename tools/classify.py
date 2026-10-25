@@ -29,7 +29,9 @@ instructions it was given). The maintainer's labels for parts: courses/<course>/
 (given while classifying Higher Physics; merge puts them over the answers); a question's labels judged wrong on the
 review page ("question": "<id>:labels", tools/devsite/review.html) are listed by report, to fix in the classification
 file (the fields listed in the question's or part's "fixed"). A multiple-choice question, or a written one not split
-into parts, is one part labelled "q". The questions are read from the site's dataset (site/data/<course>/q/): run tools/export_site.py first.
+into parts, is one part labelled "q". The questions are the pipeline's development export (courses/<course>/pipeline/export/q/:
+run `node pipeline/run/cli.ts convert` first), listed as the site lists them (common.catalogue: the classification files,
+the index files' parts and supplementary sheets, the identical copies merged).
 The model is Opus 5.5 (CLASSIFY_MODEL in the environment names another; cost() counts at Opus 5.5's prices). What the
 course reports say parts were intended to be (courses/<course>/reports/intended.json) checks the answers, and is never
 shown to the model.
@@ -46,14 +48,14 @@ in "fixed", the maintainer's in review.json and the open-ended questions' (chall
 import argparse, glob, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import batches
-from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, SITE_DIR, series, question_id, load_json, save_json, load_supplements
+from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, series, question_id, load_json, save_json, load_supplements, \
+    catalogue, load_question
 import taxonomy
 
 MODEL = os.environ.get("CLASSIFY_MODEL", "claude-opus-5-5")
 EFFORT = "high"                                        # (medium hardly reasoned; xhigh was no better, 2026-10-17)
 STORE = os.path.join(CLASSIFICATION_DIR, "runs.json")
 SHARED = os.path.join(ROOT, "shared", "classification")
-DATA = os.path.join(SITE_DIR, "data", COURSE)
 
 # What the course reports say a part was meant to be: {"<id>:<label>": routine or not} (reports/intended.json)
 STATED = {k: v["routine"] for k, v in load_json(os.path.join(COURSE_DIR, "reports", "intended.json"), {}).items()
@@ -198,6 +200,9 @@ challenging_why: one plain sentence of at most 25 words naming the kind of task 
 
 # ---------- the question as plain text ----------
 
+VS = re.compile("[︀-️]")      # (a sign printed at its second width is the sign and U+FE00: the text as typed)
+
+
 def printed(label):
     """'a.ii.A' -> '(a)(ii)(A)'"""
     return "".join(f"({p})" for p in label.split("."))
@@ -219,7 +224,7 @@ def _runs(para):
         script = mark if r.get("s") else None
     if script:
         out.append("}")
-    return re.sub(r"\s+", " ", "".join(out)).strip()
+    return re.sub(r"\s+", " ", re.sub(VS, "", "".join(out))).strip()
 
 
 def _labels(objs, out):
@@ -285,6 +290,14 @@ def supp_text(e):
     return out
 
 
+def scheme_rows(q):
+    """a question's marking frames in the order of its parts (site/js/core/scheme.js's: "q" first; the export's keys are
+    sorted)"""
+    order = ["q"] + [p["label"] for p in q.get("parts", [])]
+    rank = lambda k: order.index(k) if k in order else len(order)
+    return sorted(q.get("ms", {}).items(), key=lambda kv: (rank(kv[0]), kv[0]))
+
+
 def question_text(e, q):
     version = series(e["source"]["paper"])["name"]
     marked = dict(units(e))
@@ -301,7 +314,7 @@ def question_text(e, q):
         out.append(f"Answer: {q.get('answer')}")
     if q.get("ms_head"):                                  # (the scheme's column titles, as printed over it)
         out.append("Scheme columns: " + " ".join(lines(q["ms_head"]["objects"])))
-    for key, piece in q.get("ms", {}).items():
+    for key, piece in scheme_rows(q):
         text = " ".join(lines(piece.get("objects", [])))
         if text:
             marks = f" [{piece['marks']} mark{'s' if str(piece['marks']) != '1' else ''}]" if piece.get("marks") else ""
@@ -337,10 +350,10 @@ def chosen(args, index):
 
 
 def run(args):
-    index = json.load(open(os.path.join(DATA, "index.json")))
+    index = catalogue()
     st = store()
     todo = [e for e in chosen(args, index) if args.force or any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e))]
-    reqs = [request(e["id"], question_text(e, json.load(open(os.path.join(DATA, "q", f"{e['id']}.json")))), args.effort)
+    reqs = [request(e["id"], question_text(e, load_question(e["id"])), args.effort)
             for e in todo]
     n = sum(len(units(e)) for e in todo)
     chars = sum(len(r["params"]["messages"][0]["content"]) for r in reqs)
@@ -381,10 +394,10 @@ def first_request(batch_id):
     run_ = next((x for x in store()["runs"] if x["batch"] == batch_id), None)
     if not run_ or not run_.get("questions"):
         return None
-    index = {e["id"]: e for e in json.load(open(os.path.join(DATA, "index.json")))}
+    index = {e["id"]: e for e in catalogue()}
     qid = run_["questions"][0]
     e = index[qid]
-    return request(qid, question_text(e, json.load(open(os.path.join(DATA, "q", f"{qid}.json")))), run_.get("effort", EFFORT))
+    return request(qid, question_text(e, load_question(qid)), run_.get("effort", EFFORT))
 
 
 def collect(batch_id, wait=3600, req=None, keep_now=True):
@@ -393,7 +406,7 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
                                                                                         #  at once)
     if b is None:
         sys.exit(f"still running: python tools/classify.py collect {batch_id}")
-    index = {e["id"]: e for e in json.load(open(os.path.join(DATA, "index.json")))}
+    index = {e["id"]: e for e in catalogue()}
     usage, problems, got, again = {}, [], {}, []
     for qid, reply in batches.results(b).items():
         if reply is None:
@@ -449,7 +462,7 @@ def merge():
     answers = store()["parts"]
     review = load_json(os.path.join(COURSE_DIR, "review.json"), {})
     verdicts = {f: {k: v["status"] == f for k, v in review.get(f, {}).items()} for f in ("routine", "challenging")}
-    kept = {e["id"] for e in json.load(open(os.path.join(DATA, "index.json")))}
+    kept = {e["id"] for e in catalogue()}
     labelled, missing = 0, []
     for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
         paper = os.path.basename(path)[:-len(".json")]
@@ -577,7 +590,7 @@ def _plain(text):
     text = text.replace("\\times", "×").replace("−", "-").replace("\\\\", "").replace("&", "")
     text = re.sub(r"\\(?:mathit|mathrm|text|textit)\{([^{}]*)\}", r"\1", text)
     text = re.sub(r"\{\\cdot\}|[·∙⋅]|\\cdot", ".", text)
-    return re.sub(r"[{}\s]|\\(?= )", "", text)
+    return re.sub(r"[{}\s]|\\(?= )", "", re.sub(VS, "", text))
 
 
 def _finder(tex):
@@ -624,7 +637,7 @@ def checks(answers, index, label=""):
     for e in index.values():
         if e["type"] == "mcq" or not any("relationships" in answers.get(f"{e['id']}:{l}", {}) for l, _ in units(e)):
             continue
-        q = json.load(open(os.path.join(DATA, "q", f"{e['id']}.json")))
+        q = load_question(e["id"])
         order = [l for l, _ in units(e)]
         for i, (l, _) in enumerate(units(e)):
             a = answers.get(f"{e['id']}:{l}")
@@ -652,7 +665,7 @@ def checks(answers, index, label=""):
 # ---------- what the answers say ----------
 
 def report(args):
-    index = json.load(open(os.path.join(DATA, "index.json")))
+    index = catalogue()
     st = store()["parts"]
     papers = args.papers or sorted({e["source"]["paper"] for e in index if any(f"{e['id']}:{l}" in st for l, _ in units(e))})
     for paper in papers:
@@ -741,7 +754,7 @@ def run_name(r):
 def compare(args):
     """two runs' answers side by side: how often they agree, each one's paper shares, the course reports' statements
     and cost, then every part they label differently with both reasons"""
-    index = json.load(open(os.path.join(DATA, "index.json")))
+    index = catalogue()
     runs = {r["batch"]: r for r in store()["runs"] if r.get("answers")}
     a, b = [runs[x] for x in args.batches] if args.batches else list(runs.values())[-2:]
     both = sorted(k for k in set(a["answers"]) & set(b["answers"]) if ":" in k)        # (parts; a question's own: no colon)

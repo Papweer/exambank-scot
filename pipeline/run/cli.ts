@@ -21,6 +21,9 @@
 //     database
 //   node pipeline/run/cli.ts serve [--port 8770]
 //     the development server (tools/serve.ts): the review page and what it reads, verdicts into review.json
+//   node pipeline/run/cli.ts export-site [--course C]… | --all-courses
+//     the site's dataset (tools/export-site.ts): site/data/<course>/ from the development export, the index and the
+//     classification, a course at a time; site/data/courses.json
 // Exit 0 when every task succeeded, 1 when any failed, 2 for a usage error.
 
 import fs from "node:fs";
@@ -38,7 +41,8 @@ const USAGE = `usage: node pipeline/run/cli.ts trace [--course C]… | --all-cou
        node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]] [--stages a,b] [--limit S] [--workers N] [--verbose]
        node pipeline/run/cli.ts census [--course C]… | --all-courses [ids…] [--sample | --testset] [--stages a,b]
        node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--sample] [--force] [--workers N]
-       node pipeline/run/cli.ts serve [--port 8770]`;
+       node pipeline/run/cli.ts serve [--port 8770]
+       node pipeline/run/cli.ts export-site [--course C]… | --all-courses`;
 
 const OPTIONS = {
   course: { type: "string", multiple: true },
@@ -368,7 +372,15 @@ async function serve(values: Values): Promise<number> {
   return 0;
 }
 
-const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index, convert, census: censusCommand, compare, serve };
+async function exportSite(values: Values, names: string[]): Promise<number> {
+  if (names.length) throw new UsageError("export-site takes courses only (--course C | --all-courses)");
+  const { exportSite: one } = await import("../tools/export-site.ts");
+  for (const c of courses(values)) process.stdout.write(`${await one(c)}\n`);
+  return 0;
+}
+
+const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index, convert, census: censusCommand, compare, serve,
+  "export-site": exportSite };
 
 async function main(argv: string[]): Promise<number> {
   try {

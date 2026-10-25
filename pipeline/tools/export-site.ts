@@ -1,0 +1,280 @@
+// The site's dataset for a course (stage4-5-site 4, replacing export_site.py; format 1: docs/data_format.md), from the
+// development export (courses/<c>/pipeline/export/q/: run `cli.ts convert` first), the index files, the classification
+// (classification/<paper>.json, identical.json) and course.json:
+//   site/data/courses.json             [{id, name, level, subject}] of every course exported and classified, by level
+//   site/data/<c>/index.json           an entry per question: what Browse, Practice and the builder filter by
+//   site/data/<c>/search.json          {id: plain text} for free-text search
+//   site/data/<c>/taxonomy.json        the course's vocabulary for the filters, its relationships typeset as the
+//                                      relationships sheet prints them (the course's relationships.json)
+//   site/data/<c>/profile.json         the course's series, exam, sample question… (what the site shows of it)
+//   site/data/<c>/q/<id>.json, q/<id>/ the question (tools/sitequestion.ts) and its figure files and originals
+//   site/data/<c>/res/<id>.json, res/<id>/        the course's sheets (data sheet, relationships sheet) as page images
+//   site/data/<c>/res/<paper>-supp.json, -supp/   a paper's supplementary sheets (Graphic Communication's), each sheet's
+//                                      pages as images; an index entry's `supp`, the sheets of its paper it uses
+//   exportSite(courseId) -> its summary line
+// Every file is written only when its bytes change (unchanged files keep their mtime) and any other file under the
+// course's folder is removed; a page image is rendered again only when its PDF changes (the course's cache/site-res.json).
+// Questions, their keys and index entries are in canonical order; the taxonomy and the profile keep the course's own
+// (its units', the exam's sections').
+
+import fs from "node:fs";
+import path from "node:path";
+import * as mupdf from "mupdf";
+import { loadCourse, type Course } from "../core/course.ts";
+import { canonical, readJson, readJsonOr, writeIfChanged } from "../core/json.ts";
+import { ROOT } from "../core/root.ts";
+import { fileStamp, stamp } from "../core/stamp.ts";
+import { readIndex, type IndexFile } from "../index/write.ts";
+import type { Credit } from "../index/credits.ts";
+import { startMathJax, typeset } from "../maths/mathjax.ts";
+import { release } from "../pdf/mupdf.ts";
+import { RENDER, sheetImage, textLength } from "./sheets.ts";
+import { commandWords, indexEntry, labelsOf, plainText, siteQuestion, type Booklet, type Entry } from "./sitequestion.ts";
+
+type Json = Record<string, any>;
+export const SITE_DATA = path.join(ROOT, "site", "data");
+const LEVELS = ["National 5", "Higher", "Advanced Higher"];      // (courses.json's order: the first is a first visit's)
+
+/** the files written under a folder; the others removed at the end */
+class Out {
+  readonly dir: string;
+  private kept = new Set<string>();
+  changed = 0;
+  constructor(dir: string) { this.dir = dir; }
+  write(rel: string, data: string | Uint8Array): void {
+    this.kept.add(rel);
+    if (writeIfChanged(path.join(this.dir, rel), data)) this.changed++;
+  }
+  keep(rel: string): void { this.kept.add(rel); }
+  has(rel: string): boolean { return fs.existsSync(path.join(this.dir, rel)); }
+  prune(): number {
+    let n = 0;
+    const walk = (rel: string): boolean => {           // (true: the folder is left empty)
+      let empty = true;
+      for (const d of fs.readdirSync(path.join(this.dir, rel), { withFileTypes: true })) {
+        const r = rel ? `${rel}/${d.name}` : d.name;
+        if (d.isDirectory()) { if (walk(r)) fs.rmdirSync(path.join(this.dir, r)); else empty = false; }
+        else if (this.kept.has(r)) empty = false;
+        else { fs.rmSync(path.join(this.dir, r)); n++; }
+      }
+      return empty;
+    };
+    if (fs.existsSync(this.dir)) walk("");
+    return n;
+  }
+}
+
+/** every question of the course's classification files with its paper and id, ordered as the site lists them (the
+ *  newest series' first, newest year first), identical copies merged into the one kept (identical.json): those kept,
+ *  each with its copies' sources (also_in) */
+function catalogue(course: Course): Entry[] {
+  const rank = new Map(course.config.series.map((s, i) => [s.id, i])), year = (p: string) => Number(/_(\d{4})_paper$/.exec(p)![1]);
+  const all: Entry[] = [];
+  for (const f of fs.readdirSync(course.path.classification).filter((f) => f.endsWith("_paper.json")).sort()) {
+    const paper = f.slice(0, -".json".length), key = paper.slice(0, -"_paper".length);
+    for (const e of readJson<Entry[]>(path.join(course.path.classification, f)))
+      all.push({ ...e, paper, id: course.questionId(key, e.part, e.q), also_in: [] });
+  }
+  const ordered = all.map((e, i) => [e, i] as const)
+    .sort(([a, i], [b, j]) => rank.get(course.series(a.paper).id)! - rank.get(course.series(b.paper).id)! || year(b.paper) - year(a.paper) || i - j)
+    .map(([e]) => e);
+  const byId = new Map(ordered.map((e) => [e.id, e])), merged = course.merged();
+  for (const e of ordered) {
+    const into = merged.get(e.id);
+    if (into && byId.has(into)) byId.get(into)!.also_in.push(course.sourceLabel(e.paper.slice(0, -"_paper".length), e.part, e.q));
+  }
+  return ordered.filter((e) => !merged.has(e.id));
+}
+
+/** each kept question's credits (its paper's index file), an identical copy's with them once */
+function credits(course: Course, indexes: Map<string, IndexFile>): Map<string, Credit[]> {
+  const out = new Map<string, Credit[]>(), seen = new Map<string, Set<string>>();
+  const found = [...indexes.values()].flatMap((f) => Object.entries(f.credits));
+  found.sort(([a], [b]) => Number(course.merged().has(a)) - Number(course.merged().has(b)));   // (each kept question's own first)
+  for (const [id, cs] of found) {
+    const into = course.kept(id), own = out.get(into) ?? [], keys = seen.get(into) ?? new Set();
+    for (const c of cs) if (!keys.has(canonical(c))) { keys.add(canonical(c)); own.push(c); }
+    out.set(into, own); seen.set(into, keys);
+  }
+  return out;
+}
+
+/** the exam's section a question is from, a course.json "exam" key: a calculator paper's ("calc", "noncalc"), the section
+ *  it is printed in where its series names them ("sections": Computing Science's "core", then "database" or "web"), the
+ *  section taking its unit where one does (an older paper's database questions, printed among the rest), or its type's
+ *  (the sciences' "mcq", "written"; a course of named sections, its first) */
+function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: number | null): string {
+  const exam = (course.config.exam ?? {}) as Record<string, { units?: string[] }>, s = course.series(e.paper);
+  if ("calc" in exam) {
+    const c = s.calculator ?? true;
+    return (Array.isArray(c) ? c[e.part - 1] : c) ? "calc" : "noncalc";
+  }
+  const named = s.sections as string[] | undefined;
+  if (named && printed) return named[printed - 1]!;
+  const byUnit = Object.entries(exam).find(([, x]) => unit !== undefined && x.units?.includes(unit))?.[0];
+  if (byUnit) return byUnit;
+  return e.type in exam || !Object.keys(exam).length ? e.type : Object.keys(exam)[0]!;
+}
+
+/** page images, rendered again only when their PDF or the rendering changes: {json path: {key, files, json}} */
+type Rendered = Record<string, { key: string; files: string[]; json: string }>;
+
+function rendered(out: Out, cache: Rendered, rel: string, pdf: string, make: () => { files: [string, Uint8Array][]; json: Json }): string | null {
+  const key = stamp(fileStamp(pdf), RENDER), hit = cache[rel];
+  if (hit?.key === key && hit.files.every((f) => out.has(f))) {
+    for (const f of hit.files) out.keep(f);
+    out.write(rel, hit.json);
+    return hit.json;
+  }
+  const { files, json } = make();
+  for (const [f, bytes] of files) out.write(f, bytes);
+  const text = JSON.stringify(json, null, 1) + "\n";
+  out.write(rel, text);
+  cache[rel] = { key, files: files.map(([f]) => f), json: text };
+  return text;
+}
+
+/** the course's sheets (course.json "sheets": a data sheet, a relationships sheet…), a page each as an image: given pages
+ *  of the newest question paper ("pages"), or every page with text of a file in the course's papers folder ("file": the
+ *  relationships sheet from sqa.org.uk, its cover left out), with its edition and the papers sat with an older one
+ *  ("edition", "older": Chemistry's data booklet) -> their ids */
+function sheets(course: Course, out: Out, cache: Rendered): string[] {
+  const done: string[] = [];
+  for (const sheet of (course.config.sheets ?? []) as Json[]) {
+    const newest = course.newest(), file = sheet.file ? path.join(course.path.papers, sheet.file) : newest ? course.pdf(`${newest}_paper`) : null;
+    if (!file || !fs.existsSync(file)) { console.log(`no ${sheet.file ?? "newest paper"} in the course's papers: no ${String(sheet.title).toLowerCase()}`); continue; }
+    rendered(out, cache, `res/${sheet.id}.json`, file, () => {
+      const doc = mupdf.Document.openDocument(fs.readFileSync(file), "application/pdf"), files: [string, Uint8Array][] = [], pages: Json[] = [];
+      try {
+        const nos = sheet.pages ? (sheet.pages as number[]).map((n) => n - 1) : [...Array(doc.countPages()).keys()];
+        for (const no of nos) {
+          const page = doc.loadPage(no);
+          try {
+            if (!sheet.pages && textLength(page) < 200) continue;          // (the file's cover)
+            const img = sheetImage(page, "sheet"), src = `res/${sheet.id}/page-${pages.length + 1}.${img.ext}`;
+            files.push([src, img.bytes]);
+            pages.push({ w: img.w, h: img.h, objects: [{ id: "o1", t: "img", src, x: 0, y: 0, w: img.w, h: img.h }] });
+          } finally { release(page); }
+        }
+      } finally { release(doc); }
+      return { files, json: { format: 1, course: course.id, id: sheet.id, title: sheet.title, pages,
+        ...(sheet.edition ? { edition: sheet.edition } : {}), ...(sheet.older ? { older: sheet.older } : {}) } };
+    });
+    done.push(sheet.id);
+  }
+  return done;
+}
+
+/** each paper's supplementary sheets (its index file's) as resources, each sheet's pages as images with its heading, the
+ *  questions it serves, each page's turn and whether its pages make one picture across the fold -> {paper: {q: sheet
+ *  numbers}} for the index */
+function supplements(course: Course, out: Out, cache: Rendered, papers: readonly string[], indexes: Map<string, IndexFile>): Map<string, Map<number, string[]>> {
+  const found = new Map<string, Map<number, string[]>>();
+  for (const paper of papers) {
+    const key = paper.slice(0, -"_paper".length), ix = indexes.get(key);
+    if (!ix?.supplements.length) continue;
+    const pdf = course.pdf(`${key}_supp`), rel = `res/${key}-supp.json`;
+    const json = rendered(out, cache, rel, pdf, () => {
+      const doc = mupdf.Document.openDocument(fs.readFileSync(pdf), "application/pdf"), files: [string, Uint8Array][] = [];
+      try {
+        const sheetsOut = ix.supplements.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {
+          const page = doc.loadPage(pg.page);
+          try {
+            const img = sheetImage(page, "supp"), src = `res/${key}-supp/${s.n}-${k + 1}.${img.ext}`;
+            files.push([src, img.bytes]);
+            return { src, w: img.w, h: img.h, turn: pg.turn, ...(pg.head ? { head: pg.head } : {}) };
+          } finally { release(page); }
+        }) }));
+        return { files, json: { format: 1, course: course.id, paper, title: "Supplementary sheets", sheets: sheetsOut } };
+      } finally { release(doc); }
+    });
+    const qs = new Map<number, string[]>();
+    for (const s of (JSON.parse(json!) as Json).sheets as Json[]) for (const f of s.for) qs.set(f.q, [...(qs.get(f.q) ?? []), s.n]);
+    found.set(paper, qs);
+  }
+  return found;
+}
+
+/** the course's vocabulary from its taxonomy.md (its "### CODE — Name" units under "## Topics", "- `UNIT.topic` — Name"
+ *  topics, the "## Relationships" section's codes by group) and its subject family's kinds of task */
+function taxonomy(course: Course): { units: Record<string, string>; topics: Record<string, string>; kinds: string[]; formulas: Record<string, string[]> } {
+  const units: Record<string, string> = {}, topics: Record<string, string> = {}, formulas: Record<string, string[]> = {};
+  let section: string | null = null, group: string | null = null;
+  const codes = (s: string) => [...s.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+  for (const line of fs.readFileSync(path.join(course.dir, "taxonomy.md"), "utf8").split("\n")) {
+    if (line.startsWith("## ")) { section = line.slice(3).split(/\s+/)[0]!; continue; }
+    const u = /^### ([A-Z]+) — (.+)/.exec(line);
+    if (u && section === "Topics") units[u[1]!] = u[2]!.trim();
+    const t = /^- `([A-Z]+\.[a-z_]+)` — ([^(]+)/.exec(line);
+    if (t) topics[t[1]!] = t[2]!.trim();
+    if (section === "Relationships") {
+      const g = /^([A-Za-z][A-Za-z '&-]*?): (`.*)/.exec(line.trim());      // (Chemistry's "Nature's chemistry")
+      if (g) { group = g[1]!; formulas[group] = codes(g[2]!); } else if (line.startsWith("`") && group) formulas[group]!.push(...codes(line));
+    }
+  }
+  const kinds = fs.readFileSync(path.join(ROOT, "shared", "classification", "kinds", `${course.config.family}.md`), "utf8");
+  return { units, topics, kinds: [...kinds.matchAll(/^- `([a-z_]+)`/gm)].map((m) => m[1]!), formulas };
+}
+
+/** the relationships as Browse shows them: {code: {svg}} for a formula (typeset as a question's formulas are), {code:
+ *  {text}} for the rest */
+async function relationships(course: Course, codes: Set<string>): Promise<Json> {
+  const words = readJsonOr<Json>(path.join(course.dir, "relationships.json"), {});
+  if ([...codes].some((k) => words[k]?.tex)) await startMathJax();
+  const out: Json = {};
+  for (const k of [...codes].sort()) {
+    const t = words[k]?.tex ? typeset(words[k].tex) : null;
+    out[k] = t?.ok ? { svg: t.svg.replace(/ (data-[\w-]+|role|focusable)="[^"]*"/g, "") } : { text: words[k]?.text ?? k };
+  }
+  return out;
+}
+
+/** what the site needs of the course beyond its questions (site/js/profiles.js puts it over its family's defaults) */
+function profile(course: Course, sheetIds: string[]): Json {
+  const c = course.config as Json, keys = ["family", "series", "share_codes", "options", "units_short", "exam", "sample", "answers"];
+  return { ...Object.fromEntries(keys.filter((k) => k in c).map((k) => [k, c[k]])), sheets: sheetIds };
+}
+
+export async function exportSite(courseId: string): Promise<string> {
+  const course = loadCourse(courseId), out = new Out(path.join(SITE_DATA, courseId)), exp = course.path.export;
+  const kept = catalogue(course), missing = kept.filter((e) => !fs.existsSync(path.join(exp, "q", `${e.id}.json`)));
+  if (missing.length) throw new Error(`${missing.length} questions have no development export (run cli.ts convert): ${missing.slice(0, 5).map((e) => e.id).join(" ")}`);
+  const indexes = new Map(course.papers().map((p) => [p, readIndex(course, p)!] as const).filter(([, f]) => f));
+  const credited = credits(course, indexes), { ask, order } = commandWords(course.config.family);
+  const booklet = course.config.answers === "booklet" ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
+  const index: Json[] = [], search: Json = {};
+  let figures = 0;
+  for (const e of kept) {
+    const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
+    const q = siteQuestion(e, labels, dev, ask, order, booklet);
+    const cs = credited.get(e.id);
+    if (cs?.length) q.credits = cs; else delete q.credits;
+    out.write(`q/${e.id}.json`, canonical(q) + "\n");
+    const files = path.join(exp, "q", e.id);
+    if (fs.existsSync(files)) for (const f of fs.readdirSync(files).sort()) { out.write(`q/${e.id}/${f}`, fs.readFileSync(path.join(files, f))); figures++; }
+    const printed = indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q)?.section ?? null;
+    index.push(indexEntry(e, q, sectionOf(course, e, labels.unit, printed)));
+    search[e.id] = plainText(q);
+  }
+  const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
+  const supp = supplements(course, out, cache, [...new Set(kept.map((e) => e.paper))].sort(), indexes);
+  kept.forEach((e, i) => { const s = supp.get(e.paper)?.get(e.q); if (s?.length) index[i]!.supp = s; });
+  out.write("index.json", canonical(index) + "\n");
+  out.write("search.json", canonical(search) + "\n");
+  const tax = taxonomy(course), codes = new Set(Object.values(tax.formulas).flat());
+  out.write("taxonomy.json", JSON.stringify({ ...tax, units: { ...tax.units, ...((course.config.unit_names ?? {}) as Json) },
+    relationships: await relationships(course, codes) }, null, 1) + "\n");
+  const res = sheets(course, out, cache);
+  out.write("profile.json", JSON.stringify(profile(course, res), null, 1) + "\n");
+  writeIfChanged(cacheFile, JSON.stringify(cache) + "\n");
+  const removed = out.prune();
+  const listed = readJsonOr<Json[]>(path.join(SITE_DATA, "courses.json"), []).filter((c) => c.id !== courseId);
+  const unlabelled = index.filter((x) => x.topics === null).length;
+  if (unlabelled) console.log(`${unlabelled} questions not classified yet: the course stays out of site/data/courses.json`);
+  else listed.push({ id: courseId, name: course.config.name, level: course.config.level, subject: course.config.subject });
+  const lv = (c: Json) => { const i = LEVELS.indexOf(c.level); return i < 0 ? LEVELS.length : i; };
+  listed.sort((a, b) => lv(a) - lv(b) || (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0));
+  writeIfChanged(path.join(SITE_DATA, "courses.json"), JSON.stringify(listed, null, 1) + "\n");
+  return `${courseId}: ${kept.length} questions (${course.merged().size} identical copies merged), ${figures} figure files, ` +
+    `sheets ${res.join(", ") || "none"}; ${out.changed} files written, ${removed} removed`;
+}
