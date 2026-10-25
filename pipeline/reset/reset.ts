@@ -69,21 +69,21 @@ const isCode = (t: TextIR) => {                       // (a text printing only c
 function scaleRuns(t: TextIR, printed: Style, scale: number): void {
   if (scale === 1) return;
   for (const p of t.paras) p.runs = p.runs.map((r): Run => {
-    if (r.tex !== undefined) return r.size !== undefined ? r : { ...r, size: r2(layout.size(r as never, printed as never)) };   // (as the modern
+    if (r.tex !== undefined) return r.size !== undefined ? r : { ...r, size: r2(layout.size(r, printed)) };   // (as the modern
                                                       //  papers' are: MathType's size, never the text's re-set one)
-    if (r.font === "code" || r.font === "serif") return r.size !== undefined || r.s === undefined ? r : { ...r, size: r2(layout.size(r as never, printed as never)) };
+    if (r.font === "code" || r.font === "serif") return r.size !== undefined || r.s === undefined ? r : { ...r, size: r2(layout.size(r, printed)) };
     return r.size !== undefined ? { ...r, size: r2(r.size * scale) } : r;
   });
   if (t.ps !== undefined) t.ps = r2(t.ps * scale);
 }
 
 /** a text's first baseline, from its top, as the layout sets it */
-const firstBase = (t: TextIR, style: Style): number => layout.place(t as never, style as never)[0]?.baseline ?? 0;
+const firstBase = (t: TextIR, style: Style): number => layout.place(t, style)[0]?.baseline ?? 0;
 
 /** each line's top in a text, from its top, as the layout sets it */
 function lineTops(t: TextIR, style: Style): number[] {
   const st = ownStyle(t, style);
-  return layout.place(t as never, style as never).map((p) => p.baseline - layout.first(p.runs.map((q) => q.run), st as never));
+  return layout.place(t, style).map((p) => p.baseline - layout.first(p.runs.map((q) => q.run), st));
 }
 
 /** what rides a line of a text beside it, in one list of objects: each slot (its text: the nearest whose lines hold its
@@ -170,9 +170,9 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
     };
     lists(frame.objects);
     const height = new Map<ObjIR, number>(texts.map(([t]) => [t, textHeight(t, style)]));
-    compact(frame as never, {
-      height: (o) => height.get(o as never), was: (o) => was.get(o as never), anchors: anchors as never,
-      lineTop: (t, n) => { const ts = lineTops(t as never, style); return ts[n < 0 ? ts.length - 1 : Math.min(n, ts.length - 1)] ?? 0; },
+    compact(frame, {                                  // (lineTop: of a text's lines)
+      height: (o) => height.get(o), was: (o) => was.get(o), anchors,
+      lineTop: (t, n) => { const ts = lineTops(t as TextIR, style); return ts[n < 0 ? ts.length - 1 : Math.min(n, ts.length - 1)] ?? 0; },
     });
     for (const [t] of texts) t.h = r2(height.get(t)!);
     report.overlaps.push(...overlaps(frame, before, letters, glyph, ink, style));

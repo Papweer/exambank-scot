@@ -93,6 +93,85 @@ export interface Work {
   columns?: Record<string, [number, number][]>;      // (by frame key: the scheme's column boundaries moved, [x, dx], labelcols.ts)
 }
 
+/** a side's ink by object (the re-set rooms'): a figure's strokes and pictures, a table's rules, as drawn */
+function sideInk(ctx: QuestionContext, s: Side, figureOf: ReadonlyMap<number, { s: Side; f: FigureObj }>): Ink {
+  return (id) => {
+    const t = s.objects.find((o) => o.id === id && o.kind === "table");
+    if (t?.kind === "table") { const pg = ctx.page(s.doc, t.page); return { segs: t.items.flatMap((d) => segments(pg, d)), boxes: [] }; }
+    const f = figureOf.get(id)?.f;
+    if (!f) return { segs: [], boxes: [] };
+    const pg = ctx.page(s.doc, f.page), pb = pg.pictures.box;
+    return { segs: f.drawings.flatMap((d) => segments(pg, d)), boxes: f.pictures.map((i) => [pb[4 * i]!, pb[4 * i + 1]!, pb[4 * i + 2]!, pb[4 * i + 3]!] as const) };
+  };
+}
+
+/** a side's glyph's character(s) and its box about its baseline */
+function sideGlyphs(ctx: QuestionContext, s: Side): GlyphAt {
+  return (page, k) => {
+    const pg = ctx.page(s.doc, page), g = pg.glyphs, sz = g.size[k]!;
+    return { c: pg.lines().c.get(k) ?? g.c[k]!, box: [g.a0[k]!, g.y[k]! - 0.7 * sz, g.a1[k]!, g.y[k]! + 0.2 * sz] };
+  };
+}
+
+type LetterBoxes = { lb: number[]; lh: string; raised?: number[] };
+/** each text's letters' glyphs as printed (the comparison pairs words by them), by their boxes about the baseline and
+ *  their face: into letters and boxes */
+function printedBoxes(ctx: QuestionContext, s: Side, frames: readonly FrameIR[], letters: Map<ObjIR, number[] | null>, boxes: Map<ObjIR, LetterBoxes>): void {
+  const reg = metrics("Regular"), A = reg.ascent / reg.upem, D = -reg.descent / reg.upem;
+  const g = sideGlyphs(ctx, s), fonts = ctx.doc(s.doc).fonts;
+  for (const f of frames) for (const [o] of objectsOf(f.objects)) if (o.t === "text") {
+    const ks = printedLetters(o, g);
+    letters.set(o, ks);
+    if (!ks) continue;
+    const gl = ctx.page(s.doc, o.printed.page).glyphs, lb: number[] = [];
+    if (o.rot !== undefined && o.src) {               // (a turned text: about its printed corner, along its line and down)
+      const a = (o.rot * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
+      for (const k of ks) {
+        const sz = gl.size[k]! * gl.sy[k]!, dx = gl.x[k]! - o.src.x, dy = gl.y[k]! - o.src.y, u = dx * c + dy * sn, v = -dx * sn + dy * c;
+        lb.push(r2(u), r2(v - A * sz), r2(u + gl.a1[k]! - gl.a0[k]!), r2(v + D * sz));
+      }
+    } else for (const k of ks) {                      // (its height as printed; a mirrored text's along the page, its glyphs set leftwards)
+      const sz = gl.size[k]! * gl.sy[k]!, x0 = gl.dir[k] ? gl.box[4 * k]! : gl.a0[k]!, x1 = gl.dir[k] ? gl.box[4 * k + 2]! : gl.a1[k]!;
+      lb.push(r2(x0), r2(gl.y[k]! - A * sz), r2(x1), r2(gl.y[k]! + D * sz));
+    }
+    const ln = ctx.page(s.doc, o.printed.page).lines(), raised = ks.flatMap((k, j) => (ln.c.get(k) === "·" && gl.c[k] === "." ? [j] : []));
+    boxes.set(o, { lb, lh: ks.map((k) => faceCode(fonts[gl.font[k]!]!)).join(""), ...(raised.length ? { raised } : {}) });
+  }
+}
+
+/** the course's corrections of this question (core/corrections.ts): each pinned to its glyphs, applied to the text or
+ *  slot holding them (a slot's in what it shows: fills); one matching nothing is stale */
+function applyCorrections(ctx: QuestionContext, sided: readonly [Side, FrameIR[]][], letters: ReadonlyMap<ObjIR, number[] | null>): { fills: Map<ObjIR, string>; stale: Correction[] } {
+  const fills = new Map<ObjIR, string>(), stale: Correction[] = [];
+  for (const c of ofQuestion(ctx.course, ctx.spec().id)) {
+    const [s, frames] = sided.find(([x]) => x.doc === c.doc) ?? [null, []], pins = s ? pinned(ctx.page(s.doc, c.page), c) : null;
+    let hit = false;
+    if (s && pins) for (const f of frames) for (const [o] of objectsOf(f.objects)) {
+      if (o.printed.page !== c.page || hit) continue;
+      if (o.t === "text") {
+        const ks = letters.get(o);
+        if (!ks || !pins.every((k) => ks.includes(k))) continue;
+        hit = true;
+        const at = pins.map((k) => ks.indexOf(k));
+        if (c.track !== undefined && !trackWord(o, pins, c.track)) { hit = false; continue; }
+        if (c.show !== undefined) {                   // (letter for letter: the text's letters in its runs' characters)
+          const want = [...c.show].filter((x) => x.trim());
+          if (want.length !== at.length) { hit = false; continue; }
+          let j = 0;
+          for (const p of o.paras) for (const r of p.runs) if (r.s !== undefined) r.s = [...r.s].map((ch) => (!ch.trim() || isSelector(ch) ? ch : at.includes(j) ? want[at.indexOf(j++)]! : (j++, ch))).join("");
+        }
+      } else if (o.t === "slot") {
+        const b = o.printed.box, pg = ctx.page(s.doc, c.page);
+        if (!pins.every((k) => pg.glyphs.x[k]! >= b[0] - PIN && pg.glyphs.x[k]! <= b[2] + PIN && pg.glyphs.y[k]! >= b[1] - PIN && pg.glyphs.y[k]! <= b[3] + PIN)) continue;
+        hit = true;
+        if (c.show !== undefined) fills.set(o, c.show);
+      }
+    }
+    if (!hit) stale.push(c);
+  }
+  return { fills, stale };
+}
+
 export function assembleQuestion(ctx: QuestionContext): { question: Json; work: Work } {
   const spec = ctx.spec(), course = ctx.course, m = /_p(\d+)_q(\d+)$/.exec(spec.id)!, part = Number(m[1]), q = Number(m[2]);
   const paper = ctx.node("side:paper", () => claimSide(ctx, "paper")), pstyle = styleOf(ctx.measures(paper.doc));
@@ -112,72 +191,11 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   for (const f of all) for (const [o] of objectsOf(f.objects)) atOf.set(o, [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)]);
   const sides = [paper, ...(ms ? [ms] : [])], figureOf = new Map<number, { s: Side; f: FigureObj }>();
   for (const s of sides) for (const o of s.objects) if (o.kind === "figure") figureOf.set(o.id, { s, f: o });
-  const inkOf = (s: Side): Ink => (id) => {           // (a figure's strokes and pictures, a table's rules as drawn)
-    const t = s.objects.find((o) => o.id === id && o.kind === "table");
-    if (t?.kind === "table") { const pg = ctx.page(s.doc, t.page); return { segs: t.items.flatMap((d) => segments(pg, d)), boxes: [] }; }
-    const f = figureOf.get(id)?.f;
-    if (!f) return { segs: [], boxes: [] };
-    const pg = ctx.page(s.doc, f.page), pb = pg.pictures.box;
-    return { segs: f.drawings.flatMap((d) => segments(pg, d)), boxes: f.pictures.map((i) => [pb[4 * i]!, pb[4 * i + 1]!, pb[4 * i + 2]!, pb[4 * i + 3]!] as const) };
-  };
-  const glyphOf = (s: Side): GlyphAt => (page, k) => {        // (a glyph's character(s) and its box about its baseline)
-    const pg = ctx.page(s.doc, page), g = pg.glyphs, sz = g.size[k]!;
-    return { c: pg.lines().c.get(k) ?? g.c[k]!, box: [g.a0[k]!, g.y[k]! - 0.7 * sz, g.a1[k]!, g.y[k]! + 0.2 * sz] };
-  };
-  const letters = new Map<ObjIR, number[] | null>();  // (each text's letters' glyphs as printed: the comparison pairs words by them,
-  const boxes = new Map<ObjIR, { lb: number[]; lh: string; raised?: number[] }>();   //  by their boxes about the baseline and their face)
-  const reg = metrics("Regular"), A = reg.ascent / reg.upem, D = -reg.descent / reg.upem;
-  for (const [frames, s] of [[pieces, paper], [msFrames, ms]] as const) if (s) {
-    const g = glyphOf(s), fonts = ctx.doc(s.doc).fonts;
-    for (const f of frames) for (const [o] of objectsOf(f.objects)) if (o.t === "text") {
-      const ks = printedLetters(o, g);
-      letters.set(o, ks);
-      if (!ks) continue;
-      const gl = ctx.page(s.doc, o.printed.page).glyphs, lb: number[] = [];
-      if (o.rot !== undefined && o.src) {               // (a turned text: about its printed corner, along its line and down)
-        const a = (o.rot * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
-        for (const k of ks) {
-          const sz = gl.size[k]! * gl.sy[k]!, dx = gl.x[k]! - o.src.x, dy = gl.y[k]! - o.src.y, u = dx * c + dy * sn, v = -dx * sn + dy * c;
-          lb.push(r2(u), r2(v - A * sz), r2(u + gl.a1[k]! - gl.a0[k]!), r2(v + D * sz));
-        }
-      } else for (const k of ks) {                    // (its height as printed; a mirrored text's along the page, its glyphs set leftwards)
-        const sz = gl.size[k]! * gl.sy[k]!, x0 = gl.dir[k] ? gl.box[4 * k]! : gl.a0[k]!, x1 = gl.dir[k] ? gl.box[4 * k + 2]! : gl.a1[k]!;
-        lb.push(r2(x0), r2(gl.y[k]! - A * sz), r2(x1), r2(gl.y[k]! + D * sz));
-      }
-      const ln = ctx.page(s.doc, o.printed.page).lines(), raised = ks.flatMap((k, j) => (ln.c.get(k) === "·" && gl.c[k] === "." ? [j] : []));
-      boxes.set(o, { lb, lh: ks.map((k) => faceCode(fonts[gl.font[k]!]!)).join(""), ...(raised.length ? { raised } : {}) });
-    }
-  }
-  // the course's corrections of this question (core/corrections.ts): each pinned to its glyphs, applied to the text or
-  // slot holding them (a slot's in what it shows); one matching nothing is stale
-  const fills = new Map<ObjIR, string>(), stale: Correction[] = [];
-  for (const c of ofQuestion(course, spec.id)) {
-    const s = [paper, ms].find((x) => x?.doc === c.doc), pins = s ? pinned(ctx.page(s.doc, c.page), c) : null;
-    const frames = s === paper ? pieces : msFrames;
-    let hit = false;
-    if (s && pins) for (const f of frames) for (const [o] of objectsOf(f.objects)) {
-      if (o.printed.page !== c.page || hit) continue;
-      if (o.t === "text") {
-        const ks = letters.get(o);
-        if (!ks || !pins.every((k) => ks.includes(k))) continue;
-        hit = true;
-        const at = pins.map((k) => ks.indexOf(k));
-        if (c.track !== undefined && !trackWord(o, pins, c.track)) { hit = false; continue; }
-        if (c.show !== undefined) {                     // (letter for letter: the text's letters in its runs' characters)
-          const want = [...c.show].filter((x) => x.trim());
-          if (want.length !== at.length) { hit = false; continue; }
-          let j = 0;
-          for (const p of o.paras) for (const r of p.runs) if (r.s !== undefined) r.s = [...r.s].map((ch) => (!ch.trim() || isSelector(ch) ? ch : at.includes(j) ? want[at.indexOf(j++)]! : (j++, ch))).join("");
-        }
-      } else if (o.t === "slot") {
-        const b = o.printed.box, pg = ctx.page(s.doc, c.page);
-        if (!pins.every((k) => pg.glyphs.x[k]! >= b[0] - PIN && pg.glyphs.x[k]! <= b[2] + PIN && pg.glyphs.y[k]! >= b[1] - PIN && pg.glyphs.y[k]! <= b[3] + PIN)) continue;
-        hit = true;
-        if (c.show !== undefined) fills.set(o, c.show);
-      }
-    }
-    if (!hit) stale.push(c);
-  }
+  const inkOf = (s: Side) => sideInk(ctx, s, figureOf), glyphOf = (s: Side) => sideGlyphs(ctx, s);
+  const sided: [Side, FrameIR[]][] = [[paper, pieces], ...(ms ? [[ms, msFrames] as [Side, FrameIR[]]] : [])];
+  const letters = new Map<ObjIR, number[] | null>(), boxes = new Map<ObjIR, LetterBoxes>();
+  for (const [s, frames] of sided) printedBoxes(ctx, s, frames, letters, boxes);
+  const { fills, stale } = applyCorrections(ctx, sided, letters);
   if (stale.length) work.corrections = { stale: stale.map((c) => ({ side: c.doc === paper.doc ? "paper" : "ms", what: `${c.doc} p${c.page} "${c.text}"` })) };
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;

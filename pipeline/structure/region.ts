@@ -5,7 +5,7 @@
 // space (ANSWER) and working notes (NOTE), its text (TEXT), its figures with their labels (FIGURE, IMAGE), each
 // table's cells' objects, and on a scheme its own rules no table draws, as line shapes.
 //   claimSide(ctx, side) -> Side: its document, pages, pieces (a scheme's head region last, as "head"), the ledger,
-//   each item's piece, its objects
+//   each item's piece, its objects; claimedSides(ctx, withHead?): the question's sides, claimed once (the context's node)
 //   styleOf(measures) -> Style; textContext(measures, fonts, dirs, options, mcq): what the text step needs of a document
 // A region's items, for the steps that read it whole (a table's rules, the words a grid holds), are those whose
 // centre lies in it, or within EDGE of it and in no other piece's region (sections.py's piece_items): a rule on the
@@ -92,18 +92,47 @@ function ours(pieces: readonly PieceSpec[], piece: number, r: SpecRegion): (b: A
   };
 }
 
+/** a piece region being claimed: its side, page and items (ours, on its page), the objects made so far */
+interface Claiming {
+  s: Side; pg: PageModel; c: Claims; piece: number; rno: number; r: SpecRegion;
+  of: (b: ArrayLike<number>) => boolean;          // (the region's by centre: ours())
+  inDrawing: (d: number) => boolean;              // (a drawing of the region's, neither furniture nor outside the pieces)
+  glyphs: number[]; drawings: number[];           // (the region's glyphs, and its drawings by inDrawing)
+  out: Obj[];
+}
+type RegionText = Omit<TextCtx, "cells" | "right" | "drawings" | "run"> & { run: Omit<RunCtx, "rules"> };
+
+const unclaimed = (cl: Claiming, kind: ItemKind, ids: readonly number[]) => ids.filter((i) => cl.c.owner(kind, cl.r.page, i) === NOBODY);
+const drawn = (pg: PageModel, d: number): Box => [pg.drawings.box[4 * d]!, pg.drawings.box[4 * d + 1]!, pg.drawings.box[4 * d + 2]!, pg.drawings.box[4 * d + 3]!];
+
 /** one piece region's structure steps, in the claim order (stage2-structure 5.2): its objects */
-function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: SpecRegion, text: Omit<TextCtx, "cells" | "right" | "drawings" | "run"> & { run: Omit<RunCtx, "rules"> }, maths: (MathsCtx & { style: MathsStyle }) | null): Obj[] {
-  const out: Obj[] = [], c = s.claims, ds = pg.drawings, g = pg.glyphs, of = ours(s.pieces, piece, r);
-  const inDrawing = (d: number) => of(ds.box.subarray(4 * d, 4 * d + 4), pg.w, pg.h) && c.why(ItemKind.DRAWING, r.page, d) !== Why.FURNITURE && c.why(ItemKind.DRAWING, r.page, d) !== Why.OUTSIDE;
-  const words: Box[] = [];
-  for (let k = 0; k < g.n; k++) {                    // (the text printed there; a scheme's slots too: its number, labels
-    const w = c.why(ItemKind.GLYPH, r.page, k);       //  and marks stand in its table's cells, a paper's beside its content)
-    if ((w === 0 || (w === Why.SLOT && s.side === "ms")) && g.c[k]!.trim() && of(g.box.subarray(4 * k, 4 * k + 4), pg.w, pg.h)) words.push([g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!]);
+function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: SpecRegion, text: RegionText, maths: (MathsCtx & { style: MathsStyle }) | null): Obj[] {
+  const c = s.claims, ds = pg.drawings, g = pg.glyphs, inRegion = ours(s.pieces, piece, r), of = (b: ArrayLike<number>) => inRegion(b, pg.w, pg.h);
+  const inDrawing = (d: number) => of(ds.box.subarray(4 * d, 4 * d + 4)) && c.why(ItemKind.DRAWING, r.page, d) !== Why.FURNITURE && c.why(ItemKind.DRAWING, r.page, d) !== Why.OUTSIDE;
+  const cl: Claiming = { s, pg, c, piece, rno, r, of, inDrawing, glyphs: [], drawings: [], out: [] };
+  for (let k = 0; k < g.n; k++) if (of(g.box.subarray(4 * k, 4 * k + 4))) cl.glyphs.push(k);
+  for (let d = 0; d < ds.n; d++) if (inDrawing(d)) cl.drawings.push(d);
+  claimTables(cl);
+  if (maths) claimFormulas(cl, text.style.size, maths);
+  claimUnderlines(cl);
+  claimAnswers(cl);
+  claimTexts(cl, text);
+  claimFigures(cl, text.style.size);
+  placeInCells(cl);
+  if (s.side === "ms") schemeRules(cl);
+  return cl.out;
+}
+
+/** 4. tables: rules not yet claimed, or another table's (a border two rows share); on a scheme's side an upright
+ *  running through the region from another's, down half its height or more (a column's rule down the page, its
+ *  middle another part's; not a graph's axis reaching over the border) too; a scheme's own rules no table holds, its frame */
+function claimTables(cl: Claiming): void {
+  const { s, pg, c, piece, r, inDrawing, out } = cl, ds = pg.drawings, g = pg.glyphs;
+  const words: Box[] = [];                            // (the text printed there; a scheme's slots too: its number, labels
+  for (const k of cl.glyphs) {                        //  and marks stand in its table's cells, a paper's beside its content)
+    const w = c.why(ItemKind.GLYPH, r.page, k);
+    if ((w === 0 || (w === Why.SLOT && s.side === "ms")) && g.c[k]!.trim()) words.push([g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!]);
   }
-  // 4. tables: rules not yet claimed, or another table's (a border two rows share); on a scheme's side an upright
-  //    running through the region from another's, down half its height or more (a column's rule down the page, its
-  //    middle another part's; not a graph's axis reaching over the border) too
   const free = (d: number) => { const w = c.why(ItemKind.DRAWING, r.page, d); return w === 0 || w === Why.TABLE || w === Why.FRAME; };
   const through = (d: number) => s.side === "ms" && ds.kind[d] === DrawKind.V && c.why(ItemKind.DRAWING, r.page, d) !== Why.FURNITURE && c.why(ItemKind.DRAWING, r.page, d) !== Why.OUTSIDE
     && r.rect[0] <= ds.box[4 * d]! && ds.box[4 * d + 2]! <= r.rect[2] && Math.min(ds.box[4 * d + 3]!, r.rect[3]) - Math.max(ds.box[4 * d + 1]!, r.rect[1]) >= Math.max(PAST, THROUGH * (r.rect[3] - r.rect[1]));
@@ -124,50 +153,54 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
     for (const d of frameRules) if (c.owner(ItemKind.DRAWING, r.page, d) !== id) c.alsoDrawn.push({ kind: ItemKind.DRAWING, page: r.page, id: d, by: id });
     out.push({ id, kind: "frame", piece, page: r.page, box: [...r.rect] as unknown as Box, items: frameRules });
   }
-  // 5. formulas (stage3-formulas.md; a course of none, "formulas": false, reads none): their glyphs and drawings
-  //    claimed for the text that will hold each
-  const regionGlyphs: number[] = [], regionDrawings: number[] = [];
-  for (let k = 0; k < g.n; k++) if (of(g.box.subarray(4 * k, 4 * k + 4), pg.w, pg.h)) regionGlyphs.push(k);
-  for (let d = 0; d < ds.n; d++) if (inDrawing(d)) regionDrawings.push(d);
-  const unclaimed = (kind: ItemKind, ids: number[]) => ids.filter((i) => c.owner(kind, r.page, i) === NOBODY);
-  if (maths) {
-    const { style: _, ...reading } = maths;
-    const read = readFormulas({ pg, glyphs: unclaimed(ItemKind.GLYPH, regionGlyphs), drawings: unclaimed(ItemKind.DRAWING, regionDrawings), ...reading });
-    for (const f of read.formulas) {
-      if (TRACING) trace("formulas.formula", f.glyphs.filter((h) => h.k >= 0).map((h) => glyphSubject(pg, h.k)), { size: f.size });
-      const id = s.formulas.length, { tex, expect } = print(f.tree, f.baseline, { size: f.size });
-      const run: Run = { tex, _f: id, _ph: { w: r2(f.a1 - f.a0), h: r2(f.baseline - f.box[1]), d: r2(f.box[3] - f.baseline) },
-        ...(Math.abs(f.size - text.style.size) > SIZE_TOL ? { size: r2(f.size) } : {}) };
-      if (s.side === "ms") run.eq = 1;                // (the scheme's document's style: the question's maths_styles[1])
-      settle({ tex, size: f.size, glyphs: f.glyphs, expect, run }, pg, maths.style);   // (its own settings, while MathJax runs)
-      s.formulas.push({ ...f, id, piece, region: rno, page: r.page, tex, expect, run });
-      c.claimAll(ItemKind.GLYPH, r.page, f.glyphs.filter((h) => h.k >= 0).map((h) => h.k), PENDING, Why.FORMULA);
-      c.claimAll(ItemKind.DRAWING, r.page, f.drawings, PENDING, Why.FORMULA);
-      const inner: number[] = [];                     // (the spaces inside it are its own, its typed spaces: no text's
-      for (const k of regionGlyphs) {                 //  besides: Higher Physics 2016 Q12's "× 10⁻¹⁹ J")
-        const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2;
-        if (isSpace(g.c[k]!) && f.a0 < cx && cx < f.a1 && f.box[1] <= cy && cy <= f.box[3] && c.owner(ItemKind.GLYPH, r.page, k) === NOBODY) inner.push(k);
-      }
-      c.claimAll(ItemKind.GLYPH, r.page, inner, PENDING, Why.FORMULA);
+}
+
+/** 5. formulas (stage3-formulas.md; a course of none, "formulas": false, reads none): their glyphs and drawings
+ *  claimed for the text that will hold each */
+function claimFormulas(cl: Claiming, textSize: number, maths: MathsCtx & { style: MathsStyle }): void {
+  const { s, pg, c, piece, rno, r } = cl, g = pg.glyphs, { style, ...reading } = maths;
+  const read = readFormulas({ pg, glyphs: unclaimed(cl, ItemKind.GLYPH, cl.glyphs), drawings: unclaimed(cl, ItemKind.DRAWING, cl.drawings), ...reading });
+  for (const f of read.formulas) {
+    if (TRACING) trace("formulas.formula", f.glyphs.filter((h) => h.k >= 0).map((h) => glyphSubject(pg, h.k)), { size: f.size });
+    const id = s.formulas.length, { tex, expect } = print(f.tree, f.baseline, { size: f.size });
+    const run: Run = { tex, _f: id, _ph: { w: r2(f.a1 - f.a0), h: r2(f.baseline - f.box[1]), d: r2(f.box[3] - f.baseline) },
+      ...(Math.abs(f.size - textSize) > SIZE_TOL ? { size: r2(f.size) } : {}) };
+    if (s.side === "ms") run.eq = 1;                  // (the scheme's document's style: the question's maths_styles[1])
+    settle({ tex, size: f.size, glyphs: f.glyphs, expect, run }, pg, style);   // (its own settings, while MathJax runs)
+    s.formulas.push({ ...f, id, piece, region: rno, page: r.page, tex, expect, run });
+    c.claimAll(ItemKind.GLYPH, r.page, f.glyphs.filter((h) => h.k >= 0).map((h) => h.k), PENDING, Why.FORMULA);
+    c.claimAll(ItemKind.DRAWING, r.page, f.drawings, PENDING, Why.FORMULA);
+    const inner: number[] = [];                       // (the spaces inside it are its own, its typed spaces: no text's
+    for (const k of cl.glyphs) {                      //  besides: Higher Physics 2016 Q12's "× 10⁻¹⁹ J")
+      const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2;
+      if (isSpace(g.c[k]!) && f.a0 < cx && cx < f.a1 && f.box[1] <= cy && cy <= f.box[3] && c.owner(ItemKind.GLYPH, r.page, k) === NOBODY) inner.push(k);
     }
+    c.claimAll(ItemKind.GLYPH, r.page, inner, PENDING, Why.FORMULA);
   }
-  // 6. decorations: underlines among the rules nobody has (rings went with their glyphs)
-  const content = unclaimed(ItemKind.GLYPH, regionGlyphs);
-  const under = underlines(pg, content, unclaimed(ItemKind.DRAWING, regionDrawings), regionDrawings);
+}
+
+/** 6. decorations: underlines among the rules nobody has (rings went with their glyphs) */
+function claimUnderlines(cl: Claiming): void {
+  const { s, pg, c, r } = cl;
+  const under = underlines(pg, unclaimed(cl, ItemKind.GLYPH, cl.glyphs), unclaimed(cl, ItemKind.DRAWING, cl.drawings), cl.drawings);
   if (TRACING) for (const [d, gs] of under) trace("decorations.underline", [drawingSubject(pg, d), ...gs.map((k) => glyphSubject(pg, k))]);
   for (const d of under.keys()) c.claim(ItemKind.DRAWING, r.page, d, PENDING, Why.UNDERLINE);
   if (under.size) {
     const m = s.underlines.get(r.page) ?? s.underlines.set(r.page, new Map()).get(r.page)!;
     for (const [d, gs] of under) m.set(d, gs);
   }
-  // 7. answer space (ruled courses): runs of answer lines and empty boxes; working notes, wherever printed
-  for (const run of runs(pg, s.ruled, [...r.rect] as [number, number, number, number], unclaimed(ItemKind.GLYPH, regionGlyphs), regionDrawings, new Set(regionDrawings.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) !== NOBODY)))) {
+}
+
+/** 7. answer space (ruled courses): runs of answer lines and empty boxes; working notes, wherever printed */
+function claimAnswers(cl: Claiming): void {
+  const { s, pg, c, piece, r, out } = cl, g = pg.glyphs;
+  for (const run of runs(pg, s.ruled, [...r.rect] as [number, number, number, number], unclaimed(cl, ItemKind.GLYPH, cl.glyphs), cl.drawings, new Set(cl.drawings.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) !== NOBODY)))) {
     const id = s.next++;
     if (TRACING) trace(`answers.${run.k}`, [...run.d].map((d) => drawingSubject(pg, d)), { top: run.top, bottom: run.bottom });
     c.claimAll(ItemKind.DRAWING, r.page, [...run.d], id, Why.ANSWER);
     out.push({ id, kind: "space", piece, page: r.page, box: [run.x0, run.top, run.x1, run.bottom], items: [...run.d], run });
   }
-  const notes = regionGlyphs.filter((k) => s.notes.get(r.page)?.has(k) && c.owner(ItemKind.GLYPH, r.page, k) === NOBODY).sort((a, b) => g.y[a]! - g.y[b]! || g.x[a]! - g.x[b]!);
+  const notes = cl.glyphs.filter((k) => s.notes.get(r.page)?.has(k) && c.owner(ItemKind.GLYPH, r.page, k) === NOBODY).sort((a, b) => g.y[a]! - g.y[b]! || g.x[a]! - g.x[b]!);
   for (let i = 0; i < notes.length;) {               // (a note a row: its glyphs on one baseline)
     let j = i + 1;
     while (j < notes.length && Math.abs(g.y[notes[j]!]! - g.y[notes[i]!]!) < 2) j++;
@@ -177,20 +210,34 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
     c.claimAll(ItemKind.GLYPH, r.page, row, id, Why.NOTE);
     out.push({ id, kind: "note", piece, page: r.page, box: boxOf(g.box, row), glyphs: row });
   }
-  // 8. text: the lines of the glyphs nobody has, each line's right edge known (its cell's, or the column's); a paper's working
-  //    note printed as a text's last paragraph a text of its own
+}
+
+/** the drawings a page's glyphs were read from (a formula's root, a drawn sign): no line a text's chunks are cut by */
+const outlinesOf = (pg: PageModel): ReadonlySet<number> => {
+  let out = OUTLINES.get(pg);
+  if (!out) {
+    const g = pg.glyphs;
+    OUTLINES.set(pg, (out = new Set()));
+    for (let k = 0; k < g.n; k++) if (g.outline[k]! >= 0) out.add(g.outline[k]!);
+    for (const ds of g.parts?.values() ?? []) for (const d of ds) out.add(d);
+  }
+  return out;
+};
+const OUTLINES = new WeakMap<PageModel, Set<number>>();
+
+/** 8. text: the lines of the glyphs nobody has, each line's right edge known (its cell's, or the column's); a paper's
+ *  working note printed as a text's last paragraph a text of its own */
+function claimTexts(cl: Claiming, text: RegionText): void {
+  const { s, pg, c, piece, rno, r, out } = cl, g = pg.glyphs, ds = pg.drawings;
   const mask = new Uint8Array(g.n);
-  for (const k of regionGlyphs) if (c.owner(ItemKind.GLYPH, r.page, k) === NOBODY) mask[k] = 1;
-  const drawn = (d: number): Box => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
-  const cells = out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((cl) => [o.grid.xs[cl.c]!, o.grid.ys[cl.r]!, o.grid.xs[cl.c + cl.cs]!, o.grid.ys[cl.r + cl.rs]!] as Box) : []));
-  const rules = [...(s.underlines.get(r.page)?.keys() ?? [])].filter((d) => regionDrawings.includes(d)).map(drawn);
-  const outlines = new Set<number>();                // (the drawings glyphs were read from: a formula's root, a drawn sign)
-  for (let k = 0; k < g.n; k++) if (g.outline[k]! >= 0) outlines.add(g.outline[k]!);
-  for (const ds of g.parts?.values() ?? []) for (const d of ds) outlines.add(d);
+  for (const k of cl.glyphs) if (c.owner(ItemKind.GLYPH, r.page, k) === NOBODY) mask[k] = 1;
+  const cells = out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((q) => [o.grid.xs[q.c]!, o.grid.ys[q.r]!, o.grid.xs[q.c + q.cs]!, o.grid.ys[q.r + q.rs]!] as Box) : []));
+  const rules = [...(s.underlines.get(r.page)?.keys() ?? [])].filter((d) => cl.drawings.includes(d)).map((d) => drawn(pg, d));
+  const outlines = outlinesOf(pg);
   const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
     .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
-  const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: regionDrawings.map(drawn),
-    vrules: regionDrawings.filter((d) => ds.kind[d] === DrawKind.V).map(drawn), strokes: strokes(pg, regionDrawings, outlines), crossings: crossings(pg, regionDrawings, rules, outlines) };
+  const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)),
+    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), strokes: strokes(pg, cl.drawings, outlines), crossings: crossings(pg, cl.drawings, rules, outlines) };
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
   for (const sec of s.side === "paper" ? workingApart(built, ctx.style) : built) {
     const id = s.next++, glyphs = sec.lines.flatMap((l) => l.glyphs);
@@ -206,10 +253,14 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
     for (const f of fs.map((i) => s.formulas[i]!)) box = glyphs.some((k) => g.c[k]!.trim()) ? union(box, f.box) : f.box;
     out.push({ id, kind: "text", piece, page: r.page, box, glyphs, section: sec, formulas: fs });
   }
-  // 9. figures: the drawings, pictures and drawn text nobody has, clustered, with their labels
-  const items: FigItem[] = [], pics = pg.pictures;
-  for (const d of unclaimed(ItemKind.DRAWING, regionDrawings)) {
-    const half = ds.stroke[d]! >= 0 ? Math.max(0, ds.width[d]! / 2 - PAD) : 0, b = drawn(d);
+}
+
+/** 9. figures: the drawings, pictures and drawn text nobody has, clustered, with their labels */
+function claimFigures(cl: Claiming, textSize: number): void {
+  const { s, pg, c, piece, r, of, out } = cl, ds = pg.drawings, g = pg.glyphs, pics = pg.pictures;
+  const items: FigItem[] = [];
+  for (const d of unclaimed(cl, ItemKind.DRAWING, cl.drawings)) {
+    const half = ds.stroke[d]! >= 0 ? Math.max(0, ds.width[d]! / 2 - PAD) : 0, b = drawn(pg, d);
     items.push({ kind: "drawing", id: d, box: half ? [b[0] - half, b[1] - half, b[2] + half, b[3] + half] : b });
   }
   const read = new Set(g.pics?.values() ?? []);      // (pictures characters were read from: a formula printed as a bitmap)
@@ -219,14 +270,15 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
     if (s.side === "ms" && b[2] > r.rect[0] && b[0] < r.rect[2] && (b[1] < r.rect[1] || b[3] > r.rect[3])) {
       const top = Math.max(b[1], r.rect[1]), foot = Math.min(b[3], r.rect[3]);
       if (foot - top > ROW_PICTURE) items.push({ kind: "picture", id: i, box: [b[0], top, b[2], foot] });
-    } else if (of(b, pg.w, pg.h) && c.why(ItemKind.PICTURE, r.page, i) !== Why.OUTSIDE) items.push({ kind: "picture", id: i, box: b });
+    } else if (of(b) && c.why(ItemKind.PICTURE, r.page, i) !== Why.OUTSIDE) items.push({ kind: "picture", id: i, box: b });
   }
-  if (s.side === "paper") for (const k of regionGlyphs) if (s.drawnText.get(r.page)?.has(k)) items.push({ kind: "glyph", id: k, box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!] });
+  if (s.side === "paper") for (const k of cl.glyphs) if (s.drawnText.get(r.page)?.has(k)) items.push({ kind: "glyph", id: k, box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!] });
   const texts = out.filter((o): o is TextObj => o.kind === "text");
   const descent = -metrics("Regular").descent / metrics("Regular").upem;   // (a text's box as the layout sets it: its top
   const figTexts: FigText[] = texts.map((t) => ({ id: t.id, lines: t.section.lines.length,   //  its first line's, its foot the last's descent)
-    box: t.section.rot !== undefined ? t.box : [t.section.x, t.section.y, Math.max(...t.section.lines.map((l) => l.x1)), t.section.lines[t.section.lines.length - 1]!.base + descent * text.style.size] as Box, width: Math.max(...t.section.lines.map((l) => l.x1 - l.x0)), x: t.section.x,
+    box: t.section.rot !== undefined ? t.box : [t.section.x, t.section.y, Math.max(...t.section.lines.map((l) => l.x1)), t.section.lines[t.section.lines.length - 1]!.base + descent * textSize] as Box, width: Math.max(...t.section.lines.map((l) => l.x1 - l.x0)), x: t.section.x,
     words: t.section.paras.map((p) => p.runs.map((q) => q.s ?? " ").join("")).join(" ").split(/\s+/).filter(Boolean), rot: t.section.rot !== undefined }));
+  const cells = out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((q) => [o.grid.xs[q.c]!, o.grid.ys[q.r]!, o.grid.xs[q.c + q.cs]!, o.grid.ys[q.r + q.rs]!] as Box) : []));
   const cellOf = (b: Box) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return cells.findIndex((q) => q[0] <= cx && cx <= q[2] && q[1] <= cy && cy <= q[3]); };
   for (const f of figures(items, figTexts, (box, t) => cellOf(box) === cellOf(t.box))) {   // (a figure in a cell: its labels in it)
     const id = s.next++;
@@ -244,17 +296,20 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
     out.push({ id, kind: "figure", piece, page: r.page, box: f.gbox, cluster: f.box, drawings: f.members.filter((m) => m.kind === "drawing").map((m) => m.id),
       pictures: f.members.filter((m) => m.kind === "picture").map((m) => m.id), glyphs: f.members.filter((m) => m.kind === "glyph").map((m) => m.id), labels: f.labels, far: f.far, long: f.long });
   }
-  // 10. objects: each table's cells take the objects inside them (figures with their labels, inside to FIG_OUT; texts
-  //     but one run on across a side of its cell with no rule by it, CELL_PAST;
-  //     slots; tables set in a cell, inside it to FIG_OUT)
+}
+
+/** 10. objects: each table's cells take the objects inside them (figures with their labels, inside to FIG_OUT; texts
+ *  but one run on across a side of its cell with no rule by it, CELL_PAST; slots; tables set in a cell, inside it to
+ *  FIG_OUT) */
+function placeInCells(cl: Claiming): void {
+  const { s, pg, r, of, out } = cl, ds = pg.drawings;
   const labelled = new Set(out.flatMap((o) => (o.kind === "figure" ? o.labels : [])));
-  const placed = [...out.filter((o) => o.kind !== "frame" && !labelled.has(o.id)), ...s.slots.filter((sl) => sl.page === r.page && of(sl.box, pg.w, pg.h)).map((sl) => ({ ...sl, kind: "slot" as const }))];
+  const placed = [...out.filter((o) => o.kind !== "frame" && !labelled.has(o.id)), ...s.slots.filter((sl) => sl.page === r.page && of(sl.box)).map((sl) => ({ ...sl, kind: "slot" as const }))];
   const tables = out.filter((o): o is TableObj => o.kind === "table").sort((a, b) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) - (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]));
-  const inCell = new Set<number>();
   /** a text printed across its cell's side where no rule stands by its lines (a scheme's code line run on across the
    *  columns of a cell spanning them below their rules): the frame's, not the cell's */
-  const across = (t: TableObj, cl: Grid["cells"][number], o: TextObj): boolean => {
-    for (const [edge, past] of [[t.grid.xs[cl.c + cl.cs]!, o.box[2] - (t.grid.xs[cl.c + cl.cs]! + CELL_PAST)], [t.grid.xs[cl.c]!, t.grid.xs[cl.c]! - CELL_PAST - o.box[0]]] as const) {
+  const across = (t: TableObj, q: Grid["cells"][number], o: TextObj): boolean => {
+    for (const [edge, past] of [[t.grid.xs[q.c + q.cs]!, o.box[2] - (t.grid.xs[q.c + q.cs]! + CELL_PAST)], [t.grid.xs[q.c]!, t.grid.xs[q.c]! - CELL_PAST - o.box[0]]] as const) {
       if (past <= 0) continue;
       const ruled = o.section.lines.some((l) => { for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.V && Math.abs(ds.box[4 * d]! - edge) <= 1.5 && ds.box[4 * d + 1]! < l.bottom - 1 && ds.box[4 * d + 3]! > l.top + 1) return true; return false; });
       if (!ruled) return true;
@@ -265,31 +320,31 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
     const b = o.kind === "figure" ? o.cluster : o.box, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
     for (const t of tables) {                         // (the smallest table holding it: a table in a cell is the cell's)
       if (t === o) continue;
-      const k = t.grid.cells.findIndex((cl) => t.grid.xs[cl.c]! - 0.5 <= cx && cx <= t.grid.xs[cl.c + cl.cs]! + 0.5 && t.grid.ys[cl.r]! - 0.5 <= cy && cy <= t.grid.ys[cl.r + cl.rs]! + 0.5);
+      const k = t.grid.cells.findIndex((q) => t.grid.xs[q.c]! - 0.5 <= cx && cx <= t.grid.xs[q.c + q.cs]! + 0.5 && t.grid.ys[q.r]! - 0.5 <= cy && cy <= t.grid.ys[q.r + q.rs]! + 0.5);
       if (k < 0 || (o.kind === "table" && (o.box[2] - o.box[0]) * (o.box[3] - o.box[1]) >= (t.box[2] - t.box[0]) * (t.box[3] - t.box[1]))) continue;
-      const cl = t.grid.cells[k]!, ob = o.box;        // (a figure or table printed across its cell's rules is the frame's:
+      const q = t.grid.cells[k]!, ob = o.box;         // (a figure or table printed across its cell's rules is the frame's:
                                                       //  its box with its labels, as the structure check measures it)
       const first = o.kind === "text" || o.kind === "slot" ? glyphSubject(pg, o.glyphs[0]!) : o.kind === "figure" ? (o.drawings.length ? drawingSubject(pg, o.drawings[0]!) : pictureSubject(pg, o.pictures[0] ?? 0)) : `${pg.doc}/${pg.index}/o${o.id}`;
-      if ((o.kind === "figure" || o.kind === "table") && (ob[0] < t.grid.xs[cl.c]! - FIG_OUT[0] || ob[2] > t.grid.xs[cl.c + cl.cs]! + FIG_OUT[0] || ob[1] < t.grid.ys[cl.r]! - FIG_OUT[1] || ob[3] > t.grid.ys[cl.r + cl.rs]! + FIG_OUT[1])) { if (TRACING) trace(`objects.${o.kind}-past-cell`, [first]); continue; }
-      if (o.kind === "text" && across(t, cl, o)) { if (TRACING) trace("objects.text-past-cell", [first]); continue; }
-      if (TRACING) trace("objects.cell", [first], { r: cl.r, c: cl.c });
+      if ((o.kind === "figure" || o.kind === "table") && (ob[0] < t.grid.xs[q.c]! - FIG_OUT[0] || ob[2] > t.grid.xs[q.c + q.cs]! + FIG_OUT[0] || ob[1] < t.grid.ys[q.r]! - FIG_OUT[1] || ob[3] > t.grid.ys[q.r + q.rs]! + FIG_OUT[1])) { if (TRACING) trace(`objects.${o.kind}-past-cell`, [first]); continue; }
+      if (o.kind === "text" && across(t, q, o)) { if (TRACING) trace("objects.text-past-cell", [first]); continue; }
+      if (TRACING) trace("objects.cell", [first], { r: q.r, c: q.c });
       t.children[k]!.push(o.id);
-      inCell.add(o.id);
       break;
     }
   }
-  // 11. a scheme's own rules no table draws as line shapes, cut to the region
-  if (s.side === "ms") {
-    const tabled = new Set(out.flatMap((o) => (o.kind === "table" ? o.items : [])));
-    for (const f of out.filter((o): o is FrameObj => o.kind === "frame")) for (const d of f.items) {
-      if (tabled.has(d) || (ds.kind[d] !== DrawKind.H && ds.kind[d] !== DrawKind.V)) continue;
-      const b = drawn(d), h = ds.kind[d] === DrawKind.H;
-      const cut: Box = h ? [Math.max(b[0], r.rect[0]), b[1], Math.min(b[2], r.rect[2]), b[3]] : [b[0], Math.max(b[1], r.rect[1]), b[2], Math.min(b[3], r.rect[3])];
-      if ((h ? cut[2] - cut[0] : cut[3] - cut[1]) <= 0) continue;
-      out.push({ id: s.next++, kind: "shape", piece, page: r.page, box: cut, drawing: d, ...asLine(ds, d) });
-    }
+}
+
+/** 11. a scheme's own rules no table draws as line shapes, cut to the region */
+function schemeRules(cl: Claiming): void {
+  const { s, pg, piece, r, out } = cl, ds = pg.drawings;
+  const tabled = new Set(out.flatMap((o) => (o.kind === "table" ? o.items : [])));
+  for (const f of out.filter((o): o is FrameObj => o.kind === "frame")) for (const d of f.items) {
+    if (tabled.has(d) || (ds.kind[d] !== DrawKind.H && ds.kind[d] !== DrawKind.V)) continue;
+    const b = drawn(pg, d), h = ds.kind[d] === DrawKind.H;
+    const cut: Box = h ? [Math.max(b[0], r.rect[0]), b[1], Math.min(b[2], r.rect[2]), b[3]] : [b[0], Math.max(b[1], r.rect[1]), b[2], Math.min(b[3], r.rect[3])];
+    if ((h ? cut[2] - cut[0] : cut[3] - cut[1]) <= 0) continue;
+    out.push({ id: s.next++, kind: "shape", piece, page: r.page, box: cut, drawing: d, ...asLine(ds, d) });
   }
-  return out;
 }
 
 export const SIZE_TOL = 0.05;       // pt: a formula's size this close to the text's is the text's (assemble.py's)
@@ -351,6 +406,14 @@ type MathsCtx = Omit<ReadInput, "pg" | "glyphs" | "drawings">;
 /** what the formula reader needs of its document: its body face, size, widest word space and script share */
 export function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[]): MathsCtx {
   return { fonts, body: m.profile.body.family, codeFaces, size: bodySize(m), widest: m.text.widest, ss: m.text.sup.size ?? 0.67, number: NUMBER, hasChar };
+}
+
+/** the question's sides, claimed: its paper, and its scheme where it prints one (pieces, or a head; withHead false:
+ *  pieces only) */
+export function* claimedSides(ctx: QuestionContext, withHead = true): Generator<Side> {
+  const spec = ctx.spec();
+  yield ctx.node("side:paper", () => claimSide(ctx, "paper"));
+  if (spec.msPieces.length || (withHead && spec.head)) yield ctx.node("side:ms", () => claimSide(ctx, "ms"));
 }
 
 export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {

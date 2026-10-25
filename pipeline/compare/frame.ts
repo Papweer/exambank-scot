@@ -39,7 +39,7 @@
 // text's overlaps are the re-set check's (reset/overlaps.ts).
 
 import { layout, metrics } from "../core/site.ts";
-import type { Measure } from "../../site/js/core/layout.js";
+import type { Measure, Section, Style as LayoutStyle } from "../../site/js/core/layout.js";
 import { walk } from "../../site/js/core/frame.js";
 import { filled } from "../../site/js/core/scheme.js";
 import { and, andNot, at, blobs, count, countIn, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, rows, sample, set, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
@@ -90,7 +90,7 @@ export interface WorkObject { region: number; page: number; box: number[]; origi
 export interface FrameInput {
   key: string;                      // "paper/<piece>", "ms/<frame>", "ms/head"
   frame: ExportFrame & { objects: Obj[]; marks?: string | null; spaces?: { k: string; y: number; h: number; x0: number; x1: number }[] };
-  style: Record<string, unknown> & { size: number };
+  style: LayoutStyle;
   sameFace: boolean;                // printed in the face the site draws
   rebroken?: ReadonlySet<string>;   // a re-set side's texts re-broken (their lines not the print's: no place judged)
   drawn: { graphics: Plane; text: Plane; formulas?: Plane };
@@ -213,15 +213,15 @@ function checkWords(c: Checking): Map<string, LineMove[]> {
     if (o.t !== "text" || !o.id) continue;
     const w = f.work[o.id];
     if (!w?.letters || !w.lb || !w.lh) continue;
-    const words = layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never);
+    const words = layout.wordsOf(o as Section, f.style);
     let t: TextInput, lines: ReturnType<typeof layout.place> | null = null;
     if (o.rot === undefined) {
       let carry: number[][] | undefined;              // (in place: each word against where it stands with every formula at
       if (hasFormula(o)) {                            //  its printed width, the site's layout again)
-        const asPrinted = layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never, printedWidth);
+        const asPrinted = layout.wordsOf(o as Section, f.style, printedWidth);
         if (asPrinted.length === words.length && asPrinted.every((ln, l) => ln.length === words[l]!.length)) {
           carry = words.map((ln, l) => ln.map((wd, k) => wd.x0 - asPrinted[l]![k]!.x0));
-          lines = layout.place({ ...o, x: 0, y: 0 } as never, f.style as never);
+          lines = layout.place(o as Section, f.style);
         }
       }
       const tracked = ((o as { paras?: { track?: number; runs?: { track?: number }[] }[] }).paras ?? []).some((p) => p.track || p.runs?.some((r) => r.track));
@@ -245,7 +245,7 @@ function checkWords(c: Checking): Map<string, LineMove[]> {
     if (r.n) { rep.objects.n++; if (!r.bad.length) rep.objects.cleared++; }
     if (lines) for (const l of new Set(r.carried.map((c) => c.line))) {   // (the words a line's formulas carry: one finding,
       const fs = lines[l]!.runs.filter(({ run }) => "tex" in run), moved = r.carried.filter((c) => c.line === l);   //  the formulas')
-      const d = fs.reduce((s, { run, width }) => s + width - printedWidth(run, f.style as never), 0), most = fs.reduce((a, b) => (Math.abs(b.width - printedWidth(b.run, f.style as never)) > Math.abs(a.width - printedWidth(a.run, f.style as never)) ? b : a));
+      const d = fs.reduce((s, { run, width }) => s + width - printedWidth(run, f.style), 0), most = fs.reduce((a, b) => (Math.abs(b.width - printedWidth(b.run, f.style)) > Math.abs(a.width - printedWidth(a.run, f.style)) ? b : a));
       rep.formulas.bad.push({ id: o.id, why: `${fs.length > 1 ? "formulas" : "formula"} drawn ${r2(Math.abs(d))} pt ${d > 0 ? "wider" : "narrower"} than printed, carrying ${moved.length} word${moved.length > 1 ? "s" : ""} of the line along`,
         box: box2([ox + most.x, oy + lines[l]!.baseline - f.style.size, ox + most.x + most.width, oy + lines[l]!.baseline]) });
     }
@@ -267,7 +267,7 @@ function checkFormulas(c: Checking, moved: ReadonlyMap<string, LineMove[]>, keep
       let first = true;
       for (const r of para.runs ?? []) {
         if (r.lb) { first = true; continue; }
-        if (r.tex !== undefined) { leads.push(first); sizes.push(layout.size(r as never, f.style as never)); }
+        if (r.tex !== undefined) { leads.push(first); sizes.push(layout.size(r, f.style)); }
         if (r.tex !== undefined || (r.s && r.s.trim())) first = false;
       }
     }
@@ -526,8 +526,8 @@ function checkOverrun(c: Checking): void {
     if (o.t !== "text" || !o.id || o.rot !== undefined || (o.paras ?? []).some((p) => p.align)) continue;
     rep.overrun.n++;
     const own = f.objects[o.id];
-    for (const line of layout.place(o as never, f.style as never)) {
-      const end = line.x + line.width, sz = layout.lineSize(line.runs.map((r) => r.run), f.style as never);
+    for (const line of layout.place(o as Section, f.style)) {
+      const end = line.x + line.width, sz = layout.lineSize(line.runs.map((r) => r.run), f.style);
       if (end <= (o.w ?? 0) + DRIFT) continue;
       const over: Box = [ox + (o.w ?? 0), oy + line.baseline - A * sz, ox + end, oy + line.baseline + D * sz];
       const hit = Object.entries(f.objects).some(([id, b]) => id !== o.id && meets(over, b) && !(own && b[0] <= own[0] && b[1] <= own[1] && b[2] >= own[2] && b[3] >= own[3]));   // (not what holds it)

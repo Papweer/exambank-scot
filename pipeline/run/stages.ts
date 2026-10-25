@@ -13,7 +13,7 @@ import crypto from "node:crypto";
 import { Code, PipelineError } from "../core/errors.ts";
 import { isSpace } from "../core/chars.ts";
 import { ItemKind, Why } from "../structure/claims.ts";
-import { claimSide } from "../structure/region.ts";
+import { claimedSides } from "../structure/region.ts";
 import { assembleQuestion } from "../assemble/question.ts";
 import { canonical } from "../core/json.ts";
 import type { QuestionContext } from "./context.ts";
@@ -45,9 +45,8 @@ export const STAGES: Readonly<Record<string, Stage>> = {
   },
   claims(ctx) {
     const counts: Record<string, number> = {};
-    for (const side of ["paper", "ms"] as const) {
-      if (side === "ms" && !ctx.spec().msPieces.length && !ctx.spec().head) continue;
-      const s = ctx.node(`side:${side}`, () => claimSide(ctx, side)), d = ctx.doc(s.doc);
+    for (const s of claimedSides(ctx)) {
+      const side = s.side, d = ctx.doc(s.doc);
       let members = 0, furniture = 0, outside = 0, lost = 0;
       for (const [page, m] of s.members) {
         const g = d.page(page).glyphs;

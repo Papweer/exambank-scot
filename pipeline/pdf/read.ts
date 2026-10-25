@@ -297,8 +297,8 @@ function undouble(glyphs: G[]): G[] {
 
 /** a white letter printed under the same letter in another colour is a halo, not content */
 function halos(glyphs: G[]): G[] {
-  const grid = new Map<string, G[]>();
-  const cell = (x: number, y: number) => `${x}\u0000${y}`;
+  const grid = new Map<number, G[]>();
+  const cell = (x: number, y: number) => (x + 0x8000) * 0x10000 + (y + 0x8000);   // (4 pt cells: any page's, off it too)
   for (const g of glyphs) {
     if (g.col === WHITE || isSpace(g.c)) continue;
     const k = cell(pyRound(g.x / 4), pyRound(g.y / 4));

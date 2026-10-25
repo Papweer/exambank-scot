@@ -15,7 +15,7 @@ import { trackedGlyphs } from "../core/corrections.ts";
 import { face, layout, metrics } from "../core/site.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
-import { claimSide } from "../structure/region.ts";
+import { claimedSides } from "../structure/region.ts";
 import { docKern, HOUSE } from "../structure/runs.ts";
 import type { Para } from "../structure/sections.ts";
 import { r2 } from "../core/geom.ts";
@@ -24,10 +24,9 @@ export const PAIR_TOL = 0.03;       // em
 export const PAIR_PT = 0.3;         // pt (Higher GC 2024 Q3's 20 pt labels' "TO", 0.025 em tight: their lines half a point short)
 
 export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
-  const spec = ctx.spec(), failures: StageFailure[] = [], counts = { pairs: 0, off: 0 };
-  for (const side of ["paper", "ms"] as const) {
-    if (side === "ms" && !spec.msPieces.length) continue;
-    const s = ctx.node(`side:${side}`, () => claimSide(ctx, side)), m = ctx.measures(s.doc);
+  const failures: StageFailure[] = [], counts = { pairs: 0, off: 0 };
+  for (const s of claimedSides(ctx, false)) {
+    const side = s.side, m = ctx.measures(s.doc);
     if (m.profile.body.family !== "house") {         // (a re-set document: its kerning decided once, flagged where mixed)
       const k = m.text.kerning;
       if (docKern(k) === "mixed") failures.push({ code: "kerning", side, message: `${s.doc} printed partly kerned (${k.kerned} of ${k.plain + k.kerned} pairs sqa-font kerns): kept kerned` });
@@ -36,7 +35,7 @@ export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; 
     const fonts = ctx.doc(s.doc).fonts, tracked = new Map<number, Map<number, number>>();   // (by page: the glyphs a correction tracks)
     for (const o of s.objects) {
       if (o.kind !== "text") continue;
-      const paraOf: Para[] = o.section.paras.flatMap((p) => layout.linesOf(p as never).map(() => p));   // (each line's paragraph)
+      const paraOf: Para[] = o.section.paras.flatMap((p) => layout.linesOf(p).map(() => p));   // (each line's paragraph)
       for (const p of o.section.paras) if (p._mixed) {
         const k = p._mixed, text = p.runs.map((x) => x.s ?? "").join("");
         failures.push({ code: "kerning", side, piece: s.pieces[o.piece]?.key, text,
@@ -49,7 +48,7 @@ export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; 
         if (!own) tracked.set(rec.page, own = trackedGlyphs(ctx.course, ctx.id, s.doc, rec.page, pg));
         for (const r of rec.runs) {
           if (r.s === undefined || r.font || !r._g) continue;
-          const mt = metrics(face(r as never)), gs = r._g;
+          const mt = metrics(face(r)), gs = r._g;
           for (let j = 1; j < gs.length; j++) {
             const a = gs[j - 1]!, b = gs[j]!;
             if (a < 0 || b < 0 || isSpace(ch(a)) || isSpace(ch(b)) || g.dir[a] !== g.dir[b] || ln.c.has(a) || ln.c.has(b)) continue;   // (a reading's character: its own check)

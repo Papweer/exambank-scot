@@ -80,7 +80,7 @@ export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: numb
         if (o.rot !== undefined) break;
         const ls = letters.get(o) ?? null;
         let n = 0;
-        for (const line of layout.wordsOf(o as never, style as never)) for (const w of line) {
+        for (const line of layout.wordsOf(o, style)) for (const w of line) {
           const now: Box = [x + w.x0, y + w.baseline - UP * w.size, x + w.x1, y + w.baseline + DOWN * w.size];
           let then: Box | null = null;
           for (const ch of w.chars) {

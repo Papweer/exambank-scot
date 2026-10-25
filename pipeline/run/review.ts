@@ -24,6 +24,7 @@ import crypto from "node:crypto";
 import { canonical } from "../core/json.ts";
 import { layout, metrics } from "../core/site.ts";
 import { walk } from "../../site/js/core/frame.js";
+import type { Section, Style as LayoutStyle } from "../../site/js/core/layout.js";
 import type { Report, StageFailure } from "./stages.ts";
 import { r2 } from "../core/geom.ts";
 
@@ -32,7 +33,7 @@ type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: num
   size?: number; rot?: number; cols?: number[]; rows?: number[]; cells?: { r: number; c: number; rs?: number; cs?: number; children: Obj[] }[]; children?: Obj[]; far?: boolean; long?: boolean };
 type Frame = { objects?: Obj[]; spaces?: { y: number; h: number; k: string }[]; marks?: string | null };
 type Question = { id: string; type?: string; marks?: number; source: { paper: string; ms?: string }; pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame;
-  style?: Record<string, unknown>; ms_style?: Record<string, unknown> };
+  style?: LayoutStyle; ms_style?: LayoutStyle };
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[] }[] };
 type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check; formulas?: Check }> };
@@ -77,8 +78,8 @@ class Places {
   private placed = new Map<string, { lines: { id: string; chars: string; box: number[] }[]; boxes: Map<string, number[]> }>();
   private used = new Set<string>();
   private frames: Record<string, Frame>;
-  private style: Record<string, unknown>;
-  constructor(frames: Record<string, Frame>, style: Record<string, unknown>) { this.frames = frames; this.style = style; }
+  private style: LayoutStyle;
+  constructor(frames: Record<string, Frame>, style: LayoutStyle) { this.frames = frames; this.style = style; }
 
   private of(name: string) {
     let p = this.placed.get(name);
@@ -87,8 +88,8 @@ class Places {
     for (const [o, ox, oy] of walk(this.frames[name]?.objects ?? [])) {
       const x = ox + (o.x ?? 0), y = oy + (o.y ?? 0);
       if (o.t === "text" && o.id) {
-        for (const ln of layout.place(o as never, this.style as never)) {
-          const sz = layout.lineSize(ln.runs.map((r) => r.run), this.style as never), base = y + ln.baseline;
+        for (const ln of layout.place(o as Section, this.style)) {
+          const sz = layout.lineSize(ln.runs.map((r) => r.run), this.style), base = y + ln.baseline;
           const box = [x + ln.x, base - a * sz, x + ln.x + ln.width, base + d * sz];
           lines.push({ id: o.id, chars: ln.runs.map((r) => (r.run as Run).s ?? "").join("").replace(/\s/g, ""), box });
           const b = boxes.get(o.id);
@@ -132,7 +133,7 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
   for (const side of ["paper", "ms"] as const) {
     const frames = framesOf(q, side);
     if (!Object.keys(side === "paper" ? q.pieces ?? {} : q.ms ?? {}).length) continue;
-    const why: string[] = [], marks: Mark[] = [], malformed: string[] = [], at = new Places(frames, (side === "paper" ? q.style : q.ms_style) ?? {});
+    const why: string[] = [], marks: Mark[] = [], malformed: string[] = [], at = new Places(frames, (side === "paper" ? q.style : q.ms_style) ?? ({} as LayoutStyle));
     const isReset = !!work.reset?.[side], mine = (r: Report | undefined) => (r?.failures ?? []).filter((f: StageFailure) => f.side === side);
     if (isReset) { const r = work.reset![side]!; reset[side] = !!(r.rebroken.length || r.shrunk.length || r.overlaps.length); }
     if (CHECKS.some((c) => !reports.has(c))) why.push("not checked");

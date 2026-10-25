@@ -156,7 +156,7 @@ pipeline/
   run/         pool, scheduler, watchdog, CLI (stage 1); context, reports, progress (stage 2)   (run-and-tools)
     cli.ts, pool.ts, worker.ts, scheduler.ts, watchdog.ts, context.ts, stages.ts, reports.ts, progress.ts,
     review.ts, reviewrun.ts (the review list)
-  tools/       regress.ts, explain.ts, names.ts (stage 1); serve.ts, fit-area.ts, verdicts.ts, shared.ts,
+  tools/       regress.ts, explain.ts, names.ts (stage 1); serve.ts, verdicts.ts, shared.ts,
                corepage.ts with resetsheet.ts, comparesheet.ts (stage 2); fit-mathjax.ts (stage 3);
                export-site.ts, glyphsheet.ts, fontcheck.ts (stage 4); objectsdiff.ts (an oracle tool, deleted at
                stage 5). Stage 1's oracle diffs (pagediff, measuresdiff, rowsdiff, indexdiff, with match.ts,

@@ -209,7 +209,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
   for (const rec of [...recs].sort((a, b) => a.base - b.base || a.x0 - b.x0)) {
     let joined = false;
     if (rec.alone && rec.dir === 0) {
-      const pred = layout.step(rec.runs as never, style as never);
+      const pred = layout.step(rec.runs, style);
       for (let i = secs.length - 1; i >= 0 && !joined; i--) {
         const sec = secs[i]!, kind = step(sec, rec, pred);
         if (!kind) continue;
@@ -230,12 +230,12 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
   return secs.map((sec) => {
     const first = sec.lines[0]!, right = first.right, x0 = r2(first.x0), out: Section = { t: "text", x: x0, y: 0, w: 0, paras: sec.paras, page: sec.page, lines: sec.lines };
     if (sec._ps === 0 && style.ps) out.ps = 0;        // (list items a line apart)
-    out.y = r2(first.base - layout.first(first.runs as never, style as never));
+    out.y = r2(first.base - layout.first(first.runs, style));
     const ends = sec.lines.map((l) => l.x1);
     out.w = right !== null && first.dir === 0 && right - NEAR_EDGE * style.size <= Math.max(...ends) && Math.max(...ends) <= right + EDGE_TOL ? r2(right - x0) : r2(Math.max(...ends) - x0);
     if (first.dir !== 0) {                            // (turned about its box's top-left corner)
       const g = pg.glyphs, k = first.glyphs.find((q) => !isSpace(g.c[q]!))!, c = ctx.dirs[2 * first.dir]!, sn = ctx.dirs[2 * first.dir + 1]!;
-      const f = layout.first(first.runs as never, style as never);
+      const f = layout.first(first.runs, style);
       if (c < -0.99 && sec.lines.length === 1 && first.items.every((q) => q >= 0) && (g.ink[4 * k + 1]! + g.ink[4 * k + 3]!) / 2 < g.y[k]!) {
         const ks = first.glyphs.filter((q) => !isSpace(g.c[q]!));   // (set leftwards, its ink over its baseline: mirrored, not turned
         out.x = r2(Math.min(...ks.map((q) => g.box[4 * q]!)));       //  (N5 Chemistry 2023 Q4's "+" and "H" in a diagram, symmetric):
@@ -275,7 +275,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       }
     }
     for (const p of out.paras) {                      // (a paragraph's tracking, set for it by hand: first without the pairs
-      const lines = layout.linesOf(p as never) as Run[][];   //  its kerning tells, then with them as kerned or not; its kerning
+      const lines = layout.linesOf(p) as Run[][];   //  its kerning tells, then with them as kerned or not; its kerning
       track(lines, p.align);                                  //  InDesign's per paragraph, Word's per document)
       const own = ctx.run.docKern === null ? kerning(pg, lines, ctx.run.fonts) : null, verdict = ctx.run.docKern ?? paraKern(own!);
       if (verdict === "unkerned") p.kern = 0;
@@ -293,6 +293,6 @@ export function workingApart(secs: readonly Section[], style: Style): Section[] 
     if (s.paras.length < 2 || s.rot !== undefined || !WORKING_ALONE.test(last!.runs.map((r) => r.s ?? "").join("")) || n >= s.lines.length) return [s];
     const lines = s.lines.slice(-n), first = lines[0]!;
     return [{ ...s, paras: s.paras.slice(0, -1), lines: s.lines.slice(0, -n) },
-      { t: "text" as const, x: r2(first.x0), y: r2(first.base - layout.first(first.runs as never, style as never)), w: r2(Math.max(...lines.map((l) => l.x1)) - first.x0), paras: [last!], page: s.page, lines }];
+      { t: "text" as const, x: r2(first.x0), y: r2(first.base - layout.first(first.runs, style)), w: r2(Math.max(...lines.map((l) => l.x1)) - first.x0), paras: [last!], page: s.page, lines }];
   });
 }

@@ -60,6 +60,13 @@ export interface BuildCtx extends RowCtx {
   size: number;                     // the text's size
   widest: number;                   // the document's widest word space (em)
 }
+/** what stands about a bar (Builder.barParts) */
+interface BarParts {
+  above: Item[]; below: Item[];     // over and under it, near enough to be a fraction's parts
+  before: MG[];                     // a √ glyph ending at its start
+  under: Item[]; overIt: Item[];    // what it overlines; what stands right on it
+  own: (t: Item) => boolean;        // no other bar beside it holds the item
+}
 
 const C = (t: Item) => (isCon(t) ? "￼" : t.c);
 /** an item stands over a span along (a bar's, a vinculum's): its middle within half a point of it */
@@ -157,29 +164,53 @@ export class Builder {
   // ── bars: a root drawn as line art, an overline, a fraction, or a √ glyph with its vinculum (maths.py's _on_bars) ──
 
   private onBar(bar: Bar): Con | null {
-    const ctx = this.ctx, size = ctx.size, { x0, x1, y } = bar;
     if (bar.sign) return this.drawnRoot(bar);
-    const reach = Math.max(this.big, size);
-    const toFoot = (foot: number) => this.pool.filter((t) => overSpan(t, x0, x1) && y < centreY(t) && centreY(t) <= foot + 1);
-    const drawn = drawnSurd(ctx.sh, { x0, y, drawings: bar.drawings });
-    if (drawn.length) {                               // a radical sign drawn as line art: what lies under its vinculum down
-      const foot = Math.max(...drawn.map((d) => ctx.sh.box(d)[3])), body = toFoot(foot);   //  to the sign's foot (a
-      if (body.some(alnum) && x0 - Math.min(...drawn.map((d) => ctx.sh.box(d)[0])) <= SURD_WIDE * Math.max(...body.map((t) => t.size))) {   //  tall one's
-        const sign = this.signGlyph(drawn, y);                                                                                         //  radicand 1.5 em
-        return this.finish({ k: "sqrt", sign, bar: [...bar.drawings], body: this.row(body) }, body, [...bar.drawings, ...drawn], null);  //  down: revised
-      }                                                                                                                                //  Higher 2013 Q24)
+    const surd = this.drawnSurdRoot(bar);
+    if (surd) return surd;
+    const parts = this.barParts(bar);
+    if (!parts) return null;
+    const { below, before, under, overIt } = parts, sh = this.ctx.sh;
+    if (under.length && !overIt.length && !before.length && !runsOn(bar, sh) && !headed(bar, sh))   // (an arrow over a label is
+      return this.finish({ k: "over", bar: [...bar.drawings], body: this.row(under) }, under, [...bar.drawings], null);   //  no overline:
+                                                      //  Higher Chemistry 2015 Q3's "steam out")
+    const frac = this.fraction(bar, parts);
+    if (frac) return frac;
+    if (below.length && before.length) {              // a radical: √ glyph and vinculum, what lies under it down to the
+      const index = this.indexOf(before[0]!);         // sign's foot its radicand
+      const body = this.toFoot(bar, Math.max(...before.map((g) => g.box[3]))).filter((t) => !before.includes(t as MG) && !index.includes(t as MG));
+      return this.finish({ k: "sqrt", sign: before[0]!, bar: [...bar.drawings], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...before, ...index, ...body], [...bar.drawings], null);
     }
+    return null;
+  }
+
+  /** what lies under a bar down to a sign's foot (a root's radicand) */
+  private toFoot(bar: Bar, foot: number): Item[] {
+    return this.pool.filter((t) => overSpan(t, bar.x0, bar.x1) && bar.y < centreY(t) && centreY(t) <= foot + 1);
+  }
+
+  /** a radical sign drawn as line art at the bar's start: what lies under its vinculum down to the sign's foot (a tall
+   *  one's radicand 1.5 em down: revised Higher 2013 Q24) */
+  private drawnSurdRoot(bar: Bar): Con | null {
+    const sh = this.ctx.sh, drawn = drawnSurd(sh, { x0: bar.x0, y: bar.y, drawings: bar.drawings });
+    if (!drawn.length) return null;
+    const body = this.toFoot(bar, Math.max(...drawn.map((d) => sh.box(d)[3])));
+    if (!body.some(alnum) || bar.x0 - Math.min(...drawn.map((d) => sh.box(d)[0])) > SURD_WIDE * Math.max(...body.map((t) => t.size))) return null;
+    return this.finish({ k: "sqrt", sign: this.signGlyph(drawn, bar.y), bar: [...bar.drawings], body: this.row(body) }, body, [...bar.drawings, ...drawn], null);
+  }
+
+  /** what stands about a bar: over it and under it (a fraction's parts to be), a √ glyph before it, what it overlines,
+   *  what stands right on it; own: an item no other bar beside it holds */
+  private barParts(bar: Bar): BarParts | null {
+    const ctx = this.ctx, size = ctx.size, { x0, x1, y } = bar, reach = Math.max(this.big, size);
     const hugs = (t: Item, side: number) => isCon(t) && (side > 0 ? t.box[1] - bar.bottom : bar.top - t.box[3]) >= -0.25   // (a construct
       && (side > 0 ? t.box[1] - bar.bottom : bar.top - t.box[3]) <= HUG * size;                                              //  set right
-    const across = (t: Item) => overSpan(t, x0, x1);
-    const hugRows = this.pool.filter((t) => across(t) && (hugs(t, 1) || hugs(t, -1))).map((t) => t.y);   // (a construct hugging the bar
-    const onHugRow = (t: Item) => hugRows.some((r) => Math.abs(t.y - r) < 0.5);                          //  brings its row: the exponent
-    const inside = this.pool.filter((t) => ((t.y >= y - 1.25 * reach && (t.y <= y + DEN * reach + 0.1 || inkOf(t)[1] - bar.bottom <= DEN_GAP * size)) || hugs(t, 1) || hugs(t, -1) || onHugRow(t))   //  over a denominator's
-                                                                                                                                                           //  tall brackets)   //  against
-      && overSpan(t, x0, x1) && !(t.kind === "g" && this.marks.has(t)));                               //  the bar,
-    if (!inside.length) return null;                                                                                                 //  its baseline
-    const em = Math.max(size, ...inside.filter((t) => alnum(t) && Math.abs(t.y - y) <= NUM * reach).map((t) => t.size));             //  far: a root
-    let above = inside.filter((t) => (0 < y - t.y && y - t.y <= NUM * Math.max(t.size, em) || hugs(t, -1)) && inkOf(t)[3] <= bar.bottom + 0.25);   //  under it)
+    const hugRows = this.pool.filter((t) => overSpan(t, x0, x1) && (hugs(t, 1) || hugs(t, -1))).map((t) => t.y);            //  against
+    const onHugRow = (t: Item) => hugRows.some((r) => Math.abs(t.y - r) < 0.5);       //  the bar, its baseline far: a root under it, brings its
+    const inside = this.pool.filter((t) => ((t.y >= y - 1.25 * reach && (t.y <= y + DEN * reach + 0.1 || inkOf(t)[1] - bar.bottom <= DEN_GAP * size)) || hugs(t, 1) || hugs(t, -1) || onHugRow(t))
+      && overSpan(t, x0, x1) && !(t.kind === "g" && this.marks.has(t)));             //  row: the exponent over a denominator's tall brackets)
+    if (!inside.length) return null;
+    const em = Math.max(size, ...inside.filter((t) => alnum(t) && Math.abs(t.y - y) <= NUM * reach).map((t) => t.size));
+    const above = inside.filter((t) => (0 < y - t.y && y - t.y <= NUM * Math.max(t.size, em) || hugs(t, -1)) && inkOf(t)[3] <= bar.bottom + 0.25);
     const rowTop = (t: Item) => Math.min(...inside.filter((h) => Math.abs(h.y - t.y) < 0.5).map((h) => inkOf(h)[1]));   // (a row of tall
     const below = firstLine(inside.filter((t) => (0 < t.y - y && (t.y - y <= DEN * Math.max(t.size, size) || rowTop(t) - bar.bottom <= DEN_GAP * size || onHugRow(t)) || hugs(t, 1))   //  brackets
       && inkOf(t)[1] >= bar.top - 0.25), bar.bottom);                                                                                          //  stands lower)
@@ -195,18 +226,23 @@ export class Builder {
       overIt = byRows(overIt).flatMap((row) => row.filter((t) => y - t.y <= 0.35 * t.size
         || (y - t.box[3] <= 0.5 * t.size && ((e) => x0 - pad <= e[0] && e[1] <= x1 + pad)(this.extent(row, own)))));
     }
-    if (under.length && !overIt.length && !before.length && !runsOn(bar, ctx.sh) && !headed(bar, ctx.sh))   // (an arrow over a label is
-      return this.finish({ k: "over", bar: [...bar.drawings], body: this.row(under) }, under, [...bar.drawings], null);   //  no overline:
-                                                      //  Higher Chemistry 2015 Q3's "steam out")
+    return { above, below, before, under, overIt, own };
+  }
+
+  /** the bar is a fraction's, its parts over and under it: worded, each within the bar (but OVERHANG), the bar no
+   *  arrow's, underline's or table's rule, and no longer than its widest part by much */
+  private fraction(bar: Bar, parts: BarParts): Con | null {
+    const ctx = this.ctx, size = ctx.size, { x0, x1, y } = bar, { below, own } = parts;
+    let above = parts.above;
     const over = Math.max(1.0, OVERHANG * size);       // (a part typed with spaces may stand a little past its bar)
     if (above.length) {                               // a line of text over the numerator, running on past the bar, is
       const rows = byRows(above);                     // no numerator; its own line, nearest the bar, is kept
       const scripts = (row: readonly Item[]) => row.every((g) => above.some((h) => h.size * 0.8 > g.size && startsAfter(g, h)));
-      const plain = rows.filter((r) => !scripts(r)), own = plain.length ? Math.max(...plain.map(rowY)) : Math.max(...rows.map(rowY));
+      const plain = rows.filter((r) => !scripts(r)), line = plain.length ? Math.max(...plain.map(rowY)) : Math.max(...rows.map(rowY));
       if (rows.length > 1) {
         const within = (row: readonly Item[]) => { const e = this.extent(row); return x0 - over <= e[0] && e[1] <= x1 + over; };
-        const keep = joinedRows(rows, own, (lo, hi) => ctx.bars.some((e) => e !== bar && e.x0 < x1 && e.x1 > x0 && lo < e.y && e.y < hi), within);
-        above = rows.filter((r) => keep.has(rowY(r)) || (rowY(r) > own && within(r))).flat();
+        const keep = joinedRows(rows, line, (lo, hi) => ctx.bars.some((e) => e !== bar && e.x0 < x1 && e.x1 > x0 && lo < e.y && e.y < hi), within);
+        above = rows.filter((r) => keep.has(rowY(r)) || (rowY(r) > line && within(r))).flat();
       }
     }
     above = this.raised(above, bar);
@@ -217,26 +253,18 @@ export class Builder {
     if (TRACING) trace("constructs.bar", bar.drawings.map((d) => drawingSubject(ctx.sh.pg, d)), { x0, x1, above: above.length, below: below.length,
       ...(ea ? { ea0: ea[0], ea1: ea[1] } : {}), ...(eb ? { eb0: eb[0], eb1: eb[1] } : {}), over, headed: +headed(bar, ctx.sh, taken), runsOn: +runsOn(bar, ctx.sh),
       pieced: +this.pieced(bar, above), ruled: +(ea !== null && eb !== null && this.ruled(bar, above, below)), joined: +joined(bar, ctx.sh, new Set([...taken, ...this.signs])) });
-    if (ea && eb && !headed(bar, ctx.sh, taken) && !runsOn(bar, ctx.sh) && !joined(bar, ctx.sh, new Set([...taken, ...this.signs])) && !this.pieced(bar, above) && worded(above) && worded(below) && !this.ruled(bar, above, below)
-        && x0 - over <= Math.min(ea[0], eb[0]) && Math.max(ea[1], eb[1]) <= x1 + over) {
-      const wa = this.extent(above, (t) => own(t) && inkOf(t)[3] <= bar.bottom + 0.25), wb = this.extent(below, (t) => own(t) && inkOf(t)[1] >= bar.top - 0.25);
-      const wide = Math.max(wa[1] - wa[0], wb[1] - wb[0]);   // (its widest part with its scripts: old 2014 AH scheme Q2's "2¹⁰⁻³ʳ over x¹⁰⁺ʳ")
-      const slack = [...above, ...below].every((t) => t.size <= 0.8 * size) ? Math.min(1.5 * size, Math.max(0.6 * size, 1.5 * wide)) : 1.5 * size;
-      if (TRACING) trace("constructs.fraction", bar.drawings.map((d) => drawingSubject(ctx.sh.pg, d)), { length: x1 - x0, wide, slack }, x1 - x0 - wide <= slack);
-      if (x1 - x0 - wide <= slack) {                  // (a fraction of small type no wider than its widest part by much: two
-        const num = this.withScripts(above, y, -1), den = this.withScripts(below, y, 1);   //  small labels over and under a
-        const all = [...num, ...den];                 //  long line are a structural formula's carbon numbers, Higher
-        const top = Math.max(...all.map((t) => t.size));   //  Chemistry 2015 Q13's "HO²₃C")
-        const small = top < this.scriptCut();
-        return this.finish({ k: "frac", bar: [...bar.drawings], num: this.row(num), den: this.row(den), small }, all, [...bar.drawings], y, small, [], [[x0, x1]]);
-      }
-    }
-    if (below.length && before.length) {              // a radical: √ glyph and vinculum, what lies under it down to the
-      const index = this.indexOf(before[0]!);         // sign's foot its radicand
-      const body = toFoot(Math.max(...before.map((g) => g.box[3]))).filter((t) => !before.includes(t as MG) && !index.includes(t as MG));
-      return this.finish({ k: "sqrt", sign: before[0]!, bar: [...bar.drawings], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...before, ...index, ...body], [...bar.drawings], null);
-    }
-    return null;
+    if (!ea || !eb || headed(bar, ctx.sh, taken) || runsOn(bar, ctx.sh) || joined(bar, ctx.sh, new Set([...taken, ...this.signs])) || this.pieced(bar, above) || !worded(above) || !worded(below) || this.ruled(bar, above, below)
+        || x0 - over > Math.min(ea[0], eb[0]) || Math.max(ea[1], eb[1]) > x1 + over) return null;
+    const wa = this.extent(above, (t) => own(t) && inkOf(t)[3] <= bar.bottom + 0.25), wb = this.extent(below, (t) => own(t) && inkOf(t)[1] >= bar.top - 0.25);
+    const wide = Math.max(wa[1] - wa[0], wb[1] - wb[0]);   // (its widest part with its scripts: old 2014 AH scheme Q2's "2¹⁰⁻³ʳ over x¹⁰⁺ʳ")
+    const slack = [...above, ...below].every((t) => t.size <= 0.8 * size) ? Math.min(1.5 * size, Math.max(0.6 * size, 1.5 * wide)) : 1.5 * size;
+    if (TRACING) trace("constructs.fraction", bar.drawings.map((d) => drawingSubject(ctx.sh.pg, d)), { length: x1 - x0, wide, slack }, x1 - x0 - wide <= slack);
+    if (x1 - x0 - wide > slack) return null;          // (a fraction of small type no wider than its widest part by much: two
+    const num = this.withScripts(above, y, -1), den = this.withScripts(below, y, 1);   //  small labels over and under a long
+    const all = [...num, ...den];                     //  line are a structural formula's carbon numbers, Higher Chemistry
+    const top = Math.max(...all.map((t) => t.size));  //  2015 Q13's "HO²₃C")
+    const small = top < this.scriptCut();
+    return this.finish({ k: "frac", bar: [...bar.drawings], num: this.row(num), den: this.row(den), small }, all, [...bar.drawings], y, small, [], [[x0, x1]]);
   }
 
   /** what no bar no construct has taken stands over or under (within 1.2 em): a fraction's part, though its bar is to

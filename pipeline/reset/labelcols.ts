@@ -48,7 +48,7 @@ function widenGroup(ref: readonly number[], frames: readonly FrameIR[], style: S
   const texty = (c: number) => tables.some(({ t }) => single(t).some((cell) => cell.c === c && cell.children.some((o) => o.t === "text")));   //  with text
   const answer = last < 0 ? -1 : ref.slice(0, -1).findIndex((_, c) => c > last && texty(c));                                                 //  right of the
   if (answer <= 0) return out;                                                                                                                //  labels)
-  const width = (s: SlotIR) => layout.runWidth((s.k === "num" ? { s: num, b: 1 } : { s: `(${String(s.part).split(".").pop()})` }) as never, style as never);
+  const width = (s: SlotIR) => layout.runWidth(s.k === "num" ? { s: num, b: 1 } : { s: `(${String(s.part).split(".").pop()})` }, style);
   const over = Array<number>(answer).fill(0);
   for (const { t } of tables) for (const cell of single(t)) if (cell.c < answer) for (const o of cell.children)
     if (labelled(o)) over[cell.c] = Math.max(over[cell.c]!, o.x + width(o) + CLEAR - t.cols[cell.c]!);

@@ -1,8 +1,8 @@
 // Types for layout.js (the TypeScript pipeline's converter and checks place text with the site's own model)
-export interface Run { s?: string; tex?: string; b?: unknown; i?: unknown; sup?: unknown; sub?: unknown; size?: number; track?: number; font?: string; sx?: number; sy?: number; tab?: unknown; lb?: unknown; br?: unknown; [k: string]: unknown }
+export interface Run { s?: string; tex?: string; b?: unknown; i?: unknown; sup?: unknown; sub?: unknown; size?: number; track?: number; font?: string; sx?: number; sy?: number; tab?: unknown; lb?: unknown; br?: unknown; _ph?: { w: number; h: number; d: number } }
 export interface Para { runs: Run[]; hang?: number; align?: string; track?: number; kern?: number }
 export interface Section { w: number; paras: Para[]; size?: number; lf?: number; ps?: number }
-export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; [k: string]: unknown }
+export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; track?: number; kern?: number }
 export type Measure = (run: Run, style: Style) => number;
 export interface PlacedRun { run: Run; x: number; width: number; spacing: number }
 export interface Line { x: number; baseline: number; width: number; runs: PlacedRun[]; track?: number; kern?: number }

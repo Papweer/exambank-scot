@@ -17,11 +17,12 @@ import { isSelector, isSpace } from "../core/chars.ts";
 import { trackedGlyphs } from "../core/corrections.ts";
 import { median } from "../core/stats.ts";
 import { face, layout } from "../core/site.ts";
+import type { Measure, Style as LayoutStyle } from "../../site/js/core/layout.js";
 import { familyOf } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
-import { claimSide, styleOf } from "../structure/region.ts";
+import { claimedSides, styleOf } from "../structure/region.ts";
 import { headSections } from "../assemble/scheme.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Rec } from "../structure/sections.ts";
@@ -53,8 +54,8 @@ const drawnAs = (d: Doc, k: number, run: Run) => {
  *  variant measured with its selector) */
 export function printedWidth(d: Doc, run: Run, size: number, kerned = true): number {
   const chars = run.s === undefined ? [] : [...run.s], gs = run._g;
-  if (!gs || gs.length !== chars.length) return layout.runWidth(run as never, { size } as never);   // (a ligature: as the model sets it)
-  const g = d.pg.glyphs, f = face(run as never), sx = run.sx ?? 1;
+  if (!gs || gs.length !== chars.length) return layout.runWidth(run, { size } as LayoutStyle);   // (a ligature: as the model sets it)
+  const g = d.pg.glyphs, f = face(run), sx = run.sx ?? 1;
   let w = 0, seg = "", segSize = 0, prev = -1, tracked = 0;
   const flush = () => { if (seg) w += layout.textWidth(seg, f, segSize, kerned) * (segSize === size ? sx : 1); seg = ""; };
   chars.forEach((c, i) => {
@@ -118,18 +119,17 @@ function words(d: Doc, rec: Rec): [number, number, boolean][] {
 }
 
 /** the tracking after a placed line's last letter (pt), which the model counts and nothing is drawn with */
-function trailing(line: ReturnType<typeof layout.place>[number], style: unknown, d: Doc): number {
+function trailing(line: ReturnType<typeof layout.place>[number], style: LayoutStyle, d: Doc): number {
   const last = [...line.runs].reverse().find((p) => (p.run as Run).s?.trim());
   if (!last) return 0;
   const run = last.run as Run, gs = run._g ?? [], k = gs[gs.length - 1] ?? -1;
-  return (((k >= 0 ? d.tracked.get(k) : undefined) ?? run.track ?? 0) / 1000) * layout.size(run as never, style as never) * (run.sx ?? 1);
+  return (((k >= 0 ? d.tracked.get(k) : undefined) ?? run.track ?? 0) / 1000) * layout.size(run, style) * (run.sx ?? 1);
 }
 
 export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
-  const spec = ctx.spec(), failures: StageFailure[] = [], counts = { lines: 0, condensed: 0, bad: 0 };
-  for (const side of ["paper", "ms"] as const) {
-    if (side === "ms" && !spec.msPieces.length && !spec.head) continue;
-    const s = ctx.node(`side:${side}`, () => claimSide(ctx, side)), m = ctx.measures(s.doc), style = styleOf(m), sqa = m.profile.body.family === "house";
+  const failures: StageFailure[] = [], counts = { lines: 0, condensed: 0, bad: 0 };
+  for (const s of claimedSides(ctx)) {
+    const side = s.side, m = ctx.measures(s.doc), style = styleOf(m), sqa = m.profile.body.family === "house";
     const names = ctx.doc(s.doc).fonts.map((f) => f.name), tracked = new Map<number, Map<number, number>>();   // (by page: the
                                     // glyphs a correction tracks)
     const texts = [...s.objects.filter((o) => o.kind === "text").map((o) => ({ sec: o.section, piece: s.pieces[o.piece]?.key })),
@@ -138,10 +138,11 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
       const pg = ctx.page(s.doc, sec.page);
       if (!tracked.has(sec.page)) tracked.set(sec.page, trackedGlyphs(ctx.course, ctx.id, s.doc, sec.page, pg));
       const d: Doc = { pg, names, kern: m.text.kern, space: m.text.space, tracked: tracked.get(sec.page)! };
-      const measure = (run: Run, st: { kern?: number }) => (run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run as never, st as never), st.kern !== 0)   // (its
-        : run.tex !== undefined && run._ph ? run._ph.w : layout.runWidth(run as never, st as never));   // paragraph's kerning: kern 0, printed unkerned;
-                                    // a formula at its printed width: its own width is the comparison's to report, with what it carries)
-      const placed = layout.place(sec as never, style as never, measure as never);
+      const measure: Measure = (r, st) => {           // (its paragraph's kerning: kern 0, printed unkerned; a formula at its
+        const run = r as Run;                         //  printed width: its own width is the comparison's to report, with what it carries)
+        return run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run, st), st.kern !== 0) : run.tex !== undefined && run._ph ? run._ph.w : layout.runWidth(run, st);
+      };
+      const placed = layout.place(sec, style, measure);
       placed.forEach((p, i) => {
         const rec = sec.lines[i];
         if (!rec) return;

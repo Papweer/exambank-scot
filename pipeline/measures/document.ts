@@ -10,11 +10,10 @@ import { pack, unpack } from "../core/packed.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { Store } from "../core/store.ts";
-import { vocabulary } from "../core/vocabulary.ts";
 import type { NameTable } from "../pdf/names.ts";
 import type { DocModel } from "../pdf/page.ts";
 import { rawKey } from "../pdf/raw.ts";
-import { footerLine, furniture, type FurniturePage, type Total } from "./furniture.ts";
+import { furniture, type FurniturePage, type Total } from "./furniture.ts";
 import { profile, type Profile } from "./profile.ts";
 import { textProfile, type TextProfile } from "./textprofile.ts";
 
@@ -35,9 +34,9 @@ const CODE = new URL("./document.ts", import.meta.url).href;
 const stores = new Map<string, Store>();
 
 export function measureDoc(doc: DocModel): DocMeasures {
-  const prof = profile(doc), fu = furniture(doc, prof), v = vocabulary(doc.course);
+  const prof = profile(doc), fu = furniture(doc, prof);
   return { source: doc.source, paper: doc.course.parse(doc.source).kind === "paper", profile: prof, text: textProfile(doc, prof, fu.pages),
-    furniture: fu.pages, totals: fu.totals, footer: Float64Array.from({ length: doc.pages }, (_, p) => footerLine(doc.page(p), v)) };
+    furniture: fu.pages, totals: fu.totals, footer: fu.footer };
 }
 
 export function docMeasures(doc: DocModel, names: NameTable): DocMeasures {

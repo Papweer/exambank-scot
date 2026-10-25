@@ -483,7 +483,7 @@ and the `.uncleared` styling go from `review.html`.
 
 ### 5.8 Fitting the area rule on the review verdicts
 
-`pipeline/tools/fit-area.ts` (stage 2, task 7.9):
+`pipeline/tools/fit-area.ts` (stage 2, task 7.9; gone 2026-10-25, its fit done: git history):
 1. **The ground truth:**
    - the sides the user marked OK in every `courses/*/review.json` (about 450 paper sides with comparisons), counted
      only where the verdict still holds: the side digest of the new output equals Python's (`run-and-tools.md` 4.7).

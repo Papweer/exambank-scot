@@ -13,7 +13,7 @@ import { numberShare } from "../maths/mathjax.ts";
 import { formulaRuns } from "../maths/run.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
-import { claimSide } from "../structure/region.ts";
+import { claimedSides } from "../structure/region.ts";
 
 export const WIDTH = 0.05;          // of its printed width (a formula over 2 em wide)
 export const ACROSS = 0.25;         // em
@@ -29,9 +29,8 @@ const EMPTY = /\\left\s*(\\?[[\](){}|.]|\\[a-zA-Z]+)\s*\\right/;
 export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const failures: StageFailure[] = [], counts: Record<string, number> = { formulas: 0, failing: 0 };
   if (ctx.course.config.formulas === false) return { failures, counts };
-  for (const side of ["paper", "ms"] as const) {
-    if (side === "ms" && !ctx.spec().msPieces.length && !ctx.spec().head) continue;
-    const s = ctx.node(`side:${side}`, () => claimSide(ctx, side));
+  for (const s of claimedSides(ctx)) {
+    const side = s.side;
     for (const r of formulaRuns(ctx, s)) {
       const f = r.f, why: string[] = [], at = `p${f.page} [${f.box.map((v) => v.toFixed(0)).join(",")}]`;
       let code = "";                                  // (its worst reason's: maths-compile, -structure, -place, -look)

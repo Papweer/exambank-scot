@@ -111,7 +111,7 @@ const stem = (name: string): string => name.toLowerCase().replace(/[-,].*$/, "")
 interface Seg { ids: number[]; t: string; c: string; box: Box; words: number[][]; key: string; titles: boolean; beside: boolean }
 interface PageInfo { rows: Row[]; segs: Seg[]; draw: string[]; margin: (string | null)[]; column: (number | null)[] }
 
-export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[]; totals: Total[] } {
+export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[]; totals: Total[]; footer: Float64Array } {
   const v = vocabulary(doc.course), paper = doc.course.parse(doc.source).kind === "paper";
   const drawn = doc.course.config.unknown_faces === "drawn", body = prof.body.font ? stem(prof.body.font) : null;
   const margin = new Set(v.margin.flatMap((m) => m.toLowerCase().split(/\s+/)));
@@ -165,12 +165,12 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     info.push({ rows: rs, segs, draw, margin: mk, column: ck });
   }
   // (2) each page
-  const pages: FurniturePage[] = [], found: { page: number; ids: number[]; value: number }[] = [];
+  const pages: FurniturePage[] = [], found: { page: number; ids: number[]; value: number }[] = [], footer = new Float64Array(doc.pages);
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, ds = pg.drawings, mark = new Uint8Array(g.n), dmark = new Uint8Array(ds.n), page = info[p]!;
     const set = (ids: readonly number[], why: FurnReason) => { for (const k of ids) mark[k] = why; };
     for (let k = 0; k < g.n; k++) if (g.c[k] === "\ufffc") mark[k] = Furn.OBJECT_MARK;   // (Word's object mark)
-    const fy = footerLine(pg, v), headerRows: number[][] = [], later: number[][] = [];
+    const fy = (footer[p] = footerLine(pg, v)), headerRows: number[][] = [], later: number[][] = [];
     let prev: { why: FurnReason; c: string; bottom: number } | null = null, runsOn: { until: string; bottom: number } | null = null;
     let acknowledged = false;
     for (const { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside } of page.segs) {
@@ -261,7 +261,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
   }
   const totals = found.filter((f) => f.ids.every((k) => pages[f.page]!.glyph[k] === Furn.TOTAL))   // (still totals)
     .map((f) => ({ page: f.page, value: f.value, box: boxOf(doc.page(f.page).glyphs.box, f.ids) }));
-  return { pages, totals };
+  return { pages, totals, footer };
 }
 
 /** a mock-up's text its clip cuts (a list box's last item, half shown: AH CS 2017 Q4) is drawn as printed, its

@@ -238,8 +238,10 @@ const BAR = { h: 0.12, w: [0.2, 0.8] } as const;
  *  line within an em and a half, detailed (DETAIL items a shape on average) with a curve among them; a bar in or
  *  beside one (a minus) joins it */
 interface Word { box: Box; size: number; base: number }
-/** the page's printed characters, left to right, each its size and its line's baseline */
+/** the page's printed characters, left to right, each its size and its line's baseline (once a page) */
 function pageWords(pg: PageModel): Word[] {
+  const had = WORDS.get(pg);
+  if (had) return had;
   const g = pg.glyphs, ls = pg.lines(), words: Word[] = [];
   for (let l = 0; l < ls.n; l++) {
     for (let i = ls.start[l]!; i < ls.start[l + 1]!; i++) {
@@ -247,9 +249,11 @@ function pageWords(pg: PageModel): Word[] {
       if (!isSpace(g.c[k]!) && g.dir[k] === 0 && g.raw[k]! >= 0) words.push({ box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!], size: g.size[k]!, base: ls.y[k]! });
     }
   }
-  const size = textSize(words);
-  return words.filter((w) => w.size >= TINY * size);   // (no glyph far smaller than the page's text: an invisible one)
+  const size = textSize(words), out = words.filter((w) => w.size >= TINY * size);   // (no glyph far smaller than the page's
+  WORDS.set(pg, out);                                                                //  text: an invisible one)
+  return out;
 }
+const WORDS = new WeakMap<PageModel, Word[]>();
 const TINY = 0.4;
 const textSize = (words: readonly Word[]): number => words.map((w) => w.size).sort((a, b) => a - b)[words.length >> 1]!;
 

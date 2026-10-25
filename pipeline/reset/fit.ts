@@ -43,9 +43,9 @@ export function lines(t: TextIR, style: Style): { x: number; w: number; chars: n
   const st = ownStyle(t, style), out: { x: number; w: number; chars: number }[] = [];
   for (const p of t.paras) {
     const hang = p.hang ?? 0;
-    layout.linesOf(p as never).forEach((ln, n) => {
-      const chars = ln.reduce((a, r) => a + (isText(r as Run) ? layout.size(r, st as never) * [...text(r as Run)].length : 0), 0);
-      out.push({ x: n > 0 ? hang : 0, w: layout.lineWidth(ln, hang, st as never), chars });
+    layout.linesOf(p).forEach((ln, n) => {
+      const chars = ln.reduce((a, r) => a + (isText(r as Run) ? layout.size(r, st) * [...text(r as Run)].length : 0), 0);
+      out.push({ x: n > 0 ? hang : 0, w: layout.lineWidth(ln, hang, st), chars });
     });
   }
   return out;
@@ -89,15 +89,15 @@ function spacingFor(t: TextIR, style: Style, limits: readonly number[]): number 
 
 /** the paragraphs re-broken at width W from their first line over it -> whether any was */
 function rebreak(t: TextIR, style: Style, W: number): boolean {
-  const st = ownStyle(t, style), bare = txBareBreaks(t as never);
+  const st = ownStyle(t, style), bare = txBareBreaks(t);
   let changed = false;
   for (const p of t.paras) {
     if (!p.runs.some((r) => r.lb)) continue;
-    const { atoms, soft } = txAtoms(p as never), hang = p.hang ?? 0;
-    const ranges = txLineRanges(atoms, soft), widths = layout.linesOf(p as never).map((ln, n) => (n > 0 ? hang : 0) + layout.lineWidth(ln, hang, st as never));
+    const { atoms, soft } = txAtoms(p), hang = p.hang ?? 0;
+    const ranges = txLineRanges(atoms, soft), widths = layout.linesOf(p).map((ln, n) => (n > 0 ? hang : 0) + layout.lineWidth(ln, hang, st));
     const first = widths.findIndex((w) => w > W + TOL);
     if (first < 0 || !ranges[first]) continue;
-    const next = txRebreak(atoms, soft, ranges[first]!.s, W - 1, hang, layout.paraStyle(st as never, p));   // (rebreak.js lets a line run 1 pt on)
+    const next = txRebreak(atoms, soft, ranges[first]!.s, W - 1, hang, layout.paraStyle(st, p));   // (rebreak.js lets a line run 1 pt on)
     p.runs = txRuns(atoms, next, bare) as Run[];
     changed = true;
   }

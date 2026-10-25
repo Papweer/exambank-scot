@@ -93,7 +93,7 @@ function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null 
     }
   }
   for (const sec of headSections(ctx, s, style)) {
-    const places = layout.place(sec as never, style as never), last = places.length ? places[places.length - 1]!.baseline : 0;
+    const places = layout.place(sec, style), last = places.length ? places[places.length - 1]!.baseline : 0;
     objs.push({ t: "text", id: -1, printed: { ...printedAt, box: [sec.x, sec.y, sec.x + sec.w, sec.y + last] }, x: sec.x, y: sec.y, w: sec.w, h: last, paras: sec.paras.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r })) })), src: printedLines(sec) });
   }
   const fx = vx.length ? Math.min(...vx) : rect[0], fy = rect[1];

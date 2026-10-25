@@ -13,7 +13,7 @@ import { readIndex } from "../index/write.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { ItemKind, NOBODY, PENDING, Why } from "../structure/claims.ts";
-import { claimSide } from "../structure/region.ts";
+import { claimedSides } from "../structure/region.ts";
 import { Furn } from "../measures/furniture.ts";
 
 export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
@@ -24,9 +24,8 @@ const inside = (x: number, y: number, r: Box, pad = 0) => r[0]! - pad <= x && x 
 
 export function coverage(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const spec = ctx.spec(), failures: StageFailure[] = [], counts: Record<string, number> = {};
-  for (const side of ["paper", "ms"] as const) {
-    if (side === "ms" && !spec.msPieces.length && !spec.head) continue;
-    const s = ctx.node(`side:${side}`, () => claimSide(ctx, side)), c = s.claims;
+  for (const s of claimedSides(ctx)) {
+    const side = s.side, c = s.claims;
     const n = { furniture: 0, slot: 0, glyph: 0, drawing: 0, picture: 0 }, lost: string[] = [];
     let text = 0;                                     // (what it shows: text, figures)
     for (const [page, m] of s.members) {

@@ -48,7 +48,7 @@ interface Placed { o: Placeable; x: number; y: number; w: number; h: number; ir:
 /** a text's height as the layout sets it: its last line's baseline and the deepest it draws below it (the face's
  *  descent, a subscript's, a formula's depth: a frame ending on one holds all of it, the original's crop with it) */
 export function textHeight(t: Pick<TextIR, "paras" | "w" | "size" | "lf" | "ps">, style: Style): number {
-  return layout.textBox(t as never, style as never);
+  return layout.textBox(t, style);
 }
 
 /** a section's printed lines, as the IR keeps them */
@@ -73,7 +73,7 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
         paras: o.section.paras.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r })) })), ...(o.section.rot !== undefined ? { rot: o.section.rot } : {}), ...(o.section.ps !== undefined ? { ps: o.section.ps } : {}), src: printedLines(o.section) } };
     }
     case "slot": {
-      const { run, base, size } = slotRun(ctx, s, o, style), y = base - layout.first([run] as never, style as never), h = base - y + 0.25 * size;
+      const { run, base, size } = slotRun(ctx, s, o, style), y = base - layout.first([run], style), h = base - y + 0.25 * size;
       return { o, x: o.box[0], y, w: 0, h, ir: { t: "slot", id: o.id, printed, x: o.box[0], y, w: 0, h, k: o.slot, fill: run,
         ...(o.slot !== "num" ? { part: o.part } : {}), ...(o.steps ? { steps: o.steps } : {}) } };
     }
