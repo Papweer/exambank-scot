@@ -3,7 +3,7 @@
 .cv-cover::before, .cv-cover::after { content: ""; position: absolute; left: 59.5px; width: 476.2px; border-top: 1px solid #000; }
 .cv-cover::before { top: 154.5px; } .cv-cover::after { top: 273.5px; }
 .cv-badge { position: absolute; left: 59.5px; top: 53.9px; width: 124.8px; height: 100.6px; overflow: hidden; background: #949699; color: #fff;
-            font: bold 114px/112.4px Arial, Helvetica, sans-serif; text-align: center; white-space: nowrap; }   /* (centred, its baseline 4.9 pt above the foot) */
+            font: bold 114px/112.4px sans-serif; text-align: center; white-space: nowrap; }   /* (centred, its baseline 4.9 pt above the foot) */
 .cv-badge[data-lv="n5"] { text-align: left; text-indent: -5.8px; letter-spacing: -9.1px; }   /* (as the N5 covers: drawn together from the left, the 5 cut by the edge) */
 .cv-badge[data-lv="ah"] { text-align: left; text-indent: 2.9px; letter-spacing: -.05em; font-size: 90px; line-height: 129px; }   /* (smaller to fit, the baseline kept) */
 .cv-mast { position: absolute; left: 197.5px; top: 85px; width: 290px; color: #8c8e91; font-size: 18px; line-height: 20px; }
@@ -92,7 +92,7 @@
 .cv-edwidth output { min-width: 4.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
 .cv-edbar .cv-gap { flex: 1; }
 .cv-edbar .btn[hidden] { display: none; }                  /* (Reset, until something is changed) */
-.cv-fmt { width: var(--ctl-sm); height: var(--ctl-sm); font: 15px/1 Georgia, serif; }
+.cv-fmt { width: var(--ctl-sm); height: var(--ctl-sm); font: 15px/1 "sqa-serif", serif; }
 .cv-ednote { margin: 0; font-size: .85em; }
 /* the boxes' row (Answer booklet): no box to tick; on hover it and the details on the cover light up, its words open Details */
 .cv-nocheck { cursor: pointer; }

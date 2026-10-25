@@ -29,7 +29,6 @@ windows) do not, and are checked again.
 Addresses resolve against the page's <base href>, the site's root.
     .venv/bin/python site/build.py
     python3 site/serve.py                  then open http://localhost:8100 (a tablet: this computer's address)
-Drawings over HEAVY bytes (photographs and dense plots drawn as paths) go in as JPEG images, to keep the files small.
 Questions and pictures taken off the site at their owners' request (site/hidden.json, kept by site/hide.py) are left
 out: a question as if it had never been in the data, a picture as a grey box its size saying it was removed.
 """
@@ -67,7 +66,6 @@ MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"),
 MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]
 QRCODE = [("qrcode-generator/qrcode.js", "qrcode.js")]
 HASHED = ["app.js", "app.css", "fonts/*", "data/*"]               # what the page fetches with ?v=: kept a year (_headers)
-HEAVY = 150_000
 INDEX_KEYS = ["id", "v", "source", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
               "commands", "answer", "parts", "supp"]
 
@@ -110,14 +108,72 @@ def removed(path):
 
 
 def drawing(path):
-    """A drawing for a paper file: the SVG's text, or a JPEG (as a data URI) for a heavy one (never a frame's original:
-    a page of text, kept sharp at any size)."""
-    if path.suffix != ".svg":
-        return data_uri(path.read_bytes(), "image/png")
-    if path.stat().st_size <= HEAVY or path.name.startswith("orig-"):
-        return path.read_text()
-    page = pymupdf.open(path)[0]
-    return data_uri(page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False).tobytes("jpeg", jpg_quality=82), "image/jpeg")
+    """A drawing for a paper file: the SVG's text, or a PNG's data URI (the converter decides by payload: a figure as a
+    PNG where its SVG would be heavy, its photographs at the site's density: pipeline/render/svg.ts, pictures.ts)."""
+    return path.read_text() if path.suffix == ".svg" else data_uri(path.read_bytes(), "image/png")
+
+
+def without_comments(src):
+    """JavaScript without its comments (what the site publishes: a module's notes name the papers' fonts): strings,
+    template literals (their ${…} inside them too) and regular expressions kept as they are; a / starts a regular
+    expression where an operand cannot have ended just before it"""
+    out, i, n, depth = [], 0, len(src), []        # (depth: the template literals open, by the braces open inside each)
+    last = ""                                      # (the last significant character written: a / after it divides or not)
+    while i < n:
+        c = src[i]
+        if c == "/" and src.startswith("//", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if c == "/" and src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            out.append(" ")
+            continue
+        if c in "'\"" or c == "`" or (c == "}" and depth and depth[-1] == 0):
+            if c == "}":
+                depth.pop()                        # (back inside a template literal, after its ${…})
+                q = "`"
+            else:
+                q = c
+            j = i + 1
+            while j < n and src[j] != q:
+                if src[j] == "\\":
+                    j += 1
+                elif q == "`" and src.startswith("${", j):
+                    break
+                j += 1
+            if q == "`" and j < n and src[j] != "`":   # (a ${ opens: code until its closing brace)
+                depth.append(0)
+                out.append(src[i:j + 2])
+                i, last = j + 2, "{"
+                continue
+            out.append(src[i:j + 1])
+            i, last = j + 1, q
+            continue
+        if c == "/" and (not last or last in "(,=:[!&|?{};+-*%<>~^") or c == "/" and re.search(r"\b(?:return|typeof|case|in|of)\s*$", "".join(out[-12:])):
+            j = i + 1                              # (a regular expression: to its closing /, past classes and escapes)
+            klass = False
+            while j < n and (src[j] != "/" or klass):
+                if src[j] == "\\":
+                    j += 1
+                elif src[j] == "[":
+                    klass = True
+                elif src[j] == "]":
+                    klass = False
+                j += 1
+            out.append(src[i:j + 1])
+            i, last = j + 1, "/"
+            continue
+        if depth and c == "{":
+            depth[-1] += 1
+        elif depth and c == "}":
+            depth[-1] -= 1
+        out.append(c)
+        if not c.isspace():
+            last = c
+        i += 1
+    return re.sub(r"[ \t]+\n", "\n", re.sub(r"\n\s*\n+", "\n", "".join(out)))
 
 
 def drawings_of(obj, out):
@@ -335,8 +391,8 @@ def write_app(courses, out):
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
                         "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
                         "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
-    js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
-                    *((SITE / "js" / f).read_text() for f in SCRIPTS)]).encode()
+    js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", without_comments(bundle_core()),
+                    *(without_comments((SITE / "js" / f).read_text()) for f in SCRIPTS)]).encode()
     (out / "fonts").mkdir()
     faces = []
     for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-code", "sqa-serif") for s in

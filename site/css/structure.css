@@ -13,7 +13,7 @@
    group, figure, option, img, scheme): a page rule would restyle the questions. */
 
 /* ---------- colours: every scheme is a palette (themes.js); these are the colours worked out from it ---------- */
-:root { --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root { --font: "IBM Plex Sans", system-ui, -apple-system, sans-serif; }
 [data-scheme] {
   --accent-hover: color-mix(in srgb, var(--accent) 86%, var(--base)); --card-hover: color-mix(in srgb, var(--text) 4%, var(--mantle));
   --ok-soft: color-mix(in srgb, var(--ok) 16%, var(--base)); --bad-soft: color-mix(in srgb, var(--bad) 16%, var(--base));
@@ -136,7 +136,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .tag .icon { --icon: 13px; }
 .tag.unit { color: var(--text); }
 .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }
-.tag.mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .82em; }
+.tag.mono { font-family: ui-monospace, monospace; font-size: .82em; }
 .tag.demand[data-g="non"] { color: var(--text); font-weight: 600; }
 
 /* ---------- panels: tinted ---------- */

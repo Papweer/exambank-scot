@@ -123,7 +123,7 @@ const thFontCss = new Map([["IBM Plex Sans", Promise.resolve()]]);
 const fontCss = family => thFontCss.get(family) || thFontCss.set(family, new Promise(ok => document.head.appendChild(Object.assign(document.createElement("link"),
   { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap`, onload: ok, onerror: ok })))).get(family);
 const fontOf = family => TH_FONTS.includes(family) ? family : TH_FONTS[0];
-const fontStack = family => `"${family}", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+const fontStack = family => `"${family}", system-ui, -apple-system, sans-serif`;
 function applyFont() {                                     // (done once its faces are in: what is measured can be measured again)
   const f = fontOf(TH.font);
   document.documentElement.style.setProperty("--font", fontStack(f));

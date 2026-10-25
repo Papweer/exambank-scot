@@ -149,12 +149,12 @@ body.ed-dragging .ed-tag { display: none; }
          -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; white-space: pre; }
 .ed-cel { position: absolute; white-space: pre; }
 .ed-selbar { position: fixed; z-index: 70; }                /* (words highlighted: the compact text tools by them) */
-.ed-selbar .ed-tb { width: var(--ctl); height: var(--ctl); font: 600 15px/1 Georgia, "Times New Roman", serif; color: var(--text); }
+.ed-selbar .ed-tb { width: var(--ctl); height: var(--ctl); font: 600 15px/1 "sqa-serif", serif; color: var(--text); }
 .ed-selbar .ed-tb sup, .ed-selbar .ed-tb sub { font-size: .7em; }
 .ed-cem { display: inline-block; vertical-align: baseline; cursor: pointer; }
 .ed-ce ::selection { background: color-mix(in srgb, #3050ff 28%, transparent); }
 .ea-tools[hidden] { display: none; }
-.ea-ttools .iconbtn.ed-tb { font: 600 15px/1 Georgia, "Times New Roman", serif; color: var(--text); }
+.ea-ttools .iconbtn.ed-tb { font: 600 15px/1 "sqa-serif", serif; color: var(--text); }
 .ed-tb[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent) !important; }
 .ed-tb sup, .ed-tb sub { font-size: .7em; }
 .ed-talign button { padding-inline: 7px; }
@@ -172,7 +172,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-fx { display: flex; flex-direction: column; gap: 8px; }
 .ed-fxhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ed-fxsrc { width: 100%; min-height: 54px; padding: 8px 10px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: var(--base); color: var(--text);
-            font: 14px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; resize: vertical; }
+            font: 14px/1.4 ui-monospace, monospace; resize: vertical; }
 .ed-fxsrc:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 @media (pointer: coarse) { .ed-fxsrc { font-size: 16px !important; } }
 .ed-mfbox { min-height: 58px; display: grid; align-items: center; }
