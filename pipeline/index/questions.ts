@@ -15,7 +15,7 @@ import { boxOf, centreAt, midY, type Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { pyRound } from "../core/py.ts";
 import { vocabulary } from "../core/vocabulary.ts";
-import type { Family } from "../pdf/faces.ts";
+import { lookOf, type Family } from "../pdf/faces.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { divider, inkTop, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
@@ -32,7 +32,7 @@ const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u
 const LABEL_START = /^\((?:[a-z]|i{1,3}|iv|v|vi{0,3})\)/;
 export const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
 /** a family as a face: the house face and Trebuchet's other cuts are one ("trebuchet" to questions.py) */
-const faceOf = (f: Family) => (f === "house" || f === "sans" ? "sans" : f === "text-serif" || f === "serif" || f === "word-maths" ? "serif" : f);
+const faceOf = (f: Family) => lookOf(f) ?? f;
 
 function candidates(page: IxPage): Candidate[] {
   const W = page.w, ws = page.words.filter((w) => strip(w.text)), out: Candidate[] = [];

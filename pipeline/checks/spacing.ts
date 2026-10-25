@@ -16,7 +16,8 @@ import { face, layout, metrics } from "../core/site.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { claimedSides } from "../structure/region.ts";
-import { docKern, HOUSE } from "../structure/runs.ts";
+import { docKern } from "../structure/runs.ts";
+import { isHouse } from "../pdf/faces.ts";
 import type { Para } from "../structure/sections.ts";
 import { r2 } from "../core/geom.ts";
 
@@ -52,7 +53,7 @@ export function spacingCheck(ctx: QuestionContext): { failures: StageFailure[]; 
           for (let j = 1; j < gs.length; j++) {
             const a = gs[j - 1]!, b = gs[j]!;
             if (a < 0 || b < 0 || isSpace(ch(a)) || isSpace(ch(b)) || g.dir[a] !== g.dir[b] || ln.c.has(a) || ln.c.has(b)) continue;   // (a reading's character: its own check)
-            if (!fonts[g.font[a]!]!.name.startsWith(HOUSE) || g.font[a] !== g.font[b] || Math.abs(g.size[a]! - g.size[b]!) > 0.01) continue;
+            if (!isHouse(fonts[g.font[a]!]!) || g.font[a] !== g.font[b] || Math.abs(g.size[a]! - g.size[b]!) > 0.01) continue;
             if (!(ch(a) in mt.adv)) continue;
             counts.pairs++;
             const sz = r.size ?? g.size[a]!, track = (own.get(a) ?? r.track ?? 0) / 1000;

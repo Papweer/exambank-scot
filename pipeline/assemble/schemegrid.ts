@@ -5,7 +5,7 @@
 // two borders or more. The Max mark column is the columns' cell holding the "Max mark" title (one per page: it
 // replaces the marks-column widths of 50 and 80 pt); none where the page prints no such title.
 
-import { LIGHT } from "../core/colours.ts";
+import { pale } from "../core/colours.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { BORDER, MIN_RULE, THIN, TOUCH } from "../structure/tables.ts";
@@ -30,7 +30,7 @@ export function schemeGrid(pg: PageModel, words: readonly { text: string; box: r
     for (let i = C.start[c]!; i < C.start[c + 1]!; i++) {
       const d = P.drawing[C.pieces[i]!]!, colour = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!;
       const th = ds.kind[d] === DrawKind.H ? ds.box[4 * d + 3]! - ds.box[4 * d + 1]! : ds.box[4 * d + 2]! - ds.box[4 * d]!;
-      if (ds.dash[d] || th > THIN || (colour > 0 && Math.min((colour >> 16) & 255, (colour >> 8) & 255, colour & 255) >= LIGHT)) return false;
+      if (ds.dash[d] || th > THIN || (colour > 0 && pale(colour))) return false;   // (a light or coloured rule none of the grid's, as with tables)
     }
     return true;
   };

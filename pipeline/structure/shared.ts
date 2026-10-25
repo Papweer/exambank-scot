@@ -44,16 +44,15 @@ function crossed(ctx: QuestionContext, doc: SourceName, b: Border): { why: strin
   const across = (bx: ArrayLike<number>, i: number) => bx[4 * i + 1]! <= b.y - SHARE && bx[4 * i + 3]! >= b.y + SHARE && bx[4 * i + 2]! > b.x0 && bx[4 * i]! < b.x1;
   for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.SHAPE && !fu?.drawing[d] && across(ds.box, d)) return { why: `drawing ${d}`, subject: drawingSubject(pg, d) };
   for (let p = 0; p < ps.n; p++) if (across(ps.box, p)) return { why: `picture ${p}`, subject: pictureSubject(pg, p) };
-  const ch = pg.rules().chains, xs: number[] = [];   // (uprights by their chains: a scheme draws them row by row)
+  const rl = pg.rules(), ch = rl.chains, pc = rl.pieces, xs: number[] = [];   // (uprights by their chains: a scheme draws them row by row)
   for (let c = 0; c < ch.n; c++) if (ch.axis[c] === 1 && ch.from[c]! <= b.y - SHARE && ch.to[c]! >= b.y + SHARE && ch.at[c]! >= b.x0 - 1 && ch.at[c]! <= b.x1 + 1) xs.push(Math.round(ch.at[c]! * 2) / 2);
   xs.sort((p, q) => p - q);
   const g = pg.glyphs;
   for (let i = 0; i + 1 < xs.length; i++) {
     const l = xs[i]!, r = xs[i + 1]!;
     if (r - l < COLUMN_MIN) continue;
-    const cover: [number, number][] = [];
-    for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.H && Math.abs((ds.box[4 * d + 1]! + ds.box[4 * d + 3]!) / 2 - b.y) <= ON)
-      cover.push([Math.max(l, ds.box[4 * d]!), Math.min(r, ds.box[4 * d + 2]!)]);
+    const cover: [number, number][] = [];             // (the row rules' pieces: a rule drawn with gaps covers its strokes)
+    for (let p = 0; p < pc.n; p++) if (pc.axis[p] === 0 && Math.abs(pc.at[p]! - b.y) <= ON) cover.push([Math.max(l, pc.from[p]!), Math.min(r, pc.to[p]!)]);
     cover.sort((p, q) => p[0] - q[0]);
     let ruled = 0, end = l;
     for (const [s, e] of cover) { if (e > end) { ruled += e - Math.max(s, end); end = e; } }

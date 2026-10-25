@@ -1,7 +1,10 @@
 // What each font of the papers is for (stage1-pdf 4.3, from faces.py). The face table (shared/vocabulary.json "faces")
 // names the papers' fonts by family; what a family is for is behaviour, here.
 //   familyOf(name) -> Family; baseName(name): the name without its subset tag
-//   FAMILIES: each family's role, encoding and formula face
+//   FAMILIES: each family's role, encoding and formula face; lookOf(family): "sans", "serif" or none; TIMES: the families
+//   set in sqa-serif as text
+//   isHouse(font), isTrebuchetMS(font), isTimesNewRoman(name), isCourierNew(name), isBlack(name): what a font is beyond
+//   its family (its name; the face table's family first)
 
 import path from "node:path";
 import { readJson } from "../core/json.ts";
@@ -37,6 +40,23 @@ export const FAMILIES: Readonly<Record<Family, FamilyInfo>> = {
   barcode: { role: "furniture", encoding: null, face: null },
   other: { role: "text", encoding: null, face: "look" },             // display faces, unnamed TrueType, old maths fonts
 };
+
+/** a family's look as text: the house face and other sans "sans"; Times and its kin "serif" (the old papers' serif, the
+ *  old schemes' body, Word's equation font); else null */
+export const lookOf = (f: Family): "sans" | "serif" | null => { const face = FAMILIES[f].face; return face === "sans" || face === "serif" ? face : null; };
+/** Times as text: set in sqa-serif where printed (an old scheme's body, a house paper's Times), not Word's equation font */
+export const TIMES: readonly Family[] = ["serif", "text-serif"];
+
+/** the house face: Trebuchet 2010, sqa-font's own design and widths */
+export const isHouse = (f: { family: Family }): boolean => f.family === "house";
+/** Trebuchet MS, any cut: sqa-font's design on other widths */
+export const isTrebuchetMS = (f: { name: string; family: Family }): boolean => f.family === "sans" && /trebuchet/i.test(f.name);
+/** Times New Roman (not the base-14 Times, which a viewer fills with its own) */
+export const isTimesNewRoman = (name: string): boolean => /times ?new ?roman/i.test(name);
+/** Courier New (not the base-14 Courier, a viewer's heavier one) */
+export const isCourierNew = (name: string): boolean => /courier ?new/i.test(name);
+/** a Black or Heavy cut: a weight sqa-font has not */
+export const isBlack = (name: string): boolean => /black|heavy/i.test(name);
 
 const TABLE: { match: RegExp; family: Family }[] = readJson<{ faces: { match: string; family: Family }[] }>(
   path.join(ROOT, "shared", "vocabulary.json")).faces.map((r) => {

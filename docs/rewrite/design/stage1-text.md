@@ -57,7 +57,7 @@ loader included.
   - runs' `_joined`;
   - marking's `row_rule` and parts' `rule_ys` (one drawing at least 100 pt).
 
-  They differ in tolerances, not in kind.
+  They differ in tolerances, not in kind, but furniture's: its pieces run on end to end only, never overlapping (5.8, step 9).
 - **Old schemes.** Their rules are drawn a line at a time, in 12.7 pt pieces (revised 2012 scheme Q22 (c)(ii)). Graph
   paper is drawn a square at a time: Higher 2023 P2 Q9 has 34,451 rule pieces. One chaining pass turns both into a few
   hundred lines.
@@ -504,7 +504,10 @@ is computed from rows (5.9). Per document:
      it, plus the rule across the page its band ends on;
    - margin boxes.
 9. **Rule pieces** (`_rule_pieces`), ported exactly: a repeated piece with an unmarked piece on its line (to a point)
-   within `JOIN` (2 pt) of either end is the rule's, repeated until nothing changes.
+   within `JOIN` (2 pt) of either end is the rule's, repeated until nothing changes. It stays its own test, not the
+   rule chains': a chain joins overlapping pieces too, so a content rule drawn over part of a page-high margin rule
+   made the whole margin rule content (tried 2026-10-25: N5 CS 2015's page 20 region grew to the page's top). A rule
+   runs on past a piece only from its ends.
 
 Totals are the words marked "total" whose glyphs are still totals after the later passes.
 

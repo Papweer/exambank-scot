@@ -219,6 +219,14 @@ stated.
   - Big operators and brackets are left out unless nothing else is there.
   - It replaces `SCRIPT_SIZE` 0.88 (where judging levels), `FULL` 0.85 (both modules), `MAIN` 0.9, `_merge`'s 0.7,
     `FULL_LABEL`, about ten bare 0.8s, and the `sized`/`scaled` exceptions.
+  - Done 2026-10-25 for script against base: `rows.ts`' `scriptShare(ss)`, √ss (0.76-0.85 for the papers' measured
+    0.58-0.73), in place of `SMALL` 0.8, `FULL` 0.85 and the bare 0.8s and 0.85s in `rows.ts`, `constructs.ts`,
+    `formulas.ts` and `drawn.ts`; `scripted()` takes `text/rows`' `SCRIPT_SIZE`, `SUP`, `SUB` and `NEAR`. Kept apart:
+    `MAIN` 0.9 (a script of a script, 0.86 of the script in Word's equations), `LEVEL_SUB` 0.75 (a subscript on its
+    letter's baseline, with no rise to tell it), `sized()`'s 0.8 (text against what MathType scales), the printer's
+    `SMALL_PARTS` 0.85 (a fraction's parts against the formula: Word sets a text fraction's parts at 0.73, larger than
+    its scripts' 0.63, so at √ss the 2013 scheme's ¾ printed as \dfrac). Every course measured: only AH Maths 2010
+    Q14's column vector B now reads (it was "B" and an empty bracket overlapping its entries).
 
 ### 5.2 Rule classification (idea 5, `maths/rules.ts`)
 

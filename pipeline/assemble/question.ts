@@ -15,6 +15,7 @@ import { r2 } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
 import { frameSelections } from "../compare/original.ts";
 import { readIndex } from "../index/write.ts";
+import { isBlack, isCourierNew, isHouse, isTimesNewRoman, isTrebuchetMS } from "../pdf/faces.ts";
 import type { FontInfo } from "../pdf/page.ts";
 import { cmykHook } from "../render/cmyk.ts";
 import type { RegionPlanes } from "../render/layers.ts";
@@ -68,10 +69,10 @@ function paraTrack(runs: readonly Run[], kern?: 0): { track?: number; kern?: 0; 
  *  design), "t" Times New Roman (sqa-serif's), "c" Courier New (sqa-code's; the base-14 Times and Courier, which a viewer
  *  fills with its own, the heavier Courier, are other faces), "y" Symbol, "d" a dingbat face, "0" another face */
 function faceCode(f: FontInfo): string {
-  if (f.family === "house") return /black/i.test(f.name) ? "b" : "1";
-  if (/trebuchet/i.test(f.name)) return "m";
-  if (/times ?new ?roman/i.test(f.name)) return "t";   // (the base-14 Times too is filled with the viewer's own)
-  if (/courier ?new/i.test(f.name)) return "c";
+  if (isHouse(f)) return isBlack(f.name) ? "b" : "1";
+  if (isTrebuchetMS(f)) return "m";
+  if (isTimesNewRoman(f.name)) return "t";
+  if (isCourierNew(f.name)) return "c";
   if (f.family === "symbol") return "y";
   return f.family.startsWith("wingdings") || f.family === "zapf-dingbats" ? "d" : "0";
 }

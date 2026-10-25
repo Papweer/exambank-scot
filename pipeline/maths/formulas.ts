@@ -13,15 +13,15 @@
 import { isAlnum, isAlpha, isDigit, isLower, isSpace, isUpper } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
-import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
+import { FAMILIES, lookOf, type Family, type Role } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
-import { TWINS } from "../pdf/symbols.ts";
+import { BRACKET_PIECES, TWINS } from "../pdf/symbols.ts";
 
-import { Builder, conDrawings, conGlyphs, marks, stretchedGlyph, tallGlyph, BRACKET_PIECES, FULL, type BuildCtx } from "./constructs.ts";
+import { Builder, conDrawings, conGlyphs, marks, stretchedGlyph, tallGlyph, type BuildCtx } from "./constructs.ts";
 import { HOME } from "./axis.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
 import { bars } from "./rules.ts";
-import { DISPLAY, levelSubscripts, markSpaces, rowOf, sized } from "./rows.ts";
+import { DISPLAY, levelSubscripts, markSpaces, rowOf, scriptShare, sized } from "./rows.ts";
 import { APART, BASELINE, BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
 import { isCon, SIGNS_SPACED, type Con, type Item, type MG, type Row } from "./tree.ts";
 
@@ -124,7 +124,7 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
   const rest = drawings.filter((d) => ![...struck.values()].includes(d));   // (a cancel's stroke is no slash)
   const sh = new Shapes(pg, rest);
   const horiz = glyphs.filter((g) => g.dir === 0 && !isSpace(g.c));
-  const drawn = drawnCharacters(horiz, sh);
+  const drawn = drawnCharacters(horiz, sh, input.ss);
   const pics = new Set(input.glyphs.flatMap((k) => { const p = pg.glyphs.pics?.get(k); return p === undefined ? [] : [p]; }));   // (pictures read: their bars)
   const ctx: BuildCtx = { sh, bars: bars(pg, rest, sh, pics), size: input.size, widest: input.widest, ss: input.ss };
   const builder = new Builder([...glyphs, ...drawn], ctx), top = builder.build();
@@ -162,7 +162,7 @@ function linesOf(glyphs: readonly MG[], cons: readonly Con[]): Item[][] {
   for (const g of glyphs) if (g.line >= 0) (byLine.get(g.line) ?? byLine.set(g.line, []).get(g.line)!).push(g);
   const place = (t: Item, line: number) => {
     if (line >= 0) { (byLine.get(line) ?? byLine.set(line, []).get(line)!).push(t); return; }
-    const near = glyphs.filter((g) => g.line >= 0 && Math.abs(g.y - t.y) <= 0.5 && Math.min(Math.abs(g.box[0] - t.box[2]), Math.abs(g.box[2] - t.box[0])) <= 3 * t.size);
+    const near = glyphs.filter((g) => g.line >= 0 && Math.abs(g.y - t.y) <= BASELINE && Math.min(Math.abs(g.box[0] - t.box[2]), Math.abs(g.box[2] - t.box[0])) <= 3 * t.size);
     if (near.length) {                                // (a drawn character on a glyph's row is at its level: a slash on its
       let best = near[0]!;                            //  "½"'s 2, a subscript's row, stacks with the 1)
       for (const g of near) if (Math.abs(g.y - t.y) < Math.abs(best.y - t.y)) best = g;
@@ -299,7 +299,7 @@ function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   const kinds = ln.map((t) => kindOf(t, seeds, input));
   for (const [a, b] of setApartWords(ln, seeds)) for (let m = a; m < b; m++) kinds[m] = null;
   for (const [a, b] of functionWords(ln, kinds)) for (let m = a; m < b; m++) kinds[m] = "between";
-  const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)));   // (a scheme's marks are the text's, "(1)" in stretched brackets too)
+  const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss);   // (a scheme's marks are the text's, "(1)" in stretched brackets too)
   ln.forEach((t, m) => { if (!isCon(t) && mark.has(t)) kinds[m] = null; });
   return kinds;
 }
@@ -538,12 +538,12 @@ function formulaSize(base: Item[], input: ReadInput): number {
   const kept = new Set(sized(glyphs)), subs = levelSubscripts(glyphs);
   const plain = glyphs.filter((g) => kept.has(g) && !subs.has(g) && !BIG_OPS.includes(g.c));
   let inner = base.filter(isCon).flatMap((c) => sized([...conGlyphs(c)]));
-  if (plain.length || inner.some((h) => !BIG_OPS.includes(h.c) && h.size >= FULL * Math.max(...inner.map((k) => k.size)) / DISPLAY)) inner = inner.filter((h) => !BIG_OPS.includes(h.c));
-  const top = Math.max(0, ...inner.map((h) => h.size)), full = inner.filter((h) => h.size >= FULL * top);
+  if (plain.length || inner.some((h) => !BIG_OPS.includes(h.c) && h.size >= scriptShare(input.ss) * Math.max(...inner.map((k) => k.size)) / DISPLAY)) inner = inner.filter((h) => !BIG_OPS.includes(h.c));
+  const top = Math.max(0, ...inner.map((h) => h.size)), full = inner.filter((h) => h.size >= scriptShare(input.ss) * top);
   const letters = [...plain, ...full].filter((g) => !numberGlyph(g) && !ARROWS.includes(g.c));
   let lead: MG | null = null;
   for (const g of letters) if (!lead || g.size > lead.size) lead = g;
-  const maths = lead ? letters.filter((g) => g.size >= 0.8 * lead!.size || Math.abs(g.y - lead!.y) <= 0.02 * lead!.size).map((g) => g.size) : [];
+  const maths = lead ? letters.filter((g) => g.size >= scriptShare(input.ss) * lead!.size || Math.abs(g.y - lead!.y) <= 0.02 * lead!.size).map((g) => g.size) : [];
   const numbers = plain.filter(numberGlyph).map((g) => g.size).length ? plain.filter(numberGlyph).map((g) => g.size) : full.filter(numberGlyph).map((g) => g.size);
   const fences = base.filter(isCon).flatMap((c) => [...conGlyphs(c)]).filter((g) => stretchedGlyph(g, 1));   // (a stretched bracket keeps
   let sz = maths.length ? median(maths) : fences.length ? median(fences.map((g) => g.size))                     //  the formula's size: "(1)",
@@ -551,7 +551,7 @@ function formulaSize(base: Item[], input: ReadInput): number {
   if (lead && BIG_OPS.includes(lead.c)) sz = lead.size / DISPLAY;   // (a big operator alone at full size, its limits small: the text's size
                                                                 //  it is set larger than, as its limits are read: old AH 2007 scheme
                                                                 //  Q4's 18 pt ∫ over its own line, 12 pt)
-  if (!plain.length && inner.length && inner.every(numberGlyph) && Math.max(...inner.map((h) => h.size)) <= CASE * input.size && !inner.some((h) => h.family === "serif" || h.family === "text-serif" || h.family === "word-maths"))
+  if (!plain.length && inner.length && inner.every(numberGlyph) && Math.max(...inner.map((h) => h.size)) <= CASE * input.size && !inner.some((h) => lookOf(h.family) === "serif"))
     sz = input.size / NUMBER;                         // (a case fraction: numbers set small in a line of text, "½N₂(g)", at
   return sz;                                          //  its size, as the "½" of "1½" is)
 }

@@ -19,6 +19,7 @@ import { isAlpha, isSpace } from "../core/chars.ts";
 import { face, metrics } from "../core/site.ts";
 import { pyRound } from "../core/py.ts";
 import { median, mode, quantile } from "../core/stats.ts";
+import { isHouse, isTrebuchetMS } from "../pdf/faces.ts";
 import type { DocModel } from "../pdf/page.ts";
 import { regionText } from "../text/rows.ts";
 import { Furn, type FurniturePage } from "./furniture.ts";
@@ -47,7 +48,7 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
   const names = [...new Set(doc.fonts.map((f) => f.name))], nameOf = Int32Array.from(doc.fonts, (f) => names.indexOf(f.name));
   const pairGaps = names.map(() => new Map<string, number[]>());   // per font name: pair -> gaps (em)
   const kerning = { plain: 0, kerned: 0 };
-  const faces = doc.fonts.map((f) => (/trebuchet/i.test(f.name) ? metrics(face({ b: f.bold, i: f.italic })) : null));   // (sqa-font's, for Trebuchet text)
+  const faces = doc.fonts.map((f) => (isHouse(f) || isTrebuchetMS(f) ? metrics(face({ b: f.bold, i: f.italic })) : null));   // (sqa-font's, for Trebuchet text)
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, ln = pg.lines(), name = (k: number) => nameOf[g.font[k]!]!;
     const ch = (k: number) => ln.c.get(k) ?? g.c[k]!;

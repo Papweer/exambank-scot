@@ -3,7 +3,9 @@
 // in theirs, the chemistry society's arrows, the pieces of tall brackets; codes that print nothing or name nothing.
 //   fontChar(ch, encoding) -> the character it stands for, null when unknown
 //   symbolChar(ch, inSymbolFont), dingbatChar(ch, encoding)
-//   blankCode(cp), isUnnamed(ch); BINARY, RELATIONS, PIECES
+//   blankCode(cp), isUnnamed(ch); BINARY, RELATIONS
+//   PIECES, CLOSING: tall brackets' pieces, left and right; BRACKET_OF: the bracket each builds; BRACKET_PIECES, TOPS,
+//   FEET; INTEGRAL_PIECES: a tall integral's
 
 import { CLS, cls } from "../core/chars.ts";
 
@@ -28,7 +30,15 @@ for (let c = 0x20; c < 0x7F; c++) if (!SYMBOL.has(c)) SYMBOL.set(c, String.fromC
 // the pieces of tall brackets (top, extension, bottom) in the Symbol encoding and in the private-use range the fonts
 // also use for them: a stack of pieces is one bracket
 export const PIECES = "⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪";
-const CLOSING = "⎞⎟⎠⎤⎥⎦⎫⎬⎭";
+export const CLOSING = "⎞⎟⎠⎤⎥⎦⎫⎬⎭";
+export const INTEGRAL_PIECES = "⌠⎮⌡";
+/** each tall bracket's piece -> the bracket it builds (each three pieces one bracket's, top down; the brace's extender ⎪
+ *  either brace's: null) */
+export const BRACKET_OF: Readonly<Record<string, string | null>> = Object.fromEntries([
+  ...[...PIECES].map((c, i) => [c, i < 9 ? "([{"[Math.floor(i / 3)]! : null]), ...[...CLOSING].map((c, i) => [c, ")]}"[Math.floor(i / 3)]!])]);
+export const BRACKET_PIECES = PIECES + CLOSING;
+const TRIPLES = [PIECES, CLOSING].flatMap((s) => [0, 3, 6].map((i) => s.slice(i, i + 3)));   // (each bracket's top, middle, foot)
+export const TOPS = TRIPLES.map((t) => t[0]).join(""), FEET = TRIPLES.map((t) => t[2]).join("");
 [...PIECES].forEach((c, i) => SYMBOL.set(0xE6 + i, c));
 [...CLOSING].forEach((c, i) => SYMBOL.set(0xF6 + i, c));
 SYMBOL.set(0xF3, "⌠"); SYMBOL.set(0xF4, "⎮"); SYMBOL.set(0xF5, "⌡");   // (a tall integral's pieces)

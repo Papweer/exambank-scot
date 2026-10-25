@@ -19,6 +19,7 @@ import { boxOf, centreIn, type Box } from "../core/geom.ts";
 import { pyRound } from "../core/py.ts";
 import { Grid } from "../core/spatial.ts";
 import { compact, matchTitles, vocabulary, type Fixed, type Vocabulary } from "../core/vocabulary.ts";
+import { isBlack, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { Picture } from "../pdf/trace.ts";
@@ -104,7 +105,6 @@ const count = <K>(m: Map<K, number>, keys: Iterable<K>) => { for (const k of key
 const seenAt = <K>(m: Map<K, number>, k: K | null) => (k === null ? 0 : m.get(k) ?? 0);
 
 interface Row { ids: number[]; box: Box }
-const SITE_SANS = /^trebuchet/;      // (a sans face the site draws: sqa-font is Trebuchet MS's design)
 /** a font's name without its style and foundry suffixes: "Arial-BoldMT" and "ArialMT" are both "arial" */
 const stem = (name: string): string => name.toLowerCase().replace(/[-,].*$/, "").replace(/(?:psmt|mt|std|pro)$/, "");
 
@@ -239,8 +239,8 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     }
     hidden(pg, mark);
     if (paper && drawn) {                        // text in a face the site has nothing like: its figure's
-      const unknown = doc.fonts.map((f) => f.family === "other" || (f.family === "sans" && !SITE_SANS.test(stem(f.name)) && stem(f.name) !== body)
-        || ((f.family === "house" || f.family === "sans") && /black|heavy/i.test(f.name)));   // (a weight sqa-font has not: Trebuchet's Black)
+      const unknown = doc.fonts.map((f) => f.family === "other" || (f.family === "sans" && !isTrebuchetMS(f) && stem(f.name) !== body)   // (Trebuchet MS:
+        || (lookOf(f.family) === "sans" && isBlack(f.name)));   //  sqa-font's design; a weight it has not, Trebuchet's Black, drawn)
       for (let k = 0; k < g.n; k++) if (!mark[k] && !isSpace(g.c[k]!) && unknown[g.font[k]!]) mark[k] = Furn.DRAWN_TEXT;
       clipped(doc, pg, mark);
     }

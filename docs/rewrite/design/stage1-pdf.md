@@ -390,6 +390,12 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
 | `barcode` | furniture | — | none | never content |
 | `other` | text | — | by look | display faces, unnamed TrueType, the old AH Mathematics maths fonts |
 
+- **What the stages ask of a font** is `faces.ts`' too, read off the table and nowhere else (2026-10-25; it had been
+  re-derived in about ten places): `lookOf(family)`, "sans" (house, sans) or "serif" (text-serif, serif, word-maths)
+  as text; `TIMES`, the families set in sqa-serif as text (not Word's equation font); `isHouse` (the family),
+  `isTrebuchetMS` (the sans family named Trebuchet: sqa-font's design on other widths), `isTimesNewRoman`,
+  `isCourierNew` and `isBlack` (a Black or Heavy cut) by name.
+
 `course.json`'s `code_faces` (Computing Science; today a font family's name) becomes `["serif"]`, a family id.
 
 **Hand-named glyphs** (`shared/glyph_keys.json`, made once by `rekey.ts`; replaces `shared/glyph_names.json` at stage 5):

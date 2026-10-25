@@ -12,13 +12,13 @@
 // raises them; its ″ and ‴ as their primes), a bold letter as the letter.
 
 import { median } from "../core/stats.ts";
+import { BRACKET_OF } from "../pdf/symbols.ts";
 import { canon } from "./latex.ts";
 import type { Typeset } from "./mathjax.ts";
 import type { Expect } from "./tree.ts";
 
-const PIECE: Readonly<Record<string, string>> = { "⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[",
-  "⎤": "]", "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{", "∘": "°", "⎷": "√", "⌠": "∫", "⎮": "",
-  "⌡": "", "⃗": "→", "⎯": "", "¯": "", "‾": "", "ˉ": "", "⁡": "", "⁢": "" };
+const PIECE: Readonly<Record<string, string>> = { ...Object.fromEntries(Object.entries(BRACKET_OF).map(([c, b]) => [c, b ?? "{"])),   // (⎪ a brace's)
+  "∘": "°", "⎷": "√", "⌠": "∫", "⎮": "", "⌡": "", "⃗": "→", "⎯": "", "¯": "", "‾": "", "ˉ": "", "⁡": "", "⁢": "" };
 const TALL = "()[]{}√|";
 const PRIME = 0.24;                 // of its own size: a prime from the one before it in MathJax's ″ and ‴ (each its glyph)
 

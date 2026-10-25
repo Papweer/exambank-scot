@@ -6,6 +6,9 @@
 //     (false for "")
 //   strip(s), split(s): Python's strip() and split() with no arguments
 //   isSelector(c): a variation selector (U+FE00-FE0F), part of the character before it: a sign's printed variant
+//   isMathAlphanumeric(c), mathAlnum(c), mathItalic(c), mathBold(c): the mathematical alphanumerics (U+1D400-1D7FF, as
+//     Cambria Math sets a Word equation's letters): in the block; the letter or digit one styles, bold and italic; a
+//     letter's italic, its bold
 
 import path from "node:path";
 import { readJson } from "./json.ts";
@@ -76,6 +79,37 @@ export const isDigit = (s: string): boolean => every(s, CLS.DIGIT);
 export const isAlnum = (s: string): boolean => every(s, CLS.ALPHA | CLS.NUMERIC);   // (decimal ⊂ digit ⊂ numeric)
 export const isSpace = (s: string): boolean => every(s, CLS.SPACE);
 export const isSelector = (c: string): boolean => c.length === 1 && c >= "\ufe00" && c <= "\ufe0f";
+
+export const isMathAlphanumeric = (c: string): boolean => { const o = c.codePointAt(0) ?? 0; return o >= 0x1d400 && o <= 0x1d7ff; };
+
+/** a mathematical alphanumeric character as the letter or digit it styles and whether it is bold and italic ("𝑘" k
+ *  italic, "𝐚" a bold); null for another (script, fraktur, double-struck, sans, monospace) or none */
+export function mathAlnum(c: string): { c: string; b: boolean; i: boolean } | null {
+  const o = c.codePointAt(0)!, plain = () => c.normalize("NFKC");
+  if (o === 0x210e) return { c: "h", b: false, i: true };   // (italic h: Planck's constant, the italic alphabet's gap)
+  for (const [from, each] of [[0x1d400, 52], [0x1d6a8, 58]] as const) {   // (Latin, Greek: bold, italic, bold italic)
+    const n = Math.floor((o - from) / each);
+    if (o >= from && n < 3) return { c: plain(), b: n !== 1, i: n > 0 };
+  }
+  return o >= 0x1d7ce && o <= 0x1d7d7 ? { c: plain(), b: true, i: false } : null;   // (bold digits)
+}
+
+/** an ASCII letter's mathematical italic ("k" -> "𝑘"; "h" -> "ℎ", the block's gap) */
+export function mathItalic(c: string): string {
+  if (c === "h") return "ℎ";
+  const o = c.codePointAt(0)!, upper = o >= 0x41 && o <= 0x5A;
+  return String.fromCodePoint((upper ? 0x1D434 : 0x1D44E) + o - (upper ? 0x41 : 0x61));
+}
+
+/** a Latin or Greek letter's mathematical bold ("i" -> "𝐢"); another character as it is */
+export function mathBold(c: string): string {
+  const o = c.codePointAt(0)!;
+  if (o >= 0x41 && o <= 0x5A) return String.fromCodePoint(0x1D400 + o - 0x41);
+  if (o >= 0x61 && o <= 0x7A) return String.fromCodePoint(0x1D41A + o - 0x61);
+  if (o >= 0x391 && o <= 0x3A9 && o !== 0x3A2) return String.fromCodePoint(0x1D6A8 + o - 0x391);
+  if (o >= 0x3B1 && o <= 0x3C9) return String.fromCodePoint(0x1D6C2 + o - 0x3B1);
+  return c;
+}
 
 /** Python's isupper and islower: no character of the other case or titlecase, and at least one of this case */
 function cased(s: string, want: number, against: number): boolean {

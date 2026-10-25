@@ -5,7 +5,7 @@
 //   READINGS: each reading by name, over glyphs as page.py held them (for tests)
 
 import path from "node:path";
-import { cls, isAlpha, isDigit, isLower, isSpace } from "../core/chars.ts";
+import { cls, isAlpha, isDigit, isLower, isSpace, mathItalic } from "../core/chars.ts";
 import { transformRect } from "../core/geom.ts";
 import { readJson } from "../core/json.ts";
 import { pyRound, pyR2 as r2 } from "../core/py.ts";
@@ -16,6 +16,7 @@ import type { DocModel, Glyphs } from "./page.ts";
 import { DrawKind, Item, type Drawings } from "./paths.ts";
 import { blankCode, fontChar, isUnnamed } from "./symbols.ts";
 import { GlyphFlag, Op, glyphOrigin } from "./trace.ts";
+import { BASELINE } from "../text/rows.ts";
 
 const DOUBLE = 0.6;              // pt: a second copy of a glyph closer than this is a fake bold
 const OVERPRINT = 0.15;          // of its size: a copy at a size this near on its origin is the glyph printed twice
@@ -67,12 +68,6 @@ let advances: Record<string, number> | null = null;
 function advance(c: string): number {
   advances ??= readJson<{ Regular: { adv: Record<string, number> } }>(path.join(ROOT, "site", "fonts", "metrics.json")).Regular.adv;
   return [...c].length === 1 ? advances[c] ?? 500 : 500;
-}
-
-function mathItalic(c: string): string {
-  if (c === "h") return "ℎ";
-  const o = c.codePointAt(0)!, upper = o >= 0x41 && o <= 0x5A;
-  return String.fromCodePoint((upper ? 0x1D434 : 0x1D44E) + o - (upper ? 0x41 : 0x61));
 }
 
 /** 5.3-5.4: the page's printed glyphs, named, in walk order */
@@ -212,7 +207,7 @@ function harpoons(glyphs: G[]): G[] {
   for (const up of heads.filter((g) => g.c === "⇀")) {
     const low = heads.find((g) => g.c === "↽" && 0 < g.y - up.y && g.y - up.y < 0.6 * up.sz && g.bb[0] < up.bb[2] && up.bb[0] - 2 * up.sz < g.bb[0]);
     if (!low) continue;
-    const row = (h: G) => glyphs.filter((e) => e.c === "⎯" && Math.abs(e.y - h.y) < 0.5
+    const row = (h: G) => glyphs.filter((e) => e.c === "⎯" && Math.abs(e.y - h.y) < BASELINE
       && Math.min(low.bb[0], up.bb[0]) - 0.5 * up.sz <= e.bb[0] && e.bb[0] <= Math.max(low.bb[2], up.bb[2]));
     const parts = [up, low, ...row(up), ...row(low)];
     for (const e of parts) drop.add(e);
@@ -229,13 +224,15 @@ function harpoons(glyphs: G[]): G[] {
   return [...glyphs, ...made].filter((g) => !drop.has(g));
 }
 
+/** h stands beside g on its baseline (a row's: BASELINE), an end of it within gap em of g's either side */
+const beside = (g: G, h: G, gap: number) => Math.abs(h.y - g.y) < BASELINE && Math.min(Math.abs(h.bb[0] - g.bb[2]), Math.abs(g.bb[0] - h.bb[2])) < gap * g.sz;
+
 /** a glyph named with two letters drawn alike ("Il") takes the small one beside a small letter, else the capital */
 function settleCase(glyphs: G[]): G[] {
   for (const g of glyphs) {
     const cs = [...g.c];
     if (cs.length !== 2) continue;
-    const near = glyphs.filter((h) => h !== g && [...h.c].length === 1 && Math.abs(h.y - g.y) < 0.5
-      && Math.min(Math.abs(h.bb[0] - g.bb[2]), Math.abs(g.bb[0] - h.bb[2])) < 0.5 * g.sz).map((h) => h.c);
+    const near = glyphs.filter((h) => h !== g && [...h.c].length === 1 && beside(g, h, 0.5)).map((h) => h.c);
     g.c = near.some((c) => isLower(c)) ? cs[1]! : cs[0]!;
   }
   return glyphs;
@@ -258,8 +255,7 @@ function shafts(glyphs: G[]): G[] {
     grown = false;
     for (const g of glyphs) {
       if (g.c !== "¾") continue;
-      if (glyphs.some((h) => h !== g && (ARROWS.has(h.c) || h.c === "⎯") && h.fname === g.fname && Math.abs(h.y - g.y) < 0.5
-        && Math.min(Math.abs(h.bb[0] - g.bb[2]), Math.abs(g.bb[0] - h.bb[2])) < 0.3 * g.sz)) {
+      if (glyphs.some((h) => h !== g && (ARROWS.has(h.c) || h.c === "⎯") && h.fname === g.fname && beside(g, h, 0.3))) {
         g.c = "⎯";
         grown = true;
       }

@@ -10,6 +10,7 @@
 // underlined) and set in that row.
 
 import { median } from "../core/stats.ts";
+import { BRACKET_PIECES, INTEGRAL_PIECES } from "../pdf/symbols.ts";
 import { BASELINE, SCRIPT_SIZE } from "../text/rows.ts";
 import { sized, type RowCtx } from "./rows.ts";
 import type { Bar } from "./rules.ts";
@@ -36,7 +37,7 @@ export function rowsOf(glyphs: readonly MG[]): MG[][] {
   return out;
 }
 
-const BUILT = "⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎫⎬⎭⎪⌠⎮⌡", PIECES = BUILT + "()[]{}|";
+const BUILT = BRACKET_PIECES + INTEGRAL_PIECES, PIECES = BUILT + "()[]{}|";
 
 export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], ctx: RowCtx & { widest: number; bars?: readonly Bar[] }, hasAxis: boolean): [number, number] {
   const [x0, , x1] = con.box, sz = con.size, axis = con.axis;

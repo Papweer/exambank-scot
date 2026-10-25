@@ -11,7 +11,7 @@
 
 import { isDigit } from "../core/chars.ts";
 import { median } from "../core/stats.ts";
-import type { Family } from "../pdf/faces.ts";
+import { lookOf, type Family } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { byPlace } from "./places.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
@@ -22,7 +22,6 @@ export const SS_KEEP = 0.02;        // a script share this far from the style's 
 export const NUM_KEEP = 0.03;       // the numbers' share likewise
 export const SY_KEEP = 0.05;        // a vertical scale this far from 1 is kept (the print's own, never a style's)
 const APART = ["over", "under", "idx"];   // places sized as MathType sizes them (a big operator's limits, a root's index)
-const SANS: readonly Family[] = ["sans", "house"];
 
 export interface Settings { size: number; own: Own; sy: number }
 
@@ -49,7 +48,7 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   // faces, by the most of each kind
   if (digitsFace(f.glyphs)) own.digits = "serif";
   const lf = faceOf(f.glyphs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it));
-  if (lf && SANS.includes(lf)) own.letters = "sans";
+  if (lf && lookOf(lf) === "sans") own.letters = "sans";
   // its vertical scale: its glyphs' own, kept when it differs from 1
   const ks = f.glyphs.filter((g) => g.k >= 0).map((g) => pg.glyphs.sy[g.k]!);
   const sy = ks.length ? median(ks) : 1;

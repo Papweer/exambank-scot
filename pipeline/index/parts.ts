@@ -8,6 +8,7 @@ import { indexOverrides, labelsAt, type Inject } from "./overrides.ts";
 import { isSpace, isUpper, strip } from "../core/chars.ts";
 import { clearRun, runs } from "../structure/answers.ts";
 import type { Box } from "../core/geom.ts";
+import { lookOf } from "../pdf/faces.ts";
 import { inkTop, rowRuleAbove, type IxDoc } from "./doc.ts";
 import { buildTree, calloutsDropped, classifyLabel, dropStrayRomans, figureLettersDropped, labelsIn, LETTER_X, ninthLetter, ranged, readingOrder,
   reprinted, stacked, wordsInRect, type Found, type TreePart } from "./labels.ts";
@@ -196,7 +197,7 @@ function faceAt(ix: IxDoc, page: number, box: Box): string | null {
   const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
   const w = ix.page(page).words.find((w) => w.box[0] <= cx && cx <= w.box[2] && w.box[1] <= cy && cy <= w.box[3]);
   if (!w) return null;
-  return w.family === "house" || w.family === "sans" ? "sans" : w.family;
+  return lookOf(w.family) === "sans" ? "sans" : w.family;
 }
 
 /** a scheme row holding sub-items (A), (B)…: cut at their letters at the left of its answer column, or null */

@@ -3,15 +3,15 @@
 //   rowOf(items, ctx) -> Row
 //   limitsOf(op, items, em) -> what is set over and under a big operator, centred on it: its limits
 // Levels come from size and baseline: the line's largest glyphs set its baseline (never what MathType scales to what it
-// holds, a bracket, a big operator, unless the line has nothing else); a glyph smaller than SMALL of them is a script
-// however little it is raised or lowered; a full-size one off the baseline by RISE_FULL of its size or more is too, but
+// holds, a bracket, a big operator, unless the line has nothing else); a glyph smaller than scriptShare(ss) of them is a
+// script however little it is raised or lowered; a full-size one off the baseline by RISE_FULL of its size or more is too, but
 // a bracket, a relation or a big operator. A script attaches to the base just before it (NEAR_BASE em), else it waits
 // for the next base as a prescript.
 
 import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
-import { RELATIONS } from "../pdf/symbols.ts";
+import { BRACKET_PIECES, INTEGRAL_PIECES, RELATIONS } from "../pdf/symbols.ts";
 import { BIG, BIG_OPS } from "../text/rows.ts";   // (BIG: a big operator this much larger than its line's text has its limits over and under)
 import { boxOfItems, centreX, centreY, isCon, SIGNS_SPACED, type Atom, type Con, type Item, type MG, type Row } from "./tree.ts";
 
@@ -24,7 +24,9 @@ export const RISE = 0.25;           // em: a script set as large as its base sti
                                     // 0.39 em); a font's own baselines differ less (Imprint's "d" 0.16 em under its "y")
 export const MAIN = 0.9;            // of a line's largest glyph: its glyphs this big set its baseline (a script of a script
                                     // is 0.86 of the script in Word's equations: old AH Mathematics 2013 scheme's x³)
-export const SMALL = 0.8;           // of the line's largest: a glyph smaller is a script, however little raised
+/** a glyph under this share of another's size is set as its script: the geometric mean of full size and the document's
+ *  script share ss, nearer its script's size than its full size in log ratio (0.76-0.85 for the papers' 0.58-0.73) */
+export const scriptShare = (ss: number): number => Math.sqrt(ss);
 export const RISE_FULL = 0.15;      // em of its size: a full-size glyph this far off the baseline is a script
 export const LEVEL_SUB = 0.75;      // of its letter's size: a glyph this small or smaller, on the letter's baseline right
                                     // after it, is its subscript (2016 scheme Q7's "T_kelvin"; Higher 2016's "R(LDR)")
@@ -35,7 +37,7 @@ export const DISPLAY = 1.5;         // MathType sets a big operator this many ti
 export const CASE_APART = 0.4;      // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
 const RUNS_ON = 0.15;               // em: a script this near the one before it continues it
 const SHIFTED = 0.15;               // em: each standing this far above or below its slash's middle
-const SCALED = "()[]{}|√" + BIG_OPS + "⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎫⎬⎭⎪" + "⌠⎮⌡";
+const SCALED = "()[]{}|√" + BIG_OPS + BRACKET_PIECES + INTEGRAL_PIECES;
 
 /** what MathType scales to what it holds or stands beside (a bracket, a big operator, a radical sign, a piece): never a
  *  line's size */
@@ -75,7 +77,7 @@ export function levelSubscripts(glyphs: readonly MG[]): Set<MG> {
 /** each glyph's level on its line: 0 on the baseline, 1 raised, −1 lowered; the line's constructs (full size, on
  *  their rows' baselines) set its size and baseline with its largest glyphs ("(3·14 × 10¹¹)²": the ² a script of the
  *  bracket pair) */
-function levels(glyphs: readonly MG[], cons: readonly Con[] = []): Map<MG, number> {
+function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Map<MG, number> {
   const out = new Map<MG, number>();
   if (!glyphs.length) return out;
   const full = cons.filter((c) => !c.small && LINE_CONS.includes(c.node.k)), mg = mainOf(glyphs), top = Math.max(...mg.map((g) => g.size), ...full.map((c) => c.size));
@@ -90,7 +92,7 @@ function levels(glyphs: readonly MG[], cons: readonly Con[] = []): Map<MG, numbe
   const subs = levelSubscripts(glyphs);
   for (const g of glyphs) {
     if (subs.has(g)) { out.set(g, -1); continue; }
-    const d = baseY - g.y, small = g.size < SMALL * top;
+    const d = baseY - g.y, small = g.size < share * top;
     out.set(g, !small && (Math.abs(d) < RISE_FULL * g.size || "()[]{}·".includes(g.c) || BIG_OPS.includes(g.c) || RELATIONS.has(g.c)) ? 0
       : Math.abs(d) < 0.02 * top ? 0 : d > 0 ? 1 : -1);
   }
@@ -129,7 +131,7 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
   if (!its.length) return { k: "row", atoms: [] };
   its = caseFractions(its, ctx);
   its = bigOps(its, ctx);
-  const glyphs = its.filter((t): t is MG => !isCon(t)), cons = its.filter(isCon), lv = levels(glyphs, cons);
+  const glyphs = its.filter((t): t is MG => !isCon(t)), cons = its.filter(isCon), lv = levels(glyphs, cons, scriptShare(ctx.ss));
   const glyphMain = mainOf(glyphs), main: readonly Item[] = glyphMain.length ? glyphMain : cons.filter((c) => !c.small && LINE_CONS.includes(c.node.k));
   const order = its.map((t, i) => ({ t, i })).sort((a, b) => a.t.box[0] - b.t.box[0] || centreX(a.t) - centreX(b.t) || a.i - b.i).map((e) => e.t);   // (a tie by
                                                       //  middles: a modulus's bar drawn in the 1's bearing, old 2013 AH scheme Q6)
@@ -137,7 +139,7 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
     const base = median(main.map((g) => g.y)), em = Math.max(...main.map((g) => g.size));   //  constructs alone by its full ones:
                                                                                              //  2018 AH scheme Q8's "[…]^{π/2}_{π/6}")
     order.forEach((t, k) => {
-      if (!isCon(t) || !(t.small || t.size < SMALL * em)) return;   // (or any construct set small: a bracketed half)
+      if (!isCon(t) || !(t.small || t.size < scriptShare(ctx.ss) * em)) return;   // (or any construct set small: a bracketed half)
       let l = t.axis < base - RAISED * em ? 1 : t.axis > base + LOWERED * em ? -1 : 0;
       if (l < 0 && !closes(order[k - 1])) l = 0;
       lv.set(t as unknown as MG, l);
@@ -256,7 +258,7 @@ export function caseFractions(items: Item[], ctx: RowCtx, ref = 0): Item[] {
     for (const sl of glyphs.filter((g) => "/⁄".includes(g.c))) {
       const cx = centreX(sl), cy = centreY(sl);
       const meets = (g: MG) => g.box[0] < sl.box[2] + 0.5 && sl.box[0] - 0.5 < g.box[2] && g.box[1] < sl.box[3] && sl.box[1] < g.box[3];
-      const near = glyphs.filter((g) => isAlnum(g.c) && meets(g)), small = near.filter((g) => g.size < SMALL * top);
+      const near = glyphs.filter((g) => isAlnum(g.c) && meets(g)), small = near.filter((g) => g.size < scriptShare(ctx.ss) * top);
       let up = small.filter((g) => centreX(g) < cx && centreY(g) < cy), down = small.filter((g) => centreX(g) > cx && centreY(g) > cy);
       if (!up.length || !down.length) {               // (full-size letters raised and lowered round it: "ᵛ/c" in revised
         up = near.filter((g) => centreX(g) < cx && centreY(g) < cy - SHIFTED * g.size);   //  Higher 2013 Q24's Lorentz
@@ -283,7 +285,7 @@ function bigOps(items: Item[], ctx: RowCtx): Item[] {
   const glyphs = items.filter((t): t is MG => !isCon(t)), text = glyphs.filter((g) => !BIG_OPS.includes(g.c)).map((g) => g.size);
   const body = text.length ? Math.max(...text) : 0;
   for (const op of glyphs.filter((g) => BIG_OPS.includes(g.c) && body && g.size > BIG * body)) {
-    const small = items.filter((t) => t !== op && t.size < 0.85 * body);
+    const small = items.filter((t) => t !== op && t.size < scriptShare(ctx.ss) * body);
     const lim = limitsOf(op, small, op.size / DISPLAY), all = [...lim.upper, ...lim.lower], used = new Set<Item>([op, ...all]);
     const box = boxOfItems([...used]);
     const con: Con = { kind: "c", node: { k: "bigop", op, height: op.ink[3] - op.ink[1], ...(lim.upper.length ? { upper: rowOf(lim.upper, ctx) } : {}), ...(lim.lower.length ? { lower: rowOf(lim.lower, ctx) } : {}) },

@@ -9,7 +9,7 @@
 
 import { isDigit } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
-import type { Family, Role } from "../pdf/faces.ts";
+import { lookOf, type Family, type Role } from "../pdf/faces.ts";
 import { BINARY } from "../pdf/symbols.ts";
 
 /** the signs MathJax spaces as operators, with an en dash (Word's maths types a minus as one; printed as "-") */
@@ -138,8 +138,6 @@ export function drawingsOf(t: Item | MathNode | null | undefined, out = new Set<
   return out;
 }
 
-const SERIF: readonly Family[] = ["serif", "text-serif", "word-maths"];
-
 /** the face most of these glyphs print in */
 export function faceOf(gs: Iterable<MG>): Family | null {
   const n = new Map<Family, number>();
@@ -152,5 +150,5 @@ export function faceOf(gs: Iterable<MG>): Family | null {
 /** "serif" where most of a formula's digits print in a serif face (drawn in Termes, on Times New Roman's widths) */
 export function digitsFace(gs: Iterable<MG>): "serif" | null {
   const df = faceOf([...gs].filter((g) => isDigit(g.c)));
-  return df && SERIF.includes(df) ? "serif" : null;
+  return df && lookOf(df) === "serif" ? "serif" : null;
 }

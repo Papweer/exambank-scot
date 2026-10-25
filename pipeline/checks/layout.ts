@@ -18,7 +18,7 @@ import { trackedGlyphs } from "../core/corrections.ts";
 import { median } from "../core/stats.ts";
 import { face, layout } from "../core/site.ts";
 import type { Measure, Style as LayoutStyle } from "../../site/js/core/layout.js";
-import { familyOf } from "../pdf/faces.ts";
+import { familyOf, TIMES } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
@@ -45,7 +45,7 @@ const ch = (d: Doc, k: number) => d.pg.lines().c.get(k) ?? d.pg.glyphs.c[k]!;
 const drawnAs = (d: Doc, k: number, run: Run) => {
   if (!run.font) return true;
   const f = familyOf(d.names[d.pg.glyphs.font[k]!]!);
-  return run.font === "code" ? f === "code" : f === "serif" || f === "text-serif";
+  return run.font === "code" ? f === "code" : TIMES.includes(f);
 };
 
 /** a run's width in the printed face: its characters with their glyphs (the run's own: a narrow word space is

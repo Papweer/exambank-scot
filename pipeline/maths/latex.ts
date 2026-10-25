@@ -1,7 +1,7 @@
 // A formula's LaTeX (stage3-formulas 5.7, tex.py's printing): one walk of its tree, giving the LaTeX and what MathJax
 // must set for it to be right, each printed glyph's character and expected place (the path through the tree, in
 // MathJax's vocabulary: maths/mathjax.ts' walk gives the same for what it sets).
-//   print(tree, ctx) -> {tex, expect}; canon(c): a character as both sides are compared; boldForm(c)
+//   print(tree, ctx) -> {tex, expect}; canon(c): a character as both sides are compared
 // Lines: italic letters are variables; upright letters \mathrm (units, labels; function names as operators: \sin,
 // \operatorname{cosec}; a word of three letters or more \text); upright Greek \mathrm{λ}; a space character printed
 // between two operands, or a gap of a word space from where the first's ink or box ends, keeps a space, a wider one
@@ -11,12 +11,11 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { isAlpha, isAlnum, isDigit } from "../core/chars.ts";
+import { isAlpha, isAlnum, isDigit, isMathAlphanumeric, mathAlnum, mathBold } from "../core/chars.ts";
 import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
 import { ACCENTS, EXTENDER, OVER_HEADS } from "./drawn.ts";
-import { FULL } from "./constructs.ts";
 import { FUNCTIONS } from "./formulas.ts";
 import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
 
@@ -51,6 +50,8 @@ export const STOP = { house: 0.302, serif: 0.25, ms: 0.367 }, MIDDLE_DOT = { hou
 export const TIGHT = 0.08;          // em: a dash closer than this to both neighbours joins them ("s–t"): no binary spacing
 export const TYPED = 0.03;          // em: a function's name closer than this to what follows is typed text ("sinθ" in Word:
                                     // MathType sets its argument 0.18 em from its ink, its box 0.06 em at the least)
+export const SMALL_PARTS = 0.85;    // of the formula's size: a fraction's parts set smaller make it a small fraction (\frac; not
+                                    // the script share: Word sets a text fraction's parts larger than its scripts, 0.73 to 0.63)
 export const FULL_LABEL = 0.8;      // of its arrow's size: a label printed this big is set at the formula's size
 const SIGNS = "+−-±∓×÷";            // operators MathJax takes for a sign, spacing nothing, when they open a formula (a
                                     // number's "× 10⁻²⁷" after its text: Higher 2015 Q12)
@@ -78,24 +79,14 @@ const CANON: Readonly<Record<string, string>> = { "\u2219": "·", "\u22c5": "·"
 /** a character as both sides are compared: maths italic letters as letters, minus signs, dots and spaces alike */
 export function canon(c: string): string {
   let t = [...c.normalize("NFKC").normalize("NFC")].map((x) => CANON[x] ?? x).join("");
-  t = [...t].map((x) => (x.codePointAt(0)! >= 0x1D400 && x.codePointAt(0)! <= 0x1D7FF ? x.normalize("NFKC") : x)).join("").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "�");
+  t = t.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "�");   // (maths alphanumerics are letters already: NFKC)
   return t.replace(/-/g, "−").replace(/–/g, "−").replace(/⟶/g, "→").replace(/⟹/g, "⇒").replace(/⥮/g, "↿⇂");
 }
 
-/** a letter as its mathematical bold character (i -> 𝐢), as MathJax names a bold glyph */
-export function boldForm(c: string): string {
-  const o = c.codePointAt(0)!;
-  if (o >= 0x41 && o <= 0x5A) return String.fromCodePoint(0x1D400 + o - 0x41);
-  if (o >= 0x61 && o <= 0x7A) return String.fromCodePoint(0x1D41A + o - 0x61);
-  if (o >= 0x391 && o <= 0x3A9 && o !== 0x3A2) return String.fromCodePoint(0x1D6A8 + o - 0x391);
-  if (o >= 0x3B1 && o <= 0x3C9) return String.fromCodePoint(0x1D6C2 + o - 0x3B1);
-  return c;
-}
-
-const italic = (g: MG) => g.it || (g.c.codePointAt(0)! >= 0x1D400 && g.c.codePointAt(0)! <= 0x1D7FF);
+const italic = (g: MG) => g.it || (isMathAlphanumeric(g.c) && (mathAlnum(g.c)?.i ?? true));   // (a bold upright 𝐚 no italic)
 const bold = (g: MG) => g.b && isAlpha(g.c.normalize("NFKC").slice(0, 1));
 const greek = (c: string) => c >= "Ͱ" && c <= "Ͽ";
-const want = (g: MG) => { const c = canon(g.c); return bold(g) && [...c].length === 1 ? boldForm(c) : c; };
+const want = (g: MG) => { const c = canon(g.c); return bold(g) && [...c].length === 1 ? mathBold(c) : c; };   // (as MathJax names a bold glyph)
 const asciiAlpha = (c: string) => /^[A-Za-z]$/.test(c);
 const join = (path: string, place: string) => (path ? `${path}/${place}` : place);
 
@@ -140,9 +131,10 @@ function sizedDelim(br: string, h: number, size: number, opening: boolean): stri
 class Printer {
   readonly expect: Expect[] = [];
   readonly size: number;
+  readonly cut: number;             // a fraction's parts under this size are set small (SMALL_PARTS)
   baseline = 0;
   serif = false;                    // its digits in a serif face (settings.ts' digitsFace)
-  constructor(ctx: PrintCtx) { this.size = ctx.size; }
+  constructor(ctx: PrintCtx) { this.size = ctx.size; this.cut = SMALL_PARTS * ctx.size; }
 
   private add(c: string, place: string, g: MG, y: boolean, share: boolean): void {
     this.expect.push({ c, place, k: g.k, x: g.box[0], dy: y ? g.y - this.baseline : null, share: share ? g.size / this.size : null });
@@ -174,7 +166,7 @@ class Printer {
     const c = g.c;
     if (c === EXTENDER) return "";                   // (an arrow's extender: Symbol draws long arrows in pieces)
     if (asciiAlpha(c)) return c;
-    if (c.codePointAt(0)! >= 0x1D400 && c.codePointAt(0)! <= 0x1D7FF) return c.normalize("NFKC");
+    if (isMathAlphanumeric(c)) return c.normalize("NFKC");
     if (greek(c)) return italic(g) || c !== c.toLowerCase() ? c : `\\mathrm{${c}}`;
     if (c === ".") return c + this.variant(g);
     return SYMBOL_TEX[c] ?? c;
@@ -332,8 +324,8 @@ class Printer {
     const n = c.node;
     switch (n.k) {
       case "frac": {
-        const share = (r: Row) => partShare(r, this.size);
-        const big = Math.min(share(n.num), share(n.den)) >= FULL * this.size;
+        const share = (r: Row) => partShare(r, this.cut);
+        const big = Math.min(share(n.num), share(n.den)) >= this.cut;
         const num = this.line(n.num, join(at, "num")), den = this.line(n.den, join(at, "den"));
         if (big) return `\\dfrac{${num}}{${den}}`;
         const top = Math.max(0, ...[...glyphsOf(c)].filter((g) => isAlnum(g.c)).map((g) => g.size));
@@ -460,9 +452,9 @@ function alignOf(rows: readonly Row[]): "left" | "centre" | "right" {
 }
 
 /** a fraction's part's size, pt: its largest glyph, its digits by the numbers' share (MathType's 11 pt in 12 pt), a
- *  glyph in a fraction set small within it (its parts under FULL of the formula's size) one script level up:
+ *  glyph in a fraction set small within it (its parts under cut, SMALL_PARTS of the formula's size) one script level up:
  *  \dfrac{1}{\frac{30 × 60}{500}}, its denominator a fraction of small type under MathType's display fraction */
-function partShare(r: Row, size: number): number {
+function partShare(r: Row, cut: number): number {
   const share = (g: MG) => g.size / (isDigit(g.c) || ".,·".includes(g.c) ? NUMBER : 1);
   let best = 0;
   for (const a of r.atoms) {
@@ -472,8 +464,8 @@ function partShare(r: Row, size: number): number {
     if (!isCon(b)) { best = Math.max(best, share(b)); continue; }
     const n = b.node;
     if (n.k === "frac") {
-      const inner = Math.max(partShare(n.num, size), partShare(n.den, size));
-      best = Math.max(best, inner < FULL * size ? inner / STYLE.script : inner);
+      const inner = Math.max(partShare(n.num, cut), partShare(n.den, cut));
+      best = Math.max(best, inner < cut ? inner / STYLE.script : inner);
     } else for (const g of glyphsOf(b)) best = Math.max(best, share(g));
   }
   return best;

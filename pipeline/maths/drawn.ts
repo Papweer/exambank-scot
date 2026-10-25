@@ -3,7 +3,7 @@
 // (a cancel), MathType's accents folded into the glyph under them, and radical signs drawn in strokes with their
 // vinculum.
 //   new Shapes(pg, drawings): the region's drawings, indexed (a graph's page holds a hundred thousand)
-//   drawnCharacters(region, shapes) -> MG[]; cancels(glyphs, shapes) -> {stroke by glyph}; accents(glyphs) -> glyphs
+//   drawnCharacters(region, shapes, ss) -> MG[]; cancels(glyphs, shapes) -> {stroke by glyph}; accents(glyphs) -> glyphs
 //   radicals(shapes) -> roots drawn with their vinculum; drawnSurd(shapes, bar) -> the strokes of a √ at a bar's start
 // Each window is relative to the size of the glyphs beside the shape (their median), as Python's.
 
@@ -15,6 +15,8 @@ import { FAMILIES } from "../pdf/faces.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { diagonal, onLine } from "../structure/decorations.ts";
+import { BASELINE } from "../text/rows.ts";
+import { scriptShare } from "./rows.ts";
 import type { MG } from "./tree.ts";
 
 export const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it (geometry.py)
@@ -95,7 +97,7 @@ const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying o
  *  curve bows), a modulus's bars drawn as upright strokes a character tall, in pairs (2016 AH scheme Q13's
  *  "ln|x + 4|"), and slanted strokes drawn as slashes (Word's "½", "V²/R = 2·7²/3·6"); n: the first drawn glyph's
  *  number */
-export function drawnCharacters(horiz: readonly MG[], sh: Shapes, n = 0): MG[] {
+export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n = 0): MG[] {
   if (!horiz.length) return [];
   const near = new Near(horiz), out: MG[] = [];
   let falling: Box[] | null = null;                  // (a structural formula's bonds leaning the other way: found once a
@@ -111,7 +113,7 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, n = 0): MG[] {
                                                       //  never a character; a font box past a modulus's bar is none, old 2013 AH
                                                       //  scheme Q10's "|z − 1|", its 1's advance 0.3 pt over)
     if (sh.kind(d) === DrawKind.V && items.length === 1 && 0.8 * near.small <= h && h <= MODULUS_TALL * near.big) {
-      const bar = modulus(near, r, d, n + out.length);
+      const bar = modulus(near, r, d, n + out.length, ss);
       if (bar && !sh.near(r, 0.5).some((e) => e !== d)) out.push(bar);   // (a stroke meeting another is a diagram's: a
       continue;                                                            //  graph's grid beside its labels, N5 2024 P2 Q1)
     }
@@ -147,13 +149,13 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, n = 0): MG[] {
 
 /** an upright stroke as a modulus's bar: a character tall or a determinant's rows (0.8 to MODULUS_TALL em of the glyphs
  *  beside it: old AH 2014 scheme Q5's three rows), a letter or digit within half an em of it along most of its height */
-function modulus(near: Near, r: Box, d: number, n: number): MG | null {
+function modulus(near: Near, r: Box, d: number, n: number, ss: number): MG | null {
   const beside = near.around(r, 0.5 * near.big).filter((g) => g.box[1] < r[3] && g.box[3] > r[1] && gap(g.box, r) < 0.5 * g.size
     && overlapY(g.box, r) >= 0.5 * (g.box[3] - g.box[1]));
   if (!beside.some((g) => isAlnum(g.c))) return null;
   const sz = median(beside.map((g) => g.size));
   if (!(0.8 * sz <= r[3] - r[1] && r[3] - r[1] <= MODULUS_TALL * sz)) return null;
-  const top = Math.max(...beside.map((g) => g.size)), full = beside.filter((g) => g.size >= 0.8 * top);   // (its baseline the text's
+  const top = Math.max(...beside.map((g) => g.size)), full = beside.filter((g) => g.size >= scriptShare(ss) * top);   // (its baseline the text's
   return drawnGlyph("|", n, d, sz, [r[0] - 0.3, r[1], r[2] + 0.3, r[3]], median(full.map((g) => g.y)));     //  beside it, not a power's:
                                                                                                            //  old 2013 AH scheme Q10's |z − 1|²)
 }
@@ -265,7 +267,7 @@ export function growRun(h: MG, glyphs: readonly MG[], piece: (e: MG) => boolean)
  *  its baseline: N5 2023's Ḣ, a recurring decimal's dot) -> the glyphs without them, each base a copy holding `acc` */
 export function accents(glyphs: readonly MG[]): MG[] {
   const acc = new Map<MG, MG>(), long = new Set(overArrows(glyphs).flatMap(([run]) => run));
-  const near = (a: MG, e: MG) => Math.abs(e.y - a.y) < 0.5 && e.box[0] <= a.box[2] + 0.3 * a.size && a.box[0] <= e.box[2] + 0.3 * a.size;
+  const near = (a: MG, e: MG) => Math.abs(e.y - a.y) < BASELINE && e.box[0] <= a.box[2] + 0.3 * a.size && a.box[0] <= e.box[2] + 0.3 * a.size;
   for (const a of glyphs) {
     const bar = a.c === EXTENDER;                     // (an extender in any face, no arrow's: touching no head nor extender)
     if (!(a.c in ACCENTS) || (!bar && !mathtypeFace(a)) || long.has(a)) continue;

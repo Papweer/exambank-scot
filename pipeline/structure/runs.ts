@@ -21,10 +21,10 @@
 
 import { hex } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
-import { isDigit, isSelector, isSpace } from "../core/chars.ts";
+import { isDigit, isSelector, isSpace, mathAlnum } from "../core/chars.ts";
 import { face, hasSerifChar, metrics } from "../core/site.ts";
 import { median } from "../core/stats.ts";
-import type { Family } from "../pdf/faces.ts";
+import { isHouse, isTrebuchetMS, lookOf, TIMES, type Family } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { BINARY, TWINS } from "../pdf/symbols.ts";
 import type { Lines } from "../text/rows.ts";
@@ -53,8 +53,6 @@ export const WIDE_GAP = 0.45, CODE_SIZE_TOL = 0.6;
 export const WIDE_AFTER = "→⇌+";
 export const PADDING: readonly [number, number] = [0.08, 0.6];   // em past a word space beside a formula: MathType's padding,
                                     // kept as fixed spaces (a paper in the house font: others are re-set)
-export const HOUSE = "Trebuchet2010";
-const MS = /^trebuchet(?!2010)/i;   // (Trebuchet MS: sqa-font's shapes, other widths)
 const SITE_SPACE = metrics("Regular").adv[" "]! / metrics("Regular").upem;   // (sqa-font's word space, em)
 const POINTS = "·⋅∙.";
 const LOOKALIKES: Record<string, string> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→", "⚫": "●", "◼": "■" };   // (where sqa-font lacks the first:
@@ -97,9 +95,9 @@ const KEYS = ["b", "i", "u", "sup", "sub", "size", "color", "track", "font", "sx
 const keyOf = (a: Attrs) => KEYS.map((k) => a[k] ?? "").join("|");
 
 /** the site's font for code a face prints: sqa-serif for code in a serif face (2014-2017's Times), sqa-code else */
-export const codeFont = (fam: Family) => (fam === "serif" || fam === "text-serif" || fam === "word-maths" ? "serif" : "code");
-const SERIF: readonly Family[] = ["serif", "text-serif"];   // (Times: on a house paper, set in sqa-serif as printed, code or not:
-                                                          //  N5 CS 2018's flowcharts and mock web pages)
+export const codeFont = (fam: Family) => (lookOf(fam) === "serif" ? "serif" : "code");
+const SERIF = TIMES;                // (Times: on a house paper, set in sqa-serif as printed, code or not: N5 CS 2018's flowcharts
+                                    //  and mock web pages)
 
 const combos = new Map<string, [number, string][]>();
 
@@ -173,7 +171,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     sz *= small.get(k) ?? 1;
     if (Math.abs(sz - want) > (lv(k) ? 0.3 : 0.05)) a.size = r2(sz);
     if (g.color[k]) a.color = hex(g.color[k]!);
-    if (!f && ctx.house && MS.test(ctx.fonts[g.font[k]!]!.name)) a._ms = 1;   // (on a house paper: a re-set one is fitted as a whole)
+    if (!f && ctx.house && isTrebuchetMS(ctx.fonts[g.font[k]!]!)) a._ms = 1;   // (on a house paper: a re-set one is fitted as a whole)
     if (underlined(k)) a.u = 1;
     return a;
   };
@@ -302,7 +300,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
       return;
     }
     let c = ch(k);
-    const st = ctx.hasChar(c) ? null : styled(c);     // (a Word equation's word in a text, which the house face has not: its
+    const st = ctx.hasChar(c) ? null : mathAlnum(c);  // (a Word equation's word in a text, which the house face has not: its
     if (st) {                                         //  letters, in the serif they print like, bold or italic)
       c = st.c;
       a = { ...a, ...(st.b ? { b: 1 } : {}), ...(st.i ? { i: 1 } : {}), ...(hasSerifChar(c) ? { font: "serif" as const } : {}) };
@@ -310,7 +308,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     if (c in LOOKALIKES && !ctx.hasChar(c)) c = LOOKALIKES[c]!;
     if (c in TWINS && latinWord(i)) c = TWINS[c]!;
     add(c, a, k);
-    if (!a.font && ((TWO_WIDTHS.includes(c) && ctx.fonts[g.font[k]!]!.name.startsWith(HOUSE)) || (c === "·" && g.c[k] === "."))) add(VARIANT, a, -1);
+    if (!a.font && ((TWO_WIDTHS.includes(c) && isHouse(ctx.fonts[g.font[k]!]!)) || (c === "·" && g.c[k] === "."))) add(VARIANT, a, -1);
     else if (a.font === "serif" && ((HEAVY[c] !== undefined && (g.y[k]! - g.ink[4 * k + 3]!) / g.size[k]! < HEAVY[c]!)
       || (HEAVY_WIDE[c] !== undefined && (g.ink[4 * k + 2]! - g.ink[4 * k]!) / g.size[k]! > HEAVY_WIDE[c]!))) add(VARIANT, a, -1);
     prev = [k, a]; spaced = false;
@@ -327,18 +325,6 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   return out;
 }
 
-/** a mathematical alphanumeric character (Cambria Math sets a Word equation's words so: "𝑘𝐽", "𝐚𝐧𝐝") as the letter or
- *  digit it styles and whether it is bold and italic; null for another (script, fraktur, double-struck, sans, monospace) */
-function styled(c: string): { c: string; b: boolean; i: boolean } | null {
-  const o = c.codePointAt(0)!, plain = () => c.normalize("NFKC");
-  if (o === 0x210e) return { c: "h", b: false, i: true };   // (italic h: Planck's constant, the italic alphabet's gap)
-  for (const [from, each] of [[0x1d400, 52], [0x1d6a8, 58]] as const) {   // (Latin, Greek: bold, italic, bold italic)
-    const n = Math.floor((o - from) / each);
-    if (o >= from && n < 3) return { c: plain(), b: n !== 1, i: n > 0 };
-  }
-  return o >= 0x1d7ce && o <= 0x1d7d7 ? { c: plain(), b: true, i: false } : null;   // (bold digits)
-}
-
 /** a chunk's small caps: house-face capitals printed narrower than sqa-font's (SMALL_CAPS of their width: the font's
  *  small-cap glyphs, named as the capitals they are), each with the share of the size they are set at, the chunk's
  *  median, to the nearest 0.05 (Higher GC 2016 Q1's "Radius", once capitals squeezed by letter spacing) */
@@ -346,14 +332,14 @@ function smallCaps(pg: PageModel, chunk: readonly number[], ctx: RunCtx): Map<nu
   const g = pg.glyphs, found: [number, number][] = [];
   for (const k of chunk) {
     const c = g.c[k]!, f = ctx.fonts[g.font[k]!]!;
-    if (!/^\p{Lu}$/u.test(c) || !f.name.startsWith(HOUSE) || !(c in metrics("Regular").adv)) continue;   // (turned too: N5 D&M 2019 Q1's "Ø30")
+    if (!/^\p{Lu}$/u.test(c) || !isHouse(f) || !(c in metrics("Regular").adv)) continue;   // (turned too: N5 D&M 2019 Q1's "Ø30")
     const m = metrics(face({ b: g.bold[k], i: g.italic[k] })), r = (g.a1[k]! - g.a0[k]!) / ((m.adv[c]! * g.size[k]!) / m.upem);
     if (r >= SMALL_CAPS[0] && r <= SMALL_CAPS[1]) found.push([k, r]);
   }
   if (!found.length) return new Map();
   const share = Math.round(median(found.map(([, r]) => r)) * 20) / 20, top = median(found.map(([k]) => g.y[k]! - g.ink[4 * k + 1]!));
   for (const k of chunk) {                            // (a small cap as wide as its capital, an I: its ink as tall as theirs)
-    if (found.some(([j]) => j === k) || !/^\p{Lu}$/u.test(g.c[k]!) || !ctx.fonts[g.font[k]!]!.name.startsWith(HOUSE) || g.dir[k] !== 0) continue;
+    if (found.some(([j]) => j === k) || !/^\p{Lu}$/u.test(g.c[k]!) || !isHouse(ctx.fonts[g.font[k]!]!) || g.dir[k] !== 0) continue;
     if (Math.abs(g.y[k]! - g.ink[4 * k + 1]! - top) <= 0.03 * g.size[k]!) found.push([k, share]);
   }
   return new Map(found.map(([k]) => [k, share]));
@@ -372,7 +358,7 @@ export function kerning(pg: PageModel, lines: readonly (readonly Run[])[], fonts
     for (let j = 1; j < gs.length; j++) {
       const a = gs[j - 1]!, b = gs[j]!, ca = cs[j - 1]!, cb = cs[j]!;
       if (a < 0 || b < 0 || isSpace(ca) || isSpace(cb) || g.dir[a] !== g.dir[b] || g.font[a] !== g.font[b] || Math.abs(g.size[a]! - g.size[b]!) > 0.01) continue;
-      if (!fonts[g.font[a]!]!.name.startsWith(HOUSE) || (r.size !== undefined && Math.abs(r.size - g.size[a]!) > 0.3) || !(ca in m.adv)) continue;
+      if (!isHouse(fonts[g.font[a]!]!) || (r.size !== undefined && Math.abs(r.size - g.size[a]!) > 0.3) || !(ca in m.adv)) continue;
       const kern = (m.kern[ca + cb] ?? 0) / m.upem;
       if (Math.abs(kern) < 2 * KERN_TOL) continue;
       const gap = (g.a0[b]! - g.a0[a]!) / g.size[a]! - m.adv[ca]! / m.upem - t;   // (its letters apart along the line, beyond the
@@ -474,7 +460,7 @@ const LINE_PAIRS = 12, LINE_OWN = 0.003, TRACK_MANY = 40;
  *  kerning, not its tracking, until that is known */
 function pairGaps(pg: PageModel, run: Run, ctx: RunCtx, small: ReadonlyMap<number, number>): { letters: number[]; spaces: number[]; kerned: [number, number][] } {
   const m = metrics(face(run)), g = pg.glyphs, gs = run._g!, cs = [...run.s!], gaps: number[] = [], spaces: number[] = [], both: [number, number][] = [];
-  const drawn = (f: FontInfo) => (run.font === "code" ? f.family === "code" : run.font === "serif" ? SERIF.includes(f.family) : run._ms ? MS.test(f.name) : f.name.startsWith(HOUSE));
+  const drawn = (f: FontInfo) => (run.font === "code" ? f.family === "code" : run.font === "serif" ? SERIF.includes(f.family) : run._ms ? isTrebuchetMS(f) : isHouse(f));
   const unknown = ctx.docKern === null && !run.font && !run._ms, kerned = ctx.docKern !== "unkerned";   // (an InDesign
                                     // paragraph's kerning is told by these pairs, after its tracking)
   for (let j = 1; j < gs.length; j++) {             // (each pair as the run holds it: a printed space set as a sixth space
