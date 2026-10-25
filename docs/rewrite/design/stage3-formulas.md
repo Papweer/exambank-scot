@@ -1035,3 +1035,30 @@ level under it: the document's style no longer counts a table of answers read as
 0.056 em lower, by its ½s alone). Left in AH Mathematics: two parts' marks the index reads otherwise (old 2009 Q13, old
 2010 Q16: index overrides to look at), a degree sign printed as a bitmap no reading matched (2026 P2 Q14), the 2013
 scheme's furniture hairline drawn faint (Q16).
+
+**8.28, the simple ones of what was left** (2026-10-25, the user: "implement the simple and logical ones and leave the
+rest alone"). Of the 56 malformed sides over all courses after 8.27:
+- *An arrow over a label is no overline* (its head checked before the overline: Higher Chemistry 2015 Q3's "steam
+  out", read "s\overline{tea}m").
+- *Only bars side by side bar a part's run-on* (0.5 em apart in height; the next line's underline under a line of
+  underlined notes is its line: old Higher Physics 2013 scheme Q31's "deduct ½ / “Li” with" no fraction).
+- *A ½ stacked between brackets is a mark* ("(½)" after "dθ/dt", old AH Physics 2010 scheme Q1, its ½ read into the
+  formula).
+- *Text, not formulas* (the structure step): a mirrored text, set leftwards with its ink over its baseline, is set
+  upright where it printed, letters in the page's order (31 of the 37 texts read as half turns, the chemistry
+  diagrams' "H" and "+": a half turn about the corner had put them a line off; a flowchart's "START" printed upside
+  down stays turned); a text all raised or lowered on its page line is set where it printed,
+  its levels from its own lowest and on its own baseline (a figure's "(b)" no superscript: N5 Chemistry 2014 Q8; a 4 pt
+  "Cut" on its own: AH Computing Science 2022 Q11); an item wholly off the page is nobody's (old AH Mathematics 2013
+  scheme Q16's hairline under its foot).
+
+Against the code before 8.27 (every course, neo): malformed sides AH Mathematics 32 → 4, AH Physics 12 → 10, Higher
+Physics 10 → 8, Higher Chemistry 5 → 3, N5 Chemistry 8 → 4 (its word findings 68 → 56), N5 Physics 1 → 0, AH
+Chemistry 13 → 12 (8.27's old 2008 Q7 among them), the rest as they were.
+
+Left alone: labels and texts in another face placed a few points off their marks (hand-lettered notes on ruled lines,
+burette numbers, "north"/"south" on a map, "C" in a box: the layout of text in other faces), re-set old papers'
+structural formulae and fractions set as text over a line (bonds through letters, ½'s bars), formulas drawn taller
+than their cells (AH Physics 2025 Q16), split fractions whose parts are separate texts, a printed fraction missing its
+denominator (old AH Physics 2011 Q7), schemes whose marks slots are not found for some parts and two AH Mathematics
+parts' marks (index work), texts whose font box but not ink leaves its cell, a bitmap degree sign no reading matched.

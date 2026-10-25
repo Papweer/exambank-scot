@@ -122,16 +122,26 @@ function spacesFor(gap: number, spaces: Record<string, number>): string | null {
 }
 
 const ON_FORMULA = 0.5;             // pt: text this near a formula's baseline stands on it
+
+/** a chunk with no glyph on its page line's baseline (that line's level-0 glyphs another text's or a formula's): its own
+ *  baseline, a formula's in it (the line's baseline a formula's denominator: the text on the formula's own is level
+ *  with it, 2021 AH scheme Q4's "state dy/dt"), else its lowest level's, and how far its levels shift (a text all raised
+ *  or lowered is set where it printed: a figure's "(b)" no superscript, N5 Chemistry 2014 Q8); null where it has one */
+export function lifted(pg: PageModel, chunk: readonly number[], ph: readonly Placeholder[] = []): { base: number; shift: number; formula: boolean } | null {
+  const v = itemView(pg, ph), printed = chunk.filter((k) => k >= 0 && !isSpace(v.ch(k))), levels = printed.map((k) => v.lv(k));
+  if (!levels.length || levels.includes(0)) return null;
+  const own = chunk.filter((k) => k < 0).map((k) => v.y(k));
+  if (own.length) return { base: median(own), shift: 0, formula: true };
+  const shift = levels.every((l) => l > 0) ? Math.min(...levels) : levels.every((l) => l < 0) ? Math.max(...levels) : 0;
+  return shift ? { base: median(printed.filter((k) => v.lv(k) === shift).map((k) => v.y(k))), shift, formula: false } : null;
+}
 /** a formula in a line: where it printed, and its run */
 export interface FormulaItem extends Placeholder { run: Run }
 
 export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: RunCtx, ph: readonly FormulaItem[] = []): Run[] {
   const g = pg.glyphs, v = itemView(pg, ph), ch = v.ch, sp = (k: number) => isSpace(ch(k)), maths = (k: number) => k < 0;
-  const own = chunk.filter(maths).map((k) => v.y(k));   // (its own formulas' baselines)
-  const onFormula = own.length && !chunk.some((k) => k >= 0 && !isSpace(ch(k)) && v.lv(k) === 0) ? median(own) : null;   // (the page
-  const lv = (k: number) => (onFormula !== null && k >= 0 && Math.abs(v.y(k) - onFormula) <= ON_FORMULA ? 0 : v.lv(k));   //  line's baseline a
-                                                      //  formula's denominator: the text on the formula's own is level with it,
-                                                      //  2021 AH scheme Q4's "state dy/dt")
+  const up = lifted(pg, chunk, ph), onFormula = up?.formula ? up.base : null, shift = up && !up.formula ? up.shift : 0;
+  const lv = (k: number) => (onFormula !== null && k >= 0 && Math.abs(v.y(k) - onFormula) <= ON_FORMULA ? 0 : k >= 0 ? v.lv(k) - shift : v.lv(k));
   const fam = (k: number) => ctx.fonts[g.font[k]!]!.family;
   const isCode = (k: number) => ctx.code.includes(fam(k)) && (ctx.codeSize[fam(k)] === undefined || Math.abs(g.size[k]! - ctx.codeSize[fam(k)]!) <= CODE_SIZE_TOL);
   const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : SERIF.includes(fam(k)) && (ctx.house || (ctx.serifBody && hasSerifChar(ch(k)))) ? "serif" : null);

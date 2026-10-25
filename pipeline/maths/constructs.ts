@@ -32,6 +32,7 @@ export const OVER_SIZE = 0.5;       // of the text's size: an overline's glyphs 
                                     // under its ticks are labels: 2020 P1 Q17)
 export const SURD_WIDE = 1.0;       // em of its radicand: a radical sign drawn as line art is no wider (a diagram's plate
                                     // meeting a bar over a label is 2.3: revised 2012 P1 Q23)
+export const SIDE_BY_SIDE = 0.5;    // em: bars this near in height are fractions side by side on one line
 export const HUG = 0.5;            // em: a construct this close under a bar (over it) is its denominator (numerator), its baseline
                                     // however far: "1/√(1 − (v/c)²)"
 export const FULL = 0.85;           // of a part's largest glyph: its glyphs this big are full size
@@ -181,7 +182,9 @@ export class Builder {
       && inkOf(t)[1] >= bar.top - 0.25));                                                                                          //  stands lower)
     const before = this.pool.filter((t): t is MG => !isCon(t) && t.c === "√" && Math.abs(t.box[2] - x0) <= SURD_GAP * t.size && t.box[1] - 2 <= y && y <= t.box[3]);
     const under = overlined(inside, x0, x1, y, size);
-    const others = ctx.bars.filter((e) => e !== bar);   // (another bar's parts: never this one's run-on, "1/y · dy/dx" side by side)
+    const others = ctx.bars.filter((e) => e !== bar && Math.abs(e.y - bar.y) <= SIDE_BY_SIDE * size);   // (another bar's parts beside
+                                                      //  it: never this one's run-on, "1/y · dy/dx"; a lower one's, the next
+                                                      //  line's underline, are its line: old Higher Physics 2013 scheme Q31)
     const own = (t: Item) => !others.some((e) => e.x0 - 0.5 <= centreX(t) && centreX(t) <= e.x1 + 0.5 && Math.abs(centreY(t) - e.y) <= 1.2 * Math.max(t.size, size));
     let overIt = inside.filter((t) => 0 < y - t.y && y - t.y <= 1.2 * Math.max(t.size, size));
     if (under.length && overIt.length) {              // (an overline has nothing on it; a line above running on past it
@@ -189,8 +192,9 @@ export class Builder {
       overIt = byRows(overIt).flatMap((row) => row.filter((t) => y - t.y <= 0.35 * t.size
         || (y - t.box[3] <= 0.5 * t.size && ((e) => x0 - pad <= e[0] && e[1] <= x1 + pad)(this.extent(row, own)))));
     }
-    if (under.length && !overIt.length && !before.length && !runsOn(bar, ctx.sh))
-      return this.finish({ k: "over", bar: [...bar.drawings], body: this.row(under) }, under, [...bar.drawings], null);
+    if (under.length && !overIt.length && !before.length && !runsOn(bar, ctx.sh) && !headed(bar, ctx.sh))   // (an arrow over a label is
+      return this.finish({ k: "over", bar: [...bar.drawings], body: this.row(under) }, under, [...bar.drawings], null);   //  no overline:
+                                                      //  Higher Chemistry 2015 Q3's "steam out")
     const over = Math.max(1.0, OVERHANG * size);       // (a part typed with spaces may stand a little past its bar)
     if (above.length) {                               // a line of text over the numerator, running on past the bar, is
       const rows = byRows(above);                     // no numerator; its own line, nearest the bar, is kept
@@ -548,7 +552,8 @@ function pairs(delims: readonly Delim[]): [Delim, Delim | null][] {
   return out;
 }
 
-/** a scheme's marks among the glyphs, "(½)", "(1)", "(1½)": set apart, never a fraction's part (old 2007 scheme Q3) */
+/** a scheme's marks among the glyphs, "(½)", "(1)", "(1½)", or a ½ stacked between brackets: set apart, never a fraction's
+ *  part (old 2007 scheme Q3) */
 export function marks(glyphs: readonly MG[]): Set<MG> {
   const out = new Set<MG>();
   for (const row of byRows(glyphs) as MG[][]) {
@@ -561,6 +566,15 @@ export function marks(glyphs: readonly MG[]): Set<MG> {
       if (run.slice(1).every((b, i) => b.box[0] - run[i]!.box[2] <= 0.3 * run[i]!.size) && (k === 0 || g.box[0] - row[k - 1]!.box[2] >= 0.3 * g.size))
         for (const h of run) out.add(h);
     });
+  }
+  for (const open of glyphs.filter((g) => g.c === "(")) {   // (and stacked, "1" over "2" between them: old AH Physics 2010 scheme Q1)
+    const close = glyphs.filter((g) => g.c === ")" && Math.abs(g.y - open.y) < 0.5 && g.box[0] > open.box[2] && g.box[0] - open.box[2] <= 1.5 * open.size)
+      .sort((a, b) => a.box[0] - b.box[0])[0];
+    if (!close) continue;
+    const inside = glyphs.filter((g) => g !== open && g !== close && !isSpace(g.c) && open.box[2] - 0.5 <= centreX(g) && centreX(g) <= close.box[0] + 0.5
+      && open.box[1] - 0.5 <= centreY(g) && centreY(g) <= open.box[3] + 0.5);
+    if (inside.length >= 2 && inside.length <= 4 && inside.every((g) => MARK_CHARS.includes(g.c) && g.size < 0.85 * open.size)
+        && inside.some((a) => inside.some((b) => a !== b && Math.abs(a.y - b.y) > 0.3 * open.size))) for (const h of [open, close, ...inside]) out.add(h);
   }
   return out;
 }

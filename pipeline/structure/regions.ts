@@ -13,10 +13,12 @@ export const EDGE = 1.5;            // pt outside a region an item's centre may 
 export interface PageMembers { glyph: Int16Array; drawing: Int16Array; picture: Int16Array }
 export interface PieceRegions { regions: readonly { page: number; rect: Box | readonly number[] }[] }
 
-/** each item's piece by its box's centre (4n boxes; cut to the page's w × h) */
+/** each item's piece by its box's centre (4n boxes; cut to the page's w × h); none for one wholly off the page (old AH
+ *  Mathematics 2013 scheme Q16's hairline under its foot, drawn nowhere) */
 function members(box: Float64Array, n: number, rects: readonly { piece: number; r: readonly number[] }[], w: number, h: number): Int16Array {
   const out = new Int16Array(n).fill(-1);
   for (let i = 0; i < n; i++) {
+    if (box[4 * i]! >= w || box[4 * i + 1]! >= h || box[4 * i + 2]! <= 0 || box[4 * i + 3]! <= 0) continue;
     const cx = (Math.max(0, box[4 * i]!) + Math.min(w, box[4 * i + 2]!)) / 2, cy = (Math.max(0, box[4 * i + 1]!) + Math.min(h, box[4 * i + 3]!)) / 2;
     let best = -1, near = Infinity;
     for (const { piece, r } of rects) {               // (in the question's order: the first at a distance wins ties)

@@ -24,7 +24,7 @@ import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { chunks, itemView, LABEL, Rules, spaceGaps, TAB, type Crossings } from "../text/chunks.ts";
 import { APART, BASELINE, regionText } from "../text/rows.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
-import { asPrinted, kerning, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
+import { asPrinted, kerning, lifted, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
@@ -41,6 +41,7 @@ export interface Rec {
 export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja"; kern?: 0; _mixed?: Kerning }   // (kern 0: printed
                                     // unkerned; _mixed: an InDesign paragraph printed partly kerned, kept kerned, the spacing
                                     // check's flag)
+const MIRRORED: Readonly<Record<string, string>> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<" };
 export const WORKING = /(?:^|\.\s+)space for working\.?\s*$/i;  // a note the space under it is answer space
 export const WORKING_ALONE = /^\s*space for working\.?\s*$/i;     // (that note a text of its own)
 export interface Section {
@@ -97,7 +98,7 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
         return vr.between(x1, dx, base, v.size(pd[0]!)) || (MARKLIKE.test(text(pd)) && dx > x1);
       });
       const top = Math.min(...printed.map((q) => v.box(q, 1))), bottom = Math.max(...printed.map((q) => v.box(q, 3)));
-      recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
+      recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: lifted(pg, c, ph)?.base ?? base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
         dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, top, x1, bottom) });
     });
   });
@@ -233,10 +234,19 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     const ends = sec.lines.map((l) => l.x1);
     out.w = right !== null && first.dir === 0 && right - NEAR_EDGE * style.size <= Math.max(...ends) && Math.max(...ends) <= right + EDGE_TOL ? r2(right - x0) : r2(Math.max(...ends) - x0);
     if (first.dir !== 0) {                            // (turned about its box's top-left corner)
-      const k = first.glyphs.find((q) => !isSpace(pg.glyphs.c[q]!))!, c = ctx.dirs[2 * first.dir]!, sn = ctx.dirs[2 * first.dir + 1]!;
+      const g = pg.glyphs, k = first.glyphs.find((q) => !isSpace(g.c[q]!))!, c = ctx.dirs[2 * first.dir]!, sn = ctx.dirs[2 * first.dir + 1]!;
       const f = layout.first(first.runs as never, style as never);
-      out.rot = r2((Math.atan2(sn, c) * 180) / Math.PI);
-      out.x = r2(pg.glyphs.x[k]! + f * sn); out.y = r2(pg.glyphs.y[k]! - f * c);
+      if (c < -0.99 && sec.lines.length === 1 && first.items.every((q) => q >= 0) && (g.ink[4 * k + 1]! + g.ink[4 * k + 3]!) / 2 < g.y[k]!) {
+        const ks = first.glyphs.filter((q) => !isSpace(g.c[q]!));   // (set leftwards, its ink over its baseline: mirrored, not turned
+        out.x = r2(Math.min(...ks.map((q) => g.box[4 * q]!)));       //  (N5 Chemistry 2023 Q4's "+" and "H" in a diagram, symmetric):
+        out.y = r2(g.y[k]! - f);                                      //  upright where it printed, its letters in the page's order)
+        out.paras = out.paras.map((p) => ({ ...p, runs: [...p.runs].reverse().map((r) => (r.s ? { ...r, s: [...r.s].reverse().map((ch) => MIRRORED[ch] ?? ch).join(""),
+          ...(r._g ? { _g: [...r._g].reverse() } : {}) } : r)) }));
+        out.lines = sec.lines.map((l) => ({ ...l, x0: -l.x1, x1: -l.x0, base: -l.base, top: -l.bottom, bottom: -l.top }));
+      } else {
+        out.rot = r2((Math.atan2(sn, c) * 180) / Math.PI);
+        out.x = r2(g.x[k]! + f * sn); out.y = r2(g.y[k]! - f * c);
+      }
     }
     let i = 0;
     for (const p of out.paras) {                      // (justified: every line but the last at the edge)

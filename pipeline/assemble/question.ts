@@ -140,7 +140,10 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
           const sz = gl.size[k]! * gl.sy[k]!, dx = gl.x[k]! - o.src.x, dy = gl.y[k]! - o.src.y, u = dx * c + dy * sn, v = -dx * sn + dy * c;
           lb.push(r2(u), r2(v - A * sz), r2(u + gl.a1[k]! - gl.a0[k]!), r2(v + D * sz));
         }
-      } else for (const k of ks) { const sz = gl.size[k]! * gl.sy[k]!; lb.push(r2(gl.a0[k]!), r2(gl.y[k]! - A * sz), r2(gl.a1[k]!), r2(gl.y[k]! + D * sz)); }   // (its height as printed)
+      } else for (const k of ks) {                    // (its height as printed; a mirrored text's along the page, its glyphs set leftwards)
+        const sz = gl.size[k]! * gl.sy[k]!, x0 = gl.dir[k] ? gl.box[4 * k]! : gl.a0[k]!, x1 = gl.dir[k] ? gl.box[4 * k + 2]! : gl.a1[k]!;
+        lb.push(r2(x0), r2(gl.y[k]! - A * sz), r2(x1), r2(gl.y[k]! + D * sz));
+      }
       const ln = ctx.page(s.doc, o.printed.page).lines(), raised = ks.flatMap((k, j) => (ln.c.get(k) === "·" && gl.c[k] === "." ? [j] : []));
       boxes.set(o, { lb, lh: ks.map((k) => faceCode(fonts[gl.font[k]!]!)).join(""), ...(raised.length ? { raised } : {}) });
     }
