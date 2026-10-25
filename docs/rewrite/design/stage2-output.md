@@ -184,7 +184,8 @@ export function figureFiles(doc: OpenDoc, page: number, figs: { sel: Selection; 
    28 files of the nine courses.
 4. **Drawn text** (fonts in family `other` on courses with drawn faces) is forwarded as glyphs. The writer draws them
    as paths (`text=path`).
-5. **CMYK pictures** (`render/cmyk.ts`), through replay's image hook (`stage1-pdf.md` 5.10):
+5. **CMYK pictures** (`render/cmyk.ts`; since stage 4, `render/pictures.ts`, which also draws a picture down to the
+   site's density: `stage4-5-site.md` 9.5), through replay's image hook (`stage1-pdf.md` 5.10):
    - an image whose colour space is CMYK is converted once per document: `toPixmap()`, `convertToColorSpace(RGB)`, then
      `new Image(Buffer(asJPEG(90)), its mask)`;
    - the hook forwards the RGB image in its place, and the SVG writer embeds it as JPEG;

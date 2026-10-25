@@ -104,7 +104,7 @@ export function prune(svg: string): string {
   return svg.replace(/<clipPath id="([^"]+)">[\s\S]*?<\/clipPath>\s*/g, (all, id: string) => (used.has(id) ? all : "")).replace(/<defs>\s*<\/defs>\s*/g, "");
 }
 
-export function figureFile(doc: OpenDoc, page: number, sel: Selection, box: Box, hooks?: ReplayHooks & { jpeg?(svg: string): string }): { kind: "svg" | "png"; bytes: Uint8Array } {
+export function figureFile(doc: OpenDoc, page: number, sel: Selection, box: Box, hooks?: ReplayHooks): { kind: "svg" | "png"; bytes: Uint8Array } {
   const b = [box[0] - PAD, box[1] - PAD, box[2] + PAD, box[3] + PAD], w = b[2]! - b[0]!, h = b[3]! - b[1]!;
   const ctm = mupdf.Matrix.translate(-b[0]!, -b[1]!), buf = new mupdf.Buffer(), writer = new mupdf.DocumentWriter(buf, "svg", "text=path");
   let blends = false;
@@ -113,7 +113,7 @@ export function figureFile(doc: OpenDoc, page: number, sel: Selection, box: Box,
     replay(doc, page, sel, dev, ctm, hooks);
     writer.endPage();
     writer.close();
-    const svg = prune(round(hooks?.jpeg ? hooks.jpeg(buf.asString()) : buf.asString()));
+    const svg = prune(round(buf.asString()));
     blends = blended(doc.raw.pages[page]!, sel);     // (blend modes: a PNG, drawn on white, as printed on the page; a browser
                                                       //  isolates each clipped group of MuPDF's SVG, so a screen inside one
                                                       //  blended with nothing: N5 D&M 2022 Q9's parasol came out dark)

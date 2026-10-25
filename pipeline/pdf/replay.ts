@@ -19,7 +19,7 @@ export interface Selection {
   cmds?: Uint8Array;                      // per raw path command of the page (a partial path op's)
 }
 export interface ReplayHooks {
-  image?: (img: mupdf.Image) => mupdf.Image | null;   // a replacement sent on instead (null: the image itself)
+  image?: (img: mupdf.Image, m: mupdf.Matrix) => mupdf.Image | null;   // a replacement sent on instead (null: the image itself); m: as drawn
   textColour?: [mupdf.ColorSpace, number[]];          // text sent on in this colour
 }
 export interface Job { sel: Selection; target: mupdf.Device; hooks?: ReplayHooks }
@@ -130,7 +130,7 @@ export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matr
       try {
         const op = next(Op.FILL_IMAGE);
         for (const j of chosen(op)) {
-          const other = j.hooks?.image?.(img) ?? null;
+          const other = j.hooks?.image?.(img, m) ?? null;
           j.target.fillImage(other ?? img, m, a);
         }
       } finally { release(img); }

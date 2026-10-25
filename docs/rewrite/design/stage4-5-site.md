@@ -268,6 +268,21 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
   table among carbon atoms' C, N5 2019 Q16 and AH 2024 Q25), flagged by the structure check; N5 Chemistry 2019 Q10's four
   fractions one drawing across the options (Python read them as empty formulas); revised AH Chemistry 2014 Q22's
   drawn bond taking a line of B as its label (as Python).
+- **HEAVY's removal (9.5) made the photograph courses 2.4 times heavier**, compressed as a host serves them (N5 D&M's
+  papers 10.6 → 25.5 MB gzip): the converter's PNG by payload (`SVG_MAX`, 2 MB) never caught them, and their weight was
+  not paths but pictures embedded at the print's 300 dpi (about 4 px/pt; N5 GC's large figures 31.4 of 33.5 MB images).
+  The converter now draws a picture down to the site's density (`render/pictures.ts`, the CMYK hook's successor, given
+  the image's matrix by the replay): `SITE_PX` 8/3 px/pt, a question at its printed size on a 2x screen, where that at
+  least halves its pixels; a JPEG where that is at most half its PNG, else a PNG (line art kept lossless). The text stays
+  vector, which HEAVY's JPEG of the whole figure lost. On the 1,018 questions whose figures embed a picture, convert and
+  compare unchanged in every check; their files 312.7 → 176.6 MB; `site/data` 548 → 454 MB, the build's 476 (Python's)
+  → 407. N5 D&M is now lighter than under HEAVY (9.8 against 10.6 MB gzip); the three GC courses stay 20-40% heavier
+  (Higher GC 14.9 against 11.1 MB), their renders drawn at 8/3 px/pt where HEAVY drew 2: one constant to lower.
+- **A picture's soft mask is the interpreter's, not the image's:** MuPDF's PDF interpreter draws it before the picture
+  as a clip (`clipImageMask`), which the replay forwards as printed, and the SVG writer embeds no mask of an image's
+  own. The CMYK hook's masked branch (the replacement made from a pixmap with the mask, its PNG swapped for a JPEG after
+  writing) bought nothing; drawing such a mask down failed (N5 D&M 2024's photographs' masks are alpha with no colour
+  space: "argument to fill image must be a color image", a replay drift). A replacement carries no mask.
 
 ## 13. Risks
 

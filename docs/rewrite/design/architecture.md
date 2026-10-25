@@ -142,7 +142,7 @@ pipeline/
   reset/       stage 2                                                                  (stage2-assembly)
     reset.ts, rooms.ts, fit.ts, overlaps.ts
   render/      stage 2                                                                  (stage2-output)
-    svg.ts, cmyk.ts, originals.ts, layers.ts
+    svg.ts, pictures.ts, originals.ts, layers.ts
   checks/      stage 2 (maths: stage 3)                                                 (stage2-output, stage3)
     coverage.ts, layout.ts, structure.ts, reset.ts, maths.ts
   look/        ink (stage 2), formula (stage 3)                                         (stage2-output, stage3)

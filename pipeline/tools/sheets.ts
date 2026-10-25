@@ -8,11 +8,11 @@
 import * as mupdf from "mupdf";
 import type { Box } from "../core/geom.ts";
 import { release } from "../pdf/mupdf.ts";
+import { JPEG_QUALITY } from "../render/pictures.ts";   // (the figures' photographs' quality)
 
 export const SHEET_DPI = 130;
 export const SUPP_DPI = 150;         // a supplementary sheet's page: dimensions and small labels read at this
 const PHOTO = 0.08;                  // share of a page its pictures cover from which it is a JPEG
-const JPEG_QUALITY = 85;
 const FOOT = 0.9;                    // of the page's height: a footer word starts below this
 const ABOVE = 6;                     // pt: the cut above the footer's top
 export const RENDER = `${SHEET_DPI}/${SUPP_DPI}/${PHOTO}/${JPEG_QUALITY}/${FOOT}/${ABOVE}`;   // (the images' cache key)

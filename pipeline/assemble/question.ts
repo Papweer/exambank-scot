@@ -20,7 +20,7 @@ import { frameSelections } from "../compare/original.ts";
 import { readIndex } from "../index/write.ts";
 import { isBlack, isCourierNew, isHouse, isTimesNewRoman, isTrebuchetMS } from "../pdf/faces.ts";
 import type { FontInfo } from "../pdf/page.ts";
-import { cmykHook } from "../render/cmyk.ts";
+import { pictureHook } from "../render/pictures.ts";
 import type { RegionPlanes } from "../render/layers.ts";
 import { originalFile, regionInk } from "../render/originals.ts";
 import { figureFile, PAD, paintsIn, selectionOf } from "../render/svg.ts";
@@ -250,7 +250,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const ids = new Map<ObjIR, string>(), maths: Record<string, MathsEntry> = {};
   let next = 1, figs = 0, textSize = pOut.size, textSide: Side | null = null;   // (the frame being written's text size and side:
                                                                                  //  its formulas' entries and print)
-  const hooks = cmykHook();
+  const hooks = pictureHook();
   const figureSrc = (fig: number): string => {          // (its file made by replay, named in the order written)
     const { s, f } = figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);   // (the white painted inside its box: drawn by it)
     const raw = ctx.doc(s.doc).raw.pages[f.page]!, sel = selectionOf(raw, pg, { ...f, paints });

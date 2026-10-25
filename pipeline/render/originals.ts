@@ -16,7 +16,7 @@ import type { QuestionContext } from "../run/context.ts";
 import type { Side } from "../structure/region.ts";
 import type { RegionIR } from "../assemble/ir.ts";
 import { EDGE } from "../structure/regions.ts";
-import { cmykHook } from "./cmyk.ts";
+import { pictureHook } from "./pictures.ts";
 import { figureFile, paintsIn, selectionOf } from "./svg.ts";
 
 export interface RegionInk { box: Box; glyphs: number[]; drawings: number[]; pictures: number[]; paints: number[] }
@@ -38,9 +38,9 @@ export function regionInk(ctx: QuestionContext, s: Side, piece: number, region: 
   return out;
 }
 
-const hooks = new WeakMap<object, ReturnType<typeof cmykHook>>();
+const hooks = new WeakMap<object, ReturnType<typeof pictureHook>>();
 
 export function originalFile(ctx: QuestionContext, s: Side, ink: RegionInk, page: number): { kind: "svg" | "png"; bytes: Uint8Array } {
-  const doc = ctx.pdf(s.doc), hook = hooks.get(doc) ?? (hooks.set(doc, cmykHook()), hooks.get(doc)!);
+  const doc = ctx.pdf(s.doc), hook = hooks.get(doc) ?? (hooks.set(doc, pictureHook()), hooks.get(doc)!);
   return figureFile(doc, page, selectionOf(ctx.doc(s.doc).raw.pages[page]!, ctx.page(s.doc, page), ink), ink.box, hook);
 }
