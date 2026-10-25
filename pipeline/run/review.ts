@@ -8,6 +8,11 @@
 //   sideContent(q, side): what the digest covers, for a look at what changed
 //   reviewEntry(q, work, reports, compared) -> the review page's row: {id, type, marks, paper, ms, reset, todo: {side:
 //     {why, by, marks?, digest}}}
+// Malformed, apart (the user, 2026-10-25: what a reader sees broken, not spacing or sizes): formulas the maths check
+// finds malformed, items lost or doubled, the export's and structure's failures, a formula not drawn, a picture drawn
+// empty, and the comparison's collisions (a text or formula drawn across a line its print does not touch: a fraction's
+// bar read apart, the formula set through it). Not re-setting's overlaps: boxes meeting, a power beside its letter as
+// often as anything broken (AH Maths, 2026-10-25: 28 sides by them alone, most of them looking right).
 // The reasons, as review.py's: a check not run; coverage's items and the paper's totals, marks or neighbours; the
 // layout check's lines where nothing compares them; the structure's and the re-setting's failures; paragraphs re-set
 // and re-broken; the comparison's failures (a house paper's words that fail leave its objects not cleared; elsewhere
@@ -31,7 +36,8 @@ type Question = { id: string; type?: string; marks?: number; source: { paper: st
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[] }[] };
 type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check; formulas?: Check }> };
-export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string }
+export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string; malformed?: string[] }   // (malformed:
+                                    // what a reader sees broken, the review's first look: the user, 2026-10-25)
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
 const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font", "sx", "sy"] as const;   // (tracking is invisible by design)
@@ -126,13 +132,15 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
   for (const side of ["paper", "ms"] as const) {
     const frames = framesOf(q, side);
     if (!Object.keys(side === "paper" ? q.pieces ?? {} : q.ms ?? {}).length) continue;
-    const why: string[] = [], marks: Mark[] = [], at = new Places(frames, (side === "paper" ? q.style : q.ms_style) ?? {});
+    const why: string[] = [], marks: Mark[] = [], malformed: string[] = [], at = new Places(frames, (side === "paper" ? q.style : q.ms_style) ?? {});
     const isReset = !!work.reset?.[side], mine = (r: Report | undefined) => (r?.failures ?? []).filter((f: StageFailure) => f.side === side);
     if (isReset) { const r = work.reset![side]!; reset[side] = !!(r.rebroken.length || r.shrunk.length || r.overlaps.length); }
     if (CHECKS.some((c) => !reports.has(c))) why.push("not checked");
     else {
       const cov = mine(reports.get("coverage")), items = cov.filter((f) => ["lost", "doubled", "unnamed"].includes(f.code)).length;
       if (items) why.push(`coverage: ${plural(items, "item")}`);
+      const lost = cov.filter((f) => f.code === "lost" || f.code === "doubled").length;
+      if (lost) malformed.push(`coverage: ${plural(lost, "item")} lost or doubled`);
       if (side === "paper" && cov.some((f) => ["outside", "totals", "marks"].includes(f.code))) why.push("coverage: the question's totals, marks or neighbours");
       const lines = compared && side === "paper" && !isReset ? [] : mine(reports.get("layout"));
       if (lines.length) {
@@ -145,7 +153,13 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
         const n = maths.filter((f) => f.code === code).length;
         if (n) why.push(`maths: ${plural(n, "formula")} ${what}`);
       }
-      for (const f of [...mine(reports.get("export")), ...mine(reports.get("structure")), ...mine(reports.get("reset"))]) {
+      for (const f of maths.filter((m) => m.code === "maths-malformed")) {
+        malformed.push(`${f.text ?? "a formula"}: ${f.message.replace(/^p\d+ \[[^\]]*\] malformed: /, "")}`);
+      }
+      const resets = new Set(mine(reports.get("reset")));
+      for (const f of [...mine(reports.get("export")), ...mine(reports.get("structure")), ...resets]) {
+        if (!resets.has(f)) malformed.push(f.message);   // (re-setting's: a text past its room, often a little, or objects' boxes
+                                                         //  meeting, as often a power beside its letter; the collisions are by ink)
         why.push(f.message);
         const box = (f as { box?: number[] }).box;
         marks.push(...(box ? at.box(f.piece, box, f.message) : (f.ids ?? []).flatMap((id) => at.object(f.piece, id, f.message))));
@@ -166,6 +180,8 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
       if (side === "paper" && !isReset) { const ids = new Set(words.map(([, b]) => b.id)); if (ids.size) why.push(`comparison: ${plural(ids.size, "object")} not cleared`); }
       else if (words.length) why.push(`look: ${plural(words.length, "word")} drawn unlike the print`);
       for (const [piece, b] of words) marks.push(...at.box(piece, b.box, `comparison: ${b.why}`));
+      for (const [, b] of [...items("formulas"), ...items("pictures")]) if (/^formula not drawn|^picture drawn empty/.test(b.why)) malformed.push(`look: ${b.why}`);
+      for (const [, b] of items("collisions")) malformed.push(`look: ${b.why}`);   // (ink drawn across a line its print does not touch)
       for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"], ["lines", "rule"], ["formulas", "formula"]] as const) {
         const bad = items(kind);
         if (!bad.length) continue;
@@ -180,7 +196,7 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
     if (raised.length) { why.push(`printed: ${plural(raised.length, "text")} with a raised full stop for a decimal point, drawn as a middle dot`); for (const [n, id] of raised) marks.push(...at.object(n, id, "a decimal point printed as a raised full stop: drawn as the middle dot it stands for (does it fit?)")); }
     if (far.length) { why.push(`figures: ${far.length} with labels far off`); for (const [n, id] of far) marks.push(...at.object(n, id, "figure: labels far from where they were printed")); }
     if (long.length) { why.push(`figures: ${plural(long.length, "label")} of five words or more`); for (const [n, id] of long) marks.push(...at.object(n, id, "figure label of five words or more: a sentence the figure took?")); }
-    todo[side] = { why, by: isReset ? "checks" : "comparison", ...(marks.length ? { marks } : {}), digest: sideDigest(q, side) };
+    todo[side] = { why, by: isReset ? "checks" : "comparison", ...(marks.length ? { marks } : {}), ...(malformed.length ? { malformed } : {}), digest: sideDigest(q, side) };
   }
   return { id: q.id, type: q.type, marks: q.marks, paper: q.source.paper, ...(q.source.ms ? { ms: q.source.ms } : {}), reset, todo };
 }

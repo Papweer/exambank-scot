@@ -40,7 +40,8 @@ export const ROLE: Readonly<Record<string, readonly string[]>> = {
 interface Adaptor {
   kind(n: unknown): string; getAttribute(n: unknown, a: string): string | null; childNodes(n: unknown): unknown[];
 }
-let tuned: Tuned | null = null, A: Adaptor | null = null, starting: Promise<void> | null = null;
+let tuned: Tuned | null = null, A: Adaptor | null = null, starting: Promise<void> | null = null, RULE = 60;   // (RULE: the rule
+                                                    //  thickness a line is stroked at, MathJax units: its font's)
 
 export function startMathJax(): Promise<void> {
   return (starting ??= (async () => {
@@ -53,6 +54,7 @@ export function startMathJax(): Promise<void> {
     tuned = install(MathJax, JSON.parse(fs.readFileSync(path.join(SHARED, "glyphs.json"), "utf8")),
       fs.existsSync(advances) ? JSON.parse(fs.readFileSync(advances, "utf8")) : {});
     A = MathJax.startup.adaptor as Adaptor;
+    RULE = Math.round(MathJax.startup.output.font.params.rule_thickness * 1000);
   })());
 }
 
@@ -138,6 +140,10 @@ export function fills(t: Typeset): { fills: Fill[]; viewBox: [number, number, nu
     else if (tag === "rect") {
       const x = n("x"), y = n("y"), w = n("width"), h = n("height");
       out.push({ d: `M${x} ${y}H${x + w}V${y + h}H${x}Z`, m, clips });
+    } else if (tag === "line") {                      // (an array's column or row line, the page's stroked at the rule's
+      const x1 = n("x1"), y1 = n("y1"), x2 = n("x2"), y2 = n("y2"), t = RULE / 2;   //  thickness: strokedRules)
+      const [dx, dy] = Math.abs(x2 - x1) >= Math.abs(y2 - y1) ? [0, t] : [t, 0];
+      out.push({ d: `M${x1 - dx} ${y1 - dy}L${x2 - dx} ${y2 - dy}L${x2 + dx} ${y2 + dy}L${x1 + dx} ${y1 + dy}Z`, m, clips });
     }
     for (const k of a.childNodes(node)) visit(k, m, clips);
   };

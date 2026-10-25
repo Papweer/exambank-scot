@@ -78,7 +78,7 @@ function faceCode(f: FontInfo): string {
 const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: st.sup, sub: st.sub });
 
 type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
-  : T[K] extends Finding[] ? { piece: string; ids: string[]; what: string[]; at: number[] }[] : T[K] };
+  : T[K] extends Finding[] ? { piece: string; ids: string[]; what: string[]; at: number[]; deeper: number }[] : T[K] };
 export interface Work {
   objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;
     fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true;
@@ -273,7 +273,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
     const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
     (work.reset ??= {})[side] = { rebroken: name(r.rebroken), track: name(r.track), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
-      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2) })),
+      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2), deeper: r2(f.deeper) })),
       ...(r.grid ? { grid: r.grid } : {}) };
   }
   const question: Json = {

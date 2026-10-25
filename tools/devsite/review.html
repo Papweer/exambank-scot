@@ -124,7 +124,7 @@
   <label>Series <select id="series"><option value="">all</option></select></label>
   <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
   <label>Verdict <select id="state"><option value="">all</option><option value="look">to look at</option><option value="none">not yet</option><option value="ok">ok</option><option value="wrong">wrong</option></select></label>
-  <label>Checks <select id="checks"><option value="">all</option><option value="fail">a check fails</option></select></label>
+  <label>Checks <select id="checks"><option value="">all</option><option value="malformed">malformed</option><option value="fail">a check fails</option></select></label>
   <label>Labels <select id="doubt"><option value="">all</option><option value="unsure">the model unsure</option><option value="reports">challenging, unlike the reports</option><option value="none">no labels yet</option></select></label>
   <label>Zoom <select id="zoom"><option value="fit" selected>fit</option><option>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
   <label><input id="marks" type="checkbox" checked> Marks</label>
@@ -205,6 +205,7 @@ const cleared = (it, s) => it.todo?.[s]?.by === "comparison" && it.todo[s].why.l
 const changed = (it, s) => it.todo?.[s]?.verdict === "changed";   // (its verdict judged what it showed before)
 const look = (it, s) => sides(it).includes(s) && (!verdicts[key(it, s)] || changed(it, s)) && !cleared(it, s);
 const fails = (it, s) => it.todo?.[s]?.why.length > 0;   // (a reason the checks left: review.todo)
+const malformed = (it, s) => it.todo?.[s]?.malformed?.length > 0;   // (what a reader sees broken: review.todo's malformed)
 
 // the labels: each marked part with its labels (a multiple-choice question, or a written one not split, is one part "q")
 function marked(e) {
@@ -225,7 +226,7 @@ function filter(id, keep = false) {
   const sr = $("series").value, reset = $("reset").value, state = $("state").value, failing = $("checks").value, doubt = $("doubt").value;
   const q = $("find").value.trim().toLowerCase();
   const doubted = it => doubt === "unsure" ? unsure(it) : doubt === "reports" ? unlikeReports(it) : unlabelled(it);
-  const wanted = (it, s) => (!failing || fails(it, s)) && (!doubt || (s === "labels" && doubted(it))) && (!state || (state === "look" ? look(it, s)
+  const wanted = (it, s) => (!failing || (failing === "malformed" ? malformed(it, s) : fails(it, s))) && (!doubt || (s === "labels" && doubted(it))) && (!state || (state === "look" ? look(it, s)
     : state === "none" ? !verdicts[key(it, s)] : verdicts[key(it, s)]?.status === state));
   shown = [];
   for (const it of items) {
@@ -260,15 +261,15 @@ function list() {
   el.querySelector(".sel")?.scrollIntoView({ block: "nearest" });
   const count = test => items.reduce((n, it) => n + sides(it).filter(s => test(it, s)).length, 0);
   const all = count(() => true), done = count((it, s) => verdicts[key(it, s)]), wrong = count((it, s) => verdicts[key(it, s)]?.status === "wrong");
-  const auto = count((it, s) => !verdicts[key(it, s)] && cleared(it, s)), left = count(look), failing = count(fails);
-  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the comparison · <b>${left}</b> to look at · ${failing} failing a check · <b>${wrong}</b> wrong`;
+  const auto = count((it, s) => !verdicts[key(it, s)] && cleared(it, s)), left = count(look), failing = count(fails), broken = count(malformed);
+  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the comparison · <b>${left}</b> to look at · ${failing} failing a check · <b>${broken}</b> malformed · <b>${wrong}</b> wrong`;
 }
 
 // the bar's line about the side on show: the question, and why the side is still to look at (or why not)
 function metaHtml(it) {
   const t = it.todo?.[side];
-  const checksNote = side === "labels" ? "" : !t ? "" : t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
-    : t.by === "comparison" ? " · cleared: matches the original" : " · re-set (not comparable): the checks pass";
+  const checksNote = side === "labels" ? "" : !t ? "" : (t.malformed?.length ? ` · <b>malformed: ${escape(t.malformed.join("; "))}</b>` : "") + (t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
+    : t.by === "comparison" ? " · cleared: matches the original" : " · re-set (not comparable): the checks pass");
   return `${it.id} · ${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}`;
 }
 

@@ -12,11 +12,14 @@
 //   rules its own way, and on a re-set frame its texts, whose underlines go where they are re-set) against the
 //   print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE pt² or more. On a
 //   re-set frame a table's or shape's printed lines are taken where it stands (moved with the text re-set above it).
-// - collisions: a text or slot drawn over a line or drawing (drawn lines grown by a pixel, below LINE_INK, as
-//   connected pieces) that its print does not touch: CROSS em² of its ink over one piece fails unless the print's
-//   text is over the same piece within an em (TOL). A text set on a shape's fill as printed passes wherever in the
-//   fill it is drawn; a text pushed onto a rule fails however much the print's touches other lines. A text with a
-//   circled number is not checked (its ring is drawing in print, text here, as in the words).
+// - collisions: a text or slot drawn over a line or drawing (drawn lines grown by a pixel, below LINE_INK or a
+//   hairline's lighter grey, as connected pieces) that its print does not touch: CROSS em² of its ink over one piece
+//   fails unless the print's text is over the same piece within an em (TOL). A text's formulas are its ink too (the
+//   formula plane in their drawn boxes; the print's, each one replayed where it printed), CROSS_FORMULA em² of theirs
+//   failing where it runs through the line (one stroke across a hairline; a script touching a bar from one side does
+//   not): a fraction's bar read as a line of its own, the formula set through it. A text set on a shape's fill as
+//   printed passes wherever in the fill it is drawn; a text pushed onto a rule fails however much the print's touches
+//   other lines. A text with a circled number is not checked (its ring is drawing in print, text here, as in the words).
 // - slots: what a scheme's frame shows in each slot (scheme.js's filled()) against what it printed.
 // - overrun: a line drawn past its text's width by DRIFT that meets another object or printed ink.
 // - formulas: each formula as the page drew it (the blue plane) against its printed ink by the formula look (its
@@ -36,13 +39,13 @@ import { walk } from "../../site/js/core/frame.js";
 import { filled } from "../../site/js/core/scheme.js";
 import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, rows, sample, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
 import { checkText, POS_MS, TOL, type TextInput } from "./words.ts";
-import { lookAt, type Ink } from "../look/formula.ts";
+import { lookAt, PAD as PRINT_PAD, type Ink } from "../look/formula.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
 import { r2 } from "../core/geom.ts";
 
 export { AREA } from "./words.ts";
-export const SHAPE = 0.8, PICTURE = 0.25, CROSS = 0.02, DRIFT = 2.25, LINE_INK = 110;   // (SHAPE: look.py's; the
+export const SHAPE = 0.8, PICTURE = 0.25, CROSS = 0.02, CROSS_FORMULA = 0.005, DRIFT = 2.25, LINE_INK = 110;   // (SHAPE: look.py's; the
                                     // words' 0.93 left 13 of Higher GC's figure files failing at 81-92% of ink explained)
 export const PIECE = 2;             // pt²: a piece of a picture unexplained (an arrowhead) fails it
 export const LINE_TOL = 1.5, LINE_PIECE = 2;   // pt: a line this close explains a line (a CSS underline sits a point off
@@ -124,6 +127,18 @@ function toneApart(un: Mask, printed: Plane, drawn: Plane, dx: number, dy: numbe
 }
 /** a W × H crop from a whole-pixel corner (two crops of one size, wherever their boxes fall) */
 const cut = (p: Plane, x: number, y: number, W: number, H: number): Plane => { const x0 = Math.floor(x), y0 = Math.floor(y); return crop(p, [x0, y0, x0 + W, y0 + H]); };
+/** a plane's lines for the collisions: its ink below LINE_INK, and a hairline's lighter (below LINES_INK with paper
+ *  two pixels off on both sides, across or along: a quarter-point fraction bar drawn grey at 3 px a point) but no
+ *  shading (as light, but paper on one side of it at most: a speckled fill's edges, AH Physics 2015 Q11's map) */
+function lineMask(p: Plane): Mask {
+  const out = mask(p, LINE_INK), light = mask(p, LINES_INK);
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+    const v = p.data[y * p.w + x]!;
+    if (v < LINE_INK || v >= LINES_INK) continue;
+    if ((!at(light, x, y - 2) && !at(light, x, y + 2)) || (!at(light, x - 2, y) && !at(light, x + 2, y))) out.bits[y * out.stride + (x >>> 5)]! |= 1 << (x & 31);
+  }
+  return out;
+}
 const meets = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && b[0]! < a[2]! && a[1]! < b[3]! && b[1]! < a[3]!;
 
 /** what a scheme's frames show in their slots, as renderScheme fills them -> slot id -> text */
@@ -306,37 +321,79 @@ export function checkFrame(f: FrameInput): FrameReport {
       f.onLines?.({ key: f.key, printed: mp, drawn: md, unexplained: or(missing, extra), failed: rep.lines.bad.length > was });
     }
   }
-  // collisions
+  // collisions (a text's formulas with it: the page's formula plane in their drawn boxes, the print's by each one's replay)
   const em = f.style.size * S, tolPx = Math.round(TOL * S);
-  let overD: Mask | null = null;
-  const cross = CROSS * em * em, near = Math.round(em);
+  let overD: Mask | null = null, overF: Mask | null = null, lineInk: Mask | null = null;
+  const lines = () => (lineInk ??= dilate(lineMask(f.drawn.graphics), 1));
+  const cross = CROSS * em * em, crossF = CROSS_FORMULA * em * em, near = Math.round(em);
+  const inBox = (m: Mask, b: Box) => { let s = 0; for (let y = Math.max(0, Math.floor(b[1])); y < Math.min(m.h, Math.ceil(b[3])); y++) for (let x = Math.max(0, Math.floor(b[0])); x < Math.min(m.w, Math.ceil(b[2])); x++) if ((m.bits[y * m.stride + (x >>> 5)]! >>> (x & 31)) & 1) s++; return s; };
   for (const [o] of all) {
     if ((o.t !== "text" && o.t !== "slot") || !o.id || !f.objects[o.id] || !f.work[o.id]) continue;
     if (o.paras?.some((p) => p.runs.some((r) => CIRCLED.test(r.s ?? "")))) continue;   // (a circled number: the print's ring is drawing, sqa-font's text)
     rep.collisions.n++;
-    overD ??= and(mask(f.drawn.text), dilate(mask(f.drawn.graphics, LINE_INK), 1));
-    const db = px(f.objects[o.id]!), pb = px(toFrame(f.work[o.id]!, f.work[o.id]!.box));
-    const inBox = (m: Mask, b: Box) => { let s = 0; for (let y = Math.max(0, Math.floor(b[1])); y < Math.min(m.h, Math.ceil(b[3])); y++) for (let x = Math.max(0, Math.floor(b[0])); x < Math.min(m.w, Math.ceil(b[2])); x++) if ((m.bits[y * m.stride + (x >>> 5)]! >>> (x & 31)) & 1) s++; return s; };
-    if (inBox(overD, db) < cross) continue;              // (most texts: no ink over a line at all)
-    // (one window round both boxes, an em more: the lines are where they printed on both sides)
-    const wx = Math.floor(Math.min(db[0], pb[0])) - near, wy = Math.floor(Math.min(db[1], pb[1])) - near;
-    const W = Math.ceil(Math.max(db[2], pb[2])) + near - wx, H = Math.ceil(Math.max(db[3], pb[3])) + near - wy;
-    const side = (text: Plane, lines: Plane, b: Box) => {
-      const t = mask(cut(text, wx, wy, W, H)), l = dilate(mask(cut(lines, wx, wy, W, H), LINE_INK), 1);
+    const w = f.work[o.id]!;
+    overD ??= and(mask(f.drawn.text), lines());
+    const db = px(f.objects[o.id]!), pb = px(toFrame(w, w.box));
+    const fd = f.drawn.formulas && w.formulas ? (f.maths?.[o.id] ?? []).map((b) => px(b)) : [];   // (its formulas as drawn)
+    if (fd.length) overF ??= and(mask(f.drawn.formulas!, FORMULA_INK), lines());
+    if (inBox(overD, db) < cross && !fd.some((b) => inBox(overF!, b) >= crossF)) continue;   // (most texts: no ink over a line at all)
+    const fp = fd.length ? w.formulas!.map((pf) => { const pad = PRINT_PAD * pf.size; return px(toFrame(w, [pf.box[0]! - pad, pf.box[1]! - pad, pf.box[2]! + pad, pf.box[3]! + pad])); }) : [];
+    // (one window round every box, an em more: the lines are where they printed on both sides)
+    const boxes = [db, pb, ...fd, ...fp], wx = Math.floor(Math.min(...boxes.map((b) => b[0]))) - near, wy = Math.floor(Math.min(...boxes.map((b) => b[1]))) - near;
+    const W = Math.ceil(Math.max(...boxes.map((b) => b[2]))) + near - wx, H = Math.ceil(Math.max(...boxes.map((b) => b[3]))) + near - wy;
+    const side = (text: Plane, lines: Plane, b: Box, formulas: (own: Mask) => void) => {
+      const t = mask(cut(text, wx, wy, W, H)), l = dilate(lineMask(cut(lines, wx, wy, W, H)), 1);
       const own = and(t, rectMask(t.w, t.h, b[0] - wx, b[1] - wy, b[2] - b[0], b[3] - b[1]));   // (its own box's: not a neighbour's)
+      formulas(own);
       return { t: own, l, over: and(own, l) };
     };
-    const d = side(f.drawn.text, f.drawn.graphics, db), p = side(P().text, P().lines, pb), pNear = dilate(p.over, tolPx);
-    const part = labels(d.l), touched = new Map<number, { area: number; box: Box }>();
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {   // (each line or drawing the drawn text is over, and how much)
-      if (!at(d.over, x, y)) continue;
-      const c = part[y * W + x]!, t = touched.get(c);
-      if (!t) touched.set(c, { area: 1, box: [x, y, x + 1, y + 1] }); else { t.area++; t.box = [Math.min(t.box[0], x), Math.min(t.box[1], y), Math.max(t.box[2], x + 1), Math.max(t.box[3], y + 1)]; }
+    const fOwn = rectMask(W, H, 0, 0, 0, 0);          // (its formulas' drawn ink alone)
+    const d = side(f.drawn.text, f.drawn.graphics, db, (own) => {
+      if (!fd.length) return;
+      const m = mask(cut(f.drawn.formulas!, wx, wy, W, H), FORMULA_INK);
+      for (const b of fd) for (let y = Math.max(0, Math.floor(b[1]) - wy); y < Math.min(H, Math.ceil(b[3]) - wy); y++)
+        for (let x = Math.max(0, Math.floor(b[0]) - wx); x < Math.min(W, Math.ceil(b[2]) - wx); x++) if (at(m, x, y)) { own.bits[y * own.stride + (x >>> 5)]! |= 1 << (x & 31); fOwn.bits[y * fOwn.stride + (x >>> 5)]! |= 1 << (x & 31); }
+    });
+    const printedSide = () => side(P().text, P().lines, pb, (own) => {
+      if (!fp.length || !f.formulaInk) return;
+      w.formulas!.forEach((pf, i) => {                 // (each formula's printed ink, replayed, where it printed)
+        const ink = f.formulaInk!(pf), x0 = Math.floor(fp[i]![0]) - wx, y0 = Math.floor(fp[i]![1]) - wy;
+        for (let y = 0; y < ink.h; y++) for (let x = 0; x < ink.w; x++) {
+          const X = x + x0, Y = y + y0;
+          if (ink.data[y * ink.w + x] && X >= 0 && Y >= 0 && X < W && Y < H) own.bits[Y * own.stride + (X >>> 5)]! |= 1 << (X & 31);
+        }
+      });
+    });
+    const part = labels(d.l), touched = new Map<number, { area: number; formula: number; box: Box }>();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {   // (each line or drawing the drawn text is over, and how much: its
+      if (!at(d.over, x, y)) continue;                           //  formulas' ink apart, a stroke across a hairline failing)
+      const c = part[y * W + x]!, t = touched.get(c), fm = at(fOwn, x, y) ? 1 : 0;
+      if (!t) touched.set(c, { area: 1, formula: fm, box: [x, y, x + 1, y + 1] });
+      else { t.area++; t.formula += fm; t.box = [Math.min(t.box[0], x), Math.min(t.box[1], y), Math.max(t.box[2], x + 1), Math.max(t.box[3], y + 1)]; }
     }
-    let worst = 0;
+    let worst = 0, p: ReturnType<typeof side> | null = null, pNear: Mask | null = null, raw: Mask | null = null;
+    const crosses = (c: number, b: Box): boolean => {   // (its formulas' ink through the line, not touching it from one side: in
+      raw ??= lineMask(cut(f.drawn.graphics, wx, wy, W, H));   //  a row or column across it, ink on it and just past both its edges)
+      let x0 = W, y0 = H, x1 = 0, y1 = 0;              // (the piece's own extent: a bar lies along, a modulus bar stands)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (part[y * W + x] === c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const along = x1 - x0 >= y1 - y0, xy = (u: number, v: number): [number, number] => (along ? [u, v] : [v, u]);
+      const [u0, u1, v0, v1] = along ? [b[0], b[2], b[1] - 3, b[3] + 3] : [b[1], b[3], b[0] - 3, b[2] + 3];
+      for (let u = u0; u < u1; u++) {
+        let lo = -1, hi = -1, on = false;
+        for (let v = v0; v <= v1; v++) {
+          const [x, y] = xy(u, v);
+          if (x < 0 || y < 0 || x >= W || y >= H || part[y * W + x] !== c || !at(raw, x, y)) continue;
+          if (lo < 0) lo = v;
+          hi = v; on ||= at(fOwn, x, y);
+        }
+        if (on && at(fOwn, ...xy(u, lo - 2)) && at(fOwn, ...xy(u, hi + 2))) return true;
+      }
+      return false;
+    };
     const bad = new Set<number>();
     for (const [c, t] of touched) {
-      if (t.area < cross) continue;
+      if (t.area < cross && (t.formula < crossF || !crosses(c, t.box))) continue;
+      p ??= printedSide(); pNear ??= dilate(p.over, tolPx);
       let printed = false;                               // (the print's text over the same line or drawing, within an em)
       for (let y = Math.max(0, t.box[1] - near); y < Math.min(H, t.box[3] + near) && !printed; y++) for (let x = Math.max(0, t.box[0] - near); x < Math.min(W, t.box[2] + near); x++)
         if (part[y * W + x] === c && at(pNear, x, y)) { printed = true; break; }
@@ -345,6 +402,7 @@ export function checkFrame(f: FrameInput): FrameReport {
     if (f.onCollision) {
       const unexplained = and(d.over, d.over);           // (a copy: the ink over the pieces that failed)
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(unexplained, x, y) && !bad.has(part[y * W + x]!)) unset(unexplained, x, y);
+      p ??= printedSide();
       f.onCollision({ id: o.id, printed: p.t, printedLines: p.l, drawn: d.t, drawnLines: d.l, unexplained, failed: worst > 0 });
     }
     if (worst) rep.collisions.bad.push({ id: o.id, box: box2(f.objects[o.id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)` });

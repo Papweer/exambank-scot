@@ -396,7 +396,19 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
   shape's fill as printed passes wherever in the fill it is drawn; a text pushed onto a rule fails however much the
   print's touches other lines. A text with a circled number is not checked (its ring is drawing in print). Counts
   against the print's overlap, the first rule, failed every text on a fill once text multiplied over lines (N5 CS 21,
-  AH CS 17: mock pages' buttons and bars drawn a point or two off).
+  AH CS 17: mock pages' buttons and bars drawn a point or two off). A text's formulas are its ink too (2026-10-25):
+  the formula plane within their drawn boxes, the print's by each formula's replay where it printed, and
+  `CROSS_FORMULA` (0.005 em², one stroke across a hairline) of theirs over a piece fails where it runs through the
+  line: in a row or column across the piece, formula ink on the line and two pixels past both its edges (a power or
+  an index touching a bar from one side is spacing, not a malformation: the user, 2026-10-25). Lines count lighter
+  where they are hairlines (below `LINES_INK` with paper two pixels off on both sides: a quarter-point fraction bar is
+  grey at 3 px a point), not in shading (a speckled fill's edges have paper on one side). It finds a formula part read
+  apart from its formula, a fraction's bar or a modulus bar left as a line of its own, with the formula set through
+  it: AH Maths 1 → 37 texts, nearly all malformed formulas (2016 Q16's scheme and 2017 Q6, the two the user found
+  wrong in review); AH Physics 8 → 14 (a fraction lost, a radical set through its bar, a formula pushed into a cell's
+  rule); the old AH and Higher Chemistry papers, re-set, 0 → 17 and 9 (bonds through their atoms' letters, a ½'s bar
+  through the F₂ beside it, a circle no longer round its letter, hand-lettered notes across their ruled lines), all
+  there before, unseen: their lines print grey. The review list's malformations (run-and-tools) take them.
 - **Slots:** `filled()` from `scheme.js` under Node, against the printed slot texts. No pixels, and no capture needed
   for it.
 - **Lines pushed past their box** (agreed: only where the overrun meets something):

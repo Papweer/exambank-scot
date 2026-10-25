@@ -744,8 +744,9 @@ any more: its page, `tools/devsite/pieces.html`, is the TypeScript comparison's 
   each **picture** drawn as printed (a quarter of its printed ink drawn at least, and four fifths of either side's
   ink matching the other's: an empty drawing file, a picture lost); **collisions**, a text's or slot's ink over a
   drawing's, by more than 0.02 em² beyond what the original has there (a re-set word running into a brace; a mid-grey
-  fill under a label is no line: Higher 2022 P2 Q1's pitch); a scheme's **slots**, each number, label and mark
-  showing what was printed. Each difference is marked where it is on the review page.
+  fill under a label is no line: Higher 2022 P2 Q1's pitch), its formulas' by more than 0.005 em² through the line
+  (a fraction's bar read as a line of its own, the formula set through it; a hairline counts though drawn grey); a
+  scheme's **slots**, each number, label and mark showing what was printed. Each difference is marked where it is on the review page.
 - **Figures**: cleared when their drawing files passed their check, no label is far off, and their ink matches the
   original's.
 - A report keeps the digest of both sides it compared (`export.digest`) and the stamp of the comparison's own code
@@ -770,8 +771,13 @@ One page for a course's questions before they go on the site (`tools/serve.py`, 
   and the course reports' results, and what it uses.
 
 Each side takes OK or Wrong with a note (`review.json`, "question": `<id>:paper|ms|labels`). Filters: series,
-re-set, verdict, a check failing, the labels' doubts. A wrong side is fixed by a general rule where one can be found;
-wrong labels are fixed in the classification file (`docs/classification.md`).
+re-set, verdict, a check failing, the labels' doubts. The Checks filter's **malformed** shows only the sides a reader
+would call broken (the user, 2026-10-25: not spacing or sizes): a formula that does not compile, is set otherwise than
+read, holds a glyph half an em off its printed level or brackets round nothing; a text or formula drawn across a line
+its print does not touch (a fraction's bar read apart); an item lost or doubled; a formula not drawn, a picture drawn
+empty; the export's and structure's failures. Each such side shows its malformations in bold. A wrong side is
+fixed by a general rule where one can be found; wrong labels are fixed in the classification file
+(`docs/classification.md`).
 
 ## The development export (`export.py`)
 

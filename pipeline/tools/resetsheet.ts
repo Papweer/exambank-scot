@@ -60,7 +60,7 @@ function crop(source: string, page: number, box: number[]): string {
 
 const items: Item[] = [];
 for (const id of ids) {
-  type Entry = string | { group: string; scale: number } | { ids: string[]; what: string[]; at: number[] };
+  type Entry = string | { group: string; scale: number } | { ids: string[]; what: string[]; at: number[]; deeper: number };
   const work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as { objects: Record<string, WorkObj>; reset?: Record<string, Record<string, Entry[]>> };
   if (!work.reset) continue;
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")) as Record<string, unknown> & { source: { paper: string; ms?: string } };
@@ -71,7 +71,7 @@ for (const id of ids) {
       if (!kinds.has(kind)) continue;
       for (const entry of report[kind] ?? []) {
         const oids = typeof entry === "string" ? [entry] : "group" in entry ? [entry.group] : entry.ids;
-        const note = typeof entry === "string" ? "" : "group" in entry ? ` ×${entry.scale}` : ` ${entry.what.join(" × ")}`;
+        const note = typeof entry === "string" ? "" : "group" in entry ? ` ×${entry.scale}` : ` ${entry.deeper} pt ${entry.what.join(" × ")}`;
         for (const oid of oids) {
           const top = frames.map((f) => find(f.objects, oid)).find(Boolean);
           if (!top) continue;

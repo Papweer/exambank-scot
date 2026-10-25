@@ -974,3 +974,19 @@ glyph, keeps what stands by it as far from the stem as the normal glyph does (it
 left into fence_glyph (square brackets' 0.056 em). Inside gaps, printed less drawn, now within 0.03 em for both
 kinds of parenthesis and both sides. The advance fit no longer fits brackets of pieces.
 
+
+**8.26, malformed apart** (2026-10-25). The user, after reviewing 41 AH Mathematics sides: only two were broken
+(2016 Q16's scheme, a fraction lost; 2017 Q6, an integral's limit √10 drawn through its bar), the rest spacing and
+sizes ("the oversized f(x) or overlapping 2 does not count as a big issue"); a check for actual malformations only.
+The maths check names `maths-malformed` apart from its worst reason: a formula that does not compile, is set
+otherwise than read, holds a glyph half an em or more off its printed level (`MALFORMED.dy`: a power read as a
+denominator, limits as a subscript) or brackets round nothing (`\left[\right]`: what they held read as text beside
+them; three formulas in all the courses, all AH Maths). Of the two the user found only 2016's is (its "T" 0.76 em
+off): each was a part read apart (a fraction's bar a line of its own, its numerator a text) and the formula set
+through it, which only the page shows; the comparison's collisions find both (stage2-output, 7.8), by ink. What did not work:
+a measure of ink drawn and not printed (an integral's limits, an arrow, an old scheme's spacing set otherwise
+are as large), glyphs lost by the places (a bracket of pieces holds one of its pieces by design), the re-setting's
+overlaps (boxes meeting: AH Maths 28 sides by them alone, most of them looking right), a size ratio (big integrals
+and tall brackets differ from their print's 1.5-2.9 times, past the √10's 1.73). The review list carries each side's
+malformations, and the review page's Checks filter "malformed" shows those sides alone: AH Maths 32 of 692 sides
+(collisions 37 texts, formulas 14), both of the user's two among them and none of the 34 sides they passed.

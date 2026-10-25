@@ -211,7 +211,8 @@ CREATE INDEX report_failed ON report(ok, stage);
   worker. A compare report is current when its `digest` and `checker` (the comparison's code stamp) match.
 - **The review list** (`todo`) is computed per question in the worker, from that question's reports, in the shape
   `review.html` reads today (section 2). It is written with them. `/api/questions/<course>` serves the rows, so there
-  is no `questions.json` and no serial tail.
+  is no `questions.json` and no serial tail. Each side's `malformed` (2026-10-25) lists apart what a reader would call
+  broken, not spacing or sizes (`run/review.ts`' header): the review page's Checks filter "malformed".
 - **Verdicts and what they judged.** Today a verdict (`review.json`: `{status, note, when}` per `<id>:<side>`, 622 of
   them) does not record what it judged. The rewrite changes most sides a little, so an "ok" given to Python's output
   would silently stand for a side that has since changed. So each side gets a **side digest**:
