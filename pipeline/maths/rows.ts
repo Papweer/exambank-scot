@@ -143,6 +143,11 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
       lv.set(t as unknown as MG, l);
     });
   }
+  order.forEach((t, k) => {                           // (a big operator with its limits at its operand's level, as a big
+    if (!isCon(t) || t.node.k !== "bigop") return;    //  operator's glyph is: never a prescript of what it integrates, old
+    const next = order[k + 1];                        //  AH 2012 scheme Q8's small ∫ raised before its √)
+    lv.set(t as unknown as MG, next ? lv.get(next as MG) ?? 0 : 0);
+  });
   const level = (t: Item) => lv.get(t as MG) ?? 0;
   type A = { base: Item | null; pre: [Item[], Item[]]; post: [Item[], Item[]] };   // ([sup, sub])
   const atoms: A[] = [];

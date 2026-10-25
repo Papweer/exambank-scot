@@ -241,6 +241,11 @@ the end rule Python's tables used.
    `BORDER` 0.9) are split from inner grids.
    - It is one definition, shared with the scheme grid of `stage2-assembly.md` 5.2, which takes the frame's rules from
      here.
+   - A column's rule down the page through several parts' regions is each one's (2026-10-25): an upright running
+     through a region down `THROUGH` (half) of its height or more is among its rules though its middle is another
+     region's, and the frame holding it in one draws it in the other too, each its own length (old AH Maths 2012 Q1's
+     and Q7's scheme rules beside "(a)" and "(b)", missing; a graph's axis reaching over the border stays its own).
+     AH Maths' rules failing 49 → 37.
    - `assemble._table_rules`' second definition (0.6 of the page, three uprights over 40%) goes.
    - A grid owns the rule pieces on its edges only where they reach into its extent (2026-10-24): an upright's piece
      below its last row (an old scheme's ruled band under a row's table, a mark "…" in it) had been the grid's, which

@@ -33,7 +33,7 @@ import { docKern, type Run, type RunCtx } from "./runs.ts";
 import { buildSections, lineRecords, workingApart, type Section, type Style, type TextCtx } from "./sections.ts";
 import { mergePieces, sharedGroups } from "./shared.ts";
 import { slots, type Slot } from "./slots.ts";
-import { grids, type Grid } from "./tables.ts";
+import { grids, PAST, type Grid } from "./tables.ts";
 import { readFormulas, type FormulaRead, type ReadInput } from "../maths/formulas.ts";
 import { settle } from "../maths/run.ts";
 import { documentStyle } from "../maths/styles.ts";
@@ -101,9 +101,13 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
     const w = c.why(ItemKind.GLYPH, r.page, k);       //  and marks stand in its table's cells, a paper's beside its content)
     if ((w === 0 || (w === Why.SLOT && s.side === "ms")) && g.c[k]!.trim() && of(g.box.subarray(4 * k, 4 * k + 4), pg.w, pg.h)) words.push([g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!]);
   }
-  // 4. tables: rules not yet claimed, or another table's (a border two rows share)
+  // 4. tables: rules not yet claimed, or another table's (a border two rows share); on a scheme's side an upright
+  //    running through the region from another's, down half its height or more (a column's rule down the page, its
+  //    middle another part's; not a graph's axis reaching over the border) too
   const free = (d: number) => { const w = c.why(ItemKind.DRAWING, r.page, d); return w === 0 || w === Why.TABLE || w === Why.FRAME; };
-  const found = grids(pg, r.rect, (d) => inDrawing(d) && free(d), inDrawing, words, s.side === "ms");
+  const through = (d: number) => s.side === "ms" && ds.kind[d] === DrawKind.V && c.why(ItemKind.DRAWING, r.page, d) !== Why.FURNITURE && c.why(ItemKind.DRAWING, r.page, d) !== Why.OUTSIDE
+    && r.rect[0] <= ds.box[4 * d]! && ds.box[4 * d + 2]! <= r.rect[2] && Math.min(ds.box[4 * d + 3]!, r.rect[3]) - Math.max(ds.box[4 * d + 1]!, r.rect[1]) >= Math.max(PAST, THROUGH * (r.rect[3] - r.rect[1]));
+  const found = grids(pg, r.rect, (d) => (inDrawing(d) || through(d)) && free(d), inDrawing, words, s.side === "ms");
   for (const grid of found) {
     const id = s.next++, why = grid.frame ? Why.FRAME : Why.TABLE;
     if (TRACING) trace(grid.frame ? "tables.frame" : "tables.grid", grid.drawings.map((d) => drawingSubject(pg, d)), { rows: grid.ys.length - 1, cols: grid.xs.length - 1 });
@@ -113,10 +117,11 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
     }
     out.push({ id, kind: "table", piece, page: r.page, box: [grid.xs[0]!, grid.ys[0]!, grid.xs[grid.xs.length - 1]!, grid.ys[grid.ys.length - 1]!], items: grid.drawings, grid, children: grid.cells.map(() => []) });
   }
-  const frameRules = (found.frame ?? []).filter((d) => c.owner(ItemKind.DRAWING, r.page, d) === NOBODY);
-  if (frameRules.length) {                            // (a scheme's own rules no table holds, and their junctions)
-    const id = s.next++;
-    c.claimAll(ItemKind.DRAWING, r.page, frameRules, id, Why.FRAME);
+  const frameRules = (found.frame ?? []).filter((d) => c.owner(ItemKind.DRAWING, r.page, d) === NOBODY || c.why(ItemKind.DRAWING, r.page, d) === Why.FRAME);
+  if (frameRules.length) {                            // (a scheme's own rules no table holds, and their junctions; one another
+    const id = s.next++;                              //  part's frame holds, drawn by both: each draws its own length)
+    c.claimAll(ItemKind.DRAWING, r.page, frameRules.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) === NOBODY), id, Why.FRAME);
+    for (const d of frameRules) if (c.owner(ItemKind.DRAWING, r.page, d) !== id) c.alsoDrawn.push({ kind: ItemKind.DRAWING, page: r.page, id: d, by: id });
     out.push({ id, kind: "frame", piece, page: r.page, box: [...r.rect] as unknown as Box, items: frameRules });
   }
   // 5. formulas (stage3-formulas.md; a course of none, "formulas": false, reads none): their glyphs and drawings
@@ -289,6 +294,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
 
 export const SIZE_TOL = 0.05;       // pt: a formula's size this close to the text's is the text's (assemble.py's)
 export const CELL_PAST = 2;         // pt a text may reach past its cell's side and still be the cell's
+export const THROUGH = 0.5;         // a scheme's upright down this share of a region it does not centre in is its column rule too
 export const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
 export const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
 

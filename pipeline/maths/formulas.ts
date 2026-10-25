@@ -547,6 +547,9 @@ function formulaSize(base: Item[], input: ReadInput): number {
   const fences = base.filter(isCon).flatMap((c) => [...conGlyphs(c)]).filter((g) => stretchedGlyph(g, 1));   // (a stretched bracket keeps
   let sz = maths.length ? median(maths) : fences.length ? median(fences.map((g) => g.size))                     //  the formula's size: "(1)",
     : numbers.length ? median(numbers) / NUMBER : median(base.map((t) => t.size));                              //  its digits full size)
+  if (lead && BIG_OPS.includes(lead.c)) sz = lead.size / 1.5;   // (a big operator alone at full size, its limits small: the text's size
+                                                                //  it is set larger than, as its limits are read: old AH 2007 scheme
+                                                                //  Q4's 18 pt ∫ over its own line, 12 pt)
   if (!plain.length && inner.length && inner.every(numberGlyph) && Math.max(...inner.map((h) => h.size)) <= CASE * input.size && !inner.some((h) => h.family === "serif" || h.family === "text-serif" || h.family === "word-maths"))
     sz = input.size / NUMBER;                         // (a case fraction: numbers set small in a line of text, "½N₂(g)", at
   return sz;                                          //  its size, as the "½" of "1½" is)

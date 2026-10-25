@@ -179,7 +179,7 @@ export class Builder {
     let above = inside.filter((t) => (0 < y - t.y && y - t.y <= NUM * Math.max(t.size, em) || hugs(t, -1)) && inkOf(t)[3] <= bar.bottom + 0.25);   //  under it)
     const rowTop = (t: Item) => Math.min(...inside.filter((h) => Math.abs(h.y - t.y) < 0.5).map((h) => inkOf(h)[1]));   // (a row of tall
     const below = firstLine(inside.filter((t) => (0 < t.y - y && (t.y - y <= DEN * Math.max(t.size, size) || rowTop(t) - bar.bottom <= DEN_GAP * size || onHugRow(t)) || hugs(t, 1))   //  brackets
-      && inkOf(t)[1] >= bar.top - 0.25));                                                                                          //  stands lower)
+      && inkOf(t)[1] >= bar.top - 0.25), bar.bottom);                                                                                          //  stands lower)
     const before = this.pool.filter((t): t is MG => !isCon(t) && t.c === "√" && Math.abs(t.box[2] - x0) <= SURD_GAP * t.size && t.box[1] - 2 <= y && y <= t.box[3]);
     const under = overlined(inside, x0, x1, y, size);
     const others = ctx.bars.filter((e) => e !== bar && Math.abs(e.y - bar.y) <= SIDE_BY_SIDE * size);   // (another bar's parts beside
@@ -586,12 +586,16 @@ export function byRows<T extends Item>(items: readonly T[]): T[][] {
   return out;
 }
 const rowY = (row: readonly Item[]) => row[0]!.y;
+const UNDER_BAR = 0.5;              // em: ink this near under a bar stands right under it
 
-/** what is under a bar: its first line (by its letters and digits, not a raised point), what is set into it (scripts)
- *  and what reaches well into what is taken (a tall bracket, the lines it holds: N5 2023 Q10's "1/((2.0 × 10⁻⁴)/9)") */
-function firstLine(below: Item[]): Item[] {
+/** what is under a bar: its first line (by its letters and digits, not a raised point; full-size by what stands right
+ *  under the bar, UNDER_BAR em of it: a small fraction's "dx" is no script of the next line's "2x", old AH 2011 scheme
+ *  Q3), what is set into it (scripts) and what reaches well into what is taken (a tall bracket, the lines it holds: N5
+ *  2023 Q10's "1/((2.0 × 10⁻⁴)/9)") */
+function firstLine(below: Item[], bottom: number): Item[] {
   if (!below.length) return below;
-  const top = Math.max(...below.map((t) => t.size)), full = below.filter((t) => alnum(t) && t.size >= FULL * top);
+  const under = below.filter((t) => inkOf(t)[1] - bottom <= UNDER_BAR * t.size);
+  const top = Math.max(...(under.length ? under : below).map((t) => t.size)), full = below.filter((t) => alnum(t) && t.size >= FULL * top);
   const use = full.length ? full : below, first = Math.min(...use.map((t) => t.y));
   const foot = Math.max(...use.filter((t) => Math.abs(t.y - first) <= 0.2 * t.size).map((t) => t.box[3]));
   const kept = new Set(below.filter((t) => centreY(t) < foot));

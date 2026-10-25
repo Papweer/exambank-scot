@@ -318,7 +318,8 @@ baseline and an axis) for the levels above it:
 7. **Vectors and accents.** An arrow over two or three italic maths-face letters within 1.2 em is a vector (M10): a
    maths face by its family, Times too on an old scheme where it is the text's face (Python's test; by the document's
    role the old AH Maths schemes' PQ→ was read as `\xrightarrow` with PQ under it and the "hod" of "Method" over it,
-   2012 Q5, 2008 Q14's AC→ too).
+   2012 Q5, 2008 Q14's AC→ too). An extender "⎯" alone (no arrowhead or extender beside it), as wide as the one letter
+   under it, is its bar, `\bar` (2012 Q3's w̄, an empty prescript before).
    MathType's accents fold into their base (`accents`).
 
 **Anchors by cost (idea 4).** Where a satellite (a row, a script run, a limit run, a label, an accent) could attach to
@@ -366,8 +367,13 @@ answers that say "not a formula" (`answers.ts`) are consulted here.
     from the tuned MathJax at start-up, not hard-coded);
   - a pile → `\begin{gathered}` rows inside the fence;
   - `matrix` → `\begin{pmatrix}`… with `|` separators;
-  - `bigop` → `\int_{…}^{…}` with `\displaystyle` sizes from the measured size against `LARGE_OP`, which is derived
-    from glyphs.json's ∫ (1.526);
+  - `bigop` → `\int_{…}^{…}` in the style whose drawn height is nearest its printed one (by ratio): `\textstyle`
+    (∫ 1.19 em, ∑ 0.95, measured), `\displaystyle` (glyphs.json's: ∫ 1.526, ∑ 1.26) or a size switch on it (2026-10-25:
+    always `\displaystyle`, an old scheme's em-high ∫ beside its limits was drawn half again as tall, its upper limit
+    into the line above: 2011 Q11, 2012 Q8). A formula whose only full-size glyph is a big operator is set at the text's
+    size it implies, its size over 1.5 (2007 Q4's 18 pt ∫ over its own text: at 18 pt its limits ran into the next
+    text). A big operator with its limits stands at its operand's level, as its glyph does: never a prescript of what
+    it integrates (2012 Q8's small ∫, printed a little raised, was `\prescript{∫…}{}{\sqrt{…}}`);
   - `arrow` → `\xrightarrow[under]{over}` or a lengthened arrow;
   - `vec`, `accent`, `cancel` → `\vec`, `\hat`…, `\cancel`;
   - atoms with prescripts → `\prescript{sup}{sub}{base}`, from the atom (nuclides).
@@ -1006,7 +1012,9 @@ Mathematics' 32 malformed sides traced to its rule, fixed where it is general:
   "x . [x over √(1 − x²)] dx"), along its own glyphs' baseline (not the line a root homes to: 2017 Q6), stops at a
   product's dot and a big operator (2013 Q6's ⅓ beside its ∫), never into another bar's parts ("1/y · dy/dx" side by
   side, which read as two overlines: 2017 Q3); it fits its bar by its full-size glyphs (scripts may run past: 2026
-  Q6's "3ⁿ over 2") and is as wide as its scripts make it (2014 Q2's "2¹⁰⁻³ʳ over x¹⁰⁺ʳ").
+  Q6's "3ⁿ over 2") and is as wide as its scripts make it (2014 Q2's "2¹⁰⁻³ʳ over x¹⁰⁺ʳ"). Full size there is by
+  what stands right under the bar (`UNDER_BAR`, 0.5 em of it): a small fraction's "dx" was a script of the next
+  line's 12 pt "2x" under it, the part the "2", and no fraction (2011 Q3's "⇒ dy/dx (x² − y + 1)").
 - *Bars that are no fraction's:* a vertical rule meeting an end or crossing it (a short division's "7⌊276", a table's
   rules: 2019 Q12), a shape hanging from an end (a long division's bracket: 2015 Q17); never a drawing a construct took
   or a root's sign drawn as line art (an arrowhead: 2017 Q6's 1/√10, the root's sign under the bar's end; a joint: old

@@ -22,10 +22,12 @@ export const LEVEL = 0.6;           // pt: a stroke whose ends differ this littl
 export const BAR_LENGTH: readonly [number, number] = [2.0, 250.0];   // pt: a bar is this long at least, at most
 export const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer
 export const CANCEL_OFF = 0.2;      // em: and passes this close to its middle
-export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "~": "\\tilde", "→": "\\vec" };   // MathType's
-                                    // accents (MT Extra's "nosp" glyphs): set over a glyph, not beside it
+export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "~": "\\tilde", "→": "\\vec", "⎯": "\\bar" };   // MathType's
+                                    // accents (MT Extra's "nosp" glyphs): set over a glyph, not beside it; an extender alone
+                                    // over one letter, as wide as it, its bar (old AH Maths 2012 scheme Q3's w̄)
 export const OVER_HEADS: Readonly<Record<string, string>> = { "→": "\\overrightarrow", "←": "\\overleftarrow", "↔": "\\overleftrightarrow" };
 export const EXTENDER = "⎯";        // an arrow's extender
+const ARROWS = "→←⟶⟵↔";             // heads an extender runs on from
 
 /** a region's drawings with their boxes, items and an index by box */
 export class Shapes {
@@ -284,13 +286,17 @@ export function growRun(h: MG, glyphs: readonly MG[], piece: (e: MG) => boolean)
  *  its baseline: N5 2023's Ḣ, a recurring decimal's dot) -> the glyphs without them, each base a copy holding `acc` */
 export function accents(glyphs: readonly MG[]): MG[] {
   const acc = new Map<MG, MG>(), long = new Set(overArrows(glyphs).flatMap(([run]) => run));
+  const near = (a: MG, e: MG) => Math.abs(e.y - a.y) < 0.5 && e.box[0] <= a.box[2] + 0.3 * a.size && a.box[0] <= e.box[2] + 0.3 * a.size;
   for (const a of glyphs) {
-    if (!(a.c in ACCENTS) || !mathtypeFace(a) || long.has(a)) continue;
+    const bar = a.c === EXTENDER;                     // (an extender in any face, no arrow's: touching no head nor extender)
+    if (!(a.c in ACCENTS) || (!bar && !mathtypeFace(a)) || long.has(a)) continue;
+    if (bar && glyphs.some((e) => e !== a && (e.c === EXTENDER || ARROWS.includes(e.c)) && near(a, e))) continue;
     const cx = (a.box[0] + a.box[2]) / 2;
     const under = glyphs.filter((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] <= cx && cx <= g.box[2] && 0 < g.y - a.y && g.y - a.y < g.size);
     if (!under.length) continue;
     let best = under[0]!;
     for (const g of under) if (g.y - a.y < best.y - a.y) best = g;
+    if (bar && (Math.abs(a.box[0] - best.box[0]) > 0.3 * best.size || Math.abs(a.box[2] - best.box[2]) > 0.3 * best.size)) continue;
     acc.set(best, a);
   }
   if (!acc.size) return [...glyphs];

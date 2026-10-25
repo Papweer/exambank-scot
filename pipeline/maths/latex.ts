@@ -61,7 +61,12 @@ const GLYPHS = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "
 export const NUMBER = GLYPHS.number;   // the house digits' share of the maths size
 export const TFRAC = (STYLE.script + STYLE.script ** 2) / 2;   // of a formula's size: a fraction set as a script with letters
                                     // or digits this big or bigger is \tfrac (MathJax sets them at a script's size), smaller \frac
-export const LARGE_OP = (() => { const g = GLYPHS.largeop[String(0x222B)]!; return g[0] + g[1]; })();   // em: a display ∫'s height
+/** each big operator: its macro and the ink heights MathJax draws it at in text and display style (em; text style's
+ *  measured, display's its large-operator glyph's, ∮'s measured too) */
+const BIG: Readonly<Record<string, readonly [string, number, number]>> = (() => {
+  const display = (c: number) => { const g = GLYPHS.largeop[String(c)]!; return g[0] + g[1]; };
+  return { "∫": ["\\int", 1.19, display(0x222B)], "∑": ["\\sum", 0.95, display(0x2211)], "∏": ["\\prod", 0.95, display(0x220F)], "∮": ["\\oint", 1.19, 1.7] };
+})();
 /** the ink heights MathJax draws a bracket's and a bar's fixed sizes at (em: plain, \big, \Big, \bigg, \Bigg) */
 const DRAWN: Readonly<Record<string, readonly number[]>> = { "[": [0.88, 1.20, 1.63, 2.05, 2.47], "|": [0.80, 1.39, 1.66, 2.39, 3.07] };
 
@@ -368,10 +373,10 @@ class Printer {
       }
       case "bigop": {
         this.add(n.op.c, at, n.op, false, false);
-        const body = this.size;                       // (its line's size: the formula's)
-        const tall = n.height / (LARGE_OP * body);
-        const sw = tall >= SIZE_SWITCHES[0]![1] - 0.1 ? SIZE_SWITCHES.reduce((best, s) => (Math.abs(Math.log(s[1] / tall)) < Math.abs(Math.log(best[1] / tall)) ? s : best))[0] : "";
-        const op = `\\mathop{${sw}\\displaystyle${({ "∫": "\\int", "∑": "\\sum", "∏": "\\prod", "∮": "\\oint" } as Record<string, string>)[n.op.c] ?? "\\int"}}`;
+        const body = this.size, [name, text, display] = BIG[n.op.c] ?? BIG["∫"]!, em = n.height / body;   // (its line's size: the formula's)
+        const styles: [string, number][] = [["\\textstyle", text], ["\\displaystyle", display], ...SIZE_SWITCHES.map(([sw, k]): [string, number] => [`${sw}\\displaystyle`, k * display])];
+        const style = styles.reduce((best, s) => (Math.abs(Math.log(s[1] / em)) < Math.abs(Math.log(best[1] / em)) ? s : best))[0];   // (the nearest
+        const op = `\\mathop{${style}${name}}`;     //  its print: an old scheme's ∫ a text one, an em high beside its limits)
         let tex = op + (n.upper || n.lower ? (n.side ? "\\nolimits" : "\\limits") : "");   // (limits beside it: its scripts)
         if (n.lower) tex += `_{${this.scriptPart(n.lower, join(at, n.side ? "sub" : "under"))}}`;
         if (n.upper) tex += `^{${this.scriptPart(n.upper, join(at, n.side ? "sup" : "over"))}}`;
