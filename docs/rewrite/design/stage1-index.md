@@ -1,8 +1,8 @@
 # Stage 1 design: the index
 
 Part of the rewrite's detailed design (`README.md` in this folder). It builds on `architecture.md`, `stage1-pdf.md` and
-`stage1-text.md`. The analysis behind it is in appendices [h2](../h2-index-tools.md) (the index tools, rules G1-G12)
-and [h1](../h1-pipeline.md) (facts, supplementary sheets, credits), with [d §2.1](../d-structure.md) for spec.py's
+`stage1-text.md`. The analysis behind it is in appendices h2 (the index tools, rules G1-G12)
+and h1 (facts, supplementary sheets, credits), with d §2.1 for spec.py's
 repairs.
 
 ## 1. Scope
@@ -40,7 +40,9 @@ About 2,640 lines. The estimate is about 2,100 lines of TypeScript.
 
 **The contract:**
 - **Part labels** key the paid classification. A run that would change any question's part tree, or a part's label,
-  stops before writing and lists the changes; they are written only with `--accept-parts`, after the user's yes.
+  stops before writing and lists the changes; they are written only with `--accept-parts`. A few changed parts are
+  then re-classified by hand in the classification files; a number that would need a batch run waits for the user
+  (the user, 2026-10-25).
 - **Regions and boxes** may change freely; the diff is the review.
 
 ## 2. What the papers and today's tools showed

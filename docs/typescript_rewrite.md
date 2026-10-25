@@ -5,8 +5,9 @@ The conversion and comparison system moves from Python to TypeScript, run by Nod
 today and where it wastes time, and rules fitted to particular questions are replaced by general ones where a general
 rule can be stated. Output may change wherever each change is an improvement.
 
-Status: **stages 0-2 done; stage 3 (formulas) next** (2026-10-23). The site still serves the Python converter's
-export until the cut-over (stage 5). Written 2026-10-22 and revised four times the same day with the user's answers:
+Status: **stages 0-3 done; stage 4 (the site) next** (2026-10-25). Every course converts and compares in TypeScript;
+the site still serves the Python converter's last export until stage 4 exports the new one, and the Python converter
+is deleted at the cut-over (stage 5). Written 2026-10-22 and revised four times the same day with the user's answers:
 - the rewrite comes before any new subject;
 - the whole conversion is finished before the site goes public;
 - no working conversion has to be kept along the way.
@@ -21,19 +22,11 @@ later word. One such difference: the reports database lives in `courses/<course>
 It rests on:
 - a profile of the converter and the comparison (section 2);
 - spikes with MuPDF's JavaScript binding, MathJax and Chromium on the papers themselves (section 3);
-- a line-by-line read of every module, in nine parts, kept as appendices in `docs/rewrite/` with file and line
-  references, per-rule tables and the evidence for each claim below:
-  [a](rewrite/a-pdf-reading.md) PDF reading,
-  [b](rewrite/b-rows-and-formulas.md) rows and formulas,
-  [c](rewrite/c-latex-and-mathjax.md) LaTeX and MathJax,
-  [d](rewrite/d-structure.md) structure,
-  [e](rewrite/e-assembly-and-resetting.md) assembly and re-setting,
-  [f](rewrite/f-output-and-checks.md) output files and checks,
-  [g](rewrite/g-comparison.md) the comparison,
-  [h1](rewrite/h1-pipeline.md) the pipeline,
-  [h2](rewrite/h2-index-tools.md) the index tools.
-
-The appendices describe the Python as it stood on 2026-10-22; their line numbers drift as it changes.
+- a line-by-line read of every module, in nine appendices with file and line references, per-rule tables and the
+  evidence for each claim below: a PDF reading, b rows and formulas, c LaTeX and MathJax, d structure, e assembly and
+  re-setting, f output files and checks, g the comparison, h1 the pipeline, h2 the index tools. They described the
+  Python as it stood on 2026-10-22 and were deleted on 2026-10-25, stages 1-3 built (`git show 53bf00a29:docs/rewrite/`
+  has them). A reference below such as "d §3" is to them.
 
 ## 1. Goals and rules
 
@@ -174,7 +167,7 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
 
   These five mechanisms replace `_inked` with its font list and 4 px/pt render, `_unflip` with its redaction, the
   duplicate-glyph passes (`_undouble`, `OVERPRINT`, `_halos`), the picture clip heuristics (`SHOWN`, `OWN`, `_Grid`,
-  `_clip_states`) and rawdict visibility ([a §4](rewrite/a-pdf-reading.md)).
+  `_clip_states`) and rawdict visibility (a §4).
 - **Glyph names.**
   - The key is the hash of the glyph's outline (from MuPDF's SVG writer) with its advance; it is also the vote key.
   - The names table is merged from the PDFs' summaries at run start; there is no `names.json`.
@@ -191,7 +184,7 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
     formulas are read in their own frame;
   - **one spatial index** (`PageIndex`), replacing nine ad-hoc ones;
   - **one rule-line index**: collinear pieces chained, stepped bars, pieces end to end, replacing about seven
-    definitions ([d §3](rewrite/d-structure.md)).
+    definitions (d §3).
 - **Document measures** (profile, text profile, furniture, totals, the vertical maths style and the equation styles
   of section 14.2) come from one pass over the page rows, kept as one small stamped record per document.
 
@@ -199,7 +192,7 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
 
 Today the order in which items are claimed is real but implicit: it is spread over about a dozen modules,
 recomputed in places and patched after the fact (`texts - tables_d - formula_d`). Furniture reasons are read back as
-strings in three modules. ([d §1](rewrite/d-structure.md) has the full order.)
+strings in three modules. (d §1 has the full order.)
 
 - **The ledger.** Per page there is an owner (`Int32Array`) and a reason (`Uint8Array`) for each glyph, path part
   and picture. `claim()` refuses an item already owned and records the conflict. Claiming a glyph also claims its
@@ -226,13 +219,13 @@ strings in three modules. ([d §1](rewrite/d-structure.md) has the full order.)
 Today the index tools read the PDFs through MuPDF's word list and up to four more passes per page, separately from
 the converter, and `spec.py` then repairs their boundaries (about 230 lines). So the index reviewed in `git diff` is
 not the set of regions that gets converted. Of the 28 `parts_overrides.json` entries, 18 exist because the word list
-garbles labels that the converter's named glyphs read correctly ([h2](rewrite/h2-index-tools.md)).
+garbles labels that the converter's named glyphs read correctly (h2).
 
 - **One model.** The index is the first stage on the same page model. It stays an explicit command writing committed
   files, because the paid classification is keyed on part labels and the diff is the human checkpoint.
   - One index file per paper replaces three (agreed).
   - Files are rewritten only when their content changes, and stamped by content.
-  - Any change to a part tree is shown as breaking and needs the user's yes.
+  - Any change to a part tree is shown as breaking: a few changed parts are re-classified by hand in the classification files; a number that would need a batch run waits for the user (the user, 2026-10-25).
 - **Repairs folded in.** `spec.py`'s repairs become the index's own rules:
   - **rule A**: continuation pages are cut under the page's furniture;
   - **rule B**: a region starts at the top of its first line's ink, or at a row rule between, and never cuts an item.
@@ -282,7 +275,7 @@ garbles labels that the converter's named glyphs read correctly ([h2](rewrite/h2
 Today `maths.py` finds fractions, limits, labels and scripts only to decide which glyphs form a formula. `tex.py` then
 re-derives the structure from the unsnapped page glyphs with a second rule set: about 15 rules exist twice with
 different constants, and the integral gap, the tall-bracket threshold and the arrow runs disagree between the two
-([b C2](rewrite/b-rows-and-formulas.md), [c §1](rewrite/c-latex-and-mathjax.md)).
+(b C2, c §1).
 
 - **One tree.** The reader builds a typed tree: row, fraction, root, overline, fence (with rows: MathType's piles of
   working), matrix, big operator with limits, arrow with labels, vector, accent, cancel, case fraction.
@@ -292,7 +285,7 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
   - `latex(tree)` prints `{tex, expect}`, with each glyph's expected place in MathJax's structure taken from its tree
     path through one role table, shared with the walk of MathJax's output.
 - **Eight general ideas.** About 50 question-citing rules come down to these, which replace about 25 special cases
-  and 15 duplicate implementations ([b C1](rewrite/b-rows-and-formulas.md)):
+  and 15 duplicate implementations (b C1):
 
   | Idea | What it replaces |
   |---|---|
@@ -320,7 +313,7 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
 
   `repair.py`, its store and the look-driven retry go. Of 245 live `sy` values, 179 are on formulas the PDF does not
   scale (the retry squashed glyphs to hide TeX's taller fraction stacking and deeper script drops), while 1,708
-  formulas that are printed scaled carry none ([c §4](rewrite/c-latex-and-mathjax.md)).
+  formulas that are printed scaled carry none (c §4).
 - **The serif-digit bug** (section 12) is fixed by scaling both digit faces alike.
 - **MathJax in-process, one instance per worker.** `mjtune.js` becomes `install(MathJax, glyphs)`, returning
   `{setStyle, settings, typesetOne}`, shared by the converter and the editor (the site's pages draw the cached SVGs).
@@ -397,7 +390,7 @@ parents whenever the part is shown (`partsShown`, `bdKeeps`).
   only around drawn content, and text is drawn as paths. There is no redaction, no copying pages into scratch
   documents, and no parsing MuPDF's SVG back to subtract other objects' lines. MuPDF still does the interpreting,
   image encoding, shadings, masks, patterns and blend modes, all present in the papers
-  ([f §1](rewrite/f-output-and-checks.md)).
+  (f §1).
 - **What this fixes:** the known issues "a formula's stroke drawn twice inside a figure", "figure files keeping other
   objects' lines" and "a figure file missing 2 of its 97 drawings", because a figure draws only what it owns. The
   hatching slivers that reached into text (old AH 2013 Q7) are cut to the clip in force.
@@ -423,7 +416,7 @@ parents whenever the part is shown (`partsShown`, `bdKeeps`).
 
 ### 4.10 The comparison
 
-The largest single cost today. The detail is in [g](rewrite/g-comparison.md).
+The largest single cost today. The detail is in g.
 
 - **The process.** Persistent Playwright pages on `pieces.html` (all fonts preloaded, images awaited) draw questions
   while worker threads decode and compare the ones drawn before (section 5). There are no PNG files and no HTTP
@@ -598,14 +591,14 @@ The appendices list every question-tuned rule with its commit and a verdict: KEE
 
 | Area | General rules that replace question-tuned ones |
 |---|---|
-| Page reading [a §5](rewrite/a-pdf-reading.md) | **Placed by ink** for any font (replaces `INK_FONTS=("mathphys",)` with its render, and the flipped-glyph redaction). **Twins** (`DOUBLE`, `OVERPRINT`, `HALO`). **Pieces** (MT Extra ⇌, "¾" against an arrow). **Visibility** from the clip in force (`SHOWN`, `OWN`). Exact subsets (names VERSION 13-14, most "positions"). RSC arrows as hand-named keys. Faces per font object. |
-| Index [h2 §5](rewrite/h2-index-tools.md) | G1-G12: number runs ("31.The", "17 ."), one number style per document, Paper 2 from the series' `mcq`, empty regions dropped, one row-rule model, measured label columns, labels by sequence and schemes aligned to the paper (the `[A-E]` key letters and the `[A-D]` sub-items from data), set-up lines naming later questions, one marks reader, furniture as the content area, vector column dividers, a line's ink. Overrides 30 → about 7. |
-| Structure [d](rewrite/d-structure.md) | Claims; rule lines; header phrases; one run-on mechanism for fixed phrases; option cells; sections with known edges; a marks attribution shared with facts; the answer-space edge measured; equal-height uprights joined only in schemes. |
-| Formulas [b C1](rewrite/b-rows-and-formulas.md), [c §7](rewrite/c-latex-and-mathjax.md) | The eight ideas of 4.5; numerator and denominator by ink, not three font-box allowances; the arrowhead test for the circled-number case; tex's duplicate finders dropped; `sy` from the matrix; `LARGE_OP`, `TFRAC` and the sized-bracket heights derived at start-up from the tuned MathJax; `\prescript` emitted from the tree. |
-| Assembly and re-setting [e](rewrite/e-assembly-and-resetting.md) | A frame clips everything to its region; the scheme grid per page; junctions marked at page reading; containment after figures; forced breaks kept (the lone "or"/"and" rule goes); one fit decision; the Imprint grid measured; marks columns measured; content crossing a part border merges the parts (4.7). |
-| Writers [f](rewrite/f-output-and-checks.md) | Replay replaces every box-matching constant: `OTHER_PAD`, `SAME_BOX`, `HELD`, `SAME`, the picture-reach exceptions, originals' `NEAR`/`BOLD`/`SLOT_PAD`. The PNG fallback by payload. |
-| Comparison [g §3](rewrite/g-comparison.md) | One ink-difference primitive with face-aware tolerance; one formula look; `SHIFT_X` folded into one placement search stated in pt. |
-| Pipeline [h1 §2.7](rewrite/h1-pipeline.md) | Facts' three mark branches as one condition (checked identical on all 16 courses); the stem-mark rule made general (it fixes AH Chemistry 2014 Q8/Q9, section 12); `MAX_PAGES` a warning, not a silent cap; one heavy-figure decision. |
+| Page reading a §5 | **Placed by ink** for any font (replaces `INK_FONTS=("mathphys",)` with its render, and the flipped-glyph redaction). **Twins** (`DOUBLE`, `OVERPRINT`, `HALO`). **Pieces** (MT Extra ⇌, "¾" against an arrow). **Visibility** from the clip in force (`SHOWN`, `OWN`). Exact subsets (names VERSION 13-14, most "positions"). RSC arrows as hand-named keys. Faces per font object. |
+| Index h2 §5 | G1-G12: number runs ("31.The", "17 ."), one number style per document, Paper 2 from the series' `mcq`, empty regions dropped, one row-rule model, measured label columns, labels by sequence and schemes aligned to the paper (the `[A-E]` key letters and the `[A-D]` sub-items from data), set-up lines naming later questions, one marks reader, furniture as the content area, vector column dividers, a line's ink. Overrides 30 → about 7. |
+| Structure d | Claims; rule lines; header phrases; one run-on mechanism for fixed phrases; option cells; sections with known edges; a marks attribution shared with facts; the answer-space edge measured; equal-height uprights joined only in schemes. |
+| Formulas b C1, c §7 | The eight ideas of 4.5; numerator and denominator by ink, not three font-box allowances; the arrowhead test for the circled-number case; tex's duplicate finders dropped; `sy` from the matrix; `LARGE_OP`, `TFRAC` and the sized-bracket heights derived at start-up from the tuned MathJax; `\prescript` emitted from the tree. |
+| Assembly and re-setting e | A frame clips everything to its region; the scheme grid per page; junctions marked at page reading; containment after figures; forced breaks kept (the lone "or"/"and" rule goes); one fit decision; the Imprint grid measured; marks columns measured; content crossing a part border merges the parts (4.7). |
+| Writers f | Replay replaces every box-matching constant: `OTHER_PAD`, `SAME_BOX`, `HELD`, `SAME`, the picture-reach exceptions, originals' `NEAR`/`BOLD`/`SLOT_PAD`. The PNG fallback by payload. |
+| Comparison g §3 | One ink-difference primitive with face-aware tolerance; one formula look; `SHIFT_X` folded into one placement search stated in pt. |
+| Pipeline h1 §2.7 | Facts' three mark branches as one condition (checked identical on all 16 courses); the stem-mark rule made general (it fixes AH Chemistry 2014 Q8/Q9, section 12); `MAX_PAGES` a warning, not a silent cap; one heavy-figure decision. |
 
 Each generalisation lands as its own change, with its census and its diff read class by class (section 10).
 
@@ -862,13 +855,13 @@ on one simple course keeps that first loop short.
 
   Python and JavaScript differ in JSON number formatting, `round` (half to even), Unicode predicates, `\s` and `\d`,
   and the order of integer-like keys. `core/py.ts` emulates Python's where a diff must be clean during validation;
-  the final format then follows JavaScript ([a §7](rewrite/a-pdf-reading.md), [h1 §2.8](rewrite/h1-pipeline.md)).
+  the final format then follows JavaScript (a §7, h1 §2.8).
 - **Differences are read by cause.** An accepted-differences file names each class already reviewed (pattern and
   reason), so each diff shows only what is new. A change is accepted where it is an improvement or neutral; visual
   classes go on contact sheets.
 - **The user reviews only what stays flagged** on the review page, as now.
 - **Part labels.** The classification's part labels must stay identical. Any change to a part tree is shown as
-  breaking and needs an explicit yes.
+  breaking: a few changed parts are re-classified by hand in the classification files; a number that would need a batch run waits for the user (the user, 2026-10-25).
 - **Determinism.** A sample is run twice, with different worker counts, and must come out the same.
 
 ## 11. Output and format changes

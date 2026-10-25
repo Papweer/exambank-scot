@@ -1,8 +1,8 @@
 # Stage 2 design: claims and structure
 
 Part of the rewrite's detailed design (`README.md` in this folder). It builds on `architecture.md`, the stage 1
-designs and `run-and-tools.md`. The analysis behind it is appendix [d](../d-structure.md) (all of it), with
-[b](../b-rows-and-formulas.md) part A for chunks and [e](../e-assembly-and-resetting.md) for what assembly expects.
+designs and `run-and-tools.md`. The analysis behind it is appendix d (all of it), with
+b part A for chunks and e for what assembly expects.
 
 ## 1. Scope
 

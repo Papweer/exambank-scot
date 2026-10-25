@@ -2,8 +2,8 @@
 
 Part of the rewrite's detailed design (`README.md` in this folder). It builds on `architecture.md`,
 `stage1-pdf.md` (replay), `stage2-structure.md` (claims), `stage2-assembly.md` (frames, the export) and
-`run-and-tools.md` (the pool, reports). The analysis behind it is in appendices [f](../f-output-and-checks.md) and
-[g](../g-comparison.md).
+`run-and-tools.md` (the pool, reports). The analysis behind it is in appendices f and
+g.
 
 ## 1. Scope
 

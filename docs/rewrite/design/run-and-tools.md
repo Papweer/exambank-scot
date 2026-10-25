@@ -1,7 +1,7 @@
 # Design: the run model and the tools (stages 1 and 2)
 
 Part of the rewrite's detailed design (`README.md` in this folder). It builds on `architecture.md` (sections 5-7) and
-the plan's section 5 (parallelism). The analysis behind it is appendix [h1](../h1-pipeline.md): `convert.py`,
+the plan's section 5 (parallelism). The analysis behind it is appendix h1: `convert.py`,
 `regress.py`, `explain.py`, `serve.py`, `common.py` and the review list.
 
 ## 1. Scope

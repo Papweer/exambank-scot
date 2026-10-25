@@ -73,10 +73,15 @@ LaTeX; figures as files.
 - Older papers' schemes are drawn as printed too (their own column titles, title boxes and margins; old AH
   Mathematics with no table), except that the old schemes' outer-margin question totals stay out, with their column
   (the user, 2026-10-14, kept 2026-10-19): the table ends at that column's left rule.
+- Old schemes' labels are shown in the house form ("8.", "(c)", "(i)"), their narrow label columns widened into the
+  answer column's spare room (the user, 2026-10-24; `pipeline/reset/labelcols.ts`).
+- Content shared between parts (a figure or text printed across their border, two parts in one printed cell) merges
+  those parts into one frame, drawn combined with no highlight; nothing else merges (the user, 2026-10-22).
 
-## As built (2026-10-19)
+## As built (2026-10-19; the TypeScript pipeline since)
 
-The design above, in the converter (docs/converter.md, "Marking schemes") and the site (`site/js/core/scheme.js`):
+The design above, in the converter (`pipeline/assemble/schemegrid.ts`, `scheme.ts`; `docs/rewrite/design/stage2-assembly.md`)
+and the site (`site/js/core/scheme.js`):
 
 - **Data** (docs/data_format.md, "Marking schemes"): `ms` maps each part to a frame `{w, h, objects, source,
   marks}`, as a question's piece; `ms_head` is the header row's frame. Rules no table draws are `shape` lines
@@ -92,7 +97,7 @@ The design above, in the converter (docs/converter.md, "Marking schemes") and th
 - **Rules**: every rule a region prints is drawn, by its table (exact segments) or as a line; a rule on the line
   between two parts' regions is the upper part's bottom border and, stacked, the lower part's top; a column rule
   running on from one part's region into the next is drawn by each for its own length. Column rules drawn line by
-  line still make a table (measured together, `tables.py`).
+  line still make a table (measured together, `structure/tables.ts`).
 - **Frames line up**: x = 0 is the leftmost rule in every frame of a question, the header's too; a frame reaches
   left of it (`x0`) for working printed there (old AH Mathematics 2010-12, left of "Marks awarded for").
 - **Labels as printed**: "(b)(i)" printed over a row is a slot for (b) and one for (i) side by side; labels keep the

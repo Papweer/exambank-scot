@@ -16,8 +16,7 @@ They are written to be implemented task by task, by sessions working at lower ef
 **The read order:**
 1. This file.
 2. The stage's design.
-3. The analysis appendix the stage names, for the old code's rules.
-4. The Python module itself, for exact behaviour.
+3. The Python module itself, for exact behaviour (tag `python-final`).
 
 **Each stage design lists tasks in order.** Each task has:
 - the files to write;

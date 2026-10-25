@@ -1,8 +1,8 @@
 # Stage 3 design: formulas
 
 Part of the rewrite's detailed design (`README.md` in this folder). It builds on every stage 1 and 2 design. The
-analysis behind it is in appendices [b](../b-rows-and-formulas.md) (part B, and C1's eight ideas) and
-[c](../c-latex-and-mathjax.md). The plan's 4.5 and 14.2 hold the agreed decisions.
+analysis behind it is in appendices b (part B, and C1's eight ideas) and
+c. The plan's 4.5 and 14.2 hold the agreed decisions.
 
 ## 1. Scope
 

@@ -1,9 +1,8 @@
 # The website's pages as designed
 
 What the design rounds decided (2026-10-14 to 2026-10-17), page by page, as the site does it (`docs/site.md`). Each
-page was chosen by the user from clickable concepts drawing real questions; the dates are the user's decisions. Any
-change to how a page works goes through a round of concepts first. Turned down along the way, not to be offered
-again: a list shared between Practice and the builder; spaced repetition; Practise on each question; descriptions of
+page was chosen by the user from clickable concepts drawing real questions; the dates are the user's decisions.
+Turned down along the way: a list shared between Practice and the builder; spaced repetition; Practise on each question; descriptions of
 questions anywhere; families of near-identical questions (variants); the paper view (the builder has it all); colour
 or style concepts while structure was being judged; palette-only and "by the guide" Catppuccin schemes.
 

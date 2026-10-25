@@ -2,7 +2,7 @@
 
 Part of the rewrite's detailed design (`README.md` in this folder). It builds on `architecture.md`,
 `stage2-structure.md` and `run-and-tools.md`. The analysis behind it is appendix
-[e](../e-assembly-and-resetting.md). The plan's sections 4.6, 11 and 14.1 hold the agreed decisions this part
+e. The plan's sections 4.6, 11 and 14.1 hold the agreed decisions this part
 implements.
 
 ## 1. Scope

@@ -68,7 +68,8 @@ change of address with `onRoute(fn)` (their windows close when left).
 ES modules, bundled by `build.py` and imported as they are by the development pages:
 
 - `fontmetrics.js`: sqa-font's metrics (advances, kerning, ascent, descent per style).
-- `layout.js`: the layout model (lines are data, the browser never wraps), the twin of `tools/converter/layout.py`.
+- `layout.js`: the layout model (lines are data, the browser never wraps); the converter places and measures text with
+  it too (`pipeline/core/site.ts`).
 - `maths.js`: a formula's SVG from the question's maths cache (no MathJax in the browser to display).
 - `piece.js`: a piece's objects at print scale (1 CSS px = 1 pt), every run placed at the model's position; the
   browser's baseline in a run's box is measured once per face and size (browsers round ascent and descent). A piece
@@ -186,7 +187,7 @@ What is left to do by hand, in order. Nothing is deployed until step 2; nothing 
 ## Credits
 
 The papers credit others' photographs, logos, designs and extracts on a last page, "Acknowledgement of copyright",
-by question and part. `tools/credits.py` carries each credit to its question (the question's `credits`:
+by question and part. The index carries each credit to its question (`pipeline/index/credits.ts`) (the question's `credits`:
 `docs/data_format.md`), leaving out the setter's "SQA has made every effort to trace the owners…" note (its address
 theirs). Wherever a question is drawn in full (Practice, Browse's previews and a question's page), its credits are
 under its sheet, off the paper, those of the parts drawn (`ui.js`'s `creditsOf`, `sheetInto`); thumbnails leave them

@@ -3,7 +3,7 @@
 A page of the website (`/<course>/edit/<id>`: `site/js/editor.js`, `edmaths.js`, `edtext.js`, `edtables.js`,
 `eddetails.js`, `edparts.js`, `edpage.js`; `site/css/editor.css`) where a question is edited as printed and kept in the browser as
 your own (`site/js/bank.js`). It was designed in rounds of clickable concepts drawing real questions, the user picking
-from each (2026-10-17); the picks are below with what was turned down, so it is not offered again. Devices: desktops,
+from each (2026-10-17); the picks are below with what was turned down. Devices: desktops,
 laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and practise only (the page says so).
 
 ## The way in, and what a save does
@@ -225,7 +225,7 @@ tried on one.
 
 Drawing shapes (no round designed them: no Shape button), dragging objects from one piece to another (cut and paste
 instead), editing a drawing's paths, importing paper files, and maintainer mode (editing a bank question in place and
-saving it into the course's content through `tools/serve.py`, planned for fixes before the site is public).
+saving it into the course's content through the development server, planned for fixes before the site is public).
 
 **Rendering settings still to be made editable** (the user, 2026-10-19: every per-formula or per-character rendering
 setting the converter sets must be changeable here; listed as they are added, built later). Each is kept through an

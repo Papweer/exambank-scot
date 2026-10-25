@@ -26,9 +26,9 @@ These were decided with the user and every part of the project keeps them.
   traced, on the widths and kerning of the papers' Trebuchet 2010 (the papers since 2016), with the papers' symbols
   and the circled numbers ① to ⑳ (a step's number); code in `sqa-code`, what a paper in it prints in Times (the
   older papers' code, a flowchart, a mock web page) in `sqa-serif` (`docs/fonts.md`). Papers in other fonts are
-  re-set in it (`docs/converter.md`, "Re-setting"). On a paper in the house font, text in a face none of these draws
-  (a mock-up in Calibri, a display face) is drawn into its figure as printed, not set as text (the user, 2026-10-23;
-  the TypeScript converter).
+  re-set in it (`docs/converter.md`). On a paper in the house font, text in a face none of these draws
+  (a mock-up in Calibri, a display face) is drawn into its figure as printed, not set as text (the user,
+  2026-10-23).
 - **Marking schemes are drawn as printed.** A marking piece is a frame like a question's: everything its part's
   region prints, the label columns included, at its printed place (the scheme's tables with their rules, the rules
   no table draws, texts, figures), its labels and max mark as slots; the header printed over the question's first
@@ -116,7 +116,7 @@ These were decided with the user and every part of the project keeps them.
   a Word scheme's middle dot condensed into its digits). A formula run's `eq` names its own. The site draws from
   `maths`; the editor typesets with these.
 - `credits` (where its paper printed any): the acknowledgements of others' material in it, as the paper's
-  "Acknowledgement of copyright" page prints them (`tools/credits.py`): `[{"text", "parts"?, "what"?}]`, `text` the
+  "Acknowledgement of copyright" page prints them (read by the index): `[{"text", "parts"?, "what"?}]`, `text` the
   credit ("Rob Byron/shutterstock.com"), `parts` the parts it names (none: the whole question), `what` the rest of
   its reference ("Fig 4A", "Supplementary sheet"). The site shows a part's only where the part is drawn; a copy keeps
   them.
@@ -160,7 +160,7 @@ These were decided with the user and every part of the project keeps them.
 
 A frame's `orig` holds an `img` per page region, `q/<id>/orig-<side>-<frame>-<region>.svg` (`q`, `ms` or `head`):
 exactly the ink the converted frame was made from, its glyphs as outlines, placed in the frame where the page
-printed it (`docs/converter.md`, "Originals"); then the frame's slots, each a copy of the converted slot (its `id`,
+printed it (`pipeline/render/originals.ts`); then the frame's slots, each a copy of the converted slot (its `id`,
 `k`, `part`, `steps`; an option's letter its `key`) at its printed place, the printed glyphs left out of the ink, so
 a page fills them as it fills the converted frame's (renumbered, relabelled, marks shown or not); then the options,
 as empty `option` groups at their printed boxes (where a page boxes the answer). The pages draw a bank question so
@@ -222,8 +222,8 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
 
 ## How it is drawn
 
-The site's rendering core (`site/js/core/`) and the converter's layout model (`tools/converter/layout.py`, its
-Python twin, sharing fixtures) place every line the same way: a section's first baseline at its `y` + half-leading +
+The site's rendering core (`site/js/core/`) places every line, and the converter places and measures text with the
+same module (`pipeline/core/site.ts`): a section's first baseline at its `y` + half-leading +
 ascent; a line's pitch `lf` × the largest size on it, more where a formula is taller; a line's width the sum of its
 advances plus `sqa-font`'s kerning pairs within a run (none in a paragraph of `kern` 0); a justified line's word spacing fitted to `w` (a paragraph's
 last line only when it would run over). So the converter can predict every line's position and width exactly, and
@@ -231,7 +231,8 @@ the site draws what it predicted.
 
 ## The site's dataset
 
-`tools/export_site.py` writes it from the converter's development export and the classification (in git):
+The site export writes it from the converter's development export and the classification (in git); until stage 4's
+`export-site` (`docs/rewrite/design/stage4-5-site.md`), `tools/export_site.py` from the Python converter's last export:
 
 ```
 site/data/courses.json               [{id, name, level, subject}]: every course exported

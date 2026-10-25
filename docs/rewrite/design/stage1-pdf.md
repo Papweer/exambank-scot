@@ -1,7 +1,7 @@
 # Stage 1 design: reading a PDF
 
 Part of the rewrite's detailed design (`README.md` in this folder lists the parts and the order). It builds on
-`architecture.md`; the analysis behind it is appendix [a](../a-pdf-reading.md). Everything measured below was measured
+`architecture.md`; the analysis behind it is appendix a. Everything measured below was measured
 on 2026-10-22 on the course PDFs with mupdf.js 1.28.1 and the Python page caches. The probes live in the session
 scratchpad, not the repository.
 

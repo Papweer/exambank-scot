@@ -136,9 +136,9 @@ title blocks set capitals letter by letter, which made the papers' "AV" and "AW"
 letters' widths and gaps, their spaces and what they print in Symbol (kept in
 `cache/fonts/` by the PDF's size and time; a Symbol glyph the text trace cannot name is recognised by its shape against
 the installed Symbol, only to count it). `--check` shows what would change: characters added and dropped, widths,
-outlines and kerning. After a rebuild: `tools/mathjax_glyphs.py`, the layout fixtures
-(`tools/tests/make_layout_fixtures.py`) and `npm run test:layout` (`docs/adding_a_course.md`), then the sample sweep
-(`tools/regress.py sweep`): the converter's layout and look checks measure with these fonts.
+outlines and kerning. After a rebuild: `tools/mathjax_glyphs.py`, `npm test`, then a partial convert and compare
+of a few courses (`docs/converter.md`, "Checking a change"): the converter's layout and look checks measure with these
+fonts.
 
 ## Checking
 

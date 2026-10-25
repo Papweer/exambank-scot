@@ -86,7 +86,7 @@ subject" name the needs by their words in italics.
   numbering restarts, the paper is in the current layout and there are two papers (`tools/common.py` `is_mcq`,
   `newest_paper`; `tools/check.py`). A course with two written papers is mistyped, and one without a two-part series
   fails. The question finder takes Paper 2 to start at a "Paper 2" page after 20 questions or at a restart after 12
-  (`tools/questions.py`). `exam` holds `mcq` and `written` only (Practice's pace and its "A full exam"); the builder and
+  (`pipeline/index/questions.ts`). `exam` holds `mcq` and `written` only (Practice's pace and its "A full exam"); the builder and
   the booklets are Section 1 multiple choice, then Section 2 written (`booklet.js`, `builder.js`); share codes take
   paper 1 or 2 and question numbers up to 63 (`app.js`).
 - **To build**:
@@ -115,7 +115,7 @@ subject" name the needs by their words in italics.
   - How the papers print it: N5 Modern Studies' sources on an "[OPEN OUT]" spread; Graphic Communication's questions
     say "shown opposite"; Geography's map and the supplementary sheets as inserts of their own; the rest before their
     question.
-- **Now**: a question is everything from its number to the next number (`tools/questions.py`), so text before Question
+- **Now**: a question is everything from its number to the next number (`pipeline/index/questions.ts`), so text before Question
   1 is lost and text between questions (a part's heading, the next sources, "Attempt EITHER") sticks to the question
   before it. A question holds only its own pieces and scheme; all that is shared is the course's sheets, page images
   opened beside Practice.
@@ -154,7 +154,7 @@ subject" name the needs by their words in italics.
   question and answer booklet whose cover says "Attempt EITHER Section 2 OR Section 3" and counts one of them in its
   total and its time, and the facts count both in the paper's questions (`facts.either`). Otherwise every question is
   to be attempted (the booklets print "Attempt ALL questions"), a question's parts' marks must add up to its own
-  (`tools/check.py`), and choice instructions are dropped as page furniture (`tools/converter/furniture.py`).
+  (`tools/check.py`), and choice instructions are dropped as page furniture (`pipeline/measures/furniture.ts`).
 - **To build**:
   - Choice rules in the papers' data: one of a group, either/or parts (a part with alternatives), any n of m.
   - A question's option (topic option, part, section) as a label.
@@ -242,7 +242,7 @@ subject" name the needs by their words in italics.
   electron-dot formulae and curly-arrow mechanisms are drawings as printed, and candidates draw theirs on paper.
 - **Mathematics**: AH matrices, vectors, sigma, Argand diagrams. The converter's maths reader takes fractions, roots
   (drawn in strokes too), tall brackets, scripts, overlines and, since AH Physics, ∫ and ∑ with their limits stacked
-  (`tools/converter/maths.py`, `tex.py`), and struck-through working (`\cancel`); since AH Mathematics, matrices and
+  (`pipeline/maths/`), and struck-through working (`\cancel`); since AH Mathematics, matrices and
   column vectors, tall integrals in pieces, primes and exponent fractions, and formulas drawn as outlines found and
   sent to the model; not piles of working inside one bracket (by hand); the MathJax tuning was fitted on Higher
   Physics' MathType (`tools/fit_mathjax.py`).
@@ -251,17 +251,17 @@ subject" name the needs by their words in italics.
   "code"}` drawn, measured and edited in `sqa-code` (Courier New's design, the papers' own code face, traced, on
   sqa-font's baselines: `docs/fonts.md`); a listing's tab after "Line n" cuts its line, its indents kept by place; the
   2014-2017 papers' code, set in Times, is Times at the size those papers print code in, drawn in `sqa-serif` (Times
-  New Roman's design, traced) as printed (`{"font": "serif"}`; `docs/converter.md`, "Code"); the editor's Code button
+  New Roman's design, traced) as printed (`{"font": "serif"}`); the editor's Code button
   sets a selection as code (on Times code: back to text). No formulas are read in the course (its stacked boxes are diagrams').
 - **Accounting**: multi-column £ statements with staggered subtotals and double rules. Tables have no cell alignment,
-  shading or double rules (`tools/converter/tables.py`, `site/js/core/piece.js`).
+  shading or double rules (`pipeline/structure/tables.ts`, `site/js/core/piece.js`).
 - **Technical drawings and diagrams**: Graphic Communication's orthographic, sectional and exploded views with British
   Standard dimensions and symbols; Engineering Science's circuit, logic and pneumatic diagrams and flowcharts (and code
   in PBASIC beside Arduino C, faults in bold); Philosophy's argument diagrams (numbered statements and arrows).
   Drawings as printed.
 - **Physics' own conversions and typing aids**, to keep to the sciences: a bare "v" read as velocity
-  (`tools/parts.py`), Λ and Σ lookalikes, decay arrows, nuclear notation, Times read as a maths face (italic Times
-  words would become formulas, `tools/converter/faces.py`); the editor's decimal point turning "." into "·" by year
+  (`pipeline/index/parts.ts`), Λ and Σ lookalikes, decay arrows, nuclear notation, Times read as a maths face (italic Times
+  words would become formulas, `pipeline/pdf/faces.ts`); the editor's decimal point turning "." into "·" by year
   (`site/js/edtext.js`).
 - **To build**:
   - Chemistry: a way to type ⇌ and → in the editor's text (no keyboard has them); structures kept as drawings
@@ -387,6 +387,8 @@ subject" name the needs by their words in italics.
 
 ### 14. Where the papers are — *sources*
 
+Found 2026-10-17; suggestions, as any source with clean copies will do.
+
 - **sqa.org.uk** keeps five years (now 2022–26), each paper's files apart and as published: question papers, marking
   instructions, inserts, OS maps. Files are
   `https://sqa.org.uk/pastpapers/papers/papers/<year>/<N5|NH|NAH>_<Subject>_<Paper>_<year>.pdf` and
@@ -396,7 +398,7 @@ subject" name the needs by their words in italics.
 - **The Wayback Machine** has many of the SQA's older files (`https://web.archive.org/web/<timestamp>id_/<url>`; its
   CDX index lists them): clean originals for about 2008–2019, patchy for some subjects (most 2014–19 Economics and
   Accounting papers, most 2016–18 papers of the social subjects; their marking instructions survive better).
-- **[scotpapers.com](https://scotpapers.com/)** (recommended by the maintainer): the CfE papers of 32 subjects (N5
+- **[scotpapers.com](https://scotpapers.com/)**: the CfE papers of 32 subjects (N5
   from 2014, Higher from 2015, AH from 2016; 2021's resource papers; Higher Mathematics back to 1995), with maps,
   inserts and data booklets. Its files are in public GitHub repositories (`qwkdev/papers-nat5`, `papers-higher`,
   `papers-ah`; 2.7, 2.6 and 1 GB). Every page carries its footer stamp ("Looking for more resources? Visit
@@ -505,7 +507,7 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
 1. **Groundwork, whatever comes next**:
    - the papers and sections in `course.json`, read by every tool and page in place of `parts` and `mcq` (1);
    - the question finder keeping what lies outside questions: sources, section headings, choice instructions (2, 3);
-   - done: the classification files' facts written by a tool (`tools/facts.py`, `docs/adding_a_course.md`, step 4);
+   - done: the classification files' facts written by the index (`docs/adding_a_course.md`, step 3);
    - subject families: their kinds, command words, the site's names and booklets, passed to the site; relationships
      optional (11);
    - done: the course picker (12) and Higher Physics' exam facts for 2027 (10).
@@ -523,8 +525,7 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    classified and on the site, its challenging labels from the schemes' item statistics where printed; open: the
    review, the items in `docs/known_issues.md`), N5 Chemistry (done 2026-10-20: 2014-2026, converted, classified and
    on the site, the same way; open: the review);
-   next, after the TypeScript rewrite (`docs/typescript_rewrite.md`, which comes before any new subject), Biology and
-   Human Biology (either/or parts,
+   next, Biology and Human Biology (either/or parts,
    the first choices); N5 and Higher Mathematics and Applications of Mathematics
    (Mathematics' profile and answer booklets as AH's); AH Statistics (its tables); Environmental Science.
 3. **The social subjects and business**: sources beside their questions, the learner's options, answer booklets,
@@ -533,9 +534,6 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    Manufacture (colour, resolution, permission); Computing Science's code and Accounting's statements. Done: Computing
    Science (2026-10-21); Graphic Communication and Design and Manufacture (2026-10-22: supplementary sheets as page
    images, CMYK photographs, turned and two-page sheets; `docs/adding_a_course.md`'s pitfalls).
-
-Each new page or panel (sources beside a question, choosing one's options) goes through a round of concepts first
-(`docs/website_design.md`).
 
 ## Decided for the sciences and mathematics
 
@@ -556,14 +554,14 @@ The maintainer's answers (2026-10-18):
    reprint, its file damaged) for every paper, Practice noting beside a paper up to 2020 that it was sat with an
    earlier edition (course.json `older`); the earlier editions (2008, 2014) are not to be found without the Wayback
    Machine.
-5. **Notation**: chemical structures and diagrams as drawings from the papers. Chemical equations: the maintainer
-   first chose LaTeX (mhchem), then, seeing the papers set them as text, text as printed (2026-10-20): the same face as
-   the question, edited as text; mhchem only where a paper sets an equation as a formula.
+5. **Notation**: chemical structures and diagrams as drawings from the papers. Chemical equations as printed: text in
+   the question's face, edited as text (2026-10-20); mhchem only where a paper sets an equation as a formula.
 6. **Labels**: Mathematics a family of its own (its kinds and command words drafted for the maintainer to approve);
    the formulas filter for Chemistry's data booklet relationships and Mathematics' formulae list too, none for
    Biology.
-7. **Paid runs**: about $150 of credit (perhaps $400 more). Full runs need no go-ahead, but everything is checked
-   before one; a run that goes wrong is never run again: the questions it got wrong are fixed by hand. Every request
+7. **Paid runs**: the classification only. A batch run waits for the maintainer's go-ahead (2026-10-25), everything
+   checked before it; a few new or changed parts are labelled by hand; a run that goes wrong is never run again: the
+   questions it got wrong are fixed by hand. Every request
    goes through the Batch API, at half the price, however long it takes (the maintainer, 2026-10-18). Spent so far:
    Higher Physics $5.62, N5 Physics $3.82, AH Physics $5.44, AH Mathematics $3.43, Higher Chemistry $13.42 (a test batch
    that waited past its cache's hour cost $4.92 of it, `docs/classification.md`).

@@ -1,8 +1,8 @@
 # Stage 1 design: rows, rule lines, the page index and document measures
 
 Part of the rewrite's detailed design (`README.md` in this folder). It builds on `architecture.md` and `stage1-pdf.md`.
-The analysis behind it is in appendices [b](../b-rows-and-formulas.md) (part A) and [d](../d-structure.md) (§2.2, §3),
-with [a](../a-pdf-reading.md) for the measures.
+The analysis behind it is in appendices b (part A) and d (§2.2, §3),
+with a for the measures.
 
 ## 1. Scope
 

@@ -1,8 +1,8 @@
 # Stages 4 and 5 design: the site and the cut-over
 
 Part of the rewrite's detailed design (`README.md` in this folder). It builds on every earlier design. The analysis
-behind it is in appendices [h1](../h1-pipeline.md) (`export_site.py`, `site/build.py`, the tests) and
-[c](../c-latex-and-mathjax.md) §2-3 (the glyph sheet, the editor's settings). The plan's sections 9 (stages 4-5), 11
+behind it is in appendices h1 (`export_site.py`, `site/build.py`, the tests) and
+c §2-3 (the glyph sheet, the editor's settings). The plan's sections 9 (stages 4-5), 11
 and 14.5 hold the agreed decisions.
 
 ## 1. Scope
@@ -195,7 +195,7 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
 
 | Doc | What it becomes |
 |---|---|
-| `docs/converter.md` | the pipeline as built: reading, the index, claims, structure, formulas, assembly, re-setting, writers, checks, comparison, the run, the tools; each with its general rules and parameters |
+| `docs/converter.md` | written 2026-10-25 (the overview and commands); reviewed against the code: the pipeline as built: reading, the index, claims, structure, formulas, assembly, re-setting, writers, checks, comparison, the run, the tools; each with its general rules and parameters |
 | `docs/adding_a_course.md` | the course guide on the new commands (`trace`, `index`, `convert`, `compare`, `explain`, `export-site`), its checks and pitfalls kept current (memory: a guide, not a script) |
 | `README.md` | the pipeline section and the tools list |
 | `docs/data_format.md` | format 1 as exported: no `from`, `same`, `eq`, `ss2`, `style.maths`, the work file, the glyph sheet |

@@ -1,8 +1,9 @@
 # The rewrite's detailed design
 
 The detailed design of the TypeScript rewrite planned in `docs/typescript_rewrite.md`, written 2026-10-22 from the
-code, the nine analysis appendices in `docs/rewrite/` and new measurements on the papers. Implementation follows these
-files task by task.
+code, nine analysis appendices of the Python modules (deleted 2026-10-25 with stages 1-3 built; `git show
+53bf00a29:docs/rewrite/` has them; "appendix d §3" and the like refer to them) and new measurements on the papers.
+Implementation follows these files task by task.
 
 ## The files
 
@@ -22,8 +23,7 @@ files task by task.
 **Read in this order:**
 1. `architecture.md`;
 2. the file for the stage at hand;
-3. the appendix it names, for the old rules;
-4. the Python module itself, for exact behaviour.
+3. the Python module itself, for exact behaviour (until stage 5 deletes it; tag `python-final` keeps it).
 
 **Gaps.** Where a design is silent, the Python module's behaviour is the default. Where it contradicts the papers, the
 finding goes into the file's "Found while building" list (a section added with the first finding) and to the user.
@@ -135,7 +135,8 @@ supply, and go better at a higher one:
 ## Decisions that still go to the user
 
 None are open. During implementation, three things come back to the user by design:
-- **any change to a part tree** (the index refuses to write it without `--accept-parts`);
+- **part tree changes too many to classify by hand**, so that a batch run would be needed (the index refuses to write
+  any change without `--accept-parts`; a few changed parts are re-classified by hand, the user 2026-10-25);
 - **findings that contradict a design** (each file's "Found while building");
 - **what stays flagged** on the review page at the end of each stage, sides whose content changed since a verdict
   first.
