@@ -371,11 +371,32 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
      paragraph's tracking, a word mid-line sits 1.0-1.7 pt off in N5 CS 2016) and its weight;
    - **in another design** (Trebuchet's Black, a face the site has not, a raised full stop drawn as a middle dot: the
      work file's `raised`): by its place, at the formula look's `FAR` (0.15 em) and `AREA_OTHER` (0.025 em²).
-3. **A turned text** is compared in its own frame: both sides' planes sampled along its line from its corner (the
+3. **A re-set word's place** (2026-10-25): re-setting moves whole blocks by design (an old paper's lines on the newest
+   paper's leading, its label column on the newest grid, what lies under a text that grew, a scheme's label column
+   widened), so a re-set text is judged by its places against each other, not against the page. Each letter's
+   offset (any design's: down by its baseline, its box's top moving with its size; along at its size from its line's
+   first letter, the formulas' widths before it taken out as in place) gives its line's move: down its letters'
+   median, along its first word's. A word (its letters in their own design) fails `POS_DOWN` (1 pt) off its line's
+   move down, `POS_DOWN_OTHER` (1.5 pt) on a line mostly in another design than printed (an old paper's Times re-set
+   in the house sans: its letters fit 1.0-1.3 pt apart), and along `POS_ALONG` (2 pt) off the word before it: a jump,
+   not the drift of widths drawn a little apart (Times in sqa-serif drifts up to 1 pt by a line's tenth word; a
+   scheme's "•N" bullets 1 pt each). Along is judged only on a line with `SAME_SHARE` (0.8) of its letters in their
+   own design, not tracked, without Trebuchet MS's letters (Trebuchet 2010's widths: a Word scheme's line drifts 2 pt
+   by its tenth word). Then each text's line, and each formula alone on its line, against the other objects printed
+   on its line (baselines `ROW`, 1 pt, apart): down its move off theirs (those in their printed design, else all;
+   one in its printed design against its likes only: a "(½)" stays, the formula beside it moved); along, where the
+   frame keeps its printed sizes (an old scheme's Times, `KEEPS`: its letters' median scale within 0.02 of 1), its
+   start off theirs in its own container (a table's cell). Texts re-broken are not judged. It finds what the user saw
+   in old AH Maths: lines of working drawn 1.6-1.8 pt off the "=" and marks beside them (2012 Q8, Q3, 2010 Q12), a
+   text starting mid-line 5 pt left of its print (2007 Q12's "+ a), RHS = …"), "at the point (−2, 3)" 7 pt left
+   after narrower formulas (2013 Q11), a raised reference "1, 2, 3" drawn on the line (N5 D&M 2022 Q6); with the
+   formulas below, AH Mathematics 96 sides, AH Physics 72, Higher Physics 60, Higher and AH Chemistry 10 and 17, the
+   others 0-1 (absolutely, against the page, 7,383 words failed, nearly all a Word scheme's drift).
+4. **A turned text** is compared in its own frame: both sides' planes sampled along its line from its corner (the
    printed letters' boxes kept so in the work file, about its printed corner).
-4. **Each side's line art** (its own lines, grown by 2 px) is no word's ink, and once placed neither is the other's
+5. **Each side's line art** (its own lines, grown by 2 px) is no word's ink, and once placed neither is the other's
    (a bullet at an arrow's end, a label on a bar, a digit's printed ring).
-5. **Circled numbers** are not checked: sqa-font's rings are another size by design.
+6. **Circled numbers** are not checked: sqa-font's rings are another size by design.
 
 **The other frame checks:**
 - **Pictures:** every picture and figure drawn (something inked in its box) and its shape matching (`place` on the
@@ -423,7 +444,12 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
   together; and on a frame not re-set its place: its start and baseline 1 pt from where printed at most; on a frame
   printed in another face than the site draws (a Word scheme's Trebuchet MS or Times, drawn at the site's widths: a
   line of it drifts as its words do) its baseline so, and along its line its gap from the text before it, within the
-  words' `POS_MS` (Higher Physics: 821 → 401 failures, most of them schemes' formulas a line's drift along).
+  words' `POS_MS` (Higher Physics: 821 → 401 failures, most of them schemes' formulas a line's drift along). On a
+  re-set frame (2026-10-25) a formula is placed against its line's move (the line whose printed baseline is nearest,
+  half an em at most: its baseline 1 pt off it, `POS_DOWN_OTHER` on a line in another design; along, where its line's
+  is judged, as above), and one alone on its line against the others printed on its line (a re-set word's place); the
+  gap from the text before it is not measured across designs (an old paper's: 2.3-3.3 pt wider drawn throughout, the
+  house sans against Times).
   The drawn side is cut to the formula: another formula the page drew within its `FORMULA_PAD` (the next line's in
   a scheme's cell) is whited out, its box and half the pad round it but where this one's own box is, as the print
   is the formula's own glyphs alone (2026-10-25: a scheme's "uᵥ = 9·1 sin 24°" was "drawn 1.45 times as tall" with

@@ -2,7 +2,8 @@
 // px/pt (the frame's, or a turned text's own, along its line).
 //   compareInk(sides, printed, drawn, opts) -> the drawn ink placed on the printed: its offset, what neither side
 //     explains, both sides' ink (an ink primitive for words and letters)
-//   checkText(t) -> each word's verdict: drawn unlike its print, off its place, heavier or lighter
+//   checkText(t) -> each word's verdict: drawn unlike its print, off its place, heavier or lighter; a re-set text's
+//     lines' moves (LineMove)
 // A word printed in the house face, on a frame in it, is compared whole: placed within SHIFT, TOL apart, failing
 // where what neither side explains holds a blob of AREA of its own em²; drawn POS or more from its print (the
 // placement's offset with the boxes' own, less what the formulas before it on its line moved it: carry, their widths
@@ -12,6 +13,10 @@
 // AREA_LETTER, one in another (a face the site has not, Trebuchet's Black) at the formula look's FAR and AREA_OTHER,
 // by its place. Positions are checked where the frame is printed in the site's face (nothing is re-set there), a
 // letter printed in Trebuchet MS along its line at POS_MS (drawn on Trebuchet 2010's widths, its paragraph's tracking).
+// A re-set text's words by their places against each other (re-setting moves whole blocks): each line's move from its
+// letters (down their median, along its first word's), a word in its own design off it down by POS_DOWN
+// (POS_DOWN_OTHER on a line mostly in another design) or along by POS_ALONG off the word before it (a jump, not
+// widths' drift; along only on a line of SAME_SHARE in their own design, not tracked, without Trebuchet MS's).
 // Each side's ink leaves out its own line art and, once placed, the other's (a digit's printed ring, a bullet at an
 // arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
 // foot). Circled numbers are not checked: sqa-font's rings are another size by design.
@@ -23,6 +28,7 @@ import { ROOT } from "../core/root.ts";
 import type { Word } from "../../site/js/core/layout.js";
 import { layout } from "../core/site.ts";
 import { r2 } from "../core/geom.ts";
+import { median } from "../core/stats.ts";
 
 export const AREA = 0.004;          // em² (the word's own): unexplained ink a house word may leave
 export const AREA_LETTER = 0.006;   // em²: a letter drawn in the design it printed in
@@ -108,12 +114,29 @@ export interface TextInput {
   drawnPx: (b: readonly number[]) => Box;     // a box in the text's coordinates in the planes' px
   drawnBox: (b: readonly number[]) => number[];   // a word's box as reported (the frame's pt)
   sameFace: boolean;                 // the frame printed in the face the site draws: words in place
+  reset?: { along: boolean };       // a re-set text: each word's place on its line (its letters' median place less its line's,
+                                     // down by their baselines, along at its size; not along for a tracked one's)
   carry?: readonly (readonly number[])[];   // pt each line's each word drawn along from where it stands with each formula
                                      // before it at its printed width (the formulas' widths, theirs to report)
   A: number; D: number;              // the face's ascent and descent (em)
   onWord?: (w: { id: string; text: string; printed: Mask; drawn: Mask; unexplained: Mask; area: number; failed: boolean }) => void;
 }
 export interface WordBad { id: string; text: string; box: number[]; area?: number; why: string }
+/** a re-set text's line as drawn against its print: its move (pt; down: its letters' median, by their baselines;
+ *  along: its first word's letters', its start), whether its letters are drawn in the designs they printed in (same:
+ *  SAME_SHARE of them; down then judged to POS_DOWN, else POS_DOWN_OTHER, another design's ink fitted to the print a
+ *  little apart) and whether along is judged (same, on its printed widths: not a tracked line's nor one with Trebuchet
+ *  MS's letters), its printed baseline (the frame's pt), its letters' number n and median scale s (drawn over
+ *  printed), its first word and its words' drawn box; its words are judged down against its move, along each against
+ *  the word before it (from its start, at their size) */
+export interface LineMove { l: number; n: number; move: [number, number]; same: boolean; along: boolean; base: number; s: number; text: string; box: number[] }
+export const POS_ALONG = 2;         // pt along its line: a re-set word off the word before it, or a line's start off its print
+                                    // (Times in sqa-serif drifts up to 1 pt by a line's tenth word); Trebuchet MS's, drawn on
+                                    // Trebuchet 2010's widths, not judged
+export const POS_DOWN = 1;          // pt down: a re-set word off its line, or a line off its print where the frame keeps it
+export const POS_DOWN_OTHER = 1.5;  // pt down: on a re-set line mostly in another design than printed (an old paper's Times re-set
+                                    // in the house sans: its letters fitted 1.0-1.3 pt apart)
+export const SAME_SHARE = 0.8;      // a re-set line's letters drawn in the designs they printed in: its places along compared
 
 /** a word drawn WEIGHT times heavier or lighter than printed (its ink weighed where it has WEIGH_MIN at least) -> why */
 const weight = (text: string, inkP: number, inkD: number, em: number): string | null =>
@@ -123,10 +146,13 @@ const where = (off: [number, number], S: number): string => {
   return Math.abs(x) >= Math.abs(y) ? `${r2(Math.abs(x))} pt ${x > 0 ? "right" : "left"} of its print` : `${r2(Math.abs(y))} pt ${y > 0 ? "below" : "above"} its print`;
 };
 
+
 /** each word of a text: { n words checked, its failures, the words in place but for the formulas' widths before them
  *  (each one's line) } */
-export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: { line: number; box: number[] }[] } {
+export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: { line: number; box: number[] }[]; lines: LineMove[] } {
   const S = t.scale, out: WordBad[] = [], carried: { line: number; box: number[] }[] = [];
+  type At = { x: number; y: number; base: number; s: number };   // (a re-set letter: its move, px, along less its size's drift)
+  const atLine = new Map<number, { x0: number; wi: number; at: At[]; first: number[]; same: number; ms: boolean; text: string; box: number[] }>(), pending: { l: number; text: string; box: number[]; x: number[]; y: number[] }[] = [];
   let n = 0, j = 0;
   for (const [l, line] of t.words.entries()) for (const [wi, word] of line.entries()) {
     const js: number[] = [];
@@ -154,6 +180,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       continue;
     }
     let worst = 0, worstWhy = "", inkP = 0, inkD = 0, off: [number, number] | null = null, moved = false;
+    const ownX: number[] = [], ownY: number[] = [];   // (a re-set word's letters' moves)
     const pBox = (k: number) => t.printedPx(t.lb.slice(4 * k, 4 * k + 4));
     const dBox = (ch: (typeof letters)[number]["ch"]) => {   // (its glyph's own advance from where it is drawn: the model gives a pair's
       const x0 = Math.min(ch.x0, ch.x1 - layout.textWidth(ch.c, ch.f, ch.size) * (ch.sx ?? 1)), h = ch.size * (ch.sy ?? 1);   //  kerning to the second
@@ -171,6 +198,14 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       t.onWord?.({ id: t.id, text: ch.c, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: area >= limit });
       if (area >= limit && area / limit > worst) { worst = area / limit; worstWhy = `"${word.text}" drawn unlike its print at "${ch.c}" (${ink.most} px unexplained${same ? "" : ", another face"})`; }
       const along = t.lh[k] === "m" ? POS_MS : POS;
+      if (t.reset) {                                  // (any face's: down by its baseline, its box's top moving with its size;
+        const pb = pBox(k), sk = (ch.size * (ch.sy ?? 1)) / psz, ln = atLine.get(l) ?? atLine.set(l, { x0: pb[0], wi, at: [], first: [], same: 0, ms: false, text: word.text, box: box.map(r2) }).get(l)!;   //  along
+        const a: At = { x: ink.off[0] - carryPx - (sk - 1) * (pb[0] - ln.x0), y: ink.off[1] + (sk - 1) * t.A * psz * S, base: pb[1] + t.A * psz * S, s: sk };   //  from its line's
+        ln.at.push(a); ln.ms ||= t.lh[k] === "m"; if (same) ln.same++;   //  first letter, at its size)
+        if (ln.wi === wi) ln.first.push(a.x);
+        ln.box = [Math.min(ln.box[0]!, box[0]!), Math.min(ln.box[1]!, box[1]!), Math.max(ln.box[2]!, box[2]!), Math.max(ln.box[3]!, box[3]!)].map(r2);
+        if (same) { ownX.push(a.x); ownY.push(a.y); }
+      }
       if (same) {
         inkP += ink.inkP; inkD += ink.inkD;
         const own: [number, number] = [ink.off[0] - carryPx, ink.off[1]];
@@ -180,7 +215,19 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
     }
     if (worst) fail(worstWhy, worst * AREA_LETTER);
     else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);
-    else { const heavy = weight(word.text, inkP, inkD, em); if (heavy) fail(heavy); else if (moved) carried.push({ line: l, box: box.map(r2) }); }
+    else { const heavy = weight(word.text, inkP, inkD, em); if (heavy) fail(heavy); else if (moved) carried.push({ line: l, box: box.map(r2) });
+      else if (t.reset && ownY.length) pending.push({ l, text: word.text, box: box.map(r2), x: t.reset.along && !letters.some((c) => t.lh[c.k] === "m") ? ownX : [], y: ownY }); }
   }
-  return { n, bad: out, carried };
+  const lines: LineMove[] = [];                       // (a re-set text's: each line's move, each word's against it)
+  for (const [l, { at, first, same, ms, text, box }] of atLine) lines.push({ l, n: at.length, move: [median(first) / S, median(at.map((a) => a.y)) / S], same: same >= SAME_SHARE * at.length, along: t.reset!.along && !ms && same >= SAME_SHARE * at.length, base: median(at.map((a) => a.base)) / S, s: median(at.map((a) => a.s)), text, box });
+  const before = new Map<number, number>();          // (along: each word against the word before it on its line, a jump; widths
+  for (const w of pending) {                          //  drawn a little apart drift, word by word)
+    const mv = lines.find((m) => m.l === w.l)!, x = w.x.length && mv.along ? median(w.x) - mv.move[0] * S : null, y = median(w.y) - mv.move[1] * S;
+    const jump = x === null ? 0 : x - (before.get(w.l) ?? 0);
+    if (x !== null) before.set(w.l, x);
+    if (Math.abs(y) >= (mv.same ? POS_DOWN : POS_DOWN_OTHER) * S) out.push({ id: t.id, text: w.text, box: w.box, why: `"${w.text}" drawn ${r2(Math.abs(y) / S)} pt ${y > 0 ? "below" : "above"} its line` });
+    else if (Math.abs(jump) >= POS_ALONG * S) out.push({ id: t.id, text: w.text, box: w.box, why: `"${w.text}" drawn ${r2(Math.abs(jump) / S)} pt ${jump > 0 ? "right" : "left"} of its place after the word before it` });
+  }
+  return { n, bad: out, carried, lines };
 }
+

@@ -46,7 +46,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
   const dir = path.join(ctx.course.path.export, "q");
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.json`), "utf8")) as Json & { pieces: Record<string, ExportFrame>; ms?: Record<string, ExportFrame>; ms_head?: ExportFrame; style: { size: number }; ms_style?: { size: number } };
   const work = JSON.parse(fs.readFileSync(path.join(dir, `${ctx.id}.work.json`), "utf8")) as { objects: Record<string, WorkObject>; planes: Record<string, RegionPlanes[]>; face: Record<string, { house: boolean; size: number }>;
-    columns?: Record<string, [number, number][]> };
+    columns?: Record<string, [number, number][]>; reset?: Record<string, { rebroken: string[] }> };
   clearMaths();                                       // (its formulas as the site sets them: the layout measures each by
   addMaths(q.maths as never);                         //  its typeset box, as drawn, not its printed placeholder)
   const columns = pngs.map((b) => (b.length ? planes(b) : null)), out: CompareReport = { digest: stamps.digest, checker: stamps.checker, frames: {}, objects: { n: 0, cleared: 0 } };
@@ -63,6 +63,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
     if (side === "ms") fills ??= schemeFills(q as never);
     const rep = checkFrame({
       key: fm.key, frame: frame as never, style: style as never, sameFace: face.house, scale: style.size / face.size,
+      ...(work.reset?.[side]?.rebroken.length ? { rebroken: new Set(work.reset[side]!.rebroken) } : {}),
       drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }, depthOf(frame, work.objects)) as { text: Plane; lines: Plane; head: Plane },
       objects: fm.objects as never, work: work.objects, ...(fm.maths ? { maths: fm.maths } : {}),
       formulaInk: (pf) => printedInk(ctx, doc, pf.page, pf.glyphs, pf.drawings, pf.box as never, pf.base, pf.size),

@@ -71,6 +71,30 @@ test("frame: a house word drawn a point off its print fails; the same in another
   assert.equal(checkFrame(input({ text: letters(white(), 1) }, { work: work("mmm") })).words.bad.length, 0);   // (Trebuchet MS in place, a pixel off)
 });
 
+test("frame: a re-set word fails off its line, not with its whole text moved", () => {
+  const t3 = { ...text, paras: [{ runs: [{ s: "ab cd ef" }] }] }, words = layout.wordsOf({ ...t3, x: 0, y: 0 } as never, style as never)[0]!;
+  const ink = (dy: (w: number) => number): Plane => {   // (each letter a block, each word dy px down)
+    const p = white();
+    words.forEach((w, k) => { for (const c of w.chars) {
+      if (!c.c.trim()) continue;
+      const x0 = (10 + c.x0) * S + 2, x1 = (10 + c.x1) * S - 2, base = (5 + w.baseline) * S + dy(k);
+      for (let y = Math.round(base - 18); y < Math.round(base); y++) for (let x = Math.round(x0); x < Math.round(x1); x++) p.data[y * p.w + x] = 0;
+    } });
+    return p;
+  };
+  const cs = words.flatMap((w) => w.chars.filter((c) => c.c.trim()));
+  const run = (dy: (w: number) => number) => checkFrame(input({ text: ink(dy) }, {
+    frame: { w: 100, h: 30, source: [{ doc: "x_2020_paper", page: 0, rect: [0, 0, 100, 30], at: [0, 0], dy: 0 }], objects: [t3] } as never,
+    sameFace: false, printed: () => ({ text: ink(() => 0), lines: white() }),
+    work: { o1: { region: 0, page: 0, box: [10, 5, 90, 20], letters: cs.map((_, k) => k), lb: cs.flatMap((c) => [10 + c.x0, 5 + words[0]!.baseline - A * 11, 10 + c.x1, 5 + words[0]!.baseline + D * 11]), lh: "m".repeat(cs.length) } },
+  })).words.bad;
+  assert.deepEqual(run(() => 0), []);
+  assert.deepEqual(run(() => 6), []);                 // (the whole text 2 pt down: re-setting's move)
+  const off = run((k) => (k === 2 ? 6 : 0));
+  assert.equal(off.length, 1);
+  assert.match(off[0]!.why, /^"ef" drawn 2 pt below its line/);
+});
+
 test("frame: a word drawn heavier than its print fails by its weight", () => {
   const heavy = (p: Plane): Plane => {          // (each letter's block two pixels wider either side: as bold is)
     for (const c of chars.chars) {

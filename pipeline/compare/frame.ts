@@ -23,13 +23,18 @@
 // - slots: what a scheme's frame shows in each slot (scheme.js's filled()) against what it printed.
 // - overrun: a line drawn past its text's width by DRIFT that meets another object or printed ink.
 // - formulas: each formula as the page drew it (the blue plane) against its printed ink by the formula look (its
-//   drawing in the browser and its look against the print), and in a frame not re-set its place: its start and
-//   baseline FORMULA_POS pt from where printed at most; in a frame printed in another face (a Word scheme's Trebuchet
-//   MS or Times, drawn at the site's widths) its start by its gap from the text before it on its line, as printed,
-//   within the words' POS_MS (that text's last letter is another face's). In place, a formula's width off its print is
+//   drawing in the browser and its look against the print), and its place: its start and baseline FORMULA_POS pt
+//   from where printed at most; in a frame printed in another face (a Word scheme's Trebuchet MS or Times, drawn at
+//   the site's widths) against its line's move (words.ts), and its start by its gap from the text before it on its
+//   line, as printed, within the words' POS_MS (that text's last letter is another face's; not across designs, an
+//   old paper's Times re-set in the house sans). In place, a formula's width off its print is
 //   its finding where it carries words: the words of its line its width alone puts off their print (each judged against
 //   where it stands with every formula at its printed width, the site's layout again: words.ts' carry) are reported
 //   once, as its line's formulas' (one finding a line, their width's difference and the words carried).
+// - rows (a re-set frame): each text's line and each formula alone on its line against the other objects printed on
+//   its line (baselines ROW apart): down by POS_DOWN, POS_DOWN_OTHER or FORMULA_POS off theirs (those in their printed
+//   design first), and where the frame keeps its printed sizes (KEEPS) its start by POS_ALONG off theirs in its own
+//   container; re-setting's own moves are whole blocks', not one line's.
 // Text drawn over text is not a check of its own: in place (a house frame) a word off its print fails, and re-set
 // text's overlaps are the re-set check's (reset/overlaps.ts).
 
@@ -38,11 +43,12 @@ import type { Measure } from "../../site/js/core/layout.js";
 import { walk } from "../../site/js/core/frame.js";
 import { filled } from "../../site/js/core/scheme.js";
 import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, rows, sample, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
-import { checkText, POS_MS, TOL, type TextInput } from "./words.ts";
+import { checkText, POS_ALONG, POS_DOWN, POS_DOWN_OTHER, POS_MS, TOL, type LineMove, type TextInput } from "./words.ts";
 import { lookAt, PAD as PRINT_PAD, type Ink } from "../look/formula.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
 import { r2 } from "../core/geom.ts";
+import { median } from "../core/stats.ts";
 
 export { AREA } from "./words.ts";
 export const SHAPE = 0.8, PICTURE = 0.25, CROSS = 0.02, CROSS_FORMULA = 0.005, DRIFT = 2.25, LINE_INK = 110;   // (SHAPE: look.py's; the
@@ -58,6 +64,8 @@ const TONE = 40;                    // grey levels: a raster picture's pixel thi
 const FORMULA_PAD = 0.3;            // em round a drawn formula's box (its glyphs reach past MathJax's box)
 const FORMULA_INK = 170;            // the formula look's ink (look/formula.ts)
 const FORMULA_POS = 1.0;            // pt: a formula drawn this far from where printed is off its place
+const KEEPS = 0.02;                 // a re-set frame whose letters' median scale is this close to 1 keeps its lines' starts
+const ROW = 1.0;                    // pt: a re-set frame's lines and formulas printed on one line, their baselines this close
 const MOVED = 1.0;                  // pt: a re-set frame's table or shape placed this far from its print moved with the re-set
 const COLUMN_BAND = 1.5;            // pt either side of a moved column boundary: its rule's ink, moved with it
 const FORMULA_BACK = 1.5;           // em: in a frame printed in another face, the text this near before a formula places it along
@@ -85,6 +93,7 @@ export interface FrameInput {
   frame: ExportFrame & { objects: Obj[]; marks?: string | null; spaces?: { k: string; y: number; h: number; x0: number; x1: number }[] };
   style: Record<string, unknown> & { size: number };
   sameFace: boolean;                // printed in the face the site draws
+  rebroken?: ReadonlySet<string>;   // a re-set side's texts re-broken (their lines not the print's: no place judged)
   scale: number;                    // the site's size over the printed (a re-set document's)
   drawn: { graphics: Plane; text: Plane; formulas?: Plane };
   printed: () => { text: Plane; lines: Plane; head?: Plane };   // (head: the lines printed just above its top, on its top rows)
@@ -162,6 +171,9 @@ export function checkFrame(f: FrameInput): FrameReport {
   const P = () => (printed ??= f.printed());
   const rep: FrameReport = { words: { n: 0, bad: [] }, pictures: { n: 0, bad: [] }, collisions: { n: 0, bad: [] }, slots: { n: 0, bad: [] }, overrun: { n: 0, bad: [] }, lines: { n: 0, bad: [] }, formulas: { n: 0, bad: [] }, objects: { n: 0, cleared: 0 } };
   const all = placed(f.frame.objects);
+  const moved = new Map<string, LineMove[]>(), within = new Map<string, string>();   // (each re-set text's lines as drawn against
+                                                      //  printed; each object's container, by its origin)
+  for (const [o, ox, oy] of all) if (o.id) within.set(o.id, `${r2(ox - (o.x ?? 0))},${r2(oy - (o.y ?? 0))}`);
   // words: every text's, a turned one's in its own frame (its planes sampled along its line)
   const sides = () => ({ printedText: P().text, printedLines: P().lines, drawnText: f.drawn.text, drawnGraphics: f.drawn.graphics });
   for (const [o, ox, oy] of all) {
@@ -172,14 +184,16 @@ export function checkFrame(f: FrameInput): FrameReport {
     let t: TextInput, lines: ReturnType<typeof layout.place> | null = null;
     if (o.rot === undefined) {
       let carry: number[][] | undefined;              // (in place: each word against where it stands with every formula at
-      if (f.sameFace && hasFormula(o)) {             //  its printed width, the site's layout again)
+      if (hasFormula(o)) {                            //  its printed width, the site's layout again)
         const asPrinted = layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never, printedWidth);
         if (asPrinted.length === words.length && asPrinted.every((ln, l) => ln.length === words[l]!.length)) {
           carry = words.map((ln, l) => ln.map((wd, k) => wd.x0 - asPrinted[l]![k]!.x0));
           lines = layout.place({ ...o, x: 0, y: 0 } as never, f.style as never);
         }
       }
+      const tracked = ((o as { paras?: { track?: number; runs?: { track?: number }[] }[] }).paras ?? []).some((p) => p.track || p.runs?.some((r) => r.track));
       t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, sides: sides(), scale: S, sameFace: f.sameFace, carry, A, D, onWord: f.onWord,
+        ...(f.sameFace || f.rebroken?.has(o.id) ? {} : { reset: { along: !tracked } }),
         printedPx: (b) => px(toFrame(w, b)), drawnPx: (b) => px([ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!]), drawnBox: (b) => [ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!] };
     } else {
       if (!w.origin) continue;
@@ -193,6 +207,7 @@ export function checkFrame(f: FrameInput): FrameReport {
         sides: { printedText: turned(P().text, at0), printedLines: turned(P().lines, at0), drawnText: turned(f.drawn.text, d0), drawnGraphics: turned(f.drawn.graphics, d0) } };
     }
     const r = checkText(t);
+    if (r.lines.length && o.rot === undefined) moved.set(o.id, r.lines);
     rep.words.n += r.n; rep.words.bad.push(...r.bad);
     if (r.n) { rep.objects.n++; if (!r.bad.length) rep.objects.cleared++; }
     if (lines) for (const l of new Set(r.carried.map((c) => c.line))) {   // (the words a line's formulas carry: one finding,
@@ -202,8 +217,17 @@ export function checkFrame(f: FrameInput): FrameReport {
         box: box2([ox + most.x, oy + lines[l]!.baseline - f.style.size, ox + most.x + most.width, oy + lines[l]!.baseline]) });
     }
   }
+  // a re-set frame's rows: each of its texts' lines and each formula alone on its line, by its printed baseline, against
+  // the other objects printed on its line (those in the design they printed in, else all; one in its printed design
+  // against its likes only), and where the frame keeps its printed sizes (an old scheme's Times) its start against
+  // theirs in its own container (a table's cell: a label column widens): moved apart from them, it fails. Re-setting
+  // moves a whole block (a grid's column, what lies under a text that grew, a paragraph's lines on the site's leading),
+  // not one line
+  const keeps = !f.sameFace && moved.size > 0 && Math.abs(median([...moved.values()].flat().map((m) => m.s)) - 1) <= KEEPS;
+  const items: { id: string; what: string; box: number[]; base: number; move: [number | null, number]; same: boolean; formula: boolean; within: string }[] = [];
+  for (const [id, ls] of moved) for (const m of ls) items.push({ id, what: `the line "${m.text}…"`, box: m.box, base: m.base, move: [keeps && m.along ? m.move[0] : null, m.move[1]], same: m.same, formula: false, within: within.get(id)! });
   // formulas: each as the page drew it (the blue plane) against its print, aligned by the formula look, and in place
-  // its place in its text
+  // its place in its text (a re-set text's: against its line's move; one alone on its line, against its printed line's)
   const drawnFormulas = Object.values(f.maths ?? {}).flat();   // (every formula the page drew in the frame)
   if (f.drawn.formulas && f.formulaInk) for (const [o] of all) {
     const fw = o.id ? f.work[o.id]?.formulas : undefined, drawnBoxes = o.id ? f.maths?.[o.id] : undefined, w = o.id ? f.work[o.id] : undefined;
@@ -249,20 +273,41 @@ export function checkFrame(f: FrameInput): FrameReport {
       }
       const look = lookAt(printedInk, ink, pf.size, S);
       if (!look.ok) rep.formulas.bad.push({ id: o.id!, why: `formula drawn unlike its print: ${look.why}`, box: box2(b.slice(0, 4)) });
-      if (Math.abs(f.scale - 1) <= 0.005) {            // (in place: where drawn in the frame, against where printed)
-        const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), dy = base - at[1];
-        let dx = b[0]! - at[0];
-        if (!f.sameFace && !leads[i]) {                // (its text drawn in another face, at the site's widths: along its line,
+      const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), near = (m: LineMove) => Math.abs(m.base - at[1]);   // (a re-set
+      const line = f.sameFace ? undefined : moved.get(o.id!)?.filter((m) => near(m) < 0.5 * pf.size).sort((a, c) => near(a) - near(c))[0];   //  one's: its line's)
+      const ref: [number | null, number] | null = f.sameFace ? [0, 0] : line ? [line.along ? line.move[0] : null, line.move[1]] : null;
+      if (!f.sameFace && !line && !f.rebroken?.has(o.id!)) items.push({ id: o.id!, what: "formula", box: box2(b.slice(0, 4)), base: at[1],
+        move: [keeps && leads[i] ? b[0]! - at[0] : null, base - at[1]], same: false, formula: true, within: within.get(o.id!)! });
+      if (ref && !f.rebroken?.has(o.id!)) {           // (its place: where drawn in the frame, against where printed)
+        const dy = base - at[1] - ref[1];
+        let dx = ref[0] === null ? 0 : b[0]! - at[0] - ref[0];
+        if (!f.sameFace && !leads[i] && ref[0] !== null) {   // (its text drawn in another face, at the site's widths: along its line,
           const back = Math.round(FORMULA_BACK * size * S);   //  its gap from the text before it; one starting a line of its text
                                                               //  stands where its text is placed: the ink before it another's)
           const band = (y: number) => [(y - 0.6 * size) * S, y * S] as const;
           const drawnGap = inkBefore(f.drawn.text, (b[0]! - x0) * S, ...band(base), back), printedGap = inkBefore(P().text, (at[0] - x0) * S, ...band(at[1]), back);
           if (drawnGap !== null && printedGap !== null) dx = (drawnGap - printedGap) / S;
         }
-        if (f.sameFace ? Math.hypot(dx, dy) > FORMULA_POS : Math.abs(dx) > POS_MS || Math.abs(dy) > FORMULA_POS)   // (a letter's ink
-          rep.formulas.bad.push({ id: o.id!, why: `formula drawn ${r2(dx)} pt along and ${r2(dy)} pt down from its printed place${f.sameFace ? "" : " (along: from the text before it)"}`, box: box2(b.slice(0, 4)) });   //  in another face: the words' POS_MS)
+        if (f.sameFace ? Math.hypot(dx, dy) > FORMULA_POS : Math.abs(dx) > POS_MS || Math.abs(dy) > (line && !line.same ? POS_DOWN_OTHER : FORMULA_POS))   // (a letter's ink
+          rep.formulas.bad.push({ id: o.id!, why: `formula drawn ${r2(dx)} pt along and ${r2(dy)} pt down from its printed place${f.sameFace ? "" : ` on its line (along: ${leads[i] ? "from its line's start" : "from the text before it"})`}`, box: box2(b.slice(0, 4)) });   //  in another face: the words' POS_MS)
       }
     });
+  }
+  items.sort((a, b) => a.base - b.base);
+  for (let i = 0; i < items.length;) {                // (a printed line: baselines ROW apart at most from its first)
+    let k = i;
+    while (k < items.length && items[k]!.base - items[i]!.base <= ROW) k++;
+    const row = items.slice(i, k);
+    for (const it of row) {
+      const others = row.filter((o) => o.id !== it.id), ref = others.some((o) => o.same) ? others.filter((o) => o.same) : it.same ? [] : others;
+      if (!ref.length) continue;                      // (one in its printed design: against its likes only)
+      const xs = ref.flatMap((o) => (o.move[0] === null || o.within !== it.within ? [] : [o.move[0]])), dx = it.move[0] !== null && xs.length ? it.move[0] - median(xs) : 0;
+      const dy = it.move[1] - median(ref.map((o) => o.move[1])), down = it.formula ? FORMULA_POS : it.same && ref.every((o) => o.same) ? POS_DOWN : POS_DOWN_OTHER;
+      if (Math.abs(dx) < POS_ALONG && Math.abs(dy) < down) continue;
+      const why = `${it.what} drawn ${Math.abs(dx) / POS_ALONG >= Math.abs(dy) / down ? `${r2(Math.abs(dx))} pt ${dx > 0 ? "right" : "left"} of` : `${r2(Math.abs(dy))} pt ${dy > 0 ? "below" : "above"}`} the rest of its printed line`;
+      (it.formula ? rep.formulas : rep.words).bad.push(it.formula ? { id: it.id, why, box: it.box } : { id: it.id, text: it.what, box: it.box, why });
+    }
+    i = k;
   }
   // pictures
   for (const [o, ox, oy] of all) {

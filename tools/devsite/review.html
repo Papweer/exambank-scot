@@ -17,7 +17,8 @@
      or formula that does not match the original, each figure), a line the layout check measured off, a failing
      formula, an object a check names, a re-broken paragraph, a figure with labels far off. A paper side in the house
      font that the comparison cleared whole needs no look (its dot is a ring); a re-set side (every scheme, the
-     papers in another font) cannot be compared, so it is always to look at. A multiple-choice question has no
+     papers in another font) is compared letter by letter, formula by formula and by its places against each other,
+     never cleared whole, so it is always to look at. A multiple-choice question has no
      scheme side.
      Labels: the question's labels as the site has them (site/data/<course>/index.json, after tools/classify.py merge
      and tools/export_site.py) beside its original: its unit and whether it is on the course, and for each marked part
@@ -269,7 +270,7 @@ function list() {
 function metaHtml(it) {
   const t = it.todo?.[side];
   const checksNote = side === "labels" ? "" : !t ? "" : (t.malformed?.length ? ` · <b>malformed: ${escape(t.malformed.join("; "))}</b>` : "") + (t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
-    : t.by === "comparison" ? " · cleared: matches the original" : " · re-set (not comparable): the checks pass");
+    : t.by === "comparison" ? " · cleared: matches the original" : " · re-set: the checks and the comparison found nothing (a re-set side is never cleared whole)");
   return `${it.id} · ${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}`;
 }
 
