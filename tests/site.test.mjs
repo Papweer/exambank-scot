@@ -361,6 +361,17 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"
   check(row.same === "a.i" && row.i === row.ii && /\(ii\)/.test(row.ii), "a part marked in another's row: kept alone, the row drawn whole", JSON.stringify(row).slice(0, 200));
 }
 
+// ---------- a supplementary sheet's words found by search (N5 Graphic Communication 2024 Q4's sheet: "fillets", printed
+// on it and in no question) ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-graphic-communication"))) {
+  await page.evaluate(async () => { await loadCourse("n5-graphic-communication"); go("browse"); });
+  await until(() => document.querySelector("#b-q"));
+  await page.fill("#b-q", "fillets");
+  await until(() => results().length === 1);
+  check(await page.evaluate(() => results()[0].id === "modern_2024_p1_q4"), "a word printed on a supplementary sheet finds the question using it");
+  await page.fill("#b-q", "");
+}
+
 // ---------- credits (N5 Computing Science 2019 Q15(b)(ii)'s picture): under the question on its page, a part's with its
 // label; a built paper's last page lists them, as the papers do, only while the part is kept ----------
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-science"))) {

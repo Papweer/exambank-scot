@@ -3,7 +3,7 @@
 // (classification/<paper>.json, identical.json) and course.json:
 //   site/data/courses.json             [{id, name, level, subject}] of every course exported and classified, by level
 //   site/data/<c>/index.json           an entry per question: what Browse, Practice and the builder filter by
-//   site/data/<c>/search.json          {id: plain text} for free-text search
+//   site/data/<c>/search.json          {id: plain text} for free-text search: its words and its supplementary sheets'
 //   site/data/<c>/taxonomy.json        the course's vocabulary for the filters, its relationships typeset as the
 //                                      relationships sheet prints them (the course's relationships.json)
 //   site/data/<c>/profile.json         the course's series, exam, sample question… (what the site shows of it)
@@ -117,6 +117,10 @@ function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: 
   if (byUnit) return byUnit;
   return e.type in exam || !Object.keys(exam).length ? e.type : Object.keys(exam)[0]!;
 }
+
+/** a supplementary sheet's words for search: its index text without the copy's stamp in its margin (scotpapers.com's
+ *  "Looking for more resources? …") or its page footer */
+const sheetWords = (text: string) => text.replace(/Looking for more resources\?.*?(?:Archive|$)/g, "").replace(/\b[Pp]age \d+\s*$/, "").replace(/\s+/g, " ").trim();
 
 /** page images, rendered again only when their PDF or the rendering changes, or a file is not as rendered: {json path:
  *  {key, files: {path: sha256}, json}} */
@@ -263,7 +267,13 @@ export async function exportSite(courseId: string): Promise<string> {
   if (glyphs.size) out.write("glyphs.svg", glyphs.text());
   const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
   const supp = supplements(course, out, cache, [...new Set(kept.map((e) => e.paper))].sort(), indexes);
-  kept.forEach((e, i) => { const s = supp.get(e.paper)?.get(e.q); if (s?.length) index[i]!.supp = s; });
+  kept.forEach((e, i) => {                            // (its supplementary sheets, and their words found by search)
+    const s = supp.get(e.paper)?.get(e.q);
+    if (!s?.length) return;
+    index[i]!.supp = s;
+    const sheets = indexes.get(e.paper.slice(0, -"_paper".length))?.supplements ?? [];
+    search[e.id] = [search[e.id], ...sheets.filter((x) => s.includes(x.n)).map((x) => sheetWords(x.text))].filter(Boolean).join(" ");
+  });
   out.write("index.json", canonical(index) + "\n");
   out.write("search.json", canonical(search) + "\n");
   const tax = taxonomy(course), codes = new Set(Object.values(tax.formulas).flat());
