@@ -13,7 +13,7 @@
  "share_codes": ["modern"],
  "options": "ABCD",
  "sheets": [
-  {"id": "databooklet", "title": "Data booklet", "file": "data_booklet.pdf", "edition": "June 2021",
+  {"id": "databooklet", "title": "Data booklet", "file": "data_booklet.pdf", "pages": [3, 4, 5, 6, 7, 8, 9, 10], "separate": true, "edition": "June 2021",
    "older": {"to": 2020}}
  ],
  "exam": {"mcq": {"marks": 20, "minutes": 30}, "written": {"marks": 60, "minutes": 90}},

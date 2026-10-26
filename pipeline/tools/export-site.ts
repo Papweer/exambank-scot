@@ -187,7 +187,7 @@ function sheets(course: Course, out: Out, cache: Rendered): string[] {
         }
       } finally { release(doc); }
       return { files, json: { format: 1, course: course.id, id: sheet.id, title: sheet.title, pages,
-        ...(sheet.edition ? { edition: sheet.edition } : {}), ...(sheet.older ? { older: sheet.older } : {}) } };
+        ...(sheet.edition ? { edition: sheet.edition } : {}), ...(sheet.older ? { older: sheet.older } : {}), ...(sheet.separate ? { separate: true } : {}) } };
     });
     done.push(sheet.id);
   }

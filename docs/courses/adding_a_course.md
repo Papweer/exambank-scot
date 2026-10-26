@@ -149,7 +149,7 @@ The course's fields:
 | `exam` | A full exam as the current format sets it (below) | the export (`sectionOf`), Practice, the builder |
 | `exam_format` | The year whose exam format `exam` follows where that is later than the newest paper (2027 for the six sciences: one sitting, fewer marks); without it, the export checks each section's marks against the newest paper's (`examMismatches`) | the export |
 | `sample` | Section 1's sample question for a built paper's instructions: `q`, `options`, `answer`, `changed` (the answer changed to, as the instructions show it) | `booklet.js` |
-| `sheets` | The course's sheets, each `{id, title}` with `file` (a PDF in `papers/`) or `pages` (page numbers of the newest current-layout paper); `edition` and `older` (`{"to": year}`: papers up to then were sat with an earlier edition, noted beside them in Practice) | the export (`sheets()`), Practice |
+| `sheets` | The course's sheets, each `{id, title}` with `file` (a PDF in `papers/`) or `pages` (page numbers of the newest current-layout paper); `edition` and `older` (`{"to": year}`: papers up to then were sat with an earlier edition, noted beside them in Practice); `separate`: issued apart from the paper (Chemistry's data booklets), so a built paper leaves it out until switched on. A booklet's `pages` leave out its cover, publication notice and contents | the export (`sheets()`), Practice, the builder |
 | `units_short` | A unit's short name on the site, by its taxonomy code | the site |
 | `unit_names` | A unit's name in place of the taxonomy's | the export (`taxonomy.json`) |
 | `reports_by_part` | The reports (`reports/<name>.pdf`) that comment part by part | `tools/reports.py` |

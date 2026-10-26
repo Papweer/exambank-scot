@@ -493,7 +493,7 @@ question kept lists their sources (`also_in`).
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, sample, answers`, and the sheets' ids |
 | `q/<id>.json`, `q/<id>/` | The site's question (canonical JSON), its figure files and originals copied as they are |
 | `glyphs.svg` | Every glyph the course's formulas and typeset relationships draw, once (a course with formulas) |
-| `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each as a PNG at `SHEET_DPI` (130), cut above its printed "page" footer; with its `edition` and `older` where given |
+| `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each as a PNG at `SHEET_DPI` (130), cut above its printed "page" footer; with its `edition`, `older` and `separate` (issued apart: the builder leaves it out until switched on) where given |
 | `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets (the index file's), each page at `SUPP_DPI` (150), a JPEG where pictures cover `PHOTO` (8%) of it, else a PNG, cut above its footer and the copy's stamp |
 
 - **The section** an index entry is in (`sectionOf`): a calculator paper's `calc` or `noncalc` where the exam names
