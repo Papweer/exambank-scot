@@ -23,5 +23,6 @@
   {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}
  ],
  "exam": {"written": {"marks": 130, "minutes": 150}},
+ "exam_format": 2027,
  "reports_by_part": ["modern_2019", "modern_2022", "modern_2023", "modern_2024", "modern_2025"]
 }

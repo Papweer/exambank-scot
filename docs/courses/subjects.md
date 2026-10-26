@@ -258,7 +258,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
   Environmental Science and N5 Media shorter; Practical Cookery's paper 35 marks. Practical Electronics is renamed
   Electronics (2026-27).
 - **Now:** `exam` follows the 2027 format where a course changes then (Higher Physics 20 + 110, Higher Chemistry 20 +
-  80), and the builder's booklets follow the 2025 National 5 booklets, the model for the 2027 single sitting
+  80; `exam_format: 2027` in the six sciences' course.json, so the export checks no paper against it), and the builder's booklets follow the 2025 National 5 booklets, the model for the 2027 single sitting
   (`shared/booklet_reference/`, `BASE` in `site/js/profiles.js`). A question's `on_course` says whether it is on the
   current course.
 - **Yearly content:** AH Economics' topics (each October), Higher Applications of Mathematics' data booklet. Content

@@ -120,6 +120,23 @@ function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: 
   return e.type in exam || !Object.keys(exam).length ? e.type : Object.keys(exam)[0]!;
 }
 
+/** the exam's sections that disagree with the newest paper of the current series: each section's marks the paper's
+ *  marks filed under it as the site files them (sectionOf), an alternative ("or") section its own. An exam set to a
+ *  later year's format (course.json exam_format: the 2027 sciences, one sitting with fewer marks) has no paper yet */
+function examMismatches(course: Course, indexes: Map<string, IndexFile>): string[] {
+  const exam = (course.config.exam ?? {}) as Record<string, { marks?: number }>, current = course.config.series[0]!.id;
+  const newest = course.papers().filter((p) => course.series(`${p}_paper`).id === current).sort().at(-1);
+  const format = course.config.exam_format as number | undefined;
+  if (!newest || !Object.keys(exam).length || (format !== undefined && format > Number(/\d{4}/.exec(newest)![0]))) return [];
+  const sums: Record<string, number> = {}, paper = `${newest}_paper`;
+  for (const e of readJson<Entry[]>(path.join(course.path.classification, `${paper}.json`))) {
+    const printed = indexes.get(newest)?.questions.find((x) => x.part === e.part && x.q === e.q)?.section ?? null;
+    const sec = sectionOf(course, { ...e, paper }, labelsOf(e).unit, printed);
+    sums[sec] = (sums[sec] ?? 0) + (e.marks ?? 0);
+  }
+  return Object.keys({ ...exam, ...sums }).filter((k) => exam[k]?.marks !== sums[k]).map((k) => `${k}: exam ${exam[k]?.marks ?? "none"}, ${newest} ${sums[k] ?? 0}`);
+}
+
 /** a supplementary sheet's words for search: its index text without the copy's stamp in its margin (scotpapers.com's
  *  "Looking for more resources? …") or its page footer */
 const sheetWords = (text: string) => text.replace(/Looking for more resources\?.*?(?:Archive|$)/g, "").replace(/\b[Pp]age \d+\s*$/, "").replace(/\s+/g, " ").trim();
@@ -262,6 +279,8 @@ export async function exportSite(courseId: string): Promise<string> {
   const kept = catalogue(course), missing = kept.filter((e) => !fs.existsSync(path.join(exp, "q", `${e.id}.json`)));
   if (missing.length) throw new Error(`${missing.length} questions have no development export (run cli.ts convert): ${missing.slice(0, 5).map((e) => e.id).join(" ")}`);
   const indexes = new Map(course.papers().map((p) => [p, readIndex(course, p)!] as const).filter(([, f]) => f));
+  const exam = examMismatches(course, indexes);
+  if (exam.length) throw new Error(`course.json's exam is not the newest paper's (its sections' marks): ${exam.join("; ")}`);
   const credited = credits(course, indexes), { ask, order } = commandWords(course.config.family);
   const booklet = course.config.answers === "booklet" ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
   const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet();

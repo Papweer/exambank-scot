@@ -457,7 +457,9 @@ comparison's printed text and lines planes (`compare/original.ts` `frameSelectio
 `node pipeline/run/cli.ts export-site --course C` (`tools/export-site.ts` `exportSite`) writes `site/data/<c>/` from
 the development export, the index files, the classification files (`classification/<paper>_paper.json`,
 `identical.json`) and `course.json`. Every question kept must have a development export, or it stops and names
-them. Then `.venv/bin/python site/build.py` builds the site from it ([../site/overview.md](../site/overview.md)).
+them; and `course.json`'s `exam` must give each section the marks the newest paper of the current series files under
+it (`examMismatches`, by `sectionOf`; an alternative section its own), unless `exam_format` names a later year's
+format (the 2027 sciences), or it stops and names the sections. Then `.venv/bin/python site/build.py` builds the site from it ([../site/overview.md](../site/overview.md)).
 
 **The catalogue** (`catalogue`): every question of the classification files, ordered as the site lists them (by the
 series' order in `course.json`, newest year first). Identical copies (`identical.json` `merged`) are left out, and the

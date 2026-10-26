@@ -147,6 +147,7 @@ The course's fields:
 | `share_codes` | The folders in the order share links pack them | the site (`codePrefixes`) |
 | `options` | The multiple-choice letters as the papers print them, `"ABCD"` or `"ABCDE"` | the index, the site |
 | `exam` | A full exam as the current format sets it (below) | the export (`sectionOf`), Practice, the builder |
+| `exam_format` | The year whose exam format `exam` follows where that is later than the newest paper (2027 for the six sciences: one sitting, fewer marks); without it, the export checks each section's marks against the newest paper's (`examMismatches`) | the export |
 | `sample` | Section 1's sample question for a built paper's instructions: `q`, `options`, `answer`, `changed` (the answer changed to, as the instructions show it) | `booklet.js` |
 | `sheets` | The course's sheets, each `{id, title}` with `file` (a PDF in `papers/`) or `pages` (page numbers of the newest current-layout paper); `edition` and `older` (`{"to": year}`: papers up to then were sat with an earlier edition, noted beside them in Practice) | the export (`sheets()`), Practice |
 | `units_short` | A unit's short name on the site, by its taxonomy code | the site |
@@ -193,7 +194,7 @@ A new subject family also needs its kinds of task (`shared/classification/kinds/
 words' and kinds' names, its booklets).
 
 Check: every PDF's folder and year falls in exactly one series; `exam` from the course specification, not the last
-paper; the papers' multiple-choice letters as `options`.
+paper (`exam_format` where it is a later year's: else export-site refuses an exam the newest paper's marks do not match); the papers' multiple-choice letters as `options`.
 
 Pitfalls:
 

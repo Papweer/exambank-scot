@@ -23,6 +23,7 @@
    "older": {"to": 2020}}
  ],
  "exam": {"mcq": {"marks": 25, "minutes": 38}, "written": {"marks": 75, "minutes": 112}},
+ "exam_format": 2027,
  "sample": {"q": "To show that the ink in a ball-pen consists of a mixture of dyes, the method of separation would be",
             "options": ["fractional distillation", "chromatography", "fractional crystallisation", "filtration."],
             "answer": "B", "changed": "D"},
