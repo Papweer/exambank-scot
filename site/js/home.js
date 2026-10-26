@@ -63,5 +63,7 @@ function renderAbout(main) {
       <p>The site is hosted by Cloudflare, which receives your browser's requests, as any website's host does, to send the pages. Everything the pages use,
         their fonts included, comes from this site: no other site is contacted.</p></section>
     <section class="ab-sec"><h2>Fonts</h2>
-      <p>The pages use ${fonts.slice(0, -1).join(", ")} and ${fonts.at(-1)}, each under the SIL Open Font License.</p></section></div>`;
+      <p>The pages use ${fonts.slice(0, -1).join(", ")} and ${fonts.at(-1)}, each under the SIL Open Font License.</p></section>
+    <section class="ab-sec"><h2>Software</h2>
+      <p>The site draws formulas, edits them and makes PDFs and QR codes with: ${SITE.software.map(([what, licence, file]) => `${esc(what)} (<a href="${file}" target="_blank" rel="noopener">${esc(licence)}</a>)`).join("; ")}.</p></section></div>`;
 }

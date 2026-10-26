@@ -48,6 +48,7 @@ from pathlib import Path
 
 import numpy as np
 import pymupdf
+from fontTools.ttLib import TTFont
 
 SITE = Path(__file__).parent
 ROOT = SITE.parent
@@ -418,6 +419,35 @@ def copy_scripts(out):
                 shutil.copyfile(a, b)
 
 
+def write_licences(out):
+    """The licence of each library and font the site serves, in build/licences/: the package's own file
+    where it ships one; else its licence's text with the copyright it states (the QR code maker's file header, fontkit's
+    package authors), and for the KaTeX fonts MathLive brings, the SIL OFL their own name record gives. Returns
+    [[what, its licence's name, its file's address]] for About."""
+    nm = ROOT / "node_modules"
+    pkg = lambda p: json.loads((nm / p / "package.json").read_text())
+    mit = (nm / "pdf-lib" / "LICENSE.md").read_text().split("\n", 3)[3].strip()   # (MIT's words, after its title and copyright line)
+    ofl = (nm / "@fontsource" / "literata" / "LICENSE").read_text()
+    ofl = ofl[ofl.index("This Font Software is licensed"):]
+    katex = TTFont(nm / "mathlive" / "fonts" / "KaTeX_Main-Regular.woff2")["name"].getDebugName(13).split("This Font Software")[0].strip()
+    qr_head = (nm / "qrcode-generator" / "qrcode.js").read_text().split("\n//------", 1)[0]
+    items = [("mathjax", f"MathJax {pkg('mathjax')['version']}, with its Termes font {pkg('@mathjax/mathjax-termes-font')['version']}", "Apache License 2.0",
+              (nm / "mathjax" / "LICENSE").read_text()),
+             ("mathlive", f"MathLive {pkg('mathlive')['version']}", "MIT License", (nm / "mathlive" / "LICENSE.txt").read_text()),
+             ("katex-fonts", "The KaTeX fonts (with MathLive)", "SIL Open Font License 1.1", f"{katex}\n\n{ofl}"),
+             ("pdf-lib", f"pdf-lib {pkg('pdf-lib')['version']}", "MIT License", (nm / "pdf-lib" / "LICENSE.md").read_text()),
+             ("fontkit", f"@pdf-lib/fontkit {pkg('@pdf-lib/fontkit')['version']}", "MIT License",
+              f"MIT License\n\nCopyright (c) Devon Govett (fontkit) and Andrew Dillon (@pdf-lib/fontkit), as the package names them\n\n{mit}"),
+             ("qrcode", f"QR Code Generator for JavaScript {pkg('qrcode-generator')['version']}", "MIT License", f"{qr_head}\n\n{mit}")]
+    (out / "licences").mkdir()
+    listed = []
+    for name, what, licence, text in items:
+        data = f"{what}: {licence}\n\n{text.strip()}\n".encode()
+        (out / "licences" / f"{name}.txt").write_bytes(data)
+        listed.append([what, licence, f"licences/{name}.txt?v={version(data)}"])
+    return listed
+
+
 def write_app(courses, out):
     """app.js, app.css and the fonts (sqa-font, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
     glyphs = (ROOT / "shared" / "mathjax" / "glyphs.json").read_bytes()   # (the editor's alone: fetched with MathJax, not
@@ -438,6 +468,7 @@ def write_app(courses, out):
         files[f"{family}|{weight}|{style}"] = f"fonts/{family}-{face}.ttf?v={version(ttf)}"
     site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
+            "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)
             "faces": files,                                                                  # (sqa-font's, sqa-code's and sqa-serif's files)
             "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)

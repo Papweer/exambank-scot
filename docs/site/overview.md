@@ -60,6 +60,7 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 | `app.css` | The `@font-face` rules for sqa-font, sqa-code and sqa-serif (four faces each) and for the pages' fonts, then the stylesheets in `STYLES` order. | `write_app` |
 | `fonts/*.woff2` | The 12 WOFF2 files of sqa-font, sqa-code and sqa-serif ([../fonts.md](../fonts.md)). | `write_app` |
 | `ui-fonts/` | The pages' own fonts (`UI_FONTS`: IBM Plex Sans, Noto Sans, Red Hat Text, Literata) from their `@fontsource` packages as published: Regular, Medium, SemiBold, Bold and Italic (`UI_FACES`), Latin and Latin Extended only (`UI_SUBSETS`), each `@font-face` on the package's `unicode-range`, and each family's licence (the SIL Open Font License), which About links to. A browser fetches a face only when text uses it. | `ui_fonts` |
+| `licences/` | The licence of each library and font the site serves (`write_licences`): MathJax and its Termes font (Apache 2.0), MathLive, pdf-lib, @pdf-lib/fontkit and the QR code maker (MIT), and the KaTeX fonts MathLive brings (SIL OFL 1.1, as their own name record says). About lists them. | `main` |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | The logo (`LOGO`), white on black: the tab's icon, and a phone's home-screen icon (180 px, square and opaque, since the phone rounds it). | `write_icons` |
 | `data/<course>/course.json` | The course's index, search text, taxonomy, typeset relationships, profile, sheets, supplementary sheets, and the version of each paper file. | `build_course` |
 | `data/<course>/papers/<paper>.json` | A paper's questions in full, with their drawings: `{questions: {id: q}, figs: {src: drawing}}`. | `write_papers` |
@@ -90,7 +91,8 @@ What the build does on the way:
 - **Hidden things.** Anything listed in `site/hidden.json` is left out or replaced ([Taking something
   down](#taking-something-down)).
 - **The site's facts.** `SITE` holds `name` (`NAME`, "ExamBank Scot"), `contact` (`CONTACT`, contact@exambank.scot),
-  `logo`, the `courses` (id, name, level, subject, v), the pages' `fonts` (each family with its licence's address),
+  `logo`, the `courses` (id, name, level, subject, v), the pages' `fonts` (each family with its licence's address), the
+  `software` served (each library and the KaTeX fonts with its licence's name and file: `write_licences`),
   sqa-font's `metrics` (`site/fonts/metrics.json`) and the MathJax tuning (`shared/mathjax/style.json`,
   `advances.json`, the arrows of `glyphs.json`).
 
@@ -360,7 +362,8 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    permissions@qualifications.gov.scot when the site is published ([../courses/subjects.md](../courses/subjects.md),
    "Permission"). Qualifications Scotland asks only for the form: the site does not wait for a reply. The site already
    carries the wording and the credits (below). The fonts need no licence beyond their own ([../fonts.md](../fonts.md);
-   the pages' fonts' licences ship in `ui-fonts/`).
+   the pages' fonts' licences ship in `ui-fonts/`, the libraries' and the KaTeX fonts' in `licences/`, all listed in
+   About).
 8. **Launch.** Set `LAUNCHED = True` in `site/build.py` and publish: the noindex goes, and the build writes
    `sitemap.xml` (each course's start page, Browse, Practice and every question's page at `DOMAIN`), named in
    `robots.txt`. Once on exambank.scot, add
