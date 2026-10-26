@@ -1288,7 +1288,7 @@ function edPop(anchor, content, cls = "") {
   pop.style.top = `${below >= ph + 12 || below >= above ? Math.min(r.bottom + 6, innerHeight - ph - 8) : Math.max(8, r.top - ph - 6)}px`;
   return pop;
 }
-function edPopClose() { $(".ed-poplayer")?.remove(); }
+function edPopClose() { if (FX?.pop.isConnected) return txFxEnd(true); $(".ed-poplayer")?.remove(); }   // (the formula editor's: its session ended, its change kept)
 
 // ---------- clicks on the editor's controls ----------
 function edAction(t) {

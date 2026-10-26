@@ -784,8 +784,7 @@ Site-wide:
 
 ## Known problems
 
-From the user's bug list (`docs/bugs-and-issues.md`) and checked here. The editor's items are in
-[editor.md](editor.md).
+Checked here; the editor's are in [editor.md](editor.md).
 
 - **Printed pages taller than the builder's page run past it.** The builder's pages copy the latest papers' layout
   (`bdFormat().page`: a question paper's text from 54 to 778 pt, a question and answer booklet's from 74 to 758 pt

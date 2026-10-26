@@ -298,15 +298,22 @@ own, Ctrl+M, or Formula in the Add group or the text tools opens the formula edi
   again 100 ms after each change. A formula that does not compile says "Not finished yet".
 - **LaTeX**, folded away: the formula's source, kept in step with the field.
 - **This formula**, folded away: the whole formula's settings (below).
-- **Remove**, **Cancel** (or Esc) and **Done** (or Enter). Done stores the formula only if it compiles; an empty one is
-  removed.
+- **Remove**, **Cancel** (or Esc) and **Done** (or Enter).
+
+**Live** (the maintainer's bug list, 2026-10-26). Each change that compiles goes into the question at once, as "Prints
+as" is drawn (`txFxApply`): a new formula is placed, or put in at the caret, with its first, then changed in place; one
+left with a gap or a mistake keeps its last good form. The session is one undo step (`txFxEnd`: the question and its
+undo list as it opened). Done, Enter, a click outside, another popover, the site's mode changing (`closePop`'s
+`popHooks`) and leaving the page keep it, and end the formula editor, so the page's keys work again; Cancel and Esc put
+the question back as it was. Done on an emptied formula removes it (one step, from the formula as it opened); Done
+with a gap or a mistake says so and stays open.
 
 MathJax and MathLive load the first time a formula is opened (`edMathJax`, `edMathLive`, from `mathjax/` and
 `mathlive/` in the build). The papers' glyphs (`mathjax/glyphs.json`) load with MathJax. Formulas are typeset one at a
 time, since a formula's own settings are set MathJax-wide (`edTypesetting`).
 
-MathLive gives back the LaTeX of whatever is not changed, so a formula opened and closed is untouched (Done with
-nothing changed stores nothing). Two forms go in and out converted (`fxInto`, `fxOutOf`): "½" (one character, as
+MathLive gives back the LaTeX of whatever is not changed, so a formula opened and closed is untouched (nothing changed
+stores nothing: `FX.shown`, set from the field as it opens). Two forms go in and out converted (`fxInto`, `fxOutOf`): "½" (one character, as
 printed) is MathLive's macro `\half`, and a nuclide's `\prescript{A}{Z}{X}`, which MathLive does not know, is
 `{}^{A}_{Z}X` while edited.
 
@@ -569,16 +576,7 @@ The editor was chosen from clickable concepts drawing real questions; what was p
 
 ## Known problems and gaps
 
-From the user's bug list (`docs/bugs-and-issues.md`), checked:
-
-- **The formula editor stores nothing until Done.** "Prints as" follows each change after 100 ms (`txFxPreview`), but
-  the question changes only on Done or Enter (`txFxDone`, `edtext.js:706`); the saved state still says "No changes
-  yet". A click outside the popover closes it (`edPopAt`, `editor.js:1254`) and loses the change. It also leaves the
-  formula editor's state set (`FX`), and while it is set the page's keys do nothing (`edKey` returns early,
-  `editor.js:843`; `edPopClose` removes the popover but only `txFxClose` clears `FX`): an arrow key on a picked thing
-  no longer moves it, until another formula is opened and closed.
-
-Other known problems:
+Known problems:
 
 - **A changed or new formula is not kept with the question.** Done puts the formula's drawing in the page's maths
   cache only (`addMaths`, `edtext.js:714`), never in the question's `maths`, and a save keeps the question's `maths` as

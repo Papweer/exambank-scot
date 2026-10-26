@@ -180,7 +180,7 @@ onRoute(to => {                                             // (leaving the page
   edCanvasObs.disconnect();
   if (!ED.q) return;
   if (ET) txEnd({ quiet: true });
-  if (FX) txFxClose();
+  if (FX) txFxEnd(true);
   edPopClose();
   edDraftFlush();
 });

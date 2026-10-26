@@ -602,7 +602,7 @@ const FX_NUC = new RegExp(`\\{\\}(?:\\^${FX_SCR}_${FX_SCR}|_${FX_SCR}\\^${FX_SCR
 const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
 const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
 const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
-let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, initial, pop}
+let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, pop, snap0, undo0, shown}
 const FX_SETTINGS = ["ss", "ss2", "rel", "bin", "num", "arrow", "digits", "letters", "sy", "eq"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone; its document's style)
 const fxOwnOf = r => Object.fromEntries(FX_SETTINGS.filter(k => r[k] != null).map(k => [k, r[k]]));
 const fxParams = own => ED.q?.maths_styles?.[own.eq ?? 0] ?? null;   // (its document's equation style, {params, cdot?, point?}: absent eq, the paper's)
@@ -635,13 +635,14 @@ function txFormula(target) {                                // target: null (a n
     <div class="ed-fxpal">${keys(tab)}</div>
     <details class="ed-fxlatex"><summary>LaTeX</summary><textarea class="ed-fxsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="2" aria-label="The formula in LaTeX">${esc(tex)}</textarea></details>
     <div class="ed-fxacts">${at ? btn("Remove", "trash", { sm: true, kind: "ghost", attrs: 'data-fx="remove"' }) : ""}<span class="grow"></span>${btn("Cancel", "", { sm: true, attrs: 'data-fx="cancel"' })}${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-fx="done"' })}</div></div>`, "ed-fxpop", true);
-  FX = { target: at, fresh, place: fresh ? target.at : null, tex, size, own, own0: { ...own }, pop, keys };   // (place: where a new one goes)
+  FX = { target: at, fresh, place: fresh ? target.at : null, tex, size, own, own0: { ...own }, pop, keys,   // (place: where a new one goes;
+          at0: at, snap0: edSnap(), undo0: ED.undo.length, shown: at ? JSON.stringify([tex.trim(), own]) : null };   //  as it opened, and as shown: txFxApply)
   txFxAll();
   txFxPlace(at);
   $(".ed-fxmore", pop).addEventListener("toggle", () => txFxPlace(at));   // (taller open: placed again, in view)
   pop.addEventListener("keydown", ev => {                   // (Enter: done; Esc: as it was)
     if (ev.key === "Enter" && !ev.shiftKey && !ev.target.closest("textarea")) { ev.preventDefault(); txFxDone(); }
-    if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); txFxClose(); }
+    if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); txFxEnd(false); }
   }, true);
   $(".ed-fxsrc", pop).addEventListener("input", ev => { if (FX?.mf) { FX.mf.value = fxInto(ev.target.value); } txFxPreview(); });
   edMathLive().then(ML => {
@@ -652,7 +653,8 @@ function txFormula(target) {                                // target: null (a n
     mf.macros = { ...mf.macros, half: { args: 0, def: "\\frac{1}{2}", expand: false } };
     mf.smartMode = false;
     mf.value = fxInto(tex);
-    FX.mf = mf; FX.initial = mf.getValue("latex");
+    FX.mf = mf;
+    if (at) FX.shown = JSON.stringify([txFxTex(), FX.own]);   // (as the field writes it: opening changes nothing)
     mf.addEventListener("input", () => { const s = $(".ed-fxsrc", pop); if (document.activeElement !== s) s.value = fxOutOf(mf.getValue("latex")); txFxPreview(); txFxOwn(); });
     mf.addEventListener("selection-change", () => txFxOwn());
     mf.focus();
@@ -692,6 +694,7 @@ function txFxPreview() {                                    // what the formula 
       const own = { ...FX.own }, r = await edTypeset(tex, FX.size, own, fxParams(own));
       if (!FX || txFxTex() !== tex || JSON.stringify(own) !== JSON.stringify(FX.own)) return;
       if (r.ok) {
+        txFxApply(tex, own, r);                             // (into the question at once)
         pre.innerHTML = r.svg;
         const svg = pre.firstElementChild, k = 1.6;
         svg.setAttribute("width", `${r.w * k}px`); svg.setAttribute("height", `${(r.h + r.d) * k}px`); svg.style.overflow = "visible";
@@ -714,22 +717,41 @@ function txFxInsLatex(t) {                                  // (the field not lo
   src.focus();
   txFxPreview();
 }
+// The formula as typed goes into the question at once (the maintainer's bug list, 2026-10-26), with each
+// change that typesets: a new one placed (or put in at the caret) with its first, then changed in place; one left with
+// a gap or a mistake keeps its last good form. The session is one undo step (FX.snap0, FX.undo0: the question and its
+// undo list as it opened). Done, Enter, a click outside, another popover, the site's mode changing or leaving the page
+// keep it; Cancel and Esc put the question back as it was (txFxEnd)
+function txFxApply(tex, own, r) {
+  const shown = JSON.stringify([tex, own]);
+  if (shown === FX.shown) return;                           // (as it is in the question already)
+  FX.shown = shown;
+  addMaths({ [mathsKey(tex, FX.size, own)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
+  const t = FX.target, set = run => { for (const k of FX_SETTINGS) { if (own[k] != null) run[k] = own[k]; else delete run[k]; } return run; };   // (its settings as left)
+  if (FX.fresh) {                                           // (a new formula object: placed, then changed in place)
+    edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [set({ tex })] }] }, r.h + r.d, FX.place);
+    FX.fresh = false; FX.target = { ref: ED.sels[0] };
+  } else if (t?.ref) {
+    const o = edFind(edObjects(t.ref.fk), t.ref.id);
+    if (o) { set(Object.assign(o.paras[0].runs.find(x => "tex" in x), { tex })); edRefresh(); }
+  } else if (t) {                                           // (one in the text typed in)
+    const o = txObj();
+    if (o) { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = set({ ...atoms[t.i], tex }); txWrite(o, t.p, atoms, soft, t.i, txStyleOf(o, edStyle(ET.ref.fk))); ET.dirty = true; txDraw(true); }
+  } else {                                                  // (a new one at the caret: put in, then changed in place)
+    txInsertAtoms([set({ tex })], null);
+    FX.target = { p: ET.a.p, i: ET.a.i - 1 };
+  }
+  if (FX.mf && !FX.pop.contains(document.activeElement)) FX.mf.focus();   // (the text drawn again took the focus)
+}
 async function txFxDone() {
   if (!FX) return;
-  const sameOwn = JSON.stringify(FX.own) === JSON.stringify(FX.own0);
-  if (FX.mf && FX.mf.getValue("latex") === FX.initial && sameOwn && FX.target) return txFxClose();   // (nothing changed: the formula as it was)
   const tex = txFxTex();
-  if (!tex) return FX.target ? txFxRemove() : txFxClose();
+  if (!tex) return FX.target ? txFxRemove() : txFxEnd(false);   // (emptied: the formula goes; a new one never typed: nothing)
   const own = { ...FX.own }, r = await edTypeset(tex, FX.size, own, fxParams(own));
+  if (!FX) return;
   if (!r.ok) { const err = $(".ed-fxerr", FX.pop); err.hidden = false; err.textContent = "The formula has a gap or a mistake: finish it, or Cancel"; return; }
-  addMaths({ [mathsKey(tex, FX.size, own)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
-  const t = FX.target, fresh = FX.fresh, place = FX.place;
-  const set = run => { for (const k of FX_SETTINGS) { if (own[k] != null) run[k] = own[k]; else delete run[k]; } return run; };   // (its settings as left)
-  txFxClose();
-  if (fresh) return edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [set({ tex })] }] }, r.h + r.d, place);
-  if (t?.ref) return edChange(q => { const o = edFind(edObjects(t.ref.fk, q), t.ref.id); set(Object.assign(o.paras[0].runs.find(x => "tex" in x), { tex })); });
-  if (t) return txEdit((o, st) => { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = set({ ...atoms[t.i], tex }); txWrite(o, t.p, atoms, soft, t.i, st); });
-  txInsertAtoms([set({ tex })], null);
+  txFxApply(tex, own, r);
+  txFxEnd(true);
 }
 function txFxAt() {                                        // the relations, binary operators and digits picked in the field, or either side of its caret
   const mf = FX?.mf;
@@ -812,19 +834,24 @@ function txFxAllSet(d) {
   txFxAll();
   txFxPreview();
 }
-function txFxRemove() {
-  const t = FX?.target;
-  txFxClose();
-  if (t?.ref) { ED.sels = [t.ref]; return edDelete(); }
-  if (t) txEdit((o, st) => { ET.a = ET.f = txDelete(o, st, t, { p: t.p, i: t.i + 1 }); });
+function txFxRemove() {                                    // (the formula put back as it opened, then taken out: one step;
+  const t = FX?.at0;                                        //  a new one, never in the question but as typed, is just gone)
+  txFxEnd(false);
+  if (t?.ref && edFind(edObjects(t.ref.fk), t.ref.id)) { ED.sels = [t.ref]; return edDelete(); }
+  if (t && !t.ref && txObj()) txEdit((o, st) => { ET.a = ET.f = txDelete(o, st, t, { p: t.p, i: t.i + 1 }); });
 }
-function txFxClose() {
-  FX?.mf?.blur();
+function txFxEnd(keep) {                                    // the session ended: its change kept (one step), or put back
+  const S = FX;
+  if (!S) return;
+  S.mf?.blur();
   window.mathVirtualKeyboard?.hide?.();
   FX = null;
   edPopClose();
+  ED.undo.length = Math.min(ED.undo.length, S.undo0);
+  if (edSnap() !== S.snap0) { if (keep) { ED.undo.push(S.snap0); ED.redo = []; ED.lastMerge = null; } else edRestore(S.snap0); }
   ET?.ce?.focus({ preventScroll: true });
 }
+popHooks.push(() => { if (FX && !FX.pop.isConnected) txFxEnd(true); });   // (its popover gone with the site's: closePop)
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-fx]");
   if (!t || !FX) return;
@@ -836,7 +863,7 @@ document.addEventListener("click", ev => {
   if (d.fx === "own") return txFxOwnSet(d);
   if (d.fx === "all") return txFxAllSet(d);
   if (d.fx === "done") return txFxDone();
-  if (d.fx === "cancel") return txFxClose();
+  if (d.fx === "cancel") return txFxEnd(false);
   if (d.fx === "remove") return txFxRemove();
 });
 function txRunOfBox(box) {                                  // which formula of which text a drawn formula is

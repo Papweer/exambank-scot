@@ -341,6 +341,24 @@ async function formulas() {
     await pause(500);
     check(await formulaOf(f) === f.tex + "+1", "formulas: typed in the field, Done changes it", await formulaOf(f));
     await page.keyboard.press("Control+z");
+    await pause(300);
+    check(await formulaOf(f) === f.tex, "formulas: Done's change one undo step", await formulaOf(f));
+    // live (the maintainer's bug list): the question changes as it is typed; a click outside keeps it and ends the
+    // formula editor, the page's keys working again; the session is one undo step; Cancel puts it back
+    const typeIn = async more => { await page.mouse.dblclick(f.x, f.y); await page.waitForSelector(".ed-fx math-field"); await page.focus(".ed-fx math-field");
+      await page.keyboard.press("End"); await page.keyboard.type(more); await pause(500); };
+    await typeIn("+2");
+    check(await formulaOf(f) === f.tex + "+2" && !!(await page.$(".ed-fx")), "formulas: the question changes as the formula is typed, before Done", await formulaOf(f));
+    await page.mouse.click(5, 300);
+    await pause(400);
+    check(!(await page.$(".ed-fx")) && await page.evaluate(() => FX === null) && await formulaOf(f) === f.tex + "+2", "formulas: a click outside keeps the change and ends the formula editor", await formulaOf(f));
+    await page.keyboard.press("Control+z");
+    await pause(300);
+    check(await formulaOf(f) === f.tex, "formulas: the page's keys work again, and the session is one undo step", await formulaOf(f));
+    await typeIn("+3");
+    await page.click('[data-fx="cancel"]');
+    await pause(300);
+    check(await formulaOf(f) === f.tex && await page.evaluate(() => FX === null), "formulas: Cancel puts it back as it was", await formulaOf(f));
   }
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   await page.click('[data-ed="add"][data-v="maths"]');

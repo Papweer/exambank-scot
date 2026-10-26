@@ -113,11 +113,13 @@ function placePop(anchor) {                                // (under its button,
   Object.assign(pop.style, { top: `${up ? Math.max(8, r.top - 6 - pop.offsetHeight) : r.bottom + 6}px`, left: `${left}px` });
 }
 function refillPop(content) { const pop = $(".pop"); if (pop) { pop.innerHTML = content; setActiveNav(); } }
+const popHooks = [];                                       // (what a page's own popover ends when the site's close: the formula editor's session)
 function closePop() {
   $(".pop-layer")?.remove();
   state.popAnchor?.setAttribute("aria-expanded", "false");
   state.popAnchor = null;
   state.cpLevel = null; state.cpStarEdit = false;
+  for (const fn of popHooks) fn();
 }
 function settingsPop() {                                  // (Larger greyed where the screen is too narrow to draw a question larger)
   const k = ZOOMS.indexOf(state.zoom), room = state.zoom < zoomRoom() - 0.005, larger = k < ZOOMS.length - 1 && room;
