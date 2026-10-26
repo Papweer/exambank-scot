@@ -349,10 +349,25 @@ def chosen(args, index):
     return [e for e in index if e["id"] in ids]
 
 
+def labelled():
+    """the questions whose classification file labels every part already (by a merge, or by hand: those it never asks)"""
+    out = set()
+    for path in glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json")):
+        paper = os.path.basename(path)[:-len(".json")]
+        out |= {question_id(paper, e["part"], e["q"]) for e in json.load(open(path)) if "on_course" in e and all("topic" in p for p in e["parts"])}
+    return out
+
+
 def run(args):
     index = catalogue()
     st = store()
-    todo = [e for e in chosen(args, index) if args.force or any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e))]
+    pending = {q for r in st["runs"] if not r.get("answers") for q in r.get("questions", [])}   # (a batch submitted, not
+    done = labelled()                                                                         #  collected: never twice)
+    todo = [e for e in chosen(args, index) if e["id"] not in pending and (args.force or (e["id"] not in done and
+            any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e))))]
+    waiting = [r["batch"] for r in st["runs"] if not r.get("answers") and set(r.get("questions", [])) & {e["id"] for e in chosen(args, index)}]
+    if waiting:
+        print(f"left out, in a batch not collected yet: {', '.join(f'python tools/classify.py collect {b}' for b in waiting)}")
     reqs = [request(e["id"], question_text(e, load_question(e["id"])), args.effort)
             for e in todo]
     n = sum(len(units(e)) for e in todo)
@@ -368,11 +383,11 @@ def run(args):
     warm = batches.http(batches.API, {**reqs[0]["params"], "max_tokens": 2000})
     print(f"cache warmed: {warm['usage']}")
     batch = batches.submit(reqs)
+    print(f"batch {batch} submitted", flush=True)               # (at once: a paid batch's id is never lost)
     st = store()
     st["runs"].append({"batch": batch, "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": args.effort,
                        "prompt": hashlib.sha1(system().encode()).hexdigest()[:10], "questions": [e["id"] for e in todo]})
     save_json(STORE, st)
-    print(f"batch {batch} submitted")
     collect(batch, args.wait, reqs[0], keep_now=False)        # (just warmed up)
 
 
