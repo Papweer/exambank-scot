@@ -260,6 +260,14 @@ check(await page.evaluate(() => !!document.querySelector(".pop.cp")), "the cours
 await page.keyboard.press("Escape");
 check(await page.$$eval(".bd-page[data-kind='cover'] .bd-notice", els => els.length === 2 && els.every(e => /Qualifications Scotland/.test(e.textContent) && !/practice/i.test(e.textContent))),
       "each cover carries the notice");
+const edges = await page.evaluate(async () => {           // (Layout's Grey edges: the answer booklet's, as printed, unless left out)
+  const on = document.querySelectorAll(".bd-ab .bd-edge").length;
+  bdApply({ edges: false }); await new Promise(r => setTimeout(r, 300));
+  const off = document.querySelectorAll(".bd-edge").length;
+  bdApply({ edges: true }); await new Promise(r => setTimeout(r, 300));
+  return [on, off, !!document.querySelector('[data-bd-set="edges"]')];
+});
+check(edges[0] > 0 && edges[1] === 0 && edges[2], "an answer booklet's grey edges, as printed, an option in Layout", JSON.stringify(edges));
 const listed = await page.evaluate(async () => { const was = state.basket; state.basket = [...was, C.mine[0].id]; render(); await new Promise(r => setTimeout(r, 300));
   const out = { line: !!document.querySelector(".bd-sheets .q-adapted"), ends: [...document.querySelectorAll(".bd-endnote")].map(e => e.textContent) };
   state.basket = was; render(); return out; });

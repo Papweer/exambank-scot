@@ -8,6 +8,7 @@
 // are drawn in pt (1 px = 1 pt) and scaled as a whole.
 
 const bdFormat = () => C.profile.booklet;
+const bdHasEdges = () => { const F = bdFormat(); return [F.two, F.one, F.answerBooks?.two, F.answerBooks?.one].flat().some(b => b?.answers); };   // (an answer booklet: its grey edges, bdPage)
 const BD_GIVEN_W = 400;                                    // a stated result's width (pt; it sits 30 pt from the question's number: builder.css)
 const bdMaxSpace = () => { const g = bdFormat().page.answers; return g.bottom - g.top - 40; };   // (the tallest a part's answer space can be, pt)
 const sheetOn = id => BD.L.sheets[id] !== false;           // (a course's sheet in the paper: all of them unless left out)
@@ -469,7 +470,7 @@ function bdPage(pg, k, last, book) {
   } else a4.innerHTML = bdOwnPage(pg);
   if (answers) {
     a4.insertAdjacentHTML("beforeend", `<i class="bd-crop tl"></i><i class="bd-crop tr"></i><i class="bd-crop bl"></i><i class="bd-crop br"></i>`);
-    if (pg.kind !== "cover") a4.insertAdjacentHTML("beforeend", `<i class="bd-edge ${n % 2 ? "left" : "right"}"></i>`);
+    if (pg.kind !== "cover" && BD.L.edges) a4.insertAdjacentHTML("beforeend", `<i class="bd-edge ${n % 2 ? "left" : "right"}"></i>`);   // (as printed, unless left out: Layout's Grey edges)
     if (bdFormat().answerBooks && (pg.spaces || pg.kind === "extra"))
       a4.insertAdjacentHTML("beforeend", `<div class="bd-abcol"><span>${pg.spaces ? "QUESTION NUMBER" : "ENTER NUMBER OF QUESTION"}</span></div><div class="bd-margin bd-abmargin"><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
     else if ((pg.kind === "questions" && pg.written) || pg.kind === "extra") a4.insertAdjacentHTML("beforeend", `<div class="bd-margin"><b>MARKS</b><span>DO NOT WRITE IN THIS MARGIN</span></div>`);

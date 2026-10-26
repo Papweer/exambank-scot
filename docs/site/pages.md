@@ -482,6 +482,7 @@ control is a row, its name at the left and the control at the right.
 | Pages: Covers | On/off, with Edit | Edit opens the cover editor. |
 | Pages: each of the course's sheets | On/off | |
 | Pages: Blank pages for booklet printing | On/off | Pads each booklet to a multiple of 4 pages. |
+| Pages: Grey edges | On/off (on) | The grey band on an answer booklet's outer edge, as the papers print it (the maintainer, 2026-10-26: an option). Only where the course has answer booklets. |
 | Pages: Extra answer pages | 0–6 | |
 | Questions: Numbering | Per section, or Throughout | Not shown where the family fixes it (`numbering: "throughout"`). |
 | Questions: Relabel parts | On/off | The parts kept relabelled (a), (b)… at each level (`bdLabels`). |
