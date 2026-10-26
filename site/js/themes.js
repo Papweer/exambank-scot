@@ -102,9 +102,20 @@ const TH = { mode: "system", light: THEMES.light[0][0], dark: THEMES.dark[0][0],
 const thDevice = matchMedia("(prefers-color-scheme: dark)");
 const thPick = mode => thOf(TH[mode]) ? TH[mode] : THEMES[mode][0][0];
 function applyTheme() {
-  const dark = TH.mode === "dark" || (TH.mode === "system" && thDevice.matches);
-  document.documentElement.dataset.scheme = thPick(dark ? "dark" : "light");
+  const dark = TH.mode === "dark" || (TH.mode === "system" && thDevice.matches), id = thPick(dark ? "dark" : "light");
+  document.documentElement.dataset.scheme = id;
   document.documentElement.dataset.corners = TH.corners === "square" ? "square" : "round";   // (square: no rounding anywhere but the printed pages)
+  thTabIcon(TH_PAL[id]);
+}
+// The browser tab's icon in the scheme's colours, as the bar's logo is (build.py's favicon.svg, white on black, in its
+// place; a browser that takes no SVG icon keeps favicon-32.png): the accent its ground, the logo in what goes on it
+function thTabIcon(p) {
+  const link = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+  if (!link) return;
+  const rx = TH.corners === "square" ? 0 : 6, bg = p.accent, fg = p["on-accent"];
+  link.href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="${rx}" fill="${bg}"/>`
+    + `<g transform="translate(3 3) scale(.75)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${SITE.logo.sheet}" fill="${fg}" stroke="${fg}"/>`
+    + `<path d="${SITE.logo.fold}" fill="none" stroke="${bg}"/><path d="${SITE.logo.e}" fill="${bg}"/></g></svg>`)}`;
 }
 function setCorners(v) { thChoose({ corners: v }); applyTheme(); refillPop(themePop()); }   // (the menu kept open, as for a font)
 const thChoose = changes => { Object.assign(TH, changes); Object.assign(thChosen, changes); store.set("scheme", thChosen); };
