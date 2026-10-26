@@ -504,9 +504,10 @@ async function start() {
   shell();
   document.fonts?.ready.then(() => measureNav());          // (the bar and the page's foot measured again in the site's font)
   if (!SITE.courses.length) { $("#main").innerHTML = `<p class="hint">No course has questions yet.</p>`; return; }
-  await Promise.all([bkLoad(), ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   // (your own questions too)
-  applyTheme();
   const named = [here().course, store.get("course")].find(hasData), id = named || SITE.courses[0].id;
+  const early = readCourse(SITE.courses.find(c => c.id === id)).then(c => { courses[id] ||= c; }, () => {});   // (the course's file fetched at
+  await Promise.all([bkLoad(), early, ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   //  once, beside
+  applyTheme();                                            //  the fonts and your own questions: )
   try { await loadCourse(id, !!named); }                   // (the course the address names, else the one last chosen, else the
   catch { return courseFailed(id, () => location.reload()); }   //  first: a stand-in, not kept until one is chosen)
   state.course = { level: C.levelId, subject: C.subject };

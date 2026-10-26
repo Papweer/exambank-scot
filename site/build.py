@@ -468,12 +468,14 @@ def write_app(courses, out):
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     ui, ui_faces = ui_fonts(out)
     (out / "fonts").mkdir()
-    faces, files = [], {}                                  # (the @font-face rules; each face's file, for the PDFs: pdf.js)
+    faces, files, preload = [], {}, []                     # (the @font-face rules; each face's file, for the PDFs: pdf.js; sqa-font's, preloaded)
     for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-code", "sqa-serif") for s in
                                           [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                                            ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]]:
         font = (SITE / "fonts" / f"{family}-{face}.woff2").read_bytes()   # (every browser the site runs in reads WOFF2)
         (out / "fonts" / f"{family}-{face}.woff2").write_bytes(font)
+        if family == "sqa-font":
+            preload.append(f"fonts/{family}-{face}.woff2?v={version(font)}")
         faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}.woff2?v={version(font)}") format("woff2"); '
                      f"font-weight: {weight}; font-style: {style}; }}")
         ttf = (SITE / "fonts" / f"{family}-{face}.ttf").read_bytes()   # (the PDFs': a PDF embeds TrueType, not WOFF2)
@@ -492,7 +494,7 @@ def write_app(courses, out):
     css = "\n".join([*faces, *ui_faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
     (out / "app.js").write_bytes(js)
     (out / "app.css").write_bytes(css)
-    return version(js), version(css)
+    return version(js), version(css), preload
 
 
 def ui_fonts(out):
@@ -546,7 +548,7 @@ def main(out=OUT):
     courses = [build_course(c, out) for c in json.loads((SITE / "data" / "courses.json").read_text())
                if (SITE / "data" / c["id"] / "index.json").exists()]
     copy_scripts(out)
-    v_js, v_css = write_app(courses, out)
+    v_js, v_css, preload = write_app(courses, out)
     write_icons(out)
     every = {**SECURITY, **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
     (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
@@ -556,6 +558,8 @@ def main(out=OUT):
         write_sitemap(out, courses)
     check_limits(out)
     page = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*DESCRIPTION*/", html.escape(DESCRIPTION)).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
+    page = page.replace("/*PRELOAD*/", "\n".join(f'<link rel="preload" href="{u}" as="font" type="font/woff2" crossorigin>' for u in preload))   # (the questions' font
+                                                           #  asked for with the page, not after app.js has run: )
     (out / "index.html").write_text(page)                  # (the last file: tests/serve.mjs waits for it)
     print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.1f} MB, {len(courses)} course(s)")
 

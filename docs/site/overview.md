@@ -131,8 +131,9 @@ address.
 
 How it works (`app.js`):
 
-- `start()` loads your own questions (`bkLoad`) and the four sqa-font faces, then applies the theme. It then loads a
-  course: the one the address names, else the one last chosen (`qb-course`), else the first in `SITE.courses`. On a
+- `start()` fetches the course's file (the one the address names, else the one last chosen, `qb-course`, else the first
+  in `SITE.courses`) at once, beside your own questions (`bkLoad`) and the four sqa-font faces, which the page preloads
+  from its head; then it applies the theme and loads that course. On a
   first visit, when no course was named or chosen before, the course picker opens over the start page. The course under
   it is a stand-in: it is not kept as chosen, and the first pick takes its place in the history (`replaceState`), so
   Back does not return to it. A course whose data fails to load says so in the page, with Try again (`courseFailed`;
