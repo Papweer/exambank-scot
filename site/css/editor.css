@@ -490,3 +490,7 @@ body.ed-ptdrag, body.ed-ptdrag * { cursor: grabbing !important; user-select: non
   .ea-grp .ed-addico { margin: 0 0 4px; }                  /* (its corner + clear of the name under it) */
   .ed-orow > .ed-ogrip { min-width: 28px; justify-content: center; }
 }
+/* a picked block's walls: each a check and its thickness (tbPanelHtml) */
+.ed-walls { display: grid; gap: 4px; }
+.ed-wall { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ed-wall .ed-num { width: 72px; }

@@ -1001,6 +1001,33 @@ async function fixes() {
   await ctx.close();
 }
 
+// a table's rules at their own widths (Higher CS 2026 Q7 (a)'s highlighted boxes): an edit keeps them, a
+// width written only where it differs from the stroke; a picked cell's walls, each drawn or not, set to a thickness
+async function ruleWidths() {
+  const { ctx, page } = await fresh();
+  await page.evaluate(async () => { await loadCourse("higher-computing-science"); });
+  await open(page, "modern_2026_p1_q7");
+  const ref = { fk: "q:a", id: "o94" }, wide = () => page.evaluate(r => { const t = edFind(edObjects(r.fk), r.id); return [...t.rules.h, ...t.rules.v].filter(x => x.length > 3).map(x => x.join(":")).sort().join(" "); }, ref);
+  const w0 = await wide();
+  await page.evaluate(r => { ED.sels = [r]; edChange(q => tbInsert(edFind(edObjects(r.fk, q), r.id), "c", 0)); }, ref);
+  const w1 = await page.evaluate(r => { const t = edFind(edObjects(r.fk), r.id); return [...t.rules.h, ...t.rules.v].filter(x => x.length > 3).length; }, ref);
+  await page.keyboard.press("Control+z");
+  check(w0.length > 0 && w1 === w0.split(" ").length && await wide() === w0, "rule widths: an edit keeps the thick rules, Undo puts the table back", `${w0} / ${w1}`);
+  const thin = await page.evaluate(r => { const t = edFind(edObjects(r.fk), r.id); return [...t.rules.h, ...t.rules.v].every(x => x.length === 3 || Math.abs(x[3] - (t.stroke || 0.5)) > 0.25); }, ref);
+  check(thin, "rule widths: a width is written only where it differs from the stroke");
+  await page.evaluate(r => { ED.sels = [r]; ED.tbSel = { ...r, r0: 0, c0: 0, r1: 0, c1: 0 }; edPanels(); }, ref);
+  await page.waitForSelector('.ea-side [data-tbwallw="top"]');
+  await page.fill('.ea-side [data-tbwallw="top"]', "2.5");
+  await page.press('.ea-side [data-tbwallw="top"]', "Enter");
+  await page.evaluate(() => document.activeElement?.blur());
+  const top = await page.evaluate(r => edFind(edObjects(r.fk), r.id).rules.h.find(x => x[0] === 0 && x[1] === 0), ref);
+  check(top && top[3] === 2.5, "rule widths: a picked cell's top wall set to 2.5 pt", JSON.stringify(top));
+  await page.uncheck('.ea-side [data-tbwall="left"]').catch(async () => { await page.click('.ea-side label:has([data-tbwall="left"])'); });
+  const left = await page.evaluate(r => edFind(edObjects(r.fk), r.id).rules.v.some(x => x[0] === 0 && x[1] <= 0 && x[2] > 0), ref);
+  check(!left, "rule widths: a wall taken away");
+  await ctx.close();
+}
+
 // what the browser keeps, when it cannot: a failed write is "Not saved", the changes still to
 // save; no storage at all, kept for the visit and said so. Two tabs: a question saved in one is in the other,
 // and a save keeps the versions the other kept. A backup holds every course's questions and their versions, and Import
@@ -1085,7 +1112,7 @@ async function markingRoom() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

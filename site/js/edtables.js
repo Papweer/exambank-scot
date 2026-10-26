@@ -11,21 +11,48 @@
 // contents swap with another's (the letters stay as printed, the right answer goes with its contents).
 
 // ---------- a table's structure: its lines as grids, which cell is where ----------
-// H[e][c]: the line along the top of row e (e = the row count: the bottom) over column c is drawn; V[e][r]: the line down
-// the left of column e over row r. (A table without rules draws them all.)
+// H[e][c]: the line along the top of row e (e = the row count: the bottom) over column c: false, not drawn; true, drawn
+// at the table's stroke; a number, drawn that wide (pt: a rule's own width, docs/format.md "rules"). V[e][r]: the same
+// for the line down the left of column e over row r. (A table without rules draws them all.)
 const tbOffsets = sizes => sizes.reduce((a, w) => (a.push(a[a.length - 1] + w), a), [0]);
+const tbStroke = t => t.stroke || 0.5;
 function tbGrids(t) {
   const R = t.rows.length, C = t.cols.length, all = !t.rules;
   const H = Array.from({ length: R + 1 }, () => Array(C).fill(all)), V = Array.from({ length: C + 1 }, () => Array(R).fill(all));
-  for (const [e, a, b] of t.rules?.h || []) for (let c = a; c < b; c++) if (H[e]) H[e][c] = true;
-  for (const [e, a, b] of t.rules?.v || []) for (let r = a; r < b; r++) if (V[e]) V[e][r] = true;
+  for (const [e, a, b, w] of t.rules?.h || []) for (let c = a; c < b; c++) if (H[e]) H[e][c] = w ?? true;
+  for (const [e, a, b, w] of t.rules?.v || []) for (let r = a; r < b; r++) if (V[e]) V[e][r] = w ?? true;
   return { H, V };
 }
+// the grids as rules: a run split where its width changes, a width written only where it differs from the stroke by
+// more than 0.25 pt (: the editor keeps the print's thick borders)
 function tbSetGrids(t, { H, V }) {
-  const runs = grid => grid.flatMap((row, e) => { const out = []; let s = -1;
-    row.forEach((on, k) => { if (on && s < 0) s = k; if (!on && s >= 0) { out.push([e, s, k]); s = -1; } });
-    if (s >= 0) out.push([e, s, row.length]); return out; });
+  const s = tbStroke(t), wide = v => v === false || v == null ? null : v === true || Math.abs(v - s) <= 0.25 ? s : v;
+  const runs = grid => grid.flatMap((row, e) => {
+    const out = [];
+    let k0 = -1, cur = null;
+    const end = k => { if (k0 >= 0) out.push(cur === s ? [e, k0, k] : [e, k0, k, cur]); };
+    row.forEach((v, k) => { const w = wide(v); if (w !== cur) { end(k); k0 = w == null ? -1 : k; cur = w; } });
+    end(row.length);
+    return out;
+  });
   t.rules = { h: runs(H), v: runs(V) };
+}
+// A picked block's walls (top, bottom, left, right): the lines along that side of it, each drawn or not and at a width
+const TB_WALLS = [["top", "Top"], ["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]];
+function tbWallLines(g, s, side) {                          // -> {G: the grid, e: its edge, ks: the cells along it}
+  const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  return { top: { G: g.H, e: s.r0, ks: span(s.c0, s.c1) }, bottom: { G: g.H, e: s.r1 + 1, ks: span(s.c0, s.c1) },
+           left: { G: g.V, e: s.c0, ks: span(s.r0, s.r1) }, right: { G: g.V, e: s.c1 + 1, ks: span(s.r0, s.r1) } }[side];
+}
+function tbWallOf(t, s, side) {                             // -> {on: true, false or null (some drawn), w: its width, or null (several)}
+  const { G, e, ks } = tbWallLines(tbGrids(t), s, side), vs = ks.map(k => G[e][k]), st = tbStroke(t);
+  const on = vs.every(v => v !== false) ? true : vs.every(v => v === false) ? false : null, ws = vs.filter(v => v !== false).map(v => v === true ? st : v);
+  return { on, w: ws.length && ws.every(x => Math.abs(x - ws[0]) < 0.01) ? ws[0] : null };
+}
+function tbSetWall(t, s, side, value) {                     // value: false (taken away) or its width (pt)
+  const g = tbGrids(t), { G, e, ks } = tbWallLines(g, s, side);
+  for (const k of ks) G[e][k] = value;
+  tbSetGrids(t, g);
 }
 const tbEnd = (cell, k) => cell[k === "r" ? "r" : "c"] + (cell[k === "r" ? "rs" : "cs"] || 1) - 1;
 function tbCover(t) {                                       // the cell over each place (its index in t.cells), or -1
@@ -96,7 +123,7 @@ function tbMove(t, axis, from, to) {
     const a = order[e - 1], b = order[e];
     if (b === a + 1) return L[a + 1];
     const sides = [a + 1 < N && L[a + 1], b > 0 && L[b]].filter(Boolean);
-    return line.map((_, j) => sides.length ? sides.some(s => s[j]) : L.some((l, k) => k > 0 && k < N && l[j]));
+    return line.map((_, j) => (sides.length ? sides.map(s => s[j]) : L.filter((l, k) => k > 0 && k < N).map(l => l[j])).find(Boolean) || false);   // (its width too)
   });
   for (const cell of t.cells) cell[axis] = where[cell[axis]];
   tbSetGrids(t, g);
@@ -156,12 +183,12 @@ function tbLines(t, sel, how) {                             // the picked cells'
   for (let e = r0; e <= r1 + 1; e++) for (let c = c0; c <= c1; c++) {
     const outer = e === r0 || e === r1 + 1;
     if (how === "none") g.H[e][c] = false;
-    else if ((how === "all" || how === (outer ? "outer" : "inner")) && !(!outer && inMerged(e - 1, c, e, c))) g.H[e][c] = true;
+    else if ((how === "all" || how === (outer ? "outer" : "inner")) && !(!outer && inMerged(e - 1, c, e, c))) g.H[e][c] ||= true;   // (a drawn one keeps its width)
   }
   for (let e = c0; e <= c1 + 1; e++) for (let r = r0; r <= r1; r++) {
     const outer = e === c0 || e === c1 + 1;
     if (how === "none") g.V[e][r] = false;
-    else if ((how === "all" || how === (outer ? "outer" : "inner")) && !(!outer && inMerged(r, e - 1, r, e))) g.V[e][r] = true;
+    else if ((how === "all" || how === (outer ? "outer" : "inner")) && !(!outer && inMerged(r, e - 1, r, e))) g.V[e][r] ||= true;
   }
   tbSetGrids(t, g);
 }
@@ -424,9 +451,14 @@ function tbPanelHtml(o) {                                   // the panel for a p
   const lines = [["all", "All"], ["outer", "Outside"], ["inner", "Inside"], ["none", "None"]].map(([v, l]) => `<button class="btn sm" data-tb="lines-${v}">${l}</button>`).join("");
   const field = (lbl, axis, k, v) => `<label class="ed-fld"><span>${lbl}</span><span class="field ed-num"><input inputmode="decimal" data-tbsize="${axis}" data-k="${k}" value="${edNum(v)}"><i>pt</i></span></label>`;
   const sizes = s ? `<div class="ed-grid2">${field(s.c0 === s.c1 ? `Column ${s.c0 + 1} width` : "Width", "c", s.c0, o.cols[s.c0])}${field(s.r0 === s.r1 ? `Row ${s.r0 + 1} height` : "Height", "r", s.r0, o.rows[s.r0])}</div>` : "";
+  const walls = s ? `<div class="ed-fld"><span>Walls of ${what}</span><div class="ed-walls">${TB_WALLS.map(([side, l]) => {   // (each: drawn or not, its thickness)
+    const w = tbWallOf(o, s, side);
+    return `<div class="ed-wall">${checkbox(`data-tbwall="${side}" ${w.on ? "checked" : ""}`, l)}<span class="field ed-num"><input inputmode="decimal" data-tbwallw="${side}" value="${w.on !== false && w.w != null ? edNum(w.w) : ""}" placeholder="${w.on === null ? "some" : ""}" aria-label="${l} wall's thickness"><i>pt</i></span></div>`;
+  }).join("")}</div></div>` : "";
   return `<p class="hint">${plural(o.cols.length, "column")} and ${plural(o.rows.length, "row")}${o.rowkeys ? ", its rows the options A to E" : ""}. ${s ? `Picked: ${what}.` : "Click it again to pick a cell, drag across cells for several."} Tap a line on it to draw it or take it away; drag a line to resize.</p>
     ${sizes}
     <div class="ed-fld"><span>Lines of ${what}</span><div class="ed-btnrow">${lines}</div></div>
+    ${walls}
     <div class="ed-fld"><span>Cells</span><div class="ed-btnrow">${btn("Merge", "group", { sm: true, attrs: `data-tb="merge" ${s && !(s.r0 === s.r1 && s.c0 === s.c1) ? "" : "disabled"}` })}${btn("Split", "ungroup", { sm: true, attrs: `data-tb="split" ${merged ? "" : "disabled"}` })}
       ${btn("Same widths", "", { sm: true, attrs: 'data-tb="evencols"' })}</div></div>`;
 }
@@ -436,6 +468,14 @@ document.addEventListener("click", ev => {
   ev.preventDefault();
   edPopClose();
   tbAction(t.dataset.tb);
+});
+document.addEventListener("change", ev => {                 // a picked block's wall drawn or not, or its thickness typed
+  const t = ev.target, side = t.dataset.tbwall || t.dataset.tbwallw, P = tbPicked(), s = P && ED.tbSel && edSame(ED.tbSel, P.ref) ? ED.tbSel : null;
+  if (!side || !s) return;
+  const w = parseFloat(String(t.value).replace(",", "."));
+  if (t.dataset.tbwallw && !(Number.isFinite(w) && w > 0 && w <= 12)) return;
+  const value = t.dataset.tbwall ? (t.checked ? tbWallOf(P.t, s, side).w ?? tbStroke(P.t) : false) : Math.round(w * 100) / 100;
+  edChange(q => tbSetWall(edFind(edObjects(P.ref.fk, q), P.ref.id), s, side, value));
 });
 document.addEventListener("change", ev => {                 // a picked column's width, or row's height, typed
   const t = ev.target;
