@@ -2,9 +2,8 @@
 
 What is known to be wrong or missing and is left for later: classes of problem, not single questions. Each question's
 own flags are on the review page ([converter/6_checks.md](converter/6_checks.md#the-review-page)). The pre-launch
-review's findings, with their evidence and fixes, are in [../](../). The maintainer's own
-list of site bugs is `docs/bugs-and-issues.md`; its items of 2026-10-26 are checked one by one, with causes and fixes,
-in [../](../). Remove an entry when it is fixed.
+review's open findings, with their evidence and fixes, are in [../](../) (fixed ones are
+removed). The maintainer's own list of site bugs is `docs/bugs-and-issues.md`. Remove an entry when it is fixed.
 
 Contents:
 
