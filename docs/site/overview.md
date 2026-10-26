@@ -169,7 +169,7 @@ and the development pages import them as they are ([rendering.md](rendering.md))
 | `ui.js` | Helpers (`$`, `esc`, `store`), the icons, buttons and tabs, toasts and dialogs. Also the drawing of questions as the site shows them: `drawQuestion`, `drawScheme`, `fillSlots`, `printed`, `sheet`, `scaleBox`. And Qualifications Scotland's wording (`QS_WORDS`), the line for modified questions (`ADAPTED`) and credits (`creditsOf`). |
 | `app.js` | The course (`loadCourse`, `readCourse`, `C`), loading (`loadPaper`, `loadEdit`, `loadGlyphs`, `need`), labels (`shortLabel`, `longLabel`), the exam's sections, the practice record, sheets and thumbnails, share codes (`packIds`, `unpackIds`), routing and `start()`. |
 | `profiles.js` | What a course is beyond its data: `BASE`, `FAMILIES`, `profileOf`, the cover details `CV_FIELDS`, the kinds' names. |
-| `bank.js` | Your own questions in IndexedDB, and bank files. |
+| `bank.js` | Your own questions and the builder's papers in IndexedDB, and bank files. |
 | `nav.js` | The bar, the pop-ups (`openPop`, `placePop`), the settings menu, the course picker (`CATALOGUE`, `NOT_TAKEN`), About. |
 | `themes.js` | The colour schemes, the theme menu and the site's font. |
 | `browse.js` | Browse and a question's own page. Also the filters, which Practice shares, and `partsShown`. |
@@ -264,6 +264,7 @@ slots filled from the converted frame's. Nothing is fetched from elsewhere but G
 |---|---|---|
 | IndexedDB `question-bank` | store `questions` (key `q.id`) | Your questions, each with its last 10 saved versions (`BK_VERSIONS`). Their drawings are data URLs inside them, so they stay as they are whatever happens to the bank's. |
 | | store `drafts` | What the editor has not saved yet. |
+| | store `papers` (key the course) | Each course's saved papers and the paper in hand ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)). |
 | localStorage (every key has the prefix `qb-`) | `course` | The course last shown. |
 | | `starred-courses` | The starred courses, as `level|subject`. |
 | | `starred` | The starred questions: `{course: [id]}`. |
@@ -273,8 +274,7 @@ slots filled from the converted frame's. Nothing is fetched from elsewhere but G
 | | `bdview` | The builder's one page or two pages across. |
 | | `ed-snap`, `ed-parts`, `ed-aids`, `ed-fxtab` | The editor's own settings ([editor.md](editor.md)). |
 
-Kept for the visit only, in memory: every page's filters and
-choices, the practice set being done, and the builder's saved papers and the paper being built.
+Kept for the visit only, in memory: every page's filters and choices, and the practice set being done.
 
 `store` (ui.js) wraps localStorage and says nothing when storage is refused. Without IndexedDB (some private windows),
 your questions last for the visit (`bkLoad`). Where the browser has the API, the first time a question of yours is
@@ -430,8 +430,6 @@ request, or data file fetched without its `?v=`. It covers:
 
 What the site does not do yet, as the code stands:
 
-- **Saved papers live in memory.** The builder's saved papers and the paper being built are lost on reload, though
-  the builder says "Saved".
 - **No paper file.** Share's file, a saved paper's "Download as a file" and importing a paper show a "Not built yet"
   toast.
 - **No printing and no PDF.** Export's Download and Print show "Not built yet". Both are wanted (the user,

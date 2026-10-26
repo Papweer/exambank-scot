@@ -452,14 +452,17 @@ question's file, which a copy's `derived_from` compares. Details: [site/overview
 
 ## What the browser keeps: the bank format
 
-Your questions live in IndexedDB, database `question-bank`, version 1 (`site/js/bank.js`). They are read once when the
-site starts and kept in memory; each change is written at once. Without IndexedDB (some private windows) they last for
-the visit. The settings and records in localStorage are listed in [site/overview.md](site/overview.md#what-the-browser-keeps).
+Your questions, and the builder's papers, live in IndexedDB, database `question-bank`, version 2 (`site/js/bank.js`).
+They are read once when the site starts and kept in memory. Each change to a question is written at once; how the
+papers are written is in [site/pages.md](site/pages.md#export-keeping-and-sharing). Without IndexedDB (some private
+windows) they last for the visit. Opening the database creates any store it lacks. The settings and records in
+localStorage are listed in [site/overview.md](site/overview.md#what-the-browser-keeps).
 
 | Store | Key | Record |
 |---|---|---|
 | `questions` | `q.id` | `{q, versions}`: the question, and its last 10 saved versions, newest first, each `{at, snap}` |
 | `drafts` | the question's id (the bank's for a copy not saved yet, or yours) | `{at, snap}`: what the editor has not saved |
+| `papers` | `course` | `{course, papers, hand}`: the course's saved papers, each `{id, title, at, snap}`, and the paper in hand, `{snap, current, at, changed}` (`current` the saved paper it was opened from, `changed` whether it has changes not saved) |
 
 `snap` is a JSON string of what a save changes: `{pieces, ms, parts, answer, meta, marks}` (`bkSnapOf`). A version is
 kept only when it differs from the newest.

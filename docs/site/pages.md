@@ -461,9 +461,14 @@ paper.
   Print through the browser and a Download PDF button ([overview.md](overview.md#stand-ins-and-gaps)).
 - **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Saved" and when, "Changes not
   saved", or "Not saved yet": a paper is as saved only when it was opened from the saved papers, and any other (new,
-  or from a shared link) is not saved yet (`bdKeepTrack`). Opening another paper, or a shared link, with changes not
-  saved asks first (`bdAskToSave`). Saved papers live in memory for the visit
-  ([overview.md](overview.md#stand-ins-and-gaps)).
+  or from a shared link) is not saved yet (`bdLoad`, `bdDirty`). Opening another paper, or a shared link, with changes
+  not saved asks first (`bdAskToSave`). A question no longer on the site drops out of a paper opened.
+- **Kept in this browser.** Each course's saved papers and the paper in hand are kept in IndexedDB, one record a
+  course ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)): read when the site starts, written at
+  once when the saved papers change (Save, a copy, a delete and its Undo), soon after any change to the paper in hand
+  (half a second after a page is drawn or a question added, `bdKeepSoon`), and when the page is hidden. The paper in
+  hand comes back with its changes, saying "Changes not saved" where it has any. The first save asks the browser to
+  keep the site's storage (`bkKeep`).
 - **Share** opens a window (`bdShareWindow`):
   - a paper of bank questions only goes as a link with its QR code (`bdLink`). The link holds the whole paper as
     base64url JSON: its questions as share codes, the parts kept, stated results as edited, answer space set by hand,
@@ -660,8 +665,8 @@ My library is one page with both lists, each course's own. The head counts both.
   questions. A question whose id is taken by a different one comes in as new. Paper files are not imported yet, and the
   page says so.
 
-Your questions are the editor's ([editor.md](editor.md)), kept in IndexedDB (`bank.js`). The saved papers are the
-builder's.
+Your questions are the editor's ([editor.md](editor.md)) and the saved papers the builder's, both kept in IndexedDB
+(`bank.js`).
 
 ## Decisions
 

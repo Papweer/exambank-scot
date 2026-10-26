@@ -1,5 +1,5 @@
-// Your own questions, kept in this browser (IndexedDB): copies of the bank's questions and questions made from
-// scratch, each course's its own (docs/site/editor.md). One of yours is a question in the bank's format
+// Your own questions, kept in this browser (IndexedDB, with the builder's papers: builder.js): copies of the bank's
+// questions and questions made from scratch, each course's its own (docs/site/editor.md). One of yours is a question in the bank's format
 // (origin "local", created and modified; a copy's derived_from: the bank question's id and version), its drawings
 // and pictures inside it as data URLs, so it stays as it is whatever happens to the bank's; with it, its last 10
 // saved versions. What the editor has not saved yet is kept as a draft. Everything is read once, when the site
@@ -11,19 +11,25 @@
 // share, and to import (a question whose id is taken by a different one comes in as a new one).
 
 const BK_DB = "question-bank", BK_VERSIONS = 10;
-const BK = { db: null, recs: new Map(), drafts: new Map(), toData: new Map(), toUrl: new Map() };   // recs: id -> {q, versions}
+const BK = { db: null, recs: new Map(), drafts: new Map(), papers: new Map(), toData: new Map(), toUrl: new Map() };   // recs: id -> {q, versions};
+                                                           // papers: course -> {course, papers, hand} (builder.js)
 
 // ---------- the database ----------
 const bkReq = r => new Promise((ok, fail) => { r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
 async function bkLoad() {                                  // (no IndexedDB, as in some private windows: kept for this visit only)
   try {
-    const open = indexedDB.open(BK_DB, 1);
-    open.onupgradeneeded = () => { open.result.createObjectStore("questions", { keyPath: "q.id" }); open.result.createObjectStore("drafts"); };
+    const open = indexedDB.open(BK_DB, 2);
+    open.onupgradeneeded = () => {                         // (the stores a database lacks)
+      for (const [name, opts] of [["questions", { keyPath: "q.id" }], ["drafts"], ["papers", { keyPath: "course" }]])
+        if (!open.result.objectStoreNames.contains(name)) open.result.createObjectStore(name, opts);
+    };
     BK.db = await bkReq(open);
-    const tx = BK.db.transaction(["questions", "drafts"]), drafts = tx.objectStore("drafts");
-    const [recs, keys, values] = await Promise.all([bkReq(tx.objectStore("questions").getAll()), bkReq(drafts.getAllKeys()), bkReq(drafts.getAll())]);
+    const tx = BK.db.transaction(["questions", "drafts", "papers"]), drafts = tx.objectStore("drafts");
+    const [recs, keys, values, papers] = await Promise.all([bkReq(tx.objectStore("questions").getAll()), bkReq(drafts.getAllKeys()), bkReq(drafts.getAll()),
+                                                            bkReq(tx.objectStore("papers").getAll())]);
     for (const rec of recs) BK.recs.set(rec.q.id, rec);
     keys.forEach((k, i) => BK.drafts.set(k, values[i]));
+    for (const rec of papers) BK.papers.set(rec.course, rec);
   } catch { BK.db = null; }
 }
 function bkWrite(store, fn) {                               // a change written (fn gets the store); a word if it could not be

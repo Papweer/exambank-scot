@@ -345,8 +345,9 @@ function here() {                                          // what the address n
   const [course = null, page = null, ...rest] = location.pathname.slice(BASE_PATH.length).split("/").filter(Boolean).map(decoded);
   return { course, page, arg: rest.join("/") || null };
 }
-const routeHooks = [];
+const routeHooks = [], renderHooks = [];
 const onRoute = fn => routeHooks.push(fn);                 // (a page's own, run with where the address now goes before it is drawn: its windows closed on leaving)
+const onRender = fn => renderHooks.push(fn);               // (run after any page is drawn: what changed kept)
 const state = {
   page: null, arg: null, mode: "desktop",                  // the page shown (ROUTES) and what it shows (a question's id…)
   course: null,                                            // the course shown ({level, subject})
@@ -413,6 +414,7 @@ function render() {
   setActiveNav();
   fit(main);
   document.title = pageTitle();
+  for (const fn of renderHooks) fn();
 }
 function pageTitle() {                                     // "2026 P2 Q3 · H Physics · ExamBank Scot"
   const e = C.byId[state.arg], own = { question: e && shortLabel(e), edit: e && `Editing ${shortLabel(e)}`, home: "" }[state.page];

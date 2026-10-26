@@ -248,6 +248,17 @@ await other.close();
 await page.click('.bd-sharewin [data-act="bd-shareclose"]');
 await page.click('[data-act="bd-save"]');
 check(/Saved just now/.test(await page.textContent(".bd-saveline")), "Save saves the paper");
+const saved = await page.evaluate(async () => { await bdKeepNow(); return paperItems().all.join(); });
+await page.reload();
+await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
+check(await page.evaluate(ids => paperItems().all.join() === ids && bdPaperList().length === 1, saved) && /Saved/.test(await page.textContent(".bd-saveline")),
+      "after a reload: the saved paper, and the paper in hand as saved");
+await page.evaluate(() => toggleBasket(state.basket[0]));
+await page.waitForTimeout(800);                                 // (kept soon after a change)
+await page.reload();
+await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
+check(await page.evaluate(n => state.basket.length === n - 1, saved.split(",").length) && /Changes not saved/.test(await page.textContent(".bd-saveline")),
+      "a change not saved: kept, and said to be not saved");
 
 // ---------- My library ----------
 await visit(["library"], () => document.querySelectorAll("#lb-papers .lb-item").length > 0 && document.querySelectorAll("#lb-mine .lb-item").length > 0);

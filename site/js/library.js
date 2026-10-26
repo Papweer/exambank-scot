@@ -141,11 +141,12 @@ function lbDeleteNow(keys) {
   state.basket = state.basket.filter(id => !ids.includes(id));
   const putBack = ids.length ? bkDelete(ids) : () => {};
   setActiveNav();
+  bdKeepNow();
   redraw();
   toast(`Deleted ${keys.length === 1 ? "it" : plural(keys.length, keys[0].startsWith("paper") ? "paper" : "question")}`, () => {
     putBack();
     papers.splice(0, papers.length, ...before.papers); BD.current = before.current; BD.savedSig = before.saved; state.basket = before.basket;
-    setActiveNav(); redraw();
+    setActiveNav(); bdKeepNow(); redraw();
   });
 }
 async function lbDuplicate(key) {

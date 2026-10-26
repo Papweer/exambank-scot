@@ -127,8 +127,8 @@ Each problem below is described, with its cause and how to see it, in the file l
     filters like any topic and replaces the Current course filter ([site/pages.md](site/pages.md#known-problems));
   - `scheme.js`, `fillSlots` and `ptGrid` read `ms_style` fields the converter never writes
     ([site/rendering.md](site/rendering.md#known-problems)).
-- **Not built**: saved papers live only in memory, though the builder says "Saved"; there is no paper file, no printing, no PDF
-  download (both are wanted, 2026-10-26) and no help ([site/overview.md](site/overview.md#stand-ins-and-gaps)); in the editor, drawing shapes and the other gaps in
+- **Not built**: there is no paper file, no printing, no PDF download (both are wanted, 2026-10-26) and no help
+  ([site/overview.md](site/overview.md#stand-ins-and-gaps)); in the editor, drawing shapes and the other gaps in
   [site/editor.md](site/editor.md#known-problems-and-gaps).
 - **Ticked drawn options** ("Identify the correct sectional plan by ticking (✓) a box") are answered on paper: the only
   answer given on screen is one letter.
