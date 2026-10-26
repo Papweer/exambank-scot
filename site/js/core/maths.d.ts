@@ -10,3 +10,4 @@ export function clearMaths(): void;
 export function onMathsMiss(fn: ((run: { tex: string; [k: string]: unknown }, sz: number) => MathsBox | null) | null): void;
 export function useGlyphs(key: string, text: string): void;
 export function inlineGlyphs(svg: string): string;
+export function texSpeech(tex: string): string;

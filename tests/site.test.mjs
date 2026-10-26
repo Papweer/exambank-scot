@@ -730,6 +730,24 @@ await page.keyboard.press("Enter");
 check(await page.evaluate(() => document.activeElement?.dataset?.act === "pr-count" && document.activeElement.dataset.v === "5"), "a redraw keeps the focus on the control pressed");
 await page.evaluate(() => { PR.count = "10"; });
 
+// ---------- a screen reader: a formula is an image named in words; a question shown as printed (AH Mathematics) gives its
+// original's picture the converted words ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-mathematics"))) {
+  await page.evaluate(async () => { await loadCourse("ah-mathematics"); go("question", C.entries.find(e => e.in_spec !== "no").id); });
+  await until(() => document.querySelector(".main .sheet img.img"));
+  const alt = await page.$eval(".main .sheet img.img", el => el.alt);
+  check(alt.length > 3 && !/\\\\/.test(alt), "a question shown as printed says its words to a screen reader", alt.slice(0, 80));
+}
+await page.evaluate(async () => {                          // (a question of AH Physics with a formula in its text)
+  await loadCourse("ah-physics");
+  const ids = C.entries.filter(e => e.in_spec !== "no").slice(0, 30).map(e => e.id);
+  await need(ids);
+  go("question", ids.find(id => Object.keys(C.q[id].maths || {}).length));
+});
+await until(() => document.querySelector(".main .sheet .maths[aria-label]"));
+const said = await page.$eval(".main .sheet .maths[aria-label]", el => [el.getAttribute("role"), el.getAttribute("aria-label")]);
+check(said[0] === "img" && said[1].length > 0 && !/\\/.test(said[1]), "a formula is an image named in words", said.join(": "));
+
 // ---------- an address naming no course or no page says so ----------
 await page.goto(`${base}higher-physics/nopage`);
 await until(() => typeof C !== "undefined" && C && document.querySelector("#toasts .toast"));

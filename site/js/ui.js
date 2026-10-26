@@ -156,10 +156,21 @@ function textRuns(text, middleDot = false) {
 // slots where they print, so the numbers, labels and marks are filled as the converted frame's are. Every page draws
 // questions so but the question editor, which edits the converted frames; yours have no originals.
 const printedOf = new WeakMap();
+// a frame's words, read from its converted objects (texts, formulas said as words), for its original's picture to say to
+// a screen reader in their place
+function frameWords(objs) {
+  const out = [], walk = list => { for (const o of list || []) {
+    if (o.t === "text") for (const p of o.paras || []) out.push(p.runs.map(r => r.s ?? (r.tex != null ? CORE.maths.texSpeech(r.tex) : " ")).join(""));
+    walk(o.children); for (const c of o.cells || []) walk(c.children);
+  } };
+  walk(objs);
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
+const spoken = (objs, words) => words ? (objs || []).map((o, i) => o.t === "img" && i === objs.findIndex(x => x.t === "img") ? { ...o, alt: words } : o) : objs;
 function printed(q) {
   if (!q || q.origin === "local") return q;
   if (!printedOf.has(q)) {
-    const frame = f => f?.orig ? { ...f, h: f.orig.h, x0: f.orig.x0 || 0, objects: f.orig.objects, orig: undefined, spaces: undefined } : f;
+    const frame = f => f?.orig ? { ...f, h: f.orig.h, x0: f.orig.x0 || 0, objects: spoken(f.orig.objects, frameWords(f.objects)), orig: undefined, spaces: undefined } : f;
     const each = fs => fs && Object.fromEntries(Object.entries(fs).map(([k, f]) => [k, frame(f)]));
     const has = [...Object.values(q.pieces || {}), ...Object.values(q.ms || {}), q.ms_head].some(f => f?.orig);
     printedOf.set(q, has ? { ...q, pieces: each(q.pieces), ms: each(q.ms), ms_head: frame(q.ms_head) } : q);

@@ -6,7 +6,7 @@
 // the ruled or boxed answer space inside a piece.
 import { getMetrics, face, family } from "./fontmetrics.js";
 import { place, size, first, scriptShift, tracking, paraStyle } from "./layout.js";
-import { mathsBox, mathsStandIn } from "./maths.js";
+import { mathsBox, mathsStandIn, texSpeech } from "./maths.js";
 import { frameHeight } from "./frame.js";
 
 // How far below a run's top the browser puts its baseline. Browsers round the font's ascent and descent to whole
@@ -73,6 +73,8 @@ function formula(run, x, baseline, sz) {
   const m = mathsBox(run, sz), ph = !m || !m.svg ? run._ph || m || mathsStandIn(run, sz) : null;
   const el = document.createElement("span");
   el.className = "maths";
+  el.setAttribute("role", "img");                        // (said as words: )
+  el.setAttribute("aria-label", texSpeech(run.tex));
   el.dataset.h = String(m && m.svg ? m.h : ph.h);       // (its height over its baseline: the comparison's)
   if (ph) {                                              // not typeset: its printed box (or a stand-in), marked
     Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - ph.h}px`,
@@ -202,7 +204,7 @@ function renderImg(obj, opts) {
   const el = document.createElement("img");
   el.className = "img";
   el.src = (opts.base || "") + obj.src;
-  el.alt = "";
+  el.alt = obj.alt || "";                                // (an original's picture: the converted frame's words, ui.js printed)
   Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px`, height: `${obj.h}px`,
                             zIndex: "0" });
   return el;
