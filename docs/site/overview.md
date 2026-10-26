@@ -39,9 +39,11 @@ Contents:
 After a change, build again and reload. Questions only change when the dataset does: that is `cli.ts export-site
 --course C` ([../converter/run_and_tools.md](../converter/run_and_tools.md)), then a build.
 
-`site/serve.py` behaves as a host does. It serves a file where one exists. At any other address whose last part has no
-dot, it serves the site's page (`Handler.send_head`), so a reload on `/higher-physics/practice` works. `python3 -m
-http.server` cannot do this. The server logs only failed requests.
+`site/serve.py` behaves as Workers does. It serves a file where one exists, and the site's page at any other address
+(`Handler.send_head`), so a reload on `/higher-physics/practice` works, and a missing data file answers as it will
+there. It sends the build's `_headers` with each answer (`headers_for`), so the Content-Security-Policy and the rest are
+the same here as there, and the tests run under them. `python3 -m http.server` does neither. The server logs only failed
+requests. (Restart it after this changes: a running one keeps its own code.)
 
 ## The build
 
@@ -52,7 +54,7 @@ http.server` cannot do this. The server logs only failed requests.
 | Output (in `site/build/`) | What it is | Made by |
 |---|---|---|
 | `index.html` | The page, from `site/page.html`: `<base href="/">`, the description for search results and shared links (`DESCRIPTION`, as `description`, `og:title` and `og:description`), `app.css?v=`, `app.js?v=`, and a line for a browser with JavaScript off. Every address of the app opens it. Written last: `tests/serve.mjs` waits for it. | `main` |
-| `_headers` | Tells Cloudflare to cache `app.js`, `app.css`, `fonts/*` and `data/*` for a year as immutable (`HASHED`). Everything else gets no header and is checked again on each visit. | `main` |
+| `_headers` | Every answer's headers (`SECURITY`): a Content-Security-Policy (only the site's own scripts; its inline styles and data and blob pictures allowed), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `X-Robots-Tag: noindex` until `LAUNCHED` is true. Then caching: `app.js`, `app.css`, `fonts/*` and `data/*` kept a year as immutable (`HASHED`); everything else is checked again on each visit. | `main` |
 | `robots.txt` | Every address open to search engines. Without it, the host would answer `/robots.txt` with the page. | `main` |
 | `app.js` | `const SITE = {…}`, then the rendering core bundled as `CORE`, then the app's scripts in `SCRIPTS` order, all with their comments removed. | `write_app`, `bundle_core`, `without_comments` |
 | `app.css` | The `@font-face` rules for sqa-font, sqa-code and sqa-serif (four faces each) and for the pages' fonts, then the stylesheets in `STYLES` order. | `write_app` |
@@ -325,7 +327,11 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
 1. **Cloudflare and Wrangler.** Set up a free Cloudflare account. Then run `npx wrangler login` once, or make an API token
    from the "Edit Cloudflare Workers" template and set it as `CLOUDFLARE_API_TOKEN`.
 2. **The first deploy.** Run `site/publish.py --dry-run`, then `site/publish.py`. The site is then at
-   `exambank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Check the
+   `exambank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Anyone with
+   the address can open it, but every answer says noindex (`LAUNCHED = False` in `site/build.py`), so search engines
+   leave it out until launch (the maintainer, 2026-10-26). Version URLs are off (`preview_urls: false` in
+   `wrangler.jsonc`), so an old version never keeps serving what a takedown removed; check in the dashboard, after the
+   first deploy, that they are. Check the
    start page, a reload on a page's address (`/higher-physics/practice`), a paper's questions, and a formula changed in
    the editor (MathJax).
 3. **The name.** ExamBank Scot at exambank.scot. It is already set: `NAME` in `site/build.py` (the bar, the start page,
@@ -355,7 +361,9 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    "Permission"). Qualifications Scotland asks only for the form: the site does not wait for a reply. The site already
    carries the wording and the credits (below). The fonts need no licence beyond their own ([../fonts.md](../fonts.md);
    the pages' fonts' licences ship in `ui-fonts/`).
-8. **Publishing again.** Run `site/publish.py` after any change. Roll back with `npx wrangler rollback`.
+8. **Launch.** Set `LAUNCHED = True` in `site/build.py` (the noindex goes) and publish. Once on exambank.scot, add
+   `Strict-Transport-Security` to `SECURITY`.
+9. **Publishing again.** Run `site/publish.py` after any change. Roll back with `npx wrangler rollback`.
 
 ## Qualifications Scotland's wording and credits
 

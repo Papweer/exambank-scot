@@ -15,11 +15,15 @@ const { base, out: OUT, close } = await serveBuild();
 const browser = await (process.env.BROWSER === "chromium" ? chromium : firefox).launch();
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 const problems = [];
-let failed = 0;
+let failed = 0, attacking = false, blocked = 0;
 const check = (ok, label, info = "") => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && info ? `: ${info}` : ""}`); };
 const watch = p => {
   p.on("pageerror", e => problems.push(`page error: ${e.message}`));
-  p.on("console", m => { if (m.type() === "error" && !/downloadable font/.test(m.text())) problems.push(`console: ${m.text()}`); });
+  p.on("console", m => {
+    if (m.type() !== "error" || /downloadable font/.test(m.text())) return;
+    if (attacking && /Content Security Policy/.test(m.text())) return void blocked++;   // (a tampered file's handlers, refused by the CSP too: expected)
+    problems.push(`console: ${m.text()}${process.env.WHERE ? ` @ ${JSON.stringify(m.location())} ${p.url()}` : ""}`);
+  });
   p.on("response", r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${r.url()}`); });
   p.on("request", r => { if (/\/data\/.+\.(json|png|jpg)/.test(r.url()) && !/\?v=\w+/.test(r.url())) problems.push(`no version: ${r.url()}`); });
   p.on("request", r => { if (/^https?:/.test(r.url()) && !r.url().startsWith(base)) problems.push(`another site: ${r.url()}`); });   // (About says none is)
@@ -400,6 +404,7 @@ const bad = JSON.parse(paperFile), q0 = bad.questions[0], evil = '"><img src=x o
 bad.questions.push({ ...q0, id: `local-x${evil}` }, { ...q0, id: "local-y", meta: { ...q0.meta, unit: evil } });
 for (const m of Object.values(q0.maths || {})) m.svg = `<svg xmlns="http://www.w3.org/2000/svg"><img src="x" onerror="window.__ran=1"/><g onload="window.__ran=1"><use href="javascript:x"/></g></svg>`;
 bad.paper = { ...bad.paper, title: "Tampered", L: { ...bad.paper.L, extra: 500, time: "x" }, cover: { edits: { "one|note": `<b>bold</b><img src=x onerror="window.__ran=1">` } } };
+attacking = true;
 const tampered = await reader.evaluate(async text => {
   await lbImported([new File([text], "t.paper.json")]);
   const p = bdPaperList().find(x => x.title === "Tampered");
@@ -409,6 +414,7 @@ const tampered = await reader.evaluate(async text => {
   await new Promise(r => setTimeout(r, 800));
   return { ran: !!window.__ran, extra: p.snap.L.extra, time: p.snap.L.time, edit: p.snap.cover.edits["one|note"], unit: C.mine.some(e => /onerror/.test(e.unit || "")) };
 }, JSON.stringify(bad));
+attacking = false;
 check(!tampered.ran && tampered.extra === 6 && tampered.time === null && tampered.edit === "<b>bold</b>" && !tampered.unit,
       "a tampered paper file: nothing in it runs, its layout clamped, its cover's words cleaned, a question with a bad field left out", JSON.stringify(tampered));
 await reader.close();

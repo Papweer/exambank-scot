@@ -54,6 +54,15 @@ ROOT = SITE.parent
 OUT = SITE / "build"
 NAME = "ExamBank Scot"                                           # the site's name (its domain exambank.scot): the bar, the start page, the tab
 CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
+LAUNCHED = False                                                 # until the maintainer launches it: every answer says noindex (X-Robots-Tag), so
+                                                                 #  search engines keep the first deploys out (the maintainer, 2026-10-26: )
+# What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
+# the site's own scripts runs whatever a page holds (: inline styles, the themes' and the drawings', and data
+# and blob pictures are the site's own), no MIME sniffing, the address kept to the site
+SECURITY = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+                                       "font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; "
+                                       "base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin"}
 DESCRIPTION = ("Past exam questions for Scottish National 5, Higher and Advanced Higher courses, as printed: find them by topic, "
                "practise them and build papers from them.")       # (the page's description, for search results and shared links)
 # The logo: a solid sheet, its corner turned, with the e of Playfair Display ExtraBold Italic cut out of it (the glyph's
@@ -483,7 +492,9 @@ def main(out=OUT):
     copy_scripts(out)
     v_js, v_css = write_app(courses, out)
     write_icons(out)
-    (out / "_headers").write_text("".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED))
+    every = {**SECURITY, **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
+    (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
+                                  + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED))
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\n")
     page = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*DESCRIPTION*/", html.escape(DESCRIPTION)).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
     (out / "index.html").write_text(page)                  # (the last file: tests/serve.mjs waits for it)
