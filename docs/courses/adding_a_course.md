@@ -1,0 +1,405 @@
+# Adding a course
+
+How a new course comes into the bank, from its PDFs to its pages on the site, step by step. Each step ends with what to
+check by hand before the next and the pitfalls the courses already in have shown. The steps are not chained by a
+script: each one's output is looked at before the next starts. When a course teaches something new, add it here as a
+pitfall, naming the paper that showed it.
+
+Which courses the site takes, and what each subject needs beyond what the site handles now, is in
+[subjects.md](subjects.md). The labels are in [classification.md](classification.md), the converter in
+[../converter/overview.md](../converter/overview.md).
+
+Contents:
+
+- [What a course owns](#what-a-course-owns)
+- [The order of work](#the-order-of-work)
+- [Rules throughout](#rules-throughout)
+- [1. The papers](#1-the-papers)
+- [2. course.json](#2-coursejson)
+- [3. The index](#3-the-index)
+- [4. Conversion](#4-conversion)
+- [5. The classification](#5-the-classification)
+- [6. Export and the site](#6-export-and-the-site)
+- [Finishing](#finishing)
+- [What the pipeline takes for granted about a paper](#what-the-pipeline-takes-for-granted-about-a-paper)
+- [Decisions](#decisions)
+
+## What a course owns
+
+Everything one course owns lives in `courses/<course>/`, named `<level>-<subject>` (`n5-physics`,
+`higher-chemistry`, `ah-mathematics`: levels `n5`, `higher`, `ah`). What serves every course lives in `shared/`.
+`pipeline/core/course.ts` (`loadCourse`, `allCourses`) is the pipeline's view of a course; `tools/common.py` is the
+Python tools'.
+
+| Path | What it is | Written by | In git |
+|---|---|---|---|
+| `papers/<folder>/<year>_paper.pdf`, `<year>_ms.pdf` | A year's question paper and its marking instructions, a folder per series | hand | yes |
+| `papers/<folder>/<year>_supp.pdf` | The year's supplementary sheets (Graphic Communication's colour layouts) | hand | yes |
+| `papers/<folder>/<year>_booklet.pdf` | The year's published answer booklet (AH Mathematics), read for answer spaces | hand | yes |
+| `papers/<file>.pdf` | A course sheet named by `course.json` `sheets` (`relationships_sheet.pdf`, `data_booklet.pdf`) | hand | yes |
+| `reports/<folder>_<year>.pdf` | The course reports (Qualifications Scotland's examiners' reports), named after the paper they report on | hand | yes |
+| `course.json` | What the course is ([step 2](#2-coursejson)) | hand | yes |
+| `index/<folder>_<year>.json` | A paper's index file: questions, regions, parts, marks, scheme rows, sheets, credits | `cli.ts index` | yes |
+| `classification/<folder>_<year>_paper.json` | Each question's facts and labels | `cli.ts index` (facts, the first time), `classify.py merge` (labels), hand (`fixed`) | yes |
+| `classification/runs.json` | Every model answer, paid for | `classify.py run`, `collect` | yes |
+| `classification/identical.json` | Questions set again in a later year: `{"merged": {dropped id: kept id}}` | hand | yes |
+| `taxonomy.md`, `relationships.json` | The course's classification vocabulary, and each relationship as its sheet prints it | hand | yes |
+| `reports/prose.json`, `reports/intended.json` | The older prose reports read by hand; what the reports say parts were meant to be | hand | yes |
+| `reports/dynamicmaths.json` | A mathematics course's routine labels from Dynamic Maths, kept as a check by hand (read by no tool) | hand | yes |
+| `course_reports.json` | What the part-by-part reports say of each part | `tools/reports.py` | yes |
+| `item_stats.json` | The item statistics printed after the schemes | `tools/itemstats.py` | yes |
+| `answer_space.json` | A booklet course's answer space per part | `tools/answer_space.py` | yes |
+| `index_overrides.json`, `credit_overrides.json` | What the index cannot read ([step 3](#3-the-index)) | hand | yes |
+| `corrections.json`, `text_overrides.json`, `outlines.json` | One-off fixes and accepted outline readings ([step 4](#4-conversion)) | hand, the review page | yes |
+| `testset.json` | A test set of hard cases (`cli.ts convert --testset`; Higher Physics has one) | hand | yes |
+| `review.json` | The maintainer's verdicts from the review page | the review server | yes, on its own |
+| `maths_model.json` | Paid formula readings from an older converter, set aside: read by nothing | none | yes |
+| `pipeline/` | The pipeline's raw cache, development export, `reports.sqlite`, snapshots | the pipeline | no |
+
+## The order of work
+
+1. The papers, the course reports and the specification ([step 1](#1-the-papers)), `course.json` (step 2), the index
+   (step 3).
+2. While the index is being done, draft the classification vocabulary ([step 5](#5-the-classification), items 1-4).
+3. Conversion (step 4): the longest part, a loop of general fixes checked on every course.
+4. The classification's test batch, then the full batch (step 5). Read the prose reports by hand while they run.
+5. The answer spaces where the course needs them, the export and the site (step 6), then [Finishing](#finishing).
+
+## Rules throughout
+
+- A fix is a general rule about the documents, never code for one question (`CLAUDE.md`). Before fitting a value to a
+  measure that varies, find its cause in the raw data (the glyphs, faces, spaces, ink).
+- What no rule can do goes in a hand file (`index_overrides.json`, `credit_overrides.json`, `corrections.json`,
+  `text_overrides.json`) or stays flagged for review, and is listed in [../known_issues.md](../known_issues.md).
+- Formulas the rules cannot read stay flagged for review: no model reads formulas, and none is read by hand.
+- The only paid run is the classification, once per question, through the Batch API (step 5). A batch run waits for
+  the maintainer's go-ahead.
+- Heavy runs (a whole course's `convert` or `compare`) go on the second machine, one course per call.
+- `courses/<course>/review.json` is written by the review page while it is in use: never stash, reset or check it
+  out, and commit it on its own.
+
+## 1. The papers
+
+Question papers and marking instructions go in `courses/<course>/papers/<folder>/<year>_paper.pdf` and
+`<year>_ms.pdf`, a folder per series (`modern` for the current layout, `old_higher`, `revised_higher`, `old_ah`…). A
+year counts only when both files are there (`Course.papers()`). Course sheets (a relationships sheet, a data booklet)
+go in `papers/` itself, under the file name `course.json` gives them. Course reports go in `reports/`, named after
+their paper (`modern_2024.pdf`, `old_higher_2007.pdf`). Where to find them: [subjects.md](subjects.md#where-the-papers-are).
+
+| Tool | Use |
+|---|---|
+| `.venv/bin/python tools/derotate.py PDF…` | Writes a page that the PDF turns for display (`/Rotate`) upright, in place (old Higher Chemistry's 2007-2010 schemes). The pages look as before. |
+| `.venv/bin/python tools/to_a4.py PDF…` | Scales a paper kept only as its A3 enlargement back to A4, in place (AH Computing Science 2018). Every size the pipeline uses is in A4 points. |
+
+Check: every year the course was sat has a paper and a scheme (no exam was sat in 2020; 2021 had resource papers
+only), each with a text layer; the reports cover the years claimed.
+
+Pitfalls:
+
+- Take the cleanest copy. One copy can be garbled where another is clean, and the SQA's own file can be the broken
+  one. scotpapers.com stamps a footer on every page ("Looking for more resources? …", in the bottom margin). The
+  pipeline leaves it out (a question's regions end above the page's footer; the sheets' images cut it and their search
+  text drops it: `pipeline/tools/sheets.ts`, `sheetWords` in `export-site.ts`), but prefer the SQA's copy.
+- Two papers a year (Paper 1 and Paper 2) are joined into one `<year>_paper.pdf` and one `<year>_ms.pdf`, Paper 1
+  first. A merged file can lack a page: compare the index's question counts of paper and scheme.
+- A paper published twice (2020's papers as 2021's resource papers) comes in once, under the later year.
+- Supplementary sheets go in `<year>_supp.pdf`, split off the paper where they are bound into it. Published answer
+  booklets are kept as `<year>_booklet.pdf` (`tools/answer_space.py` reads each part's space from them).
+- Before about 2007 most papers are scans without text, which the pipeline cannot read.
+- A missing year is listed in [../known_issues.md](../known_issues.md) ("Sources"), not waited for.
+
+## 2. course.json
+
+`course.json` says what the course is. The pipeline reads it through `pipeline/core/course.ts` (`CourseConfig`,
+`Series`), the Python tools through `tools/common.py` (`CONFIG`, `SERIES`), and `cli.ts export-site` passes part of it
+to the site as the course's `profile.json` (`profile()` in `pipeline/tools/export-site.ts`: `family`, `series`,
+`share_codes`, `options`, `units_short`, `exam`, `sample`, `answers`, and the sheets).
+
+```json
+{
+ "id": "higher-physics", "name": "Higher Physics", "level": "Higher", "subject": "Physics", "family": "sciences",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 2, "mcq": 25,
+   "label": "Higher {year} Paper {part} Q{q}", "name": "Higher (2019 on)", "short": "H 2019–"},
+  {"id": "old", "folder": "old_higher", "layout": "old", "parts": 1, "mcq": 20, "label": "Higher (old) {year} Q{q}",
+   "name": "Old Higher (2007–15)", "short": "Old H", "tag": "Old", "long": "Old Higher", "halves": true}
+ ],
+ "share_codes": ["modern", "old_higher", "revised_higher"],
+ "options": "ABCDE",
+ "units_short": {"ODU": "Dynamic Universe", "PW": "Particles & Waves", "ELEC": "Electricity", "SKILLS": "Skills"},
+ "sheets": [{"id": "datasheet", "title": "Data sheet", "pages": [2]},
+            {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}],
+ "exam": {"mcq": {"marks": 20, "minutes": 36}, "written": {"marks": 110, "minutes": 114}},
+ "sample": {"q": "The energy unit measured by the electricity meter in your home is the",
+            "options": ["ampere", "kilowatt-hour", "watt", "coulomb", "volt."], "answer": "B", "changed": "D"},
+ "reports_by_part": ["modern_2019", "modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+}
+```
+
+The course's fields:
+
+| Field | What it is | Read by |
+|---|---|---|
+| `id`, `name` | The folder's name; the course's full name ("Higher Physics") | everything; the model's instructions |
+| `level`, `subject` | "National 5", "Higher" or "Advanced Higher"; the subject as the course picker names it | `site/data/courses.json`, the picker (`courseWithData`) |
+| `family` | The subject family: `sciences`, `mathematics`, `computing` or `technologies` | the kinds file, the command words, the site's profile |
+| `series` | The course's versions, newest first (below) | everything |
+| `share_codes` | The folders in the order share links pack them | the site (`codePrefixes`) |
+| `options` | The multiple-choice letters as the papers print them, `"ABCD"` or `"ABCDE"` | the index, the site |
+| `exam` | A full exam as the current format sets it (below) | the export (`sectionOf`), Practice, the builder |
+| `sample` | Section 1's sample question for a built paper's instructions: `q`, `options`, `answer`, `changed` (the answer changed to, as the instructions show it) | `booklet.js` |
+| `sheets` | The course's sheets, each `{id, title}` with `file` (a PDF in `papers/`) or `pages` (page numbers of the newest current-layout paper); `edition` and `older` (`{"to": year}`: papers up to then were sat with an earlier edition, noted beside them in Practice) | the export (`sheets()`), Practice |
+| `units_short` | A unit's short name on the site, by its taxonomy code | the site |
+| `unit_names` | A unit's name in place of the taxonomy's | the export (`taxonomy.json`) |
+| `reports_by_part` | The reports (`reports/<name>.pdf`) that comment part by part | `tools/reports.py` |
+| `formulas` | `false`: the papers set no formulas. No formula is read, MathJax is not started and the maths check is skipped | the converter |
+| `code_faces` | The families an older series prints code in (`["times"]`: Computing Science 2014-2017's code set in Times) | the converter's profile |
+| `answer_space` | `"ruled"`: the papers rule their answer space (lines and boxes); what follows a part's ruled space belongs to the next part | the index (`afterSpaces`) |
+| `unknown_faces` | `"drawn"`: text in a face the site has nothing like (a display face, a sans that is neither the body nor Trebuchet MS) is its figure's, drawn as printed | furniture (`DRAWN_TEXT`) |
+| `originals` | `true`: every page but the editor shows the printed originals (AH Mathematics) | assembly, the site |
+| `answers` | `"booklet"`: answered in a separate answer booklet; the export needs `answer_space.json` | the export, the builder |
+| `answer_space_like` | For a booklet course whose booklets are not published: the course whose answer spaces a mark it takes (Higher and AH Design and Manufacture take N5's) | `tools/answer_space.py` |
+
+A series' fields:
+
+| Field | What it is |
+|---|---|
+| `id` | The series' name ("current", "cfe", "old"); Browse's "Course version" filter |
+| `folder`, `from`, `to` | Its papers' folder and years (either end open). Two series can share a folder by years |
+| `layout` | `"current"` (the question and answer booklet with its MARKS column) or `"old"` (marks in a margin, each question's total under it) |
+| `parts` | 2 when the numbering starts again in part 2 (Paper 2 or Section 2), else 1 |
+| `mcq` | With `parts: 2`, more than 0 makes all of part 1 multiple choice (0: two written papers, AH Mathematics); with `parts: 1`, the first `mcq` questions are multiple choice (`Course.isMcq`) |
+| `label` | Where a question is from, `{year}`, `{part}`, `{q}` filled in ("Higher 2024 Paper 2 Q3"): the site's and the model's |
+| `name` | Its name in Browse's filter and in the model's instructions |
+| `short` | A short name (read by nothing) |
+| `tag`, `long` | A word before the year in a question's short and long labels ("Old 2010 Q4", "Old Higher 2010") |
+| `part_name` | What its parts are called ("Section": "CfE 2018 S2 Q3"; default "Paper") |
+| `halves` | Its schemes give half marks: self-marking steps in halves |
+| `calculator` | A calculator allowed: one value, or one per part (`[false, true]`); absent, allowed |
+| `marks` | The paper's total where the paper prints none, for the facts' check |
+| `sections` | The exam sections its papers print as "SECTION n" headings, in order (`["core", "database", "web"]`) |
+
+`exam` has one of three shapes, which the site recognises by their keys (`courseSections()` in `site/js/app.js`):
+
+- `mcq` and `written`, each `{marks, minutes}`: Section 1 multiple choice, Section 2 written (the sciences);
+- `noncalc` and `calc`: Paper 1 without a calculator, Paper 2 with one (mathematics); a question takes its section
+  from its series' `calculator`;
+- named sections, each `{name, short, marks, minutes}`, with `or` naming the section a candidate may take instead and
+  `units` naming the units whose questions belong to it on a paper that prints no section headings (Computing
+  Science, Design and Manufacture).
+
+A new subject family also needs its kinds of task (`shared/classification/kinds/<family>.md`), its command words
+(`shared/vocabulary.json` `commands.families`) and its site profile (`FAMILIES` in `site/js/profiles.js`: the command
+words' and kinds' names, its booklets).
+
+Check: every PDF's folder and year falls in exactly one series; `exam` from the course specification, not the last
+paper; the papers' multiple-choice letters as `options`.
+
+Pitfalls:
+
+- `level` and `subject` must match the course picker's names exactly (`CATALOGUE` in `site/js/nav.js`), or the
+  course's data is never found.
+- A family with no `commands` entry gets the sciences' command words silently, and one with no `FAMILIES` profile gets
+  the sciences' (`BASE`); a family with no kinds file stops the classification tools.
+- Share links pack a question as three characters only for at most 16 folders, years 2000-2031, parts 1 and 2 and
+  question numbers up to 63; any other id goes in the long `~id` form (`codeOf` in `site/js/app.js`).
+- `answers: "booklet"` makes the export read `answer_space.json`: run `tools/answer_space.py` before `export-site`.
+
+## 3. The index
+
+```
+node pipeline/run/cli.ts trace --course C                 # the PDFs into the raw cache (optional: stages trace on first use)
+node pipeline/run/cli.ts index --course C [papers…]       # index/<paper>.json per paper; classification/<paper>_paper.json facts the first time
+node pipeline/tools/explain.ts --course C index PAPER     # a paper's questions, parts, marks, rows and problems (PAPER: modern_2024)
+```
+
+The index finds each question's number and regions, its parts and labels, the scheme's key and rows, the marks (read
+from the paper and from the scheme, and checked against the printed totals), the supplementary sheets and the
+credits ([../converter/2_index.md](../converter/2_index.md)). A paper's classification facts (each question's type and
+marks, its marked parts with their marks) are written the first time only, when the paper has no classification file
+yet and its index lists no problems; afterwards facts that differ from the classification are listed, never written.
+
+What reading cannot settle goes in a hand file, each entry with its reason:
+
+| File | Entries |
+|---|---|
+| `index_overrides.json` | `{paper: {"<part>_<q>": [override…]}}`, each override with its `why` (`pipeline/index/overrides.ts`): `{"kind": "label", "side": "paper" \| "scheme", "page", "at": [y, x], "label": "a" \| "ii" \| "a.ii" \| "A", "as"?}` a label at a place, snapped to the words printed there ("a.ii": two labels at one place; `"as": "letter"` for a ninth part's "i"); `{"kind": "marks", "part": "d.ii" \| "q", "marks": n \| null}` a part's marks (null: marked with another); `{"kind": "question", "page", "at": [y, x]}` a question's number at a place. An override without its `why` stops the index |
+| `credit_overrides.json` | `{"<paper>_paper": {"Q14 (a)": "Q13"}}`: a credit the paper numbers wrongly, moved to its question (`pipeline/index/credits.ts`) |
+
+Check, per paper: every question numbered without gaps, every written part with a scheme row, the totals as printed,
+no problems listed; a few papers opened beside their index.
+
+Pitfalls:
+
+- The index's layout rules (where Paper 2 starts, the MARKS column, two-column multiple choice, label ranges) were
+  tuned on the courses already in: expect to adjust them on another subject's first papers, as general rules.
+- A rule changed for the new course runs on every course: `cli.ts index --all-courses --check` must show no change
+  but improvements (`--check` writes nothing and fails on any change).
+- Part labels key the paid classification. A paper whose part trees or marked labels differ from the committed
+  index's or the classification's is listed and not written without `--accept-parts`. A few changed parts are labelled
+  by hand in the classification files; a number that would need a batch run waits for the maintainer.
+- A label in a garbled font nothing names is lost: it shows as a part whose marks do not add up. Name its glyphs
+  ([step 4](#4-conversion)), or put the label in `index_overrides.json`.
+
+## 4. Conversion
+
+```
+node pipeline/run/cli.ts convert --course C                   # every question, once, to see what fails
+node pipeline/run/cli.ts convert --course C --failed [stage]  # after each fix: only what failed (and what never ran)
+node pipeline/run/cli.ts compare --course C                   # drawn by the site's core and compared with the print
+node pipeline/run/cli.ts serve                                # the review page, http://127.0.0.1:8770/tools/devsite/review.html
+node pipeline/tools/explain.ts --course C ID [glyphs | rows | claims | reset | why SELECTOR]
+node pipeline/tools/regress.ts save pre-C --all-courses --pages --measures   # a reading change's baseline; diff pre-C after
+```
+
+The loop: group what fails by stage (`spec`, `claims`, `export`, `coverage`, `layout`, `spacing`, `structure`,
+`reset`, `maths`) and cause; take the commonest, look at one example with `explain.ts`, write the rule, convert the
+failures again. When a block of fixes is done, run every course and read each difference in the other courses: each
+must be an improvement. The baseline is every course's `pipeline/reports.sqlite` copied before the first change, its
+stage reports and comparison read against the run's after, question by question
+([../converter/overview.md](../converter/overview.md#checking-a-change)).
+
+| Hand fix | File | When |
+|---|---|---|
+| A glyph's name | `shared/glyph_keys.json` | A glyph nothing names fails coverage ("unnamed"). `node pipeline/tools/names.ts --course C` proposes names by shape (`--write` puts them in `glyph_keys.json` for review in git) |
+| A one-off of the SQA's | `corrections.json`, `{"corrections": [{q, doc, page, text, at, show \| track, why}]}` | A difference made by hand in that one place, with a visible problem and no general handling: `show` a misprint's text to read, `track` a word printed tighter than sqa-font sets it that otherwise runs into a line (`pipeline/core/corrections.ts`). Pinned to its glyphs; one that matches nothing fails its question's export |
+| Words the print lost | `text_overrides.json`, `{id: [{piece, after, runs, why}]}` | Text a printed paper cut off, so nothing of it is in the PDF (`applyOverrides` in `pipeline/assemble/question.ts`) |
+| Outline characters | `outlines.json` | Characters printed as outlines or pictures, accepted on the review page's Outlines tab; `node pipeline/tools/acceptpictures.ts C` accepts the picture readings read whole, unreviewed |
+
+Check: coverage and structure pass on every question; maths, layout and re-setting on all but a few, each named in
+[../known_issues.md](../known_issues.md) with its cause; every other course no worse than at the baseline; the
+comparison run and its flags read on the review page.
+
+Pitfalls:
+
+- A check can pass a misreading: read a sample of the new course's LaTeX, and every formula a change adds or alters,
+  not only the checks' totals.
+- A rule right for the new course can move another course's output.
+- A rule over every drawing of a page meets pages of thousands of strokes (graph paper): look items up through an
+  index, rule out by size first, and time the partial runs.
+- A word list grown for one course can swallow another's content: words that only mean something together go in as a
+  pair.
+- A face the face table (`shared/vocabulary.json` `faces`) does not name is read as `other`, a display face: add the
+  new subject's fonts to it.
+- New papers bring new kerning pairs and widths: rebuild sqa-font (`tools/sqa_font.py`; look at every changed width
+  and lost pair), then `tools/mathjax_glyphs.py` and the tests ([../fonts.md](../fonts.md#after-a-rebuild)).
+- A new subject brings what the pipeline takes for granted ([below](#what-the-pipeline-takes-for-granted-about-a-paper)):
+  read its first full run with that list in mind.
+- A multiple-choice question whose options are not found fails the structure check. Letters set where the reader
+  does not look for them (inside a table among chemical symbols, labelling a graph's curves) need a general rule.
+- `corrections.json` is for one-offs only: never a pattern of the papers (a tracked paragraph, a raised full stop, a
+  figure's labels set on another kerning table) and never a converter weakness. Spacing the site does not follow that
+  runs into nothing is left as the site sets it, and flagged.
+
+## 5. The classification
+
+The Python tools take the course from `COURSE=<course>` in the environment, which defaults to `higher-physics`: set it
+on every call. The tools, files and checks are in [classification.md](classification.md).
+
+1. **Topics** in `taxonomy.md` from the course specification: its units (`### CODE — Name`) and topics
+   (``- `UNIT.topic` — Name``), an `OFF` unit for an older course's content no longer on it, a `SKILLS` unit for the
+   skills a part tests beside its content.
+2. **Relationships** (where the course has a relationships sheet, data booklet or formulae list): a code for each
+   line, and its LaTeX or words in `relationships.json`.
+3. **Course reports:** `tools/reports.py` reads those named in `reports_by_part` (check `--show` line by line); prose
+   reports are read by hand into `reports/prose.json`, what parts were meant to be into `reports/intended.json`;
+   `tools/itemstats.py` reads the schemes' item statistics.
+4. **Routine and Challenging** sections of `taxonomy.md`, from the reports. A mathematics course aims its non-routine
+   share at Dynamic Maths', counted by parts.
+5. **Identical questions:** a question set again in a later year is listed in `classification/identical.json`, the
+   newest series' copy kept. No tool finds them: compare the papers by hand.
+6. **A test run** (paid, Batch API) of two or three papers (a recent one, a prose-report year, an old series), after
+   `classify.py run --dry`; then `classify.py report` and the review page's Labels side, and the definitions adjusted
+   by general rules. The test papers keep their answers.
+7. **The full run** on the rest, `classify.py merge`, `tools/itemstats.py` and `classify.py challenging --apply
+   --stats` (the doubtful parts it lists decided with `--set` or `--keep`), then `tools/check.py`.
+
+Check: the test's agreement with the part-by-part reports and the item statistics; each paper's non-routine share
+against the other courses'; after the full run, `classify.py challenging` empty but for parts kept by hand,
+`check.py` clean.
+
+Pitfalls:
+
+- Batches can wait an hour or more: `run` and `collect` wait (an hour by default, `--wait S`) and keep the
+  instructions' cache warm meanwhile. Cancelling a queued batch is free.
+- Wrong labels are fixed by hand in the classification files, the field named in the part's or question's `fixed`,
+  never by another run.
+- The model reads the development export: convert the course before classifying it, and classify after the part
+  trees are settled.
+
+## 6. Export and the site
+
+```
+COURSE=C .venv/bin/python tools/answer_space.py   # a booklet course's answer spaces (answers: "booklet")
+node pipeline/run/cli.ts export-site --course C   # site/data/<course>/, the course listed in site/data/courses.json
+.venv/bin/python site/build.py                    # the site, into site/build/ (each course's size printed)
+npm test                                          # the core, the site walked, the fonts check
+npm run test:editor                               # the whole question editor
+```
+
+- The export reads the development export, the index files, the classification and `course.json`
+  ([../converter/5_assembly.md](../converter/5_assembly.md)). A course stays out of `site/data/courses.json` while any
+  of its kept questions is unclassified.
+- The site's profile (`site/js/profiles.js`): the course's own facts over its family's over `BASE`
+  ([../site/overview.md](../site/overview.md#a-course-on-the-site)).
+
+Check: `npm test` and `npm run test:editor` pass; the course's Browse, a question's page, Practice (a custom set, a
+full exam) and the paper builder's booklet and scheme looked at in the browser; for a course with supplementary
+sheets, one in Practice, on its question page and in a built paper, and a word printed only on a sheet found by
+search; every question and scheme of the course opened once, watching for page errors (`npm test` walks the site's
+pages, not every question).
+
+Pitfalls:
+
+- A course whose exam has a new shape (no multiple choice, sections to choose between, two written papers) meets the
+  site's assumptions about sections, full exams and booklets: walk every page with it.
+- New command words change the other courses' labels too: list the sentences they match on every course first.
+- A question set again in a later year is one question on the site, the copy kept with the others' sources in its
+  `also_in`, but only when `identical.json` lists it.
+- Photographs and renders weigh most. The converter draws a picture down to the site's density (`SITE_PX`, 8/3 px a
+  point, `pipeline/render/pictures.ts`), but a course of many (Graphic Communication's) still has the heaviest paper
+  files: compare its build sizes with a like course's.
+- A part printed in another's frame (its content crossing their border) is drawn with that frame: look at one kept
+  alone in Practice and in a built paper.
+
+## Finishing
+
+- Docs: the course's line in [subjects.md](subjects.md#the-courses-in-the-bank), every question left failing with its
+  cause and every missing paper or report in [../known_issues.md](../known_issues.md), and this guide when the course
+  taught something new.
+- The review: each course goes over the review page before it is published. A side the comparison cleared whole
+  needs no look; the review does not hold up the next course.
+- Commits, one per block (index rules with the course's data, converter rules, the classification, the site, the
+  docs), each saying the checks' numbers, the classification's agreement and cost, and what is open.
+
+## What the pipeline takes for granted about a paper
+
+Where a subject unlike those in the bank would break it first:
+
+- **Fonts:** a maths face that is not the document's body face is maths; text set in Times beside a sans body is read
+  as formulas unless the course names Times as a code face. MathType's anonymous subsets are told apart only by their
+  glyphs. A face the face table does not name is a display face.
+- **Labels** (`shared/vocabulary.json` `labels`): parts (a)-(h), sub-parts (i)-(viii), items (A)-(F) and (I)-(IV);
+  questions numbered "1." or "1," at the start of a line.
+- **Page layout:** question numbers in the left sixth of the page (left of 0.16 of its width, or 0.45-0.58 in a
+  two-column page's right column); the current layout's marks standing alone right of three quarters of the page's
+  width (its "MARKS" header in the page's top tenth); the old layout's marks right of 0.85 of it; Paper 2 found by a
+  page saying "Paper 2" and "Total marks" once Paper 1's questions are seen, or by the numbering starting again at 1;
+  the paper's sections by their "SECTION n" headings.
+- **Marking instructions:** a table per question, a row per part, drawn as printed
+  ([../site/rendering.md](../site/rendering.md)). Schemes written as prose (the social subjects') need a new row
+  model.
+- **Multiple choice:** one letter per option from `options`, in one or two columns or beside a table's rows; the key
+  a page of "N." lines each followed by a lone letter.
+
+## Decisions
+
+- **No script chains the steps.** Every step needs looking at by hand, so a script launching them would save little;
+  the guide's checks and pitfalls are kept current instead.
+- **Only questions practised one at a time come in** ([subjects.md](subjects.md#what-the-site-leaves-out)).
+- **One rule for every document.** A per-document value only where the cause is a real per-document setting, named.
+  Hand files hold one-offs with a visible problem, never patterns.
+- **The classification is the only paid run**, once per question, every request through the Batch API however long
+  it takes; a few changed parts are labelled by hand, a batch's worth waits for the maintainer.
+- **No model reads formulas.** `maths_model.json` stays set aside, read by nothing, and may only serve as a check,
+  each answer checked against its print first.

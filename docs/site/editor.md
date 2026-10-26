@@ -1,0 +1,593 @@
+# The question editor
+
+The editor is the website's page `/<course>/edit/<id>`. It changes a question as the paper prints it: the pieces are
+drawn by the rendering core at print scale, each part's marking row under its piece, and what is picked is moved,
+typed in or changed in place. A bank question is edited as a copy kept in the browser; one of yours is edited in
+place. This file covers the way in and what a save does, the page, picking and moving, adding, text, formulas, tables
+and options, parts, details, originals and versions, undo and drafts, how the format's rules are kept, the code, the
+tests, the standing decisions and the known problems. The format it edits is [../format.md](../format.md); the
+drawing is [rendering.md](rendering.md).
+
+Contents:
+
+- [The way in, and what a save does](#the-way-in-and-what-a-save-does)
+- [The page](#the-page)
+- [Picking and moving](#picking-and-moving)
+- [Adding a text, formula, picture or table](#adding-a-text-formula-picture-or-table)
+- [Text](#text)
+- [Formulas](#formulas)
+- [Tables and options](#tables-and-options)
+- [Parts](#parts)
+- [The question's details](#the-questions-details)
+- [Original and versions](#original-and-versions)
+- [Undo, drafts and saving](#undo-drafts-and-saving)
+- [How it keeps the format's rules](#how-it-keeps-the-formats-rules)
+- [The code](#the-code)
+- [Tests](#tests)
+- [Decisions](#decisions)
+- [Known problems and gaps](#known-problems-and-gaps)
+
+## The way in, and what a save does
+
+| Where | Button | Code |
+|---|---|---|
+| A question's page, and the question opened over Browse's results | "Edit a copy" on a bank question; "Edit your copy" and "Edit another copy" when you have a copy; "Edit" on one of yours | `editBtns` (browse.js) |
+| The paper builder, each question's tools | "Edit a copy", or "Edit" on one of yours | builder.js |
+| My questions (My library) | "Edit" on each card and in its menu | library.js |
+| My questions › New question | Multiple choice or written | `edNewQuestion`, `edStartNew` (edpage.js) |
+
+Every button runs `editQuestion(id)` (edpage.js), which notes where the editor was opened from (`ED.back`, named from
+`BACK_NAMES`: "Browse", "Paper builder", "My questions" and so on) and goes to `/<course>/edit/<id>`. The way back names
+that page. A reload of an edit address opens the editor again, its way back the question's page (a bank question) or
+My questions (yours).
+
+What opening does (`renderEdit`, `edOpen`):
+
+- **A course shown as printed** (AH Mathematics: [../format.md](../format.md#originals)). The paper's edit file
+  (`papers/<paper>.edit.json`: the formulas and the converted frames' drawings) is fetched first (`loadEdit`, app.js).
+  A window then says that the editor works on a version a program read from the paper, which can have mistakes, and
+  offers Show the original or Edit (`edOriginalWarning`). It says so for a copy of such a question too.
+- **The bank's drawings.** The bank question's drawings are fetched once as data URLs (`bkLink`, bank.js), so a copy
+  and its draft show the bank's own pictures, not new ones.
+- **The converted frames only.** The working copy drops every frame's `orig` (`edConverted`): the editor edits the
+  converted objects, never the printed originals.
+
+What a save does (`edSave`, `bkSave`):
+
+- **A bank question**: the first save makes it yours. It gets the id `local-` and the time in base 36, `origin:
+  "local"`, `created`, and `derived_from: {id, hash}`, the bank question's id and its index entry's version `v` (the
+  hash `site/build.py` gives each question file). The address is replaced with the copy's (`history.replaceState`), so
+  a reload opens the copy.
+- **One of yours** is overwritten in place. Each save keeps a version, the last 10 (`BK_VERSIONS`), unless nothing
+  changed since the last one.
+- **A copy and the paper being built.** Opened from the builder, the copy takes the original's place in the paper with
+  its parts, answer space and page breaks (`bdSwapQuestion`). Opened elsewhere while the paper being built has the
+  original, a window asks whether to swap it in (`edIntoPaper`).
+- **What is missing** is said in the save's toast ("with 2 things to finish"), listed over the question and badged on
+  the card in My questions ([details](#the-questions-details)). Nothing is required to save.
+
+A copy is no longer the original: wherever it is drawn, a small faint line in the sheet's lower corner says it is
+modified from an original © Qualifications Scotland (`isAdapted`, `ADAPTED`, ui.js). A built paper lists such
+questions at its end instead ([pages.md](pages.md)). A question made from scratch has no line.
+
+**A new question** (`bkNew`, bank.js) is kept at once and opened with its first text typed in. It takes the course's
+newest written question's `style` (and `ms_style`, for a written one). Its stem holds the number slot and a text. A
+multiple-choice question has an option group for each of the course's letters (`optionKeys()`), each its letter slot
+and an empty text, and `marks: 1`. A written one has a part, (a): its piece (the label slot, a text at 50.28 pt, the
+marks slot) and its marking row, an empty row of the newest question's scheme grid with (a) in the label column
+(`ptNewRow`, `ptGrid`). A course without multiple choice starts written without asking.
+
+**Devices.** Desktops, laptops and tablets, in current Chrome, Edge, Firefox and Safari. Where the site is narrower
+than 720 px (`state.mode === "phone"`, nav.js `MODES`), the page says editing needs a bigger screen; phones view and
+practise only. While the editor is open the page
+sets `maximum-scale=1` on its viewport, so iOS does not zoom into a text being typed in (`edViewport`).
+
+## The page
+
+```
+the site's bar
+┌ way back · the question's name · saved state ─────────── Show original · Versions · Cancel · Save ┐
+│ Add: Text Formula Picture Table Part │ Edit: Undo Redo Duplicate Delete │ Arrange: Pick several    │
+│ Group Ungroup │ View: Snap, zoom − Fit + │                                    Parts · Properties   │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Parts ──────┐ ┌ This question: 11 marks · unit · summary · Details ▾ ┐ ┌ Properties ─────────────┐
+│ outline     │ │ Question text   [the stem's sheet]                   │ │ what is picked, or the  │
+│ (a)      2  │ │ (a)             [(a)'s sheet]                        │ │ part picked, or a word  │
+│ (b)      9  │ │ Marking (a)     [the header and (a)'s marking row]   │ │ on what to do           │
+│   (i)    2  │ │ (b) …                                                │ │                         │
+└─────────────┘ └──────────────────────────────────────────────────────┘ └─────────────────────────┘
+```
+
+- **The bar** (`edPageHtml`, edpage.js): the way back, the title ("… · a copy" for a bank question), the saved state
+  (`edStatus`), Show original (not on a question made from scratch), Versions, Cancel and Save. The second row holds
+  the tools in named groups. While a text is typed in, the text's tools take that row and it says what is typed in
+  ("Typing in the marking for (b)(i)"). Below 1500 px wide the Edit and Arrange groups show icons only (Pick several
+  keeps its label).
+- **The sidebar** at the left is the parts' outline ([Parts](#parts)); ‹ folds it to a strip (`ed-parts` in
+  localStorage).
+- **The middle** holds the question's details folded to a line ([details](#the-questions-details)), then a sheet per
+  piece in order, each under its name: "Question text" (the stem), "(a)", and "(a) ›" before a piece that prints a
+  lead-in's label too. A click on the name picks the part. Each part's marking row is under its piece, the scheme's
+  header over the first one; a multiple-choice question has its answer under the stem as buttons. Rows of parts with
+  no piece of their own come last. The part worked on is outlined.
+- **The panel** at the right holds only what is picked: a thing's properties, or a part's details when a part is picked
+  by its name or its row, with "In (b)(i): its details" over a thing's properties. With nothing picked it says what
+  to do.
+- **Narrow screens.** Below 1200 px of the app's width the panel opens over the page from Properties; below 900 px the
+  sidebar does too, from Parts (container queries in `editor.css`).
+
+**Sheets and zoom** (`edCanvas`). Each piece is drawn by `renderPiece` with its slots filled (`fillSlots`, ui.js) and each
+marking row by `renderScheme` ([rendering.md](rendering.md)), on a sheet with 16 pt of paper round it (`ED_PAD`). The
+content is at 1 px per pt, scaled by a CSS transform. "Fit" is the default: the widest sheet fitted to the space, at
+most 125 % of the printed size (`PRINT`, 4/3 px per pt, is 100 %). The zoom steps are 50 % to 300 % of the printed size
+(`ED_ZOOMS`); a pinch sets any zoom between them. The outlines, handles and guides are drawn over the sheets in screen
+pixels (`.ed-over`), so they keep their size at any zoom. The sheets are built aside and swapped in at once, so the page
+keeps its scroll.
+
+**What the panel shows** (`edPropsHtml`):
+
+| Picked | Fields |
+|---|---|
+| Anything | X and Y (pt), Move by (arrows, 0.5 or 5 pt), Reset to the original (where it differs from the bank's), Duplicate, Delete |
+| A text | Width, Turned (°), Size, Lines (`lf`, ×), Paragraphs (`ps`, pt), Alignment (left, centre, right, justify), Edit the text (or Edit the formula) |
+| A picture or drawing | Width, Height, Keep its proportions |
+| A group (a figure, an option) | Width, Height (scaling what it holds), Go inside; an option also The right answer and Swap what it holds with |
+| A table | Its size, the picked cells' width and height, Lines of (all, outside, inside, none), Merge, Split, Same widths |
+| A slot | A note: the paper fills it in; it moves, it is not typed |
+| Several things | Line them up (left, centre, right, top, middle, bottom), Move by, Group, Duplicate, Delete |
+
+A picked thing inside groups shows its path over the fields ("Table › Text"), each step a way back up.
+
+## Picking and moving
+
+| Action | Mouse or pen | Finger |
+|---|---|---|
+| Pick | Click: the whole thing at the current level (a figure, an option, a table). Picks on press. | Tap, on lifting (a press may become a scroll). |
+| Pick its part | Click again on a picked group: its part under the pointer. While a group is picked, the part a click would pick is outlined. | Tap again. |
+| Deepest thing | Ctrl or Cmd with a click (a figure's drawing stands for the figure, an option's letter for the option) | |
+| The next thing under it | Alt with a click | |
+| Several | Shift-click adds or takes away (one level only); a drag on the paper draws a rectangle (what it holds wholly is picked) | **Pick several** in the toolbar: each tap adds or takes away; a strip says how many, with Done. A long press on the paper starts a rectangle. |
+| Up a level | Esc | |
+| Move | Drag what is picked | Drag what is picked; a drag elsewhere scrolls. A second finger held makes the drag straight. |
+| Straight | Shift while dragging | |
+| Nudge | Arrow keys: 0.5 pt, Shift 5 pt; a run of presses is one undo step | The panel's Move by pad |
+| Menu | Right click | Long press (500 ms) |
+| Zoom | The View group | Pinch |
+| Undo, redo | Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | Two fingers tapped undo, three redo |
+
+Keys on the page (`edKey`, in the capture phase): Ctrl+S save, Ctrl+C, X, V and D (copy, cut, paste, duplicate),
+Ctrl+G and Ctrl+Shift+G (group, ungroup), Ctrl+A (everything at the level), Tab and Shift+Tab (the next or previous
+thing at the level), Delete or Backspace, Enter (open what is picked: type in a text, open a formula, go into a group,
+type in a table's cell), Esc (let go of a popover, the thing being added or Pick several, else up a level).
+
+- **Snapping** is on by default (Snap in the toolbar, kept as `ed-snap`; Alt turns it off for one drag). A moving box
+  snaps within 8 px (`ED_SNAP`) to the other things at its level (their edges, centres and a text's baselines), to the
+  piece's column (the number edge, the text edge, the right edge) and, for one thing, to where the paper printed it.
+  Each axis snaps by itself, so a thing moved straight down stays in line with its printed place, and the printed
+  place wins a near tie. Guides show what snapped; "As printed" shows when both axes are on the printed place.
+- **Handles** (`edHandles`): small squares for a mouse, larger rounds on a coarse pointer (a small thing on a touch
+  screen gets one corner). A text has its two sides and a turning handle; a turned text only the turning handle. A
+  table and a slot have none.
+- **Resizing**: a text's sides change its width and its lines are broken again to it (`txReflow`). A picture's corners
+  keep its proportions while "Keep its proportions" is on (Shift the other way). A group's or a table's corners scale
+  everything in it, positions, sizes and text sizes, proportions kept (`edScaleBody`). The size shows by the outline.
+- **Turning**: in 15° steps, held at a multiple of 90° within 8°; Alt turns freely.
+- **The menu** (`edMenu`): what is under the pointer (when more than one thing is), then a table's row and column
+  actions, then Cut, Copy, Paste, Duplicate, Group, Ungroup, Go inside, Delete.
+- **Copy and paste** work between pieces, marking rows and questions (`ED.clip`, in memory). A paste into the frame
+  it was copied from lands 8 pt down and right; into another, at the copied place. Pasted things get fresh ids.
+- **Group** wraps the picked things (two or more at one level) in a group the size of their boxes. **Ungroup** puts a
+  group's children back at its level. An option stays a group: its letter goes with what it holds.
+- **Slots** (the number, labels, marks, option letters) move but are never typed, deleted or copied: the paper fills
+  them in ([../format.md](../format.md#slot)).
+- **Align** lines up several picked things by their boxes.
+
+The constants are in editor.js: `ED_SLOP` (px a click may miss by: mouse 3, pen 4, touch 10), `ED_DRAG` (px before a
+press is a drag: mouse and pen 4, touch 8), `ED_NUDGE` (0.5 and 5 pt), `ED_SNAP` (8 px), `ED_LONG` (500 ms), `ED_DBL`
+(400 ms, a double click or tap).
+
+## Adding a text, formula, picture or table
+
+Text, Formula, Picture or Table in the Add group arms the button; the next click or tap on the page places the new
+thing, and a strip under the toolbar says so (Esc, Cancel or the same button lets go). With a mouse a line shows the
+place as the pointer moves. A finger places on lifting, so a scroll can still follow.
+
+Where it goes (`edAddAt`): into the piece under the press, or the nearest up or down. The piece's top-level things are
+grouped into rows (things side by side are one row, `edRows`), and the new thing goes at the nearest place between
+rows, never at the exact point:
+
+- **x**: the piece's text edge, the left edge most of its texts share (`edTextEdge`), else 24.8 pt (3 pt in a marking
+  row).
+- **y**: under the row above, by that row's gap to the next or 8 pt, whichever is less (`ED_GAP`).
+- **Width**: the room from there to the column's right edge, less 4 pt, at least 30 pt.
+- **In a marking row's table** the new thing goes into the clicked cell, at its texts' left edge (else 4 pt in),
+  under what the cell holds above the press, and the cell's row grows (`edAddInCell`).
+
+What comes after it moves down, keeping its gap (`edPlace` runs `compact` with the new thing given `was: [f, f]`, `f`
+the foot of the place: [rendering.md](rendering.md#compaction-compactjs)). The question's number and a part's label
+stay at the piece's start (`edPinned`); a marks slot rides the line of the text beside it (`edAnchors`).
+
+| Added | What it is |
+|---|---|
+| Text | "New text", one line high, typed in at once with its words picked |
+| Formula | The formula editor opens; Done places a text holding the formula, as wide as it is drawn |
+| Picture | A PNG, JPEG or SVG file, at most 240 pt wide (or the room, or its pixels × 0.75). A photograph over 2000 px across is made 2000 px across, as a JPEG at quality 0.85 (`edPictureData`). It is kept as a data URL. |
+| Table | Three columns of 80 pt by three rows of 22 pt, every line drawn (`tbNew`) |
+
+Drawing shapes has no button ([gaps](#known-problems-and-gaps)).
+
+## Text
+
+A picked text clicked again (or double-clicked, or Enter) is typed in (`txBegin`). The text is then an editable copy
+of its own lines (`.ed-ce`, `contenteditable`), each line placed where the drawn one is, so the browser's caret,
+selection handles, magnifier, spelling, autocorrect and dictation work. The editor makes every change itself: each
+`beforeinput` is turned into an edit of the paragraph's atoms (`txCeBefore`), the lines are broken again and the copy
+is drawn again (`txCeRender`); an input method's text is read back when its composition ends (`txCeReconcile`).
+
+**Re-breaking.** A paragraph is a row of atoms (a character with its style, a formula, a forced break, a tab) with its
+soft breaks, where a printed line wrapped (`txAtoms`, core/rebreak.js). An edit breaks the lines again from the edited
+line at the text's width, and stops where the breaks meet the stored ones again (`txRebreak`): lines before the edited
+one never change, and a line may run 1 pt past its width (`TX_OVER`). A paragraph typed back to what it was when the
+typing began takes back its stored lines exactly (`ET.startParas`). The rules are in
+[rendering.md](rendering.md#re-breaking-rebreakjs).
+
+| Key | Does |
+|---|---|
+| Enter | A new paragraph (both halves keep the paragraph's settings) |
+| Shift+Enter | A forced line break |
+| Backspace at a paragraph's start | Joins it to the one before (the first one's settings stay) |
+| Ctrl+B, I, U | Bold, italic, underline |
+| Ctrl+. and Ctrl+, | Raised and lowered |
+| Ctrl+M | A formula at the caret |
+| Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | Undo and redo (a run of typing is one step) |
+| Ctrl+S | Save |
+| Esc | Stop typing; the text stays picked |
+| Tab | In a table's cell: the next cell |
+
+**The text tools** (`edTextTools`, edpage.js): Done, B, I, U, Raised, Lowered, Code (a computing course only:
+`C.profile.family === "computing"`), Formula, Symbols, alignment, Typing aids, Undo, Redo, and a note. Highlighted
+words bring a compact bar of B, I, U, raised and lowered (above them with a mouse, below them on a touch screen,
+where the system's own menu is above: `txSelBar`). A style toggled with nothing highlighted applies to what is typed
+next.
+
+- **Code** sets the words in sqa-code (`font: "code"`). On words already in a face of their own (`font: "serif"`) it
+  sets them as plain text.
+- **Typing aids** (on by default, `ed-aids`): "." between two digits becomes "·" where the question prints decimal
+  points so (its own text: more `d·d` than `d.d`; with neither, its paper's year, 2020 or earlier); "^" raises and "_"
+  lowers what follows until a space ("^" or "_" typed twice gives the character); "-" in a raised or lowered run is
+  "−"; "3x10^", "3 x 10^" or "3*10^" becomes "3 × 10" with a raised power to come. Ctrl+Z after an aid puts back what
+  was typed.
+- **Symbols** opens three rows (`TX_SYMBOLS`): signs and units (× · − ± ° Ω μ λ θ Δ π ρ ≈ and ⁻¹ ² ³, which go in as
+  raised digits, as the papers set a unit's power); a reaction's arrows ⇌ → ← ↔, as text, as the papers set chemistry's
+  equations; a step's number, ① to ⑳.
+- **Pasted text** comes in as plain text, line by line (each line a paragraph), in the style at the caret, as typed.
+  Copy and cut give plain text, a formula as `$…$`.
+
+**The hidden settings stay** ([Decisions](#decisions)). A typed character takes the style of the character before the
+caret (else after it): its bold, italic, size, colour, font, its run's own tracking (`track`) and its scale (`sx`,
+`sy`), all carried by each atom (`TX_STYLE`). A paragraph's tracking and `kern: 0` belong to the paragraph and stay
+through any edit of it. A sign's variant (the character and U+FE00, [../format.md](../format.md#characters)) and the
+special spaces are characters like any other.
+
+**Growth.** A text typed longer makes its piece (or marking row) taller and shorter again as far as its stored height:
+a frame is drawn as tall as its lowest object (`frameHeight`, [rendering.md](rendering.md#frames-and-closing-spaces-framejs)).
+Nothing else moves: what the text now runs into that it did not as printed (a figure, another text at its level) is
+outlined and named in the tools' note ("It now runs into a figure: move one of them, or make the text narrower";
+`txRunsInto`, `txOverlay`). A text in a table's cell does not grow its row ([known problems](#known-problems-and-gaps)).
+
+**An empty text** is removed when typing ends, except an option's text and a piece's only text, which wait with "Type
+here" or "Option C" on them (`txKeepEmpty`, `edEmptyHints`).
+
+## Formulas
+
+A formula is one chip in its line. A click on it (in a text being typed in or not), a double click on a formula on its
+own, Ctrl+M, or Formula in the Add group or the text tools opens the formula editor (`txFormula`):
+
+- **MathLive**, a visual formula editor: typed as it looks ("/" a fraction, "^" a power), with keys in three tabs
+  (Shapes, Signs, Greek: `TX_PAL`, the last tab kept as `ed-fxtab`) and MathLive's own keyboard on a touch screen.
+- **Prints as**: the formula drawn by MathJax, tuned as the converter's ([rendering.md](rendering.md#mathjax-tuned-to-mathtype-mjtunejs)),
+  in its document's equation style (`maths_styles[eq]` over the shared style: `edTypeset`, edmaths.js). It is drawn
+  again 100 ms after each change. A formula that does not compile says "Not finished yet".
+- **LaTeX**, folded away: the formula's source, kept in step with the field.
+- **This formula**, folded away: the whole formula's settings (below).
+- **Remove**, **Cancel** (or Esc) and **Done** (or Enter). Done stores the formula only if it compiles; an empty one is
+  removed.
+
+MathJax and MathLive load the first time a formula is opened (`edMathJax`, `edMathLive`, from `mathjax/` and
+`mathlive/` in the build). The papers' glyphs (`mathjax/glyphs.json`) load with MathJax. Formulas are typeset one at a
+time, since a formula's own settings are set MathJax-wide (`edTypesetting`).
+
+MathLive gives back the LaTeX of whatever is not changed, so a formula opened and closed is untouched (Done with
+nothing changed stores nothing). Two forms go in and out converted (`fxInto`, `fxOutOf`): "½" (one character, as
+printed) is MathLive's macro `\half`, and a nuclide's `\prescript{A}{Z}{X}`, which MathLive does not know, is
+`{}^{A}_{Z}X` while edited.
+
+**Its own settings.** A formula keeps the settings the converter fitted to the paper
+([../format.md](../format.md#formula-run)). Picking a sign or a digit in the field, or putting the caret by one, shows
+the controls for it (`txFxOwn`); by the caret between two (an = and a digit) both show. "Prints as" shows each change at
+once.
+
+| Picked | Control | Setting | Step and range | Standard |
+|---|---|---|---|---|
+| A relation: = ≈ ≠ < > ≤ ≥ → ⟶ ← ⇒ ∝ ≡ ∼ | Space around = | `rel`, for every relation in the formula | 0.05 em, 0 to 1 | the style's thick space (`space.thickmathspace`, 0.2328 em) |
+| An arrow (→ ⟶ ← ⇒) | Arrow length, as well | `arrow`, every arrow | 0.1 em, 0.5 to 4 | the glyph's own length (`SITE.mathjax.arrows`) |
+| A binary operator: + − × ± ∓ ÷ | Space around + | `bin`, every binary operator | 0.05 em, 0 to 1 | the style's medium space (0.1472 em) |
+| A digit | Numbers: Smaller or Full size | `num`: absent, MathType's 11 pt in 12 pt; 1, as big as the letters | | Smaller |
+
+**This formula** (`txFxAll`), for the whole formula:
+
+| Control | Setting | Step and range | Standard |
+|---|---|---|---|
+| Set as: The paper or The scheme (only where the question has both styles) | `eq` | | the paper's (absent) |
+| Scripts | `ss`, the scripts' share of the size | 0.02, 0.4 to 1 | the style's `script` (0.6621) |
+| Scripts on scripts | `ss2` | 0.02, 0.16 to 1 | `ss`² |
+| Height | `sy`, drawn squashed or stretched at its width | 0.05, 0.5 to 2 | 1 |
+| Digits: House or Serif | `digits` | | the house font's |
+| Upright letters: Serif or House | `letters` | | serif |
+
+A value set back to what the style gives is not stored. A new formula in a marking row takes the scheme's equation
+style (`eq: 1`) where the question has two. A formula's settings are listed in `FX_SETTINGS` (edtext.js), so every
+edit keeps them.
+
+## Tables and options
+
+A table is picked whole by a click; then:
+
+| Action | How |
+|---|---|
+| Draw or take away a line | Tap or click it. Drawn lines show solid, the lines it could draw dashed and faint. |
+| Resize columns or rows | Drag a line: the columns or rows either side change, 6 pt at least (`tbResize`) |
+| Pick a column or row | Its bar over the columns or beside the rows; a click anywhere on a picked bar opens its menu: insert either side, Same widths (or heights), delete |
+| Move a column or row | Drag its bar: what its cells hold and the lines across it go with it, the outer edges stay. Not one a merged cell runs across (`tbMovable`). |
+| Add a column or row at the end | The strips with a plus along its right side and its bottom |
+| Move the table | The grip at its corner |
+| Pick cells | Click again: the cell under the pointer; a drag or Shift-click: several |
+| Type in a cell | Click the picked cell, or Enter. A cell with no text gets one, centred, 4 pt in. |
+| Next cell | Tab, Shift+Tab (never adding a row) |
+| Empty cells | Delete or Backspace |
+| Merge, split, lines | The panel, or the menu: merge the picked cells (what they hold kept where it is), split merged cells (their lines drawn), lines of the picked cells or the whole table: all, outside, inside, none |
+
+A deleted row's or column's line between its neighbours stays drawn if either side had one (`tbDelete`); an inserted
+one copies its neighbour's size and lines (`tbInsert`). A table keeps one row and one column.
+
+**Options** (a multiple-choice question):
+
+- **The right answer** is chosen in the marking under the question (a button per letter) or with "The right answer"
+  on a picked option.
+- **Reordering** swaps what two options hold (`optSwap`): the letters stay as printed, the contents and their boxes
+  swap, and the right answer goes with its contents.
+- **A "which row" table** (`rowkeys`): a row moved by its bar keeps the letters where they are, in their cells or
+  beside the table by their row, and the right answer goes with its row (`tbMoveRow`).
+
+## Parts
+
+**The sidebar** (`ptSideHtml`, edparts.js) lists the parts as a tree: a compact row a part, its label at its level
+("(a)", "(i)", "(A)") in a chip of that level's colour, tree lines to the part it is under, its marks (a lead-in's
+fainter: its sub-parts' total). A lead-in folds. Question at the top picks the question. The row of the part in view is
+marked as the page scrolls (`ptSpy`). Add a part at the end is the last row.
+
+- **A row's tools** show when it is pointed at (on a touch screen, on the picked row, with its grip): move up, move
+  down, out a level, in a level, + a part after it, ↳ a sub-part under it, ⋯ (the same, Duplicate, Delete). Each says
+  what it makes of the part ("In a level: it becomes (a)(iii)"). A right click or a long press opens the menu.
+- **Keys on a row**: Alt+↑ and Alt+↓ move it, Tab and Shift+Tab change its level, Enter picks it.
+- **Dragging a row** (anywhere on it with a mouse; by its grip with a finger) moves it up or down for its place and a
+  step left or right for its level. The rows open a gap where it will go, the gap names the label it will have, and
+  the other rows show the labels they will have, those that change marked.
+- **Part** in the toolbar shows every place a part can go: on the page between the parts (the part in view kept where
+  it is on the screen) and in the sidebar, where each gap is a dashed line opening on hover or a tap. Each place names
+  the label the new part will have and what the part it pushes on becomes ("(a)(v) after (a)(iv)", "(a) before (a): it
+  becomes (b)", "(a)(ii)(B) under (a)(ii): it becomes (a)(ii)(A)"). A click puts it there, typed in at once; Esc,
+  Cancel or Part again lets go. A multiple-choice question has no parts.
+
+**The rules every change follows** (`ptApply`), one undo step each (`ptOp`):
+
+- **Three levels at most**: (a), (i), (A) (`PT_MAX = 2`). A part goes at most one level deeper than the part above it
+  and never inside itself; a refusal is said in a toast.
+- **Labels from the tree.** Every part is lettered again from its place (`ptLabels`: a, b … at the top; i, ii … under
+  it; A, B … under that). Pieces and marking rows go with their part, so a part keeps its content wherever it goes.
+  A part's `depends_on` follows the relabelling (a reference to a part that is gone is dropped, with its `given`).
+- **A part moved to another level** takes that level's indent: its text and drawings move by the difference (its marks
+  stay at the column's edge). The indents are the question's own, learnt from its pieces (`ptGrid`: each level's median
+  text edge and label place), else the house grid: (a)'s text 48.6 pt from the number edge, (i)'s 78.6 pt and (A)'s
+  99.6 pt (each level 30 and 51 pt past the top level's text edge, taken from whichever level the question prints); a
+  top-level label starting 22.7 pt before its text, deeper ones right-aligned 11.3 pt before theirs.
+- **Labels placed again.** A part's label slot goes on its piece's first line; a lead-in with no piece of its own has
+  its label on the first line of the first piece under it ("(b) (i) …"). In the marking rows each label goes in its
+  level's cell (two in one cell, one under the other) and the question's number in the first row. A label printed as
+  before (same text, same level) keeps its exact place.
+- **A marked part getting its first sub-part is split** (`ptSplit`): its text, marks, details, answer space, what it
+  uses and what uses it, and its marking become the (i); the part becomes a lead-in with no text of its own, whose
+  label the (i)'s piece prints. A lead-in left with nothing under it and no piece of its own goes.
+- **A new part** has a piece (a text at its level's indent, its marks slot), a marking row (an empty row of the
+  scheme's grid, `ptNewRow`), `space: 150` and no marks yet, which is one of the things to finish.
+- **A written question keeps one part** at least.
+
+After any change the rows slide to their new places, the part changed flashes (its sheet on the page too) and each row
+whose label changed says for a moment what it was ("was (ii)"): `ptSettle`.
+
+A part printed in another part's frame (merged: [../format.md](../format.md#merged-parts)) is edited under its first
+part; the warnings read a merged part's marking from that frame.
+
+## The question's details
+
+Over the question, a line says what it has: its marks, unit, summary (or "no summary yet") and what is left to do; a
+multiple-choice question's answer (`dtTopHtml`, eddetails.js). It opens in place into the details:
+
+- **The question**: type, marks and unit; a multiple-choice question's right answer and its labels; the summary (on
+  its card in My questions, and what a search finds: `meta.summary`); what is missing, each a click away from its part;
+  Show the original, and Reset the whole question once anything changed (back to the bank's question, a change Undo
+  takes back).
+- **Every part** in a table: marks (a stepper), topic, kind, routine or not, challenging, and a row's ⌄ for the
+  relationships used, the skills and the earlier parts it uses.
+
+A part picked (its name on the page, its row in the sidebar) shows its details in the right panel: marks, topic and
+skills, kind, routine or not, challenging, relationships, the parts it uses and what a paper prints for them when they
+are left out (`given`, typed the typing aids' way and shown as it prints). A lead-in's lists its sub-parts. A course
+without skills topics or relationships (Computing Science) shows neither. The fields are the classification's
+([../courses/classification.md](../courses/classification.md)).
+
+**Derived labels** (`dtDerive`): the question's marks are its marked parts' sum (a multiple-choice question's 1); its
+topics their topics and skills; its unit the content unit with most marks; its kind the kind with most marks; its
+relationships all its parts'; routine when every marked part is; challenging when any is. A part's marks set its
+marking row's max mark (`dtSetMarks`).
+
+**What is missing** (`dtWarnings`): a multiple-choice question with no right answer; a marked part with no marks; a
+marked part whose marking row (or the row it is merged into) holds nothing to read (no text, picture or figure, in its
+table's cells either). Shown over the question, in the save's toast and on the card in My questions.
+
+## Original and versions
+
+- **Show original** shows the bank's question, drawn from its objects, until pressed again; nothing can be changed
+  meanwhile. In a course shown as printed it shows the question as the paper prints it, the original every other page
+  draws. A note over the sheets says what is shown, with the way back; the panel offers Reset my copy.
+- **Versions** lists Now, the saved versions (each "Saved today at 14:02"), and the bank's question. Each can be shown
+  (`edShowVersion`) or gone back to (`edGoBackTo`): going back is a change like any other, which Undo takes back and Save
+  keeps.
+- **The bank's question changed** since the copy was made (`derived_from.hash` is not the index entry's `v`:
+  `bkBankChanged`): a note over the sheets and on the card says so, with the bank's question to look at. Nothing is
+  merged.
+
+## Undo, drafts and saving
+
+- **Undo** keeps snapshots of what a save keeps (`bkSnapOf`: the pieces, marking rows, parts, answer, meta and marks).
+  Each change is one step (`edChange`); a gesture (a resize, a turn) is one step at its end (`edBegin`, `edCommit`).
+  Changes with the same key within 1.2 s join one step (a run of nudges, a field typed), a run of typing within 1.5 s
+  (`txEdit`). 200 steps are kept.
+- **Drafts.** What is not saved is written as a draft 500 ms after each change (`edDraftSoon`), and at once when the
+  page is left or the tab closed (`edDraftFlush`, `pagehide`). A draft is keyed by the question's id, the bank's or
+  yours, with its pictures as data URLs (`bkPortable`). Opening the question again puts the draft back (Undo takes it
+  out again) and a toast says so, with Discard them.
+- **The saved state** says "No changes yet", "Unsaved changes · your copy is made when you save", "Unsaved changes",
+  "Saving…" or "Saved in My questions today at 14:02".
+- **Cancel** (or the way back) leaves at once when nothing is unsaved; otherwise a window asks, and Discard changes
+  drops the draft.
+- **Save** (or Ctrl+S) ends any typing, writes the question (`bkSave`) and drops the draft.
+
+## How it keeps the format's rules
+
+- **Opening changes nothing.** The editor draws a question with the same core every page uses, from the same objects,
+  so picking and typing start from exactly what is shown. Only the converted frames are edited; a course's originals
+  are shown with Show original and never saved into a copy.
+- **Lines are data.** No line is broken except from the one edited, until the breaks meet the stored ones again;
+  resizing a text's width breaks all its lines at the new width (`txReflow`), forced breaks staying.
+- **Nothing re-flows across objects.** A text that grows pushes nothing; only adding a thing moves what comes after it
+  in its piece, keeping their gaps (`compact`).
+- **The paper's chrome stays slots.** Numbers, labels, marks and letters are filled when drawn, never typed; parts'
+  labels are placed by the rules above.
+- **Hidden settings stay.** A paragraph's tracking and `kern: 0`, a run's own tracking and scale, a sign's variant and a
+  formula's settings are kept through every edit, though no control shows them ([Decisions](#decisions)).
+- **Ids.** New objects take the next free `oN` (`edMaxId`); pasted ones and duplicated parts get fresh ones.
+- **Your questions keep their own pictures** as data URLs, and their formulas draw their own glyphs, not the course's
+  glyph sheet (`bkPortable`), so a copy stays as it is whatever happens to the bank's.
+
+## The code
+
+| File | What it holds |
+|---|---|
+| `site/js/editor.js` | The editor's state (`ED`), opening (`edOpen`), the sheets (`edCanvas`, `edPieceSheet`, `edSchemeSheet`), boxes and picking (`edBoxes`, `edPick`), the overlay (`edOverlay`), snapping (`edSnapMove`, `edGuides`), the pointer and touch (`edPointerDown`, `edPointerUp`, the pinch), resizing and turning, keys (`edKey`), the actions (copy, paste, group, align), adding (`edAdd`, `edAddAt`, `edPlace`), the panel (`edPropsHtml`), zoom, popovers, undo (`edChange`, `edUndo`) |
+| `site/js/edtext.js` | Typing (`ET`: `txBegin`, `txEnd`, `txEdit`, `txInsertText`), the typing aids (`txAid`), the editable copy (`txCeMount`, `txCeRender`, `txCeBefore`), the text tools and symbols, the formula editor (`FX`: `txFormula`, `txFxDone`, `txFxOwn`, `txFxAll`) |
+| `site/js/edmaths.js` | Loading MathJax (tuned by `CORE.mjtune`) and MathLive; `edTypeset(tex, size, own, doc)` |
+| `site/js/edtables.js` | Tables (`tbInsert`, `tbDelete`, `tbMove`, `tbMerge`, `tbSplit`, `tbLines`, the bars and lines on screen, typing in cells) and options (`optSwap`) |
+| `site/js/edparts.js` | The parts (`PT`): the tree, the rules (`ptGrid`, `ptApply`, `PT_OPS`), the sidebar, Part's places, dragging, the settle animation |
+| `site/js/eddetails.js` | The details (`DT`): the fields, derived labels (`dtDerive`), what is missing (`dtWarnings`) |
+| `site/js/edpage.js` | The page (`renderEdit`, `edPageHtml`), the way in (`editQuestion`, `edNewQuestion`), saving (`edSave`), drafts, Cancel, versions, the original, the notes |
+| `site/js/bank.js` | Your questions in IndexedDB (`BK`): records, versions, drafts, pictures as data or object URLs, index entries for yours, the bank file ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
+| `site/css/editor.css` | The page's styles; classes `ed-`, `ea-`, `dt-` |
+
+The editor's scripts are plain scripts in the site's shared scope, loaded after the pages' scripts (`SCRIPTS` in
+`site/build.py`); they use the core through `CORE` and the pages' helpers (`renderPiece`, `fillSlots`, `printed`,
+`orderedPieces` in ui.js). Its own settings in localStorage are `ed-snap`, `ed-parts`, `ed-aids` and `ed-fxtab`.
+
+## Tests
+
+| Command | What it runs |
+|---|---|
+| `npm test` | Among the site's pages (`tests/site.test.mjs`), a brief walk of the editor: a copy edited and saved. |
+| `npm run test:editor` | `tests/editor.test.mjs`: the whole editor in Higher Physics, a few minutes. Firefox by default; `BROWSER=chromium` for Chromium (neo has only Chromium). `ONLY=picking,tables` runs some sections. |
+
+`editor.test.mjs`'s sections: `picking` (clicks, a click again, Shift, a rectangle, Pick several, moving with snapping,
+resizing, grouping, the menu), `touch`, `adding`, `typing` (the typing aids, the compact bar), `formulas` (MathLive,
+MathJax, the settings), `tables`, `tablerows`, `options`, `details` (and the parts), `saving` (a copy, a draft over a
+reload, versions, Cancel, My questions, a new question, the bank's question changed, Browse's filter for your own, the
+builder taking your copy) and `copies` (a copy with a drawing reopened after a reload). It fails on any failed check,
+page error or console error. Both need a build (`site/build.py`); they serve their own copy of it
+([overview.md](overview.md#tests)).
+
+## Decisions
+
+The editor was chosen from clickable concepts drawing real questions; what was picked and turned down:
+
+- **The page**: a page of the site with the editor's bar in two rows (the question's row, then the tools in named
+  groups) and a panel at the right holding only what is picked; each part's marking under it. Turned down: floating
+  tools or a drawer, a window over the page, the marking as a tab or beside each part, one bar, tools at the foot, the
+  panel with two tabs.
+- **Picking**: the whole thing first, then a click again for its part; snapping on, to the printed place on each axis;
+  Pick several for touch. Turned down: levels by double click, the deepest thing first, a bar of keys for touch,
+  gestures alone.
+- **Typing**: the browser's own caret (it works far better on Safari, and Firefox spell-checks), not a drawn one;
+  formulas in MathLive with LaTeX a side option ("I don't want users to have to know latex"); the typing aids; the
+  text's tools in the toolbar and a compact bar by highlighted words. Turned down: LaTeX with keys, numbers edited in
+  place.
+- **Tables and options**: bars round the table, plus strips to add, columns and rows moved by their bars, the "which
+  row" letters staying put; the right answer in the panel; options reordered by swapping contents. Turned down: rows
+  and columns in the panel, marks beside the letters.
+- **Adding**: click where it goes, snapped to a place before or after a row; the four Add buttons with a plus on each
+  icon. Turned down: adding into a chosen part, dragging a button in.
+- **Parts**: an outline at the left with tree lines and level colours, compact rows whose tools show on hover, rows
+  dragged anywhere, a gap naming the label a moved part will have; Part shows every place a part can go. Turned down:
+  the parts on the page (a part's bar, + between parts), a Parts view of cards, a handle and a menu on each row, a list
+  of places.
+- **Details**: a card over the question folded to a line, every part's in a table, a part's in the right panel; no "On
+  the course" field. Turned down: chips on each part's bar, the card always open, the details in the sidebar.
+- **Saving is explicit**, with drafts; saving as you go was turned down.
+- **Every per-item setting the converter stores must be changeable here**, so the bank stays editable by people (a
+  formula's `rel`, `bin`, `num`, `arrow`, `ss`, `ss2`, `sy`, `digits`, `letters`, `eq`). Before adding a per-item
+  setting to the converter, decide how the editor shows it; if that is too hard, leave the setting out. A choice the
+  converter writes into the LaTeX itself (a bracket's size `\big`, an operator's `\mathop{\displaystyle\int}`, a
+  letter's `\mathbf`, a label's `\textstyle`, an augmented matrix's `array{ccc|c}`) is changed with the formula's LaTeX
+  and needs no control of its own.
+- **Text fine-tuning is hidden data** (the user, 2026-10-23), the exception to the rule above: tracking (a paragraph's
+  and a run's) and a paragraph's `kern: 0` have no control and are kept through edits as InDesign keeps them. The text
+  controls follow InDesign's, minimally: a character's size, bold, italic, underline, raised, lowered, colour and scale
+  (one control for `sx` and `sy`); a paragraph's alignment, first-line indent, leading and spacing. No tracking, kerning
+  or word-spacing controls, no copyfit and no overflow warning: an edited text only wraps within its box. Special
+  spaces stay characters with no control.
+
+## Known problems and gaps
+
+From the user's bug list (`docs/bugs-and-issues.md`), checked:
+
+- **Lines typed into a marking row run off the page.** A text in a table's cell grows past its row and its sheet,
+  over what is under it in the cell, while a text in a question's piece makes the piece taller. A frame's height counts a
+  table by its rows only (`frameHeight`, `site/js/core/frame.js:39`), and typing never grows the cell's row (only
+  adding a thing runs `compact`: `edPlace`). To see it: Higher Physics 2015 Section 2 Q4, many lines typed into (a)'s
+  answer cell; the text runs down past the marking row's foot while the table's row stays 166.1 pt.
+- **The formula editor stores nothing until Done.** "Prints as" follows each change after 100 ms (`txFxPreview`), but
+  the question changes only on Done or Enter (`txFxDone`, `edtext.js:706`); the saved state still says "No changes
+  yet". A click outside the popover closes it (`edPopAt`, `editor.js:1254`) and loses the change. It also leaves the
+  formula editor's state set (`FX`), and while it is set the page's keys do nothing (`edKey` returns early,
+  `editor.js:843`; `edPopClose` removes the popover but only `txFxClose` clears `FX`): an arrow key on a picked thing
+  no longer moves it, until another formula is opened and closed.
+
+Other known problems:
+
+- **A changed or new formula is not kept with the question.** Done puts the formula's drawing in the page's maths
+  cache only (`addMaths`, `edtext.js:714`), never in the question's `maths`, and a save keeps the question's `maths` as
+  it was. Within the visit it draws; after a reload, a changed formula is drawn as its printed box, marked missing
+  (`.maths.missing`), on every page; a new formula has no printed box (`_ph`), so drawing the question throws ("Cannot
+  read properties of undefined (reading 'w')", `run._ph.w` in `site/js/core/layout.js:75`) and neither the editor nor
+  the question's page shows it (for example a copy of Higher Physics 2025 Paper 1 Q25 with a formula changed or added,
+  saved and reloaded). Drafts, versions and the bank file carry the same gap.
+- **Decided but not built** (the hidden-data decision above):
+  - the editing view draws a `kern: 0` paragraph kerned (`.ed-ce` sets `font-kerning: normal`, `editor.css:148`), its
+    lines a hair wider than the page's while typed in;
+  - the editing view draws a scaled run (`sx`, `sy`) unscaled; only the caret's place takes `sx`;
+  - a sign's variant counts as two characters: a Backspace after "×︀" takes the selector first, leaving the plain ×
+    (`txAtoms` splits every character, `rebreak.js:25`);
+  - the character controls for colour, scale and size, and the paragraph's first-line indent, have no control yet;
+    a text's size is the whole text's (the panel's Size);
+  - the "runs into" outline and note still show (`txRunsInto`), though the decision drops overflow warnings.
+- **Not built**: drawing shapes (lines and boxes: no Shape button), dragging a thing from one piece to another (cut
+  and paste instead), editing a drawing's paths, importing paper files (an import counts them and leaves them), Edit on
+  Practice's own views, and a maintainer mode that saves a bank question's fixes into the course's content.
+- **Untried**: tapping a table's lines on a real tablet (12 px targets in short rows; undo puts a line back).

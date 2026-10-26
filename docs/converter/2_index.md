@@ -1,0 +1,614 @@
+# The index
+
+`cli.ts index` reads each paper's question paper, marking instructions and supplementary sheets, through the page
+model and measures of [1_reading.md](1_reading.md), and writes one committed file a paper,
+`courses/<c>/index/<paper>.json`: its questions and the page regions each occupies, the multiple-choice key, each
+written question's scheme area and rows, its part tree with labels and printed marks, the sheets and the credits. The
+converter converts exactly those regions, with no repairs afterwards (`index/spec.ts`). Part labels key the paid
+classification, so a run that would change a part tree writes nothing for that paper without `--accept-parts`.
+
+Contents:
+
+- [The command](#the-command)
+- [Files](#files)
+- [The index file](#the-index-file)
+- [Rules and their tags](#rules-and-their-tags)
+- [The document view](#the-document-view)
+- [Questions](#questions)
+- [The scheme](#the-scheme)
+- [Part labels](#part-labels)
+- [Parts and scheme rows](#parts-and-scheme-rows)
+- [Settling the regions](#settling-the-regions)
+- [Marks and facts](#marks-and-facts)
+- [Supplementary sheets](#supplementary-sheets)
+- [Credits](#credits)
+- [Overrides](#overrides)
+- [The spec reader](#the-spec-reader)
+- [Checking an index change](#checking-an-index-change)
+- [Tests](#tests)
+- [Pitfalls](#pitfalls)
+- [Decisions](#decisions)
+
+## The command
+
+```
+node pipeline/run/cli.ts index --course C [papers…] [--check] [--accept-parts] [--workers N] [--verbose]
+node pipeline/run/cli.ts index --all-courses [--check]
+```
+
+| Option | Effect |
+|---|---|
+| `--course C` (repeatable) or `--all-courses` | the courses; one course a call is the rule ([run_and_tools.md](run_and_tools.md)) |
+| `papers…` | paper keys (`modern_2023`); default every paper with both a question paper and a scheme (`course.papers()`) |
+| `--check` | writes nothing (no index file, no classification file) and exits 1 on any change |
+| `--accept-parts` | writes papers whose part trees or marked labels changed |
+| `--workers N`, `--verbose` | the pool's size; one line a task |
+
+Each paper is one task on the pool. The task loads the paper's documents (tracing a PDF on a cache miss), measures
+them, builds the index (`indexPaper()`, `index/run.ts`) and returns the file's canonical text, its part-tree changes,
+its facts and its problems. The main thread then, paper by paper:
+1. prints the paper's problems (marks that do not agree, missed labels, credits naming nothing);
+2. compares the facts with `courses/<c>/classification/<paper>_paper.json` where it exists (a question whose marks
+   differ while its labels agree is reported as "facts differing"), or, where it does not and the paper has no
+   problems, writes that file with the facts (`[{part, q, type, marks, parts: [{label, marks}]}]`, the start of the
+   classification's file: [../courses/classification.md](../courses/classification.md));
+3. compares the text with the committed file; when it differs and the part trees changed (`treeChanges()`), lists the
+   changes and refuses the paper unless `--accept-parts`; otherwise writes it (unless `--check`), only when its bytes
+   change, so mtimes move only on change.
+
+The run ends with counts: changed, written, refused, problems, facts differing. It exits 1 when a task failed, when
+`--check` found a change, or when a paper was refused; problems and differing facts alone do not fail it.
+
+**The gate.** `treeChanges()` compares each question's tree (labels and parents, in order) with the committed index
+file's, and each question's marked labels (the facts' parts) with the classification file's. Any difference is a
+change of the paid classification's keys: look at each before passing `--accept-parts`. A few changed parts are then
+classified by hand in the classification file; a number that would need a batch run waits for the maintainer.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `index/run.ts` | `indexPaper(course, paper, names)`: one paper's index and facts; `treeChanges()`: the gate |
+| `index/doc.ts` | `ixDoc(doc, measures)`: the document view (words, content area, row rules, marks columns); `inkTop()`, `rowRuleAbove()`, `divider()`, `alone()` |
+| `index/questions.ts` | `findQuestions(ix)`: numbers, regions, set-up lines, sections, text; `empty()`, `wordsIn()` |
+| `index/scheme.ts` | `readScheme(ms, questions)`: the key and each written question's scheme area |
+| `index/labels.ts` | `classifyLabel()`, `labelsIn()`, the label filters, `buildTree()` |
+| `index/parts.ts` | `readParts()`: a question's tree, its parts' regions, its scheme rows |
+| `index/regions.ts` | `settlePaper()`, `settleSchemes()`, `settleRows()`, `settleHead()`, `reach()`: the regions as converted |
+| `index/marks.ts` | `marksColumn()`, `paperMarks()`/`paperNumbers()`, `schemeMarks()`/`schemeNumbers()`: the one marks reader, shared with the converter's slots |
+| `index/facts.ts` | `readFacts()`: each question's marked parts and marks, the printed totals checked |
+| `index/supplements.ts` | `readSupplements()`, `refs()`, `paintText()` |
+| `index/credits.ts` | `readCredits()` |
+| `index/overrides.ts` | `indexOverrides(course)`, `labelsAt()`, `marksFixes()`, `questionsAt()` |
+| `index/write.ts` | `indexFile()`, `indexText()`, `readIndex()`, `writeIndex()`, `FORMAT` |
+| `index/spec.ts` | `questionSpec(course, id)`, `specOf()`: the converter's input |
+| `structure/answers.ts` | `runs()`, `clearRun()`: ruled answer space, which the parts' boundary pass needs ([3_structure.md](3_structure.md)) |
+
+Inputs: the paper's `<paper>_paper`, `_ms` and `_supp` sources, `course.json` (each series' `layout`, `parts`, `mcq`,
+`sections`, `marks`; `options`; `answer_space`), `shared/vocabulary.json` (`labels`, `index`), `index_overrides.json`,
+`credit_overrides.json`, the classification files (for the gate) and the committed index files.
+
+## The index file
+
+`courses/<c>/index/<paper>.json`, one a paper key (`modern_2023`), committed. Every coordinate is in PDF points
+rounded to 0.01, pages are 0-based, and keys come in the order below (`indexText()`: two-space indent, boxes on one
+line). A file of another `format` reads as none.
+
+```json
+{
+  "format": 1,
+  "paper": "modern_2023",
+  "sources": {"paper": "modern_2023_paper", "ms": "modern_2023_ms", "supp": null},
+  "numbers": {"style": {"face": "sans", "bold": true}, "x": {"0": 61.98, "1": 60.28}},
+  "key": [["1", "D"], ["2", "D"]],
+  "questions": [
+    {"part": 1, "q": 1, "type": "mcq", "marks": 1, "page": 2, "box": [63.67, 116.45, 73.7, 127.45],
+     "regions": [{"page": 2, "rect": [24, 116.45, 571.28, 416.2]}], "text": "1. The letters X, Y, and Z …", "section": null},
+    {"part": 2, "q": 3, "type": "written", "marks": 6, "page": 25, "box": [66.5, 75.75, 76.54, 86.75],
+     "regions": [{"page": 25, "rect": [24, 75.75, 534.17, 779.7]}, {"page": 26, "rect": [24, 86.75, 534.17, 584.9]}],
+     "text": "3. Information about some satellites … | (b) UKube-1 has …", "section": null,
+     "stem": [{"page": 25, "rect": [24, 75.75, 534.17, 287.99]}],
+     "parts": [{"label": "a", "parent": null, "regions": [{"page": 25, "rect": [24, 287.99, 534.17, 779.7]}],
+                "lab": {"page": 25, "box": [87.87, 290.99, 100.95, 301.99], "text": "(a)"}, "marks": 2}, …],
+     "scheme": {"regions": [{"page": 8, "rect": [0, 80.02, 595.32, 808.35]}],
+                "head": {"page": 8, "rect": [42.6, 44.88, 553.44, 79.92]},
+                "rows": {"a": [{"page": 8, "rect": [0, 80.42, 595.32, 269.18]}], …},
+                "labs": {"a": {"page": 8, "box": [78.36, 85.63, 92.25, 96.67], "text": "(a)"}, …},
+                "marks": {"a": 2, "b": 3, "c": 1}}}
+  ],
+  "supplements": [],
+  "credits": {}
+}
+```
+
+| Field | What |
+|---|---|
+| `sources` | the paper's source names; `ms` and `supp` null where the course has none |
+| `numbers` | the question numbers' style (`face`: the family's look as text, "sans" or "serif", else the family; `bold`) and their column's x per page parity ("0" even pages, "1" odd), the median of the numbers' left edges. A record only: assembly measures its number columns from the questions' boxes (`assemble/frame.ts` `numberX()`) |
+| `key` | the multiple-choice key, `[number, letter]` pairs by number |
+| `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, else null) |
+| `stem`, `parts[]` | a question with parts: the stem's regions and each part's `label` (joined by ".": "c.i", "b.ii.A"), `parent`, `regions`, `lab` (its printed label: page, box, text) and `marks` (the facts', null for a part marked with others or printing none). Stem and parts partition the question's area. |
+| `scheme` | a written question with a scheme: its area `regions`, `head` (the header row printed over its first row, where there is one), `rows` (one entry a marked row, keyed by label; none where the question is marked whole), `labs` (each row's printed label) and `marks` (the "Max mark" numbers summed by row, or `{"q": n}`; null where none prints) |
+| `supplements[]` | the sheets ([below](#supplementary-sheets)) |
+| `credits` | `{question id: [{text, parts?, what?}]}` ([below](#credits)) |
+
+Parts whose printed content crosses their border are not merged here: the index keeps every part's own regions, and
+the converter merges them ([3_structure.md](3_structure.md)).
+
+## Rules and their tags
+
+The code's comments tag the index's general rules; each is a rule about how the papers are laid out:
+
+| Tag | Rule | Where |
+|---|---|---|
+| G1 | a question number: where it stands and what follows it | `questions.ts` `candidates()` |
+| G2 | the numbers' style: the face the paper's first three consecutive numbers share | `findQuestions()` |
+| G3 | where a series' Paper 2 starts | `findQuestions()` |
+| G4 | a region holding nothing printed outside furniture is no region | `empty()`, its callers |
+| G5 | row rules: level rules spanning 100 pt, 80% drawn | `doc.ts` `buildPage()`, `rowRuleAbove()` |
+| G8 | set-up lines naming several questions go with the first | `setUp()` |
+| G9 | the marks: the marks column and what counts as a mark | `doc.ts`, `marks.ts` |
+| G10 | each page's content area: under its furniture, above its footer | `buildPage()` |
+| G11 | two-column pages: the divider and its bands | `divider()`, `twoColumn()` |
+| G12 | a line's ink top: what its first line reaches up to | `inkTop()` |
+| Rule A | a region on a continuation page starts under the page's furniture (G10's top) | `regionsFor()`, `writtenRows()` |
+| Rule B | a boundary never cuts an item; B4: a drawing or picture printed past its region widens it | `clear()`, `regions.ts`, `reach()` |
+
+## The document view
+
+`ixDoc(doc, measures)` (`index/doc.ts`) is the index's view of a document, built once a document and each page on
+first use.
+
+**Words.** A page's words come from its lines (not its rows): split at spaces, at gaps over `WORD_GAP` (0.2 em), and at
+a glyph stacked on the one before (starting before the previous glyph's middle, half an em off its baseline: a
+fraction's 8 over 3 is no "83"). So a raised decimal point joins its digits ("0·60" is no stray "0" mark) and scripts
+stay with their base. Each `IxWord` has its text, box, glyph ids, family, `bold` (every glyph bold), size, `furn` (its
+first glyph's furniture reason), `row` (its line) and `level`. `ix.text(p)` is a page's words in order;
+`ix.furnitureText(p)` its furniture words in capitals (end phrases in small capitals, "[EnD oF QUESTion PAPER]", match
+as printed).
+
+**The content area (G10).** `top` starts 2 pt above the paper's "MARKS" header (a word "MARKS" in the top tenth,
+right of 0.7 W), else above the document's usual one (the median over the pages that have one), else at 3% of the
+height; it goes down to the bottom of any furniture printed above the page's first content (a running heading,
+"(continued)", a scheme's header band), counted only in the page's top 30% and left of 0.7 W (the margin column's
+furniture stands beside the content), a header band's foot counting up to 2.5 pt under the first content's top (a
+table's side rules start inside the band); it never passes the first content (1 pt above it at most). The first
+content is the first word, drawing or picture outside furniture; a word in a header band on a header title's row is no
+content ("Worth ½ | Worth 0" beside "Mark Scheme"). `bottom`: the footer line with a "[Turn over" above it left out
+(`footerLine(page, v, false)`).
+
+**Row rules (G5).** `page.rules`: the rule levels spanning `ROW_RULE` (100 pt) with `ROW_DRAWN` (80%) drawn
+(`rules().rowRules(100, 0.8)`), top down. `rowRuleAbove(page, y, reach = 16, x?)` is the lowest one within reach above
+y (and 1 pt below), crossing x when given (a label's column: an answer column's inner rule is no row's border); its
+bottom edge.
+
+**Ink tops (G12).** `inkTop(ix, page, top, x0, x1)` climbs from a line's top through the page's ink over [x0, x1]: glyph
+boxes joined with their ink (a tall bracket's ink reaches past its em box), never furniture's (the margin note, a header
+row of titles); drawings outside furniture no larger than `TALL` (20 pt) either way (a fraction bar, a root's tick, an
+outline character). A box counts when it overlaps the top by more than half a point, starting within `REACH` (30 pt)
+above; a loose box (a glyph under 0.8 of the page's text size alone on a line of such glyphs, or a drawn shape) counts
+when it touches within `TOUCH` (1 pt): a fractional exponent's numerator, vector arrows, a matrix's top row. It repeats
+from the new top until nothing rises.
+
+**Marks columns (G9).**
+
+| Layout | Column |
+|---|---|
+| Current (`layout: "current"`) | `marksEdges()`: per page parity, the right edge most lone 1-2 digit words past 0.75 W share (each rounded edge votes for itself and the point either side) |
+| Old | `marksCentres()`: per page, the centre most lone 1-2 digit words past 0.85 W share; else the centre of its "Marks" heading (past 0.75 W, top 15%) |
+| Schemes | `maxColumns()`: per page, the "Max mark" column ("Max" over "mark" within 20 pt, or beside it within 12 pt; old Higher Physics' "Inner Margin"), 6 pt either side of the title; a page without one takes the page before's |
+
+A number is lone (`alone()`) when no word on its line ends within 1.5 of its heights before it.
+
+**Two-column pages (G11).** `divider(page)`: the vertical strokes in the page's middle fifth (0.4-0.6 W, longer than
+20 pt) at one x (within a point), joined where under 6 pt apart, a sixth of the page tall in all and crossed by no word;
+the longest wins, and its stretches are the page's bands. With none, the widest gutter of 10 pt or more no word
+crosses, nearest the middle, without bands.
+
+## Questions
+
+`findQuestions(ix)` (`index/questions.ts`) finds a question paper's numbers in reading order and gives each its regions.
+
+**Candidates (G1).** A word starting in the number zone, left of 0.16 W, or 0.45-0.58 W on a two-column page (its right
+column), that is one or two digits and "." or "," (a stop set apart within 3 pt on its baseline joins it: "17 ."; a
+raised decimal point is no stop), or digits and "." glued to the question's first word ("31.The"). Nothing may stand
+to its left on its line (in the right column, nothing within 5 pt of a bold number, 20 pt of another), and a word must
+follow within 45 pt, or nothing within 100 pt (not in the right column), or the number is bold. A `question`
+override puts a candidate at its place instead.
+
+**Two-column pages.** `twoColumn()`: a page of an old-layout series with multiple choice where some candidate in the
+right column (past 0.42 W) is a multiple-choice number and no candidate is past them. Elsewhere only the left zone
+counts (a table's "4." at 0.55 W is no question).
+
+**Style (G2) and sequence.** The paper's first three consecutive numbers in one face (`lookOf(family)`, else the
+family: the house face and Trebuchet's other cuts are one) set the style; with none, the first number's face. A number
+in another face is accepted only when it is the expected one and a part label follows it on its line. Weight is not
+compared on papers (N5 Physics 2014 prints "2." regular, the rest bold). Accepted numbers run from the expected one to
+3 past it. A number more than `INDENT` (12 pt) right of the last one is a numbered step inside a question (not on
+two-column pages).
+
+**Paper 2 (G3).** A series with `parts: 2` starts its Paper 2, numbering from 1 again, at a page (the fifth or later)
+whose text holds the vocabulary's `paperTwo` and `paperTwoWith` ("Paper 2", "Total marks") once Paper 1's `mcq`
+questions are seen (one question, for a series without multiple choice), or at a restart at "1." on a later page than
+the last number once half of `mcq` are seen. `mcq` is the series' count from `course.json`; `course.isMcq()` says a
+series with `parts: 2` and `mcq` over 0 has a Paper 1 all multiple choice, otherwise the first `mcq` numbers are.
+
+**Covers.** Before the first number, a page whose text matches `cover` ("Read carefully") is skipped: an old cover
+numbers its instructions too.
+
+**Regions.** Each question runs from its number to the next question's number, page by page:
+- **The top** on its first page is the ink top (G12) of its number's line. On a continuation page it is the content
+  area's top (rule A).
+- **The bottom** is the next question's top when it starts on the same page (in the same column), moved clear of any
+  item it would cut (rule B: `clear()`: a glyph, drawing or picture outside furniture, shorter than half the page,
+  moves the line to its top when its centre is below the line, else to its bottom, until clear); else the content
+  area's foot. A "[Turn over" or "[END OF …" printed inside the region ends it 3 pt above.
+- **Columns.** On a two-column page a region spans its column (`[0.04 W, divider − 3]` or `[divider + 3, 0.97 W]`)
+  within its band; a question in the left column runs on into the right one. On a current-layout page the region spans
+  from 24 pt to the "MARKS" header's right edge (or the body text's, if further), from another page's header where the
+  page has none; a multiple-choice question on a page without one spans `[24, W − 24]`. An old-layout page's region is
+  the whole width.
+- **Pages.** A page whose furniture says "BLANK PAGE" is skipped (unless the next question starts on it). The last
+  question of a part ends where the page before matched `ends` ("[END", "END OF"), the page matches `pageEnds` ("Total
+  marks —" of a cover, "BLANK PAGE", "ADDITIONAL SPACE", "Acknowledgement"), or the page has fewer than 8 words.
+- **Empty regions (G4).** A continuation region holding no glyph, drawing or picture outside furniture is dropped,
+  however tall; one with content is kept, however short.
+- **Widened.** On a two-column page a region at the outer edge reaches out to glyphs printed up to 30 pt past it
+  within its height (a diagram's labels in the margin).
+- **Reach (B4).** A drawing or picture outside furniture whose centre is in the region but prints past its sides or
+  foot widens the region to it (graph paper into the marks column, a mock web page wider than its column).
+- A question of more than 16 regions warns.
+
+**Set-up lines (G8).** A line "Questions 24 and 25 refer …" (`setupHead`, numbers joined by "and", "to" or commas,
+then a `setupVerbs` word: "refer", "relate") printed above the first named question, on the page it starts on and
+within its column, goes with that question, whose region then starts 4 pt above the line; the other questions named
+take a region from there to the first one's number line as their first; the question before ends 4 pt above the line
+(its regions under 6 pt dropped). An instruction ("Answer questions 1-20 on the answer sheet") names no set-up verb,
+so is never one. And a line above a part's question 1 matching `ahead` ("For questions 1 (a) to (f) …", "Refer to
+supplementary sheet … question 1") starts that question's region.
+
+**Sections.** Where the series has `sections`, "SECTION n" headings (`section`: `^SECTION (\d)\b`) after the cover, in
+order, give each question the latest at or above it (at least 1).
+
+**Text.** Each region's words outside furniture in order, regions joined by " | ".
+
+## The scheme
+
+`readScheme(ms, questions)` (`index/scheme.ts`).
+
+**The key.** On each page, a number "N." (1 to `mcq`) followed on its line (middles within 5 pt, within 160 pt to the
+right) by a lone letter of the course's `options`. The key is the page holding most of it and the pages after it while
+the key is incomplete and they hold five or more; pairs sorted by number.
+
+**Where written rows begin.** After the key's last page in a two-part series with multiple choice (the written answers
+start on the page after it); from the key's first page in a one-part series (the written numbers follow the key's).
+Without multiple choice: the first page whose opening fifteen words match "Instructions for each question" or "Sample
+answer and mark allocation", else after the last page opening "General Marking Principles", else page 0; a two-part
+series without multiple choice starts its Paper 2 rows at the first such heading after the page printing "Paper 2" and
+"Marking".
+
+**Written areas** (`writtenRows()`): numbers (one or two digits, with or without a stop, alone or before "(") in the
+left 16% of the page, nothing to their left on their line, from the expected one to 2 past it (never past the paper's
+last question of that part). The first number found sets the column (later ones at most 15 pt right of it, unless under
+the page's "Question" title) and the weight (a number of the other weight is taken only when it is the expected one and
+"(a)" follows within 30 pt, or it is the first row under a "Question" title). A question's area runs from its number
+to the next question's:
+- **The top** is the row rule within 16 pt above its number (G5), else its number's ink top (G12) across the page.
+- **A header row** (words "Question", "Sample", "Answers", "Answer" or header furniture, left of half the page, from 50
+  pt above the next number) printed just above the next question's number ends this area above it: from the row rule
+  over it, its top border, else 4 pt over its words.
+- **Pages**: continuation pages from the content area's top; a continuation holding nothing but furniture and rules is
+  dropped (G4: a scheme table's borders alone are not content). The last question stops after a page printing an END
+  phrase, before a page of fewer than 10 words or a page printing "Paper 2" and "Marking".
+- **"Total marks."** A closing "Total marks" row ends the last region at the row rule above it, or, where that rule
+  lies within 15 pt of the region's top and the region is not the only one, drops it.
+- Landscape pages are read at their own width.
+
+The areas and their rows are settled afterwards ([below](#settling-the-regions)).
+
+## Part labels
+
+`labelsIn(page, rect, scheme)` (`index/labels.ts`) finds the label tokens of a region: words in the rect (2 pt either
+way), "(a" and ")" printed apart joined (AH Chemistry 2014's "(a )"), each read by `classifyLabel()`:
+
+| Form | Reads as |
+|---|---|
+| "(a)" … "(h)" | a letter (`labels.letter`) |
+| "(i)" … "(viii)" | a roman (`labels.roman`) |
+| "(a)(ii)" | a letter and its roman at one place |
+| "(A)" … "(F)", "(I)" … "(IV)" | a sub-item (`capital`) and a sub-sub-item (`subroman`) |
+| bare "a", "ii" (schemes only) | where the scheme's labels stand: left of 0.13 W (letters) or 0.17 W (romans), or under the "Question" title |
+
+Control codes printed for the brackets (U+000B, U+000C) are brackets; a scheme's "Ii" is "ii". A token is dropped when:
+it stands right of 0.24 W (0.23 W on a scheme; a capital may stand to 0.3 W); it is bare and stands where the scheme's
+numbers stand (within 5 pt); it is a bare single letter (not i, v or x) set within 4 pt of a word that is no label (a
+formula's: AH Mathematics' "c = −28"); other text stands to its left on its line (a number, a stray backtick or quote,
+or a scheme's "(3,4)" totals aside); its line says "continued".
+
+Then, in order (`readParts()`):
+
+| Filter | Rule |
+|---|---|
+| `figureLettersDropped` | a letter more than 12 pt right of the question's leftmost letter on its page labels a figure |
+| `calloutsDropped` | romans before the first letter, where letters follow, are a figure's callouts |
+| `ninthLetter` | "(i)" after "(h)" in the letters' column (within `LETTER_X`, 4 pt), or followed by another "(i)", is the ninth letter |
+| `itemsDropped` (current layout) | a part's sub-labels are items of its answer when the part prints its own mark and none of them does |
+
+`buildTree()` makes the tree: a letter is a top-level part; a roman goes under the current letter (or is top-level
+without one); "(a)(ii)" is the letter (a parent with no region of its own) and its roman; a capital goes under the
+latest leaf, a sub-roman under the latest capital. Labels are joined by "." ("b.ii.A"); a label repeated on a
+continuation page keeps its first. Each label's line starts its part's region: at its ink top less 2 pt, or 3 pt above
+the label where that is higher.
+
+## Parts and scheme rows
+
+`readParts(paper, ms, question, scheme, overrides)` (`index/parts.ts`), for each written question:
+
+1. **Labels** read in its regions, with the overrides' labels in place of any read where they stand; filtered and made
+   a tree ([above](#part-labels)).
+2. **Regions**: each part from its label's line to the next label's (any level), a region more than 3 pt tall; the
+   stem from the question's top to the first label. A parent printed on its first child's line has none.
+3. **Boundaries in the current layout**, in order:
+   - **Lead-ins** (`leadIns()`): a paragraph in a part's regions, under its label, that sets up the next part moves to
+     it: a line at the label's column or left of it (within `LETTER_X`), of `LEAD_WORDS` (4) words or more, starting
+     with a capital, set in the label's face, whose paragraph ends a sentence within `PARA_LINES` (4) lines; cut 2 pt
+     over its ink; never when the cut would leave the part above without its own mark.
+   - **Headed sub-parts** (`headed()`): a short heading printed over a sub-part's label with its mark ("Figure 1  1"
+     over "(i)") moves to that sub-part.
+   - **After a space** (`afterSpaces()`, courses with `answer_space: "ruled"`): what prints after a part's last ruled or
+     boxed answer space (`structure/answers.ts` `runs()`, clear of other drawings) belongs to the next part, unless a
+     mark or more answer space follows.
+4. **The scheme's rows**: labels read in the question's settled scheme area (`labelsIn(…, true)`), each row starting at
+   the row rule within `SNAP` (18 pt) above its label that crosses the label's column (+0.5), else over its line's ink.
+   Then:
+   - `reprinted`: a scheme that reprints the question before its answers (bracketed labels, then their bare twins:
+     old AH Mathematics 2013) keeps the answers' labels;
+   - `ranged`: "(i)" over "to" over "(iv)" is one label, the range's parent's;
+   - the ninth letter;
+   - a letter naming no part of the paper's tree is no label (Higher Chemistry 2024 Q1's "(g)");
+   - `dropStrayRomans`: a bare "v" or later counts only after its predecessor (velocity);
+   - `stacked`: a sub-item's label on the line under its part's, in one cell, starts where that label's row does.
+
+   The tree of scheme labels gives one row per label; a row's continuation regions under 20 pt tall holding no word
+   are dropped. After that:
+   - a part's first sub-row labelled with the part's own label is the first sub-part's;
+   - a row labelled below a part the paper prints without parts is that part's;
+   - sub-items (A)-(D) inside their parent's single row are cut at their printed letters at the left of its answer
+     column (`subRowCuts()`), each at the row rule within 18 pt above it crossing its column, else 3 pt above;
+   - a scheme labelling none of the paper's parts gives the question one row, "q" (old AH Mathematics 2009 Q13).
+
+## Settling the regions
+
+`index/regions.ts` settles each question's pieces once, where they are made, so the file holds the regions as
+converted (rules A and B):
+
+**The paper side** (`settlePaper()`):
+- A band of the question's area no part covers (thicker than `GAP`, 2 pt, holding something outside furniture; a
+  paper's rules count) goes, on the first page, to the first piece when it holds words (old AH Mathematics 2011 Q4's
+  matrix row); on a later page, to the piece running on from the page before, or to the page's first piece when that is
+  the same piece or a drawing or picture crosses the band's foot.
+- A boundary between two parts moves up above a lone item just over it (within `LONE`, 14 pt; no taller than `TALL`,
+  20 pt; alone on its line) whose ink the part below touches within `TOUCH` (6 pt): AH Mathematics 2019's outlined
+  powers.
+- A part's continuation holding only furniture ("4. (continued)") is none (G4).
+- Each region reaches its drawings and pictures sideways (B4, not past its foot: what lies below is another part's).
+
+**The scheme areas** (`settleSchemes()`):
+- A question's first region starts at the row rule over its number (within `SNAP`, 40 pt, never above the page's
+  content top) when ink lies between the rule and its number line (notes printed above the number in the row's other
+  columns: old AH Physics 2007 Q1); a continuation of the question before with no rule closing it gives way.
+- Where two questions meet on a page, the boundary moves up to the row rule (`rowRuleYs()`: levels spanning
+  `ROW_RULE`, 0.4 of the page width, `JOINTS` 80% drawn) above the later one's first line when that line stands above
+  its number and the earlier question has text above the rule.
+
+**The scheme rows** (`settleRows()`), read in the settled area:
+- A band above the first row on the first page is a row of its own for the whole question, "q", unless it is thinner
+  than `LEAD_MIN` (10 pt) and holds words (the first row's own line: old AH schemes' "1 a v = ds/dt"), when the first
+  row takes it.
+- A band at the top of a later page goes to the row running on, less a repeated table header at its top
+  (`pastHeader()`).
+- A boundary between two rows moves up to the table's rule above it when text starts between them (a row's first lines
+  set above its label), or with no rule, above a line it would cut (`CUT`: a glyph reaching 1.5 pt across it both
+  ways). A continuation run on to a ruled page with no rule between its top and the next row is the next row's (old AH
+  Chemistry 2013 Q13 (b)).
+- A region of 0.5 pt or less, and a continuation holding only furniture and rules, are dropped.
+
+**The head** (`settleHead()`): the header drawings (furniture HEADER) nearest above the question's first row (ending
+within `HEAD_GAP`, 3 pt, of its top), clustered one under another within `HEAD_JOIN` (4 pt), grown to the rules and
+shading they overlap; null where the scheme prints none (old AH Mathematics). This is the file's `scheme.head`.
+
+## Marks and facts
+
+`index/marks.ts` is the one marks reader, for the parts, the facts and the converter's slots.
+
+**On the paper** (`paperMarks(ix, regions, column)`): words whose middle is in the regions, a number or steps
+("2,2", summed) in the marks column (`inMarksColumn()`: the right edge within 2.5 pt of the parity's edge, or the centre
+within 4.5 pt of the page's old-layout centre), with no "Total" on its line and not set against another digit group
+within 0.3 of its height ("11 600"). A region whose words repeat an earlier one's word for word is counted once. With
+`total`, the old layout's question totals "(9)": their top in the region (or 10 pt under it), past 0.85 W or at the
+page's centre.
+
+**In the scheme** (`schemeMarks(ms, regions)`): 1-2 digit words centred in the page's "Max mark" column, their middle in
+the regions, and none of: set against another digit group; stacked over or under another word of its line (a fraction's
+part); beside "×" or "÷" within half its height (a product's term: old Higher Chemistry 2013 Q3); with a fraction's bar
+just over or under it (no thicker than `BAR_MAX`, 1.5 pt; spanning its middle; no longer than 6 of its heights; its ends
+free of vertical rules within 1.5 pt).
+
+**The facts** (`readFacts()`), per question:
+- **Multiple choice**: one part "q", 1 mark.
+- **Written**: the marked parts are the tree's parts with scheme rows (a row the paper prints no label for goes to its
+  nearest printed ancestor), else "q". In the old layout, a row over parts the paper marks one by one, none with a row
+  of its own (old Higher 2015 Q26 (b)(ii): (A) 1 and (B) 2), marks those parts. A stem printing marks of its own makes
+  the question whole, "q" (old AH Mathematics 2010 Q16), unless the question has `marks` overrides; a stem printing one
+  mark before parts starting past (a) or (i) is reported as a missed label.
+- **Each part's marks**, read twice: on the paper (the part's own regions and its unmarked descendants'; a first
+  sub-part printing none takes its unmarked parent's) and in the scheme (its row's, or the area's for "q"). A single
+  paper mark is the part's when it equals the scheme's first number or their sum, or, in the old layout, when the
+  scheme prints none; several paper marks are summed when the sum equals the scheme's sum, or, in the old layout, its
+  first number or when it prints none; otherwise the part's marks are null and a problem is listed. "q" with no mark
+  printed takes the question's printed total. A part with neither is marked with another and left out. A `marks`
+  override wins.
+- **Totals**: in the old layout, the totals printed under each question must equal its marks (old AH Mathematics,
+  printing none, from the scheme's "(7)" or "(3,4)" under its number). Each part's sum must equal what the paper prints:
+  its cover's "Total marks — N" (plus what the cover leaves out where a candidate attempts either of two: a section
+  whose heading says "attempt EITHER", the second of "Attempt EITHER Section 2 OR Section 3"; both are read, `either()`),
+  else its sections' "SECTION n — N marks", else the series' `marks`.
+
+`readFacts()` returns the facts and the problems; the file's `marks` fields come from them, and its `scheme.marks` from
+the scheme's numbers by row.
+
+## Supplementary sheets
+
+`readSupplements(supp, paper, questions)` (`index/supplements.ts`) reads a `_supp` source (Graphic Communication's
+colour layouts, renders and larger drawings):
+
+- **Pages.** A cover (page 0 printing a paper code "X123/45/11"), a blank page ("BLANK PAGE", "DO NOT WRITE ON THIS
+  PAGE", or nothing printed) and the acknowledgements are no sheet's: read from the page's text in paint order
+  (`paintText()`, as MuPDF's plain text: a cover's "N5" and paper code share a baseline).
+- **Turn**: the direction most of a page's letters run, if over half of them (90: up the page, 270: down it, 180).
+- **Headings** ("Supplementary sheet 1 for use with question 1 (a) (i), (ii) and (iv)"), in the order the turned page
+  reads, start sheets: the number from the heading (else the count), the title, and the parts it serves from
+  `refs()` ("3 (b) and 3 (d)", "1 (a) to (f)", "6 (f)–(j)", "3 (f) (i) to (v)", "2" the whole question; a part named
+  with its sub-parts gives the sub-parts). A page printing two headings is two sheets (AH 2024's 3 and 4); a heading
+  saying "(continued)" or repeating the last title, and a page with no heading, belong to the sheet before.
+- **Spreads**: a sheet of two consecutive pages is one picture across the fold when an image crosses the first page's
+  right edge and the second's left (by `OVER`, 5 pt each way), or `CROSSING` (5) drawings do (by their paths' own boxes:
+  the clip cuts the drawn box at the edge), or ink stands in the inner `EDGE` (1.5%) strips of both at the same heights
+  (2 pt rows, darker than a pale tint: more than 15% of the rows and half the smaller count).
+- **Questions naming sheets**: a question's own words ("Refer to supplementary sheet 2", "sheets 1 to 3", "4a and
+  4b"), the marks column's numbers left out, add it to those sheets; one naming an unnumbered sheet goes to the sheets
+  already for it, or to the paper's only sheet.
+- **Text**: the sheet's words, for search.
+
+A sheet: `{n, title, pages: [{page, turn, head?}], for: [{q, parts}], spread, text}`.
+
+## Credits
+
+`readCredits(paper, supp, questions, parts, overrides)` (`index/credits.ts`) reads the "Acknowledgement of copyright"
+pages of the paper and its sheets:
+
+- **Lines**: the page's rows, level ones only, joined where their middles lie within 3 pt, each split into pieces where
+  glyphs stand more than `GAP` (20 pt) apart (a credit beside its reference); control characters dropped, unbreakable
+  hyphens made hyphens, a stray backtick standing alone dropped; the footer's furniture and the right margin's left out.
+- **Entries**: from the heading on, a line starting left of 0.2 W with a reference ("Question 17", "Q3 (a)", "Section 2
+  Question 4", "Supplementary sheet 2 for use with question 1") starts an entry; its text after a tab, dash or colon is
+  the credit; other lines run on. "SECTION n" lines head the section's credits. The setter's note ("SQA has made every
+  effort … Please contact …") is left out to the end of its address.
+- **Credits**: an entry's lines are one credit where a line wrapped (the next line's first word would not have
+  fitted) or ends in a hyphen, comma, colon, semicolon or dash; any other line ends a credit (a photograph a line); a
+  line after a stock library's name ("/shutterstock.com") starts a new one; a broken address joins without a space.
+- **Which question**: by number and section; in a paper numbering its sections apart with the section not said, the
+  question whose words the credit shares most (a tie is a problem, the last taken). Parts named ("(a)", "(b) and (c)")
+  must be the question's; a credit for a picture (shutterstock, image, photo, logo…) on a question printing no picture
+  (`pictured()`: an image over 20 pt wide, a coloured fill, or a path of 12+ curves) is a problem.
+- `credit_overrides.json` moves a credit the paper numbers wrongly: `{"modern_2021_paper": {"Q14 (a)": "Q13"}}`, the
+  key as the page names it.
+
+A credit: `{text, parts?, what?}` (`what`: "Supplementary sheet" and what the reference says), under the question's id;
+one printed on both the paper and its sheets is the paper's.
+
+## Overrides
+
+`courses/<c>/index_overrides.json` holds what reading the pages cannot settle, by paper and question (`"part_q"`), each
+entry with its `why` (an entry without one, or of another kind, is a `BAD_INPUT` error):
+
+```json
+{"old_ah_2015": {"2_1": [{"kind": "label", "side": "scheme", "page": 6, "at": [593.8, 79.8], "label": "ii",
+                          "why": "the scheme misprints (b)(ii) as a second 'b i'"}]},
+ "old_higher_2013": {"2_16": [{"kind": "marks", "part": "b.ii", "marks": 2,
+                               "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"}]}}
+```
+
+| Kind | Fields | Effect |
+|---|---|---|
+| `label` | `side` (`paper` or `scheme`), `page`, `at` [y, x], `label` ("a", "ii", "a.ii", "A"), `as?` ("letter" for a ninth part's "i") | a label at a place, in place of any read within 4 pt and 8 pt of it; its box from the short words printed there (4 pt in height, 8 pt left to 14 pt right), none where nothing prints |
+| `marks` | `part` (a label or "q"), `marks` (a number, or null: marked with another) | the part's marks, over the reading; the question's stem marks then no longer make it whole |
+| `question` | `page`, `at` [y, x] | a question's number at a place (its candidate replaced) |
+
+Entries are for misprints and layouts no general rule reads: a scheme's misprinted labels, bare item letters, marks a
+scheme's column does not print. A new override is a last resort after a general rule has been tried on every course.
+
+## The spec reader
+
+`questionSpec(course, id)` (`index/spec.ts`) gives the converter a question from its committed index file (each file
+read once a process), a format conversion with no geometry:
+
+| Field | What |
+|---|---|
+| `id`, `paper`, `type`, `answer` | the site id (`modern_2023_p2_q3`), its paper, its type, the key's letter for multiple choice |
+| `marks`, `parts` | the question's total and its parts' labels, parents and marks |
+| `number` | the number's page and box |
+| `pieces` | the paper side: "stem" (when it has regions) and each part with regions, keyed by label; a question without parts is one piece, "stem", its whole area |
+| `msPieces` | the scheme side: a piece a row, in the paper's part order; "q" for a question marked whole; none for multiple choice |
+| `head` | the scheme's header row |
+
+Each piece's region names its document (`doc`), page and rect. A label goes with its own part's piece, else with the
+piece holding its middle (a parent printed on its first child's line), else its first child's. Identical questions are
+merged by the run (`classification/identical.json`), not here.
+
+## Checking an index change
+
+| Command | What it shows |
+|---|---|
+| `node pipeline/run/cli.ts index --course C --check` | every paper's file against its committed one: changed, refused, problems; writes nothing |
+| `node pipeline/run/cli.ts index --all-courses --check` | the same for every course: a rule changed for one course must show no change elsewhere but improvements |
+| `node pipeline/tools/explain.ts --course C index PAPER` | a paper's index made in-process: each question's type, marks, number, pages, parts, facts and rows, and the problems |
+| `node pipeline/tools/explain.ts --course C ID` | a question's pieces and regions as the converter reads them, with each piece's lines |
+| `git diff courses/C/index/` | after writing: what moved, region by region |
+
+Region changes are free (the diff is the review); part tree changes go through the gate. A changed region moves the
+question's conversion: convert and compare the questions whose files changed.
+
+## Tests
+
+| Test | What it asserts |
+|---|---|
+| `pipeline/test/index/questions.test.ts` | N5 Physics 2023 P: 25 + 14 questions, Paper 2 found, each first region from its number's ink top |
+| `pipeline/test/index/labels.test.ts` | label forms; a tree with letters, romans and capitals, "(a)(i)" one token; callouts, the ninth letter, a stray bare "v" |
+| `pipeline/test/index/marks.test.ts` | a fraction in the notes across the Max mark column is no mark; old Higher Physics' Inner Margin by part; a stem with marks makes the question whole; a parent's-line mark goes to its first sub-part; "(a )" read as (a) |
+| `pipeline/test/index/supplements.test.ts` | `refs()` on headings; AH Graphic Communication 2024's two sheets on one turned page |
+| `pipeline/test/index/credits.test.ts` | Higher D&M 2016's credits a line, recased; N5 Computing Science 2021's credits moved by `credit_overrides.json` |
+| `pipeline/test/index/write.test.ts` | canonical bytes; an unchanged file not rewritten; the gate against the index and the classification; the spec reader |
+
+## Pitfalls
+
+- **Rules were tuned on the courses already in.** Where Paper 2 starts, the MARKS column, two-column multiple choice,
+  the label ranges and the scheme's headings meet a new subject's first papers: adjust them as general rules, and run
+  `--all-courses --check` after.
+- **A label nothing names is lost.** A label in a garbled font shows as a part whose marks do not add up: name its
+  glyphs ([1_reading.md](1_reading.md#the-naming-tool)) before injecting the label by hand.
+- **Merged papers.** Paper 1 and Paper 2 joined into one PDF can lack a page: compare the paper's and the scheme's
+  question counts.
+- **Furniture decides content.** The content area, empty regions and ink tops leave furniture out, so a furniture
+  change (a new fixed phrase, a title) can move regions on every course.
+- **Hard-coded scheme headings.** Where a scheme's written rows begin ("Instructions for each question", "Sample answer
+  and mark allocation", "General Marking Principles") and its table header words are in `scheme.ts`, not the
+  vocabulary: a subject printing other headings needs them there.
+- **Facts differing do not fail the run**: read the report's "facts differing" lines after any change.
+- **The classification's Python reads the index file too.** `tools/common.py`'s loaders (`load_paper_index`,
+  `load_index`, `load_parts_index`, `load_supplements`, `catalogue`) read `questions`, `regions`, `parts`, `scheme`
+  (`rows`, `labs`) and `supplements`, and `tools/check.py` checks the classification files against them. A field
+  renamed or reshaped here must change there in the same commit; `index --check` does not see them. Check with
+  `COURSE=C .venv/bin/python tools/check.py`.
+- **A new paper's facts are written once.** The first index run of a paper writes its classification file's facts;
+  later runs only compare with it. A paper indexed with problems writes none: fix the problems (or add an override)
+  and index it again.
+
+## Decisions
+
+- **One file a paper, regions as converted.** Every boundary adjustment is made here once, so the reviewed index is
+  exactly what the converter converts.
+- **Part trees are gated** (`--accept-parts`): their labels key the paid classification. A few changed parts are
+  re-classified by hand; a batch's worth waits for the maintainer. Regions and boxes may change freely.
+- **Labels by filters, no sequence parser**: the label filters give every committed tree, and part trees are the paid
+  classification's keys, so a general sequence parser (labels accepted only as the successor of the last at their
+  level) was turned down.
+- **Overrides need a why**, and are kept to misprints and what no rule reads; a garbled label is named through its
+  glyphs, not injected, where the naming can be done.
+- **Marks read twice, one condition**: the paper's marks column and the scheme's Max mark column must agree (in the
+  old layout the paper's stand alone where the scheme prints none), or the part is a problem to settle by an override.
+- **Two row-rule spans stay apart**: the document view's 100 pt (a scheme question's or label's top) and the settling
+  pass's 0.4 of the page width (the boundaries between questions and rows) answer different questions, and unifying
+  them would put part trees at stake.
+- **Content shared by two parts is the converter's**: the index keeps each part's own regions, and the converter merges
+  parts only where printed content crosses their border.

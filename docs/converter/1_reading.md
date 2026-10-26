@@ -1,0 +1,912 @@
+# Reading the PDFs, text and measures
+
+The first stage of the converter: from a PDF's bytes to the page model every later stage reads (each glyph named and
+placed, the drawings and pictures with their paint order), then each page's rows, lines and rule lines, and each
+document's measures (its body face and size, spacing, scripts, kerning and furniture). The index
+([2_index.md](2_index.md)) and every per-question stage read only these. The code is `pipeline/pdf/`,
+`pipeline/text/`, `pipeline/measures/` and a few modules of `pipeline/core/`.
+
+Contents:
+
+- [At a glance](#at-a-glance)
+- [The raw trace](#the-raw-trace)
+- [Fonts and faces](#fonts-and-faces)
+- [Naming glyphs](#naming-glyphs)
+- [Characters](#characters)
+- [The readings](#the-readings)
+- [Drawings, paint-outs and pictures](#drawings-paint-outs-and-pictures)
+- [Outline characters and characters printed as bitmaps](#outline-characters-and-characters-printed-as-bitmaps)
+- [The page and document model](#the-page-and-document-model)
+- [Replay](#replay)
+- [The spatial index](#the-spatial-index)
+- [Rows and words](#rows-and-words)
+- [Lines and scripts](#lines-and-scripts)
+- [Chunks](#chunks)
+- [Rule lines](#rule-lines)
+- [Document measures](#document-measures)
+- [The vocabulary](#the-vocabulary)
+- [Hand data keyed to the page model](#hand-data-keyed-to-the-page-model)
+- [Checking a reading change](#checking-a-reading-change)
+- [Tests](#tests)
+- [Pitfalls](#pitfalls)
+- [Decisions](#decisions)
+
+## At a glance
+
+```
+PDF ──trace──▶ RawDoc (cached, one file a PDF)
+                 │ loadDoc(course, source, names)          names: the course's NameTable (votes + glyph_keys.json)
+                 ▼
+               DocModel ── page(i) ──▶ PageModel           built on first use, never cached
+                                        ├─ glyphs, drawings, pictures, paintOuts, rulesRead
+                                        ├─ rows(), lines()  text/rows.ts, once a page
+                                        └─ rules()          structure/rulelines.ts, once a page
+               docMeasures(doc, names) ──▶ DocMeasures      profile, text profile, furniture, totals, footer (cached)
+```
+
+| File | What it does |
+|---|---|
+| `pdf/mupdf.ts` | mupdf.js as the pipeline uses it: `MUPDF_VERSION`, `release()` and `forget()` for native wrappers, `takeWarnings()` (MuPDF's warnings kept off the console, at most 200) |
+| `pdf/trace.ts` | `traceDoc(bytes)`: the device pass, structured text, the glyph kinds; the raw arrays' codes (`Op`, `Within`, `Picture`, `Cmd`, `GlyphFlag`, `FontFlag`); `glyphOrigin()`, `transformPoint()` in C floats |
+| `pdf/raw.ts` | the raw cache: `rawDoc(course, source)`, `rawOf(pdf, dir, name)`, `rawKey(pdf)`, `encodeRaw`/`decodeRaw` |
+| `pdf/colour.ts` | `Colours.rgb(cs, color)`: each distinct colour converted once; `settleBlack()`, `NEAR_BLACK`, `WHITE` |
+| `pdf/glyphkeys.ts` | `glyphKinds()`: each distinct glyph's outline, ink box and outline key; `inkBox()`, `outlineKey()` |
+| `pdf/faces.ts` | the families and what each is for: `FAMILIES`, `familyOf()`, `baseName()`, `lookOf()`, `TIMES`, `isHouse()`, `isTrebuchetMS()`, `isTimesNewRoman()`, `isCourierNew()`, `isBlack()` |
+| `pdf/symbols.ts` | encodings: `fontChar()`, `symbolChar()`, `dingbatChar()`, `blankCode()`, `isUnnamed()`; bracket pieces, `TWINS`, `BINARY`, `RELATIONS` |
+| `pdf/names.ts` | glyph names by vote and by hand: `buildNames()`, `NameTable`, `textName()`, `voteSummary()`, `courseVotes()`, `placeKey()`, `AGREE` |
+| `pdf/read.ts` | `readGlyphs()`: each printed glyph named and placed, then the readings (`READINGS`, `CHAIN`) |
+| `pdf/paths.ts` | `pageDrawings()`, `pagePictures()`: drawings, paint-outs and pictures; `lineCap()`, `asLine()` |
+| `pdf/page.ts` | `loadDoc()`, `DocModel`, `PageModel`, `Glyphs`, `FontInfo`, `fontInfo()` |
+| `pdf/replay.ts` | `openDoc()`, `replay()`, `replayMany()`: chosen ops of a page sent to any device |
+| `pdf/outlines.ts` | shapes as 24 × 24 bitmaps, references, `outlineClusters()`, `readCluster()`, `smallPictures()`, `readPicture()` |
+| `pdf/outlinereads.ts` | outline characters for review: `documentOutlines()`, `acceptedOutlines()`, `withOutlines()`, `rulesRead()`, `acceptReadWhole()` |
+| `core/chars.ts` | character classes with Python's meaning, from `shared/chars.json`: `cls()`, `isAlpha()`, `isSpace()`, `strip()`, `split()`, the maths alphanumerics |
+| `core/fonts.ts` | the installed fonts the run compares against, checked at start-up: `referenceFonts()`, `checkFonts()`, `FONT_DIRS` |
+| `core/spatial.ts` | `Grid`, `SortedIndex`, `UnionFind`, `grow()`, `orderBy()` |
+| `core/vocabulary.ts` | `shared/vocabulary.json` typed and compiled: `vocabulary(course)`, `compact()`, `matchTitles()` |
+| `core/corrections.ts` | `corrections.json` entries pinned to glyphs: `ofQuestion()`, `pinned()`, `trackedGlyphs()` |
+| `text/rows.ts` | `buildRows()`, `buildLines()`, `regionText()`, `wordsOf()`, `wordGap()`, `textOf()` |
+| `text/chunks.ts` | `chunks()`, `spaceGaps()`, `isProse()`, `Rules`, `Crossings`, `itemView()` |
+| `structure/rulelines.ts` | `buildRules()`: rule pieces, chains and levels (`page.rules()`) |
+| `measures/profile.ts` | `profile(doc)`: body face and size, marks and totals columns, code faces |
+| `measures/textprofile.ts` | `textProfile(doc, profile, furniture)`: spaces, widest space, line step, scripts, right edge, kerning |
+| `measures/furniture.ts` | `furniture(doc, profile)`, `footerLine()`, `Furn` |
+| `measures/document.ts` | `docMeasures(doc, names)` (cached), `measureDoc(doc)`, `bodySize()` |
+
+Data the stage reads: `shared/vocabulary.json`, `shared/glyph_keys.json`, `shared/chars.json`, `shared/font_sources/*.pdf`
+(voters), `site/fonts/metrics.json` (sqa-font's advances and kerning), `site/fonts/*.ttf` (references),
+`courses/<c>/course.json`, `courses/<c>/outlines.json`, and the installed fonts named in `vocabulary.json`'s `references`.
+
+## The raw trace
+
+`traceDoc(bytes)` (`pdf/trace.ts`) records what MuPDF's interpreter says about every page and derives nothing a
+reading could change, so a reading changes without a retrace. Everything is in device space for an identity page
+matrix: PDF points, y down.
+
+For each page:
+1. `page.run(device, identity)`: the page runs directly through the trace device (never through a display list).
+2. `page.toStructuredText("preserve-ligatures,preserve-whitespace,clip,use-cid-for-unknown-unicode")`: the origins
+   of the characters structured text keeps (on a 0.1 pt grid), its tabs, and each font object's ascender share.
+3. Each glyph's flags: `VISIBLE` (1) when structured text kept a character within one 0.1 pt cell of its origin either
+   way (3 × 3 cells), `TAB` (2) when a "\t" stands in its own cell. Origins are computed as MuPDF's
+   `fz_transform_point` does, in C floats (`Math.fround`), cells by ties-to-even rounding.
+
+Then, once a document, every distinct (font object, glyph id) is outlined (below).
+
+### What it records
+
+| Table | Rows | Fields |
+|---|---|---|
+| `RawDoc` | one a PDF | `version` (`TRACE_VERSION`), `mupdf`, `hash` (the PDF's sha256), `fonts`, `kinds`, `pages`, `notes` (MuPDF's warnings and the trace's own) |
+| `RawFonts` | one a font object met | `name` (as the PDF names it, subset tag and all), `flags` (`FontFlag`: 1 bold, 2 italic, 4 monospaced, MuPDF's), `asc` (ascender share) |
+| `RawKinds` | one a distinct (font object, glyph id) | `font`, `gid`, `adv` (advance, em), `ink` (4 a row, em, y up; NaN × 4 for no ink), `key` (outline key), `outline` (path data, em, y up) |
+| `RawPage` | one a page | `box` (`page.getBounds()`), `ops`, `glyphs`, `paths`, `pictures`, `windows` (4 a clip window; window 0 is no clip) |
+| `RawOps` | one a device callback, in order | `kind` (`Op`), `seq` (paint number, −1 for non-paint ops), `window`, `alpha` (the call's), `galpha` (product of the enclosing groups' alphas), `within` (1 inside a soft mask's definition, 2 inside a tile's cell), `colour` (0xRRGGBB, −1 none), `ctm` (6 a row), `first`/`count` (its glyph rows, path commands or picture row), `pt` (a path's first coordinate), `extra` (paths: line width, dashed, even-odd, line cap; groups: isolated, knockout, blend mode, alpha; masks: luminosity; tiles: x step, y step) |
+| `RawGlyphs` | one a `showGlyph` | `op`, `kind` (−1 for glyph id −1, a ligature's later letter), `font`, `ucs`, `trm` (the text matrix as MuPDF gives it), `flags` (`GlyphFlag`) |
+| `RawPaths` | path commands | `cmd` (`Cmd`: 0 move, 1 line, 2 curve, 3 close), `pts` (in the path's own space) |
+| `RawPictures` | one an image, image mask, shading or tile | `op`, `kind` (`Picture`: IMAGE, IMAGE_MASK, SHADE, TILE), `box` (images: the unit square × ctm; shadings: their bounds × ctm; tiles: the area × ctm), `px` (pixel size), `masked` (a soft-masked image) |
+
+### The trace device
+
+Every callback is an op and gets the next op number; replay counts callbacks the same way, so op numbers are shared.
+The paint ops (fill and stroke path, fill, stroke and ignore text, shade, image, image mask) also get the next paint
+number, `seq`: glyphs, drawings and pictures share that one order, which is what "painted over" means everywhere.
+
+| State | Kept as |
+|---|---|
+| Clip windows | A stack of window indexes. A clip path, clip stroke path, clip text or clip image mask pushes the window in force cut by the clip's bounds (the image mask's: the unit square × ctm). A soft mask is a clip too: `beginMask` pushes the window again and the `popClip` after its content ends it. Groups are not clips. |
+| Alpha | A stack of products: `beginGroup` multiplies by its alpha, `endGroup` pops. |
+| Masks | A depth: an op between `beginMask` and `endMask` is `within` MASK and never prints. |
+| Tiles | `beginTile` returns 0, so MuPDF runs the cell's content once in pattern space; the tile is one picture row of kind TILE over its area × ctm, and every op until `endTile` is `within` TILE (pattern cells are never items). |
+| Errors | A callback never throws into MuPDF (an exception unwinding through its C frames skips its clean-up): the first error is kept and thrown after the page's run. |
+
+Text callbacks walk the text (`Text.walk`): each `showGlyph` adds a glyph row with its font row (by font pointer, a
+new row on first sight with name, flags and a kept wrapper), its kind row (by font row and glyph id) and its matrix.
+Path callbacks walk the path's commands into `RawPaths`; stroke ops keep the line width, whether it is dashed and its
+line cap. A stroke right after a fill with the same path is two ops here: merging them is a reading
+([below](#drawings-paint-outs-and-pictures)).
+
+### Colours
+
+`Colours.rgb()` converts each distinct (colour space, components) of a document once, by drawing a 1 × 1 rectangle in
+it through MuPDF's SVG writer and reading its fill: the writer converts with ICC on and rounds 255·v + 0.5 (a draw
+device truncates instead). Conversion needs the live colour space (a separation's tint transform, an ICC profile), so
+it happens in the trace. Grey goes through ICC too: 0.5 is #7f807f, CMYK black #231f20. `settleBlack()` makes any
+colour whose every channel is at most `NEAR_BLACK` (0x40) black, 0: the readings apply it, not the trace.
+
+### Outlines, ink boxes and outline keys
+
+`glyphKinds()` (`pdf/glyphkeys.ts`) shows every distinct glyph of the document once in one `Text` (40 a row, 3 em
+apart, 1000 units an em) and writes it through `DocumentWriter(buf, "svg", "text=path")`. The writer writes each
+glyph's outline once as `<path id="font_<f>_<g>" d="…">` and places it with a `<use>` in show order, so use k is glyph
+k (the trace checks that, and throws if not).
+
+- **Outline**: the path data, em, y up.
+- **Ink box**: the outline's tight box, curve extremes solved (`inkBox()`), not control points; null (NaN) for an
+  empty outline, a space. mupdf.js's text bounds are the font's em box, never the ink, so this is the only exact ink.
+- **Outline key**: the first 8 bytes of sha1 over the path data and `round(advance × 1000)` (`outlineKey()`). Two
+  subsets of one font give one key (they hold the same outline); another version of the font usually does not. Keys
+  depend on MuPDF's outline export, not its rasteriser.
+
+A font object structured text never shows (one printing only spaces, or only text its clip hides) has one of its
+glyphs set alone on a scratch display list, and its ascender share is read from that (`measuredShare()`).
+
+### The cache
+
+| What | Where |
+|---|---|
+| A course's PDF | `courses/<c>/pipeline/cache/raw/<source>-<key>.bin` |
+| A shared voter (`shared/font_sources/*.pdf`) | `cache/pipeline/raw/shared_<name>-<key>.bin` at the repository root |
+
+`rawKey(pdf)` is 16 hex digits of a stamp of the PDF's bytes, `MUPDF_VERSION`, `TRACE_VERSION` (3) and the module
+stamp of `trace.ts` with everything it imports (`colour.ts`, `glyphkeys.ts`, `mupdf.ts`, `core/root.ts`). Writing a new
+key deletes the source's other files, so the cache holds one trace a PDF. An unreadable file is traced again with a
+warning. The file is `core/packed.ts`'s format: a JSON header with each typed array replaced by its dtype, length and
+offset, then the arrays' bytes aligned to 8, all zstd level 3, magic "RAW1"; loading is one read and one
+decompression, the arrays viewed in place.
+
+`node pipeline/run/cli.ts trace --course C [sources…] [--force]` traces every source of a course into the cache
+(`--force` traces cached ones again). Any command that needs a document traces it on a cache miss, so `trace` is only
+a way to do them all at once on the pool ([run_and_tools.md](run_and_tools.md)).
+
+`TRACE_VERSION` is bumped only when the raw format or the trace's own logic changes; the module stamp covers code
+edits anyway.
+
+### mupdf.js pitfalls
+
+- **Wrappers die with their owners.** A callback's `Path`, `Text`, `StrokeState`, `ColorSpace` and `Image` wrappers
+  are released inside the callback (`release()`): a display list's paths die with the list, and a finaliser run after
+  that frees freed memory ("memory access out of bounds" in `fz_drop_path`).
+- **Shadings.** `fill_shade` wraps the shading without taking a reference: `forget()` unregisters the wrapper and
+  zeroes its pointer instead of destroying it.
+- **The text walk's font.** `Text.walk` hands `showGlyph` a kept `Font` wrapper, a new one each time the font changes,
+  left to its finaliser, which only runs when the event loop turns: a synchronous run would keep every font of every
+  document (5 MB a document). The walker releases each when the font changes and after the walk, and keeps its own
+  `new Font(pointer)` to hold a font.
+- **Display lists drop ops.** Running a display list skips ops with empty bounds and clips left empty (Word's
+  zero-width spaces and the clips around them) and mirrored text (its bounds come out inverted). The trace,
+  structured text and replay all run the page directly.
+- **Structured text clips by default.** Its `clip` option is on unless `clip=no`: it drops characters outside the
+  clip path as well as the page. The trace keeps it on, which is what makes a clipped glyph invisible.
+- **Stroke text** callbacks carry `(text, stroke, ctm, colorspace, color, alpha)`, not fill text's arguments.
+
+## Fonts and faces
+
+The face table, `shared/vocabulary.json` `faces`, is the one place that names the papers' fonts: a list of
+`{match, family}`, each `match` a regular expression on the name without its subset tag, case-blind, the first match
+winning, no match giving `other`. `baseName()` strips a subset tag (six characters and "+"); a prefix of another shape
+stays part of the name.
+
+What a family is for is behaviour, in `pdf/faces.ts`'s `FAMILIES`:
+
+| Family | Matched by (face table) | Role | Encoding | Look as text |
+|---|---|---|---|---|
+| `house` | `trebuchet ?2010` | text | — | sans: the house face, sqa-font's own design and widths |
+| `sans` | `trebuchet`, `helvetica\|arial\|calibri\|aptos`, `rotis`, `malgun` | text | — | sans |
+| `text-serif` | `imprint`, `goudy` | text | — | serif: the old papers' serif and their headings' |
+| `serif` | `times` | maths, but text where it is the document's body or a course's code face | — | serif |
+| `word-maths` | `cambria ?math` | maths | — | serif (Word's equation font) |
+| `mathtype` | `^(cidfont\+)?f\d+$` | maths | — | none (MathType's anonymous fonts) |
+| `maths-extra` | `mt[- ]?extra` | maths | maths-extra | none |
+| `greek` | `porsongreek` | maths | — | none |
+| `symbol` | `symbol` (anywhere in the name) | symbol | symbol | none |
+| `code` | `courier\|consolas` | text | — | none (set in sqa-code) |
+| `wingdings`, `wingdings2`, `wingdings3` | `wingdings`, `wingdings ?2`, `wingdings ?3` | dingbat | each its own | none |
+| `zapf-dingbats` | `zapf ?dingbats` | dingbat | — | none |
+| `chem` | `royal ?society ?of ?chemistry` | text | chem | none |
+| `barcode` | `bc39\|3of9 ?barcode\|^ttf` | furniture | — | none |
+| `other` | nothing matched | text | — | none (display faces, unnamed TrueType, old maths fonts) |
+
+The order of the table matters: "trebuchet 2010" before "trebuchet", "wingdings 2" and "3" before "wingdings".
+
+What the stages ask of a font is answered here and nowhere else:
+
+| Helper | Answers |
+|---|---|
+| `lookOf(family)` | "sans" (house, sans), "serif" (text-serif, serif, word-maths) or null |
+| `TIMES` | the families set in sqa-serif as text: `serif`, `text-serif` |
+| `isHouse(font)` | the house face: compared with the original, never re-set |
+| `isTrebuchetMS(font)` | a `sans` font named Trebuchet: sqa-font's design on other widths |
+| `isTimesNewRoman(name)`, `isCourierNew(name)` | by name (not the base-14 Times or Courier, which a viewer fills with its own) |
+| `isBlack(name)` | a Black or Heavy cut, a weight sqa-font has not |
+
+`fontInfo()` (`pdf/page.ts`) gives each font row its `FontInfo`: `name` (tag stripped), `family`, `role`, `encoding`,
+`bold` (MuPDF's flag, or "bold" or "black" in the name: MuPDF's flags are incomplete), `italic` (flag, or "italic" or
+"oblique"), `mono`, and `asc`, the ascender share asc/(asc − dsc) from structured text (0.8 when none was measured;
+under 0.001 it is 0.9, as PyMuPDF takes it). MuPDF's serif flag is unreliable and is not read.
+
+`course.json` adds two font settings ([../courses/adding_a_course.md](../courses/adding_a_course.md)):
+`"code_faces": ["times"]` names an older series' code face by a name the face table maps (Computing Science
+2014-2017's Times listings: `serif`), and `"unknown_faces": "drawn"` makes text in a face the site has nothing like
+part of its figure ([furniture](#furniture)).
+
+### Installed fonts the run checks
+
+Outline characters are matched against installed copies of the papers' fonts, never against anything from the PDFs.
+`vocabulary.json` `references.files` names each file with the first 16 hex digits of its sha256 (`times.ttf`,
+`timesi.ttf`, `timesbd.ttf`, `timesbi.ttf`, `symbol.ttf`, `trebuc.ttf`, `trebucit.ttf`, `mtextra.ttf`).
+`referenceFonts()` (`core/fonts.ts`) looks for each in `FONT_DIRS` (`/usr/share/fonts/wps-fonts`,
+`/usr/share/fonts/win11fonts-auto`, `/usr/share/fonts/TTF`, `/usr/share/fonts/truetype/msttcorefonts`,
+`/usr/share/fonts/msttcore`, `~/.local/share/fonts`, `~/.fonts`, the first holding it winning) and stops with a
+`FONTS` error naming every file missing or of another version. `cli.ts` checks before `convert`, `census` and
+`compare` of a course with formulas, and before `serve` (`fontsFor()`), so the output never silently depends on a
+machine's fonts. Only the outline readings open them (Times New Roman's four cuts, Symbol, MT Extra); the two
+Trebuchet MS files are checked but read by nothing. Nothing of them reaches the site.
+
+## Naming glyphs
+
+A glyph's character comes from the text layer where the PDF names it, through the font's encoding; where it names
+nothing (U+FFFD, a control code, a private-use code no table explains, a blank code on a glyph with ink), from the
+names table.
+
+### What the text layer says
+
+`textName(raw, page, g)` (`pdf/names.ts`) is what the PDF names one glyph:
+- `undefined` (takes no part) for ignore and clip text, a call alpha of 0, a space of glyph id 0 or none, and a blank
+  code without ink;
+- a blank code (`blankCode()`: U+0020, a format character, a default-ignorable one) on a glyph with ink is unnamed
+  (AH 2018's decimal points coded U+200B);
+- otherwise `fontChar(ch, encoding)`, and `null` when that is null or `isUnnamed()`.
+
+`fontChar()` (`pdf/symbols.ts`) reads codes as each encoding does:
+
+| Encoding | Rule |
+|---|---|
+| `symbol` | the Adobe Symbol encoding: private-use U+F020-F0FF at face value in any font (CID fonts carry them too), and a Symbol font's ASCII letters and Latin-1 codes as Symbol's ("q" is θ, "ê" is ⎢); "-" is "−"; tall brackets' pieces (U+F8EB-F8FE and their Symbol codes) as ⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪ and their closing twins, the integral's pieces ⌠⎮⌡, U+F8E7 "⎯" and U+F8E6 "⏐" |
+| `maths-extra` | MathType's extra symbols by its own table (`MATHS_EXTRA`: ℝ ℤ ℂ ℚ ℕ, ∥, ℏ, ℓ, ∓, harpoons, arrows…); a code not in it is unnamed |
+| `wingdings`, `wingdings2`, `wingdings3` | each face's codes the schemes use (ticks, crosses, bullets, arrows, ⌀); a code in their range missing from the table is unnamed, never Symbol's (Higher Graphic Communication 2025's ★ would read "↔") |
+| `chem` | the chemistry society's arrows, named by other characters' codes: "Ý" and "∏" are ⇌, "↓" is → |
+| none | Symbol's private-use reading still applies; every other code is itself |
+
+`isUnnamed()` is true for U+FFFD, control codes, and private-use codes no table explains. A name of several
+characters (a ligature named by place) is a name.
+
+### Votes
+
+One glyph has one outline in every subset of a font, so a glyph unnamed in one document is named by the documents
+whose text layer names its outline key. `voteSummary(raw)` counts, for every glyph with ink that the PDF names, a vote
+`{key: {char: n}}`, and lists the unnamed glyphs. `courseVotes(course)` merges the summaries of the course's papers and
+schemes (not its supplementary sheets) and of every `shared/font_sources/*.pdf` (papers of other subjects, voters
+only), and caches them in `courses/<c>/pipeline/cache/votes.bin` under a stamp of `names.ts` and every voter's trace
+key (counting reads every trace: about 14 s a course, 0.1 s from the cache).
+
+### The names table
+
+`buildNames(course)` gives the course's `NameTable` from its votes, `shared/glyph_keys.json` and the course's accepted
+outline readings (`outlines.json`). Two lookups:
+
+| Call | For | Order |
+|---|---|---|
+| `rename(key, place, text)` | a glyph the PDF names | by place; by hand (`keys`, only with ink: a hand name wins over the text layer); recased; the text layer's name |
+| `lookup(key, place)` | a glyph it does not name | by place; no ink: a space; by hand (`keys`); by vote; frozen; else null (unresolved) |
+
+- **By place**: `glyph_keys.json` `positions`, keyed by `placeKey()`: `<course>/<source>:<page>:<x>:<y>`, the glyph's
+  origin (C floats) rounded to two places as Python rounds.
+- **By vote**: the key's top character, if it has at least `AGREE` (0.8) of the key's votes (ties: the first counted).
+- **Recased**: a single letter whose outline's votes agree on the other case takes it (Trebuchet capitals the file
+  codes as small letters, H D&M 2016's "Oleksii").
+- **Frozen**: names found by means outside the run (glyph names, installed fonts), kept as data, for glyphs the
+  text layer cannot name.
+
+`NameTable.digest` is a hash of the votes, the hand keys and the accepted outline readings: what every name came
+from. It is part of the measures' stamp, so a change to any of them re-measures.
+
+`shared/glyph_keys.json`:
+
+```json
+{"about": "…",
+ "keys":      {"<16 hex digits: outline key>": {"c": "→", "note": "where it prints and why it needs a hand name"}},
+ "frozen":    {"<16 hex digits>": {"c": "6", "note": "…"}},
+ "positions": {"<course>/<source>:<page>:<x>:<y>": {"c": "ℕ", "note": "…"}}}
+```
+
+`keys` are named by hand and win over the text layer too (MathType codes its extra symbols as Symbol's, so the text
+layer calls ℝ "ϒ"). `positions` are for places where one key needs two names, or a key's votes name a glyph otherwise
+than it prints. Every entry's note says where the glyph prints and why. The run names glyphs from this file and the
+votes alone.
+
+### The naming tool
+
+`node pipeline/tools/names.ts --course C [--frozen] [--sheet out.svg] [--write]` proposes characters for a course's
+glyphs that nothing names, by shape. Its references are every course's named outlines (one a key, named by the hand
+keys or the votes) and the project's own fonts (sqa-serif, sqa-font and sqa-code); never an installed copy of the
+papers' fonts. A target's outline is drawn to a 24 × 24 bitmap and compared with each reference's: bottom and height
+within `PLACE` (0.08 em), aspect ratios within 1.25, the best shared-ink-over-all-ink score at least `SHAPE_MIN`
+(0.85) and `SHAPE_LEAD` (0.05) ahead of the next character. Characters drawn alike (P and Rho) are one shape, the
+plainest taken; a capital and a small letter drawn alike are written as the pair ("Il"), which the case reading
+settles. `--sheet` draws each proposal over its reference; `--write` adds the proposals to `keys` with the note
+"proposed by the naming tool from <reference> (<score>): <where>", for review in git; `--frozen` hides the frozen
+names and proposes them again, a check of the tool.
+
+### Character classes
+
+`core/chars.ts` gives the pipeline Python's character predicates (`isalpha`, `isdigit`, `isdecimal`, `isnumeric`,
+`isspace`, `isupper`, `islower`, the general category's first letter, Cf, Default_Ignorable_Code_Point) from
+`shared/chars.json`, ranges of code points frozen from CPython 3.14.7 (Unicode 16.0.0), loaded into a bit table for the
+BMP and a range list above it. JavaScript's own classes differ ("²" and "①" are digits to Python; U+001C-U+001F and
+U+0085 are spaces to Python, U+FEFF is not). `cls(cp)` gives the bits, `CLS` names them; `isAlpha()`, `isDigit()`,
+`isAlnum()`, `isSpace()`, `isUpper()`, `isLower()` work on whole strings; `strip()` and `split()` use Python's
+spaces. It also has the mathematical alphanumerics: `mathAlnum()`, `mathItalic()` ("h" is ℎ), `mathBold()`, and
+`isSelector()` (a variation selector, part of the character before it). The table is data: no generator is kept.
+
+## Characters
+
+`readGlyphs(doc, p, names, drawings)` (`pdf/read.ts`) describes each printed glyph of a page, in walk order, then runs
+the readings.
+
+A glyph prints when its op is fill or stroke text, its call alpha is not 0, it is not inside a soft mask's definition
+or a tile's cell, and either it is a space (U+0020) with no ink or structured text kept a character at its origin
+(`VISIBLE`: structured text applies the clip path and the page box).
+
+Its character:
+1. the text layer's (`textName()`), renamed by the table (`rename()`); or, where the PDF names nothing, the table's
+   (`lookup()`), else "�";
+2. a tab ("\t" coded, or a space structured text calls a tab) is "\t";
+3. a single ASCII letter in Cambria Math (Word's equation font) is its mathematical italic;
+4. a superior sign named by the table and not by the text layer ("⁻", "⁺") becomes the sign as a script: "−" or "+"
+   at 0.67 of the size, its baseline 0.4 × size up, its box `[x0, y − 0.75·sz, x0 + 0.67·w, y + 0.2·sz]`, `py` where it
+   printed;
+5. a name of several letters joined by "_" (an Adobe ligature name, "t_i") is split into its letters, sharing the box
+   in proportion to sqa-font's advances (`site/fonts/metrics.json` Regular `adv`, 500 units where missing).
+
+Its geometry, as PyMuPDF's text trace computes it, in C floats:
+- `m = trm × ctm`; `size = hypot(m[0], m[1])`; `dir = (m[0], m[1]) / size` (normalised in floats); `sy =
+  hypot(m[2], m[3]) / size` (1 unless the glyph is squashed or stretched).
+- The origin is `glyphOrigin()`; `adv = kind.adv × size` (0 for a ligature's later letter).
+- With `asc` the font's share: `y0 = oy − asc·size`, `y1 = oy + (1 − asc)·size`, or the other way up when the glyph
+  is flipped (`(m[3] > 0 and |dir.x| = 1)` or `(m[1] ≠ 0 and m[1] = −m[2])`). The box `[ox, y0, ox + adv, y1]` is
+  turned about the origin by `dir` (`fz_transform_rect`'s algorithm).
+- `ink` is the kind's ink box through `[m0 m1 m2 m3 ox oy]`, or the box when the glyph has no ink.
+- `a0`, `a1` and `across`: where it starts and ends along its direction and its baseline across it (a level glyph:
+  `x`, `x + box width`, `y`; a turned one by its advance).
+
+Colour is the op's, with near-black settled to 0. Bold and italic are the font's. Every coordinate, size and direction
+is rounded to 0.01 pt as Python rounds (`core/py.ts` `pyR2`), so a shared baseline is an equal y.
+
+## The readings
+
+After naming, the page's glyph records go through these readings, in this order (`CHAIN`, then `inked` and
+`drawnCircled`, which needs the drawings). Each edits, drops or adds records; `px`/`py` keep where a moved glyph
+printed. `READINGS` exposes each for the tests.
+
+| Reading | Rule | Cause in the documents |
+|---|---|---|
+| `printedCircled` | A ① to ⑳ printed as a character is set as sqa-font's: beside text (a neighbour on its baseline within 0.3 em, gap −0.1 to 0.5 em) at that text's size and baseline, its printed extent kept; alone at size `width / CIRCLED_ADVANCE` (1.24), centred where its circle printed (`CIRCLED_CENTRE` 0.35 em over the baseline). | Circled numbers printed as characters of a font of their own |
+| `ligatures` | A zero-width "f", "i" or "l" at the start of an "f" of the same op and baseline moves to that glyph's end. | Ligatures: the later letters MuPDF reports with no width at the ligature's start |
+| `loneExtenders` | A "⏐" with no other vertical piece (⏐↑↓⇑⇓) within 1.5 pt across and 1.2 em along is "\|", moved onto the baseline of text of at least 0.8 its size within 0.3 em in height and 0.5 em beside it. | An arrow's extender piece printed alone, as a bar |
+| `minus` | An en dash in a level row, between two glyphs of one size on its baseline, at least 1.3 times their size, is "−" at their size (an en dash at their size between digits), its box their height. | A minus printed as an en dash at a larger size |
+| `harpoons` | "⇀" over "↽" (0 < Δy < 0.6 em, overlapping) with the "⎯" pieces on their rows are one "⇌" across them, in the font, size and baseline of the nearest text on its line (within 0.5 em). | An equilibrium arrow built of harpoon and extender pieces |
+| `settleCase` | A name of two letters drawn alike ("Il", from the naming tool) takes the small one beside a small letter (baseline within 0.5 pt, ends within 0.5 em), else the capital. | A capital and a small letter drawn alike (one outline, two names) |
+| `unflip` | A level glyph with ink whose box runs further below its baseline than above it is set upright where its ink prints: `y = ink.top + ink.bottom − y`. | Glyphs set upside down (Higher Physics' battery signs) |
+| `shafts` | A "¾" beside an arrow (→←↔⟶⟵) or a "⎯" of the same font (baseline within 0.5 pt, within 0.3 em) is "⎯", repeated until nothing changes. | An arrow's shaft coded 0xBE, Symbol's extender and Latin-1's ¾ |
+| `halos` | A white glyph (exactly 0xFFFFFF) within 0.5 em along and 0.3 em across of the same letter (case-blind) at a size within 0.5 pt, in another colour, is dropped. | Text set over a white copy of itself for contrast |
+| `undouble` | The same character printed again within `DOUBLE` (0.6 pt) of its origin at a size within `OVERPRINT` (15%) is one glyph; at the same size (within 0.01 pt) it becomes bold. Its `last` is the last copy's paint number. Spaces are never twins. | Fake bold (one glyph printed twice a hair apart), a glyph printed again at another size |
+| `inked` | A level glyph (not a barcode, not a space) whose ink is at least `INKED` (4/3) of its box's height takes its box's height from its ink. | MathType's stretched brackets, Word's tall brackets under plain codes |
+| `drawnCircled` | One or two upright black digits centred in a ring drawing are one ① to ⑳ placed as sqa-font's, `ring` the drawing. The ring: a shape 0.75-1.34 times as wide as tall, its larger side `CIRCLED_SIZE` 0.9-1.75 em of the digits, not dashed, with 4+ curves stroked (no fill or a white one) or 8+ curves filled; the digits centred within 0.2 em, their baseline 0.2-0.6 em under its centre; nothing else printed inside. | Circled numbers drawn as a circle and digits |
+
+Halos come before fake bolds: a white copy a hair off its letter is its halo (AH Computing Science 2023 Q4's "Size"),
+not a white bold.
+
+## Drawings, paint-outs and pictures
+
+`pageDrawings(raw, p)` (`pdf/paths.ts`) makes the page's drawings from its fill and stroke path ops, in paint order.
+
+1. **Items**, as PyMuPDF's line-art device makes them: each command through the op's ctm in C floats; a move starts a
+   subpath; a line is an item `l`; a curve an item `c`; three lines closed on their start that are axis-aligned are one
+   rectangle `re`; four lines of a stroke closing on their start are one quad `qu`; a close adds the closing line where
+   the path is not back at its start. A path with no lines or curves is no drawing.
+2. **The fill-and-stroke merge.** A stroke whose items equal (kinds, orientation, coordinates) those of the fill
+   appended just before it joins it, the fill gaining the stroke's colour, width, dash and cap. "Just before" is the
+   last path, clip or group begun: text between them does not break a merge, a clip or a group does. Rectangles are
+   compared as made, before they are normalised.
+3. **Splitting.** A path's subpaths (split at each `re` or `qu`, and where an item does not start within 0.01 pt of
+   the last end) whose boxes come within `SPLIT` (10 pt) of each other are one drawing (union-find over pairs); a path
+   of one subpath or more than `SPLIT_MAX` (400) is one drawing (hatching, a grid).
+4. **Shown.** A drawing prints when some of it lies in the clip window in force: its box (grown 0.5 pt) meets the
+   window, and it lies inside it, or an item's end lies inside it (0.5 pt slack), or a line crosses it (the point a
+   quarter, half or three quarters along it inside). A window of no width shows a stroke lying along it (grid lines
+   clipped to a line).
+   The kept box is box ∩ window.
+5. **Paint-outs.** A fill of exactly white (0xFFFFFF) without a stroke is a paint-out, not a drawing; it is a `cover`
+   when it is all rectangles, painted at call and group alpha 1, and its clip shows some of it. Furniture uses covers to
+   hide what they paint over.
+6. **Kind.** `H` or `V` when every item is a line straight within `STRAIGHT` (0.6 pt) or a rectangle thinner than
+   `RULE` (2.5 pt), by the box's longer side; otherwise `SHAPE` (curves and quads are shapes).
+7. **Style.** `fill`, `stroke` (0xRRGGBB, near-black 0, −1 none), `width` (the stroke's line width × √|det ctm|, 0 for
+   a fill), `dash` (stroked and dashed), `cap` (a fill's band ends butt; a stroke's from its line cap: butt, round,
+   square, triangle as butt).
+
+Ops inside a soft mask's definition or a tile's cell are never drawings (they still count as "just before" for the
+merge). Boxes and item coordinates are rounded to 0.01 pt. `PathItems` holds the items CSR-style (`start`, `kind`,
+`xy` 8 a item, `cmd` the raw command that completed it): a drawing's subpaths need not be adjacent in its path, so
+replay names commands, not a range. `op` is the raw op and `op2` a merged stroke's.
+
+`lineCap(ds, d, width)` gives a line's ends as the format writes them: none (the site's square ends, joining a rule's
+corners) for a line thinner than `CAP_MIN` (1 pt) or with square caps, else "butt" or "round". `asLine()` gives a rule
+as a line shape: width (the stroke's, else the rule's thickness, at least 0.25 pt), colour (the stroke's, else the
+fill's), dash and ends.
+
+`pagePictures(raw, p)` gives one row a picture that prints: an image, image mask, shading or tile outside masks and
+tiles whose box meets its clip window. `box` is box ∩ window, `full` the whole box (a shading's unbounded box, past
+10⁷ pt, is what shows), `mask` 1 for a soft-masked image, `px` its pixel size.
+
+## Outline characters and characters printed as bitmaps
+
+Some formulas print their characters as filled paths (MathType set as outlines, AH Mathematics 2018-2019) or as
+bitmaps (MathType's preview pictures in AH Mathematics' schemes, 2016-2026: whole answers, "●²", ℕ, ℤ, "…").
+`pdf/outlines.ts` reads them by shape and `pdf/outlinereads.ts` lists the readings for review; only readings accepted
+on the review page's Outlines tab change the page model.
+
+**Shapes.** A shape is its ink drawn at `PX` (64) px an em, cropped and reduced to `SHAPE` × `SHAPE` (24 × 24), with
+its aspect ratio, bottom and height in em. Two shapes' `overlap()` is the share of both shapes' ink the other explains
+within a cell; their aspect ratios must be within `ASPECT` (1.25).
+
+**References** (`projectReferences()`, once a process): the document's own printed glyphs (`docReferences()`: each
+distinct outline with the character the page names it), the installed Times New Roman (regular, italic, bold, bold
+italic), Symbol and MT Extra ([checked at start-up](#installed-fonts-the-run-checks)), and sqa-serif and sqa-font,
+regular and italic.
+
+**Outline clusters** (`outlineClusters(pg)`): filled, unstroked shapes no larger than 1.4 em either way, with 3 or more
+items, not all rectangles (`glyphlike`), grouped where within half an em of each other: three or more shapes, with a
+curve among them, `DETAIL` (10) items a shape on average, at most 60; a short filled bar (a minus) in or beside joins.
+The em and baseline are those of the nearest text on its line (within 1.5 em); with none, the em makes the cluster a
+cap height of 0.7 em. `readCluster()` splits each drawing's contours into characters (contours overlapping across by
+more than 0.6 of the narrower and within `JOIN`, 0.2 em, of each other in height, dots 2.5 times that: an "i"'s dot, a
+colon) and matches each: at least `SHAPE_MIN` (0.85), `SHAPE_LEAD` (0.05) ahead of another character,
+bottom and height within `PLACE` (0.08 em) of the reference's (or a script's size anywhere, a fraction's letter full
+size off the line); shapes alike within a cell (8 and B) settled cell for cell (`EXACT_LEAD` 0.05); a Greek match that
+is one shape with a Latin one is the Latin.
+
+**Pictures** (`smallPictures()`, `readPicture()`): pictures at most 3 em tall and 16 em wide of the page's text size,
+none within `TILE` (0.5 pt) of another (a picture cut in strips, a dashed line drawn a dash a picture), are replayed
+alone through their clips and masks at `PICTURE_PX` (128) px an em; ink is what is darker than mid grey, its
+8-connected blobs (specks under `SPECK`, 6 px, left out). A blob taller than 1.5 em, or wider and no bar, makes the
+picture no characters. Blobs are joined into characters; thin bars only with each other (=, ≡); a bar with ink over and
+under it, or longer than 0.65 em, is a rule `RULE` ("─": its formula's fraction bar, not a character); a bar with a dot
+centred over and under is ÷; else it joins the one shape over or under it about as wide (≤, ≥, ±). Three round solid
+dots in a row, alike and evenly apart, are "…". A bitmap is often scaled past the text beside it, so its em and
+baseline are fitted (`fitScale()`, `FIT`: shapes alike their references by 0.9 or more propose a scale between 0.6
+and 2.5 times the text size; the best beats the line's by 0.2 a shape). A picture is listed when half its shapes or
+more are read (`PICTURE_READ`) and it is not a bar alone or a lone shape with no text on its line.
+
+**For review.** `documentOutlines(doc)` keeps each document's clusters and readings in
+`courses/<c>/pipeline/cache/outlines/<source>.json`, under a stamp of the raw key and `outlinereads.ts`'s code. The
+review server shows them; what the maintainer accepts (with the characters given, one a shape) is written to
+`courses/<c>/outlines.json` (`writeAccepted()`): `{source: {"<page>:<x0>,<y0>,<x1>,<y1>": {em, baseline, picture?,
+chars: [{c, family, box, drawings, size?, base?}], when?, auto?}}}`. `node pipeline/tools/acceptpictures.ts COURSE…`
+accepts unreviewed the picture clusters read whole (marked `auto`), but a lone circle (O, o, 0, °, ○: most often a
+diagram's ball) and any cluster the maintainer has accepted or rejected (`review.json` `outlines`); an auto acceptance
+follows its reading when run again.
+
+**In the page model.** `loadDoc()` adds each accepted cluster's characters after the page's own glyphs
+(`withOutlines()`), in the face `outlineFamily()` gives (a letter MathType's italic unless read upright, a digit
+upright, a sign Symbol's, ℝℤℚℕℂ MT Extra's, a character read in sqa-font the house face): each glyph is on its
+drawings (`outline`, and `parts` for several) or on its picture (`pics`), its box one em tall on its baseline and as
+wide as its ink plus a `BEARING` (0.05 em) either side, as a font's. Accepted rules are the page's `rulesRead`, a bar
+for the formula whose glyphs came from that picture.
+
+## The page and document model
+
+`loadDoc(course, source, names)` (`pdf/page.ts`) loads the raw trace and builds the document model. A page is read on
+first use and kept with its document; nothing of it is cached on disk.
+
+`DocModel`: `course`, `source`, `hash`, `pages`, `fonts` (`FontInfo[]`: the document's font rows, then the outline
+characters' faces), `dirs` (2 numbers a distinct glyph direction, rounded to 0.01; 0 is (1, 0)), `page(i)`, `raw`.
+
+`PageModel`: `doc`, `index`, `w`, `h` (rounded to 0.01), `glyphs`, `drawings`, `pictures`, `paintOuts`, `rulesRead`,
+and three lazy views built once on first use: `rows()`, `lines()` ([text/rows.ts](#rows-and-words)) and `rules()`
+([rule lines](#rule-lines)).
+
+`Glyphs`, one row a glyph after the readings:
+
+| Field | What |
+|---|---|
+| `c` | the character(s): encodings mapped, named; "\t" a tab |
+| `font` | index into `DocModel.fonts` |
+| `size`, `sy` | the matrix's horizontal scale (pt) and its vertical one over it |
+| `bold`, `italic` | the font's, or bold from a fake bold |
+| `color` | 0xRRGGBB, near-black 0 |
+| `dir` | index into `DocModel.dirs` |
+| `x`, `y` | origin |
+| `box` | the nominal box: origin to advance along its direction, one em tall (asc above the baseline) |
+| `ink` | the ink box (the box for a glyph without ink) |
+| `a0`, `a1`, `across` | start and end along its direction, its baseline across |
+| `seq`, `last` | paint number; the paint number of its last copy (what is painted over it is judged against the copy that shows) |
+| `raw`, `op` | its raw glyph row (−1: made by a reading or an outline reading) and raw op |
+| `ring`, `outline` | a circled number's ring drawing; an outline character's drawing (−1 none) |
+| `parts`, `pics` | an outline character's drawings where more than one; a picture character's picture |
+| `px`, `py` | where it printed when a reading moved it (NaN otherwise) |
+| `cls` | `core/chars.ts` class bits of its first character |
+
+`Drawings`, `PaintOuts` and `Pictures` are as [above](#drawings-paint-outs-and-pictures). In a run, a worker keeps its
+documents in an LRU of about 400 MB (three times their raw arrays) with their measures and open PDFs
+([run_and_tools.md](run_and_tools.md)).
+
+## Replay
+
+`replay(doc, page, sel, target, ctm?, hooks?)` and `replayMany(doc, page, jobs, ctm?)` (`pdf/replay.ts`) run a page
+again directly through a filter device and send chosen ops on to other devices: figure files, originals, the outline
+pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages loaded on demand.
+
+- **Selection**: per op 0 skip, 1 whole, 2 partial; a partial text op's glyph rows (`glyphs`) and a partial path op's
+  commands (`cmds`). A partial text op is rebuilt with only its chosen glyphs; a partial path with only its chosen
+  commands, a chosen command after one left out starting with a move to where that one ended.
+- **Always forwarded**: clips, groups, masks, tiles and layers, so every target's state stays balanced (MuPDF's SVG
+  writer opens a clip or group only around what is drawn in it). A tile goes on with id 0 and the filter returns 0, so
+  its cell is always sent and the op numbering stays the trace's.
+- **Hooks**: `image(img, m)` replaces an image as it is forwarded (null: the image itself); `textColour` forwards text
+  in one colour.
+- **Several targets in one pass**: `replayMany` gives each op to every job whose selection holds it.
+- **The guard**: each op's kind is checked against the raw op table, and the count at the end; a difference throws
+  `PipelineError(REPLAY_DRIFT)`: the raw trace is stale.
+
+## The spatial index
+
+`core/spatial.ts` is what every stage looks things up by place with, instead of scanning a page:
+
+| Structure | What |
+|---|---|
+| `new Grid(boxes, cell = 16, bigCells = 8)` | uniform 16 pt cells; an item spanning more than 8 cells either way (a page-sized picture) goes to a list checked linearly. `query(box, pad)` gives the ids whose boxes meet box ± pad, ascending (callers rely on page order); `visit()` the same unordered, without allocating. |
+| `new SortedIndex(keys)` | ids by one key; `range(lo, hi)` by key, then id |
+| `new UnionFind(n)` | `find`, `union`, `groups()` |
+| `grow(seeds, neighbours)` | every id reachable from the seeds, ascending |
+| `orderBy(ids, key, step)` | ids ordered by key, ties in place: a counting sort for keys on a grid (a page's coordinates are on 0.01 pt), exactly a comparator sort's order |
+
+## Rows and words
+
+`buildRows(page)` (`text/rows.ts`) builds a page's rows once, over all its glyphs:
+1. glyphs grouped by direction (a turned axis title is a row of its own), in the order the page first shows each;
+2. each group sorted by (`across`, `a0`, id); a new row starts where `across` moves more than `BASELINE` (0.5 pt) from
+   the row's first glyph's;
+3. each row sorted along; a space whose centre lies `ON_LETTER` (0.5 pt) inside a run of the row's letters (non-space
+   glyphs touching within 0.3 pt) is dropped (`row` −1; trace `rows.on-letters`);
+4. a level row of primes alone (′″‴) whose baseline is within `PRIME_RISE` (0.15 em) above another level row's, starting
+   inside its extent (+1 pt), joins it (`rows.primes`: MathType sets a prime a little above its letter);
+5. rows ordered by (top, left);
+6. words: a word ends at a space, or where the next glyph starts more than `WORD_GAP` (0.2 em of its size) past the end
+   of the previous one's box (`wordGap()`).
+
+`Rows`: `order` (glyph ids, row after row), `start`, `row` (per glyph), `dir`, `base` (the first glyph's across: the row
+was cut against it), `top`, `left`, `word` (per glyph, −1 for spaces), `wordStart`. `wordsOf(page, ids)` and
+`textOf(page, ids)` split and spell any run of a page's glyphs the same way.
+
+Regions read the page's rows and lines through a glyph mask, `regionText(page, mask)` (each row or line's glyphs in the
+region, empty ones dropped): a line straddling two regions appears in both with its own glyphs, and its scripts keep
+the levels the whole page gave them.
+
+## Lines and scripts
+
+`buildLines(page)` turns rows into lines with their scripts attached:
+
+1. **Segments**: each row split where a glyph starts more than `APART` (3 em) past the segment's end, then where a
+   larger letter or digit standing between two script glyphs is another base (`lines.between-bases`).
+2. **Normalisations**, which write only the line's own `y` and `c` overrides (the page model stays as read):
+
+   | Pass | Rule | Trace |
+   |---|---|---|
+   | Raised points | A segment of only "." standing `RAISED` (0.15-0.4 em) above another segment's baseline, with digits against it either side (within 0.2 em), joins that segment as "·" on its baseline. | `lines.raised-point` |
+   | Loose brackets | A segment of only brackets, each within `BRACKET_DRIFT` (0.25 em) of another segment's baseline and within `NEAR` (0.6 em) of one of its glyphs, joins it on its baseline. | `lines.loose-bracket` |
+   | Loose operators | A big operator (∫∑∏∮) on a baseline of its own, at least `BIG` (1.2) times the segment's size, `DROP` (−0.1 to 0.45 em) under the nearest segment's baseline beside a glyph of it (within `NEAR`), joins that segment. | `lines.loose-operator` |
+
+3. **The script relation.** For each segment, candidate bases are found through a `SortedIndex` of baselines (no
+   pair loop). A base must share its direction and have a letter or digit; the script must be smaller
+   (`SCRIPT_SIZE`: its size at most 0.88 of the base's, and of the base's nearest glyph); its rise must be `SUP`
+   (0.12-0.8 base sizes up: a superscript, +1) or `SUB` (0.04-0.55 down: a subscript, −1); it must overlap the base
+   along within `NEAR` (0.6 em) and touch one of its glyphs. The nearest in height wins; within `TIE` (0.1 em) the one
+   whose glyph is nearer along. A segment of `WORDS` (3) words or more joins the base's line at level 0
+   (`lines.script`).
+4. **Chains**: levels summed along each chain to its root; each root is a line. Glyphs sorted along within a line;
+   lines ordered by the top of their level-0 glyphs, then left.
+
+`Lines`: `order`, `start`, `line` (per glyph), `lv` (script level), `y` (as the line reads it), `c` (characters a
+normalisation changed), `baseline` (median across of the level-0 glyphs). A segment's size is the median size of its
+non-space glyphs.
+
+## Chunks
+
+`chunks(page, ids, ctx, ph?)` (`text/chunks.ts`) cuts one line (its ids in order) into chunks: runs of text set as one
+piece, which the structure stage turns into text runs ([3_structure.md](3_structure.md)). A formula already read
+stands in the line as a placeholder (id −1 − its index in `ph`, character U+FFFC), read as one wide character.
+
+`ChunkCtx`: `widest` and `space` (the document's widest and body word spaces, em), `vrules` (vertical rules), `strokes`
+(slanted strokes: structural formulas' bonds), `crossings` (the region's drawn lines as segments), `starts` (in a
+multiple-choice piece, where its lines start), `options` (the course's option letters), `fonts`.
+
+A gap is measured from one printed glyph's end to the next's start, so a space followed by a tab's jump is one gap.
+The cuts, in order (each traced as `chunks.<name>`):
+
+| Cut | Rule |
+|---|---|
+| `gap` | a gap wider than `widest` em. A justified line widens `widest` for itself: three or more spaces alike within `UNIFORM` (0.06 em) and at most `UNIFORM_MAX` (1 em) widen it to their largest + `MISSING` (0.2 em); so does a prose line (`isProse`: 12+ printed glyphs, 60% letters) whose spaces are 60% within `UNIFORM` of their median, the largest at most min(2 × median + `UNIFORM`, `PROSE_MAX` 2.5 em) |
+| `tab` | a printed tab after the chunk's last glyph, however short its jump |
+| `operator` | no cut: a binary operator (`BINARY`) binds a gap up to 1 em after it ("… + energy") |
+| `label` | after a label (`LABEL`: a bullet, I-IV, "(a)", "(iv)", "1."), a jump `TAB` (0.15-4 em) past the body's word space |
+| `option`, `option-start` | an option letter followed by a jump past the line's median space + `OPTION_JUMP` (0.2 em); in a multiple-choice piece, one with no space glyph where the line's words have theirs, or one landing where an option's next line starts |
+| `rule` | a vertical rule whose middle stands between the two glyphs (0.3 pt either way), crossing the line's lower half em |
+| `stroke` | a slanted stroke in a gap of 0.33 em or more |
+| `raised` | a glyph `RAISED` (0.3 em) off the last one's baseline at the same script level (a key's digit in its corner) |
+| `crossing` | a drawn line crossing from `CROSS_TOP` (0.65 em) over the baseline to the baseline between them, in a gap of `CROSS_GAP` (0.1 em) or more (a box's side, a cell's border, a placeholder's diagonal) |
+
+A space in the code face is never a word space (`spaceGaps()`). `Rules.between()` is a binary search over rules
+sorted by their middles; rules and strokes are pre-filtered to the line's band (a graph page has thousands).
+
+## Rule lines
+
+`buildRules(page)` (`structure/rulelines.ts`, `page.rules()`) builds every view of a page's rules once, so no stage
+chains drawings itself:
+
+| View | What |
+|---|---|
+| `pieces` | each H or V drawing's box; an H drawing whose level strokes (ends within `LEVEL`, 0.6 pt, in height) fall into two or more runs apart (touching within `TOUCHING`, 0.5 pt) is a piece a run (Word draws two fraction bars side by side as one path) |
+| `chains` | a line's pieces end to end: pieces within `AT_TOL` (1 pt) across of the line's first, each starting within `JOIN` (2 pt) of the chain's end; each keeps its `gap` before it, so a consumer with a stricter end rule splits where it needs (graph paper drawn a square at a time comes down to a chain a line) |
+| `levels` | H drawings at one height (within `LEVEL_TOL`, 1 pt, of the first), with their span and the length they draw |
+| `rowRules(minSpan, minDrawn)` | the levels spanning `minSpan` pt with `minDrawn` of it drawn: table row rules drawn a column at a time, gaps at the joints |
+| `stepped(ids, barMin)` | rules drawn in steps over the H pieces given: pieces end to end at heights within `STEP` (1.5 pt) standing at exactly two levels `RISE` (0.3 pt) apart, one piece at least `barMin` long (formulas' bars, [4_formulas.md](4_formulas.md)) |
+
+How tables and the scheme frame read them is in [3_structure.md](3_structure.md); the index's row rules are in
+[2_index.md](2_index.md#the-document-view).
+
+## Document measures
+
+`docMeasures(doc, names)` (`measures/document.ts`) measures a document once, so no later stage carries a fixed size or
+gap, and keeps the record in `courses/<c>/pipeline/cache/measures.sqlite` (table `measures`, keyed by source). The
+stamp is the raw key, the names' digest, the module stamp of `document.ts` with its imports (the measures, rows, rule
+lines, the vocabulary loader, the page model), `shared/vocabulary.json`'s hash and the course's `course.json` hash. The
+record is `core/packed.ts`'s format, magic "MES1". `measureDoc(doc)` measures without the cache; `bodySize(m)` is the
+body size, 11 pt where the document shows none.
+
+`DocMeasures`: `source`, `paper` (a question paper, not a scheme), `profile`, `text`, `furniture` (per page),
+`totals`, `footer` (per page: the footer line).
+
+### Profile
+
+`profile(doc)` (`measures/profile.ts`):
+
+| Field | How |
+|---|---|
+| `body` | the most common (font name, size) of letters, counted in page order, the first seen winning ties; its family |
+| `marks`, `totals` (per page parity: left and right pages sit up to 28 pt apart) | a row's last word starting past 0.75 of the width, at least `ALONE` (1.5 em) clear of the word before. On papers a 1-2 digit word is a mark, "(n)" a total. On schemes the margin numbers ("2", "(6)", "2•", "3+") are clustered 2 pt wide: the first cluster of five or more is the marks column, the last the totals column. The edge is the median of the biggest 2 pt cluster (`clusterEdge()`), given 3 candidates for marks, 2 for totals. |
+| `code`, `codeSize` | the code family where the document prints in it; and a course's older code face (`code_faces`) where it prints at least `OLD_CODE_MIN` (200) letters at one size, more than the code family does (Higher 2017's listings in Times beside a few names in Courier), only at that size (`codeSize`: AH 2017's mock web form in Times 15 pt is no code) |
+
+The question number column is the index's ([2_index.md](2_index.md)).
+
+### Text profile
+
+`textProfile(doc, profile, furniture)` (`measures/textprofile.ts`), over each page's level lines less their furniture
+glyphs:
+
+| Field | How |
+|---|---|
+| `space` | the median width of body-font spaces between two printed level-0 glyphs, em (0.28 when none) |
+| `widest` | per prose line (3+ gaps, 60% letters) the median gap; their 95th percentile (linear interpolation, numpy's default) + 0.05, at least `space` + 0.1, at most `WIDEST_MAX` (1 em); `space` + 0.3 with no prose. What nearly every prose line stretches its spaces to: a wider gap cuts a chunk. |
+| `lf` | the mode (bins of 0.005, ties to the smaller) of line steps over the lower line's largest size, between 1.0 and 1.4, for consecutive lines starting at one x; 1.2 when none |
+| `ps` | the mode (bins of 0.05) of paragraph steps' extra over `lf` × size, over 1 pt; 0 when none |
+| `sup`, `sub` | the medians of a script's share of its base size (0.45-0.85) and its offset, on lines within 25% of the body size |
+| `right` | per page parity, the 98th percentile of body lines' ends clear of the marks column by two body sizes, given 10 lines or more (papers and schemes) |
+| `kern` | per font, letter pairs inside a word (same font, size and baseline, gap −0.2 to 0.06 em) whose median gap is at least `KERN_MIN` (0.005 em) and with which `KERN_AGREE` (80%) of them agree: the document's own kerning |
+| `kerning` | for Trebuchet text (house and Trebuchet MS), of the pairs sqa-font kerns by `STRONG` (0.03 em) or more: how many print at their letters' advances (`plain`, within `KERN_TOL` 0.01 em) and how many kerned as sqa-font kerns them (`kerned`). A re-set document's kerning is decided from them once (Word sets Trebuchet MS unkerned unless told to) |
+
+`core/stats.ts` (`median`, `quantile`, `mode`, `clusters`) gives every measure Python's tie rules.
+
+### Furniture
+
+`furniture(doc, profile)` (`measures/furniture.ts`) gives each glyph and drawing of each page a reason (`Furn`), NONE
+for content, and the header bands; furniture is visible to the index but never converted as content.
+
+| Reason | Value | What |
+|---|---|---|
+| `BARCODE` | 1 | a row of the barcode family's glyphs |
+| `FOOTER` | 2 | at or below the footer line, matching `footer` |
+| `WORKING_NOTE` | 3 | "Space for working and answer" |
+| `FIXED` | 4 | a fixed phrase, and the lines it runs on to; a section heading's second line; the bold instructions under a section heading; a bracketed phrase's second line |
+| `REPEATED` | 5 | a row or drawing printed at one place on 3+ pages, in the page's bands; a running heading |
+| `HEADER` | 6 | a scheme's column titles; "MARKS"; the margin note; drawings in a header band |
+| `CONTINUED` | 7 | "12. (b) continued": a row continued from a page before, with its label run (schemes) |
+| `TOTAL` | 8 | a question's total "(9)" at the totals column (papers) |
+| `HIDDEN` | 9 | white text on no fill; text under a later opaque picture or white rectangle |
+| `DRAWN_TEXT` | 10 | text in a face the site has nothing like, drawn into its figure (`unknown_faces: "drawn"`) |
+| `CHOICE` | 11 | a bold "OR" just above a question's first line (papers) |
+| `ACKNOWLEDGEMENTS` | 12 | a paper's acknowledgements, from their heading to the footer |
+| `COLUMN_RULE` | 13 | the rule between a page's two columns, and the rule across the page its band ends on (papers) |
+| `MARGIN` | 14 | a short rule between two of the margin column's rules (papers) |
+| `OBJECT_MARK` | 15 | Word's object mark, U+FFFC |
+
+The bands (`BANDS`): repeated furniture lives above 12% or below 90% of the height, or left of 8.5% or right of 85% of
+the width.
+
+**Counting passes**, over every page first: each row's segments (split at gaps over `SEGMENT_GAP`, 3 em) with their
+text, box and words; rows seen by (text, rounded x0, rounded y0); compact texts in the top band; sentences of
+`SENTENCE` (6) words or more outside the bands; drawing boxes rounded (only those within a point of some page's bands);
+and on papers, margin rules (upright, half the page tall, in a side band) and column rules (upright, a sixth of the page
+or more, in its middle third, no level rule crossing it) by their place. Keys round as Python rounds (ties to even:
+exact halves are common on a 0.01 grid).
+
+**Per page, each segment, the first match wins:**
+1. acknowledgements (papers), from the heading's row on, above the footer line;
+2. barcode: every glyph a space or the barcode family's;
+3. choice (papers): "OR", all bold, a question's "n. " starting within 4 em below;
+4. footer: its top at or below the footer line, matching `footer`;
+5. working note;
+6. a fixed phrase; with `until`, the rows below (each within 2 em of the last) are fixed until one ends in the
+   terminator;
+7. a section heading's end (papers: `headingEnd`, "—20 marks");
+8. bold rows within 3 em under a section heading (not titles);
+9. a row ending "]", ")" or ")." within 2 em under a fixed phrase or footer that opened a bracket without closing it;
+10. repeated: a row seen at its place on `REPEATS` (3) pages or more, in a band, unless a sentence the body prints too;
+    or a running heading in the top band, seen 3+ times, 6 characters or more;
+11. header: a title run (`matchTitles()`: its words split wholly into the vocabulary's titles, a title's first or last
+    words counting as one of its lines, "mark" under "Max"; on schemes only, not ending in ":"), starting with a
+    capital, unless it is a lone title lower down (not beside another title run, below the top band, never seen as a
+    title run elsewhere, not just under a header row).
+
+Then word by word on the rest: "MARKS" in the top 9% or the right band (papers); the margin note's words in capitals in
+the right band or turned; "continued" with its label run (schemes); "(n)" within one em of the totals column (papers),
+kept as `totals` where its glyphs are still totals at the end.
+
+Then:
+- **Hidden** (`hidden()`): a glyph whose centre lies under a cover (an unmasked image, or a paint-out cover) painted
+  after its last copy; a white glyph whose centre lies on no fill (no filled drawing, no picture).
+- **Drawn text** (papers of `unknown_faces: "drawn"` courses): a glyph in the `other` family, in a `sans` face that is
+  neither Trebuchet MS nor the body's face (by stem: "Arial-BoldMT" and "ArialMT" are both "arial"), or in a Black or
+  Heavy cut of a sans face; and a line's text that its clip cuts (`clipped()`: a glyph's ink 0.5 pt past its clip
+  window, and the rest of its line in that window: a list box's last item half shown).
+- **Header bands** (`headerBands()`): header and repeated rows within 20 pt of each other are one band, grown to the
+  shading their titles are set on, the rules just over and under them spanning half their titles' width (to the rule
+  under's top edge), and empty shading adjoining; a title row's second line inside a band is header too.
+- **Drawings**: inside a header band (but a bar no thicker than 1.5 pt and no longer than twice a content line's height,
+  centred in that line: an overbar 2 pt into the band) → header; repeated in the bands → repeated; a paper's repeated
+  margin rule → repeated; an upright in the middle third half the page tall, or at a place other pages have one →
+  column rule, and the rule across the page (60% of the width) its ends meet within 3 pt → column rule; a short
+  level rule between two margin rules → margin.
+- **Rule pieces** (`rulePieces()`): a repeated H or V piece outside the top and bottom bands with an unmarked piece on
+  its line (rounded to the point, ±1) within `JOIN` (2 pt) of either end is content after all, repeated until nothing
+  changes: an old scheme draws its column rules a line at a time, the same pieces at the same places page after page.
+
+### The footer line
+
+`footerLine(page, vocabulary, turn = true)`: the words below 88% of the height whose text matches `footer` (a word a
+sentence runs into, within 12 pt after another word on its line, is the sentence's: "Page thirty-five"); their top,
+else 97% of the height; less 4 pt. With `turn` false (the index's content foot), a "[Turn over" is left out unless
+within 10 pt of the rest: a two-column page prints it at the right column's foot while the left column runs on.
+
+## The vocabulary
+
+`shared/vocabulary.json` holds the papers' structural words as data; `vocabulary(course)` (`core/vocabulary.ts`)
+reads it once a process, merges a course's additions (`course.json` `"vocabulary"`: lists appended, maps merged) and
+compiles its patterns (Python's `\d` becomes any decimal digit). No course adds any now.
+
+| Section | What | Read by |
+|---|---|---|
+| `faces` | the face table | `pdf/faces.ts` |
+| `labels` | `letter` [a-h], `roman` (i-viii), `capital` [A-F], `subroman` (I-IV): pattern fragments of part labels | the index's labels, furniture's "continued" run |
+| `titles` | marking tables' and answer booklets' column titles, as phrases ("Max mark", "Sample answer and mark allocation"…) | furniture's header rows |
+| `margin` | "DO NOT WRITE IN THIS MARGIN" | furniture |
+| `fixed` | furniture phrases on a row's compact text (spaces dropped, lower case): `#` a number, `@` a letter, a dash any dash; `where` `start`, `whole` or `anywhere`; `until` the terminator a phrase runs on to | furniture |
+| `acknowledgements`, `footer`, `sectionHeading`, `headingEnd`, `workingNote` | regular expressions; `footer` on a word's text, the others on compact text | furniture, the footer line |
+| `choice`, `continued` | "OR", "continued" | furniture |
+| `index` | the index's phrases: `cover`, `paperTwo`, `paperTwoWith`, `blank`, `ends`, `pageEnds`, `section`, `setupHead`, `setupVerbs`, `ahead` | [2_index.md](2_index.md) |
+| `references` | the installed fonts the run compares against, with their hashes | `core/fonts.ts` |
+| `commands` | the site's command words by subject family | the site export ([5_assembly.md](5_assembly.md)) |
+
+A difference in what counts as a header is a candidate for the titles list, not for code. `compact(text)` is the
+compact text; `matchTitles(v, words)` the title test. `matchFixed()` and `parseLabel()` are exported too; only the
+tests call them.
+
+## Hand data keyed to the page model
+
+Three files fix what no rule can, each entry pinned to the glyphs or drawings it is about, so it cannot reach another
+paper:
+
+| File | What | Read by |
+|---|---|---|
+| `shared/glyph_keys.json` | glyph names by outline key, frozen names, names by place | `pdf/names.ts` ([above](#the-names-table)) |
+| `courses/<c>/outlines.json` | outline and picture characters accepted on the review page | `pdf/outlinereads.ts`, `loadDoc()` |
+| `courses/<c>/corrections.json` | one-off hand changes of one paper (a misprint shown otherwise, a word given its own tracking) | `core/corrections.ts`, applied by assembly and the checks ([5_assembly.md](5_assembly.md)) |
+
+A correction names its question, document, page, printed text and its first glyph's origin; `pinned(page, c)` finds the
+glyphs, in their line's order, that spell its text (spaces aside) from the glyph within `PIN` (1 pt) of that origin, or
+null, which fails its question's export (stale: the paper or the reading changed). The file's format, what each entry
+does and when one is allowed are in [5_assembly.md](5_assembly.md#corrections-and-text-overrides).
+
+## Checking a reading change
+
+| Command | What it shows |
+|---|---|
+| `node pipeline/tools/regress.ts save NAME --course C --pages --measures [--sources A,B]` | before a change: every page model and document measure saved by value in `courses/<c>/pipeline/snapshots/NAME.sqlite` |
+| `node pipeline/tools/regress.ts diff NAME --course C [--tol 0.01]` | after it: each page and measure compared with now, numbers within the tolerance, the first differing paths printed |
+| `node pipeline/tools/explain.ts --course C ID glyphs [--in p3:x0,y0,x1,y1]` | each glyph of a question's regions: character, family, size, `sy`, box, its line's y, line and level, its furniture reason |
+| `node pipeline/tools/explain.ts --course C ID rows [--piece K]` | each piece's lines with their levels, and their chunks |
+| `node pipeline/tools/explain.ts --course C SOURCE page N [--svg out.svg]` | a page's counts; with `--svg`, its glyphs, drawings, pictures and furniture drawn in colours, the footer line yellow |
+| `node pipeline/tools/explain.ts --course C ID why SELECTOR` | the rule decisions (`rows.primes`, `lines.script`, `chunks.label`…) that touched a glyph (`g:<page>:<id>`), drawing (`d:<page>:<id>`) or area (`p<page>:x0,y0,x1,y1`) |
+| `node pipeline/tools/names.ts --course C` | the glyphs nothing names, with proposals |
+
+A reading change moves every course: save a snapshot of every course before, run the diff after, and read each
+difference ([overview.md](overview.md), [run_and_tools.md](run_and_tools.md)). Heavy runs belong on the run machine.
+
+## Tests
+
+`npm run test:pipeline` runs them all in seconds; these are this stage's:
+
+| Test | What it asserts |
+|---|---|
+| `pipeline/test/pdf/trace.test.ts` | N5 Physics 2023 P page 4 traces as expected; every wrapper is let go of (a forced collection after the trace does not crash MuPDF) |
+| `pipeline/test/pdf/raw.test.ts` | a trace survives encoding (decoded equal, re-encoded identical); the cache traces once, keeps one file a PDF, retraces a damaged file |
+| `pipeline/test/pdf/colour.test.ts` | colours convert as PyMuPDF converts them (grey through ICC), each once |
+| `pipeline/test/pdf/glyphkeys.test.ts` | the tight box solves curve extremes; one key across subsets, no ink for a space, ink below the line for "g" |
+| `pipeline/test/pdf/symbols.test.ts` | codes read as their fonts encode them; blank and unnamed codes; fonts by family |
+| `pipeline/test/pdf/names.test.ts` | lookup order (place, no ink a space, hand, vote at 0.8, frozen); a hand-named glyph found by its key |
+| `pipeline/test/pdf/readings.test.ts` | each reading on synthetic glyphs, the battery sign and the twins at two sizes included |
+| `pipeline/test/pdf/paths.test.ts` | rectangles and quads, the fill-and-stroke merge, paint-outs, splitting at 10 pt and 400 subpaths, a window of no width, line ends |
+| `pipeline/test/pdf/replay.test.ts` | a page replayed whole draws exactly what MuPDF draws; nothing draws nothing; a partial text op only its chosen glyphs |
+| `pipeline/test/pdf/outlines.test.ts`, `outlinereads.test.ts` | an ellipsis and a rule read from a picture; accepted readings as glyphs on their drawings or picture; pictures accepted unreviewed |
+| `pipeline/test/text/rows.test.ts`, `lines.test.ts`, `chunks.test.ts` | the row cut, spaces on letters, primes, words; scripts, raised points, loose operators, scripts either side of a base; each chunk rule |
+| `pipeline/test/structure/rulelines.test.ts` | chains and their gaps, pieces of one H drawing, stepped rules, graph paper, row rules with gaps at the joints |
+| `pipeline/test/measures/furniture.test.ts`, `document.test.ts` | N5 Physics 2023's header titles, fixed phrases, "(continued)", margin note and footer line; measures back from the cache as measured |
+| `pipeline/test/core/chars.test.ts`, `spatial.test.ts`, `vocabulary.test.ts`, `fonts.test.ts` | Python's character predicates; the grid against a scan, `orderBy`, statistics; labels, fixed phrases, titles; the installed fonts' check |
+
+## Pitfalls
+
+- **A reading moves every course.** The page model feeds everything; a change that looks local can move another
+  subject's furniture, rows or index. Snapshot every course before and diff after.
+- **Heavy pages.** Graph paper and drawn shading give pages of 100,000 drawings (Higher Physics 2023 P2). A rule over
+  every drawing of a page must look items up through a `Grid` or sorted index and rule out by size first; never pair
+  loops over a page's items.
+- **The measures cache does not stamp `site/fonts/metrics.json`.** The text profile's `kerning` counts read sqa-font's
+  kerning table: after rebuilding sqa-font, delete `courses/<c>/pipeline/cache/measures.sqlite` (or touch the
+  vocabulary) so the measures are made again.
+- **The vocabulary is in every measure's stamp.** Any edit to `shared/vocabulary.json` re-measures every document of
+  every course on its next run.
+- **Votes are per course.** A glyph named only in another course's papers is unnamed here unless the shared voters or
+  `glyph_keys.json` name it; a new course's unnamed glyphs show in coverage ("unnamed") and in `names.ts`.
+- **mupdf stays pinned (1.28.1).** Outline keys, colours and op numbering follow its version: an upgrade changes every
+  raw key and can change outline keys, so `glyph_keys.json`'s keys must be mapped to the new ones by the glyphs'
+  places and the page models compared before and after.
+- **Python's numbers.** Rounding is ties-to-even (`pyRound`) and the glyph geometry is in C floats; using
+  `Math.round` or doubles there moves values at rounding boundaries, and every rule comparing equal baselines with them.
+- **Spaces.** A space is kept only where it has no ink; a glyph coded as a space with ink is unnamed and named by the
+  table (a decimal point coded U+200B). A zero-width space with no ink stays one.
+
+## Decisions
+
+- **Pages run directly, never through display lists**: lists drop ops with empty bounds, the clips around them and
+  mirrored text, so trace, structured text and replay would number ops differently.
+- **Ink from outlines, not renders**: exact boxes, and keys a renderer change cannot move. Glyphs are placed by ink only
+  where they are flipped or their ink runs a third past their em box (`unflip`, `inked`).
+- **Names come only from data** (votes, `glyph_keys.json`): the run never names glyphs from installed fonts or glyph
+  names, so its output depends on nothing a machine has. Installed copies of the papers' fonts are used only to read
+  outline characters, each checked by hash at start-up; nothing of them, nor of any font in the PDFs, reaches the site.
+- **The naming tool proposes from the corpus**: its references are the papers' own named outlines and the project's
+  fonts; proposals go into `glyph_keys.json` for review in git, never straight into a run.
+- **Text in an unknown face is drawn, not converted** (`unknown_faces: "drawn"`): a mock-up's or logo's face the site
+  has nothing like stays part of its figure. A common face is added as a font of its own only if its design can be
+  traced ([../fonts.md](../fonts.md)).
+- **Coordinates rounded to 0.01 pt in the model**: far below anything a rule measures, and it makes a shared baseline
+  an equal y.
+- **Furniture's rule pieces join end to end only**, not through rule chains: chains join overlapping pieces too, which
+  made a content rule drawn over part of a page-high margin rule turn the whole margin rule into content (N5 Computing
+  Science 2015).
+- **`read.ts` reads sqa-font's advances itself** (for ligature splits): the reading does not load the site's layout
+  model.
+- **Outline and picture characters change nothing until accepted**: a misread character is worse than a picture, so
+  every reading goes through the review page, but for the pictures read whole that `acceptpictures.ts` accepts marked
+  `auto`, to be gone over later.

@@ -1,0 +1,701 @@
+# The website's pages
+
+Each page of the site as built: what it offers, where its code is, and the decisions that constrain it. The parts every
+page shares come first: the bar, the course picker, the menus and the colour schemes. The question editor has its own
+file ([editor.md](editor.md)). Routing, data loading and storage are in [overview.md](overview.md), and how questions
+and schemes are drawn is in [rendering.md](rendering.md).
+
+Contents:
+
+- [Every page](#every-page): the bar, the course picker, settings, colours and the theme menu, the foot, pop-ups and
+  windows
+- [The start page](#the-start-page)
+- [Browse](#browse)
+- [A question's page](#a-questions-page)
+- [Practice](#practice): the setup, one at a time, as a paper, marking, the results, the sheets panel, sharing
+- [The paper builder](#the-paper-builder)
+- [Booklets and marking instructions](#booklets-and-marking-instructions)
+- [Covers and the cover editor](#covers-and-the-cover-editor)
+- [My library](#my-library)
+- [Decisions](#decisions)
+- [Known problems](#known-problems)
+
+## Every page
+
+### The bar (`nav.js`, `nav.css`)
+
+`navbar()` draws the bar, and it stays in view. From left to right it holds:
+
+- **The logo and site name.** The logo is `LOGO` from build.py, in the scheme's accent: a sheet with its corner turned
+  and an italic e cut out of it. It leads to the start page.
+- **The course, as one menu.** The full name shows, or the short form ("H Physics", "N5 Graphic Comm") where the full
+  one would be cut (`fitCourse`). Where even that is cut, the site's name is hidden.
+- **The page links, in two groups:** Browse and Practice, then Paper builder and My library. The Paper builder link
+  carries a badge with the number of questions in the paper (it pulses when one is added). The current page's link is
+  solid. A question's page counts as Browse, and `/papers` and `/mine` count as My library.
+- **On the right:** the theme menu (a palette icon) and the settings gear.
+
+The bar has three modes, set by the app's width (`MODES`): desktop from 1024 px, tablet from 720 px (short labels:
+Browse, Practice, Paper, Library), and phone. On a phone the page links become tabs at the bottom (`#bottomnav`). The
+bar has no search box: search is on Browse. `measureNav()` sets `--nav-h`, `--bottom-h` and `--foot-h` for the pages'
+layout. It runs again once the site's font has loaded.
+
+### The course picker (`coursePop`, `cpBody`)
+
+The picker covers the page. On phones it is a sheet rising from the foot. It holds, from the top:
+
+- **Level cards:** N5, H and AH, each with its count of subjects (29, 29 and 17).
+- **Starred courses**, at any level. Choose starred turns every subject's pill into a star toggle, with the star on the
+  pill's corner, so nothing moves.
+- **Nested boxes of subjects** by curriculum area and group, with the short names timetables use (`SHORT_NAMES`). The
+  area with the most subjects (STEM) spans the whole width, with its groups side by side. The other areas share one
+  row under it, as wide as each other.
+
+The picker lists only the courses the site takes (`CATALOGUE` minus `NOT_TAKEN`, 75 in all; see
+[../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out ("coming later") and cannot be
+picked. Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the editor goes to
+Browse instead. A first visit opens the picker over the start page.
+
+### Settings (`settingsPop`)
+
+The settings menu holds:
+
+- **Question size**, as a percentage of the printed size: 75 % to 200 % in the steps of `ZOOMS`. It applies to every
+  question drawn at its own size (the question page, Practice, Browse's preview) and lasts for the visit.
+- **Help**, which says "Help pages come later".
+- **About this site**, a dialog. It says where the questions come from and gives Qualifications Scotland's wording. It
+  says that questions you modify say so, and that built papers list them. It gives the contact address once there is
+  one.
+
+### Colours and the theme menu
+
+Code: `themes.js`, `themes.css`, and the colour roles at the top of `structure.css`. Every scheme is a palette, made
+Catppuccin's way:
+
+- twelve neutrals: Base, Mantle, Crust, Surface 0–2, Overlay 0–2, Subtext 0–1 and Text;
+- an accent and the colour of text on it;
+- the status colours: ok, bad, warn;
+- six colours for a course's units in order, and a grey for a unit off the course;
+- a text cursor.
+
+The stylesheets name the palette entries, never colours. The role each entry plays (Base the page and what is raised,
+Mantle the bar, panels and cards, Surface 0 the controls, and so on) is listed at the top of `structure.css`.
+
+| Light schemes | Dark schemes |
+|---|---|
+| Default (white, grey panels, a black accent), Catppuccin Latte, Sage, Sand, Rose, Nord light, Rosé Pine Dawn | Default (cool dark greys, indigo), Catppuccin Mocha, Midnight, Espresso, Nord, Tokyo Night, Rosé Pine |
+
+How the palettes are made (`thPalette`):
+
+- **Latte and Mocha** are Catppuccin's own palettes. Their secondary and faint text move a step stronger where it reads
+  too faint on Mantle.
+- **Every other scheme** gives its page, text and accent (a light one its Mantle too). The rest is worked out as
+  Catppuccin's are:
+  - Mantle and Crust sit a step and two below the page;
+  - the Surfaces, Overlays and Subtexts are the text mixed into the page at Mocha's shares (dark) or Latte's (light);
+  - secondary text reaches 4.5:1 on Mantle and faint text 3:1;
+  - every accent and the text on it reach 4.5:1.
+- **Every dark scheme is flipped** (`flip`, `TH_FLIPPED`): on each Mantle background but the bar, Mantle and Surface 0
+  trade places.
+- **In a light scheme**, Surface 0 is Mantle where it sits on Base and Base where it sits on Mantle
+  (`--surface0-page`, `--surface0-mantle`).
+
+The theme menu offers Light, Dark or Match this device (the default). Under these, the light and dark schemes are listed
+side by side, then the font. The fonts are IBM Plex Sans (the default), Noto Sans, Red Hat Text and Literata, each name
+set in its own face. The menu stays open while fonts are tried. Once a font is in, the bar and the page are measured
+again. Questions always keep sqa-font. The two Defaults are what a browser starts with. Only what is chosen in the menu
+is kept (`qb-scheme`), so a new default reaches everyone who has not chosen.
+
+### The foot, pop-ups and windows
+
+- **The foot** of every page holds Qualifications Scotland's wording, small, faint and centred, and the contact address
+  once `CONTACT` is set (`shell()`).
+- **Pop-ups** (`openPop`, `placePop`) open under their button, or above it where there is more room above. A page
+  scroll, a click outside or Escape closes them. On phones they are sheets from the foot.
+- **Dialogs** (`dialog()`) and **toasts** (`toast()`, with an optional Undo) are in ui.js.
+- **No bounce.** Nothing bounces past its top or foot, and a box scrolled to its end leaves the page still
+  (`overscroll-behavior-y: none`). A panel that scrolls keeps its scrollbar to the straight part of its edge
+  (`.panel.scrolls`), and a column of panels (the builder's) keeps it in the gap beside them.
+
+## The start page
+
+Code: `home.js`, `home.css`. Address: `/<course>/home`. The logo and `/` open it.
+
+The page has two parts:
+
+- **The course.** The course shown is on a panel with Change course. Below it are figures: the questions on the course,
+  past papers, the years, and each section's questions where the exam has more than one section (`hmCourse`).
+- **Four cards, one per page**, in the bar's order: Find a question (Browse), Practise questions (Practice), Make a paper
+  (Paper builder), Your papers and questions (My library). The cards are alike: each names its page as the bar does,
+  says what it does in a line or two, and has an accent button to go there (`HM_PAGES`).
+
+The cards sit two to a row. Where two rows would run past the screen's foot, they go into one row (`hmFit`), unless the
+app is narrower than 960 px. Below 560 px there is one card to a row. The site's foot is under them.
+
+Decisions: no description of the site or of the course, and no figures per unit, since the figures and the pages say
+enough. No page is put first.
+
+## Browse
+
+Code: `browse.js` (`renderBrowse`, `updateResults`, `FILTERS`), `browse.css`. Address: `/<course>/browse`. Its state is
+`B`, kept for each course.
+
+Browse finds questions to practise or to put in a paper. It has no heading, since the search box says how many
+questions there are.
+
+### Filters
+
+`browseFilters()` builds the filters for each course from its data. Practice uses the same filters with its own choices
+(`PR`). Choice filters are chips with counts: each count is what that choice would give, with the other filters as they
+are (`counts`).
+
+| Filter | Control | Group | Shown when |
+|---|---|---|---|
+| Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them | What it covers | Always (sidebar) |
+| Question type / Section / Calculator (`sectionHead`) | Chips | The question | The exam has more than one section (sidebar) |
+| Routine or non-routine | Chips, with an info tip | The question | Always (sidebar) |
+| Difficulty (Challenging, Normal) | Chips, with an info tip | The question | Always (sidebar) |
+| Kind of question | Chips | The question | Always (last in the sidebar) |
+| Marks | A bar with two handles | The question | Always |
+| Years | A bar with two handles, plus quick chips: the current course version, the two newest, all years | Where it comes from | Always |
+| Relationships used (or "From the formulae list") | Chips with the relationships typeset as their sheet prints them, a column per unit, and a box to find one | Along the bottom of All filters | The course has relationships |
+| Command words | Chips | What it covers | Always (each family has its own) |
+| Course version | Chips | Where it comes from | The course has more than one series |
+| Current course | A box clicked round: questions not on the course left out, included, or only they | Where it comes from | Some questions are not on the course (sidebar too) |
+| Your paper | Chips | Your paper and practice | Always |
+| Your practice (Not tried, Full marks, Lost marks, Tried, no mark) | Chips | Your paper and practice | Always |
+| Starred | Chip | Your questions | Always |
+| Your own questions | Chip | Your questions | Always (in the sidebar once you have some) |
+
+The page shows the filters in three places:
+
+- **The sidebar** holds the main ones, kept few. It ends at the screen's foot and scrolls inside (`fitSidebar`). Below
+  1024 px it becomes a sheet rising from the foot, opened by Filters, with "Show N questions" at its foot.
+- **All filters** is a window with every filter, in fixed columns by group (`MW_COLUMNS`). The columns are about as tall
+  as each other, so the relationships, along the bottom, sit high. Nothing moves as the counts change.
+- **The filters in use** are chips above the results, each one removing itself. A unit with every topic chosen is one
+  chip.
+
+Routine, challenging, kind, topic and relationships belong to a part, so they find a question by its parts. While such
+a part filter is on, each result lists its marked parts with the matching ones marked (`partsLine`).
+
+### Results
+
+- **Search.** The search box sits above the results. It looks in the question's words, its supplementary sheets' words,
+  its topics' names, its label and its relationships (`hayOf`). While searching, a card shows the words around the
+  first match, with the matches marked. When the filters hide some matches, the count offers "N more outside your
+  filters: search all".
+- **Sort.** Newest first (the default), Oldest first, Most marks, Fewest marks, By topic, Shuffled, and Best match while
+  searching.
+- **Cards or a table**, on a switch, in pages of 24. A card's picture is the whole question, drawn small, with its marks
+  and a star on its corner. Its units and topics take a line each: as many as fit, with "+N" for the rest
+  (`fitTags`). A table's row opens its question wherever it is clicked.
+- **A question opened over the results** (`modalHtml`):
+  - its tags, the Question and Marking scheme tabs (Answer for multiple choice, which boxes the answer in green where it
+    is printed: its option group or its row of a "which row" table, the letter alone where its option's box runs into
+    another option's, and the letter under the question where the data marks out no options: `answerBoxes`,
+    `answeredInto` in ui.js), and Previous and Next;
+  - Edit a copy at the top right (Edit your copy and Edit another copy once you have one; Edit for one of yours);
+  - Open in new page at the foot's left, and Add to paper at its right.
+- **Add.** Each result has its own Add only while adding to a paper (`state.adding`, from the builder's Add questions).
+  Then a bar at the top leads back to the paper (`bdAddingBar`). Otherwise Add is only in the question opened, so a
+  student browsing to practise is not pointed at the builder.
+- **Select mode** (`pickItem`, `paintTo`):
+  - a click anywhere on a result picks it, and shift-click picks a run;
+  - a press dragged across the results picks the run it crosses, as in Photos. With a mouse, any drag starts it. On
+    touch, a sideways swipe starts it and an up or down one scrolls. Near the screen's edge the page scrolls on;
+  - Ctrl+A picks every result;
+  - the selection's bar floats at the screen's foot: Select this page, Clear, Practise these, and Add N to the paper
+    while adding.
+- **Stars.** A star on a result marks it for the Starred filter.
+- **The practice record.** Each result shows your last try ("Tried", or "2/4").
+
+### Parts hidden
+
+Parts are hidden where they are off the current course, unless questions not on the course are asked for, or where a
+part filter leaves them out (`partsShown`, `browseKeep`):
+
+- **A card's picture** leaves the hidden parts out and gives the marks of what it shows ("9 of 14 marks").
+- **The question opened, and its page,** cut the hidden parts where they were, with a dashed line naming them and why
+  ("Part (a) hidden by your filters", "… not on the current course"). Show draws them; Hide, on a like line over them,
+  cuts them again (`revealed`, for the visit).
+- **A kept part that builds on a hidden one** has the hidden part's result stated before it (its `given`, drawn by
+  `drawQuestion`). A part that another needs stays only where its result cannot be stated.
+- **A question matched only by its overall labels** shows its parts on the course.
+
+Practice and the builder show the same parts.
+
+Decisions:
+
+- **Few main filters.** They were kept few on purpose, and these filters were dropped: used before, place in the paper,
+  data sheet, reading, number of parts, context, kind of drawing, contains, maths needed, and how candidates did (the
+  course reports' results are not shown).
+- **No description of a question anywhere**, and no Practise button on each question.
+- **The current course only**, unless asked for.
+- **No list or large previews.** They were dropped for cards and the table.
+
+## A question's page
+
+Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
+
+- **The head.** The question's long label ("2026 Paper 1 · Question 20"), its unit and topic, Edit a copy (or Edit),
+  and Add to paper. A link leads back to where the page was opened from (`state.back`: Browse, Practice, Results, My
+  library…) by going back in history, or to Browse when it was opened from its address.
+- **The tabs.** Question, Marking scheme (Answer for multiple choice), and Supplementary sheet(s) where the question has
+  any. A sheet's page opens full size in a new tab.
+- **The side panels:**
+  - Details: unit, topic, marks, type (where the exam has sections), kind, and routine and challenging for a question
+    without parts;
+  - Parts: each part's label, topic, non-routine and challenging tags, and marks, with the total;
+  - the relationships it uses.
+- **Hidden parts.** Parts off the current course are cut, with Show, as in Browse.
+- **Credits.** The question's credits are under its sheet.
+
+The page has no zoom of its own: Settings has the question size. An unknown id goes to Browse.
+
+## Practice
+
+Code: `practice.js`, `practice.css`. Its state is `PR`, kept for each course. Addresses: `/<course>/practice` (the
+setup), `/practice/do`, `/practice/mark`, `/practice/results`.
+
+### The setup (`renderSetup`)
+
+- **Two columns, centred.** At the left is What: the filters (`PR_MAIN`: unit and topic, type, your practice,
+  starred), with All filters (Browse's window, holding Practice's own choices) and the current course's box. Questions
+  sent from Browse (Practise these), the paper (Practise this paper), the results (Similar) or a shared link take the
+  place of the filters, with Back and "Choose with filters instead". At the right is How.
+- **Mode**, as two cards: One at a time, or As a paper.
+- **How many:** 5, 10 (the default), 20, All N, or Custom. Custom sets each section's questions or marks; written marks
+  go in fives. With marks, "A full exam" chips give the exam's own (Computing Science's with Database or with Web).
+  A set of 20 or fewer sent here offers All and Custom only. A shared set is practised whole.
+- **The timer**, as a paper only: No timer (the default), Less time (−20 %), Exam pace, Extra time (+25 %). The pace is
+  the exam's minutes per mark (course.json's `exam`).
+- **The order**, behind More options: Shuffled (the default for filters) or By paper (As sent).
+- **The start row:** the set in a line (questions, marks with each section's share, and the time), Share and Start.
+- **Carry on.** A set left part-way offers "Carry on with your set".
+
+The site's own steppers are used; number boxes show no browser arrows.
+
+### One at a time (`renderOne`)
+
+- **The question** is drawn with only the parts that match (`partsShown`), parts left out are cut with Show, and its
+  credits are under it.
+- **The answer column** sits beside it:
+  - multiple choice is a column of letters. A click marks it (a letter key works too), and the answer is then boxed in
+    green on the question;
+  - a written question has Show the marking scheme. The scheme then opens in its own panel, scrolling on its own, with
+    Your marks (optional) under it. Hide puts both away, keeping the marks. The column widens while the scheme shows.
+- **Marks** are entered part by part, as one joined bar of numbers filled from the left up to the mark, coloured by it
+  (`numsHtml`), with Full marks in one go. A scheme with half marks (the old and Revised schemes: a series'
+  `halves`) goes in halves (0, ½, 1, 1½…).
+- **Navigation.** Previous and Next sit at the top in a bar that stays in view, with the progress bar. The left and
+  right arrow keys move too. The progress bar has a step per question, coloured by its mark. A question skipped
+  without a mark is striped, and one with parts not marked is dashed.
+- **Loading ahead.** The next and previous questions are loaded ahead.
+- **Wide screens.** From 1024 px the page fits the screen and never scrolls. The question is in a panel of its own,
+  scrolling inside, with Qualifications Scotland's wording at the foot of its scroll in place of the page's foot.
+- **Finishing.** Finish (or End) goes to the results.
+
+### As a paper (`renderPaper`, `renderMarking`)
+
+- **The paper.** One long page, a section after another: Section 1 then Section 2, or Mathematics' Paper 1 then Paper
+  2. A multiple-choice answer can be given on screen. The clock in the corner counts down from the marks at the pace
+  chosen, with Pause. The sheet buttons and Finish and mark sit in a bar that stays in view.
+- **Marking** (`/practice/mark`) sets out the marking instructions as the papers do. Section 1's answers are one table,
+  with a tick box for "Got it right" (or the answer given on screen, marked). Each written question's scheme has each
+  part's mark bar beside its row (`placeGutter`), with a button that shows the part's question in a window.
+- **The rail.** A rail of numbered dots at the left follows the question being marked (`spy`), and a click goes to a
+  question. A bar that stays in view counts the parts left and has See the results.
+
+### The results (`renderResults`)
+
+- **With marks:**
+  - Your marks and Marks lost, with Practise similar questions;
+  - Where you lost marks, by topic, with each topic's lost parts and Practise this topic;
+  - Each question, with its unit, topic, mark and Similar.
+- **Similar** questions (`similarTo`) are those on the same topics and not in the set: untried ones first, then those
+  lost before. They are shuffled, at most 10.
+- **Without marks:** "Set done", with a way back to mark.
+- **Actions:** Do them again, and New set.
+
+Each try goes into the practice record (`noteTry`): the mark entered, or "tried" without one. Browse's Your practice
+filter and its cards read it.
+
+### The sheets panel (`renderSheets`)
+
+The course's sheets (data sheet, relationships sheet, data booklet, formulae list) open in a side panel, and the page
+moves over for it:
+
+- **Pages.** Each page is shown with most of its margin cut away (build.py's crop), all of a sheet's pages at one size.
+- **Tabs.** The panel has a tab for each sheet, and for each supplementary sheet of the question in hand (or of the
+  set, as a paper).
+- **Supplementary sheets.** One at a time, a question's supplementary sheet opens by itself (`suppFollow`). Once closed
+  by hand it stays closed for the set.
+- **Older editions.** Over a sheet the question was sat with an older edition of, a tinted note with an info icon says
+  so (`sheetNote`, the sheet's `older`).
+
+### Sharing (`shareLink`, `openLink`, `share`)
+
+A set goes as a link: `/<course>/practice#s-<questions>!<what the parts match>!<mode>`.
+
+- **The questions** are share codes, three characters each (`codeOf`). A code packs the id's folder (its place in the
+  profile's `share_codes`), year, paper and number into 18 bits. A course whose ids do not fit goes as `~id`s.
+- **What the parts match** is a character per topic, kind, relationship, routine or not and challenging or not (their
+  places in the taxonomy; two characters past 64 values).
+
+The share window has the link in a box with a copy button, a QR code, and the device's own share sheet where it has one
+(`navigator.share`). Anyone opening the link gets the same questions in Practice's setup, in the same mode.
+
+Decisions: Practice has no list of its own and no spaced repetition. Marks are optional throughout.
+
+## The paper builder
+
+Code: `builder.js`, `booklet.js`, `cover.js`, `builder.css`. Address: `/<course>/build`. Its state is `BD` (with
+`state.basket`, the paper's questions), kept for each course.
+
+The builder has the pages, the marking scheme, export and sharing; there is no separate paper view. The question
+editor is not part of it. The page has no heading: the paper's title and subtitle are its cover's.
+
+### The frame (`renderBuild`)
+
+- **At the left: the contents** (`bdContents`, `bdRow`). Each question takes two lines: its number, where it is from,
+  its marks and its topic, with the unit's colour. The marks breakdown sits under it (`bdBalance`): by unit and topic as
+  a bar and a list, by kind, and routine or non-routine, each part's own.
+- **In the middle: the pages** as they will print. They open as wide as fits, never past the printed size. After the
+  last page is a dashed Add questions.
+- **At the right: the paper's panel** (`bdPaperPanel`):
+  - the paper's name, which opens the recent papers, Start a new paper and All saved papers;
+  - whether it is saved, with Save (Ctrl+S);
+  - its summary;
+  - Export PDF, Share, Start a new paper, and ⋯ (Practise this paper, Save a copy);
+  - the layout settings under it.
+- **The view tools** float at the foot of the pages, centred:
+  - the Paper 1 / Paper 2 jump (with two booklets);
+  - one page (the default) or two pages across, in pairs 1–2, 3–4… (a two-column grid: `.bd-sheets[data-view="spread"]`;
+    kept in `qb-bdview`). Switching fits the pages to the width again;
+  - zoom (50 % to 150 %, or click the value to fit);
+  - Answer booklet, for a course answered in separate booklets;
+  - Marking scheme.
+- **Narrower screens.** Below 1280 px the layout settings open from Layout in the tools. Below 1024 px the contents and
+  the layout open over the pages from Contents and Layout, and Add questions joins the tools.
+- **Scrolling.** Both sides stay in view as the page scrolls. The question in view is marked in the contents
+  (`bdSpy`).
+
+### The contents
+
+- **Reordering.** A row dragged anywhere reorders its section, with the rows sliding aside. On touch, press and hold
+  first. The list scrolls near its edges. Alt with the arrows moves a row.
+- **Finding a question.** A row's click finds and outlines its question on the pages. A row pointed at shows a preview
+  of the question beside the contents (from 1024 px).
+- **A row's ⋯** (shown on hover, or on the picked row on touch) holds the question's actions (`bdActs`): Choose parts (a
+  written question with more than one part), Start on a new page, Open the question, Edit a copy (or Edit), and Remove
+  from the paper (with Undo).
+- **The title's ⋯** arranges each section by topic, year or marks, shuffles each section, or removes every question.
+
+### Working on the pages (`bdTools`, `bdSpaceHtml`)
+
+- **A question's tools.** Pointing at a question (its margins too) outlines it dashed and shows a bar of its tools just
+  above it, icons with words. The bar holds Q and its number, then the same actions as the ⋯. A click picks the
+  question.
+- **Answer spaces.** The space under a part shows dashed, in the builder only. Pointed at or tapped, it shows:
+  - a handle on its bottom edge, dragged by half lines (`BD_SNAP`, 10.5 pt);
+  - − and + buttons, which change a ruled space by its lines (the paper's pitch) and any other by 21 pt (`BD_LINE`);
+  - its size in lines, a way back to the exam's size, and a new page after the part.
+- **Space limits.** A space grows only to the foot of its page. More needs the question on a new page. A space dragged
+  to nothing stays as a dashed line, to be pulled open again, so a part the exam gave no space can have some. A page
+  break set by hand shows as a dashed line.
+- **Spaces inside a piece.** The exam's working space inside a part (`a@1`) is a space of its own. The piece is drawn in
+  slices with the space between them (`bdSlices`). A ruled space draws its lines and a boxed one its box
+  (`bdSpaceInk`). A space's note ("Space for working") is drawn over it only while it has height. Every other page
+  closes a piece's inner spaces up (`closeSpaces`); the editor shows them as printed.
+
+### The layout settings (`bdLayout`)
+
+The settings are one list, compact enough to sit beside the pages without scrolling on most screens. A setting with one
+control is a row, its name at the left and the control at the right.
+
+| Setting | Values | Notes |
+|---|---|---|
+| Time allowed | A stepper in 5 minutes | Worked out from the marks at the exam's pace (`bdTime`), until changed; "Use the marks" puts it back. Of two sections the candidate chooses between, the longer counts. |
+| Booklets | Two or One | Not shown for a family printed as one booklet (`single`: the technologies, Computing Science). |
+| Answer space | As in the exam, or None | Changing it, or choosing the exam's again, with spaces changed by hand asks first. Keeping them changes nothing. |
+| Pages: Covers | On/off, with Edit | Edit opens the cover editor. |
+| Pages: each of the course's sheets | On/off | |
+| Pages: Blank pages for booklet printing | On/off | Pads each booklet to a multiple of 4 pages. |
+| Pages: Extra answer pages | 0–6 | |
+| Questions: Numbering | Per section, or Throughout | Not shown where the family fixes it (`numbering: "throughout"`). |
+| Questions: Relabel parts | On/off | The parts kept relabelled (a), (b)… at each level (`bdLabels`). |
+| Questions: Show where each question is from | On/off | |
+
+### Adding questions and choosing parts
+
+- **Adding.** Add questions (Contents' Add, the dashed slot after the pages, or the tools) goes to Browse with a bar at
+  its top back to the paper. A new question goes at the end of its section, with the parts the page showed
+  (`bdKeepShown`): parts Browse's filters or the current course left out stay out, and parts brought back with Show stay
+  in.
+- **Choosing parts.** Parts are chosen in a window, as a list (`bdPartsWindow`). A part left out is not drawn. With
+  Relabel parts on, each kept part's new label shows. A question keeps at least one part.
+- **Stated results.** A kept part that uses one left out gets that part's result stated before it: the bank's `given`,
+  editable in the window or on the page, and marked on screen (`bdGivenPop`). "Keep (a)" brings the part back.
+
+### The marking scheme view
+
+Marking scheme, in the tools, puts the marking instructions in place of the pages, as pages of their own as they will
+print ([below](#booklets-and-marking-instructions)). They show only the parts kept, numbered and labelled as in the
+paper.
+
+### Export, keeping and sharing
+
+- **Export PDF** opens a window to tick each booklet and the marking instructions, with their page counts, and to choose
+  A PDF for each or One PDF. Download and Print say "Not built yet".
+- **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Changes not saved" or "Not saved
+  yet". Opening another paper with changes not saved asks first (`bdAskToSave`). Saved papers live in memory for the
+  visit ([overview.md](overview.md#stand-ins-and-gaps)).
+- **Share** opens a window (`bdShareWindow`):
+  - a paper of bank questions only goes as a link with its QR code (`bdLink`). The link holds the whole paper as
+    base64url JSON: its questions as share codes, the parts kept, stated results as edited, answer space set by hand,
+    page breaks, the layout and the title. Opening it puts a copy in the builder, not yet saved (`bdOpenLink`);
+  - a paper holding questions of your own can only go as a file, which is not built yet;
+  - the device's share sheet is offered where there is one.
+
+## Booklets and marking instructions
+
+Code: `booklet.js` (`bdBooklets`, `bdPage`, `bdSchemePages`), with each course's recipes in `profiles.js`.
+
+The booklets follow the SQA's 2025 National 5 booklets, which the 2027 single-sitting papers follow. They were measured
+in pt from `shared/booklet_reference/`. Subjects whose exams keep their own format bring their own recipes. Pages are
+drawn in pt (1 px = 1 pt) and scaled as a whole.
+
+### Recipes
+
+A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `booklet.one` with one).
+
+| Step | What it puts in |
+|---|---|
+| `cover` | The cover ([below](#covers-and-the-cover-editor)), when Covers is on. |
+| `sheets` | The course's sheets that are on, page images. |
+| `section:<k>` | A section's heading ("SECTION 1 — 25 marks / Attempt ALL questions", or "Total marks — N marks" for one section) and its questions. |
+| `sections` | Every section of the course's, in order. |
+| `spaces[:<k>]` | A separate answer booklet's spaces: each kept part's, under its number in the QUESTION NUMBER margin ("3.(a)"). |
+| `mcqHow`, `grid`, `gridBack` | Section 1's instructions with the sample question and bubble bands, the answer grid with its pink rows, and the grid's blank back. Only with multiple choice and answer space. |
+| `startEven` | A "[Turn over for SECTION 2" page, so the written section starts on a left-hand page. |
+| `end:<key>` | The end marker ("[END OF QUESTION PAPER]"…). |
+| `extra` | Additional space pages (Extra answer pages). |
+| `marker` | The marker's grid (a separate answer booklet). |
+| `supps` | The supplementary sheets the paper's questions use, each with its printed heading covered by the paper's own ("Supplementary sheet 2 for use with questions 3 and 5"). |
+| `pad` | Blank pages ("[BLANK PAGE] / DO NOT WRITE ON THIS PAGE") to a multiple of 4 pages, then the booklet's acknowledgements of copyright. |
+
+| Family (`profiles.js`) | Booklets |
+|---|---|
+| `BASE` (the sciences) | Two: a question paper (cover, sheets, Section 1, end) and a question and answer booklet (cover, Section 1's instructions, grid and back, turn-over page, Section 2, end, additional space). One: all of it in a question and answer booklet. |
+| `technologies` | One question and answer booklet, numbered throughout, sections printed by number only (`sectionNames: false`). Plus a supplementary sheets booklet with its own cover, when the paper has any. |
+| `technologies.bookletAnswers` (H and AH Design and Manufacture: `answers: "booklet"`) | A question paper without space, and an answer booklet of spaces, additional space and the marker's grid. |
+| `computing` | One question and answer booklet, numbered throughout: Section 1, then Database and Web. |
+| `mathematics` | Paper 1 (non-calculator) and Paper 2, or one question paper. Each has its own answer booklet, shown in place of the papers by the builder's Answer booklet button. |
+
+Each family also gives the page geometry (`booklet.page`): where a question's number sits and the text's top, foot and
+right edge, for question pages and answer pages. `BASE`'s, measured from the 2025 National 5 booklets: a question's
+number at 67 pt, the text from 54 to 778 pt with "[Turn over" ending at 538 pt on a question page, and from 74 to 758
+pt ending at 499 pt on an answer page.
+
+### Placing the questions (`place` in `bdBooklets`)
+
+- **Units.** A question is laid out in units. Each unit is a part with its answer space, plus what comes before the part
+  (the stem, a lead-in, a stated result). A part never parts from its space.
+- **Whole questions stay whole.** A question that fits on a page is never split: when it does not fit in what is left,
+  it moves whole to the next page. A longer one breaks between units.
+- **Breaks set by hand.** "Start on a new page" (`BD.breaks`) and a new page after a part (`BD.pbreaks`) are followed. A
+  space taller than any page is cut to fit.
+- **Numbers.** Each question's number is the paper's. A number other than the printed one keeps the printed one's right
+  edge (`fillSlots`). Labels are relabelled when parts are left out and Relabel parts is on.
+- **Page furniture:**
+  - "page NN" in italics at each foot;
+  - "[Turn over" (or "[Turn over for next question") after the content of a right-hand page that goes on;
+  - in an answer booklet, the corner marks, the grey outer edge, and the MARKS column with its "DO NOT WRITE IN THIS
+    MARGIN" margin;
+  - a written question paper's MARKS over its marks.
+
+### The notice and modified questions
+
+The papers are fit for a prelim, so nothing on them says practice. Qualifications Scotland's wording sits small and
+centred at the foot of each cover, where other pages have their number, and above the number on each booklet's last
+page. Above it, that page lists the booklet's questions modified from the originals (your copies), as the paper
+numbers them: "Section 1 Q3 and Q5, and Section 2 Q2, have been modified from the Qualifications Scotland originals."
+(`bdAdaptedLine`; a section is named only where each section counts from 1). This replaces the line under each such
+question elsewhere on the site.
+
+### The acknowledgements of copyright (`bdCreditPages`)
+
+On each booklet's last pages, as the papers print them, there is a row for each question and part a credit names,
+labelled as the paper labels it ("Question 3 (b)", "Section 2 Question 3"). Only the kept parts' credits are listed. A
+short list sits low on a blank page; a long one runs from the top over as many pages as it takes.
+
+### The marking instructions (`bdSchemePages`)
+
+These follow the SQA's 2025 National 5 instructions:
+
+- **The cover:** the level's block, the line beside it, the title, the course and "Marking Instructions" centred, with
+  Qualifications Scotland's wording where the real ones have their copyright paragraphs (`msCover`, `msNote`).
+- **"Marking instructions for each question",** then Section 1's answers in one table (Question / Answer / Mark).
+- **Each written question** starts a page under its header row, repeated when a question carries on. Its rows are
+  split between pages only between rows. Only the kept parts' rows are drawn, numbered and labelled as in the paper
+  (`renderScheme`'s `num`, `keep`, `labels`, `header`). A row's maximum mark is filled in.
+- **Page numbers** count the cover. The wording and the modified-questions line go above the last page's number.
+
+The general marking principles are not reproduced.
+
+## Covers and the cover editor
+
+Code: `cover.js` (`cvCover`, `cvOpen`, `cvSections`, `cvFit`), `cover.css`. Its state is `CV`, saved with the paper
+(`cvSaved`).
+
+### The covers
+
+The covers are drawn as the SQA's, without its logo, barcodes or "National Qualifications":
+
+- the level's block (N5 set as the SQA's; AH smaller to fit);
+- the line beside it, empty until the school types its own ("e.g. Prelim examination");
+- the paper's title, where the SQA prints its code;
+- the subject and the booklet's name;
+- the date, and the time (the time allowed while it is empty);
+- the question paper's directions, or the answer booklet's FOR OFFICIAL USE and Mark boxes, the details to fill in,
+  the total marks, the sections and the instructions, with the paper's own page numbers (`cvFacts`).
+
+The details the SQA's covers ask for are centre, town, forename, surname, seat, date of birth and Scottish candidate
+number (`booklet.fields`). Class, teacher, date and candidate number can be added (`CV_FIELDS`), and so can custom ones.
+A detail's box starts at its width and grows with the others in its line to fill it, in proportion to their widths.
+The date of birth and the numbers keep their cells.
+
+A cover that is too full is squeezed to fit above its foot (796 pt, clear of the corner marks), a small step at a time
+and only as far as it must (`CV_SQUEEZE`): first its spacing, then its type (11 pt down to 9.5), then its boxes'
+height. Past that, the editor says in red over the foot that the cover is too full.
+
+### Opening the editor
+
+A cover in the booklets lights up on hover with a pencil in its centre. On touch screens the pencil always shows, and
+Enter or Space opens the editor from the keyboard. A click on a cover, or Edit beside Covers in the layout, opens one window with
+the covers of the booklets in view:
+
+- **The window.** It fills the screen. Its head holds the title, a hint, Reset to Exam and Done.
+- **The covers** fill the space beside the list at whatever size that is (`cvSize`), larger than printed on a big
+  screen, and are fitted again whenever that space changes.
+- **Nothing in it scrolls** on laptops, landscape tablets and desktops. On a phone the list sits above the covers and
+  scrolls.
+- **The editor's marks** on the covers (a detail's ×, Add a field, a grip) stay screen-sized.
+
+### In it
+
+- **Words** are typed where they print: the title, the line beside the level, the date, the time, a booklet's name.
+- **The list** is in tabs beside the covers, one column: Details, then each cover (Question paper, Answer booklet, or
+  "Cover" with one booklet). In it you can:
+  - add details (+ Custom for one of your own);
+  - leave out the boxes or any paragraph;
+  - add custom paragraphs (+ Custom text), typed on the cover and moved by a grip. One left empty goes when the window
+    closes.
+
+  The FOR OFFICIAL USE and Mark boxes have a tick of their own above the tabs.
+- **Tabs and the covers.** Each part of a cover belongs to a tab: the details' boxes to Details, a cover's paragraphs to
+  its own. Only the open tab's part is worked on.
+  - Any other part lights up on hover with a "Click to edit · <tab>" pill, and a click opens its tab.
+  - The details light up as one box. A cover's paragraphs light up as a box over each run of them (`cvSecBoxes`).
+  - "Fill in these boxes and read what is printed below." is fixed to the boxes.
+  - In a cover's tab, the boxes' row has no tick box: the boxes go with their last detail. Its words open Details.
+- **Changing words.** Every row has a pencil that opens its words under it, at a size to read, with the covers
+  following as you type:
+  - a paragraph's words, with Bold, Italic and Reset. Where the paragraph has numbers, the pencil warns that once
+    changed, its marks and page numbers no longer follow the paper;
+  - the boxes' "Fill in…" line;
+  - a detail's label and, for a box, its least width: a slider in mm, from 15 to a full line;
+  - a custom paragraph's words.
+
+  Done, Enter (for a label) or Escape closes it.
+- **Order.** Details and paragraphs are dragged into a new order, on a cover or in the list. The dragged one follows the
+  pointer while the rest slide to where they would be, on the cover and in the list at once. Escape puts everything
+  back. A detail turned on goes to its place in the order: every detail keeps one, on or off (`cvFieldOrder`).
+
+Decision: the list is one column in tabs. Columns side by side, menus over each cover, and editing on the covers alone
+were tried and turned down.
+
+## My library
+
+Code: `library.js`, `library.css`. Addresses: `/<course>/library`; `/papers` and `/mine` open the same page, and
+`/mine` scrolls to My questions. Its state is `LB`, kept for each course.
+
+My library is one page with both lists, each course's own. The head counts both.
+
+- **Saved papers**, as rows: title, questions, marks and when changed, with "In the builder" on the paper in hand.
+  - A click opens a paper in the builder.
+  - Its ⋯ holds Open in the builder, Duplicate, Download as a file (not built yet) and Delete.
+  - The list also has Import and New paper.
+- **My questions**, as cards with their pictures (`lbQuestion`). Each is tagged "your copy" or "your own", with its
+  topic, marks and when changed.
+  - A click opens the question's page.
+  - Edit is on the card. Its ⋯ holds Open, Edit, Add to the paper (or Take it out of the paper), Duplicate, Download as
+    a file and Delete.
+  - A badge on the picture marks a question still lacking something important: marks, a part's marking, an answer
+    (`dtWarnings`, eddetails.js). "The bank's question has changed" shows where the bank question a copy came from has
+    changed since (`bkBankChanged`: the copy's `derived_from.hash` against the index entry's `v`).
+  - A search box, the type as tabs and the units as chips find them.
+  - The list also has Import and New question.
+- **Select**, in each list. A click ticks an item, and shift-click ticks a run. A bar offers Select all (or none), Add
+  to the paper (questions), Download, Delete, and Done (or Escape).
+- **Delete** comes with Undo. Deleting a question a paper uses asks first, and takes it out of those papers too.
+- **Where your questions are kept.** A line says your questions are kept in this browser only, with Download a backup
+  (a bank file). On Safari, the line adds that Safari clears them after 7 days without a visit, unless the site is on
+  the Home Screen.
+- **Import** takes files from the Import button, or dropped anywhere on the page. Questions and bank files come into My
+  questions. A question whose id is taken by a different one comes in as new. Paper files are not imported yet, and the
+  page says so.
+
+Your questions are the editor's ([editor.md](editor.md)), kept in IndexedDB (`bank.js`). The saved papers are the
+builder's.
+
+## Decisions
+
+Site-wide:
+
+- **Look.** A top bar, pages opening with a title, tonal buttons, rounded corners, tinted panels, compact density,
+  segmented tabs, filled inputs, icons with labels, and touch from the start. Each page was chosen from clickable
+  concepts drawing real questions.
+- **Language.** British English throughout. N5, H and AH may stand for the levels anywhere space is short.
+- **Not taken.** These were tried and turned down:
+  - a list shared between Practice and the builder;
+  - spaced repetition;
+  - Practise on each question;
+  - descriptions of questions;
+  - families of near-identical questions (variants);
+  - a separate paper view;
+  - palette-only and "by the guide" Catppuccin schemes.
+- **Questions look as printed everywhere.** A course flagged `originals` (AH Mathematics) shows its printed originals
+  everywhere but the editor ([../format.md](../format.md)).
+- **Modified questions.** A question of yours copied from the bank's carries a very small, faint line in the lower corner
+  of its sheet and of its scheme's, 9 pt from its side and 8 pt from its foot (`.q-adapted`): "Modified from an original question © Qualifications
+  Scotland. This version is not the original." A built paper lists such questions at its end instead.
+- **Built papers are fit for a prelim.** Nothing on them says practice, and their layout copies the exam's.
+- **Each page keeps its own state for each course.** Changing course and coming back finds a page as it was left.
+
+## Known problems
+
+From the user's bug list (`docs/bugs-and-issues.md`) and checked here. The editor's items are in
+[editor.md](editor.md).
+
+- **A long stated result runs off the page.** A kept part's `given` is drawn as a single text line, never broken to its
+  width (`drawQuestion`, `ui.js:281`). Browse's preview, a question's page and Practice clip it at the sheet's edge.
+  Example: Higher Computing Science 2025 P1 Q9 with only (e) kept. The given starts at x = 30 pt and runs to 1681 px
+  against the sheet's right edge at 901 px. The builder's `.bd-given` is an HTML block 400 pt wide, so it wraps there.
+  The given's text also holds raw LaTeX, which every page prints as typed, with its `$…$`: for example AH Physics 2019
+  P1 Q15 (b)(ii), "$v_{d}=\dfrac{V}{Bd}$" (`runsHtml`, `drawQuestion`). 998 parts in the dataset have a given.
+- **Open in new page opens in the same tab.** Browse's preview links it with `data-go="question"`, and the app's click
+  handler moves within the tab unless Ctrl or Cmd is held (`browse.js:338`, `app.js:412`).
+- **Testing leftovers on a first visit:**
+  - every course with questions is starred (`app.js:354`);
+  - Browse's starred questions start as two sample questions per course (`sampleStarred`, `browse.js:63`), for example
+    Higher Physics' 2026 P2 Q2 and Q11;
+  - the builder's saved papers start with three sample papers ("Prelim, Section 1", "<first unit> homework", "<last
+    unit> starter": `sampleSaved`, `bdPaperList`), and an empty new paper reads "Saved 3 minutes ago" (`bdKeepTrack`).
+
+  All three show on a fresh browser profile at `/higher-physics/build` and `/higher-physics/library`.
+- **The "Off-spec" unit has a colour.** A unit is grey only when none of its questions is on the course (`readCourse`,
+  `app.js:57`). Higher Physics' unit OFF holds 6 questions marked `in_spec: "partial"` beside 73 marked `"no"`, and AH
+  Chemistry's 18 beside 76. So the unit takes a unit colour, and the sample "starter" paper picks it as the last unit
+  ("Off-spec starter").

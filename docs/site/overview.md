@@ -1,0 +1,447 @@
+# The website
+
+The website (`site/`) is a static site: one page and its scripts, the fonts, and each course's data. Visitors use it to
+browse, practise and build papers from the questions, and to edit their own copies of them. It draws every question
+from the dataset (`site/data/`), using the rendering core it shares with the converter. This file covers running and
+building the site, its addresses, how the code fits together, how data loads, what the browser keeps, hosting and
+going live, credits, taking something down, and the tests. Each page has its own section in [pages.md](pages.md). The
+question editor is in [editor.md](editor.md), the rendering core in [rendering.md](rendering.md), and the data the site
+reads in [../format.md](../format.md).
+
+Contents:
+
+- [Running it](#running-it)
+- [The build](#the-build)
+- [Addresses and routing](#addresses-and-routing)
+- [How the code is put together](#how-the-code-is-put-together)
+- [A course on the site](#a-course-on-the-site)
+- [How data loads](#how-data-loads)
+- [What the browser keeps](#what-the-browser-keeps)
+- [Hosting](#hosting)
+- [Going live](#going-live)
+- [Qualifications Scotland's wording and credits](#qualifications-scotlands-wording-and-credits)
+- [Taking something down](#taking-something-down)
+- [Tests](#tests)
+- [Stand-ins and gaps](#stand-ins-and-gaps)
+- [Decisions](#decisions)
+
+## Running it
+
+| Command | What it does |
+|---|---|
+| `.venv/bin/python site/build.py` | Builds the site into `site/build/` (needs `npm install` first: MathJax, MathLive, the QR code maker). |
+| `python3 site/serve.py [--port 8100] [--bind ADDR] [--dir site/build]` | Serves the build at `http://localhost:8100`. It listens on every address by default, so a tablet on the same network can open it at this computer's address. |
+| `npm test` | Runs the core's tests, the site test and the fonts check ([Tests](#tests)). |
+| `npm run test:editor` | Runs the whole question editor test. `ONLY=tables,details` runs some of its parts. |
+| `.venv/bin/python site/publish.py [--dry-run]` | Builds the site into a temporary folder and deploys it to Cloudflare Workers ([Hosting](#hosting)). |
+| `.venv/bin/python site/hide.py …` | Takes a question or its pictures off the site ([Taking something down](#taking-something-down)). |
+
+After a change, build again and reload. Questions only change when the dataset does: that is `cli.ts export-site
+--course C` ([../converter/run_and_tools.md](../converter/run_and_tools.md)), then a build.
+
+`site/serve.py` behaves as a host does. It serves a file where one exists. At any other address whose last part has no
+dot, it serves the site's page (`Handler.send_head`), so a reload on `/higher-physics/practice` works. `python3 -m
+http.server` cannot do this. The server logs only failed requests.
+
+## The build
+
+`site/build.py` (`main(out)`) empties its output folder, then writes everything again from `site/data/`, `site/js/`,
+`site/css/`, `site/fonts/`, `site/page.html`, `site/hidden.json` and `node_modules/`. `site/data/` is kept in git;
+`site/build/` is not.
+
+| Output (in `site/build/`) | What it is | Made by |
+|---|---|---|
+| `index.html` | The page, from `site/page.html`: `<base href="/">`, the IBM Plex Sans stylesheet from Google Fonts, `app.css?v=` and `app.js?v=`. Every address of the app opens it. Written last: `tests/serve.mjs` waits for it. | `main` |
+| `_headers` | Tells Cloudflare to cache `app.js`, `app.css`, `fonts/*` and `data/*` for a year as immutable (`HASHED`). Everything else gets no header and is checked again on each visit. | `main` |
+| `app.js` | `const SITE = {…}`, then the rendering core bundled as `CORE`, then the app's scripts in `SCRIPTS` order, all with their comments removed. | `write_app`, `bundle_core`, `without_comments` |
+| `app.css` | The `@font-face` rules for sqa-font, sqa-code and sqa-serif (four faces each), then the stylesheets in `STYLES` order. | `write_app` |
+| `fonts/*.woff2` | The 12 WOFF2 files of sqa-font, sqa-code and sqa-serif ([../fonts.md](../fonts.md)). | `write_app` |
+| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | The logo (`LOGO`), white on black: the tab's icon, and a phone's home-screen icon (180 px, square and opaque, since the phone rounds it). | `write_icons` |
+| `data/<course>/course.json` | The course's index, search text, taxonomy, typeset relationships, profile, sheets, supplementary sheets, and the version of each paper file. | `build_course` |
+| `data/<course>/papers/<paper>.json` | A paper's questions in full, with their drawings: `{questions: {id: q}, figs: {src: drawing}}`. | `write_papers` |
+| `data/<course>/papers/<paper>.edit.json` | Only for a course shown as printed: what only the editor needs, `{maths, figs}`. | `write_papers`, `printed` |
+| `data/<course>/glyphs.svg` | The course's glyph sheet: every glyph its formulas draw, once. | `build_course` (copied from the dataset) |
+| `data/<course>/res/*` | The pages of the course's sheets (`<sheet>-<n>.png`) and of its supplementary sheets (`<paper>-supp-…`). | `write_sheets`, `write_supps` |
+| `mathjax/`, `mathlive/`, `qrcode/` | MathJax 4 (TeX in, SVG out, the Termes font, no menu or speech) with `mathjax/glyphs.json`, MathLive with its fonts, and qrcode-generator. Copied from `node_modules/` (`MATHJAX`, `MATHLIVE`, `QRCODE`). | `copy_scripts`, `write_app` |
+
+What the build does on the way:
+
+- **Versions.** Every file the page fetches carries a hash of its contents (`?v=`, `version()`: the first 10 hex digits of
+  its SHA-256), so a browser never mixes files from two builds. `SITE.courses[].v` versions each `course.json`;
+  `course.json` versions each paper file, edit file, sheet page and the glyph sheet. MathJax, MathLive and the QR code
+  maker load their own files without `?v=`, so they are checked again on each visit.
+- **The index.** Each course's index entries keep only `INDEX_KEYS`. Each entry's parts lose `space` and `commands`,
+  which only the full question needs. Each entry gets `v`, the hash of its question file: a copy in someone's bank
+  compares it to see whether the bank's question has changed.
+- **Originals.** A question whose frames carry `orig` (a course with `"originals": true` in course.json, at present AH
+  Mathematics) has its drawings split by `printed()`. The originals' drawings go in the paper file. The converted frames'
+  drawings and formulas go in the edit file (`<paper>.edit.json`), which only the editor fetches. The formulas move
+  there only when every frame with content has its original.
+- **Drawings.** An SVG drawing goes in as its text. A PNG goes in as a data URI (`drawing()`). The converter decides
+  which format each figure takes.
+- **Sheets.** Each sheet page is copied, and given a crop: the box of what is printed (`ink_box`, grey below 200) plus a
+  2.5 % margin. All pages of a sheet share one width, so they show at one size in Practice's panel. A supplementary
+  sheet's two-page spread keeps its edge at the fold. Its printed heading is recorded as `head`, so the builder can
+  print its own heading over it.
+- **Hidden things.** Anything listed in `site/hidden.json` is left out or replaced ([Taking something
+  down](#taking-something-down)).
+- **The site's facts.** `SITE` holds `name` (`NAME`, "ExamBank Scot"), `contact` (`CONTACT`, empty for now), `logo`, the
+  `courses` (id, name, level, subject, v), sqa-font's `metrics` (`site/fonts/metrics.json`) and the MathJax tuning
+  (`shared/mathjax/style.json`, `advances.json`, the arrows of `glyphs.json`).
+
+Pitfalls:
+
+- `bundle_core` understands only `import { … } from "./x.js";` and `export function|const|let`. A core module must use
+  those forms, and its name must be in `CORE`, in dependency order.
+- `without_comments` is a small hand-written lexer. It tells a regular expression from a division by the character
+  before the `/`. A new syntax it misreads breaks `app.js`, and `npm test` catches that as a page error. Comments are
+  removed because some modules' notes name the papers' fonts, and the published site must not
+  (`pipeline/tools/fontcheck.ts`).
+- A course is built only when `site/data/courses.json` lists it and its `index.json` exists. `export-site` lists a
+  course only once every question in it is classified.
+
+## Addresses and routing
+
+An address is `/<course>/<page>[/<arg>]`. The page's `<base href>` is the site's root, so every relative address (data,
+MathJax, links) resolves against `/`.
+
+| Address | Page |
+|---|---|
+| `/<course>/home` | The start page |
+| `/<course>/browse` | Browse |
+| `/<course>/question/<id>` | A question's own page |
+| `/<course>/practice` | Practice's setup |
+| `/<course>/practice/do`, `/practice/mark`, `/practice/results` | The set being done, marking a paper, the results |
+| `/<course>/build` | The paper builder |
+| `/<course>/library` | My library (`/papers` and `/mine` open the same page; `/mine` scrolls to My questions) |
+| `/<course>/edit/<id>` | The question editor |
+| `/<course>/practice#s-…` | A shared practice set: the questions as share codes, what the parts match, and the mode |
+| `/<course>/build#p-…` | A shared paper: the whole paper as base64url JSON |
+
+A question's id is the last part of its address, for example `modern_2026_p1_q1` (`<folder>_<year>_p<part>_q<n>`). The
+fragment never reaches the server. The page reads it once (`renderPractice`, `renderBuild`) and then removes it from the
+address.
+
+How it works (`app.js`):
+
+- `start()` loads your own questions (`bkLoad`) and the four sqa-font faces, then applies the theme. It then loads a
+  course: the one the address names, else the one last chosen (`qb-course`), else the first in `SITE.courses`. On a
+  first visit, when no course was named or chosen before, the course picker opens over the start page.
+- `route()` reads the address (`here()`) and draws the page (`render()`). It rewrites the address in place
+  (`history.replaceState`) when that differs from how the site writes it:
+  - no page, or an unknown page, becomes the start page;
+  - an unknown course becomes the course shown, with the page kept.
+- An address naming another course with data (Back or Forward across a change of course) loads that course first.
+- `go(page, arg)` moves to a page of the course shown (`history.pushState`, then `moved()`). Back and Forward arrive at
+  `moved()` through `popstate`. `moved()` runs each page's `onRoute` hooks with the address it is going to, so a page
+  can close its windows when it is left. It then closes any pop-up and draws the page again.
+- `render()` first loads the questions the page needs (`pageNeeds`: the question for its page, the paper's questions
+  for the builder, the question for the editor and, for a copy, the bank question it came from). Then it calls the page's render function
+  (`renderHome`, `renderBrowse`, `renderQuestion`, `renderPractice`, `renderBuild`, `renderPapers`, `renderMine`,
+  `renderLibrary`, `renderEdit`), marks the current page in the bar and fits the drawn questions to their width.
+- Clicks are handled by delegation. An element with `data-go` goes to a page. `data-act` names an action, which the
+  page's own handler takes. `data-add` adds a question to the paper. A link with `data-go` keeps its `href`, so Ctrl- or
+  Cmd-click opens it in a new tab. A plain click stays in the tab.
+- Each page keeps its state for each course (`perCourse(state, make)`). The fields `make()` returns are put aside when
+  another course is chosen, and come back with it. Course-derived data is rebuilt by `onCourse` hooks.
+
+## How the code is put together
+
+The app is plain scripts sharing one scope, in `SCRIPTS` order. A file's top level may use only what the files before
+it define. The rendering core (`site/js/core/`) is ES modules. The build bundles them into `CORE`, while the converter
+and the development pages import them as they are ([rendering.md](rendering.md)).
+
+| Script | What it holds |
+|---|---|
+| `ui.js` | Helpers (`$`, `esc`, `store`), the icons, buttons and tabs, toasts and dialogs. Also the drawing of questions as the site shows them: `drawQuestion`, `drawScheme`, `fillSlots`, `printed`, `sheet`, `scaleBox`. And Qualifications Scotland's wording (`QS_WORDS`), the line for modified questions (`ADAPTED`) and credits (`creditsOf`). |
+| `app.js` | The course (`loadCourse`, `readCourse`, `C`), loading (`loadPaper`, `loadEdit`, `loadGlyphs`, `need`), labels (`shortLabel`, `longLabel`), the exam's sections, the practice record, sheets and thumbnails, share codes (`packIds`, `unpackIds`), routing and `start()`. |
+| `profiles.js` | What a course is beyond its data: `BASE`, `FAMILIES`, `profileOf`, the cover details `CV_FIELDS`, the kinds' names. |
+| `bank.js` | Your own questions in IndexedDB, and bank files. |
+| `sample.js` | Stand-ins: the sample saved papers and starred questions ([Stand-ins and gaps](#stand-ins-and-gaps)). |
+| `nav.js` | The bar, the pop-ups (`openPop`, `placePop`), the settings menu, the course picker (`CATALOGUE`, `NOT_TAKEN`), About. |
+| `themes.js` | The colour schemes, the theme menu and the site's font. |
+| `browse.js` | Browse and a question's own page. Also the filters, which Practice shares, and `partsShown`. |
+| `practice.js` | Practice. |
+| `booklet.js` | A built paper's pages as printed, and its marking instructions. |
+| `builder.js` | The paper builder. |
+| `cover.js` | The covers and the cover editor. |
+| `library.js` | My library. |
+| `home.js` | The start page. |
+| `editor.js`, `edmaths.js`, `edtext.js`, `edtables.js`, `eddetails.js`, `edparts.js`, `edpage.js` | The question editor ([editor.md](editor.md)). |
+
+The stylesheets are listed in `STYLES`: `structure.css`, `nav.css`, `themes.css`, `browse.css`, `practice.css`,
+`builder.css`, `cover.css`, `library.css`, `home.css`, `editor.css`. `structure.css` holds the shared components, and at
+its top the colour role of each palette entry ([pages.md](pages.md#colours-and-the-theme-menu)).
+
+Conventions:
+
+- Class names carry their page's prefix: `b-` Browse, `pr-` Practice, `bd-` the builder, `cv-` covers, `lb-` My
+  library, `hm-` the start page, `cp-` the course picker, `th-` the theme menu, and the editor's `ed-`, `ea-` and
+  `dt-`. They never reuse the names the renderer gives its parts (piece, text, run, maths, slot, rules, table, cell,
+  group, figure, option, img, scheme): a page rule would restyle the questions.
+- Drawn questions are in pt (1 CSS px = 1 pt). They are scaled by a transform (`scaleBox`), never by CSS `zoom`. WebKit
+  (Safari, and every browser on an iPad) draws no zoomed text below its 9 px minimum, so a question drawn small would
+  get text too large for its lines.
+- The layout follows the app's width, not the window's. `MODES` in `nav.js` sets the bar's mode: desktop from 1024 px,
+  tablet from 720 px, phone below that. The stylesheets use `@container app` queries at 1280, 1024 and 720 px (and a few
+  others), with `(pointer: coarse)` for larger controls on touch screens.
+- Each page's state is one object: `state` (app.js), `B` (Browse), `PR` (Practice), `BD` (the builder), `CV` (covers),
+  `LB` (My library), `ED` (the editor).
+
+## A course on the site
+
+The site knows a course through its data and its profile. `profileOf(own)` builds the profile in three layers, each
+over the one below:
+
+1. **The course's own** (`profile.json` in the dataset, written by `export-site` from `courses/<c>/course.json`):
+   `family`, `series`, `share_codes`, `options` (the multiple-choice letters), `units_short`, `exam` (its sections, with
+   marks and minutes, `name`/`short` for named sections, and `or` for a choice between two), `sample` (Section 1's sample
+   question), `answers` (`"booklet"` when answers go in a separate answer booklet), and `sheets`.
+2. **Its family's** (`FAMILIES`: `technologies`, `computing`, `mathematics`): the command words, the kinds' names, and
+   the booklets as page recipes. A family answered in the paper by some courses and in an answer booklet by others
+   holds the second kind as `bookletAnswers`, which `answers: "booklet"` picks.
+3. **`BASE`**, what the SQA sciences share: their command words, the booklets after the 2025 National 5 papers,
+   the covers' paragraphs, the notice, and the end markers.
+
+From the exam's sections (`app.js`):
+
+| Function | What it decides |
+|---|---|
+| `courseSections()` | The exam's sections in order. Without `exam`, it is multiple choice then written. |
+| `oneSection()` / `sectioned()` | An exam of one written section (AH Physics, the Graphic Communication courses) has no type to choose anywhere. Its built papers print "Total marks" and no "SECTION 1", and its schemes have no section headings. |
+| `namedSections()` | Sections with their own names (Computing Science's, Design and Manufacture's). "Section" is then the question type, named shortly on cards and in filters. |
+| `calcCourse()` | Mathematics: Paper 1 without a calculator and Paper 2 with one. |
+| `examSections(pick)`, `choiceSections()` | A full exam with one section of each choice (Computing Science: Database or Web). |
+| `seriesOf(e)`, `halves(e)` | The series a question belongs to (from its id's folder and year), and whether its scheme gives half marks. |
+
+Each unit takes a colour in the taxonomy's order, six in turn. A unit with no question on the course takes the grey
+(`readCourse`). The course picker lists the courses the site takes: 75 of them, by level (`CATALOGUE` minus `NOT_TAKEN`,
+see [../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out and cannot be picked. A
+course's `level` and `subject` in course.json must match the picker's names exactly, or its data is never found
+(`courseWithData`). `site/data/courses.json` lists the courses with data by level, then by subject. The first one is
+what a first visit opens.
+
+Supplementary sheets (Graphic Communication's colour layouts and renders) are page images.
+`suppsOf(id)` gives a question's sheets (its index entry's `supp`). `sheetPages(s)` draws a sheet: a page printed
+turned is set upright, a spread is shown side by side, and each page links to its full-size image. A question's search
+text holds its sheets' words, so Browse's search finds a word printed on a sheet.
+
+## How data loads
+
+| What | When | Code |
+|---|---|---|
+| `app.js`, `app.css`, the fonts, IBM Plex Sans | On the first page load. | `page.html` |
+| `data/<course>/course.json` | When the course is chosen. Each course is kept once loaded (`courses`). | `readCourse` |
+| `data/<course>/papers/<paper>.json` | As pages need questions: a paper at a time. The paper's SVG drawings become object URLs (`figUrls`, `pointAt`). | `loadPaper`, `need` |
+| `data/<course>/glyphs.svg` | With the course's first paper. It is put in the page (`CORE.maths.useGlyphs`) before any formula is drawn, since formulas `<use>` its glyphs. | `loadGlyphs` |
+| `data/<course>/papers/<paper>.edit.json` | When the editor first opens one of the paper's questions (a course shown as printed). | `loadEdit` |
+| `data/<course>/res/*` | When a sheet is shown. The images load lazily. | `sheetPages` |
+| `mathjax/…`, `mathlive/…` | The first time the editor opens a formula. | `edmaths.js` |
+| `qrcode/qrcode.js` | The first time a share window shows a QR code. | `loadQr` |
+| Other fonts from Google Fonts | When the theme menu opens. It loads every font it lists, so each name can be shown in its own face. | `fontCss` |
+
+Thumbnails (Browse's cards, My library's) are drawn when they come within 400 px of the screen (`thumbObserver`). Each
+is kept, keyed by course, question and parts shown, for the next render. A question is drawn as printed wherever it
+appears except in the editor (`printed(q)` in ui.js): each frame with an `orig` is drawn from its original, with its
+slots filled from the converted frame's. Nothing is fetched from elsewhere but Google Fonts (IBM Plex Sans in
+`page.html`, and the other three fonts the theme menu offers).
+
+## What the browser keeps
+
+| Where | Key | What |
+|---|---|---|
+| IndexedDB `question-bank` | store `questions` (key `q.id`) | Your questions, each with its last 10 saved versions (`BK_VERSIONS`). Their drawings are data URLs inside them, so they stay as they are whatever happens to the bank's. |
+| | store `drafts` | What the editor has not saved yet. |
+| localStorage (every key has the prefix `qb-`) | `course` | The course last shown. |
+| | `starred-courses` | The starred courses, as `level|subject`. |
+| | `record` | The practice record: `{course: {id: {got, of, at}}}`, each question's last try. |
+| | `scheme` | The theme mode, the scheme chosen for light and for dark, and the font. Only what was chosen in the menu is kept, so a new default reaches everyone who has not chosen. |
+| | `bdview` | The builder's one page or two pages across. |
+| | `ed-snap`, `ed-parts`, `ed-aids`, `ed-fxtab` | The editor's own settings ([editor.md](editor.md)). |
+
+Kept for the visit only, in memory: the question size (zoom), Browse's starred questions, every page's filters and
+choices, the practice set being done, and the builder's saved papers and the paper being built.
+
+`store` (ui.js) wraps localStorage and says nothing when storage is refused. Without IndexedDB (some private windows),
+your questions last for the visit (`bkLoad`). Where the browser has the API, the first time a question of yours is
+kept (a copy's first save, a new question, an import), the site asks the browser to keep its storage
+(`navigator.storage.persist()`, `bkKeep`). Safari clears a site's storage after 7 days without a visit. On Safari,
+My library says so and offers a backup (a bank file).
+
+## Hosting
+
+The site is hosted on Cloudflare Workers as static assets only. There is no Worker script, so every request is for a
+file, and Cloudflare serves such requests free and without limit. The free plan takes up to 20,000 files per version,
+each up to 25 MiB (Cloudflare's limits page). The build has 548 files and 414 MB. The largest file is AH Mathematics'
+2025 paper, at 7.1 MB, since a course shown as printed carries its originals' drawings. `_headers` is Workers' own
+format, and takes up to 100 rules.
+
+`site/wrangler.jsonc`:
+
+| Field | Value | Why |
+|---|---|---|
+| `name` | `exambank` | The Worker. It shows only in its workers.dev address, `exambank.<account>.workers.dev`. A new name deploys a new Worker; the old one is then deleted in the dashboard. |
+| `assets.directory` | `build` | `site/build/`, for `npx wrangler deploy` or `dev` by hand. `publish.py` passes its own folder instead. |
+| `assets.not_found_handling` | `single-page-application` | The page, with a 200, at every address without a file: the app's addresses. |
+| `workers_dev` | `true` | Served at workers.dev until the domain is on. |
+| `routes` (commented out) | `exambank.scot`, `custom_domain: true` | The domain, once its zone is active in the same account. Turn `workers_dev` off then. |
+
+| Command | What it does |
+|---|---|
+| `.venv/bin/python site/publish.py` | Builds into a temporary folder (leaving `site/build/` and any build under way there alone) and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. The new version takes over at once, never half uploaded. It says when `CONTACT` is still empty. |
+| `… publish.py --dry-run` | Builds and checks, uploading nothing. |
+| `npx wrangler login` (once) | Signs Wrangler in. Alternatively, put an API token in `CLOUDFLARE_API_TOKEN`. |
+| `npx wrangler deployments list -c site/wrangler.jsonc` | Lists the versions. |
+| `npx wrangler rollback -c site/wrangler.jsonc` | Goes back a version. |
+| `npx wrangler dev -c site/wrangler.jsonc` | Serves `site/build/` as Workers does, `_headers` and all. |
+
+Wrangler is pinned in `package.json`. Its local state, `site/.wrangler/`, is ignored by git.
+
+## Going live
+
+The steps left to do by hand, in order. Nothing is deployed until step 2, and nothing is public until step 7 is done.
+
+1. **Cloudflare and Wrangler.** Set up a free Cloudflare account. Then run `npx wrangler login` once, or make an API token
+   from the "Edit Cloudflare Workers" template and set it as `CLOUDFLARE_API_TOKEN`.
+2. **The first deploy.** Run `site/publish.py --dry-run`, then `site/publish.py`. The site is then at
+   `exambank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Check the
+   start page, a reload on a page's address (`/higher-physics/practice`), a paper's questions, and a formula changed in
+   the editor (MathJax).
+3. **The name.** ExamBank Scot at exambank.scot. It is already set: `NAME` in `site/build.py` (the bar, the start page,
+   the tab) and the Worker `exambank` in `site/wrangler.jsonc`.
+4. **The domain.** Cloudflare's registrar does not sell `.scot`, so it is registered elsewhere (Dynadot, at one price
+   every year; pay in pounds, from the currency menu at the page's foot, and take no extras).
+   - At registration, give the registry's statement of intended use ("an educational site of past exam questions for
+     Scottish N5, Higher and Advanced Higher students and teachers").
+   - Afterwards, confirm the contact email: ICANN rules suspend a domain whose contact is not confirmed within about 15
+     days.
+   - Turn on two-factor login (with Dynadot's Secret Key), the domain lock, WHOIS privacy (free) and auto-renew: an
+     expired `.scot` renews at the normal price for 30 days, can then only be restored, at a much higher fee, for 30
+     more, and is then deleted.
+   - In Cloudflare, add the domain (free plan) and put its two nameservers in place of the registrar's. Wait until
+     Cloudflare shows the domain as active.
+   - DNSSEC: turn it on in Cloudflare and paste its DS record into the registrar. Before moving nameservers ever again,
+     take the DS record off first, or the domain stops resolving.
+   - A new domain cannot move to another registrar for 60 days.
+5. **The domain on the site.** Uncomment the `routes` line in `site/wrangler.jsonc`, set `workers_dev` to false, and
+   publish again. Workers makes the domain's DNS record and certificate. For `www.`, add a Redirect Rule from the
+   dashboard's "Redirect from WWW to root" template, with the proxied `www` record it asks for. A second domain goes in
+   the same account, with a Redirect Rule sending every address to the same path on the main one.
+6. **A contact address.** Use Cloudflare Email Routing on the domain to forward `contact@exambank.scot` to the
+   maintainer's inbox. Then set `CONTACT` in `site/build.py`; every page's foot and About show it.
+7. **Before going public.** The maintainer sends Qualifications Scotland's self-certification form to
+   permissions@qualifications.gov.scot ([../courses/subjects.md](../courses/subjects.md), "Permission"). The site
+   already carries the wording and the credits (below). The fonts need no licence ([../fonts.md](../fonts.md)).
+8. **Publishing again.** Run `site/publish.py` after any change. Roll back with `npx wrangler rollback`.
+
+## Qualifications Scotland's wording and credits
+
+The wording is `QS_WORDS` in ui.js: "This content is an original creation of Qualifications Scotland. Qualifications
+Scotland does not promote or endorse the use of any content associated with its reproduction. Copyright ©
+Qualifications Scotland." It appears in these places:
+
+- at the foot of every page (`shell()`);
+- at the foot of the scroll on Practice's one-screen page, in place of the page's foot;
+- at the foot of each built paper's cover, and above the number on each booklet's last page (`bdEndnote`);
+- on the marking instructions' cover and last page;
+- in About.
+
+A question of yours copied from the bank's is marked as modified. It has a faint line in the lower corner of its sheet
+and of its scheme's (`ADAPTED`, `isAdapted`). A built paper lists such questions at the end of each booklet instead
+(`bdAdaptedLine`, [pages.md](pages.md#booklets-and-marking-instructions)).
+
+The papers credit others' photographs, logos, designs and extracts on a last page, "Acknowledgement of copyright", by
+question and part. The index carries each credit to its question (`pipeline/index/credits.ts`, the question's
+`credits`). It leaves out the setter's general "every effort to trace the owners" note. The site shows credits as
+follows:
+
+- Wherever a question is drawn in full (Practice, Browse's preview, a question's page), the credits of the parts drawn
+  are under its sheet, off the paper (`creditsOf`, `sheetInto`). Thumbnails leave them out.
+- A built paper prints them on each booklet's last pages, as the papers do: by the paper's numbers, with the parts
+  relabelled. A short list goes low on a blank page; a long one runs from the top over as many pages as it takes
+  (`bdCreditPages`, in the recipes' `pad` step).
+
+## Taking something down
+
+When an owner asks, `site/hide.py` takes a question, or only its pictures, off the site. Publish again afterwards.
+
+| Command | What it does |
+|---|---|
+| `.venv/bin/python site/hide.py COURSE ID [--why WORDS]` | Takes the question off every page. |
+| `… hide.py COURSE ID --pictures [fig-1 …] [--why WORDS]` | Takes off the pictures named, or all of them when none is named. |
+| `… hide.py COURSE ID --show` | Puts back the question and its pictures. |
+| `… hide.py` | Lists what is hidden, with the date and why. |
+
+The id is the last part of the question's address. Each command lists the question's pictures (`fig-0`, `fig-1`…: its
+drawings under `site/data/<course>/q/<id>/`). The list is kept in `site/hidden.json`, `{course: {questions: {id: why},
+pictures: {src: why}}}`. The file exists only once something is hidden; commit it with the change. `site/build.py` reads
+it:
+
+- A hidden question is left out of the course's index, search and papers, as if it had never been in the data. A share
+  link or a paper holding it skips it.
+- A hidden picture is drawn as a dashed grey box of its size, saying "Picture removed at its owner's request"
+  (`removed()`). In a course shown as printed, the frame holding it is drawn converted, not from its original.
+- The dataset is left as it is, so putting something back is one command. Copies in people's own banks stay in their
+  browsers.
+
+## Tests
+
+| Command | What it runs |
+|---|---|
+| `npm test` | `tests/core.test.mjs` (the core in Node: layout against `tests/layout_golden.json`, compaction, re-breaking), then `tests/site.test.mjs`, then `pipeline/tools/fontcheck.ts` (no font of the papers' named on the site). It takes about 10 s on neo with Chromium. |
+| `npm run test:editor` | `tests/editor.test.mjs`, the whole editor ([editor.md](editor.md)). It takes a few minutes. `ONLY=…` runs some of its sections. |
+| `BROWSER=chromium npm test` | The browser tests in Chromium. Firefox is the default; neo has only Chromium. |
+
+The browser tests need a build. They serve their own copy of it (`tests/serve.mjs`): `tests/out/build-<pid>/`, its files
+hard-linked to the build's, taken when no build is under way. A build run meanwhile cannot pull files from under a
+test. The copy is served by `site/serve.py` on a free port.
+
+`site.test.mjs` walks every page in a fresh browser. It fails on any failed check, page error, console error, failed
+request, or data file fetched without its `?v=`. It covers:
+
+- the first visit (the start page, with the picker over it, its levels and greyed courses, and Choose starred moving
+  nothing);
+- Browse's filters, search and preview;
+- a question's page, by its address and with Back and Forward;
+- the editor, briefly;
+- Practice in both modes and a shared set;
+- the builder: covers, marking instructions, export and a share link;
+- My library;
+- courses of one section (AH Physics), of two calculator papers (AH Mathematics) and with a choice of sections (N5
+  Computing Science);
+- a working space inside a part, merged frames, a supplementary sheet's words in search, and credits;
+- the theme menu.
+
+## Stand-ins and gaps
+
+What the site does not do yet, as the code stands:
+
+- **Saved papers live in memory.** The builder's saved papers and the paper being built are lost on reload, and each
+  course's list starts with sample papers (`sample.js`).
+- **Starred questions are in memory too**, starting as sample questions.
+- **No paper file.** Share's file, a saved paper's "Download as a file" and importing a paper show a "Not built yet"
+  toast.
+- **No PDF.** Export's Download and Print show "Not built yet". The approach decided for it: pages drawn from the same
+  models, not scraped from the page, with pdf-lib; text placed at the layout model's glyph positions in TJ arrays that
+  carry the kerning, with sqa-font embedded (pdf-lib ignores a font's kerning); formulas as their SVG paths; drawings
+  as vector snippets cut from the original PDFs at build time (the same region and text removal as their SVG); table
+  rules as lines; the booklets' own pages (covers, instructions, answer grid) from their recipes.
+- **No help.** Help in the settings menu says "Help pages come later".
+
+The sample papers, the sample starred questions and every course starred at first are testing leftovers to remove
+(the user's bug list); where each comes from: [pages.md](pages.md#known-problems).
+
+## Decisions
+
+- **Static assets only.** No server code: every request is for a file, free and unlimited on Cloudflare Workers. Anything a visitor makes stays in their browser.
+- **No compatibility code before launch.** The site is not public, so formats, addresses and storage change without
+  migrations or support for old data.
+- **One page, history routing.** Every address opens `index.html`, and the app draws the page. A reload or a link opens
+  the same page. Shared sets and papers ride in the fragment, so they never reach the server.
+- **Files versioned by content.** Every fetched file carries `?v=<hash>` and is kept a year, so a new build never
+  mixes with an old one, and nothing need be fetched twice.
+- **Comments stripped from published scripts.** Some code notes name the papers' fonts, and the published site names
+  none of them ([../fonts.md](../fonts.md)).
+- **Transforms, never CSS zoom**, for drawn questions (WebKit's 9 px floor, above).
+- **Qualifications Scotland's wording, not a notice of the site's own**, wherever its questions appear. Third parties'
+  material stays as the papers publish it, with their credits, and comes down on request.

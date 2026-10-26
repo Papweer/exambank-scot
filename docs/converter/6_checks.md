@@ -1,0 +1,629 @@
+# Checks, the comparison and the review
+
+How the converter judges its own output, and how a person reviews what it cannot clear. Every question goes through
+the per-question checks (`pipeline/checks/`, run by `convert`) and the comparison (`pipeline/compare/`, run by
+`compare`), which draws the question with the site's own core in Chromium and compares the drawing with the print.
+Their findings become each side's review list entry (`pipeline/run/review.ts`), which the review page shows beside
+the print. This file covers every check with its failure codes and thresholds, the comparison plane by plane, the
+review list, the review page, verdicts and digests, and what is flagged and how a flag is cleared.
+
+Contents:
+
+- [The checks](#the-checks)
+  - [spec, claims, export](#spec-claims-export), [coverage](#coverage), [layout](#layout), [spacing](#spacing),
+    [structure](#structure), [reset](#reset), [maths](#maths)
+- [The comparison](#the-comparison)
+  - [How it runs](#how-it-runs), [The planes](#the-planes), [Words](#words), [Formulas](#formulas),
+    [Rows of a re-set frame](#rows-of-a-re-set-frame), [Pictures](#pictures), [Lines](#lines),
+    [Collisions](#collisions), [Slots](#slots), [Overrun](#overrun), [The report](#the-report)
+- [The review list](#the-review-list)
+- [The review page](#the-review-page)
+- [Verdicts and digests](#verdicts-and-digests)
+- [How a flag is cleared](#how-a-flag-is-cleared)
+- [Tests](#tests)
+- [Pitfalls](#pitfalls)
+- [Decisions](#decisions)
+
+Terms: a **side** is a question's paper side or scheme side; a **frame** is what the site draws for a piece, a marking
+row or the scheme's header row (`ms_head`); a side **in place** is one printed in the house face, drawn where it
+printed; a **re-set** side is one printed in another face, set again in the site's fonts
+([5_assembly.md](5_assembly.md)). The **house face** is the papers' own sans (Trebuchet 2010), which sqa-font draws.
+
+## The checks
+
+Each check is a stage of `convert` (`run/stages.ts`), a function of the question's context giving
+`{failures, counts}`; a report is `ok` when it has no failures. Every failure has a `code` and a `message`, and where
+it can a `side`, a `piece`, `ids` (objects), `text` (a line's) or `box` (in the frame), so the review list can mark it
+where it was found. Any stage can also fail with `thrown` (an error, `at` the node it came from), `timeout`, or
+`bad-input`.
+
+| Stage | Codes | Counts |
+|---|---|---|
+| `spec` | `bad-input` | `pieces`, `msPieces`, `regions` |
+| `claims` | none | per side: `members`, `furniture`, `outside`, `slots`, `conflicts`, `lost` |
+| `export` | `correction` | `bytes`, `pieces`, `objects` |
+| `coverage` | `lost`, `doubled`, `unnamed`, `ms_empty`, `outside`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
+| `layout` | `layout` | `lines`, `condensed`, `bad` |
+| `spacing` | `spacing`, `kerning` | `pairs`, `off` |
+| `structure` | `cell`, `slots`, `options`, `marks`, `parts` | `far`, `long` |
+| `reset` | `overflow`, `overlap` | `rebroken`, `scaled`, `track`, `shrunk` |
+| `maths` | `maths-compile`, `maths-structure`, `maths-place`, `maths-look`, `maths-fine`, `maths-malformed` | `formulas`, `failing`, `malformed` |
+
+### spec, claims, export
+
+- **`spec`** reads the question's entry in the committed index (`index/spec.ts`) and fails (`bad-input`) a region on a
+  page its document does not have.
+- **`claims`** claims each side's items (`structure/region.ts`) and only counts: the items of its pieces, furniture,
+  what lies outside the question, slots, the ledger's conflicts and the items no step claimed. The coverage check
+  turns these into failures.
+- **`export`** assembles the question and its work file (`assemble/question.ts`) and computes the export digest. A
+  `corrections.json` entry or a `text_overrides.json` entry that matches nothing (the paper or its reading changed) is
+  a `correction` failure, "a correction matches nothing (stale)".
+
+### coverage
+
+`checks/coverage.ts`: every item in the question's regions accounted for, from the claims ledger. Per side, over the
+glyphs (spaces aside), drawings and pictures of its pieces:
+
+| Code | Fails when |
+|---|---|
+| `lost` | An item of a piece that is not furniture and that no object holds (unclaimed, or claimed for an object that never came). One failure per side, listing up to six |
+| `doubled` | Each conflict of the ledger: a step tried to claim an item already owned. A bug by construction |
+| `unnamed` | A glyph claimed as content whose character is U+FFFD (nothing named it) |
+| `ms_empty` | A scheme side with pieces that shows nothing but its slots: no text glyph, no figure (a row taken by the next question's) |
+| `outside` | Paper side: on a page of the question, text in no question's regions at all (an index error); one failure per row of it |
+| `totals` | Paper side: a printed total (the document's measured totals) within `TOTALS_NEAR` (20 pt) of the question's regions, not inside another question's, differs from the question's marks (1 for multiple choice) |
+
+`outside` is found on every question of the page, as the text belongs to none of them.
+
+### layout
+
+`checks/layout.ts`: every text line as the site's layout model places it, in the printed face, against where it
+printed. For each text object of each side, and the scheme header's titles, the model places the text with a measure
+of each run's printed width (`printedWidth`):
+
+- a glyph of a run the site draws in sqa-font, sqa-code or sqa-serif is measured by those fonts' advances and
+  kerning (`drawnAs`: a code face's printed spacing is its run's tracking); any other glyph by its printed advance and
+  the document's own kerning;
+- a space put back by the reading takes the document's word space; a run's tracking (or a `track` correction's on the
+  glyphs it pins) and horizontal scale `sx` count; a paragraph printed unkerned (`kern` 0) is measured without
+  sqa-font's pairs; a sign's variant is measured with its selector;
+- a formula takes its printed width (its placeholder's): its drawn width is the comparison's to judge.
+
+Each line's start (`dx`) and baseline (`dy`) are compared with its print; a turned line is measured as its own line, by
+width only. Its width (`dw`):
+
+- **on a house document** the line is measured whole, ending at its last letter (the tracking the model counts after
+  it draws nothing). A Trebuchet MS line fits only as its paragraph's tracking fits it, so the others are flagged;
+- **on a document to be re-set** word by word with the line's own tracking (the median gap between its letters past
+  their kerning, from five pairs or more), since such lines' spacing varies (old justification, Word's equation
+  spacing): `dw` is the largest word's difference. A word whose letters overlap by more than `OVERLAP` (0.03 em: set
+  at another program's widths) or whose own spacing (three pairs or more) is `CONDENSED` (0.007 em) tighter than the
+  line's (Word's condensed character spacing) is set aside (`condensed` counts the lines where such a word is off);
+- a line holding a circled number is not width-checked (sqa-font's rings are wider by design).
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `POS_TOL` | 0.5 pt | start and baseline |
+| `WIDTH_TOL` | 0.5 pt | a house line's width |
+| `WORD_TOL` + `DRIFT` | 0.5 pt + 0.002 × the line's printed width | a re-set line's words (Word rounds its positions) |
+| `WORD_BREAK` | 0.03 em | a gap between two glyphs that parts words |
+
+A failure (`layout`) names the page, the line's text and `dx`, `dy`, `dw`. On a paper side kept in place that has
+been compared, the review list leaves layout failures out: the comparison's words judge it there.
+
+### spacing
+
+`checks/spacing.ts`: a house document's letter pairs printed apart unlike the site sets them. For each pair of
+house-face letters in a run drawn in sqa-font (same font, size and direction, neither a character a reading made),
+the printed gap is compared with what sqa-font's advance, its kerning (none in a paragraph of `kern` 0), the run's
+tracking and its horizontal scale give:
+
+| Code | Fails when |
+|---|---|
+| `spacing` | A pair is `PAIR_TOL` (0.03 em) or more off, or `PAIR_PT` (0.3 pt) at a large size. The failure carries `entry`: what a `track` correction of its word would pin (question, document, page, word, first glyph's origin) |
+| `kerning` | A paragraph printed partly kerned and partly not (kept kerned); on a re-set document, once per side, a document whose kerning is mixed (`structure/runs.ts` `docKern`) |
+
+The site sets each pair as sqa-font does: a spacing finding is a flag, not a change. Where it is a pattern (a pair the
+font kerns, a paragraph printed unkerned) the converter or sqa-font is fixed; where it is a one-off that, set the
+site's way, runs into a line or a drawing, it takes a `corrections.json` entry ([How a flag is
+cleared](#how-a-flag-is-cleared)). The scheme's header row is not checked.
+
+### structure
+
+`checks/structure.ts`, on the assembled question:
+
+| Code | Fails when |
+|---|---|
+| `cell` | A table cell's child reaches past its cell by more than `CELL_OUT` (2 pt left or right, 3 pt above); a turned text by its turned box |
+| `slots` | The paper side has no question number slot |
+| `options` | A multiple-choice question whose options were not found (option groups or a table's row keys: `assemble/options.ts`) |
+| `marks` | A written question's leaf part with no marks on the paper, or in the scheme where the scheme has a Max mark column (a marks slot, or marks printed as text). A part the classification gives no marks (marked with another) needs none; a question without parts needs marks somewhere |
+| `parts` | A leaf part with no marking row: its own, an ancestor's, or a whole question's (`q`) |
+
+Figures whose labels lie far from them (`far`) or run to five words or more (`long`) are counted, not failed; the
+review list gives them reasons.
+
+### reset
+
+`checks/reset.ts`, from each re-set side's report in the work file:
+
+| Code | Fails when |
+|---|---|
+| `overflow` | A text still runs past its room after the fit |
+| `overlap` | Two objects overlap after re-setting that did not in print (the failure says how deep, in pt, and where) |
+
+What was re-broken, scaled with its figure or table, tracked or shrunk is counted. The review list lists re-broken
+paragraphs as a reason; overlaps are a reason but not "malformed" (boxes meeting, a power beside its letter, often
+look right).
+
+### maths
+
+`checks/maths.ts`, on a course with formulas: each formula of each side as MathJax sets it against its print. A
+formula fails with its worst reason's code, in this order:
+
+| Code | Fails when |
+|---|---|
+| `maths-compile` | MathJax cannot typeset its LaTeX |
+| `maths-structure` | A glyph is set in another place of the formula than it was read in (`maths/places.ts`: base, superscript, numerator…) |
+| `maths-place` | A formula over 2 em wide drawn more than `WIDTH` (5%) wider or narrower; a glyph more than `ACROSS` (0.25 em) along or `HEIGHT` (0.1 em) up or down from where printed; or a glyph's drawn size off its printed by more than `SIZE` (1.15 times) either way |
+| `maths-look` | Its ink is unlike the print by the formula look: ink of one side the other cannot explain within `FAR` (0.15 em), `BLOB` (0.025 em²) of it in one place; or drawn more than 1.3 times taller or shorter (and more than the rows' tolerance) |
+| `maths-fine` | Only the look's tight marks: `CLOSE_BLOB` (0.02 em²) of ink unexplained within `TOL_Y` (0.08 em) and `TOL_X` (1 px): shapes and places a little off |
+
+Besides, a formula a reader would see broken also fails `maths-malformed`: one that does not compile, is set otherwise
+than read, holds a glyph `MALFORMED.dy` (0.5 em) or more off its printed level (a power read as a denominator, limits
+as a subscript), or has brackets round nothing (`\left( \right)`: what they held read as text beside them). The
+formula look (`look/formula.ts`: both inks at 3 px/pt, aligned column by column by dynamic time warping, `INK` 170)
+is in [4_formulas.md](4_formulas.md); the comparison runs it again on the browser's drawing.
+
+## The comparison
+
+`node pipeline/run/cli.ts compare --course C` ([run_and_tools.md](run_and_tools.md#compare)). Each exported
+question is drawn by the site's core as the site draws it, captured, and compared frame by frame with what it was
+converted from, replayed from the PDF. Everything is at `SCALE` 3 px/pt (`render/layers.ts`), boxes in the frame's
+points.
+
+### How it runs
+
+1. **What is stale.** A question is compared again when its compare key (export digest and work file hash) or the
+   checker stamp differs from its stored comparison's ([run_and_tools.md](run_and_tools.md#caches-and-stamps)).
+2. **The browsers.** The main thread launches up to `BROWSERS` (3) Chromiums (Playwright), no more than the stale
+   questions fill at `PAGES` (2) pages each, with `--force-device-scale-factor=3`, `--disable-gpu-vsync`,
+   `--disable-frame-rate-limit` and `--disable-checker-imaging` (no picture decoded after its tiles are rastered).
+   Each page holds `tools/devsite/pieces.html`; the files it asks for are served from the repository and the
+   course's export by Playwright's routing, nothing listening.
+3. **Drawing** (`compare/browser.ts`). The question, with each slot's printed text from its work file, goes to
+   `window.pack(q, opts)`: the paper's pieces, then the scheme's frames (filled as the scheme shows them, `scheme.js`
+   `filled()`), then its header, each at whole CSS pixels (1 px = 1 pt), 8 px apart, down a column until the next would
+   pass `MAX_PX` (8,000 device pixels), then the next column (Chromium captures at most 16,384 px a side, and a tall
+   question in one column would pass it). For each column the window is sized to it
+   (`Browser.setWindowBounds`), `window.show(k)` shows it (the first call adds the frames and waits for every face and
+   picture), and CDP's `Page.captureScreenshot` takes the whole window; its size is checked against the column's.
+   `show` returns each frame's meta: its clip, origin, objects' drawn boxes, slots' shown texts and each text's formula
+   boxes with their heights over the baseline.
+4. **Comparing.** The capture is saved (`cache/captures/<id>.json` and `<id>-<k>.png`) and the question goes to a
+   worker as a `compare` task at once, so drawing and comparing overlap. The worker decodes the planes, makes the
+   printed planes by replay when a check first wants them, runs the frame checks (`compare/frame.ts`), and returns the
+   report with the question's new review entry.
+
+A capture of the same export by the same drawer stamp is reused: a change to the checks alone compares again without
+drawing. The comparison needs no structure and no page model: what it replays (each region's selections for the
+planes, each letter's box and face, each formula's glyphs) is in the work file.
+
+### The planes
+
+The capture's three colour channels are three grey planes (`compare/planes.ts` undoes all five PNG filters in one
+pass). `pieces.html` draws each kind of ink in its own channel:
+
+| Drawn plane | Channel | What `pieces.html` puts there |
+|---|---|---|
+| graphics | red | Pictures through the `#lumR` filter (their luminance in red, green and blue white), multiplied; rules, shapes and answer lines recoloured to their luminance; underlines drawn cyan, so they are graphics, as printed |
+| text | green | Runs and slots drawn magenta, so green alone carries their ink; each text and slot lifted over every graphic (`z-index` 2) and multiplied whole, so a line under text stays in red |
+| formulas | blue | `.maths` through `#lumB` |
+
+All twelve faces (sqa-font, sqa-code, sqa-serif in four styles) are loaded before the first capture.
+
+The printed planes are made by replaying the PDF's own drawing operations into a grey pixmap, each region in its band
+of the frame (`render/layers.ts`, `compare/original.ts`):
+
+| Printed plane | What it holds |
+|---|---|
+| text | The frame's text: its texts', cells', options' and slots' glyphs, a circled number's ring with its digit, in black |
+| lines | Its drawings (underlines among them), pictures and shadings, in colour turned to luminance (`LUMA` 0.2126, 0.7152, 0.0722, as `#lumR`); the rules of the question's tables, frames and shapes running `RUN` (2 pt) or more down through the region, whatever piece holds them; the furniture's pieces of a rule those run on into (within `JOIN`, 0.5 pt); a figure's drawn text and the white it paints over its ink |
+| head | Horizontal rules printed in the `HEAD` (1 pt) above the frame's top, whoever's: they only explain a rule drawn there |
+| a formula's ink | Each formula's own glyphs and drawings, replayed where it printed (`look/formula.ts` `printedInk`), per formula |
+
+Left out of the printed planes: furniture, working notes, other questions' items, answer space (the site draws it with
+the part's space; but rules the frame draws as its shapes are kept), and formulas' glyphs and drawings (each formula
+is judged on its own). The scheme's header row takes every item in its region. The last region is drawn `FOOT` (1 pt)
+past the frame's foot, the drawn side cut so too, so a rule printed across the foot is on both sides; a re-set frame
+shorter than its print is drawn to its print's depth.
+
+Ink thresholds (grey levels, 255 white): `INK` 140 for text and dark lines and `LIGHT_INK` 220 for light drawings
+(`look/ink.ts`); `LINES_INK` 180 for the lines check; `LINE_INK` 110 for the lines a text may collide with and for
+overrun; the formula look's `INK` 170.
+
+### Words
+
+`compare/words.ts`, for every word of every text on every frame. Each printed letter's box about its baseline and its
+face code (`lh` in the work file) are known. Face codes: `1` the house face, `b` its Black, `m` Trebuchet MS, `t`
+Times New Roman, `c` Courier New, `y` Symbol, `d` a dingbat face, `0` another. A letter is **in its own design**
+(`sameDesign`) where the site draws it from that face's traced design: Times in sqa-serif, Courier in sqa-code, and
+the house face, Trebuchet MS, Symbol and the dingbats in sqa-font where `shared/fonts/sqa-font-sources.json` says its
+glyph was traced from that face.
+
+**A house word** (the frame in place, every letter printed in the house face and in its own design, none drawn as
+another character) is compared whole: its drawn ink placed on its printed within `SHIFT` (±2 pt across, ±0.67 pt
+down), ink within `TOL` (0.67 pt) of the other side's explaining it. Each side's ink counts only in its own box and
+where both crops look, and each side's line art (grown by 2 px) is no word's ink. It fails:
+
+- **unlike its print** where what neither side explains holds a blob of `AREA` (0.004) of the word's em², the em its
+  letters' printed size, at least `MIN_EM` (9 pt);
+- **off its place** where it is drawn `POS` (0.75 pt) or more from its print, less what the formulas before it on its
+  line moved it;
+- **heavier or lighter** where its summed darkness (a stroke's weight, wherever its edge falls between pixels) is
+  more than `WEIGHT` (1.3) times the print's, or the print's more than 1.3 times its (words with under 0.02 em² of
+  ink are not weighed).
+
+A word in place only because a formula before it is drawn wider or narrower than printed is the formula's finding:
+its line's formulas get one "formula drawn N pt wider than printed, carrying M words of the line along".
+
+**Any other word** is compared letter by letter, each at its printed size (sampled at the printed scale where the
+frame is re-set), placed by the ink in its own box within `LETTER_SHIFT` (0.15 em), its neighbours' overlapping boxes
+left out:
+
+- a letter in its own design fails at `AREA_LETTER` (0.006 em²) or, in place, by its place: `POS`, or `POS_MS`
+  (2 pt) along its line for a letter printed in Trebuchet MS (drawn on Trebuchet 2010's widths with its paragraph's
+  tracking, a word mid-line sits a point or two off); the word's letters in their own design are weighed together, as
+  a house word is;
+- a letter in another design (the Black, a face the site has not, a raised full stop drawn as a middle dot) is judged
+  at the formula look's tolerance, `FAR` (0.15 em), and `AREA_OTHER` (0.025 em²).
+
+**A re-set word** is judged by its place against its line, not the page: re-setting moves whole blocks by design (an
+old paper's lines on the newest paper's leading, its label column on the newest grid, what lies under a text that
+grew). Each line's move is its letters' median offset down (by their baselines) and its first word's along. A word in
+its own design fails `POS_DOWN` (1 pt) off its line's move down, `POS_DOWN_OTHER` (1.5 pt) on a line mostly in
+another design than printed, or `POS_ALONG` (2 pt) along off the word before it (a jump, not the drift of widths a
+little apart). Along is judged only on a line with `SAME_SHARE` (0.8) of its letters in their own design, not
+tracked, with no Trebuchet MS letters. A re-broken text's places are not judged.
+
+A turned text is compared in its own frame: both sides' planes sampled along its line from its corner, an em round.
+Words with a circled number are not checked: sqa-font's rings are another size by design.
+
+### Formulas
+
+Each formula of a text, as the page drew it, against its print:
+
+- **not drawn**: the page drew no box for it ("formula not drawn": malformed);
+- **its look**: the blue plane in its drawn box and `FORMULA_PAD` (0.3 em) round it, another formula drawn within the
+  pad whited out (the next line's in a scheme's cell), sampled at its printed size where it is drawn at another (a
+  fitted group's), cut to the rows the capture shows where it reaches past the frame, against its printed ink, by the
+  formula look ("formula drawn unlike its print: …");
+- **its place**: in place, its drawn start and baseline within `FORMULA_POS` (1 pt, as a distance) of where
+  printed. On a re-set frame, its baseline within `FORMULA_POS` of its line's move (`POS_DOWN_OTHER` on a line mostly
+  in another design), and along, where the line's along is judged, within `POS_MS`: from its line's start for one
+  starting a line of its text, else by its gap from the ink before it (within `FORMULA_BACK`, 1.5 em) against the
+  printed gap. A formula alone on its printed line is judged with the rows. Re-broken texts are not judged.
+
+### Rows of a re-set frame
+
+Each re-set line and each formula alone on its line, by its printed baseline, against the other objects printed on
+the same line (baselines `ROW`, 1 pt, apart): its move down against the median of theirs (those in their printed
+design first; one in its printed design against its likes only), within `FORMULA_POS` for a formula, `POS_DOWN` where
+all are in their own design, else `POS_DOWN_OTHER`; and along, where the frame keeps its printed sizes (its letters'
+median scale within `KEEPS`, 0.02, of 1: an old scheme's Times), its start against theirs in the same container (a
+table's cell) within `POS_ALONG`. It finds a line of working drawn off the "=" beside it, a text started a few points
+left of its print, a raised reference drawn on the line.
+
+### Pictures
+
+Each `img` object (a picture, a figure's file) with a printed box: the lines plane in its printed box against the
+graphics plane in its drawn box, ink at `LIGHT_INK`. A picture printing under `MIN_INK` (20 px) of ink is not compared.
+
+| Fails | When |
+|---|---|
+| "picture drawn empty or faint" (malformed) | The drawing has under `PICTURE` (0.25) of the print's ink |
+| "picture drawn unlike its print" | Placed within ±3 px (ink within 2 px explaining ink), under `SHAPE` (0.8) of both sides' ink explained |
+| "a piece of the picture not drawn as printed" | An unexplained piece of `PIECE` (2 pt²) or more: an arrowhead, a leader |
+
+In a figure holding a raster picture (`raster` in the work file), a pixel counts as unexplained only where its print
+and the drawn pixel nearest in tone within one of it differ by more than `TONE` (40 grey levels), and pieces are taken
+after a pixel's erosion at half `PIECE`: a resampled, re-encoded picture's soft edges and mid-tones cross the threshold
+apart.
+
+### Lines
+
+Per frame, its rules, shapes and underlines: the printed lines plane against the drawn graphics plane, at
+`LINES_INK` (180: a light fill is no line). Left out of both: pictures (their own check) and answer space (the site
+rules it its own way), and on a re-set frame its texts' boxes (their underlines go where they are re-set), each grown
+by `LINE_TOL`. On a re-set frame the print is moved first where the export moved something: a scheme column rule its
+label column widened (`columns` in the work file, a `COLUMN_BAND` of 1.5 pt either side), a table or shape placed
+`MOVED` (1 pt) or more from its print. A rule in the head plane explains a rule drawn on the frame's top.
+
+A line printed and not drawn, or drawn and not printed, `LINE_TOL` (1.5 pt: a CSS underline sits a point off the
+printed one) from the other side's, in a piece of `LINE_PIECE` (2 pt²) or more, fails: "a line printed here is not
+drawn", "a line drawn here is not printed".
+
+### Collisions
+
+A text or slot drawn over a line or drawing its print does not touch. The drawn lines are the graphics plane below
+`LINE_INK`, plus hairlines (below `LINES_INK` with paper two pixels off on both sides, across or along: a quarter-point
+fraction bar is grey at 3 px a point; a shading's speckled edge is not one), grown by a pixel and split into connected
+pieces in a window an em round the text's drawn and printed boxes (the em is the frame's text size).
+
+- A text's own ink counts: its glyphs in its drawn box, and its formulas' ink in their drawn boxes (the print's
+  formulas replayed where they printed).
+- A piece fails where `CROSS` (0.02 em²) of the text's ink lies over it, or `CROSS_FORMULA` (0.005 em²) of its
+  formulas' ink runs through it (ink on the line and two pixels past both its edges, in a row or column across it:
+  a power touching a bar from one side is spacing, not a collision), unless the print's text over its lines, grown by
+  `TOL` (0.67 pt), touches the same piece within an em of where the drawing does. So a text set on a shape's fill as
+  printed passes wherever in the fill it is drawn, and a text pushed onto a rule fails however much the print touches
+  other lines.
+- A text with a circled number is not checked (its ring is drawing in print, text on the site).
+
+A collision is malformed: it finds a formula part read apart from its formula (a fraction's bar or a modulus bar left
+as a line of its own) with the formula set through it, a bond through its atom's letters, a formula pushed into a
+cell's rule.
+
+### Slots
+
+A scheme frame's slots (marks, labels, the number): what `filled()` shows in each (run under Node by
+`schemeFills`) against its printed text (`fill` in the work file), compared without spaces, outer brackets and
+trailing `.`, `•`, `●`, `+`; a label in any case (an old scheme's "A" against the site's "(a)"). A
+number slot showing nothing is skipped: the number shows once, in the first frame. No pixels are needed.
+
+### Overrun
+
+Each text that is not turned and has no aligned paragraph: a line the layout model draws past the text's width by
+more than `DRIFT` (2.25 pt) fails where the part past it meets another object's drawn box (not one holding the text)
+or printed ink in the lines plane.
+
+Text drawn over text is no check of its own: in place every word drawn off its print fails, and re-set text's overlaps
+are the reset check's.
+
+### The report
+
+`compare/report.ts` keeps failures only:
+
+```json
+{"digest": "<export digest>", "checker": "<checker stamp>",
+ "frames": {"paper/stem": {"words": {"n": 39, "bad": []}, "pictures": {"n": 0, "bad": []}, "collisions": {"n": 12, "bad": []},
+            "slots": {"n": 0, "bad": []}, "overrun": {"n": 6, "bad": []}, "lines": {"n": 0, "bad": []}, "formulas": {"n": 0, "bad": []}}},
+ "objects": {"n": 6, "cleared": 6}}
+```
+
+Frame keys are `paper/<piece>`, `ms/<frame>` and `ms/head`; each `bad` item is `{id, why, box, text?, area?}`, its box in
+the frame. `objects` counts the texts that had words checked and those whose words all passed.
+
+## The review list
+
+Each question's entry (`run/review.ts` `reviewEntry`, made in the worker after `convert` and after `compare`, stored
+in the `todo` table):
+
+```
+{id, type, marks, paper, ms?, reset: {side: bool}, todo: {side: {why: [..], by, marks?: [{piece, box, title}], malformed?: [..], digest}}}
+```
+
+- `by` is `"comparison"` for a side kept in place and `"checks"` for a re-set one. `reset[side]` is true where
+  re-setting re-broke, shrank or overlapped something (the page's Re-set filter).
+- `why` lists every reason the side still needs a look; `malformed` lists apart what a reader would see broken;
+  `marks` place each reason in its frame (a line found by its text, an object by its id, a box); `digest` is the
+  side's digest ([Verdicts and digests](#verdicts-and-digests)).
+- The entry reads this run's reports and the stored ones of stages not run, and the stored comparison only where it
+  compared the current export.
+
+| Reason in `why` | From |
+|---|---|
+| not checked | A check's report is missing (coverage, layout, spacing, structure or reset) |
+| coverage: N items | `lost`, `doubled`, `unnamed` |
+| coverage: the question's totals, marks or neighbours | Paper side: `outside`, `totals` |
+| layout: N lines off | `layout`, except on a paper side kept in place that has been compared |
+| the spacing failure's message | Each `spacing` and `kerning` failure |
+| maths: N formulas not compiling, set otherwise than read, set off their print, drawn unlike their print, drawn a little unlike their print | `maths-compile`, `-structure`, `-place`, `-look`, `-fine` |
+| the failure's message | Each `export`, `structure` and `reset` failure |
+| re-set: N paragraphs re-broken | The work file's re-set report |
+| not compared | No comparison of the current export |
+| comparison: N objects not cleared | A paper side in place whose words fail |
+| look: N words drawn unlike the print | Word findings on any other side |
+| look: N pictures not drawn as printed, texts running into a line, labels not as printed, lines running past their text, rules drawn or left out unlike the print, formulas drawn unlike or away from the print | The comparison's pictures, collisions, slots, overrun, lines and formulas |
+| printed: N texts with a raised full stop for a decimal point, drawn as a middle dot | Texts with `raised` letters in the work file |
+| figures: N with labels far off; N labels of five words or more | Figures marked `far` or `long` |
+| changed since your verdict | Added by the server when a verdict's digest is not the side's ([Verdicts and digests](#verdicts-and-digests)) |
+
+**Malformed** (the maintainer, 2026-10-25: what a reader sees broken, not spacing or sizes): items lost or doubled;
+each `maths-malformed` formula ("<LaTeX>: <what>"); every `export` and `structure` failure; a formula not drawn; a
+picture drawn empty or faint; every collision. Re-setting's overflows and overlaps are reasons but not malformed.
+
+## The review page
+
+`tools/devsite/review.html`, served by `node pipeline/run/cli.ts serve` at
+`http://127.0.0.1:8770/tools/devsite/review.html` (`?course=<course>`, or the Course menu: every course with a review
+list; the last one chosen is remembered). It reads the review list (`/api/questions/<course>`), each question from
+the development export, each side's original (`/api/original/…`), and for the Labels side and the Series filter the
+site's dataset (`site/data/<course>/index.json`, `taxonomy.json`, `profile.json`, after `export-site`) with
+`classification/runs.json` and `course_reports.json`. The address's hash (`#<id>:<side>`) keeps the question and side.
+
+**The list** (left) shows each question with a dot per side (paper, scheme, labels): filled green OK, filled red
+Wrong, a green ring cleared by the comparison, an amber ring changed since its verdict, empty not yet judged.
+Questions with a side changed since its verdict come first. A multiple-choice question has no scheme side.
+
+**The question** (right): a bar with the question's label, a line about the side (its type and marks, "changed by
+re-setting", "malformed: …", "to look at: <reasons>", or "cleared: matches the original", or for a re-set side with
+nothing found "re-set: the checks and the comparison found nothing (a re-set side is never cleared whole)"), the side
+buttons, OK and Wrong, and a note field; below, the original (the server's render of the side's regions, stacked as
+the converted frames are) beside the converted side (drawn by the site's core: `renderPiece` for the paper's pieces,
+`renderScheme` for the scheme, as one table). Every reason with a place is a red box over the converted side, its
+title what was found (at least 6 px across); Marks hides them.
+
+| Control | What it does |
+|---|---|
+| Questions, Glyphs, Outlines | The tabs |
+| Series | One series of the course |
+| Re-set | Only questions changed by re-setting |
+| Verdict | to look at (no verdict or changed, and not cleared), not yet, ok, wrong |
+| Checks | malformed (the side's `malformed` is not empty); a check fails (its `why` is not empty) |
+| Labels | the model unsure; challenging, unlike the reports; no labels yet |
+| Zoom | fit (both panes at one scale fitting their width), 1 to 2 |
+| Marks | The red boxes shown or hidden (remembered) |
+| question id… | Search by id |
+
+Under a filter by side (Verdict, Checks, Labels) the list has an entry per matching side, and an entry stays listed
+after a verdict until you move on. The counts line gives: shown, sides checked of all, cleared by the comparison, to
+look at, failing a check, malformed, wrong.
+
+| Key | Action |
+|---|---|
+| `j` / `k` (or arrows) | Next / previous |
+| `p`, `s`, `l` | Paper, scheme, labels side |
+| `o` | OK, and next |
+| `w` | Wrong, then type the note and Enter (saved, and next) |
+| `u` | Clear the verdict |
+| `Esc` | Leave the note |
+| `/` | Search |
+| `n` | Toggle "to look at" only |
+| `f` | Toggle "a check fails" only |
+| `+` (or `=`) / `-` | Zoom in / out |
+| `m` | Marks shown or hidden |
+| `g` | Glyphs tab or back |
+| `?` | Hide the keys |
+
+**Labels** shows the question's labels as the site has them beside its original: its unit and whether it is on the
+course, and for each marked part its topic, skills, kind, relationships, routine or not and challenging or not, with
+the model's reasons and doubts and the course reports' results. A wrong label is fixed in the paper's classification
+file ([../courses/classification.md](../courses/classification.md)).
+
+**Glyphs** (`tools/devsite/glyphs.js`) shows `tools/glyph_compare.py`'s comparisons of each traced font's characters
+over their source's ([../fonts.md](../fonts.md)). **Outlines** (`tools/devsite/outlines.js`) shows the course's
+characters printed as outlines or pictures, as read: each cluster over its print with a field per shape. Accept keeps
+the reading as the fields have it (`courses/<course>/outlines.json`, which the page model reads: convert after);
+Reject records it wrong with the reason (`review.json` under `outlines`, left as printed); Clear takes either back.
+Pictures read whole and accepted unreviewed (`pipeline/tools/acceptpictures.ts`) show as dashed cards, confirmed by
+accepting them again ([1_reading.md](1_reading.md)).
+
+## Verdicts and digests
+
+A verdict judges one side as it was shown. `POST /api/review/<course>` with `{key: "<id>:<paper|ms|labels>", status:
+"ok" | "wrong" | "", note}` records it in `courses/<course>/review.json`:
+
+```
+{"question": {"<id>:<side>": {"status": "ok" | "wrong", "note": "…", "when": "YYYY-MM-DD HH:MM", "digest": "<side digest>"}},
+ "outlines": {"<source>:<cluster key>": {"status": "wrong", "note": "<reason>", "when": "…"}}}
+```
+
+An empty status removes it; a note is cut at 500 characters. The digest is the side's current one (its review entry's,
+else computed from its export); a labels verdict has none.
+
+**The side digest** (`run/review.ts` `sideDigest`, 16 hex digits) is a sha256 of what the side shows, frame by frame
+(the paper's pieces; the scheme's frames and header): each frame's marks and answer spaces (kind, top, height to
+1 pt), and each object, sorted:
+
+| Object | What counts |
+|---|---|
+| text | its box's top left corner to 1 pt (and its right edge where a paragraph has an alignment: else the width shows nothing), size, rotation, and each paragraph's alignment and runs: text, LaTeX, bold, italic, underline, superscript, subscript, size, colour, font, `sx`, `sy`; line breaks and tabs |
+| slot | its corner, kind and part |
+| table | its corner, column widths and row heights to 1 pt, each cell's place, spans and contents |
+| group, figure | its box and its children, images left out: a figure counts by its box |
+| anything else | its kind, `k` and box |
+
+Sub-point noise does not change it; a moved line, a changed word, a re-set size or a moved figure does. Tracking is
+left out (invisible by design), and a figure's file bytes too (two writers' files differ for one drawing; how a figure
+looks is the comparison's).
+
+**A verdict holds** while its digest equals the side's current one (the server takes a verdict without a digest to
+hold). When it does not, the server marks the side `changed` and puts "changed since your verdict" first among its
+reasons, and the page lists the question first with an amber ring, the verdict kept beside it. A new verdict on it judges what shows now. `node pipeline/tools/verdicts.ts
+--course C` counts verdicts that hold, changed, not converted, or without a digest.
+
+## How a flag is cleared
+
+A side needs no look when:
+
+- **the comparison cleared it**: a side kept in place (`by: "comparison"`) whose `why` is empty, every check passed and
+  every word, picture, line, collision, slot, overrun and formula clean (a green ring). A re-set side (every scheme
+  side, and a paper side printed in another face) is never cleared whole: it is compared letter by letter and by its
+  places, and always waits for a verdict;
+- **a verdict holds**: OK recorded while the side shows what was judged.
+
+A flag goes away for good by a change at its cause, then `convert` and `compare` of the touched questions:
+
+| Cause | Where it is fixed |
+|---|---|
+| A converter rule that misreads or misplaces (a pattern of the papers, an editor's habit, a face) | The converter, by a general rule ([overview.md](overview.md#goals-and-limits)) |
+| A misprint, or a one-off of one paper that, set the site's way, runs into a line or a drawing | `courses/<c>/corrections.json`, an entry pinned to the glyphs it names: `show` the text to read in place of the printed (a scheme's misprinted label), `track` the word's own tracking (the spacing finding's `entry` gives what to pin) ([5_assembly.md](5_assembly.md#corrections-and-text-overrides)) |
+| Words a printed paper lost (a cell cut off at its foot) | `courses/<c>/text_overrides.json`, the runs put back after a word of the piece ([5_assembly.md](5_assembly.md#corrections-and-text-overrides)) |
+| Characters printed as outlines or pictures | The Outlines tab (`outlines.json`) |
+| A part label, marks or question number the index cannot read | `courses/<c>/index_overrides.json` ([2_index.md](2_index.md)) |
+| A wrong label | The paper's classification file ([../courses/classification.md](../courses/classification.md)) |
+
+Some flags stay by design and are judged, not fixed: spacing the site does not follow that runs into nothing, a
+decimal point printed as a raised full stop and drawn as the middle dot it stands for, characters sqa-font draws in a
+design of its own (`made` in `shared/fonts/sqa-font-sources.json`: its en and em dashes, ®) where they differ from the
+print, figure labels far off or long, re-set sides, and formulas a little unlike their print where MathJax cannot come
+closer.
+
+## Tests
+
+`npm run test:pipeline` runs them with every other stage's; `node --test pipeline/test/compare/*.test.ts` runs one area.
+
+| Test | What it holds to |
+|---|---|
+| `pipeline/test/checks/coverage.test.ts` | A converted question accounts for every item; an item no object holds is lost, a second claim doubled |
+| `pipeline/test/checks/structure.test.ts` | A turned text in its cell measured by its turned box; a table printed across its cell's rules stays the frame's; a scheme's number set lower than its row's first line is its number slot |
+| `pipeline/test/look/ink.test.ts` | Crops, masks, shifts and dilation never wrap across rows or word edges; placing finds the offset that explains everything (a dense word in about a millisecond); blobs; a rectangle mask |
+| `pipeline/test/compare/planes.test.ts` | A PNG with each of the five filters, RGB or RGBA, decodes to its three planes |
+| `pipeline/test/compare/frame.test.ts` | The area rule passes a word a pixel off and fails one missing its full stop; a text over a line it did not print over collides, one set on a fill as printed does not; a slot shows what it printed; a house word a point off fails where a re-set word does not; a re-set word fails off its line, not with its whole text moved; a heavier word fails by its weight; a rule the export moved is compared where it stands |
+| `pipeline/test/tools/serve.test.ts` | A verdict recorded with its side's digest, only as JSON, the file written whole; the question list carries each verdict's state |
+| `pipeline/test/maths/look.test.ts` | The formula look and the places ([4_formulas.md](4_formulas.md#tests)) |
+
+## Pitfalls
+
+- **A side is "cleared" by its `why` alone.** `malformed` is a separate list; today every malformed reason also
+  leaves a reason in `why`, except a formula whose only fault is brackets round nothing. A new malformed reason must
+  also add to `why`, or its side can be cleared unseen.
+- **Layout failures vanish from a compared paper side kept in place.** Words judge it there; when changing the layout
+  model, read the `layout` report itself.
+- **A `convert` that changes the export leaves the side "not compared"** until `compare` runs: the stored comparison
+  is used only for the export it compared.
+- **`outside` repeats on every question of the page**: fix the index's regions once.
+- **The Labels side and the Series filter need the site's dataset** (`export-site`); without it a question has no
+  Labels side and the Series menu is empty.
+- **Circled numbers are never word- or collision-checked**, and a text over text only through its words or the
+  re-set overlaps: look at such frames by eye.
+- **A re-set side's words are not judged against the page.** A whole block moved by re-setting passes; only a line
+  off its neighbours or a word off its line fails.
+- **A capture is reused** whenever the drawer stamp and the export digest match, `--force` or not: `--force` compares
+  again, it does not draw again. To draw a question again, remove its files from the course's `cache/captures/`.
+- **Thresholds are measured on the papers.** Loosening one to clear a flag hides real differences (a single small
+  mark, 0.03 to 0.05 em², can be a lost minus sign): find the cause instead.
+
+## Decisions
+
+- **Malformed apart from spacing and sizes** (the maintainer, 2026-10-25): the review's first look goes to what a
+  reader sees broken. Boxes meeting after re-setting are not malformed (in AH Mathematics 28 sides were flagged by
+  them alone, most looking right).
+- **The layout check's tolerance stays at half a point** (the maintainer, 2026-10-24).
+- **Thresholds stay tight** and are not loosened without the maintainer; quality targets are floors, the aim is a
+  conversion that matches the print.
+- **Spacing is flagged, not followed.** The site sets letter pairs as sqa-font does; a correction is written only
+  where the site's spacing makes something visibly wrong. Hand kerning is doubted until a systematic cause is ruled
+  out (pairs the font kerns printed once, another program's kerning table, halos read as fake bold).
+- **A raised full stop used as a decimal point** is drawn as the middle dot it stands for (`·` with its variation
+  selector) and flagged for a look, not corrected.
+- **House words are compared whole only in the house face.** Other faces differ from the site's by design (curly
+  quotes, Trebuchet MS's widths against Trebuchet 2010's), so they are compared letter by letter and by place.
+- **Re-set text is judged by its places against each other,** since re-setting moves whole blocks on purpose.
+- **Underlines are graphics on both sides,** as the papers print them; a CSS underline sits about a point off, which
+  `LINE_TOL` allows.
+- **No emulation in the capture.** A clip or an emulated scale factor let Chromium copy before it rastered the tiles
+  under load (blank tiles, a `devicePixelRatio` of 1 for the next question); the window is sized to each column and
+  captured whole instead.
+- **`AREA` (0.004 em²)** was checked against the reviewed house sides. A refit takes the largest value that still
+  flags every known real difference, and counts only verdicts that still hold (an OK given to another drawing says
+  nothing of this one).
+- **Verdicts are bound to digests,** so no old OK clears a side that has changed since. Whether a verdict holds is
+  worked out when asked (the server's question list, `verdicts.ts`), never stored in the review list:
+  `review.json` changes while someone reviews.
+- **Clear only what is certainly right.** The bank is meant to go public nearly free of errors without hours of review,
+  so the checks clear automatically only a side they can vouch for, and every other side waits for a quick verdict. A
+  new check is judged against the verdicts that hold (does it flag the sides marked Wrong for its cause, and leave the
+  OK ones?) before its reasons are trusted.

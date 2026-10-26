@@ -1,0 +1,583 @@
+# Assembly, re-setting, writers and the site export
+
+Assembly places a question's structure objects ([3_structure.md](3_structure.md)) in **frames**: one per paper piece,
+one per marking row, and one for the scheme's header row. It re-sets a document printed in another face in the site's
+fonts, replays the PDF into figure files, and writes the question file and its work file (the development export).
+The site export then turns the development export, the index and the classification into the site's dataset. The
+code is `pipeline/assemble/`, `pipeline/reset/`, `pipeline/render/` and `pipeline/tools/export-site.ts`. The format
+itself, field by field, is [../format.md](../format.md)'s.
+
+Contents:
+
+- [Where it runs](#where-it-runs)
+- [Files](#files)
+- [The question writer, step by step](#the-question-writer-step-by-step)
+- [Frames](#frames)
+- [Answer space](#answer-space)
+- [Scheme frames](#scheme-frames)
+- [Merged frames](#merged-frames)
+- [Corrections and text overrides](#corrections-and-text-overrides)
+- [Multiple-choice options](#multiple-choice-options)
+- [Re-setting](#re-setting)
+- [Ids and the question file](#ids-and-the-question-file)
+- [The work file](#the-work-file)
+- [Writers: figure files, pictures, originals, printed planes](#writers-figure-files-pictures-originals-printed-planes)
+- [The site export](#the-site-export)
+- [Seeing what it decided](#seeing-what-it-decided)
+- [Tests](#tests)
+- [Pitfalls](#pitfalls)
+- [Decisions](#decisions)
+
+## Where it runs
+
+- **The `export` stage** (`run/stages.ts`) calls `assembleQuestion(ctx)` (`assemble/question.ts`) once per question,
+  as the context node `question`, which the `structure` and `reset` checks and the review list read too (the
+  `layout`, `spacing` and `maths` checks read the structure's sides). The stage puts `q/<id>.json` (canonical JSON,
+  keys sorted, no indent) and `q/<id>.work.json` (indented one space) into the context's files, after the figure files
+  and originals the writer added. Its digest, the first 16 hex digits of the sha256 of the question file's text and
+  each figure file's sha256, goes into the reports database: `compare` tells by it which questions changed since they
+  were compared ([run_and_tools.md](run_and_tools.md)). A correction that matches nothing fails the stage.
+- **The run** (`cli.ts convert`) writes each question's files under `courses/<c>/pipeline/export/` (only those whose
+  bytes changed), removes the files of `q/<id>/` it no longer writes (`pruneFigures`), and stores the reports and the
+  digest in `reports.sqlite` ([run_and_tools.md](run_and_tools.md)).
+- **The site export** (`cli.ts export-site --course C | --all-courses`) runs after `convert` and the classification,
+  and writes `site/data/<c>/` ([The site export](#the-site-export)).
+
+## Files
+
+| File | What it does |
+|---|---|
+| `assemble/question.ts` | `assembleQuestion`: the order of work; corrections and text overrides; ids; the question and work files; figure files and originals as written |
+| `assemble/ir.ts` | The frame IR: `FrameIR`, `RegionIR`, the object kinds (`TextIR`, `SlotIR`, `TableIR`, `GroupIR`, `OptionIR`, `ImgIR`, `ShapeIR`), `objectsOf`, `placed` |
+| `assemble/frame.ts` | `buildFrame`: a piece's objects placed region by region; the number edge (`numberX`); answer spaces (`answerSpaces`, `spaceStyle`); `textHeight` |
+| `assemble/scheme.ts` | `schemeFrames`: each marking row's frame and max mark, the header row (`headFrame`, `headSections`) |
+| `assemble/schemegrid.ts` | `schemeGrid`: a scheme page's column rules, borders and Max mark column |
+| `assemble/options.ts` | `planOptions`, `applyOptions`: a multiple-choice piece's option groups, or a table's row keys |
+| `reset/reset.ts` | `needed`, `target`, `resetFrames`: re-setting a side, and its report |
+| `reset/rooms.ts` | `regionObstacles`, `limit`: how far a re-set line may run |
+| `reset/fit.ts` | `fitText`, `fitGroup`: the fit, in its agreed order |
+| `reset/overlaps.ts` | `overlaps`, `printedLetters`: what re-setting made run into something |
+| `reset/grid.ts` | `courseGrid`, `gridMove`: an old paper's label columns onto the newest paper's grid |
+| `reset/labelcols.ts` | `widenLabels`: an old scheme's label columns widened for the house labels |
+| `render/svg.ts` | `selectionOf`, `figureFile`, `paintsIn`, `round`, `prune`: figure files by replay |
+| `render/pictures.ts` | `pictureHook`: pictures drawn down to the site's density, CMYK converted |
+| `render/originals.ts` | `regionInk`, `originalFile`: a frame's original, for a course shown as printed |
+| `render/layers.ts` | `planeSelections`, `framePlanes`: the comparison's printed planes ([6_checks.md](6_checks.md)) |
+| `tools/export-site.ts` | `exportSite`: the site's dataset for a course |
+| `tools/sitequestion.ts` | `siteQuestion`, `indexEntry`, `labelsOf`, `commandWords`, `plainText`: a question as the site gets it |
+| `tools/glyphsheet.ts` | `GlyphSheet`: a course's formula glyphs, once |
+| `tools/sheets.ts` | `sheetImage`: a sheet's page as an image |
+| `site/js/core/compact.js`, `rebreak.js`, `layout.js`, `frame.js` | The site's core, which re-setting uses: compaction, re-breaking, line placing ([../site/rendering.md](../site/rendering.md)) |
+
+## The question writer, step by step
+
+`assembleQuestion(ctx)`:
+
+1. **The sides.** The paper's `Side` and, where the question has scheme pieces or a header, the scheme's
+   ([3_structure.md](3_structure.md)). Each side's style is its document's measured typography (`styleOf`: size,
+   leading `lf`, paragraph step `ps`, the scripts' size and shift, the word space).
+2. **The equation styles.** Each document's maths style (`maths/styles.ts` `documentStyle`), so each formula is set
+   in its document's ([4_formulas.md](4_formulas.md)).
+3. **Frames.** `buildFrame` for each paper piece; `schemeFrames` for the marking rows and the header row.
+4. **As printed.** Each object's box in its frame (the work file's `at`) and each frame's height are noted before
+   anything moves. Each text's letters are paired with their glyphs (`printedLetters`), with each letter's box about
+   its baseline and its face (`faceCode`), for the comparison.
+5. **Corrections and text overrides** ([below](#corrections-and-text-overrides)).
+6. **Multiple choice:** what each option holds is planned on the frames as printed (`planOptions`).
+7. **Re-setting the paper** where its document needs it: an old paper's label columns moved onto the newest paper's
+   grid first (`gridMove`), then `resetFrames`.
+8. **The scheme:** its label columns widened where the house labels overrun them (`widenLabels`, every scheme), then
+   `resetFrames` where its document needs it.
+9. **Options made:** the groups or row keys, from the objects as set (`applyOptions`).
+10. **Writing:** every frame in order, each object given its id in reading order, figure files and originals made by
+    replay as they are written, the formulas' entries (`maths/run.ts` `mathsOf`), the printed planes' selections, the
+    parts with their answer space, the re-set reports named by id.
+
+## Frames
+
+`buildFrame(ctx, side, piece, style)` (`assemble/frame.ts`) places a piece's objects region by region. Every object
+keeps its printed box (`printed`: region, page, box in page coordinates), set once and never moved; its `x` and `y`
+are in its frame, or in its cell or group.
+
+- **The x origin.** On a paper, x = 0 is the question-number edge: the median left of the paper's question numbers on
+  pages of the region's parity, from the index file (`numberX`). Numbers `COLUMN_GAP` (100 pt) or more apart are two
+  columns, and a region takes the first edge at or right of its left. On a parity where no question starts, the other
+  parity's edge is moved by as much as the text column is (the text profile's `right` on the two parities). On a
+  scheme, x = 0 is the leftmost upright line drawn in the region (its table's left rule), else the region's left.
+- **The y origin** of each region is its first object's top. Each region records where its origin sits on the page
+  (`at`) and where it starts in the frame (`dy`).
+- **Regions stack** in their printed order. A region after the first starts a paragraph step below the frame so far
+  (`bottom + ps + lf × size − size`). On a scheme, a region whose first object is a table or a rule at its top, after
+  a region ending on its table's rule, joins with no gap: a row run on over a page.
+- **The width** `w` is the first region's column less the origin: on a paper the text profile's right edge (or the
+  region's, where nearer), on a scheme its rightmost upright; wider where an object reaches further. **The height**
+  `h` is the lowest object's foot. `x0` is set where something prints left of the origin (by more than `X0_MIN`,
+  0.1 pt).
+- **What each object becomes:**
+
+| Structure object | Frame object |
+|---|---|
+| text | `text`: its section's `x`, `y`, `w`, paragraphs, `rot`, `ps`; its height as the layout sets it (`layout.textBox`: its last baseline and the deepest it draws); its printed lines kept in `src` (not exported) |
+| slot | `slot`: `k` (`num`, `label`, `marks`), `part`, `steps`, and `fill`, the run it printed (bold where every glyph is, `size` where it differs by more than `SIZE_TOL`, 0.05 pt); its `y` from its printed baseline, as the layout would set that run |
+| table | `table`: `cols` and `rows` (sizes), `cells` with their children placed in the cell, `rules`, `stroke` |
+| figure | `group` with `role: "figure"`: its picture (`img`, its cluster's box with 1 pt round it) then its labels, placed in the group |
+| line shape | `shape` with `k: "line"`: its width, colour, dash and ends |
+| answer space, working note | taken by the answer spaces ([below](#answer-space)) |
+
+A slot goes into the region whose piece its first glyph belongs to and whose rectangle (within 1.5 pt) holds its
+centre, unless a table cell already holds it. Table children and figure labels are placed by their holders, not at
+frame level.
+
+## Answer space
+
+A paper's answer space is the room left for writing. It is not part of the piece: the site draws it with the part,
+and the builder sizes it ([../format.md](../format.md)). `buildFrame` finds it region by region, from the `space` runs
+and `note` objects of [3_structure.md](3_structure.md#answer-space-and-working-notes) and every text that ends with
+"Space for working" (`WORKING`):
+
+- **The part's own space** (`space`, on the part in the question file): the blank under the region's lowest object
+  to the region's foot, summed over its regions. Under a ruled run with nothing after it in the piece, the space runs
+  to `TAIL` (24.85 pt) below its last line, and that run gives the part's `space_style`.
+- **Spaces inside the piece** (`spaces`): a run, or the blank under a working note, with more of the part after it. It
+  starts a lead below the content above it (a body size, or half the gap where that is less; none under a note
+  printed as a text of its own) and runs to the content below. Where the part's text goes on only in a later region,
+  it runs to the region's foot (a run: to `TAIL` under its last line). Nothing may be printed beside it, and a blank
+  under a note must be at least `WORKING_MIN` (20 pt) tall. Each is `{y, h, k, note?}` with the style's fields (`k`:
+  `lines`, `box` or `blank`). `note` is where a note printed as a text of its own ("Space for working") starts: drawn
+  only with the space.
+- **The style** (`spaceStyle`): lines are `{k: "lines", first, pitch, x0, x1}`, the first line's place, the mean step
+  between lines (`PITCH`, 27.35 pt, for a single line) and their ends from the frame's origin; a box is `{k: "box",
+  top, pad, x0, x1}`.
+- **A run no space takes** (something printed beside it: answer cells beside their drawings) is drawn as printed: its
+  rules become line shapes in the frame.
+
+A course answered in a separate booklet takes the booklet's spaces instead, in the site export
+([The site export](#the-site-export)).
+
+## Scheme frames
+
+`schemeFrames(ctx, side, style)` (`assemble/scheme.ts`) builds a frame per marking row with `buildFrame`, gives each
+its max mark, and builds the header row. A scheme is drawn as printed: every rule its row prints is in its frame (by
+its tables or as line shapes, [3_structure.md](3_structure.md#tables)), with its fills, at its printed place, so a
+new subject's scheme needs no renderer code ([../site/rendering.md](../site/rendering.md)).
+
+**The Max mark column** (`schemeGrid`, once per page): the page's column rules (vertical chains 20 pt or longer,
+`COLUMN_MIN`, solid, thin and not pale, reaching two borders or more) and borders (horizontal chains across the
+uprights' span, or drawing `BORDER`, 90%, of it); the Max mark column is the column holding the "Max mark" title (on
+one line, or "Max" over "Mark"; "Maximum" too). A page with no title (a row run on) uses the header page's. The grid
+is used for this column only.
+
+**The frame's mark** (`marks`), in this order:
+
+1. **Its own max mark:** the first marks slot in the Max mark column, else its first marks slot, its text without a
+   trailing "•" or "+".
+   - Several marks in the column that add up to the part's marks are marks by line: the sum is the frame's mark
+     (old AH Mathematics' working, marked line by line).
+   - A part the index gives no marks, with several marks slots, is marked by its parts one by one: it has no own
+     mark.
+2. **The part's marks** from the index (`spec.parts`), or for a row marking the whole question (`q`), the question's
+   total.
+3. **The paper's:** the paper's marks slots for the part, summed ("2,2" is 4), else the question's total (the total
+   first where the frame has several marks slots).
+
+Where a frame ends with no mark and its slots match its leaf parts' marks in order, each slot is given its leaf
+part.
+
+A merged frame has no mark of its own ([Merged frames](#merged-frames)). The site shows a frame's mark in its max mark
+slot, or a part's own marks where the frame has none (`scheme.js` `filled()`). So every marks slot that printed
+something else (a line's mark, a part's mark in a frame marked line by line) becomes a text of its printed run, with
+`mark: true` in the work file, which the structure check counts as marked.
+
+**The header row** (`headFrame`): the index's head region ([2_index.md](2_index.md)) as a frame of its own, `ms_head`.
+Its drawings inside the region (1 pt across, 0.5 pt down) become shapes: fills (not white) as `rect`s with their
+colour, rules as `line`s with their colour and ends. Its titles are built from the glyphs in it with the text step
+(`headSections`): parted by its vertical rules, no special spaces, every character as printed. They are furniture in
+the ledger, and the layout check measures them too. Its origin is its leftmost upright rule and its top the region's.
+
+**Label columns** (`reset/labelcols.ts` `widenLabels`, on every scheme, re-set or not). The site sets a scheme's
+labels in the house form: the number bold with its stop ("8."), labels bracketed ("(c)", "(i)"). An old scheme prints
+them bare ("8 c i") in columns as narrow as they are, which the house labels can overrun. Where they do:
+
+- a label column's labels first move left in it, as far as `CLEAR` (1.5 pt) from its rule;
+- what is still over is widened into the answer column's spare room (the first column with text right of the last
+  holding a label or number): what its content and anything over it (the header's titles and shading) leave on its
+  left, then on its right, the content moved along only by what the left could not give;
+- one change for the whole scheme, the frames grouped by their tables' columns (the header with the first group):
+  each table's `cols`, and every other object at or past a moved boundary (the header's rules, shading and titles, a
+  frame's own rules) moved with it. The boundaries moved go into the work file's `columns`, by frame, for the
+  comparison.
+
+**Not made.** The converter writes `ms_style` with the scheme's measured size, leading, paragraph step and scripts
+only. It writes no label or number looks (`ms_style.label`, `ms_style.num`), which `scheme.js` reads: every scheme's
+labels and numbers are drawn in the house form. An old scheme's outer margin (its question totals) is kept as
+printed, a column of its table holding the totals.
+
+## Merged frames
+
+A merged piece ([3_structure.md](3_structure.md#merged-parts)) is one frame under its first part's key. Every other
+part of it is written as `{"same": "<first key>"}`, in `pieces` or `ms`. The frame holds every grouped part's slots,
+each with its own `part`, and a merged scheme frame has no mark of its own, so each marks slot shows its own part's.
+No rule is drawn where the paper prints none, and no highlight. The site draws the holding frame wherever any of its
+parts is shown, and the editor edits it under its first part ([../site/rendering.md](../site/rendering.md)).
+
+## Corrections and text overrides
+
+Both are applied to the frames as printed, before re-setting.
+
+- **`courses/<c>/corrections.json`** (`core/corrections.ts`): one-off hand changes of one paper, `{"corrections":
+  [{q, doc, page, text, at, show?, track?, why}]}`. Each entry is pinned to its glyphs: the text along one line from
+  the glyph at `at` (within `PIN`, 1 pt). `show` replaces the printed characters letter for letter (in a text) or what
+  a slot shows (a misprinted label). `track` gives the pinned word a tracking of its own, as a run of its own (a word
+  printed so tight that sqa-font's spacing runs it into a line). An entry that matches nothing is stale and fails the
+  question's `export` stage.
+- **`courses/<c>/text_overrides.json`**: words a printed paper lost, put back by hand, `{id: [{piece, after, runs,
+  why}]}`. `piece` is a paper piece's key or `ms.<key>` for a marking row; the runs (text runs and breaks) go in after
+  the run ending with `after`, which must be found exactly once in that piece. The text grows and its frame with it
+  (`compact.js`). An entry found 0 or 2+ times is stale and fails the stage.
+
+Only a one-off with no good general handling goes into either: never a pattern of the papers, never a converter
+weakness, and spacing only where leaving it makes something visibly wrong. No course has either file at present.
+
+## Multiple-choice options
+
+`assemble/options.ts`, on each paper piece of a multiple-choice question (`type: "mcq"`). What each option holds is
+decided on the frame as printed (`planOptions`, before re-setting moves anything); the groups are made of the objects
+as set (`applyOptions`, after, so re-setting never treats an option as a figure).
+
+- **The letters** are the frame's texts that are one of the course's letters alone, one of each, set in line
+  (`structure/options.ts` `chooseLetters`, [3_structure.md](3_structure.md#option-letters)).
+- **Row keys.** Where the letters label a table's rows (beside its rows within `TOL`, 3 pt, left of its first
+  column's end; or one per row in its first column), the table gets `rowkeys` ("which row is correct?") and each
+  letter becomes a `key` slot where it printed.
+- **Groups.** Otherwise each object goes to an option whose letter is above its middle and to its left (within
+  `TOL`): of those, the lowest row of letters, then the rightmost letter on it. An object set on one row of letters'
+  line (covering `REACH`, 0.6, of a letter's height) goes with that row. Drawings and the one-word atoms they touch
+  (within `JOIN`, 4 pt), set on one row as a whole, go together (a structural formula drawn in pieces, glycerol's
+  CH₂OH above its letter). Text never joins text. Each option becomes a `group` with `role: "option"` and its `key`,
+  its letter a `key` slot on the baseline the text set it on, its members placed in it. The stem stays the frame's.
+- **None found:** the work file's `options` says so (`kind: null`), and the structure check flags the question.
+
+## Re-setting
+
+A document printed in another face than the house sans is set in the site's fonts at its printed size, each text
+fitted to the room it printed in (`reset/`).
+
+### Which documents, and the target
+
+- `needed(measures)`: the document's body family is not `house`. That is the old and Revised papers, the 2014-2015
+  papers set in Trebuchet MS, and nearly every scheme (Word's, in Trebuchet MS; some old ones in Times). Modern house
+  papers are compared with their print, never re-set.
+- `target(ctx, doc, style)`: every size times `min(1, HOUSE_SIZE / body)` (`HOUSE_SIZE` 11 pt): a 12 pt paper comes down
+  to 11 pt, a 10 pt one stays at 10. The paragraph step scales with it. A document whose body is the old papers' serif
+  (`text-serif`) takes its leading, paragraph step and scripts from the course's newest paper in the current layout
+  (`Course.newest()`).
+- What keeps its printed size: code (sqa-code), Times runs (sqa-serif, as printed) and every formula (at MathType's
+  size, as on the modern papers). A slot's own size, where it has one, scales.
+
+### An old paper's grid move
+
+`reset/grid.ts`, on a paper whose body is `text-serif`, before the fit. An old paper starts the text after each label
+level a little apart from where the newest paper does. Each level's text column moves onto the newest paper's grid.
+
+- **The grid** (`courseGrid`): for each level (`num`, a multiple-choice stem's `mcq`, `part`, `sub`, `subsub`), the
+  median x, from the number's edge, of the text next on each label's line in the newest paper. It is kept in
+  `courses/<c>/pipeline/cache/grid.json`, stamped by `grid.ts` and the newest paper's PDF.
+- **The move** (`gridMove`): each level's shift is the grid's start less this paper's median. A label moves with its
+  level's text; every other object with the last column starting at or before it (within `EDGE`, 1 pt); the number
+  and the marks stay. A figure or table moves right at most to the frame's edge (past it, it would be cut); a text
+  re-breaks instead. A question whose number stands `COLUMN` (40 pt) or more from the origin (a second column)
+  measures from its own number. The re-set takes the move off each text's room to its column's edge.
+
+### Rooms
+
+`reset/rooms.ts`. Each line of a re-set text may run up to what stands beside it in print.
+
+- **Obstacles**, per region of a frame: other texts by their printed lines (a long paragraph's short last line leaves
+  room beside it), slots, line shapes, tables by their box and their rules as drawn (segments), figures by their
+  strokes as segments (a bracket's arm over the text it closes stops it at its upright) and their pictures by box.
+- **`limit(obstacles, line, self, edge)`:** the first obstacle in the line's band (reaching `BAND`, 1 pt, into it)
+  that starts beyond its printed end (or up to `STOP_TOL`, 4 pt, inside it, a brace beside), less `CLEAR` (1.5 pt);
+  else the edge. Never short of the line's printed end.
+- **The edge:** in a table cell, the frame's right edge, so its room is what is drawn beside it (its rule, the next
+  cell's text); elsewhere the section's first line's edge (its cell's or its column's), else the frame's.
+
+### The fit
+
+`fitText(f, style)` (`reset/fit.ts`) tries, per text, in this order. A line may run `TOL` (0.25 pt) past its limit.
+
+| Step | When | What happens |
+|---|---|---|
+| `fits` | Every line within its limit | Nothing |
+| `track` | No overlong line over by more than `TRACK_MAX` (5%) of its width | The least negative tracking that fits every line, in thousandths of an em (rounded up), on every run of the text |
+| `stands` | No tracking fits, but it is over by `SLACK` (1 pt) at most | Left at its size: a font's wider advance by a fraction of a point is no reason to set a whole table smaller |
+| `overflow` | A text all code (or Times) | Listed; code is never re-broken or set smaller |
+| `group` | In a table or a figure | Its group decides, below |
+| `rebroken` | A paragraph with soft breaks | Re-broken from its first overlong line at its narrowest room (`rebreak.js`, the editor's rule: words never cross a forced break), and its `w` set to it; `overflow` where it still runs over |
+| `shrunk` | One line of `LABEL_WORDS` (3) words or fewer | Set to its room, never smaller than `GROUP_MIN` (0.85); `overflow` where that is not enough |
+| `overflow` | Anything else | Listed for review |
+
+**One size per figure or table** (`fitGroup`). The texts of a table or figure still over give one scale, the least
+that fits them, which every text of it takes (but code), so sizes never mix inside a figure or table. It stops at
+`GROUP_MIN` (0.85). A text no scale down to `GROUP_MIN` fits sizes nothing and is listed `overflow`. A text the fit
+had tracked drops that tracking where the size alone fits it (never the tracking it printed with).
+
+A text's `w` afterwards holds its lines and never crosses its narrowest room: it is where the editor re-wraps it.
+
+### Baselines, riders and compaction
+
+- **Each text stays on its printed first baseline.** Its sizes change its first line's height (a text scaled, a
+  formula kept), and its top moves by that, not its line, where the move is `BASE_MOVE` (0.05 pt) or more.
+- **Riders** (`anchorsOf`): a slot rides the nearest text whose lines hold its middle, starting at or above it within
+  `LEVEL` (2 pt); a text level (within `LEVEL`) with a printed line of a text on its left that ended before it rides
+  that line (a marks column, an old scheme's "(1)").
+- **Compaction** (`site/js/core/compact.js`, shared with the editor): what lies under a text that grew moves down by
+  the growth, keeping its gap; riders move with their line; a table's row grows with its cells, a frame or option
+  group with its content; a figure is rigid; a drawn shape keeps what is inside it inside; an answer space moves
+  with what is above it.
+
+### Overlaps
+
+`overlaps(frame, before, letters, glyph, ink, style)` (`reset/overlaps.ts`), on every level of a frame (its objects,
+its cells', its figures'), swept by x. The items, each as printed and as now in frame coordinates: a text's words
+(now from `layout.wordsOf`; as printed from the glyphs of the same letters, paired in order, since re-breaking moves no
+letter), slots, a table's rules and a figure's strokes (as segments), pictures, line shapes and rects. A finding is two
+items of different objects that now reach into each other `WORD_HIT` (1 pt) deeper than in print. Two rigid things
+are never paired: they cannot meet anew unless a text moved one. One finding per pair of objects, with where they
+meet.
+
+### The report
+
+`resetFrames` returns per side `{rebroken, track, scaled: [{group, scale}], shrunk, overflow, overlaps, grid?}`. The
+writer names each object by its id into the work file's `reset`. The `reset` check fails a question on `overflow` and
+`overlaps`, and counts the rest for the review list ([6_checks.md](6_checks.md)).
+
+## Ids and the question file
+
+The writer walks the frames in order (the paper's pieces, the scheme's rows, the header row) and gives every object
+its id, `o1`, `o2`…, in reading order: each frame's objects and each cell's children by (y, x); a group's children in
+their own order (a figure's picture, then its labels; an option's key slot, then its members).
+
+- **Text:** `id, t, x, y, w, paras, rot?, size?, lf?, ps?`. Each paragraph's `track` is the value covering most of its
+  characters in the text face (else in all its runs; ties to the smaller); a run carries `track` only where it differs
+  (0 where the paragraph has one and the run none). `kern: 0`, `hang` and `align` as structure found them. The private
+  fields go (`_g`, `_t`, `_ts`, `_tk`, `_ms`, `_f`); a formula run keeps `_ph` (its printed width, height and depth),
+  which the site's layout falls back on where a formula has no entry.
+- **Slot:** `k`, `part` (labels and marks), `key` (a row's option letter), `steps`.
+- **Table:** `cols, rows, cells, rules, stroke, rowkeys?`. **Group:** `role, key?, w, h, children`. **Img:** `src, w,
+  h`. **Shape:** `k, w, h, stroke?, color?, fill?, dash?, cap?`.
+- **A frame:** `w, h, x0?, source` (its regions: `doc, page, rect, at, dy`), `objects`, `spaces?`; a scheme frame's
+  `marks`; `orig` in a course shown as printed.
+
+The question file:
+
+| Field | From |
+|---|---|
+| `format` 1, `course`, `id`, `origin: "official"` | |
+| `source` | `{paper, ms?, section: "p<part>", q, label}`, the label from the series' template (`Course.sourceLabel`) |
+| `type`, `answer` | The index: `mcq` or `written`; a multiple-choice question's key letter |
+| `marks` | The question's total, from the index |
+| `parts` | `{label, parent?, marks, space?, space_style?}`: labels, parents and marks from the index, space from the paper's pieces |
+| `space`, `space_style` | A question without parts: its own space |
+| `credits` | The index file's credits for the question |
+| `style`, `ms_style` | Each side's style as set: `size, lf, ps, sup, sub` (the re-set one where re-set) |
+| `pieces`, `ms`, `ms_head` | The frames; merged parts as `{same}` |
+| `maths`, `maths_styles` | The formulas' entries and each document's equation style ([4_formulas.md](4_formulas.md)) |
+
+Keys are sorted (`core/json.ts` `canonical`), so `pieces` and `ms` are not in reading order: the site orders them by
+the parts.
+
+## The work file
+
+`q/<id>.work.json` holds what the checks, the comparison, the review page and the tools read, and the site never
+sees.
+
+| Field | What it holds |
+|---|---|
+| `objects` | By export id: `at` (its box in its frame as printed, before re-setting), `region`, `page`, `box` (page coordinates); a text's `origin` (its model's origin as printed), `letters` (each letter's glyph), `lb` (each letter's box about its baseline), `lh` (each letter's face: `1` house, `b` its Black, `m` Trebuchet MS, `t` Times New Roman, `c` Courier New, `y` Symbol, `d` a dingbat face, `0` another), `raised` (letters printed as a raised full stop), `formulas` (each formula's page, box, baseline, size, glyphs and drawings); a slot's `fill` (what it printed); `mark` (a mark set as text); a figure's `far`, `long`; an image's `raster` (a picture in it) |
+| `planes` | By frame (`paper/<key>`, `ms/<key>`, `ms/head`): what each region replays for the comparison's printed planes |
+| `face` | Each side's body: `{house, size}` |
+| `reset` | Each re-set side's report, by id; `grid`, an old paper's shift per level |
+| `columns` | By frame: an old scheme's column boundaries moved, `[x, dx]` |
+| `options` | A multiple-choice question's options: `{kind: "groups" \| "rowkeys" \| null, keys}` |
+| `corrections` | `{stale: [{side, what}]}`: corrections and text overrides that match nothing |
+
+## Writers: figure files, pictures, originals, printed planes
+
+Every file is made by **replay**: the PDF's own drawing operations for exactly the items an object owns, sent to one
+of MuPDF's devices (`pdf/replay.ts`, [1_reading.md](1_reading.md)).
+
+**A selection** (`selectionOf(raw, pg, items)`) marks the operations that draw the items: whole, or partial (a text
+operation's glyph rows, a path's commands, a rectangle with its moves), and the paint-outs over them (white painted
+over ink, which the page model keeps apart from drawings: `paintsIn`, those whose middle is in the figure's box).
+
+**Figure files** (`figureFile(doc, page, sel, box, hooks)`, `render/svg.ts`):
+
+- The selection is replayed into MuPDF's SVG writer with its text as paths (`text=path`), on a page of the figure's
+  cluster box with `PAD` (1 pt) round it. Numbers are rounded token by token (path data to 2 places, matrices to 4
+  significant digits, positions and sizes to 2: `round`, `roundPath`), and empty groups and unused clip paths are
+  pruned (`prune`).
+- A PNG at `RASTER` (4 px/pt) instead where the SVG is over `SVG_MAX` (2 MB), or where something the figure paints
+  lies in a group with a blend mode: a browser isolates each clipped group of MuPDF's SVG, so a blend would mix with
+  nothing (N5 D&M 2022 Q9's parasol). A blended figure's PNG is drawn on white, as printed.
+- Files are named `q/<id>/fig-<n>.svg` (or `.png`), in the order written. A figure holding a picture is marked
+  `raster` in the work file.
+
+**Pictures** (`pictureHook`, `render/pictures.ts`), the replay's image hook. Each image at each size drawn is made
+once (a question's figure files share one hook, a document's originals another):
+
+- a picture embedded denser than the site draws it is drawn down to `SITE_PX` (8/3 px/pt: a question at its printed
+  size, 4/3 CSS px a point, on a 2× screen), where that at least halves its pixels;
+- a CMYK picture is converted to RGB;
+- the replacement is a JPEG (quality `JPEG_QUALITY`, 85) where that is at most half its PNG (a photograph), else a PNG
+  (line art kept lossless). It carries no soft mask: the PDF interpreter draws a picture's mask before it as a clip,
+  which the replay forwards as printed. No PDF object is edited.
+
+**Originals** (`render/originals.ts`), for a course shown as printed (`course.json` `"originals": true`: AH
+Mathematics). Each frame gets `orig`: `{h, x0?, objects}`, which the pages draw in place of the converted frame.
+
+- `regionInk` takes the frame's piece's items in each region by membership, not claims (an original is the ink as
+  printed, whatever reading it got), leaving out furniture (but in the header row, whose titles are what it shows)
+  and the slots' glyphs, with the white painted over them.
+- `originalFile` replays that ink as a figure file is made, `q/<id>/orig-<q|ms|head>-<key>-<region>.svg` (the
+  header's key `row`), placed in the frame where the page printed it.
+- Then a copy of each of the frame's slots at its printed place, under the converted slot's id, so a page fills them
+  as it fills the converted frame's. `h` is the frame's printed height.
+
+**Printed planes.** For each frame, the writer stores in the work file's `planes` what each region replays for the
+comparison's printed text and lines planes (`compare/original.ts` `frameSelections`, `render/layers.ts`
+`planeSelections`), so the comparison needs neither the structure nor the page model ([6_checks.md](6_checks.md)).
+
+## The site export
+
+`node pipeline/run/cli.ts export-site --course C` (`tools/export-site.ts` `exportSite`) writes `site/data/<c>/` from
+the development export, the index files, the classification files (`classification/<paper>_paper.json`,
+`identical.json`) and `course.json`. Every question kept must have a development export, or it stops and names
+them. Then `.venv/bin/python site/build.py` builds the site from it ([../site/overview.md](../site/overview.md)).
+
+**The catalogue** (`catalogue`): every question of the classification files, ordered as the site lists them (by the
+series' order in `course.json`, newest year first). Identical copies (`identical.json` `merged`) are left out, and the
+question kept lists their sources (`also_in`).
+
+**Each question** (`siteQuestion`, `tools/sitequestion.ts`), from its export file:
+
+- `meta`: the question's labels from its parts' (`labelsOf`: its topics and skills, the content unit and the kind with
+  most marks, every relationship; routine and challenging only for a question that is one part), `in_spec`,
+  `spec_notes`, `formulas` (relationships) and `commands`.
+- each part: `marks` from the classification, `meta` (`topic`, `skills`, `kind`, `formulas`, `routine`,
+  `challenging`, `commands`), `depends_on`, and `given` as runs (powers as superscripts, `givenRuns`).
+- **Command words** (`commandWords`, the vocabulary's `commands`): the task verbs a part's own text asks with, at a
+  sentence's start or after a lead-in ("Use … to calculate"), in the family's order; a part with none takes its
+  nearest ancestor's (the stem's last).
+- **A booklet course** (`course.json` `"answers": "booklet"`): each part's space is the booklet's
+  (`answer_space.json`: the published booklet's, else its marks at `per_mark`, at most a page's writing area, 690 pt),
+  with no `space_style`; a question that is one part takes its own (`q`).
+- `credits`: its index file's credits and its identical copies', each once.
+- `maths`: each formula's SVG drawing its glyphs from the course's glyph sheet.
+
+| File | What it holds |
+|---|---|
+| `site/data/courses.json` | `[{id, name, level, subject}]`, by level then subject: every course exported whose questions are all classified (one with unclassified questions stays out, with a note) |
+| `index.json` | An entry per question: `id, source, also_in, type, section, marks`, its `meta`, `answer`, its parts' `label, parent, marks, space`, meta, `depends_on`, `given`; `supp`, its paper's supplementary sheets it uses |
+| `search.json` | `{id: its words}` (`plainText`: text runs and formulas' characters, stem and parts in order, a sign's second width left out so "90°" is found as typed), with its supplementary sheets' words (without the copy's stamp and the page footer) |
+| `taxonomy.json` | `units` (with `course.json` `unit_names`), `topics`, `kinds` (the family's, `shared/classification/kinds/<family>.md`), `formulas` (relationship codes by group), `relationships` (each typeset by MathJax as its sheet prints it, `relationships.json`, else its text) |
+| `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, sample, answers`, and the sheets' ids |
+| `q/<id>.json`, `q/<id>/` | The site's question (canonical JSON), its figure files and originals copied as they are |
+| `glyphs.svg` | Every glyph the course's formulas draw, once (a course with formulas) |
+| `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each as a PNG at `SHEET_DPI` (130), cut above its printed "page" footer; with its `edition` and `older` where given |
+| `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets (the index file's), each page at `SUPP_DPI` (150), a JPEG where pictures cover `PHOTO` (8%) of it, else a PNG, cut above its footer and the copy's stamp |
+
+- **The section** an index entry is in (`sectionOf`): a calculator paper's `calc` or `noncalc` where the exam names
+  them; the series' named section it is printed in (Computing Science's); the section that takes its unit; else its
+  type's (`mcq`, `written`).
+- **The glyph sheet** (`GlyphSheet`): MathJax writes each glyph's outline into every formula that draws it (a
+  `<path data-c d>` per glyph). The site's copy draws each by `<use href="#g…"/>` from one hidden sheet per course,
+  the ids being `g` and the first 12 hex digits of the sha1 of the path data, so equal outlines share an id across
+  formulas, papers and runs. MathJax's working attributes (`data-*`, `role`, `focusable`) go too.
+- **Written only when changed.** Every file is written only when its bytes change, and every other file under the
+  course's folder is removed. Sheet page images are rendered again only when their PDF or the rendering settings
+  change (`courses/<c>/pipeline/cache/site-res.json`).
+
+## Seeing what it decided
+
+| Command | What it shows |
+|---|---|
+| `node pipeline/tools/explain.ts --course C ID reset` | Each re-set text's decision: tracking, scaled with its group, re-broken, shrunk, still over (on a formula course it runs without MathJax and can differ: [run_and_tools.md](run_and_tools.md#explain)) |
+| `node pipeline/tools/explain.ts --course C ID why SELECTOR` | The rule decisions on an item or area, with what they measured ([3_structure.md](3_structure.md#seeing-what-it-decided)) |
+| `node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds track,scaled,rebroken,shrunk,overflow,overlaps] --out sheet.png` | A contact sheet: each changed text drawn by the site's core in red over its printed crop, overlaps outlined in blue |
+| `courses/<c>/pipeline/export/q/<id>.json`, `.work.json` | The export and its work file, readable as they are |
+
+Traced rules: `scheme.marks-by-line`, `scheme.leaf-marks`, `scheme.marks-by-part` (a frame's mark),
+`reset.track`, `reset.stands`, `reset.group`, `reset.rebroken`, `reset.shrunk`, `reset.overflow` (a text's fit, with
+how far over it was) and `reset.scaled` (a group's size).
+
+## Tests
+
+| Test | What it holds to |
+|---|---|
+| `pipeline/test/assemble/frame.test.ts` | A paper piece's origin at the number edge and its first object; a scheme row's at its leftmost column rule, its cells' objects in their cells |
+| `pipeline/test/assemble/schemegrid.test.ts` | A page's column rules and Max mark column by its title; a frame's max mark; the header row with its titles |
+| `pipeline/test/assemble/options.test.ts` | One letter of each key in line; a list's options; a structural formula's atom with its letter; row keys; a key slot on the text's baseline |
+| `pipeline/test/reset/fit.test.ts` | Each step of the fit; one size for a figure's labels; a group's size undoing the fit's tracking; rooms |
+| `pipeline/test/reset/grid.test.ts` | Levels, the move, a second column's number, figures to the edge at most |
+| `pipeline/test/reset/labelcols.test.ts` | A label column widened into the answer column's room; moved left first; nothing where the labels fit |
+| `pipeline/test/reset/overlaps.test.ts` | An overlap inside a cell found; letters paired with glyphs, a ligature's two with its one |
+| `pipeline/test/render/svg.test.ts`, `pictures.test.ts`, `originals.test.ts`, `layers.test.ts` | Rounding keeps separators; a figure's file holds its own drawings; pruning; pictures drawn down; originals without slot glyphs; planes in frame coordinates |
+| `pipeline/test/tools/sitequestion.test.ts`, `glyphsheet.test.ts` | Command words, labels, givens, booklet spaces, search words; glyphs by content |
+| `tests/core.test.mjs` (`npm test`) | `compact.js` and `rebreak.js`, and the core's golden layout cases |
+
+## Pitfalls
+
+- **`at` is where an object printed**, in its frame, before re-setting moved it; the question file's `x`, `y` are where
+  it is set. Tools comparing with print read `at`, `box` and `origin`.
+- **Export ids follow reading order** and change when an object is added above. Never key anything lasting on them.
+- **Piece keys are sorted** in the question file. Order frames by `parts`, as the site does (`scheme.js`,
+  `sitequestion.ts` `pieceOrder`).
+- **The part marks in the question file are the index's**; the site's dataset carries the classification's, and so
+  do the site's pages and Practice.
+- **A re-set document's style is the target's.** `style.size` is 11 for a 12 pt old paper; the work file's `face`
+  keeps the printed size.
+- **Label columns move on every scheme**, re-set or not: a modern scheme's labels normally fit and nothing moves.
+- **A frame's origin is per region.** Nothing forces a question's scheme frames to share their x origin; they do
+  where one column rule runs down all their rows.
+- **Options are made after re-setting**, so the re-set report names texts that later sit inside option groups.
+- **The site export needs the classification.** A question missing from the development export stops it; an
+  unclassified one keeps the course out of `courses.json`.
+- **Booklet courses lose `space_style`** in the site's dataset: their space is the booklet's, not the paper's. A course
+  with `"answers": "booklet"` and no `answer_space.json` stops the site export.
+- **The core is shared with the site and the editor.** Re-setting and the layout check use `site/js/core`
+  (`layout.js`, `rebreak.js`, `compact.js`, `frame.js`, `maths.js`, `mjtune.js`): a change there changes what the site
+  draws and what the editor does. One to a module the comparison draws with (`fontmetrics.js`, `layout.js`,
+  `maths.js`, `frame.js`, `piece.js`, `scheme.js`) also changes its drawer stamp, so the next `compare` draws every
+  question again. Run `npm test` (the core's golden layout cases among them) and `npm run test:editor`
+  ([../site/rendering.md](../site/rendering.md)).
+- **The classification reads the development export.** `tools/classify.py` builds each request's text from
+  `export/q/<id>.json` (`question_text`: the pieces' objects, paragraphs and runs, `tex`, `sup` and `sub`, `ms`,
+  `ms_head`, `parts`, `source.label`), and `tools/answer_space.py` reads another course's export. A field renamed or
+  reshaped in the question file must change there too. A converter change does not reclassify anything: the paid
+  labels stay as they are.
+
+## Decisions
+
+- **Re-set at the printed size, never above 11 pt** (the maintainer): AH Chemistry's 10 pt old papers stay at 10 and are
+  drawn a tenth smaller than modern ones in a built paper.
+- **The fit's order: tracking up to 5%, room, one size per figure or table, re-breaking, then a flag** (the agreed
+  policy). Text set smaller than 0.85 looks wrong, so `GROUP_MIN` stops there and the rest is flagged.
+- **Formulas keep their printed size when re-set** (the maintainer, 2026-10-25), at MathType's size as on the modern
+  papers; set at the body's scale they came out smaller than the text beside them.
+- **Each re-set text stays on its printed first baseline** (2026-10-25): kept by its top, an old paper's sentence sat
+  above the formula-led text after it on its line.
+- **Trebuchet MS schemes stay re-set.** Treating them as the house face was tried (2026-10-24): no gain, and they
+  would lose the re-set's overlap check.
+- **Old schemes' labels in the house form** ("8.", "(c)"), their narrow label columns widened into the answer
+  column's room (the maintainer, 2026-10-24), rather than the labels printed bare.
+- **Old schemes' outer-margin totals stay out** (the maintainer, 2026-10-14). The assembly does not meet this: it keeps
+  the outer margin's column and totals ([../known_issues.md](../known_issues.md)).
+- **Merged parts are one frame, drawn whole, with no highlight** (the maintainer, 2026-10-22).
+- **Corrections only for one-offs** with no general handling and a visible fault (the maintainer, 2026-10-23): patterns
+  and converter weaknesses are fixed where they are made, and spacing the site does not follow is flagged, not
+  corrected.
+- **Pictures at the site's density** (`SITE_PX`), the rest of a figure kept as vectors. Pictures embedded at the
+  print's 300 dpi made the photograph courses heavy, and rasterising whole heavy figures instead lost their vector
+  text.
+- **No compatibility code.** The site is not public: the format changes without migrations, and the first export of a
+  change may rewrite every file.
