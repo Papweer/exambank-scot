@@ -269,12 +269,13 @@ slots filled from the converted frame's. Nothing is fetched from elsewhere but G
 | | `starred-courses` | The starred courses, as `level|subject`. |
 | | `starred` | The starred questions: `{course: [id]}`. |
 | | `zoom` | The question size, a step of `ZOOMS`. |
+| | `practice` | Each course's practice set: `{course: run}` (`prKeep`, [pages.md](pages.md#practice)). |
 | | `record` | The practice record: `{course: {id: {got, of, at}}}`, each question's last try. |
 | | `scheme` | The theme mode, the scheme chosen for light and for dark, and the font. Only what was chosen in the menu is kept, so a new default reaches everyone who has not chosen. |
 | | `bdview` | The builder's one page or two pages across. |
 | | `ed-snap`, `ed-parts`, `ed-aids`, `ed-fxtab` | The editor's own settings ([editor.md](editor.md)). |
 
-Kept for the visit only, in memory: every page's filters and choices, and the practice set being done.
+Kept for the visit only, in memory: every page's filters and choices.
 
 `store` (ui.js) wraps localStorage and says nothing when storage is refused. Without IndexedDB (some private windows),
 your questions last for the visit (`bkLoad`). Where the browser has the API, the first time a question of yours is

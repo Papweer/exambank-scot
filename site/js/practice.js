@@ -19,7 +19,21 @@ const PR = {
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
 };
-perCourse(PR, () => ({ src: null, sel: {}, units: new Set(), relQ: "", run: null, sheet: null, showQ: null, resultsY: 0 }));
+perCourse(PR, () => ({ src: null, sel: {}, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0 }));
+// The set being done, kept in this browser for each course ({course: run}, its questions seen as a list), so a reload,
+// or a tab the browser dropped, finds it again: written after each click, key or change on Practice and when the page
+// is hidden. A set not finished comes back with its clock stopped where it was last kept, until Carry on.
+const prRuns = store.get("practice", {});
+function prKept() {
+  const R = prRuns[C.id], items = R?.items.filter(it => C.byId[it.id]);
+  if (!items?.length) return null;
+  return { ...R, items, i: Math.min(R.i, items.length - 1), seen: new Set(R.seen), pausedAt: R.finished ? R.pausedAt : R.pausedAt ?? R.keptAt };
+}
+function prKeep() {
+  if (!PR.run) delete prRuns[C.id];
+  else prRuns[C.id] = { ...PR.run, seen: [...PR.run.seen], keptAt: Date.now() };
+  store.set("practice", prRuns);
+}
 const PR_TIMERS = [["off", "No timer"], ["reduced", "Less time (−20%)"], ["exam", "Exam pace"], ["extra", "Extra time (+25%)"]];
 const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };
 const pace = section => { const x = C.profile.exam?.[section]; return x ? x.minutes * 60 / x.marks : 0; };   // s a mark, as in the course's exam (none: no such section)
@@ -705,5 +719,8 @@ document.addEventListener("keydown", ev => {
   if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !optionKeys().includes(k)) return;
   if (C.byId[R.items[R.i].id].type === "mcq" && R.mode === "one") $(`[data-act="pr-choose"][data-v="${k}"]`)?.click();
 });
+for (const type of ["click", "keydown", "change"]) document.addEventListener(type, () => { if (state.page === "practice") prKeep(); });   // (after the page's own)
+addEventListener("pagehide", () => { if (state.page === "practice") prKeep(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && state.page === "practice") prKeep(); });
 onRoute(to => { PR.showQ = null; if (to.page !== "practice") { PR.sheet = null; PR.more = false; renderSheets(); renderMore(); } });   // (a move: the question's window
                                                            //  closed with #layer's; leaving Practice: its panels close)

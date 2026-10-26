@@ -186,6 +186,11 @@ await until(() => document.querySelectorAll(".pr-pq").length > 0 && document.que
 await page.evaluate(() => { PR.run.used = 60; PR.run.finished = true; go("practice", "mark"); });
 await until(() => document.querySelectorAll(".pr-section").length > 0);
 check(true, "Practice as a paper, timed, then marked");
+const run = await page.evaluate(() => PR.run.items.map(it => it.id).join());
+await page.reload();
+await until(() => document.querySelectorAll(".pr-section").length > 0);
+check(await page.evaluate(ids => location.pathname.endsWith("/practice/mark") && PR.run?.finished && PR.run.items.map(it => it.id).join() === ids, run),
+      "a set being marked comes back after a reload");
 const set = await page.evaluate(() => { const ids = C.entries.slice(0, 3).map(e => e.id); return { ids: ids.join(), link: shareLink(ids, null, "paper") }; });
 const shared = await browser.newPage();
 watch(shared);

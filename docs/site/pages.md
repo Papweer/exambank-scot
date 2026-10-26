@@ -265,8 +265,8 @@ address, saying the question is not on the site ([overview.md](overview.md#addre
 ## Practice
 
 Code: `practice.js`, `practice.css`. Its state is `PR`, kept for each course. Addresses: `/<course>/practice` (the
-setup), `/practice/do`, `/practice/mark`, `/practice/results`. With no set in hand (after a reload, or opened from
-its address), the last three become the setup's address.
+setup), `/practice/do`, `/practice/mark`, `/practice/results`. With no set in hand, the last three become the setup's
+address.
 
 ### The setup (`renderSetup`)
 
@@ -282,7 +282,10 @@ its address), the last three become the setup's address.
   the exam's minutes per mark (course.json's `exam`).
 - **The order**, behind More options: Shuffled (the default for filters) or By paper (As sent).
 - **The start row:** the set in a line (questions, marks with each section's share, and the time), Share and Start.
-- **Carry on.** A set left part-way offers "Carry on with your set".
+- **Carry on.** A set left part-way offers "Carry on with your set". Each course's set is kept in this browser
+  (`qb-practice`), written after every click, key or change on Practice and when the page is hidden, so a reload or a
+  tab the browser dropped finds it again (`prKept`, `prKeep`). A timed paper comes back with its clock stopped where it
+  was last kept, until its Carry on.
 
 The site's own steppers are used; number boxes show no browser arrows.
 
