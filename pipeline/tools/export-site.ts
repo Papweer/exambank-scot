@@ -226,15 +226,15 @@ function taxonomy(course: Course): { units: Record<string, string>; topics: Reco
   return { units, topics, kinds: [...kinds.matchAll(/^- `([a-z_]+)`/gm)].map((m) => m[1]!), formulas };
 }
 
-/** the relationships as Browse shows them: {code: {svg}} for a formula (typeset as a question's formulas are), {code:
- *  {text}} for the rest */
-async function relationships(course: Course, codes: Set<string>): Promise<Json> {
+/** the relationships as Browse shows them: {code: {svg}} for a formula (typeset as a question's formulas are, its glyphs
+ *  from the course's sheet), {code: {text}} for the rest */
+async function relationships(course: Course, codes: Set<string>, glyphs: GlyphSheet): Promise<Json> {
   const words = readJsonOr<Json>(path.join(course.dir, "relationships.json"), {});
   if ([...codes].some((k) => words[k]?.tex)) await startMathJax();
   const out: Json = {};
   for (const k of [...codes].sort()) {
     const t = words[k]?.tex ? typeset(words[k].tex) : null;
-    out[k] = t?.ok ? { svg: t.svg.replace(/ (data-[\w-]+|role|focusable)="[^"]*"/g, "") } : { text: words[k]?.text ?? k };
+    out[k] = t?.ok ? { svg: glyphs.use(t.svg) } : { text: words[k]?.text ?? k };
   }
   return out;
 }
@@ -267,7 +267,6 @@ export async function exportSite(courseId: string): Promise<string> {
     index.push(indexEntry(e, q, sectionOf(course, e, labels.unit, printed)));
     search[e.id] = plainText(q);
   }
-  if (glyphs.size) out.write("glyphs.svg", glyphs.text());
   const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
   const supp = supplements(course, out, cache, [...new Set(kept.map((e) => e.paper))].sort(), indexes);
   kept.forEach((e, i) => {                            // (its supplementary sheets, and their words found by search)
@@ -281,7 +280,8 @@ export async function exportSite(courseId: string): Promise<string> {
   out.write("search.json", canonical(search) + "\n");
   const tax = taxonomy(course), codes = new Set(Object.values(tax.formulas).flat());
   out.write("taxonomy.json", JSON.stringify({ ...tax, units: { ...tax.units, ...((course.config.unit_names ?? {}) as Json) },
-    relationships: await relationships(course, codes) }, null, 1) + "\n");
+    relationships: await relationships(course, codes, glyphs) }, null, 1) + "\n");
+  if (glyphs.size) out.write("glyphs.svg", glyphs.text());   // (after the relationships: their glyphs too)
   const res = sheets(course, out, cache);
   out.write("profile.json", JSON.stringify(profile(course, res), null, 1) + "\n");
   writeIfChanged(cacheFile, JSON.stringify(cache) + "\n");

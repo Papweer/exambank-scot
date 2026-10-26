@@ -482,7 +482,7 @@ question kept lists their sources (`also_in`).
 | `taxonomy.json` | `units` (with `course.json` `unit_names`), `topics`, `kinds` (the family's, `shared/classification/kinds/<family>.md`), `formulas` (relationship codes by group), `relationships` (each typeset by MathJax as its sheet prints it, `relationships.json`, else its text) |
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, sample, answers`, and the sheets' ids |
 | `q/<id>.json`, `q/<id>/` | The site's question (canonical JSON), its figure files and originals copied as they are |
-| `glyphs.svg` | Every glyph the course's formulas draw, once (a course with formulas) |
+| `glyphs.svg` | Every glyph the course's formulas and typeset relationships draw, once (a course with formulas) |
 | `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each as a PNG at `SHEET_DPI` (130), cut above its printed "page" footer; with its `edition` and `older` where given |
 | `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets (the index file's), each page at `SUPP_DPI` (150), a JPEG where pictures cover `PHOTO` (8%) of it, else a PNG, cut above its footer and the copy's stamp |
 
@@ -492,7 +492,8 @@ question kept lists their sources (`also_in`).
 - **The glyph sheet** (`GlyphSheet`): MathJax writes each glyph's outline into every formula that draws it (a
   `<path data-c d>` per glyph). The site's copy draws each by `<use href="#g…"/>` from one hidden sheet per course,
   the ids being `g` and the first 12 hex digits of the sha1 of the path data, so equal outlines share an id across
-  formulas, papers and runs. MathJax's working attributes (`data-*`, `role`, `focusable`) go too.
+  formulas, papers and runs. MathJax's working attributes (`data-*`, `role`, `focusable`) go too. The taxonomy's
+  typeset relationships draw theirs from the same sheet (written after them).
 - **Written only when changed.** Every file is written only when its bytes change, and every other file under the
   course's folder is removed. Sheet page images are rendered again only when their PDF or the rendering settings
   change (`courses/<c>/pipeline/cache/site-res.json`).
