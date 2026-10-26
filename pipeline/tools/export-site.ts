@@ -26,6 +26,7 @@ import { canonical, readJson, readJsonOr, writeIfChanged } from "../core/json.ts
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
 import { readIndex, type IndexFile } from "../index/write.ts";
+import { Reports } from "../run/reports.ts";
 import type { Credit } from "../index/credits.ts";
 import { startMathJax, STYLE, typeset, type Style } from "../maths/mathjax.ts";
 import { mathsOf, useStyles } from "../maths/run.ts";
@@ -274,16 +275,38 @@ async function givenMaths(q: Json): Promise<void> {
   q.maths = mathsOf(runs as Run[], q.style.size, q.maths ?? {});
 }
 
+/** the kept questions whose last conversion did not export (its export stage failed, or left no digest: a crash or a
+ *  timeout keeps the export before it, which is not the question's now) */
+function notExported(course: Course, kept: readonly Entry[]): string[] {
+  if (!fs.existsSync(course.path.reports)) throw new Error(`no ${course.path.reports}: convert the course first`);
+  const db = new Reports(course.path.reports);
+  try {
+    const failed = new Set(db.failed("export")), digests = db.digests().export;
+    return kept.map((e) => e.id).filter((id) => failed.has(id) || !digests.get(id));
+  } finally { db.close(); }
+}
+
+/** every file a site question draws (its figures and originals: each object's src under q/<id>/) */
+function sources(q: Json, out: string[] = []): string[] {
+  for (const [k, v] of Object.entries(q)) {
+    if (k === "src" && typeof v === "string" && v.startsWith("q/")) out.push(v);
+    else if (v && typeof v === "object") sources(v as Json, out);
+  }
+  return out;
+}
+
 export async function exportSite(courseId: string): Promise<string> {
   const course = loadCourse(courseId), out = new Out(path.join(SITE_DATA, courseId)), exp = course.path.export;
   const kept = catalogue(course), missing = kept.filter((e) => !fs.existsSync(path.join(exp, "q", `${e.id}.json`)));
   if (missing.length) throw new Error(`${missing.length} questions have no development export (run cli.ts convert): ${missing.slice(0, 5).map((e) => e.id).join(" ")}`);
+  const unexported = notExported(course, kept);
+  if (unexported.length) throw new Error(`${unexported.length} questions' last conversion did not export (cli.ts convert --failed export): ${unexported.slice(0, 5).join(" ")}`);
   const indexes = new Map(course.papers().map((p) => [p, readIndex(course, p)!] as const).filter(([, f]) => f));
   const exam = examMismatches(course, indexes);
   if (exam.length) throw new Error(`course.json's exam is not the newest paper's (its sections' marks): ${exam.join("; ")}`);
   const credited = credits(course, indexes), { ask, order } = commandWords(course.config.family);
   const booklet = course.config.answers === "booklet" ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
-  const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet();
+  const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet(), lost: string[] = [];
   let figures = 0;
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
@@ -294,11 +317,14 @@ export async function exportSite(courseId: string): Promise<string> {
     for (const m of Object.values((q.maths ?? {}) as Record<string, { svg: string }>)) m.svg = glyphs.use(m.svg);
     out.write(`q/${e.id}.json`, canonical(q) + "\n");
     const files = path.join(exp, "q", e.id);
-    if (fs.existsSync(files)) for (const f of fs.readdirSync(files).sort()) { out.write(`q/${e.id}/${f}`, fs.readFileSync(path.join(files, f))); figures++; }
+    const have = fs.existsSync(files) ? fs.readdirSync(files).sort() : [];
+    for (const f of have) { out.write(`q/${e.id}/${f}`, fs.readFileSync(path.join(files, f))); figures++; }
+    for (const src of sources(q)) if (!have.includes(src.slice(`q/${e.id}/`.length))) lost.push(`${e.id}: ${src}`);
     const printed = indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q)?.section ?? null;
     index.push(indexEntry(e, q, sectionOf(course, e, labels.unit, printed)));
     search[e.id] = plainText(q);
   }
+  if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);
   const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
   const supp = supplements(course, out, cache, [...new Set(kept.map((e) => e.paper))].sort(), indexes);
   kept.forEach((e, i) => {                            // (its supplementary sheets, and their words found by search)

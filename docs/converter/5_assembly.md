@@ -456,8 +456,9 @@ comparison's printed text and lines planes (`compare/original.ts` `frameSelectio
 
 `node pipeline/run/cli.ts export-site --course C` (`tools/export-site.ts` `exportSite`) writes `site/data/<c>/` from
 the development export, the index files, the classification files (`classification/<paper>_paper.json`,
-`identical.json`) and `course.json`. Every question kept must have a development export, or it stops and names
-them; and `course.json`'s `exam` must give each section the marks the newest paper of the current series files under
+`identical.json`) and `course.json`. Every question kept must have a development export from its last conversion (its
+export stage in the reports database ok, with a digest: a crash or a timeout leaves the export before it, which is not
+the question's now), every file it draws must be in its folder (`sources`), or it stops and names them; and `course.json`'s `exam` must give each section the marks the newest paper of the current series files under
 it (`examMismatches`, by `sectionOf`; an alternative section its own), unless `exam_format` names a later year's
 format (the 2027 sciences), or it stops and names the sections. Then `.venv/bin/python site/build.py` builds the site from it ([../site/overview.md](../site/overview.md)).
 
