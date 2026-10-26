@@ -41,11 +41,11 @@ files, the family inside them, four styles of one family, and the PostScript nam
 layout's (ASCENT, DESCENT) and consistent across platforms (typo = hhea = win), so a baseline sits at the same place
 in every browser; embedding is unrestricted.
 
-sqa-code is Courier New's design (the papers' code face), traced, cut to the characters sqa-font has, on sqa-font's
-vertical metrics, so that a line of code sits on the same baselines as text; sqa-serif is Times New Roman's (the face
-Computing Science's 2014-2017 papers print their code in, and the mock pages and flowcharts on house papers) made
-alike, kerned as the papers kern their Times (Times New Roman's own pairs: "AY", "We", "11", measured from their letter
-positions as sqa-font's are; harvest_serif).
+sqa-code is Courier New's design (the papers' code face), traced, cut to the characters sqa-font has (what sqa-font
+derives derived alike: derive_cut), on sqa-font's vertical metrics, so that a line of code sits on the same baselines
+as text; sqa-serif is Times New Roman's (the face Computing Science's 2014-2017 papers print their code in, and the
+mock pages and flowcharts on house papers) made alike, kerned as the papers kern their Times (Times New Roman's own
+pairs: "AY", "We", "11", measured from their letter positions as sqa-font's are; harvest_serif).
 
   .venv/bin/python tools/sqa_font.py          -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf,
                                                  sqa-code-*.ttf and sqa-serif-*.ttf (and .woff2, for the site),
@@ -905,6 +905,35 @@ def heavy_signs(font, style):
     return adv
 
 
+def derive_cut(font, chars, fixed):
+    """what sqa-font derives (derive) and a cut's trace lacks (the trace leaves spaces out), drawn in the cut as sqa-font
+    draws it: a fixed space (FIXED_SPACES) as an empty glyph of InDesign's width, on a fixed-width face (sqa-code) as its
+    space; a DERIVED character as its base's glyph (a no-break space as the space, a non-breaking hyphen as the hyphen)"""
+    from fontTools.ttLib.tables._g_l_y_f import Glyph
+    order, upem, cmap = font.getGlyphOrder(), font["head"].unitsPerEm, font.getBestCmap()
+    added = {}
+    for u, share in FIXED_SPACES.items():
+        if u in chars and u not in cmap:
+            if fixed:
+                added[u] = cmap[0x20]
+            else:
+                name = f"uni{u:04X}"
+                font["glyf"][name] = Glyph()          # (the glyph table's order takes it, as heavy_signs' do)
+                font["hmtx"][name] = (round(share * upem), 0)
+                if name not in order:
+                    order.append(name)
+                added[u] = name
+    for u, like in DERIVED.items():
+        base = added.get(like) or cmap.get(like) or (cmap.get(0x2D) if like == 0x2010 else None)
+        if u in chars and u not in cmap and base:
+            added[u] = base
+    font.setGlyphOrder(order)
+    font["maxp"].numGlyphs = len(order)
+    for t in font["cmap"].tables:
+        if t.isUnicode() and t.format != 14:
+            t.cmap.update(added)
+
+
 def build_cut(out_dir, chars, text, traced_family, family, gaps=None):
     """a family cut from a trace: sqa-code (a program's listing) from the traced Courier New, the face the papers print
     code in (every character 0.6 em), or sqa-serif from the traced Times New Roman, the face Computing Science's
@@ -920,9 +949,7 @@ def build_cut(out_dir, chars, text, traced_family, family, gaps=None):
         cut = subset.Subsetter(opts)
         cut.populate(unicodes=sorted(chars & set(font.getBestCmap())))
         cut.subset(font)
-        for t in font["cmap"].tables:                # (a no-break space: its space; the trace leaves spaces out)
-            if t.isUnicode() and 0x20 in t.cmap and 0xA0 in chars:
-                t.cmap.setdefault(0xA0, t.cmap[0x20])
+        derive_cut(font, chars, fixed=family == CODE_FAMILY)
         hhea, k = font["hhea"], font["head"].unitsPerEm / text["head"].unitsPerEm
         hhea.ascent, hhea.descent, hhea.lineGap = (round(v * k) for v in (text["hhea"].ascent, text["hhea"].descent,
                                                                            text["hhea"].lineGap))

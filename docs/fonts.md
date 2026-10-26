@@ -153,7 +153,9 @@ drawn with the same glyph (O and Ο share one).
 so a baseline sits at the same place in every browser.
 
 **sqa-code** is the traced Courier New cut to sqa-font's characters, every advance 0.6 em, on sqa-font's vertical
-metrics. **sqa-serif** is the traced Times New Roman made alike (`CUTS`), on Times New Roman's widths (the papers' Times
+metrics. What sqa-font derives and a trace lacks, a cut derives alike (`derive_cut`): a non-breaking hyphen as its
+hyphen (Computing Science's "margin‑top" in code), a fixed space as an empty glyph of InDesign's width, in sqa-code
+its space (every advance its 0.6 em, as the layout measured a character the face lacks). **sqa-serif** is the traced Times New Roman made alike (`CUTS`), on Times New Roman's widths (the papers' Times
 prints at them, within 0.001 em), with the kerning
 of the papers' kerned Times documents (`harvest_serif`): a pair seen `SERIF_SEEN` (2) times or more, `SERIF_AGREE`
 (four in five) agreeing; a pair printed once only where it is Times New Roman's kind (`SERIF_ONE`: upright, two Latin
