@@ -1,6 +1,6 @@
-// Outline characters, the trial (stage1-pdf 5.11): formulas whose characters are drawn as filled paths, not text
-// (AH Mathematics 2018-2019's MathType set as outlines), or printed as bitmaps (its schemes' MathType saved as pictures,
-// 2016-2026), read back as characters by their shapes.
+// Outline characters, the trial (docs/converter/1_reading.md, "Outline characters and characters printed as bitmaps"):
+// formulas whose characters are drawn as filled paths, not text (AH Mathematics 2018-2019's MathType set as outlines),
+// or printed as bitmaps (its schemes' MathType saved as pictures, 2016-2026), read back as characters by their shapes.
 //   outlineClusters(pg) -> the page's clusters of character-like shapes beside its text, each with its em and baseline
 //   readCluster(cluster, refs) -> each character found in it: the drawings it is, its box, the character matched or null
 //   smallPictures(pg) -> the pictures that may be characters, and the page's text size

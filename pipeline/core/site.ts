@@ -1,5 +1,6 @@
-// The site's layout model in the pipeline (stage2-assembly 5.1): site/js/core's modules with sqa-font's metrics loaded
-// once (site/fonts/metrics.json), so the converter places and measures text exactly as the site draws it.
+// The site's layout model in the pipeline (docs/converter/5_assembly.md, "Frames"): site/js/core's modules with
+// sqa-font's metrics loaded once (site/fonts/metrics.json), so the converter places and measures text exactly as the
+// site draws it.
 //   layout: step, first, textWidth, width, place, wordsOf, textBox, size, lineSize (site/js/core/layout.js)
 //   metrics(face) -> the face's metrics; hasChar(c): sqa-font has the character
 

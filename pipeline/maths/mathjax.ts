@@ -1,4 +1,4 @@
-// MathJax in the worker (stage3-formulas 4.4, 5.10): MathJax 4 with the Termes font, set up and tuned by
+// MathJax in the worker (docs/converter/4_formulas.md, "MathJax"): MathJax 4 with the Termes font, set up and tuned by
 // site/js/core/mjtune.js as the editor's is, started once per process with every font range loaded, so a typeset is
 // one synchronous call. A result is size-free (em) and memoised by (style, settings, LaTeX); its glyphs and rules carry
 // their places in MathJax's structure (the walk below), which the maths check pairs with the printed glyphs' places.

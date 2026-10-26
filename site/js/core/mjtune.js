@@ -1,8 +1,8 @@
-// MathJax tuned to look like MathType (stage3-formulas.md 5.10): the papers' letters (Times New Roman's, traced), digits,
-// circled numbers, operators, brackets, arrows and big operators over Termes's (shared/mathjax/glyphs.json,
-// tools/mathjax_glyphs.py), MathType's
+// MathJax tuned to look like MathType (docs/converter/4_formulas.md, "The tuning"): the papers' letters (Times New
+// Roman's, traced), digits, circled numbers, operators, brackets, arrows and big operators over Termes's
+// (shared/mathjax/glyphs.json, tools/mathjax_glyphs.py), MathType's
 // spacing, script sizes and font parameters (a style: shared/mathjax/style.json's shape, a document's own vertical
-// metrics merged in), and a formula's own settings, as its run carries them (docs/data_format.md): ss and ss2 (its
+// metrics merged in), and a formula's own settings, as its run carries them (docs/format.md): ss and ss2 (its
 // first- and second-level scripts' share of its size), rel and bin (the space either side of its relations and of its
 // binary operators, em), num (its numbers' share of its size), arrow (its arrows' length, em: each drawn that long, its
 // shaft lengthened as tools/mathjax_glyphs.py's lengthened; a labelled arrow, \xrightarrow, stretched to it at least),
@@ -72,10 +72,10 @@ const taller = ([h, d, w, opts], add) => [h + add, d, w, { ...opts, p: moved(opt
 // a glyph on an advance of w em, its ink centred on it
 const advanced = ([h, d, w0, opts], w) => [h, d, w, { ...opts, p: mapPath(opts.p, (n, axis, s) => (axis === "x" ? String(Math.round(n + (w - w0) * 500)) : s)) }];
 
-// a point's variants, picked by a variation selector after the point (docs/data_format.md, a formula's `tex`), each
-// drawn from a private code (Supplementary Private Use Area-A: Termes has glyphs of its own in the BMP's): Times New
-// Roman's full stop, Trebuchet MS's (0.367 em, Trebuchet 2010's 0.302), a middle dot on its face's full stop's advance.
-// The faces' widths are the installed fonts' (Times New Roman's middle dot 0.333 em, Termes's 0.25)
+// a point's variants, picked by a variation selector after the point (docs/format.md, "Decimal points in formulas"),
+// each drawn from a private code (Supplementary Private Use Area-A: Termes has glyphs of its own in the BMP's): Times
+// New Roman's full stop, Trebuchet MS's (0.367 em, Trebuchet 2010's 0.302), a middle dot on its face's full stop's
+// advance. The faces' widths are the installed fonts' (Times New Roman's middle dot 0.333 em, Termes's 0.25)
 export const VARIANTS = { "\u{F0000}": ".\uFE00", "\u{F0001}": ".\uFE01", "\u{F0002}": "·\uFE00" };
 const TIMES_MIDDLE_DOT = 0.333, MS_STOP = 0.367;
 
@@ -174,11 +174,11 @@ export function install(MathJax, glyphs, tuning = {}) {
   let style = {}, styleSpace = { ...SPACE }, script = 1 / Math.sqrt(2), scale1 = script;   // (scale1: this formula's scripts')
 
   // a tall bracket as MathType sets one: its normal glyph stretched upright, about the axis, to the height asked up to
-  // style.stretch (em; pieces beyond it), its sides set by the papers' ink (stage3-formulas 8.25): a side spaceBrackets
-  // set by ink keeps that ink gap (its pieces' bearing for the normal glyph's it was set by); another (a fraction or a
-  // matrix beside it) MathType's, as fitted to the printed ink (tools/fit-fences.ts: style.stretch_pad for a stretched
-  // glyph, advances.json's fence and fence_l, right and left, for one of pieces; fence_glyph, [left, right], what an
-  // ink-set side of pieces keeps more)
+  // style.stretch (em; pieces beyond it), its sides set by the papers' ink
+  // (docs/converter/4_formulas.md, "Fitting the tuning"): a side spaceBrackets set by ink keeps that ink gap (its
+  // pieces' bearing for the normal glyph's it was set by); another (a fraction or a matrix beside it) MathType's, as
+  // fitted to the printed ink (tools/fit-fences.ts: style.stretch_pad for a stretched glyph, advances.json's fence and
+  // fence_l, right and left, for one of pieces; fence_glyph, [left, right], what an ink-set side of pieces keeps more)
   const Mo = out.factory.getNodeClass("mo"), stretched = Mo.prototype.getStretchedVariant, VERTICAL = "v";
   Mo.prototype.getStretchedVariant = function (WH, exact) {
     this.vscale = null;
@@ -239,10 +239,11 @@ export function install(MathJax, glyphs, tuning = {}) {
     const s = getWH.call(this, WH);                                         // (style.strut: MathType's fences reach as
     return WH.length === 2 && s > 0 ? s + 2 * (style.fence || 0) : s;       //  far round a line of letters as round "y")
   };
-  // a radical's vinculum as MathType sets it (stage3-formulas 8.18): its top style.surd.over em over its radicand's
-  // top, never lower than style.surd.floor em over its line (MathType's sign at its normal size: √3's bar and √y's at
-  // one height, where TeX's stand by their radicands'), the sign from it down to style.surd.foot em under the
-  // radicand's foot or its line, what a size step gives more below that (a root's index the same: mroot is an msqrt)
+  // a radical's vinculum as MathType sets it (docs/converter/4_formulas.md, "What `install` does"): its top
+  // style.surd.over em over its radicand's top, never lower than style.surd.floor em over its line (MathType's sign at
+  // its normal size: √3's bar and √y's at one height, where TeX's stand by their radicands'), the sign from it down to
+  // style.surd.foot em under the radicand's foot or its line, what a size step gives more below that (a root's index
+  // the same: mroot is an msqrt)
   const Msqrt = out.factory.getNodeClass("msqrt"), { getStretchedSurd, getPQ } = Msqrt.prototype;
   const barTop = h => Math.max(style.surd.floor, h + style.surd.over);
   Msqrt.prototype.getStretchedSurd = function () {
@@ -271,11 +272,11 @@ export function install(MathJax, glyphs, tuning = {}) {
     root.walkTree(n => { if (n.childNodes?.length && !n.isToken && (n.isKind("mrow") || n.isInferred || n.arity < 0)) rows.push(n); });
     return rows;
   };
-  // the dots between two operands spaced as printed (stage3-formulas 8.11): MathType sets its operator dot (⋅, \cdot: a
-  // product's or a decimal point) by its ink, a gap from its neighbours' ink its document's own (style.ink["⋅"], em
-  // before and after), as some schemes set a text face's point between digits (style.ink.point); other text points
-  // (and Symbol's set tight, {\cdot}) stand on their boxes, a document's own space more either side (style.point), and
-  // Word's Cambria Math "·" its box's space either side (style.cdot["·"])
+  // the dots between two operands spaced as printed (docs/converter/4_formulas.md, "What `install` does"): MathType
+  // sets its operator dot (⋅, \cdot: a product's or a decimal point) by its ink, a gap from its neighbours' ink its
+  // document's own (style.ink["⋅"], em before and after), as some schemes set a text face's point between digits
+  // (style.ink.point); other text points (and Symbol's set tight, {\cdot}) stand on their boxes, a document's own space
+  // more either side (style.point), and Word's Cambria Math "·" its box's space either side (style.cdot["·"])
   const POINTS = [".", "·", ...Object.keys(VARIANTS)];   // (a text face's points: drawn with the digits)
   const BRACED = [...POINTS, "⋅"];                        // (and Symbol's set tight, {\cdot}: a point)
   const bearings = new WeakMap();
@@ -396,11 +397,11 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (kids.length !== all.length) row.setChildren(kids);
     }
   }
-  // brackets set by their ink, as MathType sets them (stage3-formulas 8.15): the gap from an ordinary's ink to a
-  // bracket's, and from a bracket's to what it holds, its document's own (style.bracket, em: open [before, inside],
-  // close [inside, after], each by the neighbour, a letter's or other: an italic letter's box reaches past its nearest
-  // ink); beside an operator or a relation its own space (each formula's fit), a sign just inside an opening bracket
-  // unary; a script's row as MathJax sets it
+  // brackets set by their ink, as MathType sets them (docs/converter/4_formulas.md, "What `install` does"): the gap
+  // from an ordinary's ink to a bracket's, and from a bracket's to what it holds, its document's own (style.bracket,
+  // em: open [before, inside], close [inside, after], each by the neighbour, a letter's or other: an italic letter's
+  // box reaches past its nearest ink); beside an operator or a relation its own space (each formula's fit), a sign just
+  // inside an opening bracket unary; a script's row as MathJax sets it
   const OPENS = "([", CLOSES = ")]";
   const kindOf = c => (/\p{L}/u.test(c) ? "letter" : "other");
   const bracketGap = (b, ca, cc) => {                     // (the gap wanted between two atoms' edge characters, or none)
@@ -447,11 +448,11 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (kids.length !== all.length) row.setChildren(kids);
     }
   }
-  // operators set by their ink, as MathType sets them (stage3-formulas 8.16): a relation's or binary operator's gaps
-  // from its operands' ink, its document's own (style.op_ink, em: [before, after] by character), with the formula's
-    // fit (its rel or bin less the style's) on both; set as an ordinary atom with those spaces beside it (after a script
-  // from the script's ink, before), a side with no ink to measure (a fraction beside it) its fitted space; a sign TeX
-  // takes as unary as MathJax sets it
+  // operators set by their ink, as MathType sets them (docs/converter/4_formulas.md, "What `install` does"): a
+  // relation's or binary operator's gaps from its operands' ink, its document's own (style.op_ink, em: [before,
+  // after] by character), with the formula's fit (its rel or bin less the style's) on both; set as an ordinary atom
+  // with those spaces beside it (after a script from the script's ink, before), a side with no ink to measure (a
+  // fraction beside it) its fitted space; a sign TeX takes as unary as MathJax sets it
   function spaceOperators(root, factory, opInk) {
     const mml = factory.mmlFactory;
     for (const row of rowsOf(root)) {
@@ -475,10 +476,10 @@ export function install(MathJax, glyphs, tuning = {}) {
       if (kids.length !== all.length) row.setChildren(kids);
     }
   }
-  // a function's name set by its ink, as MathType sets it (stage3-formulas 8.19): style.fn em from an operand's ink
-  // before it (a script's, before) and to its argument's after it, TeX's thin space part of it; a
-  // bracket either side by its own ink (spaceBrackets), an operator's or a relation's by theirs, a name with a script
-  // of its own as TeX sets it after it
+  // a function's name set by its ink, as MathType sets it (docs/converter/4_formulas.md, "What `install` does"):
+  // style.fn em from an operand's ink before it (a script's, before) and to its argument's after it, TeX's thin space
+  // part of it; a bracket either side by its own ink (spaceBrackets), an operator's or a relation's by theirs, a name
+  // with a script of its own as TeX sets it after it
   const applied = n => coreOf(n)?.isKind("mo") && coreOf(n).getText() === "\u2061";
   function spaceFunctions(root, factory, fn) {
     const mml = factory.mmlFactory, thin = SPACE.thinmathspace;

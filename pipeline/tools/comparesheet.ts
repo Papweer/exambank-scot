@@ -1,5 +1,5 @@
-// The comparison's words on a sheet (7.8, 7.9): each word the area rule failed (or every word, --all; or a word's
-// every place, --word) from a course's
+// The comparison's words on a sheet (docs/converter/run_and_tools.md, "Contact sheets"): each word the area rule failed
+// (or every word, --all; or a word's every place, --word) from a course's
 // last captures, three panels a row: its printed ink, its drawn ink placed where it fitted, and both (printed red,
 // drawn green, what neither explains blue). With --collisions, each text over a line instead (every one with --all):
 // its print and its drawing placed, text black and lines grey, and both, the ink over a line the print does not

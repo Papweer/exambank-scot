@@ -1,6 +1,7 @@
-// A contact sheet of re-setting (stage2-assembly 6.7's check): every text the fit changed (tracking, one size
-// for its figure or table, re-broken, shrunk, still over) or that overlaps something it did not in print (6.8), drawn
-// by the site's core in red over its printed crop (an overlap's place outlined in blue).
+// A contact sheet of re-setting (docs/converter/5_assembly.md, "Seeing what it decided"): every text the fit changed
+// (tracking, one size for its figure or table, re-broken, shrunk, still over) or that overlaps something it did not in
+// print (docs/converter/5_assembly.md, "Overlaps"), drawn by the site's core in red over its printed crop (an overlap's
+// place outlined in blue).
 //   node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds track,scaled,rebroken,shrunk,overflow,overlaps] --out sheet.png
 // From the course's export (pipeline/export/q/): each text's printed page box and model origin in the work file. The
 // crop is rendered by MuPDF at SCALE px/pt; the drawn text is placed at the origin it printed from, as if nothing had

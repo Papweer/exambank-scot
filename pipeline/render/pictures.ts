@@ -1,8 +1,9 @@
-// Pictures in figure files (stage2-output 5.1, stage4-5-site 9.5): what the replay sends the SVG writer in a picture's
-// place, made once per document image and size drawn. A picture printed in CMYK is converted to RGB; one embedded denser
-// than the site draws it (SITE_PX: a photograph at the print's 300 dpi is about 4 px/pt) is drawn down to that density
-// where that at least halves its pixels (a re-encoding is worth its loss only there). No PDF object is edited; the memo
-// keeps each original with its replacement, so no pointer is reused while the document is open.
+// Pictures in figure files (docs/converter/5_assembly.md,
+// "Writers: figure files, pictures, originals, printed planes"): what the replay sends the SVG writer in a picture's
+// place, made once per document image and size drawn. A picture printed in CMYK is converted to RGB; one embedded
+// denser than the site draws it (SITE_PX: a photograph at the print's 300 dpi is about 4 px/pt) is drawn down to that
+// density where that at least halves its pixels (a re-encoding is worth its loss only there). No PDF object is edited;
+// the memo keeps each original with its replacement, so no pointer is reused while the document is open.
 //   pictureHook() -> { image(img, m): the replacement for an image drawn by m, or null for the image itself }
 // A replacement is a JPEG where that is at most half its PNG (a photograph), else a PNG (line art and flat colour kept
 // lossless). It carries no soft mask: the PDF interpreter draws a picture's mask before it, as a clip (clipImageMask),

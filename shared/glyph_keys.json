@@ -1,5 +1,5 @@
 {
- "about": "Glyphs named as data, for every course (stage1-pdf 4.3; made once from the Python converter's hand names by the stage 1 re-keying). keys: an outline key (16 hex digits, glyphkeys.ts) named by hand, over the text layer too. frozen: names Python's names.py found through what the run no longer reads (glyph names, installed fonts), for glyphs the text layer cannot name. positions: \"<course>/<source>:<page>:<x>:<y>\", a glyph whose key cannot carry its name. A note says where it prints and why.",
+ "about": "Glyphs named as data, for every course (docs/converter/1_reading.md, \"The names table\"; made once from the Python converter's hand names by the stage 1 re-keying). keys: an outline key (16 hex digits, glyphkeys.ts) named by hand, over the text layer too. frozen: names Python's names.py found through what the run no longer reads (glyph names, installed fonts), for glyphs the text layer cannot name. positions: \"<course>/<source>:<page>:<x>:<y>\", a glyph whose key cannot carry its name. A note says where it prints and why.",
  "keys": {
   "002335785c84a8d9": {
    "c": "S",

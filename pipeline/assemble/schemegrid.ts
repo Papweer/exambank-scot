@@ -1,5 +1,5 @@
-// The scheme grid (stage2-assembly 5.2), once per scheme page: its marking table's column rules and borders from the
-// page's rule chains, the frame's edges, and the "Max mark" column.
+// The scheme grid (docs/converter/5_assembly.md, "Scheme frames"), once per scheme page: its marking table's column
+// rules and borders from the page's rule chains, the frame's edges, and the "Max mark" column.
 //   schemeGrid(pg, words) -> SchemeGrid
 // Borders are horizontal chains drawing BORDER of the uprights' span; columns the uprights (20 pt or longer) reaching
 // two borders or more. The Max mark column is the columns' cell holding the "Max mark" title (one per page: it

@@ -2,8 +2,8 @@
 
 The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
 look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the mathematics family's (`shared/classification/kinds/mathematics.md`); `docs/classification.md`
-says how a course is classified. Use the codes exactly.
+kinds of task are the mathematics family's (`shared/classification/kinds/mathematics.md`);
+`docs/courses/classification.md` says how a course is classified. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`CALC`, `ALG`, `MVC`); its skills are the `SKILLS` topics it also tests,

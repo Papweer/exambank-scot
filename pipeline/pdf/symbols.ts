@@ -1,6 +1,7 @@
-// Characters as the papers encode them (stage1-pdf 5.4, from symbols.py): the Adobe Symbol encoding (Symbol fonts read
-// as ASCII or Latin-1, and private-use codes F020-F0FF in any font), MathType's maths-extra face and the dingbat faces
-// in theirs, the chemistry society's arrows, the pieces of tall brackets; codes that print nothing or name nothing.
+// Characters as the papers encode them (docs/converter/1_reading.md, "What the text layer says"; from symbols.py): the
+// Adobe Symbol encoding (Symbol fonts read as ASCII or Latin-1, and private-use codes F020-F0FF in any font),
+// MathType's maths-extra face and the dingbat faces in theirs, the chemistry society's arrows, the pieces of tall
+// brackets; codes that print nothing or name nothing.
 //   fontChar(ch, encoding) -> the character it stands for, null when unknown
 //   symbolChar(ch, inSymbolFont), dingbatChar(ch, encoding)
 //   blankCode(cp), isUnnamed(ch); BINARY, RELATIONS

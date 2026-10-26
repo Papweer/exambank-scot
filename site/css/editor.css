@@ -276,7 +276,8 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-severalbtn[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent) !important; }
 /* adding: the thing waiting for a click (its button, the strip) and the place it would go, a line */
 .ed-addgroup .btn[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent) !important; }
-/* each Add button's icon with a plus on its corner: they read as adding something (round 6: no "Add" label) */
+/* each Add button's icon with a plus on its corner: they read as adding something (no "Add" label:
+   docs/site/editor.md, "Decisions") */
 .ed-addico { position: relative; display: inline-flex; margin-right: 4px; }
 .ed-addico .ed-addplus { position: absolute; right: -5px; bottom: -4px; width: 11px; height: 11px; padding: 1.5px; border-radius: 50%; background: var(--accent); color: var(--on-accent); stroke-width: 3.2; }
 .ed-addgroup .btn[aria-pressed="true"] .ed-addplus { background: var(--on-accent); color: var(--accent); }

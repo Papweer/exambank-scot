@@ -1,8 +1,9 @@
-// Drawings and pictures from the raw trace (stage1-pdf 5.7, 5.8; from page.py's drawings and PyMuPDF's line-art device).
-// A path op's items are PyMuPDF's: its points through the ctm in C floats, three lines closed on their start a
-// rectangle, four lines of a stroke closed on their start a quad; a stroke whose items equal those of the drawing just
-// before it, a fill, joins it ("fs"). A path's subpaths more than SPLIT apart are drawings of their own; a drawing prints
-// where some of it lies in its clip window; an opaque white fill without a stroke is a paint-out, not a drawing.
+// Drawings and pictures from the raw trace (docs/converter/1_reading.md, "Drawings, paint-outs and pictures"; from
+// page.py's drawings and PyMuPDF's line-art device). A path op's items are PyMuPDF's: its points through the ctm in C
+// floats, three lines closed on their start a rectangle, four lines of a stroke closed on their start a quad; a stroke
+// whose items equal those of the drawing just before it, a fill, joins it ("fs"). A path's subpaths more than SPLIT
+// apart are drawings of their own; a drawing prints where some of it lies in its clip window; an opaque white fill
+// without a stroke is a paint-out, not a drawing.
 // Boxes and items are handed on rounded to 0.01 pt, as page.py's cache held them (page.ts).
 //   pageDrawings(raw, p) -> { drawings, paintOuts } (pathItems: PyMuPDF's items for a path op)
 //   pagePictures(raw, p) -> Pictures

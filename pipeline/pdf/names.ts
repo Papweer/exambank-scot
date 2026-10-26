@@ -1,13 +1,14 @@
-// Naming the glyphs a PDF cannot name (stage1-pdf 5.6, from names.py). The same glyph has the same outline in every
-// subset of a font, so a glyph unnamed in one document is named by the documents whose text layer names its outline
-// key: each document's summary counts the votes, and a course's table merges its papers', its schemes' and the shared
-// voters' (shared/font_sources). Names given as data (shared/glyph_keys.json) come first.
-//   textName(raw, page, g) -> what the PDF names a glyph (5.4 steps 1-3), or null when it names nothing, or undefined
-//     for a glyph that takes no part (ignore or clip text, invisible, a space without ink)
+// Naming the glyphs a PDF cannot name (docs/converter/1_reading.md, "Naming glyphs"; from names.py). The same glyph has
+// the same outline in every subset of a font, so a glyph unnamed in one document is named by the documents whose text
+// layer names its outline key: each document's summary counts the votes, and a course's table merges its papers', its
+// schemes' and the shared voters' (shared/font_sources). Names given as data (shared/glyph_keys.json) come first.
+//   textName(raw, page, g) -> what the PDF names a glyph (docs/converter/1_reading.md, "What the text layer says"), or
+//     null when it names nothing, or undefined for a glyph that takes no part (ignore or clip text, invisible, a space
+//     without ink)
 //   voteSummary(raw) -> VoteSummary
 //   buildNames(course, keys?) -> NameTable: rename(key, place, text) for a glyph the PDF names (by place, by hand, else
-//     the text layer's: 5.4 step 4); lookup(key, place) for one it does not (by place; without ink a space; then by
-//     hand, by vote, frozen: step 5, names.py's order)
+//     the text layer's); lookup(key, place) for one it does not (by place; without ink a space; then by
+//     hand, by vote, frozen: names.py's order; docs/converter/1_reading.md, "The names table")
 //   placeKey(course, source, page, x, y): a glyph's place, as names.py and glyph_keys.json "positions" spell it
 //   courseVotes(course): the merged votes, cached by the voters' trace keys and this code
 // A glyph the PDF names in the wrong case takes its outline's agreed case (recased: Trebuchet capitals coded small).
@@ -33,7 +34,7 @@ const VOTER_CACHE = path.join(ROOT, "cache", "pipeline", "raw");
 
 export interface GlyphKeys {
   about?: string;
-  keys: Record<string, { c: string; note?: string }>;       // named by hand: over the text layer too (5.4 step 4)
+  keys: Record<string, { c: string; note?: string }>;       // named by hand: over the text layer too
   frozen: Record<string, { c: string; note?: string }>;     // names Python found through what the run no longer reads
                                                             // (glyph names, installed fonts): unnamed glyphs only
   positions: Record<string, { c: string; note?: string }>;  // "<course>/<source>:<page>:<x>:<y>"

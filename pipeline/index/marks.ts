@@ -1,5 +1,5 @@
-// The one marks reader (stage1-index 5.7, G9; from facts.py's paper_numbers and scheme_numbers), for the index's parts,
-// the facts and the converter's slots.
+// The one marks reader (docs/converter/2_index.md, "Marks and facts"; G9; from facts.py's paper_numbers and
+// scheme_numbers), for the index's parts, the facts and the converter's slots.
 //   marksColumn(ix): the current layout's marks edge per page parity, or the old layout's centre per page
 //   inMarksColumn(page, box, column): a word in it
 //   paperMarks(ix, regions, column, total?) -> the marks (or, total, the old layout's question totals "(9)") in the

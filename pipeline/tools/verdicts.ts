@@ -1,6 +1,6 @@
-// The user's verdicts against what each side shows now (run-and-tools 4.7, 4.8's check): a verdict holds when the
-// digest of the side it judged (its own) equals the side's current one (the review list's), else the side changed
-// since it.
+// The user's verdicts against what each side shows now (docs/converter/run_and_tools.md, "verdicts"): a verdict holds
+// when the digest of the side it judged (its own) equals the side's current one (the review list's), else the side
+// changed since it.
 //   node pipeline/tools/verdicts.ts (--course C | --all-courses) [--shown 5]
 // Labels verdicts judge the classification, not the export, and are not counted.
 

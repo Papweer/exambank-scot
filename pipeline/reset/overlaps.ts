@@ -1,5 +1,5 @@
-// Overlaps (stage2-assembly 5.8): what re-setting made run into something it stood apart from in print, at every level
-// of a frame (its own objects, its cells', its figures').
+// Overlaps (docs/converter/5_assembly.md, "Overlaps"): what re-setting made run into something it stood apart from in
+// print, at every level of a frame (its own objects, its cells', its figures').
 //   printedLetters(t, glyph) -> a text's letters as printed: each non-space character's glyph (null when its runs and
 //     glyphs do not pair: its words are then taken as printed where they are drawn, less its move)
 //   overlaps(frame, before, letters, glyph, ink, style) -> Finding[]

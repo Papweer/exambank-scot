@@ -1,5 +1,5 @@
-// Page furniture (stage1-text 5.8-5.9, from furniture.py and common.footer_y): what a page prints that is no content,
-// with its reason, and the question totals beside the marks column.
+// Page furniture (docs/converter/1_reading.md, "Furniture"; from furniture.py and common.footer_y): what a page prints
+// that is no content, with its reason, and the question totals beside the marks column.
 //   footerLine(page, vocabulary, turn = true) -> the footer's top less 4 pt (97% of the height without one)
 //   furniture(doc, profile) -> { pages: FurniturePage[], totals: Total[] }
 // Furniture: barcodes, the footer (page numbers, "[Turn over", paper codes), a paper's acknowledgements, header words

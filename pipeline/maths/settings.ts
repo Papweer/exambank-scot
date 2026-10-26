@@ -1,5 +1,6 @@
-// A formula's own settings (stage3-formulas 5.9): what MathJax must set differently from the style to draw it as
-// printed, measured from its glyphs by their places in its tree (the printer's expect).
+// A formula's own settings (docs/converter/4_formulas.md, "A formula's own settings"): what MathJax must set
+// differently from the style to draw it as printed, measured from its glyphs by their places in its tree (the printer's
+// expect).
 //   settingsOf(f, expect, pg, style) -> Settings: its size, and where they differ from the style beyond their
 //     tolerances, its script shares (ss, ss2), its numbers' share (num), its digits' and letters' faces, its vertical
 //     scale (sy, the print's own, kept from SY_KEEP), its arrows' length (arrow, kept from ARROW_KEEP)
@@ -7,7 +8,7 @@
 //     that best puts its glyphs where printed (spacing.py's fit), where it differs from the style's by KEEP or more
 // Faces: digits in a serif face (Times, Word's equation font, the old papers' text serif) are drawn in Termes; upright
 // letters in a sans face in the house face. MathType's unnamed faces are judged by their look against the installed
-// fonts (8.13); until then they count as neither.
+// fonts; until then they count as neither.
 
 import fs from "node:fs";
 import path from "node:path";

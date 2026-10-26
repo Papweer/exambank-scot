@@ -1,5 +1,6 @@
-// The question (stage2-assembly 5.5, 4.2): its frames assembled and written as the export (docs/data_format.md, format
-// 1, without `from`) and its work file (what the checks and tools read and the site does not).
+// The question (docs/converter/5_assembly.md, "The question writer, step by step"): its frames assembled and written as
+// the export (docs/format.md, format 1, without `from`) and its work file (what the checks and tools read and the
+// site does not).
 //   assembleQuestion(ctx) -> { question, work }
 // Metadata from the index (source, type, answer, the facts' marks, parts with their parents and marks, credits), the
 // paper's and the scheme's styles as measured, the paper's pieces (the stem, then each part printing text) with each

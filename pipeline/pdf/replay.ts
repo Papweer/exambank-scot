@@ -1,6 +1,7 @@
-// Replay (stage1-pdf 5.10): a page run again directly, its ops filtered by a selection and sent on to other devices
-// (figure files, originals, the comparison's planes). The filter device numbers callbacks as the trace device did,
-// and checks each against the raw op table: a page that runs differently means a stale trace (REPLAY_DRIFT).
+// Replay (docs/converter/1_reading.md, "Replay"): a page run again directly, its ops filtered by a selection and sent
+// on to other devices (figure files, originals, the comparison's planes). The filter device numbers callbacks as the
+// trace device did, and checks each against the raw op table: a page that runs differently means a stale trace
+// (REPLAY_DRIFT).
 //   openDoc(pdf, raw) -> OpenDoc
 //   replay(doc, page, sel, target, ctm?, hooks?); replayMany(doc, page, jobs)
 //   Selection: per op 0 skip, 1 whole, 2 partial; a partial text op's glyph rows, a partial path op's commands

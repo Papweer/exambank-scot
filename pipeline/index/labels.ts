@@ -1,6 +1,6 @@
-// Part labels (stage1-index 5.5, from parts.py's label rules): tokens in a region that start a line in the label
-// column, the rules that drop a figure's letters, callouts and stray romans, the ninth letter, a scheme's reprinted,
-// ranged and stacked labels, and the tree they make.
+// Part labels (docs/converter/2_index.md, "Part labels"; from parts.py's label rules): tokens in a region that start a
+// line in the label column, the rules that drop a figure's letters, callouts and stray romans, the ninth letter, a
+// scheme's reprinted, ranged and stacked labels, and the tree they make.
 //   classifyLabel(text, x, W, scheme, column) -> [letter, roman] | null ("(a)", "(ii)", "(a)(ii)", "(A)", "(I)"; a
 //     scheme's bare "a" and "ii" in its label columns); a capital comes back as [null, "A"]
 //   labelsIn(page, rect, scheme) -> Label[]; readingOrder; buildTree(found) -> TreePart[]

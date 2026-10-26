@@ -1,6 +1,6 @@
-// The index file (stage1-index 4.1, 5.11): one per paper, courses/<course>/index/<paper>.json, everything the
-// converter converts with no repairs afterwards: questions and their regions, the key, scheme areas and rows, part
-// trees, printed marks, supplementary sheets and credits.
+// The index file (docs/converter/2_index.md, "The index file"): one per paper, courses/<course>/index/<paper>.json,
+// everything the converter converts with no repairs afterwards: questions and their regions, the key, scheme areas and
+// rows, part trees, printed marks, supplementary sheets and credits.
 //   indexFile(parts) -> IndexFile: built from the index's readings, every coordinate rounded to 0.01
 //   indexText(file): its canonical bytes (two-space indent, boxes on one line, keys in the format's order)
 //   readIndex(course, paper) -> IndexFile | null; writeIndex(course, file) -> true when its bytes changed

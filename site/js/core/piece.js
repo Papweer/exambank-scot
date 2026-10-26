@@ -158,7 +158,7 @@ function renderTable(obj, style, opts) {
   return el;
 }
 
-// a shape (docs/data_format.md): a line from (x, y) to (x + w, y + h), `stroke` thick (pt), its `color`, dashed where
+// a shape (docs/format.md): a line from (x, y) to (x + w, y + h), `stroke` thick (pt), its `color`, dashed where
 // `dash`; a rect filled with `fill` (a header's shading), under the text
 const BAND = 2;                     // pt: a line this thick or more is a band of shading (an old scheme header's grey title band)
 
@@ -213,7 +213,7 @@ function renderObject(obj, style, opts) {
   return el;
 }
 
-// The answer space inside a piece, ruled or boxed as the paper prints it (docs/data_format.md: a piece's `spaces`; the
+// The answer space inside a piece, ruled or boxed as the paper prints it (docs/format.md, "A piece": its `spaces`; the
 // builder draws its own, in slices)
 function renderSpace(s) {
   const el = document.createElement("div");

@@ -1,5 +1,5 @@
-// Figures (stage2-structure 5.10; figures.py): the drawings, pictures and drawn text nothing else claimed, clustered
-// into figures, each with the text labels it holds.
+// Figures (docs/converter/3_structure.md, "Figures"; figures.py): the drawings, pictures and drawn text nothing else
+// claimed, clustered into figures, each with the text labels it holds.
 //   figures(items, texts, alike?) -> Fig[]: alike(box, text), a text that may label a figure there (a figure in a
 //   table's cell takes its labels from its cell)
 // Items within GAP of each other are one cluster (a grid of GAP cells over their boxes: a page of 100,000 drawings in

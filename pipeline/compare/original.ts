@@ -1,5 +1,5 @@
-// A frame's printed planes for the comparison (stage2-output 5.5, 4.4): what the exported frame was converted from,
-// by replay (render/layers.ts), from the side's ledger.
+// A frame's printed planes for the comparison (docs/converter/6_checks.md, "How it runs"): what the exported frame was
+// converted from, by replay (render/layers.ts), from the side's ledger.
 //   printedExtents(frame, workObjects) -> per region, its objects' printed boxes' union (the review's original crop, the
 //     printed planes' depth)
 //   frameSelections(ctx, side, key, regions) -> per region, what each plane replays (the question writer keeps it in

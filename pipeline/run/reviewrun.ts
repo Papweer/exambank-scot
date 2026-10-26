@@ -1,6 +1,6 @@
-// The review list entry in the worker (run-and-tools 4.7): from the question's reports, this run's with the earlier
-// runs' for the stages it did not run (its course's reports database, read only), and its export (this run's, else
-// the one on disk; none: no entry).
+// The review list entry in the worker (docs/converter/6_checks.md, "The review list"): from the question's reports,
+// this run's with the earlier runs' for the stages it did not run (its course's reports database, read only), and its
+// export (this run's, else the one on disk; none: no entry).
 //   reviewOf(ctx, reports, compared?) -> ReviewEntry | null   (compared: the comparison's report just made, else the
 //     stored one where it compared this export)
 

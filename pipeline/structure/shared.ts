@@ -1,5 +1,5 @@
-// Merged parts (stage2-structure 5.11, plan 4.7): consecutive pieces whose printed content crosses their border are
-// one piece, so nothing printed is cut between two parts.
+// Merged parts (docs/converter/3_structure.md, "Merged parts"): consecutive pieces whose printed content crosses their
+// border are one piece, so nothing printed is cut between two parts.
 //   sharedGroups(ctx, doc, pieces) -> groups of piece indices (each in order, two or more; most questions none)
 //   mergePieces(pieces, groups) -> { pieces, same }: each group one piece under its first's key (its regions and labels
 //     all of theirs, in order, regions meeting on a page one); same: each other key -> that first key

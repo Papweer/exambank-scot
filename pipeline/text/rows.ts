@@ -1,5 +1,5 @@
-// Rows and words (stage1-text 5.1, from lines.py's rows and words): a page's glyphs on one baseline along their own
-// direction, built once per page in one sort; a region reads them through a glyph mask.
+// Rows and words (docs/converter/1_reading.md, "Rows and words"; from lines.py's rows and words): a page's glyphs on
+// one baseline along their own direction, built once per page in one sort; a region reads them through a glyph mask.
 //   buildRows(page) -> Rows
 // Rows are grouped by direction (in the page's order of first appearance, as lines.rows' dict), sorted by (across,
 // along), cut where the baseline moves BASELINE from the row's first glyph, each sorted along; a space lying on its
@@ -7,7 +7,8 @@
 // Words split a row at spaces and at gaps wider than WORD_GAP em (wordGap: two glyphs that far apart).
 //   wordsOf(page, ids), textOf(page, ids): lines.py's words and text over any of a page's glyphs in order (a row, or a
 //   segment of its words without their spaces; their box: core/geom.ts boxOf over the glyph boxes)
-//   regionText(page, mask): the page's rows and lines through a glyph mask (stage1-text 5.5), each in its order
+//   regionText(page, mask): the page's rows and lines through a glyph mask
+//     (docs/converter/1_reading.md, "Rows and words"), each in its order
 
 import { isAlnum, isDigit, isSpace, split as pySplit } from "../core/chars.ts";
 import { pyRound } from "../core/py.ts";
@@ -180,8 +181,8 @@ function onLetters(row: number[], a0: Float64Array, a1: Float64Array, space: boo
   }
 }
 
-// ── Lines (stage1-text 5.2-5.3, from lines.py's lines): rows split into segments, line normalisations, scripts
-// attached to their bases; built once per page.
+// ── Lines (docs/converter/1_reading.md, "Lines and scripts"; from lines.py's lines): rows split into segments, line
+// normalisations, scripts attached to their bases; built once per page.
 
 export const SCRIPT_SIZE = 0.88;    // a script is set smaller than this share of its base's size
 export const SUP: [number, number] = [0.12, 0.8];   // a superscript's baseline this far above its base's, in base sizes

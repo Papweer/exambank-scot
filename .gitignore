@@ -5,7 +5,8 @@ __pycache__/
 
 # made again: the pipeline's shared caches (cache/pipeline/) and the font builder's harvests (cache/fonts/)
 /cache/
-# the TypeScript pipeline's caches, development export, reports and snapshots (pipeline/; docs/rewrite/design)
+# the TypeScript pipeline's caches, development export, reports and snapshots
+# (pipeline/; docs/converter/overview.md, "Outputs")
 courses/*/pipeline/
 # the glyph comparisons (tools/glyph_compare.py) the review page's Glyphs tab draws
 tools/devsite/glyphs/

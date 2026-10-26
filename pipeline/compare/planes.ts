@@ -1,5 +1,5 @@
-// A capture's planes (stage2-output 5.6): Chromium's PNG decoded into its three colour channels, each a grey plane
-// (255 white): red the graphics drawn, green the text, blue the formulas.
+// A capture's planes (docs/converter/6_checks.md, "The planes"): Chromium's PNG decoded into its three colour channels,
+// each a grey plane (255 white): red the graphics drawn, green the text, blue the formulas.
 //   planes(png) -> { w, h, graphics, text, formulas }   (Planes, look/ink.ts's)
 // All five PNG filters are undone in one pass; 8-bit RGB or RGBA (its alpha dropped: the page is opaque).
 

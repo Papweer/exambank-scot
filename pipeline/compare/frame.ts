@@ -1,6 +1,6 @@
-// The frame checks (stage2-output 5.7): an exported frame as the site drew it (the capture's planes) against what it
-// was converted from (its printed planes), every box in the frame's coordinates (pt; its planes' pixels at SCALE
-// from its left edge, x0).
+// The frame checks (docs/converter/6_checks.md, "The comparison"): an exported frame as the site drew it (the capture's
+// planes) against what it was converted from (its printed planes), every box in the frame's coordinates (pt; its
+// planes' pixels at SCALE from its left edge, x0).
 //   checkFrame(f) -> FrameReport: {words, pictures, collisions, slots, overrun, lines}, each {n, bad}
 // - words (compare/words.ts): every word of every text, in every face, a turned one in its own frame: a house word
 //   whole (the area rule, its place, its weight), any other letter by letter at its printed size.

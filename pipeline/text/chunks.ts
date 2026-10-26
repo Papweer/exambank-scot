@@ -1,9 +1,10 @@
-// Chunks (stage1-text 5.6, from lines.py's chunks): a line cut where its glyphs leave a gap wider than the document's
-// widest word space (measured from the end of one printed glyph to the start of the next, so a space followed by a
-// tab's jump cuts too; a printed tab always does), where a vertical rule or a slanted stroke stands between them, or
-// where a drawn line crosses the line's letters' height in a gap between two of them (a box's side, a cell's border, a
-// placeholder's diagonal: AH CS 2019 Q4's seat numbers, each in its seat, were one line set with spaces), or where a
-// glyph stands RAISED em off the last one's baseline at the same level (no script: a key's digit in its corner).
+// Chunks (docs/converter/1_reading.md, "Chunks"; from lines.py's chunks): a line cut where its glyphs leave a gap wider
+// than the document's widest word space (measured from the end of one printed glyph to the start of the next, so a
+// space followed by a tab's jump cuts too; a printed tab always does), where a vertical rule or a slanted stroke stands
+// between them, or where a drawn line crosses the line's letters' height in a gap between two of them (a box's side, a
+// cell's border, a placeholder's diagonal: AH CS 2019 Q4's seat numbers, each in its seat, were one line set with
+// spaces), or where a glyph stands RAISED em off the last one's baseline at the same level (no script: a key's digit in
+// its corner).
 //   chunks(page, ids, ctx, ph?) -> each chunk's glyph ids (ids: one line's, in its order; no trailing spaces); a
 //   formula in the line an id −1 − its index in ph, read as one wide character (itemView)
 //   spaceGaps(page, ids, fonts, ph?) -> the gaps (em) across the line's word spaces
@@ -87,8 +88,8 @@ export class Crossings {
   }
 }
 
-/** a formula in a line of text (stage3-formulas): an item of the line, its id −1 − its index among the line's
- *  placeholders, set as one wide character */
+/** a formula in a line of text (docs/converter/4_formulas.md): an item of the line, its id −1 − its index among the
+ *  line's placeholders, set as one wide character */
 export interface Placeholder { a0: number; a1: number; size: number; y: number; box: Box }
 export const PLACEHOLDER = "\uFFFC";
 

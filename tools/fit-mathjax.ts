@@ -1,13 +1,14 @@
-// The advance fit (stage3-formulas 5.10, 8.10): each character's advance as the papers print it against MathJax's,
-// over every formula of the formula courses, into shared/mathjax/advances.json (em, added to the glyph's width where
-// MathJax draws it; site/js/core/mjtune.js applies them). Pairs are two neighbours in one place of a formula read and
-// typeset alike, nothing drawn between them, neither a spaced operator nor a relation, the first no character drawn as
-// a shape (a stroke has no advance); a difference over half an em is a typed space, not an advance. A character is
-// corrected where it has MIN_PAIRS pairs from MIN_DOCS documents (or FEW_PAIRS from MANY_DOCS: a Greek letter's 19
-// pairs from 13 documents) and its median and both quartiles lie KEEP em or more on one side of zero (a difference the papers share wherever it stands, not one document's nor a context's: a
-// function name's last letter carries the space after it, an italic letter MathType's correction before a bracket);
-// the measured median is added to what the table holds, so a run after a change measures what is left. A tall
-// bracket built of pieces is fitted by its ink (tools/fit-fences.ts: MathType's tall brackets are placed otherwise).
+// The advance fit (docs/converter/4_formulas.md, "Fitting the tuning"): each character's advance as the papers print it
+// against MathJax's, over every formula of the formula courses, into shared/mathjax/advances.json (em, added to the
+// glyph's width where MathJax draws it; site/js/core/mjtune.js applies them). Pairs are two neighbours in one place of
+// a formula read and typeset alike, nothing drawn between them, neither a spaced operator nor a relation, the first no
+// character drawn as a shape (a stroke has no advance); a difference over half an em is a typed space, not an advance.
+// A character is corrected where it has MIN_PAIRS pairs from MIN_DOCS documents (or FEW_PAIRS from MANY_DOCS: a Greek
+// letter's 19 pairs from 13 documents) and its median and both quartiles lie KEEP em or more on one side of zero (a
+// difference the papers share wherever it stands, not one document's nor a context's: a function name's last letter
+// carries the space after it, an italic letter MathType's correction before a bracket); the measured median is added to
+// what the table holds, so a run after a change measures what is left. A tall bracket built of pieces is fitted by its
+// ink (tools/fit-fences.ts: MathType's tall brackets are placed otherwise).
 // A script's first glyph against the glyph before it in its base's place (a letter, a fence's closing bracket) gives
 // the shift a subscript or superscript set on that character takes (MathType's italic corrections, larger than
 // Termes's; an exponent tucked against a closing bracket), by the same rules.

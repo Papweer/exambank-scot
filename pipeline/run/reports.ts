@@ -1,8 +1,9 @@
-// The reports database (run-and-tools 4.7): courses/<course>/pipeline/reports.sqlite, written by the main thread as
-// results arrive. A report is a question's stage: ok, its failures (each with a cause code) and the numbers its check
-// measured; a question's own time per node and each document's loading time feed the scheduler's costs and the slow
-// lists; the review list's entry per question (run/review.ts); each question's comparison report, with its key (the
-// export digest and its work file's: the selections the comparison replays, compareKey) and the checker it was made with.
+// The reports database (docs/converter/run_and_tools.md, "The reports database"):
+// courses/<course>/pipeline/reports.sqlite, written by the main thread as results arrive. A report is a question's
+// stage: ok, its failures (each with a cause code) and the numbers its check measured; a question's own time per node
+// and each document's loading time feed the scheduler's costs and the slow lists; the review list's entry per question
+// (run/review.ts); each question's comparison report, with its key (the export digest and its work file's: the
+// selections the comparison replays, compareKey) and the checker it was made with.
 //   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times, digest); todo(run, qid, entry); docs(run, docTimes);
 //   compare(run, qid, report, digest, checker); end(run, code, done); todos() -> each question's entry; digests() -> the
 //   exports' digests and the comparisons'

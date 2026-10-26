@@ -1,6 +1,7 @@
-// Characters and the readings (stage1-pdf 5.3-5.5, from page.py's _glyphs and its readings). Each printed glyph of the
-// raw trace is described as PyMuPDF's text trace described it (its geometry in C floats: jm_trace_text_span), named
-// (5.4), and the page's glyphs go through page.py's readings in its order, on values rounded as its cache held them.
+// Characters and the readings (docs/converter/1_reading.md, "Characters" and "The readings"; from page.py's _glyphs and
+// its readings). Each printed glyph of the raw trace is described as PyMuPDF's text trace described it (its geometry in
+// C floats: jm_trace_text_span), named, and the page's glyphs go through page.py's readings in its order, on values
+// rounded as its cache held them.
 //   readGlyphs(doc, p, names, drawings) -> Glyphs
 //   READINGS: each reading by name, over glyphs as page.py held them (for tests)
 

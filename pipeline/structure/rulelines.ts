@@ -1,6 +1,6 @@
-// Rule lines (stage1-text 4.3, 5.4): a page's horizontal and vertical rules, built once per page, for every stage
-// that reads rules (tables, furniture, the scheme's frame, row rules, formulas' bars) instead of chaining drawings
-// itself.
+// Rule lines (docs/converter/1_reading.md, "Rule lines"): a page's horizontal and vertical rules, built once per page,
+// for every stage that reads rules (tables, furniture, the scheme's frame, row rules, formulas' bars) instead of
+// chaining drawings itself.
 //   buildRules(page) -> RuleLines
 // Pieces are what Python's stages read: each H or V drawing's box, an H drawing split where its level strokes leave a
 // gap (maths.py's segments: Word draws two fraction bars side by side as one path, and they stay two). Chains are a

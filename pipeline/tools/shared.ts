@@ -1,5 +1,5 @@
-// The merged parts of courses (stage2-structure 5.11's check): every pair of pieces whose printed content crosses their
-// border, and what crosses it, from the index and the page models alone.
+// The merged parts of courses (docs/converter/3_structure.md, "Merged parts"): every pair of pieces whose printed
+// content crosses their border, and what crosses it, from the index and the page models alone.
 //   node pipeline/tools/shared.ts (--course C | --all-courses) [ids…]
 
 import { parseArgs } from "node:util";

@@ -1,5 +1,5 @@
-// The formula reader's data (stage3-formulas 4.1): the glyphs it reads, the constructs it builds bottom-up, and a
-// formula's tree, which latex.ts prints.
+// The formula reader's data (docs/converter/4_formulas.md, "The tree"): the glyphs it reads, the constructs it builds
+// bottom-up, and a formula's tree, which latex.ts prints.
 //   MG: a glyph as the reader sees it, a page glyph or a character drawn as a shape (drawn.ts)
 //   Atom-like items: an MG or a finished construct (Con), each with a box, a baseline and a size, so a construct is read
 //   as one character by the levels above it (a fraction in a numerator, a bracketed group taking an exponent)

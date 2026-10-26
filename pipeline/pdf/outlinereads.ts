@@ -1,9 +1,9 @@
-// Outline characters for review (stage1-pdf 5.11; the user, 2026-10-24): each document's clusters of character-like
-// shapes, and its small pictures' ink (a formula printed as a bitmap: each picture a cluster), read against the
-// references (outlines.ts), kept in the course's cache, and listed on the review page (its Outlines tab) beside their
-// print for the user to accept, correct or leave; what is accepted is kept in courses/<course>/outlines.json, and the
-// page model takes it as glyphs (page.ts), each on the drawings or the picture it was read from, so its formula is read
-// as any other and the picture is no figure.
+// Outline characters for review (docs/converter/1_reading.md, "Outline characters and characters printed as bitmaps";
+// the user, 2026-10-24): each document's clusters of character-like shapes, and its small pictures' ink (a formula
+// printed as a bitmap: each picture a cluster), read against the references (outlines.ts), kept in the course's cache,
+// and listed on the review page (its Outlines tab) beside their print for the user to accept, correct or leave; what is
+// accepted is kept in courses/<course>/outlines.json, and the page model takes it as glyphs (page.ts), each on the
+// drawings or the picture it was read from, so its formula is read as any other and the picture is no figure.
 //   documentOutlines(doc) -> ReadCluster[]: its pages' clusters, each character's reading (kept by the trace's key and
 //     this code: the references are the document's own glyphs, the project's fonts and the installed copies; a picture
 //     drawn alone, through its clips and masks, at PICTURE_PX px an em)

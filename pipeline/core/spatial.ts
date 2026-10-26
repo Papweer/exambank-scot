@@ -1,4 +1,5 @@
-// The spatial index (stage1-text 4.1): what the stages look up by place, built once per page.
+// The spatial index (docs/converter/1_reading.md, "The spatial index"): what the stages look up by place, built once
+// per page.
 //   new Grid(boxes, cell = 16, bigCells = 8): query(box, pad) -> ids whose boxes meet box ± pad, ascending, no repeats;
 //     visit(box, pad, fn), unordered, no allocation. Items spanning more than bigCells cells either way are kept in a
 //     list checked linearly (a page-sized picture would fill every cell).

@@ -1,5 +1,6 @@
-// A frame's printed planes (stage2-output 4.4) for the comparison: what the frame was converted from, drawn by replay
-// at SCALE px/pt in the frame's coordinates (from its left edge, x0, to w; 0 to h), grey, 255 white.
+// A frame's printed planes (docs/converter/6_checks.md, "The planes") for the comparison: what the frame was converted
+// from, drawn by replay at SCALE px/pt in the frame's coordinates (from its left edge, x0, to w; 0 to h), grey, 255
+// white.
 //   planeSelections(raw, pg, owned) -> { text, lines }: what each plane replays of a region's page (packed: index lists)
 //   framePlanes(doc, frame, selections, want, scale) -> { text?, lines?, head? }   (head: the lines printed in the HEAD pt
 //     above the frame's top, put on its top rows: a rule the frame starts under, cut from its plane)

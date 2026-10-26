@@ -14,7 +14,7 @@ site/publish.py):
     build/data/<course>/papers/<paper>.json    a paper's questions in full, with their drawings
     build/data/<course>/papers/<paper>.edit.json   a course shown as printed (course.json "originals"): what only the
                                            question editor needs, its questions' formulas and drawings, its pages
-                                           drawing each frame's original (docs/data_format.md, "Originals")
+                                           drawing each frame's original (docs/format.md, "Originals")
     build/data/<course>/glyphs.svg         its formulas' glyph sheet (pipeline/tools/glyphsheet.ts): the page holds it
                                            before drawing one of its formulas, which <use> its glyphs
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets, and of its papers'

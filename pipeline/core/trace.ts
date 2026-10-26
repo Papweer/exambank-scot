@@ -1,6 +1,6 @@
-// Rule tracing (run-and-tools 6.3): every rule that decides something says so, under a stable id ("rows.primes",
-// "chunks.label"), with the things it decided about, what it measured and its verdict. Off, it costs one test: call
-// sites read `if (TRACING) trace(…)`, so nothing is built while tracing is off.
+// Rule tracing (docs/converter/overview.md, "Working on the code"): every rule that decides something says so, under a
+// stable id ("rows.primes", "chunks.label"), with the things it decided about, what it measured and its verdict. Off,
+// it costs one test: call sites read `if (TRACING) trace(…)`, so nothing is built while tracing is off.
 //   trace(rule, subjects, measured?, verdict?): one event (only while tracing)
 //   tracing(fn, {select, census}): fn run with tracing on -> {value, events, census}; select keeps the events with a
 //     subject it accepts (explain why: one question's); census counts each rule's events and distinct subjects

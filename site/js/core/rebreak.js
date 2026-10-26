@@ -1,7 +1,8 @@
 // Re-breaking a paragraph's lines (the editor's, and the converter's re-setting): a paragraph as a row of atoms (a
 // character with its style, a formula, a forced line break, a tab) with its soft breaks (where a printed line wrapped);
 // an edit re-breaks the lines from the one edited, at the section's width, until the breaks meet the stored ones
-// again, never across a forced break (docs/data_format.md, "Lines are data"). Moved from edtext.js unchanged in rule.
+// again, never across a forced break (docs/format.md, "The rules the format serves": "Lines are data"). Moved from
+// edtext.js unchanged in rule.
 import { width, paraStyle } from "./layout.js";
 
 export const TX_STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "track", "font", "sx", "sy"];   // (a run's own tracking and scales: hidden

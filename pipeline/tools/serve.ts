@@ -1,5 +1,5 @@
-// The development server (run-and-tools 6.4): the review page, the rendering core it draws with and the course data
-// it reads, localhost only. Never part of the public site.
+// The development server (docs/converter/run_and_tools.md, "The development server"): the review page, the rendering
+// core it draws with and the course data it reads, localhost only. Never part of the public site.
 //   node pipeline/run/cli.ts serve [--port 8770]     then http://127.0.0.1:8770/tools/devsite/review.html
 // Serves, read only, site/, tools/devsite/ and courses/ (realpath-guarded under the repository); a course's
 // development export at /export/<c>/q/… (its pipeline/export/q/), a question with its slots' printed text joined from

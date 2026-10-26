@@ -1,5 +1,5 @@
-// A document's text spacing (stage1-text 5.10, from textprofile.py), measured from all its pages' lines less their
-// furniture: what the layout model, the line splitting and the layout check read.
+// A document's text spacing (docs/converter/1_reading.md, "Text profile"; from textprofile.py), measured from all its
+// pages' lines less their furniture: what the layout model, the line splitting and the layout check read.
 //   textProfile(doc, profile, furniture) -> TextProfile
 //   space    the body font's word space (em)
 //   widest   the widest word space (em, from one printed glyph to the next across a space): what nearly all prose

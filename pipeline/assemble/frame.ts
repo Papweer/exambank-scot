@@ -1,4 +1,4 @@
-// Frames (stage2-assembly 5.1): a piece's structure objects placed in its frame, region by region.
+// Frames (docs/converter/5_assembly.md, "Frames"): a piece's structure objects placed in its frame, region by region.
 //   buildFrame(ctx, s, piece, style) -> FrameIR
 // The origin: on a paper, x = 0 is the question-number edge (the median left of the paper's question numbers on pages
 // of its parity, in the region's column: a two-column paper's right column has its own; on a parity none starts on,

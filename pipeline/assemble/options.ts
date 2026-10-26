@@ -1,8 +1,8 @@
-// Multiple-choice options (stage2-structure 5.9, ported from options.py): a multiple-choice piece's options made groups,
-// or a table's rows keyed by them. What each option holds is decided on the frame as printed (planOptions, before
-// re-setting moves anything), the groups made of the objects as set (applyOptions, after: re-setting takes a text inside
-// a group for a figure's label, and would scale the option whole); re-setting changes objects in place, so the plan's
-// objects are the frame's.
+// Multiple-choice options (docs/converter/5_assembly.md, "Multiple-choice options"; ported from options.py): a
+// multiple-choice piece's options made groups, or a table's rows keyed by them. What each option holds is decided on
+// the frame as printed (planOptions, before re-setting moves anything), the groups made of the objects as set
+// (applyOptions, after: re-setting takes a text inside a group for a figure's label, and would scale the option whole);
+// re-setting changes objects in place, so the plan's objects are the frame's.
 //   planOptions(frame, keys) -> OptionsPlan;  applyOptions(frame, plan, style): frame.objects changed in place
 // The letters (the course's, course.json "options") are the texts that are one of them alone, one of each, set in line
 // (structure/options.ts chooseLetters: a letter elsewhere is a diagram's). Where they label a table's rows ("which row

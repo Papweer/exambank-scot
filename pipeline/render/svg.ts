@@ -1,6 +1,7 @@
-// Figure files (stage2-output 4.2, 5.1): a figure's own items replayed into MuPDF's SVG writer, its glyphs as paths,
-// in the figure's box (its members' box and PAD round it), numbers rounded; a file over SVG_MAX, or one using blend
-// modes (which a browser does not draw as MuPDF writes them), is a PNG at RASTER px/pt instead.
+// Figure files (docs/converter/5_assembly.md, "Writers: figure files, pictures, originals, printed planes"): a figure's
+// own items replayed into MuPDF's SVG writer, its glyphs as paths, in the figure's box (its members' box and PAD round
+// it), numbers rounded; a file over SVG_MAX, or one using blend modes (which a browser does not draw as MuPDF writes
+// them), is a PNG at RASTER px/pt instead.
 //   selectionOf(raw, pg, items) -> Selection: the ops (whole, or partial: a text op's glyph rows, a path op's
 //   commands) that draw the items, and the paint-outs over them (white fills the page model keeps apart from drawings)
 //   paintsIn(pg, box) -> the paint-outs whose middle is inside a box (the white a figure paints over its ink, drawn by it)

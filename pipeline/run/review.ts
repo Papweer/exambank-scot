@@ -1,5 +1,5 @@
-// The review list (run-and-tools 4.7; review.py's todo): per exported question, why each side still needs a look,
-// and each side's digest, so a verdict can say what it judged.
+// The review list (docs/converter/6_checks.md, "The review list"; review.py's todo): per exported question, why each
+// side still needs a look, and each side's digest, so a verdict can say what it judged.
 //   sideDigest(q, side) -> hex: what the side shows, frame by frame (each object's kind, its text, its box to 1 pt (a
 //     text's width only where it is justified: else it shows nothing; each paragraph's alignment), a
 //     slot's kind and part, a frame's max mark; a figure by its box: the two writers' files differ in bytes, their look

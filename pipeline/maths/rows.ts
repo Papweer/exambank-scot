@@ -1,5 +1,6 @@
-// A formula's line, or one of its parts' (stage3-formulas 5.1, tex.py's _line): its items (glyphs, and constructs as
-// atoms) as a row of atoms, each base with the scripts set after it and the prescripts set before it (²³⁸₉₂U).
+// A formula's line, or one of its parts' (docs/converter/4_formulas.md, "Rows and scripts (`rows.ts`)"; tex.py's
+// _line): its items (glyphs, and constructs as atoms) as a row of atoms, each base with the scripts set after it and
+// the prescripts set before it (²³⁸₉₂U).
 //   rowOf(items, ctx) -> Row
 //   limitsOf(op, items, em) -> what is set over and under a big operator, centred on it: its limits
 // Levels come from size and baseline: the line's largest glyphs set its baseline (never what MathType scales to what it

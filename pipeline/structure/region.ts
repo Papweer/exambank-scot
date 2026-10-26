@@ -1,9 +1,9 @@
-// A question side's claims in their order (stage2-structure 5.2). Per side: the furniture layer copied into the
-// ledger, each item's piece (membership), the slots claimed (SLOT, each its object), what is in no piece claimed
-// OUTSIDE; then per piece region (claimRegion), in order: its tables (TABLE, a scheme's frame FRAME; a rule two rows'
-// tables draw is the first's and also drawn by the second), underlines (UNDERLINE, for the text to come), answer
-// space (ANSWER) and working notes (NOTE), its text (TEXT), its figures with their labels (FIGURE, IMAGE), each
-// table's cells' objects, and on a scheme its own rules no table draws, as line shapes.
+// A question side's claims in their order (docs/converter/3_structure.md, "The claim order"). Per side: the furniture
+// layer copied into the ledger, each item's piece (membership), the slots claimed (SLOT, each its object), what is in
+// no piece claimed OUTSIDE; then per piece region (claimRegion), in order: its tables (TABLE, a scheme's frame FRAME; a
+// rule two rows' tables draw is the first's and also drawn by the second), underlines (UNDERLINE, for the text to
+// come), answer space (ANSWER) and working notes (NOTE), its text (TEXT), its figures with their labels (FIGURE,
+// IMAGE), each table's cells' objects, and on a scheme its own rules no table draws, as line shapes.
 //   claimSide(ctx, side) -> Side: its document, pages, pieces (a scheme's head region last, as "head"), the ledger,
 //   each item's piece, its objects; claimedSides(ctx, withHead?): the question's sides, claimed once (the context's node)
 //   styleOf(measures) -> Style; textContext(measures, fonts, dirs, options, mcq): what the text step needs of a document
@@ -106,7 +106,8 @@ type RegionText = Omit<TextCtx, "cells" | "right" | "drawings" | "run"> & { run:
 const unclaimed = (cl: Claiming, kind: ItemKind, ids: readonly number[]) => ids.filter((i) => cl.c.owner(kind, cl.r.page, i) === NOBODY);
 const drawn = (pg: PageModel, d: number): Box => [pg.drawings.box[4 * d]!, pg.drawings.box[4 * d + 1]!, pg.drawings.box[4 * d + 2]!, pg.drawings.box[4 * d + 3]!];
 
-/** one piece region's structure steps, in the claim order (stage2-structure 5.2): its objects */
+/** one piece region's structure steps, in the claim order (docs/converter/3_structure.md, "The claim order"): its
+ *  objects */
 function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: SpecRegion, text: RegionText, maths: (MathsCtx & { style: MathsStyle }) | null): Obj[] {
   const c = s.claims, ds = pg.drawings, g = pg.glyphs, inRegion = ours(s.pieces, piece, r), of = (b: ArrayLike<number>) => inRegion(b, pg.w, pg.h);
   const inDrawing = (d: number) => of(ds.box.subarray(4 * d, 4 * d + 4)) && c.why(ItemKind.DRAWING, r.page, d) !== Why.FURNITURE && c.why(ItemKind.DRAWING, r.page, d) !== Why.OUTSIDE;
@@ -156,8 +157,8 @@ function claimTables(cl: Claiming): void {
   }
 }
 
-/** 5. formulas (stage3-formulas.md; a course of none, "formulas": false, reads none): their glyphs and drawings
- *  claimed for the text that will hold each */
+/** 5. formulas (docs/converter/4_formulas.md; a course of none, "formulas": false, reads none): their glyphs and
+ *  drawings claimed for the text that will hold each */
 function claimFormulas(cl: Claiming, textSize: number, maths: MathsCtx & { style: MathsStyle }): void {
   const { s, pg, c, piece, rno, r } = cl, g = pg.glyphs, { style, ...reading } = maths;
   const read = readFormulas({ pg, glyphs: unclaimed(cl, ItemKind.GLYPH, cl.glyphs), drawings: unclaimed(cl, ItemKind.DRAWING, cl.drawings), ...reading });

@@ -1,6 +1,6 @@
 // Compaction: what lies under a thing that grew moves down with it, keeping the gap it had, and what holds them grows
-// (docs/rewrite/design/stage2-assembly.md 5.7). One function for the converter's re-setting and text overrides and
-// the editor's push-down (a thing added), recursive through tables and option groups.
+// (docs/site/rendering.md, "Compaction (compact.js)"). One function for the converter's re-setting and text overrides
+// and the editor's push-down (a thing added), recursive through tables and option groups.
 //   compact(container, measure) -> its new height (its objects' y, its spaces', a group's h, a table's rows written)
 // A container is a frame ({objects, h, spaces}: a piece, a marking row's body), an option group ({t: "group",
 // children, h}) or a table ({t: "table", rows, cells}). A frame or a group keeps the space under its lowest content

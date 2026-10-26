@@ -1,5 +1,5 @@
-// The vocabulary (stage1-text 4.5): shared/vocabulary.json typed and read once, with a course's additions (its
-// course.json "vocabulary": lists appended, maps merged), and the matchers the stages share.
+// The vocabulary (docs/converter/1_reading.md, "The vocabulary"): shared/vocabulary.json typed and read once, with a
+// course's additions (its course.json "vocabulary": lists appended, maps merged), and the matchers the stages share.
 //   vocabulary(course?) -> Vocabulary
 //   compact(text): spaces dropped, lower case (furniture.py's _compact)
 //   matchFixed(v, text) -> the fixed phrase a row's compact text matches, or null
@@ -24,10 +24,10 @@ export interface VocabularyFile {
   acknowledgements: string; choice: string; continued: string; footer: string; sectionHeading: string; headingEnd: string;
   workingNote: string;
   references: { files: Record<string, string> };   // the installed fonts the run compares against (core/fonts.ts)
-  index: {                                        // the index's phrases (stage1-index 5.2): regular expressions on a
+  index: {                                        // the index's phrases: regular expressions on a
     cover: string; paperTwo: string; paperTwoWith: string; blank: string;   // page's or a line's words
     ends: string; pageEnds: string; section: string; setupHead: string; setupVerbs: string[]; ahead: string;
-  };
+  };                                              // (docs/converter/2_index.md, "Questions")
   commands: {                                     // the site's command words by subject family (tools/sitequestion.ts)
     after: string[];
     families: Record<string, { verbs: [string, string][]; after?: string[] }>;

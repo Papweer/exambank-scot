@@ -2,7 +2,7 @@
 
 The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
 fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-computing family's (`shared/classification/kinds/computing.md`); `docs/classification.md` says how a course is
+computing family's (`shared/classification/kinds/computing.md`); `docs/courses/classification.md` says how a course is
 classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics

@@ -1,4 +1,4 @@
-// Statistics with Python's rules, shared by every measure (stage1-text 5.10).
+// Statistics with Python's rules, shared by every measure (docs/converter/1_reading.md, "Text profile").
 //   median(xs): statistics.median, the mean of the middle two of an even count
 //   quantile(xs, q): numpy.quantile's default, linear interpolation between the closest ranks
 //   mode(xs, step): textprofile._mode, the most common bin of round(x / step) (ties: the smaller), as bin × step

@@ -1,6 +1,6 @@
-// A paper's supplementary sheets (stage1-index 5.9, from supplements.py): Graphic Communication prints its colour
-// layouts, renders and larger drawings on sheets apart from the question paper; each sheet's pages, how they are
-// turned, the questions it serves and its words for search.
+// A paper's supplementary sheets (docs/converter/2_index.md, "Supplementary sheets"; from supplements.py): Graphic
+// Communication prints its colour layouts, renders and larger drawings on sheets apart from the question paper; each
+// sheet's pages, how they are turned, the questions it serves and its words for search.
 //   readSupplements(supp, paper, questions) -> Sheet[]
 // A sheet's heading ("Supplementary sheet 1 for use with question 1 (a) (i), (ii) and (iv)") gives its number, title
 // and the parts it serves; a question's own words name more ("Refer to supplementary sheet 2"). The cover, blank pages

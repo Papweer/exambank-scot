@@ -1,5 +1,5 @@
-// Text sections (stage2-structure 5.7; sections.py): a region's lines of text, unclaimed glyphs only, as text objects
-// whose paragraphs hold styled runs and the printed line breaks.
+// Text sections (docs/converter/3_structure.md, "Text: lines and sections"; sections.py): a region's lines of text,
+// unclaimed glyphs only, as text objects whose paragraphs hold styled runs and the printed line breaks.
 //   lineRecords(pg, mask, ctx) -> Rec[]: each line cut into chunks (text/chunks.ts), each chunk a record of runs
 //   buildSections(pg, recs, ctx) -> Section[]
 //   workingApart(secs, style) -> Section[]: a "Space for working" note printed as its text's last paragraph (Higher

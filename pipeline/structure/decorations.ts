@@ -1,5 +1,5 @@
-// Decorations (stage2-structure 5.5): the rules that underline text (runs.py's underline_rules). Rings go with their
-// glyphs in the ledger (claims.ts).
+// Decorations (docs/converter/3_structure.md, "Underlines"): the rules that underline text (runs.py's underline_rules).
+// Rings go with their glyphs in the ledger (claims.ts).
 //   underlines(pg, glyphs, rules, drawings) -> Map(rule drawing -> the glyphs it underlines): of the rules (those not
 //   yet claimed), against the region's glyphs and drawings
 // An underline is a horizontal rule, solid, UNDER_MIN long at least, lying UNDER under the baselines of glyphs just

@@ -1,4 +1,4 @@
-"""The papers' glyphs for MathJax (docs/converter.md, "MathJax"): the papers set formulas with MathType,
+"""The papers' glyphs for MathJax (docs/converter/4_formulas.md, "MathJax"): the papers set formulas with MathType,
 variables and upright letters in Times New Roman (italic Latin and Greek 90% and 80% of their formulas' letters, upright
 Latin 69%), upright Greek, operators and brackets in Symbol (81%, 80%), numbers in Trebuchet MS or Times New Roman.
 This writes those glyphs in MathJax's font format, which site/js/core/mjtune.js puts over Termes's in the normal

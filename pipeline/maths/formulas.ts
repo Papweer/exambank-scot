@@ -1,5 +1,5 @@
-// A region's formulas (stage3-formulas 5.6, maths.py's formulas): which of its glyphs and constructs are maths, each
-// formula's extent along its line, its record and its tree.
+// A region's formulas (docs/converter/4_formulas.md, "Reading a region"; maths.py's formulas): which of its glyphs and
+// constructs are maths, each formula's extent along its line, its record and its tree.
 //   readFormulas(input) -> { formulas, drawn }: the formulas of one piece region, read from its glyphs and drawings
 //   nobody has yet (tables have their rules); drawn: the characters read from its drawings
 // A formula is maths only: glyphs in a maths face (italic, or a face only formulas use), constructs, variables (an

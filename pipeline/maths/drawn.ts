@@ -1,7 +1,7 @@
-// Characters drawn as shapes (stage3-formulas 5.3, from maths.py): brackets MathType drew as curves, a modulus's bars
-// as upright strokes, slashes as slanted ones (each a glyph of its own, its drawing with it), working struck through
-// (a cancel), MathType's accents folded into the glyph under them, and radical signs drawn in strokes with their
-// vinculum.
+// Characters drawn as shapes (docs/converter/4_formulas.md, "Drawn characters (`drawn.ts`)"; from maths.py): brackets
+// MathType drew as curves, a modulus's bars as upright strokes, slashes as slanted ones (each a glyph of its own, its
+// drawing with it), working struck through (a cancel), MathType's accents folded into the glyph under them, and radical
+// signs drawn in strokes with their vinculum.
 //   new Shapes(pg, drawings): the region's drawings, indexed (a graph's page holds a hundred thousand)
 //   drawnCharacters(region, shapes, ss) -> MG[]; cancels(glyphs, shapes) -> {stroke by glyph}; accents(glyphs) -> glyphs
 //   radicals(shapes) -> roots drawn with their vinculum; drawnSurd(shapes, bar) -> the strokes of a √ at a bar's start

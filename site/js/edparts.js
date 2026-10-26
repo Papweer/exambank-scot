@@ -1,7 +1,7 @@
-// The question's parts (docs/editor.md, "Parts"): the sidebar's outline of them, a row a part (its label at its level
-// in its level's colour, tree lines joining it to the part it is under, its marks), its tools on hover (on the picked
-// row with a finger: move up, move down, out a level, in a level, a part after it, a sub-part under it, ⋯ for the
-// rest), dragged up or down for its place and a step left or right for its level; the toolbar's Part, every place a
+// The question's parts (docs/site/editor.md, "Parts"): the sidebar's outline of them, a row a part (its label at its
+// level in its level's colour, tree lines joining it to the part it is under, its marks), its tools on hover (on the
+// picked row with a finger: move up, move down, out a level, in a level, a part after it, a sub-part under it, ⋯ for
+// the rest), dragged up or down for its place and a step left or right for its level; the toolbar's Part, every place a
 // part can go shown (in the sidebar on hover, on the page between the parts) for a click to put it there; and the
 // rules every change of the parts follows, so labels, indents and marking rows are always as the papers print them.
 // A change shows itself: rows slide to their new places, the part changed flashes (its sheet too) and every row whose

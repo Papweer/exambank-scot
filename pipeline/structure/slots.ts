@@ -1,5 +1,5 @@
-// Slots (stage2-structure 5.3): where the builder puts a question's number, its part labels and its marks; the
-// printed ones are found here, claimed before anything else, and left out of the pieces' text.
+// Slots (docs/converter/3_structure.md, "Slots"): where the builder puts a question's number, its part labels and its
+// marks; the printed ones are found here, claimed before anything else, and left out of the pieces' text.
 //   slots(ctx, side, members, pieces) -> Slot[]: the side's number, labels and marks, each on its glyphs (members, the
 //   pieces' membership: which piece a mark stands in)
 // The number is the glyphs in the index's number box (a scheme's: its first row's number word); a label the glyphs in

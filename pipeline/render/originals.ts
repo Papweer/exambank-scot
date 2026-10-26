@@ -1,5 +1,6 @@
-// Originals (stage2-output 4.3; docs/data_format.md "Originals"): a frame's ink as printed, for a course shown as
-// printed ("originals": true, AH Mathematics), drawn by every page but the editor.
+// Originals (docs/converter/5_assembly.md, "Writers: figure files, pictures, originals, printed planes";
+// docs/format.md, "Originals"): a frame's ink as printed, for a course shown as printed ("originals": true, AH
+// Mathematics), drawn by every page but the editor.
 //   regionInk(ctx, side, piece, frame, region) -> { box, glyphs, drawings, pictures, paints } | null: what the region
 //     printed of the frame's piece (membership, not claims: an original is the ink whatever reading it got), furniture
 //     (but in the scheme's header band, whose titles are what it holds) and the slots' glyphs left out (a page fills

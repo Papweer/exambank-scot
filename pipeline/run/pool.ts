@@ -1,7 +1,8 @@
-// The worker pool (run-and-tools 5.2-5.4). Persistent workers, as many as the cores and the free memory allow, are fed
-// costliest-first with document affinity (scheduler.ts), each task under its kind's time limit (watchdog.ts). A worker
-// over its limit, or one that dies, is terminated and replaced, its task recorded as failed; one that has run `recycle`
-// tasks or grown past 1.5 × perWorkerMB is replaced after its task, since WebAssembly memory never shrinks.
+// The worker pool (docs/converter/run_and_tools.md, "Workers, scheduling and limits"). Persistent workers, as many as
+// the cores and the free memory allow, are fed costliest-first with document affinity (scheduler.ts), each task under
+// its kind's time limit (watchdog.ts). A worker over its limit, or one that dies, is terminated and replaced, its task
+// recorded as failed; one that has run `recycle` tasks or grown past 1.5 × perWorkerMB is replaced after its task,
+// since WebAssembly memory never shrinks.
 //   poolSize(perWorkerMB) -> {workers, reason}: the default size and why
 //   new Pool(opts); pool.run(tasks, onResult, onProgress?): resolves when every task has a result; pool.close()
 //   new Feed(): tasks that arrive while the pool runs (push(task), end()); pool.run(feed, …) resolves once it has ended
@@ -15,7 +16,7 @@ import { Queue } from "./scheduler.ts";
 import { limitOf, watch } from "./watchdog.ts";
 import type { Message, Result, Task } from "./worker.ts";
 
-// (measured tracing every course, task 4.3: 157 MB the most a worker held, 2.4 GB the process with 13 workers, about
+// (measured tracing every course: 157 MB the most a worker held, 2.4 GB the process with 13 workers, about
 // 185 MB each; the rest of 500 is for the documents a worker keeps and MathJax, measured again with them)
 export const PER_WORKER_MB = 500;
 export const RECYCLE = 200;

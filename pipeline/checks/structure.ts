@@ -1,9 +1,9 @@
-// The structure check (stage2-output 5.3; checks.py's structure), on the assembled question: each table cell's
-// content inside its cell (a turned text by its turned box); a question number on the paper; marks for every leaf
-// part on the paper and in the scheme (a part marked with another prints none, so the classification's parts without
-// marks need none; a scheme with no Max mark column prints no part's marks: old AH Mathematics; a scheme frame whose
-// marks print as text, by line or by alternative, marks its own part); a marking row for every leaf part or one above
-// it; a multiple-choice question's options found (option groups or a table's row keys: assemble/options.ts).
+// The structure check (docs/converter/6_checks.md, "The checks"; checks.py's structure), on the assembled question:
+// each table cell's content inside its cell (a turned text by its turned box); a question number on the paper; marks
+// for every leaf part on the paper and in the scheme (a part marked with another prints none, so the classification's
+// parts without marks need none; a scheme with no Max mark column prints no part's marks: old AH Mathematics; a scheme
+// frame whose marks print as text, by line or by alternative, marks its own part); a marking row for every leaf part or
+// one above it; a multiple-choice question's options found (option groups or a table's row keys: assemble/options.ts).
 // Counted for review, not failures: figures whose labels lie far from them or run long (far, long).
 //   structureCheck(ctx) -> { failures, counts }
 

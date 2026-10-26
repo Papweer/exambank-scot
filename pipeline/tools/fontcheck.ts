@@ -1,6 +1,6 @@
-// The published site clean of the papers' fonts (stage4-5-site 8; the user, 2026-10-22): no font file of theirs, no
-// outline, no name except in question content. Searches site/build/ (what is published) and site/data/ (what it is
-// built from) for the face table's names (shared/vocabulary.json faces, those that name a face: not the PDF-only
+// The published site clean of the papers' fonts (docs/fonts.md, "Checking"; the user, 2026-10-22): no font file of
+// theirs, no outline, no name except in question content. Searches site/build/ (what is published) and site/data/ (what
+// it is built from) for the face table's names (shared/vocabulary.json faces, those that name a face: not the PDF-only
 // patterns, a subset tag, MathType's unnamed faces) wherever a font is named:
 //   - a stylesheet's or page's font declarations (font-family, font), a script's font stacks (a string naming a generic
 //     family: serif, sans-serif, monospace, system-ui…);

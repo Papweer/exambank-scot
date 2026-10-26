@@ -1,5 +1,6 @@
 // The pipeline's own errors: a code to count and query by, a message to read, and details for explain.
-// A question's error becomes that question's failure (run-and-tools.md 4.6); the run carries on.
+// A question's error becomes that question's failure (docs/converter/run_and_tools.md, "Diagnosing a failure"); the run
+// carries on.
 
 export const Code = {
   TIMEOUT: "timeout",

@@ -1,5 +1,6 @@
-// A document's measures (stage1-text 4.4): its profile, text profile, furniture, totals and footer lines, made in one
-// pass over its pages and kept as one record per document in the course's pipeline/cache/measures.sqlite.
+// A document's measures (docs/converter/1_reading.md, "Document measures"): its profile, text profile, furniture,
+// totals and footer lines, made in one pass over its pages and kept as one record per document in the course's
+// pipeline/cache/measures.sqlite.
 //   docMeasures(doc, names) -> DocMeasures (from the cache when its stamp holds, else measured and cached)
 //   measureDoc(doc) -> DocMeasures (measured); bodySize(measures)
 // The stamp: the raw trace's key, the names' digest, this code and what it imports (the page model, rows, rule lines,

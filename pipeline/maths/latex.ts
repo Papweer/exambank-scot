@@ -1,6 +1,6 @@
-// A formula's LaTeX (stage3-formulas 5.7, tex.py's printing): one walk of its tree, giving the LaTeX and what MathJax
-// must set for it to be right, each printed glyph's character and expected place (the path through the tree, in
-// MathJax's vocabulary: maths/mathjax.ts' walk gives the same for what it sets).
+// A formula's LaTeX (docs/converter/4_formulas.md, "LaTeX"; tex.py's printing): one walk of its tree, giving the LaTeX
+// and what MathJax must set for it to be right, each printed glyph's character and expected place (the path through the
+// tree, in MathJax's vocabulary: maths/mathjax.ts' walk gives the same for what it sets).
 //   print(tree, ctx) -> {tex, expect}; canon(c): a character as both sides are compared
 // Lines: italic letters are variables; upright letters \mathrm (units, labels; function names as operators: \sin,
 // \operatorname{cosec}; a word of three letters or more \text); upright Greek \mathrm{λ}; a space character printed
@@ -42,10 +42,11 @@ export const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-
                                     // 0.1 em, Cambria Math's · 0.22 em; a text face's point ("·", ".") has no space, its
                                     // own advance (the three Physics courses' 3,000 points)
 // a text face's point is the character whose advance (em) its printed step to the digit after it (else its own
-// advance) is nearest (docs/data_format.md, a formula's `tex`): a full stop the digits' face's (Trebuchet 2010's, or Times New
-// Roman's in a formula of serif digits), with U+FE00 Times New Roman's among house digits (MathType's point in its text
-// style: the 2022-2026 schemes), with U+FE01 Trebuchet MS's (Word's); a middle dot the digits' face's (Times New
-// Roman's 0.333), with U+FE00 on its face's full stop's advance (as the text's "·︀": the old papers' raised stop)
+// advance) is nearest (docs/format.md, "Decimal points in formulas"): a full stop the digits' face's (Trebuchet 2010's,
+// or Times New Roman's in a formula of serif digits), with U+FE00 Times New Roman's among house digits (MathType's
+// point in its text style: the 2022-2026 schemes), with U+FE01 Trebuchet MS's (Word's); a middle dot the digits' face's
+// (Times New Roman's 0.333), with U+FE00 on its face's full stop's advance (as the text's "·︀": the old papers' raised
+// stop)
 export const STOP = { house: 0.302, serif: 0.25, ms: 0.367 }, MIDDLE_DOT = { house: 0.367, serif: 0.333 };
 export const TIGHT = 0.08;          // em: a dash closer than this to both neighbours joins them ("s–t"): no binary spacing
 export const TYPED = 0.03;          // em: a function's name closer than this to what follows is typed text ("sinθ" in Word:

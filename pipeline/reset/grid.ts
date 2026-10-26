@@ -1,8 +1,9 @@
-// The old papers' grid move (stage2-assembly 5.6, R9): an old paper (its body the old papers' serif) starts the text
-// after each label level a little apart from where the newest paper does; re-set, each level's text column moves onto
-// the course's newest paper's grid: a label with its level's text, everything else with the column it starts in, the
-// question's number and the marks where they are (its number's edge the frame's origin; marks at its right edge). The grid is the newest paper's own: each level's median start (the
-// first text after its labels, from the question number's edge), its multiple-choice stems a level of their own.
+// The old papers' grid move (docs/converter/5_assembly.md, "An old paper's grid move"): an old paper (its body the old
+// papers' serif) starts the text after each label level a little apart from where the newest paper does; re-set, each
+// level's text column moves onto the course's newest paper's grid: a label with its level's text, everything else with
+// the column it starts in, the question's number and the marks where they are (its number's edge the frame's origin;
+// marks at its right edge). The grid is the newest paper's own: each level's median start (the first text after its
+// labels, from the question number's edge), its multiple-choice stems a level of their own.
 //   levelOf(slot, mcq) -> the level a slot labels: a question's number ("num", a multiple-choice one's "mcq"), a part's
 //     "(a)", a subpart's "(i)", a sub-subpart's "(A)"; a mark none
 //   starts(frames, mcq) -> each level's text starts in a side's frames: the x of the text next on each label's line,

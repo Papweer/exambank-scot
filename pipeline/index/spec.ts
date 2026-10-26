@@ -1,5 +1,6 @@
-// A question as the converter reads it (stage1-index 4.3, architecture 4): the index file's entry in the converter's
-// terms, a format conversion with no geometry computed. Identical-question merges are the run's, not this reader's.
+// A question as the converter reads it (docs/converter/2_index.md, "The spec reader";
+// docs/converter/overview.md, "How a run is organised"): the index file's entry in the converter's terms, a format
+// conversion with no geometry computed. Identical-question merges are the run's, not this reader's.
 //   questionSpec(course, id) -> QuestionSpec (each paper's file read once)
 //   specOf(file, part, q) -> QuestionSpec
 // The paper side's pieces are its stem (when it has regions) and each part that has regions, keyed by label; a

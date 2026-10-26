@@ -1,4 +1,5 @@
-// The index command's work (stage1-index 5.11): one paper's index from its documents, and the gate on its part trees.
+// The index command's work (docs/converter/2_index.md, "The command"): one paper's index from its documents, and the
+// gate on its part trees.
 //   indexPaper(course, paper, names) -> { file, facts, problems }: questions, scheme, parts, marks, supplementary
 //     sheets and credits as the paper's index file; its facts checked
 //   treeChanges(course, file, facts) -> the questions whose part tree (labels and parents, in order) differs from the

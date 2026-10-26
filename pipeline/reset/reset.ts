@@ -1,5 +1,5 @@
-// Re-setting (stage2-assembly 5.6, plan 14.1): a document printed in another face than the house sans, set in the
-// site's faces at its printed size (never above HOUSE_SIZE), each text fitted to the room it printed in.
+// Re-setting (docs/converter/5_assembly.md, "Re-setting"): a document printed in another face than the house sans, set
+// in the site's faces at its printed size (never above HOUSE_SIZE), each text fitted to the room it printed in.
 //   needed(measures) -> the document's body is not the house sans (modern papers are compared, never re-set)
 //   target(ctx, doc, style) -> { style, scale }: its sizes times min(1, HOUSE_SIZE / body); the old papers (their
 //     serif body) take the newest paper's leading, paragraph step and scripts
@@ -14,8 +14,9 @@
 // level with; and last, what now runs into something it stood apart from in print (overlaps.ts).
 // The report: { rebroken, track, scaled: [{ group, scale }], shrunk, overflow, overlaps: [{ a, b, what, at }] } (objects;
 // the writer names them by their ids).
-// An old paper's label columns move onto the newest paper's grid first (grid.ts, R9). Not yet: a scheme column widening
-// into its neighbour's spare width (no text needs it, stage 2's 6.7 counts).
+// An old paper's label columns move onto the newest paper's grid first (grid.ts;
+// docs/converter/5_assembly.md, "An old paper's grid move"). Not yet: a scheme column widening into its neighbour's
+// spare width (no text needs it).
 
 import { compact } from "../../site/js/core/compact.js";
 import { layout } from "../core/site.ts";

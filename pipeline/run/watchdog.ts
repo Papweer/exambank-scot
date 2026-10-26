@@ -1,5 +1,6 @@
-// Time limits per task kind (run-and-tools 5.4). A task over its limit has its worker terminated (which stops even a
-// tight loop) and is recorded as a timeout naming the node it was in; the pool replaces the worker and carries on.
+// Time limits per task kind (docs/converter/run_and_tools.md, "Workers, scheduling and limits"). A task over its limit
+// has its worker terminated (which stops even a tight loop) and is recorded as a timeout naming the node it was in; the
+// pool replaces the worker and carries on.
 //   LIMITS: seconds per kind; limitOf(kind, overrides)
 //   watch(seconds, onOverrun) -> cancel
 

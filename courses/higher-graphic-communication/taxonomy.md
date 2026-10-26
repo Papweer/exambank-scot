@@ -2,9 +2,9 @@
 
 The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
 fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-technologies family's (`shared/classification/kinds/technologies.md`); `docs/classification.md` says how a course is
-classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships
-and skills are always empty.
+technologies family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a
+course is classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's
+relationships and skills are always empty.
 
 ## Topics
 A part's topic is the content its marks test (`CAD`, `ILL`, `VIEWS`, `DRAW`, `BUILD`, `DTP`, `TYPES`, `TECH`, `SOC`),

@@ -1,6 +1,6 @@
-// Printed answer space (from answers.py; stage1-index 6: needed by the index's boundary pass, extended in stage 2):
-// ruled lines to write on and empty boxes among a region's drawings, in a course whose papers rule it (course.json
-// "answer_space": "ruled").
+// Printed answer space (from answers.py; docs/converter/3_structure.md, "Answer space and working notes"; needed by the
+// index's boundary pass, extended in stage 2): ruled lines to write on and empty boxes among a region's drawings, in a
+// course whose papers rule it (course.json "answer_space": "ruled").
 //   runs(page, ruled, rect, glyphs, drawings, taken) -> AnswerRun[] in reading order: a run of answer lines (blank
 //     rules reaching the writing area's right edge, one under another), or an empty box as wide
 //   clearRun(page, run, drawings, near): nothing drawn across or beside its lines (a drawing's long centre line through

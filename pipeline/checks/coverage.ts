@@ -1,4 +1,5 @@
-// Coverage (stage2-output 5.2): every item in the question's regions accounted for, from the ledger.
+// Coverage (docs/converter/6_checks.md, "coverage"): every item in the question's regions accounted for, from the
+// ledger.
 //   coverage(ctx) -> { failures, counts }
 // Per side: lost (an item of a piece that no step claimed, or an underline no text took), doubled (the ledger's
 // conflicts: bugs by construction), unnamed (a glyph claimed whose character is U+FFFD). On the paper: outside (text

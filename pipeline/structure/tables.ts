@@ -1,15 +1,15 @@
-// Tables (stage2-structure 5.4; tables.py): the ruled grids of a region, as tables with their cells and the rules
-// they draw.
+// Tables (docs/converter/3_structure.md, "Tables"; tables.py): the ruled grids of a region, as tables with their cells
+// and the rules they draw.
 //   grids(pg, region, take, inRegion, words, scheme) -> Grid[], and on a scheme's side `frame`: the frame's rules (those
 //   no grid holds too; uprights running past the region or ending at its edge, a column's row by row) and junctions,
 //   the scheme's to draw, never a figure's
-// The candidates are the page's rule chains (stage1-text 5.4) through the region, split where a gap passes TOUCH,
-// made of solid rules no thicker than THIN, from drawings MIN_RULE long at least, neither white nor light grey nor in
-// a colour (a filled box's fill judged where it has no stroke). An upright running a line or more past the region's
-// top or bottom is cut there (assembly cut the grid); on a scheme's side the edge joins the uprights running past it
-// or ending just inside it, a border drawing nothing (a row whose rules end on the next row's borders or the
-// header's: tables.py joined equal uprights at any distance instead, on both sides). Chains that meet, across or end
-// to end, are one group, found by a sweep; a group of dimension or extension lines (arrowheads at their ends) is no
+// The candidates are the page's rule chains (docs/converter/1_reading.md, "Rule lines") through the region, split where
+// a gap passes TOUCH, made of solid rules no thicker than THIN, from drawings MIN_RULE long at least, neither white nor
+// light grey nor in a colour (a filled box's fill judged where it has no stroke). An upright running a line or more
+// past the region's top or bottom is cut there (assembly cut the grid); on a scheme's side the edge joins the uprights
+// running past it or ending just inside it, a border drawing nothing (a row whose rules end on the next row's borders
+// or the header's: tables.py joined equal uprights at any distance instead, on both sides). Chains that meet, across or
+// end to end, are one group, found by a sweep; a group of dimension or extension lines (arrowheads at their ends) is no
 // table. Then tables.py's grid, unchanged in rule, on the chains' pieces: column edges where uprights stand, row
 // edges where rules lie, an inner edge only where EDGE of it is drawn or an inner upright stops short of a line
 // printed across it (so its rule is drawn only where it is), cells joined (spans) where DIVIDES of a side is not; a

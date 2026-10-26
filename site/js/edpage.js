@@ -1,8 +1,8 @@
-// The editor's page (/<course>/edit/<id>; docs/editor.md): under the site's bar, the editor's own in two rows: where it
-// was opened from, the question's name and whether it is saved, Show original, Versions, Cancel, Save; then the tools
-// in named groups (Add, Edit, Arrange, View), or, while a text is typed in, the text's tools. At the left the sidebar,
-// the parts (edparts.js); in the middle the question's details folded over it (eddetails.js) and its sheets, each
-// part's marking under it; at the right the panel, what is picked. On narrower screens the panel, and then the
+// The editor's page (/<course>/edit/<id>; docs/site/editor.md): under the site's bar, the editor's own in two rows:
+// where it was opened from, the question's name and whether it is saved, Show original, Versions, Cancel, Save; then
+// the tools in named groups (Add, Edit, Arrange, View), or, while a text is typed in, the text's tools. At the left the
+// sidebar, the parts (edparts.js); in the middle the question's details folded over it (eddetails.js) and its sheets,
+// each part's marking under it; at the right the panel, what is picked. On narrower screens the panel, and then the
 // sidebar, open over the page. Phones get a word instead: questions are edited on a tablet, a laptop or a desktop.
 // Keeping it (the Save button, the plan's): a bank question is a copy when it is first saved, and then one of yours
 // (bank.js); each save keeps a version; what is not saved is kept as a draft as it is made, so a reload or leaving the

@@ -24,7 +24,7 @@ export function* walk(objects, ox = 0, oy = 0) {
 export const objectBox = o => [o.x || 0, o.y || 0, (o.x || 0) + (o.w || 0), (o.y || 0) + (o.h || 0)];
 
 // How tall a frame of objects (a piece, a marking row's body) is drawn: its h, its least height, or as far down as its
-// lowest object reaches if that is lower (docs/data_format.md), so a text typed longer stays inside it. A text reaches
+// lowest object reaches if that is lower (docs/format.md), so a text typed longer stays inside it. A text reaches
 // its last line's descent; a turned one counts from its top only. (No question as converted reaches below its h.)
 export function frameHeight(frame, style) {
   const d = -getMetrics().Regular.descent / getMetrics().Regular.upem;
@@ -44,7 +44,7 @@ export function frameHeight(frame, style) {
 }
 
 // A piece with the answer spaces inside it closed up, as every page but the paper builder leaves a part's own answer
-// space out (docs/data_format.md: a piece's `spaces`): what is under a space moves up to where it starts, its note
+// space out (docs/format.md, "A piece": its `spaces`): what is under a space moves up to where it starts, its note
 // ("Space for working") going with it. The objects in it are those the builder's slices leave out (booklet.js)
 export function closeSpaces(piece) {
   const inner = (piece?.spaces || []).slice().sort((a, b) => b.y - a.y);   // (bottom up: each moves what is under it)

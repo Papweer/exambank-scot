@@ -1,7 +1,7 @@
-// The naming tool (stage1-pdf 5.6, task 1.12): characters proposed for a course's glyphs no text layer, hand name or
-// vote names, by their shapes against every glyph the papers do name. The references are the outlines embedded in the
-// courses' own papers and schemes (and the shared voters), named by the votes, and the project's own fonts: never an
-// installed copy of the papers' fonts.
+// The naming tool (docs/converter/1_reading.md, "The naming tool"): characters proposed for a course's glyphs no text
+// layer, hand name or vote names, by their shapes against every glyph the papers do name. The references are the
+// outlines embedded in the courses' own papers and schemes (and the shared voters), named by the votes, and the
+// project's own fonts: never an installed copy of the papers' fonts.
 //   node pipeline/tools/names.ts --course C [--frozen] [--sheet out.svg] [--write]
 //   --frozen  the check: glyph_keys.json's frozen names of the course's glyphs, hidden, proposed again and compared
 //   --write   the proposals into glyph_keys.json's "keys", each with its note, for review in git

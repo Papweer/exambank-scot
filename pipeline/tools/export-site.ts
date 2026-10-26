@@ -1,6 +1,6 @@
-// The site's dataset for a course (stage4-5-site 4, replacing Python's export; format 1: docs/data_format.md), from the
-// development export (courses/<c>/pipeline/export/q/: run `cli.ts convert` first), the index files, the classification
-// (classification/<paper>.json, identical.json) and course.json:
+// The site's dataset for a course (docs/converter/5_assembly.md, "The site export"; replacing Python's export; format
+// 1: docs/format.md), from the development export (courses/<c>/pipeline/export/q/: run `cli.ts convert` first), the
+// index files, the classification (classification/<paper>.json, identical.json) and course.json:
 //   site/data/courses.json             [{id, name, level, subject}] of every course exported and classified, by level
 //   site/data/<c>/index.json           an entry per question: what Browse, Practice and the builder filter by
 //   site/data/<c>/search.json          {id: plain text} for free-text search: its words and its supplementary sheets'

@@ -1,4 +1,4 @@
-// The raw trace as bytes, and its cache (stage1-pdf 4.1).
+// The raw trace as bytes, and its cache (docs/converter/1_reading.md, "The raw trace").
 // A RawDoc is packed (core/packed.ts: a JSON header, its typed arrays' bytes, zstd) under the magic "RAW1".
 // The cache keeps one file per PDF, <name>-<key>.bin, the key a stamp of the PDF's bytes, mupdf's version,
 // TRACE_VERSION and the trace's code (trace.ts and its imports). Writing a new key deletes the name's other files, so

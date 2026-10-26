@@ -1,5 +1,6 @@
-// A paper's questions and the page regions each occupies (stage1-index 5.2, from questions.py with rules G1-G4, G8,
-// G10-G12): numbers found on the page model's words, in one style; regions from each number to the next.
+// A paper's questions and the page regions each occupies (docs/converter/2_index.md, "Questions"; from questions.py
+// with rules G1-G4, G8, G10-G12): numbers found on the page model's words, in one style; regions from each number to
+// the next.
 //   findQuestions(ix) -> { questions, numbers }
 // A number (G1) starts its line in the number zone (left of 0.16 W, or 0.45-0.58 W in a two-column page's right
 // column): one or two digits, "." or "," within 3 pt ("17 ."), or glued to the question's first word ("31.The"); a

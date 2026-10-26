@@ -1,10 +1,11 @@
-// The maths check (stage3-formulas 5.12; checks.py's maths): each formula of a question that does not compile, whose
-// glyphs MathJax sets otherwise (maths/places.ts: structure), that is drawn WIDTH wider or narrower than printed, with
-// a glyph ACROSS em off along or HEIGHT em up or down from where printed, or SIZE times larger or smaller; and whose
-// ink differs from the printed (look/formula.ts). The limits are tight: a difference the eye sees, flagged and fixed at
-// its root. Codes: maths-compile, maths-structure, maths-place, maths-look, maths-fine (only the look's tight marks:
-// shapes and places a little off), each formula's worst; and besides, maths-malformed: what a reader sees broken (the
-// user, 2026-10-25: a fraction or an integral malformed, not spacing or a size), MALFORMED.
+// The maths check (docs/converter/4_formulas.md, "Checking formulas"; checks.py's maths): each formula of a question
+// that does not compile, whose glyphs MathJax sets otherwise (maths/places.ts: structure), that is drawn WIDTH wider or
+// narrower than printed, with a glyph ACROSS em off along or HEIGHT em up or down from where printed, or SIZE times
+// larger or smaller; and whose ink differs from the printed (look/formula.ts). The limits are tight: a difference the
+// eye sees, flagged and fixed at its root. Codes: maths-compile, maths-structure, maths-place, maths-look, maths-fine
+// (only the look's tight marks: shapes and places a little off), each formula's worst; and besides, maths-malformed:
+// what a reader sees broken (the user, 2026-10-25: a fraction or an integral malformed, not spacing or a size),
+// MALFORMED.
 //   mathsCheck(ctx) -> { failures, counts: formulas, failing, malformed }
 
 import { drawnInk, lookAt, printedInk } from "../look/formula.ts";

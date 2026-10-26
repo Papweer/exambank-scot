@@ -1,6 +1,6 @@
-// The frame IR (stage2-assembly 4.1): a question side's objects placed in their frames, each keeping where it printed.
-// An object's printed box (page coordinates) is set once from the structure and never moves; its x and y are in its
-// frame (or its cell, for a cell's child), the frame's regions recording how the page maps onto it.
+// The frame IR (docs/converter/5_assembly.md, "Files"): a question side's objects placed in their frames, each keeping
+// where it printed. An object's printed box (page coordinates) is set once from the structure and never moves; its x
+// and y are in its frame (or its cell, for a cell's child), the frame's regions recording how the page maps onto it.
 //   objectsOf(objs) -> every object, nested ones included, with its cell's or figure's holder
 //   placed(objs) -> every object with its place in the frame now: [object, x, y]
 

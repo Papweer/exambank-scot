@@ -1,6 +1,7 @@
-// Each paper's classification facts (stage1-index 5.8, from facts.py): every question's type and marks, and its
-// marked parts with their marks, read twice (the paper's marks column, the scheme's "Max mark" column) and checked by
-// one condition; the old layout's totals under each question and the paper's printed totals checked too.
+// Each paper's classification facts (docs/converter/2_index.md, "Marks and facts"; from facts.py): every question's
+// type and marks, and its marked parts with their marks, read twice (the paper's marks column, the scheme's "Max mark"
+// column) and checked by one condition; the old layout's totals under each question and the paper's printed totals
+// checked too.
 //   readFacts(paper, ms, questions, schemes, parts, fixes) -> { facts, problems }
 
 import type { IxDoc } from "./doc.ts";

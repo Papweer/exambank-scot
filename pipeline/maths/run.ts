@@ -1,7 +1,8 @@
-// A formula's run made ready to draw (stage3-formulas 5.9): its own settings measured (maths/settings.ts), its spacing
-// fitted, and the run in its text given them (the format's formula run), where it is read (structure/region.ts), so
-// every copy of the run carries them. The site's maths cache asks the converter for a formula it has not met (its
-// miss handler), so the layout measures each formula as MathJax draws it, at whatever size the text is set.
+// A formula's run made ready to draw (docs/converter/4_formulas.md, "A formula's own settings"): its own settings
+// measured (maths/settings.ts), its spacing fitted, and the run in its text given them (the format's formula run),
+// where it is read (structure/region.ts), so every copy of the run carries them. The site's maths cache asks the
+// converter for a formula it has not met (its miss handler), so the layout measures each formula as MathJax draws it,
+// at whatever size the text is set.
 //   settle(f, pg, style): f's run given its own settings (MathJax started; else left as read)
 //   ownOf(run) -> Own: a run's own settings as MathJax takes them
 //   useStyles(styles): the question's document styles (maths/styles.ts), as its runs' eq name them

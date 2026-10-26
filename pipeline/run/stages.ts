@@ -1,13 +1,14 @@
-// The per-question stages (run-and-tools 5.5): each a function of the question's context giving its report, so a stage
-// list picks what runs and the context makes what they need once. A stage's error becomes its failure, naming the
-// node it came from; the others still run.
+// The per-question stages (docs/converter/run_and_tools.md, "The question context"): each a function of the question's
+// context giving its report, so a stage list picks what runs and the context makes what they need once. A stage's error
+// becomes its failure, naming the node it came from; the others still run.
 //   STAGES: name -> stage; STAGE_ORDER: the order they run in; runStages(ctx, names) -> Report[]
 // The stages: "spec" (the question's index entry read and every region on a page of its document); "claims" (each
 // side's structure: counts of its members, furniture, what lies outside, slots, conflicts and items of a piece no
-// step claimed, lost: the coverage check's, stage2-output.md); "export" (the question and its work file,
-// assemble/question.ts, written under the course's pipeline/export/; a correction matching nothing fails it); the
-// checks "coverage", "layout", "spacing", "structure" and "reset" (pipeline/checks/, stage2-output.md 5.2-5.3), and
-// "maths" (each formula against its print, stage3-formulas 5.12).
+// step claimed, lost: the coverage check's; docs/converter/6_checks.md, "coverage"); "export" (the question and its
+// work file, assemble/question.ts, written under the course's pipeline/export/; a correction matching nothing fails
+// it); the checks "coverage", "layout", "spacing", "structure" and "reset" (pipeline/checks/;
+// docs/converter/6_checks.md, "The checks"), and "maths" (each formula against its print:
+// docs/converter/4_formulas.md, "Checking formulas").
 
 import crypto from "node:crypto";
 import { Code, PipelineError } from "../core/errors.ts";

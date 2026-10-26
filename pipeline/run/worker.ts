@@ -1,5 +1,6 @@
-// A pool worker (run-and-tools 5.2): takes one task at a time from the pool, runs its kind's handler, and posts the
-// result back, with where it stands while it runs (so a timeout names the node) and its memory after.
+// A pool worker (docs/converter/run_and_tools.md, "Workers, scheduling and limits"): takes one task at a time from the
+// pool, runs its kind's handler, and posts the result back, with where it stands while it runs (so a timeout names the
+// node) and its memory after.
 //   serveTasks(handlers): the message loop (the pipeline's worker below; test workers bring their own handlers)
 //   Task, Result, Failure, Handler: the protocol
 // MuPDF's WebAssembly memory is read through the module object mupdf.js takes from globalThis.$libmupdf_wasm_Module,

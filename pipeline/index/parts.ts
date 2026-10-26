@@ -1,7 +1,8 @@
-// A written question's part tree and regions, and its scheme rows (stage1-index 5.6, from parts.py's detect): labels
-// read in its regions, the figure's letters, callouts and the part's answer items dropped, the ninth letter, then the
-// tree; each part's regions from its label's line to the next label; a lead-in or a sub-part's heading moved to the
-// part it sets up (the current layout); the scheme's labels read in its rows and aligned to the paper's tree.
+// A written question's part tree and regions, and its scheme rows (docs/converter/2_index.md, "Parts and scheme rows";
+// from parts.py's detect): labels read in its regions, the figure's letters, callouts and the part's answer items
+// dropped, the ninth letter, then the tree; each part's regions from its label's line to the next label; a lead-in or a
+// sub-part's heading moved to the part it sets up (the current layout); the scheme's labels read in its rows and
+// aligned to the paper's tree.
 //   readParts(paper, ms, question, scheme, overrides) -> QuestionParts
 
 import { indexOverrides, labelsAt, type Inject } from "./overrides.ts";

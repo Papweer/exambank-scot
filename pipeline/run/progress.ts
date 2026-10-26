@@ -1,7 +1,7 @@
-// The run's progress (run-and-tools 5.6): one line while it runs (redrawn at most once a second on a terminal, every
-// 10 s otherwise; the same line in each progress.txt named), each failure as it arrives, and a summary at the end:
-// counts per stage, failures by code, the slowest tasks (by their own time when the stages report it), the documents
-// slowest to load.
+// The run's progress (docs/converter/run_and_tools.md, "Workers, scheduling and limits"): one line while it runs
+// (redrawn at most once a second on a terminal, every 10 s otherwise; the same line in each progress.txt named), each
+// failure as it arrives, and a summary at the end: counts per stage, failures by code, the slowest tasks (by their own
+// time when the stages report it), the documents slowest to load.
 //   new Progress(label, total, workers, reason, verbose?, files?); progress.result(r); progress.reports(r, reports);
 //   progress.own(r, ms); progress.loaded(course, source, ms); progress.end(extra) -> the exit code
 

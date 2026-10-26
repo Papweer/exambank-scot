@@ -1,8 +1,8 @@
-// The installed copies of the papers' fonts the run compares against (docs/typescript_rewrite.md 14.5, revised by the
-// user 2026-10-23): characters drawn as outlines, MathType's unnamed faces. Each is named in shared/vocabulary.json
-// (`references.files`, with the sha256 of the version the output is made with) and looked for in the system font
-// folders; a missing one, or another version, stops the run with an error naming it, so the output never silently
-// depends on the machine. Nothing of them reaches the site.
+// The installed copies of the papers' fonts the run compares against
+// (docs/converter/1_reading.md, "Installed fonts the run checks"; the user, 2026-10-23): characters drawn as outlines,
+// MathType's unnamed faces. Each is named in shared/vocabulary.json (`references.files`, with the sha256 of the version
+// the output is made with) and looked for in the system font folders; a missing one, or another version, stops the run
+// with an error naming it, so the output never silently depends on the machine. Nothing of them reaches the site.
 //   referenceFonts() -> {file: path}: checked once per process (throws a PipelineError); locate(files, dirs): the check
 //   checkFonts(): the same, for the command line before a run starts
 

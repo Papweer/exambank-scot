@@ -1,6 +1,6 @@
-// The index's view of a document (stage1-index 5.1): the page model's words with their style and furniture, each
-// page's content area (G10), row rules (G5), the marks columns (G9), a two-column page's divider and bands (G11), and
-// line ink tops (G12). Built once per document, pages on first use.
+// The index's view of a document (docs/converter/2_index.md, "The document view"): the page model's words with their
+// style and furniture, each page's content area (G10), row rules (G5), the marks columns (G9), a two-column page's
+// divider and bands (G11), and line ink tops (G12). Built once per document, pages on first use.
 //   ixDoc(doc, measures) -> IxDoc; ix.page(p) -> IxPage
 //   inkTop(ix, page, top, x0, x1): the top of the ink a line reaches up to, from its own top (G12)
 //   rowRuleAbove(page, y, reach, x?): the lowest row rule within reach above y (and 1 pt below), crossing x if given,

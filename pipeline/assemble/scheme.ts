@@ -1,4 +1,5 @@
-// Scheme frames (stage2-assembly 5.3): a question's marking frames with their max marks, and the header band.
+// Scheme frames (docs/converter/5_assembly.md, "Scheme frames"): a question's marking frames with their max marks, and
+// the header band.
 //   schemeFrames(ctx, ms, style) -> { frames, head }
 // A frame's `marks`: its max mark (the first marks slot in the page's Max mark column, else its first), else the
 // classification's marks for its part, else the paper's (its marks slots summed); a question marked whole falls back

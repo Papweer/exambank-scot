@@ -1,7 +1,7 @@
-// A question as the site gets it (stage4-5-site 4, as Python's export made it): the development export's question with its
-// classification (each marked part's labels and the command words it asks with, the question's labels from its parts'),
-// its parts' givens as runs and, in a course answered in a separate booklet, each part's space there; its index entry;
-// its words for search.
+// A question as the site gets it (docs/converter/5_assembly.md, "The site export"; as Python's export made it): the
+// development export's question with its classification (each marked part's labels and the command words it asks with,
+// the question's labels from its parts'), its parts' givens as runs and, in a course answered in a separate booklet,
+// each part's space there; its index entry; its words for search.
 //   labelsOf(entry) -> the question's labels from its parts' (classification fields.md)
 //   commandWords(family) -> {ask(piece): the command words its own text asks with, in the family's order; order}
 //   siteQuestion(entry, dev, ask, booklet) -> the site's question (dev changed in place)

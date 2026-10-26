@@ -1,10 +1,10 @@
-// A question's marking scheme drawn as its paper prints it (docs/schemes.md, docs/data_format.md: "Marking
-// schemes"): the header row printed over its first piece (`ms_head`: its titles, shading and rules), then each marking
-// piece in part order, stacked; each piece a frame as printed (the scheme's tables with their rules, texts, the rules
-// no table draws, label and marks slots). Nothing is built here: every subject's columns, titles and lines are its
-// data. Slots are filled as drawn: the question number in the first piece's number slot only (a scheme repeats it
-// on a continuation page), part labels from their parts (or relabelled: a built paper's), a lone max mark from the
-// piece's `marks`.
+// A question's marking scheme drawn as its paper prints it
+// (docs/site/rendering.md, "Marking schemes drawn as printed (scheme.js)"; docs/format.md, "Marking schemes"): the
+// header row printed over its first piece (`ms_head`: its titles, shading and rules), then each marking piece in part
+// order, stacked; each piece a frame as printed (the scheme's tables with their rules, texts, the rules no table draws,
+// label and marks slots). Nothing is built here: every subject's columns, titles and lines are its data. Slots are
+// filled as drawn: the question number in the first piece's number slot only (a scheme repeats it on a continuation
+// page), part labels from their parts (or relabelled: a built paper's), a lone max mark from the piece's `marks`.
 //   filled(frame, marks, labels, state, style, parts) -> the frame with its slots' `_fill` as the scheme shows them (the
 //     comparison's page and its slots check use it too)
 //   renderScheme(q, opts) -> HTMLElement | null   (q: a question file; opts as renderPiece's, and for a built paper:

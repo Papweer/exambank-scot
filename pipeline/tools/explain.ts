@@ -1,5 +1,5 @@
-// What the pipeline reads of a question or a page, in text (run-and-tools 6.2; the skeleton of stage 1: the page model
-// and the index, before the converter's stages exist).
+// What the pipeline reads of a question or a page, in text (docs/converter/run_and_tools.md, "explain"; the skeleton of
+// stage 1: the page model and the index, before the converter's stages exist).
 //   node pipeline/tools/explain.ts --course C ID                     the question's pieces, regions and each piece's lines
 //   node pipeline/tools/explain.ts --course C ID glyphs [--in p3:x0,y0,x1,y1]   each glyph: character, family, size, sy, box, its
 //                                                                  line's baseline, line and level

@@ -5,8 +5,9 @@
 // starred courses, then nested boxes of subjects by curriculum area and group, with the short names timetables use; a
 // course with questions (SITE.courses) loads when picked, one the site will take later is greyed out.
 
-// ---------- the courses the site takes (docs/subjects.md: only questions practised one at a time; 75 courses): curriculum
-// areas, each with groups of subjects, and the subjects it does not take at a level (not offered there, no exam, or left out) ----------
+// ---------- the courses the site takes (docs/courses/subjects.md: only questions practised one at a time; 75 courses):
+// curriculum areas, each with groups of subjects, and the subjects it does not take at a level (not offered there, no
+// exam, or left out) ----------
 const CATALOGUE = [
   ["STEM", [["Sciences", ["Biology", "Chemistry", "Environmental Science", "Human Biology", "Physics"]],
             ["Mathematics", ["Applications of Mathematics", "Mathematics", "Mathematics of Mechanics", "Statistics"]],

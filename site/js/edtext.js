@@ -1,14 +1,15 @@
-// Typing in a text, and formulas (docs/editor.md, "Text and formulas"). A paragraph is edited as a row of atoms (a
-// character with its style, a formula, a forced line break, a tab) with its soft breaks (where a printed line
+// Typing in a text, and formulas (docs/site/editor.md, "Text" and "Formulas"). A paragraph is edited as a row of atoms
+// (a character with its style, a formula, a forced line break, a tab) with its soft breaks (where a printed line
 // wrapped); an edit re-breaks the lines from the one edited, at the section's width, and stops where the breaks meet
-// the stored ones again (lines before the edited one never change: docs/data_format.md, "Lines are data"). A run of
-// typing is one undo step. Typed with the browser's own caret (round 3's pick): while it is typed in, the section is
-// an editable copy of its own lines, each where the printed one is, so the browser's caret, selection handles,
-// magnifier, spelling, autocorrect and dictation work; the editor still makes every change (it re-breaks the lines and
-// draws the copy again). The text's tools are in the toolbar's row; words highlighted bring a compact bar of them.
-// Formulas open in a visual editor (MathLive), what they print as drawn by MathJax (edmaths.js), LaTeX on the side.
-// Typing aids (TX.aids): "." between digits is the papers' decimal point "·"; ^ and _ start a raised or lowered run
-// (to a space); "-" in a raised run is the papers' minus; "x10^" is "× 10" with a raised power. Ctrl+Z undoes one.
+// the stored ones again (lines before the edited one never change: docs/format.md, "The rules the format serves":
+// "Lines are data"). A run of typing is one undo step. Typed with the browser's own caret
+// (docs/site/editor.md, "Decisions"): while it is typed in, the section is an editable copy of its own lines, each
+// where the printed one is, so the browser's caret, selection handles, magnifier, spelling, autocorrect and dictation
+// work; the editor still makes every change (it re-breaks the lines and draws the copy again). The text's tools are in
+// the toolbar's row; words highlighted bring a compact bar of them. Formulas open in a visual editor (MathLive), what
+// they print as drawn by MathJax (edmaths.js), LaTeX on the side. Typing aids (TX.aids): "." between digits is the
+// papers' decimal point "·"; ^ and _ start a raised or lowered run (to a space); "-" in a raised run is the papers'
+// minus; "x10^" is "× 10" with a raised power. Ctrl+Z undoes one.
 
 const TX = { aids: store.get("ed-aids", true) };
 const { textWidth, size: txSize, paraStyle } = CORE.layout;
@@ -575,7 +576,7 @@ function txToolsState() {                                   // what the text too
 // A sign or a digit picked in the field (or at its caret) shows the formula's own setting for it, as the converter
 // fitted it to the paper: the space either side of its relations (= ≈ < →) or of its binary operators (+ − ×), its
 // arrows' length, its numbers' size (MathType's, smaller than its letters, or as big); a run's rel, bin, arrow and num
-// (docs/data_format.md).
+// (docs/format.md).
 const TX_PAL = {
   Shapes: [["\\frac{□}{□}", "A fraction"], ["□^{□}", "A power"], ["□_{□}", "A subscript"], ["\\sqrt{□}", "A root"], ["\\vec{□}", "A vector"], ["\\bar{□}", "A mean"],
            ["\\prescript{□}{□}{\\mathrm{X}}", "A nuclide"], ["\\Delta □", "A change in"], ["\\left(□\\right)", "Tall brackets"], ["\\mathrm{□}", "Upright letters"]],
@@ -765,7 +766,7 @@ function txFxOwnSet(d) {                                    // a setting changed
   txFxOwn();
   txFxPreview();
 }
-// The formula's own settings for all of it, as the converter fitted them to the paper (docs/data_format.md): its
+// The formula's own settings for all of it, as the converter fitted them to the paper (docs/format.md): its
 // document's equation style (the paper's or the scheme's, where the question has both), its scripts' share of its size,
 // its second-level scripts' (ss² unless its own), its height (squashed or stretched as printed), its digits' face and its
 // upright letters'. One set back to what the style gives is not stored.

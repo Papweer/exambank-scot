@@ -1,5 +1,5 @@
 // Python's number semantics where the rewrite must reproduce Python's output exactly while it is validated against
-// Python's last run (docs/typescript_rewrite.md, section 10). Once a stage is accepted, its output follows JavaScript
+// Python's last run (docs/converter/1_reading.md, "Pitfalls"). Once a stage is accepted, its output follows JavaScript
 // and these go unused there.
 //   pyRound(x, n): round() as Python does it: the double's exact value to n decimals, ties to even; pyR2(x): to 0.01
 //   pyMedian(xs): statistics.median: the middle value, or the mean of the middle two

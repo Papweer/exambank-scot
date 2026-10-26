@@ -1,6 +1,7 @@
-// The claims ledger (stage2-structure 4.1): who owns each item of a question side's pages and why. Each structure
-// step claims only what nobody owns, so there is one owner per item by construction; a step that tries for an owned
-// item is refused and the conflict recorded (each a bug to fix). The furniture layer is copied in first.
+// The claims ledger (docs/converter/3_structure.md, "The ledger"): who owns each item of a question side's pages and
+// why. Each structure step claims only what nobody owns, so there is one owner per item by construction; a step that
+// tries for an owned item is refused and the conflict recorded (each a bug to fix). The furniture layer is copied in
+// first.
 //   new Claims(pages, furniture); claim(kind, page, id, owner, why) -> claimed?; owner(); why(); give(kind, page, id,
 //   from, to, why?): an item claimed for an object to come handed to it (or the page's, as a total read as marks);
 //   claimAll(kind, page, ids, owner, why): each of ids not yet owned

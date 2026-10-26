@@ -1,8 +1,8 @@
-// Region membership (stage2-structure 5.1): which of a question side's pieces each item on its pages belongs to, one
-// winner per item. A glyph goes by its box's centre, a drawing or picture by its box's (cut to the page; one larger
-// than its region goes where its centre is). A centre in one piece's region is that piece's; in two (regions printed
-// into each other), the earlier piece's; outside every region but within EDGE of one, the nearest region's (ties to
-// the earlier piece). Items of no piece are left out (the side's claims mark them OUTSIDE).
+// Region membership (docs/converter/3_structure.md, "Membership"): which of a question side's pieces each item on its
+// pages belongs to, one winner per item. A glyph goes by its box's centre, a drawing or picture by its box's (cut to
+// the page; one larger than its region goes where its centre is). A centre in one piece's region is that piece's; in
+// two (regions printed into each other), the earlier piece's; outside every region but within EDGE of one, the nearest
+// region's (ties to the earlier piece). Items of no piece are left out (the side's claims mark them OUTSIDE).
 //   membership(pages, pieces) -> Map(page -> {glyph, drawing, picture}: piece index per item, −1 none)
 
 import type { Box } from "../core/geom.ts";

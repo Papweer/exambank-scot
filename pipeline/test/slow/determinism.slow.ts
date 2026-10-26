@@ -1,6 +1,6 @@
 // (slow, opt-in: npm run test:slow) Every eighth question of a course converted with one worker and with four: every
-// export file and every report the same, byte for byte (run-and-tools 7). The run writes the course's own export and
-// reports, as any convert does.
+// export file and every report the same, byte for byte (docs/converter/run_and_tools.md, "Tests"). The run writes the
+// course's own export and reports, as any convert does.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

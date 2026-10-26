@@ -1,6 +1,6 @@
-// A paper's acknowledgements (stage1-index 5.10, from credits.py): its "Acknowledgement of copyright" page, on the
-// question paper and on the supplementary sheets (the photographs, logos and designs of others it prints), carried to
-// the questions they name.
+// A paper's acknowledgements (docs/converter/2_index.md, "Credits"; from credits.py): its "Acknowledgement of
+// copyright" page, on the question paper and on the supplementary sheets (the photographs, logos and designs of others
+// it prints), carried to the questions they name.
 //   readCredits(paper, supp, questions, parts, overrides) -> { credits: {question id: Credit[]}, problems }
 // A credit's lines are one where a line wrapped (the next line's first word would not have fitted on it, or it ends
 // in a word broken at its hyphen); any other line ends its credit, so the photographs listed one a line under

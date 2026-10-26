@@ -1,4 +1,4 @@
-// regress (run-and-tools 6.1): snapshots of results and the differences between two by value.
+// regress (docs/converter/run_and_tools.md, "regress"): snapshots of results and the differences between two by value.
 //   node pipeline/tools/regress.ts save NAME (--course C | --all-courses) [--pages] [--measures] [--sources A,B]
 //   node pipeline/tools/regress.ts diff NAME [OTHER] (--course C | --all-courses) [--tol 0.01] [--json FILE] [--shown 6]
 //   node pipeline/tools/regress.ts list (--course C | --all-courses)

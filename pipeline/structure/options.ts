@@ -1,7 +1,7 @@
-// Multiple-choice option letters (stage2-structure 5.9; options.py's _letter and _choose): which of a multiple-choice
-// piece's lone letters are its options' (one of each of the course's letters, set in line) and which are a diagram's
-// (an ammeter's A, a graph's curves labelled A to D). The figures step leaves the options' letters to the options
-// (assemble/options.ts), which group what each holds.
+// Multiple-choice option letters (docs/converter/3_structure.md, "Option letters"; options.py's _letter and _choose):
+// which of a multiple-choice piece's lone letters are its options' (one of each of the course's letters, set in line)
+// and which are a diagram's (an ammeter's A, a graph's curves labelled A to D). The figures step leaves the options'
+// letters to the options (assemble/options.ts), which group what each holds.
 //   optionLetter(text, keys) -> the letter a text is, alone (Symbol's Α, Β, Ε as A, B, E), or null
 //   chooseLetters(cands, keys) -> {key: candidate} or null: one letter of each key read in order along rows of
 //     letters or down columns (a list, a row, a grid of graphs), all in one column, else two, else any (a grid with E

@@ -1,4 +1,4 @@
-// The question's details (docs/editor.md, "The question's details"): over the question, a line saying what it has
+// The question's details (docs/site/editor.md, "The question's details"): over the question, a line saying what it has
 // (its marks, unit, summary, what is left to do), opening in place into its own details (its summary, for its card
 // and search; a multiple-choice question's answer and labels) with every part's in a table (marks, topic, kind,
 // routine or not, challenging; a row's ⌄ for the relationships used, the skills and what it depends on); and a part's,

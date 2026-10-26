@@ -1,4 +1,4 @@
-// The fit (stage2-assembly 5.6, step 4): a re-set text against its rooms, in the agreed order.
+// The fit (docs/converter/5_assembly.md, "The fit"): a re-set text against its rooms, in the agreed order.
 //   lines(t, style) -> each model line's start, natural width and letters (their sizes summed, for tracking)
 //   over(t, style, limits) -> how far its furthest line runs past its limit (pt)
 //   fitText(f, style) -> the step that fitted it: "fits"; "track" (over by at most TRACK_MAX: one negative tracking for

@@ -23,7 +23,7 @@ test("a selection keeps the events touching it; the census counts rules and thei
   assert.deepEqual(Object.fromEntries(census), { "rows.primes": { events: 2, subjects: 1 } });
 });
 
-test("a chunk cut says why: a label and a tab (stage1-text 5.6)", () => {
+test("a chunk cut says why: a label and a tab (docs/converter/1_reading.md, 'Chunks')", () => {
   const bullet = { c: "•", x: 100, y: 100, sz: 11, w: width("•", 11) }, pg = page([bullet, ...word("text", 100 + bullet.w + 11)]), ln = pg.lines();
   const ctx = { widest: 1.2, space: 0.28, vrules: [], strokes: [], starts: null, options: "ABCD", fonts: [{ family: "house" as const }] };
   const { events } = tracing(() => chunks(pg, ln.order.subarray(0, ln.start[1]), ctx));

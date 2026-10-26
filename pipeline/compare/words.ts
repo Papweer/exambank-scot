@@ -1,5 +1,5 @@
-// The comparison's words (stage2-output 5.7): each word of a text as drawn against its print, in grey planes at SCALE
-// px/pt (the frame's, or a turned text's own, along its line).
+// The comparison's words (docs/converter/6_checks.md, "The comparison"): each word of a text as drawn against its
+// print, in grey planes at SCALE px/pt (the frame's, or a turned text's own, along its line).
 //   compareInk(sides, printed, drawn, opts) -> the drawn ink placed on the printed: its offset, what neither side
 //     explains, both sides' ink (an ink primitive for words and letters)
 //   checkText(t) -> each word's verdict: drawn unlike its print, off its place, heavier or lighter; a re-set text's

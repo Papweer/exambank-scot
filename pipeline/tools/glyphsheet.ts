@@ -1,10 +1,10 @@
-// A course's formula glyph sheet (stage4-5-site 6): MathJax writes each glyph's outline into every formula that draws it
-// (fontCache "none": a <path data-c d> per glyph drawn), 142 MB of 163 MB of the courses' formula SVG for 459 shapes.
-// The site's copy draws each glyph by <use href="#g…"> instead, from one hidden sheet per course
-// (site/data/<course>/glyphs.svg), which the page holds once (site/js/core/maths.js useGlyphs); MathJax's own working
-// attributes (data-*, role, focusable: nothing the site reads) go too. Ids are content: g and the first 12 hex digits of
-// the sha1 of a glyph's path data, so equal outlines share an id across formulas, papers, courses and runs, and depend on
-// no MathJax id scheme.
+// A course's formula glyph sheet (docs/converter/5_assembly.md, "The site export"): MathJax writes each glyph's outline
+// into every formula that draws it (fontCache "none": a <path data-c d> per glyph drawn), 142 MB of 163 MB of the
+// courses' formula SVG for 459 shapes. The site's copy draws each glyph by <use href="#g…"> instead, from one hidden
+// sheet per course (site/data/<course>/glyphs.svg), which the page holds once (site/js/core/maths.js useGlyphs);
+// MathJax's own working attributes (data-*, role, focusable: nothing the site reads) go too. Ids are content: g and the
+// first 12 hex digits of the sha1 of a glyph's path data, so equal outlines share an id across formulas, papers,
+// courses and runs, and depend on no MathJax id scheme.
 //   const sheet = new GlyphSheet(); sheet.use(svg) -> the SVG drawing its glyphs from the sheet; sheet.text() -> the sheet
 
 import crypto from "node:crypto";

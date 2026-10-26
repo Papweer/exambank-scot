@@ -1,5 +1,5 @@
-// The index's overrides (stage1-index 4.2): courses/<course>/index_overrides.json, what reading the pages cannot
-// settle, each with its why.
+// The index's overrides (docs/converter/2_index.md, "Overrides"): courses/<course>/index_overrides.json, what reading
+// the pages cannot settle, each with its why.
 //   {paper: {"part_q": [override, …]}}, an override one of
 //     {kind: "label", side: "paper" | "scheme", page, at: [y, x], label: "a" | "ii" | "a.ii" | "A", as?, why}
 //       a label at a place, snapped to the words printed there (4 pt across, 8 to the left, 14 to the right); a label

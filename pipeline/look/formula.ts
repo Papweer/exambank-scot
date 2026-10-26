@@ -1,5 +1,5 @@
-// The formula look (stage3-formulas 5.11; look.py's formula): a formula's ink as MathJax draws it against its printed
-// ink, on one rasteriser (mupdf) at SCALE px/pt.
+// The formula look (docs/converter/4_formulas.md, "The formula look (`look/formula.ts`)"; look.py's formula): a
+// formula's ink as MathJax draws it against its printed ink, on one rasteriser (mupdf) at SCALE px/pt.
 //   drawnInk(t, size, sy) -> Ink: MathJax's paths and rules filled (its height times sy), with SVG_PAD round its box
 //   printedInk(ctx, doc, page, glyphs, drawings, box, baseline) -> Ink: the formula's own glyphs and drawings replayed
 //     from its page (nothing beside it is in the crop); the pictures its glyphs were read from (a formula printed as a

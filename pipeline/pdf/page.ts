@@ -1,5 +1,6 @@
-// The document and page model every later stage reads (stage1-pdf 4.2, architecture 4): built from the raw trace on
-// load, never cached. A page is read on first use and kept with its document.
+// The document and page model every later stage reads (docs/converter/1_reading.md, "The page and document model";
+// docs/converter/overview.md, "How a run is organised"): built from the raw trace on load, never cached. A page is read
+// on first use and kept with its document.
 // Coordinates are rounded to 0.01 pt as page.py's cache held them: Python's readings, and every stage ported from it,
 // compare positions so (a shared baseline is an equal y), and the validation against Python stays exact.
 //   loadDoc(course, source, names) -> DocModel; doc.page(i) -> PageModel

@@ -1,10 +1,11 @@
-// The pipeline's command line (run-and-tools 5.1).
+// The pipeline's command line (docs/converter/run_and_tools.md, "The command line").
 //   node pipeline/run/cli.ts trace [--course C]… | --all-courses [sources…] [--workers N] [--force] [--verbose]
 //     trace PDFs into the raw cache: every source of the courses, or the named ones; --force traces cached ones again
 //   node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N]
-//     each paper's index file (stage1-index 5.11), written only when its bytes change; a paper whose part trees or
-//     marked labels differ from the committed index's or the classification's is listed and not written without
-//     --accept-parts (the labels key the paid classification); --check writes nothing and fails on any change
+//     each paper's index file (docs/converter/2_index.md, "The command"), written only when its bytes change; a paper
+//     whose part trees or marked labels differ from the committed index's or the classification's is listed and not
+//     written without --accept-parts (the labels key the paid classification); --check writes nothing and fails on any
+//     change
 //   node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]]
 //                                    [--stages a,b] [--limit S] [--workers N] [--verbose]
 //     the per-question stages (run/stages.ts), their reports into each course's pipeline/reports.sqlite; --failed: the
@@ -14,11 +15,11 @@
 //     convert with every rule's decisions counted (core/trace.ts): each course's pipeline/census.json, and the rules
 //     firing in FEW questions or fewer listed (candidates for a general mechanism or a hand fix)
 //   node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--sample] [--force] [--workers N]
-//     the comparison (stage2-output 5.5): each exported question whose export or the comparison's code changed since
-//     it was compared (--force: all; --sample: every tenth) drawn by the site's core in Chromium (its captures in the
-//     course's cache; one of the same export drawn by the same code, page, fonts and Chromium is not drawn again), each
-//     compared with its print in the workers as soon as it is drawn; reports and review list entries into the reports
-//     database
+//     the comparison (docs/converter/6_checks.md, "How it runs"): each exported question whose export or the
+//     comparison's code changed since it was compared (--force: all; --sample: every tenth) drawn by the site's core in
+//     Chromium (its captures in the course's cache; one of the same export drawn by the same code, page, fonts and
+//     Chromium is not drawn again), each compared with its print in the workers as soon as it is drawn; reports and
+//     review list entries into the reports database
 //   node pipeline/run/cli.ts serve [--port 8770]
 //     the development server (tools/serve.ts): the review page and what it reads, verdicts into review.json
 //   node pipeline/run/cli.ts export-site [--course C]… | --all-courses

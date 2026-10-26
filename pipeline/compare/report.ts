@@ -1,4 +1,5 @@
-// The comparison's report (stage2-output 5.7): a question's frames as drawn against their prints, failures only.
+// The comparison's report (docs/converter/6_checks.md, "The comparison"): a question's frames as drawn against their
+// prints, failures only.
 //   checker(chromium) -> the stamp of what makes a comparison: this code and what it imports (the checks, the ink
 //     primitives, the planes by replay, the site's core), the comparison's page, the site's fonts, MuPDF's and
 //     Chromium's versions; a report made with another is stale

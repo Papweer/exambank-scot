@@ -1,25 +1,25 @@
-// A document's equation style (stage3-formulas 5.8): where its formulas' parts stand against where MathJax's style
-// sets them. Every formula of the document is read (each page's glyphs and drawings but its furniture), typeset with
-// the style, and paired glyph by glyph (maths/places.ts); each place kind's median shift (a numerator, a denominator,
-// a first-level subscript or superscript, MIN_PLACES of them at least, beyond KEEP em) moves the font parameter that
-// sets it, twice over (MathJax takes the larger of several rules, so one step can fall short). Old schemes set their
-// subscripts 0.12 em higher than the style; modern schemes their superscripts 0.03 em lower (Higher Physics). Its
-// decimal points (MIN_PLACES of a kind, kept DOT_KEEP em or more from the style's): MathType sets its operator dot,
-// Symbol's ⋅, by its ink, a gap from its digits' ink that each document has its own of (its spacing preferences:
-// 0.17-0.23 em; ink["⋅"]); a text face's point sits on its box (point: a Word scheme's Times middle dot condensed 0.09
-// em into its digits), but where its ink gaps vary less than its box's (INK_SHARE) by its ink too (ink.point: the
-// 2019-20 schemes' Trebuchet MS middle dot); Word's Cambria Math · on its box (cdot["·"]). Its stretched brackets'
-// spaces (stretch_pad, MIN_PLACES of a side, KEEP em or more from the style's): MathType sets what a stretched bracket
-// holds further from it in the Physics papers (the shared style's), not in AH Mathematics' (0.04 em less inside a
-// closing one), measured inside them beside what no fit moves (no operator or relation). Its operators' places in
-// their gaps (op_shift, by character, MIN_PLACES and KEEP em the same): MathType sets an "=" or "×" up to 0.03 em right
-// of the gaps' middle in the Physics papers, AH Mathematics' "=" on it; each formula's fit sets the gaps' size. (A tall
-// bracket's inside spaces are fitted to the printed ink, tools/fit-fences.ts: no glyph's place says them, MathType's tall
-// glyphs and pieces placed otherwise than MathJax's.) Its powers in a denominator or under a radical (sup3), against
-// what holds them: MathType sets them as on a line (the shared style's), the 2007 scheme lower, as TeX's cramped style.
-// Its radicals (surd), as printed: the bar's top over its line over a radicand under SURD_TALL (floor: MathType's sign
-// at its normal size, 0.93-0.99 em, the 2010-12 schemes' 0.83-0.84), over a taller radicand's top (over), the sign's
-// foot under the radicand's or its line (foot).
+// A document's equation style (docs/converter/4_formulas.md, "A document's equation style"): where its formulas' parts
+// stand against where MathJax's style sets them. Every formula of the document is read (each page's glyphs and drawings
+// but its furniture), typeset with the style, and paired glyph by glyph (maths/places.ts); each place kind's median
+// shift (a numerator, a denominator, a first-level subscript or superscript, MIN_PLACES of them at least, beyond KEEP
+// em) moves the font parameter that sets it, twice over (MathJax takes the larger of several rules, so one step can
+// fall short). Old schemes set their subscripts 0.12 em higher than the style; modern schemes their superscripts 0.03
+// em lower (Higher Physics). Its decimal points (MIN_PLACES of a kind, kept DOT_KEEP em or more from the style's):
+// MathType sets its operator dot, Symbol's ⋅, by its ink, a gap from its digits' ink that each document has its own of
+// (its spacing preferences: 0.17-0.23 em; ink["⋅"]); a text face's point sits on its box (point: a Word scheme's Times
+// middle dot condensed 0.09 em into its digits), but where its ink gaps vary less than its box's (INK_SHARE) by its ink
+// too (ink.point: the 2019-20 schemes' Trebuchet MS middle dot); Word's Cambria Math · on its box (cdot["·"]). Its
+// stretched brackets' spaces (stretch_pad, MIN_PLACES of a side, KEEP em or more from the style's): MathType sets what
+// a stretched bracket holds further from it in the Physics papers (the shared style's), not in AH Mathematics' (0.04 em
+// less inside a closing one), measured inside them beside what no fit moves (no operator or relation). Its operators'
+// places in their gaps (op_shift, by character, MIN_PLACES and KEEP em the same): MathType sets an "=" or "×" up to
+// 0.03 em right of the gaps' middle in the Physics papers, AH Mathematics' "=" on it; each formula's fit sets the gaps'
+// size. (A tall bracket's inside spaces are fitted to the printed ink, tools/fit-fences.ts: no glyph's place says them,
+// MathType's tall glyphs and pieces placed otherwise than MathJax's.) Its powers in a denominator or under a radical
+// (sup3), against what holds them: MathType sets them as on a line (the shared style's), the 2007 scheme lower, as
+// TeX's cramped style. Its radicals (surd), as printed: the bar's top over its line over a radicand under SURD_TALL
+// (floor: MathType's sign at its normal size, 0.93-0.99 em, the 2010-12 schemes' 0.83-0.84), over a taller radicand's
+// top (over), the sign's foot under the radicand's or its line (foot).
 //   documentStyle(ctx, doc) -> Style: once a course run a document (kept in the course's cache, stamped by this code,
 //     MathJax's tables and the document); the shared style where MathJax is not started, the course reads no formulas
 //     or nothing moves

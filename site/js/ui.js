@@ -10,8 +10,9 @@ const { closeSpaces } = CORE.frame;
 const { renderScheme } = CORE.scheme;
 
 const PRINT = 4 / 3;                                       // CSS px per pt: a question at its printed size
-// Qualifications Scotland's wording, carried wherever its questions are reproduced (docs/subjects.md, "Permission"):
-// the foot of every page, the printed papers' covers and ends, the marking instructions
+// Qualifications Scotland's wording, carried wherever its questions are reproduced
+// (docs/courses/subjects.md, "Permission"): the foot of every page, the printed papers' covers and ends, the marking
+// instructions
 const QS_WORDS = "This content is an original creation of Qualifications Scotland. Qualifications Scotland does not promote or endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland.";
 // A question of yours copied from the bank's (or from someone's bank file) is no longer the original: a faint line in
 // the corner of its sheet, and of its scheme's, says so (drawQuestion and drawScheme give it, sheet places it); a
@@ -138,7 +139,7 @@ function textRuns(text, middleDot = false) {
 
 // ---------- questions drawn by the rendering core ----------
 // A bank question as printed: each frame (a piece, a marking row, the scheme's header) that has its original (`orig`,
-// a course shown as printed: docs/data_format.md, "Originals") drawn from it, its ink as the paper prints it and its
+// a course shown as printed: docs/format.md, "Originals") drawn from it, its ink as the paper prints it and its
 // slots where they print, so the numbers, labels and marks are filled as the converted frame's are. Every page draws
 // questions so but the question editor, which edits the converted frames; yours have no originals.
 const printedOf = new WeakMap();

@@ -1,4 +1,5 @@
-// Rooms (stage2-assembly 5.6, step 3): how far a re-set text's line may run, to whatever is printed beside it.
+// Rooms (docs/converter/5_assembly.md, "Rooms"): how far a re-set text's line may run, to whatever is printed beside
+// it.
 //   regionObstacles(frame, region, ink) -> Obstacle[]: what a frame prints in one of its regions, page coordinates
 //   limit(obstacles, line, self, edge) -> where the line must end: the first obstacle in its band starting beyond its
 //     printed end (an obstacle starting up to STOP_TOL inside it still stops it: a brace beside), less CLEAR; else its

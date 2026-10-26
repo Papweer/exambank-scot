@@ -1,5 +1,6 @@
-// The comparison's browser (stage2-output 5.5): BROWSERS Chromiums in the main thread, PAGES pages on pieces.html in
-// each, every page drawing a question and capturing its columns at SCALE device pixels per point.
+// The comparison's browser (docs/converter/6_checks.md, "How it runs"): BROWSERS Chromiums in the main thread, PAGES
+// pages on pieces.html in each, every page drawing a question and capturing its columns at SCALE device pixels per
+// point.
 //   Pieces.open(pages?) -> Pieces (one browser); grow(n) (n browsers); draw(course, q) -> { meta, pngs } (a PNG per
 //   column); close()
 //   drawer(chromium) -> the stamp of what draws a question (this code, the page, the site's core it imports, the

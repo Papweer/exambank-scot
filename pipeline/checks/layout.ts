@@ -1,5 +1,5 @@
-// The layout check (stage2-output 5.3; checks.py's layout): every text line as the model places it, in the printed
-// face, against where it printed: its start and baseline within POS_TOL, its width within WIDTH_TOL.
+// The layout check (docs/converter/6_checks.md, "The checks"; checks.py's layout): every text line as the model places
+// it, in the printed face, against where it printed: its start and baseline within POS_TOL, its width within WIDTH_TOL.
 //   layoutCheck(ctx) -> { failures, counts: lines, condensed, bad }
 // The measure: a glyph as the site draws it (drawnAs: sqa-font's, sqa-code's or sqa-serif's advances and kerning, a
 // code face's printed spacing its run's tracking), any other by its printed advance and the document's own kerning;

@@ -1,15 +1,15 @@
-// The fence fit (stage3-formulas 8.25): a tall bracket's inside spaces and a power's on a closing bracket as the papers
-// print them, by ink. MathType draws a bracket taller than a line as a bigger glyph or in pieces, placed otherwise than
-// MathJax's stretched glyph or pieces, so no glyph's place says its spaces (the advance fit's, 8.10, did: by a bracket's
-// place, misread besides, a closing bracket's inside space seemed to grow with its height): the printed and the drawn
-// ink of each formula with one bracket pair and nothing else as tall are compared, the gap from each bracket's ink to
-// what it holds, and from a closing bracket's ink to a power on it. A side beside a fraction, a matrix or a script
-// (what mjtune's spaceBrackets cannot set by ink) takes the median of printed less drawn into the table that spaces it:
-// style.json's stretch_pad for a stretched glyph (opening [_, inside], closing [inside, _]), advances.json's fence
-// (right) and fence_l (left) for one of pieces, by character; a power on a closing bracket the sup shift by character.
-// A side of pieces by a glyph (the ink rule's, kept at its stem's distance) takes what is left into fence_glyph ([left,
-// right], by character: square brackets' stems stand otherwise than parentheses'); a stretched glyph's by a glyph, the
-// ink rule's, is shown. A table entry moves where it has
+// The fence fit (docs/converter/4_formulas.md, "Fitting the tuning"): a tall bracket's inside spaces and a power's on a
+// closing bracket as the papers print them, by ink. MathType draws a bracket taller than a line as a bigger glyph or in
+// pieces, placed otherwise than MathJax's stretched glyph or pieces, so no glyph's place says its spaces (the advance
+// fit's did: by a bracket's place, misread besides, a closing bracket's inside space seemed to grow with its height):
+// the printed and the drawn ink of each formula with one bracket pair and nothing else as tall are compared, the gap
+// from each bracket's ink to what it holds, and from a closing bracket's ink to a power on it. A side beside a
+// fraction, a matrix or a script (what mjtune's spaceBrackets cannot set by ink) takes the median of printed less drawn
+// into the table that spaces it: style.json's stretch_pad for a stretched glyph (opening [_, inside], closing [inside,
+// _]), advances.json's fence (right) and fence_l (left) for one of pieces, by character; a power on a closing bracket
+// the sup shift by character. A side of pieces by a glyph (the ink rule's, kept at its stem's distance) takes what is
+// left into fence_glyph ([left, right], by character: square brackets' stems stand otherwise than parentheses'); a
+// stretched glyph's by a glyph, the ink rule's, is shown. A table entry moves where it has
 // MIN_SIDES measures and its median and quartiles lie KEEP em or more one side of zero; run again after a change to see
 // what is left.
 //   node tools/fit-fences.ts [--course C]… [--write]

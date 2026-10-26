@@ -1,7 +1,7 @@
 """The classification's model pass: a model reads each question with its marking instructions and gives every judged
-field (docs/classification.md): for each marked part its topic and skills, kind, relationships, the parts it depends
-on and what is given when they are left out, routine or not, challenging or not; for the question whether it is on
-the course. The definitions it is given: shared/classification/fields.md (every course), the subject family's kinds
+field (docs/courses/classification.md): for each marked part its topic and skills, kind, relationships, the parts it
+depends on and what is given when they are left out, routine or not, challenging or not; for the question whether it is
+on the course. The definitions it is given: shared/classification/fields.md (every course), the subject family's kinds
 (shared/classification/kinds/<family>.md, the family in the course's course.json) and the course's own vocabulary
 (courses/<course>/taxonomy.md: Topics, Relationships, Routine, Challenging; the relationships as the sheet prints them
 from relationships.json). Paid: within the maintainer's budget, through the Batch API, never repeated.

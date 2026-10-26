@@ -1,5 +1,5 @@
-// A sheet's page as the site shows it (stage4-5-site 4, as Python's export made them): an image of the
-// page without the paper's footer, rendered by mupdf.js.
+// A sheet's page as the site shows it (docs/converter/5_assembly.md, "The site export"; as Python's export made them):
+// an image of the page without the paper's footer, rendered by mupdf.js.
 //   sheetImage(page, how) -> { bytes, ext, w, h }: w and h the image's size in pt
 // A course's sheet (data sheet, relationships sheet) is line art at SHEET_DPI, cut above its printed "page NN" (the paper
 // numbers its own pages); a supplementary sheet is in colour at SUPP_DPI, cut above its footer and the copy's stamp in

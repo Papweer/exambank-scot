@@ -1,4 +1,5 @@
-// Ink primitives (stage2-output 5.4): the comparison's operations on grey planes and bit-packed ink masks.
+// Ink primitives (docs/converter/6_checks.md, "The planes"): the comparison's operations on grey planes and bit-packed
+// ink masks.
 //   crop(plane, box, pad) -> Plane: pixels [x0, x1) × [y0, y1) grown by pad, white past the plane's edge (never wraps)
 //   sample(plane, x, y, u, v, W, H) -> Plane: W × H pixels along the axes u and v from (x, y), nearest (turned, scaled)
 //   mask(plane, ink) -> Mask: a bit per pixel darker than ink, rows of 32-bit words (bit x & 31 of word x >> 5)

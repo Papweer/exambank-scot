@@ -1,8 +1,8 @@
-// Constructs, bottom-up (stage3-formulas 5.5, maths.py's rules): a region's fractions, overlines and roots on its
-// bars, tall brackets paired round what they enclose (a matrix where that holds rows and columns), big operators with
-// their limits, arrows with their labels, vectors. Candidates are taken narrowest first, and each finished construct
-// is an atom (a Con) for the ones around it: a root under a bar is the denominator, a bracketed group a numerator's,
-// fractions an ∫'s limits.
+// Constructs, bottom-up (docs/converter/4_formulas.md, "Constructs (`constructs.ts`)"; maths.py's rules): a region's
+// fractions, overlines and roots on its bars, tall brackets paired round what they enclose (a matrix where that holds
+// rows and columns), big operators with their limits, arrows with their labels, vectors. Candidates are taken narrowest
+// first, and each finished construct is an atom (a Con) for the ones around it: a root under a bar is the denominator,
+// a bracketed group a numerator's, fractions an ∫'s limits.
 //   new Builder(ctx): its pool (the region's glyphs, and constructs as they are made); build() -> the constructs left
 //   at the top (each formula's 2D pieces); rowOf(items) (rows.ts) reads a part's line
 // What a construct takes is decided once, here; latex.ts only prints the tree.

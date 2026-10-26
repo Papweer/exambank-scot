@@ -111,7 +111,7 @@ def list_papers():
 # ---------------------------------------------------------------- cached loaders
 @lru_cache(maxsize=None)
 def load_paper_index(key):
-    """a paper's index file, index/<key>.json (the TypeScript index: docs/rewrite/design/stage1-index.md 4.1); the
+    """a paper's index file, index/<key>.json (the TypeScript index: docs/converter/2_index.md, "The index file"); the
     loaders below give the old files' shapes from it"""
     return json.load(open(os.path.join(INDEX_DIR, key + ".json")))
 
@@ -152,7 +152,7 @@ def load_parts_index(paper):
 
 
 def load_question(qid):
-    """a question as the pipeline exported it (EXPORT_DIR: format 1, docs/data_format.md)"""
+    """a question as the pipeline exported it (EXPORT_DIR: format 1, docs/format.md)"""
     return json.load(open(os.path.join(EXPORT_DIR, f"{qid}.json")))
 
 

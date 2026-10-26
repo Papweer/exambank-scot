@@ -1,6 +1,7 @@
-// Glyph by glyph, a formula's reading against MathJax's drawing of it (stage3-formulas 5.12; checks.py's by_place). The
-// printer says where each printed glyph goes in the structure (expect: its place, its printed x, its height over the
-// baseline and its share of the formula's size); MathJax's walk says where it put each glyph (maths/mathjax.ts).
+// Glyph by glyph, a formula's reading against MathJax's drawing of it
+// (docs/converter/4_formulas.md, "Checking formulas"; checks.py's by_place). The printer says where each printed glyph
+// goes in the structure (expect: its place, its printed x, its height over the baseline and its share of the formula's
+// size); MathJax's walk says where it put each glyph (maths/mathjax.ts).
 // Paired by place and order:
 //   byPlace(items, size) -> each place's glyphs in order along
 //   places(expect, t, size, num) -> Places: the characters each place holds on both sides (a reading MathJax sets

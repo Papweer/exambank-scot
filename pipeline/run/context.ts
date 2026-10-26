@@ -1,7 +1,8 @@
-// The question context (run-and-tools 5.5): one question's work as lazy, memoised, timed nodes. A stage asks the
-// context for what it needs (ctx.spec(), ctx.doc(source), and the nodes the later stages add), each made once however
-// many stages ask; each node's own time is kept (its children's and its documents' loading taken out), and a
-// document's loading is charged to the document, so the slow lists show questions, not whichever came first.
+// The question context (docs/converter/run_and_tools.md, "The question context"): one question's work as lazy,
+// memoised, timed nodes. A stage asks the context for what it needs (ctx.spec(), ctx.doc(source), and the nodes the
+// later stages add), each made once however many stages ask; each node's own time is kept (its children's and its
+// documents' loading taken out), and a document's loading is charged to the document, so the slow lists show questions,
+// not whichever came first.
 //   new QuestionContext(course, id, env, at?): at(node) is told each node as it starts (the watchdog's "where")
 //   ctx.node(name, make) -> make()'s value, once; ctx.doc(source); ctx.page(source, i), ctx.ruled(source, i) (with its
 //   rule lines); ctx.measures(source); ctx.ix(source), ctx.ixPage(source, i) (the index's view: words, columns);
