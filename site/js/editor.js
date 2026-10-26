@@ -328,7 +328,11 @@ function edBoxes(sf) {
         if (!el) continue;
         const pr = el.parentElement.getBoundingClientRect(), ox = pr.left - base.left, oy = pr.top - base.top;
         const b = { fk: fr.fk, id: o.id, parent, o, ox, oy, ...edRect(el, base) };
-        if (o.t === "text" && !o.rot) b.bl = CORE.layout.place(o, style).map(l => oy + (o.y + l.baseline) * sf.s);
+        if (o.t === "text" && !o.rot) {
+          b.bl = CORE.layout.place(o, style).map(l => oy + (o.y + l.baseline) * sf.s);
+          const foot = oy + (o.y + textBox(o, style)) * sf.s;   // (down to its last line as laid out: empty lines at its end draw
+          if (foot > b.y + b.h) b.h = foot - b.y;              //  nothing, but are in it, as while it is typed in)
+        }
         if (o.t === "text" && !txHasText(o)) Object.assign(b, { x: ox + o.x * sf.s, y: oy + o.y * sf.s, w: o.w * sf.s, h: (o.size || style.size) * (style.lf || 1.2) * sf.s });   // (an empty text: the line it waits on)
         out.push(b);
         const k = edKids(o);
@@ -850,9 +854,19 @@ function edMenu(sf, at, cx, cy) {
 
 // ---------- keys ----------
 function edKey(ev) {                                        // (in the capture phase: before the site's own Esc, which then never sees
-  if (state.page !== "edit" || !ED.q || $("#layer .scrim-layer") || !$("#ed-canvas") || FX) return;   //  one the editor took)
+  const details = !!$("#layer .dt-win");                    //  one the editor took)
+  if (state.page !== "edit" || !ED.q || ($("#layer .scrim-layer") && !details) || !$("#ed-canvas") || FX) return;
   const esc = ev.key === "Escape" && !ev.target.closest?.(".ed-ce, .ed-poplayer");   // (Esc in the text typed in, or a popover: theirs)
   if (esc) ev.stopPropagation();
+  // the question's details' window: Esc closes it (a popover over it first), Ctrl+S saves, and out of a field Ctrl+Z and
+  // Ctrl+Y undo and redo; no other key reaches what is picked on the page under it
+  if (details) {
+    const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase(), field = ev.target.closest?.("input, select, textarea");
+    if (esc) { if ($(".ed-poplayer")) return edPopClose(); DT.top = false; edPanels(); return $(".dt-topline")?.focus(); }
+    if (mod && k === "s") { ev.preventDefault(); return edSave(); }
+    if (!field && mod && (k === "z" || k === "y")) { ev.preventDefault(); return k === "y" || ev.shiftKey ? edRedo() : edUndo(); }
+    return;
+  }
   if (ET) { if (esc) txEnd(); return; }                     // (typing: the text's own keys)
   const typing = ev.target.closest?.("input, select, textarea");
   const onPage = !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest?.("#ed-canvas");   // (not a button with the focus)
@@ -1220,6 +1234,7 @@ function edPanels() {                                       // every panel shown
   const f = document.activeElement?.dataset?.edProp;
   for (const el of $$("[data-ed-panel]")) el.innerHTML = edPanelHtml(el.dataset.edPanel);
   if (f) { const i = $(`[data-ed-prop="${f}"]`); if (i) { i.focus(); i.select?.(); } }
+  dtWindow();                                               // (the question's details' window: eddetails.js)
   ptMark(); ptSpy();
 }
 function edRefreshChrome() {

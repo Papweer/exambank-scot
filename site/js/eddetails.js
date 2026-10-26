@@ -1,6 +1,6 @@
 // The question's details (docs/site/editor.md, "The question's details"): over the question, a line saying what it has
-// (its marks, unit, summary, what is left to do), opening in place into its own details (its summary, for its card
-// and search; a multiple-choice question's answer and labels) with every part's in a table (marks, topic, kind,
+// (its marks, unit, summary, what is left to do), opening a window over the editor with its own details (its summary,
+// for its card and search; a multiple-choice question's answer and labels) and every part's in a table (marks, topic, kind,
 // routine or not, challenging; a row's ⌄ for the relationships used, the skills and what it depends on); and a part's,
 // in the right panel when the part is picked (its name on the page, its row in the sidebar). The fields are the bank's
 // classification's (shared/classification/fields.md); a multiple-choice question is one marked part. The question's
@@ -8,7 +8,7 @@
 // (dtWarnings: marks, a part's marking, an answer) is listed there, said on saving, and badged on its card in My
 // questions. The parts themselves (added, moved, removed): edparts.js.
 
-const DT = { top: false, more: null };                      // (the details over the question open; the table row opened for the rest)
+const DT = { top: false, more: null };                      // (the details' window open; the table row opened for the rest)
 
 // ---------- a marked part's labels (key: its label, or "q" for a multiple-choice question) ----------
 const dtLeaves = (q = ED.q) => q.type === "mcq" ? [] : (q.parts || []).filter(p => !q.parts.some(c => c.parent === p.label));
@@ -133,16 +133,18 @@ function dtLine(q = ED.q) {                                 // the question in a
   return [plural(q.marks || 0, "mark"), C.tax.units[m.unit], m.summary ? `“${m.summary.length > 60 ? `${m.summary.slice(0, 58)}…` : m.summary}”` : "no summary yet",
           q.type === "mcq" ? (q.answer ? `answer ${q.answer}` : "no answer chosen") : "", warn.length ? `${plural(warn.length, "thing")} to finish` : ""].filter(Boolean).map(esc).join(" · ");
 }
-function dtTopHtml() {
+function dtTopHtml() {                                    // the line over the question, opening its details' window
+  return `<button class="dt-topline" data-dt-act="top" aria-haspopup="dialog" aria-expanded="${DT.top}" title="The question's details, and every part's">${icon("sliders")}<b>This question</b><span>${dtLine()}</span><span class="dt-tmore">Details</span>${icon("down")}</button>`;
+}
+function dtCardHtml() {                                   // the window's: the question's own details, then every part's
   const q = ED.q;
-  if (!DT.top) return `<button class="dt-topline" data-dt-act="top" title="The question's details, and every part's">${icon("sliders")}<b>This question</b><span>${dtLine(q)}</span><span class="dt-tmore">Details</span>${icon("down")}</button>`;
   const mcq = q.type === "mcq", m = q.meta || {};
   const facts = `<dl class="details">${oneSection() ? "" : `<div><dt>${sectionHead()}</dt><dd>${sectionName(C.byId[q.id] || q)}</dd></div>`}
       <div><dt>Marks</dt><dd>${plural(q.marks || 0, "mark")}</dd></div><div><dt>Unit</dt><dd>${esc(C.tax.units[m.unit] || "—")}</dd></div></dl>`;
   const answer = mcq ? `<div class="ed-fld"><span>The right answer</span><div class="answer-opts">${edLetters(q).map(l => `<button class="answer-opt" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}">${l}</button>`).join("")}</div></div>` : "";
   const summary = `<label class="ed-fld"><span>Summary</span><textarea class="field dt-summary" data-dt="summary" rows="2" placeholder="What it asks, in a line">${esc(m.summary ?? "")}</textarea><small class="hint">On its card in My questions, and what a search finds.</small></label>`;
   const acts = ED.isNew ? "" : `<div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div>`;
-  return `<section class="dt-card"><div class="dt-thead"><b>This question</b><span class="dim">${esc(edWhat())}</span><span class="grow"></span>${btn("Fold", "up", { sm: true, kind: "ghost", attrs: 'data-dt-act="top"' })}</div>
+  return `<section class="dt-card"><div class="dt-thead"><b>This question</b><span class="dim">${esc(edWhat())}</span><span class="grow"></span>${iconbtn("x", "Close", 'data-dt-act="top"')}</div>
     <div class="ed-details dt-wide"><div class="dt-wcol">${facts}${answer}${acts}</div><div class="dt-wcol">${dtWarnHtml(q)}${summary}</div>
       ${mcq ? `<div class="dt-fields dt-wfields">${dtFieldsHtml("q")}</div>` : ""}</div>${mcq ? "" : dtEveryHtml()}</section>`;
 }
@@ -162,6 +164,23 @@ function dtEveryHtml() {                                    // every part's deta
   return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: 23%"><col style="width: 20%"><col style="width: 20%"><col style="width: 6%"><col style="width: 5%"></colgroup>
     <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Kind</th><th>Demand</th><th title="Challenging: fewer than half of candidates get it right">Chall.</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
+// The details' window over the editor, not opened in place over the question (where it pushed the question down: the
+// maintainer, 2026-10-26), wide enough for every part's table; drawn again with the panels (edPanels), closed by its ✕,
+// Esc (edKey) or a click outside, and on leaving the page
+function dtWindow() {
+  const layer = $("#layer");
+  let win = $(".dt-win", layer);
+  if (!DT.top || state.page !== "edit" || !ED.q) { if (win) layer.innerHTML = ""; return; }
+  const first = !win;
+  if (first) { layer.innerHTML = `<div class="scrim-layer dt-scrim"><div class="dialog dt-win" role="dialog" aria-modal="true" aria-label="This question"></div></div>`; win = $(".dt-win", layer); }
+  const y = win.scrollTop;
+  win.innerHTML = dtCardHtml();
+  win.scrollTop = y;
+  if (first) $('[data-dt-act="top"]', win)?.focus();
+}
+document.addEventListener("click", ev => { if (ev.target.classList?.contains("dt-scrim")) { DT.top = false; edPanels(); } });
+onRoute(to => { if (to.page !== "edit") DT.top = false; });
+
 // ---------- in the panel: a picked part's details (a lead-in: its sub-parts) ----------
 function dtPartHtml(key) {
   const q = ED.q, p = dtPart(q, key);

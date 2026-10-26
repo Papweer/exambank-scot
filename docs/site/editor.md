@@ -106,7 +106,7 @@ the site's bar
   keeps its label).
 - **The sidebar** at the left is the parts' outline ([Parts](#parts)); ‹ folds it to a strip (`ed-parts` in
   localStorage).
-- **The middle** holds the question's details folded to a line ([details](#the-questions-details)), then a sheet per
+- **The middle** holds the line opening the question's details ([details](#the-questions-details)), then a sheet per
   piece in order, each under its name: "Question text" (the stem), "(a)", and "(a) ›" before a piece that prints a
   lead-in's label too. A click on the name picks the part. Each part's marking row is under its piece, the scheme's
   header over the first one. A later row shows the line along its top that the scheme prints as the row above's bottom
@@ -163,6 +163,8 @@ Ctrl+G and Ctrl+Shift+G (group, ungroup), Ctrl+A (everything at the level), Tab 
 thing at the level), Delete or Backspace, Enter (open what is picked: type in a text, open a formula, go into a group,
 type in a table's cell), Esc (let go of a popover, the thing being added or Pick several, else up a level).
 
+- **A picked thing's box** is what it draws (`edBoxes`), but a text's reaches its last line as laid out, so empty lines
+  at its end, which draw nothing, are inside it, as while it is typed in.
 - **Snapping** is on by default (Snap in the toolbar, kept as `ed-snap`; Alt turns it off for one drag). A moving box
   snaps within 8 px (`ED_SNAP`) to the other things at its level (their edges, centres and a text's baselines), to the
   piece's column (the number edge, the text edge, the right edge) and, for one thing, to where the paper printed it.
@@ -414,7 +416,11 @@ part; the warnings read a merged part's marking from that frame.
 ## The question's details
 
 Over the question, a line says what it has: its marks, unit, summary (or "no summary yet") and what is left to do; a
-multiple-choice question's answer (`dtTopHtml`, eddetails.js). It opens in place into the details:
+multiple-choice question's answer (`dtTopHtml`, eddetails.js). It, or Question picked in the sidebar, opens the
+details in a window over the editor (`dtWindow`), 1100 px wide so every part's table fits, the page under it left where
+it was (in place, they pushed the question down: the maintainer's bug list, 2026-10-26). ✕, Esc or a click outside
+closes it; while it is open Ctrl+S saves and, out of a field, Ctrl+Z and Ctrl+Y undo and redo, and no other key reaches
+what is picked on the page:
 
 - **The question**: type, marks and unit; a multiple-choice question's right answer and its labels; the summary (on
   its card in My questions, and what a search finds: `meta.summary`); what is missing, each a click away from its part;
@@ -540,8 +546,9 @@ The editor was chosen from clickable concepts drawing real questions; what was p
   dragged anywhere, a gap naming the label a moved part will have; Part shows every place a part can go. Turned down:
   the parts on the page (a part's bar, + between parts), a Parts view of cards, a handle and a menu on each row, a list
   of places.
-- **Details**: a card over the question folded to a line, every part's in a table, a part's in the right panel; no "On
-  the course" field. Turned down: chips on each part's bar, the card always open, the details in the sidebar.
+- **Details**: a line over the question opening a window (2026-10-26; it was a card opening in place), every part's
+  in a table, a part's in the right panel; no "On the course" field. Turned down: chips on each part's bar, the card
+  always open, the details in the sidebar.
 - **Saving is explicit**, with drafts; saving as you go was turned down.
 - **Every per-item setting the converter stores must be changeable here**, so the bank stays editable by people (a
   formula's `rel`, `bin`, `num`, `arrow`, `ss`, `ss2`, `sy`, `digits`, `letters`, `eq`). Before adding a per-item

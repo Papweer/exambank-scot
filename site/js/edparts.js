@@ -496,7 +496,7 @@ function ptPick(key) {                                       // a part picked (i
   if (ET) txEnd({ quiet: true });
   ED.part = key;
   edSelect([]);
-  if (key === "q") { DT.top = true; edPanels(); window.scrollTo({ top: 0, behavior: smooth() }); return; }   // (the question's: its details opened over it)
+  if (key === "q") { DT.top = true; return edPanels(); }   // (the question's: its details' window)
   ptShow(key);
 }
 const PT_OPNAMES = { end: () => PT_OPS.addEnd(), after: k => PT_OPS.addAfter(k), before: k => PT_OPS.addBefore(k), sub: k => PT_OPS.addSub(k), up: k => PT_OPS.move(k, -1), down: k => PT_OPS.move(k, 1),

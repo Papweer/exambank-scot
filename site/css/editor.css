@@ -323,6 +323,8 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-topline:hover { background: var(--surface0); }
 .dt-topline > .dt-tmore { flex: none; font-size: .86em; font-weight: 600; }
 .dt-card { padding: 12px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); }
+.dialog.dt-win { width: min(1100px, 100%); }              /* (the question's details in a window: every part's table at a width it fits) */
+.dt-win .dt-card { padding: 0; border: 0; background: none; }
 .dt-thead { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
 .dt-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 4px 22px; align-items: start; }
 .dt-wcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

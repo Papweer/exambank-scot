@@ -670,8 +670,10 @@ async function details() {
   check(rows.n === 6 && rows.lead === 1 && rows.labels === "(a) (i) (ii) (b) (c) (d)", "parts: a row a part in the sidebar, its label at its level, (a) a lead-in", JSON.stringify(rows));
   // the details over the question: a line, opening with every part's in a table
   check((await page.textContent(".dt-topline")).includes("This question"), "details: a line over the question says what it has");
+  const under = await page.evaluate(() => document.querySelector("#ed-canvas").getBoundingClientRect().top);
   await page.click(".dt-topline");
-  check(await page.evaluate(() => document.querySelectorAll(".ed-dt tbody tr[data-k]").length) === 6, "details: opened, every part's in its table");
+  check(await page.evaluate(top => document.querySelectorAll(".dt-win .ed-dt tbody tr[data-k]").length === 6
+    && Math.abs(document.querySelector("#ed-canvas").getBoundingClientRect().top - top) < 1, under), "details: opened in a window, every part's in its table, the page under it still");
   await page.click('.ed-dt tr[data-k="a.i"] [data-dt-act="marks"][data-d="1"]');
   let q1 = await Q();
   check(q1.parts.find(p => p.label === "a.i").marks === 2 && q1.marks === q0.marks + 1 && q1.ms["a.i"] === "2", "details: a mark more in the table, the total and the marking row follow", `${q1.marks} ${q1.ms["a.i"]}`);
@@ -681,6 +683,11 @@ async function details() {
   await page.click('.ed-dt tr[data-k="a.i"] [data-dt-act="demand"][data-v="non"]');
   q1 = await Q();
   check(q1.parts.find(p => p.label === "a.i").meta.routine === false && q1.meta.routine === false, "details: non-routine, so is the question");
+  await page.keyboard.press("Control+z");
+  check((await Q()).parts.find(p => p.label === "a.i").meta.routine !== false && !!(await page.$(".dt-win")), "details: Ctrl+Z undoes in the window, which stays open");
+  await page.keyboard.press("Control+y");
+  await page.keyboard.press("Escape");
+  check(!(await page.$(".dt-win")) && !(await page.evaluate(() => DT.top)), "details: Esc closes the window");
   // a part picked in the sidebar: its details in the panel
   await page.click('.ed-orow[data-k="a.i"] .ed-olbl');
   await pause(600);                                          // (the page scrolling to the part: a menu opened meanwhile closes)
@@ -755,8 +762,10 @@ async function details() {
   check(await page.evaluate(() => ET?.ref?.fk) === "q:e" && !(await page.$(".ed-pslots")), "parts: the place after (d) adds (e), typed in at once, the places gone");
   await page.keyboard.type("Explain your answer.");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  const warns = await page.evaluate(() => [...document.querySelectorAll(".dt-wl")].map(e => e.textContent));
+  await page.click(".dt-topline");                          // (the details' window)
+  const warns = await page.evaluate(() => [...document.querySelectorAll(".dt-win .dt-wl")].map(e => e.textContent));
   check(warns.includes("(e) has no marks") && warns.includes("(e)'s marking is empty"), "details: what (e) still needs is listed", warns.join("; "));
+  await page.keyboard.press("Escape");
   await ctx.close();
 }
 
