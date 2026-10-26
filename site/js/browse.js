@@ -55,7 +55,7 @@ const pool = (st = B) => st.sel.mine?.size ? C.mine || [] : C.entries;   // (the
 const PAGE_SIZE = 24;
 const B = {
   q: "", sel: {}, sort: "new", view: "cards", pageNo: 0, units: new Set(), relQ: "",
-  drawer: false, more: false, selecting: false, picked: new Set(), anchor: null, preview: null, previewTab: "question",
+  drawer: false, more: false, selecting: false, picked: new Set(), anchor: null, preview: null, previewTab: "question", previewSheet: null,   // (its sheet: the first where not one of its own)
   starred: new Set(), seed: 1, scrollY: 0,
 };
 // the starred questions, kept in this browser for each course: {course: [id]}
@@ -335,13 +335,20 @@ function bulkHtml(items) {                                 // the selection's ba
     ${n ? btn("Clear", "", { kind: "ghost", sm: true, attrs: 'data-act="b-none"' }) : ""}<span class="grow"></span>
     ${btn("Practise these", "practice", { sm: true, kind: state.adding ? "" : "primary", attrs: `data-act="b-bulk-practise" ${n ? "" : "disabled"}` })}${state.adding ? btn(`Add ${n || ""} to the paper`, "plus", { kind: "primary", sm: true, attrs: `data-act="b-bulk-add" ${n ? "" : "disabled"}` }) : ""}</div>`;
 }
-function modalHtml() {                                     // a question opened over the results, with previous and next
-  const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id);
+// A question's supplementary sheets beside it (Browse's window, the question's page): a tab for each where it has
+// several, the one chosen drawn as printed (its pages open full size)
+function suppColHtml(supps, cur, act) {
+  const s = supps.find(x => x.id === cur) || supps[0];
+  return `${supps.length > 1 ? `<div class="b-sheets-bar">${tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, act)}</div>` : ""}<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s)}</div>`;
+}
+function modalHtml() {                                     // a question opened over the results, with previous and next; its
+  const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = suppsOf(e.id);   //  sheets beside it
+  const q = `<div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
+    <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>`;
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b></div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : ""}${recTag(e.id)}</div>${partsLine(e)}
-    <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
-    <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
+    ${supps.length ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${suppColHtml(supps, B.previewSheet, "b-sheet")}</aside></div>` : q}
     <div class="b-pv-actions"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}">${icon("right")}<span class="lbl">Open in new page</span></a>
       ${addBtn(e.id, { kind: "primary" })}</div>`;
 }
@@ -350,6 +357,7 @@ function renderModal() {
   if (!B.preview || state.page !== "browse") { m?.remove(); return; }
   if (!m) { m = html(`<div class="scrim-layer b-modal" data-act="b-close-scrim"><div class="dialog b-modal-box" role="dialog" aria-modal="true" aria-label="The question"></div></div>`).firstChild; $("#app").appendChild(m); }
   const box = $(".b-modal-box", m);
+  box.classList.toggle("with-sheets", suppsOf(B.preview).length > 0);   // (wider: the sheets beside the question)
   box.innerHTML = modalHtml();
   fillDesks(box);
 }
@@ -438,12 +446,19 @@ function editBtns(e, { kind = "", sm = false } = {}) {
     : btn("Edit a copy", "edit", { kind, sm, attrs: `data-act="edit" data-id="${e.id}"` });
 }
 
-// ---------- a question's own page: the question or its scheme at a zoom (or its supplementary sheets), its details, parts
-// and relationships ----------
+// ---------- a question's own page: the question or its scheme at a zoom, its supplementary sheets beside it, its details,
+// parts and relationships ----------
+let qSheet = null;                                         // (the sheet shown where the question has several: the first where not its own)
+document.addEventListener("click", ev => {
+  const t = ev.target.closest('[data-act="q-sheet"]');
+  if (!t || state.page !== "question") return;
+  qSheet = t.dataset.v;
+  $(".q-sheets").innerHTML = suppColHtml(suppsOf(state.arg), qSheet, "q-sheet");
+});
 function renderQuestion(main, id) {
   const e = C.byId[id], q = C.q[id];
   if (!e) return redirect("browse", NOT_HERE);
-  const parts = leafParts(q), supps = suppsOf(id), tab = state.tab === "supp" && !supps.length ? "question" : state.tab;
+  const parts = leafParts(q), supps = suppsOf(id), tab = state.tab === "scheme" ? "scheme" : "question";
   const actions = `${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
   const details = `<dl class="details">
       <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
@@ -457,21 +472,19 @@ function renderQuestion(main, id) {
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
   main.innerHTML = `${pagehead(longLabel(e), [C.unit[e.unit]?.name, topicName(e.topics[0])].filter(Boolean).map(esc).join(" · "), actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
-    <div class="layout side-right">
+    <div class="layout side-right${supps.length ? " with-sheets" : ""}">
       <section class="qmain">
-        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"],
-                                 ...(supps.length ? [["supp", supps.length > 1 ? "Supplementary sheets" : "Supplementary sheet"]] : [])], tab, "tab")}</div>
+        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}</div>
         <div class="desk" id="desk"></div>
       </section>
-      <aside class="side">
+      <aside class="side">${supps.length ? `<section class="panel q-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
         ${panel("Details", details)}
         ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
         ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag mono">${esc(f)}</span>`).join("")}</div>`) : ""}
       </aside>
     </div>`;
   const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse()), keep = withRevealed(id, base);   // (its parts off the current course cut)
-  if (tab === "supp") desk.innerHTML = supps.map(s => `<figure class="b-supp" aria-label="${esc(s.title)}">${sheetPages(s)}</figure>`).join("");   // (its sheets as printed, each under its own printed title: a page opens full size)
-  else if (tab === "question") sheetInto(desk, drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }));
+  if (tab === "question") sheetInto(desk, drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else { const s = drawScheme(q, keep); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
 }
@@ -660,6 +673,7 @@ document.addEventListener("click", ev => {
       return;
     }
     case "b-tab": B.previewTab = d.v; return renderModal();
+    case "b-sheet": B.previewSheet = d.v; $(".b-pv-sheets").innerHTML = suppColHtml(suppsOf(B.preview), d.v, "b-sheet"); return;
     case "b-star": toggleStar(d.id); return isOn(FILTER.starred) ? update() : updateResults();
     case "b-page": B.pageNo = +d.v; updateResults(); return $("#b-results")?.scrollIntoView({ block: "start" });
   }

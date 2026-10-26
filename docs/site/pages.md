@@ -226,7 +226,10 @@ a part filter is on, each result lists its marked parts with the matching ones m
     result, across the pages of 24, and closing the window shows the page holding the question last open;
   - Edit a copy at the top right (Edit your copy and Edit another copy once you have one; Edit for one of yours);
   - Open in new page at the foot's left, which opens the question's page in another tab, and Add to paper at its
-    right.
+    right;
+  - a question's supplementary sheets beside it (`suppColHtml`): the window widens (to 1400 px), the sheet in a column
+    of its own, each column scrolling inside the window, a tab for each sheet where there are several. Below 1100 px
+    the sheet is under the question and the window scrolls as one.
 - **Add.** Each result has its own Add only while adding to a paper (`state.adding`, from the builder's Add questions).
   Then a bar at the top leads back to the paper (`bdAddingBar`). Otherwise Add is only in the question opened, so a
   student browsing to practise is not pointed at the builder.
@@ -272,8 +275,10 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
 - **The head.** The question's long label ("2026 Paper 1 · Question 20"), its unit and topic, Edit a copy (or Edit),
   and Add to paper. A link leads back to where the page was opened from (`state.back`: Browse, Practice, Results, My
   library…) by going back in history, or to Browse when it was opened from its address.
-- **The tabs.** Question, Marking scheme (Answer for multiple choice), and Supplementary sheet(s) where the question has
-  any, each sheet under its own printed title. A sheet's page opens full size in a new tab.
+- **The tabs.** Question and Marking scheme (Answer for multiple choice).
+- **Supplementary sheets** are beside the question, first in the side column, which widens for them; a tab for each
+  where there are several (`suppColHtml`). Each shows its own printed title, and a page opens full size in a new tab.
+  Below 1100 px they are under the question.
 - **The side panels:**
   - Details: unit, topic, marks, type (where the exam has sections), kind, and routine and challenging for a question
     without parts;

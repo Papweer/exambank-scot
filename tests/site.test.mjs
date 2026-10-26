@@ -526,6 +526,17 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-graphic-commun
   await page.fill("#b-q", "fillets");
   await until(() => results().length === 1);
   check(await page.evaluate(() => results()[0].id === "modern_2024_p1_q4"), "a word printed on a supplementary sheet finds the question using it");
+  await page.click(".card [data-act='b-open']");
+  await until(() => document.querySelector(".b-modal .b-pv-q .sheet") && document.querySelector(".b-modal .b-pv-sheets .sp-page img"));
+  check(await page.evaluate(() => { const q = document.querySelector(".b-pv-q").getBoundingClientRect(), s = document.querySelector(".b-pv-sheets").getBoundingClientRect();
+    return document.querySelector(".b-modal-box").classList.contains("with-sheets") && s.left >= q.right && Math.abs(s.top - q.top) < 1; }), "Browse's window shows the question's supplementary sheet beside it");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => go("question", "modern_2024_p1_q4"));
+  await until(() => document.querySelector(".q-sheets .sp-page img"));
+  check(await page.evaluate(() => [...document.querySelectorAll(".qbar [role=tab]")].length === 2 && document.querySelector(".q-sheets").getBoundingClientRect().left > document.querySelector(".qmain").getBoundingClientRect().right),
+        "the question's page shows it beside the question, with no tab of its own");
+  await page.evaluate(() => go("browse"));
+  await until(() => document.querySelector("#b-q"));
   await page.fill("#b-q", "");
 }
 

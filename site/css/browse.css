@@ -197,5 +197,20 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
   .b-mw-cols { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* a question's supplementary sheets on its page: each under its heading, its pages one under another */
-.b-supp { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 900px; margin: 0 auto 24px; }
+/* a question's supplementary sheets beside it (suppColHtml): in Browse's window, a column of its own, each column
+   scrolling inside the window; on its page, first in the side column, widened for them; one under the other below
+   1100 px */
+.b-sheets-bar { margin-bottom: 8px; }
+.b-sheets-body { display: flex; flex-direction: column; gap: 10px; }
+.b-modal-box.with-sheets { width: min(1400px, 100%); overflow: hidden; }
+.b-pv-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 42%, 560px); gap: 12px; }
+.b-pv-q, .b-pv-sheets { min-height: 0; overflow-y: auto; overscroll-behavior-y: none; scrollbar-width: thin; }
+.b-pv-q { display: flex; flex-direction: column; gap: 10px; }
+.layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr) clamp(340px, 40%, 560px); }
+.q-sheets { padding: var(--pad); }
+@container app (max-width: 1099px) {
+  .b-modal-box.with-sheets { overflow: auto; }
+  .b-pv-cols { flex: none; grid-template-columns: minmax(0, 1fr); }   /* (the window scrolls as one) */
+  .b-pv-q, .b-pv-sheets { overflow: visible; }
+  .layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr); }
+}
