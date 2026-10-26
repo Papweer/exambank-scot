@@ -59,7 +59,7 @@ function mcqKey(ix: IxDoc, n: number): { key: Map<number, string>; on: number[] 
 const opening = (pg: IxPage) => textWords(pg).sort((a, b) => Math.round(a.box[1] / 4) - Math.round(b.box[1] / 4) || a.box[0] - b.box[0]).slice(0, 15).map((w) => w.text).join(" ");
 
 function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number, part: number): SchemeQuestion[] {
-  const ends = /\[END|END OF/, wide = (pg: IxPage) => Math.max(ix.page(0).w, pg.w);
+  const ends = /\[END|END OF/, wide = (pg: IxPage) => pg.w;   // (each page its own width: old AH Mathematics 2012 MS has a 612 pt cover over 595 pt pages)
   const anchors: { q: number; page: number; y: number; box: Box }[] = [];
   let expected = firstQ, column: number | null = null, weight: boolean | null = null;
   for (let p = startPage; p < ix.pages; p++) {
@@ -89,9 +89,12 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   const out: SchemeQuestion[] = [], heads = new Map<number, Region>();   // (a question's header row, above its number)
   anchors.forEach((a, i) => {
     const nxt = anchors[i + 1] ?? null, segs: Region[] = [];
-    const top = (pg: IxPage, y: number, box: Box) => { const r = rowRuleAbove(pg, y); return r !== null ? r + 0.1 : inkTop(ix, pg, box[1], 0, wide(pg)); };
+    // (the row rule crosses the number's column: an answer table's top rule in another column is no row's border,
+    // Higher CS 2019 MS Q6's, as the labels' rows take theirs, parts.ts)
+    const above = (pg: IxPage, y: number, box: Box) => rowRuleAbove(pg, y, undefined, (box[0] + box[2]) / 2);
+    const top = (pg: IxPage, y: number, box: Box) => { const r = above(pg, y, box); return r !== null ? r + 0.1 : inkTop(ix, pg, box[1], 0, wide(pg)); };
     let p = a.page, y0 = top(ix.page(p), a.y, a.box);
-    const ruled = rowRuleAbove(ix.page(p), a.y) !== null;
+    const ruled = above(ix.page(p), a.y, a.box) !== null;
     while (p < ix.pages) {
       const pg = ix.page(p), W = wide(pg);
       if (nxt && nxt.page === p) {

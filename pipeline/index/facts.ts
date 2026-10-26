@@ -111,7 +111,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       if (fixed === undefined && !onPaper.length && !inScheme.length) continue;   // (marked with another)
       let marks: number | null;
       if (fixed !== undefined) marks = fixed;
-      else if (onPaper.length === 1 && ((inScheme.length && (onPaper[0] === inScheme[0] || onPaper[0] === sum(inScheme))) || (!inScheme.length && !modern))) marks = onPaper[0]!;
+      else if (onPaper.length === 1 && ((inScheme.length && (onPaper[0] === inScheme[0] || onPaper[0] === sum(inScheme))) || !inScheme.length)) marks = onPaper[0]!;
       else if (onPaper.length > 1 && !modern && (!inScheme.length || sum(onPaper) === sum(inScheme) || sum(onPaper) === inScheme[0])) marks = sum(onPaper);
       else if (onPaper.length > 1 && inScheme.length && sum(onPaper) === sum(inScheme)) marks = sum(onPaper);
       else { problems.push(`${paper} ${key} ${label}: paper [${onPaper.join(", ")}], scheme [${inScheme.join(", ")}]`); marks = null; }

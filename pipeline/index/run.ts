@@ -46,7 +46,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
   const fixes = marksFixes(indexOverrides(course));
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes);
-  const sheets = supp ? readSupplements(supp, p.ix, questions) : [];
+  const sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, p.ix, questions) : [];
   const credits = readCredits(p.doc, supp, questions, parts, readJsonOr<CreditOverrides>(path.join(course.dir, "credit_overrides.json"), {}));
   const schemeMarks = new Map<string, Record<string, number | null>>(), sum = (ns: number[]) => ns.length ? ns.reduce((a, b) => a + b, 0) : null;
   if (ms) for (const s of written) {

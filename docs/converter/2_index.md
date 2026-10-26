@@ -293,7 +293,9 @@ last question of that part). The first number found sets the column (later ones 
 the page's "Question" title) and the weight (a number of the other weight is taken only when it is the expected one and
 "(a)" follows within 30 pt, or it is the first row under a "Question" title). A question's area runs from its number
 to the next question's:
-- **The top** is the row rule within 16 pt above its number (G5), else its number's ink top (G12) across the page.
+- **The top** is the row rule within 16 pt above its number that crosses the number's column (G5: an answer table's
+  top rule in another column is no row's border, Higher CS 2019 MS Q6), else its number's ink top (G12) across the
+  page.
 - **A header row** (words "Question", "Sample", "Answers", "Answer" or header furniture, left of half the page, from 50
   pt above the next number) printed just above the next question's number ends this area above it: from the row rule
   over it, its top border, else 4 pt over its words.
@@ -338,7 +340,9 @@ Then, in order (`readParts()`):
 without one); "(a)(ii)" is the letter (a parent with no region of its own) and its roman; a capital goes under the
 latest leaf, a sub-roman under the latest capital. Labels are joined by "." ("b.ii.A"); a label repeated on a
 continuation page keeps its first. Each label's line starts its part's region: at its ink top less 2 pt, or 3 pt above
-the label where that is higher.
+the label where that is higher; a label printed in a box of its own from just over the box's top (`boxTop()`: the row
+rule within `SNAP` above it, uprights from it down past the label on both sides, no upright ending on it from above,
+which would make it the row above's foot as well: AH GC 2025 Q3 (a)(ii)'s "Stage 2" box).
 
 ## Parts and scheme rows
 
@@ -356,8 +360,9 @@ the label where that is higher.
    - **Headed sub-parts** (`headed()`): a short heading printed over a sub-part's label with its mark ("Figure 1  1"
      over "(i)") moves to that sub-part.
    - **After a space** (`afterSpaces()`, courses with `answer_space: "ruled"`): what prints after a part's last ruled or
-     boxed answer space (`structure/answers.ts` `runs()`, clear of other drawings) belongs to the next part, unless a
-     mark or more answer space follows.
+     boxed answer space (`structure/answers.ts` `runs()`, clear of other drawings, with the region's ruled tables'
+     rules taken first as structure takes them: an empty cell is no answer box, Higher CS 2023 Q5) belongs to the next
+     part, unless a mark or more answer space follows.
 4. **The scheme's rows**: labels read in the question's settled scheme area (`labelsIn(…, true)`), each row starting at
    the row rule within `SNAP` (18 pt) above its label that crosses the label's column (+0.5), else over its line's ink.
    Then:
@@ -443,8 +448,8 @@ free of vertical rules within 1.5 pt).
   mark before parts starting past (a) or (i) is reported as a missed label.
 - **Each part's marks**, read twice: on the paper (the part's own regions and its unmarked descendants'; a first
   sub-part printing none takes its unmarked parent's) and in the scheme (its row's, or the area's for "q"). A single
-  paper mark is the part's when it equals the scheme's first number or their sum, or, in the old layout, when the
-  scheme prints none; several paper marks are summed when the sum equals the scheme's sum, or, in the old layout, its
+  paper mark is the part's when it equals the scheme's first number or their sum, or when the scheme prints none (an
+  empty Max mark cell; the totals below check it); several paper marks are summed when the sum equals the scheme's sum, or, in the old layout, its
   first number or when it prints none; otherwise the part's marks are null and a problem is listed. "q" with no mark
   printed takes the question's printed total. A part with neither is marked with another and left out. A `marks`
   override wins.
@@ -605,8 +610,9 @@ question's conversion: convert and compare the questions whose files changed.
   level) was turned down.
 - **Overrides need a why**, and are kept to misprints and what no rule reads; a garbled label is named through its
   glyphs, not injected, where the naming can be done.
-- **Marks read twice, one condition**: the paper's marks column and the scheme's Max mark column must agree (in the
-  old layout the paper's stand alone where the scheme prints none), or the part is a problem to settle by an override.
+- **Marks read twice, one condition**: the paper's marks column and the scheme's Max mark column must agree (a lone
+  paper mark stands alone where the scheme prints none, checked by the printed totals; several only in the old
+  layout), or the part is a problem to settle by an override.
 - **Two row-rule spans stay apart**: the document view's 100 pt (a scheme question's or label's top) and the settling
   pass's 0.4 of the page width (the boundaries between questions and rows) answer different questions, and unifying
   them would put part trees at stake.

@@ -8,9 +8,10 @@
 import { indexOverrides, labelsAt, type Inject } from "./overrides.ts";
 import { isSpace, isUpper, strip } from "../core/chars.ts";
 import { clearRun, runs } from "../structure/answers.ts";
-import type { Box } from "../core/geom.ts";
+import { grids } from "../structure/tables.ts";
+import { boxOf, type Box } from "../core/geom.ts";
 import { lookOf } from "../pdf/faces.ts";
-import { inkTop, rowRuleAbove, type IxDoc } from "./doc.ts";
+import { boxTop, inkTop, rowRuleAbove, type IxDoc } from "./doc.ts";
 import { buildTree, calloutsDropped, classifyLabel, dropStrayRomans, figureLettersDropped, labelsIn, LETTER_X, ninthLetter, ranged, readingOrder,
   reprinted, stacked, wordsInRect, type Found, type TreePart } from "./labels.ts";
 import { marksColumn, paperNumbers, type MarksColumn } from "./marks.ts";
@@ -163,7 +164,11 @@ function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
     for (let k = 0; k < g.n; k++) { const cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (y0 <= cy && cy <= y1) glyphs.push(k); }
     for (let d = 0; d < ds.n; d++) if (y0 - pad <= ds.box[4 * d + 1]! && ds.box[4 * d + 3]! <= y1 + 1) drawings.push(d);
     const fu = ix.measures.furniture[p]!, free = drawings.filter((d) => !fu.drawing[d]);
-    return { pg, glyphs, drawings, free, spaces: runs(pg, ruled, rect, glyphs, drawings, new Set()).filter((f) => clearRun(pg, f, free)) };
+    // (a ruled table's rules first, as structure claims them before answer space: an empty cell is no answer box,
+    // Higher CS 2023 Q5's fetch-execute table)
+    const inRect = new Set(free), words = glyphs.filter((k) => !isSpace(g.c[k]!)).map((k) => boxOf(g.box, [k]));
+    const tables = new Set(grids(pg, rect as Box, (d) => inRect.has(d), (d) => inRect.has(d), words, false).flatMap((t) => t.drawings));
+    return { pg, glyphs, drawings, free, spaces: runs(pg, ruled, rect, glyphs, drawings, tables).filter((f) => clearRun(pg, f, free)) };
   };
   tree.slice(0, -1).forEach((p, k) => {
     const nxt = tree.slice(k + 1).find((t) => !t.introOnly);
@@ -227,7 +232,8 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
   let found: Found[] = [];
   segs.forEach((s, si) => {
     for (const l of readingOrder(injected(ix, labelsIn(ix.page(s.page), s.rect), s.page, fix.inject ?? []))) {
-      found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, ix.page(s.page), l.y, s.rect[0], s.rect[2]) - 2) });
+      const pg = ix.page(s.page), top = boxTop(ix, pg, l.y, l.x, SNAP);   // (a label in a box of its own: from the box's top)
+      found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, pg, l.y, s.rect[0], s.rect[2]) - 2, top === null ? Infinity : top - 0.5) });
     }
   });
   found = itemsDropped(ix, ninthLetter(calloutsDropped(figureLettersDropped(found, segs))), segs, column);

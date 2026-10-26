@@ -5,6 +5,8 @@
 //   inkTop(ix, page, top, x0, x1): the top of the ink a line reaches up to, from its own top (G12)
 //   rowRuleAbove(page, y, reach, x?): the lowest row rule within reach above y (and 1 pt below), crossing x if given,
 //     its bottom edge
+//   boxTop(ix, page, y, x, reach): the top edge of a box the point lies in, its top rule within reach above y and its
+//     own (no upright of a box above ends on it), or null
 
 import { isSpace, strip } from "../core/chars.ts";
 import { boxOf, midY as mid, type Box } from "../core/geom.ts";
@@ -174,6 +176,23 @@ export function rowRuleAbove(page: IxPage, y: number, reach = 16, x?: number): n
     if (y - reach <= r.y1 && r.y1 <= y + 1 && (best === null || r.y1 > best)) best = r.y1;
   }
   return best;
+}
+
+/** the top edge of the ruled box the point (x, y) lies in: the row rule over it within reach (rowRuleAbove), with
+ *  uprights from it down past y on both sides of x, and no box above sharing it (no upright ending on it from above:
+ *  then it is the row above's foot as well, and stays the row above's, as G5 keeps a scheme's) */
+export function boxTop(ix: IxDoc, page: IxPage, y: number, x: number, reach: number): number | null {
+  const ds = page.model.drawings, fu = ix.measures.furniture[page.index]!, b = (d: number, j: number) => ds.box[4 * d + j]!;
+  let rule: RowRule | null = null;
+  for (const r of page.rules) if (r.x0 - 2 <= x && x <= r.x1 + 2 && y - reach <= r.y1 && r.y1 <= y && (rule === null || r.y1 > rule.y1)) rule = r;
+  if (rule === null) return null;
+  let left = false, right = false;
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] !== DrawKind.V || fu.drawing[d] || b(d, 2) < rule.x0 - 1 || b(d, 0) > rule.x1 + 1) continue;
+    if (Math.abs(b(d, 3) - rule.y0) <= 1 && b(d, 1) < rule.y0 - 1) return null;   // (one from above: a shared rule)
+    if (Math.abs(b(d, 1) - rule.y1) <= 1 && b(d, 3) > y) { if (b(d, 2) <= x) left = true; if (b(d, 0) >= x) right = true; }
+  }
+  return left && right ? rule.y0 : null;
 }
 
 const inkGrids = new WeakMap<IxPage, { grid: Grid; boxes: Float64Array; loose: Uint8Array; n: number }>();

@@ -1,7 +1,7 @@
 // A paper's supplementary sheets (docs/converter/2_index.md, "Supplementary sheets"; from supplements.py): Graphic
 // Communication prints its colour layouts, renders and larger drawings on sheets apart from the question paper; each
 // sheet's pages, how they are turned, the questions it serves and its words for search.
-//   readSupplements(supp, paper, questions) -> Sheet[]
+//   readSupplements(supp, furniture, paper, questions) -> Sheet[] (furniture: the supplement's own, per page)
 // A sheet's heading ("Supplementary sheet 1 for use with question 1 (a) (i), (ii) and (iv)") gives its number, title
 // and the parts it serves; a question's own words name more ("Refer to supplementary sheet 2"). The cover, blank pages
 // and the acknowledgements are no sheet's; a page without a heading is the sheet's before it, and so is one repeating
@@ -10,6 +10,7 @@
 
 import type { Box } from "../core/geom.ts";
 import { pyRound } from "../core/py.ts";
+import type { FurniturePage } from "../measures/furniture.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { Item } from "../pdf/paths.ts";
 import { Picture } from "../pdf/trace.ts";
@@ -22,6 +23,7 @@ export interface SheetFor { q: number; parts: string[] }
 export interface Sheet { n: string; title: string; pages: SheetPage[]; for: SheetFor[]; spread: boolean; text: string }
 
 const HEADING = /^\s*supplementary\s+sheets?\b/i;
+const ACK = /acknowledge?ments?\b/i;
 const NUMBER = /^\s*supplementary\s+sheets?\s+(\d+[a-z]?)\b/i;
 const FOR = /for\s+use\s+with\s+questions?\s+(.+)$/i;
 export const SPACES = /[  -​ ]/g;
@@ -56,25 +58,28 @@ export function paintText(pg: PageModel): string {
   return t.replace(SPACES, " ");
 }
 
-/** the degrees clockwise a page is turned to be read: its letters' direction, most of them (90: they run up the page,
- *  a landscape drawing on a portrait page; 270: down it) */
-function turn(doc: DocModel, pg: PageModel): number {
+/** the degrees clockwise a page is turned to be read: its own letters' direction (furniture left out), most of them
+ *  (90: they run up the page, a landscape drawing on a portrait page; 270: down it) */
+function turn(doc: DocModel, pg: PageModel, fu: FurniturePage): number {
   const count = new Map<string, number>(), g = pg.glyphs;
+  let n = 0;
   for (let k = 0; k < g.n; k++) {
+    if (fu.glyph[k]) continue;                       // (the copy's stamp and the page's footer, upright on a turned page: AH GC
+    n++;                                             //  2016's sheet 1, its own text running up the page, outvoted by them)
     const d = g.dir[k]!, key = `${Math.round(doc.dirs[2 * d]!)},${Math.round(doc.dirs[2 * d + 1]!)}`;
     count.set(key, (count.get(key) ?? 0) + 1);
   }
   if (!count.size) return 0;
   let best = "", most = -1;
   for (const [k, n] of count) if (n > most) { best = k; most = n; }
-  return most > 0.5 * g.n ? ({ "0,-1": 90, "0,1": 270, "-1,0": 180 } as Record<string, number>)[best] ?? 0 : 0;
+  return most > 0.5 * n ? ({ "0,-1": 90, "0,1": 270, "-1,0": 180 } as Record<string, number>)[best] ?? 0 : 0;
 }
 
 /** "cover", "blank", "acknowledgements", or null for a sheet's page */
 function kind(pg: PageModel, text: string): string | null {
   if (pg.index === 0 && /X\d{3}\/\d\d\/11/.test(text)) return "cover";
   if (text.includes("BLANK PAGE") || text.includes("DO NOT WRITE ON THIS PAGE") || (!text.trim() && !pg.pictures.n && !pg.drawings.n)) return "blank";
-  if (/acknowledge?ments?\b/i.test(text.slice(0, 300)) || /^\s*Acknowledge?ment of copyright/i.test(text)) return "acknowledgements";
+  if (ACK.test(text.slice(0, 300)) || /^\s*Acknowledge?ment of copyright/i.test(text)) return "acknowledgements";
   return null;
 }
 
@@ -189,12 +194,16 @@ function readingOrder(ls: { text: string; box: Box }[], t: number): { text: stri
   return [...ls].sort((a, b) => { const ka = key(a.box), kb = key(b.box); return ka[0]! - kb[0]! || ka[1]! - kb[1]!; });
 }
 
-export function readSupplements(supp: DocModel, ix: IxDoc, questions: readonly Question[]): Sheet[] {
+export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], ix: IxDoc, questions: readonly Question[]): Sheet[] {
   const sheets: Sheet[] = [], texts: string[][] = [];
   for (let p = 0; p < supp.pages; p++) {
-    const pg = supp.page(p), ls = lines(pg), text = ls.map((l) => l.text).join("\n");
-    if (kind(pg, paintText(pg))) continue;
-    const t = turn(supp, pg), heads = readingOrder(ls.filter((l) => HEADING.test(l.text)), t);
+    const pg = supp.page(p), ls = lines(pg), text = ls.map((l) => l.text).join("\n"), k = kind(pg, paintText(pg));
+    if (k === "cover" || k === "blank") continue;
+    const t = turn(supp, pg, furniture[p]!), ordered = readingOrder(ls, t), ack = ordered.findIndex((l) => ACK.test(l.text));
+    const heads = ordered.filter((l, i) => HEADING.test(l.text) && (k !== "acknowledgements" || i < ack));   // (on an acknowledgements
+    if (k === "acknowledgements" && !heads.length) continue;   // page, a heading read before its title: the sheet printed over its
+                                                               // acknowledgements, AH GC 2021's sheet 4; after it, a credit line
+                                                               // naming the sheet, Higher GC 2015's)
     if (!heads.length) {
       const last = sheets[sheets.length - 1];
       if (last) { last.pages.push({ page: p, turn: t }); texts[texts.length - 1]!.push(text); }

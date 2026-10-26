@@ -22,7 +22,7 @@ test("refs: the questions and parts a sheet's heading names", () => {
 
 test("AH Graphic Communication 2024: two sheets printed on one turned page, each under its heading; sheets for the questions naming them", () => {
   const c = loadCourse("ah-graphic-communication"), names = buildNames(c), paper = loadDoc(c, "modern_2024_paper", names);
-  const ix = ixDoc(paper, docMeasures(paper, names)), sheets = readSupplements(loadDoc(c, "modern_2024_supp", names), ix, findQuestions(ix).questions);
+  const ix = ixDoc(paper, docMeasures(paper, names)), supp = loadDoc(c, "modern_2024_supp", names), sheets = readSupplements(supp, docMeasures(supp, names).furniture, ix, findQuestions(ix).questions);
   assert.deepEqual(sheets.map((s) => `${s.n} p${s.pages.map((p) => p.page).join("+")}↻${s.pages[0]!.turn} for ${s.for.map((f) => `Q${f.q}(${f.parts.join(",")})`).join(" ")}`),
     ["1 p1↻90 for Q2(d)", "2 p2↻90 for Q4(a)", "3 p3↻90 for Q4(b)", "4 p3↻90 for Q4(c)", "4a p4↻90 for Q5(a)", "4b p5↻90 for Q5(a)"]);
   assert.ok(sheets.every((s) => s.text.length > 20 && !s.spread));
