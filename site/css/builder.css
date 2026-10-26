@@ -101,6 +101,8 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-pick { border: 1.5px solid var(--accent); }
 .bd-hov { border: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent); }
 .bd-brkmark { position: absolute; left: 30px; right: 30px; height: 0; border-top: 1px dashed #2f6fed; pointer-events: none; }
+.bd-overmark { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; padding: 2px 0; background: #dc2626; color: #fff; font: 600 9px/12px var(--font);
+               text-align: center; pointer-events: none; }   /* (a page whose content runs past its foot: bdOverflow; on screen only) */
 .bd-brkmark span { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); padding: 0 6px; background: #fff; color: #2f6fed; font: 500 8px/12px var(--font); }
 .bd-sheetimg { display: block; width: 100%; height: 100%; object-fit: contain; }
 .bd-supp { position: absolute; left: 0; top: 0; width: 100%; }               /* (a supplementary sheet's page as printed) */

@@ -514,7 +514,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 | `section:<k>` | A section's heading ("SECTION 1 — 25 marks / Attempt ALL questions", or "Total marks — N marks" for one section) and its questions. |
 | `sections` | Every section of the course's, in order. |
 | `spaces[:<k>]` | A separate answer booklet's spaces: each kept part's, under its number in the QUESTION NUMBER margin ("3.(a)"). |
-| `mcqHow`, `grid`, `gridBack` | Section 1's instructions with the sample question and bubble bands, the answer grid with its pink rows, and the grid's blank back. Only with multiple choice and answer space. |
+| `mcqHow`, `grid`, `gridBack` | Section 1's instructions with the sample question and bubble bands, the answer grid with its pink rows (27 a page, `BD_GRID_ROWS`, carried on with the numbering continued), and a blank back where the grid's pages are odd in number. Only with multiple choice and answer space. |
 | `startEven` | A "[Turn over for SECTION 2" page, so the written section starts on a left-hand page. |
 | `end:<key>` | The end marker ("[END OF QUESTION PAPER]"…). |
 | `extra` | Additional space pages (Extra answer pages). |
@@ -538,11 +538,24 @@ pt ending at 499 pt on an answer page.
 ### Placing the questions (`place` in `bdBooklets`)
 
 - **Units.** A question is laid out in units. Each unit is a part with its answer space, plus what comes before the part
-  (the stem, a lead-in, a stated result). A part never parts from its space.
-- **Whole questions stay whole.** A question that fits on a page is never split: when it does not fit in what is left,
-  it moves whole to the next page. A longer one breaks between units.
-- **Breaks set by hand.** "Start on a new page" (`BD.breaks`) and a new page after a part (`BD.pbreaks`) are followed. A
-  space taller than any page is cut to fit.
+  (the stem, a lead-in, a stated result).
+- **Whole questions stay whole** (the user, 2026-10-26: the SQA's way). A question that fits on a page is never split:
+  when it does not fit in what is left, it moves whole to the next page. A longer one breaks between units, a unit
+  that fits a page moving whole to the next one.
+- **A unit no page holds** (or one under a section's heading that does not fit there) breaks between its pieces: what
+  comes before the part one piece at a time, then the part with its space, together where a page holds them.
+- **A space is never cut.** It is the exam's size (or as set, at most a page less 40 pt: `bdMaxSpace`), and it moves to
+  the next page where it does not fit.
+- **A part is cut only where its paper's page broke** (the user, 2026-10-26: "a single part should not be cut"). A
+  part, or a marking row, the SQA printed over two or more pages is one frame of the converter's, a region a page
+  ([../format.md](../format.md): `source`, `dy`). Where it is taller than the room left, it is cut at the lowest of
+  those lines that fits (`bdCutsOf`, `bdCutAt`), the rest carried on; what starts within `BD_CUT_TOL` (2 pt) above
+  the line goes with the part below it, as a figure file is drawn with a point of margin. A question of your own may
+  also be cut wherever no object crosses (`frameCuts` in frame.js), since it may be made taller than a page.
+- **What still runs over** (a single printed page taller than the builder's page) is placed at a page's top, and the
+  page is marked "Runs past the page" on screen (`pg.over`, `bdOverflow`).
+- **Breaks set by hand.** "Start on a new page" (`BD.breaks`) and a new page after a part (`BD.pbreaks`) are
+  followed.
 - **Numbers.** Each question's number is the paper's. A number other than the printed one keeps the printed one's right
   edge (`fillSlots`). Labels are relabelled when parts are left out and Relabel parts is on.
 - **Page furniture:**
@@ -573,10 +586,14 @@ These follow the SQA's 2025 National 5 instructions:
 
 - **The cover:** the level's block, the line beside it, the title, the course and "Marking Instructions" centred, with
   Qualifications Scotland's wording where the real ones have their copyright paragraphs (`msCover`, `msNote`).
-- **"Marking instructions for each question",** then Section 1's answers in one table (Question / Answer / Mark).
+- **"Marking instructions for each question",** then Section 1's answers in a table (Question / Answer / Mark),
+  carried over as many pages as it takes, its header repeated.
 - **Each written question** starts a page under its header row, repeated when a question carries on. Its rows are
-  split between pages only between rows. Only the kept parts' rows are drawn, numbered and labelled as in the paper
-  (`renderScheme`'s `num`, `keep`, `labels`, `header`). A row's maximum mark is filled in.
+  split between pages between rows; a row taller than a page is cut where its paper's page broke, as a question's part
+  is ([above](#placing-the-questions-place-in-bdbooklets)). Only the kept parts' rows are drawn, numbered and labelled
+  as in the paper (`renderScheme`'s `num`, `keep`, `labels`, `header`). A row's maximum mark is filled in.
+- **No heading is left alone** at a page's foot: it goes on to the next page with what follows it (`onward`). A page
+  holding only headings keeps what follows, cut at its first page line where it is taller than the room.
 - **Page numbers** count the cover. The wording and the modified-questions line go above the last page's number.
 
 The general marking principles are not reproduced.
@@ -716,6 +733,15 @@ Site-wide:
 From the user's bug list (`docs/bugs-and-issues.md`) and checked here. The editor's items are in
 [editor.md](editor.md).
 
+- **Printed pages taller than the builder's page run past it.** The builder's pages copy the latest papers' layout
+  (`bdFormat().page`: a question paper's text from 54 to 778 pt, a question and answer booklet's from 74 to 758 pt
+  inside its MARKS column). Some older papers, and some single pages of the technologies', printed a part or a
+  marking row on one page taller than that: a multiple-choice question whose five options are drawings, a stem with a
+  large drawing. Since a part is not cut except where its own page broke, such a part runs past the builder's page,
+  which is marked "Runs past the page" on screen. Across every past exam (2026-10-26): 67 parts, by 19 pt at the
+  median and 59 pt at most, and 17 marking blocks, by 4 pt at the median and 20 at most. Decided by the user
+  (2026-10-26): each is to be edited by hand to take a little less room; until then they are left as they are.
+  `node tests/builder-sweep.mjs` lists them.
 - **A long stated result runs off the page.** A kept part's `given` is drawn as a single text line, never broken to its
   width (`drawQuestion`, `ui.js:281`). Browse's preview, a question's page and Practice clip it at the sheet's edge.
   Example: Higher Computing Science 2025 P1 Q9 with only (e) kept. The given starts at x = 30 pt and runs to 1681 px

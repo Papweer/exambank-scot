@@ -298,6 +298,34 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-physics"))) {
         "its papers print their total, no SECTION 1");
 }
 
+// ---------- pagination (National 5 Physics): a question taller than a page broken between its parts, each space whole
+// (2023 P2 Q7); more multiple-choice questions than a grid page holds carried on, and their answer table; a marking row
+// the SQA printed over two pages cut where its page broke, no page left holding only headings (2022 P2 Q9) ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
+  await page.evaluate(async () => { await loadCourse("n5-physics"); await need(["modern_2023_p2_q7", "modern_2022_p2_q9"]); });
+  const tall = await page.evaluate(() => {
+    Object.assign(state, { basket: ["modern_2023_p2_q7"] }); BD.keep.clear(); BD.space.clear(); Object.assign(BD.L, { space: true, booklets: true });
+    const pages = bdBooklets().flatMap(b => b.pages).filter(p => p.kind === "questions"), space = pages.flatMap(p => p.blocks).find(b => !b.el && b.part === "a.i");
+    return { over: pages.filter(p => p.over).length, space: space?.h, want: bdSpaceOf("modern_2023_p2_q7", "a.i") };
+  });
+  check(!tall.over && Math.abs(tall.space - tall.want) < 0.5, "a question taller than a page breaks between its parts, its space whole", JSON.stringify(tall));
+  const mc = await page.evaluate(async () => {
+    const ids = C.entries.filter(e => e.type === "mcq" && e.in_spec !== "no").slice(0, 40).map(e => e.id);
+    await need(ids);
+    state.basket = ids;
+    const grids = bdBooklets().flatMap(b => b.pages).filter(p => p.kind === "grid").map(p => p.ids.length);
+    const tables = bdSchemePages().flatMap(a4 => [...a4.querySelectorAll(".bd-msblock")].filter(w => w.querySelector(".bd-mstable"))
+      .map(w => parseFloat(w.style.top) + w.querySelectorAll("tr").length * BD_MCR));
+    return { grids, tables: tables.length, over: tables.some(end => end > BD_MSBOTTOM) };
+  });
+  check(mc.grids.join() === "27,13" && mc.tables === 2 && !mc.over, "40 multiple-choice questions: two grid pages and the answer table over two pages", JSON.stringify(mc));
+  const ms = await page.evaluate(() => {
+    state.basket = ["modern_2022_p2_q9"]; BD.keep.clear();
+    return bdSchemePages().slice(1).map(a4 => [a4.querySelectorAll(".bd-msblock[data-item]").length, "over" in a4.dataset]);
+  });
+  check(ms.every(([n, over]) => n > 0 && !over) && ms.length >= 2, "a marking row printed over two pages is cut where its page broke, no page of headings only", JSON.stringify(ms));
+}
+
 // ---------- a course of two papers, without and with a calculator (Advanced Higher Mathematics): the calculator as
 // the question type, each question saying which; a full exam of both; Paper 1 and Paper 2 as booklets, their answer
 // booklets behind a button ----------

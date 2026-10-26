@@ -127,6 +127,9 @@ Each problem below is described, with its cause and how to see it, in the file l
     filters like any topic and replaces the Current course filter ([site/pages.md](site/pages.md#known-problems));
   - `scheme.js`, `fillSlots` and `ptGrid` read `ms_style` fields the converter never writes
     ([site/rendering.md](site/rendering.md#known-problems)).
+- **Printed pages taller than the builder's page:** 67 parts and 17 marking blocks, single pages of older papers, run
+  a little past the builder's page; each is to be edited by hand to take less room
+  ([site/pages.md](site/pages.md#known-problems), listed by `node tests/builder-sweep.mjs`).
 - **Not built**: there is no paper file, no printing, no PDF download (both are wanted, 2026-10-26) and no help
   ([site/overview.md](site/overview.md#stand-ins-and-gaps)); in the editor, drawing shapes and the other gaps in
   [site/editor.md](site/editor.md#known-problems-and-gaps).

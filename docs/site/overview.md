@@ -410,6 +410,7 @@ it:
 | `npm test` | `tests/core.test.mjs` (the core in Node: layout against `tests/layout_golden.json`, compaction, re-breaking), then `tests/site.test.mjs`, then `pipeline/tools/fontcheck.ts` (no font of the papers' named on the site). It takes about 10 s on neo with Chromium. |
 | `npm run test:editor` | `tests/editor.test.mjs`, the whole editor ([editor.md](editor.md)). It takes a few minutes. `ONLY=…` runs some of its sections. |
 | `BROWSER=chromium npm test` | The browser tests in Chromium. Firefox is the default; neo has only Chromium. |
+| `node tests/builder-sweep.mjs [course,…]` | Every past exam of the courses named (default: all) built whole in the builder, with answer space and marking instructions. It fails on a space cut short, a grid row past its page, or anything running past a page's foot but a single printed page taller than the builder's page, and lists those ([pages.md](pages.md#known-problems)). A few minutes for every course: opt-in, not in `npm test`. |
 
 The browser tests need a build. They serve their own copy of it (`tests/serve.mjs`): `tests/out/build-<pid>/`, its files
 hard-linked to the build's, taken when no build is under way. A build run meanwhile cannot pull files from under a

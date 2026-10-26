@@ -279,6 +279,10 @@ the converter's re-setting and text overrides and the editor's adding.
   reaches if that is lower. A text reaches its last line's descent (a turned one counts from its top only), a group its
   `h` and its children, a table its rows, a slot nothing. So a text typed longer in the editor stays inside its question
   everywhere it is drawn. No question as converted reaches below its `h`.
+- `frameCuts(frame, style)` → where a frame could be cut between pages, top down: each object's top that no object
+  above it reaches past (a turned object taken to reach its width both ways; a slot nothing). The paper builder cuts
+  only questions of your own there: a bank question's part is cut only where its paper's page broke
+  ([pages.md](pages.md#placing-the-questions-place-in-bdbooklets)).
 - `closeSpaces(piece)` → the piece with the answer spaces inside it closed up: what is under each space moves up to
   where it starts (its note's top, where it has one) and the objects inside it go, bottom space first. Every page but
   the paper builder draws pieces so, as it leaves out a part's own answer space (`drawQuestion`, ui.js). The builder

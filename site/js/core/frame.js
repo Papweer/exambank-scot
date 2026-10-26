@@ -3,6 +3,7 @@
 //   walk(objects, ox, oy)            every object with its offset from the frame (a cell's objects placed in the cell)
 //   objectBox(o)                     an object's box in its parent's frame: [x0, y0, x1, y1]
 //   frameHeight(frame, style)        how tall a piece (or a marking row's body) is drawn: its h, or its lowest object
+//   frameCuts(frame, style)          where it can be cut between pages: the lines no object crosses (the builder's)
 //   closeSpaces(piece)               the piece with the answer spaces inside it closed up (every page but the builder)
 import { getMetrics } from "./fontmetrics.js";
 import { place, lineSize, sectionStyle } from "./layout.js";
@@ -23,24 +24,40 @@ export function* walk(objects, ox = 0, oy = 0) {
 
 export const objectBox = o => [o.x || 0, o.y || 0, (o.x || 0) + (o.w || 0), (o.y || 0) + (o.h || 0)];
 
+// How far down an object reaches in its frame (oy: the offset of the frame holding it): a text its last line's
+// descent, a turned one its top only, a group its lowest child, a slot nothing
+function reach(o, oy, style) {
+  const top = oy + (o.y || 0);
+  if (o.rot) return top;
+  if (o.t === "text") {
+    const st = sectionStyle(o, style), last = place(o, style).at(-1);
+    return last ? top + last.baseline + -getMetrics().Regular.descent / getMetrics().Regular.upem * lineSize(last.runs.map(p => p.run), st) : 0;
+  }
+  if (o.t === "group") return Math.max(top + (o.h || 0), ...(o.children || []).map(c => reach(c, top, style)));
+  if (o.t === "table") return top + o.rows.reduce((a, b) => a + b, 0);
+  if (o.t === "slot") return 0;
+  return top + (o.h || 0);
+}
 // How tall a frame of objects (a piece, a marking row's body) is drawn: its h, its least height, or as far down as its
-// lowest object reaches if that is lower (docs/format.md), so a text typed longer stays inside it. A text reaches
-// its last line's descent; a turned one counts from its top only. (No question as converted reaches below its h.)
+// lowest object reaches if that is lower (docs/format.md), so a text typed longer stays inside it. (No question as
+// converted reaches below its h.)
 export function frameHeight(frame, style) {
-  const d = -getMetrics().Regular.descent / getMetrics().Regular.upem;
-  const reach = (list, oy) => list.reduce((y, o) => {
-    const top = oy + (o.y || 0);
-    if (o.rot) return Math.max(y, top);
-    if (o.t === "text") {
-      const st = sectionStyle(o, style), last = place(o, style).at(-1);
-      return last ? Math.max(y, top + last.baseline + d * lineSize(last.runs.map(p => p.run), st)) : y;
-    }
-    if (o.t === "group") return Math.max(y, top + (o.h || 0), reach(o.children || [], top));
-    if (o.t === "table") return Math.max(y, top + o.rows.reduce((a, b) => a + b, 0));
-    if (o.t === "slot") return y;
-    return Math.max(y, top + (o.h || 0));
-  }, 0);
-  return Math.max(frame.h || 0, reach(frame.objects || [], 0));
+  return Math.max(frame.h || 0, ...(frame.objects || []).map(o => reach(o, 0, style)));
+}
+// Where a frame can be cut between pages (a piece or a marking row taller than a page: the builder's booklet.js), top
+// down: each object's top that no object above it reaches past, as the converter joined a part printed over two pages
+// at such a line. A turned object is taken to reach its width both ways (where it turns about is not known here); a
+// slot reaches nothing.
+export function frameCuts(frame, style) {
+  const spans = (frame.objects || []).filter(o => o.t !== "slot")
+    .map(o => o.rot ? [(o.y || 0) - (o.w || 0), (o.y || 0) + (o.w || 0)] : [o.y || 0, reach(o, 0, style)]).sort((a, b) => a[0] - b[0]);
+  const cuts = [];
+  let low = -Infinity;
+  for (const [top, bottom] of spans) {
+    if (top > 0 && top >= low - 0.01 && top !== cuts.at(-1)) cuts.push(top);
+    low = Math.max(low, bottom);
+  }
+  return cuts;
 }
 
 // A piece with the answer spaces inside it closed up, as every page but the paper builder leaves a part's own answer

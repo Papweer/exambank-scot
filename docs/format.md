@@ -195,7 +195,7 @@ A piece is a frame of objects: a question's stem, a part's piece, a marking row,
 | `w` | The width of the column it was set in (a paper's text edge; a scheme's rightmost rule) |
 | `h` | Its least height: it is drawn as tall as its lowest object where that is lower (`frameHeight`) |
 | `x0` | Where something is printed left of x = 0 (a figure's labels in the margin, a two-digit number, old AH Mathematics' working): the frame's left edge, 0 or less |
-| `source` | The page regions it came from: `doc`, `page`, `rect` (the region on the page) and `at` (where the frame's origin sits on the page); a piece split by a page break has two, `dy` being where the second starts in the frame |
+| `source` | The page regions it came from: `doc`, `page`, `rect` (the region on the page) and `at` (where the frame's origin sits on the page); a part printed over page breaks has one a page (up to five in the old AH Mathematics schemes), `dy` being where each starts in the frame (the paper builder cuts it only there) |
 | `objects` | Its objects ([Objects](#objects)) |
 | `spaces` | Answer space inside the piece with more of it after (below) |
 | `marks` | A marking row's max mark ([Marking schemes](#marking-schemes)) |

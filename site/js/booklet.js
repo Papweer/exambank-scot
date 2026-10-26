@@ -57,8 +57,7 @@ const bdUnit = key => { const [id, label] = key.split("|"), s = bdExamSpace(id, 
 function bdSlices(piece, shown = () => true) {
   const inner = bdInner(piece);
   if (!inner.length) return [{ piece, space: null, note: null }];
-  const cut = (a, b) => ({ ...piece, spaces: undefined, h: b === Infinity ? Math.max(0, (piece.h || 0) - a) : b - Math.max(a, 0),
-    objects: piece.objects.filter(o => (o.y || 0) >= a - 0.5 && (o.y || 0) < b).map(o => ({ ...o, y: (o.y || 0) - Math.max(a, 0) })) });
+  const cut = (a, b) => bdCut(piece, a, b, 0.5);           // (an object a little above a space's foot: the slice under it)
   const out = [];
   let at = -Infinity;
   inner.forEach((s, j) => {
@@ -69,6 +68,20 @@ function bdSlices(piece, shown = () => true) {
   out.push({ piece: cut(at, Infinity), space: null, note: null });
   return out;
 }
+// a frame's objects from a down to b, moved up to start at its top, its page regions with them (tol: how far above a
+// an object may start and be taken)
+const bdCut = (frame, a, b, tol = 0) => ({ ...frame, spaces: undefined, h: b === Infinity ? Math.max(0, (frame.h || 0) - a) : b - Math.max(a, 0),
+  objects: frame.objects.filter(o => (o.y || 0) >= a - tol && (o.y || 0) < b).map(o => ({ ...o, y: (o.y || 0) - Math.max(a, 0) })),
+  source: frame.source?.map(r => ({ ...r, dy: r.dy - Math.max(a, 0) })) });
+// Where a frame taller than the room left may be cut between pages: where its paper's own pages broke (a part or a
+// marking row the SQA carried over a page is one frame, a region a page: its source's later regions start at dy); one
+// of yours also wherever no object crosses (made taller than a page, perhaps). A single page of a paper taller than the
+// builder's page is never cut (docs/site/pages.md, "Known problems").
+// (each part takes what starts within BD_CUT_TOL above the line: a figure file is drawn with a point of margin)
+const BD_CUT_TOL = 2;
+const bdCutAt = (frame, c) => [bdCut(frame, -Infinity, c - BD_CUT_TOL), bdCut(frame, c, Infinity, BD_CUT_TOL)];
+const bdCutsOf = (frame, q, style) => [...new Set([...(frame.source || []).map(r => r.dy),
+  ...(q.origin === "local" ? CORE.frame.frameCuts(frame, style) : [])])].filter(d => d > 0 && d < (frame.h || 0)).sort((a, b) => a - b);
 // a space's ink as the paper prints it, h tall: its lines every pitch from the first, or its box (dx: the frame's
 // x origin in the block)
 function bdSpaceInk(style, h, dx = 0) {
@@ -164,10 +177,12 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     page.blocks.push({ el, y, h, head });
     y += h;
   };
-  // A question in units: each part with its answer space (never parted from it), with what comes before the part
-  // (the stem, a part's lead-in, the stated result of a part left out). A question that fits on a page is never
-  // split: when it does not fit in what is left, it starts the next page; a longer one breaks between units. Parts
-  // left out are not drawn. A question paper whose answers go in an answer booklet has no space.
+  // A question in units: each part with its answer space, with what comes before the part (the stem, a part's
+  // lead-in, the stated result of a part left out). A question that fits on a page is never split: when it does not
+  // fit in what is left, it starts the next page; a longer one breaks between units, and a unit no page holds between
+  // its pieces, a part kept with its space where a page holds them. A space is never cut: it moves to the next page.
+  // A frame taller than a page is cut where its paper's page broke (bdCutsOf). Parts left out are not drawn. A
+  // question paper whose answers go in an answer booklet has no space.
   const place = (id, isWritten) => {
     const q = printed(C.q[id]), labels = bdLabels(id);
     book.ids.push(id);
@@ -178,6 +193,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const units = [];
     let cur = [];
     pieces.forEach(([key, piece], k) => {
+      const own = cur.length;                              // (where the part's own blocks start: after what comes before it)
       const meta = (C.byId[id].parts || []).find(p => p.label === key);
       if (meta && bdMissing(id, meta).length) {
         const g = document.createElement("div");
@@ -189,36 +205,57 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       const x0 = Math.min(0, piece.x0 || 0), spaced = isWritten && L.space && book.def.answers;
       const inner = j => spaced ? Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace()) : 0;
       const slices = bdSlices(fillSlots(q, piece, nums[id], { labels }), j => inner(j) > 0);
-      const draw = (part, j) => {
+      const draw = (part, src) => {                        // (src: where the question is from, over its first block)
         const el = renderPiece(part, q.style, { fill: true });
         Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0 - left}px` });
-        if (k === 0 && j === 0 && L.source) el.dataset.src = shortLabel(C.byId[id]);
+        if (src && L.source) el.dataset.src = shortLabel(C.byId[id]);
         return el;
       };
       slices.forEach(({ piece: part, space, note }, j) => {  // (a piece with spaces inside it: drawn in slices, each
-        const el = draw(part, j), last = j === slices.length - 1;   //  space between them a space of its own)
-        cur.push({ el, h: Math.ceil(el.frameHeight) + (last ? 8 : 0), item: id, first: k === 0 && j === 0, part: key });
-        if (note) { const n = draw(note, -1); cur.push({ el: n, h: Math.ceil(n.frameHeight), item: id, part: key }); }
+        const first = k === 0 && j === 0, el = draw(part, first), last = j === slices.length - 1, gap = last ? 8 : 0;   //  space between them a space of its own)
+        cur.push({ el, h: Math.ceil(el.frameHeight) + gap, gap, frame: part, draw: (p, top) => draw(p, top && first), item: id, first, part: key });
+        if (note) { const n = draw(note, false); cur.push({ el: n, h: Math.ceil(n.frameHeight), item: id, part: key }); }
         if (!last) cur.push({ el: null, h: inner(j), item: id, part: `${key}@${j + 1}`, style: space, dx: -left });
       });
       const whole = key === "stem" && !(C.byId[id].parts || []).length && C.byId[id].type === "written";   // (one part: the question's own)
       if (meta?.marks == null && !whole) return;
       const label = whole ? "q" : key;
       if (spaced) cur.push({ el: null, h: Math.min(bdSpaceOf(id, label), bdMaxSpace()), item: id, part: label, style: bdExamSpace(id, label).style, dx: -left });
-      units.push({ blocks: cur, brk: BD.pbreaks.has(`${id}|${label}`) });
+      units.push({ blocks: cur, own, brk: BD.pbreaks.has(`${id}|${label}`) });
       cur = [];
     });
-    if (cur.length) { if (units.length) units[units.length - 1].blocks.push(...cur); else units.push({ blocks: cur, brk: false }); }
-    const height = u => u.blocks.reduce((s, b) => s + b.h, 0), total = units.reduce((s, u) => s + height(u), 0);
+    if (cur.length) { if (units.length) units[units.length - 1].blocks.push(...cur); else units.push({ blocks: cur, own: 0, brk: false }); }
+    const full = G.bottom - G.top, tall = bs => bs.reduce((s, b) => s + b.h, 0) - (bs.at(-1)?.gap || 0);   // (a last gap may hang past the foot)
     const placed = () => page.blocks.some(b => b.item);  // (a question on the page already, not only the section's heading)
+    const fits = bs => y + tall(bs) <= G.bottom + 0.5;
+    const whole = bs => { if (placed() && !fits(bs) && tall(bs) <= full) newPage(isWritten); };   // (blocks a page holds: on the next, together)
+    // a block where it fits, else on the next page; a frame taller than a page cut as low as the room allows, the rest
+    // carried on; one that cannot be cut, or a single page of a paper taller than this one, put whole (running over:
+    // bdOverflow)
+    const putBlock = b => {
+      const h = b.h - (b.gap || 0), at = () => { page.blocks.push({ ...b, y }); y += b.h; };
+      if (y + h <= G.bottom + 0.5) return at();
+      const cuts = b.frame ? bdCutsOf(b.frame, q, q.style) : [];
+      let cut = cuts.filter(c => y + c <= G.bottom + 0.5).at(-1);
+      if (cut == null) {                                   // (nothing to cut at here: the next page, where it or a cut fits,
+        if (y > G.top + 0.5) { newPage(isWritten); return putBlock(b); }   //  or at least it runs over least: at its first
+        if (!cuts.length) return at();                     //  page's foot, where that page is taller than this one)
+        cut = cuts[0];
+      }
+      const [top, rest] = bdCutAt(b.frame, cut), a = b.draw(top, true), c = b.draw(rest, false);
+      page.blocks.push({ ...b, el: a, frame: top, h: Math.ceil(a.frameHeight), gap: 0, y });
+      newPage(isWritten);
+      putBlock({ ...b, el: c, frame: rest, h: Math.ceil(c.frameHeight) + (b.gap || 0), first: false });
+    };
     if (BD.breaks.has(id) && placed()) breakPage(isWritten);
-    else if (placed() && y + total > G.bottom && total <= G.bottom - G.top) newPage(isWritten);
+    else whole(units.flatMap(u => u.blocks));
     units.forEach((u, i) => {
-      if (placed() && y + height(u) > G.bottom) newPage(isWritten);
-      for (const b of u.blocks) {
-        const h = b.el ? b.h : Math.max(0, Math.min(b.h, G.bottom - y));   // (a part too tall for any page: its space cut to fit)
-        page.blocks.push({ ...b, y, h });
-        y += h;
+      whole(u.blocks);
+      if (fits(u.blocks)) u.blocks.forEach(putBlock);
+      else {                                               // (no page holds it, or a section's heading is over it: broken
+        u.blocks.slice(0, u.own).forEach(putBlock);        //  between its pieces, the part with its space where a page holds them)
+        whole(u.blocks.slice(u.own));
+        u.blocks.slice(u.own).forEach(putBlock);
       }
       if (u.brk && i < units.length - 1) breakPage(isWritten);
     });
@@ -257,8 +294,8 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     spaces: () => { for (const [k] of courseSections()) spaces(groupOf(k)); },
     supps: () => { for (const x of bdSupps()) x.s.pages.forEach((pg, k) => own("supp", { pg, label: k ? `${x.name} (continued)` : x.label, alt: x.s.title })); },
     mcqHow: () => { if (grid) own("mcqhow"); },
-    grid: () => { if (grid) own("grid", { ids: mcq }); },
-    gridBack: () => { if (grid) own("blank"); },
+    grid: () => { if (grid) for (let k = 0; k < mcq.length; k += BD_GRID_ROWS) own("grid", { ids: mcq.slice(k, k + BD_GRID_ROWS) }); },   // (carried on, numbering continued)
+    gridBack: () => { if (grid && Math.ceil(mcq.length / BD_GRID_ROWS) % 2) own("blank"); },   // (a grid page's back, where no grid page is on it)
     startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: sectioned() ? `SECTION ${mcq.length ? 2 : 1}` : "QUESTION 1" }); },   // (a section starts on a left-hand page)
     extra: () => { for (let k = 0; k < L.extra; k++) own("extra"); },
     marker: () => own("marker"),
@@ -279,8 +316,13 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       else steps[step]();
     }
   });
+  for (const b of books) for (const pg of b.pages) if (pg.kind === "questions") pg.over = pg.blocks.some(bl => bl.y + bl.h - (bl.gap || 0) > pg.g.bottom + 0.5);
   return books;
 }
+const BD_GRID_ROWS = 27;                                    // (an answer grid page's rows: from 132.5 pt, 24.1 pt each, above its [Turn over)
+// the pages whose content runs past their foot (what no rule could place: a single page of a paper taller than the
+// builder's, docs/site/pages.md "Known problems"): ["Paper 1, page 7"]
+const bdOverflow = books => books.flatMap(b => b.pages.map((pg, k) => pg.over ? `${books.length > 1 ? `Paper ${b.n}, ` : ""}page ${k + 1}` : null).filter(Boolean));
 // What a cover or Section 1's instructions say where things are: the page each sheet starts on, the grid, its
 // instructions, Section 1
 function bdWhere(books) {
@@ -421,6 +463,7 @@ function bdPage(pg, k, last, book) {
       a4.appendChild(wrap);
     }
     if (pg.brk != null) a4.appendChild(html(`<div class="bd-brkmark" style="top:${pg.brk + 6}px"><span>Page break</span></div>`));
+    if (pg.over) a4.appendChild(html(`<div class="bd-overmark" title="Something on this page runs past its foot">Runs past the page</div>`));
     const lastB = pg.blocks[pg.blocks.length - 1];
     foot = lastB ? lastB.y + lastB.h : g.top;
   } else a4.innerHTML = bdOwnPage(pg);
@@ -448,16 +491,17 @@ function bdPage(pg, k, last, book) {
 }
 
 // ---------- the marking instructions: a question's rows as kept, numbered and labelled as in the paper ----------
-function bdScheme(id, { header = true, rows = null, num = true } = {}) {
-  const q = printed(C.q[id]);
+function bdScheme(id, { header = true, rows = null, num = true, ms = null } = {}) {   // (ms: rows drawn from part of their frame)
+  const q = { ...printed(C.q[id]), ...ms && { ms: { ...printed(C.q[id]).ms, ...ms } } };
   addMaths(q.maths);
   return renderScheme(q, { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id),
                                        keep: k => (k === "q" || bdKeeps(id, k)) && (!rows || rows.includes(k)) });
 }
-function bdSchemeRows(id) {                                // its rows in order, each with its height (to split it between pages)
-  return CORE.scheme.schemeRows(C.q[id], k => k === "q" || bdKeeps(id, k))
-    .map(k => ({ k, h: parseFloat(bdScheme(id, { header: false, rows: [k] })?.style.height || 0) }));
+function bdSchemeRows(id) {                                // its rows in order, each with its frame and height (to split it between pages)
+  const ms = printed(C.q[id]).ms;
+  return CORE.scheme.schemeRows(C.q[id], k => k === "q" || bdKeeps(id, k)).map(k => bdMsRow(id, k, ms[k]));
 }
+const bdMsRow = (id, k, frame, cut = false) => ({ k, frame, cut, h: parseFloat(bdScheme(id, { header: false, rows: [k], ...cut && { ms: { [k]: frame } } })?.style.height || 0) });
 const BD_MCH = 22.2, BD_MCR = 23.1;                         // Section 1's answers table: its header and its rows, pt (the SQA's)
 function bdMcTable(ids) {                                  // Section 1's answers in one table, as the marking instructions give them
   const el = document.createElement("div");
@@ -466,35 +510,60 @@ function bdMcTable(ids) {                                  // Section 1's answer
   return el;
 }
 // The marking instructions as the SQA prints them (measured from the 2025 National 5 instructions): a cover; "Marking
-// instructions for each question" and Section 1's answers in one table; then Section 2, each question starting a page
-// under the table's header (repeated over a question carried to the next page), split between pages only between rows
-const BD_MSX = { head: 42.6, mcq: 43.9, scheme: 40.2 }, BD_MSTOP = 42.6, BD_MSBOTTOM = PAGE.h - 60;   // where they sit, pt
+// instructions for each question" and Section 1's answers in a table (its header repeated on each page it is carried
+// to); then Section 2, each question starting a page under the table's header (repeated over a question carried to
+// the next page), split between pages between rows, and a row taller than a page where its paper's page broke
+// (bdCutsOf). A heading is never left at a page's foot: it goes on with what follows it.
+const BD_MSX = { head: 42.6, mcq: 43.9, scheme: 40.2 }, BD_MSTOP = 42.6, BD_MSBOTTOM = PAGE.h - 60, BD_MSHEAD = 34;   // where they sit, pt
 function bdSchemePages() {
   const { groups } = paperItems(), F = bdFormat(), pages = [{ cover: true, items: [] }];
   let page = null, y = 0;
   const newPage = () => { page = { items: [] }; pages.push(page); y = BD_MSTOP; };
-  const put = (el, h, x, item = null, first = false, gap = 10) => {
-    if (!page || (y + h > BD_MSBOTTOM && y > BD_MSTOP)) newPage();
-    page.items.push({ el, x, y, h, item, first });
+  const put = (el, h, x, item = null, first = false, gap = 10, here = false) => {   // (here: placed already, room or not)
+    if (!page || (!here && y + h > BD_MSBOTTOM && y > BD_MSTOP)) newPage();
+    page.items.push({ el, x, y, h, item, first, gap });
     y += h + gap;
   };
-  const heading = (text, gap) => put(html(`<div class="bd-mshead">${text}</div>`).firstChild, 14, BD_MSX.head, null, false, gap);
+  const onward = () => {                                   // the next page, with the headings this one would end with (none
+    const heads = page.items.splice(page.items.findLastIndex(it => !it.head) + 1);   //  moved off a page of headings only)
+    if (!page.items.length) { page.items = heads; return false; }
+    newPage();
+    for (const it of heads) { page.items.push({ ...it, y }); y += it.h + it.gap; }
+    return true;
+  };
+  const heading = (text, gap) => { put(html(`<div class="bd-mshead">${text}</div>`).firstChild, 14, BD_MSX.head, null, false, gap); page.items.at(-1).head = true; };
   newPage();
   heading("Marking instructions for each question", 14);
   groups.forEach((g, gi) => {
-    if (g.k === "mcq") { heading(bdSecName(g), 13); put(bdMcTable(g.ids), BD_MCH + g.ids.length * BD_MCR, BD_MSX.mcq); return; }
-    g.ids.forEach((id, q) => {
-      if (q > 0 || gi > 0) newPage();
-      if (q === 0 && sectioned()) heading(bdSecName(g), 12);
-      const rows = bdSchemeRows(id);
-      let i = 0;
-      while (i < rows.length) {
-        let n = 0, h = 34;                                  // (the header over the rows on this page)
-        while (i + n < rows.length && (n === 0 || y + h + rows[i + n].h <= BD_MSBOTTOM)) { h += rows[i + n].h; n++; }
-        if (y + h > BD_MSBOTTOM && y > BD_MSTOP) { newPage(); continue; }    // (not even its first row fits: the next page)
-        const el = bdScheme(id, { rows: rows.slice(i, i + n).map(r => r.k), num: i === 0 });
-        if (el) put(el, parseFloat(el.style.height), BD_MSX.scheme, id, i === 0);
-        i += n;
+    if (g.k === "mcq") {
+      heading(bdSecName(g), 13);
+      for (let k = 0; k < g.ids.length;) {
+        const n = Math.min(g.ids.length - k, Math.floor((BD_MSBOTTOM - y - BD_MCH) / BD_MCR));
+        if (n < 1) { if (!onward()) newPage(); continue; }
+        put(bdMcTable(g.ids.slice(k, k + n)), BD_MCH + n * BD_MCR, BD_MSX.mcq);
+        k += n;
+      }
+      return;
+    }
+    g.ids.forEach((id, qi) => {
+      if (qi > 0 || gi > 0) newPage();
+      if (qi === 0 && sectioned()) heading(bdSecName(g), 12);
+      const q = printed(C.q[id]), rows = bdSchemeRows(id);
+      let first = true;
+      while (rows.length) {
+        let n = 0, h = BD_MSHEAD;                           // (the header over the rows on this page)
+        while (n < rows.length && (n === 0 || y + h + rows[n].h <= BD_MSBOTTOM)) { h += rows[n].h; n++; }
+        if (y + h > BD_MSBOTTOM) {                          // (not even its first row fits)
+          const r = rows[0], cuts = r.h > BD_MSBOTTOM - BD_MSTOP - BD_MSHEAD ? bdCutsOf(r.frame, q, q.ms_style) : [];
+          let cut = cuts.filter(c => y + BD_MSHEAD + c <= BD_MSBOTTOM).at(-1);
+          if (cut == null && y > BD_MSTOP + 0.5 && onward()) continue;   // (the next page, unless this one holds only headings)
+          cut ??= cuts[0];                                  // (not even its first page fits: cut there, running over least)
+          if (cut != null) { rows.splice(0, 1, ...bdCutAt(r.frame, cut).map(f => bdMsRow(id, r.k, f, true))); continue; }
+        }
+        const shown = rows.slice(0, n), el = bdScheme(id, { rows: shown.map(r => r.k), num: first, ms: Object.fromEntries(shown.filter(r => r.cut).map(r => [r.k, r.frame])) });
+        if (el) put(el, parseFloat(el.style.height), BD_MSX.scheme, id, first, 10, true);
+        first = false;
+        rows.splice(0, n);
       }
     });
   });
@@ -512,6 +581,10 @@ function bdSchemePages() {
       Object.assign(wrap.style, { left: `${it.x}px`, top: `${it.y}px` });
       wrap.appendChild(it.el);
       a4.appendChild(wrap);
+    }
+    if (pg.items.some(it => it.y + it.h > BD_MSBOTTOM + 0.5)) {   // (what runs past the foot: bdOverflow's)
+      a4.dataset.over = "";
+      a4.appendChild(html(`<div class="bd-overmark" title="Something on this page runs past its foot">Runs past the page</div>`));
     }
     if (!pg.cover) a4.appendChild(html(`<div class="bd-pnum">page ${String(k + 1).padStart(2, "0")}</div>`));
     if (k === last && !pg.cover) a4.appendChild(bdEndnote(bdAdaptedLine(paperItems().all)));   // (the cover has the wording too)
