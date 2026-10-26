@@ -317,17 +317,22 @@ The site's own steppers are used; number boxes show no browser arrows.
 
 - **The question** is drawn with only the parts that match (`partsShown`), parts left out are cut with Show, and its
   credits are under it.
-- **The answer column** sits beside it:
-  - multiple choice is a column of letters. A click marks it (a letter key works too), and the answer is then boxed in
-    green on the question;
-  - a written question has Show the marking scheme. The scheme then opens in its own panel, scrolling on its own, with
-    Your marks (optional) under it. Hide puts both away, keeping the marks. The column widens while the scheme shows.
+- **Its head** is one line: where it is from and its marks (`qHeadHtml`).
+- **The answer:**
+  - multiple choice is a column of letters beside the question. A click marks it (a letter key works too), and the
+    answer is then boxed in green on the question;
+  - a written question takes the whole width, with Show the marking scheme in its head. The scheme then opens in a
+    column beside it (46%, `oneCols`), in its own panel scrolling on its own, with Your marks (optional) under it.
+    Hide puts both away, keeping the marks, and the question takes the whole width again.
 - **Marks** are entered part by part, as one joined bar of numbers filled from the left up to the mark, coloured by it
   (`numsHtml`), with Full marks in one go. A scheme with half marks (the old and Revised schemes: a series'
   `halves`) goes in halves (0, ½, 1, 1½…).
-- **Navigation.** Previous and Next sit at the top in a bar that stays in view, with the progress bar. The left and
-  right arrow keys move too. The progress bar has a step per question, coloured by its mark. A question skipped
-  without a mark is striped, and one with parts not marked is dashed.
+- **The bar at the top**, which stays in view, is the page's top: it has no heading of its own, so the question has
+  as much of the screen's height as it can (an iPad's under its browser's bars). It holds Previous, the progress bar,
+  "Question 1 of 10 · 0 marked" (the set's name as its tooltip) and Next, then the course's sheets, the question's
+  supplementary sheet, Share and End. Below 1100 px the sheets and Share show their icons only. The left and right
+  arrow keys move too. The progress bar has a step per question, coloured by its mark. A question skipped without a
+  mark is striped, and one with parts not marked is dashed.
 - **Loading ahead.** The next and previous questions are loaded ahead.
 - **Wide screens.** From 1024 px the page fits the screen and never scrolls. The question is in a panel of its own,
   scrolling inside, with Qualifications Scotland's wording at the foot of its scroll in place of the page's foot.

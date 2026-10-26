@@ -196,9 +196,17 @@ await until(n => prPool().length === n, before);
 await page.click('[data-act="pr-start"]');
 await until(() => document.querySelectorAll(".pr-step").length > 0 && document.querySelector(".main .sheet"));
 check(true, "Practice one at a time");
+check(await page.evaluate(() => !document.querySelector(".pr-onepage .pagehead") && !!document.querySelector('.pr-onebar [data-act="pr-end"]')),
+      "one at a time has no page head: its run bar is the top, End in it");
+if (await page.evaluate(() => C.byId[PR.run.items[PR.run.i].id].type === "written")) {
+  check(await page.evaluate(() => document.querySelector(".pr-one").classList.contains("solo") && !document.querySelector(".pr-answer").getClientRects().length
+    && !!document.querySelector('.pr-qhead [data-act="pr-reveal"]')), "a written question takes the whole width, Show the marking scheme in its head");
+  await page.click('.pr-qhead [data-act="pr-reveal"]');
+  await until(() => document.querySelector(".pr-one.wide .pr-msdesk .sheet") && !document.querySelector('.pr-qhead [data-act="pr-reveal"]'));
+}
 check(await page.evaluate(() => { const q = document.querySelector(".pr-one > .pr-spanel").getBoundingClientRect(), a = document.querySelector(".pr-answer").getBoundingClientRect();
   return Math.abs(q.top - a.top) < 1 && Math.abs(q.bottom - a.bottom) < 1 && document.documentElement.scrollHeight <= innerHeight; }),
-  "one at a time fits the screen, the question and the answer column in line");
+  "one at a time fits the screen, the question and the answer column (the letters, or the scheme shown) in line");
 await page.evaluate(() => { PR.mode = "paper"; PR.timer = "exam"; go("practice"); });
 await until(() => document.querySelector('[data-act="pr-start"]'));
 await page.click('[data-act="pr-start"]');

@@ -223,9 +223,9 @@ function renderPractice(main) {
   suppFollow();
   renderSheets();
 }
-const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}"` })).join("")
-  + (ctxSupps().length ? btn(ctxSupps().length > 1 ? "Supplementary sheets" : "Supplementary sheet", "book",   // (a question's own)
-      { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${ctxSupps()[0].id}" data-supp="" aria-pressed="${!!PR.sheet?.startsWith("supp:")}"` }) : "");
+const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}" title="${esc(s.title)}"` })).join("")
+  + (ctxSupps().length ? btn(ctxSupps().length > 1 ? "Supplementary sheets" : "Supplementary sheet", "book",   // (a question's own; the titles: where only
+      { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${ctxSupps()[0].id}" data-supp="" aria-pressed="${!!PR.sheet?.startsWith("supp:")}" title="${ctxSupps().length > 1 ? "Supplementary sheets" : "Supplementary sheet"}"` }) : "");   //  the icons show)
 // One at a time, a question's supplementary sheet opens with it (the panel closed by hand stays closed for the set), and
 // one of the question before closes
 function suppFollow() {
@@ -303,15 +303,17 @@ function modeHtml() {
 }
 
 // ---------- one at a time ----------
+// The page has no head of its own: the run bar is its top (the question gets the screen's height: an iPad's, under its
+// browser's bars), with the sheets, Share and End after Next; the question's head says where it is from and its marks
 function renderOne(main) {
-  const R = PR.run, it = R.items[R.i], e = C.byId[it.id], last = R.i === R.items.length - 1;
-  main.innerHTML = `<div class="pr-onepage">${pagehead("Practice", `${esc(R.name)} · question ${R.i + 1} of ${R.items.length}`,
-      `${sheetBtns()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}`)}
+  const R = PR.run, last = R.i === R.items.length - 1;
+  main.innerHTML = `<div class="pr-onepage"><h1 class="sr">Practice: ${esc(R.name)}</h1>
     <div class="pr-runbar pr-onebar">${btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` })}
       <div id="pr-progress">${progressHtml()}</div>
-      ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"><span class="lbl">Next</span>${icon("right")}</button>`}</div>
-    <div class="pr-one${schemeShown() ? " wide" : ""}">
-      <section class="panel pr-spanel"><div class="panel-head"><h2 class="panel-title">${esc(longLabel(e))}</h2><span class="dim">${plural(itemMarks(it), "mark")}${calcNote(e)}</span></div>
+      ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"><span class="lbl">Next</span>${icon("right")}</button>`}
+      <div class="pr-onetools">${sheetBtns()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}</div></div>
+    <div class="pr-one${oneCols()}">
+      <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>
         <div class="pr-scroll"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
     </div></div>`;
@@ -319,6 +321,15 @@ function renderOne(main) {
   for (const x of [R.items[R.i + 1], R.items[R.i - 1]]) if (x) need([x.id]).catch(() => {});   // (the next question ready before it is asked for)
 }
 const schemeShown = () => { const id = PR.run.items[PR.run.i].id; return C.byId[id].type === "written" && !!PR.run.done[id] && !PR.run.hid[id]; };   // (shown once done, until hidden again)
+// the columns: a written question the whole width until its scheme is shown (solo), then the scheme beside it (wide);
+// multiple choice its letters in a column
+const oneCols = () => schemeShown() ? " wide" : C.byId[PR.run.items[PR.run.i].id].type === "written" ? " solo" : "";
+function qHeadHtml() {                                     // where the question is from, its marks; Show the marking scheme until it is
+  const R = PR.run, it = R.items[R.i], e = C.byId[it.id];
+  return `<h2 class="panel-title">${esc(longLabel(e))}</h2><span class="dim">${plural(itemMarks(it), "mark")}${calcNote(e)}</span>${e.type === "written" && !schemeShown()
+    ? btn("Show the marking scheme", "eye", { kind: "primary", sm: true, attrs: 'data-act="pr-reveal"' }) : ""}`;
+}
+function setOneCols() { $(".pr-qhead").innerHTML = qHeadHtml(); const one = $(".pr-one"); one.className = `pr-one${oneCols()}`; }   // (the question moves over for the scheme, or back)
 // the progress bar: a step per question, coloured by its mark; one left without a mark shows as skipped
 const PR_STEP = { current: "this one", full: "full marks", part: "some marks", zero: "no marks", skipped: "skipped: no mark", todo: "not done yet", none: "not marked" };
 function markState(it) {                                   // full, part, zero or none; partial: some of its parts not marked
@@ -337,7 +348,7 @@ function progressHtml() {
   const name = x => `${PR_STEP[x.s]}${x.partial ? ", some parts not marked" : ""}`;
   return `<div class="pr-prog"><div class="pr-steps${n > 120 ? " dense2" : n > 40 ? " dense" : ""}" role="group" aria-label="Your progress">${steps.map((x, k) =>
       `<button class="pr-step" data-act="pr-go" data-i="${k}" data-s="${x.s}" data-partial="${x.partial}" aria-label="Question ${k + 1}: ${name(x)}" title="Question ${k + 1}: ${name(x)}"></button>`).join("")}</div>
-    <span class="dim">${marked.length} of ${plural(R.items.length, "question")} marked${of ? ` · ${markStr(got)} / ${of} marks` : ""}${skipped ? ` · ${skipped} skipped` : ""}</span></div>`;
+    <span class="dim pr-count" title="${esc(R.name)}">Question ${R.i + 1} of ${n} · ${marked.length} marked${of ? ` · ${markStr(got)} / ${of} marks` : ""}${skipped ? ` · ${skipped} skipped` : ""}</span></div>`;
 }
 function answerHtml() {                                    // the answer column's panels
   const R = PR.run, it = R.items[R.i], e = C.byId[it.id], id = it.id;
@@ -350,7 +361,7 @@ function answerHtml() {                                    // the answer column'
       }).join("")}</div>
       ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? "Correct: 1 mark." : "Not quite: 0 marks."}</b> The answer is ${e.answer}.</span></div>` : ""}</div>`);
   }
-  if (!R.done[id] || R.hid[id]) return box("Marking scheme", `<div class="panel-body">${btn("Show the marking scheme", "eye", { kind: "primary", attrs: 'data-act="pr-reveal"' })}</div>`);
+  if (!R.done[id] || R.hid[id]) return "";                // (not shown: its button in the question's head, qHeadHtml)
   return box("Marking scheme", `<div class="pr-scroll"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
           btn("Hide", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-hide" title="Hide the marking scheme (your marks are kept)"' }))
     + box(`Your marks <span class="dim">(optional)</span>`, `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, "pr-marks-panel scrolls",   // the marks stay in view under it)
@@ -654,13 +665,13 @@ document.addEventListener("click", ev => {
       R.done[it.id] = true; delete R.hid[it.id];
       noteScore(it);
       $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml();
-      $(".pr-one").classList.add("wide");                  // (the question moves over for the scheme)
+      setOneCols();
       return drawDesks($("#pr-answer"));
     }
     case "pr-hide": {                                      // (the scheme and the marks out of view, the marks kept)
       R.hid[R.items[R.i].id] = true;
       $("#pr-answer").innerHTML = answerHtml();
-      return $(".pr-one").classList.remove("wide");
+      return setOneCols();
     }
     case "pr-pmark": return setPartMark(+d.i, d.part, +d.v);
     case "pr-full": {                                      // (every part its full marks)
