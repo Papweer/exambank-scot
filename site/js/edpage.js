@@ -11,7 +11,7 @@
 
 let edWasViewport = null;                                   // (the page's own, while the editor has its own)
 const edLinked = new Set();                                 // (the bank questions whose drawings bank.js knows: bkLink)
-const edLoaded = new Set();                                 // (the papers whose edit files are in: a course shown as printed, app.js loadEdit)
+const edLoaded = new Set();                                 // (the questions whose edit files are in: a course shown as printed, app.js loadEdit)
 
 // ---------- the way in: a question's Edit (the bank's: Edit a copy; yours: Edit), New question ----------
 let edNoStoreSaid = false;
@@ -44,10 +44,10 @@ function renderEdit(main, id) {
     return;
   }
   if (ED.id !== id || !ED.q) {                              // (another question: the one open kept as a draft first)
-    const orig = e.local ? e.from : id, paper = orig && C.byId[orig]?.source.paper;
-    if (paper && C.edits[paper] && !edLoaded.has(`${C.id}/${paper}`)) {   // (a question shown as printed: what it is edited
+    const orig = e.local ? e.from : id;
+    if (orig && C.edits[orig] && !edLoaded.has(`${C.id}/${orig}`)) {   // (a question shown as printed: what it is edited
       main.innerHTML = `<p class="hint loading">Opening the question…</p>`;  //  from, its formulas and drawings, fetched first)
-      loadEdit(paper).then(() => { edLoaded.add(`${C.id}/${paper}`); if (state.page === "edit" && state.arg === id) render(); },
+      loadEdit(orig).then(() => { edLoaded.add(`${C.id}/${orig}`); if (state.page === "edit" && state.arg === id) render(); },
                            () => { main.innerHTML = `<p class="hint">Could not open this question.</p>`; });
       return;
     }

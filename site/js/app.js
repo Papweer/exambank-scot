@@ -47,7 +47,7 @@ async function readCourse(meta) {
   const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
-                   tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, papers: data.papers,
+                   tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
                    edits: data.edits || {}, editLoads: new Map(), glyphs: data.glyphs || null, glyphLoad: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
@@ -142,9 +142,10 @@ function clearRecord() {                                   // (Settings: this co
 const recState = id => { const r = recOf(id); return !r ? "new" : r.got == null ? "unmarked" : r.got >= r.of ? "full" : "lost"; };
 const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${markStr(r.got)}/${r.of}`}</span>` : ""; };
 
-// ---------- loading: a paper's file holds its questions in full and their drawings ----------
-// (a course shown as printed: its questions' originals, `orig`, and in a file of its own what only the editor
-// draws, their formulas and drawings: loadEdit, when the editor first opens one of the paper's questions)
+// ---------- loading: a question's file holds it in full and its drawings ----------
+// (one file a question, so a page fetches only what it draws: ; a course shown as printed: its questions'
+// originals, `orig`, and in a file of its own what only the editor draws, their formulas and drawings: loadEdit, when
+// the editor first opens the question)
 const figUrls = figs => Object.fromEntries(Object.entries(figs).map(([src, v]) => [src, v.startsWith("data:") ? v : URL.createObjectURL(new Blob([v], { type: "image/svg+xml" }))]));
 function pointAt(q, urls) {                                 // each of a question's drawings at its object URL
   const point = o => {
@@ -166,31 +167,22 @@ function jsonOf(r, what) {
   if (!saidUpdated) { saidUpdated = true; toast("The site has been updated since this page was opened: reload it to carry on", () => location.reload(), "Reload", true); }
   throw new Error(`${what}: the site has been updated`);
 }
-function loadPaper(paper) {
-  const course = C;
-  if (!course.loads.has(paper)) course.loads.set(paper, Promise.all([fetch(`data/${course.id}/papers/${paper}.${course.papers[paper]}.json?v=${course.papers[paper]}`)
-    .then(r => jsonOf(r, paper)), loadGlyphs(course)])
-    .then(([{ questions, figs }]) => {
-      const urls = figUrls(figs);
-      for (const [id, q] of Object.entries(questions)) { pointAt(q, urls); course.q[id] = q; }
-    }).catch(err => { course.loads.delete(paper); throw err; }));
-  return course.loads.get(paper);
+function loadQuestion(id) {
+  const course = C, v = course.files[id];
+  if (!course.loads.has(id)) course.loads.set(id, Promise.all([fetch(`data/${course.id}/q/${id}.${v}.json?v=${v}`).then(r => jsonOf(r, id)), loadGlyphs(course)])
+    .then(([{ q, figs }]) => { pointAt(q, figUrls(figs)); course.q[id] = q; })
+    .catch(err => { course.loads.delete(id); throw err; }));
+  return course.loads.get(id);
 }
-function loadEdit(paper) {                                  // (a paper with no edit file: its questions are whole)
-  const course = C, v = course.edits[paper];
-  if (!v) return loadPaper(paper);
-  if (!course.editLoads.has(paper)) course.editLoads.set(paper, Promise.all([loadPaper(paper),
-    fetch(`data/${course.id}/papers/${paper}.edit.${v}.json?v=${v}`).then(r => jsonOf(r, paper))])
-    .then(([, { maths, figs }]) => {
-      const urls = figUrls(figs);
-      for (const [id, q] of Object.entries(course.q)) if (!course.byId[id]?.local && course.byId[id]?.source.paper === paper) {
-        if (maths[id]) q.maths = { ...q.maths, ...maths[id] };
-        pointAt(q, urls);
-      }
-    }).catch(err => { course.editLoads.delete(paper); throw err; }));
-  return course.editLoads.get(paper);
+function loadEdit(id) {                                     // (a question with no edit file: it is whole)
+  const course = C, v = course.edits[id];
+  if (!v) return loadQuestion(id);
+  if (!course.editLoads.has(id)) course.editLoads.set(id, Promise.all([loadQuestion(id), fetch(`data/${course.id}/q/${id}.edit.${v}.json?v=${v}`).then(r => jsonOf(r, id))])
+    .then(([, { maths, figs }]) => { const q = course.q[id]; q.maths = { ...q.maths, ...maths }; pointAt(q, figUrls(figs)); })
+    .catch(err => { course.editLoads.delete(id); throw err; }));
+  return course.editLoads.get(id);
 }
-const need = ids => Promise.all([...new Set(ids.filter(id => C.byId[id] && !C.q[id]).map(id => C.byId[id].source.paper))].map(loadPaper));
+const need = ids => Promise.all([...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion));
 
 // A question's supplementary sheets (Graphic Communication prints its layouts, renders and larger drawings apart from
 // the question paper, "for use with question 2 (a)"): those of its paper it uses, [{n, title, for, spread, pages}], each
@@ -242,7 +234,7 @@ function zoomRoom() {
   const rooms = $$(".sheet").filter(s => s._fit && s._fit.pref == null && s.parentElement).map(s => roomOf(s.parentElement) / s._fit.w);
   return (rooms.length ? Math.max(...rooms) : roomOf($("#main")) / PAGE.w) / PRINT;
 }
-// thumbnails drawn when they come into view (their paper loaded first), kept for the next render; a box fits its
+// thumbnails drawn when they come into view (their question loaded first), kept for the next render; a box fits its
 // question to its width (the top shows), or whole (data-whole: the question scaled to fit the box)
 const thumbs = new Map();
 const thumbObserver = new IntersectionObserver(entries => {

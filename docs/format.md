@@ -447,9 +447,9 @@ the kept one's entry lists their sources in `also_in`.
 supplementary sheets it uses) where it has any.
 
 **What the build makes of it.** `site/build.py` turns each course's dataset into what the site fetches: a
-`course.json` (the index, search text, taxonomy, relationships, profile, sheets, supplementary sheets and every paper
-file's version), a file per paper with its questions in full and their drawings, and for a course shown as printed an
-edit file per paper with what only the editor needs. Its index entries keep fewer fields and gain `v`, the hash of the
+`course.json` (the index, search text, taxonomy, relationships, profile, sheets, supplementary sheets and every question
+file's version), a file per question in full with its drawings, and for a question shown as printed an edit file with
+what only the editor needs. Its index entries keep fewer fields and gain `v`, the hash of the
 question's file, which a copy's `derived_from` compares. Details: [site/overview.md](site/overview.md#the-build).
 
 ## What the browser keeps: the bank format

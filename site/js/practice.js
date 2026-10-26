@@ -176,7 +176,7 @@ function partWithLeadIns(q, label) {
   for (let up = byLabel[label]?.parent; up; up = byLabel[up]?.parent) keep.add(up);
   return keep;
 }
-// desks drawn as they come near the screen (their paper loaded first): data-draw q (the question), ms (its marking
+// desks drawn as they come near the screen (their question loaded first): data-draw q (the question), ms (its marking
 // scheme), part (one part's question, data-part); data-i: the item
 const deskObs = new IntersectionObserver(entries => {
   for (const en of entries) if (en.isIntersecting) { deskObs.unobserve(en.target); drawDesk(en.target); }

@@ -13,7 +13,7 @@ const HM_PAGES = [                                         // (in the bar's orde
     text: "The papers you have saved and the questions you have edited, stored in this browser." },
 ];
 function hmCourse() {                                      // the course shown, in figures
-  const on = C.entries.filter(e => e.in_spec !== "no"), papers = Object.keys(C.papers).length;
+  const on = C.entries.filter(e => e.in_spec !== "no"), papers = new Set(C.entries.map(e => e.source.paper)).size;
   const types = courseSections().length > 1 ? courseSections().map(([k, name], i) => [on.filter(e => sectionOf(e) === k).length,   // ("Section 1: Your research",
     namedSections() ? `Section ${i + 1}: ${shortOfSection(k)}` : name.toLowerCase()]) : [];                                        //  "multiple choice")
   const figures = [[on.length, "questions on the course"], [papers, "past papers"], [`${C.years[0]}–${C.years[1]}`, "years"], ...types];

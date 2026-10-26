@@ -14,11 +14,11 @@ site/publish.py):
     build/favicon.svg, favicon-32.png      the logo (LOGO) as the browser tab's icon, and as a phone's home-screen icon
     build/apple-touch-icon.png             (180 px, square: the phone rounds it)
     build/data/<course>/course.<v>.json    a course's index, search text, taxonomy, typeset relationships (from the
-                                           dataset: pipeline/tools/export-site.ts), its sheets and papers
-    build/data/<course>/papers/<paper>.<v>.json    a paper's questions in full, with their drawings
-    build/data/<course>/papers/<paper>.edit.<v>.json   a course shown as printed (course.json "originals"): what only the
-                                           question editor needs, its questions' formulas and drawings, its pages
-                                           drawing each frame's original (docs/format.md, "Originals")
+                                           dataset: pipeline/tools/export-site.ts), its sheets and its questions' files
+    build/data/<course>/q/<id>.<v>.json    a question in full, with its drawings
+    build/data/<course>/q/<id>.edit.<v>.json   a question shown as printed (course.json "originals"): what only the
+                                           question editor needs, its formulas and drawings, its pages drawing each
+                                           frame's original (docs/format.md, "Originals")
     build/data/<course>/glyphs.svg         its formulas' glyph sheet (pipeline/tools/glyphsheet.ts): the page holds it
                                            before drawing one of its formulas, which <use> its glyphs
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets, and of its papers'
@@ -239,44 +239,36 @@ def printed(q, gone):
     return shown, edited - shown, q.pop("maths", None) if whole else None
 
 
-def write_papers(data, index, out, gone=()):
-    """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}}, a
-    picture in gone removed); a question shown as printed (printed()) with its originals' drawings, what only the
-    editor draws in the paper's edit file ({maths: {id: formulas}, figs}); returns {paper: (size, version, edit
-    file's size and version or None)}. Each index entry gets its question's version (v): a copy of it in someone's
-    bank knows from it when the bank's question has changed."""
+def write_questions(data, index, out, gone=()):
+    """One file per question, so a page fetches only the questions it draws: the question in full and
+    its drawings ({q, figs: {src: drawing}}, a picture in gone removed); a question shown as printed (printed()) with
+    its originals' drawings, what only the editor draws in an edit file of its own ({maths, figs}). Each index entry
+    gets its question's version (v): a copy of it in someone's bank knows from it when the bank's question has changed.
+    Returns ({id: file's version}, {id: edit file's version}, the files' total size, the largest's, the edit files'
+    total)."""
     out.mkdir(parents=True)
-    by_paper, papers, entries = {}, {}, {e["id"]: e for e in index}
-    for e in index:
-        by_paper.setdefault(e["source"]["paper"], []).append(e["id"])
+    files, edits, sizes, edit_sizes = {}, {}, [], []
     fig = lambda s: removed(data / s) if s in gone else drawing(data / s)
-    for paper, ids in by_paper.items():
-        questions, srcs, edit_srcs, maths = {}, set(), set(), {}
-        for qid in ids:
-            raw = (data / "q" / f"{qid}.json").read_bytes()
-            q = json.loads(raw)
-            entries[qid]["v"] = version(raw)
-            if any("orig" in f for f in frames_of(q)):
-                shown, edited, formulas = printed(q, gone)
-                srcs |= shown
-                edit_srcs |= edited
-                if formulas:
-                    maths[qid] = formulas
-            else:
-                drawings_of(q, srcs)
-            questions[qid] = q
-        body = json.dumps({"questions": questions, "figs": {s: fig(s) for s in sorted(srcs)}},
-                          ensure_ascii=False, separators=(",", ":")).encode()
-        (out / f"{paper}.{version(body)}.json").write_bytes(body)   # (named by what it holds: a tab opened before a deploy never
-                                                                 #  gets the next build's file under its old name)
-        edit = None
-        if maths or edit_srcs:
-            text = json.dumps({"maths": maths, "figs": {s: fig(s) for s in sorted(edit_srcs - srcs)}},
+    for e in index:
+        qid = e["id"]
+        raw = (data / "q" / f"{qid}.json").read_bytes()
+        q, srcs, edited, maths = json.loads(raw), set(), set(), None
+        e["v"] = version(raw)
+        if any("orig" in f for f in frames_of(q)):
+            srcs, edited, maths = printed(q, gone)
+        else:
+            drawings_of(q, srcs)
+        body = json.dumps({"q": q, "figs": {s: fig(s) for s in sorted(srcs)}}, ensure_ascii=False, separators=(",", ":")).encode()
+        files[qid] = version(body)                       # (named by what it holds: a tab opened before a deploy never gets
+        (out / f"{qid}.{files[qid]}.json").write_bytes(body)   #  the next build's file under its old name)
+        sizes.append(len(body))
+        if maths or edited:
+            text = json.dumps({"maths": maths or {}, "figs": {s: fig(s) for s in sorted(edited)}},
                               ensure_ascii=False, separators=(",", ":")).encode()
-            (out / f"{paper}.edit.{version(text)}.json").write_bytes(text)
-            edit = (len(text), version(text))
-        papers[paper] = (len(body), version(body), edit)
-    return papers
+            edits[qid] = version(text)
+            (out / f"{qid}.edit.{edits[qid]}.json").write_bytes(text)
+            edit_sizes.append(len(text))
+    return files, edits, sum(sizes), max(sizes, default=0), sum(edit_sizes)
 
 
 def ink_box(path):
@@ -388,7 +380,7 @@ def build_course(course, out):
     taxonomy = json.loads((data / "taxonomy.json").read_text())
     search = {k: v for k, v in json.loads((data / "search.json").read_text()).items() if k not in off}
     profile = json.loads((data / "profile.json").read_text())
-    papers = write_papers(data, index, out / "papers", set(hidden.get("pictures", {})))
+    files, edits, size, largest, edit_size = write_questions(data, index, out / "q", set(hidden.get("pictures", {})))
     glyphs = (data / "glyphs.svg").read_bytes() if (data / "glyphs.svg").exists() else None
     if glyphs:                                            # (the glyphs its formulas draw: export-site's sheet)
         (out / "glyphs.svg").write_bytes(glyphs)
@@ -403,16 +395,14 @@ def build_course(course, out):
         "relationships": taxonomy.get("relationships", {}),
         "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res"),
         "supps": write_supps(cid, data, out / "res"),
-        "papers": {paper: v for paper, (_, v, _) in sorted(papers.items())},
-        **({"edits": {paper: e[1] for paper, (_, _, e) in sorted(papers.items()) if e}}
-           if any(e for _, _, e in papers.values()) else {}),
+        "files": files,
+        **({"edits": edits} if edits else {}),
         **({"glyphs": version(glyphs)} if glyphs else {}),
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
     (out / f"course.{version(text)}.json").write_bytes(text)
-    sizes, edits = [size for size, _, _ in papers.values()], [e[0] for _, _, e in papers.values() if e]
-    print(f"  {cid}: {len(index)} questions, {len(papers)} papers, {sum(sizes) / 1e6:.1f} MB "
-          f"(largest {max(sizes) / 1e6:.1f} MB)" + (f", edit files {sum(edits) / 1e6:.1f} MB" if edits else "")
+    print(f"  {cid}: {len(index)} questions, {size / 1e6:.1f} MB (largest {largest / 1e3:.0f} kB)"
+          + (f", edit files {edit_size / 1e6:.1f} MB" if edits else "")
           + f", {len(body['sheets'])} sheets"
           + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}" if hidden else ""))
     return {**{k: course[k] for k in ("id", "name", "level", "subject")}, "v": version(text)}

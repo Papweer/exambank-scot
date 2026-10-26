@@ -43,8 +43,8 @@ My questions (yours).
 
 What opening does (`renderEdit`, `edOpen`):
 
-- **A course shown as printed** (AH Mathematics: [../format.md](../format.md#originals)). The paper's edit file
-  (`papers/<paper>.edit.json`: the formulas and the converted frames' drawings) is fetched first (`loadEdit`, app.js).
+- **A course shown as printed** (AH Mathematics: [../format.md](../format.md#originals)). The question's edit file
+  (`q/<id>.edit.<v>.json`: the formulas and the converted frames' drawings) is fetched first (`loadEdit`, app.js).
   A window then says that the editor works on a version a program read from the paper, which can have mistakes, and
   offers Show the original or Edit (`edOriginalWarning`). It says so for a copy of such a question too.
 - **The bank's drawings.** The bank question's drawings are fetched once as data URLs (`bkLink`, bank.js), so a copy
