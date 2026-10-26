@@ -349,8 +349,9 @@ columns, titles and lines are data, so a new subject needs no renderer code.
 
 **Decided by the user**: the older schemes are drawn as printed too, with their own column titles, title boxes and
 margins, except that the old schemes' outer-margin question totals stay out with their column: the frames end at that
-column's left rule (2026-10-14). That cut is not built: the frames keep the outer margin's column and its totals
-([Known problems](#known-problems)). Old schemes' labels are shown in the house form ("8.", "(c)", "(i)") and their narrow
+column's left rule (2026-10-14, confirmed 2026-10-26). That cut is not built: the frames keep the outer margin's
+column and its totals ([Known problems](#known-problems); the plan:
+[../../](../../)). Old schemes' labels are shown in the house form ("8.", "(c)", "(i)") and their narrow
 label columns widen into the answer column's spare room (2026-10-24, `pipeline/reset/labelcols.ts`). How the converter
 builds the frames (the scheme grid, the Max mark column, the header band, the label columns, re-setting within the
 rules) is [../converter/5_assembly.md](../converter/5_assembly.md).

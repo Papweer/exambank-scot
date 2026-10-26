@@ -54,9 +54,10 @@ options in a table among carbon atoms' C.
 2015 Q26), and on two old AH Mathematics papers (2009 Q13 (i), 2010 Q16 (a)).
 
 **The old schemes' outer margin is kept.** The maintainer decided (2026-10-14) that the pre-2013 physics schemes'
-outer-margin question totals stay out with their column. Nothing cuts them, so their marking rows and header row
-still draw that column ([site/rendering.md](site/rendering.md#known-problems),
-[converter/5_assembly.md](converter/5_assembly.md#scheme-frames)).
+outer-margin question totals stay out with their column, and confirmed it on 2026-10-26. Nothing cuts them, so their
+marking rows and header row still draw that column ([site/rendering.md](site/rendering.md#known-problems),
+[converter/5_assembly.md](converter/5_assembly.md#scheme-frames)). The plan, a `course.json` setting per series that
+any course can use: [../](../).
 
 **Known faults in the run**, each documented where it bites:
 
@@ -123,9 +124,10 @@ Each problem below is described, with its cause and how to see it, in the file l
   - a changed or new formula is not kept in the question's `maths`, so it is lost on reload, and a new one stops the
     question drawing ([site/editor.md](site/editor.md#known-problems-and-gaps));
   - a new written question of yours throws on its Marking scheme tab ([site/rendering.md](site/rendering.md#known-problems));
-  - the "Off-spec" unit takes a unit colour in Higher Physics and AH Chemistry ([site/pages.md](site/pages.md#known-problems));
-  - choosing the "Off-spec" unit or one of its topics lists questions with the matching parts hidden
+  - the "Off-spec" unit takes a unit colour in Higher Physics and AH Chemistry; it should always be grey
     ([site/pages.md](site/pages.md#known-problems));
+  - choosing the "Off-spec" unit or one of its topics lists questions with the matching parts hidden; decided: it
+    filters like any topic and replaces the Current course filter ([site/pages.md](site/pages.md#known-problems));
   - `scheme.js`, `fillSlots` and `ptGrid` read `ms_style` fields the converter never writes
     ([site/rendering.md](site/rendering.md#known-problems)).
 - **Not built**: saved papers and starred questions live only in memory; there is no paper file, no printing, no PDF

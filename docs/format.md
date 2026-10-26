@@ -402,7 +402,8 @@ data ([site/rendering.md](site/rendering.md#marking-schemes-drawn-as-printed-sch
 - Multiple choice has no marking rows; its `answer` is its marking.
 - The old schemes' labels are set in the house form ("8.", "(c)", "(i)"). Their outer-margin question totals are to be
   left out with their column (the user's decision), but the frames still hold that column and its totals
-  ([site/rendering.md](site/rendering.md#known-problems)).
+  ([site/rendering.md](site/rendering.md#known-problems); the plan:
+  [../](../)).
 
 ## The development export
 

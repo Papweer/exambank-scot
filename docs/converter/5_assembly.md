@@ -570,8 +570,10 @@ how far over it was) and `reset.scaled` (a group's size).
   would lose the re-set's overlap check.
 - **Old schemes' labels in the house form** ("8.", "(c)"), their narrow label columns widened into the answer
   column's room (the maintainer, 2026-10-24), rather than the labels printed bare.
-- **Old schemes' outer-margin totals stay out** (the maintainer, 2026-10-14). The assembly does not meet this: it keeps
-  the outer margin's column and totals ([../known_issues.md](../known_issues.md)).
+- **Old schemes' outer-margin totals stay out** (the maintainer, 2026-10-14, confirmed 2026-10-26). The assembly does
+  not meet this: it keeps the outer margin's column and totals ([../known_issues.md](../known_issues.md)). The plan
+  cuts the index's scheme regions at the column's left rule, set per series in `course.json` by the column's title
+  ([../../](../../)).
 - **Merged parts are one frame, drawn whole, with no highlight** (the maintainer, 2026-10-22).
 - **Corrections only for one-offs** with no general handling and a visible fault (the maintainer, 2026-10-23): patterns
   and converter weaknesses are fixed where they are made, and spacing the site does not follow is flagged, not

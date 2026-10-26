@@ -699,10 +699,11 @@ From the user's bug list (`docs/bugs-and-issues.md`) and checked here. The edito
 - **The "Off-spec" unit has a colour.** A unit is grey only when none of its questions is on the course (`readCourse`,
   `app.js:57`). Higher Physics' unit OFF holds 6 questions marked `in_spec: "partial"` beside 73 marked `"no"`, and AH
   Chemistry's 18 beside 76. So the unit takes a unit colour, and the sample "starter" paper picks it as the last unit
-  ("Off-spec starter").
+  ("Off-spec starter"). Decided by the user (2026-10-26): the Off-spec unit is always grey.
 - **Choosing the "Off-spec" unit hides the parts it matched.** With questions off the course left out (the default),
   `partsShown(e, match, true)` drops every off-course part before matching, so a question listed for an off-spec topic
   shows its other parts, and the parts that matched are cut "not on the current course" (18 questions in Higher
   Physics). Decided by the user (2026-10-26): the Off-spec unit and its topics filter like every other topic, showing
-  the off-spec parts that match and hiding the other parts that do not meet the filters. Whole questions off the
-  course still follow the Current course filter.
+  the off-spec parts that match and hiding the other parts that do not meet the filters. The Current course filter
+  goes too, as choosing the Off-spec unit covers it: with the unit not chosen, questions and parts not on the course
+  are left out; chosen, every question with something on it comes in, whole off-course questions included.
