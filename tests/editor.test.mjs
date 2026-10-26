@@ -931,10 +931,34 @@ async function copies() {
   await ctx.close();
 }
 
+// a marking row printed with room to spare (Higher Physics 2020 P2 Q2 (b)(ii): 42.6 pt under its text): lines typed
+// keep it at its height until they fill it, then it grows with the cells' bottom margin only under them (the maintainer:
+// the least height is fine, but not added to the end of what it holds)
+async function markingRoom() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2020_p2_q2");
+  const fk = "ms:b.ii";
+  const st = () => page.evaluate(fk => { const t = edObjects(fk).find(o => o.t === "table"), sty = edStyle(fk);
+    let foot = -Infinity; for (const c of t.cells) for (const m of c.children || []) foot = Math.max(foot, (m.y || 0) + (m.t === "text" ? textBox(m, sty) : m.h || 0));
+    return { row: t.rows[0], under: t.rows[0] - foot }; }, fk);
+  const s0 = await st();
+  await page.evaluate(fk => txBegin({ fk, id: "o63" }, null), fk);
+  await page.keyboard.press("Control+End");
+  await page.keyboard.press("Enter"); await page.keyboard.type("x");
+  await pause(200);
+  const s1 = await st();
+  for (let i = 0; i < 6; i++) { await page.keyboard.press("Enter"); await page.keyboard.type("x"); }
+  await pause(200);
+  const s2 = await st();
+  check(s0.under > 40 && Math.abs(s1.row - s0.row) < 0.01 && s2.row > s0.row + 50 && Math.abs(s2.under - 4.3) < 0.05,
+        "marking: a row printed with room keeps its height while lines fit in it, then grows with only the cells' margin under them", JSON.stringify([s0, s1, s2]));
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

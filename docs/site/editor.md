@@ -280,9 +280,8 @@ a frame is drawn as tall as its lowest object (`frameHeight`, [rendering.md](ren
 Nothing else moves: what the text now runs into that it did not as printed (a figure, another text at its level) is
 outlined and named in the tools' note ("It now runs into a figure: move one of them, or make the text narrower";
 `txRunsInto`, `txOverlay`). A text in a table's cell (every marking row is a table) moves what starts under its foot in
-the cell with the foot, down or back up, and its row is as tall as what it holds needs, keeping the row's own space
-under it, never shorter than as printed (the bank's question's row, `ED.orig`; a question of your own keeps the space
-its row had): `txGrowCell`. The table, and the marking row or piece holding it, grow and shrink back with it, as a
+the cell with the foot, down or back up, and its row fits what it holds as a marking row's does
+([Tables and options](#tables-and-options)): `txGrowCell`. The table, and the marking row or piece holding it, grow and shrink back with it, as a
 piece does (the maintainer's bug list, 2026-10-26). `compact` only pushes down (what is under keeps its gap to all
 above it), so it is not used here.
 
@@ -352,9 +351,10 @@ edit keeps them.
 **A marking row is a box, not a table** (the maintainer's bug list, 2026-10-26). Its table draws its lines, but is no
 thing to pick or edit: what its cells hold is at the row's level (`edBoxes`), so a text, a mark or a formula in it is
 picked, typed in, moved and deleted as any text is, can sit over the lines anywhere, and a text added to it is picked
-again by a click. The row's height follows what it holds: after every change each row of its table is as tall as what
-its cells hold needs, keeping the row's own space under it, never shorter than as printed (`edFitRows`; a question of
-your own: the space each row had as it opened). Things in two columns are each in their cell's list, so they are not
+again by a click. The row's height follows what it holds: after every change each row of its table is its least height
+(as printed; a question of your own: as it opened), or, where what its cells hold needs more, that and the cells'
+bottom margin under it (`edFitRows`, `ED_CELL_FOOT`: 4.3 pt, the space the papers' rows leave under the text that fills
+them). A row printed with room keeps its height while typed lines fit in it. Things in two columns are each in their cell's list, so they are not
 grouped together. A table in a question's piece is a table, as below.
 
 A table is picked whole by a click; then:
