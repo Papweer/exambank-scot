@@ -209,6 +209,10 @@ Conventions:
   others), with `(pointer: coarse)` for larger controls on touch screens.
 - Each page's state is one object: `state` (app.js), `B` (Browse), `PR` (Practice), `BD` (the builder), `CV` (covers),
   `LB` (My library), `ED` (the editor).
+- The keyboard's focus is kept: a page drawn again finds the control that had it by what it does (its id, or its
+  `data-act`, `data-v`, `data-id`…) and focuses it again (`keepingFocus`, ui.js); a window or a menu takes the focus as
+  it opens, keeps Tab inside it, and gives it back to what opened it as it closes (`dialog`, Browse's question window and
+  All filters); a menu is named by the button that opened it. "Skip to the page", the first stop, jumps past the bar.
 
 ## A course on the site
 

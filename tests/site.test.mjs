@@ -706,6 +706,30 @@ await page.click('[data-act="settings"]');
 await page.click('.pop [data-act="clear-record"]');
 check(await page.evaluate(() => !recOf(C.entries[0].id) && /cleared/.test(document.querySelector("#toasts").textContent)), "Settings clears the course's practice record, with Undo");
 
+// ---------- the keyboard's focus: the question's window takes it and gives it back to its result;
+// All filters the same; a redraw keeps it on the control pressed ----------
+await page.evaluate(async () => { await loadCourse("higher-physics"); go("browse"); });
+await until(() => document.querySelector("#b-list .card-ref a"));
+const first = await page.evaluate(() => document.querySelector("#b-list .card-ref a").dataset.id);
+await page.focus(`#b-list .card-ref a[data-id="${first}"]`);
+await page.keyboard.press("Enter");
+await until(() => document.querySelector(".b-modal"));
+const inWin = await page.evaluate(() => document.querySelector(".b-modal").contains(document.activeElement));
+await page.keyboard.press("Escape");
+await until(() => !document.querySelector(".b-modal"));
+check(inWin && await page.evaluate(id => document.activeElement?.dataset?.id === id, first), "the question's window takes the focus, and gives it back to its result");
+await page.click('#b-filters [data-act="f-more"]');
+await until(() => document.querySelector(".b-mw"));
+const inMore = await page.evaluate(() => document.querySelector(".b-mw").contains(document.activeElement));
+await page.keyboard.press("Escape");
+check(inMore && await page.evaluate(() => document.activeElement?.dataset?.act === "f-more"), "All filters takes the focus, and gives it back");
+await page.evaluate(() => { PR.src = null; go("practice"); });
+await until(() => document.querySelector('[data-act="pr-count"][data-v="5"]'));
+await page.focus('[data-act="pr-count"][data-v="5"]');
+await page.keyboard.press("Enter");
+check(await page.evaluate(() => document.activeElement?.dataset?.act === "pr-count" && document.activeElement.dataset.v === "5"), "a redraw keeps the focus on the control pressed");
+await page.evaluate(() => { PR.count = "10"; });
+
 // ---------- an address naming no course or no page says so ----------
 await page.goto(`${base}higher-physics/nopage`);
 await until(() => typeof C !== "undefined" && C && document.querySelector("#toasts .toast"));

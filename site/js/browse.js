@@ -207,7 +207,8 @@ const fxPage = () => ({ browse: B, practice: PR })[state.page] || null;   // (th
 function renderMore() {                                    // (kept open across updates: its scroll and focused field kept)
   let w = $(".b-mw");
   const st = fxPage();
-  if (!st?.more) { w?.remove(); return; }
+  if (!st?.more) { if (w) { w.remove(); giveFocusBack($('[data-act="f-more"]')); } return; }   // (closed: the focus back on All filters)
+  const opening = !w;
   if (!w) { w = html(`<div class="scrim-layer b-mw" data-act="f-more-scrim"><div class="dialog b-mw-box" role="dialog" aria-modal="true" aria-label="All filters"></div></div>`).firstChild; $("#app").appendChild(w); }
   w.dataset.fx = st === B ? "b" : "pr";
   const box = $(".b-mw-box", w), scrolls = $$(".b-mw-body", box).map(el => el.scrollTop);
@@ -215,6 +216,7 @@ function renderMore() {                                    // (kept open across 
   box.innerHTML = moreHtml(st);
   $$(".b-mw-body", box).forEach((el, k) => { el.scrollTop = scrolls[k] || 0; });
   if (focus && $(`#${focus}`, box)) { const f = $(`#${focus}`, box); f.focus(); try { f.setSelectionRange(caret, caret); } catch {} }
+  else if (opening) $('[data-act="f-more-close"]', box)?.focus({ preventScroll: true });   // (opened: the focus in it)
 }
 
 // ---------- the results ----------
@@ -355,13 +357,22 @@ function modalHtml() {                                     // a question opened 
     <div class="b-pv-actions"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}">${icon("right")}<span class="lbl">Open in new page</span></a>
       ${addBtn(e.id, { kind: "primary" })}</div>`;
 }
+// The question's window takes the keyboard's focus as it opens and keeps it as it steps; closed, the focus goes back to
+// the result last shown
+let modalShown = null;
 function renderModal() {
   let m = $(".b-modal");
-  if (!B.preview || state.page !== "browse") { m?.remove(); return; }
+  if (!B.preview || state.page !== "browse") {
+    if (m) { m.remove(); giveFocusBack($(`#b-list [data-act="b-open"][data-id="${CSS.escape(modalShown || "")}"]`)); }
+    return;
+  }
+  const opening = !m;
   if (!m) { m = html(`<div class="scrim-layer b-modal" data-act="b-close-scrim"><div class="dialog b-modal-box" role="dialog" aria-modal="true" aria-label="The question"></div></div>`).firstChild; $("#app").appendChild(m); }
   const box = $(".b-modal-box", m);
   box.classList.toggle("with-sheets", suppsOf(B.preview).length > 0);   // (wider: the sheets beside the question)
-  box.innerHTML = modalHtml();
+  keepingFocus(box, () => { box.innerHTML = modalHtml(); });
+  modalShown = B.preview;
+  if (opening) $('[data-act="b-close"]', box)?.focus({ preventScroll: true });
   fillDesks(box);
 }
 

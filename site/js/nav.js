@@ -94,7 +94,8 @@ function openPop(anchor, content, cls = "") {
   closePop();
   const layer = document.createElement("div");
   layer.className = `pop-layer${state.mode === "phone" ? " as-sheet" : cls.includes("screen-pop") ? " as-screen" : ""}`;
-  layer.innerHTML = `<div class="pop ${cls}" role="dialog">${content}</div>`;
+  const name = anchor?.getAttribute?.("aria-label") || anchor?.title || anchor?.textContent?.trim() || "Menu";   // (named: )
+  layer.innerHTML = `<div class="pop ${cls}" role="dialog" aria-label="${esc(name.slice(0, 80))}">${content}</div>`;
   $("#app").appendChild(layer);
   placePop(anchor);
   layer.addEventListener("click", ev => { if (ev.target === layer) closePop(); });

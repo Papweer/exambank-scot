@@ -305,7 +305,7 @@ function setFoot() {
   foot.innerHTML = words === null ? "" : footHtml(words);
 }
 function shell() {
-  $("#app").innerHTML = `<header class="navbar" id="navbar"></header><main class="main" id="main"></main><footer class="site-foot" id="sitefoot"></footer>
+  $("#app").innerHTML = `<a class="skip" href="#main" data-act="skip">Skip to the page</a><header class="navbar" id="navbar"></header><main class="main" id="main" tabindex="-1"></main><footer class="site-foot" id="sitefoot"></footer>
     <nav class="bottomnav" id="bottomnav" aria-label="Main" hidden></nav><div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
   resizeObs.observe($("#main"));
 }
@@ -447,6 +447,7 @@ function courseFailed(id, again) {                         // (a course's data n
 }
 // what a page draws, loaded before it renders (Browse loads its own as cards come into view)
 const pageNeeds = () => ({ question: [state.arg], build: state.basket, edit: [state.arg, C.byId[state.arg]?.from] }[state.page] || []).filter(Boolean);
+let drawn = null;                                          // (the page last drawn: page|arg)
 function render() {
   const main = $("#main"), missing = pageNeeds().filter(id => C.byId[id] && !C.q[id]);
   if (missing.length) {
@@ -455,8 +456,11 @@ function render() {
     return;
   }
   main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
-  ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
+  const draw = () => ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
      library: renderLibrary, edit: m => renderEdit(m, state.arg), about: renderAbout })[state.page](main);
+  const same = drawn === `${state.page}|${state.arg}`;
+  drawn = `${state.page}|${state.arg}`;
+  if (same) keepingFocus(main, draw); else draw();          // (the same page again: its control keeps the focus)
   setActiveNav();
   setFoot();
   fit(main);
@@ -484,6 +488,7 @@ document.addEventListener("click", ev => {
   if (d.go) return go(d.go, d.arg);
   if (d.add) return toggleBasket(d.add);
   switch (d.act) {
+    case "skip": return $("#main").focus();
     case "back": return history.back();
     case "tab": state.tab = d.v; return render();
     case "zoom": {

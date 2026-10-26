@@ -397,15 +397,30 @@ function toast(msg, undo, label = "Undo", stay = false) {  // (undo: what its bu
   setTimeout(() => t.classList.add("leaving"), 3200);
   setTimeout(() => t.remove(), 3600);
 }
+// ---------- the keyboard's focus kept: a control redrawn is found again by what it does (its id, or its
+// data-act, data-v, data-id…) and focused again; a window gives the focus back to what opened it ----------
+const FOCUS_KEYS = ["act", "go", "arg", "v", "id", "d", "i", "k", "f", "key", "part", "add", "tb", "ed", "pt", "dt", "dlg"];
+function focusSelector(el) {
+  if (!el || el === document.body || !el.tagName) return null;
+  if (el.id) return `#${CSS.escape(el.id)}`;
+  const keys = FOCUS_KEYS.filter(k => el.dataset?.[k] != null).map(k => `[data-${k}="${CSS.escape(el.dataset[k])}"]`);
+  return keys.length ? el.tagName.toLowerCase() + keys.join("") : null;
+}
+function keepingFocus(root, draw) {                          // (draw replaces what root holds)
+  const at = document.activeElement, sel = root && at && root.contains(at) ? focusSelector(at) : null;
+  draw();
+  if (sel && root.isConnected && !root.contains(document.activeElement)) root.querySelector(sel)?.focus({ preventScroll: true });
+}
+const giveFocusBack = el => { if (el?.isConnected && el !== document.body) el.focus({ preventScroll: true }); };
 function dialog(title, body, actions = [["Close", "primary", null]]) {
-  const layer = $("#layer");
+  const layer = $("#layer"), opener = document.activeElement;
   layer.innerHTML = `<div class="scrim-layer" data-close="1"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
     <h2 class="dialog-title" id="dlg-title">${esc(title)}</h2><div class="dialog-body">${body}</div>
     <div class="dialog-actions">${actions.map(([l, c], k) => `<button class="btn ${c}" data-dlg="${k}"><span class="lbl">${esc(l)}</span></button>`).join("")}</div></div></div>`;
   layer.firstChild.addEventListener("click", ev => {
-    if (ev.target.dataset.close) { layer.innerHTML = ""; return; }
+    if (ev.target.dataset.close) { layer.innerHTML = ""; return giveFocusBack(opener); }
     const b = ev.target.closest("[data-dlg]");
-    if (b) { const fn = actions[+b.dataset.dlg][2]; layer.innerHTML = ""; fn?.(); }
+    if (b) { const fn = actions[+b.dataset.dlg][2]; layer.innerHTML = ""; giveFocusBack(opener); fn?.(); }
   });
   layer.querySelector("[data-dlg]")?.focus();
 }
