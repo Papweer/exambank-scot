@@ -62,9 +62,9 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 | `ui-fonts/` | The pages' own fonts (`UI_FONTS`: IBM Plex Sans, Noto Sans, Red Hat Text, Literata) from their `@fontsource` packages as published: Regular, Medium, SemiBold, Bold and Italic (`UI_FACES`), Latin and Latin Extended only (`UI_SUBSETS`), each `@font-face` on the package's `unicode-range`, and each family's licence (the SIL Open Font License), which About links to. A browser fetches a face only when text uses it. | `ui_fonts` |
 | `licences/` | The licence of each library and font the site serves (`write_licences`): MathJax and its Termes font (Apache 2.0), MathLive, pdf-lib, @pdf-lib/fontkit and the QR code maker (MIT), and the KaTeX fonts MathLive brings (SIL OFL 1.1, as their own name record says). About lists them. | `main` |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | The logo (`LOGO`), white on black: the tab's icon, and a phone's home-screen icon (180 px, square and opaque, since the phone rounds it). | `write_icons` |
-| `data/<course>/course.json` | The course's index, search text, taxonomy, typeset relationships, profile, sheets, supplementary sheets, and the version of each paper file. | `build_course` |
-| `data/<course>/papers/<paper>.json` | A paper's questions in full, with their drawings: `{questions: {id: q}, figs: {src: drawing}}`. | `write_papers` |
-| `data/<course>/papers/<paper>.edit.json` | Only for a course shown as printed: what only the editor needs, `{maths, figs}`. | `write_papers`, `printed` |
+| `data/<course>/course.<v>.json` | The course's index, search text, taxonomy, typeset relationships, profile, sheets, supplementary sheets, and the version of each paper file. | `build_course` |
+| `data/<course>/papers/<paper>.<v>.json` | A paper's questions in full, with their drawings: `{questions: {id: q}, figs: {src: drawing}}`. | `write_papers` |
+| `data/<course>/papers/<paper>.edit.<v>.json` | Only for a course shown as printed: what only the editor needs, `{maths, figs}`. | `write_papers`, `printed` |
 | `data/<course>/glyphs.svg` | The course's glyph sheet: every glyph its formulas draw, once. | `build_course` (copied from the dataset) |
 | `data/<course>/res/*` | The pages of the course's sheets (`<sheet>-<n>.png`) and of its supplementary sheets (`<paper>-supp-…`). | `write_sheets`, `write_supps` |
 | `mathjax/`, `mathlive/`, `qrcode/`, `pdf-lib/` | MathJax 4 (TeX in, SVG out, the Termes font, no menu or speech) with `mathjax/glyphs.json`, MathLive with its fonts, qrcode-generator, and pdf-lib with @pdf-lib/fontkit (Download PDF). Copied from `node_modules/` (`MATHJAX`, `MATHLIVE`, `QRCODE`, `PDFLIB`). | `copy_scripts`, `write_app` |
@@ -72,15 +72,18 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 What the build does on the way:
 
 - **Versions.** Every file the page fetches carries a hash of its contents (`?v=`, `version()`: the first 10 hex digits of
-  its SHA-256), so a browser never mixes files from two builds. `SITE.courses[].v` versions each `course.json`;
-  `course.json` versions each paper file, edit file, sheet page and the glyph sheet. MathJax, MathLive and the QR code
+  its SHA-256), so a browser never mixes files from two builds. `SITE.courses[].v` versions each course file;
+  that versions each paper file, edit file, sheet page and the glyph sheet. The course, paper and edit files are also
+  named by it (`course.<v>.json`, `<paper>.<v>.json`), so a tab opened before a deploy asks for a file the host no longer
+  has instead of getting the new build's under the old address; it gets the page, and says the site was updated, with
+  Reload (`jsonOf`). MathJax, MathLive and the QR code
   maker load their own files without `?v=`, so they are checked again on each visit.
 - **The index.** Each course's index entries keep only `INDEX_KEYS`. Each entry's parts lose `space` and `commands`,
   which only the full question needs. Each entry gets `v`, the hash of its question file: a copy in someone's bank
   compares it to see whether the bank's question has changed.
 - **Originals.** A question whose frames carry `orig` (a course with `"originals": true` in course.json, at present AH
   Mathematics) has its drawings split by `printed()`. The originals' drawings go in the paper file. The converted frames'
-  drawings and formulas go in the edit file (`<paper>.edit.json`), which only the editor fetches. The formulas move
+  drawings and formulas go in the edit file (`<paper>.edit.<v>.json`), which only the editor fetches. The formulas move
   there only when every frame with content has its original.
 - **Drawings.** An SVG drawing goes in as its text. A PNG goes in as a data URI (`drawing()`). The converter decides
   which format each figure takes.
@@ -251,9 +254,9 @@ text holds its sheets' words, so Browse's search finds a word printed on a sheet
 |---|---|---|
 | `app.js`, `app.css`, the fonts | On the first page load: sqa-font's four faces, and the faces of the pages' font the page uses. | `page.html`, `start` |
 | `data/<course>/course.json` | When the course is chosen. Each course is kept once loaded (`courses`). | `readCourse` |
-| `data/<course>/papers/<paper>.json` | As pages need questions: a paper at a time. The paper's SVG drawings become object URLs (`figUrls`, `pointAt`). | `loadPaper`, `need` |
+| `data/<course>/papers/<paper>.<v>.json` | As pages need questions: a paper at a time. The paper's SVG drawings become object URLs (`figUrls`, `pointAt`). | `loadPaper`, `need` |
 | `data/<course>/glyphs.svg` | With the course's first paper. It is put in the page (`CORE.maths.useGlyphs`) before any formula is drawn, since formulas `<use>` its glyphs. | `loadGlyphs` |
-| `data/<course>/papers/<paper>.edit.json` | When the editor first opens one of the paper's questions (a course shown as printed). | `loadEdit` |
+| `data/<course>/papers/<paper>.edit.<v>.json` | When the editor first opens one of the paper's questions (a course shown as printed). | `loadEdit` |
 | `data/<course>/res/*` | When a sheet is shown. The images load lazily. | `sheetPages` |
 | `mathjax/…`, `mathlive/…` | The first time the editor opens a formula. | `edmaths.js` |
 | `qrcode/qrcode.js` | The first time a share window shows a QR code. | `loadQr` |

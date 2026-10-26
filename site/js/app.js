@@ -43,7 +43,7 @@ async function loadCourse(id, keep = true) {               // (keep: as the cour
 }
 const hasData = id => SITE.courses.some(c => c.id === id);
 async function readCourse(meta) {
-  const data = await fetch(`data/${meta.id}/course.json?v=${meta.v}`).then(r => { if (!r.ok) throw new Error(`${meta.id}: ${r.status}`); return r.json(); });
+  const data = await fetch(`data/${meta.id}/course.${meta.v}.json?v=${meta.v}`).then(r => jsonOf(r, meta.id));
   const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
@@ -157,10 +157,19 @@ const loadGlyphs = course => course.glyphs ? (course.glyphLoad ||= fetch(`data/$
   .then(r => { if (!r.ok) throw new Error(`glyphs: ${r.status}`); return r.text(); })     // (the course's glyph sheet: in the
   .then(text => CORE.maths.useGlyphs(course.id, text))                                      //  page before its formulas are drawn)
   .catch(err => { course.glyphLoad = null; throw err; })) : Promise.resolve();
+// A data file's JSON. Each is named by what it holds (build.py), so a tab opened before a deploy asks for a file the
+// host no longer has, and gets the page instead: said once, with Reload
+let saidUpdated = false;
+function jsonOf(r, what) {
+  if (!r.ok) throw new Error(`${what}: ${r.status}`);
+  if (/json/.test(r.headers.get("content-type") || "")) return r.json();
+  if (!saidUpdated) { saidUpdated = true; toast("The site has been updated since this page was opened: reload it to carry on", () => location.reload(), "Reload", true); }
+  throw new Error(`${what}: the site has been updated`);
+}
 function loadPaper(paper) {
   const course = C;
-  if (!course.loads.has(paper)) course.loads.set(paper, Promise.all([fetch(`data/${course.id}/papers/${paper}.json?v=${course.papers[paper]}`)
-    .then(r => { if (!r.ok) throw new Error(`${paper}: ${r.status}`); return r.json(); }), loadGlyphs(course)])
+  if (!course.loads.has(paper)) course.loads.set(paper, Promise.all([fetch(`data/${course.id}/papers/${paper}.${course.papers[paper]}.json?v=${course.papers[paper]}`)
+    .then(r => jsonOf(r, paper)), loadGlyphs(course)])
     .then(([{ questions, figs }]) => {
       const urls = figUrls(figs);
       for (const [id, q] of Object.entries(questions)) { pointAt(q, urls); course.q[id] = q; }
@@ -171,7 +180,7 @@ function loadEdit(paper) {                                  // (a paper with no 
   const course = C, v = course.edits[paper];
   if (!v) return loadPaper(paper);
   if (!course.editLoads.has(paper)) course.editLoads.set(paper, Promise.all([loadPaper(paper),
-    fetch(`data/${course.id}/papers/${paper}.edit.json?v=${v}`).then(r => { if (!r.ok) throw new Error(`${paper}: ${r.status}`); return r.json(); })])
+    fetch(`data/${course.id}/papers/${paper}.edit.${v}.json?v=${v}`).then(r => jsonOf(r, paper))])
     .then(([, { maths, figs }]) => {
       const urls = figUrls(figs);
       for (const [id, q] of Object.entries(course.q)) if (!course.byId[id]?.local && course.byId[id]?.source.paper === paper) {

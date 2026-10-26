@@ -13,10 +13,10 @@ site/publish.py):
                                            licences (the SIL Open Font License), linked from About
     build/favicon.svg, favicon-32.png      the logo (LOGO) as the browser tab's icon, and as a phone's home-screen icon
     build/apple-touch-icon.png             (180 px, square: the phone rounds it)
-    build/data/<course>/course.json        a course's index, search text, taxonomy, typeset relationships (from the
+    build/data/<course>/course.<v>.json    a course's index, search text, taxonomy, typeset relationships (from the
                                            dataset: pipeline/tools/export-site.ts), its sheets and papers
-    build/data/<course>/papers/<paper>.json    a paper's questions in full, with their drawings
-    build/data/<course>/papers/<paper>.edit.json   a course shown as printed (course.json "originals"): what only the
+    build/data/<course>/papers/<paper>.<v>.json    a paper's questions in full, with their drawings
+    build/data/<course>/papers/<paper>.edit.<v>.json   a course shown as printed (course.json "originals"): what only the
                                            question editor needs, its questions' formulas and drawings, its pages
                                            drawing each frame's original (docs/format.md, "Originals")
     build/data/<course>/glyphs.svg         its formulas' glyph sheet (pipeline/tools/glyphsheet.ts): the page holds it
@@ -90,7 +90,7 @@ UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
-HASHED = ["app.js", "app.css", "fonts/*", "ui-fonts/*", "data/*"]   # what the page fetches with ?v=: kept a year (_headers)
+HASHED = ["app.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
               "commands", "answer", "parts", "supp"]
 
@@ -267,12 +267,13 @@ def write_papers(data, index, out, gone=()):
             questions[qid] = q
         body = json.dumps({"questions": questions, "figs": {s: fig(s) for s in sorted(srcs)}},
                           ensure_ascii=False, separators=(",", ":")).encode()
-        (out / f"{paper}.json").write_bytes(body)
+        (out / f"{paper}.{version(body)}.json").write_bytes(body)   # (named by what it holds: a tab opened before a deploy never
+                                                                 #  gets the next build's file under its old name)
         edit = None
         if maths or edit_srcs:
             text = json.dumps({"maths": maths, "figs": {s: fig(s) for s in sorted(edit_srcs - srcs)}},
                               ensure_ascii=False, separators=(",", ":")).encode()
-            (out / f"{paper}.edit.json").write_bytes(text)
+            (out / f"{paper}.edit.{version(text)}.json").write_bytes(text)
             edit = (len(text), version(text))
         papers[paper] = (len(body), version(body), edit)
     return papers
@@ -371,7 +372,7 @@ def write_sitemap(out, courses):
     the built index), at the site's domain."""
     urls = []
     for c in courses:
-        idx = json.loads((out / "data" / c["id"] / "course.json").read_text())["index"]
+        idx = json.loads((out / "data" / c["id"] / f"course.{c['v']}.json").read_text())["index"]
         urls += [f"https://{DOMAIN}/{c['id']}/{p}" for p in ("home", "browse", "practice")] + [f"https://{DOMAIN}/{c['id']}/question/{e['id']}" for e in idx]
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
@@ -408,7 +409,7 @@ def build_course(course, out):
         **({"glyphs": version(glyphs)} if glyphs else {}),
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
-    (out / "course.json").write_bytes(text)
+    (out / f"course.{version(text)}.json").write_bytes(text)
     sizes, edits = [size for size, _, _ in papers.values()], [e[0] for _, _, e in papers.values() if e]
     print(f"  {cid}: {len(index)} questions, {len(papers)} papers, {sum(sizes) / 1e6:.1f} MB "
           f"(largest {max(sizes) / 1e6:.1f} MB)" + (f", edit files {sum(edits) / 1e6:.1f} MB" if edits else "")
