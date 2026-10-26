@@ -208,8 +208,8 @@ them bare ("8 c i") in columns as narrow as they are, which the house labels can
   comparison.
 
 **Not made.** The converter writes `ms_style` with the scheme's measured size, leading, paragraph step and scripts
-only. It writes no label or number looks (`ms_style.label`, `ms_style.num`), which `scheme.js` reads: every scheme's
-labels and numbers are drawn in the house form. An old scheme's outer margin (its question totals) is kept as
+only. It writes no label or number looks: every scheme's labels and numbers are drawn in the house form (`filled` in
+`scheme.js`). An old scheme's outer margin (its question totals) is kept as
 printed, a column of its table holding the totals.
 
 ## Merged frames

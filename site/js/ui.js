@@ -192,16 +192,16 @@ function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // l
     if (o.t === "slot") {
       let run = null, x = o.x;
       if (o.k === "num") {
-        run = { s: `${num}.`, b: st.num?.b ?? 1 };
+        run = { s: `${num}.`, b: 1 };
         const was = q.source?.q;
         if (num !== "" && was != null && String(was) !== String(num)) x += CORE.layout.width([{ ...run, s: `${was}.` }], st) - CORE.layout.width([run], st);
       }
-      else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})`, ...(st.label?.b ? { b: 1 } : {}) };
+      else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})` };
       else if (o.k === "marks" && marks && own(o.part) != null) {
         if (o.steps) steps ??= printedSteps(q);
         run = { s: o.steps && steps[o.part ?? ""] === own(o.part) ? o.steps.join(",") : String(own(o.part)), b: 1 };
       }
-      else if (o.k === "key") run = { s: o.key || k || "", ...(st.key?.b ? { b: 1 } : {}) };
+      else if (o.k === "key") run = { s: o.key || k || "" };
       return run ? { ...o, x, _fill: run } : o;
     }
     const out = { ...o };

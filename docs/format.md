@@ -530,8 +530,3 @@ A paper holding only bank questions also goes as a link (`/<course>/build#p-…`
 - **Originals only where conversion cannot be made reliable** (AH Mathematics so far); other courses stay converted
   everywhere, improved through the converter and the MathJax tuning.
 - **No compatibility** before launch: no migrations, no old formats read.
-
-Known gaps in what is kept: a formula changed or added in the editor is not written into the question's `maths`, so it
-does not survive a reload ([site/editor.md](site/editor.md#known-problems-and-gaps)); and the site's code still reads
-`style.num`, `style.label` and `style.key`, which the format does not have
-([site/rendering.md](site/rendering.md#known-problems)).

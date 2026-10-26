@@ -45,7 +45,7 @@ function ptLabels(roots) {                                   // part object -> t
 // text's left edge and its label's (the top level's label set from its left, the deeper ones right-aligned, as the
 // papers set (i), (ii), (iii)); and where each level's label prints in the marking rows (its cell and place).
 function ptGrid(q) {
-  const st = q.style || {}, lw = l => CORE.layout.width([{ s: `(${l.split(".").pop()})`, ...(st.label?.b ? { b: 1 } : {}) }], st);
+  const st = q.style || {}, lw = l => CORE.layout.width([{ s: `(${l.split(".").pop()})` }], st);
   const T = [[], [], []], L = [[], [], []], R = [[], [], []];
   for (const [k, pc] of Object.entries(q.pieces || {})) {
     if (k === "stem") continue;

@@ -409,7 +409,3 @@ forced break kept, and made wide again.
   36 pt, the last the outer margin, and its header row still prints "Outer Margin".
 - **A text in a table's cell does not grow the frame.** `frameHeight` counts a table by its rows only
   (`frame.js:39`), so text typed past its cell runs out of the row and the frame ([editor.md](editor.md#known-problems-and-gaps)).
-- **Unused style reads.** `filled()` reads `style.num` (`bare`, `b`) and `style.label` (`bare`, `b`), and `fillSlots`
-  (ui.js) and `ptGrid` (edparts.js) read `style.num`, `style.label` and `style.key`, but the converter writes none of
-  them (`publicStyle` in `pipeline/assemble/question.ts` keeps `size`, `lf`, `ps`, `sup`, `sub`): labels and numbers
-  are always drawn in the house form.

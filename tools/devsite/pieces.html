@@ -80,8 +80,8 @@ window.pack = async (q, opts) => {
   const list = [];                                             // [key, frame, style]
   for (const k of Object.keys(q.pieces || {}).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1))) if (!q.pieces[k].same) list.push([`paper/${k}`, q.pieces[k], q.style]);   // (a merged part: drawn by its piece)
   const state = { num: `${q.source.q}.` }, parts = Object.fromEntries((q.parts || []).map(p => [p.label, p.marks]));
-  for (const k of schemeRows(q)) list.push([`ms/${k}`, filled(q.ms[k], q.ms[k].marks, null, state, q.ms_style, parts), q.ms_style]);
-  if (q.ms_head) list.push(["ms/head", filled(q.ms_head, null, null, {}, q.ms_style), q.ms_style]);
+  for (const k of schemeRows(q)) list.push([`ms/${k}`, filled(q.ms[k], q.ms[k].marks, null, state, parts), q.ms_style]);
+  if (q.ms_head) list.push(["ms/head", filled(q.ms_head, null, null, {}), q.ms_style]);
   const columns = [], frames = [];
   let x = 0, y = 0, colW = 0;
   for (const [key, frame, style] of list) {
