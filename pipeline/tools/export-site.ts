@@ -24,7 +24,7 @@ import * as mupdf from "mupdf";
 import { loadCourse, type Course } from "../core/course.ts";
 import { canonical, readJson, readJsonOr, writeIfChanged } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
-import { fileStamp, sha256, stamp } from "../core/stamp.ts";
+import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
 import { readIndex, type IndexFile } from "../index/write.ts";
 import type { Credit } from "../index/credits.ts";
 import { startMathJax, typeset } from "../maths/mathjax.ts";
@@ -122,12 +122,15 @@ function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: 
  *  "Looking for more resources? …") or its page footer */
 const sheetWords = (text: string) => text.replace(/Looking for more resources\?.*?(?:Archive|$)/g, "").replace(/\b[Pp]age \d+\s*$/, "").replace(/\s+/g, " ").trim();
 
-/** page images, rendered again only when their PDF or the rendering changes, or a file is not as rendered: {json path:
- *  {key, files: {path: sha256}, json}} */
+/** page images, rendered again only when their PDF, the rendering (sheets.ts) or what their JSON is made from changes, or
+ *  a file is not as rendered: {json path: {key, files: {path: sha256}, json}} */
 type Rendered = Record<string, { key: string; files: Record<string, string>; json: string }>;
 
-function rendered(out: Out, cache: Rendered, rel: string, pdf: string, make: () => { files: [string, Uint8Array][]; json: Json }): string | null {
-  const key = stamp(fileStamp(pdf), RENDER), hit = cache[rel];
+const SHEETS_CODE = moduleStamp(new URL("./sheets.ts", import.meta.url).href);
+
+/** made: what the JSON is made from beside the PDF (a sheet's course.json entry, a paper's supplements in its index) */
+function rendered(out: Out, cache: Rendered, rel: string, pdf: string, made: unknown, make: () => { files: [string, Uint8Array][]; json: Json }): string | null {
+  const key = stamp(fileStamp(pdf), RENDER, SHEETS_CODE, canonical(made)), hit = cache[rel];
   if (hit?.key === key && Object.entries(hit.files).every(([f, sha]) => out.has(f) && fileStamp(path.join(out.dir, f)) === sha)) {
     for (const f of Object.keys(hit.files)) out.keep(f);
     out.write(rel, hit.json);
@@ -150,7 +153,7 @@ function sheets(course: Course, out: Out, cache: Rendered): string[] {
   for (const sheet of (course.config.sheets ?? []) as Json[]) {
     const newest = course.newest(), file = sheet.file ? path.join(course.path.papers, sheet.file) : newest ? course.pdf(`${newest}_paper`) : null;
     if (!file || !fs.existsSync(file)) { console.log(`no ${sheet.file ?? "newest paper"} in the course's papers: no ${String(sheet.title).toLowerCase()}`); continue; }
-    rendered(out, cache, `res/${sheet.id}.json`, file, () => {
+    rendered(out, cache, `res/${sheet.id}.json`, file, sheet, () => {
       const doc = mupdf.Document.openDocument(fs.readFileSync(file), "application/pdf"), files: [string, Uint8Array][] = [], pages: Json[] = [];
       try {
         const nos = sheet.pages ? (sheet.pages as number[]).map((n) => n - 1) : [...Array(doc.countPages()).keys()];
@@ -181,7 +184,7 @@ function supplements(course: Course, out: Out, cache: Rendered, papers: readonly
     const key = paper.slice(0, -"_paper".length), ix = indexes.get(key);
     if (!ix?.supplements.length) continue;
     const pdf = course.pdf(`${key}_supp`), rel = `res/${key}-supp.json`;
-    const json = rendered(out, cache, rel, pdf, () => {
+    const json = rendered(out, cache, rel, pdf, ix.supplements, () => {
       const doc = mupdf.Document.openDocument(fs.readFileSync(pdf), "application/pdf"), files: [string, Uint8Array][] = [];
       try {
         const sheetsOut = ix.supplements.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {

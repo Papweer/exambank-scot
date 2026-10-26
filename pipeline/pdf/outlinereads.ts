@@ -4,9 +4,10 @@
 // and listed on the review page (its Outlines tab) beside their print for the user to accept, correct or leave; what is
 // accepted is kept in courses/<course>/outlines.json, and the page model takes it as glyphs (page.ts), each on the
 // drawings or the picture it was read from, so its formula is read as any other and the picture is no figure.
-//   documentOutlines(doc) -> ReadCluster[]: its pages' clusters, each character's reading (kept by the trace's key and
-//     this code: the references are the document's own glyphs, the project's fonts and the installed copies; a picture
-//     drawn alone, through its clips and masks, at PICTURE_PX px an em)
+//   documentOutlines(doc, names) -> ReadCluster[]: its pages' clusters, each character's reading (kept by the trace's
+//     key, this code, the names' digest, the vocabulary and the project's fonts: the references are the document's own
+//     glyphs, the project's fonts and the installed copies, whose hashes the vocabulary pins; a picture drawn alone,
+//     through its clips and masks, at PICTURE_PX px an em)
 //   acceptedOutlines(course) -> Accepted: courses/<course>/outlines.json ({} where none)
 //   outlineKey(page, box) -> "<page>:<x0>,<y0>,<x1>,<y1>", a cluster's place to the point
 //   outlineFamily(c, reading) -> the face a character read from an outline is set in, by what it is: a Latin or Greek
@@ -25,10 +26,11 @@ import type { Box } from "../core/geom.ts";
 import { referenceFonts } from "../core/fonts.ts";
 import { readJsonOr, writeAtomic } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
-import { moduleStamp, stamp } from "../core/stamp.ts";
+import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { docReferences, fontReferences, outlineClusters, PX, readCluster, readPicture, RULE, smallPictures, type Bitmap, type Cluster, type Found, type Reference } from "./outlines.ts";
 import { cls } from "../core/chars.ts";
 import { release } from "./mupdf.ts";
+import type { NameTable } from "./names.ts";
 import type { DocModel, FontInfo, Glyphs, PageModel } from "./page.ts";
 import type { Drawings, Pictures } from "./paths.ts";
 import { rawKey } from "./raw.ts";
@@ -54,6 +56,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 const r1box = (b: ArrayLike<number>): Box => [r1(b[0]!), r1(b[1]!), r1(b[2]!), r1(b[3]!)];
 export const outlineKey = (page: number, box: Box): string => `${page}:${box.map((v) => Math.round(v)).join(",")}`;
 
+const PROJECT_FONTS = ["sqa-serif-Regular", "sqa-serif-Italic", "sqa-font-Regular", "sqa-font-Italic"];
 let refs: Reference[] | null = null;
 /** the project's and the installed fonts' references, made once (core/fonts.ts checks the installed copies) */
 function projectReferences(): Reference[] {
@@ -62,12 +65,14 @@ function projectReferences(): Reference[] {
   return (refs = [
     ...[["times.ttf", "serif"], ["timesi.ttf", "serif-italic"], ["timesbd.ttf", "serif-bold"], ["timesbi.ttf", "serif-bold-italic"]].flatMap(([f, fam]) => fontReferences(installed[f!]!, fam!)),
     ...fontReferences(installed["symbol.ttf"]!, "symbol", "symbol"), ...fontReferences(installed["mtextra.ttf"]!, "maths-extra", "maths-extra"),
-    ...["sqa-serif-Regular", "sqa-serif-Italic", "sqa-font-Regular", "sqa-font-Italic"].flatMap((f) => fontReferences(path.join(fontsDir, `${f}.ttf`), f))]);
+    ...PROJECT_FONTS.flatMap((f) => fontReferences(path.join(fontsDir, `${f}.ttf`), f))]);
 }
 
-export function documentOutlines(doc: DocModel): ReadCluster[] {
+export function documentOutlines(doc: DocModel, names: NameTable): ReadCluster[] {
   const course = doc.course, file = path.join(course.path.cache, "outlines", `${doc.source}.json`);
-  const now = stamp(rawKey(course.pdf(doc.source)), CODE);
+  const now = stamp(rawKey(course.pdf(doc.source)), CODE, names.digest, fileStamp(DATA.vocabulary),   // (the glyphs as named; the
+    ...PROJECT_FONTS.map((f) => fileStamp(path.join(ROOT, "site", "fonts", `${f}.ttf`))));             //  fonts read against: the installed
+                                                                                                     //  ones' hashes are the vocabulary's)
   const kept = readJsonOr<{ stamp: string; clusters: ReadCluster[] } | null>(file, null);
   if (kept?.stamp === now) return kept.clusters;
   const out: ReadCluster[] = [];

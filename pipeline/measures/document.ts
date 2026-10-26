@@ -4,12 +4,11 @@
 //   docMeasures(doc, names) -> DocMeasures (from the cache when its stamp holds, else measured and cached)
 //   measureDoc(doc) -> DocMeasures (measured); bodySize(measures)
 // The stamp: the raw trace's key, the names' digest, this code and what it imports (the page model, rows, rule lines,
-// the vocabulary), the vocabulary file and the course's course.json.
+// the vocabulary), the vocabulary file, sqa-font's metrics and the course's course.json.
 
 import path from "node:path";
 import { pack, unpack } from "../core/packed.ts";
-import { ROOT } from "../core/root.ts";
-import { fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
+import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { Store } from "../core/store.ts";
 import type { NameTable } from "../pdf/names.ts";
 import type { DocModel } from "../pdf/page.ts";
@@ -43,8 +42,8 @@ export function measureDoc(doc: DocModel): DocMeasures {
 export function docMeasures(doc: DocModel, names: NameTable): DocMeasures {
   const course = doc.course, file = path.join(course.path.cache, "measures.sqlite");
   const store = stores.get(file) ?? stores.set(file, new Store(file, "measures")).get(file)!;
-  const key = stamp(rawKey(course.pdf(doc.source)), names.digest, moduleStamp(CODE), fileStamp(path.join(ROOT, "shared", "vocabulary.json")),
-    fileStamp(path.join(course.dir, "course.json")));
+  const key = stamp(rawKey(course.pdf(doc.source)), names.digest, moduleStamp(CODE), fileStamp(DATA.vocabulary), fileStamp(DATA.metrics),
+    fileStamp(path.join(course.dir, "course.json")));   // (metrics: sqa-font's kerning pairs count the document's kerning)
   const have = store.get(doc.source, key);
   if (have) {
     try { return unpack<DocMeasures>(have, MAGIC); } catch { /* (another kind of record: measured again) */ }

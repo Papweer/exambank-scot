@@ -189,7 +189,7 @@ function outlineReads(c: string): { course: Course; reads: Map<string, ReadClust
   if (!k) {
     const course = loadCourse(c), names = buildNames(course), reads = new Map<string, ReadCluster[]>();
     for (const src of course.sources()) {
-      const found = documentOutlines(loadDoc(course, src, names));
+      const found = documentOutlines(loadDoc(course, src, names), names);
       if (found.length) reads.set(src, found);
     }
     courses.set(c, (k = { course, names, reads }));

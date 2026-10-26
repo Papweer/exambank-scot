@@ -68,8 +68,6 @@ any course can use: [../](../).
 
 **Known faults in the run**, each documented where it bites:
 
-- the measures cache does not stamp `site/fonts/metrics.json`, and the equation-style cache does not stamp the glyph
-  names, the vocabulary, `course.json` or `outlines.json` ([converter/run_and_tools.md](converter/run_and_tools.md#caches-and-stamps));
 - `explain.ts` does not start MathJax, so on a formula course its `reset` and `why` can differ from a run
   ([converter/run_and_tools.md](converter/run_and_tools.md#explain));
 - a verdict without a digest holds for the review server but is "unknown" to `verdicts.ts`

@@ -871,11 +871,10 @@ difference ([overview.md](overview.md), [run_and_tools.md](run_and_tools.md)). H
 - **Heavy pages.** Graph paper and drawn shading give pages of 100,000 drawings (Higher Physics 2023 P2). A rule over
   every drawing of a page must look items up through a `Grid` or sorted index and rule out by size first; never pair
   loops over a page's items.
-- **The measures cache does not stamp `site/fonts/metrics.json`.** The text profile's `kerning` counts read sqa-font's
-  kerning table: after rebuilding sqa-font, delete `courses/<c>/pipeline/cache/measures.sqlite` (or touch the
-  vocabulary) so the measures are made again.
-- **The vocabulary is in every measure's stamp.** Any edit to `shared/vocabulary.json` re-measures every document of
-  every course on its next run.
+- **The vocabulary and sqa-font's metrics are in every measure's stamp.** Any edit to `shared/vocabulary.json`, or a
+  rebuild of sqa-font that changes `site/fonts/metrics.json`, re-measures every document of every course on its next
+  run (the text profile's kerning counts read sqa-font's kerning table); a face-table edit also counts every course's
+  votes again.
 - **Votes are per course.** A glyph named only in another course's papers is unnamed here unless the shared voters or
   `glyph_keys.json` name it; a new course's unnamed glyphs show in coverage ("unnamed") and in `names.ts`.
 - **mupdf stays pinned (1.28.1).** Outline keys, colours and op numbering follow its version: an upgrade changes every

@@ -232,25 +232,23 @@ emptying each other's caches.
 | Cache (under `courses/<c>/pipeline/cache/`) | What | Stamp | Code |
 |---|---|---|---|
 | `raw/<source>-<key>.bin` | A PDF's raw trace (packed, zstd); a new key deletes the source's other files | the PDF's bytes, mupdf's version, `TRACE_VERSION`, `pdf/trace.ts` and its imports | `pdf/raw.ts` |
-| `measures.sqlite` (table `measures`) | Each document's measures: profile, text profile, furniture, totals, footer | the raw key, the name table's digest, `measures/document.ts` and its imports, `shared/vocabulary.json`, `course.json` | `measures/document.ts` |
-| `votes.bin` | The course's merged votes on unnamed glyphs | `pdf/names.ts` and its imports, the voters' raw keys | `pdf/names.ts` |
-| `maths-styles/<source>.json` | A document's equation style | `maths/styles.ts` and its imports, `shared/mathjax/{glyphs,advances,style}.json`, the PDF | `maths/styles.ts` |
-| `outlines/<source>.json` | Outline characters and pictures read | the raw key, `pdf/outlinereads.ts` and its imports | `pdf/outlinereads.ts` |
-| `grid.json` | The newest paper's label grid, for re-setting old papers | `reset/grid.ts` and its imports, the newest paper's PDF | `reset/grid.ts` |
-| `captures/<id>.json`, `<id>-<k>.png` | The comparison's capture: the meta and a PNG per column | the drawer stamp and the export digest, kept in the meta | `run/cli.ts` `compare` |
-| `site-res.json` | The site export's sheet page images, by PDF | the PDF and the rendering settings (`tools/sheets.ts` `RENDER`: resolutions, JPEG share and quality, the cuts) | `tools/export-site.ts` |
+| `measures.sqlite` (table `measures`) | Each document's measures: profile, text profile, furniture, totals, footer | the raw key, the name table's digest, `measures/document.ts` and its imports, `shared/vocabulary.json`, `site/fonts/metrics.json`, `course.json` | `measures/document.ts` |
+| `votes.bin` | The course's merged votes on unnamed glyphs | `pdf/names.ts` and its imports, `shared/vocabulary.json` (the face table), the voters' raw keys | `pdf/names.ts` |
+| `maths-styles/<source>.json` | A document's equation style | `maths/styles.ts` and its imports, `shared/mathjax/{glyphs,advances,style}.json`, the PDF, `course.json`, the name table's digest, `shared/vocabulary.json`, `site/fonts/metrics.json`, MathJax's and its Termes font's `package.json` | `maths/styles.ts` |
+| `outlines/<source>.json` | Outline characters and pictures read | the raw key, `pdf/outlinereads.ts` and its imports, the name table's digest, `shared/vocabulary.json` (which pins the installed fonts' hashes), the four sqa-font and sqa-serif cuts read against | `pdf/outlinereads.ts` |
+| `grid.json` | The newest paper's label grid, for re-setting old papers | `reset/grid.ts` and its imports, the newest paper's PDF and index file, `course.json`, `shared/vocabulary.json`, `site/fonts/metrics.json` | `reset/grid.ts` |
+| `captures/<id>.json`, `<id>-<k>.png` | The comparison's capture: the meta (written after its PNGs) and a PNG per column | the drawer stamp and the compare key, kept in the meta | `run/cli.ts` `compare` |
+| `site-res.json` | The site export's sheet page images, by PDF | the PDF, the rendering (`tools/sheets.ts` and its imports, `RENDER`: resolutions, JPEG share and quality, the cuts) and what the JSON is made from (a sheet's `course.json` entry, a paper's supplements in its index file) | `tools/export-site.ts` |
 
 The voters' traces (`shared/font_sources/`) are cached at the repository's root, in `cache/pipeline/raw/`. Two
 things have no disk cache: MathJax's typesets are memoised in the worker by style, settings and LaTeX; figure files
 are made by replay on every export.
 
-**What a stamp does not cover.** A module stamp follows code, not the data files that code reads at run time, so a
-cache stays stale after a data change its stamp does not name. Two matter: the measures read sqa-font's kerning
-(`site/fonts/metrics.json`), and the equation styles depend on the glyph names, the vocabulary, `course.json` and the
-accepted outline readings, none of which is in their stamp. After rebuilding sqa-font, or after changing
-`shared/glyph_keys.json`, `shared/vocabulary.json`, a course's `course.json` or its `outlines.json` in a formula
-course, delete `cache/measures.sqlite` or `cache/maths-styles/` as needed ([1_reading.md](1_reading.md#pitfalls),
-[4_formulas.md](4_formulas.md#pitfalls)). Deleting any cache is always safe: the next run makes it again.
+**What a stamp covers.** A module stamp follows code, not the data files that code reads at run time, so each cache
+names the data files it is made from as well: `core/stamp.ts` `DATA` holds the shared ones (`shared/vocabulary.json`,
+`site/fonts/metrics.json`), and the name table's digest stands for the votes, `shared/glyph_keys.json`, the accepted
+outline readings and the face table. A cache made from a new data file must stamp it. Deleting any cache is always
+safe: the next run makes it again.
 
 **The comparison's stamps** (`compare/browser.ts`, `compare/report.ts`), 16 hex digits each:
 

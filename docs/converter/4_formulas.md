@@ -785,10 +785,10 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
   makes the place's characters differ (`maths-structure`), and the spacing fit then fits nothing.
 - **A change anywhere in the reader re-measures every document's style** (the cache's stamp is the module graph of
   `styles.ts`), which the next `convert` does first, one `style` task a document.
-- **A data change does not re-measure the styles.** The style cache's stamp holds code, the MathJax tuning files and the
-  PDF, not the data the formulas are read through: the glyph names (`shared/glyph_keys.json`, the votes), the
-  vocabulary, `course.json` and the accepted outline readings (`outlines.json`). After changing one of them in a formula
-  course, delete `courses/<c>/pipeline/cache/maths-styles/` so the next `convert` measures again.
+- **A data change re-measures the styles.** The style cache's stamp holds the data the formulas are read through as
+  well as the code: the name table's digest (glyph names, votes, accepted outline readings, the face table), the
+  vocabulary, sqa-font's metrics, `course.json` and MathJax's version. Any of them changing re-measures every
+  document's style on the next `convert`.
 - **Without MathJax a formula is its printed box.** A tool that does not start MathJax leaves runs as read and writes no
   maths entries.
 - **`mjtune.js` is the editor's too.** A change there changes how the editor typesets; run `npm run test:editor` and

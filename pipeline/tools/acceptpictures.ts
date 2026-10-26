@@ -16,7 +16,7 @@ const when = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.
 for (const c of process.argv.slice(2)) {
   const course = loadCourse(c), names = buildNames(course), reads = new Map<string, ReadCluster[]>();
   for (const src of course.sources()) {
-    const found = documentOutlines(loadDoc(course, src, names));
+    const found = documentOutlines(loadDoc(course, src, names), names);
     if (found.length) reads.set(src, found);
   }
   const review = readJsonOr<{ outlines?: Record<string, unknown> }>(path.join(course.dir, "review.json"), {});   // (rejections: never)

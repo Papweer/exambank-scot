@@ -20,7 +20,7 @@ import { pyRound } from "../core/py.ts";
 import { readJsonOr, writeAtomic } from "../core/json.ts";
 import { pack, unpack } from "../core/packed.ts";
 import { ROOT } from "../core/root.ts";
-import { moduleStamp, sha256, stamp } from "../core/stamp.ts";
+import { DATA, fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
 import { FAMILIES, familyOf } from "./faces.ts";
 import { rawDoc, rawKey, rawOf } from "./raw.ts";
 import { acceptedOutlines, type Accepted } from "./outlinereads.ts";
@@ -123,7 +123,8 @@ const NAMES_CODE = new URL("./names.ts", import.meta.url).href;
  *  what it was counted from: counting reads every trace, 14 s a course */
 export function courseVotes(course: Course): Map<bigint, Map<string, number>> {
   const voters = voterRaws(course), file = path.join(course.path.cache, "votes.bin");
-  const key = stamp(moduleStamp(NAMES_CODE), ...voters.map((v) => `${v.name}:${rawKey(v.pdf)}`));
+  const key = stamp(moduleStamp(NAMES_CODE), fileStamp(DATA.vocabulary), ...voters.map((v) => `${v.name}:${rawKey(v.pdf)}`));   // (the face
+                                                                                                                                    //  table: each font's encoding)
   try {
     const got = unpack<{ key: string; votes: [string, [string, number][]][] }>(fs.readFileSync(file), VOTES);
     if (got.key === key) return new Map(got.votes.map(([k, cs]) => [BigInt(`0x${k}`), new Map(cs)]));
@@ -171,7 +172,8 @@ export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKe
   const tally = [...votes].map(([k, m]) => [hex(k), [...m].sort()] as const).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   return {
     votes, outlines,
-    digest: sha256(JSON.stringify(Object.keys(outlines).length ? [tally, keys, outlines] : [tally, keys])),
+    digest: sha256(JSON.stringify([...(Object.keys(outlines).length ? [tally, keys, outlines] : [tally, keys]), fileStamp(DATA.vocabulary)])),   // (and the
+                                    // face table the text layer's names are read through)
     rename: (key, place, text) => keys.positions[place]?.c ?? (key === null ? null : keys.keys[hex(key)]?.c ?? recased(votes, key, text)) ?? text,
     // (a glyph that prints nothing is a space: names.py named every unnamed glyph of the empty outline so, by hand)
     lookup: (key, place) => keys.positions[place]?.c
