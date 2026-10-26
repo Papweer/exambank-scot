@@ -319,8 +319,7 @@ address.
 - **How many:** 5, 10 (the default), 20, All N, or Custom. Custom sets each section's questions or marks; written marks
   go in fives. It starts at about 40% of each section's marks in the exam, or ten multiple-choice and four written
   questions (`prCustom`, for each course). With marks, "A full exam" chips give the exam's own (Computing Science's with Database or with Web);
-  each one's tooltip gives its marks and time, and names the exam's format where the course's exam is a later year's
-  (`exam_format`: "The 2027 exam format: 130 marks in 2 h 30").
+  where the course's exam follows a later year's format (`exam_format`), the tooltip names it: "2027 exam format".
   A set of 20 or fewer sent here offers All and Custom only. A shared set is practised whole.
 - **The timer**, as a paper only: No timer (the default), Less time (−20 %), Exam pace, Extra time (+25 %). The pace is
   the exam's minutes per mark (course.json's `exam`).
