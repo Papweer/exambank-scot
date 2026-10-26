@@ -7,6 +7,8 @@ test("codes read as their fonts encode them", () => {
   assert.equal(fontChar("q", "symbol"), "θ");                       // (a Symbol font read as ASCII)
   assert.equal(fontChar("ê", "symbol"), "⎢");                       // (or as Latin-1: Symbol has no accents)
   assert.equal(fontChar("-", "symbol"), "−");
+  assert.equal(fontChar("´", "symbol"), "×");                       // (Symbol has no acute: its × written as WinAnsi's)
+  assert.equal(fontChar("±", "symbol"), "±");                       // (a code both read alike)
   assert.equal(fontChar("q", null), "q");
   assert.equal(fontChar("", null), "θ");                      // (private-use F0xx is Symbol's, in any font)
   assert.equal(fontChar("", null), "⎜");                      // (a tall bracket's piece)

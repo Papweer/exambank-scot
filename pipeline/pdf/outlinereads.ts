@@ -219,7 +219,7 @@ export function withOutlines(g: Glyphs, drawings: Drawings, pictures: Pictures, 
     return out;
   };
   const out: Glyphs = {
-    ...g, n, c: [...g.c], font: grow(g.font), size: grow(g.size), sy: grow(g.sy), bold: grow(g.bold), italic: grow(g.italic), color: grow(g.color),
+    ...g, n, c: [...g.c], font: grow(g.font), size: grow(g.size), sy: grow(g.sy), bold: grow(g.bold), italic: grow(g.italic), slant: grow(g.slant), color: grow(g.color),
     dir: grow(g.dir), x: grow(g.x), y: grow(g.y), box: grow(g.box, 4), ink: grow(g.ink, 4), a0: grow(g.a0), a1: grow(g.a1), across: grow(g.across),
     seq: grow(g.seq), last: grow(g.last), raw: grow(g.raw), op: grow(g.op), ring: grow(g.ring), outline: grow(g.outline), px: grow(g.px), py: grow(g.py),
     cls: grow(g.cls), parts: new Map(g.parts ?? []), pics: new Map(g.pics ?? []),

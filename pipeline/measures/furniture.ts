@@ -21,8 +21,8 @@ import { Grid } from "../core/spatial.ts";
 import { compact, matchTitles, vocabulary, type Fixed, type Vocabulary } from "../core/vocabulary.ts";
 import { isBlack, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
-import { DrawKind } from "../pdf/paths.ts";
-import { Picture } from "../pdf/trace.ts";
+import { DrawKind, RULE } from "../pdf/paths.ts";
+import { covers } from "../pdf/covers.ts";
 import { textOf, wordsOf } from "../text/rows.ts";
 import type { Profile } from "./profile.ts";
 
@@ -37,13 +37,17 @@ export interface FurniturePage {
 export interface Total { page: number; value: number; box: Box }
 
 export const REPEATS = 3;           // pages: furniture repeats on this many at one place
+export const PITCH = 0.3;           // a rule's pieces drawn line by line are this alike in length (of the longer)
 export const RULE_EDGE = 0.25;      // pt: half a rule's thickness (a header's column rules end on the rule under it)
 export const SENTENCE = 6;          // words: a row this long printed in a page's body is content, though repeated at
-                                    // pages' tops
+                                    // pages' tops; a shorter one printed in REPEATS pages' bodies too (a scheme's
+                                    // "Commonly Observed Responses:" under a continued row, its top 0.3 pt in the band)
 export const BANDS = [0.12, 0.90, 0.085, 0.85] as const;   // repeated furniture lives above 12% / below 90% of the
                                                            // height, or in a side margin
 export const HEADER_TOP = 0.09;     // the "MARKS" header sits in the top 9% of a page
 export const JOIN = 2.0;            // pt: two pieces of a rule this close end to end are one (a crossing rule between)
+export const MARGIN_X = 1.0;        // pt: a margin rule this near another page's place is at it (507.15 against 507.65)
+export const MARGIN_FOOT = 15.0;    // pt above the bottom band a margin rule reaches (its column's foot, 763 against 758)
 export const SEGMENT_GAP = 3.0;     // em: a row splits into separate segments at gaps wider than this
 const QUESTION_START = /^\p{Nd}{1,2}\.\s/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u;
 
@@ -86,11 +90,17 @@ function titled(pg: PageModel, ws: number[][], paper: boolean, v: Vocabulary): b
  *  ends (a table's would be), by its place across the page (the rule between two columns), else null */
 function columnKey(pg: PageModel, d: number): number | null {
   const ds = pg.drawings, r = ds.box.subarray(4 * d, 4 * d + 4), x = (r[0]! + r[2]!) / 2;
-  if (ds.kind[d] !== DrawKind.V || r[3]! - r[1]! < pg.h / 6 || !(pg.w / 3 <= x && x <= 2 * pg.w / 3)) return null;
-  for (let e = 0; e < ds.n; e++) {
-    if (ds.kind[e] === DrawKind.H && ds.box[4 * e]! - 1 <= x && x <= ds.box[4 * e + 2]! + 1 && r[1]! + 3 < ds.box[4 * e + 1]! && ds.box[4 * e + 1]! < r[3]! - 3) return null;
-  }
+  if (ds.kind[d] !== DrawKind.V || r[3]! - r[1]! < pg.h / 6 || !(pg.w / 3 <= x && x <= 2 * pg.w / 3) || crossed(pg, d)) return null;
   return pyRound(x);
+}
+
+/** a level rule crosses the upright between its ends (3 pt inside them): a table's or a grid's line, never a column rule */
+function crossed(pg: PageModel, d: number): boolean {
+  const ds = pg.drawings, r = ds.box.subarray(4 * d, 4 * d + 4), x = (r[0]! + r[2]!) / 2;
+  for (let e = 0; e < ds.n; e++) {
+    if (ds.kind[e] === DrawKind.H && ds.box[4 * e]! - 1 <= x && x <= ds.box[4 * e + 2]! + 1 && r[1]! + 3 < ds.box[4 * e + 1]! && ds.box[4 * e + 1]! < r[3]! - 3) return true;
+  }
+  return false;
 }
 
 /** a long upright rule in the side margin by its place across the page (old Higher Chemistry's marks column), else null */
@@ -98,6 +108,45 @@ function marginKey(pg: PageModel, d: number): string | null {
   const ds = pg.drawings, r = ds.box.subarray(4 * d, 4 * d + 4);
   if (ds.kind[d] === DrawKind.V && r[3]! - r[1]! >= 0.5 * pg.h && (r[2]! < pg.w * BANDS[2] || r[0]! > pg.w * BANDS[3])) return `${pyRound(r[0]!)},${pyRound(r[2]!)}`;
   return null;
+}
+
+/** an upright in the side band at a margin rule's place (within MARGIN_X) of 3 pages or more, run down to the bottom
+ *  band: the margin column of a page whose top is printed across the full width (Higher CS 2017 P13, a code listing) */
+function marginBelow(pg: PageModel, d: number, seenMargin: Map<string, number>): boolean {
+  const ds = pg.drawings, r = ds.box.subarray(4 * d, 4 * d + 4);
+  if (ds.kind[d] !== DrawKind.V || r[3]! < BANDS[1] * pg.h - MARGIN_FOOT || !(r[2]! < pg.w * BANDS[2] || r[0]! > pg.w * BANDS[3])) return false;
+  for (const [k, n] of seenMargin) {
+    const [x0, x1] = k.split(",").map(Number);
+    if (n >= REPEATS && Math.abs(x0! - r[0]!) <= MARGIN_X && Math.abs(x1! - r[2]!) <= MARGIN_X) return true;
+  }
+  return false;
+}
+
+/** a "(continued)" row's own rules, furniture with its words: those starting at most a line above them and ending at or
+ *  above the next rule under them (drawn in pieces, column by column; that rule kept: the content's own top border), so the
+ *  page's content starts there and no empty ruled strip opens the row carried over (AH GC 2025 MS Q1 (a)). A row
+ *  is its own only with that rule within a line under its words; else the words are a line of the cell carried over, and
+ *  the rules beside them its columns' (old AH Mathematics 2013 MS Q10, its uprights drawn line by line) */
+function continuedRules(pg: PageModel, dmark: Uint8Array, row: Box): void {
+  const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!, line = row[3] - row[1];
+  let next = Infinity;
+  for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.H && box(d, 1) >= row[3] - 0.5 && box(d, 0) < row[2] && box(d, 2) > row[0]) next = Math.min(next, box(d, 1));
+  if (next - row[3] > line) return;
+  for (let d = 0; d < ds.n; d++) {
+    if (dmark[d] || box(d, 1) < row[1] - line || box(d, 1) >= row[3] || box(d, 3) > next + 0.5) continue;
+    if (ds.kind[d] === DrawKind.H && Math.abs(box(d, 1) - next) <= 0.5) continue;
+    dmark[d] = Furn.CONTINUED;
+  }
+}
+
+/** "MARKS" just left of the top of a side-band upright: the title of a margin column that starts part way down */
+function headsMargin(pg: PageModel, wb: Box): boolean {
+  const ds = pg.drawings, h = wb[3] - wb[1];
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] !== DrawKind.V || ds.box[4 * d]! <= pg.w * BANDS[3]) continue;
+    if (ds.box[4 * d]! - wb[2] >= 0 && ds.box[4 * d]! - wb[2] <= h && Math.abs(ds.box[4 * d + 1]! - wb[1]) <= h) return true;
+  }
+  return false;
 }
 
 const drawKey = (pg: PageModel, d: number) => { const b = pg.drawings.box; return `${pyRound(b[4 * d]!)},${pyRound(b[4 * d + 1]!)},${pyRound(b[4 * d + 2]!)},${pyRound(b[4 * d + 3]!)}`; };
@@ -110,9 +159,11 @@ const stem = (name: string): string => name.toLowerCase().replace(/[-,].*$/, "")
 
 interface Seg { ids: number[]; t: string; c: string; box: Box; words: number[][]; key: string; titles: boolean; beside: boolean }
 interface PageInfo { rows: Row[]; segs: Seg[]; draw: string[]; margin: (string | null)[]; column: (number | null)[] }
+type Band = [number, number, number, number];   // (a header band: top, bottom, left, right)
 
 export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[]; totals: Total[]; footer: Float64Array } {
   const v = vocabulary(doc.course), paper = doc.course.parse(doc.source).kind === "paper";
+  const columns = paper && doc.course.series(doc.source).layout !== "current";   // (two columns: old papers' multiple choice only)
   const drawn = doc.course.config.unknown_faces === "drawn", body = prof.body.font ? stem(prof.body.font) : null;
   const margin = new Set(v.margin.flatMap((m) => m.toLowerCase().split(/\s+/)));
   const { letter, roman, capital, subroman } = v.labels;
@@ -138,7 +189,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       rs.push({ ids, box });
       rowKeys.add(`${strip(text)}\u0000${pyRound(box[0])}\u0000${pyRound(box[1])}`);   // (whole rows: a segment is repeated
       if (box[1] < BANDS[0] * pg.h) tops.add(compact(text));                           // furniture only when it is all of
-      if (!inBands(box, pg) && wordsOf(pg, ids).length >= SENTENCE) body.add(compact(text));   // its row)
+      if (!inBands(box, pg)) body.add(compact(text));                                   // its row)
       const ss = segments(pg, ids).map((sids) => {   // (each row's segments, whether a run of column titles, and whether
         const t = strip(textOf(pg, sids)), sbox = boxOf(pg.glyphs.box, sids), words = wordsOf(pg, sids);   // others stand beside it)
         return { ids: sids, t, c: compact(t), box: sbox, words, key: `${t}\u0000${pyRound(sbox[0])}\u0000${pyRound(sbox[1])}`,
@@ -164,10 +215,13 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     }
     info.push({ rows: rs, segs, draw, margin: mk, column: ck });
   }
+  const inBody = (words: number, c: string) => (seenBody.get(c) ?? 0) >= (words >= SENTENCE ? 1 : REPEATS);   // (content
+                                    // repeated at pages' tops: printed in the body too)
   // (2) each page
   const pages: FurniturePage[] = [], found: { page: number; ids: number[]; value: number }[] = [], footer = new Float64Array(doc.pages);
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, ds = pg.drawings, mark = new Uint8Array(g.n), dmark = new Uint8Array(ds.n), page = info[p]!;
+    const continued: Box[] = [];                  // (a scheme's "(continued)" rows: their rules go with their words)
     const set = (ids: readonly number[], why: FurnReason) => { for (const k of ids) mark[k] = why; };
     for (let k = 0; k < g.n; k++) if (g.c[k] === "\ufffc") mark[k] = Furn.OBJECT_MARK;   // (Word's object mark)
     const fy = (footer[p] = footerLine(pg, v)), headerRows: number[][] = [], later: number[][] = [];
@@ -200,15 +254,21 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       } else if ((c.endsWith("]") || c.endsWith(")") || c.endsWith(").")) && prev && (prev.why === Furn.FIXED || prev.why === Furn.FOOTER)
           && "[(".includes(prev.c.slice(0, 1)) && !/[\])]$/.test(prev.c.replace(/\.+$/, "")) && b[1] - prev.bottom < 2 * sz) {
         why = Furn.FIXED;                        // the second line of a bracketed phrase ("… Page 36).")
-      } else if ((seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !(ws.length >= SENTENCE && seenBody.get(c))) {
+      } else if ((seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c)) {
         why = Furn.REPEATED;
       } else if (b[1] < BANDS[0] * pg.h && (seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6
-          && !(ws.length >= SENTENCE && seenBody.get(c))) {
+          && !inBody(ws.length, c)) {
         why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
       } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!))) why = Furn.HEADER;
       if (why) {
         set(row, why);
         if (why === Furn.HEADER || why === Furn.REPEATED) headerRows.push(row);
+        if (!paper && why === Furn.FIXED && compacted.includes(v.continued)) {   // ("1 (a) (continued)": its rules too, and
+          const before = page.segs.filter((o) => o.ids !== row && o.box[2] <= b[0] && o.box[1] < b[3] && o.box[3] > b[1]);   //  its
+          const lead = before.every((o) => o.words.every((w) => labelish.test(textOf(pg, w)))) ? before : [];   //  label set in
+          for (const o of lead) set(o.ids, Furn.CONTINUED);                                                   //  cells of its own)
+          continued.push(boxOf(pg.glyphs.box, [...row, ...lead.flatMap((o) => o.ids)]));
+        }
         prev = { why, c, bottom: b[3] };
         continue;
       }
@@ -217,7 +277,9 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       const sideways = g.dir[row[0]!] !== 0;
       for (const w of ws) {                      // header and margin words, word by word
         const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
-        if ((paper && low === "marks" && (wb[3] < pg.h * HEADER_TOP || wb[0] > pg.w * BANDS[3]))
+        if ((paper && low === "marks" && (wb[3] < pg.h * HEADER_TOP || wb[0] > pg.w * BANDS[3] || headsMargin(pg, wb)
+            || (ws.length === 1 && (wb[0] + wb[2]) / 2 > pg.w * BANDS[3])))   // (alone on its row, over the marks column: old
+                                                                          //  Higher Physics Section B's, from x 505)
           || (isUpper(wt) && margin.has(low) && (wb[0] > pg.w * BANDS[3] || sideways))) set(w, Furn.HEADER);
       }
       if (!paper && ws.some((w) => textOf(pg, w).toLowerCase() === v.continued)) {
@@ -228,6 +290,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
           if (!labelish.test(textOf(pg, w))) { lead = []; break; }
         }
         for (const w of lead) set(w, Furn.CONTINUED);
+        if (lead.length) continued.push(boxOf(pg.glyphs.box, lead.flat()));
       }
       const edge = prof.totals[(p % 2) as 0 | 1];
       if (paper && edge !== undefined) {
@@ -237,27 +300,28 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
         }
       }
     }
-    hidden(pg, mark);
+    hidden(doc, pg, mark, dmark);
     if (paper && drawn) {                        // text in a face the site has nothing like: its figure's
       const unknown = doc.fonts.map((f) => f.family === "other" || (f.family === "sans" && !isTrebuchetMS(f) && stem(f.name) !== body)   // (Trebuchet MS:
         || (lookOf(f.family) === "sans" && isBlack(f.name)));   //  sqa-font's design; a weight it has not, Trebuchet's Black, drawn)
       for (let k = 0; k < g.n; k++) if (!mark[k] && !isSpace(g.c[k]!) && unknown[g.font[k]!]) mark[k] = Furn.DRAWN_TEXT;
       clipped(doc, pg, mark);
     }
-    const shades: Box[] = [], rules: Box[] = [];
+    const shades: Box[] = [], rules: Box[] = [], pieces: Box[] = [];
     for (let d = 0; d < ds.n; d++) {
       const r: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
       if (ds.fill[d] !== -1 && ds.fill[d] !== 0xFFFFFF) shades.push(r);
-      if (r[3] - r[1] <= 1.5 && r[2] - r[0] >= 20) rules.push(r);
+      if (r[3] - r[1] <= 1.5) { pieces.push(r); if (r[2] - r[0] >= 20) rules.push(r); }
     }
-    const bands = headerBands(headerRows.map((r) => boxOf(pg.glyphs.box, r)), shades, page.rows.map((r) => r.box), rules);
+    const bands = headerBands(headerRows.map((r) => boxOf(pg.glyphs.box, r)), shades, page.rows.map((r) => r.box), rules, pieces);
     for (const row of later) {
       const b = boxOf(pg.glyphs.box, row);
       if (bands.some(([y0, y1]) => y0 <= b[1] && b[3] <= y1)) set(row, Furn.HEADER);
     }
     const content = page.rows.filter((r) => r.ids.some((k) => !mark[k] && !isSpace(g.c[k]!))).map((r) => r.box);
-    drawingsOf(pg, dmark, bands, paper, page, seenDraw, seenMargin, seenColumn, content);
-    pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flat()) });
+    drawingsOf(pg, dmark, bands, paper, columns, page, seenDraw, seenMargin, seenColumn, content);
+    for (const row of continued) continuedRules(pg, dmark, row);
+    pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flatMap(([y0, y1]) => [y0, y1])) });
   }
   const totals = found.filter((f) => f.ids.every((k) => pages[f.page]!.glyph[k] === Furn.TOTAL))   // (still totals)
     .map((f) => ({ page: f.page, value: f.value, box: boxOf(doc.page(f.page).glyphs.box, f.ids) }));
@@ -284,33 +348,30 @@ function clipped(doc: DocModel, pg: PageModel, mark: Uint8Array): void {
 }
 const CUT = 0.5;
 
-/** white text on no fill, and text a later opaque picture or white rectangle covers (hidden text left in the file:
- *  revised Higher Chemistry 2015 P Q17's "+ 1/2" under the "+ ½" set over it); a glyph printed twice shows if its
- *  last copy is painted after the cover */
-function hidden(pg: PageModel, mark: Uint8Array): void {
-  const g = pg.glyphs, ds = pg.drawings, pics = pg.pictures, po = pg.paintOuts;
-  const fills: number[] = [], covers: number[] = [], coverSeq: number[] = [];
+/** white text on no fill, and text (by its centre) and drawings (wholly) a later cover hides (pdf/covers.ts: hidden
+ *  text left in the file, revised Higher Chemistry 2015 P Q17's "+ 1/2" under the "+ ½" set over it; Higher CS 2018
+ *  Q14's label under a grey pill; N5 CS 2018 Q18's underlines under a window's picture; revised AH Chemistry 2013 MS
+ *  Q5's outlined letters); a glyph printed twice shows if its last copy is painted after the cover */
+function hidden(doc: DocModel, pg: PageModel, mark: Uint8Array, dmark: Uint8Array): void {
+  const g = pg.glyphs, ds = pg.drawings, pics = pg.pictures, cv = covers(doc, pg.index), fills: number[] = [];
   for (let d = 0; d < ds.n; d++) if (ds.fill[d] !== -1) fills.push(...ds.box.subarray(4 * d, 4 * d + 4));
-  for (let i = 0; i < pics.n; i++) {
-    fills.push(...pics.box.subarray(4 * i, 4 * i + 4));
-    if (pics.kind[i] === Picture.IMAGE && !pics.mask[i]) { covers.push(...pics.box.subarray(4 * i, 4 * i + 4)); coverSeq.push(pics.seq[i]!); }
-  }
-  for (let i = 0; i < po.n; i++) {               // (new: a white rectangle painted over it)
-    if (po.cover[i]) { covers.push(...po.box.subarray(4 * i, 4 * i + 4)); coverSeq.push(po.seq[i]!); }
-  }
-  const fillGrid = new Grid(Float64Array.from(fills)), coverGrid = new Grid(Float64Array.from(covers));
+  for (let i = 0; i < pics.n; i++) fills.push(...pics.box.subarray(4 * i, 4 * i + 4));
+  const fillGrid = new Grid(Float64Array.from(fills));
   for (let k = 0; k < g.n; k++) {
     const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2, at: Box = [cx, cy, cx, cy];
-    let under = false;                                 // (white too: N5 GC 2025 Q4's labels set under the sketch that prints them)
-    coverGrid.visit(at, 0, (i) => { if (coverSeq[i]! > g.last[k]!) under = true; });   // (over its last copy)
-    if (under || (g.color[k] === 0xFFFFFF && !fillGrid.query(at).length)) mark[k] = Furn.HIDDEN;
-  }
+    if (cv.under(cx, cy, g.last[k]!) || (g.color[k] === 0xFFFFFF && !fillGrid.query(at).length)) mark[k] = Furn.HIDDEN;   // (white too:
+  }                                                                                                                      //  N5 GC 2025 Q4's labels
+  for (let d = 0; d < ds.n; d++) {                                                                                       //  set under the sketch)
+    const half = ds.stroke[d]! >= 0 ? ds.width[d]! / 2 : 0, b = ds.box.subarray(4 * d, 4 * d + 4);   // (whole under one cover, its
+    if (!dmark[d] && cv.holds([b[0]! - half, b[1]! - half, b[2]! + half, b[3]! + half], ds.seq[d]!)) dmark[d] = Furn.HIDDEN;   //  stroke too: ends
+  }                                                                                                                           //  under two show between)
 }
 
 /** furniture.py's _header_bands: the bands of the page's header rows (rows within `join` pt one header), grown to
- *  the shading its titles are set on, to the rules just over and under it spanning half its titles' width, and to
- *  empty shading adjoining it (no text on it) */
-function headerBands(rows: Box[], shades: Box[], texts: Box[], rules: Box[], join = 20.0, below = 8.0, above = 4.0, frame = 1.0): [number, number][] {
+ *  the shading its titles are set on, to the rules just over and under it running across half its titles' width under
+ *  or over them, and to empty shading adjoining it (no text on it); each band [top, bottom, left, right], across what
+ *  it is made of: its titles, the shading grown to, the rules over and under them where they run under the titles */
+function headerBands(rows: Box[], shades: Box[], texts: Box[], rules: Box[], pieces: Box[], join = 20.0, below = 8.0, above = 4.0, frame = 1.0): Band[] {
   const bands: { y0: number; y1: number; boxes: Box[] }[] = [];
   for (const b of rows.map((b, i) => ({ b, i })).sort((p, q) => p.b[1] - q.b[1] || p.i - q.i).map((e) => e.b)) {
     const last = bands[bands.length - 1];
@@ -319,25 +380,41 @@ function headerBands(rows: Box[], shades: Box[], texts: Box[], rules: Box[], joi
   }
   const byTop = shades.map((s, i) => ({ s, i })).sort((p, q) => p.s[1] - q.s[1] || p.i - q.i).map((e) => e.s);
   return bands.map(({ y0, y1, boxes }) => {
-    let lo = y0 - above, hi = y1 + below;
-    for (const s of shades) {
-      if (s[1] >= y0 - join && s[3] <= y1 + join && boxes.some((b) => centreIn(b, s))) { lo = Math.min(lo, s[1] - frame); hi = Math.max(hi, s[3] + frame); }
-    }
     const left = Math.min(...boxes.map((b) => b[0])), right = Math.max(...boxes.map((b) => b[2])), span = right - left;
-    const across = (y: number) => { let s = 0; for (const r of rules) if (Math.abs(r[1] - y) < 0.5) s += r[2] - r[0]; return s >= span / 2; };
+    let lo = y0 - above, hi = y1 + below, x0 = left, x1 = right, foot = y1;   // (foot: the titles' or their shading's)
+    const grow = (b: Box) => { x0 = Math.min(x0, b[0]); x1 = Math.max(x1, b[2]); };
+    for (const s of shades) {
+      if (s[1] >= y0 - join && s[3] <= y1 + join && boxes.some((b) => centreIn(b, s))) { lo = Math.min(lo, s[1] - frame); hi = Math.max(hi, s[3] + frame); foot = Math.max(foot, s[3]); grow(s); }
+    }
+    const across = (y: number) => {                 // (rules at y under the titles, half their width: never a box's or a table's
+      let s = 0;                                    //  top printed beside them, Higher CS 2015 Q3's code box under "MARKS")
+      for (const r of rules) if (Math.abs(r[1] - y) < 0.5) s += Math.max(0, Math.min(r[2], right) - Math.max(r[0], left));
+      return s >= span / 2;
+    };
     let top: number | null = null, under: Box | null = null;
     for (const r of rules) {
       if (y0 - join <= r[3] && r[3] <= y0 && across(r[1])) top = top === null ? r[1] : Math.max(top, r[1]);
-      if (y1 <= r[1] && r[1] <= y1 + join && across(r[1]) && (under === null || r[1] < under[1])) under = r;
+      if (y1 <= r[1] && r[1] <= foot + join && across(r[1]) && (under === null || r[1] < under[1])) under = r;   // (under the
+                                                    //  shading the titles are set on: AH Chemistry 2018 MS's, 20 pt deep)
+    }
+    for (const y of [top, under?.[1]]) {             // (each rule's run: its pieces end to end at its height, one under
+      if (y === undefined || y === null) continue;   //  the titles, the joints Word draws at a cell's corners too: old
+      const segs = pieces.filter((r) => Math.abs(r[1] - y) < 0.5).sort((p, q) => p[0] - q[0]);   //  Higher Chemistry 2007 MS's frame drawn in two)
+      for (let i = 0; i < segs.length;) {
+        let j = i + 1, end = segs[i]![2];
+        while (j < segs.length && segs[j]![0] <= end + frame) end = Math.max(end, segs[j++]![2]);
+        if (segs.slice(i, j).some((r) => r[0] < right && r[2] > left)) grow([segs[i]![0], y, end, y]);
+        i = j;
+      }
     }
     if (top !== null) lo = Math.min(lo, top - frame);
     if (under !== null) hi = Math.max(hi, under[1] + RULE_EDGE);   // (to its top edge: the rule under a header is its
     const reach = hi + join;                                       // first row's top border too)
     for (const s of byTop) {
       if (lo - join <= s[1] && s[1] <= hi && hi < s[3] && s[3] <= reach && Math.min(s[2] - s[0], s[3] - s[1]) > 2 * frame
-        && s[0] < right && s[2] > left && !texts.some((t) => centreIn(t, s))) { lo = Math.min(lo, s[1] - frame); hi = s[3] + frame; }
+        && s[0] < right && s[2] > left && !texts.some((t) => centreIn(t, s))) { lo = Math.min(lo, s[1] - frame); hi = s[3] + frame; grow(s); }
     }
-    return [lo, hi] as [number, number];
+    return [lo, hi, x0 - frame, x1 + frame] as Band;   // (a frame's border beside its shading too)
   });
 }
 
@@ -348,22 +425,40 @@ const BAR = 1.5, SHORT = 2;           // pt; times a line's height
  *  them given back to it. A band's drawing printed within a line of content (its centre in the line's box, no wider
  *  than its text) is the content's: the band reaches 8 pt under the header's titles, over the first line under them
  *  (N5 Physics 2015 scheme Q9's v̄, its bar 2 pt into the band): a bar BAR pt thick at most, SHORT of the line's
- *  height long (a table's column rules down the band are its own) */
-function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: [number, number][], paper: boolean, page: PageInfo, seenDraw: Map<string, number>,
+ *  height long (a table's column rules down the band are its own); and a band's drawing reaches across the header,
+ *  its titles, shading and rules: a table's top rule printed beside the margin's titles, in the band's 8 pt under
+ *  them, is the table's (Higher CS 2019 Q6's Dishes) */
+function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], paper: boolean, columns: boolean, page: PageInfo, seenDraw: Map<string, number>,
   seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[]): void {
-  const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!;
+  const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!, below = new Set<number>(), banded: number[] = [];
   const inContent = (d: number) => {
     const cx = (box(d, 0) + box(d, 2)) / 2, cy = (box(d, 1) + box(d, 3)) / 2, w = box(d, 2) - box(d, 0), h = box(d, 3) - box(d, 1);
     return h <= BAR && content.some((r) => w <= SHORT * (r[3] - r[1]) && r[0] - 1 <= box(d, 0) && box(d, 2) <= r[2] + 1 && r[0] <= cx && cx <= r[2] && r[1] <= cy && cy <= r[3]);
   };
   for (let d = 0; d < ds.n; d++) {
-    if (bands.some(([y0, y1]) => y0 <= box(d, 1) && box(d, 3) <= y1) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }
+    if (bands.some(([y0, y1, x0, x1]) => y0 <= box(d, 1) && box(d, 3) <= y1 && box(d, 0) <= x1 && x0 <= box(d, 2)) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }
     const x = (box(d, 0) + box(d, 2)) / 2, mk = paper ? page.margin[d]! : null;
-    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg)) dmark[d] = Furn.REPEATED;
+    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg)) { dmark[d] = Furn.REPEATED; banded.push(d); }
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)
-    else if (paper && ds.kind[d] === DrawKind.V && pg.w / 3 <= x && x <= 2 * pg.w / 3 && (box(d, 3) - box(d, 1) >= 0.5 * pg.h || seenAt(seenColumn, page.column[d]!) >= REPEATS)) {
+    else if (paper && marginBelow(pg, d, seenMargin)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one that starts part way down a page)
+    else if (columns && ds.kind[d] === DrawKind.V && box(d, 2) - box(d, 0) <= RULE && pg.w / 3 <= x && x <= 2 * pg.w / 3
+      && (box(d, 3) - box(d, 1) >= 0.5 * pg.h || seenAt(seenColumn, page.column[d]!) >= REPEATS) && !crossed(pg, d)) {
       dmark[d] = Furn.COLUMN_RULE;               // the rule between a page's two columns, however short where it stands
-    }                                            // where other pages' do
+    }                                            // where other pages' do: a thin upright nothing crosses, on an old paper
+                                                 // (the current layout prints no two columns: a frame, a board's lines, a
+                                                 // graph's grid there, AH CS 2026 Q4, AH Physics 2016 Q16)
+  }
+  for (let grew = true; grew;) {                  // (a piece of a content rule drawn line by line: a scheme's column rules
+    grew = false;                                  //  beside its first row, at one place under the header on every page,
+    for (const d of banded) {                      //  old AH Physics 2010 MS: running on into a piece alike long below it,
+                                                   //  the rule's; never a short connector over a long rule, AH Chemistry's)
+      if (!dmark[d] || ds.kind[d] !== DrawKind.V) continue;
+      const x = (box(d, 0) + box(d, 2)) / 2, len = (e: number) => box(e, 3) - box(e, 1);
+      const on = (e: number) => e !== d && !dmark[e] && ds.kind[e] === DrawKind.V && Math.abs((box(e, 0) + box(e, 2)) / 2 - x) <= RULE_EDGE * 2
+        && (Math.abs(box(e, 1) - box(d, 3)) <= JOIN || Math.abs(box(e, 3) - box(d, 1)) <= JOIN)
+        && Math.abs(len(e) - len(d)) <= PITCH * Math.max(len(e), len(d));   // (pieces of one rule drawn line by line: alike long)
+      for (let e = 0; e < ds.n; e++) if (on(e)) { dmark[d] = Furn.NONE; grew = true; break; }
+    }
   }
   const ends: number[] = [];
   for (let d = 0; d < ds.n; d++) if (dmark[d] === Furn.COLUMN_RULE) ends.push(d);
@@ -374,7 +469,7 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: [number, number][],
     }
   }
   const margins: number[] = [];
-  for (let d = 0; d < ds.n; d++) if (dmark[d] === Furn.REPEATED && paper && page.margin[d] !== null) margins.push((box(d, 0) + box(d, 2)) / 2);
+  for (let d = 0; d < ds.n; d++) if (dmark[d] === Furn.REPEATED && paper && (page.margin[d] !== null || below.has(d))) margins.push((box(d, 0) + box(d, 2)) / 2);
   if (margins.length) {
     for (let d = 0; d < ds.n; d++) {              // a short rule from one of the margin column's rules to another
       if (dmark[d] || ds.kind[d] !== DrawKind.H || box(d, 2) - box(d, 0) >= 0.1 * pg.w) continue;

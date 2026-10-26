@@ -3,7 +3,8 @@
 // floats, three lines closed on their start a rectangle, four lines of a stroke closed on their start a quad; a stroke
 // whose items equal those of the drawing just before it, a fill, joins it ("fs"). A path's subpaths more than SPLIT
 // apart are drawings of their own; a drawing prints where some of it lies in its clip window; an opaque white fill
-// without a stroke is a paint-out, not a drawing.
+// without a stroke is a paint-out, not a drawing. A rule (H or V) is thin: straight lines that are not (a panel, a
+// circuit or a box drawn as one polyline) are a shape.
 // Boxes and items are handed on rounded to 0.01 pt, as page.py's cache held them (page.ts).
 //   pageDrawings(raw, p) -> { drawings, paintOuts } (pathItems: PyMuPDF's items for a path op)
 //   pagePictures(raw, p) -> Pictures
@@ -265,18 +266,22 @@ function shown(box: Box, items: ItemList, idx: number[], window: Rect): boolean 
   return false;
 }
 
-/** page.py's _kind, on its items rounded as it rounded them */
-function drawKind(box: Box, items: ItemList, idx: number[]): number {
-  for (const i of idx) {
-    const b = 8 * i, v = (j: number) => pyRound(items.xy[b + j]!, 2);
-    if (items.kind[i] === Item.L) {
-      if (!(Math.abs(v(1) - v(3)) < STRAIGHT || Math.abs(v(0) - v(2)) < STRAIGHT)) return DrawKind.SHAPE;
-    } else if (items.kind[i] === Item.RE) {
-      if (!(v(3) - v(1) < RULE || v(2) - v(0) < RULE)) return DrawKind.SHAPE;
-    } else return DrawKind.SHAPE;
-  }
-  return box[2] - box[0] >= box[3] - box[1] ? DrawKind.H : DrawKind.V;
+/** an item drawn level or upright: a straight line, or a rectangle thinner than a rule (rounded as page.py rounded) */
+function straight(items: ItemList, i: number): boolean {
+  const b = 8 * i, v = (j: number) => pyRound(items.xy[b + j]!, 2);
+  if (items.kind[i] === Item.L) return Math.abs(v(1) - v(3)) < STRAIGHT || Math.abs(v(0) - v(2)) < STRAIGHT;
+  return items.kind[i] === Item.RE && (v(3) - v(1) < RULE || v(2) - v(0) < RULE);
 }
+
+/** page.py's _kind: a rule where every item is straight and the box thin, else a shape (N5 CS 2014 Q15's page panel,
+ *  four lines filled, 430 by 480 pt, was an upright through its middle; a circuit drawn as one polyline stays a figure's
+ *  shape: its wires as rules would be a table) */
+function drawKind(box: Box, items: ItemList, idx: number[]): number {
+  const w = box[2] - box[0], h = box[3] - box[1];
+  if (Math.min(w, h) >= RULE || !idx.every((i) => straight(items, i))) return DrawKind.SHAPE;
+  return w >= h ? DrawKind.H : DrawKind.V;
+}
+
 
 function sameItems(a: ItemList, b: ItemList): boolean {
   if (a.kind.length !== b.kind.length) return false;
@@ -328,7 +333,8 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
     const fill = ops.kind[path.op] === Op.FILL_PATH ? ops.colour[path.op]! : -1;
     for (const [idx, box0] of parts(path.items, path.rect)) {
       if (!shown(box0, path.items, idx, window)) continue;
-      const cut = meet(box0, window), box = empty(cut) ? box0 : cut;
+      const cut = meet(box0, window), box = cut[0] > cut[2] || cut[1] > cut[3] ? box0 : cut;   // (a line, no width or height,
+                                                  // cut to its window too: Higher GC 2019 P14's one line in five windows)
       if (fill === WHITE && path.stroke === -1) {
         po.box.push(...box.map(r2)); po.seq.push(ops.seq[path.op]!); po.op.push(path.op);
         po.cover.push(!empty(cut) && ops.alpha[path.op] === 1 && ops.galpha[path.op] === 1 && idx.every((i) => path.items.kind[i] === Item.RE) ? 1 : 0);

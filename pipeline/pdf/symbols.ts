@@ -98,6 +98,7 @@ export function symbolChar(ch: string, inSymbolFont: boolean): string | null {
   if (piece !== undefined) return piece;
   if (o >= 0xF020 && o <= 0xF0FF) return SYMBOL.get(o - 0xF000) ?? null;
   if (inSymbolFont && ch === "-") return "−";
+  if (inSymbolFont && o === 0xB4) return "×";      // (WinAnsi's acute, which Symbol has not: its × written as Latin)
   if (inSymbolFont && ((o >= 0x41 && o <= 0x5A) || (o >= 0x61 && o <= 0x7A))) return SYMBOL.get(o) ?? ch;
   if (inSymbolFont && o >= 0xC0 && o <= 0xFF && o !== 0xD7 && o !== 0xF7) return SYMBOL.get(o) ?? ch;
   return ch;

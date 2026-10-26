@@ -33,8 +33,9 @@ export interface Glyphs {           // one row per glyph as read (after the read
   size: Float64Array;               // pt: the glyph matrix's horizontal scale (PyMuPDF's size)
   sy: Float32Array;                 // its vertical scale over its horizontal one (1 unless squashed)
   bold: Uint8Array; italic: Uint8Array;
+  slant: Uint8Array;                // slanted by its matrix, its face upright (formulas read it italic; text keeps the face)
   color: Uint32Array;               // 0xRRGGBB, near-black (each channel ≤ 0x40) as 0
-  dir: Uint8Array;                  // DocModel.dirs index (0: left to right)
+  dir: Uint16Array;                 // DocModel.dirs index (0: left to right)
   x: Float64Array; y: Float64Array; // origin, pt
   box: Float64Array;                // 4n: the nominal box (origin to advance along dir, one em tall: PyMuPDF's)
   ink: Float64Array;                // 4n: the ink box (the box for a glyph without ink)
@@ -45,7 +46,8 @@ export interface Glyphs {           // one row per glyph as read (after the read
   op: Int32Array;                   // the raw op it was painted by (replay)
   ring: Int32Array;                 // a circled number's ring drawing, −1
   outline: Int32Array;              // the drawing an outline character was read from, −1
-  parts?: Map<number, readonly number[]>;   // an outline character's drawings, where it was read from more than one
+  parts?: Map<number, readonly number[]>;   // drawings that print it: an outline character's, where it was read from
+                                    // more than one; a stroke tracing its outline (Word's fake bold)
   pics?: Map<number, number>;       // a character read from a picture (a formula printed as a bitmap): the picture
   px: Float64Array; py: Float64Array;          // where it printed when it is read elsewhere (NaN otherwise)
   cls: Uint32Array;                 // character-class bits (core/chars.ts) of its first character

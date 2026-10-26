@@ -28,7 +28,7 @@ export interface Rows {
   order: Int32Array;                // glyph ids, row after row
   start: Int32Array;                // n + 1: row r is order[start[r] .. start[r + 1])
   row: Int32Array;                  // per glyph: its row (−1 for a space dropped as lying on letters)
-  dir: Uint8Array;                  // per row: direction id
+  dir: Uint16Array;                 // per row: direction id
   base: Float64Array;               // per row: the first glyph's across (the row was cut against it)
   top: Float64Array; left: Float64Array;   // per row: min box y0 and x0 (the rows' order)
   word: Int32Array;                 // per glyph: its word (−1 for spaces and dropped glyphs)
@@ -90,7 +90,7 @@ export function buildRows(pg: PageModel): Rows {
   keyed.sort((a, b) => a.top - b.top || a.left - b.left || a.i - b.i);
   // (5) the arrays, and the words
   const out: Rows = { n: keyed.length, order: new Int32Array(n - dropped.reduce((s, v) => s + v, 0)), start: new Int32Array(keyed.length + 1),
-    row: new Int32Array(n).fill(-1), dir: new Uint8Array(keyed.length), base: new Float64Array(keyed.length), top: new Float64Array(keyed.length),
+    row: new Int32Array(n).fill(-1), dir: new Uint16Array(keyed.length), base: new Float64Array(keyed.length), top: new Float64Array(keyed.length),
     left: new Float64Array(keyed.length), word: new Int32Array(n).fill(-1), wordStart: new Int32Array(0) };
   const wordStarts: number[] = [];
   let at = 0;
@@ -191,6 +191,8 @@ export const NEAR = 0.6;            // em: a script starts (or, before its base,
 export const TIE = 0.1;             // em: two bases a script stands this alike from are as near
 export const APART = 3.0;           // em: a row splits into segments at gaps wider than this
 export const WORDS = 3;             // words: a segment of this many is text, never a script
+export const WORDED = 0.55;         // a worded segment smaller than this share of its base's size (under MathType's 58 %
+                                    // script size) is a caption apart, never joined to the base's line
 export const RAISED: [number, number] = [0.15, 0.4];   // em: a decimal point printed as a raised full stop
 export const BRACKET_DRIFT = 0.25;  // em: a bracket MathType sets larger sits this far off its row's baseline
 export const BIG_OPS = "∫∑∏∮";
@@ -236,16 +238,20 @@ export function buildLines(pg: PageModel): Lines {
   segs = looseBrackets(segs);
   segs = looseOperators(segs);
   // (2) the script relation: candidates by baseline, in segment order as Python's loop took them
-  const info = segs.map((sg) => ({ b: base(sg), sz: size(sg), a0: a0(sg[0]!), a1: Math.max(...sg.map(a1)), d: dirOf(sg[0]!),
+  const printedOf = (sg: number[]) => { const p = sg.filter((k) => !space(k)); return p.length ? p : sg; };   // (its reach: its printed
+                                                      //  glyphs', not spaces set after a script running into the next column)
+  const info = segs.map((sg) => ({ b: base(sg), sz: size(sg), a0: a0(printedOf(sg)[0]!), a1: Math.max(...printedOf(sg).map(a1)), d: dirOf(sg[0]!),
     ok: sg.some((k) => isAlnum(ch(k))), worded: pySplit(sg.map(ch).join("")).length >= WORDS }));
   const maxSize = Math.max(0, ...info.map((s) => s.sz)) / SCRIPT_SIZE, reach = Math.max(SUP[1], SUB[1]) * maxSize;
   const byBase = new SortedIndex(Float64Array.from(info, (s) => s.b));
   const home = new Map<number, [number, number, number]>();
   info.forEach((s, i) => {
+    if (segs[i]!.every(space)) return;                // (spaces alone print nothing to raise or lower: never a script, set
+                                                      //  between a line's letters, N5 Chemistry 2017 MS Q11's "7 , t h e")
     let best: [number, number, number, number] | null = null;
     for (const j of [...byBase.range(s.b - reach, s.b + reach)].sort((p, q) => p - q)) {
       const t = info[j]!;
-      if (j === i || t.d !== s.d || !t.ok || s.sz > SCRIPT_SIZE * t.sz) continue;
+      if (j === i || t.d !== s.d || !t.ok || s.sz > SCRIPT_SIZE * t.sz || (s.worded && s.sz < WORDED * t.sz)) continue;
       const up = t.b - s.b;
       const l = SUP[0] * t.sz <= up && up <= SUP[1] * t.sz ? 1 : SUB[0] * t.sz <= -up && -up <= SUB[1] * t.sz ? -1 : 0;
       if (!l || s.a0 > t.a1 + NEAR * t.sz || s.a1 < t.a0 - NEAR * t.sz) continue;

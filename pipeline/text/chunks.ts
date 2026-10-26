@@ -38,6 +38,7 @@ export const LABEL = /^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\
 export const CROSS_TOP = 0.65;      // em over the baseline: a line crossing from there to the baseline divides the letters
 export const CROSS_GAP = 0.1;       // em: the room between two letters a crossing line needs (a box's side, not a glyph's edge)
 export const RAISED = 0.3;          // em: a glyph this far off the last one's baseline, at its level, starts a chunk of its own
+export const CODE_SLACK = 0.1;      // em: a code face's jump this much wider than its printed spaces is still those spaces
 
 export interface ChunkCtx {
   widest: number;                   // the document's widest word space (em)
@@ -176,6 +177,19 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
     return false;
   };
   const option = (t: string) => t.length === 1 && ctx.options.includes(t);
+  const code = (k: number) => ctx.fonts[pg.glyphs.font[k]!]?.family === "code";
+  // (a code face's jump no wider than the spaces printed in it, one or a few of its spaces at 0.6 em each, wider than
+  // the body's word space, is no cut: Higher CS 2019 MS Q12's `min ="1" max ="7"`; a jump with no space glyph is a tab)
+  const spacedCode = (k: number) => {
+    let p = cur.length - 1, room = 0;
+    for (; p >= 0 && sp[cur[p]!]; p--) {
+      const s = ids[cur[p]!]!;
+      if (s < 0 || ch(s) === "\t") return false;
+      room += v.a1(s) - v.a0(s);
+    }
+    const q = p >= 0 ? ids[cur[p]!]! : -1;
+    return q >= 0 && room > 0 && code(q) && code(k) && v.a0(k) - v.a1(q) <= room + CODE_SLACK * v.size(k);
+  };
   const close = () => {
     while (cur.length && sp[cur[cur.length - 1]!]) cur.pop();
     if (cur.length) out.push(cur.map((i) => ids[i]!));
@@ -186,6 +200,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
     const k = ids[i]!, a = v.a0(k), e = v.a1(k), sz = v.size(k), jump = a - end;
     if (cur.length) {
       let cut = jump > widest * sz, why = "chunks.gap";
+      if (cut && k >= 0 && spacedCode(k)) cut = false;
       if (!cut && tabbed()) { cut = true; why = "chunks.tab"; }
       if (cut && jump <= 1.0 * sz) {             // (an operator binds what follows it: "… + energy")
         let last = cur.length - 1;

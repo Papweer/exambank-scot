@@ -9,14 +9,16 @@ import path from "node:path";
 import { cls, isAlpha, isDigit, isLower, isSpace, mathItalic } from "../core/chars.ts";
 import { transformRect } from "../core/geom.ts";
 import { readJson } from "../core/json.ts";
+import { Grid } from "../core/spatial.ts";
 import { pyRound, pyR2 as r2 } from "../core/py.ts";
 import { ROOT } from "../core/root.ts";
 import { WHITE, settleBlack } from "./colour.ts";
+import { baseName, familyOf } from "./faces.ts";
 import { inkedKey, placeKey, textName, type NameTable } from "./names.ts";
 import type { DocModel, Glyphs } from "./page.ts";
 import { DrawKind, Item, type Drawings } from "./paths.ts";
 import { blankCode, fontChar, isUnnamed } from "./symbols.ts";
-import { GlyphFlag, Op, glyphOrigin } from "./trace.ts";
+import { GlyphFlag, Op, glyphOrigin, type RawPage } from "./trace.ts";
 import { BASELINE } from "../text/rows.ts";
 
 const DOUBLE = 0.6;              // pt: a second copy of a glyph closer than this is a fake bold
@@ -29,6 +31,11 @@ const SUPERIOR: Record<string, string> = { "⁻": "−", "⁺": "+" };   // supe
 const SUPERIOR_SIZE = 0.67, SUPERIOR_RISE = 0.4;
 const INKED = 4 / 3;             // ink at least this share of the box's height: the box takes the ink's
 const ARROWS = new Set("→←↔⟶⟵");
+const SHORTER = 0.1;             // em: a Symbol × whose pen advance falls this far short of its glyph's is Symbol's ⋅
+const DOTMATH = 0.25;            // em: Symbol's ⋅'s advance (its AFM width)
+const STROKED = 0.02;            // em: a stroke whose box is a glyph's ink within this, each side, traces the glyph
+const SLANT: [number, number] = [0.1, 0.6];   // a glyph's upright leaning forward this far along its advance (per unit up,
+                                              // its matrix's shear) is slanted: MathType's Symbol Greek, a formula's italic
 
 type Rect = [number, number, number, number];
 type M6 = [number, number, number, number, number, number];
@@ -36,6 +43,7 @@ type M6 = [number, number, number, number, number, number];
 /** a glyph while the readings work on it: page.py's dict, with what the model adds */
 export interface G {
   c: string; font: number; fname: string; sz: number; b: boolean; i: boolean; col: number; dir: [number, number];
+  sl?: boolean;                     // slanted by its matrix, its face upright (MathType's Symbol Greek)
   x: number; y: number; bb: Rect; sq: number; last?: number; px?: number; py?: number; ring?: number;
   raw: number; op: number; sy: number; ink: Rect | null; barcode: boolean;
   adv?: number;                     // its advance along its direction (a turned glyph's box cannot give it near 45°)
@@ -71,6 +79,14 @@ function advance(c: string): number {
   return [...c].length === 1 ? advances[c] ?? 500 : 500;
 }
 
+/** a glyph's ink meets its op's clip window on the page: it prints. (Structured text's verdict, a character kept at the
+ *  glyph's origin, holds only for a glyph without ink: it re-places a combining mark at the character before it, and
+ *  drops some lines outright, N5 D&M 2021 Q8's "high carbon steel") */
+function printsIn(ink: Rect, page: RawPage, op: number): boolean {
+  const w = 4 * page.ops.window[op]!, ws = page.windows, pb = page.box;
+  return ink[2] >= Math.max(ws[w]!, pb[0]!) && ink[0] <= Math.min(ws[w + 2]!, pb[2]!) && ink[3] >= Math.max(ws[w + 1]!, pb[1]!) && ink[1] <= Math.min(ws[w + 3]!, pb[3]!);
+}
+
 /** 5.3-5.4: the page's printed glyphs, named, in walk order */
 function characters(doc: DocModel, p: number, names: NameTable): G[] {
   const raw = doc.raw, page = raw.pages[p]!, ops = page.ops, gl = page.glyphs, out: G[] = [];
@@ -80,8 +96,16 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
     const u = gl.ucs[g]!, kind = gl.kind[g]!, font = doc.fonts[gl.font[g]!]!, flags = gl.flags[g]!;
     const text = textName(raw, page, g);
     const inked = blankCode(u) && text === null;           // (a glyph called a space that has ink: named by the table)
-    if ((u !== 32 || inked) && !(flags & GlyphFlag.VISIBLE)) continue;
-    const [ox, oy] = glyphOrigin(page, g), place = placeKey(doc.course.id, doc.source, p, ox, oy), key = inkedKey(raw, kind);
+    // the geometry, as jm_trace_text_span computes it in C floats
+    const [ox, oy] = glyphOrigin(page, g), t = 6 * g, m = 6 * op, trm = gl.trm, ctm = ops.ctm;
+    const mat = concat([trm[t]!, trm[t + 1]!, trm[t + 2]!, trm[t + 3]!, 0, 0], [ctm[m]!, ctm[m + 1]!, ctm[m + 2]!, ctm[m + 3]!, ctm[m + 4]!, ctm[m + 5]!]);
+    let ink: Rect | null = null;
+    if (kind >= 0 && !Number.isNaN(raw.kinds.ink[4 * kind]!)) {
+      const e = raw.kinds.ink.subarray(4 * kind, 4 * kind + 4);
+      ink = transformRect([e[0]!, e[1]!, e[2]!, e[3]!], [mat[0], mat[1], mat[2], mat[3], ox, oy]) as Rect;
+    }
+    if ((u !== 32 || inked) && !(ink ? printsIn(ink, page, op) : flags & GlyphFlag.VISIBLE)) continue;
+    const place = placeKey(doc.course.id, doc.source, p, ox, oy), key = inkedKey(raw, kind);
     const ch = String.fromCodePoint(u);
     let c: string, given: string | null;
     if (text === null) c = given = names.lookup(key, place) ?? "�";
@@ -89,10 +113,9 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
     else { c = fontChar(ch, font.encoding) ?? "�"; given = null; if (isUnnamed(c)) c = "�"; }
     if (ch === "\t" || (u === 32 && flags & GlyphFlag.TAB)) c = "\t";
     if (font.name.toLowerCase().includes("cambria math") && [...c].length === 1 && c.charCodeAt(0) < 0x80 && isAlpha(c)) c = mathItalic(c);
-    // the geometry, as jm_trace_text_span computes it in C floats
-    const t = 6 * g, m = 6 * op, trm = gl.trm, ctm = ops.ctm;
-    const mat = concat([trm[t]!, trm[t + 1]!, trm[t + 2]!, trm[t + 3]!, 0, 0], [ctm[m]!, ctm[m + 1]!, ctm[m + 2]!, ctm[m + 3]!, ctm[m + 4]!, ctm[m + 5]!]);
     const fsize = Math.sqrt(mat[0] * mat[0] + mat[1] * mat[1]);
+    const det = mat[0] * mat[3] - mat[1] * mat[2];          // (negative the right way up: device space runs down)
+    const lean = det < 0 ? (mat[0] * mat[2] + mat[1] * mat[3]) / -det : 0, slanted = SLANT[0] <= lean && lean <= SLANT[1];
     let dx = mat[0], dy = mat[1];
     const len2 = f(f(dx * dx) + f(dy * dy));
     if (len2 !== 0) { const len = f(Math.sqrt(len2)); dx = f(dx / len); dy = f(dy / len); }
@@ -104,11 +127,6 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
     if (dx === -1) rot[3] = 1;
     const m1 = concat(concat([1, 0, 0, 1, -ox, -oy], rot), [1, 0, 0, 1, ox, oy]);
     const bb = transformRectF([f(ox), f(y0), f(ox + adv), f(y1)], m1);
-    let ink: Rect | null = null;
-    if (kind >= 0 && !Number.isNaN(raw.kinds.ink[4 * kind]!)) {
-      const e = raw.kinds.ink.subarray(4 * kind, 4 * kind + 4);
-      ink = transformRect([e[0]!, e[1]!, e[2]!, e[3]!], [mat[0], mat[1], mat[2], mat[3], ox, oy]) as Rect;
-    }
     let sz = fsize, y = oy, py: number | undefined, along = adv;
     let box: Rect = bb;
     if (Object.hasOwn(SUPERIOR, c) && c === given) {                   // (a superior sign named by hand: the sign as a script)
@@ -121,9 +139,9 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
     parts.forEach((l, k) => {
       const share = ((box[2] - box[0]) * ws[k]!) / total;
       const b: Rect = parts.length > 1 ? [box[0] + at, box[1], box[0] + at + share, box[3]] : box;
-      out.push({ c: l, font: gl.font[g]!, fname: font.name, sz: r2(sz), b: font.bold, i: font.italic, col: settleBlack(ops.colour[op]!),
+      out.push({ c: l, font: gl.font[g]!, fname: font.name, sz: r2(sz), b: font.bold, i: font.italic, ...(slanted && !font.italic ? { sl: true } : {}), col: settleBlack(ops.colour[op]!),
         dir: [r2(dx), r2(dy)], x: r2(ox + at), y: r2(y), bb: b.map(r2) as Rect, sq: ops.seq[op]!, ...(py !== undefined ? { py } : {}),
-        raw: g, op, sy: Math.hypot(mat[2], mat[3]) / fsize, ink, barcode: font.family === "barcode", adv: (along * ws[k]!) / total });
+        raw: g, op, sy: Math.abs(det) / (fsize * fsize), ink, barcode: font.family === "barcode", adv: (along * ws[k]!) / total });
       at += share;
     });
   }
@@ -187,6 +205,22 @@ function loneExtenders(glyphs: G[]): G[] {
 
 /** an en dash half as large again as the text either side on its baseline: a minus at the text's size (between
  *  digits, an en dash) */
+/** Symbol's ⋅ coded 0xD7 and read as WinAnsi's × (a Symbol font not embedded, written as Latin: AH Physics 2014 schemes'
+ *  "1·7 × 10⁸" shown "1×7´10⁸"): the PDF sizes it for the dot, its pen advance to the next glyph on its line short of
+ *  the × drawn for it by more than SHORTER em; a × printed so advances at least as far */
+function symbolDots(glyphs: G[]): G[] {
+  const printed = glyphs.filter((g) => !isSpace(g.c) && level(g));
+  for (const g of printed) {
+    if (g.c !== "×" || familyOf(baseName(g.fname)) !== "symbol" || g.adv === undefined) continue;
+    let pen = Infinity;
+    for (const h of printed) if (h !== g && Math.abs(h.y - g.y) <= 0.3 * g.sz && h.x > g.x + 0.01) pen = Math.min(pen, h.x - g.x);
+    if (!(pen < g.adv - SHORTER * g.sz)) continue;
+    g.c = "⋅"; g.adv = DOTMATH * g.sz; g.ink = null;
+    g.bb = [g.bb[0], g.bb[1], g.bb[0] + g.adv, g.bb[3]];
+  }
+  return glyphs;
+}
+
 function minus(glyphs: G[]): G[] {
   const printed = glyphs.filter((g) => !isSpace(g.c));
   for (let k = 0; k + 2 < printed.length; k++) {
@@ -360,10 +394,10 @@ function drawnCircled(glyphs: G[], ds: Drawings): G[] {
   return drop.size ? glyphs.filter((g) => !drop.has(g)) : glyphs;
 }
 
-export const READINGS = { printedCircled, ligatures, loneExtenders, minus, harpoons, settleCase, unflip, shafts, undouble, halos, inked, drawnCircled };
+export const READINGS = { printedCircled, ligatures, loneExtenders, symbolDots, minus, harpoons, settleCase, unflip, shafts, undouble, halos, inked, drawnCircled };
 /** the readings of a page's characters, in order (halos before fake bolds: a white copy a hair off its letter is its
  *  halo, AH CS 2023 Q4's "Size", not a white bold) */
-export const CHAIN: readonly ((gs: G[]) => G[])[] = [printedCircled, ligatures, loneExtenders, minus, harpoons, settleCase, unflip, shafts, halos, undouble];
+export const CHAIN: readonly ((gs: G[]) => G[])[] = [printedCircled, ligatures, loneExtenders, symbolDots, minus, harpoons, settleCase, unflip, shafts, halos, undouble];
 
 /** lines.py's along and axes: (start, end) along the glyph's line, and its baseline across; a turned glyph's end by its
  *  advance (its box, turned, holds its height too: near 45° the two cannot be told apart, and lines.py's guess added an
@@ -386,7 +420,7 @@ export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings:
   for (let k = 0; k < doc.dirs.length; k += 2) dirIndex.set(`${doc.dirs[k]},${doc.dirs[k + 1]}`, k / 2);
   const out: Glyphs = {
     n, c: gs.map((g) => g.c), font: new Uint16Array(n), size: new Float64Array(n), sy: new Float32Array(n), bold: new Uint8Array(n),
-    italic: new Uint8Array(n), color: new Uint32Array(n), dir: new Uint8Array(n), x: new Float64Array(n), y: new Float64Array(n),
+    italic: new Uint8Array(n), slant: new Uint8Array(n), color: new Uint32Array(n), dir: new Uint16Array(n), x: new Float64Array(n), y: new Float64Array(n),
     box: new Float64Array(4 * n), ink: new Float64Array(4 * n), a0: new Float64Array(n), a1: new Float64Array(n), across: new Float64Array(n),
     seq: new Int32Array(n), last: new Int32Array(n), raw: new Int32Array(n), op: new Int32Array(n), ring: new Int32Array(n).fill(-1), outline: new Int32Array(n).fill(-1),
     px: new Float64Array(n).fill(NaN), py: new Float64Array(n).fill(NaN), cls: new Uint32Array(n),
@@ -396,7 +430,7 @@ export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings:
     let d = dirIndex.get(key);
     if (d === undefined) { d = doc.dirs.length / 2; doc.dirs.push(g.dir[0], g.dir[1]); dirIndex.set(key, d); }
     const [a0, a1, across] = alongAcross(g);
-    out.font[k] = g.font; out.size[k] = g.sz; out.sy[k] = g.sy; out.bold[k] = g.b ? 1 : 0; out.italic[k] = g.i ? 1 : 0;
+    out.font[k] = g.font; out.size[k] = g.sz; out.sy[k] = g.sy; out.bold[k] = g.b ? 1 : 0; out.italic[k] = g.i ? 1 : 0; out.slant[k] = g.sl ? 1 : 0;
     out.color[k] = g.col; out.dir[k] = d; out.x[k] = g.x; out.y[k] = g.y; out.box.set(g.bb, 4 * k);
     out.ink.set(g.ink ? g.ink.map(r2) : g.bb, 4 * k);
     out.a0[k] = a0; out.a1[k] = a1; out.across[k] = across; out.seq[k] = g.sq; out.last[k] = g.last ?? g.sq; out.raw[k] = g.raw; out.op[k] = g.op;
@@ -405,6 +439,25 @@ export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings:
     if (g.py !== undefined) out.py[k] = g.py;
     out.cls[k] = g.c ? cls(g.c.codePointAt(0)!) : 0;
   });
+  const copies = strokeCopies(out, drawings);
+  if (copies.size) out.parts = copies;
+  for (const k of copies.keys()) out.bold[k] = 1;   // (its stroke the bold: Word's fake bold)
+  return out;
+}
+
+/** a stroke tracing one glyph's outline in its colour, its box the glyph's ink (Word's fake bold, its stroke set apart
+ *  as line art: old Higher Chemistry 2014 Q3's "Aim"): the glyph's own drawing, never a figure's, and the glyph bold */
+function strokeCopies(gl: Glyphs, ds: Drawings): Map<number, number[]> {
+  const out = new Map<number, number[]>();
+  if (!gl.n || !ds.n) return out;
+  const grid = new Grid(gl.ink);
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] !== DrawKind.SHAPE || ds.stroke[d]! < 0 || ds.fill[d] !== -1 || ds.dash[d]) continue;
+    const b = ds.box.subarray(4 * d, 4 * d + 4);
+    const hits = [...grid.query([b[0]!, b[1]!, b[2]!, b[3]!])].filter((k) => gl.color[k] === ds.stroke[d]
+      && [0, 1, 2, 3].every((j) => Math.abs(gl.ink[4 * k + j]! - b[j]!) <= STROKED * gl.size[k]!));
+    if (hits.length === 1) out.set(hits[0]!, [...(out.get(hits[0]!) ?? []), d]);
+  }
   return out;
 }
 

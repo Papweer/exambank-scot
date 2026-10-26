@@ -100,3 +100,12 @@ test("a code face's space is no word space", () => {
     assert.equal(spaceGaps(pg, ln.order.subarray(0, ln.start[1]), ctx().fonts).length, gaps);
   }
 });
+
+test("a code line keeps its words across its printed spaces, wider than the body's word space; a jump with none cuts (Higher CS 2019 MS Q12)", () => {
+  const code = (w: string, x: number) => word(w, x).map((s) => ({ ...s, font: 1 }));
+  const min = code("min", 100), eq = code('="1"', end(min) + 0.6 * SZ);   // (one code space: 0.6 em, over the body's 0.4)
+  assert.deepEqual(cut([...min, sp(end(min), { font: 1, w: 0.6 * SZ }), ...eq]), ['min ="1"']);
+  assert.deepEqual(cut([...min, ...eq]), ["min", '="1"']);                 // (no space glyph: a tab's jump)
+  const body = word("min", 100), next = word("x", end(body) + 0.6 * SZ);   // (the body face: as before)
+  assert.deepEqual(cut([...body, sp(end(body), { w: 0.6 * SZ }), ...next]), ["min", "x"]);
+});

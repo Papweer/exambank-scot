@@ -37,3 +37,91 @@ test("a paper's \"(continued)\" row and its margin note are furniture (N5 Physic
   assert.equal(why.get(Furn.HEADER), "DONOT");
   assert.equal(why.get(Furn.FOOTER), "page07[Turnover");
 });
+
+test("a header band grows only to a rule under its titles, not to a box's top beside them (Higher CS 2015 P, page 3)", () => {
+  const hcs = loadCourse("higher-computing-science"), doc = loadDoc(hcs, "modern_2015_paper", buildNames(hcs)), fu = furniture(doc, profile(doc)), pg = doc.page(2);
+  const at = (x0: number, y: number) => { for (let d = 0; d < pg.drawings.n; d++) if (Math.abs(pg.drawings.box[4 * d]! - x0) < 0.5 && Math.abs(pg.drawings.box[4 * d + 1]! - y) < 0.5) return d; return -1; };
+  const boxTop = at(87.88, 103.77), marginRule = at(507.4, 85.04);
+  assert.ok(boxTop >= 0 && marginRule >= 0);
+  assert.equal(fu.pages[2]!.drawing[boxTop], Furn.NONE);            // (the code box's top: content)
+  assert.equal(fu.pages[2]!.drawing[marginRule], Furn.HEADER);      // (the rule under "DO NOT WRITE IN THIS MARGIN")
+});
+
+test("a band's drawings reach under its titles: a table's top rule beside the margin's titles, in the band's reach, is the table's (Higher CS 2019 P Q6, page 4)", () => {
+  const hcs = loadCourse("higher-computing-science"), doc = loadDoc(hcs, "modern_2019_paper", buildNames(hcs)), fu = furniture(doc, profile(doc)), pg = doc.page(3);
+  const at = (x0: number, y: number) => { for (let d = 0; d < pg.drawings.n; d++) if (Math.abs(pg.drawings.box[4 * d]! - x0) < 0.5 && Math.abs(pg.drawings.box[4 * d + 1]! - y) < 0.5) return d; return -1; };
+  const tableTop = at(124.47, 76.39), marginRule = at(507.4, 73.7);
+  assert.ok(tableTop >= 0 && marginRule >= 0);
+  assert.equal(fu.pages[3]!.drawing[tableTop], Furn.NONE);
+  assert.equal(fu.pages[3]!.drawing[marginRule], Furn.HEADER);
+});
+
+test("a band reaches across its header's shading and rules: the frame's uprights beside the shading are the header's (AH Chemistry 2016 MS, page 5)", () => {
+  const ahc = loadCourse("ah-chemistry"), doc = loadDoc(ahc, "modern_2016_ms", buildNames(ahc)), fu = furniture(doc, profile(doc)), pg = doc.page(4);
+  const at = (x0: number, y: number) => { for (let d = 0; d < pg.drawings.n; d++) if (Math.abs(pg.drawings.box[4 * d]! - x0) < 0.05 && Math.abs(pg.drawings.box[4 * d + 1]! - y) < 0.05) return d; return -1; };
+  const left = at(56.42, 74.28), right = at(543.6, 74.28);
+  assert.ok(left >= 0 && right >= 0);
+  assert.equal(fu.pages[4]!.drawing[left], Furn.HEADER);
+  assert.equal(fu.pages[4]!.drawing[right], Furn.HEADER);
+});
+
+test("a margin column that starts part way down a page, under a full-width code listing, is furniture with its title (Higher CS 2017 P, page 14)", () => {
+  const hcs = loadCourse("higher-computing-science"), doc = loadDoc(hcs, "modern_2017_paper", buildNames(hcs)), fu = furniture(doc, profile(doc)), pg = doc.page(13);
+  const uprights: number[] = [];
+  for (let d = 0; d < pg.drawings.n; d++) if (pg.drawings.kind[d] === 1 && pg.drawings.box[4 * d]! > 500 && pg.drawings.box[4 * d + 1]! > 480 && pg.drawings.box[4 * d + 1]! < 490) uprights.push(d);
+  assert.equal(uprights.length, 2);
+  for (const d of uprights) assert.equal(fu.pages[13]!.drawing[d], Furn.REPEATED);
+  assert.ok(byReason(pg, fu.pages[13]!.glyph).get(Furn.HEADER)?.startsWith("MARKS"), JSON.stringify([...byReason(pg, fu.pages[13]!.glyph)]));
+});
+
+test("a column rule is a thin upright nothing crosses on an old paper: old Higher Physics 2010's multiple choice, never AH CS 2026 Q4's board", () => {
+  const rules = (courseId: string, src: string) => {
+    const c = loadCourse(courseId), doc = loadDoc(c, src, buildNames(c)), fu = furniture(doc, profile(doc));
+    return fu.pages.map((p) => [...p.drawing].filter((x) => x === Furn.COLUMN_RULE).length);
+  };
+  assert.deepEqual(rules("higher-physics", "old_higher_2010_paper").slice(3, 9), [1, 1, 1, 1, 1, 1]);   // (pages 4-9: the
+  assert.equal(rules("ah-computing-science", "modern_2026_paper").reduce((a, b) => a + b, 0), 0);        //  rule between the columns)
+});
+
+test("a scheme's \"(continued)\" row goes with its rules, the rule under it kept (AH GC 2025 MS, page 4)", () => {
+  const gc = loadCourse("ah-graphic-communication"), doc = loadDoc(gc, "modern_2025_ms", buildNames(gc)), fu = furniture(doc, profile(doc)), pg = doc.page(3);
+  const at = (x0: number, y0: number) => { for (let d = 0; d < pg.drawings.n; d++) if (Math.abs(pg.drawings.box[4 * d]! - x0) < 0.2 && Math.abs(pg.drawings.box[4 * d + 1]! - y0) < 0.2) return d; return -1; };
+  for (const x of [42.6, 70.92, 99.24, 552.6]) assert.equal(fu.pages[3]!.drawing[at(x, 81.84)], Furn.CONTINUED);   // (the row's uprights)
+  assert.equal(fu.pages[3]!.drawing[at(43.08, 98.88)], Furn.NONE);                                                 // (the rule under it)
+});
+
+test("a continued row's label in cells of its own goes with it; a continued line without a rule under it keeps its columns' rules (AH Maths 2024 and old 2013 MS)", () => {
+  const ahm = loadCourse("ah-mathematics"), names = buildNames(ahm);
+  const row = (src: string, p: number) => {
+    const doc = loadDoc(ahm, src, names), fu = furniture(doc, profile(doc)).pages[p]!;
+    return { why: byReason(doc.page(p), fu.glyph).get(Furn.CONTINUED), rules: [...fu.drawing].filter((x) => x === Furn.CONTINUED).length };
+  };
+  assert.deepEqual(row("modern_2024_ms", 17), { why: "5.(a)", rules: 5 });        // ("(continued)" itself: a fixed phrase)
+  assert.deepEqual(row("old_ah_2013_ms", 11), { why: "10.", rules: 0 });           // (its uprights drawn line by line)
+});
+
+test("a short heading repeated at pages' tops but printed in their bodies too is content (AH Maths 2026 MS, page 17)", () => {
+  const ahm = loadCourse("ah-mathematics"), doc = loadDoc(ahm, "modern_2026_ms", buildNames(ahm)), fu = furniture(doc, profile(doc));
+  const pg = doc.page(16), g = pg.glyphs;
+  for (let k = 0; k < g.n; k++) if (Math.abs(g.y[k]! - 109.8) < 0.5 && g.c[k] !== " ") assert.equal(fu.pages[16]!.glyph[k], Furn.NONE, g.c[k]!);   // ("Commonly
+});                                                                                                                                             //  Observed Responses:")
+
+test("a later opaque fill hides a glyph's first copy, a later picture the underlines under it (Higher CS 2018 Q14, N5 CS 2018 Q18)", () => {
+  const hcs = loadCourse("higher-computing-science"), d1 = loadDoc(hcs, "modern_2018_paper", buildNames(hcs)), f1 = furniture(d1, profile(d1)).pages[16]!;
+  const g = d1.page(16).glyphs, at = (y: number) => [...Array(g.n).keys()].filter((k) => Math.abs(g.y[k]! - y) < 0.3 && g.c[k] === "N");
+  assert.deepEqual([...at(384.9), ...at(386)].map((k) => f1.glyph[k]), [Furn.HIDDEN, Furn.NONE]);   // ("Number of lessons: 4" twice)
+  const ncs = loadCourse("n5-computing-science"), d2 = loadDoc(ncs, "modern_2018_paper", buildNames(ncs)), f2 = furniture(d2, profile(d2)).pages[11]!;
+  const ds = d2.page(11).drawings, under = (y: number) => [...Array(ds.n).keys()].find((d) => ds.kind[d] === 0 && Math.abs(ds.box[4 * d + 1]! - y) < 0.1)!;
+  assert.deepEqual([f2.drawing[under(397.53)], f2.drawing[under(371.67)]], [Furn.HIDDEN, Furn.HIDDEN]);   // (the links' underlines)
+});
+
+test("a column rule drawn line by line, its first row's pieces at one place under every page's header, is content (old AH Physics 2010 MS, page 16)", () => {
+  const ahp = loadCourse("ah-physics"), doc = loadDoc(ahp, "old_ah_2010_ms", buildNames(ahp)), fu = furniture(doc, profile(doc)).pages[15]!, ds = doc.page(15).drawings;
+  const at = (x0: number, y0: number) => [...Array(ds.n).keys()].find((d) => Math.abs(ds.box[4 * d]! - x0) < 0.1 && Math.abs(ds.box[4 * d + 1]! - y0) < 0.1)!;
+  assert.deepEqual([fu.drawing[at(23.16, 70.14)], fu.drawing[at(23.16, 82.8)], fu.drawing[at(23.16, 44.34)]], [Furn.NONE, Furn.NONE, Furn.HEADER]);
+});
+
+test("a drawing is hidden only when one later cover holds it whole, its stroke too (old AH Physics 2010 P Q11's line between two)", () => {
+  const ahp = loadCourse("ah-physics"), doc = loadDoc(ahp, "old_ah_2010_paper", buildNames(ahp)), fu = furniture(doc, profile(doc)).pages[19]!;
+  assert.equal(fu.drawing[1], Furn.NONE);
+});

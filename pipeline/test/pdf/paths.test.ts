@@ -52,6 +52,14 @@ test("a stroke after a fill with the same items is one drawing; a white fill alo
   assert.deepEqual([...paintOuts.box], [100, 100, 200, 200]);
 });
 
+test("a rule is thin: straight lines that are not are a shape, filled or stroked (N5 CS 2014 Q15's panel, N5 Physics 2014 Q4's circuit)", () => {
+  const panel: [number, ...number[]][] = [[M, 65.9, 180], [L, 495.4, 180], [L, 495.4, 659.8], [L, 65.9, 659.8], [L, 65.9, 180]];
+  assert.deepEqual([...pageDrawings(page([{ kind: Op.FILL_PATH, cmds: panel }]), 0).drawings.kind], [DrawKind.SHAPE]);   // (no upright)
+  const wires: [number, ...number[]][] = [[M, 195, 151.5], [L, 244.7, 151.5], [L, 244.7, 232.2], [L, 120.7, 232.2], [L, 120.7, 151.5], [L, 170.9, 151.5]];
+  assert.deepEqual([...pageDrawings(page([{ kind: Op.STROKE_PATH, cmds: wires }]), 0).drawings.kind], [DrawKind.SHAPE]);  // (no table)
+  assert.deepEqual([...pageDrawings(page([{ kind: Op.STROKE_PATH, cmds: [[M, 10, 50], [L, 300, 50]] }]), 0).drawings.kind], [DrawKind.H]);
+});
+
 test("subpaths more than 10 pt apart are drawings of their own, unless there are over 400", () => {
   const two = [...box(10, 10, 20, 20), ...box(32, 10, 42, 20)];
   assert.equal(pageDrawings(page([{ kind: Op.FILL_PATH, cmds: two }]), 0).drawings.n, 2);

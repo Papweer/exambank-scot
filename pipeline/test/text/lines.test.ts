@@ -41,3 +41,24 @@ test("scripts either side of a base on one baseline find their own bases", () =>
   assert.deepEqual(out[0]!.map((h) => h.c), ["•", "1", "a", "r", "2"]);
   assert.deepEqual(out[0]!.map((h) => h.lv), [0, 1, 0, 0, 1]);
 });
+
+test("words beside a larger formula join its line; a small caption beside big lettering stays its own (N5 CS 2023 Q11)", () => {
+  const formula = word("dx", 200, { y: 100, sz: 12.55 }), end = formula.at(-1)!.x + formula.at(-1)!.w!;
+  const beside = lines([...formula, ...word("is opposite in sign", end + 2, { y: 106.8, sz: 11.04 })]);
+  assert.equal(beside.length, 1);
+  assert.ok(beside[0]!.every((h) => h.lv === 0));
+  const caption = word("Enter your vote using", 100, { y: 177.67, sz: 10 }), right = caption.at(-1)!.x + caption.at(-1)!.w!;
+  const apart = lines([...caption, { c: "C", x: right + 4, y: 200, sz: 36.14, w: 26 }]);
+  assert.equal(apart.length, 2);
+  assert.ok(apart.flat().every((h) => h.y === (h.c === "C" ? 200 : 177.67)));
+});
+
+test("a script's trailing spaces reach no line beside it, and spaces alone are never a script (N5 Chemistry 2017 MS Q11)", () => {
+  const oh = word("OH", 290, { y: 414, sz: 11 }), minus = [{ c: "-", x: 305, y: 410.6, sz: 6.96, w: 2.3 }];
+  const pad = Array.from({ length: 40 }, (_, i) => ({ c: " ", x: 308 + 2.3 * i, y: 410.6, sz: 6.96, w: 2.3 }));
+  const text = word("7, the", 368, { y: 405.2, sz: 11 });
+  const out = lines([...oh, ...minus, ...pad, ...text]);
+  const of = (c: string) => out.find((l) => l.some((h) => h.c === c))!;
+  assert.ok(of("-").some((h) => h.c === "O"));                      // ("−" is OH's superscript, its spaces with it)
+  assert.ok(of("7").every((h) => h.lv === 0));                        // (none set between "7, the"'s letters)
+});

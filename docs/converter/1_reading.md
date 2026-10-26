@@ -56,6 +56,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `pdf/names.ts` | glyph names by vote and by hand: `buildNames()`, `NameTable`, `textName()`, `voteSummary()`, `courseVotes()`, `placeKey()`, `AGREE` |
 | `pdf/read.ts` | `readGlyphs()`: each printed glyph named and placed, then the readings (`READINGS`, `CHAIN`) |
 | `pdf/paths.ts` | `pageDrawings()`, `pagePictures()`: drawings, paint-outs and pictures; `lineCap()`, `asLine()` |
+| `pdf/covers.ts` | `covers()`: a page's opaque paint, and whether a point lies under paint laid after a given item |
 | `pdf/page.ts` | `loadDoc()`, `DocModel`, `PageModel`, `Glyphs`, `FontInfo`, `fontInfo()` |
 | `pdf/replay.ts` | `openDoc()`, `replay()`, `replayMany()`: chosen ops of a page sent to any device |
 | `pdf/outlines.ts` | shapes as 24 × 24 bitmaps, references, `outlineClusters()`, `readCluster()`, `smallPictures()`, `readPicture()` |
@@ -187,7 +188,7 @@ edits anyway.
   zero-width spaces and the clips around them) and mirrored text (its bounds come out inverted). The trace,
   structured text and replay all run the page directly.
 - **Structured text clips by default.** Its `clip` option is on unless `clip=no`: it drops characters outside the
-  clip path as well as the page. The trace keeps it on, which is what makes a clipped glyph invisible.
+  clip path as well as the page. The trace keeps it on; `VISIBLE` decides only for glyphs without ink.
 - **Stroke text** callbacks carry `(text, stroke, ctm, colorspace, color, alpha)`, not fill text's arguments.
 
 ## Fonts and faces
@@ -272,7 +273,7 @@ names table.
 
 | Encoding | Rule |
 |---|---|
-| `symbol` | the Adobe Symbol encoding: private-use U+F020-F0FF at face value in any font (CID fonts carry them too), and a Symbol font's ASCII letters and Latin-1 codes as Symbol's ("q" is θ, "ê" is ⎢); "-" is "−"; tall brackets' pieces (U+F8EB-F8FE and their Symbol codes) as ⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪ and their closing twins, the integral's pieces ⌠⎮⌡, U+F8E7 "⎯" and U+F8E6 "⏐" |
+| `symbol` | the Adobe Symbol encoding: private-use U+F020-F0FF at face value in any font (CID fonts carry them too), and a Symbol font's ASCII letters and Latin-1 codes as Symbol's ("q" is θ, "ê" is ⎢); "-" is "−"; "´" (0xB4) is "×" (Symbol has no acute: its × written as WinAnsi's, AH Physics 2014 schemes, AH Mathematics 2026's); tall brackets' pieces (U+F8EB-F8FE and their Symbol codes) as ⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪ and their closing twins, the integral's pieces ⌠⎮⌡, U+F8E7 "⎯" and U+F8E6 "⏐" |
 | `maths-extra` | MathType's extra symbols by its own table (`MATHS_EXTRA`: ℝ ℤ ℂ ℚ ℕ, ∥, ℏ, ℓ, ∓, harpoons, arrows…); a code not in it is unnamed |
 | `wingdings`, `wingdings2`, `wingdings3` | each face's codes the schemes use (ticks, crosses, bullets, arrows, ⌀); a code in their range missing from the table is unnamed, never Symbol's (Higher Graphic Communication 2025's ★ would read "↔") |
 | `chem` | the chemistry society's arrows, named by other characters' codes: "Ý" and "∏" are ⇌, "↓" is → |
@@ -355,8 +356,12 @@ spaces. It also has the mathematical alphanumerics: `mathAlnum()`, `mathItalic()
 the readings.
 
 A glyph prints when its op is fill or stroke text, its call alpha is not 0, it is not inside a soft mask's definition
-or a tile's cell, and either it is a space (U+0020) with no ink or structured text kept a character at its origin
-(`VISIBLE`: structured text applies the clip path and the page box).
+or a tile's cell, and either it is a space (U+0020) with no ink, or its ink meets its op's clip window on the page
+(`printsIn()`), or, without ink, structured text kept a character at its origin (`VISIBLE`). Structured text's verdict
+is not taken for a glyph with ink: it re-places a combining mark at the character before it (Word's v̄, Cambria Math's
+CID-coded letters read as marks: old AH Physics 2011 MS Q9's d and minus signs) and drops some printed lines outright
+(N5 D&M 2021 Q8's "high carbon steel", AH D&M 2022 Q1's "the reasons for selecting the method(s)"). Over every course
+the two agree but for those 110 glyphs and one "=" whose ink lies outside its clip.
 
 Its character:
 1. the text layer's (`textName()`), renamed by the table (`rename()`); or, where the PDF names nothing, the table's
@@ -371,7 +376,11 @@ Its character:
 
 Its geometry, as PyMuPDF's text trace computes it, in C floats:
 - `m = trm × ctm`; `size = hypot(m[0], m[1])`; `dir = (m[0], m[1]) / size` (normalised in floats); `sy =
-  hypot(m[2], m[3]) / size` (1 unless the glyph is squashed or stretched).
+  |m[0]·m[3] − m[1]·m[2]| / size²` (1 unless the glyph is squashed or stretched; free of a slant's shear).
+- A glyph the right way up whose upright leans forward along its advance by `SLANT` (0.1-0.6 per unit up,
+  `(m[0]·m[2] + m[1]·m[3]) / −det`), in an upright face, is `slant`: MathType slants Symbol's Greek by its matrix, not
+  by a face. A formula reads it italic (MathJax's italic π, θ, λ); text keeps its upright face, nearer the print's
+  slanted upright letter than the house italic's.
 - The origin is `glyphOrigin()`; `adv = kind.adv × size` (0 for a ligature's later letter).
 - With `asc` the font's share: `y0 = oy − asc·size`, `y1 = oy + (1 − asc)·size`, or the other way up when the glyph
   is flipped (`(m[3] > 0 and |dir.x| = 1)` or `(m[1] ≠ 0 and m[1] = −m[2])`). The box `[ox, y0, ox + adv, y1]` is
@@ -380,7 +389,7 @@ Its geometry, as PyMuPDF's text trace computes it, in C floats:
 - `a0`, `a1` and `across`: where it starts and ends along its direction and its baseline across it (a level glyph:
   `x`, `x + box width`, `y`; a turned one by its advance).
 
-Colour is the op's, with near-black settled to 0. Bold and italic are the font's. Every coordinate, size and direction
+Colour is the op's, with near-black settled to 0. Bold and italic are the font's; `slant` the matrix's. Every coordinate, size and direction
 is rounded to 0.01 pt as Python rounds (`core/py.ts` `pyR2`), so a shared baseline is an equal y.
 
 ## The readings
@@ -394,6 +403,7 @@ printed. `READINGS` exposes each for the tests.
 | `printedCircled` | A ① to ⑳ printed as a character is set as sqa-font's: beside text (a neighbour on its baseline within 0.3 em, gap −0.1 to 0.5 em) at that text's size and baseline, its printed extent kept; alone at size `width / CIRCLED_ADVANCE` (1.24), centred where its circle printed (`CIRCLED_CENTRE` 0.35 em over the baseline). | Circled numbers printed as characters of a font of their own |
 | `ligatures` | A zero-width "f", "i" or "l" at the start of an "f" of the same op and baseline moves to that glyph's end. | Ligatures: the later letters MuPDF reports with no width at the ligature's start |
 | `loneExtenders` | A "⏐" with no other vertical piece (⏐↑↓⇑⇓) within 1.5 pt across and 1.2 em along is "\|", moved onto the baseline of text of at least 0.8 its size within 0.3 em in height and 0.5 em beside it. | An arrow's extender piece printed alone, as a bar |
+| `symbolDots` | A Symbol font's "×" (0xD7) whose pen advance to the next glyph on its line falls more than `SHORTER` (0.1 em) short of its drawn glyph's own is Symbol's "⋅" (dotmath, coded alike): its advance `DOTMATH` (0.25 em), no ink. A × printed so advances at least as far as its glyph. | A Symbol font not embedded and written as Latin, its dot read and drawn as × (AH Physics 2014 and 2015 schemes' "1·7") |
 | `minus` | An en dash in a level row, between two glyphs of one size on its baseline, at least 1.3 times their size, is "−" at their size (an en dash at their size between digits), its box their height. | A minus printed as an en dash at a larger size |
 | `harpoons` | "⇀" over "↽" (0 < Δy < 0.6 em, overlapping) with the "⎯" pieces on their rows are one "⇌" across them, in the font, size and baseline of the nearest text on its line (within 0.5 em). | An equilibrium arrow built of harpoon and extender pieces |
 | `settleCase` | A name of two letters drawn alike ("Il", from the naming tool) takes the small one beside a small letter (baseline within 0.5 pt, ends within 0.5 em), else the capital. | A capital and a small letter drawn alike (one outline, two names) |
@@ -406,6 +416,11 @@ printed. `READINGS` exposes each for the tests.
 
 Halos come before fake bolds: a white copy a hair off its letter is its halo (AH Computing Science 2023 Q4's "Size"),
 not a white bold.
+
+After the readings, a **stroke copy**: a stroke-only shape (not dashed) in a glyph's colour whose box is that one
+glyph's ink within `STROKED` (0.02 em) each side traces the glyph (Word's fake bold set apart as line art: old Higher
+Chemistry 2014 Q3's "Aim" and "Procedure"). It is the glyph's drawing (`parts`): claimed with it, never a figure's;
+and the glyph is bold.
 
 ## Drawings, paint-outs and pictures
 
@@ -426,12 +441,15 @@ not a white bold.
    window, and it lies inside it, or an item's end lies inside it (0.5 pt slack), or a line crosses it (the point a
    quarter, half or three quarters along it inside). A window of no width shows a stroke lying along it (grid lines
    clipped to a line).
-   The kept box is box ∩ window.
+   The kept box is box ∩ window, a line's (no width or height) and a shape's only touching the window's edge too.
 5. **Paint-outs.** A fill of exactly white (0xFFFFFF) without a stroke is a paint-out, not a drawing; it is a `cover`
    when it is all rectangles, painted at call and group alpha 1, and its clip shows some of it. Furniture uses covers to
    hide what they paint over.
 6. **Kind.** `H` or `V` when every item is a line straight within `STRAIGHT` (0.6 pt) or a rectangle thinner than
-   `RULE` (2.5 pt), by the box's longer side; otherwise `SHAPE` (curves and quads are shapes).
+   `RULE` (2.5 pt) and the box is thinner than `RULE` across, by the box's longer side; otherwise `SHAPE` (curves and
+   quads are shapes, and so are straight lines whose box is not thin, filled or stroked: N5 CS 2014 Q15's page panel,
+   430 by 480 pt, was an upright through its middle that cut the text over it; a circuit drawn as one polyline stays a
+   figure's shape, where its wires taken as rules would make a table of it).
 7. **Style.** `fill`, `stroke` (0xRRGGBB, near-black 0, −1 none), `width` (the stroke's line width × √|det ctm|, 0 for
    a fill), `dash` (stroked and dashed), `cap` (a fill's band ends butt; a stroke's from its line cap: butt, round,
    square, triangle as butt).
@@ -534,7 +552,7 @@ and three lazy views built once on first use: `rows()`, `lines()` ([text/rows.ts
 | `seq`, `last` | paint number; the paint number of its last copy (what is painted over it is judged against the copy that shows) |
 | `raw`, `op` | its raw glyph row (−1: made by a reading or an outline reading) and raw op |
 | `ring`, `outline` | a circled number's ring drawing; an outline character's drawing (−1 none) |
-| `parts`, `pics` | an outline character's drawings where more than one; a picture character's picture |
+| `parts`, `pics` | an outline character's drawings where more than one, and a glyph's stroke copies; a picture character's picture |
 | `px`, `py` | where it printed when a reading moved it (NaN otherwise) |
 | `cls` | `core/chars.ts` class bits of its first character |
 
@@ -609,12 +627,16 @@ the levels the whole page gave them.
    | Loose operators | A big operator (∫∑∏∮) on a baseline of its own, at least `BIG` (1.2) times the segment's size, `DROP` (−0.1 to 0.45 em) under the nearest segment's baseline beside a glyph of it (within `NEAR`), joins that segment. | `lines.loose-operator` |
 
 3. **The script relation.** For each segment, candidate bases are found through a `SortedIndex` of baselines (no
-   pair loop). A base must share its direction and have a letter or digit; the script must be smaller
+   pair loop). A segment of spaces alone is never a script, and a segment reaches along as far as its printed glyphs,
+   not its spaces (Word sets the spaces after a superscript at its size, running on into the next column: N5
+   Chemistry 2017 MS Q11's "OH⁻" padding set between the letters of "7, the" beside it). A base must share its direction and have a letter or digit; the script must be smaller
    (`SCRIPT_SIZE`: its size at most 0.88 of the base's, and of the base's nearest glyph); its rise must be `SUP`
    (0.12-0.8 base sizes up: a superscript, +1) or `SUB` (0.04-0.55 down: a subscript, −1); it must overlap the base
    along within `NEAR` (0.6 em) and touch one of its glyphs. The nearest in height wins; within `TIE` (0.1 em) the one
    whose glyph is nearer along. A segment of `WORDS` (3) words or more joins the base's line at level 0
-   (`lines.script`).
+   (`lines.script`): text beside a formula set larger. Under `WORDED` (0.55) of the base's size, below MathType's
+   58 % script size, it is no such text but a caption beside big lettering (a CS mock-up's "C", a keyboard's
+   legends) and stays a line of its own.
 4. **Chains**: levels summed along each chain to its root; each root is a line. Glyphs sorted along within a line;
    lines ordered by the top of their level-0 glyphs, then left.
 
@@ -637,7 +659,7 @@ The cuts, in order (each traced as `chunks.<name>`):
 
 | Cut | Rule |
 |---|---|
-| `gap` | a gap wider than `widest` em. A justified line widens `widest` for itself: three or more spaces alike within `UNIFORM` (0.06 em) and at most `UNIFORM_MAX` (1 em) widen it to their largest + `MISSING` (0.2 em); so does a prose line (`isProse`: 12+ printed glyphs, 60% letters) whose spaces are 60% within `UNIFORM` of their median, the largest at most min(2 × median + `UNIFORM`, `PROSE_MAX` 2.5 em) |
+| `gap` | a gap wider than `widest` em. A justified line widens `widest` for itself: three or more spaces alike within `UNIFORM` (0.06 em) and at most `UNIFORM_MAX` (1 em) widen it to their largest + `MISSING` (0.2 em); so does a prose line (`isProse`: 12+ printed glyphs, 60% letters) whose spaces are 60% within `UNIFORM` of their median, the largest at most min(2 × median + `UNIFORM`, `PROSE_MAX` 2.5 em). Between two code-face glyphs, a gap no wider than the space glyphs printed in it (+ `CODE_SLACK`, 0.1 em) is no cut: a monospaced space is 0.6 em, wider than any body face's word space (Higher CS 2019 MS Q12's code line was nine texts) |
 | `tab` | a printed tab after the chunk's last glyph, however short its jump |
 | `operator` | no cut: a binary operator (`BINARY`) binds a gap up to 1 em after it ("… + energy") |
 | `label` | after a label (`LABEL`: a bullet, I-IV, "(a)", "(iv)", "1."), a jump `TAB` (0.15-4 em) past the body's word space |
@@ -721,13 +743,13 @@ for content, and the header bands; furniture is visible to the index but never c
 | `FIXED` | 4 | a fixed phrase, and the lines it runs on to; a section heading's second line; the bold instructions under a section heading; a bracketed phrase's second line |
 | `REPEATED` | 5 | a row or drawing printed at one place on 3+ pages, in the page's bands; a running heading |
 | `HEADER` | 6 | a scheme's column titles; "MARKS"; the margin note; drawings in a header band |
-| `CONTINUED` | 7 | "12. (b) continued": a row continued from a page before, with its label run (schemes) |
+| `CONTINUED` | 7 | "12. (b) continued": a row continued from a page before, with its label run (schemes); and the rules of such a row (or of a "1 (a) (continued)" row the fixed phrases take), down to the rule under it |
 | `TOTAL` | 8 | a question's total "(9)" at the totals column (papers) |
-| `HIDDEN` | 9 | white text on no fill; text under a later opaque picture or white rectangle |
+| `HIDDEN` | 9 | white text on no fill; text and drawings under a later cover (an opaque image, paint-out or filled shape) |
 | `DRAWN_TEXT` | 10 | text in a face the site has nothing like, drawn into its figure (`unknown_faces: "drawn"`) |
 | `CHOICE` | 11 | a bold "OR" just above a question's first line (papers) |
 | `ACKNOWLEDGEMENTS` | 12 | a paper's acknowledgements, from their heading to the footer |
-| `COLUMN_RULE` | 13 | the rule between a page's two columns, and the rule across the page its band ends on (papers) |
+| `COLUMN_RULE` | 13 | the rule between a page's two columns, and the rule across the page its band ends on (papers of an old series) |
 | `MARGIN` | 14 | a short rule between two of the margin column's rules (papers) |
 | `OBJECT_MARK` | 15 | Word's object mark, U+FFFC |
 
@@ -735,8 +757,8 @@ The bands (`BANDS`): repeated furniture lives above 12% or below 90% of the heig
 the width.
 
 **Counting passes**, over every page first: each row's segments (split at gaps over `SEGMENT_GAP`, 3 em) with their
-text, box and words; rows seen by (text, rounded x0, rounded y0); compact texts in the top band; sentences of
-`SENTENCE` (6) words or more outside the bands; drawing boxes rounded (only those within a point of some page's bands);
+text, box and words; rows seen by (text, rounded x0, rounded y0); compact texts in the top band; compact texts of
+rows outside the bands; drawing boxes rounded (only those within a point of some page's bands);
 and on papers, margin rules (upright, half the page tall, in a side band) and column rules (upright, a sixth of the page
 or more, in its middle third, no level rule crossing it) by their place. Keys round as Python rounds (ties to even:
 exact halves are common on a 0.01 grid).
@@ -752,32 +774,60 @@ exact halves are common on a 0.01 grid).
 7. a section heading's end (papers: `headingEnd`, "—20 marks");
 8. bold rows within 3 em under a section heading (not titles);
 9. a row ending "]", ")" or ")." within 2 em under a fixed phrase or footer that opened a bracket without closing it;
-10. repeated: a row seen at its place on `REPEATS` (3) pages or more, in a band, unless a sentence the body prints too;
-    or a running heading in the top band, seen 3+ times, 6 characters or more;
+10. repeated: a row seen at its place on `REPEATS` (3) pages or more, in a band; or a running heading in the top band,
+    seen 3+ times, 6 characters or more. Neither when the body prints it too: once for a sentence of `SENTENCE` (6)
+    words or more, on `REPEATS` pages for a shorter row (a scheme's "Commonly Observed Responses:" under a continued
+    row, its top 0.3 pt inside the band: AH Maths 2026 MS);
 11. header: a title run (`matchTitles()`: its words split wholly into the vocabulary's titles, a title's first or last
     words counting as one of its lines, "mark" under "Max"; on schemes only, not ending in ":"), starting with a
     capital, unless it is a lone title lower down (not beside another title run, below the top band, never seen as a
     title run elsewhere, not just under a header row).
 
-Then word by word on the rest: "MARKS" in the top 9% or the right band (papers); the margin note's words in capitals in
+Then word by word on the rest: "MARKS" in the top 9% or the right band, alone on its row with its middle in the right
+band (old Higher Physics' Section B title, from x 505), or just left of the top of a side-band upright (a margin column
+that starts part way down) (papers); the margin note's words in capitals in
 the right band or turned; "continued" with its label run (schemes); "(n)" within one em of the totals column (papers),
 kept as `totals` where its glyphs are still totals at the end.
 
 Then:
-- **Hidden** (`hidden()`): a glyph whose centre lies under a cover (an unmasked image, or a paint-out cover) painted
-  after its last copy; a white glyph whose centre lies on no fill (no filled drawing, no picture).
+- **Hidden** (`hidden()`, `pdf/covers.ts`): a glyph whose centre lies under a cover painted after its last copy, and
+  a drawing whose box, grown by half its stroke, one cover painted after it holds whole (not its ends under two: a line
+  between them shows) (an underline under a later picture, N5 CS 2018 Q18's
+  links; outlined letters a later fill hides, revised AH Chemistry 2013 MS Q5's); a white glyph whose centre lies on no
+  fill (no filled drawing, no picture). A cover is opaque paint, at call and group alpha 1 and in no group blended
+  otherwise than normally: an image without a mask, over its own outline (the unit square through its matrix, within
+  its clip: a turned photograph's box has empty corners where text prints, old AH Physics 2012 Q3's); a paint-out
+  cover; a filled shape over its outline (nonzero winding, curves flattened: Higher CS 2018 Q14's grey pill over the
+  first copy of its label). A thin rule never covers.
 - **Drawn text** (papers of `unknown_faces: "drawn"` courses): a glyph in the `other` family, in a `sans` face that is
   neither Trebuchet MS nor the body's face (by stem: "Arial-BoldMT" and "ArialMT" are both "arial"), or in a Black or
   Heavy cut of a sans face; and a line's text that its clip cuts (`clipped()`: a glyph's ink 0.5 pt past its clip
   window, and the rest of its line in that window: a list box's last item half shown).
 - **Header bands** (`headerBands()`): header and repeated rows within 20 pt of each other are one band, grown to the
-  shading their titles are set on, the rules just over and under them spanning half their titles' width (to the rule
-  under's top edge), and empty shading adjoining; a title row's second line inside a band is header too.
-- **Drawings**: inside a header band (but a bar no thicker than 1.5 pt and no longer than twice a content line's height,
-  centred in that line: an overbar 2 pt into the band) → header; repeated in the bands → repeated; a paper's repeated
-  margin rule → repeated; an upright in the middle third half the page tall, or at a place other pages have one →
-  column rule, and the rule across the page (60% of the width) its ends meet within 3 pt → column rule; a short
-  level rule between two margin rules → margin.
+  shading their titles are set on, the rules just over and under them (under that shading where it runs lower: AH
+  Chemistry 2018 MS's, 20 pt under its titles) running across half their titles' width under
+  or over the titles themselves (to the rule under's top edge; a box's or table's top printed beside the titles, as
+  Higher CS 2015 Q3's code box under "MARKS", is no such rule), and empty shading adjoining; a title row's second line
+  inside a band is header too.
+- **Drawings**: inside a header band and across the header, its titles, the shading it grew to and the rules over and
+  under it where they run under the titles, a point either side (but a bar no thicker than 1.5 pt and no longer than
+  twice a content line's height, centred in that line: an overbar 2 pt into the band) → header; a table's top rule
+  printed beside the margin's titles, in the band's 8 pt under them, is the table's (Higher CS 2019 Q6); repeated in the bands → repeated, but an upright
+  running on end to end (within `JOIN`) into a content upright at its place, the two alike in length (within `PITCH`,
+  30%: one rule drawn line by line), is that rule's (a scheme's column rules drawn line by line, their first row's
+  pieces at one place under every page's header: old AH Physics 2010 MS; never a short connector under the header over a
+  long rule, AH Chemistry's schemes); a paper's repeated
+  margin rule → repeated, and an upright at such a rule's place (`MARGIN_X`, 1 pt) that starts part way down and runs
+  to the bottom band (`MARGIN_FOOT`, 15 pt above it), the margin column of a page whose top is printed across the full
+  width (Higher CS 2017 P13's code listing) → repeated; on a paper of an old series (the current layout prints no two
+  columns), a thin upright (`RULE`, 2.5 pt across at most) in the middle third that no level rule crosses, half the page
+  tall or at a place other pages have one → column rule (never a table's frame, a board's lines or a graph's grid),
+  and the rule across the page (60% of the width) its ends meet within 3 pt → column rule; a short level rule between
+  two margin rules → margin.
+- **A continued row's rules** (`continuedRules()`, schemes): a "(continued)" row's own rules, those starting at most a
+  line above its words and ending at or above the first rule under them, go with its words (`CONTINUED`); that rule
+  stays content, the top border of what follows, so the page's content starts there and no empty ruled strip opens a
+  row carried over (AH GC 2025 MS Q1 (a)).
 - **Rule pieces** (`rulePieces()`): a repeated H or V piece outside the top and bottom bands with an unmarked piece on
   its line (rounded to the point, ±1) within `JOIN` (2 pt) of either end is content after all, repeated until nothing
   changes: an old scheme draws its column rules a line at a time, the same pieces at the same places page after page.
@@ -861,7 +911,7 @@ difference ([overview.md](overview.md), [run_and_tools.md](run_and_tools.md)). H
 | `pipeline/test/pdf/outlines.test.ts`, `outlinereads.test.ts` | an ellipsis and a rule read from a picture; accepted readings as glyphs on their drawings or picture; pictures accepted unreviewed |
 | `pipeline/test/text/rows.test.ts`, `lines.test.ts`, `chunks.test.ts` | the row cut, spaces on letters, primes, words; scripts, raised points, loose operators, scripts either side of a base; each chunk rule |
 | `pipeline/test/structure/rulelines.test.ts` | chains and their gaps, pieces of one H drawing, stepped rules, graph paper, row rules with gaps at the joints |
-| `pipeline/test/measures/furniture.test.ts`, `document.test.ts` | N5 Physics 2023's header titles, fixed phrases, "(continued)", margin note and footer line; measures back from the cache as measured |
+| `pipeline/test/measures/furniture.test.ts`, `document.test.ts` | N5 Physics 2023's header titles, fixed phrases, "(continued)", margin note and footer line; a header band's foot only under its titles (Higher CS 2015), its drawings only across the header (Higher CS 2019, AH Chemistry 2016 MS); a margin column part way down (Higher CS 2017); column rules only on old papers (old Higher Physics 2010, not AH CS 2026); a scheme's continued row's rules (AH GC 2025); measures back from the cache as measured |
 | `pipeline/test/core/chars.test.ts`, `spatial.test.ts`, `vocabulary.test.ts`, `fonts.test.ts` | Python's character predicates; the grid against a scan, `orderBy`, statistics; labels, fixed phrases, titles; the installed fonts' check |
 
 ## Pitfalls
