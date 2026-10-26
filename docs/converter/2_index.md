@@ -506,8 +506,9 @@ pages of the paper and its sheets:
   question whose words the credit shares most (a tie is a problem, the last taken). Parts named ("(a)", "(b) and (c)")
   must be the question's; a credit for a picture (shutterstock, image, photo, logo…) on a question printing no picture
   (`pictured()`: an image over 20 pt wide, a coloured fill, or a path of 12+ curves) is a problem.
-- `credit_overrides.json` moves a credit the paper numbers wrongly: `{"modern_2021_paper": {"Q14 (a)": "Q13"}}`, the
-  key as the page names it.
+- `credit_overrides.json` moves a credit the paper numbers wrongly: `{"modern_2021_paper": {"Q14 (a)": {"to": "Q13",
+  "why": "…"}}}`, the key as the page names it; an entry without its why stops the index, one that moves no credit is a
+  problem it lists.
 
 A credit: `{text, parts?, what?}` (`what`: "Supplementary sheet" and what the reference says), under the question's id;
 one printed on both the paper and its sheets is the paper's.

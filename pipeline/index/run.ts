@@ -13,7 +13,7 @@ import { readJson, readJsonOr } from "../core/json.ts";
 import { docMeasures } from "../measures/document.ts";
 import type { NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
-import { readCredits, type CreditOverrides } from "./credits.ts";
+import { creditOverrides, readCredits } from "./credits.ts";
 import { ixDoc } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
 import { indexOverrides, marksFixes } from "./overrides.ts";
@@ -47,7 +47,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const fixes = marksFixes(indexOverrides(course));
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes);
   const sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, p.ix, questions) : [];
-  const credits = readCredits(p.doc, supp, questions, parts, readJsonOr<CreditOverrides>(path.join(course.dir, "credit_overrides.json"), {}));
+  const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course));
   const schemeMarks = new Map<string, Record<string, number | null>>(), sum = (ns: number[]) => ns.length ? ns.reduce((a, b) => a + b, 0) : null;
   if (ms) for (const s of written) {
     const k = `${s.part}_${s.q}`, rows = [...(parts.get(k)?.ms ?? [])].filter(([, rs]) => rs.length);

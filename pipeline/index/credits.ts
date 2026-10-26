@@ -6,9 +6,14 @@
 // in a word broken at its hyphen); any other line ends its credit, so the photographs listed one a line under
 // "Question 17" are a credit each. The setter's note ("SQA has made every effort to trace the owners … Please contact
 // …") is left out, to the end of its address. credit_overrides.json moves a credit the paper numbers wrongly to its
-// question: {paper: {"Q14 (a)": "Q13"}}.
+// question, each with its why: {paper: {"Q14 (a)": {to: "Q13", why}}}; one that moves no credit is a problem.
+//   creditOverrides(course) -> CreditOverrides (a missing why is an error)
 
+import path from "node:path";
 import { isSpace } from "../core/chars.ts";
+import type { Course } from "../core/course.ts";
+import { Code, PipelineError } from "../core/errors.ts";
+import { readJsonOr } from "../core/json.ts";
 import type { Box } from "../core/geom.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { Item } from "../pdf/paths.ts";
@@ -18,7 +23,17 @@ import type { Question } from "./questions.ts";
 import { paintText, refs, SPACES } from "./supplements.ts";
 
 export interface Credit { text: string; parts?: string[]; what?: string }
-export type CreditOverrides = Record<string, Record<string, string>>;
+export type CreditOverrides = Record<string, Record<string, { to: string; why: string }>>;
+
+export function creditOverrides(course: Course): CreditOverrides {
+  const ov = readJsonOr<CreditOverrides>(path.join(course.dir, "credit_overrides.json"), {});
+  for (const [paper, moves] of Object.entries(ov)) {
+    for (const [said, m] of Object.entries(moves)) {
+      if (!/^Q\d+/.test(m?.to ?? "") || !m.why?.trim()) throw new PipelineError(Code.BAD_INPUT, `credit_overrides.json: ${paper} '${said}': {to: "Q<n> …", why} wanted`);
+    }
+  }
+  return ov;
+}
 
 const ACK = /acknowledge?ment/i;
 const HEADING = /^acknowledge?ments?(ofcopyright)?:?$/i;      // (matched without spaces)
@@ -167,7 +182,7 @@ function pictured(doc: DocModel, e: Question): boolean {
 export function readCredits(paper: DocModel, supp: DocModel | null, questions: readonly Question[], parts: ReadonlyMap<string, QuestionParts>,
   overrides: CreditOverrides): { credits: Record<string, Credit[]>; problems: string[] } {
   const name = paper.source, key = name.replace(/_paper$/, ""), docs = supp ? [paper, supp] : [paper];
-  const out: Record<string, Credit[]> = {}, problems: string[] = [], fixes = overrides[name] ?? {};
+  const out: Record<string, Credit[]> = {}, problems: string[] = [], fixes = overrides[name] ?? {}, used = new Set<string>();
   const sections = new Set(questions.map((x) => x.part)).size;
   for (const doc of docs) {
     for (let p = 0; p < doc.pages; p++) {
@@ -179,7 +194,7 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
       for (const f of found) {
         let { q, ref } = f;
         const said = `Q${q} ${ref}`.trim();           // (as credit_overrides.json names it)
-        if (said in fixes) { const m = /^Q(\d+)\s*(.*)$/s.exec(fixes[said]!)!; q = Number(m[1]); ref = m[2]!; }
+        if (said in fixes) { const m = /^Q(\d+)\s*(.*)$/s.exec(fixes[said]!.to)!; q = Number(m[1]); ref = m[2]!; used.add(said); }
         const hits = questions.filter((e) => e.q === q && (f.section === null || sections === 1 || e.part === f.section));
         if (!hits.length) { problems.push(`${name}: no question ${q} (section ${f.section})`); continue; }
         const e = hits.length === 1 ? hits[0]! : namedBy(hits, f.lines, name, problems);
@@ -204,5 +219,6 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
       }
     }
   }
+  for (const said of Object.keys(fixes)) if (!used.has(said)) problems.push(`${name}: credit_overrides.json's '${said}' moves no credit (stale?)`);
   return { credits: out, problems };
 }

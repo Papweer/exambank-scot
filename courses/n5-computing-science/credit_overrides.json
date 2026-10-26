@@ -1,3 +1,12 @@
 {
- "modern_2021_paper": {"Q14 (a)": "Q13", "Q18 (b) and (c)": "Q20"}
+ "modern_2021_paper": {
+  "Q14 (a)": {
+   "to": "Q13",
+   "why": "The acknowledgements page names the questions wrongly: its photographs are in Q13 (the mushroom-scanning robot) and Q20 (the dog rescue centre's site), not Q14 (a) and Q18 (b) and (c)."
+  },
+  "Q18 (b) and (c)": {
+   "to": "Q20",
+   "why": "The acknowledgements page names the questions wrongly: its photographs are in Q13 (the mushroom-scanning robot) and Q20 (the dog rescue centre's site), not Q14 (a) and Q18 (b) and (c)."
+  }
+ }
 }

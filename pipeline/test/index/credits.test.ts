@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { loadCourse } from "../../core/course.ts";
 import { readJsonOr } from "../../core/json.ts";
-import { readCredits, type CreditOverrides } from "../../index/credits.ts";
+import { creditOverrides, readCredits } from "../../index/credits.ts";
 import { ixDoc } from "../../index/doc.ts";
 import { readOverrides, readParts, type QuestionParts } from "../../index/parts.ts";
 import { findQuestions } from "../../index/questions.ts";
@@ -17,7 +17,7 @@ function credits(course: string, paper: string) {
   const msDoc = loadDoc(c, `${paper}_ms`, names), ms = ixDoc(msDoc, docMeasures(msDoc, names)), { questions } = findQuestions(ix), scheme = readScheme(ms, questions);
   const parts = new Map<string, QuestionParts>(), overrides = readOverrides(ix);
   for (const q of questions) parts.set(`${q.part}_${q.q}`, readParts(ix, ms, q, scheme.written.find((w) => w.part === q.part && w.q === q.q) ?? null, overrides));
-  return readCredits(doc, null, questions, parts, readJsonOr<CreditOverrides>(path.join(c.dir, "credit_overrides.json"), {})).credits;
+  return readCredits(doc, null, questions, parts, creditOverrides(c)).credits;
 }
 
 test("Higher Design and Manufacture 2016: a credit a line, the capital the outline votes for (the file codes Oleksii's O as o)", () => {
