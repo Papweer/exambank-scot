@@ -15,6 +15,7 @@ test("codes read as their fonts encode them", () => {
   assert.equal(fontChar("", "maths-extra"), "ℝ");
   assert.equal(fontChar("", "maths-extra"), null);
   assert.equal(fontChar("", "wingdings"), "✓");
+  assert.equal(fontChar("", "wingdings"), "☐");                  // (a ballot box, as ☑ and ☒: never □, N5 CS 2019 Q17)
   assert.equal(fontChar("", "wingdings"), null);              // (a dingbat code no table knows: unnamed)
   assert.equal(fontChar("Ý", "chem"), "⇌");
 });

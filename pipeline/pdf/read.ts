@@ -366,9 +366,11 @@ function ring(d: Drawings, i: number): boolean {
   return curves >= 8;
 }
 
-/** one or two digits centred in a circle drawn round them are one circled number ① to ⑳ */
+/** one or two digits centred in a circle drawn round them are one circled number ① to ⑳, and a capital so, beside text
+ *  on its baseline within an em and its ring meeting no other drawing, one circled letter Ⓐ to Ⓩ (old AH Chemistry's
+ *  "step Ⓐ", its rings drawn: then carried with its line when it is set again; never a circuit's meter or motor) */
 function drawnCircled(glyphs: G[], ds: Drawings): G[] {
-  const digits = glyphs.filter((g) => "0123456789".includes(g.c) && level(g) && g.col === 0);
+  const digits = glyphs.filter((g) => /^[0-9A-Z]$/.test(g.c) && level(g) && g.col === 0);
   if (!digits.length) return glyphs;
   const small = 4 * Math.max(...digits.map((g) => g.sz)), drop = new Set<G>();
   const centreIn = (g: G, x0: number, y0: number, x1: number, y1: number) =>
@@ -381,12 +383,18 @@ function drawnCircled(glyphs: G[], ds: Drawings): G[] {
     const inside = digits.filter((g) => centreIn(g, x0, y0, x1, y1) && !drop.has(g)).sort((a, b) => a.x - b.x);
     if (inside.length < 1 || inside.length > 2) continue;
     const first = inside[0]!, last = inside[inside.length - 1]!, sz = first.sz, number = Number(inside.map((g) => g.c).join(""));
-    if (!(number >= 1 && number <= 20 && CIRCLED_SIZE[0] * sz <= Math.max(x1 - x0, y1 - y0) && Math.max(x1 - x0, y1 - y0) <= CIRCLED_SIZE[1] * sz
+    const beside = (g: G) => !inside.includes(g) && !isSpace(g.c) && level(g) && Math.abs(g.y - first.y) <= 0.3 * sz
+      && Math.max(g.bb[0] - x1, x0 - g.bb[2]) <= sz && !(x0 <= (g.bb[0] + g.bb[2]) / 2 && (g.bb[0] + g.bb[2]) / 2 <= x1);
+    const alone = () => { for (let j = 0; j < ds.n; j++) if (j !== i && ds.box[4 * j]! <= x1 + 1 && x0 - 1 <= ds.box[4 * j + 2]! && ds.box[4 * j + 1]! <= y1 + 1 && y0 - 1 <= ds.box[4 * j + 3]!) return false; return true; };
+    const letter = inside.length === 1 && /^[A-Z]$/.test(first.c) && glyphs.some(beside) && alone() ? first.c : null;   // (a
+                                    // letter in a sentence or a key, "step Ⓐ", its ring meeting no other drawing: a
+                                    // circuit's meter, "Ⓐ 3·0 A", or motor, "Ⓜ fan", has its wires at its ring)
+    if (!((letter || (number >= 1 && number <= 20)) && CIRCLED_SIZE[0] * sz <= Math.max(x1 - x0, y1 - y0) && Math.max(x1 - x0, y1 - y0) <= CIRCLED_SIZE[1] * sz
       && Math.abs((first.bb[0] + last.bb[2]) / 2 - cx) <= 0.2 * sz && 0.2 * sz <= first.y - cy && first.y - cy <= 0.6 * sz
       && inside.every((g) => g.y === first.y && g.sz === sz))) continue;
     if (glyphs.some((g) => !isSpace(g.c) && !inside.includes(g) && centreIn(g, x0, y0, x1, y1))) continue;
     const x = cx - (CIRCLED_ADVANCE * sz) / 2, half = (CIRCLED_ADVANCE * sz) / 2;
-    Object.assign(first, { c: String.fromCodePoint(0x2460 + number - 1), px: first.x, x: r2(x), ring: i,
+    Object.assign(first, { c: letter ? String.fromCodePoint(0x24B6 + letter.charCodeAt(0) - 65) : String.fromCodePoint(0x2460 + number - 1), px: first.x, x: r2(x), ring: i,
       bb: [r2(x), r2(Math.min(y0, cy - half)), r2(x + 2 * half), r2(Math.max(y1, cy + half))] });
     for (const g of inside.slice(1)) drop.add(g);
   }

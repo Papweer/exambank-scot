@@ -91,4 +91,12 @@ test("a digit centred in a drawn ring is a circled number, the ring its own", ()
     items: { start: Int32Array.of(0, 4), kind: Uint8Array.of(Item.C, Item.C, Item.C, Item.C), xy: new Float64Array(32), cmd: new Int32Array(4) } };
   const [one] = R.drawnCircled([g("3", 100.5, 97, { sz: 10, bb: [100.5, 89, 105.5, 99] })], ring);
   assert.deepEqual([one!.c, one!.ring], ["③", 0]);
+  const step = [g("p", 88, 97, { sz: 10, bb: [88, 89, 94, 99] }), g("B", 100, 97, { sz: 10, bb: [100, 89, 106, 99] })];
+  assert.deepEqual(R.drawnCircled(step, ring).map((e) => e.c), ["p", "Ⓑ"]);   // (old AH Chemistry's "step Ⓑ")
+  assert.deepEqual(R.drawnCircled([g("A", 100, 97, { sz: 10, bb: [100, 89, 106, 99] })], ring).map((e) => e.c), ["A"]);   // (a meter's ring: no text beside it)
+  const wired: Drawings = { ...ring, n: 2, kind: Uint8Array.of(DrawKind.SHAPE, DrawKind.H), box: Float64Array.of(96, 86, 110, 100, 110, 92.75, 140, 93.25),
+    fill: Int32Array.of(-1, 0), stroke: Int32Array.of(0, -1), width: Float32Array.of(0.5, 0), dash: Uint8Array.of(0, 0), cap: Uint8Array.of(0, 0), seq: Int32Array.of(0, 1),
+    op: Int32Array.of(0, 1), op2: Int32Array.of(-1, -1), items: { start: Int32Array.of(0, 4, 5), kind: Uint8Array.of(Item.C, Item.C, Item.C, Item.C, Item.L), xy: new Float64Array(40), cmd: new Int32Array(5) } };
+  const fresh = [g("p", 88, 97, { sz: 10, bb: [88, 89, 94, 99] }), g("B", 100, 97, { sz: 10, bb: [100, 89, 106, 99] })];
+  assert.deepEqual(R.drawnCircled(fresh, wired).map((e) => e.c), ["p", "B"]);   // (its ring on a wire: a circuit's, "Ⓐ 3·0 A")
 });

@@ -115,7 +115,7 @@ FIXED_SPACES = {0x2002: 1 / 2, 0x2003: 1.0, 0x2004: 1 / 3, 0x2005: 1 / 4, 0x2006
 DERIVED = {0x00A0: 0x0020, 0x2011: 0x2010, 0x202F: 0x2009}   # no-break space, non-breaking hyphen (as "‐", else
                                                               # "-"), narrow no-break space (a thin space's width)
 PIECES = set(range(0x2320, 0x2322)) | set(range(0x239B, 0x23B0))     # bracket, brace and integral pieces, arrow extender
-CIRCLED = {0x2460 + n - 1: str(n) for n in range(1, 21)}   # ① … ⑳
+CIRCLED = {**{0x2460 + n - 1: str(n) for n in range(1, 21)}, **{0x24B6 + k: chr(0x41 + k) for k in range(26)}}   # ① … ⑳, Ⓐ … Ⓩ
 CIRCLE = {"diameter": 1.12, "stroke": 0.06, "bold_stroke": 0.085, "centre": 0.35, "side": 0.06, "two_digits": 0.7}
 # (em: the house-font papers' circles round a step's number, 1.08-1.15 em across with a 0.06 em stroke, their centre
 # 0.35 em over the baseline, round a digit at the text's size; two digits set at 0.7 to clear the circle)

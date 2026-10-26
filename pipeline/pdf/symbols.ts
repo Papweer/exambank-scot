@@ -52,7 +52,7 @@ const PUA_PIECES = new Map<number, string>([
 // the dingbat faces' codes the schemes use (private-use F0xx or the low code); a code missing here is unnamed, never
 // Symbol's (Higher Graphic Communication 2025's ★ read "↔")
 const WINGDINGS = new Map<number, string>([
-  [0x6C, "●"], [0x6D, "❍"], [0x6E, "■"], [0x6F, "□"], [0x70, "◻"], [0x71, "❑"], [0x72, "❒"], [0x74, "⧫"], [0x75, "◆"],
+  [0x6C, "●"], [0x6D, "❍"], [0x6E, "■"], [0x6F, "☐"], [0x70, "◻"], [0x71, "❑"], [0x72, "❒"], [0x74, "⧫"], [0x75, "◆"],
   [0x76, "❖"], [0x9E, "·"], [0x9F, "•"], [0xA0, "▪"], [0xA1, "○"], [0xA7, "▪"], [0xA8, "◻"], [0xAB, "★"], [0xD8, "➢"],
   [0xDF, "←"], [0xE0, "➔"], [0xE8, "➔"], [0xFB, "✗"], [0xFC, "✓"], [0xFD, "☒"], [0xFE, "☑"],
 ]);

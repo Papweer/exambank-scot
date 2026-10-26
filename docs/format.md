@@ -375,7 +375,7 @@ The pages fill slots when they draw (`fillSlots`, `site/js/ui.js`; `filled`, `si
   glyph ([fonts.md](fonts.md)); the layout gives it its own advance.
 - **Special spaces** (sixth, eighth, hair, en, em, and runs of them where a gap was printed wider or narrower than a
   word space) are characters.
-- **A step's number** is a circled number, ① to ⑳.
+- **A step's number** is a circled number, ① to ⑳, and a step's letter a circled capital, Ⓐ to Ⓩ.
 
 ### Decimal points in formulas
 
