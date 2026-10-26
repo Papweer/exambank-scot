@@ -203,7 +203,7 @@ document.addEventListener("click", ev => {
     }
     case "lb-menu": {
       const [kind, id] = d.v.split(":");
-      if (kind === "paper") return openPop(t, `<div class="pop-list">${bdItem(`data-act="bd-open" data-v="${id}"`, "Open in the builder", "build")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
+      if (kind === "paper") return openPop(t, `<div class="pop-list">${bdItem(`data-act="bd-open" data-v="${id}"`, "Open in the builder", "build")}${bdItem(`data-act="lb-rename" data-v="${id}"`, "Rename", "edit")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
         ${bdItem(`data-act="lb-pdown" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
       const inPaper = state.basket.includes(id);
       return openPop(t, `<div class="pop-list">${bdItem(`data-go="question" data-arg="${id}"`, "Open", "eye")}${bdItem(`data-act="edit" data-id="${id}"`, "Edit", "edit")}
@@ -211,6 +211,7 @@ document.addEventListener("click", ev => {
         ${bdItem(`data-act="lb-down" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
     }
     case "lb-add": return toggleBasket(d.v);
+    case "lb-rename": return bdRename(bdPaperList().find(p => p.id === d.v));
     case "lb-dup": return lbDuplicate(d.v);
     case "lb-del": return lbDelete([d.v]);
     case "lb-down": return bkDownload(lbFileName([d.v]), bkFile([d.v]));

@@ -68,6 +68,7 @@ The settings menu holds:
   (`qb-zoom`). A question is never drawn wider than its column (`fit`), so Larger is greyed where no question on the
   page could be drawn larger (`zoomRoom`; on a page without one, a page's width in the main column): on a phone,
   always. Pinch to zoom is the browser's own.
+- **Clear my practice record**, the course's tries and marks forgotten, with Undo (`clearRecord`).
 - **About and privacy**, which opens [About](#about).
 
 ### Colours and the theme menu
@@ -411,7 +412,9 @@ A set goes as a link: `/<course>/practice#s-<questions>!<what the parts match>!<
   places in the taxonomy; two characters past 64 values).
 
 The share window has the link in a box with a copy button, a QR code, and the device's own share sheet where it has one
-(`navigator.share`). Anyone opening the link gets the same questions in Practice's setup, in the same mode.
+(`navigator.share`). Anyone opening the link gets the same questions in Practice's setup, in the same mode, and is
+told how many it names that the site does not have. Your own questions are left out of the link, and the window says
+so: they are kept in your browser only.
 
 Decisions: Practice has no list of its own and no spaced repetition. Marks are optional throughout.
 
@@ -426,14 +429,16 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
 ### The frame (`renderBuild`)
 
 - **At the left: the contents** (`bdContents`, `bdRow`). Each question takes two lines: its number, where it is from,
-  its marks and its topic, with the unit's colour. The marks breakdown sits under it (`bdBalance`): by unit and topic as
+  its marks and its topic, with the unit's colour. A question whose words name a question or a page by its number, as
+  printed, has a note on its row to check them against this paper (`bdRefs`). The marks breakdown sits under it (`bdBalance`): by unit and topic as
   a bar and a list, by kind, and routine or non-routine, each part's own.
 - **In the middle: the pages** as they will print. They open as wide as fits, never past the printed size. After the
   last page is a dashed Add questions. Their grey canvas reaches the screen's foot, as the side panels do, so a paper
   with few pages or none never scrolls (the builder has no site foot: its paper carries Qualifications Scotland's
   wording).
 - **At the right: the paper's panel** (`bdPaperPanel`):
-  - the paper's name, which opens the recent papers, Start a new paper and All saved papers;
+  - the paper's name, which opens the recent papers, Rename, Start a new paper and All saved papers (`bdRename`; a saved
+    paper's ⋯ in My library has Rename too);
   - whether it is saved, with Save (Ctrl+S);
   - its summary: questions, marks (of two sections a candidate chooses between, the larger, with both said: "55 marks
     (69 with both choices)", `bdSummaryMarks`) and pages;
@@ -460,9 +465,10 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
   first. The list scrolls near its edges. Alt with the arrows moves a row.
 - **Finding a question.** A row's click finds and outlines its question on the pages. A row pointed at shows a preview
   of the question beside the contents (from 1024 px).
-- **A row's ⋯** (shown on hover, or on the picked row on touch) holds the question's actions (`bdActs`): Choose parts (a
-  written question with more than one part), Start on a new page, Open the question, Edit a copy (or Edit), and Remove
-  from the paper (with Undo).
+- **A row's ⋯** (shown on hover, on the picked row on touch, and while the row has the keyboard's focus) holds the
+  question's actions (`bdActs`): Choose parts (a written question with more than one part), Start on a new page, Open
+  the question, Edit a copy (or Edit), Remove from the paper (with Undo), and Answer space…, a window with each of its
+  spaces, a line less, a line more and the exam's size (`bdSpacesHtml`).
 - **The title's ⋯** arranges each section by topic, year or marks, shuffles each section, or removes every question.
 
 ### Working on the pages (`bdTools`, `bdSpaceHtml`)
@@ -554,7 +560,8 @@ paper.
 - **Share** opens a window (`bdShareWindow`):
   - a paper of bank questions only goes as a link with its QR code (`bdLink`). The link holds the whole paper as
     base64url JSON: its questions as share codes, the parts kept, stated results as edited, answer space set by hand,
-    page breaks, the layout and the title. Opening it puts a copy in the builder, not yet saved, its contents checked
+    page breaks, the layout, the title and the cover as changed. Opening it puts a copy in the builder, not yet saved,
+    saying how many of its questions the site no longer has, its contents checked
     as a file's are (`bdOpenLink`, `bdCleanSnap`: [../format.md](../format.md#what-the-browser-keeps-the-bank-format));
   - a paper holding questions of your own goes as a paper file, which carries them (`bdFileOf`); any paper can go as
     one too ("Or as a file");
@@ -582,7 +589,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions with the sample question and bubble bands, the answer grid with its pink rows (27 a page, `BD_GRID_ROWS`, carried on with the numbering continued), and a blank back where the grid's pages are odd in number. Only with multiple choice and answer space. |
 | `startEven` | A "[Turn over for SECTION 2" page, so the written section starts on a left-hand page. |
 | `end:<key>` | The end marker ("[END OF QUESTION PAPER]"…). |
-| `extra` | Additional space pages (Extra answer pages). |
+| `extra` | Additional space pages (Extra answer pages), only with answer space. With none, a booklet's cover names it without "Answer grid" (its recipe's `plain` name, `bdNameOf`). |
 | `marker` | The marker's grid (a separate answer booklet). |
 | `supps` | The supplementary sheets the paper's questions use, each with its printed heading covered by the paper's own ("Supplementary sheet 2 for use with questions 3 and 5"). |
 | `pad` | Blank pages ("[BLANK PAGE] / DO NOT WRITE ON THIS PAGE") to a multiple of 4 pages, then the booklet's acknowledgements of copyright. |
@@ -695,7 +702,7 @@ A cover in the booklets lights up on hover with a pencil in its centre. On touch
 Enter or Space opens the editor from the keyboard. A click on a cover, or Edit beside Covers in the layout, opens one window with
 the covers of the booklets in view:
 
-- **The window.** It fills the screen. Its head holds the title, a hint, Reset to Exam and Done.
+- **The window.** It fills the screen. Its head holds the title, a hint, Reset to Exam (with Undo) and Done.
 - **The covers** fill the space beside the list at whatever size that is (`cvSize`), larger than printed on a big
   screen, and are fitted again whenever that space changes.
 - **Nothing in it scrolls** on laptops, landscape tablets and desktops. On a phone the list sits above the covers and

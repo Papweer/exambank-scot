@@ -629,8 +629,9 @@ function shareLink(ids, match, mode) {
 }
 function openLink(arg) {                                   // a shared set: its questions in the setup, its mode chosen
   const [codes = "", m = "", mode = "1"] = arg.split("!"), keys = matchKeys();
-  const list = unpackIds(codes).filter(id => C.byId[id]);
+  const named = unpackIds(codes), list = named.filter(id => C.byId[id]), lost = named.length - list.length;
   if (!list.length) return toast("This link has no questions we know");
+  if (lost) toast(`${lost} of the set's questions ${lost === 1 ? "is" : "are"} not on the site`);   // (a link cut short, or a question taken down: )
   const values = (k, s = "") => {
     const w = placeWidth(keys[k]), out = [];
     for (let i = 0; i + w <= s.length; i += w) out.push(keys[k][w === 2 ? B64.indexOf(s[i]) * 64 + B64.indexOf(s[i + 1]) : B64.indexOf(s[i])]);
@@ -640,9 +641,12 @@ function openLink(arg) {                                   // a shared set: its 
   PR.mode = mode === "p" ? "paper" : "one";
   prSource({ from: "link", ids: list, name: "A set shared with you", match: Object.keys(match).length ? match : null });
 }
-function share(ids, match, mode) {                         // the link, and a QR code of it to scan from a board or a phone
+function share(all, match, mode) {                         // the link, and a QR code of it to scan from a board or a phone
+  const ids = all.filter(id => !C.byId[id]?.local), own = all.length - ids.length;   // (yours are in your browser only: said)
+  if (!ids.length) return toast("Your own questions cannot go in a link: they are kept in your browser only");
   const link = shareLink(ids, match, mode);
   dialog("Share this set", `<p>Anyone with the link gets the same ${plural(ids.length, "question")} in Practice${mode === "paper" ? ", as a paper" : ""}. Their answers and marks stay in their own browser.</p>
+    ${own ? `<p class="hint">${own === 1 ? "Your own question is" : `Your ${own} own questions are`} not in the link: ${own === 1 ? "it is" : "they are"} kept in your browser only.</p>` : ""}
     <div class="pr-qr" id="pr-qr"><span class="hint">Creating the QR code…</span></div>${linkRowHtml(link)}`,
     navigator.share ? [["Close", "", null], ["Share…", "primary", () => shareSheet(`${C.name}: ${plural(ids.length, "question")} to practise`, link)]] : [["Close", "primary", null]]);
   $(".share-link input")?.select();

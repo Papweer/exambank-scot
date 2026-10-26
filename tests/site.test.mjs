@@ -330,6 +330,7 @@ await page.click('.bd-printwin [data-act="bd-printclose"]');
   page.off("console", note);
   await until(() => !document.querySelector(".bd-printwin"));
 }
+await page.evaluate(() => { CV.words.line = "Prelim"; });   // (the cover as changed goes in the link: )
 await page.click('[data-act="bd-share"]');
 const link = await page.$eval(".bd-sharewin .share-link input", el => el.value);
 const basket = await page.evaluate(() => paperItems().all.join());
@@ -338,7 +339,9 @@ watch(other);
 await other.goto(link);
 await other.waitForFunction(() => document.querySelectorAll(".bd-page").length > 0, null, { timeout: 30000 });
 check(await other.evaluate(() => paperItems().all.join()) === basket, "a share link opens the same paper");
+check(await other.evaluate(() => CV.words.line) === "Prelim", "a share link carries the cover as changed");
 await other.close();
+await page.evaluate(() => { CV.words.line = CV_WORDS.line; });
 await page.click('.bd-sharewin [data-act="bd-shareclose"]');
 await page.click('[data-act="bd-save"]');
 check(/Saved just now/.test(await page.textContent(".bd-saveline")), "Save saves the paper");
@@ -347,6 +350,28 @@ await page.reload();
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 check(await page.evaluate(ids => paperItems().all.join() === ids && bdPaperList().length === 1, saved) && /Saved/.test(await page.textContent(".bd-saveline")),
       "after a reload: the saved paper, and the paper in hand as saved");
+// Rename; the covers' Reset to Exam with Undo; a question's answer spaces from its ⋯ by keyboard
+//; no answer space: no "Answer grid" in the booklet's name and no extra pages
+await page.click('[data-act="bd-papers"]');
+await page.click('.pop [data-act="bd-rename"]');
+await page.fill("#bd-rename", "Waves test");
+await page.keyboard.press("Enter");
+check(await page.evaluate(() => BD.title) === "Waves test" && (await page.textContent(".bd-pname")).includes("Waves test"), "Rename names the paper");
+const spaced = await page.evaluate(() => state.basket.find(id => document.querySelector(`.bd-space[data-item="${id}"]`)));
+await page.focus(`.bd-crow[data-id="${spaced}"]`);
+await page.keyboard.press("Tab");                          // (the row's ⋯, shown while the row has the focus)
+await page.keyboard.press("Enter");
+await page.click('.pop [data-act="bd-spaces"]');
+await until(() => document.querySelector(".bd-sprows .bd-sprow"));
+const lines0 = await page.evaluate(() => document.querySelector(".bd-sprow .bd-slabel").textContent);
+await page.focus('.bd-sprow [data-act="bd-sp"][data-d="1"]');
+await page.keyboard.press("Enter");
+await page.waitForFunction(b => document.querySelector(".bd-sprow .bd-slabel")?.textContent !== b, lines0).catch(() => {});
+check(await page.evaluate(b => document.querySelector(".bd-sprow .bd-slabel").textContent !== b && document.activeElement?.dataset.d === "1", lines0),
+      "a question's ⋯ has its answer spaces, changed from the keyboard");
+await page.click('#layer [data-dlg="0"]');
+const noSpace = await page.evaluate(() => { BD.L.space = false; const books = bdBooklets(false), names = books.map(b => bdNameOf(b.def)), extra = books.some(b => b.pages.some(p => p.kind === "extra")); BD.L.space = true; return { names, extra }; });
+check(!noSpace.extra && noSpace.names.every(n => !/Answer grid/.test(n)), "no answer space: no answer grid named, no extra pages", JSON.stringify(noSpace));
 await page.evaluate(() => toggleBasket(state.basket[0]));
 await page.waitForTimeout(800);                                 // (kept soon after a change)
 await page.reload();
@@ -642,6 +667,30 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-
   check(custom.fields.length === 3 && custom.fields.every(v => v > 0) && !/^0 questions/.test(custom.sum), "a course of named sections: Custom starts with marks in each section", JSON.stringify(custom));
   await page.evaluate(() => { PR.count = "10"; });
 }
+// a builder row says where its question names a page as printed; the covers' Reset to Exam has Undo;
+// a Practice link says what it lost, and leaves your own questions out; the practice record clears
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
+  await page.evaluate(async () => { await loadCourse("n5-physics"); state.basket = ["modern_2023_p2_q7"]; go("build"); });
+  await until(() => document.querySelector(".bd-crow"));
+  check(/page 47/.test(await page.$eval(".bd-crow .bd-crefs", el => el.title).catch(() => "")), "a builder row says its question names a page as printed");
+  const reset = await page.evaluate(() => { CV.words.line = "Prelim"; cvOpen?.(); document.querySelector('[data-act="cv-reset"]')?.click(); const after = CV.words.line;
+    document.querySelector("#toasts .toast:last-child .btn")?.click(); const back = CV.words.line; document.querySelector('[data-act="cv-done"]')?.click(); return { after, back }; });
+  check(reset.after !== "Prelim" && reset.back === "Prelim", "Reset to Exam has Undo", JSON.stringify(reset));
+  await page.evaluate(() => { CV.words.line = CV_WORDS.line; state.basket = []; });
+}
+await page.evaluate(async () => { await loadCourse("higher-physics"); });
+const links = await page.evaluate(() => {
+  const ids = C.entries.filter(e => e.in_spec !== "no").slice(0, 3).map(e => e.id), link = shareLink(ids, null, "one").split("#s-")[1];
+  const cut = link.replace(/^(\w{6})\w{3}/, "$1zzz");          // (one question's code damaged)
+  openLink(cut);
+  const said = document.querySelector("#toasts").textContent;
+  return { kept: PR.src?.ids.length, said };
+});
+check(links.kept === 2 && /1 of the set's questions is not on the site/.test(links.said), "a Practice link says a question it names is not on the site", JSON.stringify(links));
+await page.evaluate(() => { PR.src = null; noteTry(C.entries[0].id, 1, 2); });
+await page.click('[data-act="settings"]');
+await page.click('.pop [data-act="clear-record"]');
+check(await page.evaluate(() => !recOf(C.entries[0].id) && /cleared/.test(document.querySelector("#toasts").textContent)), "Settings clears the course's practice record, with Undo");
 
 // ---------- the theme menu: a scheme chosen is kept ----------
 await page.click('[data-act="theme-menu"]');

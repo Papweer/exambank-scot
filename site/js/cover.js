@@ -98,7 +98,7 @@ const cvWords = (book, part, c) => CV.edits[`${book}|${part}`] ?? cvMade(book, p
 function cvCover(pg, edit = false) {
   const book = pg.cover, F = bdFormat(), def = cvDef(book), c = cvFacts();
   const auto = { time: `Time allowed — ${bdDuration(bdTime(def.of))}` };   // (printed while no time is given; a paper's own)
-  const w = (k, multi = false) => { const v = k === "name" ? CV.names[book] ?? def.name : k === "title" ? BD.title : CV.words[k];
+  const w = (k, multi = false) => { const v = k === "name" ? CV.names[book] ?? bdNameOf(def) : k === "title" ? BD.title : CV.words[k];
     return `<span class="cv-w${multi ? " cv-multi" : ""}" data-cv="${k}" data-ph="${esc(auto[k] || CV_PH[k])}"${edit ? ` contenteditable="plaintext-only" spellcheck="true"` : ""}>${esc(v || (edit ? "" : auto[k] || ""))}</span>`; };
   const drag = part => edit ? ` data-drag="${part}"` : "";
   // In the editor, a part of the cover whose tab is not open: marked (cv-secoff) with "Click to edit" over it
@@ -487,7 +487,11 @@ document.addEventListener("click", ev => {
     case "cv-edreset": { const i = t.dataset.v.indexOf(":"), where = t.dataset.v.slice(0, i), key = t.dataset.v.slice(i + 1);
       if (where === "fields") { delete CV.labels[key]; delete CV.widths[key]; } else delete CV.edits[`${where}|${key}`];
       cvDraw(); return cvRefresh(); }
-    case "cv-reset": cvLoad({ words: CV_WORDS }); CV.open = true; cvDraw(); return cvRefresh();
+    case "cv-reset": {                                     // (Undo puts the covers back as they were: )
+      const was = cvSaved(), back = () => { cvLoad(was); CV.open = true; cvDraw(); cvRefresh(); };
+      cvLoad({ words: CV_WORDS }); CV.open = true; cvDraw(); cvRefresh();
+      return toast("Covers reset to the exam's", back);
+    }
   }
   const cover = ev.target.closest(".bd-page[data-kind='cover']");
   if (cover && !ev.target.closest(".cv-layer")) return cvOpen();

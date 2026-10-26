@@ -202,9 +202,19 @@ function bdSetPart(id, part, on) {
 }
 
 // ---------- the contents ----------
+// What a question's words say of the paper it was printed in: a question or a page by its number, which a built paper
+// numbers otherwise; its row says to check (one text rule over its words, never a change to them: )
+const bdRefsSeen = new Map();
+function bdRefs(id) {
+  if (bdRefsSeen.has(id)) return bdRefsSeen.get(id);
+  const refs = [...new Set([...bkWords(C.q[id] || {}).matchAll(/\b(question|page)\s+(\d+)/gi)].map(m => `${m[1].toLowerCase()} ${m[2]}`))];
+  if (!C.byId[id]?.local) bdRefsSeen.set(id, refs);       // (yours change as they are edited)
+  return refs;
+}
 function bdRow(id, num) {
-  const e = C.byId[id], kept = BD.keep.get(id);
-  const flag = BD.breaks.has(id) ? `<span class="bd-cflag" title="Starts on a new page">${icon("pagebreak")}</span>` : "";
+  const e = C.byId[id], kept = BD.keep.get(id), refs = bdRefs(id);
+  const flag = `${BD.breaks.has(id) ? `<span class="bd-cflag" title="Starts on a new page">${icon("pagebreak")}</span>` : ""}${refs.length
+    ? `<span class="bd-cflag bd-crefs" title="It mentions ${esc(refs.join(", "))} as printed: check them against this paper, or edit a copy">${icon("info")}</span>` : ""}`;
   return `<div class="bd-crow" role="listitem" tabindex="0" data-id="${id}" data-picked="${BD.sel === id}" data-inview="${BD.inview === id}" aria-label="Question ${num}, ${esc(shortLabel(e))}, ${plural(bdMarks(id), "mark")}">
     <div class="bd-cline"><span class="bd-cnum">${num}</span><span class="bd-ctext"><b>${esc(shortLabel(e))}${kept ? `<small> · ${kept.length} of ${bdLeaves(id).length} parts</small>` : ""}</b><span data-unit="${unitOfTopic(bdTopic(id))}"><i class="dot"></i>${esc(shortTopic(bdTopic(id)))}</span></span>${flag}
       <span class="bd-cend"><span class="bd-cmarks">${bdMarks(id)}</span>${iconbtn("more", "Question options", `data-act="bd-qmenu" data-id="${id}" aria-haspopup="true"`, "bd-cmore")}</span></div></div>`;
@@ -331,6 +341,25 @@ function bdSaveLine() {
   const dirty = bdDirty();
   return `<div class="bd-saveline"><span class="${dirty ? "bd-unsaved" : "bd-saved"}">${!dirty ? `${icon("check")}Saved ${bdAgo(BD.savedAt)}` : BD.savedSig == null ? "Not saved yet" : "Changes not saved"}</span>${btn("Save", "", { sm: true, kind: dirty ? "" : "ghost", attrs: `data-act="bd-save" title="Save (Ctrl+S)" ${dirty ? "" : "disabled"}` })}</div>`;
 }
+// A paper's name, changed in a window (the paper's name menu, or a saved paper's ⋯ in My library): with Covers off or no
+// questions yet, its only way
+function bdRename(p = null) {
+  let name = p ? p.title : BD.title;
+  const done = () => bdRenameTo(p, name);
+  dialog("Rename the paper", `<label class="field wide"><span class="sr">The paper's name</span><input type="text" id="bd-rename" maxlength="200" value="${esc(name)}" autocomplete="off"></label>`,
+    [["Cancel", "", null], ["Rename", "primary", done]]);
+  const input = $("#bd-rename");
+  input.oninput = () => { name = input.value; };
+  input.onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); $("#layer").innerHTML = ""; done(); } };
+  input.focus(); input.select();
+}
+function bdRenameTo(p, raw) {
+  const title = raw.trim().slice(0, 200) || "Untitled paper", clean = p && p.id === BD.current && !bdDirty();
+  if (!p || p.id === BD.current) BD.title = title;
+  if (p) { p.title = title; p.snap.title = title; if (clean) BD.savedSig = bdSig(); }   // (a saved paper: renamed as saved)
+  bdKeepNow();
+  redraw();
+}
 function bdPaperPanel(summary) {                           // the paper's name (its recent papers), whether it is saved, its summary, Export and the rest
   return `<section class="panel bd-panel bd-paper"><div class="panel-body">
     <button class="bd-pname" data-act="bd-papers" aria-haspopup="true" title="Your papers"><b>${esc(BD.title)}</b>${icon("down")}</button>${bdSaveLine()}<p class="bd-sum">${summary}</p>
@@ -387,6 +416,9 @@ function bdLink() {
   if (BD.space.size) data.s = pairs(BD.space);
   if (BD.breaks.size) data.b = [...BD.breaks].map(at);
   if (BD.pbreaks.size) data.p = [...BD.pbreaks].map(k => { const [id, part] = k.split("|"); return `${at(id)}|${part}`; });
+  const cover = Object.fromEntries(Object.entries(cvSaved()).map(([k, v]) => [k, k === "words" ? Object.fromEntries(Object.entries(v).filter(([w, x]) => x !== CV_WORDS[w])) : v])
+    .filter(([, v]) => v && (typeof v !== "object" || Object.keys(v).length)));   // (the cover as changed: )
+  if (Object.keys(cover).length) data.c = cover;
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   return `${location.origin}${addressOf("build")}#p-${btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
 }
@@ -396,9 +428,10 @@ function bdOpenLink(payload) {                             // a shared paper: a 
     const ids = unpackIds(String(data.q || "")), keyed = m => Object.entries(m && typeof m === "object" ? m : {}).map(([k, v]) => { const [i, part] = k.split("|"); return [`${ids[+i]}|${part}`, v]; });
     const snap = bdCleanSnap({ title: data.t || "A shared paper", basket: ids.filter(id => C.byId[id]), keep: Object.entries(data.k && typeof data.k === "object" ? data.k : {}).map(([i, ls]) => [ids[+i], ls]),
                                given: keyed(data.g), space: keyed(data.s), breaks: (Array.isArray(data.b) ? data.b : []).map(i => ids[i]),
-                               pbreaks: (Array.isArray(data.p) ? data.p : []).map(k => { const [i, part] = String(k).split("|"); return `${ids[+i]}|${part}`; }), L: data.L }, BD.L);
+                               pbreaks: (Array.isArray(data.p) ? data.p : []).map(k => { const [i, part] = String(k).split("|"); return `${ids[+i]}|${part}`; }), L: data.L, cover: data.c }, BD.L);
     bdLoad(snap, null, null);
-    toast(`Opened a shared paper, “${BD.title}”`);
+    const lost = ids.length - snap.basket.length;          // (questions the site no longer has: said)
+    toast(`Opened a shared paper, “${BD.title}”${lost ? `: ${lost} of its questions ${lost === 1 ? "is" : "are"} not on the site` : ""}`);
   } catch { toast("This link isn't a paper we can open"); }
 }
 // A paper as kept, from a link or a file (anyone's: ): the layout's own settings only, each of its kind and
@@ -619,6 +652,24 @@ function bdRedrawAt(key) {
 function bdKeepSpace(key, pt) {                            // (a space as set, or forgotten when it is the exam's)
   const [id, part] = key.split("|"), exam = bdExamSpace(id, part).h;
   if (Math.abs(pt - exam) < 0.5) BD.space.delete(key); else BD.space.set(key, pt);
+}
+// a question's answer spaces in a window (its ⋯'s Answer space…, for the keyboard: ): each with a line less, a
+// line more and the exam's size, as the pill over a space has
+function bdSpacesHtml(id) {
+  const keys = [...new Set($$(`.bd-space[data-item="${id}"]`).map(el => `${id}|${el.dataset.part}`))];
+  return keys.map(key => {
+    const part = key.split("|")[1], pt = parseFloat(bdSpaceEl(key)?.style.height) || 0, inner = part.includes("@");
+    return `<div class="bd-sprow"><span>${part === "q" ? "The question" : esc(bdShown(id, part.split("@")[0]))}${inner ? " (working space)" : ""}</span><span class="stepper">
+      ${iconbtn("minus", "A line less", `data-act="bd-sp" data-key="${key}" data-d="-1" ${pt > 0 ? "" : "disabled"}`)}<span class="bd-slabel">${bdLines(pt, key)}</span>
+      ${iconbtn("plus", "A line more", `data-act="bd-sp" data-key="${key}" data-d="1" ${bdSpaceRoom(key) >= 1 ? "" : "disabled"}`)}
+      ${iconbtn("undo", "The exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`)}</span></div>`;
+  }).join("");
+}
+function bdSpacesAgain(t) {                                // (the window's rows as the pages now draw them, the button pressed focused again)
+  const w = $("[data-spaces]");
+  if (!w) return;
+  const at = `[data-act="${t.dataset.act}"][data-key="${t.dataset.key}"]${t.dataset.d ? `[data-d="${t.dataset.d}"]` : ""}`;
+  requestAnimationFrame(() => { w.innerHTML = bdSpacesHtml(w.dataset.spaces); $(at, w)?.focus(); });
 }
 function bdSetSpace(key, pt) { bdKeepSpace(key, Math.max(0, Math.min(bdMaxSpace(), pt))); bdRedrawAt(key); }
 
@@ -973,13 +1024,16 @@ document.addEventListener("click", ev => {
     case "bd-sharefile": bdCloseLayer(); return bdDownloadPaper(BD.title, bdSnap());
     case "bd-dup": return bdCopy();
     case "bd-new": return bdNewPaper();
+    case "bd-rename": return bdRename();
     case "bd-open": return bdOpenPaper(d.v);
     case "bd-papers": return openPop(t, `<div class="pop-list">${bdPaperList().filter(p => p.id !== BD.current).sort((a, b) => b.at - a.at).slice(0, 5).map(p =>
         `<button class="pop-item" data-act="bd-open" data-v="${p.id}"><span class="pi-main"><b>${esc(p.title)}</b><small>${plural(p.snap.basket.length, "question")} · ${plural(bdSnapMarks(p.snap), "mark")} · ${bdWhen(p.at)}</small></span></button>`).join("")}
-        <div class="pop-sep">${bdItem('data-act="bd-new"', "Start a new paper", "plus")}<a class="pop-item" href="${addressOf("library")}" data-go="library">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div></div>`);
+        <div class="pop-sep">${bdItem('data-act="bd-rename"', "Rename", "edit")}${bdItem('data-act="bd-new"', "Start a new paper", "plus")}<a class="pop-item" href="${addressOf("library")}" data-go="library">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div></div>`);
     case "bd-cmenu": return openPop(t, `<div class="pop-list">${[["topic", "Arrange by topic", "list"], ["year", "Arrange by year", "clock"], ["marks", "Arrange by marks", "sliders"], ["shuffle", "Shuffle each section", "shuffle"]]
         .map(([v, l, ic]) => bdItem(`data-act="bd-arrange" data-v="${v}"`, l, ic)).join("")}<div class="pop-sep">${bdItem('data-act="bd-clear"', "Remove every question", "trash", { danger: true })}</div></div>`);
-    case "bd-qmenu": BD.sel = d.id; bdTools(); return openPop(t, `<div class="pop-list">${bdActs(d.id).map(([act, l, ic, ok, danger]) => bdItem(bdActAttrs(d.id, act), l, ic, { ok, danger })).join("")}</div>`);
+    case "bd-qmenu": BD.sel = d.id; bdTools(); return openPop(t, `<div class="pop-list">${bdActs(d.id).map(([act, l, ic, ok, danger]) => bdItem(bdActAttrs(d.id, act), l, ic, { ok, danger })).join("")}
+        ${$(`.bd-space[data-item="${d.id}"]`) ? bdItem(`data-act="bd-spaces" data-id="${d.id}"`, "Answer space…", "sliders") : ""}</div>`);
+    case "bd-spaces": return dialog(`Answer space, Q${bdNumbers()[d.id]}`, `<div class="bd-sprows" data-spaces="${d.id}">${bdSpacesHtml(d.id)}</div>`, [["Done", "primary", null]]);
     case "bd-arrange": return bdArrange(d.v);
     case "bd-clear": return dialog("Remove every question?", `<p>The paper keeps its title and layout.</p>`, [["Cancel", "", null], ["Remove them all", "danger", () => {
         const before = [...state.basket];
@@ -989,8 +1043,8 @@ document.addEventListener("click", ev => {
     case "bd-break": if (BD.breaks.has(d.id)) BD.breaks.delete(d.id); else BD.breaks.add(d.id); return redraw();
     case "bd-remove": return bdRemove(d.id);
     case "bd-sp": { const el = bdSpaceEl(d.key), h = el ? parseFloat(el.style.height) : 0, unit = bdUnit(d.key);   // (a ruled space: a line of its own)
-      return bdSetSpace(d.key, +d.d > 0 ? h + Math.min(unit, bdSpaceRoom(d.key)) : h - unit); }
-    case "bd-spreset": BD.space.delete(d.key); return bdRedrawAt(d.key);
+      bdSetSpace(d.key, +d.d > 0 ? h + Math.min(unit, bdSpaceRoom(d.key)) : h - unit); return bdSpacesAgain(t); }
+    case "bd-spreset": BD.space.delete(d.key); bdRedrawAt(d.key); return bdSpacesAgain(t);
     case "bd-pbreak": if (BD.pbreaks.has(d.key)) BD.pbreaks.delete(d.key); else BD.pbreaks.add(d.key); return bdRedrawAt(d.key);
     case "bd-addq": state.adding = true; return go("browse");
     // choosing parts (the window)

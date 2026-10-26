@@ -136,7 +136,8 @@ export function renderRules(segments, weight, w, h, cap = "butt") {
   return svg;
 }
 
-// a table: its rules (exactly the segments drawn) and its cells, each cell's children placed in the cell
+// a table: its rules (exactly the segments drawn, each run at its own width where it has one, the thin under the thick:
+// a 2 pt border round the cells to fill) and its cells, each cell's children placed in the cell
 function renderTable(obj, style, opts) {
   const el = document.createElement("div");
   el.className = "table";
@@ -146,8 +147,11 @@ function renderTable(obj, style, opts) {
   const w = cx[cx.length - 1], h = cy[cy.length - 1];
   Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${w}px`, height: `${h}px` });
   const rules = obj.rules || { h: cy.map((_, e) => [e, 0, obj.cols.length]), v: cx.map((_, e) => [e, 0, obj.rows.length]) };
-  el.appendChild(renderRules([...rules.h.map(([e, c0, c1]) => [cx[c0], cy[e], cx[c1], cy[e]]),
-                              ...rules.v.map(([e, r0, r1]) => [cx[e], cy[r0], cx[e], cy[r1]])], obj.stroke || 0.5, w, h, "square"));
+  const byWidth = new Map(), stroke = obj.stroke || 0.5;
+  const add = (wt, seg) => (byWidth.get(wt) ?? byWidth.set(wt, []).get(wt)).push(seg);
+  for (const [e, c0, c1, wt] of rules.h) add(wt ?? stroke, [cx[c0], cy[e], cx[c1], cy[e]]);
+  for (const [e, r0, r1, wt] of rules.v) add(wt ?? stroke, [cx[e], cy[r0], cx[e], cy[r1]]);
+  for (const wt of [...byWidth.keys()].sort((a, b) => a - b)) el.appendChild(renderRules(byWidth.get(wt), wt, w, h, "square"));
   for (const cell of obj.cells) {
     const box = document.createElement("div");
     box.className = "cell";

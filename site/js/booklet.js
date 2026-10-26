@@ -38,6 +38,9 @@ const bdNumbering = () => bdFormat().numbering || BD.L.numbering;    // (a cours
 // a booklet's name, its recipe's ("Question paper", "Answer booklet", "Supplementary sheets"; Mathematics' "Paper 1"),
 // one with no name of its own but its cover's by what it is; the booklet a section is printed in
 const bdBookName = def => def.tab === "Cover" ? def.name.replace(/\n/g, " ") : def.tab;
+// the name a booklet's cover prints: with no answer grid in it (no answer space, or no multiple choice), its `plain`
+// name where its recipe has one
+const bdNameOf = def => def.plain && !(paperItems().mcq.length && BD.L.space) ? def.plain : def.name;
 const bdBookOf = k => bdFormat().two?.find(d => d.pages.includes(`section:${k}`));
 const bdSecName = (g, two = bdTwo()) => calcCourse() && two ? `Paper ${courseSections().findIndex(([k]) => k === g.k) + 1}` : `Section ${g.n}`;
 const bdSecOf = id => paperItems().groups.find(g => g.ids.includes(id));
@@ -302,7 +305,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     grid: () => { if (grid) for (let k = 0; k < mcq.length; k += BD_GRID_ROWS) own("grid", { ids: mcq.slice(k, k + BD_GRID_ROWS) }); },   // (carried on, numbering continued)
     gridBack: () => { if (grid && Math.ceil(mcq.length / BD_GRID_ROWS) % 2) own("blank"); },   // (a grid page's back, where no grid page is on it)
     startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: sectioned() ? `SECTION ${mcq.length ? 2 : 1}` : "QUESTION 1" }); },   // (a section starts on a left-hand page)
-    extra: () => { for (let k = 0; k < L.extra; k++) own("extra"); },
+    extra: () => { if (L.space) for (let k = 0; k < L.extra; k++) own("extra"); },   // (additional space only with answer space: )
     marker: () => own("marker"),
     pad: () => {                                           // (its questions' acknowledgements of copyright on the last pages)
       const credits = bdCreditPages(book.ids);

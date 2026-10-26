@@ -57,7 +57,7 @@ const BASE = {
     two: [
       { key: "questions", name: "Section 1 — Questions", answers: false, tab: "Question paper", title: "The question paper's cover",
         pages: ["cover", "sheets", "section:mcq", "end:questions", "pad"] },
-      { key: "answers", name: "Section 1 — Answer grid\nand Section 2", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
+      { key: "answers", name: "Section 1 — Answer grid\nand Section 2", plain: "Section 2", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
         pages: ["cover", "mcqHow", "grid", "gridBack", "startEven", "section:written", "end:answers", "extra", "pad"] },
     ],
     one: [

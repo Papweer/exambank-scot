@@ -38,6 +38,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-cmore { width: 28px; height: 28px; visibility: hidden; }
 @media (hover: hover) { .bd-crow:hover .bd-cmore { visibility: visible; } .bd-crow:hover .bd-cmarks { visibility: hidden; } }
 @media (hover: none) { .bd-crow[data-picked="true"] .bd-cmore { visibility: visible; } .bd-crow[data-picked="true"] .bd-cmarks { visibility: hidden; } }
+.bd-crow:focus-within .bd-cmore { visibility: visible; } .bd-crow:focus-within .bd-cmarks { visibility: hidden; }   /* (the keyboard's way to it: ) */
 .bd-crow:focus-visible .bd-cmore, .bd-cmore:focus-visible, .bd-cmore[aria-expanded="true"] { visibility: visible; }
 .bd-crow:is(:focus-visible, :has(.bd-cmore:focus-visible), :has(.bd-cmore[aria-expanded="true"])) .bd-cmarks { visibility: hidden; }
 
@@ -345,3 +346,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
   #printview { position: static; }
   #printview * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* (the grey edges, the grid's pink rows) */
 }
+/* a question's answer spaces in a window (its ⋯'s Answer space…: bdSpacesHtml) */
+.bd-sprows { display: grid; gap: 6px; min-width: min(360px, 80vw); }
+.bd-sprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bd-sprow .bd-slabel { min-width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; }

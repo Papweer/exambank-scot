@@ -119,10 +119,11 @@ scheme.js); `opts.base` prefixes image paths.
   baseline; underline and colour. A turned text is rotated about its top-left corner.
 - **Formulas**: the cached SVG, placed with its top at the baseline less its height (`.maths`; `data-h` its height for
   the comparison). A formula with no cache entry is drawn as its printed box, marked `.missing`.
-- **Tables** (`renderTable`): the rules as one SVG path of exactly the drawn segments (`rules`; a full grid without
-  them), `stroke` thick (0.5 pt by default) with square caps, so rules meeting at a corner close it; each cell's
-  children placed in the cell. One path, not boxes, because a box this thin is snapped to whole pixels and drawn 1 px
-  thick, heavier or lighter by where it falls.
+- **Tables** (`renderTable`): the rules as one SVG path per width, of exactly the drawn segments (`rules`; a full grid
+  without them), `stroke` thick (0.5 pt by default) or a line's own `width`, thinnest first so a thick border lies over
+  the rules it meets, with square caps, so rules meeting at a corner close it; each cell's children placed in the cell.
+  Paths, not boxes, because a box this thin is snapped to whole pixels and drawn 1 px thick, heavier or lighter by
+  where it falls.
 - **Shapes** (`renderShape`): a `rect` is a box filled with its `fill`; a `line` is an SVG path from (x, y) to (x + w,
   y + h), `stroke` thick (0.5 pt by default), its `color`, square caps unless `cap`, dashed 3-2 where `dash`. A line 2 pt
   or thicker (`BAND`) is shading (an old scheme header's grey title band) and is drawn under the text.

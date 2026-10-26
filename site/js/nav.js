@@ -125,7 +125,8 @@ function settingsPop() {                                  // (Larger greyed wher
   const k = ZOOMS.indexOf(state.zoom), room = state.zoom < zoomRoom() - 0.005, larger = k < ZOOMS.length - 1 && room;
   return `<div class="pop-pad stack"><span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of printed size</span>
       <span class="stepper">${iconbtn("minus", "Smaller", `data-act="zoom" data-d="-1" ${k > 0 ? "" : "disabled"}`)}${iconbtn("plus", room ? "Larger" : "Larger: the screen is too narrow", `data-act="zoom" data-d="1" ${larger ? "" : "disabled"}`)}</span></div></div>
-    <div class="pop-list pop-sep"><a class="pop-item" href="${addressOf("about")}" data-go="about">${icon("info")}<span class="pi-main"><b>About and privacy</b></span></a></div>`;
+    <div class="pop-list pop-sep"><button class="pop-item" data-act="clear-record">${icon("trash")}<span class="pi-main"><b>Clear my practice record</b><small>What you tried in ${esc(C.name)}, and your marks</small></span></button>
+      <a class="pop-item" href="${addressOf("about")}" data-go="about">${icon("info")}<span class="pi-main"><b>About and privacy</b></span></a></div>`;
 }
 
 // ---------- the course picker: it covers the page; level cards, starred courses, nested boxes (areas, groups) ----------
@@ -199,6 +200,7 @@ document.addEventListener("click", ev => {
     case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();
     case "cp-pick": return pickCourse(d.level, d.subject);
     case "settings": return openPop(t, settingsPop(), "settings-pop");
+    case "clear-record": closePop(); return clearRecord();
     case "theme-menu": return openPop(t, themePop(), "theme-pop");
     case "set-theme": closePop(); return setTheme(d.v);
     case "set-scheme": return setScheme(d.v);
