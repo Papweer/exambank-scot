@@ -481,8 +481,12 @@ pictures are object URLs (`bkShort`). For the course shown, each of yours is giv
 `meta` (`unit`, `topics`, `kind`, `formulas`, `commands`, `in_spec: "yes"`, `summary`), `parts`, `style` (and a written
 one's `ms_style`) copied from the course's newest written question, `pieces`, `ms` and an empty `maths`.
 
-**A bank file** downloads yours, as a backup or to share: `{"format": 1, "kind": "bank", "course", "questions": […],
-"assets": {}}` (`bkFile`). Importing takes a bank file, a single question (any object with `pieces`) or a paper file.
+**A bank file** downloads yours, to share: `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {}}`
+(`bkFile`). **A backup** is a bank file of every course's questions of yours, with their saved versions,
+`"versions": {id: [{at, snap}]}` (`bkBackup`, "My questions (date).json"). Importing takes a bank file, a single question
+(any object with `pieces`) or a paper file: each question goes to its own `course` where the site has it (else the
+file's, else the course shown), and a backup's versions come with it, each checked as the question is
+(`bkTake`, `bkVersionsOf`).
 
 **A paper file** carries a paper, to share or keep: `{"format": 1, "kind": "paper", "course", "paper": {title, basket,
 keep, given, space, breaks, pbreaks, L, cover}, "questions": […], "assets": {}}` (`bdFileOf`, named `<title>.paper.json`).

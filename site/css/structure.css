@@ -282,6 +282,7 @@ body.sheet-open { overflow: hidden; }
 .toast:not(:has(.btn)) { padding-right: 16px; }       /* (words alone: as much room on the right; a button brings its own) */
 .toast .btn.ghost { color: var(--text); }
 .toast .btn.ghost:hover { background: var(--surface1); color: var(--text); }
+.toast .toast-x { width: var(--ctl-sm); height: var(--ctl-sm); margin-left: -6px; color: var(--text); }   /* (a toast that stays until closed) */
 .toast.leaving { opacity: 0; transform: translateY(8px); }
 .scrim-layer { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: var(--scrim); }
 .dialog { display: flex; flex-direction: column; gap: 14px; width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; overscroll-behavior-y: none; padding: calc(var(--pad) * 1.4);

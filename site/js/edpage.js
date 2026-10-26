@@ -14,8 +14,10 @@ const edLinked = new Set();                                 // (the bank questio
 const edLoaded = new Set();                                 // (the papers whose edit files are in: a course shown as printed, app.js loadEdit)
 
 // ---------- the way in: a question's Edit (the bank's: Edit a copy; yours: Edit), New question ----------
+let edNoStoreSaid = false;
 function editQuestion(id) {                                  // (the same question as before: where it was left, its undo too)
   if (!C.byId[id]) return;
+  if (!BK.db && !edNoStoreSaid) { edNoStoreSaid = true; toast("This browser is not keeping your questions: what you save lasts this visit only. Download them from My library before you leave.", null, "", true); }
   ED.back = { page: state.page, arg: state.arg, name: BACK_NAMES[state.page] || (state.page === "question" ? "The question" : state.page === "practice" ? "Practice" : "Back") };
   go("edit", id);
 }
@@ -228,20 +230,25 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   clearTimeout(edDraftTimer);
   edDraftSeq++;                                             // (a draft being written now is not wanted)
   edRefreshChrome();
-  const id = await bkSave(ED.q, from);
-  ED.saving = false;
-  ED.saved = snap;
+  let res = null;
+  try { res = await bkSave(ED.q, from); } catch {} finally { ED.saving = false; }   // (a throw: not saved, Save works again)
+  if (!res) { edRefreshChrome(); return toast("Not saved: something went wrong. Your changes are still here; try Save again."); }
+  const { id, ok } = res;
+  if (ok || !BK.db) ED.saved = snap;                        // (no storage: kept for this visit; a failed write: the changes still to save)
   if (first) {                                              // (the copy is yours now: the address names it, a reload opens it)
     Object.assign(ED.q, { id, origin: "local", created: BK.recs.get(id).q.created, derived_from: BK.recs.get(id).q.derived_from });
     ED.id = id;
     state.arg = id;
     history.replaceState(null, "", addressOf("edit", id));
-    bkDropDraft(was);
+    if (ED.back?.page === "question" && ED.back.arg === was) ED.back.arg = id;   // (the way back: to your copy)
+    if (ok) bkDropDraft(was);
   }
-  bkDropDraft(id);
+  if (ok) bkDropDraft(id);
   edRefreshChrome();
   edPanels();
   const w = dtWarnings();
+  if (!ok) return toast(BK.db ? "Not saved: this browser could not keep it (its storage may be full). Your changes are still here; download a backup from My library."
+    : "Kept for this visit only: this browser is not keeping your questions. Download them from My library before you leave.");
   toast(`${first ? "Saved in My questions" : "Saved"}${w.length ? ` · ${w.length === 1 ? "one thing" : `${w.length} things`} to finish` : ""}`);
   if (first && state.basket.includes(from)) edIntoPaper(from, id);
 }

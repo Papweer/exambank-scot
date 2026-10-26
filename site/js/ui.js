@@ -389,9 +389,10 @@ const tabs = (items, current, act, cls = "") =>
 const checkbox = (attrs, labelHtml, extra = "", cls = "") => `<label class="check${cls ? ` ${cls}` : ""}"><input type="checkbox" ${attrs}><span class="box">${icon("check")}</span><span class="check-label">${labelHtml}</span>${extra}</label>`;
 
 // ---------- overlays ----------
-function toast(msg, undo, label = "Undo") {                // (undo: what its button does; label: its word)
-  const t = html(`<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? `<button class="btn ghost sm"><span class="lbl">${esc(label)}</span></button>` : ""}</div>`).firstChild;
-  if (undo) t.querySelector("button").onclick = () => { undo(); t.remove(); };
+function toast(msg, undo, label = "Undo", stay = false) {  // (undo: what its button does; label: its word; stay: until closed)
+  const t = html(`<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? `<button class="btn ghost sm"><span class="lbl">${esc(label)}</span></button>` : ""}${stay ? iconbtn("x", "Close", "", "toast-x") : ""}</div>`).firstChild;
+  if (undo) t.querySelector(".btn").onclick = () => { undo(); t.remove(); };
+  if (stay) { t.querySelector(".toast-x").onclick = () => t.remove(); $("#toasts").appendChild(t); return; }
   $("#toasts").appendChild(t);
   setTimeout(() => t.classList.add("leaving"), 3200);
   setTimeout(() => t.remove(), 3600);

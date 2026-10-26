@@ -32,17 +32,42 @@ async function bkLoad() {                                  // (no IndexedDB, as 
     for (const rec of papers) BK.papers.set(rec.course, rec);
   } catch { BK.db = null; }
 }
-function bkWrite(store, fn) {                               // a change written (fn gets the store); a word if it could not be
+// A change written (fn gets the store) -> whether it was kept. A failure is said once a visit, unless the
+// caller says it (quiet); what was kept is told to the site's other tabs (key: the record written; bkHeard)
+let bkWarned = false;
+function bkWrite(store, fn, { key = null, quiet = false } = {}) {
   if (!BK.db) return Promise.resolve(false);
   return new Promise(ok => {
-    const tx = BK.db.transaction(store, "readwrite");
-    fn(tx.objectStore(store));
-    tx.oncomplete = () => ok(true);
-    tx.onerror = tx.onabort = ev => { ev.preventDefault?.(); toast("This browser could not keep it: its storage may be full. Download a backup from My questions."); ok(false); };
+    let over = false;
+    const failed = ev => {                                  // (an abort comes after its error: said once)
+      ev?.preventDefault?.();
+      if (over) return;
+      over = true;
+      if (!quiet && !bkWarned) { bkWarned = true; toast("This browser could not keep it: its storage may be full. Download a backup from My library."); }
+      ok(false);
+    };
+    try {
+      const tx = BK.db.transaction(store, "readwrite");
+      fn(tx.objectStore(store));
+      tx.oncomplete = () => { ok(true); if (key != null) bkChannel?.postMessage({ store, key }); };
+      tx.onerror = tx.onabort = failed;
+    } catch { failed(); }
   });
 }
-const bkPutRec = rec => { BK.recs.set(rec.q.id, rec); bkSync(rec.q.id); return bkWrite("questions", s => s.put(rec)); };
-const bkDelRec = id => { BK.recs.delete(id); bkSync(id); return bkWrite("questions", s => s.delete(id)); };
+// The site's other tabs: a record one of them kept is read again here, so each tab's questions, saved papers and
+// backups are the stored ones
+const bkChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel(BK_DB) : null;
+if (bkChannel) bkChannel.onmessage = async ({ data }) => {
+  const { store, key } = data || {};
+  if (!BK.db || !["questions", "papers"].includes(store)) return;
+  const rec = await bkReq(BK.db.transaction(store).objectStore(store).get(key)).catch(() => undefined);
+  if (store === "questions" && !rec && state.page === "edit" && ED.id === key) return toast("This question was deleted in another tab: Save keeps it", null, "", true);   // (the one being edited here stays)
+  if (store === "questions") { if (rec) BK.recs.set(key, rec); else BK.recs.delete(key); bkSync(key); }
+  else bdPapersHeard(key, rec);
+  if (state.page === "library") redraw();
+};
+const bkPutRec = (rec, quiet = false) => { BK.recs.set(rec.q.id, rec); bkSync(rec.q.id); return bkWrite("questions", s => s.put(rec), { key: rec.q.id, quiet }); };
+const bkDelRec = id => { BK.recs.delete(id); bkSync(id); return bkWrite("questions", s => s.delete(id), { key: id }); };
 function bkDraft(key) { return BK.drafts.get(key) || null; }
 function bkSetDraft(key, draft) { BK.drafts.set(key, draft); return bkWrite("drafts", s => s.put(draft, key)); }
 function bkDropDraft(key) { if (!BK.drafts.delete(key)) return Promise.resolve(true); return bkWrite("drafts", s => s.delete(key)); }
@@ -142,7 +167,7 @@ function bkMathsOf(q, versions = [], from = []) {
   }
   return out;
 }
-async function bkSave(q, from) {                           // q: the editor's (object URLs); from: the bank question a new copy is of. -> its id
+async function bkSave(q, from) {                           // q: the editor's (object URLs); from: the bank question a new copy is of. -> {id, ok: kept}
   const was = BK.recs.get(q.id), copy = structuredClone(q);
   copy.maths = bkMathsOf(copy, (was?.versions || []).map(v => JSON.parse(v.snap)), [was?.q.maths]);
   const kept = await bkPortable(copy), now = new Date().toISOString();
@@ -157,8 +182,16 @@ async function bkSave(q, from) {                           // q: the editor's (o
   const snap = bkSnapOf(kept);
   if (rec.versions[0]?.snap !== snap) rec.versions = [{ at: now, snap }, ...rec.versions].slice(0, BK_VERSIONS);
   rec.q = kept;
-  await bkPutRec(rec);
-  return kept.id;
+  BK.recs.set(kept.id, rec); bkSync(kept.id);
+  const ok = await bkWrite("questions", s => {              // (versions another tab kept meanwhile merged in: )
+    const got = s.get(kept.id);
+    got.onsuccess = () => {
+      const seen = new Set(rec.versions.map(v => v.snap));
+      if (got.result) rec.versions = [...rec.versions, ...(got.result.versions || []).filter(v => !seen.has(v.snap))].sort((a, b) => b.at.localeCompare(a.at)).slice(0, BK_VERSIONS);
+      s.put(rec);
+    };
+  }, { key: kept.id, quiet: true });
+  return { id: kept.id, ok };
 }
 async function bkNew(type) {                                // a new question, in the course's newest style, kept at once -> its id
   const byYear = [...C.entries].filter(e => !e.local).sort((a, b) => year(b) - year(a));
@@ -194,14 +227,17 @@ async function bkDuplicate(id) {
   await bkPutRec({ q: copy, versions: [] });
   return copy.id;
 }
-function bkDelete(ids) {                                    // -> undo: puts them back
-  const gone = ids.map(id => BK.recs.get(id)).filter(Boolean);
+function bkDelete(ids) {                                    // -> undo: puts them back, their drafts too
+  const gone = ids.map(id => BK.recs.get(id)).filter(Boolean), drafts = gone.map(r => [r.q.id, BK.drafts.get(r.q.id)]).filter(([, d]) => d);
   for (const rec of gone) { bkDelRec(rec.q.id); bkDropDraft(rec.q.id); }
-  return () => { for (const rec of gone) bkPutRec(rec); };
+  return () => { for (const rec of gone) bkPutRec(rec); for (const [k, d] of drafts) bkSetDraft(k, d); };
 }
 
 // ---------- files: a backup, a question or a few to share; importing them ----------
 const bkFile = ids => ({ format: 1, kind: "bank", course: C.id, questions: ids.map(id => BK.recs.get(id)?.q).filter(Boolean), assets: {} });
+// a backup: every course's questions of yours with their versions, each going back to its own course
+const bkBackup = () => ({ format: 1, kind: "bank", course: C.id, questions: [...BK.recs.values()].map(r => r.q),
+                          versions: Object.fromEntries([...BK.recs.values()].filter(r => r.versions.length).map(r => [r.q.id, r.versions])), assets: {} });
 function bkDownload(name, obj) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: "application/json" }));
@@ -209,24 +245,27 @@ function bkDownload(name, obj) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: builder.js), other}
+async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: builder.js), other, courses}
   let added = 0, refused = 0, other = 0;
-  const papers = [];
+  const papers = [], courses = {};                         // (courses: how many went to each course)
   for (const f of files) {
     let data;
     try { data = JSON.parse(await f.text()); } catch { other++; continue; }
     if (data?.kind === "paper") { papers.push(data); continue; }
     const qs = data?.kind === "bank" ? data.questions : data?.pieces ? [data] : null;
     if (!Array.isArray(qs)) { other++; continue; }
-    const took = await bkTake(qs, data.course);
+    const took = await bkTake(qs, data.course, data.versions);
     added += took.added; refused += took.refused;
+    for (const [c, n] of Object.entries(took.courses)) courses[c] = (courses[c] || 0) + n;
   }
-  return { added, refused, papers, other };
+  return { added, refused, papers, other, courses };
 }
 // Questions from a file kept as yours, each under an id of its own (one here already as it is: that one), checked first
-// (bkClean) -> {map: the file's id -> the id kept, added, refused}
-async function bkTake(qs, course) {
-  const map = new Map(), now = new Date().toISOString(), have = new Map([...BK.recs.values()].map(r => [bkSnapOf(r.q), r.q.id]));
+// (bkClean), each in its own course where the site has it, with the versions a backup holds of it (each checked as the
+// question is) -> {map: the file's id -> the id kept, added, refused, courses: {course: how many}}
+async function bkTake(qs, course, versions = {}) {
+  const map = new Map(), now = new Date().toISOString(), have = new Map([...BK.recs.values()].map(r => [bkSnapOf(r.q), r.q.id])), courses = {};
+  const known = c => typeof c === "string" && SITE.courses.some(x => x.id === c);
   let added = 0, refused = 0;
   for (const raw of qs) {
     const q = bkClean(raw);
@@ -234,12 +273,20 @@ async function bkTake(qs, course) {
     const same = have.get(bkSnapOf(q));
     if (same) { map.set(raw.id, same); continue; }
     const id = `local-${Date.now().toString(36)}${added}`, when = t => typeof t === "string" && !isNaN(Date.parse(t)) ? t : now;
-    await bkPutRec({ q: { ...q, id, course: BK_KEY.test(q.course || "") ? q.course : course || C.id, origin: "local", created: when(q.created), modified: when(q.modified) }, versions: [] });
+    const own = known(q.course) ? q.course : known(course) ? course : C.id;
+    await bkPutRec({ q: { ...q, id, course: own, origin: "local", created: when(q.created), modified: when(q.modified) }, versions: bkVersionsOf(q, versions?.[raw.id]) });
     map.set(raw.id, id);
+    courses[own] = (courses[own] || 0) + 1;
     added++;
   }
   if (added) bkKeep();
-  return { map, added, refused };
+  return { map, added, refused, courses };
+}
+function bkVersionsOf(q, list) {                            // a backup's versions of a question: those that pass as the question does
+  if (!Array.isArray(list)) return [];
+  return list.filter(v => typeof v?.at === "string" && !isNaN(Date.parse(v.at)) && typeof v.snap === "string" && v.snap.length < 5e6).flatMap(v => {
+    try { const ok = bkClean({ ...q, ...JSON.parse(v.snap) }); return ok ? [{ at: v.at, snap: bkSnapOf(ok) }] : []; } catch { return []; }
+  }).slice(0, BK_VERSIONS);
 }
 
 // ---------- a question from a file, checked before it is kept: a file can be anyone's, and nothing in it may run on the

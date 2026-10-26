@@ -280,8 +280,11 @@ on any request that is.
 
 Kept for the visit only, in memory: every page's filters and choices.
 
-`store` (ui.js) wraps localStorage and says nothing when storage is refused. Without IndexedDB (some private windows),
-your questions last for the visit (`bkLoad`). Where the browser has the API, the first time a question of yours is
+`store` (ui.js) wraps localStorage and says nothing when storage is refused. Without IndexedDB (some private windows,
+blocked site data), your questions last for the visit (`bkLoad`), and My library and the editor say so. A write that
+fails says so once a visit (`bkWrite`), and a save that fails is "Not saved", its changes still to save (`edSave`).
+Tabs of the site hear each other (a `BroadcastChannel`): a question or a course's papers kept in one is read again in
+the others, and a save merges in the versions another tab kept (`bkSave`). Where the browser has the API, the first time a question of yours is
 kept (a copy's first save, a new question, an import), the site asks the browser to keep its storage
 (`navigator.storage.persist()`, `bkKeep`). Safari clears a site's storage after 7 days without a visit. On Safari,
 My library says so and offers a backup (a bank file).

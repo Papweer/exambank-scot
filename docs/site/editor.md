@@ -491,7 +491,9 @@ table's cells either). Shown over the question, in the save's toast and on the c
   "Saving…" or "Saved in My questions today at 14:02".
 - **Cancel** (or the way back) leaves at once when nothing is unsaved; otherwise a window asks, and Discard changes
   drops the draft.
-- **Save** (or Ctrl+S) ends any typing, writes the question (`bkSave`) and drops the draft.
+- **Save** (or Ctrl+S) ends any typing, writes the question (`bkSave`) and drops the draft. A write that fails says
+  "Not saved" and keeps the changes and the draft; where the browser keeps nothing, the save lasts the visit and says
+  so. After a copy's first save, the way back leads to the copy's page, not the bank question's.
 - **Formulas kept with it**. A save and a draft keep each formula's drawing in the question's `maths`,
   under its key (`bkMathsOf`, `bkFormulaKeys`): every formula the question draws and every one its versions draw, from
   its own `maths`, the last save's, or the page's (a formula typeset, scaled or pasted here); none it no longer draws.

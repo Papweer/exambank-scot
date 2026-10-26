@@ -740,7 +740,7 @@ were tried and turned down.
 Code: `library.js`, `library.css`. Address: `/<course>/library`; the editor's way back from one of yours scrolls it
 to My questions (`LB.toMine`). Its state is `LB`, kept for each course.
 
-My library is one page with both lists, each course's own. The head counts both.
+My library is one page with both lists, each course's own.
 
 - **Saved papers**, as rows: title, questions, marks and when changed, with "In the builder" on the paper in hand.
   - A click opens a paper in the builder.
@@ -759,12 +759,16 @@ My library is one page with both lists, each course's own. The head counts both.
   - The list also has Import and New question.
 - **Select**, in each list. A click ticks an item, and shift-click ticks a run. A bar offers Select all (or none), Add
   to the paper (questions), Download, Delete, and Done (or Escape).
-- **Delete** comes with Undo. Deleting a question a paper uses asks first, and takes it out of those papers too.
-- **Where your questions are kept.** A line says your questions are kept in this browser only, with Download a backup
-  (a bank file). On Safari, the line adds that Safari clears them after 7 days without a visit, unless the site is on
-  the Home Screen.
+- **Delete** comes with Undo, which stays until its toast is closed and brings back drafts too (`bkDelete`). Deleting
+  more than one asks first ("Delete 2 questions?"), and so does deleting a question a paper uses, which takes it out of
+  those papers too.
+- **Where your questions are kept.** A line says your questions are kept in this browser only, with Download a backup:
+  every course's questions with their versions, in one file (`bkBackup`, "My questions (date).json"). On Safari, the
+  line adds that Safari clears them after 7 days without a visit, unless the site is on the Home Screen. Where the
+  browser keeps nothing (blocked site data, some private windows), it says so: download them before you leave.
 - **Import** takes files from the Import button, or dropped anywhere on the page. Questions and bank files come into My
-  questions, each under a new id, one here already as it is not kept twice. A paper file goes into its course's saved
+  questions, each under a new id, one here already as it is not kept twice; each goes to its own course, and the toast
+  names the courses other than this one ("2 questions to H Physics's"). A backup's versions come with its questions. A paper file goes into its course's saved
   papers with the questions of your own it holds, and the toast offers Open. Everything a file brings is checked first,
   and a question that fails is left out and counted ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)).
 

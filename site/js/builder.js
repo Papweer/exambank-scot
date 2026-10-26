@@ -107,7 +107,15 @@ function bdKeepNow() {
   bdKeptSig = bdSig();
   const rec = { course: bdShelfOf, papers: bdPaperList(), hand: { snap: bdSnap(), current: BD.current, at: BD.loadedAt, changed: !!BD.current && bdDirty() } };
   BK.papers.set(rec.course, rec);
-  return bkWrite("papers", s => s.put(rec));
+  return bkWrite("papers", s => s.put(rec), { key: rec.course });
+}
+// Another tab kept a course's papers (bank.js's channel): its saved papers here are the stored ones; the paper in hand
+// stays this tab's own
+function bdPapersHeard(course, rec) {
+  const list = course === bdShelfOf ? bdPaperList() : bdShelves[course]?.papers;
+  if (list) list.splice(0, list.length, ...(rec?.papers || []));
+  if (rec) BK.papers.set(course, course === bdShelfOf ? { ...rec, papers: list, hand: BK.papers.get(course)?.hand ?? null } : rec);
+  if (state.page === "build") redraw();
 }
 function bdKeepSoon() { if (bdShelfOf && !bdKeepTimer && bdSig() !== bdKeptSig) bdKeepTimer = setTimeout(bdKeepNow, 500); }   // (after a change)
 onRender(bdKeepSoon);
@@ -436,7 +444,7 @@ async function bdImportPaper(data) {                       // -> {title, course,
     if (bdShelves[course.id] && !bdShelves[course.id].papers) bdShelves[course.id].papers = rec.papers;
     rec.papers.push(entry);
     BK.papers.set(course.id, rec);
-    await bkWrite("papers", st => st.put(rec));
+    await bkWrite("papers", st => st.put(rec), { key: course.id });
   }
   return { title: snap.title, course, id: entry.id };
 }

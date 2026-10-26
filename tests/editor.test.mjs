@@ -858,9 +858,9 @@ async function saving() {
   // Cancel discards; the question's page offers your copy
   await page.click('.ea-acts [data-ed="leave"]');
   await page.click('.app [role="dialog"] .btn.danger');
-  await page.waitForFunction(() => location.pathname.endsWith("/question/modern_2026_p1_q1"));   // (opened by a reload: back to the question's page)
+  await page.waitForFunction(() => /\/question\/local-/.test(location.pathname));   // (opened by a reload: back to the question's page, now your copy's: )
   await page.waitForSelector(".sheet");
-  check(!!(await page.$('[data-act="edit"][data-id^="local-"]')) && await page.evaluate(() => C.q[C.mine[0].id].answer) === "D", "saving: Cancel discards, the saved copy stays; the question's page offers Edit your copy");
+  check(!!(await page.$('[data-act="edit"][data-id^="local-"]')) && await page.evaluate(() => C.q[C.mine[0].id].answer) === "D", "saving: Cancel discards, the saved copy stays; the way back is to your copy's page");
   // the bank's question changed since: said over your copy and on its card
   await page.evaluate(() => { const r = BK.recs.get(C.mine[0].id); r.q.derived_from.hash = "an older version"; });
   await page.click('[data-act="edit"][data-id^="local-"]');
@@ -931,6 +931,63 @@ async function copies() {
   await ctx.close();
 }
 
+// what the browser keeps, when it cannot: a failed write is "Not saved", the changes still to
+// save; no storage at all, kept for the visit and said so. Two tabs: a question saved in one is in the other,
+// and a save keeps the versions the other kept. A backup holds every course's questions and their versions, and Import
+// brings the versions back. Deleting several asks first, and its Undo stays until closed
+async function storage() {
+  const { ctx, page } = await fresh();
+  const other = await ctx.newPage();
+  await other.goto(`${base}higher-physics/library`);
+  await other.waitForSelector(".lb");
+  await open(page, "modern_2026_p1_q1");
+  await page.click('.ed-answer [data-v="C"]');
+  await page.evaluate(() => { BK.db.transaction = () => { throw new Error("blocked"); }; });
+  await page.click('[data-ed="save"]');
+  await page.waitForFunction(() => /Not saved/.test(document.querySelector("#toasts").textContent));
+  check((await status(page)).includes("Unsaved") && await page.evaluate(() => !ED.saving), "storage: a failed write is not saved, the changes still to save", await status(page));
+  await page.evaluate(() => { delete BK.db.transaction; });
+  await page.click('[data-ed="save"]');
+  await page.waitForFunction(() => (document.querySelector(".ed-status")?.textContent || "").includes("Saved"));
+  check(true, "storage: Save works again once the browser keeps it");
+  await other.waitForFunction(() => C.mine.length === 1, null, { timeout: 10000 }).then(() => check(true, "storage: a question saved in one tab is in the other"),
+                                                                                    () => check(false, "storage: a question saved in one tab is in the other"));
+  const id = await page.evaluate(() => ED.id);
+  await other.evaluate(async id => { const r = BK.recs.get(id); r.versions.unshift({ at: new Date(Date.now() + 1000).toISOString(), snap: JSON.stringify({ ...JSON.parse(r.versions[0].snap), answer: "A" }) }); await bkWrite("questions", s => s.put(r), { key: id }); }, id);
+  await page.waitForFunction(id => BK.recs.get(id).versions.length === 2, id);
+  await page.click('.ed-answer [data-v="D"]');
+  await page.click('[data-ed="save"]');
+  await page.waitForFunction(id => BK.recs.get(id).versions.length === 3, id).then(() => check(true, "storage: a save keeps the versions another tab kept"), () => check(false, "storage: a save keeps the versions another tab kept"));
+  const back = await page.evaluate(id => { const b = bkBackup(); return { n: b.questions.length, v: b.versions[id]?.length }; }, id);
+  check(back.n === 1 && back.v === 3, "storage: a backup holds your questions with their versions", JSON.stringify(back));
+  const restored = await page.evaluate(async id => {
+    const file = new File([JSON.stringify(bkBackup())], "backup.json");
+    bkDelete([id]);
+    await bkImport([file]);
+    return C.mine.map(e => BK.recs.get(e.id).versions.length);
+  }, id);
+  check(restored.length === 1 && restored[0] === 3, "storage: Import brings a backup's versions back", JSON.stringify(restored));
+  await open(page, await page.evaluate(() => C.mine[0].id));
+  const db = await page.evaluate(() => { window._db = BK.db; BK.db = null; return true; });
+  await page.click('.ed-answer [data-v="B"]');
+  await page.click('[data-ed="save"]');
+  await page.waitForFunction(() => /this visit only/.test(document.querySelector("#toasts").textContent));
+  check(db && !(await status(page)).includes("Unsaved"), "storage: with none, a save lasts the visit and says so", await status(page));
+  await page.evaluate(() => { BK.db = window._db; });
+  await page.evaluate(async () => { await bkDuplicate(C.mine[0].id); go("library"); });
+  await page.waitForSelector(".lb-card");
+  await page.click('[data-act="lb-select"][data-v="q"]');
+  await page.click('[data-act="lb-all"][data-v="q"]');
+  await page.click('[data-act="lb-bdel"]');
+  check((await page.textContent(".app [role=dialog] .dialog-title")) === "Delete 2 questions?", "deleting several asks first");
+  await page.click('.app [role="dialog"] .btn.danger');
+  await pause(4000);
+  check(!!(await page.$("#toasts .toast .toast-x")) && await mine(page) === 0, "deleted, its Undo stays until closed");
+  await page.click("#toasts .toast .btn");
+  check(await mine(page) === 2, "Undo brings them back");
+  await ctx.close();
+}
+
 // a marking row printed with room to spare (Higher Physics 2020 P2 Q2 (b)(ii): 42.6 pt under its text): lines typed
 // keep it at its height until they fill it, then it grows with the cells' bottom margin only under them (the maintainer:
 // the least height is fine, but not added to the end of what it holds)
@@ -958,7 +1015,7 @@ async function markingRoom() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

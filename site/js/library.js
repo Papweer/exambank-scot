@@ -46,8 +46,10 @@ function lbFind() {
     <div class="chips">${C.units.filter(u => !u.off).map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u.id}" data-unit="${u.id}" aria-pressed="${LB.unit === u.id}">${esc(u.short)}</button>`).join("")}</div></div>`;
 }
 // where yours are kept, with a backup (Safari clears a site's storage after 7 days without a visit)
-const lbKept = () => `<div class="lb-kept">${icon("info")}<span>Your questions are kept in this browser, on this device only${lbSafari() ? ", and Safari clears them after 7 days without a visit (unless this site is on your Home Screen)" : ""}. Download a backup now and then: Import puts it back, here or in another browser.</span>
-  ${btn("Download a backup", "download", { sm: true, attrs: `data-act="lb-backup" ${lbMine().length ? "" : "disabled"}` })}</div>`;
+// (none kept: this browser keeps nothing, as with blocked site data; said here and once in the editor: )
+const lbKept = () => `<div class="lb-kept">${icon("info")}<span>${!BK.db ? "This browser is not keeping your questions (its site data may be blocked, or this is a private window): download them before you leave."
+  : `Your questions are kept in this browser, on this device only${lbSafari() ? ", and Safari clears them after 7 days without a visit (unless this site is on your Home Screen)" : ""}. Download a backup now and then: it holds every course's, and Import puts it back, here or in another browser.`}</span>
+  ${btn("Download a backup", "download", { sm: true, attrs: `data-act="lb-backup" ${BK.recs.size ? "" : "disabled"}` })}</div>`;
 
 // ---------- the page ----------
 function lbSection(kind) {
@@ -87,10 +89,11 @@ onRoute(() => { LB.selecting = null; LB.picked.clear(); });
 // file's own it holds (builder.js) ----------
 async function lbImported(files) {
   if (!files.length) return;
-  const { added, refused, papers, other } = await bkImport(files), took = [];
+  const { added, refused, papers, other, courses } = await bkImport(files), took = [];
   for (const data of papers) took.push(await bdImportPaper(data));
   const here = took.filter(t => t?.course.id === C.id), there = took.filter(t => t && t.course.id !== C.id), bad = took.filter(t => !t).length + other;
-  const said = [added ? `${plural(added, "question")} added to My questions` : "", refused ? `${plural(refused, "question")} this site cannot read left out` : "",
+  const elsewhere = Object.entries(courses).filter(([c]) => c !== C.id).map(([c, n]) => `${plural(n, "question")} to ${shortName(SITE.courses.find(x => x.id === c))}'s`);   //
+  const said = [courses[C.id] ? `${plural(courses[C.id], "question")} added to My questions` : "", ...elsewhere, refused ? `${plural(refused, "question")} this site cannot read left out` : "",
     ...here.map(t => `“${t.title}” added to Saved papers`), ...there.map(t => `“${t.title}” added to ${shortName(t.course)}'s saved papers`),
     bad ? `${plural(bad, "file")} not a question or paper file` : ""].filter(Boolean);
   toast(said.length ? `${said.join("; ")}.`.replace(/^./, c => c.toUpperCase()) : "Those questions are here already", here.length === 1 ? () => bdOpenPaper(here[0].id) : null, "Open");
@@ -132,6 +135,8 @@ function lbDelete(keys) {                                  // (papers and questi
   if (using.length) return dialog(ids.length === 1 ? "Delete a question a paper uses?" : "Delete questions papers use?",
     `<p>${esc(using.join(", "))} ${using.length === 1 ? "uses" : "use"} ${ids.length === 1 ? "it" : "some of them"}: deleting takes ${ids.length === 1 ? "it" : "them"} out of ${using.length === 1 ? "that paper" : "those papers"} too.</p>`,
     [["Keep", "", null], ["Delete", "danger", () => lbDeleteNow(keys)]]);
+  if (keys.length > 1) return dialog(`Delete ${plural(keys.length, keys.every(k => k.startsWith("paper:")) ? "paper" : keys.every(k => k.startsWith("q:")) ? "question" : "item")}?`, "",   // (several: asked first)
+    [["Keep", "", null], ["Delete", "danger", () => lbDeleteNow(keys)]]);
   lbDeleteNow(keys);
 }
 function lbDeleteNow(keys) {
@@ -153,7 +158,7 @@ function lbDeleteNow(keys) {
     putBack();
     papers.splice(0, papers.length, ...before.papers); BD.current = before.current; BD.savedSig = before.saved; state.basket = before.basket;
     setActiveNav(); bdKeepNow(); redraw();
-  });
+  }, "Undo", true);                                        // (the Undo stays until it is closed)
 }
 async function lbDuplicate(key) {
   const [kind, id] = key.split(":");
@@ -209,7 +214,7 @@ document.addEventListener("click", ev => {
     case "lb-dup": return lbDuplicate(d.v);
     case "lb-del": return lbDelete([d.v]);
     case "lb-down": return bkDownload(lbFileName([d.v]), bkFile([d.v]));
-    case "lb-backup": return bkDownload(lbFileName(lbMine().map(e => e.id)), bkFile(lbMine().map(e => e.id)));
+    case "lb-backup": return bkDownload(`My questions (${new Date().toISOString().slice(0, 10)}).json`, bkBackup());
     case "lb-pdown": { const p = bdPaperList().find(x => x.id === d.v); return p && bdDownloadPaper(p.title, p.snap); }
     case "lb-bdown": {                                     // (the papers ticked: a file each; the questions: one bank file)
       const ids = qIds();
