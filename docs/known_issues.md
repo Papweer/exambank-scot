@@ -124,5 +124,3 @@ Each problem below is described, with its cause and how to see it, in the file l
   PDF, which draws such a figure as a picture.
 - **Not built**: no help ([site/overview.md](site/overview.md#stand-ins-and-gaps)); in the editor, drawing shapes and the other gaps in
   [site/editor.md](site/editor.md#known-problems-and-gaps).
-- **Ticked drawn options** ("Identify the correct sectional plan by ticking (✓) a box") are answered on paper: the only
-  answer given on screen is one letter.
