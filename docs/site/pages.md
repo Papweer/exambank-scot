@@ -704,7 +704,9 @@ the covers of the booklets in view:
 
 - **The window.** It fills the screen. Its head holds the title, a hint, Reset to Exam (with Undo) and Done.
 - **The covers** fill the space beside the list at whatever size that is (`cvSize`), larger than printed on a big
-  screen, and are fitted again whenever that space changes.
+  screen, and are fitted again whenever that space changes: side by side, or one under another where that draws them
+  larger (a portrait tablet); where either would draw them under 45% of print (a phone), one at a time, as wide as the
+  window, with a switch over it. Below 720 px the head's hint goes under its title and buttons.
 - **Nothing in it scrolls** on laptops, landscape tablets and desktops. On a phone the list sits above the covers and
   scrolls.
 - **The editor's marks** on the covers (a detail's ×, Add a field, a grip) stay screen-sized.

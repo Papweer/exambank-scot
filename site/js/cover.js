@@ -27,6 +27,7 @@ const CV = {
   open: false,                          // the editor open
   adding: false,                        // its field of the teacher's own being named
   tab: null,                            // the list's tab
+  book: null,                           // the cover shown where they show one at a time (a phone: cvSize)
   editing: null,                        // the list's row whose words are being changed: "fields:<detail>" or "<booklet>:<part>"
 };
 const CV_KEPT = ["words", "names", "off", "fieldOrder", "fieldOn", "own", "partOrder", "texts", "edits", "labels", "widths"];
@@ -236,7 +237,7 @@ function cvDraw() {                                        // (the window's cove
   CV.tab = sec.id;
   side.innerHTML = `${official ? `<div class="cv-opts">${cvCheck("cv-part", `${official}|official`, cvOn(official, "official"), "FOR OFFICIAL USE and Mark boxes")}</div>` : ""}<div class="tabs full cv-tabs" role="tablist">${secs.map(s => `<button role="tab" aria-selected="${s === sec}" data-act="cv-tab" data-v="${s.id}">${s.short}</button>`).join("")}</div>
     <section class="cv-sec"><h3 class="fgroup-title cv-sechead">${sec.title}${sec.add}</h3>${sec.html}</section>`;
-  box.innerHTML = cvBooks().map(b => `<figure class="cv-fig" aria-label="${esc(cvDef(b).title)}">
+  box.innerHTML = `<div class="cv-onebar">${tabs(cvBooks().map(b => [b, esc(bdBookName(cvDef(b)))]), CV.book, "cv-book", "choice")}</div>` + cvBooks().map(b => `<figure class="cv-fig" data-book="${b}" aria-label="${esc(cvDef(b).title)}">
     <div class="bd-page cv-ppage${cvDef(b).answers ? " bd-ab" : ""}">${cvCover({ cover: b }, true)}${cvDef(b).answers ? `<i class="bd-crop tl"></i><i class="bd-crop tr"></i><i class="bd-crop bl"></i><i class="bd-crop br"></i>` : ""}</div></figure>`).join("");
   cvSize();
   cvFit();
@@ -245,11 +246,22 @@ function cvDraw() {                                        // (the window's cove
 // Nothing in the window scrolls (on laptops, landscape tablets and desktops): the covers fill the space beside the list,
 // whole, at whatever size that is (larger than printed on a big screen), and again whenever that space changes; on a
 // phone the list sits above them and scrolls
+// The covers as large as the space lets them: side by side, one under another (a portrait
+// tablet), or, where either would draw them under 45% of print (a phone), one at a time with a switch over it, as wide
+// as the window and scrolled; room kept at the right for a cover's + beside its details
+const CV_ONE = 0.45, CV_GAP = 18, CV_ADD = 36;
 function cvSize() {
   const box = $(".cv-covers");
   if (!box) return;
-  const n = cvBooks().length, cs = getComputedStyle(box), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-  const z = Math.max(.25, Math.min((box.clientWidth - padX - (n - 1) * 18) / (n * PAGE.w), (box.clientHeight - padY) / PAGE.h));
+  const books = cvBooks(), n = books.length, cs = getComputedStyle(box);
+  const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - CV_ADD, h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const across = Math.min((w - (n - 1) * (CV_GAP + CV_ADD)) / (n * PAGE.w), h / PAGE.h), down = Math.min(w / PAGE.w, (h - (n - 1) * CV_GAP) / (n * PAGE.h));
+  const one = n > 1 && Math.max(across, down) < CV_ONE;
+  const z = Math.max(.25, one ? Math.min(1, w / PAGE.w) : Math.max(across, down));
+  box.dataset.lay = one ? "one" : n > 1 && down > across ? "down" : "across";
+  const shown = books.includes(CV.book) ? CV.book : books[0];
+  for (const f of $$(".cv-fig", box)) f.toggleAttribute("data-on", f.dataset.book === shown);
+  for (const b of $$(".cv-onebar [role=tab]", box)) b.setAttribute("aria-selected", String(b.dataset.v === shown));
   for (const p of $$(".cv-ppage", box)) { scaleBox(p, z, PAGE.w, PAGE.h); p.style.setProperty("--cv-unz", (1 / z).toFixed(3)); }   // (--cv-unz: the editor's marks on a cover at screen size)
 }
 let cvSizer = null;                                        // (watches the covers' space while the window is open)
@@ -477,6 +489,7 @@ document.addEventListener("click", ev => {
     case "cv-newtext": return cvNewText(t.dataset.v);
     case "cv-deltext": cvDropText(t.dataset.v.split("|")[1]); cvDraw(); return cvRefresh();
     case "cv-tab": Object.assign(CV, { tab: t.dataset.v, editing: null }); return cvDraw();
+    case "cv-book": CV.book = t.dataset.v; return cvSize();   // (one cover at a time: the other)
     case "cv-edit": {                                       // (a row's words open, the cursor at their end)
       CV.editing = CV.editing === t.dataset.v ? null : t.dataset.v;
       cvDraw();
