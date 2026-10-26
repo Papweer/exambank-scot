@@ -32,7 +32,7 @@ const BD = {
   scheme: false,                       // the marking instructions showing in place of the pages
   answers: false,                      // the answer booklets showing in place of the papers (a course answered in them)
   books: [], pagesNow: [],             // each booklet's page count and its pages, as last drawn (for Export, the covers' page references)
-  exp: null, expFiles: null,           // the export window: what is ticked, and as one PDF or a PDF each
+  docs: null, printing: null,          // the Print window: the documents as drawn for it (bdDocs), those ticked
   savedSig: null, savedAt: 0,          // the paper as last saved or opened (null: never saved; "": changes not saved, kept from
                                        // an earlier visit), and when
   current: null, loadedAt: null,       // the saved paper being built (none: a new one), and when it was saved
@@ -313,7 +313,7 @@ function bdSaveLine() {
 function bdPaperPanel(summary) {                           // the paper's name (its recent papers), whether it is saved, its summary, Export and the rest
   return `<section class="panel bd-panel bd-paper"><div class="panel-body">
     <button class="bd-pname" data-act="bd-papers" aria-haspopup="true" title="Your papers"><b>${esc(BD.title)}</b>${icon("down")}</button>${bdSaveLine()}<p class="bd-sum">${summary}</p>
-    <div class="bd-paperacts">${btn("Export PDF", "download", { kind: "primary", attrs: 'data-act="bd-expwin" aria-haspopup="true"' })}</div>
+    <div class="bd-paperacts">${btn("Print…", "print", { kind: "primary", attrs: 'data-act="bd-printwin" aria-haspopup="true"' })}</div>
     <div class="bd-paperacts">${btn("Share", "share", { sm: true, attrs: 'data-act="bd-share"' })}${btn("Start a new paper", "plus", { sm: true, attrs: 'data-act="bd-new"' })}${iconbtn("more", "More", 'data-act="bd-more" aria-haspopup="true"')}</div></div></section>`;
 }
 function bdSaveNow() {                                     // (into the saved papers: this one's entry, or a new one)
@@ -398,31 +398,63 @@ function bdNewPaper() {                                    // (this one put asid
   });
 }
 
-// ---------- export: a window to tick what goes (each booklet, the marking instructions), a PDF each or one PDF ----------
-// No PDF is made yet: what would download is said in a message.
-function bdExportParts() {                                 // the booklets as last drawn (the papers, their answer booklets), then the marking instructions
-  const books = answers => !paperItems().all.length ? [] : answers === !!BD.answers && !BD.scheme ? BD.pagesNow : bdBooklets(answers);
-  const papers = books(false), abs = bdAnswerBooks() ? books(true) : [];
-  return [...papers.map((b, k) => ({ key: `p${k + 1}`, name: papers.length > 1 ? `Paper ${k + 1}` : "The paper", pages: b.pages.length })),
-          ...abs.map((b, k) => ({ key: `a${k + 1}`, name: abs.length > 1 ? `Paper ${k + 1} answer booklet` : "The answer booklet", pages: b.pages.length })),
-          { key: "ms", name: "Marking instructions", pages: paperItems().all.length ? bdSchemePages().length : 0 }];
+// ---------- printing: a window to tick what prints (each booklet, the answer booklets, the marking instructions), and
+// the print view: those pages, each on its own A4 sheet, sent to the browser's print, which also saves a PDF ----------
+function bdDocs() {                                        // the paper's documents, drawn afresh: [{key, name, books, book} |
+  if (!paperItems().all.length) return [];                 //  {key, name, ms: the marking instructions' pages}]
+  const papers = bdBooklets(false), abs = bdAnswerBooks() ? bdBooklets(true) : [];
+  return [...papers.map((book, k) => ({ key: `p${k + 1}`, name: papers.length > 1 ? `Paper ${k + 1}` : "The paper", books: papers, book })),
+          ...abs.map((book, k) => ({ key: `a${k + 1}`, name: abs.length > 1 ? `Paper ${k + 1} answer booklet` : "The answer booklet", books: abs, book })),
+          { key: "ms", name: "Marking instructions", ms: bdSchemePages() }];
 }
-function bdExported(keys, one) {                           // (what would download)
-  const names = bdExportParts().filter(p => keys.includes(p.key)).map(p => p.name);
-  if (!names.length) return toast("Nothing ticked to export");
-  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  toast(`Not built yet: this would download ${one || names.length === 1 ? `one PDF: ${list}` : `${names.length} PDFs: ${list}`}.`);
+function bdDocPages(d) {                                   // (a booklet's covers and instructions refer to pages of its own set)
+  if (d.ms) return d.ms;
+  const was = BD.pagesNow;
+  BD.pagesNow = d.books;
+  const out = d.book.pages.map((pg, k) => bdPage(pg, k, k === d.book.pages.length - 1, d.book));
+  BD.pagesNow = was;
+  return out;
 }
-function bdExportWindow() {
-  const parts = bdExportParts();
-  BD.exp ||= new Set(parts.map(p => p.key));
-  BD.expFiles ||= "each";
-  $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-expclose" data-scrim="1"><div class="dialog bd-expwin" role="dialog" aria-modal="true" aria-labelledby="bd-exp-t">
-    <h2 class="dialog-title" id="bd-exp-t">Export</h2>
-    <div class="bd-explist">${parts.map(p => checkbox(`data-bd-exp="${p.key}" ${BD.exp.has(p.key) ? "checked" : ""}`, `<b>${p.name}</b>`, `<span class="count">${plural(p.pages, "page")}</span>`)).join("")}</div>
-    <div class="bd-field"><h3 class="fgroup-title">Files</h3>${tabs([["each", "A PDF for each"], ["one", "One PDF"]], BD.expFiles, "bd-expfiles", "choice full")}</div>
-    <div class="dialog-actions">${btn("Print", "", { kind: "ghost", attrs: 'data-act="bd-print"' })}<span class="grow"></span>${btn("Cancel", "", { attrs: 'data-act="bd-expclose"' })}${btn("Download", "download", { kind: "primary", attrs: 'data-act="bd-expgo"' })}</div></div></div>`;
+const bdDocOver = d => d.ms ? d.ms.map((a4, k) => "over" in a4.dataset ? k + 1 : 0).filter(Boolean) : d.book.pages.map((pg, k) => pg.over ? k + 1 : 0).filter(Boolean);
+function bdPrintWindow() {
+  const docs = BD.docs ||= bdDocs();
+  BD.printing ||= new Set(docs.map(d => d.key));
+  const row = d => { const n = d.ms ? d.ms.length : d.book.pages.length, over = bdDocOver(d);
+    return checkbox(`data-bd-print="${d.key}" ${BD.printing.has(d.key) ? "checked" : ""}`, `<b>${d.name}</b>${over.length ? `<small class="bd-printover">${over.length > 1 ? "Pages" : "Page"} ${over.join(", ")} ${over.length > 1 ? "run" : "runs"} past the page</small>` : ""}`,
+      `<span class="count">${plural(n, "page")}</span>`); };
+  $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-printclose" data-scrim="1"><div class="dialog bd-printwin" role="dialog" aria-modal="true" aria-labelledby="bd-print-t">
+    <h2 class="dialog-title" id="bd-print-t">Print</h2>
+    <div class="bd-printlist">${docs.map(row).join("")}</div>
+    <p class="hint">Print on A4 at its actual size (100%), without the browser's headers and footers. The print window can also save a PDF.</p>
+    <div class="dialog-actions"><span class="grow"></span>${btn("Cancel", "", { attrs: 'data-act="bd-printclose"' })}${btn("Print", "print", { kind: "primary", attrs: 'data-act="bd-printgo"' })}</div></div></div>`;
 }
+function bdPrintView(docs) {                               // (off screen: only print shows it)
+  $("#printview")?.remove();
+  const view = document.createElement("div");
+  view.id = "printview";
+  for (const d of docs) for (const pg of bdDocPages(d)) {
+    const sheet = document.createElement("div");
+    sheet.className = "pv-sheet";
+    sheet.appendChild(pg);
+    view.appendChild(sheet);
+  }
+  for (const img of $$("img", view)) img.loading = "eager";
+  document.body.appendChild(view);
+  return view;
+}
+async function bdPrint(keys) {                             // (its pictures and fonts in before the browser's print)
+  const docs = BD.docs.filter(d => keys.includes(d.key));
+  if (!docs.length) return toast("Nothing ticked to print");
+  const view = bdPrintView(docs);
+  await Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);
+  print();
+}
+addEventListener("afterprint", () => $("#printview")?.remove());
+addEventListener("beforeprint", () => {                    // (the browser's own print, Ctrl+P, on the builder: the pages in view)
+  if (state.page !== "build" || $("#printview") || !paperItems().all.length) return;
+  const shown = BD.scheme ? "ms" : BD.answers && bdAnswerBooks() ? "a" : "p";
+  bdPrintView(bdDocs().filter(d => d.key.startsWith(shown)));
+});
 
 // ---------- working on the pages: a question's tools, a part's answer space ----------
 // They float over the pages (in the canvas, at the screen's size whatever the zoom), placed from what they belong to.
@@ -833,11 +865,9 @@ document.addEventListener("click", ev => {
       return $(`#bd-book-${d.v}`)?.scrollIntoView({ behavior: smooth(), block: "start" });
     case "bd-scheme": BD.scheme = !BD.scheme; BD.answers = false; return redraw();
     case "bd-answers": BD.answers = !(BD.answers && !BD.scheme); BD.scheme = false; return redraw();
-    case "bd-expwin": BD.exp = null; BD.expFiles = null; return bdExportWindow();
-    case "bd-expfiles": BD.expFiles = d.v; return bdExportWindow();
-    case "bd-expclose": return bdCloseLayer();
-    case "bd-expgo": bdCloseLayer(); return bdExported([...BD.exp], BD.expFiles === "one");
-    case "bd-print": bdCloseLayer(); return toast("Not built yet: this would open the browser's print with the pages.");
+    case "bd-printwin": BD.docs = BD.printing = null; return bdPrintWindow();
+    case "bd-printclose": BD.docs = null; return bdCloseLayer();
+    case "bd-printgo": bdCloseLayer(); bdPrint([...BD.printing]); BD.docs = null; return;
     case "bd-more": return openPop(t, `<div class="pop-list">${bdItem('data-act="pr-paper"', "Practise this paper", "practice")}${bdItem('data-act="bd-dup"', "Save a copy", "copy")}</div>`);
     case "bd-save": return bdSave();
     case "bd-share": return bdShareWindow();
@@ -891,7 +921,7 @@ document.addEventListener("change", ev => {
   const d = ev.target.dataset || {};
   if (d.bdSet) return bdApply({ [d.bdSet]: ev.target.checked });
   if (d.bdSheet) return bdApply({ sheets: { ...BD.L.sheets, [d.bdSheet]: ev.target.checked } });
-  if (d.bdExp) { if (ev.target.checked) BD.exp.add(d.bdExp); else BD.exp.delete(d.bdExp); return; }
+  if (d.bdPrint) { if (ev.target.checked) BD.printing.add(d.bdPrint); else BD.printing.delete(d.bdPrint); return; }
   if (d.bdPart) { const [id, part] = d.bdPart.split("|"); bdSetPart(id, part, ev.target.checked); }
 });
 document.addEventListener("keydown", ev => {

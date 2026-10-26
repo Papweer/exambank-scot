@@ -244,9 +244,24 @@ await page.click(".bd-page[data-kind='cover']");
 await until(() => document.querySelectorAll(".cv-tabs button").length === 3);
 check(true, "the cover editor opens");
 await page.click('[data-act="cv-done"]');
-await page.click('[data-act="bd-expwin"]');
-check((await page.$$eval(".bd-explist .check-label b", els => els.map(e => e.textContent))).join() === "Paper 1,Paper 2,Marking instructions", "export lists both papers and the marking instructions");
-await page.click('.bd-expwin [data-act="bd-expclose"]');
+await page.click('[data-act="bd-printwin"]');
+check((await page.$$eval(".bd-printlist .check-label b", els => els.map(e => e.textContent))).join() === "Paper 1,Paper 2,Marking instructions", "Print lists both papers and the marking instructions");
+const printed = await page.evaluate(() => {                     // (the print view: each document's pages, each sheet A4 at 96 px an inch)
+  const view = bdPrintView(BD.docs), sheets = [...view.querySelectorAll(".pv-sheet")].map(s => s.getBoundingClientRect());
+  return { sheets: sheets.length, pages: BD.docs.reduce((n, d) => n + (d.ms ? d.ms.length : d.book.pages.length), 0),
+           a4: sheets.every(r => Math.abs(r.width - 793.7) < 0.5 && Math.abs(r.height - 1122.5) < 0.5) };
+});
+check(printed.sheets === printed.pages && printed.a4, "the print view: every page of them, each on an A4 sheet", JSON.stringify(printed));
+if (process.env.BROWSER === "chromium") {                      // (Chromium's print to PDF: the sheets as A4 pages, the site's fonts embedded)
+  const mupdf = await import("mupdf");
+  const doc = mupdf.Document.openDocument(await page.pdf({ preferCSSPageSize: true }), "application/pdf"), fonts = new Set();
+  const sizes = [...Array(doc.countPages()).keys()].map(k => { const p = doc.loadPage(k), [x0, y0, x1, y1] = p.getBounds();
+    p.getObject().get("Resources").get("Font").forEach(f => fonts.add(f.get("BaseFont").asName().replace(/^[A-Z]{6}\+/, "")));
+    return Math.round(x1 - x0) === 595 && Math.round(y1 - y0) === 842; });
+  check(sizes.length === printed.pages && sizes.every(Boolean) && [...fonts].every(f => /^sqa-/.test(f)), "printed: as many A4 pages, in the site's own fonts only", `${sizes.length} pages, ${[...fonts].join(" ")}`);
+}
+await page.evaluate(() => $("#printview")?.remove());                 // (Chromium's print: afterprint has taken it away already)
+await page.click('.bd-printwin [data-act="bd-printclose"]');
 await page.click('[data-act="bd-share"]');
 const link = await page.$eval(".bd-sharewin .share-link input", el => el.value);
 const basket = await page.evaluate(() => paperItems().all.join());

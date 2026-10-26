@@ -396,7 +396,7 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
   - the paper's name, which opens the recent papers, Start a new paper and All saved papers;
   - whether it is saved, with Save (Ctrl+S);
   - its summary;
-  - Export PDF, Share, Start a new paper, and ⋯ (Practise this paper, Save a copy);
+  - Print…, Share, Start a new paper, and ⋯ (Practise this paper, Save a copy);
   - the layout settings under it.
 - **The view tools** float at the foot of the pages, centred:
   - the Paper 1 / Paper 2 jump (with two booklets);
@@ -475,9 +475,22 @@ paper.
 
 ### Export, keeping and sharing
 
-- **Export PDF** opens a window to tick each booklet and the marking instructions, with their page counts, and to choose
-  A PDF for each or One PDF. Download and Print say "Not built yet". Decided by the user (2026-10-26): both are wanted,
-  Print through the browser and a Download PDF button ([overview.md](overview.md#stand-ins-and-gaps)).
+- **Print…** opens a window listing the paper's documents (each booklet, the answer booklets, the marking
+  instructions) with their page counts, ticked, and any page that still runs past its foot (`bdPrintWindow`, `bdDocs`,
+  drawn afresh for it). Print draws the ticked documents into the print view (`bdPrintView`) and calls the browser's
+  print once their pictures and fonts are in (`bdPrint`):
+  - each page on its own A4 sheet, scaled from pt to CSS px (`.pv-sheet`, `@page { size: A4; margin: 0 }`), the app
+    hidden in print media;
+  - what marks a page on screen only left out: the cover's pencil, page-break and overflow marks, the spaces' outlines,
+    the stated results' tag;
+  - a booklet's covers and instructions refer to the pages of its own set (`bdDocPages`);
+  - the browser's own print (Ctrl+P) on the builder prints the documents in view (`beforeprint`); the view goes after
+    printing (`afterprint`).
+
+  The browser's print window saves a PDF too. A Download PDF button is not built yet
+  ([overview.md](overview.md#stand-ins-and-gaps)). Print fidelity outside Chromium (sheet size, the browser's own
+  headers and footers) is to be checked by hand in Firefox, Safari and on a Chromebook (the window says to print at
+  100% without headers and footers).
 - **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Saved" and when, "Changes not
   saved", or "Not saved yet": a paper is as saved only when it was opened from the saved papers, and any other (new,
   or from a shared link) is not saved yet (`bdLoad`, `bdDirty`). Opening another paper, or a shared link, with changes
@@ -607,7 +620,7 @@ Code: `cover.js` (`cvCover`, `cvOpen`, `cvSections`, `cvFit`), `cover.css`. Its 
 
 The covers are drawn as the SQA's, without its logo, barcodes or "National Qualifications":
 
-- the level's block (N5 set as the SQA's; AH smaller to fit);
+- the level's block (N5 set as the SQA's; AH smaller to fit), in sqa-font Bold, so no device's own font prints;
 - the line beside it, empty until the school types its own ("e.g. Prelim examination");
 - the paper's title, where the SQA prints its code;
 - the subject and the booklet's name;

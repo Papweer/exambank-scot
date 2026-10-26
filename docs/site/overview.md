@@ -438,14 +438,11 @@ What the site does not do yet, as the code stands:
 
 - **No paper file.** Share's file, a saved paper's "Download as a file" and importing a paper show a "Not built yet"
   toast.
-- **No printing and no PDF.** Export's Download and Print show "Not built yet". Both are wanted (the user,
-  2026-10-26): a Print button that sends the pages to the browser's print, and a Download PDF button beside it. A trial
-  print view (the builder's pages scaled onto A4 sheets) printed a correct paper. The PDF's approach,
-  decided earlier: pages drawn from the same
-  models, not scraped from the page, with pdf-lib; text placed at the layout model's glyph positions in TJ arrays that
-  carry the kerning, with sqa-font embedded (pdf-lib ignores a font's kerning); formulas as their SVG paths; drawings
-  as vector snippets cut from the original PDFs at build time (the same region and text removal as their SVG); table
-  rules as lines; the booklets' own pages (covers, instructions, answer grid) from their recipes.
+- **No PDF download.** The builder prints (its Print window, [pages.md](pages.md#export-keeping-and-sharing)), and the
+  browser's print saves a PDF, but there is no Download PDF button yet. Wanted (the user, 2026-10-26), and decided the
+  same day: written with pdf-lib from the laid-out print view, so it gives Print's pages, not rebuilt from models (the
+  booklets' covers, instructions and grid are HTML the browser lays out); question text at the layout model's
+  positions in TJ arrays carrying the kerning, sqa-font embedded; formulas and figures from the SVG the pages draw.
 - **No help.** Help in the settings menu says "Help pages come later".
 
 ## Decisions

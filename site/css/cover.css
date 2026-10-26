@@ -3,9 +3,10 @@
 .cv-cover::before, .cv-cover::after { content: ""; position: absolute; left: 59.5px; width: 476.2px; border-top: 1px solid #000; }
 .cv-cover::before { top: 154.5px; } .cv-cover::after { top: 273.5px; }
 .cv-badge { position: absolute; left: 59.5px; top: 53.9px; width: 124.8px; height: 100.6px; overflow: hidden; background: #949699; color: #fff;
-            font: bold 114px/112.4px sans-serif; text-align: center; white-space: nowrap; }   /* (centred, its baseline 4.9 pt above the foot) */
+            font: bold 114px/109.7px "sqa-font", sans-serif; text-align: center; white-space: nowrap; }   /* (centred, its baseline 4.9 pt above the foot
+                                                                                                    by sqa-font's ascent and descent; sqa-font, so no device's own font prints) */
 .cv-badge[data-lv="n5"] { text-align: left; text-indent: -5.8px; letter-spacing: -9.1px; }   /* (as the N5 covers: drawn together from the left, the 5 cut by the edge) */
-.cv-badge[data-lv="ah"] { text-align: left; text-indent: 2.9px; letter-spacing: -.05em; font-size: 90px; line-height: 129px; }   /* (smaller to fit, the baseline kept) */
+.cv-badge[data-lv="ah"] { text-align: left; text-indent: 2.9px; letter-spacing: -.05em; font-size: 90px; line-height: 126.9px; }   /* (smaller to fit, the baseline kept) */
 .cv-mast { position: absolute; left: 197.5px; top: 85px; width: 290px; color: #8c8e91; font-size: 18px; line-height: 20px; }
 .cv-official > span:first-child { position: absolute; left: 197px; top: 38px; font-size: 9px; line-height: 11px; }
 .cv-obox { position: absolute; left: 197.3px; top: 54.1px; display: flex; height: 28px; border: .5px solid #000; box-sizing: border-box; }
