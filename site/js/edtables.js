@@ -372,7 +372,8 @@ function tbTab(d) {                                         // Tab: the next cel
 }
 function tbClear() {                                        // Delete with cells picked: what they hold taken out
   const s = ED.tbSel;
-  edChange(q => { const t = edFind(edObjects(s.fk, q), s.id); t.cells = t.cells.filter(c => !(c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1) || c.rs > 1 || c.cs > 1).map(c => c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1 ? { ...c, children: (c.children || []).filter(o => o.t === "slot") } : c); });   // (their slots kept: )
+  const inside = c => c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1, slots = c => (c.children || []).filter(o => o.t === "slot");   // (their slots kept: )
+  edChange(q => { const t = edFind(edObjects(s.fk, q), s.id); t.cells = t.cells.filter(c => !inside(c) || c.rs > 1 || c.cs > 1 || slots(c).length).map(c => inside(c) ? { ...c, children: slots(c) } : c); });
 }
 
 // ---------- the actions (bars' menus, the panel, the right-click menu) ----------

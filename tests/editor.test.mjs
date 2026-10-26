@@ -933,6 +933,74 @@ async function copies() {
   await ctx.close();
 }
 
+// the flows the audit found broken: "x10^" raises its power; typing over a bold word keeps it bold
+//; Delete on a marking row's cells keeps their slots; the Size field re-breaks a text; Ctrl+S
+// keeps a field typed in; a click while typing picks at once; a toast's Undo takes back only its own
+// step; New question left untouched is not kept
+async function fixes() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q4");
+  const runs = id => page.evaluate(id => edFind(edObjects("q:stem"), id).paras.flatMap(p => p.runs), id);
+  await page.evaluate(() => { TX.aids = true; txBegin({ fk: "q:stem", id: "o2" }, null); const o = txObj(); ET.a = ET.f = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }; txDraw(); });
+  for (const k of " 4 x10^6 m") { await page.keyboard.type(k); await pause(150); }
+  let r = await runs("o2");
+  const sup = r.findIndex(x => x.sup && x.s === "6");
+  check(sup > 0 && /4 × 10$/.test(r[sup - 1].s || ""), "fixes: x10^ writes × 10 and raises the power", JSON.stringify(r.slice(-4)));
+  const four = await page.evaluate(() => { const o = txObj(); for (let p = 0; p < o.paras.length; p++) { const s = txAtoms(o.paras[p]).atoms.map(a => a.c ?? "\u0000").join(""), i = s.indexOf("four"); if (i >= 0) return { p, i }; } return null; });
+  await page.evaluate(at => { ET.a = { p: at.p, i: at.i }; ET.f = { p: at.p, i: at.i + 4 }; txDraw(); }, four);
+  await page.keyboard.type("six");
+  r = await runs("o2");
+  check(r.some(x => x.b && /six/.test(x.s || "")), "fixes: typing over a bold word keeps it bold", JSON.stringify(r.filter(x => x.b)));
+  await page.keyboard.press("Escape");
+  // a click on another thing while typing picks it at once
+  await page.evaluate(() => txBegin({ fk: "q:stem", id: "o2" }, null));
+  const fig = await page.evaluate(() => edBoxes(ED.surfaces[0]).find(b => b.parent == null && b.o.t !== "text" && b.o.t !== "slot")?.id);
+  const fp = await where(page, fig);
+  await page.mouse.click(fp.x, fp.y);
+  check(await page.evaluate(() => !ET) && await picked(page) === fig, "fixes: a click while typing picks at once", await picked(page));
+  // the Size field re-breaks the text's lines
+  const breaks = () => page.evaluate(() => edFind(edObjects("q:stem"), "o2").paras.flatMap(p => p.runs).filter(x => x.lb).length);
+  const lb0 = await breaks();
+  await page.evaluate(() => { ED.sels = [{ fk: "q:stem", id: "o2" }]; edSetProp("size", "14"); });
+  const lb1 = await breaks();
+  check(lb1 > lb0, "fixes: a new size re-breaks the text's lines", `${lb0} -> ${lb1}`);
+  await page.keyboard.press("Control+z");
+  // a toast's Undo, after another change: not the other change
+  await page.evaluate(() => { ED.sels = [{ fk: "q:stem", id: "o2" }]; edDelete(); ED.sels = [{ fk: "q:stem", id: "o1" }]; edNudge(1, 0, 5); });
+  const x1 = await page.evaluate(() => edFind(edObjects("q:stem"), "o1").x);
+  await page.click("#toasts .toast:has-text('deleted') .btn");
+  check(await page.evaluate(x => edFind(edObjects("q:stem"), "o1").x === x && !edFind(edObjects("q:stem"), "o2"), x1), "fixes: a toast's Undo leaves a later change alone");
+  await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z");
+  // Delete on a marking row's cells keeps their slots
+  const slots = await page.evaluate(() => {
+    const fk = Object.keys(ED.q.ms).map(k => `ms:${k}`).find(k => edObjects(k).some(o => o.t === "table")), t = edObjects(fk).find(o => o.t === "table");
+    const count = () => edObjects(fk).flatMap(function all(o) { return [o, ...(o.children || []), ...(o.cells || []).flatMap(c => (c.children || []).flatMap(all))]; }).filter(o => o.t === "slot").length;
+    const n0 = count(); ED.tbSel = { fk, id: t.id, r0: 0, c0: 0, r1: t.rows.length - 1, c1: t.cols.length - 1 }; tbClear(); ED.tbSel = null;
+    return { n0, n1: count() };
+  });
+  check(slots.n0 > 0 && slots.n1 === slots.n0, "fixes: Delete on a row's cells keeps its slots", JSON.stringify(slots));
+  // Ctrl+S with a field typed in: the field kept
+  await page.click(".dt-topline");
+  await page.waitForSelector(".dt-win .dt-summary");
+  await page.fill(".dt-win .dt-summary", "A boat lift");
+  await page.keyboard.press("Control+s");
+  await page.waitForFunction(() => location.pathname.includes("/edit/local-"), null, { timeout: 10000 }).catch(() => {});
+  check(await page.evaluate(() => BK.recs.get(ED.id)?.q.meta?.summary) === "A boat lift", "fixes: Ctrl+S keeps a field typed in");
+  // New question left untouched: not kept
+  await page.keyboard.press("Escape");                        // (the question's window closed)
+  await page.evaluate(() => go("library"));
+  await page.waitForSelector(".lb");
+  const n = await mine(page);
+  await page.click('.ph-actions [data-act="new-question"]');
+  await page.click('.app [role="dialog"] .dialog-actions button:nth-child(2)');
+  await page.waitForFunction(() => ED.isNew && document.querySelector(".ed-sheet"), null, { timeout: 30000 });
+  await page.keyboard.press("Escape");
+  await page.click('[data-ed="back"]');
+  await page.waitForSelector(".lb");
+  check(await mine(page) === n, "fixes: New question left untouched is not kept");
+  await ctx.close();
+}
+
 // what the browser keeps, when it cannot: a failed write is "Not saved", the changes still to
 // save; no storage at all, kept for the visit and said so. Two tabs: a question saved in one is in the other,
 // and a save keeps the versions the other kept. A backup holds every course's questions and their versions, and Import
@@ -1017,7 +1085,7 @@ async function markingRoom() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);
