@@ -120,9 +120,10 @@ function closePop() {
   state.popAnchor = null;
   state.cpLevel = null; state.cpStarEdit = false;
 }
-function settingsPop() {
+function settingsPop() {                                  // (Larger greyed where the screen is too narrow to draw a question larger)
+  const k = ZOOMS.indexOf(state.zoom), room = state.zoom < zoomRoom() - 0.005, larger = k < ZOOMS.length - 1 && room;
   return `<div class="pop-pad stack"><span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of printed size</span>
-      <span class="stepper">${iconbtn("minus", "Smaller", 'data-act="zoom" data-d="-1"')}${iconbtn("plus", "Larger", 'data-act="zoom" data-d="1"')}</span></div></div>
+      <span class="stepper">${iconbtn("minus", "Smaller", `data-act="zoom" data-d="-1" ${k > 0 ? "" : "disabled"}`)}${iconbtn("plus", room ? "Larger" : "Larger: the screen is too narrow", `data-act="zoom" data-d="1" ${larger ? "" : "disabled"}`)}</span></div></div>
     <div class="pop-list pop-sep"><button class="pop-item" data-act="help">${icon("help")}<span class="pi-main"><b>Help</b></span></button>
       <button class="pop-item" data-act="about">${icon("info")}<span class="pi-main"><b>About this site</b></span></button></div>`;
 }

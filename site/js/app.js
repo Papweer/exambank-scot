@@ -204,18 +204,24 @@ const sheetPages = s => s.spread && !s.pages.some(p => p.turn) ? `<div class="sp
 const answerKey = e => html(`<div class="answer-key"><span>Answer</span><b>${esc(e.answer)}</b></div>`);
 
 // the sheets (ui.js) fitted to their container's width at the zoom chosen
+const roomOf = el => { const cs = getComputedStyle(el); return el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
 function fit(root = document) {
   const todo = [];                                         // (every size read, then every sheet scaled: no layout between)
   for (const s of $$(".sheet", root)) {
     const f = s._fit;
     if (!f || !s.parentElement) continue;
-    const cs = getComputedStyle(s.parentElement);
-    const avail = s.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const avail = roomOf(s.parentElement);
     if (avail <= 0) continue;
     f.h ??= s.firstChild.offsetHeight;
     todo.push([s, Math.max(0.2, Math.min(f.pref ?? state.zoom * PRINT, avail / f.w))]);
   }
   for (const [s, z] of todo) scaleBox(s.firstChild, z, s._fit.w, s._fit.h);
+}
+// the largest question size the page can draw (of the printed size): its widest room for a sheet drawn at the size
+// chosen, or, with none on the page, the main column's for a page's width
+function zoomRoom() {
+  const rooms = $$(".sheet").filter(s => s._fit && s._fit.pref == null && s.parentElement).map(s => roomOf(s.parentElement) / s._fit.w);
+  return (rooms.length ? Math.max(...rooms) : roomOf($("#main")) / PAGE.w) / PRINT;
 }
 // thumbnails drawn when they come into view (their paper loaded first), kept for the next render; a box fits its
 // question to its width (the top shows), or whole (data-whole: the question scaled to fit the box)

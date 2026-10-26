@@ -64,7 +64,9 @@ The settings menu holds:
 
 - **Question size**, as a percentage of the printed size: 75 % to 200 % in the steps of `ZOOMS`. It applies to every
   question drawn at its own size (the question page, Practice, Browse's preview) and is kept in this browser
-  (`qb-zoom`).
+  (`qb-zoom`). A question is never drawn wider than its column (`fit`), so Larger is greyed where no question on the
+  page could be drawn larger (`zoomRoom`; on a page without one, a page's width in the main column): on a phone,
+  always. Pinch to zoom is the browser's own.
 - **Help**, which says "Help pages come later".
 - **About this site**, a dialog. It says where the questions come from and gives Qualifications Scotland's wording. It
   says that questions you modify say so, and that built papers list them. It gives the contact address once there is
