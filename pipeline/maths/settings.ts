@@ -21,6 +21,7 @@ import { byPlace } from "./places.ts";
 import { EXTENDER, growRun } from "./drawn.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
 import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
+import { scaled } from "./rows.ts";
 import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
 
 export const SS_KEEP = 0.02;        // a script share this far from the style's is the formula's own
@@ -45,8 +46,17 @@ const APART = ["over", "under", "idx"];   // places sized as MathType sizes them
 
 export interface Settings { size: number; own: Own; sy: number }
 
-/** the script levels a place is under: its "sup" and "sub" steps */
-export const levelOf = (place: string): number => place.split("/").filter((p) => p === "sup" || p === "sub").length;
+/** the script levels a place is under: its "sup" and "sub" steps, and a fraction's part under a script one more (MathJax
+ *  sets it a level deeper: AH Physics 2018 MS Q15's t_{(1/2)} measured as a first level, 10⁻⁶ then drawn at 0.42) */
+export const levelOf = (place: string): number => {
+  let n = 0, script = false;
+  for (const p of place.split("/")) {
+    if (p === "sup" || p === "sub") { n++; script = true; }
+    else if (script && (p === "num" || p === "den")) n++;
+  }
+  return n;
+};
+export const SCRIPT_MIN = 0.4;      // MathJax's scriptminsize: a second level drawn no smaller unless the formula's own
 
 export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: readonly Expect[], pg: PageModel, style: Style, tex = ""): Settings {
   const byK = new Map(f.glyphs.filter((g) => g.k >= 0).map((g) => [g.k, g]));
@@ -64,7 +74,8 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   const ss = one.length ? median(one) : script;
   if (Math.abs(ss - script) > SS_KEEP) own.ss = round(ss);
   const two = placed.filter(({ e, g }) => levelOf(e.place) === 2 && !aside(e.place) && /[\p{L}\p{N}]/u.test(g.c)).map(share);
-  if (two.length) { const ss2 = median(two); if (Math.abs(ss2 - (own.ss ?? script) ** 2) > SS_KEEP) own.ss2 = round(ss2); }
+  if (two.length) { const ss2 = median(two); if (Math.abs(ss2 - Math.max((own.ss ?? script) ** 2, SCRIPT_MIN)) > SS_KEEP) own.ss2 = round(ss2); }   // (what
+                                    // MathJax draws without it: ss², no smaller than its minimum, Word's 0.336 drawn 0.4)
   // faces, by the most of each kind
   if (digitsFace(f.glyphs)) own.digits = "serif";
   const lf = faceOf(f.glyphs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it));
@@ -73,13 +84,15 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   // tuned font's
   const arrows = /\\x(?:right|left)arrow/.test(tex) ? [] : arrowLengths(f.glyphs, f.size);   // (a labelled one MathJax sizes to its labels)
   if (arrows.length) { const len = median(arrows.map(([l]) => l)); if (Math.abs(len - arrows[0]![1]) > ARROW_KEEP) own.arrow = round(len); }
-  // its vertical scale: its glyphs' own, kept when it differs from 1
-  const ks = f.glyphs.filter((g) => g.k >= 0).map((g) => pg.glyphs.sy[g.k]!);
+  // its vertical scale: its glyphs' own, kept when it differs from 1; not what MathType stretches to its content (N5
+  // Physics 2018 MS Q8's "(W)": its brackets at 1.34, the W at 1.05)
+  const ks = f.glyphs.filter((g) => g.k >= 0 && !scaled(g)).map((g) => pg.glyphs.sy[g.k]!);
   const sy = ks.length ? median(ks) : 1;
   return { size: f.size, own, sy: Math.abs(sy - 1) >= SY_KEEP ? round(sy) : 1 };
 }
 
-const round = (v: number) => Math.round(v * 1000) / 1000;
+const round = (v: number) => Math.round(v * 100) / 100;   // (to the maths cache key's precision, core/maths.js: two runs
+                                                          //  alike to it are one drawing)
 
 export const KEEP = 0.03;           // em: a formula spaced this much wider or narrower about its operators keeps its own
 export const MOST = 0.6;            // em: no space is wider (a wider gap is a misread or parts set apart)

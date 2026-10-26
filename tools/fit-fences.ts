@@ -90,7 +90,7 @@ for (const c of courses.length ? courses : COURSES) {
         const open = pair[1] === "\\{" ? "{" : pair[1]!, close = CLOSE[OPEN.indexOf(open)]!;
         const em = f.size * SCALE;
         const p = gaps(printedInk(ctx, s.doc, f.page, f.glyphs.filter((g) => g.k >= 0).map((g) => g.k), f.drawings, f.box, f.baseline, f.size) as Ink, em);
-        const d = gaps(drawnInk(t, f.size, r.own.sy ?? 1) as Ink, em);
+        const d = gaps(drawnInk(t, f.size, r.sy) as Ink, em);
         if (!p || !d) continue;
         const order = [...t.glyphs].sort((a, b) => a.x - b.x), ends = order.filter((g) => !marks.includes(g));
         const at = (g: (typeof order)[number] | undefined) => (g ? g.place.split("/").filter(Boolean).length : 0);

@@ -24,9 +24,12 @@ export const LEVEL = 0.6;           // pt: a stroke whose ends differ this littl
 export const BAR_LENGTH: readonly [number, number] = [2.0, 250.0];   // pt: a bar is this long at least, at most
 export const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer
 export const CANCEL_OFF = 0.2;      // em: and passes this close to its middle
-export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "~": "\\tilde", "→": "\\vec", "⎯": "\\bar" };   // MathType's
+export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "~": "\\tilde", "→": "\\vec", "⎯": "\\bar",
+  "\u0305": "\\bar", "\u0304": "\\bar", "\u0307": "\\dot", "\u0302": "\\hat", "\u0303": "\\tilde", "\u20D7": "\\vec" };   // MathType's
                                     // accents (MT Extra's "nosp" glyphs): set over a glyph, not beside it; an extender alone
-                                    // over one letter, as wide as it, its bar (old AH Maths 2012 scheme Q3's w̄)
+                                    // over one letter, as wide as it, its bar (old AH Maths 2012 scheme Q3's w̄); and
+                                    // Unicode's combining marks (Word's v̄: U+0305 after the v, on its baseline)
+const COMBINING = /^\p{Mn}$/u;
 export const OVER_HEADS: Readonly<Record<string, string>> = { "→": "\\overrightarrow", "←": "\\overleftarrow", "↔": "\\overleftrightarrow" };
 export const EXTENDER = "⎯";        // an arrow's extender
 const ARROWS = "→←⟶⟵↔";             // heads an extender runs on from
@@ -100,6 +103,9 @@ const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying o
 export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n = 0): MG[] {
   if (!horiz.length) return [];
   const near = new Near(horiz), out: MG[] = [];
+  let page: Shapes | null = null;                    // (every drawing of the page: a stroke meeting one is a diagram's, whoever
+  const meets = (r: Box, d: number) => (page ??= new Shapes(sh.pg, Array.from({ length: sh.pg.drawings.n }, (_, i) => i)))   //  has
+    .near(r, 0.5).some((e) => e !== d);              //  it, a circuit's junction or a hidden one: Higher Physics 2017 Q12's wires)
   let falling: Box[] | null = null;                  // (a structural formula's bonds leaning the other way: found once a
   const bonds = () => (falling ??= sh.ids.filter((d) => {   //  slash is in question, graph pages hold thousands)
     const b = sh.box(d);
@@ -114,7 +120,7 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
                                                       //  scheme Q10's "|z − 1|", its 1's advance 0.3 pt over)
     if (sh.kind(d) === DrawKind.V && items.length === 1 && 0.8 * near.small <= h && h <= MODULUS_TALL * near.big) {
       const bar = modulus(near, r, d, n + out.length, ss);
-      if (bar && !sh.near(r, 0.5).some((e) => e !== d)) out.push(bar);   // (a stroke meeting another is a diagram's: a
+      if (bar && !meets(r, d)) out.push(bar);         // (a stroke meeting another is a diagram's: a
       continue;                                                            //  graph's grid beside its labels, N5 2024 P2 Q1)
     }
     const strokes = items.filter((it) => it.kind === Item.L);
@@ -269,6 +275,12 @@ export function accents(glyphs: readonly MG[]): MG[] {
   const acc = new Map<MG, MG>(), long = new Set(overArrows(glyphs).flatMap(([run]) => run));
   const near = (a: MG, e: MG) => Math.abs(e.y - a.y) < BASELINE && e.box[0] <= a.box[2] + 0.3 * a.size && a.box[0] <= e.box[2] + 0.3 * a.size;
   for (const a of glyphs) {
+    if (a.c in ACCENTS && COMBINING.test(a.c)) {      // (a combining mark: over the glyph its ink stands over, on its baseline)
+      const cx = (a.ink[0] + a.ink[2]) / 2;
+      const base = glyphs.find((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] <= cx && cx <= g.box[2] && Math.abs(g.y - a.y) < BASELINE);
+      if (base) acc.set(base, a);
+      continue;
+    }
     const bar = a.c === EXTENDER;                     // (an extender in any face, no arrow's: touching no head nor extender)
     if (!(a.c in ACCENTS) || (!bar && !mathtypeFace(a)) || long.has(a)) continue;
     if (bar && glyphs.some((e) => e !== a && (e.c === EXTENDER || ARROWS.includes(e.c)) && near(a, e))) continue;

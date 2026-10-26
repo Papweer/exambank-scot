@@ -7,7 +7,7 @@
 //   at the top (each formula's 2D pieces); rowOf(items) (rows.ts) reads a part's line
 // What a construct takes is decided once, here; latex.ts only prints the tree.
 
-import { isAlnum, isSpace } from "../core/chars.ts";
+import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { DrawKind } from "../pdf/paths.ts";
@@ -116,6 +116,8 @@ export function stacks(pieces: readonly MG[]): MG[][] {
 }
 const bracketOf = (st: readonly MG[]) => { for (const g of st) { const b = g.c in BRACKET ? BRACKET[g.c] : g.c; if (b) return b; } return null; };
 const opens = (st: readonly MG[]) => ["(", "[", "{", null].includes(bracketOf(st));   // (extenders alone: as the left ones were taken)
+
+const WORD_GAP: [number, number] = [0.15, 2.0];   // em: a gap along a line between these is a word space
 
 export class Builder {
   readonly ctx: BuildCtx;
@@ -329,7 +331,8 @@ export class Builder {
     return out;
   }
 
-  /** (left, right) of a part with the text running on from it along its rows (0.4 em apart at most: a word space); a
+  /** (left, right) of a part with the text running on from it along its rows (a word space apart at most: 0.4 em, or
+   *  its line's word spaces, their median and 0.1 em); a
    *  relation or operator sign ends it, and so does a mark ("(½)"); a fraction's part runs on only over what lies on its
    *  side of the bar (ours: never the line beside a small fraction, old AH 2012 scheme Q11's "x . [x over √(1 − x²)] dx",
    *  its root homed on that line) */
@@ -343,10 +346,16 @@ export class Builder {
       && !(t.kind === "g" && this.marks.has(t)))   // (a big operator ends it too: old 2013 AH scheme Q6's "∫ (⅓ du)/u", the ⅓'s 3 on its line)
       .sort((a, b) => a.box[0] - b.box[0]);
     let lo = Math.min(...part.map((t) => t.box[0])), hi = Math.max(...part.map((t) => t.box[2]));
+    const gaps: number[] = [];                       // (em: a word space, as wide as the line's own: a justified line's 0.67
+    for (let i = 1; i < row.length; i++) {           //  em in AH Physics 2017 MS Q9's "interfere (to create", no numerator)
+      const a = row[i - 1]!, b = row[i]!, d = (b.box[0] - a.box[2]) / b.size;   // (between letters: an operator's spacing is none)
+      if (!isCon(a) && !isCon(b) && isAlpha(a.c) && isAlpha(b.c) && d > WORD_GAP[0] && d < WORD_GAP[1]) gaps.push(d);
+    }
+    const space = Math.max(0.4, gaps.length >= 2 ? median(gaps) + 0.1 : 0);
     for (let grown = true; grown;) {
       grown = false;
       for (const g of row) {
-        if ((g.box[0] < lo && lo <= g.box[2] + 0.4 * g.size) || (g.box[2] > hi && hi >= g.box[0] - 0.4 * g.size)) { lo = Math.min(lo, g.box[0]); hi = Math.max(hi, g.box[2]); grown = true; }
+        if ((g.box[0] < lo && lo <= g.box[2] + space * g.size) || (g.box[2] > hi && hi >= g.box[0] - space * g.size)) { lo = Math.min(lo, g.box[0]); hi = Math.max(hi, g.box[2]); grown = true; }
       }
     }
     return [lo, hi];

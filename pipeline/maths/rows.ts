@@ -42,7 +42,7 @@ const SCALED = "()[]{}|√" + BIG_OPS + BRACKET_PIECES + INTEGRAL_PIECES;
 
 /** what MathType scales to what it holds or stands beside (a bracket, a big operator, a radical sign, a piece): never a
  *  line's size */
-const scaled = (g: MG) => SCALED.includes(g.c);
+export const scaled = (g: MG) => SCALED.includes(g.c);   // (MathType stretches it to its content: brackets, bars, √, big operators)
 
 /** the glyphs a line's size and baseline go by: never what MathType scales, unless the rest are its limits alone,
  *  smaller and one over the other (an evaluation's "]" with its "t" over its "0": old AH Physics 2012 scheme Q2; a lone

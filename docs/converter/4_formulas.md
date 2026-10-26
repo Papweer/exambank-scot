@@ -38,7 +38,9 @@ formulas are the hardest in the bank.
 For each piece region of a question, after its tables:
 
 1. `claimFormulas` (`structure/region.ts`) gives the glyphs and drawings nobody has claimed to `readFormulas`
-   (`maths/formulas.ts`).
+   (`maths/formulas.ts`), which reads level glyphs only: a turned line stays text, its scripts read on its own
+   baseline, and keeps its turn (a formula is set level: AH Physics revised 2014 Q4's turned axis label "L/L_sun",
+   made a formula, lay flat 354 pt left of the question).
 2. The reader finds characters drawn as shapes, accents and struck-through glyphs (`drawn.ts`) and the candidate bars
    (`rules.ts`), builds the two-dimensional constructs bottom-up (fractions, roots, tall brackets, matrices, big
    operators, arrows, vectors: `constructs.ts`, `axis.ts`, `rows.ts`), lays out what is left in lines, and cuts each
@@ -120,7 +122,8 @@ a course's code face.
   character as its line reads it, size, origin and baseline, font box and ink box, bold and italic, family and role,
   page line and script level, and where they apply the drawings it was read from (`drawn`), MathType's accent over it
   (`acc`), the stroke struck through it (`cancel`), a circled number's ring, its upright scale (`sy`, where printed
-  stretched) and `spaced` (a space character printed before it).
+  stretched) and `spaced` (a space character printed before it: marked on every page line before the Builder, which
+  holds no spaces, so a fraction's or root's part keeps its word spaces, Higher Chemistry 2019 Q4's "mass of alcohol").
 - **`Con`**, a finished construct: its node, the items it holds, its own drawings (bars, signs, separators), box and ink,
   the baseline of the row it sits in, its axis (a bar's height, a bracket pair's middle), its size, whether it is set
   at a script's size (`small`), whether it holds a letter or digit, its bars' extents and its page line. A construct
@@ -136,7 +139,7 @@ a course's code face.
 | `sqrt` | the sign (a glyph, or line art as a glyph), bar drawings, `body`, `index` | `\sqrt[index]{body}` |
 | `over` | bar drawings, `body` | `\bar{}` over one atom, else `\overline{}` |
 | `fence` | `open`, `close` (`Delim`s), `body`, and `rows` for a pile of working | `\left( … \right)`, a pile as `gathered` or `aligned` |
-| `matrix` | `open`, `close`, `cells`, `seps` (column separators) | `pmatrix`, `bmatrix`, `vmatrix`, or `\left(\begin{array}{c\|c}…` |
+| `matrix` | `open`, `close`, `cells`, `seps` (column separators) | `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix`, or `\left(\begin{array}{c\|c}…` |
 | `delim` | one tall bracket with no partner | a fixed size, `\bigl(` … `\Biggr\}` |
 | `bigop` | the operator, `upper`, `lower`, its printed `height`, `side` (limits beside it) | `\mathop{\displaystyle\int}\limits_{…}^{…}` (or `\nolimits`) |
 | `arrow` | head, shaft extenders, `over`, `under` labels, `length` | `\xrightarrow[under]{over}` |
@@ -178,7 +181,9 @@ brackets, radical signs, big operators, arrows and their labels, a case fraction
   one of its anonymous fonts. One centred over a glyph's width and less than an em above its baseline is folded into
   that glyph (`acc`). An extender ⎯ in any face, alone (no head or extender beside it) and as wide as the one letter
   under it (within 0.3 em each end), is that letter's bar (`\bar`). An arrow over several glyphs is a vector, built
-  later.
+  later. Word sets a Unicode combining mark instead (U+0305 or U+0304 a bar, U+0307 a dot, U+0302 a hat, U+0303 a
+  tilde, U+20D7 an arrow) after its letter, on its baseline with no advance: it is folded into the glyph its ink stands
+  over (N5 Physics 2016 MS Q10's v̄), and the comparison takes it as MathType's accent.
 - **Cancels** (`cancels`): working struck through by hand is one straight slanting stroke across one letter or digit,
   at most `CANCEL_LONG` (2 em) long, passing within `CANCEL_OFF` (0.2 em) of its middle, joined to no other drawing (a
   diagram's line meets one). The glyph keeps the stroke (`\cancel`).
@@ -192,7 +197,7 @@ is that glyph's shadow or outline, never a character.
 | Character | Shape | Becomes |
 |---|---|---|
 | bracket ( ) | a curve, width ≤ 0.45 m, height ≥ 0.8 m and ≥ twice its width, beside a letter or digit; paired with a facing one on its line | a glyph "(" or ")" by the way it bows |
-| modulus bar \| | one upright stroke 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing; paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
+| modulus bar \| | one upright stroke 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing of the page (whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
 | slash / | a slanted stroke (or several in one shape, each a slash) half the smallest to twice the largest size beside it tall, at most 1.3 em wide, leaning at least a fifth as far across as it rises; beside a letter or digit along its height; no end inside a glyph's box (15% in), no end joined to another drawing, no stroke leaning the other way within 1.5 em (a structural formula's bonds) | "/" |
 
 Each drawn character is a synthetic glyph that takes its drawing with it. A drawn modulus bar 2 em tall or more
@@ -268,8 +273,10 @@ the figure).
 - each part takes the scripts of its glyphs (`raised`, `withScripts`), though they run past the bar ("× 10³" ending a
   numerator), but never a glyph hanging from another bar;
 - a part runs on along its row only over what lies on its side of the bar, stopping at a relation, an operator sign,
-  a product's dot, a bracket piece, a big operator or a mark (`extent`); another bar beside it within `SIDE_BY_SIDE`
-  (0.5 em) of height keeps its own parts.
+  a product's dot, a bracket piece, a big operator or a mark (`extent`), over gaps of a word space at most: 0.4 em, or
+  its line's own word spaces (between letters, `WORD_GAP` 0.15-2 em: their median and 0.1 em), so a justified line runs
+  on past an underlined word (AH Physics 2017 MS Q9's "interfere (to create", 0.67 em apart, was a numerator over
+  "minima)."); another bar beside it within `SIDE_BY_SIDE` (0.5 em) of height keeps its own parts.
 
 **The bar is no fraction** when: either part is empty or holds no letter or digit; it is an arrow's shaft (`headed`),
 runs on into another rule (`runsOn`) or meets an upright rule or hanging shape (`joined`); it is a piece of an underline
@@ -438,7 +445,7 @@ where the formula is claimed; the run, the maths check and the export share it.
 | a dot between operands | MathType's Symbol ⋅: `\cdot` (its operator dot), `{\cdot}` where set tight against both neighbours (a point); Word's Cambria Math ·: `·`; a text face's point between digits: `{·}` |
 | a point | "." or "·" with a variation selector chosen by its printed step to the next digit: the one whose advance is nearest (`STOP`: the house 0.302, Times New Roman 0.25, Trebuchet MS 0.367 em; `MIDDLE_DOT`: 0.367, 0.333); none where it is its face's own |
 | a dash | a minus, but a dash within `TIGHT` (0.08 em) of both neighbours, or ending the formula against what it follows, joins names: `\text{–}` or `{-}`, unspaced ("s–t", "x-axis") |
-| a gap | wider than `QUAD` (1 em): `\quad`; wider than `SPACE` (0.22 em), or a space character printed (typed text), between two operands: `\ `; none beside a sign MathJax spaces, before a prime, or beside a function name (MathJax spaces it); a sign opening the formula keeps its printed gap |
+| a gap | wider than `QUAD` (1 em): `\quad`; wider than `SPACE` (0.22 em), or a space character printed (typed text), between two operands, a construct among them (a gap before a fraction is a space, as before a glyph): `\ `; none beside a sign MathJax spaces, before a prime, or beside a function name (MathJax spaces it); a sign opening the formula keeps its printed gap |
 | prescripts | `\prescript{sup}{sub}{base}` (mathtools: set flush right against the base, as the papers print nuclides); before nothing `{}_{sub}^{sup}` |
 | a construct | its node (table above); a bracket pair's scripts on the bracket (`\right)^{2}`) |
 | a modulus bar | a printed one `\vert`; a drawn one `\|`, or the fixed size nearest its printed height (`\bigl\|` …) |
@@ -467,7 +474,8 @@ only with an operand after it; a quarter-em gap is a space; a row with scripts o
   `\large` to `\Huge` on `\displaystyle`. `\limits` for centred limits, `\nolimits` for limits beside it.
 - **Arrows with labels.** `\xrightarrow[under]{over}` (`\xleftarrow` for ←); a label printed at least `FULL_LABEL`
   (0.8) of the arrow's size gets `\textstyle`. Its labels' sizes are not checked (MathType sizes them its own way).
-- **Matrices.** `pmatrix`, `bmatrix` or `vmatrix` by the bracket; with separators `\left(\begin{array}{c|c}…\end{array}\right)`.
+- **Matrices.** `pmatrix`, `bmatrix`, `Bmatrix` or `vmatrix` where the two brackets are a pair; with separators, or sides no
+  environment draws, `\left(\begin{array}{c|c}…\end{array}\right)`, braces as `\{` `\}` and a missing side ".".
 
 ## A formula's own settings
 
@@ -476,17 +484,18 @@ in a tool that does not start MathJax, the run stays as read). It measures `sett
 formula once in its document's style with them, fits its spacing on that typeset (`spacingFit`), and writes what
 differs from the style on the formula's run. Every copy of the run carries them.
 
-`settingsOf` pairs each printed glyph with its `expect` (its place and share) and measures:
+`settingsOf` pairs each printed glyph with its `expect` (its place and share) and measures (each to two places, the
+maths cache key's precision: runs alike to it are one drawing):
 
 | Setting | Measured from | Kept on the run when | MathJax draws |
 |---|---|---|---|
 | `ss` | the median share of its first-level scripts' letters and digits (a digit's over `num`), a big operator's limits and a root's index left out | it differs from `style.json` `script` (0.6621) by more than `SS_KEEP` (0.02) | its scripts at that share |
-| `ss2` | its second-level scripts' share of the formula's size | it differs from `ss`² by more than 0.02 | its second-level scripts at that share |
+| `ss2` | its second-level scripts' share of the formula's size (a fraction's part under a script is a level deeper, as MathJax sets it: `levelOf`) | it differs from what MathJax draws without it, `ss`² but no smaller than `SCRIPT_MIN` (its scriptminsize, 0.4), by more than 0.02 | its second-level scripts at that share |
 | `num` | the median share of its digits on its own level, outside fractions, limits and indexes | it differs from `number` (0.9167) by more than `NUM_KEEP` (0.03) | its numbers at that share (1: as large as its letters, Word's) |
 | `digits` | `"serif"` where most of its digits print in a serif face (Times, Word's equation font) | so | Times New Roman's digits (`glyphs.json` `serif`), else the house font's |
 | `letters` | `"sans"` where most of its upright Latin letters print in a sans face | so | the house font's upright letters (`glyphs.json` `letters`), else Times New Roman's |
 | `arrow` | the median printed length of its plain arrows, head and extenders by their font boxes, em (none where it has a labelled arrow: MathJax sizes those to their labels) | it differs from the tuned font's (an arrow's advance in `glyphs.json`, 1.6 with a shaft) by more than `ARROW_KEEP` (0.05 em) | its arrows that long; a labelled one at least that long |
-| `sy` | the median vertical scale of its glyphs (their text matrix) | it differs from 1 by `SY_KEEP` (0.05) or more | the drawing stretched to that height at its width |
+| `sy` | the median vertical scale of its glyphs (their text matrix), not those MathType stretches to their content (brackets, bars, √, big operators and their pieces: N5 Physics 2018 MS Q8's "(W)" was drawn 1.3 times too tall) | it differs from 1 by `SY_KEEP` (0.05) or more | the drawing stretched to that height at its width |
 | `rel`, `bin` | `spacingFit` | below | the space either side of its relations, and of its binary operators, em |
 
 MathType's anonymous fonts count as neither serif nor sans (`pdf/faces.ts` gives them no look).

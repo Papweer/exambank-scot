@@ -226,3 +226,47 @@ test("a nuclide's prescripts stack whole, the lower one under its base's line", 
     { c: "-", x: 163, y: 636.94, sz: 6.96, f: UP, w: 2.3 }, { c: "−", x: 150.7, y: 646.06, sz: 8.04, f: SYM, w: 6 }, { c: "1", x: 156.7, y: 646.06, sz: 8.04, f: UP, w: 4.5 }];
   assert.deepEqual(texs(electron), ["\\prescript{0}{-1}{\\mathrm{e}}^{-}"]);
 });
+
+test("a combining overline is the bar over the letter its ink stands over (N5 Physics 2016 MS Q10's v̄)", () => {
+  const gs: G[] = [{ c: "𝑠", x: 395, f: IT, w: 4.6 }, { c: "=", x: 401, f: UP, w: 6.7 }, { c: "𝑣", x: 409.6, f: IT, w: 5.2 },
+    { c: "̅", x: 414.8, f: IT, w: 0, ink: [409.9, 92.3, 413.9, 92.9] }, { c: "𝑡", x: 414.8, f: IT, w: 3.6 }];
+  assert.deepEqual(texs(gs), ["s=\\bar{v}t"]);
+});
+
+test("a fraction's parts keep their printed word spaces (Higher Chemistry 2019 Q4's \"mass of alcohol\")", () => {
+  const top = word("mass of alcohol", 120, { y: 95 }), bottom = word("mass of cider", 124, { y: 112 });
+  const x1 = Math.max(...top.map((g) => g.x)) + 6;
+  const [tex] = texs([{ c: "=", x: 105, y: 102.5, f: UP, w: 6.2 }, ...top, ...bottom], [bar(118, x1, 99)]);
+  assert.ok(/mass\}?\\ .*of.*\\ .*alcohol/.test(tex!) && /mass\}?\\ .*of.*\\ .*cider/.test(tex!), tex!);
+});
+
+test("a word underlined in a justified line is no numerator: its line runs on past the bar over its own wide word spaces (AH Physics 2017 MS Q9)", () => {
+  const gs: G[] = [];
+  let x = 60;
+  for (const w of ["reflected", "interfere", "(to", "create", "maxima"]) {   // (word spaces stretched to 0.67 em)
+    const ws = word(w, x, { y: 100 }); gs.push(...ws);
+    x = ws.at(-1)!.x + (ws.at(-1)!.w ?? 5) + 0.67 * 11;
+  }
+  const under = gs.filter((g) => "interfere".includes(g.c) && g.x > 100 && g.x < 160);
+  const x0 = Math.min(...under.map((g) => g.x)), x1 = Math.max(...under.map((g) => g.x + (g.w ?? 5)));
+  gs.push(...word("minima).", x0, { y: 114 }));
+  assert.ok(!texs(gs, [bar(x0, x1, 101.8)]).some((t) => t?.includes("frac")));
+});
+
+test("a gap before a fraction is a space, as before a glyph (old AH Mathematics 2013 Q16's \"or \\dfrac{…}\")", () => {
+  const gs: G[] = [{ c: "y", x: 100, f: IT, w: 5 }, { c: "=", x: 108, f: UP, w: 6.2 }, { c: "k", x: 117, f: IT, w: 5 }, { c: "a", x: 126.5, y: 95, f: IT, w: 5 }, { c: "b", x: 126.5, y: 109, f: IT, w: 5 }];
+  const tex = texs(gs, [bar(125, 133, 99)]).join(" ; ");   // (k, then a 3 pt gap: past SPACE's 2.4)
+  assert.ok(/k\\ \\dfrac/.test(tex!), `got ${tex}`);
+});
+
+test("script levels: a fraction's part under a script is a level deeper, as MathJax sets it (AH Physics 2018 MS Q15's t_{(1/2)})", async () => {
+  const { levelOf } = await import("../../maths/settings.ts");
+  assert.deepEqual(["num", "sup", "sub/num", "sub/den/sup", "num/sup"].map(levelOf), [0, 1, 2, 3, 1]);
+});
+
+test("a bracket the formula did not open is cut from its end, never back past its seed (Higher Physics 2017 Q10's \"(×10⁶ m⁻¹)\")", () => {
+  const gs: G[] = [{ c: "(", x: 420.52, w: 3.99, sz: 12, f: UP }, { c: "×", x: 424.84, w: 6.59, sz: 12, f: SYM }, { c: "1", x: 433.48, w: 6.29, sz: 12 },
+    { c: "0", x: 440.44, w: 6.29, sz: 12 }, { c: "6", x: 446.86, y: 94.6, w: 3.63, sz: 6.94 }, { c: "m", x: 452.08, w: 10.11, sz: 12 },
+    { c: "−", x: 462.28, y: 94.6, w: 3.81, sz: 6.94, f: SYM }, { c: "1", x: 466.42, y: 94.6, w: 3.64, sz: 6.94 }, { c: ")", x: 470.26, w: 3.99, sz: 12, f: UP }];
+  assert.ok(texts(gs, [], 12).every((t) => !t.endsWith("1)")));   // (and it ends: the next formula starting again at its ")" never did)
+});

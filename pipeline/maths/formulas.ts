@@ -82,7 +82,7 @@ export function glyphOf(pg: PageModel, k: number, fonts: readonly FontInfo[], bo
   const g = pg.glyphs, ln = pg.lines(), f = fonts[g.font[k]!]!;
   const box: Box = [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!];
   const ink: Box = Number.isNaN(g.ink[4 * k]!) ? box : [g.ink[4 * k]!, g.ink[4 * k + 1]!, g.ink[4 * k + 2]!, g.ink[4 * k + 3]!];
-  return { kind: "g", k, c: ln.c.get(k) ?? g.c[k]!, size: g.size[k]!, x: g.x[k]!, y: ln.y[k]!, a0: g.a0[k]!, a1: g.a1[k]!, box, ink, b: !!g.bold[k], it: !!g.italic[k],
+  return { kind: "g", k, c: ln.c.get(k) ?? g.c[k]!, size: g.size[k]!, x: g.x[k]!, y: ln.y[k]!, a0: g.a0[k]!, a1: g.a1[k]!, box, ink, b: !!g.bold[k], it: !!g.italic[k] || !!g.slant[k],
     family: f.family, role: roleIn(f.family, body, codeFaces), font: g.font[k]!, dir: g.dir[k]!, lv: ln.lv[k]!, line: ln.line[k]!, ...(g.ring[k]! >= 0 ? { ring: g.ring[k]! } : {}),
     ...(Math.abs(g.sy[k]! - 1) > 0.01 ? { sy: g.sy[k]! } : {}) };
 }
@@ -109,7 +109,9 @@ function latinTwins(gs: MG[]): MG[] {
 
 export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn: MG[]; cons: Con[] } {
   const { pg, fonts, body, codeFaces } = input;
-  let glyphs = latinTwins(input.glyphs.map((k) => glyphOf(pg, k, fonts, body, codeFaces)));
+  let glyphs = latinTwins(input.glyphs.filter((k) => pg.glyphs.dir[k] === 0).map((k) => glyphOf(pg, k, fonts, body, codeFaces)));   // (level
+                                                           //  glyphs only: a turned label stays text and keeps its turn, its
+                                                           //  scripts read on its own baseline; a formula is set level)
   glyphs = accents(glyphs);                                // (an accented glyph is maths: kinds)
   const read = new Set<number>();                          // (the drawings a glyph was read from are that glyph: never a root's
   for (const k of input.glyphs) {                          //  sign, a slash, a bar; 2019 AH Q1's outlined 5 read as a √; but a
@@ -127,6 +129,9 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
   const drawn = drawnCharacters(horiz, sh, input.ss);
   const pics = new Set(input.glyphs.flatMap((k) => { const p = pg.glyphs.pics?.get(k); return p === undefined ? [] : [p]; }));   // (pictures read: their bars)
   const ctx: BuildCtx = { sh, bars: bars(pg, rest, sh, pics), size: input.size, widest: input.widest, ss: input.ss };
+  const byLine = new Map<number, MG[]>();                  // (typed spaces on every page line, before the Builder drops the
+  for (const g of glyphs) (byLine.get(g.line) ?? byLine.set(g.line, []).get(g.line)!).push(g);   //  space glyphs: a fraction's
+  for (const ln of byLine.values()) markSpaces(ln);        //  parts keep their word spaces, Higher Chemistry 2019 Q4's "mass of")
   const builder = new Builder([...glyphs, ...drawn], ctx), top = builder.build();
   const consumed = new Set<MG>(top.flatMap((c) => [...conGlyphs(c)]));
   const restGlyphs = [...glyphs, ...drawn].filter((g) => !consumed.has(g));
@@ -464,6 +469,10 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
   while (depth < 0 && i > 0 && text.length && text[text.length - 1] === ln[i - 1] && ch(ln[i - 1]!) === "(" && reaches(ln[i - 1]!, ln[i]!)) {
     i--; text.pop(); depth++;                         // (the bracket it closes, set before it: "(y₂ − y₁)/(x₂ − x₁)")
   }
+  while (depth < 0 && last > start && ch(ln[last]!) === ")") {   // (a bracket it did not open, at its end: the text's,
+    last--; depth++;                                             //  "(or d = v̄t)" giving d=vt), ; never back past its
+    while (last > start && sp(ln[last]!)) last--;                //  seed, where the next formula starts again: Higher
+  }                                                              //  Physics 2017 Q10's axis label "(×10⁶ m⁻¹)"
   let end: Item | null = null;
   const role = (t: Item) => (isCon(t) ? "text" : t.role);
   if (last > i + 1 && ch(ln[i]!) === "(" && ch(ln[last]!) === ")" && role(ln[i]!) === "text" && role(ln[last]!) === "text") {

@@ -14,5 +14,5 @@
     "noImplicitOverride": true,
     "skipLibCheck": true
   },
-  "include": ["pipeline/**/*.ts"]
+  "include": ["pipeline/**/*.ts", "tools/*.ts"]
 }

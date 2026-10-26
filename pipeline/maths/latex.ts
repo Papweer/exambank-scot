@@ -210,7 +210,7 @@ class Printer {
         if (run.length && !joins && gap < TYPED * em) typed = true;   // (a word ending against what follows: typed text)
         const typedSpace = !isCon(b!) && !!b!.spaced;  // (a space character printed: a typed space, whatever its width)
         if (gap > QUAD * em) { flush(); out.push("\\quad "); }
-        else if ((gap > SPACE * em || typedSpace) && c !== null && prevC !== null && !SIGNS_SPACED.has(c) && !SIGNS_SPACED.has(prevC) && !"′″‴'".includes(c)) { flush(); out.push("\\ "); }   // (a prime
+        else if ((gap > SPACE * em || typedSpace) && c !== null && prevC !== null && !SIGNS_SPACED.has(c) && !SIGNS_SPACED.has(prevC) && !(c && "′″‴'".includes(c))) { flush(); out.push("\\ "); }   // (a prime
                                                       //  is its letter's: f‴'s gap over f's narrow box no space)
         else if (gap > SPACE * em && n === 1 && prevC !== null && SIGNS.includes(prevC) && !at) { flush(); out.push("\\ "); }   // (a sign
       }                                               //  opening the formula, spaced by none in MathJax: Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂")
@@ -351,12 +351,12 @@ class Printer {
         this.delimExpect(n.open, at);
         const body = n.cells.map((row, i) => row.map((cell, j) => (cell.atoms.length ? this.line(cell, join(at, `row${i}/col${j}`)) : "")).join(" & ")).join(" \\\\ ");
         this.delimExpect(n.close, at);
-        const ch = n.open?.char ?? "(";
-        if (n.seps.length) {
-          const cols = n.cells[0]!.map((_, k) => "c" + (n.seps.includes(k + 1) ? "|" : "")).join("");
-          return `\\left${ch}\\begin{array}{${cols}}${body}\\end{array}\\right${n.close?.char ?? ")"}`;
+        const open = n.open?.char, close = n.close?.char, side = (c: string | undefined) => (c === undefined ? "." : c === "{" || c === "}" ? `\\${c}` : c);
+        const env = ({ "()": "pmatrix", "[]": "bmatrix", "{}": "Bmatrix", "||": "vmatrix" } as Record<string, string>)[`${open}${close}`];
+        if (n.seps.length || !env) {                    // (separators, or sides no environment draws: braces escaped, a
+          const cols = n.cells[0]!.map((_, k) => "c" + (n.seps.includes(k + 1) ? "|" : "")).join("");   //  side missing ".")
+          return `\\left${side(open)}\\begin{array}{${cols}}${body}\\end{array}\\right${side(close)}`;
         }
-        const env = ch === "[" ? "bmatrix" : ch === "|" ? "vmatrix" : "pmatrix";
         return `\\begin{${env}}${body}\\end{${env}}`;
       }
       case "delim": {
