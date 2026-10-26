@@ -42,7 +42,7 @@ function pageKey(pg: IxPage, n: number, options: string): Map<number, string> {
 }
 
 function mcqKey(ix: IxDoc, n: number): { key: Map<number, string>; on: number[] } {
-  const options = ix.course.config.options ?? "ABCDE", keys = Array.from({ length: ix.pages }, (_, p) => pageKey(ix.page(p), n, options));
+  const options = ix.course.config.options, keys = Array.from({ length: ix.pages }, (_, p) => pageKey(ix.page(p), n, options));
   if (!keys.length) return { key: new Map(), on: [] };
   let best = 0;
   keys.forEach((k, i) => { if (k.size > keys[best]!.size) best = i; });

@@ -228,7 +228,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const { fills, stale } = applyCorrections(ctx, sided, letters), lost = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
   if (stale.length || lost.length) work.corrections = { stale: [...stale.map((c) => ({ side: c.doc === paper.doc ? "paper" as const : "ms" as const, what: `${c.doc} p${c.page} "${c.text}"` })),
     ...lost.map((what) => ({ side: "paper" as const, what }))] };
-  const plans = spec.type === "mcq" ? pieces.map((f) => [f, planOptions(f, course.config.options ?? "ABCD")] as const) : [];   // (what each
+  const plans = spec.type === "mcq" ? pieces.map((f) => [f, planOptions(f, course.config.options)] as const) : [];   // (what each
                                                     // option holds, as printed: assemble/options.ts)
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;

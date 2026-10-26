@@ -109,7 +109,7 @@ function rows(id: string): void {
       if (ds.kind[i] === DrawKind.V) vrules.push(b);
       else if (ds.kind[i] === DrawKind.SHAPE && b[2] - b[0] < 40 && b[3] - b[1] < 40) strokes.push(b);
     }
-    const ctx = { widest: m.text.widest, space: m.text.space, vrules, strokes, starts: null, options: course.config.options ?? "ABCD", fonts: d.fonts };
+    const ctx = { widest: m.text.widest, space: m.text.space, vrules, strokes, starts: null, options: course.config.options, fonts: d.fonts };
     console.log(`${r.doc} p${r.page} ${box(r.rect)}`);
     for (const l of linesOf(pg, r.rect)) {
       const parts = chunks(pg, l.ids, ctx).map((ch) => ch.map((k) => pg.glyphs.c[k]).join(""));

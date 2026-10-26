@@ -467,7 +467,7 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   }
   const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
     ruled: ctx.course.config.answer_space === "ruled", formulas: [], next };
-  const text = textContext(m, dm.fonts, dm.dirs, ctx.course.config.options ?? "ABCD", side === "paper" && spec.type === "mcq");
+  const text = textContext(m, dm.fonts, dm.dirs, ctx.course.config.options, side === "paper" && spec.type === "mcq");
   const maths = ctx.course.config.formulas === false ? null : { ...mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[]), style: documentStyle(ctx, doc) };
   pieces.forEach((p, k) => p.regions.forEach((r, rno) => {
     for (const o of claimRegion(s, ctx.ruled(doc, r.page), k, rno, r, text, maths)) { s.objects.push(o); s.regionOf.set(o.id, rno); }
