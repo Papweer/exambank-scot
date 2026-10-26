@@ -120,7 +120,8 @@ Details: [courses/classification.md](courses/classification.md#limits).
 Each problem below is described, with its cause and how to see it, in the file linked.
 
 - **From the maintainer's bug list:**
-  - a long stated result (`given`) runs off the page, and a given holding LaTeX prints it raw
+  - a given (stated result) holding LaTeX prints it raw, and a long one with no space in it cannot wrap (old AH
+    Mathematics 2012 P1 Q15 (b)); it needs the export to make its `$…$` formula runs
     ([site/pages.md](site/pages.md#known-problems));
   - lines typed into a marking row run off the page ([site/editor.md](site/editor.md#known-problems-and-gaps));
   - the formula editor stores nothing until Done, and a click outside it loses the change and leaves the page's keys

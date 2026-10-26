@@ -292,7 +292,9 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     }
     const meta = kept && metas.find(m => m.label === key);
     if (meta?.given && (meta.depends_on || []).some(d => !kept.has(d))) {
-      const g = renderPiece({ w: piece.w, h: 0, objects: [{ id: "given", t: "text", x: GIVEN_X, y: 0, w: Math.min(400, piece.w - GIVEN_X), paras: [{ runs: meta.given }] }] }, q.style);
+      const given = { id: "given", t: "text", x: GIVEN_X, y: 0, w: Math.min(400, piece.w - GIVEN_X), paras: [{ runs: meta.given }] };
+      CORE.rebreak.txReflow(given, q.style);                // (broken into lines at its width: a given has no breaks of its own)
+      const g = renderPiece({ w: piece.w, h: 0, objects: [given] }, q.style);
       g.classList.add("q-given");
       Object.assign(g.style, { width: `${Math.ceil(piece.w)}px`, height: `${Math.ceil(g.frameHeight)}px`, marginLeft: `${-left}px`, marginBottom: `${gap}px` });
       el.appendChild(g);

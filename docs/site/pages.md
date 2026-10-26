@@ -791,9 +791,8 @@ From the user's bug list (`docs/bugs-and-issues.md`) and checked here. The edito
   median and 59 pt at most, and 17 marking blocks, by 4 pt at the median and 20 at most. Decided by the user
   (2026-10-26): each is to be edited by hand to take a little less room; until then they are left as they are.
   `node tests/builder-sweep.mjs` lists them.
-- **A long stated result runs off the page.** A kept part's `given` is drawn as a single text line, never broken to its
-  width (`drawQuestion`, `ui.js:281`). Browse's preview, a question's page and Practice clip it at the sheet's edge.
-  Example: Higher Computing Science 2025 P1 Q9 with only (e) kept. The given starts at x = 30 pt and runs to 1681 px
-  against the sheet's right edge at 901 px. The builder's `.bd-given` is an HTML block 400 pt wide, so it wraps there.
-  The given's text also holds raw LaTeX, which every page prints as typed, with its `$…$`: for example AH Physics 2019
-  P1 Q15 (b)(ii), "$v_{d}=\dfrac{V}{Bd}$" (`runsHtml`, `drawQuestion`). 998 parts in the dataset have a given.
+- **A stated result holding LaTeX prints it as typed.** A kept part's `given` is broken into lines at its width
+  (`txReflow`, in `drawQuestion`), but its text also holds raw LaTeX, which every page prints as typed, with its
+  `$…$`: for example AH Physics 2019 P1 Q15 (b)(ii), "$v_{d}=\dfrac{V}{Bd}$" (`runsHtml`, `drawQuestion`). A long one
+  with no space cannot wrap: old AH Mathematics 2012 P1 Q15 (b)'s runs 9 px past its sheet. The export is to make its
+  `$…$` formula runs. Of 917 givens drawn in seven courses (2026-10-26), only that one runs past.
