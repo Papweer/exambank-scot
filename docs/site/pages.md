@@ -266,8 +266,8 @@ maintainer's decision, 2026-10-26):
   ("Part (a) hidden by your filters", "… not on the current course"). Show draws them; Hide, on a like line over them,
   cuts them again (`revealed`, for the visit).
 - **A kept part that builds on a hidden one** has the hidden part's result stated before it (its `given`, drawn by
-  `drawQuestion` with `givenFrame`: a text of the paper's broken at its width, its formulas drawn from the question's
-  `maths`, its lines spaced for them). A part that another needs stays only where its result cannot be stated.
+  `drawQuestion` with `givenFrame`: a text of the paper's broken at its width, in its face (`style.face`, old AH
+  Mathematics' serif), its formulas drawn from the question's `maths`, its lines spaced for them). A part that another needs stays only where its result cannot be stated.
 - **A question matched only by its overall labels** shows its parts on the course.
 
 Practice and the builder show the same parts.

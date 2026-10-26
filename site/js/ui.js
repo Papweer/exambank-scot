@@ -272,8 +272,10 @@ const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated resul
 //. Its lines are a new text's, with no printed places, so they are spaced for the formulas on them (a
 // fraction): the pitch the tallest pair of lines needs with the paper's leading between them, at least the paper's,
 // the first moved down for its own, and the frame as tall as the last one's depth (textBox; a frame's reach counts the
-// font's only). A formula with no drawing yet is drawn marked as missing (edTypesetRuns typesets one typed).
+// font's only). Its words are in the paper's face (style.face: old AH Mathematics' serif), as typed too. A formula
+// with no drawing yet is drawn marked as missing (edTypesetRuns typesets one typed).
 function givenFrame(runs, style, w, x = GIVEN_X) {
+  if (style.face) runs = runs.map(r => "tex" in r || r.font ? r : { ...r, font: style.face });
   const given = { id: "given", t: "text", x, y: 0, w: Math.min(400, w - x), paras: [{ runs }] };
   CORE.rebreak.txReflow(given, style);
   const L = CORE.layout, m = CORE.fontmetrics.getMetrics().Regular, sz = style.size, a = m.ascent / m.upem * sz, d = -m.descent / m.upem * sz;
