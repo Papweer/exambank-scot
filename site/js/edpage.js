@@ -114,13 +114,13 @@ function edPageHtml() {
         <span class="grow"></span><span class="ea-drawers"><button class="btn ea-partsbtn" data-ed="drawer" data-v="parts" aria-pressed="false">${icon("list")}<span class="lbl">Parts</span></button><button class="btn ea-propsbtn" data-ed="drawer" data-v="item" aria-pressed="false">${icon("sliders")}<span class="lbl">Properties</span></button></span></div>
       <div class="ea-tools ea-ttools" role="toolbar" aria-label="Text" hidden><span class="ed-typing" data-ed-typing></span>${edTextTools()}</div></div>
     <div class="ea-body">
-      <aside class="ea-parts panel ed-outline" data-ed-panel="parts"></aside>
+      <aside class="ea-parts panel ed-outline" data-ed-panel="parts" aria-label="Parts"></aside>
       <div class="ea-desk"><div class="ed-armstrip" hidden>${icon("plus")}<span data-ed-armtext></span>${btn("Cancel", "", { sm: true, attrs: 'data-ed="disarm"' })}</div>
         <div class="ed-armstrip ed-placestrip" ${ED.placing ? "" : "hidden"}>${icon("plus")}<span>Click where the part goes: between the parts on the page, or point at a gap in the list of parts · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-pt="unplace"' })}</div>
         <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click things to add them or take them away · <b data-ed-count></b></span>
           ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div>
         <div class="desk ed-desk"><div class="dt-top" data-ed-panel="top"></div><div id="ed-canvas" class="ed-canvas"></div></div></div>
-      <aside class="ea-side panel"><div class="ea-dhead"><b>Properties</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div><div data-ed-panel="item"></div></aside></div>
+      <aside class="ea-side panel" aria-label="Properties"><div class="ea-dhead"><b>Properties</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div><div data-ed-panel="item"></div></aside></div>
     <div class="ed-scrim" data-ed="drawer" data-v=""></div></div>`;
 }
 function edDrawer(which) {                                  // (narrower screens: the panel, or the sidebar, over the page)

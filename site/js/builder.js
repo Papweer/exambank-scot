@@ -303,7 +303,7 @@ function bdApply(changes, resetSpaces = false) {
   apply();
 }
 const bdSeg = (k, items) => `<div class="tabs choice" role="radiogroup">${items.map(([v, l, title]) =>
-  `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}" aria-selected="${String(BD.L[k]) === v}"${title ? ` title="${title}"` : ""}>${l}</button>`).join("")}</div>`;
+  `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}"${title ? ` title="${title}"` : ""}>${l}</button>`).join("")}</div>`;
 const bdSwitch = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
 const bdStepper = (act, shown, step, [less, lessOk], [more, moreOk]) => `<span class="stepper">${iconbtn("minus", less, `data-act="${act}" data-d="-${step}" ${lessOk ? "" : "disabled"}`)}<output>${shown}</output>${iconbtn("plus", more, `data-act="${act}" data-d="${step}" ${moreOk ? "" : "disabled"}`)}</span>`;
 // compact, to fit beside the pages without scrolling: a setting with one control is a row (its name, the control at the
@@ -773,7 +773,7 @@ function renderBuild(main) {
     ${btn("Marking scheme", "book", { attrs: `data-act="bd-scheme" aria-pressed="${BD.scheme}" title="The marking scheme in place of the papers"`, kind: "bd-msbtn" })}`;
   const empty = `<div class="empty"><span class="empty-icon">${icon("build")}</span><h2>No questions yet</h2><p>Add questions and they appear here as pages.</p>${btn("Add questions", "plus", { kind: "primary", attrs: 'data-act="bd-addq"' })}</div>`;
   const contentsActs = `${btn("Add", "plus", { sm: true, attrs: 'data-act="bd-addq" title="Add questions"' })}${all.length ? iconbtn("more", "Contents options", 'data-act="bd-cmenu" aria-haspopup="true"') : ""}${x("bd-x-side")}`;
-  main.innerHTML = `<div class="bd${BD.layOpen ? " lay-open" : ""}${BD.sideOpen ? " side-open" : ""}">
+  main.innerHTML = `<h1 class="sr">Paper builder: ${esc(BD.title)}</h1><div class="bd${BD.layOpen ? " lay-open" : ""}${BD.sideOpen ? " side-open" : ""}">
     <div class="bd-body">
       <aside class="bd-side bd-left" aria-label="Contents">${panel(`Contents <span class="count">${all.length || ""}</span>`, bdContents(), { actions: contentsActs, cls: "bd-panel bd-contents" })}
         ${all.length ? panel("Marks breakdown", bdBalance(), { cls: "bd-panel" }) : ""}</aside>

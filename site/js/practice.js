@@ -332,7 +332,7 @@ function renderOne(main) {
       <div class="pr-onetools">${sheetBtns()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}</div></div>
     <div class="pr-one${oneCols()}">
       <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>
-        <div class="pr-scroll"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
+        <div class="pr-scroll" tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
     </div></div>`;
   drawDesks(main);
@@ -380,7 +380,7 @@ function answerHtml() {                                    // the answer column'
       ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? "Correct: 1 mark." : "Not quite: 0 marks."}</b> The answer is ${e.answer}.</span></div>` : ""}</div>`);
   }
   if (!R.done[id] || R.hid[id]) return "";                // (not shown: its button in the question's head, qHeadHtml)
-  return box("Marking scheme", `<div class="pr-scroll"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
+  return box("Marking scheme", `<div class="pr-scroll" tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
           btn("Hide", "eyeoff", { kind: "ghost", sm: true, attrs: 'data-act="pr-hide" title="Hide the marking scheme (your marks are kept)"' }))
     + box(`Your marks <span class="dim">(optional)</span>`, `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, "pr-marks-panel scrolls",   // the marks stay in view under it)
           btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${R.i}"` }));

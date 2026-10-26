@@ -357,8 +357,8 @@ function ptSideHtml() {
   const marked = (q.parts || []).filter(p => p.marks != null), total = marked.length ? marked.reduce((a, p) => a + p.marks, 0) : q.marks || 0;   // (no parts: its own)
   const head = `<div class="ed-ohead"><span class="ed-otitle">Parts</span>${ptMcq() ? "" : `<span class="ed-ototal">${plural(total, "mark")}</span>`}<span class="grow"></span>
     <span class="ed-ohelp" title="Point at a row for its tools. Drag a row: up or down for its place, left or right for its level. Keys on a row: Alt+↑ ↓ move it, Alt+← → change its level. Right click for its menu.">${icon("help")}</span>${iconbtn("left", "Fold the sidebar away", 'data-pt="side"', "ed-ofoldside")}${iconbtn("x", "Close", 'data-ed="drawer" data-v=""', "ed-oclose")}</div>`;
-  const qrow = `<div class="ed-orow ed-oq" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">Question</span><span class="ed-omarks">${ptMcq() ? "1" : ""}</span></div>`;
-  if (ptMcq()) return `${head}<div class="ed-orows">${qrow}</div>`;
+  const qrow = `<div class="ed-orow ed-oq" role="treeitem" aria-level="1" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">Question</span><span class="ed-omarks">${ptMcq() ? "1" : ""}</span></div>`;
+  if (ptMcq()) return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}</div>`;
   const cur = ptCur(), parts = q.parts || [], hidden = k => [...PT.folded].some(f => k.startsWith(`${f}.`));
   const kids = new Map();
   for (const p of parts) { const u = ptUp(p.label); kids.set(u, [...(kids.get(u) || []), p.label]); }
@@ -367,7 +367,7 @@ function ptSideHtml() {
   let rows = "";
   shown.forEach((p, i) => { if (ED.placing) rows += ptGapHtml(shown[i - 1]?.label || null, p.label); rows += ptRowHtml(p, cur, lastOf, total); });
   if (ED.placing) rows += ptGapHtml(shown.at(-1)?.label || null, null);
-  return `${head}<div class="ed-orows" role="tree">${qrow}${rows}</div>
+  return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}${rows}</div>
     <button class="ed-oaddrow" data-pt="op" data-op="end" title="A new part at the end">${icon("plus")}<span>Add a part at the end</span></button>`;
 }
 function ptRowHtml(p, cur, lastOf, total) {
@@ -378,7 +378,7 @@ function ptRowHtml(p, cur, lastOf, total) {
     guides.push(a === d ? `<span class="ed-g ${lastOf(k) ? "end" : "mid"}"></span>` : `<span class="ed-g ${lastOf(anc) ? "" : "run"}"></span>`);
   }
   const fold = lead ? `<button class="ed-ofold" data-pt="fold" data-k="${k}" aria-expanded="${!PT.folded.has(k)}" title="${PT.folded.has(k) ? "Show" : "Fold"} its sub-parts">${icon(PT.folded.has(k) ? "right" : "down")}</button>` : `<span class="ed-ofold"></span>`;
-  return `<div class="ed-orow${lead ? " lead" : ""}" data-k="${k}" data-d="${d}" style="--d: ${d}" aria-selected="${cur === k}" tabindex="0" title="${esc(label(k))}${lead ? ": a lead-in" : ""}">
+  return `<div class="ed-orow${lead ? " lead" : ""}" role="treeitem" aria-level="${d + 2}" data-k="${k}" data-d="${d}" style="--d: ${d}" aria-selected="${cur === k}" tabindex="0" title="${esc(label(k))}${lead ? ": a lead-in" : ""}">
     <span class="ed-ogs">${guides.join("")}</span><button class="ed-ogrip" data-pt-grip="${k}" title="Drag to move it" aria-label="Move ${label(k)}">${icon("grip")}</button>${fold}
     <span class="ed-olbl">(${esc(k.split(".").pop())})</span><span class="ed-omarks" title="${lead ? "Its sub-parts' marks" : "Its marks"}">${m ?? "–"}</span>
     <span class="ed-oacts" data-k="${k}"></span></div>`;
