@@ -31,9 +31,10 @@ const [L0, L1, L2] = LUMA.map((v) => Math.round(v * 65536)) as [number, number, 
 
 /** what a frame owns on a page: its text's and slots' glyphs, its other items; a figure's drawn glyphs and the white
  *  it paints over its ink go with the lines (its file draws them) */
-export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[]; drawnGlyphs?: number[]; paints?: number[]; above?: number[]; rings?: number[] }   // (above: the
-                                    // rules printed in the HEAD pt above the first region, whoever's: they only explain, the head plane's;
-                                    // rings: a circled number's ring, its text's: the site draws it as the character, ①)
+export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[]; drawnGlyphs?: number[]; paints?: number[]; above?: number[]; textDrawings?: number[]; textPictures?: number[] }
+                                    // (above: the rules printed in the HEAD pt above the first region, whoever's: they only explain, the
+                                    // head plane's; textDrawings, textPictures: what its text's glyphs print with, the text plane's as the
+                                    // site draws them as characters: a circled number's ring, ①, the outline or picture one was read from)
 /** a selection packed: its whole and partial ops, its path commands and glyph rows */
 export interface Packed { whole: number[]; part: number[]; cmds: number[]; glyphs: number[] }
 export interface RegionPlanes { text: Packed | null; lines: Packed | null; above?: Packed | null }
@@ -59,7 +60,7 @@ function unpack(p: Packed, raw: RawPage): Selection {
 }
 
 export function planeSelections(raw: RawPage, pg: PageModel, own: Owned): RegionPlanes {
-  return { text: pack(selectionOf(raw, pg, { drawings: own.rings ?? [], pictures: [], glyphs: own.glyphs })),
+  return { text: pack(selectionOf(raw, pg, { drawings: own.textDrawings ?? [], pictures: own.textPictures ?? [], glyphs: own.glyphs })),
     lines: pack(selectionOf(raw, pg, { drawings: own.drawings, pictures: own.pictures, glyphs: own.drawnGlyphs ?? [], paints: own.paints ?? [] })),
     ...(own.above?.length ? { above: pack(selectionOf(raw, pg, { drawings: own.above, pictures: [], glyphs: [] })) } : {}) };
 }

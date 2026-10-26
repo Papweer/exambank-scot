@@ -22,6 +22,7 @@ import { framePlanes, HEAD, planeSelections, SCALE, type Owned, type RegionPlane
 import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { ItemKind, Why } from "../structure/claims.ts";
+import { printsWith } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { FigureObj, Side } from "../structure/region.ts";
 import { paintsIn } from "../render/svg.ts";
@@ -44,7 +45,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
                                     // draws as its shapes, no space taking them: AH GC 2026 Q3's answer cells, N5 GC 2017 Q2's lines)
   return (r) => {
     const reg = regions[r]!, pg = ctx.page(s.doc, reg.page), m = s.members.get(reg.page), c = s.claims, rect: Box = reg.rect;
-    const out: Owned & { drawnGlyphs: number[]; paints: number[]; rings: number[] } = { glyphs: [], drawings: [], pictures: [], drawnGlyphs: [], paints: [], rings: [] };
+    const out: Owned & { drawnGlyphs: number[]; paints: number[]; textDrawings: number[]; textPictures: number[] } = { glyphs: [], drawings: [], pictures: [], drawnGlyphs: [], paints: [], textDrawings: [], textPictures: [] };
     if (!m) return out;
     const figs = s.objects.filter((o): o is FigureObj => o.kind === "figure" && o.piece === piece && o.page === reg.page);
     const inside = (b: ArrayLike<number>, i: number) => centreAt(b, i, rect, EDGE);
@@ -53,19 +54,26 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
     out.paints.push(...[...paints].filter((i) => inside(pg.paintOuts.box, i)));
     const ours = (owner: number) => head || owner === piece;   // (the header band's items, whatever piece holds them: its
                                                                //  rules and titles are the first row's members)
+    const withText = new Set<number>();
     for (let k = 0; k < pg.glyphs.n; k++) {
       if (drawn.has(k) && inside(pg.glyphs.box, k)) { out.drawnGlyphs.push(k); continue; }
       if (!ours(m.glyph[k]!) || !inside(pg.glyphs.box, k)) continue;
       const why = c.why(ItemKind.GLYPH, reg.page, k);
       if (why === Why.FORMULA) continue;              // (a formula's: the formula check's, by its own replay)
-      if (head || TEXT.has(why)) out.glyphs.push(k);
-      else if (!NOT.has(why)) out.drawnGlyphs.push(k);   // (a figure's drawn text: in its file)
+      if (head || TEXT.has(why)) {
+        out.glyphs.push(k);                           // (with what it prints with: the outline or picture it was read from)
+        for (const d of printsWith(pg.glyphs, k)) withText.add(d);
+        const p = pg.glyphs.pics?.get(k);
+        if (p !== undefined && !out.textPictures.includes(p)) out.textPictures.push(p);
+      } else if (!NOT.has(why)) out.drawnGlyphs.push(k);   // (a figure's drawn text: in its file)
     }
+    out.textDrawings.push(...withText);
     const db = pg.drawings.box, through = (d: number) => db[4 * d]! < rect[2] && db[4 * d + 2]! > rect[0] && Math.min(db[4 * d + 3]!, rect[3]) - Math.max(db[4 * d + 1]!, rect[1]) >= RUN;
     for (let d = 0; d < pg.drawings.n; d++) {
       const why = c.why(ItemKind.DRAWING, reg.page, d);
       if (why === Why.FORMULA) continue;              // (a fraction's bar, a root's sign, a character drawn as a shape: the formula's)
-      if (why === Why.RING) { if (ours(m.drawing[d]!) && inside(db, d)) out.rings.push(d); continue; }   // (a circled number's ring: with its digit)
+      if (withText.has(d)) continue;
+      if (why === Why.RING) { if (ours(m.drawing[d]!) && inside(db, d)) out.textDrawings.push(d); continue; }   // (a circled number's ring: with its digit)
       const shape = () => drawnAs.has(`${reg.page}:${Array.from(db.subarray(4 * d, 4 * d + 4), (v) => Math.round(v * 100)).join(",")}`);
       if (ours(m.drawing[d]!) && inside(db, d)) { if (head || !NOT_DRAWN.has(why) || (why === Why.ANSWER && shape())) out.drawings.push(d); }   // (underlines
                                     // too: the page draws them as graphics)
@@ -80,7 +88,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
         if ([...taken].some((j) => kind[j] === kind[d] && Math.abs(line(j)[0]! - at!) <= JOIN && (Math.abs(line(j)[1]! - s1!) <= JOIN || Math.abs(line(j)[2]! - s0!) <= JOIN))) { taken.add(d); out.drawings.push(d); grew = true; }
       }
     }
-    for (let p = 0; p < pg.pictures.n; p++) if (ours(m.picture[p]!) && inside(pg.pictures.box, p) && (head || !NOT.has(c.why(ItemKind.PICTURE, reg.page, p)))) out.pictures.push(p);
+    for (let p = 0; p < pg.pictures.n; p++) if (!out.textPictures.includes(p) && ours(m.picture[p]!) && inside(pg.pictures.box, p) && (head || !NOT.has(c.why(ItemKind.PICTURE, reg.page, p)))) out.pictures.push(p);
     if (r === 0 && !head) out.above = Array.from({ length: pg.drawings.n }, (_, d) => d).filter((d) => {   // (a rule printed just above
       if (kind[d] !== DrawKind.H) return false;                                                            //  the first region, whoever's:
       const cy = (db[4 * d + 1]! + db[4 * d + 3]!) / 2;                                                   //  an old scheme's header rule

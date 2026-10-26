@@ -17,6 +17,7 @@ import type { Box } from "../core/geom.ts";
 import { walkPath } from "../core/svgpath.ts";
 import { fills, mul, type Matrix, type Typeset } from "../maths/mathjax.ts";
 import { release } from "../pdf/mupdf.ts";
+import { printsWith } from "../pdf/page.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { SourceName } from "../core/course.ts";
 import type { FrameIR } from "../assemble/ir.ts";
@@ -85,7 +86,8 @@ export function printedInk(ctx: QuestionContext, doc: SourceName, page: number, 
   const pad = PAD * size, rect: Box = [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad];
   const frame = { side: "paper", key: "", regions: [{ doc, page, rect, at: [rect[0], rect[1]], dy: 0 }], w: rect[2] - rect[0], h: rect[3] - rect[1], objects: [] } as unknown as FrameIR;
   const raw = ctx.doc(doc).raw.pages[page]!, pg = ctx.page(doc, page);
-  const sel = planeSelections(raw, pg, { glyphs: [...glyphs], drawings: [...drawings], pictures: [] });
+  const prints = new Set([...drawings, ...glyphs.flatMap((k) => printsWith(pg.glyphs, k))]);   // (a character read from
+  const sel = planeSelections(raw, pg, { glyphs: [...glyphs], drawings: [...prints], pictures: [] });      //  an outline: its drawings)
   const { text, lines } = framePlanes(ctx.pdf(doc), frame, [sel], { text: true, lines: true });
   const W = text!.w, H = text!.h, data = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) data[i] = Math.min(text!.data[i]!, lines!.data[i]!) < INK ? 1 : 0;

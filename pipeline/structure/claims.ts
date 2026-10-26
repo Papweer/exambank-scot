@@ -12,7 +12,7 @@
 // claimed twice.
 
 import { Furn, type FurniturePage } from "../measures/furniture.ts";
-import type { PageModel } from "../pdf/page.ts";
+import { printsWith, type PageModel } from "../pdf/page.ts";
 
 export const ItemKind = { GLYPH: 0, DRAWING: 1, PICTURE: 2 } as const;
 export type ItemKind = (typeof ItemKind)[keyof typeof ItemKind];
@@ -69,7 +69,7 @@ export class Claims {
     pc.why[kind][id] = why;
     if (kind === ItemKind.GLYPH) {                      // (its ring, and the outline it was read from, go with it)
       const g = this.models.get(page)!.glyphs;
-      for (const [d, w] of [[g.ring[id]!, Why.RING], [g.outline[id]!, why], ...(g.parts?.get(id) ?? []).map((p) => [p, why] as const)] as const)
+      for (const [d, w] of [[g.ring[id]!, Why.RING], ...printsWith(g, id).map((p) => [p, why] as const)] as const)
         if (d >= 0 && pc.owner[1][d] === NOBODY) { pc.owner[1][d] = owner; pc.why[1][d] = w; }   // (all an outline character's drawings)
       const pic = g.pics?.get(id);
       if (pic !== undefined && pc.owner[2][pic] === NOBODY) { pc.owner[2][pic] = owner; pc.why[2][pic] = why; }
@@ -92,7 +92,7 @@ export class Claims {
     if (why !== undefined) pc.why[kind][id] = why;
     if (kind === ItemKind.GLYPH) {                      // (its ring and the drawings it was read from go with it, as claimed)
       const g = this.models.get(page)!.glyphs;
-      for (const d of [g.ring[id]!, g.outline[id]!, ...(g.parts?.get(id) ?? [])]) if (d >= 0 && pc.owner[1][d] === from) pc.owner[1][d] = to;
+      for (const d of [g.ring[id]!, ...printsWith(g, id)]) if (d >= 0 && pc.owner[1][d] === from) pc.owner[1][d] = to;
       const pic = g.pics?.get(id);
       if (pic !== undefined && pc.owner[2][pic] === from) pc.owner[2][pic] = to;
     }
