@@ -113,7 +113,7 @@ function cvCover(pg, edit = false) {
     return h ? `<p data-part="${part}"${drag(part)}>${h}</p>` : "";
   }).join("");
   const official = def.answers && cvOn(book, "official");
-  return `<div class="cv-cover${def.answers ? " cv-answers" : ""}" data-cover="${book}">
+  return `<div class="cv-cover${def.answers ? " cv-answers" : ""}" data-cover="${book}"><i class="cv-rule"></i><i class="cv-rule cv-rule2"></i>
     ${official ? `<div class="cv-official"><span>FOR OFFICIAL USE</span><i class="cv-obox">${[86.6, 57.9, 28.9, 57.9, 52.1, 54.8].map(w => `<i style="width:${w}px"></i>`).join("")}</i><span class="cv-markl">Mark</span><i class="cv-mark"></i></div>` : ""}
     <div class="cv-badge" data-lv="${C.levelId}">${C.letter}</div><div class="cv-mast">${w("mast", true)}</div>
     <div class="cv-title">${w("title")}</div><div class="cv-name"><span>${esc(C.subject)}</span>${w("name", true)}</div>

@@ -32,7 +32,8 @@ const BD = {
   scheme: false,                       // the marking instructions showing in place of the pages
   answers: false,                      // the answer booklets showing in place of the papers (a course answered in them)
   books: [], pagesNow: [],             // each booklet's page count and its pages, as last drawn (for Export, the covers' page references)
-  docs: null, printing: null,          // the Print window: the documents as drawn for it (bdDocs), those ticked
+  docs: null, printing: null,          // the Print window: the documents as drawn for it (bdDocs), those ticked,
+  pdfFiles: "each", pdfJob: null,      // and its PDFs: a file for each document or one, the PDFs being made
   savedSig: null, savedAt: 0,          // the paper as last saved or opened (null: never saved; "": changes not saved, kept from
                                        // an earlier visit), and when
   current: null, loadedAt: null,       // the saved paper being built (none: a new one), and when it was saved
@@ -259,7 +260,7 @@ const bdAddingSum = () => `${plural(paperItems().all.length, "question")}, ${bdM
 const bdAddingBar = () => state.adding ? `<div class="b-adding">${icon("build")}<span>Adding to <b>${esc(BD.title)}</b> · <span class="b-adding-n">${bdAddingSum()}</span></span>${btn("Back to the paper", "left", { sm: true, kind: "primary", attrs: 'data-go="build"' })}</div>` : "";
 function bdAddingRefresh() { const n = $(".b-adding-n"); if (n) n.textContent = bdAddingSum(); }
 onRoute(to => { if (!["browse", "question"].includes(to.page)) state.adding = false; });
-onRoute(to => { if (to.page !== "build") { BD.choosing = null; if (CV.open) cvClose(false); } });   // (leaving the builder: its windows close)
+onRoute(to => { if (to.page !== "build") { BD.choosing = BD.pdfJob = null; if (CV.open) cvClose(false); } });   // (leaving the builder: its windows close)
 
 // ---------- the layout settings: one list, under the paper's summary, Export and ⋯ ----------
 // Changing the answer space (or choosing the exam's again) with spaces changed by hand asks first, and keeping them
@@ -464,23 +465,26 @@ function bdDocPages(d) {                                   // (a booklet's cover
   BD.pagesNow = was;
   return out;
 }
+const bdDocCount = d => d.ms ? d.ms.length : d.book.pages.length;
 const bdDocOver = d => d.ms ? d.ms.map((a4, k) => "over" in a4.dataset ? k + 1 : 0).filter(Boolean) : d.book.pages.map((pg, k) => pg.over ? k + 1 : 0).filter(Boolean);
 function bdPrintWindow() {
   const docs = BD.docs ||= bdDocs();
   BD.printing ||= new Set(docs.map(d => d.key));
-  const row = d => { const n = d.ms ? d.ms.length : d.book.pages.length, over = bdDocOver(d);
+  const row = d => { const n = bdDocCount(d), over = bdDocOver(d);
     return checkbox(`data-bd-print="${d.key}" ${BD.printing.has(d.key) ? "checked" : ""}`, `<b>${d.name}</b>${over.length ? `<small class="bd-printover">${over.length > 1 ? "Pages" : "Page"} ${over.join(", ")} ${over.length > 1 ? "run" : "runs"} past the page</small>` : ""}`,
       `<span class="count">${plural(n, "page")}</span>`); };
   $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-printclose" data-scrim="1"><div class="dialog bd-printwin" role="dialog" aria-modal="true" aria-labelledby="bd-print-t">
     <h2 class="dialog-title" id="bd-print-t">Print</h2>
     <div class="bd-printlist">${docs.map(row).join("")}</div>
-    <p class="hint">Print on A4 at its actual size (100%), without the browser's headers and footers. The print window can also save a PDF.</p>
-    <div class="dialog-actions"><span class="grow"></span>${btn("Cancel", "", { attrs: 'data-act="bd-printclose"' })}${btn("Print", "print", { kind: "primary", attrs: 'data-act="bd-printgo"' })}</div></div></div>`;
+    <div class="bd-field"><h3 class="fgroup-title">Download as</h3>${tabs([["each", "A PDF for each"], ["one", "One PDF"]], BD.pdfFiles, "bd-pdffiles", "choice full")}</div>
+    <p class="hint">Print on A4 at its actual size (100%), without the browser's headers and footers.</p>
+    <div class="dialog-actions">${btn("Cancel", "", { attrs: 'data-act="bd-printclose"' })}<span class="grow"></span>${btn(BD.pdfJob ? "Making the PDF…" : "Download PDF", "download", { attrs: `data-act="bd-pdfgo" ${BD.pdfJob ? "disabled" : ""}` })}${btn("Print", "print", { kind: "primary", attrs: 'data-act="bd-printgo"' })}</div></div></div>`;
 }
-function bdPrintView(docs) {                               // (off screen: only print shows it)
+function bdPrintView(docs, raw = false) {                  // (off screen: only print shows it; raw: a point a pixel, for the PDF)
   $("#printview")?.remove();
   const view = document.createElement("div");
   view.id = "printview";
+  view.classList.toggle("pv-raw", raw);
   for (const d of docs) for (const pg of bdDocPages(d)) {
     const sheet = document.createElement("div");
     sheet.className = "pv-sheet";
@@ -497,6 +501,28 @@ async function bdPrint(keys) {                             // (its pictures and 
   const view = bdPrintView(docs);
   await Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);
   print();
+}
+// Download PDF: the documents ticked, as drawn for the window, a PDF each or one, named the paper's and (holding one)
+// the document's. The window shows how far it has got; closing it stops it
+async function bdDownloadPdf() {
+  const docs = BD.docs.filter(d => BD.printing.has(d.key)), files = BD.pdfFiles === "one" ? [docs] : docs.map(d => [d]);
+  if (!docs.length) return toast("Nothing ticked to download");
+  const job = BD.pdfJob = {}, all = docs.reduce((n, d) => n + bdDocCount(d), 0), names = [];
+  let done = 0;
+  bdPrintWindow();
+  const step = () => { if (BD.pdfJob !== job) return false;
+    const l = $('.bd-printwin [data-act="bd-pdfgo"] .lbl');
+    if (l) l.textContent = `Making the PDF… ${Math.round(++done / all * 100)}%`; };
+  try {
+    for (const ds of files) {
+      const out = await pdfOf(ds, BD.title, step), name = `${BD.title}${ds.length === 1 ? ` – ${ds[0].name}` : ""}.pdf`;
+      if (!out) return;
+      pdfSave(name, out.bytes);
+      names.push(name);
+    }
+    toast(names.length > 1 ? `Downloaded ${names.length} PDFs` : `Downloaded “${names[0]}”`);
+  } catch (err) { console.error(err); toast("The PDF could not be made"); }
+  finally { if (BD.pdfJob === job) { BD.pdfJob = BD.docs = null; bdCloseLayer(); } }
 }
 addEventListener("afterprint", () => $("#printview")?.remove());
 addEventListener("beforeprint", () => {                    // (the browser's own print, Ctrl+P, on the builder: the pages in view)
@@ -915,8 +941,10 @@ document.addEventListener("click", ev => {
     case "bd-scheme": BD.scheme = !BD.scheme; BD.answers = false; return redraw();
     case "bd-answers": BD.answers = !(BD.answers && !BD.scheme); BD.scheme = false; return redraw();
     case "bd-printwin": BD.docs = BD.printing = null; return bdPrintWindow();
-    case "bd-printclose": BD.docs = null; return bdCloseLayer();
+    case "bd-printclose": BD.docs = BD.pdfJob = null; return bdCloseLayer();
     case "bd-printgo": bdCloseLayer(); bdPrint([...BD.printing]); BD.docs = null; return;
+    case "bd-pdffiles": BD.pdfFiles = d.v; return bdPrintWindow();
+    case "bd-pdfgo": return bdDownloadPdf();
     case "bd-more": return openPop(t, `<div class="pop-list">${bdItem('data-act="pr-paper"', "Practise this paper", "practice")}${bdItem('data-act="bd-dup"', "Save a copy", "copy")}</div>`);
     case "bd-save": return bdSave();
     case "bd-share": return bdShareWindow();

@@ -85,7 +85,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-page { position: relative; width: 595.28px; height: 841.89px; flex: none; overflow: hidden; background: #fff; color: #000; font-family: "sqa-font", sans-serif;
            text-rendering: geometricPrecision; box-shadow: var(--shadow-paper); filter: var(--paper-filter); }   /* (geometricPrecision: the font's own advances, as the questions' runs) */
 .bd-block { position: absolute; scroll-margin-top: calc(var(--sticky-top) + 48px); }
-.bd-block [data-src]::before { content: attr(data-src); position: absolute; top: -9px; left: 0; font-size: 6.5px; color: #6b7078; white-space: nowrap; }
+.bd-src { position: absolute; top: -9px; left: 0; font-size: 6.5px; color: #6b7078; white-space: nowrap; }   /* (where a question is from, over it: Layout's switch) */
 .bd-space { outline: 1px dashed rgba(47, 111, 237, .5); outline-offset: -2px; }    /* (on screen only) */
 .bd-space.bd-zero { z-index: 1; outline-offset: 0; }                                 /* (a space at nothing: a line to point at; not .empty, the site's empty state) */
 .bd-space.bd-zero::before { content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 10px; }
@@ -168,7 +168,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-mscover { position: absolute; inset: 0; font-size: 11px; line-height: 12.8px; }
 .bd-mscover .cv-badge { left: 41.2px; top: 47px; width: 130px; height: 103px; line-height: 117px; }   /* (its baseline 4.9 pt above the foot, as on the covers) */
 .bd-mscover .cv-badge[data-lv="ah"] { text-indent: 5.5px; line-height: 133.7px; }
-.bd-mscover::after { content: ""; position: absolute; left: 41.2px; top: 150px; width: 513.2px; border-top: .5px solid #000; }
+.bd-msrule { position: absolute; left: 41.2px; top: 150px; width: 513.2px; border-top: .5px solid #000; }
 .bd-msmast { position: absolute; left: 183px; top: 90px; width: 300px; font-size: 16px; line-height: 19.8px; white-space: pre-line; }
 .bd-mslines { position: absolute; left: 40px; right: 40px; top: 317px; display: flex; flex-direction: column; align-items: center; gap: 21.8px; font-size: 17px; line-height: 20px; text-align: center; }
 .bd-msnote { position: absolute; left: 42.6px; top: 599px; width: 510px; }
@@ -292,13 +292,14 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 /* Section 1's instructions, the answer grid and its bubbles */
 .bd-o { position: relative; display: inline-block; width: 9.1px; height: 9.1px; flex: none; border: .75px solid #000; border-radius: 50%; background: #fff; box-sizing: border-box; }
 .bd-o.on, .bd-o.x { background: #4d4d4f; }
-.bd-o.x::before, .bd-o.x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 19px; border-top: .5px solid #000; transform: translate(-50%, -50%) rotate(56deg); }
-.bd-o.x::after { transform: translate(-50%, -50%) rotate(-56deg); }
+.bd-o.x > i { position: absolute; left: 50%; top: 50%; width: 19px; border-top: .5px solid #000; transform: translate(-50%, -50%) rotate(56deg); }
+.bd-o.x > i + i { transform: translate(-50%, -50%) rotate(-56deg); }
 .bd-mcqhow { position: absolute; left: 60px; top: 33px; width: 476px; font-size: 11px; line-height: 13.5px; }
 .bd-mcqhow h3 { margin: 0 0 17px; font-size: 11px; text-align: center; }
 .bd-mcqhow p { margin: 0 0 5.6px; }
-.bd-mcqhow ol { margin: 14px 0 18px; padding-left: 28px; }
-.bd-mcqhow li { margin-bottom: 11px; padding-left: 6px; }
+.bd-mlist { margin: 14px 0 18px; }   /* (its numbers as elements, where a list's markers would be: pdf.js draws only elements) */
+.bd-mlist p { position: relative; margin: 0 0 11px; padding-left: 34px; }
+.bd-mlist > p > span:first-child { position: absolute; right: calc(100% - 28px); white-space: pre; }   /* (as a list's marker: "1. ", its end at the item's edge) */
 .bd-mopts { margin: 6px 0 12px 28px; border-collapse: collapse; } .bd-mopts td { padding: 0 0 5.4px; } .bd-mopts td:first-child { width: 22px; }
 .bd-band { width: 183.5px; margin: 10px 0 16px; }
 .bd-bandl, .bd-bandb { display: flex; padding-left: 8.6px; }
@@ -330,6 +331,8 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 #printview { position: fixed; left: -10000px; top: 0; }
 .pv-sheet { width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
 .pv-sheet > .bd-page { transform: scale(calc(4 / 3)); transform-origin: 0 0; box-shadow: none; filter: none; }
+#printview.pv-raw .pv-sheet { width: auto; height: auto; }   /* (for the PDF, pdf.js: a point a pixel) */
+#printview.pv-raw .pv-sheet > .bd-page { transform: none; }
 #printview :is(.bd-coveredit, .bd-brkmark, .bd-overmark) { display: none; }
 #printview .bd-space { outline: none; }
 #printview .bd-givenblock::before, #printview .bd-page[data-kind="cover"]::after { content: none; }

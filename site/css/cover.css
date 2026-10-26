@@ -1,7 +1,7 @@
 /* The covers (cover.js), drawn as the SQA's 2025 booklets' (pt), and the cover editor's window. Classes start cv-. */
 .cv-cover { position: absolute; inset: 0; color: #000; font-size: 11px; line-height: 13.4px; --cv-sp: 1; --cv-fs: 11px; --cv-bh: 33.5px; }   /* (its body's spacing, type, boxes: squeezed to fit by cvFit) */
-.cv-cover::before, .cv-cover::after { content: ""; position: absolute; left: 59.5px; width: 476.2px; border-top: 1px solid #000; }
-.cv-cover::before { top: 154.5px; } .cv-cover::after { top: 273.5px; }
+.cv-rule { position: absolute; left: 59.5px; top: 154.5px; width: 476.2px; border-top: 1px solid #000; }   /* (the rules under the level's block and over the details: */
+.cv-rule2 { top: 273.5px; }                                                                                   /*  elements, as every printed mark is, for the PDF: pdf.js) */
 .cv-badge { position: absolute; left: 59.5px; top: 53.9px; width: 124.8px; height: 100.6px; overflow: hidden; background: #949699; color: #fff;
             font: bold 114px/109.7px "sqa-font", sans-serif; text-align: center; white-space: nowrap; }   /* (centred, its baseline 4.9 pt above the foot
                                                                                                     by sqa-font's ascent and descent; sqa-font, so no device's own font prints) */

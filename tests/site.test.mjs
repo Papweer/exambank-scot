@@ -6,6 +6,7 @@
 // paper's last page, the editor briefly (a copy saved), My library, the theme menu) and fails on any failed check, page
 // error, console error, failed request or data file fetched without its version.
 import { chromium, firefox } from "playwright";
+import fs from "node:fs";
 import path from "node:path";
 import { serveBuild } from "./serve.mjs";
 
@@ -262,6 +263,28 @@ if (process.env.BROWSER === "chromium") {                      // (Chromium's pr
 }
 await page.evaluate(() => $("#printview")?.remove());                 // (Chromium's print: afterprint has taken it away already)
 await page.click('.bd-printwin [data-act="bd-printclose"]');
+{                                                               // (Download PDF, as one: the print view's pages, each A4, the
+  const mupdf = await import("mupdf"), left = [];               //  site's fonts embedded, its words there, nothing left out)
+  const note = m => { if (/The PDF leaves out/.test(m.text())) left.push(m.text()); };
+  page.on("console", note);
+  await page.click('[data-act="bd-printwin"]');
+  await page.click('[data-act="bd-pdffiles"][data-v="one"]');
+  const words = await page.evaluate(() => { const v = bdPrintView(BD.docs.slice(0, 1), true), t = v.querySelector(".pv-sheet").innerText; v.remove();
+    return [...new Set(t.match(/[A-Za-z]{4,}/g))]; });
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 120000 }), page.click('[data-act="bd-pdfgo"]')]);
+  const doc = mupdf.Document.openDocument(fs.readFileSync(await file.path()), "application/pdf"), fonts = new Set();
+  const a4 = [...Array(doc.countPages()).keys()].every(k => { const p = doc.loadPage(k), [x0, y0, x1, y1] = p.getBounds();
+    p.getObject().get("Resources").get("Font").forEach(f => { const d = f.get("DescendantFonts").get(0).get("FontDescriptor");
+      fonts.add(`${f.get("BaseFont").asName().replace(/-\d+$/, "")}${d.get("FontFile2").isNull() ? " (not embedded)" : ""}`); });
+    return Math.round(x1 - x0) === 595 && Math.round(y1 - y0) === 842; });
+  const text = doc.loadPage(0).toStructuredText().asText(), lost = words.filter(w => !text.includes(w));
+  const named = file.suggestedFilename() === `${await page.evaluate(() => BD.title)}.pdf`;
+  check(doc.countPages() === printed.pages && a4 && [...fonts].every(f => /^sqa-[a-z]+-\w+$/.test(f)) && !lost.length && !left.length && named,
+        "Download PDF: one file of the print view's pages, each A4, in the site's fonts embedded, its words there, nothing left out",
+        `${doc.countPages()} pages of ${printed.pages}; ${[...fonts].join(", ")}; lost: ${lost.join(" ")}; ${left.join("; ")}; ${file.suggestedFilename()}`);
+  page.off("console", note);
+  await until(() => !document.querySelector(".bd-printwin"));
+}
 await page.click('[data-act="bd-share"]');
 const link = await page.$eval(".bd-sharewin .share-link input", el => el.value);
 const basket = await page.evaluate(() => paperItems().all.join());

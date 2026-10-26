@@ -27,9 +27,11 @@ site/publish.py):
                                            loaded by the question editor the first time a formula is changed
     build/qrcode/                          the QR code maker (qrcode-generator), from node_modules: loaded the first
                                            time a share window shows a QR code
+    build/pdf-lib/                         pdf-lib and its fontkit, from node_modules: loaded the first time the paper
+                                           builder downloads a PDF (pdf.js)
 Every file the page fetches carries a hash of its contents (?v=), so a browser never mixes a new build with files it
-kept from an old one; MathJax, MathLive and the QR code maker (loaded by MathJax's loader, the editor and the share
-windows) do not, and are checked again.
+kept from an old one; MathJax, MathLive, the QR code maker and pdf-lib (loaded by MathJax's loader, the editor, the
+share windows and Download PDF) do not, and are checked again.
 Addresses resolve against the page's <base href>, the site's root.
     .venv/bin/python site/build.py
     python3 site/serve.py                  then open http://localhost:8100 (a tablet: this computer's address)
@@ -63,7 +65,7 @@ LOGO = {"sheet": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "
 HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}}} (site/hide.py)
 CORE = ["fontmetrics", "maths", "mjtune", "layout", "rebreak", "frame", "compact", "piece", "scheme"]     # in dependency order
 SCRIPTS = ["ui.js", "app.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js",
-           "builder.js", "cover.js", "library.js", "home.js", "editor.js", "edmaths.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edpage.js"]
+           "builder.js", "pdf.js", "cover.js", "library.js", "home.js", "editor.js", "edmaths.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edpage.js"]
                                                                  # (one scope: a file's top level may use only those before it)
 STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css",
           "home.css", "editor.css"]
@@ -72,6 +74,7 @@ MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"),
            ("@mathjax/mathjax-termes-font/svg.js", "termes/svg.js"), ("@mathjax/mathjax-termes-font/svg", "termes/svg")]  #  out: no menu or speech)
 MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]
 QRCODE = [("qrcode-generator/qrcode.js", "qrcode.js")]
+PDFLIB = [("pdf-lib/dist/pdf-lib.min.js", "pdf-lib.min.js"), ("@pdf-lib/fontkit/dist/fontkit.umd.min.js", "fontkit.umd.min.js")]
 UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat Text": "red-hat-text", "Literata": "literata"}
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
@@ -380,7 +383,7 @@ def build_course(course, out):
 def copy_scripts(out):
     """MathJax's TeX-to-SVG components with the Termes font's SVG data, MathLive with its fonts and the QR code maker,
     as the packages lay them out (npm install puts them in node_modules)."""
-    for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE), ("qrcode", QRCODE)]:
+    for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE), ("qrcode", QRCODE), ("pdf-lib", PDFLIB)]:
         for src, dst in files:
             a, b = ROOT / "node_modules" / src, out / folder / dst
             if not a.exists():
@@ -398,16 +401,8 @@ def write_app(courses, out):
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     ui, ui_faces = ui_fonts(out)
-    site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
-            "fonts": ui,                                                                     # (the pages' fonts, the first the default)
-            "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
-                        "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
-                        "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
-                        "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
-    js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", without_comments(bundle_core()),
-                    *(without_comments((SITE / "js" / f).read_text()) for f in SCRIPTS)]).encode()
     (out / "fonts").mkdir()
-    faces = []
+    faces, files = [], {}                                  # (the @font-face rules; each face's file, for the PDFs: pdf.js)
     for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-code", "sqa-serif") for s in
                                           [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                                            ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]]:
@@ -415,6 +410,18 @@ def write_app(courses, out):
         (out / "fonts" / f"{family}-{face}.woff2").write_bytes(font)
         faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}.woff2?v={version(font)}") format("woff2"); '
                      f"font-weight: {weight}; font-style: {style}; }}")
+        ttf = (SITE / "fonts" / f"{family}-{face}.ttf").read_bytes()   # (the PDFs': a PDF embeds TrueType, not WOFF2)
+        (out / "fonts" / f"{family}-{face}.ttf").write_bytes(ttf)
+        files[f"{family}|{weight}|{style}"] = f"fonts/{family}-{face}.ttf?v={version(ttf)}"
+    site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+            "fonts": ui,                                                                     # (the pages' fonts, the first the default)
+            "faces": files,                                                                  # (sqa-font's, sqa-code's and sqa-serif's files)
+            "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
+                        "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
+                        "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
+                        "tuning": (json.loads(ADV.read_text()) if (ADV := ROOT / "shared" / "mathjax" / "advances.json").exists() else {})}}
+    js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", without_comments(bundle_core()),
+                    *(without_comments((SITE / "js" / f).read_text()) for f in SCRIPTS)]).encode()
     css = "\n".join([*faces, *ui_faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
     (out / "app.js").write_bytes(js)
     (out / "app.css").write_bytes(css)

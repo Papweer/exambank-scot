@@ -487,8 +487,11 @@ paper.
   - the browser's own print (Ctrl+P) on the builder prints the documents in view (`beforeprint`); the view goes after
     printing (`afterprint`).
 
-  The browser's print window saves a PDF too. A Download PDF button is not built yet
-  ([overview.md](overview.md#stand-ins-and-gaps)). Print fidelity outside Chromium (sheet size, the browser's own
+  **Download PDF** in the same window writes the ticked documents as PDFs (`bdDownloadPdf`, `pdf.js`'s `pdfOf`): a
+  file for each (named "<paper> – <document>.pdf") or one ("<paper>.pdf"), chosen under Download as (`BD.pdfFiles`).
+  pdf-lib loads the first time. The button shows how far it has got, and closing the window stops it. Each page is
+  the print view's ([overview.md](overview.md#decisions)): what Print would print, in the site's own fonts, its text
+  selectable. Print fidelity outside Chromium (sheet size, the browser's own
   headers and footers) is to be checked by hand in Firefox, Safari and on a Chromebook (the window says to print at
   100% without headers and footers).
 - **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Saved" and when, "Changes not

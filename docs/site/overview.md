@@ -64,7 +64,7 @@ http.server` cannot do this. The server logs only failed requests.
 | `data/<course>/papers/<paper>.edit.json` | Only for a course shown as printed: what only the editor needs, `{maths, figs}`. | `write_papers`, `printed` |
 | `data/<course>/glyphs.svg` | The course's glyph sheet: every glyph its formulas draw, once. | `build_course` (copied from the dataset) |
 | `data/<course>/res/*` | The pages of the course's sheets (`<sheet>-<n>.png`) and of its supplementary sheets (`<paper>-supp-…`). | `write_sheets`, `write_supps` |
-| `mathjax/`, `mathlive/`, `qrcode/` | MathJax 4 (TeX in, SVG out, the Termes font, no menu or speech) with `mathjax/glyphs.json`, MathLive with its fonts, and qrcode-generator. Copied from `node_modules/` (`MATHJAX`, `MATHLIVE`, `QRCODE`). | `copy_scripts`, `write_app` |
+| `mathjax/`, `mathlive/`, `qrcode/`, `pdf-lib/` | MathJax 4 (TeX in, SVG out, the Termes font, no menu or speech) with `mathjax/glyphs.json`, MathLive with its fonts, qrcode-generator, and pdf-lib with @pdf-lib/fontkit (Download PDF). Copied from `node_modules/` (`MATHJAX`, `MATHLIVE`, `QRCODE`, `PDFLIB`). | `copy_scripts`, `write_app` |
 
 What the build does on the way:
 
@@ -252,6 +252,7 @@ text holds its sheets' words, so Browse's search finds a word printed on a sheet
 | `data/<course>/res/*` | When a sheet is shown. The images load lazily. | `sheetPages` |
 | `mathjax/…`, `mathlive/…` | The first time the editor opens a formula. | `edmaths.js` |
 | `qrcode/qrcode.js` | The first time a share window shows a QR code. | `loadQr` |
+| `pdf-lib/…`, the sqa fonts' TTFs (`SITE.faces`) | The first time Download PDF is pressed; a face's TTF when a page first sets text in it. | `pdfLoad`, `pdfFont` |
 | The pages' other fonts (`ui-fonts/`) | When the theme menu opens: each name is shown in its own face. | `fontsHtml` |
 
 Thumbnails (Browse's cards, My library's) are drawn when they come within 400 px of the screen (`thumbObserver`). Each
@@ -436,11 +437,6 @@ request, request to another site, or data file fetched without its `?v=`. It cov
 
 What the site does not do yet, as the code stands:
 
-- **No PDF download.** The builder prints (its Print window, [pages.md](pages.md#export-keeping-and-sharing)), and the
-  browser's print saves a PDF, but there is no Download PDF button yet. Wanted (the user, 2026-10-26), and decided the
-  same day: written with pdf-lib from the laid-out print view, so it gives Print's pages, not rebuilt from models (the
-  booklets' covers, instructions and grid are HTML the browser lays out); question text at the layout model's
-  positions in TJ arrays carrying the kerning, sqa-font embedded; formulas and figures from the SVG the pages draw.
 - **No help.** Help in the settings menu says "Help pages come later".
 
 ## Decisions
@@ -455,5 +451,17 @@ What the site does not do yet, as the code stands:
 - **Comments stripped from published scripts.** Some code notes name the papers' fonts, and the published site names
   none of them ([../fonts.md](../fonts.md)).
 - **Transforms, never CSS zoom**, for drawn questions (WebKit's 9 px floor, above).
+- **The PDF is written from the print view as laid out** (the user, 2026-10-26), not rebuilt from the models: the
+  booklets' covers, instructions and grid are HTML the browser lays out, so walking what Print would print gives the
+  same pages by construction, and a new piece of furniture reaches the PDF without code of its own. Each glyph goes
+  where the browser set it (a Range round each character), so kerning, tracking and justified spacing come with it.
+  The sqa fonts are embedded whole from their TTFs (a PDF embeds TrueType, not WOFF2; pdf-lib's subsets lost glyphs).
+  Figures and formulas are vector paths from the SVG the pages draw, a figure with a mask or a pattern a picture at
+  `PDF_RASTER` px a point. Anything the writer cannot draw is named (`pdfOf`'s `missing`), and the site test fails on
+  it. Checked against Chromium's print of eight whole exams (N5 Physics 2023, Higher Chemistry 2024, AH Mathematics
+  2025, N5 GC 2017 and 2024, AH GC 2025, Higher Computing Science 2026, Higher D&M 2025): every page within 20 px at
+  100 dpi but for hairlines Chromium draws and the screen does not ([../known_issues.md](../known_issues.md)). A PDF
+  made in Firefox follows Firefox's layout, as its print does: its furniture's baselines sit up to 1.5 pt from
+  Chromium's (82 of N5 Physics 2023's 92 pages within 20 px).
 - **Qualifications Scotland's wording, not a notice of the site's own**, wherever its questions appear. Third parties'
   material stays as the papers publish it, with their credits, and comes down on request.

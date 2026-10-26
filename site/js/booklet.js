@@ -208,7 +208,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       const draw = (part, src) => {                        // (src: where the question is from, over its first block)
         const el = renderPiece(part, q.style, { fill: true });
         Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0 - left}px` });
-        if (src && L.source) el.dataset.src = shortLabel(C.byId[id]);
+        if (src && L.source) el.insertAdjacentHTML("afterbegin", `<span class="bd-src">${esc(shortLabel(C.byId[id]))}</span>`);
         return el;
       };
       slices.forEach(({ piece: part, space, note }, j) => {  // (a piece with spaces inside it: drawn in slices, each
@@ -335,7 +335,7 @@ function bdWhere(books) {
 }
 // A row of bubbles, a letter each, on a grey band, some filled, crossed or ticked, as in Section 1's instructions
 const bdBand = (filled = "", crossed = "", ticked = "") => `<div class="bd-band"><div class="bd-bandl">${optionKeys().map(l => `<span>${l}</span>`).join("")}</div><div class="bd-bandb">${optionKeys().map(l =>
-  `<span><i class="bd-o${filled.includes(l) ? " on" : ""}${crossed.includes(l) ? " x" : ""}"></i>${ticked.includes(l) ? "<b>✓</b>" : ""}</span>`).join("")}</div></div>`;
+  `<span><i class="bd-o${filled.includes(l) ? " on" : ""}${crossed.includes(l) ? " x" : ""}">${crossed.includes(l) ? "<i></i><i></i>" : ""}</i>${ticked.includes(l) ? "<b>✓</b>" : ""}</span>`).join("")}</div></div>`;   // (a cross: two strokes)
 // Section 1's instructions (the answer booklet's second page), with the course's sample question
 function bdMcqHow(c) {
   const s = C.profile.sample, keys = optionKeys();
@@ -343,9 +343,9 @@ function bdMcqHow(c) {
     <p>${c.two ? "The questions for Section 1 are contained in the question paper." : `The questions for Section 1 are on ${c.s1} onwards.`}</p>
     <p>Read these and record your answers on the answer grid on ${c.grid}${c.gridFaces ? " opposite" : ""}.</p>
     <p>Use <b>blue</b> or <b>black</b> ink. Do NOT use gel pens or pencil.</p>
-    <ol><li>The answer to each question is <b>either</b> ${keys.slice(0, -1).join(", ")} or ${keys.at(-1)}. Decide what your answer is, then fill in the appropriate bubble (see sample question below).</li>
-      <li>There is <b>only one correct</b> answer to each question.</li>
-      <li>Any rough work must be written in the additional space for answers and rough work at the end of this booklet.</li></ol>
+    <div class="bd-mlist"><p><span>1. </span>The answer to each question is <b>either</b> ${keys.slice(0, -1).join(", ")} or ${keys.at(-1)}. Decide what your answer is, then fill in the appropriate bubble (see sample question below).</p>
+      <p><span>2. </span>There is <b>only one correct</b> answer to each question.</p>
+      <p><span>3. </span>Any rough work must be written in the additional space for answers and rough work at the end of this booklet.</p></div>
     <p><b>Sample question</b></p><p>${esc(s.q)}</p>
     <table class="bd-mopts">${s.options.map((o, k) => `<tr><td>${keys[k]}</td><td>${esc(o)}</td></tr>`).join("")}</table>
     <p>The correct answer is <b>${s.answer}</b> — ${esc(s.options[keys.indexOf(s.answer)].replace(/\.$/, ""))}. The answer <b>${s.answer}</b> bubble has been clearly filled in (see below).</p>
@@ -571,7 +571,7 @@ function bdSchemePages() {
   return pages.map((pg, k) => {
     const a4 = document.createElement("div");
     a4.className = "bd-page bd-mspage";
-    if (pg.cover) a4.innerHTML = `<div class="bd-mscover"><div class="cv-badge" data-lv="${C.levelId}">${C.letter}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
+    if (pg.cover) a4.innerHTML = `<div class="bd-mscover"><i class="bd-msrule"></i><div class="cv-badge" data-lv="${C.levelId}">${C.letter}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
         <div class="bd-mslines">${F.msCover({ title: BD.title, course: C.name }).map(l => `<b>${esc(l)}</b>`).join("")}</div><div class="bd-msnote">${F.msNote.map(p => `<p>${esc(p)}</p>`).join("")}</div></div>`;
     for (const it of pg.items) {
       const wrap = document.createElement("div");
