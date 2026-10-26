@@ -35,6 +35,10 @@ function bdNumbers() {                                     // each question's nu
 const bdTwo = () => !!(BD.L.booklets && !bdFormat().single && paperItems().groups.length > 1);   // (Computing Science: one booklet)
 const bdNumbering = () => bdFormat().numbering || BD.L.numbering;    // (a course's own: Computing Science numbers throughout)
 // what a section is called: "Section 1"; in Mathematics, "Paper 1" in two booklets (each a paper), a section of one
+// a booklet's name, its recipe's ("Question paper", "Answer booklet", "Supplementary sheets"; Mathematics' "Paper 1"),
+// one with no name of its own but its cover's by what it is; the booklet a section is printed in
+const bdBookName = def => def.tab === "Cover" ? def.name.replace(/\n/g, " ") : def.tab;
+const bdBookOf = k => bdFormat().two?.find(d => d.pages.includes(`section:${k}`));
 const bdSecName = (g, two = bdTwo()) => calcCourse() && two ? `Paper ${courseSections().findIndex(([k]) => k === g.k) + 1}` : `Section ${g.n}`;
 const bdSecOf = id => paperItems().groups.find(g => g.ids.includes(id));
 const bdPart = (id, label) => (C.q[id]?.parts || []).find(p => p.label === label);
@@ -271,7 +275,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     newPage(isWritten);
     const named = namedSections() && F.sectionNames !== false ? ` — ${nameOfSection(g.k).toUpperCase()}`   // (the technologies print
       : calcCourse() ? ` (${SECTION_NAMES[g.k].toUpperCase()})` : "";                                  //  theirs without names)
-    put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${named} — ${marks} marks` : `Total marks — ${marks} marks`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
+    put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${named} — ${plural(marks, "mark")}` : `Total marks — ${plural(marks, "mark")}`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
     g.ids.forEach(id => place(id, isWritten));
   };
   // An answer booklet's spaces: each marked part kept, under its number in the margin ("3.(a)"), as tall as set
@@ -340,7 +344,7 @@ const bdBand = (filled = "", crossed = "", ticked = "") => `<div class="bd-band"
 // Section 1's instructions (the answer booklet's second page), with the course's sample question
 function bdMcqHow(c) {
   const s = C.profile.sample, keys = optionKeys();
-  return `<h3>SECTION 1 — ${c.mcq} marks</h3>
+  return `<h3>SECTION 1 — ${plural(c.mcq, "mark")}</h3>
     <p>${c.two ? "The questions for Section 1 are contained in the question paper." : `The questions for Section 1 are on ${c.s1} onwards.`}</p>
     <p>Read these and record your answers on the answer grid on ${c.grid}${c.gridFaces ? " opposite" : ""}.</p>
     <p>Use <b>blue</b> or <b>black</b> ink. Do NOT use gel pens or pencil.</p>

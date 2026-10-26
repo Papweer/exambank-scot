@@ -21,8 +21,7 @@ function editQuestion(id) {                                  // (the same questi
 }
 function edNewQuestion() {
   if (!courseSections().some(([t]) => t === "mcq")) return edStartNew("written");   // (a course without multiple choice)
-  const keys = optionKeys(), n = ["", "one", "two", "three", "four", "five", "six"][keys.length] || keys.length;
-  dialog("A new question", `<p>Which kind? A multiple-choice question starts with ${n} options, ${keys[0]} to ${keys.at(-1)}; a written one with a part, (a), and its marking. It is in My questions at once.</p>`,
+  dialog("New question", "",
     [["Cancel", "ghost", null], ["Written", "", () => edStartNew("written")], ["Multiple choice", "", () => edStartNew("mcq")]]);   // (the two kinds alike: neither the default)
 }
 async function edStartNew(type) {
@@ -77,7 +76,7 @@ function renderEdit(main, id) {
   }
 }
 const edTitleText = () => { const e = C.byId[ED.id]; return e.local ? longLabel(e) : `${longLabel(e)} · a copy`; };
-const edWhat = () => { const e = C.byId[ED.id]; return e.local ? (e.from ? `your copy of ${longLabel(C.byId[e.from] || e)}` : "a question of your own") : "the bank's question: your copy is made when you save"; };
+const edWhat = () => { const e = C.byId[ED.id]; return e.local ? (e.from ? `your copy of ${longLabel(C.byId[e.from] || e)}` : "a question of your own") : "the bank's question"; };
 const edSep = () => `<span class="ed-sep" aria-hidden="true"></span>`;
 const edTextTools = () => `${btn("Done", "check", { kind: "primary", sm: true, attrs: 'data-tx="done" title="Stop typing (Esc)"' })}${edSep()}
   ${[["b", "Bold (Ctrl+B)", "<b>B</b>"], ["i", "Italic (Ctrl+I)", "<i>I</i>"], ["u", "Underline (Ctrl+U)", "<u>U</u>"]].map(([k, t, l]) => `<button class="iconbtn ed-tb" data-tx="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}
@@ -243,7 +242,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   edRefreshChrome();
   edPanels();
   const w = dtWarnings();
-  toast(`${first ? "Saved: your copy is in My questions" : "Saved"}${w.length ? `, with ${w.length === 1 ? "one thing" : `${w.length} things`} to finish (This question, over it, says what)` : ""}`);
+  toast(`${first ? "Saved in My questions" : "Saved"}${w.length ? ` · ${w.length === 1 ? "one thing" : `${w.length} things`} to finish` : ""}`);
   if (first && state.basket.includes(from)) edIntoPaper(from, id);
 }
 function edIntoPaper(from, id) {                            // (the paper being built has the original: your copy in its place)
@@ -319,17 +318,15 @@ function edViewNote() {                                     // over the sheets w
   return html(`<div class="ed-note">${icon("eye")}<span><b>${esc(v ? v.name : "The original question")}</b>, ${v ? "a version of your copy" : ED.printed ? "as the paper prints it" : "as the bank has it"}. Nothing here can be changed.</span>
     ${v ? btn("Go back to this version", "reset", { sm: true, attrs: `data-ed="vback" data-v="${v.i}"` }) : ""}${btn(ED.isNew ? "Back to your question" : "Back to your copy", "", { sm: true, kind: v ? "primary" : "", attrs: 'data-ed="orig"' })}</div>`).firstChild;
 }
-function edViewPanel() {
+function edViewPanel() {                                    // (the original: only what its note over it does not say)
   const v = ED.view;
-  return `<div class="ed-details"><div class="ed-phead"><b>${esc(v ? v.name : "The original")}</b></div><p class="hint">${v ? "An earlier version of your copy: go back to it, or back to your copy as it is now."
-    : ED.printed ? "This is the question as the paper prints it. Your copy began as a program's reading of it: compare the two, then go back to your copy to put right what differs."
-    : "This is the question as the bank has it. Go back to your copy to change it."}</p>
-    ${v ? btn("Go back to this version", "reset", { attrs: `data-ed="vback" data-v="${v.i}"` }) : ""}${btn("Back to your copy", "", { attrs: 'data-ed="orig"' })}
-    ${!v && (edDirty() || ED.undo.length) ? btn(ED.printed ? "Reset my copy as it began" : "Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' }) : ""}</div>`;
+  if (!v) return edDirty() || ED.undo.length ? `<div class="ed-details">${btn(ED.printed ? "Reset my copy as it began" : "Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' })}</div>` : "";
+  return `<div class="ed-details"><div class="ed-phead"><b>${esc(v.name)}</b></div><p class="hint">An earlier version of your copy: go back to it, or back to your copy as it is now.</p>
+    ${btn("Go back to this version", "reset", { attrs: `data-ed="vback" data-v="${v.i}"` })}${btn("Back to your copy", "", { attrs: 'data-ed="orig"' })}</div>`;
 }
 function edChangedNote() {                                  // your copy, when the bank's question has changed since it was made
   const e = C.byId[ED.id];
   if (!bkBankChanged(e)) return null;
-  return html(`<div class="ed-note ed-changed">${icon("info")}<span><b>The bank's question has changed</b> since you copied it. Your copy stays as it is; nothing is merged.</span>
+  return html(`<div class="ed-note ed-changed">${icon("info")}<span><b>The bank's question has changed</b> since you copied it. Your copy stays as it is.</span>
     ${btn("Show the bank's question", "eye", { sm: true, attrs: 'data-ed="orig"' })}</div>`).firstChild;
 }

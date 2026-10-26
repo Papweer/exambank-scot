@@ -24,7 +24,7 @@ function lbPaper(p) {
   const key = `paper:${p.id}`, sel = LB.selecting === "paper", picked = LB.picked.has(key);
   const here = p.id === BD.current ? `<span class="tag">In the builder</span>` : "";
   return `<div class="lb-item lb-row" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick() : ""}<span class="lb-row-icon">${icon("build")}</span>
-    <div class="lb-row-main"><b>${esc(p.title)} ${here}</b><span class="dim">${plural(p.snap.basket.length, "question")} · ${bdSnapMarks(p.snap)} marks · changed ${bdWhen(p.at)}</span></div>
+    <div class="lb-row-main"><b>${esc(p.title)} ${here}</b><span class="dim">${plural(p.snap.basket.length, "question")} · ${plural(bdSnapMarks(p.snap), "mark")} · changed ${bdWhen(p.at)}</span></div>
     <div class="lb-row-actions">${sel ? "" : lbMore(key)}</div></div>`;
 }
 function lbQuestion(e) {
@@ -74,7 +74,7 @@ function lbBar(kind, items) {                              // the selection's ba
 }
 function lbRender(main) {
   const keepFocus = document.activeElement?.id === "lb-q" ? document.activeElement.selectionStart : null;
-  main.innerHTML = `<div class="lb">${pagehead("My library", `${plural(lbPapers().length, "paper")} · ${plural(lbMine().length, "question")} of your own`)}${lbSection("paper")}${lbSection("q")}</div>`;
+  main.innerHTML = `<div class="lb">${pagehead("My library", "")}${lbSection("paper")}${lbSection("q")}</div>`;
   observeThumbs(main);
   if (keepFocus != null) { const q = $("#lb-q"); q.focus(); q.setSelectionRange(keepFocus, keepFocus); }
   if (LB.toMine) { LB.toMine = false; requestAnimationFrame(() => $("#lb-mine")?.scrollIntoView({ block: "start" })); }

@@ -68,7 +68,6 @@ The settings menu holds:
   (`qb-zoom`). A question is never drawn wider than its column (`fit`), so Larger is greyed where no question on the
   page could be drawn larger (`zoomRoom`; on a page without one, a page's width in the main column): on a phone,
   always. Pinch to zoom is the browser's own.
-- **Help**, which says "Help pages come later".
 - **About and privacy**, which opens [About](#about).
 
 ### Colours and the theme menu
@@ -436,18 +435,22 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
 - **At the right: the paper's panel** (`bdPaperPanel`):
   - the paper's name, which opens the recent papers, Start a new paper and All saved papers;
   - whether it is saved, with Save (Ctrl+S);
-  - its summary;
+  - its summary: questions, marks (of two sections a candidate chooses between, the larger, with both said: "55 marks
+    (69 with both choices)", `bdSummaryMarks`) and pages;
   - Print…, Share, Start a new paper, and ⋯ (Practise this paper, Save a copy);
   - the layout settings under it.
 - **The view tools** float at the foot of the pages, centred, or rest at the canvas's foot when the pages are short:
-  - the Paper 1 / Paper 2 jump (with two booklets);
+  - the jump between booklets (with two), each named as its recipe names it: Question paper, Answer booklet,
+    Supplementary sheets, Mathematics' Paper 1 and Paper 2 (`bdBookName`); the contents' section headings and the Print
+    window use the same names;
   - one page (the default) or two pages across, in pairs 1–2, 3–4… (a two-column grid: `.bd-sheets[data-view="spread"]`;
     kept in `qb-bdview`). Switching fits the pages to the width again;
   - zoom (50 % to 150 %, or click the value to fit);
   - Answer booklet, for a course answered in separate booklets;
   - Marking scheme.
-- **Narrower screens.** Below 1280 px the layout settings open from Layout in the tools. Below 1024 px the contents and
-  the layout open over the pages from Contents and Layout, and Add questions joins the tools.
+- **Narrower screens.** Below 1280 px the paper's panel and the layout settings open from Paper in the tools. Below
+  1024 px the contents and the paper's panel open over the pages from Contents and Paper, and Add questions joins the
+  tools. With no questions, the middle says so, and the contents and the summary are empty.
 - **Scrolling.** Both sides stay in view as the page scrolls. The question in view is marked in the contents
   (`bdSpy`).
 
@@ -507,11 +510,13 @@ control is a row, its name at the left and the control at the right.
 - **Choosing parts.** Parts are chosen in a window, as a list (`bdPartsWindow`). A part left out is not drawn. With
   Relabel parts on, each kept part's new label shows. A question keeps at least one part.
 - **Stated results.** A kept part that uses one left out gets that part's result stated before it: the bank's `given`,
-  editable in the window or on the page, and marked on screen (`bdGivenPop`). "Keep (a)" brings the part back.
+  editable in the window ("(b) uses the answer to (a), which is left out. Printed before (b) instead:") or on the page
+  ("Printed before (b) in place of (a)", with Original wording), and marked on screen (`bdGivenPop`). "Keep (a)" brings
+  the part back.
 
 ### The marking scheme view
 
-Marking scheme, in the tools, puts the marking instructions in place of the pages, as pages of their own as they will
+Marking scheme, in the tools, puts the marking scheme in place of the pages, as pages of their own as they will
 print ([below](#booklets-and-marking-instructions)). They show only the parts kept, numbered and labelled as in the
 paper.
 

@@ -290,7 +290,8 @@ await until(() => document.querySelectorAll(".cv-tabs button").length === 3);
 check(true, "the cover editor opens");
 await page.click('[data-act="cv-done"]');
 await page.click('[data-act="bd-printwin"]');
-check((await page.$$eval(".bd-printlist .check-label b", els => els.map(e => e.textContent))).join() === "Paper 1,Paper 2,Marking instructions", "Print lists both papers and the marking instructions");
+const docNames = (await page.$$eval(".bd-printlist .check-label b", els => els.map(e => e.textContent))).join();
+check(docNames === "Question paper,Answer booklet,Marking scheme", "Print lists both booklets by name, and the marking scheme", docNames);
 const printed = await page.evaluate(() => {                     // (the print view: each document's pages, each sheet A4 at 96 px an inch)
   const view = bdPrintView(BD.docs), sheets = [...view.querySelectorAll(".pv-sheet")].map(s => s.getBoundingClientRect());
   return { sheets: sheets.length, pages: BD.docs.reduce((n, d) => n + (d.ms ? d.ms.length : d.book.pages.length), 0),
@@ -502,6 +503,9 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-scie
   check(await page.$$eval(".bd-book", els => els.length === 1) && /Attempt EITHER Section 2 OR Section 3/.test(cover)
         && /SECTION 3 — Web design and development/.test(cover),
         "one question and answer booklet, its cover giving the choice of Section 2 or 3");
+  const sum = await page.evaluate(() => { const ids = state.basket, m = k => bdMarksOf(ids.filter(id => C.byId[id].section === k));
+    return { text: bdSummaryMarks(ids), once: m("core") + Math.max(m("database"), m("web")), all: bdMarksOf(ids) }; });
+  check(sum.text === `${sum.once} marks (${sum.all} with both choices)`, "the summary counts a choice of sections once, as the cover does", JSON.stringify(sum));
   // ruled answer space: the paper's lines, a line more or less at its pitch
   await page.evaluate(() => { state.basket = ["modern_2024_p1_q7"]; BD.space.clear(); go("build"); });
   await until(() => document.querySelectorAll(".bd-arule").length > 0);

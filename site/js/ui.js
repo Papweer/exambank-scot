@@ -121,7 +121,7 @@ const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" a
 // a button: kind "" (other actions), "primary" (the page's main one), "ghost" (least), "danger"; its text its tip, unless
 // attrs give a title
 const btn = (text, ic, { kind = "", attrs = "", sm = false } = {}) =>
-  `<button class="btn ${kind}${sm ? " sm" : ""}" ${/\btitle=/.test(attrs) ? "" : `title="${esc(text)}"`} ${attrs}>${ic ? icon(ic) : ""}<span class="lbl">${esc(text)}</span></button>`;
+  `<button class="btn ${kind}${sm ? " sm" : ""}" ${attrs}>${ic ? icon(ic) : ""}<span class="lbl">${esc(text)}</span></button>`;
 const iconbtn = (ic, text, attrs = "", cls = "") => `<button class="iconbtn ${cls}" aria-label="${esc(text)}" title="${esc(text)}" ${attrs}>${icon(ic)}</button>`;
 
 // a part's letter at its depth, as the papers number them: (a), (i), (A)
@@ -385,7 +385,7 @@ function pagehead(title, sub, actions = "", { crumb = null } = {}) {   // crumb:
 const panel = (title, body, { actions = "", cls = "", flush = false } = {}) =>
   `<section class="panel ${cls}">${title ? `<div class="panel-head"><h2 class="panel-title">${title}</h2>${actions}</div>` : ""}<div class="panel-body${flush ? " flush" : ""}">${body}</div></section>`;
 const tabs = (items, current, act, cls = "") =>
-  `<div class="tabs ${cls}" role="tablist">${items.map(([v, l, ic, title]) => `<button role="tab" data-act="${act}" data-v="${v}" aria-selected="${String(current === v)}" title="${esc(title || l.replace(/<[^>]+>/g, ""))}">${ic ? icon(ic) : ""}<span class="lbl">${l}</span></button>`).join("")}</div>`;
+  `<div class="tabs ${cls}" role="tablist">${items.map(([v, l, ic, title]) => `<button role="tab" data-act="${act}" data-v="${v}" aria-selected="${String(current === v)}"${title || /icons-only/.test(cls) ? ` title="${esc(title || l.replace(/<[^>]+>/g, ""))}"` : ""}>${ic ? icon(ic) : ""}<span class="lbl">${l}</span></button>`).join("")}</div>`;
 const checkbox = (attrs, labelHtml, extra = "", cls = "") => `<label class="check${cls ? ` ${cls}` : ""}"><input type="checkbox" ${attrs}><span class="box">${icon("check")}</span><span class="check-label">${labelHtml}</span>${extra}</label>`;
 
 // ---------- overlays ----------

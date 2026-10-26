@@ -755,7 +755,7 @@ async function details() {
   check((await page.textContent(".ea-side .ed-phead b")) === "Part (a)(i)", "details: a part picked in the sidebar, its details in the panel");
   await page.click('.ea-side [data-dt-act="rels"]');
   await page.fill(".dt-relpop [data-dt-find]", "hf");
-  const shown = await page.evaluate(() => [...document.querySelectorAll(".dt-rel")].filter(e => !e.hidden).map(e => e.textContent.trim()));
+  const shown = await page.evaluate(() => [...document.querySelectorAll(".dt-rel")].filter(e => !e.hidden).map(e => e.dataset.name));
   check(shown.length >= 2 && shown.every(s => s.toLowerCase().includes("hf")), "details: a search narrows the relationships", shown.join(" "));
   await page.check('.dt-relpop input[value="E=hf"]');
   await page.click('.dt-relpop [data-dt-act="close"]');

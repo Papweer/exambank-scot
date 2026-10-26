@@ -1,0 +1,10 @@
+import { firefox } from "playwright";
+const [url, out, sel] = process.argv.slice(2);
+const browser = await firefox.launch();
+const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 2 });
+await page.goto(url);
+await page.waitForSelector(sel || ".main .sheet", { timeout: 30000 });
+await page.waitForTimeout(1500);
+const el = await page.$(sel || ".main .sheet");
+await el.screenshot({ path: out });
+await browser.close();

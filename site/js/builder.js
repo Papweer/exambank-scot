@@ -56,7 +56,7 @@ function bdKeepShown(id) {
   const e = C.byId[id], keep = withRevealed(id, state.page === "browse" ? browseKeep(e) : state.page === "question" ? partsShown(e, null, filterOnCourse()) : null);
   if (keep) BD.keep.set(id, bdLeaves(id).map(p => p.label).filter(l => keep.includes(l))); else BD.keep.delete(id);
 }
-const bdAddedPart = id => BD.keep.has(id) ? `, ${bdMarks(id)} of ${C.byId[id].marks} marks` : "";
+const bdAddedPart = id => BD.keep.has(id) ? `, ${bdMarks(id)} of ${plural(C.byId[id].marks, "mark")}` : "";
 function toggleBasket(id) {                               // (kept soon after: bdKeepSoon)
   const had = state.basket.includes(id);
   state.basket = had ? state.basket.filter(x => x !== id) : [...state.basket, id];
@@ -160,8 +160,9 @@ const bdItem = (attrs, l, ic, { ok = true, danger = false } = {}) =>
 // ---------- choosing parts, in a window: a list of the parts ----------
 function bdNeedHtml(id, p) {                               // a kept part using one left out: its result, stated before it
   const missing = bdMissing(id, p);
-  return missing.length ? `<div class="bd-pneed">Uses ${missing.map(label).join(" and ")}, left out. Stated before it:
-    <textarea data-bd-given="${id}|${p.label}" rows="2">${esc(bdGivenText(id, p))}</textarea>
+  const names = missing.map(label).join(" and ");
+  return missing.length ? `<div class="bd-pneed">${label(p.label)} uses the answer to ${names}, which ${missing.length > 1 ? "are" : "is"} left out. Printed before ${label(p.label)} instead:
+    <textarea data-bd-given="${id}|${p.label}" rows="2" placeholder="^ for a power: m s^-1">${esc(bdGivenText(id, p))}</textarea>
     <button class="bd-link" data-act="bd-pkeep" data-id="${id}" data-v="${missing.join(",")}">Keep ${missing.map(label).join(" and ")}</button></div>` : "";
 }
 function bdPartsList(id) {
@@ -178,7 +179,7 @@ function bdPartsWindow() {                                 // (redrawn as parts 
   if (!id || !state.basket.includes(id)) { if ($(".bd-pwin")) layer.innerHTML = ""; return; }
   const y = $(".bd-plist")?.scrollTop || 0, typing = document.activeElement?.dataset?.bdGiven, caret = document.activeElement?.selectionStart;
   layer.innerHTML = `<div class="scrim-layer" data-act="bd-pdone" data-scrim="1"><div class="dialog bd-pwin" role="dialog" aria-modal="true" aria-labelledby="bd-pwin-t">
-    <h2 class="dialog-title" id="bd-pwin-t">Q${bdNumbers()[id]}, ${esc(shortLabel(C.byId[id]))}: its parts</h2>
+    <h2 class="dialog-title" id="bd-pwin-t">Parts of Q${bdNumbers()[id]} (${esc(shortLabel(C.byId[id]))})</h2>
     <div class="bd-plist">${bdPartsList(id)}</div>
     <div class="dialog-actions"><span class="bd-ptotal">${bdMarks(id)} of ${C.byId[id].marks} marks</span>${btn("All parts", "", { attrs: `data-act="bd-pall" data-id="${id}" ${BD.keep.has(id) ? "" : "disabled"}` })}${btn("Done", "", { kind: "primary", attrs: 'data-act="bd-pdone"' })}</div></div></div>`;
   $(".bd-plist").scrollTop = y;
@@ -202,11 +203,12 @@ function bdRow(id, num) {
 }
 function bdContents() {
   const { groups, all } = paperItems(), nums = bdNumbers(), two = bdTwo();
-  if (!all.length) return `<p class="hint">No questions yet.</p>`;
-  // a section's title: "Paper 1 · Section 1" in two booklets; Mathematics' "Paper 1 · Non-calculator"
-  const title = (g, i) => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : namedSections() ? `${bdSecName(g)} · ${nameOfSection(g.k)}`
-    : `${two ? `Paper ${i + 1} · ` : ""}${bdSecName(g)}`;   // (Computing Science's "Section 2 · Database design and development")
-  return groups.map((g, i) => `<div class="bd-cgroup"><h3 class="fgroup-title split">${title(g, i)}<span>${plural(g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids), "mark")}</span></h3>
+  if (!all.length) return "";                              // (the empty paper says so in the middle)
+  // a section's title: "Question paper · Section 1" in two booklets, the booklet it is printed in; Mathematics' "Paper 1 ·
+  // Non-calculator"; Computing Science's "Section 2 · Database design and development"
+  const title = g => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : namedSections() ? `${bdSecName(g)} · ${nameOfSection(g.k)}`
+    : `${two && bdBookOf(g.k) ? `${bdBookName(bdBookOf(g.k))} · ` : ""}${bdSecName(g)}`;
+  return groups.map(g => `<div class="bd-cgroup"><h3 class="fgroup-title split">${title(g)}<span>${plural(g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids), "mark")}</span></h3>
     <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("");
 }
 // a row pointed at: the question drawn small beside the contents (at its own width)
@@ -247,7 +249,7 @@ function bdTally() {
 function bdBalance() {
   const { units, kinds, demand, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
   const row = (l, n, cls = "bd-brow") => `<div class="${cls}"><span>${l}</span><b>${n}</b><small>${Math.round(100 * n / total)}%</small></div>`;
-  return `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${units[u].marks} marks"></i>`).join("")}</div>
+  return `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${plural(units[u].marks, "mark")}"></i>`).join("")}</div>
     <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(`<i class="dot"></i>${esc(unitShort(u))}`, units[u].marks)}</summary>
       ${Object.entries(units[u].topics).sort((a, b) => b[1] - a[1]).map(([t, n]) => row(esc(shortTopic(t)), n, "bd-brow sub")).join("")}</details>`).join("")}</div>
     <h3 class="fgroup-title">Kind</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
@@ -256,7 +258,16 @@ function bdBalance() {
 }
 
 // ---------- adding questions: Browse, with a bar at its top back to the paper ----------
-const bdAddingSum = () => `${plural(paperItems().all.length, "question")}, ${bdMarksOf(paperItems().all)} marks`;
+// the paper's marks as its cover counts them: of two sections a candidate chooses between, the larger, with both said
+// too (Computing Science's "55 marks (69 with both choices)": )
+function bdSummaryMarks(ids) {
+  const all = bdMarksOf(ids), marks = {};
+  if (!choiceSections().length) return plural(all, "mark");
+  for (const [k] of courseSections()) { const n = bdMarksOf(ids.filter(id => sectionOf(C.byId[id]) === k)); if (n) marks[k] = n; }
+  const once = csTotal({ marks });
+  return once < all ? `${plural(once, "mark")} (${all} with both choices)` : plural(all, "mark");
+}
+const bdAddingSum = () => `${plural(paperItems().all.length, "question")}, ${plural(bdMarksOf(paperItems().all), "mark")}`;
 const bdAddingBar = () => state.adding ? `<div class="b-adding">${icon("build")}<span>Adding to <b>${esc(BD.title)}</b> · <span class="b-adding-n">${bdAddingSum()}</span></span>${btn("Back to the paper", "left", { sm: true, kind: "primary", attrs: 'data-go="build"' })}</div>` : "";
 function bdAddingRefresh() { const n = $(".b-adding-n"); if (n) n.textContent = bdAddingSum(); }
 onRoute(to => { if (!["browse", "question"].includes(to.page)) state.adding = false; });
@@ -454,9 +465,9 @@ function bdNewPaper() {                                    // (this one put asid
 function bdDocs() {                                        // the paper's documents, drawn afresh: [{key, name, books, book} |
   if (!paperItems().all.length) return [];                 //  {key, name, ms: the marking instructions' pages}]
   const papers = bdBooklets(false), abs = bdAnswerBooks() ? bdBooklets(true) : [];
-  return [...papers.map((book, k) => ({ key: `p${k + 1}`, name: papers.length > 1 ? `Paper ${k + 1}` : "The paper", books: papers, book })),
-          ...abs.map((book, k) => ({ key: `a${k + 1}`, name: abs.length > 1 ? `Paper ${k + 1} answer booklet` : "The answer booklet", books: abs, book })),
-          { key: "ms", name: "Marking instructions", ms: bdSchemePages() }];
+  return [...papers.map((book, k) => ({ key: `p${k + 1}`, name: papers.length > 1 ? bdBookName(book.def) : "The paper", books: papers, book })),
+          ...abs.map((book, k) => ({ key: `a${k + 1}`, name: abs.length > 1 ? bdBookName(book.def) : "The answer booklet", books: abs, book })),
+          { key: "ms", name: "Marking scheme", ms: bdSchemePages() }];
 }
 function bdDocPages(d) {                                   // (a booklet's covers and instructions refer to pages of its own set)
   if (d.ms) return d.ms;
@@ -693,14 +704,14 @@ function renderBuild(main) {
   BD.pagesNow = books;                                     // (the covers give the page a sheet or the grid is on)
   const pageCount = books.reduce((s, b) => s + b.pages.length, 0);
   const ms = BD.scheme && all.length;
-  const summary = all.length ? `${plural(all.length, "question")} · ${bdMarksOf(all)} marks · ${plural(pageCount, "page")}` : "No questions yet";
+  const summary = all.length ? `${plural(all.length, "question")} · ${bdSummaryMarks(all)} · ${plural(pageCount, "page")}` : "";
   const x = cls => iconbtn("x", "Close", 'data-act="bd-close"', `bd-x ${cls}`);
-  const tools = `${btn("Add questions", "plus", { kind: "narrow-only", attrs: 'data-act="bd-addq"' })}${btn("Contents", "list", { kind: "bd-sidebtn", attrs: 'data-act="bd-side"' })}${btn("Layout", "sliders", { kind: "bd-laybtn", attrs: `data-act="bd-lay" aria-pressed="${BD.layOpen}"` })}
-    ${books.length > 1 && !ms ? tabs(books.map(b => [b.n, `Paper ${b.n}`]), BD.book, "bd-jump", "choice bd-jump") : ""}
+  const tools = `${btn("Add questions", "plus", { kind: "narrow-only", attrs: 'data-act="bd-addq"' })}${btn("Contents", "list", { kind: "bd-sidebtn", attrs: 'data-act="bd-side" title="Contents"' })}${btn("Paper", "sliders", { kind: "bd-laybtn", attrs: `data-act="bd-lay" aria-pressed="${BD.layOpen}" title="The paper: saving, printing, sharing and its layout"` })}
+    ${books.length > 1 && !ms ? tabs(books.map(b => [b.n, esc(bdBookName(b.def))]), BD.book, "bd-jump", "choice bd-jump") : ""}
     ${tabs([["column", "One page", "page1", "One page across"], ["spread", "Two pages", "page2", "Two pages across"]], BD.view, "bd-view", "choice icons-only")}
     <div class="zoom">${iconbtn("zoomout", "Zoom out", 'data-act="bd-zoom" data-d="-1"')}<button class="zoomval bd-zoomval" data-act="bd-zoom" data-d="0" title="Fit the pages to the space">100%</button>${iconbtn("zoomin", "Zoom in", 'data-act="bd-zoom" data-d="1"')}</div>
     ${bdAnswerBooks() ? btn("Answer booklet", "text", { attrs: `data-act="bd-answers" aria-pressed="${BD.answers && !BD.scheme}" title="The answer booklet${bdTwo() ? "s" : ""} in place of the papers"`, kind: "bd-msbtn" }) : ""}
-    ${btn("Marking scheme", "book", { attrs: `data-act="bd-scheme" aria-pressed="${BD.scheme}"`, kind: "bd-msbtn" })}`;
+    ${btn("Marking scheme", "book", { attrs: `data-act="bd-scheme" aria-pressed="${BD.scheme}" title="The marking scheme in place of the papers"`, kind: "bd-msbtn" })}`;
   const empty = `<div class="empty"><span class="empty-icon">${icon("build")}</span><h2>No questions yet</h2><p>Add questions and they appear here as pages.</p>${btn("Add questions", "plus", { kind: "primary", attrs: 'data-act="bd-addq"' })}</div>`;
   const contentsActs = `${btn("Add", "plus", { sm: true, attrs: 'data-act="bd-addq" title="Add questions"' })}${all.length ? iconbtn("more", "Contents options", 'data-act="bd-cmenu" aria-haspopup="true"') : ""}${x("bd-x-side")}`;
   main.innerHTML = `<div class="bd${BD.layOpen ? " lay-open" : ""}${BD.sideOpen ? " side-open" : ""}">
@@ -708,8 +719,8 @@ function renderBuild(main) {
       <aside class="bd-side bd-left" aria-label="Contents">${panel(`Contents <span class="count">${all.length || ""}</span>`, bdContents(), { actions: contentsActs, cls: "bd-panel bd-contents" })}
         ${all.length ? panel("Marks breakdown", bdBalance(), { cls: "bd-panel" }) : ""}</aside>
       <section class="bd-canvas" aria-label="The paper's pages">
-        <div class="bd-scroll">${!all.length ? empty : ms ? `<section class="bd-book" data-n="ms"><h2 class="bd-booklabel">Marking instructions</h2><div class="bd-sheets" data-view="${BD.view}"></div></section>`
-          : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 || BD.answers ? `<h2 class="bd-booklabel">${books.length > 1 ? `Paper ${b.n}` : "The paper"}${BD.answers ? "’s answer booklet" : ""}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")
+        <div class="bd-scroll">${!all.length ? empty : ms ? `<section class="bd-book" data-n="ms"><h2 class="bd-booklabel">Marking scheme</h2><div class="bd-sheets" data-view="${BD.view}"></div></section>`
+          : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 || BD.answers ? `<h2 class="bd-booklabel">${esc(books.length > 1 || BD.answers ? bdBookName(b.def) : "The paper")}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")
           + `<button class="bd-addslot" data-act="bd-addq">${icon("plus")}<span>Add questions</span></button>`}</div>
         <div class="bd-qtools" role="toolbar" aria-label="The question's tools" hidden></div><div class="bd-stools" hidden></div>
         <div class="bd-float" role="toolbar" aria-label="View">${tools}</div></section>
@@ -801,9 +812,9 @@ function bdPick(id, scroll = true) {
 }
 function bdGivenPop(anchor, key) {                         // the stated result of a part left out, edited in place
   const [id, part] = key.split("|"), p = bdLeaves(id).find(x => x.label === part);
-  openPop(anchor, `<div class="pop-pad stack bd-givenpop"><b>Stated before ${bdShown(id, part)}</b><span class="dim">It replaces ${bdMissing(id, p).map(label).join(" and ")}, left out. ^ makes a power: m s^-1.</span>
-    <textarea data-bd-given="${key}" rows="3">${esc(bdGivenText(id, p))}</textarea>
-    <div class="row">${btn("The bank's wording", "undo", { sm: true, kind: "ghost", attrs: `data-act="bd-givenreset" data-key="${key}" ${BD.given.has(key) ? "" : "disabled"}` })}${btn("Done", "", { sm: true, kind: "primary", attrs: 'data-act="bd-popclose"' })}</div></div>`);
+  openPop(anchor, `<div class="pop-pad stack bd-givenpop"><b>Printed before ${bdShown(id, part)} in place of ${bdMissing(id, p).map(label).join(" and ")}</b>
+    <textarea data-bd-given="${key}" rows="3" placeholder="^ for a power: m s^-1">${esc(bdGivenText(id, p))}</textarea>
+    <div class="row">${btn("Original wording", "undo", { sm: true, kind: "ghost", attrs: `data-act="bd-givenreset" data-key="${key}" ${BD.given.has(key) ? "" : "disabled"}` })}${btn("Done", "", { sm: true, kind: "primary", attrs: 'data-act="bd-popclose"' })}</div></div>`);
 }
 
 // ---------- reordering: drag a row anywhere (on touch, press and hold first); the rows slide aside as it moves ----------
@@ -956,7 +967,7 @@ document.addEventListener("click", ev => {
     case "bd-new": return bdNewPaper();
     case "bd-open": return bdOpenPaper(d.v);
     case "bd-papers": return openPop(t, `<div class="pop-list">${bdPaperList().filter(p => p.id !== BD.current).sort((a, b) => b.at - a.at).slice(0, 5).map(p =>
-        `<button class="pop-item" data-act="bd-open" data-v="${p.id}"><span class="pi-main"><b>${esc(p.title)}</b><small>${plural(p.snap.basket.length, "question")} · ${bdSnapMarks(p.snap)} marks · ${bdWhen(p.at)}</small></span></button>`).join("")}
+        `<button class="pop-item" data-act="bd-open" data-v="${p.id}"><span class="pi-main"><b>${esc(p.title)}</b><small>${plural(p.snap.basket.length, "question")} · ${plural(bdSnapMarks(p.snap), "mark")} · ${bdWhen(p.at)}</small></span></button>`).join("")}
         <div class="pop-sep">${bdItem('data-act="bd-new"', "Start a new paper", "plus")}<a class="pop-item" href="${addressOf("library")}" data-go="library">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div></div>`);
     case "bd-cmenu": return openPop(t, `<div class="pop-list">${[["topic", "Arrange by topic", "list"], ["year", "Arrange by year", "clock"], ["marks", "Arrange by marks", "sliders"], ["shuffle", "Shuffle each section", "shuffle"]]
         .map(([v, l, ic]) => bdItem(`data-act="bd-arrange" data-v="${v}"`, l, ic)).join("")}<div class="pop-sep">${bdItem('data-act="bd-clear"', "Remove every question", "trash", { danger: true })}</div></div>`);

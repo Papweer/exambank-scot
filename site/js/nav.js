@@ -48,7 +48,7 @@ const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
 const logo = () => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path class="logo-sheet" d="${SITE.logo.sheet}"/><path class="logo-fold" d="${SITE.logo.fold}"/><path class="logo-e" d="${SITE.logo.e}"/></svg>`;   // (build.py's LOGO)
 const brand = (nameShown = true) => `<a class="brand" href="${addressOf("home")}" data-go="home" aria-label="${esc(SITE.name)}, the start page"><span class="brand-mark">${logo()}</span>${nameShown ? `<span class="brand-name">${esc(SITE.name)}</span>` : ""}</a>`;
 const link = (p, short = state.mode === "tablet") => { const [, l, s] = pageLabel(p);
-  return `<a class="nb-link" href="${addressOf(p)}" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
+  return `<a class="nb-link" href="${addressOf(p)}" data-go="${p}"${short && s !== l ? ` title="${l}"` : ""}>${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
 const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-divider" aria-hidden="true"></span>${link("build")}
   ${link("library")}`;
 const shortCourse = () => `${levelOf(state.course.level)[2]} ${subjectName(state.course.subject)}`;   // ("H Physics", as timetables write it)
@@ -125,8 +125,7 @@ function settingsPop() {                                  // (Larger greyed wher
   const k = ZOOMS.indexOf(state.zoom), room = state.zoom < zoomRoom() - 0.005, larger = k < ZOOMS.length - 1 && room;
   return `<div class="pop-pad stack"><span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of printed size</span>
       <span class="stepper">${iconbtn("minus", "Smaller", `data-act="zoom" data-d="-1" ${k > 0 ? "" : "disabled"}`)}${iconbtn("plus", room ? "Larger" : "Larger: the screen is too narrow", `data-act="zoom" data-d="1" ${larger ? "" : "disabled"}`)}</span></div></div>
-    <div class="pop-list pop-sep"><button class="pop-item" data-act="help">${icon("help")}<span class="pi-main"><b>Help</b></span></button>
-      <a class="pop-item" href="${addressOf("about")}" data-go="about">${icon("info")}<span class="pi-main"><b>About and privacy</b></span></a></div>`;
+    <div class="pop-list pop-sep"><a class="pop-item" href="${addressOf("about")}" data-go="about">${icon("info")}<span class="pi-main"><b>About and privacy</b></span></a></div>`;
 }
 
 // ---------- the course picker: it covers the page; level cards, starred courses, nested boxes (areas, groups) ----------
@@ -205,6 +204,5 @@ document.addEventListener("click", ev => {
     case "set-scheme": return setScheme(d.v);
     case "set-font": return setFont(d.v);
     case "set-corners": return setCorners(d.v);
-    case "help": closePop(); return toast("Help pages come later");
   }
 });

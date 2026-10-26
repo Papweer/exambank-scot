@@ -94,8 +94,8 @@ const BASE = {
       answers: [
         ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
         ["total", "Total marks", c => `<b>Total marks — ${c.mcq + c.written}</b>`],
-        ["s1", "Section 1", c => c.mcq ? `<b>SECTION 1 — ${c.mcq} marks</b><br>Attempt ALL questions.${c.grid ? `<br>Instructions for completion of Section 1 are given on ${c.how}.` : ""}` : ""],
-        ["s2", () => sectioned() ? "Section 2" : "Attempt all questions", c => !c.written ? "" : sectioned() ? `<b>SECTION ${c.mcq ? 2 : 1} — ${c.written} marks</b><br>Attempt ALL questions.`
+        ["s1", "Section 1", c => c.mcq ? `<b>SECTION 1 — ${plural(c.mcq, "mark")}</b><br>Attempt ALL questions.${c.grid ? `<br>Instructions for completion of Section 1 are given on ${c.how}.` : ""}` : ""],
+        ["s2", () => sectioned() ? "Section 2" : "Attempt all questions", c => !c.written ? "" : sectioned() ? `<b>SECTION ${c.mcq ? 2 : 1} — ${plural(c.written, "mark")}</b><br>Attempt ALL questions.`
                                                                : "Attempt ALL questions."],   // (one section: its total is the cover's)
         ["sheets", sheetsName, c => c.sheets(c.two ? "of the question paper" : "")],
         ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers and rough work is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""} Any rough work must be written in this booklet. Score through your rough work when you have written your final copy.` : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
@@ -146,7 +146,7 @@ const csTotal = c => Object.entries(c.marks).reduce((s, [k, m]) => {      // (a 
   return alt && alt in c.marks ? (Object.keys(c.marks).indexOf(k) < Object.keys(c.marks).indexOf(alt) ? s + Math.max(m, c.marks[alt]) : s) : s + m;
 }, 0);
 const csSections = c => {                                  // (each section's line, with its choice where both are in it)
-  const ks = Object.keys(c.marks), line = (k, i) => `<b>SECTION ${i + 1} — ${nameOfSection(k)} — ${c.marks[k]} marks</b>`;
+  const ks = Object.keys(c.marks), line = (k, i) => `<b>SECTION ${i + 1} — ${nameOfSection(k)} — ${plural(c.marks[k], "mark")}</b>`;
   const alt = k => C.profile.exam?.[k]?.or;
   return ks.map((k, i) => alt(k) && ks.includes(alt(k)) ? (ks.indexOf(alt(k)) > i ? `<b>Attempt EITHER Section ${i + 1} OR Section ${ks.indexOf(alt(k)) + 1}</b><br>${line(k, i)}` : line(k, i))
     : `${line(k, i)}<br>Attempt ALL questions.`).join("<br>");
@@ -165,7 +165,7 @@ const TECH_GC = [                                          // (what Graphic Comm
   ["measuring", "Measuring", () => techGC() ? "You may use rulers, compasses or trammels for measuring." : ""],
   ["sketches", "Sketches", () => techGC() ? "In all questions you may use sketches and annotations to support your answer if you wish." : ""],
 ];
-const techSections = c => sectioned() ? Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1} — ${c.marks[k]} marks</b><br>Attempt ALL questions.`).join("<br>")
+const techSections = c => sectioned() ? Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>")
                                       : "Attempt ALL questions.";
 const TECH_SUPPS = { key: "supps", only: "supps", name: "Supplementary sheets", answers: false, tab: "Supplementary sheets",
                      title: "The supplementary sheets' cover", pages: ["cover", "supps", "pad"] };

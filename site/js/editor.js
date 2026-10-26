@@ -214,7 +214,7 @@ const edShown = () => ED.showOrig ? ED.view?.q || ED.printed || ED.orig : ED.q; 
 function edFrameName(fk) {
   const [kind, key] = edSplit(fk);
   if (kind === "ms") return key === "q" ? "the marking" : `the marking for ${label(key)}`;
-  return key === "stem" ? (ED.q.type === "mcq" ? "the question" : "the stem") : label(key);
+  return key === "stem" ? "the question text" : label(key);
 }
 function edKind(o) {
   if (o.t === "slot") return { num: "Question number", label: "Part label", marks: "Marks", key: "Option letter" }[o.k] || "Slot";
@@ -534,7 +534,7 @@ function edOpenObj(b, at, how = "point") {                  // a double click or
   }
   if (b.o.t === "group") return edEnter(b, at);
   if (b.o.t === "text") return edKind(b.o) === "Formula" ? txFormula({ ref: { fk: b.fk, id: b.id } }) : txBegin({ fk: b.fk, id: b.id }, at, how);
-  if (b.o.t === "slot") return toast("The paper fills this in when the question is put in a paper: it moves, but is not typed");
+  if (b.o.t === "slot") return toast("Filled in when the question goes into a paper; can be moved");
 }
 
 // ---------- snapping: guides for a moving box ----------
@@ -1258,7 +1258,7 @@ function edPropsHtml() {
   let body = `<div class="ed-grid2">${edField("X", "x", edNum(o.x))}${edField("Y", "y", edNum(o.y))}</div>${edNudgePad()}`;
   if (o.t === "slot") {
     const what = { num: "the question's number", label: "the part's label", marks: "the part's marks", key: "the option's letter" }[o.k];
-    body += `<p class="hint">The paper fills in ${what} when the question goes into a paper. You can move it, not change it.</p>`;
+    body += `<p class="hint">Filled in when the question goes into a paper; can be moved.</p>`;
   } else if (o.t === "text") {
     const st = edStyle(ref.fk), p0 = o.paras[0] || {};
     body += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>
@@ -1271,7 +1271,7 @@ function edPropsHtml() {
   } else if (o.t === "group") {
     const kids = o.children || [];
     body += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>
-      <p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`} A new size scales everything in it, its text too.</p>
+      <p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`}</p>
       ${btn("Go inside", "inside", { sm: true, attrs: 'data-ed="enter"' })}`;
     if (o.role === "option" && ED.q.type === "mcq") {
       body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The right answer");

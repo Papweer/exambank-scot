@@ -147,12 +147,12 @@ function setFont(family) {                                 // (the menu kept ope
 }
 function themePop() {                                      // (light, dark or as the device is set; then every scheme, light and dark side by side)
   const dot = id => `<span class="theme-dot" style="background:${TH_PAL[id].accent};box-shadow:inset 0 0 0 5px ${TH_PAL[id].base}"></span>`;
-  const item = (v, l, small, lead) => `<button class="pop-item" data-act="set-theme" data-v="${v}" aria-current="${TH.mode === v}">${lead}<span class="pi-main"><b>${l}</b><small>${small}</small></span>${TH.mode === v ? icon("check") : ""}</button>`;
+  const item = (v, l, small, lead) => `<button class="pop-item" data-act="set-theme" data-v="${v}" aria-current="${TH.mode === v}">${lead}<span class="pi-main"><b>${l}</b>${small ? `<small>${small}</small>` : ""}</span>${TH.mode === v ? icon("check") : ""}</button>`;
   const scheme = ([mode, id, name]) => { const on = thPick(mode) === id;
     return `<button class="pop-item th-mitem" data-act="set-scheme" data-v="${id}" aria-current="${on}">${dot(id)}<span class="pi-main"><b>${esc(name)}</b></span>${on ? icon("check") : ""}</button>`; };
   const column = (mode, title) => `<div class="th-mcol"><h4 class="th-mh">${title}</h4>${TH_ALL.filter(t => t[0] === mode).map(scheme).join("")}</div>`;
   return `<div class="pop-list">${item("light", "Light", thOf(thPick("light"))[2], dot(thPick("light")))}${item("dark", "Dark", thOf(thPick("dark"))[2], dot(thPick("dark")))}
-    ${item("system", "Match this device", "Match the light or dark device theme", icon("monitor"))}
+    ${item("system", "Match this device", "", icon("monitor"))}
     <div class="th-mcols pop-sep">${column("light", "Light schemes")}${column("dark", "Dark schemes")}</div>
     ${fontsHtml()}</div>`;
 }

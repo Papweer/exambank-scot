@@ -4,7 +4,7 @@
 // hmFit). Classes start hm-.
 const HM_PAGES = [                                         // (in the bar's order, each as the others: no page put first)
   { page: "browse", icon: "browse", name: "Find a question", pageName: "Browse", act: "Browse questions",
-    text: "Search across all questions, filter by topic, type and difficulty, and open any one with its marking instructions." },
+    text: "Search across all questions, filter by topic, type and difficulty, and open any one with its marking scheme." },
   { page: "practice", icon: "practice", name: "Practise questions", pageName: "Practice", act: "Start practising",
     text: "Work through questions one at a time, marking as you go, or sit them as a timed paper, marking at the end." },
   { page: "build", icon: "build", name: "Make a paper", pageName: "Paper builder", act: "Build a paper",
@@ -46,14 +46,14 @@ function renderAbout(main) {
   main.innerHTML = `<div class="ab">${pagehead(`About ${SITE.name}`, "")}
     <section class="ab-sec"><h2>What it is</h2>
       <p>${esc(SITE.name)} is a bank of past exam questions for National 5, Higher and Advanced Higher courses. Each question is shown as it was printed, with its
-        marking instructions, and labelled by topic and difficulty, so you can find questions, practise them and build papers from them. It is run independently
+        marking scheme, and labelled by topic and difficulty, so you can find questions, practise them and build papers from them. It is run independently
         of Qualifications Scotland.</p></section>
     <section class="ab-sec"><h2>Where the questions come from</h2>
       <p>The questions and their marking instructions are from Qualifications Scotland's past papers (Qualifications Scotland was formerly the Scottish
         Qualifications Authority). ${esc(QS_WORDS)}</p>
       <p>Photographs, extracts and other material the papers credit to others are credited under each question, and at the end of a paper you build, as the
         papers credit them.</p>
-      <p>Questions you have modified in the editor say so wherever they are shown, and a paper you build lists them at its end.</p></section>
+</section>
     ${SITE.contact ? `<section class="ab-sec"><h2>Contact</h2><p>Found a mistake, or own something on this site and want it taken down? Write to ${contactLink()}.</p></section>` : ""}
     <section class="ab-sec"><h2>Privacy</h2>
       <p>There are no accounts on this site. It sets no cookies and has no adverts or tracking.</p>

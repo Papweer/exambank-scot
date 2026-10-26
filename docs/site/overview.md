@@ -443,7 +443,7 @@ request, request to another site, or data file fetched without its `?v=`. It cov
 
 What the site does not do yet, as the code stands:
 
-- **No help.** Help in the settings menu says "Help pages come later".
+- **No help pages.** The settings menu has no Help until there are some (the maintainer, 2026-10-26).
 
 ## Decisions
 

@@ -297,7 +297,7 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   if (o && !txHasText(o) && !txKeepEmpty(ref)) {            // (a text left empty goes: not an option's, nor a piece's only one)
     edChange(q => { const list = edListOf(edObjects(ref.fk, q), ref.id); if (list) list.splice(list.findIndex(x => x.id === ref.id), 1); });
     ED.sels = [];
-    if (!quiet && !cell) toast("The empty text went");   // (a cell left empty: as it was)
+    if (!quiet && !cell) toast("Empty text removed");   // (a cell left empty: as it was)
   }
   if (!keepSel) ED.sels = [];
   else if (cell) { ED.sels = [cell.ref]; ED.tbSel = { ...cell.ref, ...cell.at }; }   // (a table's cell: back to the cell picked)
@@ -822,7 +822,7 @@ function txFxAll() {
   const seg = (k, label, opts) => `<div class="ed-fxset"><span class="ed-fxlbl">${label}</span><div class="tabs ed-seg" role="radiogroup" aria-label="${label}">${opts
     .map(([v, l, t]) => `<button role="radio" data-fx="all" data-k="${k}" data-v="${v}" aria-checked="${String(String(FX.own[k] ?? "") === v)}" title="${t}">${l}</button>`).join("")}</div></div>`;
   box.innerHTML = [
-    ED.q?.maths_styles?.length > 1 ? seg("eq", "Set as", [["", "The paper", "Spaced as the paper's formulas"], ["1", "The scheme", "Spaced as the marking instructions' formulas"]]) : "",
+    ED.q?.maths_styles?.length > 1 ? seg("eq", "Set as", [["", "The paper", "Spaced as the paper's formulas"], ["1", "The scheme", "Spaced as the marking scheme's formulas"]]) : "",
     ...Object.entries(FX_ALL).map(([k, S]) => {
       const v = FX.own[k] ?? S.std(), mine = FX.own[k] != null;
       return `<div class="ed-fxset"><span class="ed-fxlbl" title="${esc(S.title)}">${S.label}</span><span class="stepper">${iconbtn("minus", "Smaller", `data-fx="all" data-k="${k}" data-d="-1"${v <= S.min ? " disabled" : ""}`)}<output>${v.toFixed(2)}</output>${iconbtn("plus", "Larger", `data-fx="all" data-k="${k}" data-d="1"${v >= S.max ? " disabled" : ""}`)}</span>${btn("Standard", "", { sm: true, kind: "ghost", attrs: `data-fx="all" data-k="${k}" data-d="0"${mine ? "" : " disabled"}` })}</div>`;

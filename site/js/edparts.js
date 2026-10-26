@@ -354,11 +354,11 @@ function ptMark() {                                          // the part worked 
 function ptSideHtml() {
   const q = ED.q;
   if (!PT.open && ($("#app")?.clientWidth || innerWidth) >= 900) return `<button class="ed-rail" data-pt="side" title="Show the parts">${icon("right")}<span>Parts</span></button>`;   // (folded away; a narrow screen's drawer is never)
-  const total = (q.parts || []).filter(p => p.marks != null).reduce((a, p) => a + p.marks, 0);
+  const marked = (q.parts || []).filter(p => p.marks != null), total = marked.length ? marked.reduce((a, p) => a + p.marks, 0) : q.marks || 0;   // (no parts: its own)
   const head = `<div class="ed-ohead"><span class="ed-otitle">Parts</span>${ptMcq() ? "" : `<span class="ed-ototal">${plural(total, "mark")}</span>`}<span class="grow"></span>
     <span class="ed-ohelp" title="Point at a row for its tools. Drag a row: up or down for its place, left or right for its level. Keys on a row: Alt+↑ ↓ move it, Tab and Shift+Tab change its level. Right click for its menu.">${icon("help")}</span>${iconbtn("left", "Fold the sidebar away", 'data-pt="side"', "ed-ofoldside")}${iconbtn("x", "Close", 'data-ed="drawer" data-v=""', "ed-oclose")}</div>`;
   const qrow = `<div class="ed-orow ed-oq" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">Question</span><span class="ed-omarks">${ptMcq() ? "1" : ""}</span></div>`;
-  if (ptMcq()) return `${head}<div class="ed-orows">${qrow}</div><p class="hint ed-onote">A multiple-choice question has no parts: its options are on the question.</p>`;
+  if (ptMcq()) return `${head}<div class="ed-orows">${qrow}</div>`;
   const cur = ptCur(), parts = q.parts || [], hidden = k => [...PT.folded].some(f => k.startsWith(`${f}.`));
   const kids = new Map();
   for (const p of parts) { const u = ptUp(p.label); kids.set(u, [...(kids.get(u) || []), p.label]); }

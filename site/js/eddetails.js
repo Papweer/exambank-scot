@@ -85,17 +85,17 @@ function dtSkillsHtml(key) {
   const on = dtGet(ED.q, key, "skills");
   return `<div class="chips dt-skills">${Object.keys(C.tax.topics).filter(dtIsSkill).map(t => `<button class="chip" data-dt-act="skill" data-k="${key}" data-v="${t}" aria-pressed="${on.includes(t)}" title="${esc(topicName(t))}">${esc(dtSkillName(t))}</button>`).join("")}</div>`;
 }
-const dtChallengingHtml = key => checkbox(`data-dt="challenging" data-k="${key}" ${dtGet(ED.q, key, "challenging") ? "checked" : ""}`, "Challenging: fewer than half of candidates get it right");
+const dtChallengingHtml = key => checkbox(`data-dt="challenging" data-k="${key}" ${dtGet(ED.q, key, "challenging") ? "checked" : ""} title="Fewer than half of candidates get it right"`, "Challenging");
 function dtRelsTags(key) {
   const rels = dtGet(ED.q, key, "formulas");
-  return `<div class="chips dt-rels">${rels.map(r => `<span class="tag mono">${esc(r)}</span>`).join("")}${btn(rels.length ? "Change" : "Add", rels.length ? "edit" : "plus", { sm: true, kind: "ghost", attrs: `data-dt-act="rels" data-k="${key}"` })}</div>`;
+  return `<div class="chips dt-rels">${rels.map(r => `<span class="tag b-rel" aria-label="${esc(relText(r))}">${relHtml(r)}</span>`).join("")}${btn(rels.length ? "Change" : "Add", rels.length ? "edit" : "plus", { sm: true, kind: "ghost", attrs: `data-dt-act="rels" data-k="${key}"` })}</div>`;
 }
 function dtRelsPop(key) {                                   // the course's relationships, by unit, those used ticked; a search over them
   const on = dtGet(ED.q, key, "formulas"), all = { ...(on.length ? { "Used here": on } : {}), ...Object.fromEntries(Object.entries(C.tax.formulas || {}).map(([u, rs]) => [u, rs.filter(r => !on.includes(r))])) };
   return `<div class="dt-pop dt-relpop"><b class="ed-poph">${C.profile.rels.used} in ${esc(dtWhose(key))}</b>
     <label class="field search">${icon("search")}<input type="search" data-dt-find placeholder="Find one" aria-label="Find a relationship" autocomplete="off"></label>
     <div class="dt-rellist">${Object.entries(all).map(([u, rs]) => `<div class="dt-relgroup"><span class="dt-relunit">${esc(u)}</span>${rs.map(r =>
-      `<label class="dt-rel" data-name="${esc(r.toLowerCase())}"><input type="checkbox" data-dt="rel" data-k="${key}" value="${esc(r)}" ${on.includes(r) ? "checked" : ""}><span class="mono">${esc(r)}</span></label>`).join("")}</div>`).join("")}</div>
+      `<label class="dt-rel" data-name="${esc(`${r} ${relText(r)}`.toLowerCase())}"><input type="checkbox" data-dt="rel" data-k="${key}" value="${esc(r)}" ${on.includes(r) ? "checked" : ""}>${relHtml(r)}</label>`).join("")}</div>`).join("")}</div>
     <div class="dt-popacts">${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-dt-act="close"' })}</div></div>`;
 }
 function dtDepsHtml(key) {                                  // the earlier parts it depends on, and what a paper prints for them
@@ -104,7 +104,7 @@ function dtDepsHtml(key) {                                  // the earlier parts
   return `<div class="chips dt-deps">${earlier.map(l => `<button class="chip" data-dt-act="dep" data-k="${key}" data-v="${l}" aria-pressed="${on.includes(l)}">${esc(label(l))}</button>`).join("")}</div>
     ${on.length ? `<label class="ed-fld dt-given"><span>When ${esc(on.map(label).join(" and "))} ${on.length > 1 ? "are" : "is"} left out of a paper, it prints</span>
       <textarea class="field" data-dt="given" data-k="${key}" rows="2" placeholder="The value it uses, as the paper would give it">${esc(runsText(p.given))}</textarea>
-      ${p.given?.length ? `<span class="dt-givenp">${runsHtml(p.given)}</span>` : `<small class="hint">"^" raises to a space (m s^-2), "." between digits is the paper's decimal point.</small>`}</label>` : ""}`;
+      ${p.given?.length ? `<span class="dt-givenp">${runsHtml(p.given)}</span>` : `<small class="hint">^ for a power, e.g. m s^-2; "." between digits is the paper's decimal point.</small>`}</label>` : ""}`;
 }
 function dtFieldsHtml(key) {                                // a marked part's fields, one under another (the panel; skills and
                                                            // relationships where the course has them: none in Computing Science)
@@ -113,7 +113,7 @@ function dtFieldsHtml(key) {                                // a marked part's f
     ${fld("Topic", dtSelect("topic", key, dtTopicOpts(dtGet(q, key, "topic")), `Topic of ${dtWhose(key)}`))}
     ${Object.keys(C.tax.topics).some(t => t.startsWith("SKILLS.")) ? fld("Skills it also tests", dtSkillsHtml(key)) : ""}
     ${fld("Kind", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Kind of ${dtWhose(key)}`))}
-    ${fld("Demand", `<div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${key}" data-v="${v}" aria-checked="${dtDemand(q, key) === v}">${l}</button>`).join("")}</div>`)}
+    ${fld("Routine or non-routine", `<div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${key}" data-v="${v}" aria-checked="${dtDemand(q, key) === v}">${l}</button>`).join("")}</div>`)}
     ${dtChallengingHtml(key)}
     ${Object.keys(C.tax.formulas || {}).length ? fld(C.profile.rels.used, dtRelsTags(key)) : ""}
     ${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
@@ -130,7 +130,7 @@ function dtWarnHtml(q) {
 }
 function dtLine(q = ED.q) {                                 // the question in a line: what it has, what is left to do
   const m = q.meta || {}, warn = dtWarnings(q);
-  return [plural(q.marks || 0, "mark"), C.tax.units[m.unit], m.summary ? `“${m.summary.length > 60 ? `${m.summary.slice(0, 58)}…` : m.summary}”` : "no summary yet",
+  return [plural(q.marks || 0, "mark"), C.tax.units[m.unit], m.summary ? `“${m.summary.length > 60 ? `${m.summary.slice(0, 58)}…` : m.summary}”` : "",
           q.type === "mcq" ? (q.answer ? `answer ${q.answer}` : "no answer chosen") : "", warn.length ? `${plural(warn.length, "thing")} to finish` : ""].filter(Boolean).map(esc).join(" · ");
 }
 function dtTopHtml() {                                    // the line over the question, opening its details' window
@@ -158,11 +158,11 @@ function dtEveryHtml() {                                    // every part's deta
     return `<tr data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td>${dtMarksHtml(k)}</td><td>${dtSelect("topic", k, dtTopicOpts(dtGet(q, k, "topic")), `Topic of ${label(k)}`)}</td>
       <td>${dtSelect("kind", k, dtKindOpts(dtGet(q, k, "kind")), `Kind of ${label(k)}`)}</td>
       <td><div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${k}" data-v="${v}" aria-checked="${dtDemand(q, k) === v}">${l}</button>`).join("")}</div></td>
-      <td><input type="checkbox" data-dt="challenging" data-k="${k}" ${dtGet(q, k, "challenging") ? "checked" : ""} aria-label="${label(k)} challenging" title="Challenging: fewer than half of candidates get it right"></td>
+      <td><input type="checkbox" data-dt="challenging" data-k="${k}" ${dtGet(q, k, "challenging") ? "checked" : ""} aria-label="${label(k)} challenging" title="Fewer than half of candidates get it right"></td>
       <td>${iconbtn(DT.more === k ? "up" : "down", `${label(k)}: ${rels ? "relationships, " : ""}what it depends on`, `data-dt-act="more" data-k="${k}"`)}</td></tr>${more}`;
   }).join("");
   return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: 23%"><col style="width: 20%"><col style="width: 20%"><col style="width: 6%"><col style="width: 5%"></colgroup>
-    <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Kind</th><th>Demand</th><th title="Challenging: fewer than half of candidates get it right">Chall.</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Kind</th><th>Routine</th><th title="Fewer than half of candidates get it right">Challenging</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 // The details' window over the editor, not opened in place over the question (where it pushed the question down: the
 // maintainer, 2026-10-26), wide enough for every part's table; drawn again with the panels (edPanels), closed by its ✕,

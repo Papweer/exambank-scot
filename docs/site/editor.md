@@ -436,7 +436,7 @@ part; the warnings read a merged part's marking from that frame.
 
 ## The question's details
 
-Over the question, a line says what it has: its marks, unit, summary (or "no summary yet") and what is left to do; a
+Over the question, a line says what it has: its marks, unit, summary (where it has one) and what is left to do; a
 multiple-choice question's answer (`dtTopHtml`, eddetails.js). It, or Question picked in the sidebar, opens the
 details in a window over the editor (`dtWindow`), 1100 px wide so every part's table fits, the page under it left where
 it was (in place, they pushed the question down: the maintainer's bug list, 2026-10-26). ✕, Esc or a click outside
