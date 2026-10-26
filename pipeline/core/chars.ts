@@ -6,9 +6,8 @@
 //     (false for "")
 //   strip(s), split(s): Python's strip() and split() with no arguments
 //   isSelector(c): a variation selector (U+FE00-FE0F), part of the character before it: a sign's printed variant
-//   isMathAlphanumeric(c), mathAlnum(c), mathItalic(c), mathBold(c): the mathematical alphanumerics (U+1D400-1D7FF, as
-//     Cambria Math sets a Word equation's letters): in the block; the letter or digit one styles, bold and italic; a
-//     letter's italic, its bold
+//   isMathAlphanumeric(c), mathAlnum(c), mathBold(c): the mathematical alphanumerics (U+1D400-1D7FF, as Cambria Math
+//     sets a Word equation's letters): in the block; the letter or digit one styles, bold and italic; a letter's bold
 
 import path from "node:path";
 import { readJson } from "./json.ts";
@@ -92,13 +91,6 @@ export function mathAlnum(c: string): { c: string; b: boolean; i: boolean } | nu
     if (o >= from && n < 3) return { c: plain(), b: n !== 1, i: n > 0 };
   }
   return o >= 0x1d7ce && o <= 0x1d7d7 ? { c: plain(), b: true, i: false } : null;   // (bold digits)
-}
-
-/** an ASCII letter's mathematical italic ("k" -> "𝑘"; "h" -> "ℎ", the block's gap) */
-export function mathItalic(c: string): string {
-  if (c === "h") return "ℎ";
-  const o = c.codePointAt(0)!, upper = o >= 0x41 && o <= 0x5A;
-  return String.fromCodePoint((upper ? 0x1D434 : 0x1D44E) + o - (upper ? 0x41 : 0x61));
 }
 
 /** a Latin or Greek letter's mathematical bold ("i" -> "𝐢"); another character as it is */

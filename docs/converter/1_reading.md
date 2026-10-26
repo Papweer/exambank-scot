@@ -322,9 +322,16 @@ from. It is part of the measures' stamp, so a change to any of them re-measures.
 ```
 
 `keys` are named by hand and win over the text layer too (MathType codes its extra symbols as Symbol's, so the text
-layer calls ℝ "ϒ"). `positions` are for places where one key needs two names, or a key's votes name a glyph otherwise
-than it prints. Every entry's note says where the glyph prints and why. The run names glyphs from this file and the
-votes alone.
+layer calls ℝ "ϒ"; Trebuchet 2010's middle dot, which AH Physics 2018 and 2020 leave unnamed). `positions` are for a
+place where one key needs two names: one is left, N5 Physics 2023 MS's 𝑡 printed over a 𝑣 ( took out
+the 43 that named what their keys or votes name, pinned a pattern place by place, or contradicted the print). The
+index lists a position that names no glyph on its document as stale. Every entry's note says where the glyph prints and why. The run names glyphs from this file and the
+votes alone. A name keeps the glyph's face where the face is the glyph's own and not its font's: Word's equation font
+(Cambria Math, and the "Cambria" CID subsets of old AH Physics 2011-2014) holds its upright and its italic letters
+under one font name with no italic flag, so its italic outlines are named as maths italics ("𝑞", "𝜃"; sixteen frozen
+names corrected so) and its upright ones as their letters. The text layer names both alike, and every
+letter it names in that font prints upright ("kJ", "absolute value", a unit's "A"): no rule reads a face from the
+font's name.
 
 ### The naming tool
 
@@ -367,11 +374,10 @@ Its character:
 1. the text layer's (`textName()`), renamed by the table (`rename()`); or, where the PDF names nothing, the table's
    (`lookup()`), else "�";
 2. a tab ("\t" coded, or a space structured text calls a tab) is "\t";
-3. a single ASCII letter in Cambria Math (Word's equation font) is its mathematical italic;
-4. a superior sign named by the table and not by the text layer ("⁻", "⁺") becomes the sign as a script: "−" or "+"
+3. a superior sign named by the table and not by the text layer ("⁻", "⁺") becomes the sign as a script: "−" or "+"
    at 0.67 of the size, its baseline 0.4 × size up, its box `[x0, y − 0.75·sz, x0 + 0.67·w, y + 0.2·sz]`, `py` where it
    printed;
-5. a name of several letters joined by "_" (an Adobe ligature name, "t_i") is split into its letters, sharing the box
+4. a name of several letters joined by "_" (an Adobe ligature name, "t_i") is split into its letters, sharing the box
    in proportion to sqa-font's advances (`site/fonts/metrics.json` Regular `adv`, 500 units where missing).
 
 Its geometry, as PyMuPDF's text trace computes it, in C floats:

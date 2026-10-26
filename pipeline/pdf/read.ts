@@ -6,7 +6,7 @@
 //   READINGS: each reading by name, over glyphs as page.py held them (for tests)
 
 import path from "node:path";
-import { cls, isAlpha, isDigit, isLower, isSpace, mathItalic } from "../core/chars.ts";
+import { cls, isAlpha, isDigit, isLower, isSpace } from "../core/chars.ts";
 import { transformRect } from "../core/geom.ts";
 import { readJson } from "../core/json.ts";
 import { Grid } from "../core/spatial.ts";
@@ -112,7 +112,6 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
     else if (text !== undefined) { c = names.rename(key, place, text); given = c !== text ? c : null; }
     else { c = fontChar(ch, font.encoding) ?? "�"; given = null; if (isUnnamed(c)) c = "�"; }
     if (ch === "\t" || (u === 32 && flags & GlyphFlag.TAB)) c = "\t";
-    if (font.name.toLowerCase().includes("cambria math") && [...c].length === 1 && c.charCodeAt(0) < 0x80 && isAlpha(c)) c = mathItalic(c);
     const fsize = Math.sqrt(mat[0] * mat[0] + mat[1] * mat[1]);
     const det = mat[0] * mat[3] - mat[1] * mat[2];          // (negative the right way up: device space runs down)
     const lean = det < 0 ? (mat[0] * mat[2] + mat[1] * mat[3]) / -det : 0, slanted = SLANT[0] <= lean && lean <= SLANT[1];

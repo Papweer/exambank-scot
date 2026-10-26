@@ -57,6 +57,10 @@
    "c": "4",
    "note": "old_higher_2014_ms p16, Q31 (c) \"10⁻³⁴\" (script)"
   },
+  "1d0059c5d2962ad1": {
+   "c": "·",
+   "note": "Trebuchet 2010's middle dot, a decimal point: the text layer names it · in N5 Physics 2016-2020 and N5 CS, but AH Physics 2018 and 2020 leave it unnamed and no voter of that course names it (it was pinned at its eight places there)"
+  },
   "1ee309e1bc31826a": {
    "c": "𝑚",
    "note": "old_ah_2011_ms p19, \"mv²\", \"mg\""
@@ -524,8 +528,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:449.47:252.62 and 0 more"
   },
   "054dcbf3006147f2": {
-   "c": "s",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:16:492.01:141.72 and 6 more"
+   "c": "𝑠",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:16:492.01:141.72 and 6 more; its outline Word's equation font's italic s (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "06a597591734aebd": {
    "c": "e",
@@ -648,8 +652,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:9:385.75:677.14 and 16 more"
   },
   "3997effa22eba1b3": {
-   "c": "F",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:17:119.70:646.32 and 8 more"
+   "c": "𝐹",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:17:119.70:646.32 and 8 more; its outline Word's equation font's italic F (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "3bd77e4ff3a3ce05": {
    "c": "e",
@@ -668,8 +672,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2008_paper:5:294.87:88.86 and 0 more"
   },
   "3e7c4592becba19f": {
-   "c": "I",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:10:444.12:626.46 and 4 more"
+   "c": "𝐼",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:10:444.12:626.46 and 4 more; its outline Word's equation font's italic I (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "3f4d43b00e1ce7cf": {
    "c": "ﬁ",
@@ -692,8 +696,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:365.53:191.68 and 0 more"
   },
   "460f280a42ab4fa7": {
-   "c": "o",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:144.54:529.62 and 0 more"
+   "c": "𝑜",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:144.54:529.62 and 0 more; its outline Word's equation font's italic o (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "4629550ca07b1e71": {
    "c": "μ",
@@ -752,8 +756,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2014_ms:9:370.03:602.26 and 0 more"
   },
   "696db3f709181101": {
-   "c": "µ",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:21:152.70:215.58 and 0 more"
+   "c": "𝜇",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:21:152.70:215.58 and 0 more; its outline Word's equation font's italic µ (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "6a258611d04aa9a2": {
    "c": "7",
@@ -768,12 +772,12 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2026_paper:25:286.07:316.01 and 0 more"
   },
   "73d9c4a8cab3165d": {
-   "c": "t",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:141.24:529.62 and 1 more"
+   "c": "𝑡",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:141.24:529.62 and 1 more; its outline Word's equation font's italic t (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "73ef994c654fee1c": {
-   "c": "b",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:114.06:116.10 and 0 more"
+   "c": "𝑏",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:114.06:116.10 and 0 more; its outline Word's equation font's italic b (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "75571da1de943de4": {
    "c": "5",
@@ -804,8 +808,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2017_paper:23:220.31:330.41 and 7 more"
   },
   "842bf2dce10bfc20": {
-   "c": "g",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:21:142.55:171.42 and 1 more"
+   "c": "𝑔",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:21:142.55:171.42 and 1 more; its outline Word's equation font's italic g (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "847bffdefc3676d9": {
    "c": "c",
@@ -840,8 +844,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2012_ms:12:412.27:227.42 and 1 more"
   },
   "8efb0ee7c12c69f0": {
-   "c": "D",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:20:154.86:256.56 and 0 more"
+   "c": "𝐷",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:20:154.86:256.56 and 0 more; its outline Word's equation font's italic D (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "8f8e95f85dec37af": {
    "c": "⎞",
@@ -884,8 +888,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:11:219.65:264.62 and 1 more"
   },
   "9d891f9705a3fed7": {
-   "c": "q",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:152.22:108.30 and 5 more"
+   "c": "𝑞",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:152.22:108.30 and 5 more; its outline Word's equation font's italic q (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "9f367504c4cdd4b8": {
    "c": "k",
@@ -936,12 +940,12 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:11:175.94:264.62 and 5 more"
   },
   "b40150657174f2d6": {
-   "c": "E",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:10:413.82:626.46 and 0 more"
+   "c": "𝐸",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:10:413.82:626.46 and 0 more; its outline Word's equation font's italic E (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "b4fbe4f89fb3f16c": {
-   "c": "B",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:141.66:331.32 and 1 more"
+   "c": "𝐵",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:141.66:331.32 and 1 more; its outline Word's equation font's italic B (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "b5eb85645d7eadd2": {
    "c": "𝑑",
@@ -1024,8 +1028,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:355.37:191.68 and 1 more"
   },
   "dd08742e36519ab9": {
-   "c": "θ",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:472.68:356.88 and 7 more"
+   "c": "𝜃",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:472.68:356.88 and 7 more; its outline Word's equation font's italic θ (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "dd5a45bc85c0ce8f": {
    "c": "5",
@@ -1048,8 +1052,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:7:483.58:277.37 and 6 more"
   },
   "e532258caed483af": {
-   "c": "T",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:21:114.06:171.42 and 1 more"
+   "c": "𝑇",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:21:114.06:171.42 and 1 more; its outline Word's equation font's italic T (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "e78be6eea55070a7": {
    "c": "⎝",
@@ -1072,8 +1076,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:337.31:191.68 and 1 more"
   },
   "edf42b5c9fbc110d": {
-   "c": "p",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2018_ms:22:391.50:310.02 and 0 more"
+   "c": "𝑝",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2018_ms:22:391.50:310.02 and 0 more; its outline Word's equation font's italic p (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "eefb8b75494a2429": {
    "c": "_",
@@ -1092,8 +1096,8 @@
    "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/revised_higher_2014_ms:7:207.53:227.90 and 0 more"
   },
   "f78d24410f33a8e4": {
-   "c": "B",
-   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:17:173.88:420.96 and 15 more"
+   "c": "𝐵",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:17:173.88:420.96 and 15 more; its outline Word's equation font's italic B (drawn and looked at, 2026-10-26: names.py kept the letter, not its face), so its maths italic"
   },
   "f7db9abc19d69134": {
    "c": "∙",
@@ -1121,178 +1125,6 @@
   }
  },
  "positions": {
-  "ah-mathematics/modern_2016_paper:3:369.96:709.11": {
-   "c": "ℕ",
-   "note": "frozen from names.py (its key's votes name it otherwise)"
-  },
-  "ah-mathematics/modern_2016_paper:4:243.20:368.21": {
-   "c": "ℝ",
-   "note": "frozen from names.py (its key's votes name it otherwise)"
-  },
-  "ah-mathematics/modern_2017_paper:4:367.29:248.77": {
-   "c": "ℝ",
-   "note": "frozen from names.py (its key's votes name it otherwise)"
-  },
-  "ah-mathematics/modern_2017_paper:4:473.84:102.50": {
-   "c": "ℝ",
-   "note": "frozen from names.py (its key's votes name it otherwise)"
-  },
-  "ah-mathematics/modern_2018_paper:0:235.55:127.43": {
-   "c": "ﬁ",
-   "note": "the cover's \"National Qualifications\""
-  },
-  "ah-mathematics/modern_2018_paper:3:285.90:532.33": {
-   "c": "ℝ",
-   "note": "frozen from names.py (its key's votes name it otherwise)"
-  },
-  "ah-mathematics/modern_2018_paper:4:384.21:244.40": {
-   "c": "ℝ",
-   "note": "frozen from names.py (its key's votes name it otherwise)"
-  },
-  "ah-mathematics/modern_2018_paper:8:136.36:183.49": {
-   "c": "ℝ",
-   "note": "frozen from names.py (its key's votes name it otherwise)"
-  },
-  "ah-mathematics/modern_2021_paper:0:235.55:127.43": {
-   "c": "ﬁ",
-   "note": "the cover's \"National Qualifications\""
-  },
-  "ah-mathematics/modern_2021_paper:5:235.55:127.43": {
-   "c": "ﬁ",
-   "note": "the cover's \"National Qualifications\""
-  },
-  "ah-mathematics/modern_2022_paper:5:235.55:127.43": {
-   "c": "ﬁ",
-   "note": "the cover's \"National Qualifications\""
-  },
-  "ah-mathematics/modern_2025_paper:0:235.55:127.43": {
-   "c": "ﬁ",
-   "note": "the cover's \"National Qualifications\""
-  },
-  "ah-mathematics/modern_2025_paper:5:235.55:127.43": {
-   "c": "ﬁ",
-   "note": "the cover's \"National Qualifications\""
-  },
-  "ah-mathematics/modern_2026_paper:0:235.55:127.43": {
-   "c": "ﬁ",
-   "note": "the cover's \"National Qualifications\""
-  },
-  "ah-mathematics/modern_2026_paper:5:235.55:127.43": {
-   "c": "ﬁ",
-   "note": "the cover's \"National Qualifications\""
-  },
-  "ah-mathematics/old_ah_2013_ms:16:200.57:253.94": {
-   "c": "𝐵",
-   "note": "frozen from names.py"
-  },
-  "ah-mathematics/old_ah_2013_ms:16:200.57:267.77": {
-   "c": "𝐵",
-   "note": "frozen from names.py"
-  },
-  "ah-mathematics/old_ah_2013_ms:17:234.17:403.73": {
-   "c": "𝜇",
-   "note": "frozen from names.py"
-  },
-  "ah-mathematics/old_ah_2013_ms:20:295.85:625.06": {
-   "c": "·",
-   "note": "frozen from names.py"
-  },
-  "ah-mathematics/old_ah_2014_ms:16:194.42:508.75": {
-   "c": "·",
-   "note": "frozen from names.py"
-  },
-  "ah-physics/modern_2018_paper:17:229.49:166.61": {
-   "c": "·",
-   "note": "\"p = 1·6726 × 10⁻²⁷\""
-  },
-  "ah-physics/modern_2018_paper:19:253.65:479.52": {
-   "c": "·",
-   "note": "\"x = −0·2 cos(3·8t)\""
-  },
-  "ah-physics/modern_2018_paper:22:259.56:419.47": {
-   "c": "·",
-   "note": "\"1·31 × 10¹⁴\""
-  },
-  "ah-physics/modern_2018_paper:22:320.94:428.83": {
-   "c": "·",
-   "note": "\"1·55 × 10⁻⁶\""
-  },
-  "ah-physics/modern_2018_paper:31:248.96:120.18": {
-   "c": "·",
-   "note": "\"B = 4·20 × 10⁻³\""
-  },
-  "ah-physics/modern_2020_paper:28:199.58:294.15": {
-   "c": "·",
-   "note": "\"y = 1·60 × 10³\""
-  },
-  "ah-physics/modern_2020_paper:28:283.57:294.15": {
-   "c": "·",
-   "note": "\"4·55 × 10¹⁴\""
-  },
-  "ah-physics/modern_2020_paper:28:350.23:303.51": {
-   "c": "·",
-   "note": "\"4·37 × 10⁻⁷\""
-  },
-  "ah-physics/old_ah_2011_ms:10:448.32:626.46": {
-   "c": "ω",
-   "note": "frozen from names.py"
-  },
-  "ah-physics/old_ah_2011_ms:16:483.42:141.72": {
-   "c": "d",
-   "note": "frozen from names.py"
-  },
-  "ah-physics/old_ah_2011_ms:20:114.06:340.08": {
-   "c": "d",
-   "note": "frozen from names.py"
-  },
-  "ah-physics/old_ah_2011_ms:20:149.46:241.80": {
-   "c": "d",
-   "note": "frozen from names.py"
-  },
-  "ah-physics/old_ah_2011_ms:20:185.94:281.70": {
-   "c": "d",
-   "note": "frozen from names.py"
-  },
-  "ah-physics/old_ah_2012_ms:12:412.27:637.30": {
-   "c": "𝐸",
-   "note": "frozen from names.py"
-  },
-  "ah-physics/old_ah_2012_ms:16:451.87:490.03": {
-   "c": "𝜃",
-   "note": "frozen from names.py"
-  },
-  "ah-physics/old_ah_2012_ms:21:412.27:141.62": {
-   "c": "𝑠",
-   "note": "frozen from names.py"
-  },
-  "ah-physics/old_ah_2012_ms:21:432.91:76.80": {
-   "c": "𝑠",
-   "note": "frozen from names.py"
-  },
-  "higher-chemistry/modern_2016_paper:26:352.68:212.57": {
-   "c": "Δ",
-   "note": "frozen from names.py (its key's votes name it otherwise)"
-  },
-  "higher-chemistry/modern_2017_paper:26:298.08:619.13": {
-   "c": " ",
-   "note": "glyph 3 of the Royal Society of Chemistry font after its arrow: a space's width, no ink, its outline unreadable"
-  },
-  "higher-chemistry/modern_2017_paper:27:298.08:528.75": {
-   "c": " ",
-   "note": "glyph 3 of the Royal Society of Chemistry font after its arrow: a space's width, no ink, its outline unreadable"
-  },
-  "higher-chemistry/modern_2020_paper:28:305.57:328.48": {
-   "c": " ",
-   "note": "glyph 3 of the Royal Society of Chemistry font after its arrow: a space's width, no ink, its outline unreadable"
-  },
-  "higher-physics/modern_2018_paper:5:111.40:549.87": {
-   "c": "7",
-   "note": "the mass number of option C, ⁹⁷₄₀Zr"
-  },
-  "n5-chemistry/modern_2019_paper:16:296.58:110.38": {
-   "c": "⇌",
-   "note": "n5-chemistry modern_2019_paper p16: drawn alone, read by eye (its outline unreadable)"
-  },
   "n5-physics/modern_2023_ms:4:429.96:157.20": {
    "c": "𝑡",
    "note": "frozen from names.py (no ink to key it by)"

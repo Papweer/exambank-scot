@@ -55,7 +55,16 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   }
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets,
     credits: credits.credits, schemeMarks });
-  return { file, facts: facts.facts, problems: [...facts.problems, ...credits.problems] };
+  const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
+  for (const d of [p.doc, ms?.doc, supp]) {
+    if (!d) continue;
+    for (const place of Object.keys(names.positions).filter((k) => k.startsWith(`${course.id}/${d.source}:`))) {
+      const page = Number(place.split(":")[1]);
+      if (page < d.pages) d.page(page);                // (its page read: a glyph there is named through the place)
+      if (!names.placed.has(place)) stale.push(`glyph_keys.json's position ${place} names no glyph (stale?)`);
+    }
+  }
+  return { file, facts: facts.facts, problems: [...facts.problems, ...credits.problems, ...stale] };
 }
 
 export interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

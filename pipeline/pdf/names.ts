@@ -52,6 +52,8 @@ export interface NameTable {
   digest: string;                 // of the votes and the hand keys: what every name came from (a cache's stamp), and of
                                   // the outline characters read and accepted (outlinereads.ts), where there are any
   outlines: Accepted;             // those: by source, by cluster
+  positions: Readonly<Record<string, unknown>>;   // glyph_keys.json's places, and those a glyph was named at so far
+  placed: Set<string>;            //  (one naming no glyph is stale: the index lists it)
 }
 
 const hex = (key: bigint) => key.toString(16).padStart(16, "0");
@@ -170,13 +172,14 @@ export function voted(votes: Map<bigint, Map<string, number>>, key: bigint): str
 
 export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKeys, outlines: Accepted = {}): NameTable {
   const tally = [...votes].map(([k, m]) => [hex(k), [...m].sort()] as const).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const placed = new Set<string>(), at = (place: string) => { const c = keys.positions[place]?.c; if (c !== undefined) placed.add(place); return c; };
   return {
-    votes, outlines,
+    votes, outlines, positions: keys.positions, placed,
     digest: sha256(JSON.stringify([...(Object.keys(outlines).length ? [tally, keys, outlines] : [tally, keys]), fileStamp(DATA.vocabulary)])),   // (and the
                                     // face table the text layer's names are read through)
-    rename: (key, place, text) => keys.positions[place]?.c ?? (key === null ? null : keys.keys[hex(key)]?.c ?? recased(votes, key, text)) ?? text,
+    rename: (key, place, text) => at(place) ?? (key === null ? null : keys.keys[hex(key)]?.c ?? recased(votes, key, text)) ?? text,
     // (a glyph that prints nothing is a space: names.py named every unnamed glyph of the empty outline so, by hand)
-    lookup: (key, place) => keys.positions[place]?.c
+    lookup: (key, place) => at(place)
       ?? (key === null ? " " : keys.keys[hex(key)]?.c ?? voted(votes, key) ?? keys.frozen[hex(key)]?.c ?? null),
   };
 }
