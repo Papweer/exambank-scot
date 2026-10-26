@@ -604,8 +604,8 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [converter/run_and_tools.md](converter/run_and_tools.md#caches-and-stamps)
 - **Stamp**: a hash of the inputs and code that made a cached record.
   [converter/run_and_tools.md](converter/run_and_tools.md#caches-and-stamps)
-- **Stand-ins**: what the site shows in place of features not built yet (sample saved papers and starred questions,
-  "Not built yet" toasts). [site/overview.md](site/overview.md#stand-ins-and-gaps)
+- **Stand-ins**: what the site shows in place of features not built yet (saved papers kept for the visit only, "Not
+  built yet" toasts). [site/overview.md](site/overview.md#stand-ins-and-gaps)
 - **Stated result**: see Given.
 - **Stem**: the text before a question's first part, or the whole of a question without parts or of a multiple-choice
   question. [format.md](format.md#files-and-ids)

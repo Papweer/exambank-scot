@@ -6,7 +6,7 @@
 // still lacking something important (eddetails.js) has a badge on its picture, one whose bank question has changed
 // since you copied it says so. The saved papers are the builder's (opened there).
 
-const LB = { selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" };
+const LB = { selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "", toMine: false };   // toMine: My questions scrolled to (the editor's way back)
 perCourse(LB, () => ({ selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" }));
 const lbMine = () => C.mine || [];
 const lbPapers = () => [...bdPaperList()].sort((a, b) => b.at - a.at);
@@ -72,17 +72,15 @@ function lbBar(kind, items) {                              // the selection's ba
     ${btn("Download", "download", { sm: true, attrs: `data-act="lb-bdown" ${n ? "" : "disabled"}` })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-act="lb-bdel" ${n ? "" : "disabled"}` })}
     ${btn("Done", "", { sm: true, kind: "primary", attrs: 'data-act="lb-select" data-v="done"' })}</div>`;
 }
-function lbRender(main, which) {
+function lbRender(main) {
   const keepFocus = document.activeElement?.id === "lb-q" ? document.activeElement.selectionStart : null;
   main.innerHTML = `<div class="lb">${pagehead("My library", `${plural(lbPapers().length, "paper")} · ${plural(lbMine().length, "question")} of your own`)}${lbSection("paper")}${lbSection("q")}</div>`;
   observeThumbs(main);
   if (keepFocus != null) { const q = $("#lb-q"); q.focus(); q.setSelectionRange(keepFocus, keepFocus); }
-  if (which === "mine" && !LB.scrolled) { LB.scrolled = true; requestAnimationFrame(() => $("#lb-mine")?.scrollIntoView({ block: "start" })); }
+  if (LB.toMine) { LB.toMine = false; requestAnimationFrame(() => $("#lb-mine")?.scrollIntoView({ block: "start" })); }
 }
-function renderPapers(main) { lbRender(main, "papers"); }
-function renderMine(main) { lbRender(main, "mine"); }
-function renderLibrary(main) { lbRender(main, "library"); }
-onRoute(() => { LB.scrolled = false; LB.selecting = null; LB.picked.clear(); });
+const renderLibrary = lbRender;
+onRoute(() => { LB.selecting = null; LB.picked.clear(); });
 
 // ---------- importing: Import picks files, or they are dropped anywhere on the page. Questions and banks of them come
 // into My questions; a paper file is not imported yet (it says so). ----------
@@ -102,7 +100,7 @@ function lbPick() {
   input.click();
 }
 let lbDragDepth = 0;
-const lbOnPage = () => ["papers", "mine", "library"].includes(state.page);
+const lbOnPage = () => state.page === "library";
 const lbFiles = ev => [...(ev.dataTransfer?.types || [])].includes("Files");
 document.addEventListener("dragenter", ev => {
   if (!lbOnPage() || !lbFiles(ev)) return;
@@ -167,7 +165,7 @@ function lbToggle(key, run) {                              // a tick, or (shift-
   redraw();
 }
 document.addEventListener("click", ev => {
-  if (!["papers", "mine", "library"].includes(state.page)) return;
+  if (!lbOnPage()) return;
   const t = ev.target.closest("[data-act]");
   const item = !t && !ev.target.closest("input, label, a, button") ? ev.target.closest("[data-lb-open]") : null;
   if (item) {                                              // an item: ticked while selecting, else opened (a paper in the builder, a question on its page)
@@ -219,5 +217,5 @@ document.addEventListener("click", ev => {
 });
 document.addEventListener("input", ev => { if (ev.target.id === "lb-q") { LB.q = ev.target.value; redraw(); } });
 document.addEventListener("keydown", ev => {
-  if (ev.key === "Escape" && LB.selecting && ["papers", "mine", "library"].includes(state.page) && !$(".pop-layer") && !$("#layer").innerHTML) { LB.selecting = null; LB.picked.clear(); redraw(); }
+  if (ev.key === "Escape" && LB.selecting && lbOnPage() && !$(".pop-layer") && !$("#layer").innerHTML) { LB.selecting = null; LB.picked.clear(); redraw(); }
 });

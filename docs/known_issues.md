@@ -114,9 +114,6 @@ Each problem below is described, with its cause and how to see it, in the file l
 - **From the maintainer's bug list:**
   - a long stated result (`given`) runs off the page, and a given holding LaTeX prints it raw
     ([site/pages.md](site/pages.md#known-problems));
-  - Open in new page stays in the same tab ([site/pages.md](site/pages.md#known-problems));
-  - testing leftovers: every course starred, sample starred questions, three sample saved papers and a false "Saved 3
-    minutes ago" ([site/pages.md](site/pages.md#known-problems));
   - lines typed into a marking row run off the page ([site/editor.md](site/editor.md#known-problems-and-gaps));
   - the formula editor stores nothing until Done, and a click outside it loses the change and leaves the page's keys
     dead ([site/editor.md](site/editor.md#known-problems-and-gaps)).
@@ -130,7 +127,7 @@ Each problem below is described, with its cause and how to see it, in the file l
     filters like any topic and replaces the Current course filter ([site/pages.md](site/pages.md#known-problems));
   - `scheme.js`, `fillSlots` and `ptGrid` read `ms_style` fields the converter never writes
     ([site/rendering.md](site/rendering.md#known-problems)).
-- **Not built**: saved papers and starred questions live only in memory; there is no paper file, no printing, no PDF
+- **Not built**: saved papers live only in memory, though the builder says "Saved"; there is no paper file, no printing, no PDF
   download (both are wanted, 2026-10-26) and no help ([site/overview.md](site/overview.md#stand-ins-and-gaps)); in the editor, drawing shapes and the other gaps in
   [site/editor.md](site/editor.md#known-problems-and-gaps).
 - **Ticked drawn options** ("Identify the correct sectional plan by ticking (✓) a box") are answered on paper: the only

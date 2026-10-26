@@ -796,7 +796,7 @@ async function saving() {
   await page.click('[data-act="edit"][data-id^="local-"]');
   await page.waitForSelector(".ed-sheet");
   check(!!(await page.$(".ed-note.ed-changed")), "the bank's changed: said over your copy");
-  await page.evaluate(() => go("mine"));
+  await page.evaluate(() => go("library"));
   await page.waitForSelector(".lb-card");
   check(!!(await page.$(".lb-card .lb-changed")), "the bank's changed: said on its card");
   // My questions: a backup
@@ -834,7 +834,7 @@ async function saving() {
   await page.waitForFunction(o => !state.basket.includes(o), orig);
   const lid = await page.evaluate(() => state.basket[0]);
   check(lid.startsWith("local-") && await page.evaluate(id => C.byId[id].from, lid) === orig, "the builder: your copy saved takes the original's place in the paper");
-  await page.evaluate(() => go("mine"));
+  await page.evaluate(() => go("library"));
   await page.waitForSelector(".lb-card");
   await page.click(`[data-act="lb-menu"][data-v="q:${lid}"]`);
   await page.click('.pop [data-act="lb-del"]');

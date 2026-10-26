@@ -28,11 +28,11 @@ Contents:
 
 - **The logo and site name.** The logo is `LOGO` from build.py, in the scheme's accent: a sheet with its corner turned
   and an italic e cut out of it. It leads to the start page.
-- **The course, as one menu.** The full name shows, or the short form ("H Physics", "N5 Graphic Comm") where the full
-  one would be cut (`fitCourse`). Where even that is cut, the site's name is hidden.
+- **The course, as one menu.** The full name shows, or the short form ("H Physics", "N5 Graphic Comm", "AH D&M") where
+  the full one would be cut (`fitCourse`). Where even that is cut, the site's name is hidden.
 - **The page links, in two groups:** Browse and Practice, then Paper builder and My library. The Paper builder link
   carries a badge with the number of questions in the paper (it pulses when one is added). The current page's link is
-  solid. A question's page counts as Browse, and `/papers` and `/mine` count as My library.
+  solid. A question's page counts as Browse.
 - **On the right:** the theme menu (a palette icon) and the settings gear.
 
 The bar has three modes, set by the app's width (`MODES`): desktop from 1024 px, tablet from 720 px (short labels:
@@ -44,7 +44,8 @@ layout. It runs again once the site's font has loaded.
 
 The picker covers the page. On phones it is a sheet rising from the foot. It holds, from the top:
 
-- **Level cards:** N5, H and AH, each with its count of subjects (29, 29 and 17).
+- **Level cards:** N5, H and AH, each with its count of courses with questions. A line under them says that greyed
+  subjects are coming later.
 - **Starred courses**, at any level. Choose starred turns every subject's pill into a star toggle, with the star on the
   pill's corner, so nothing moves.
 - **Nested boxes of subjects** by curriculum area and group, with the short names timetables use (`SHORT_NAMES`). The
@@ -54,14 +55,16 @@ The picker covers the page. On phones it is a sheet rising from the foot. It hol
 The picker lists only the courses the site takes (`CATALOGUE` minus `NOT_TAKEN`, 75 in all; see
 [../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out ("coming later") and cannot be
 picked. Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the editor goes to
-Browse instead. A first visit opens the picker over the start page.
+Browse instead. A first visit opens the picker over the start page; its course is not kept until one is picked
+([overview.md](overview.md#addresses-and-routing)). No course is starred at first.
 
 ### Settings (`settingsPop`)
 
 The settings menu holds:
 
 - **Question size**, as a percentage of the printed size: 75 % to 200 % in the steps of `ZOOMS`. It applies to every
-  question drawn at its own size (the question page, Practice, Browse's preview) and lasts for the visit.
+  question drawn at its own size (the question page, Practice, Browse's preview) and is kept in this browser
+  (`qb-zoom`).
 - **Help**, which says "Help pages come later".
 - **About this site**, a dialog. It says where the questions come from and gives Qualifications Scotland's wording. It
   says that questions you modify say so, and that built papers list them. It gives the contact address once there is
@@ -112,7 +115,9 @@ is kept (`qb-scheme`), so a new default reaches everyone who has not chosen.
   once `CONTACT` is set (`shell()`).
 - **Pop-ups** (`openPop`, `placePop`) open under their button, or above it where there is more room above. A page
   scroll, a click outside or Escape closes them. On phones they are sheets from the foot.
-- **Dialogs** (`dialog()`) and **toasts** (`toast()`, with an optional Undo) are in ui.js.
+- **Dialogs** (`dialog()`) and **toasts** (`toast()`, with an optional Undo) are in ui.js. Tab stays inside the window
+  open (any element with `aria-modal`), from its last control to its first. Leaving the page, Back included, closes
+  its windows: those in `#layer` with every page, and the builder's covers and parts windows with the builder.
 - **No bounce.** Nothing bounces past its top or foot, and a box scrolled to its end leaves the page still
   (`overscroll-behavior-y: none`). A panel that scrolls keeps its scrollbar to the straight part of its edge
   (`.panel.scrolls`), and a column of panels (the builder's) keeps it in the gap beside them.
@@ -124,7 +129,8 @@ Code: `home.js`, `home.css`. Address: `/<course>/home`. The logo and `/` open it
 The page has two parts:
 
 - **The course.** The course shown is on a panel with Change course. Below it are figures: the questions on the course,
-  past papers, the years, and each section's questions where the exam has more than one section (`hmCourse`).
+  past papers, the years, and each section's questions where the exam has more than one section (`hmCourse`): "multiple
+  choice", or a named section as "Section 1: Your research".
 - **Four cards, one per page**, in the bar's order: Find a question (Browse), Practise questions (Practice), Make a paper
   (Paper builder), Your papers and questions (My library). The cards are alike: each names its page as the bar does,
   says what it does in a line or two, and has an accent button to go there (`HM_PAGES`).
@@ -196,7 +202,8 @@ a part filter is on, each result lists its marked parts with the matching ones m
     another option's, and the letter under the question where the data marks out no options: `answerBoxes`,
     `answeredInto` in ui.js), and Previous and Next;
   - Edit a copy at the top right (Edit your copy and Edit another copy once you have one; Edit for one of yours);
-  - Open in new page at the foot's left, and Add to paper at its right.
+  - Open in new page at the foot's left, which opens the question's page in another tab, and Add to paper at its
+    right.
 - **Add.** Each result has its own Add only while adding to a paper (`state.adding`, from the builder's Add questions).
   Then a bar at the top leads back to the paper (`bdAddingBar`). Otherwise Add is only in the question opened, so a
   student browsing to practise is not pointed at the builder.
@@ -207,7 +214,8 @@ a part filter is on, each result lists its marked parts with the matching ones m
   - Ctrl+A picks every result;
   - the selection's bar floats at the screen's foot: Select this page, Clear, Practise these, and Add N to the paper
     while adding.
-- **Stars.** A star on a result marks it for the Starred filter.
+- **Stars.** A star on a result marks it for the Starred filter. Stars are kept in this browser, for each course
+  (`qb-starred`). None is starred at first.
 - **The practice record.** Each result shows your last try ("Tried", or "2/4").
 
 ### Parts hidden
@@ -251,12 +259,14 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
 - **Hidden parts.** Parts off the current course are cut, with Show, as in Browse.
 - **Credits.** The question's credits are under its sheet.
 
-The page has no zoom of its own: Settings has the question size. An unknown id goes to Browse.
+The page has no zoom of its own: Settings has the question size. An unknown id goes to Browse in place of its
+address, saying the question is not on the site ([overview.md](overview.md#addresses-and-routing)).
 
 ## Practice
 
 Code: `practice.js`, `practice.css`. Its state is `PR`, kept for each course. Addresses: `/<course>/practice` (the
-setup), `/practice/do`, `/practice/mark`, `/practice/results`.
+setup), `/practice/do`, `/practice/mark`, `/practice/results`. With no set in hand (after a reload, or opened from
+its address), the last three become the setup's address.
 
 ### The setup (`renderSetup`)
 
@@ -449,9 +459,11 @@ paper.
 - **Export PDF** opens a window to tick each booklet and the marking instructions, with their page counts, and to choose
   A PDF for each or One PDF. Download and Print say "Not built yet". Decided by the user (2026-10-26): both are wanted,
   Print through the browser and a Download PDF button ([overview.md](overview.md#stand-ins-and-gaps)).
-- **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Changes not saved" or "Not saved
-  yet". Opening another paper with changes not saved asks first (`bdAskToSave`). Saved papers live in memory for the
-  visit ([overview.md](overview.md#stand-ins-and-gaps)).
+- **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Saved" and when, "Changes not
+  saved", or "Not saved yet": a paper is as saved only when it was opened from the saved papers, and any other (new,
+  or from a shared link) is not saved yet (`bdKeepTrack`). Opening another paper, or a shared link, with changes not
+  saved asks first (`bdAskToSave`). Saved papers live in memory for the visit
+  ([overview.md](overview.md#stand-ins-and-gaps)).
 - **Share** opens a window (`bdShareWindow`):
   - a paper of bank questions only goes as a link with its QR code (`bdLink`). The link holds the whole paper as
     base64url JSON: its questions as share codes, the parts kept, stated results as edited, answer space set by hand,
@@ -619,8 +631,8 @@ were tried and turned down.
 
 ## My library
 
-Code: `library.js`, `library.css`. Addresses: `/<course>/library`; `/papers` and `/mine` open the same page, and
-`/mine` scrolls to My questions. Its state is `LB`, kept for each course.
+Code: `library.js`, `library.css`. Address: `/<course>/library`; the editor's way back from one of yours scrolls it
+to My questions (`LB.toMine`). Its state is `LB`, kept for each course.
 
 My library is one page with both lists, each course's own. The head counts both.
 
@@ -686,20 +698,10 @@ From the user's bug list (`docs/bugs-and-issues.md`) and checked here. The edito
   against the sheet's right edge at 901 px. The builder's `.bd-given` is an HTML block 400 pt wide, so it wraps there.
   The given's text also holds raw LaTeX, which every page prints as typed, with its `$…$`: for example AH Physics 2019
   P1 Q15 (b)(ii), "$v_{d}=\dfrac{V}{Bd}$" (`runsHtml`, `drawQuestion`). 998 parts in the dataset have a given.
-- **Open in new page opens in the same tab.** Browse's preview links it with `data-go="question"`, and the app's click
-  handler moves within the tab unless Ctrl or Cmd is held (`browse.js:338`, `app.js:412`).
-- **Testing leftovers on a first visit:**
-  - every course with questions is starred (`app.js:354`);
-  - Browse's starred questions start as two sample questions per course (`sampleStarred`, `browse.js:63`), for example
-    Higher Physics' 2026 P2 Q2 and Q11;
-  - the builder's saved papers start with three sample papers ("Prelim, Section 1", "<first unit> homework", "<last
-    unit> starter": `sampleSaved`, `bdPaperList`), and an empty new paper reads "Saved 3 minutes ago" (`bdKeepTrack`).
-
-  All three show on a fresh browser profile at `/higher-physics/build` and `/higher-physics/library`.
 - **The "Off-spec" unit has a colour.** A unit is grey only when none of its questions is on the course (`readCourse`,
   `app.js:57`). Higher Physics' unit OFF holds 6 questions marked `in_spec: "partial"` beside 73 marked `"no"`, and AH
-  Chemistry's 18 beside 76. So the unit takes a unit colour, and the sample "starter" paper picks it as the last unit
-  ("Off-spec starter"). Decided by the user (2026-10-26): the Off-spec unit is always grey.
+  Chemistry's 18 beside 76. So the unit takes a unit colour. Decided by the user (2026-10-26): the Off-spec unit is
+  always grey.
 - **Choosing the "Off-spec" unit hides the parts it matched.** With questions off the course left out (the default),
   `partsShown(e, match, true)` drops every off-course part before matching, so a question listed for an off-spec topic
   shows its other parts, and the parts that matched are cut "not on the current course" (18 questions in Higher

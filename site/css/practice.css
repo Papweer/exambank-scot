@@ -212,6 +212,7 @@
   .pr-startrow { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; }
   .pr-start { box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
   .pr-onepage { display: block; height: auto; min-height: 0; }   /* (one column: the page scrolls) */
+  .main:has(> .pr-onepage) { padding-bottom: calc(var(--gap-lg) + var(--bottom-h, 0px)); }   /* (the phone's tabs' room, which the hidden foot no longer keeps) */
   .pr-one, .pr-one.wide { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .pr-spanel { overflow: visible; }
   .pr-scroll { overflow: visible; }

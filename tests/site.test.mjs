@@ -42,9 +42,11 @@ await until(() => document.querySelector(".hm .hm-card") && document.querySelect
 check(true, "a first visit opens the start page, the course picker over it");
 const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll(".cp-card small")].map(s => s.textContent),
   on: [...document.querySelectorAll(".cp-boxes .cp-pill:not(:disabled)")].map(b => b.title), off: document.querySelectorAll(".cp-boxes .cp-pill:disabled").length,
+  counts: LEVELS.map(([, name]) => plural(SITE.courses.filter(c => c.level === name).length, "course")), later: !!document.querySelector(".cp-greyed"),
   n5: SITE.courses.filter(c => c.id.startsWith("n5-")).length }));   // (the first level's: National 5's courses on the site)
-check(pills.levels.join() === "29 subjects,29 subjects,17 subjects" && pills.on.length === pills.n5 && pills.off > 0,
-      "it lists the courses the site takes, those without questions greyed out", JSON.stringify(pills));
+check(pills.levels.join() === pills.counts.join() && pills.on.length === pills.n5 && pills.off > 0 && pills.later,
+      "it lists the courses the site takes, those without questions greyed out, a line saying why", JSON.stringify(pills));
+check(await page.evaluate(() => !state.starred.size && !localStorage.getItem("qb-course")), "a first visit: no course starred, none kept as chosen");
 const pillsAt = () => page.evaluate(() => [...document.querySelectorAll(".cp-pill")].map(p => { const r = p.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(","); }).join(" "));
 await page.evaluate(() => document.fonts.ready);              // (the page's font in, and the picker's opening slide over:
 await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));   //  nothing moves under the measuring)
@@ -60,6 +62,9 @@ check(await page.$eval("#sitefoot", el => el.textContent.includes("This content 
 await page.click('.hm [data-go="browse"]');
 await until(() => document.querySelectorAll(".card").length > 0);
 check(await page.evaluate(() => document.documentElement.dataset.scheme === "default-light" || document.documentElement.dataset.scheme === "default-dark"), "a default colour scheme");
+check(await page.evaluate(() => !B.starred.size), "no question starred at first");
+const starred = await page.$eval(".card [data-act='b-star']", el => el.dataset.id);
+await page.click(".card [data-act='b-star']");
 const all = await count();
 check(all > 100, "Browse counts the course's questions", String(all));
 check(await page.evaluate(() => !C.mine?.length && !document.querySelector('.filters .b-f[data-f="mine"]')), "no filter for your own questions before there are any");
@@ -76,6 +81,7 @@ await until(() => document.querySelector(".b-modal .sheet"));
 await page.click('.b-modal [data-act="b-tab"][data-v="scheme"]');
 await until(() => document.querySelector(".b-modal .sheet, .b-modal .answer-key"));
 check(true, "a question opens over the results, with its scheme");
+check(await page.$eval('.b-modal a[data-go="question"]', a => a.target === "_blank"), "its Open in new page opens another tab");
 await page.evaluate(() => { B.preview = C.entries.find(e => e.type === "mcq").id; B.previewTab = "scheme"; renderModal(); });
 await until(() => document.querySelector(".b-modal .answer-box"));
 check(true, "a multiple-choice answer is boxed on its question");
@@ -124,6 +130,15 @@ check(true, "a question's page draws the question");
 await page.reload();
 await until(() => document.querySelector(".ph-title") && document.querySelector(".main .sheet"));
 check(await page.evaluate(id => location.pathname.endsWith(`/question/${id}`) && state.arg === id, qid), "its address opens it again on a reload");
+check(await page.evaluate(id => document.title === `${shortLabel(C.byId[id])} · ${shortCourse()} · ${SITE.name}`, qid), "the tab's title names the question", await page.title());
+check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starred), "a question starred stays starred after a reload");
+const at = await page.evaluate(() => location.pathname);
+await page.evaluate(() => go("question", "no_such_id"));
+await until(() => state.page === "browse" && document.querySelector("#toasts .toast"));
+check(/isn't on the site/.test(await page.textContent("#toasts")), "an unknown question's address: Browse, saying why");
+await page.goBack();
+await until(at => location.pathname === at && document.querySelector(".main .sheet"), at);
+check(true, "Back then leaves it");
 await page.goBack();
 await until(() => document.querySelectorAll(".card").length > 0);
 check(await page.evaluate(() => state.page === "browse"), "Back goes back to Browse");
@@ -183,7 +198,8 @@ await shared.close();
 // ---------- the paper builder: empty at first; then two booklets, covers with the notice, marking instructions, export, a
 // share link ----------
 await visit(["build"], () => document.querySelector(".bd-canvas .empty"));
-check(await page.evaluate(() => !state.basket.length), "the builder starts on an empty paper");
+check(await page.evaluate(() => !state.basket.length && !bdPaperList().length), "the builder starts on an empty paper, no paper saved");
+check(/Not saved yet/.test(await page.textContent(".bd-saveline")), "a paper never saved says so");
 await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no");
   state.basket = [...on.filter(e => e.type === "mcq").slice(0, 8), ...on.filter(e => e.type === "written" && e.marks <= 10).slice(0, 4)].map(e => e.id); go("build"); });
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
@@ -230,10 +246,12 @@ await other.waitForFunction(() => document.querySelectorAll(".bd-page").length >
 check(await other.evaluate(() => paperItems().all.join()) === basket, "a share link opens the same paper");
 await other.close();
 await page.click('.bd-sharewin [data-act="bd-shareclose"]');
+await page.click('[data-act="bd-save"]');
+check(/Saved just now/.test(await page.textContent(".bd-saveline")), "Save saves the paper");
 
 // ---------- My library ----------
 await visit(["library"], () => document.querySelectorAll("#lb-papers .lb-item").length > 0 && document.querySelectorAll("#lb-mine .lb-item").length > 0);
-check(true, "My library lists papers and questions");
+check(await page.$$eval("#lb-papers .lb-item", els => els.length === 1), "My library lists the paper saved, and your questions");
 
 // ---------- a course whose exam is one written section (Advanced Higher Physics): no type to choose, a full exam of
 // its one section, papers that print their total and no "SECTION 1" ----------

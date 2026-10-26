@@ -34,7 +34,7 @@ async function edStartNew(type) {
 // ---------- the page ----------
 function renderEdit(main, id) {
   const e = C.byId[id];
-  if (!e) { main.innerHTML = ""; return go("mine"); }
+  if (!e) { LB.toMine = true; return redirect("library", NOT_HERE); }
   if (state.mode === "phone") {
     main.innerHTML = `<div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>Editing needs a bigger screen</h2>
       <p>Questions are edited on a tablet, a laptop or a desktop. On a phone they can be viewed and practised.</p>${btn("Back", "left", { attrs: 'data-act="back"' })}</div>`;
@@ -57,7 +57,7 @@ function renderEdit(main, id) {
     if (ED.q) { txEnd({ keepSel: false, quiet: true }); edDraftFlush(); }   // (a text being typed in ends with its question)
     Object.assign(ED, { part: null, placing: false }); DT.top = false; DT.more = null; PT.folded.clear();
     edOpen(id);
-    ED.back ||= e.local ? { page: "mine", name: "My questions" } : { page: "question", arg: id, name: "The question" };
+    ED.back ||= e.local ? { page: "library", mine: true, name: "My questions" } : { page: "question", arg: id, name: "The question" };
     if (ED.printed) edOriginalWarning(e);
   }
   edViewport(true);
@@ -253,6 +253,7 @@ function edLeave() {                                        // Cancel (or the wa
     if (ED.id) bkDropDraft(ED.id);
     const back = ED.back || { page: "browse" };
     Object.assign(ED, { id: null, q: null, back: null, sels: [], inside: null, showOrig: false, view: null });
+    if (back.mine) LB.toMine = true;
     go(back.page, back.arg);
   };
   if (ET) txEnd({ quiet: true });

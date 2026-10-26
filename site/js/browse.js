@@ -58,9 +58,16 @@ const B = {
   drawer: false, more: false, selecting: false, picked: new Set(), anchor: null, preview: null, previewTab: "question",
   starred: new Set(), seed: 1, scrollY: 0,
 };
+// the starred questions, kept in this browser for each course: {course: [id]}
+const starredQs = store.get("starred", {});
+function toggleStar(id) {
+  if (B.starred.has(id)) B.starred.delete(id); else B.starred.add(id);
+  starredQs[C.id] = [...B.starred];
+  store.set("starred", starredQs);
+}
 onCourse(browseFilters);
 perCourse(B, () => ({ q: "", sel: {}, pageNo: 0, units: new Set(), relQ: "", picked: new Set(), anchor: null, preview: null,
-                      full: new Set(), starred: new Set(sampleStarred()), scrollY: 0 }));   // (a course's first time: nothing chosen)
+                      full: new Set(), starred: new Set(starredQs[C.id]), scrollY: 0 }));   // (a course's first time: nothing chosen)
 const selOf = (id, st = B) => st.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
 const isOn = (f, st = B) => f.ctl === "range" ? (st.sel[f.id] && (st.sel[f.id].lo > f.lo || st.sel[f.id].hi < f.hi)) : st.sel[f.id]?.size > 0;
 const asList = v => Array.isArray(v) ? v : [v];
@@ -335,7 +342,7 @@ function modalHtml() {                                     // a question opened 
     <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : ""}${recTag(e.id)}</div>${partsLine(e)}
     <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
-    <div class="b-pv-actions"><a class="btn ghost" href="${addressOf("question", e.id)}" data-go="question" data-arg="${e.id}" title="The question on a separate page, with its details">${icon("right")}<span class="lbl">Open in new page</span></a>
+    <div class="b-pv-actions"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}">${icon("right")}<span class="lbl">Open in new page</span></a>
       ${addBtn(e.id, { kind: "primary" })}</div>`;
 }
 function renderModal() {
@@ -431,7 +438,7 @@ function editBtns(e, { kind = "", sm = false } = {}) {
 // and relationships ----------
 function renderQuestion(main, id) {
   const e = C.byId[id], q = C.q[id];
-  if (!e) return go("browse");
+  if (!e) return redirect("browse", NOT_HERE);
   const parts = leafParts(q), supps = suppsOf(id), tab = state.tab === "supp" && !supps.length ? "question" : state.tab;
   const actions = `${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
   const details = `<dl class="details">
@@ -649,7 +656,7 @@ document.addEventListener("click", ev => {
       return;
     }
     case "b-tab": B.previewTab = d.v; return renderModal();
-    case "b-star": B.starred.has(d.id) ? B.starred.delete(d.id) : B.starred.add(d.id); return isOn(FILTER.starred) ? update() : updateResults();
+    case "b-star": toggleStar(d.id); return isOn(FILTER.starred) ? update() : updateResults();
     case "b-page": B.pageNo = +d.v; updateResults(); return $("#b-results")?.scrollIntoView({ block: "start" });
   }
 });

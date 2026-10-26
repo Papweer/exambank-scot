@@ -200,7 +200,10 @@ function renderPractice(main) {
   if (state.arg === "do" && R && !R.finished) R.mode === "one" ? renderOne(main) : renderPaper(main);
   else if (state.arg === "mark" && R?.mode === "paper") renderMarking(main);
   else if (state.arg === "results" && R) renderResults(main);
-  else renderSetup(main);
+  else {                                                   // (no set for the address: the setup's, Back not returning to it)
+    if (state.arg) { history.replaceState(null, "", addressOf("practice")); state.arg = null; }
+    renderSetup(main);
+  }
   suppFollow();
   renderSheets();
 }
@@ -702,4 +705,5 @@ document.addEventListener("keydown", ev => {
   if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !optionKeys().includes(k)) return;
   if (C.byId[R.items[R.i].id].type === "mcq" && R.mode === "one") $(`[data-act="pr-choose"][data-v="${k}"]`)?.click();
 });
-onRoute(to => { if (to.page !== "practice") { PR.sheet = null; PR.showQ = null; PR.more = false; renderSheets(); renderMore(); } });   // (leaving Practice: its windows close)
+onRoute(to => { PR.showQ = null; if (to.page !== "practice") { PR.sheet = null; PR.more = false; renderSheets(); renderMore(); } });   // (a move: the question's window
+                                                           //  closed with #layer's; leaving Practice: its panels close)

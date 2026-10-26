@@ -393,6 +393,17 @@ function dialog(title, body, actions = [["Close", "primary", null]]) {
   });
   layer.querySelector("[data-dlg]")?.focus();
 }
+// Tab kept inside a window (the last one opened, over any other), from its last control to its first and back
+const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Tab") return;
+  const win = $$('[aria-modal="true"]').at(-1), stops = win ? $$(FOCUSABLE, win).filter(el => el.getClientRects().length) : [];
+  if (!stops.length) return;
+  const at = document.activeElement, end = ev.shiftKey ? stops[0] : stops.at(-1);
+  if (win.contains(at) && at !== end) return;
+  ev.preventDefault();
+  (ev.shiftKey ? stops.at(-1) : stops[0]).focus();
+});
 function copyText(text) {                                  // a link to the clipboard (or a word on copying it by hand)
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast("Link copied"), () => toast("Copy it from the box"));
   else toast("Copy it from the box");

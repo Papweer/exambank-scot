@@ -3,12 +3,11 @@
 // scripts, in order and in one scope: ui.js (helpers, icons and buttons, drawing questions, page parts and overlays
 // that know nothing of the course), app.js (the course and its questions, sheets and thumbnails, the page parts that
 // know the course, share links, routing), profiles.js (what a course is beyond its data), bank.js (your own questions,
-// kept in this browser), sample.js (stand-ins for what the bank does not have yet), nav.js (the bar and the course
-// picker), themes.js (the colour schemes), browse.js (Browse and a question's page), practice.js, booklet.js (a paper's
-// pages as printed), builder.js (the paper builder), cover.js (the covers and their editor), library.js (My library),
-// home.js (the start page), and the question editor: editor.js, edmaths.js, edtext.js, edtables.js, eddetails.js,
-// edparts.js, edpage.js (its page). A course's data is fetched when it is chosen (data/<course>/course.json), its
-// questions a paper at a time.
+// kept in this browser), nav.js (the bar and the course picker), themes.js (the colour schemes), browse.js (Browse and a
+// question's page), practice.js, booklet.js (a paper's pages as printed), builder.js (the paper builder), cover.js (the
+// covers and their editor), library.js (My library), home.js (the start page), and the question editor: editor.js,
+// edmaths.js, edtext.js, edtables.js, eddetails.js, edparts.js, edpage.js (its page). A course's data is fetched when
+// it is chosen (data/<course>/course.json), its questions a paper at a time.
 const ZOOMS = [0.75, 0.875, 1, 1.125, 1.25, 1.5, 1.75, 2]; // of the printed size
 const PAGE = { w: 595.28, h: 841.89 };                     // A4, pt
 
@@ -35,11 +34,11 @@ function perCourse(state, make) {
   });
 }
 const courses = {};                                        // (each course as first loaded, its questions kept as they load)
-async function loadCourse(id) {
+async function loadCourse(id, keep = true) {               // (keep: as the course last chosen; not a first visit's stand-in)
   C = courses[id] ||= await readCourse(SITE.courses.find(c => c.id === id));
   $("#unit-colours")?.remove();
   document.head.insertAdjacentHTML("beforeend", `<style id="unit-colours">${C.units.map(u => `[data-unit="${u.id}"] { --unit: var(--u-${u.colour}); }`).join("\n")}</style>`);
-  store.set("course", C.id);
+  if (keep) store.set("course", C.id);
   for (const fn of courseHooks) fn();
 }
 const hasData = id => SITE.courses.some(c => c.id === id);
@@ -337,13 +336,13 @@ const unpackIds = s => s.startsWith("~") ? s.slice(1).split("~") : (s.match(/.{3
 // A shared set or paper rides in the fragment (/higher-physics/practice#s-…,
 // /higher-physics/build#p-…), which never goes to the server. Moving between pages changes the address in place
 // (history.pushState); a reload or a link opens the same page (the host serves the site's page at every address).
-const PAGES = [["browse", "Browse", "Browse"], ["practice", "Practice", "Practice"], ["build", "Paper builder", "Paper"],
-               ["papers", "Saved papers", "Saved"], ["mine", "My questions", "Mine"], ["library", "My library", "Library"]];
-const ROUTES = ["home", "browse", "question", "practice", "build", "papers", "mine", "library", "edit"];
+const PAGES = [["browse", "Browse", "Browse"], ["practice", "Practice", "Practice"], ["build", "Paper builder", "Paper"], ["library", "My library", "Library"]];
+const ROUTES = ["home", "browse", "question", "practice", "build", "library", "edit"];
 const BASE_PATH = new URL(document.baseURI).pathname;
 const addressOf = (page, arg = null, course = C.id) => `${BASE_PATH}${course}/${page}${arg ? `/${encodeURIComponent(arg)}` : ""}`;
+const decoded = s => { try { return decodeURIComponent(s); } catch { return s; } };   // (a malformed escape: as it is)
 function here() {                                          // what the address names: {course, page, arg}
-  const [course = null, page = null, ...rest] = location.pathname.slice(BASE_PATH.length).split("/").filter(Boolean).map(decodeURIComponent);
+  const [course = null, page = null, ...rest] = location.pathname.slice(BASE_PATH.length).split("/").filter(Boolean).map(decoded);
   return { course, page, arg: rest.join("/") || null };
 }
 const routeHooks = [];
@@ -351,10 +350,10 @@ const onRoute = fn => routeHooks.push(fn);                 // (a page's own, run
 const state = {
   page: null, arg: null, mode: "desktop",                  // the page shown (ROUTES) and what it shows (a question's id…)
   course: null,                                            // the course shown ({level, subject})
-  starred: new Set(store.get("starred-courses", SITE.courses.map(c => `${(LEVELS.find(l => l[1] === c.level) || [c.level.toLowerCase()])[0]}|${c.subject}`))),   // (at first: those with questions)
+  starred: new Set(store.get("starred-courses", [])),
   cpLevel: null, cpStarEdit: false,
   popAnchor: null,
-  zoom: 1, tab: "question", back: null,                    // back: where a question's page was opened from
+  zoom: ZOOMS.includes(store.get("zoom")) ? store.get("zoom") : 1, tab: "question", back: null,   // back: where a question's page was opened from
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
   basket: [],                                              // the paper's questions (builder.js)
 };
@@ -368,14 +367,20 @@ function moved() {                                         // (the address chang
   const to = here();
   for (const fn of routeHooks) fn(to);
   closePop();
+  $("#layer").innerHTML = "";                              // (a window open: closed with its page)
   route();
 }
+function redirect(page, why) {                             // (a page that cannot be drawn: another in its place, Back not
+  history.replaceState(null, "", addressOf(page));         //  returning to it)
+  toast(why);
+  route();
+}
+const NOT_HERE = "This question isn't on the site: it may have been taken down, or it was someone's own question kept in their browser.";
 function route() {
   const at = here();
   if (at.course !== C.id && hasData(at.course)) {          // (another course's address: Back or Forward over a change of course)
     $("#main").innerHTML = `<p class="hint loading">Loading…</p>`;
-    loadCourse(at.course).then(() => { state.course = { level: C.levelId, subject: C.subject }; navbar(); route(); },
-                               err => toast(`Could not load that course (${err.message})`));
+    loadCourse(at.course).then(() => { state.course = { level: C.levelId, subject: C.subject }; navbar(); route(); }, () => courseFailed(at.course, route));
     return;
   }
   const page = ROUTES.includes(at.page) ? at.page : "home", arg = page === at.page ? at.arg : null;
@@ -386,6 +391,12 @@ function route() {
   if (changed && page !== "question") state.tab = "question";
   render();
   if (changed) window.scrollTo(0, 0);
+}
+let retry = null;
+function courseFailed(id, again) {                         // (a course's data not fetched: said in the page, with Try again)
+  $("#main").innerHTML = `<div class="empty"><span class="empty-icon">${icon("info")}</span><h2>Could not load ${esc(SITE.courses.find(c => c.id === id).name)}</h2>
+    <p>Check your connection, then try again.</p>${btn("Try again", "", { kind: "primary", attrs: 'data-act="retry"' })}</div>`;
+  retry = again;
 }
 // what a page draws, loaded before it renders (Browse loads its own as cards come into view)
 const pageNeeds = () => ({ question: [state.arg], build: state.basket, edit: [state.arg, C.byId[state.arg]?.from] }[state.page] || []).filter(Boolean);
@@ -398,18 +409,24 @@ function render() {
   }
   main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
   ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
-     papers: renderPapers, mine: renderMine, library: renderLibrary, edit: m => renderEdit(m, state.arg) })[state.page](main);
+     library: renderLibrary, edit: m => renderEdit(m, state.arg) })[state.page](main);
   setActiveNav();
   fit(main);
+  document.title = pageTitle();
+}
+function pageTitle() {                                     // "2026 P2 Q3 · H Physics · ExamBank Scot"
+  const e = C.byId[state.arg], own = { question: e && shortLabel(e), edit: e && `Editing ${shortLabel(e)}`, home: "" }[state.page];
+  return [own ?? pageLabel(state.page)?.[1], shortCourse(), SITE.name].filter(Boolean).join(" · ");
 }
 function redraw() { const y = scrollY; render(); window.scrollTo(0, y); }   // (the page drawn again where it is scrolled)
 
-const BACK_NAMES = { browse: "Browse", build: "Paper builder", papers: "Saved papers", mine: "My questions", library: "My library" };
+const BACK_NAMES = { browse: "Browse", build: "Paper builder", library: "My library" };
 document.addEventListener("click", ev => { if (ev.target.closest?.('a[href="#"]')) ev.preventDefault(); }, true);   // (an action's link goes nowhere)
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-go],[data-act],[data-add]");
   if (!t || t.disabled) return;
-  if (t.tagName === "A" && t.dataset.go && (ev.ctrlKey || ev.metaKey)) return;   // (a page's link: Ctrl or Cmd opens it in a new tab)
+  if (t.tagName === "A" && t.dataset.go && (t.target || ev.ctrlKey || ev.metaKey || ev.shiftKey)) return;   // (a page's link: the browser's own where it opens
+                                                           //  elsewhere: its target, Ctrl or Cmd for a tab, Shift for a window)
   if (t.tagName === "A") ev.preventDefault();
   const d = t.dataset;
   if (d.go === "question" && state.page !== "question")  // (its back link returns to the page it was opened from)
@@ -422,6 +439,7 @@ document.addEventListener("click", ev => {
     case "zoom": {
       const k = ZOOMS.indexOf(state.zoom);
       state.zoom = +d.d === 0 ? 1 : ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, k + +d.d))];
+      store.set("zoom", state.zoom);
       render();
       if ($(".pop.settings-pop")) refillPop(settingsPop());
       return;
@@ -429,6 +447,7 @@ document.addEventListener("click", ev => {
     case "edit": return editQuestion(d.id || state.arg);   // (a bank question: a copy; yours: itself; edpage.js)
     case "new-question": return edNewQuestion();
     case "todo": return toast(d.msg || "Not built yet");
+    case "retry": return retry?.();
     case "copy-link": { const box = t.parentElement.querySelector("input"); box.select(); return copyText(box.value); }
   }
 });
@@ -447,8 +466,9 @@ async function start() {
   if (!SITE.courses.length) { $("#main").innerHTML = `<p class="hint">No course has questions yet.</p>`; return; }
   await Promise.all([bkLoad(), ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   // (your own questions too)
   applyTheme();
-  const named = [here().course, store.get("course")].find(hasData);
-  await loadCourse(named || SITE.courses[0].id);           // (the course the address names, else the one last chosen, else the first)
+  const named = [here().course, store.get("course")].find(hasData), id = named || SITE.courses[0].id;
+  try { await loadCourse(id, !!named); }                   // (the course the address names, else the one last chosen, else the
+  catch { return courseFailed(id, () => location.reload()); }   //  first: a stand-in, not kept until one is chosen)
   state.course = { level: C.levelId, subject: C.subject };
   state.mode = MODES.find(([min]) => $("#app").clientWidth >= min)[1];
   navbar();

@@ -29,7 +29,7 @@ const NOT_TAKEN = {
 };
 const SHORT_NAMES = {                                       // (the names timetables use)
   "Applications of Mathematics": "Apps of Maths", "Mathematics of Mechanics": "Maths of Mechanics",
-  "Computing Science": "Computing", "Fashion and Textile Technology": "Fashion and Textiles", "Graphic Communication": "Graphic Comm",
+  "Computing Science": "Computing", "Design and Manufacture": "D&M", "Fashion and Textile Technology": "Fashion and Textiles", "Graphic Communication": "Graphic Comm",
   "Religious, Moral and Philosophical Studies": "RMPS", "Business Management": "Business", "Administration and IT": "Admin and IT",
   "Physical Education": "PE", "Health and Food Technology": "Food Tech", "Practical Cookery": "Cookery", "Childcare and Development": "Childcare",
 };
@@ -42,8 +42,7 @@ const courseWithData = (level, subject) => SITE.courses.find(c => c.subject === 
 const MODES = [[1024, "desktop"], [720, "tablet"], [0, "phone"]];  // (by the site's width)
 
 // ---------- the bar ----------
-const NAV_PAGES = ["browse", "practice", "build", "library"];   // (the library: a menu on the bar, a page on phones)
-const LIB = ["library", "papers", "mine"];
+const NAV_PAGES = ["browse", "practice", "build", "library"];
 const pageLabel = p => PAGES.find(x => x[0] === p);
 const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
 const logo = () => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path class="logo-sheet" d="${SITE.logo.sheet}"/><path class="logo-fold" d="${SITE.logo.fold}"/><path class="logo-e" d="${SITE.logo.e}"/></svg>`;   // (build.py's LOGO)
@@ -85,8 +84,7 @@ function measureNav() {                                   // (after the bar is d
 }
 function setActiveNav() {
   const p = state.page === "question" ? "browse" : state.page;
-  const here = go => go === p || (go === "library" && LIB.includes(p));
-  for (const a of $$(".app [data-go].nb-link, .pop [data-go].pop-item")) a.setAttribute("aria-current", here(a.dataset.go) ? "page" : "false");
+  for (const a of $$(".app [data-go].nb-link, .pop [data-go].pop-item")) a.setAttribute("aria-current", a.dataset.go === p ? "page" : "false");
   for (const b of $$(".paper-count")) { b.textContent = state.basket.length; b.hidden = !state.basket.length; }
 }
 
@@ -134,7 +132,8 @@ function coursePop() {
   const lv = state.cpLevel || state.course.level;
   return `<div class="cp-head"><b>Choose a course</b>${iconbtn("x", "Close", 'data-act="close-pop"')}</div>
     <div class="cp-cards" role="tablist" aria-label="Level">${LEVELS.map(([id, name, short]) =>
-      `<button role="tab" class="cp-card" data-act="cp-level" data-v="${id}" aria-selected="${lv === id}"><b>${short}</b><span>${name}</span><small>${SUBJECTS[id].length} subjects</small></button>`).join("")}</div>
+      `<button role="tab" class="cp-card" data-act="cp-level" data-v="${id}" aria-selected="${lv === id}"><b>${short}</b><span>${name}</span><small>${plural(SITE.courses.filter(c => c.level === name).length, "course")}</small></button>`).join("")}</div>
+    ${LEVELS.some(([id]) => SUBJECTS[id].some(s => !courseWithData(id, s))) ? `<p class="cp-greyed">Greyed subjects are coming later.</p>` : ""}
     <div class="cp-body" data-level="${lv}">${cpBody(lv)}</div>`;
 }
 const courseKey = (lv, s) => `${lv}|${s}`;               // (a starred course)
@@ -165,13 +164,14 @@ function refillCourse() {
 }
 async function pickCourse(level, subject) {                // (only a course with questions can be picked)
   closePop();
-  const data = courseWithData(level, subject);
-  if (!data || data.id === C.id) return;
+  const data = courseWithData(level, subject), first = !store.get("course");   // (a first visit's first choice: in place of
+  if (!data) return;                                                           //  its stand-in, Back not returning to it)
+  if (data.id === C.id) return store.set("course", C.id);
   $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
   try { await loadCourse(data.id); } catch (err) { toast(`Could not load ${data.name} (${err.message})`); return render(); }
   state.course = { level, subject };                        // (the same page of the course now shown; a question's page or the editor: Browse)
   const page = ["question", "edit"].includes(state.page) ? "browse" : state.page;
-  history.pushState(null, "", addressOf(page, page === state.page ? state.arg : null));
+  history[first ? "replaceState" : "pushState"](null, "", addressOf(page, page === state.page ? state.arg : null));
   navbar();
   moved();
 }

@@ -119,6 +119,7 @@
 .as-sheet .cp-card span { display: none; }
 
 /* starred subjects */
+.cp-greyed { flex: none; margin: -4px 0 10px; color: var(--subtext0); font-size: .88em; }   /* (under the level cards: why some subjects are greyed) */
 .cp-short { padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--surface1); }
 .cp-short-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .cp-short-head .btn { margin-left: auto; }

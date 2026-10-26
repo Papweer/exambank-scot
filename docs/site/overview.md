@@ -51,8 +51,9 @@ http.server` cannot do this. The server logs only failed requests.
 
 | Output (in `site/build/`) | What it is | Made by |
 |---|---|---|
-| `index.html` | The page, from `site/page.html`: `<base href="/">`, the IBM Plex Sans stylesheet from Google Fonts, `app.css?v=` and `app.js?v=`. Every address of the app opens it. Written last: `tests/serve.mjs` waits for it. | `main` |
+| `index.html` | The page, from `site/page.html`: `<base href="/">`, the description for search results and shared links (`DESCRIPTION`, as `description`, `og:title` and `og:description`), the IBM Plex Sans stylesheet from Google Fonts, `app.css?v=`, `app.js?v=`, and a line for a browser with JavaScript off. Every address of the app opens it. Written last: `tests/serve.mjs` waits for it. | `main` |
 | `_headers` | Tells Cloudflare to cache `app.js`, `app.css`, `fonts/*` and `data/*` for a year as immutable (`HASHED`). Everything else gets no header and is checked again on each visit. | `main` |
+| `robots.txt` | Every address open to search engines. Without it, the host would answer `/robots.txt` with the page. | `main` |
 | `app.js` | `const SITE = {…}`, then the rendering core bundled as `CORE`, then the app's scripts in `SCRIPTS` order, all with their comments removed. | `write_app`, `bundle_core`, `without_comments` |
 | `app.css` | The `@font-face` rules for sqa-font, sqa-code and sqa-serif (four faces each), then the stylesheets in `STYLES` order. | `write_app` |
 | `fonts/*.woff2` | The 12 WOFF2 files of sqa-font, sqa-code and sqa-serif ([../fonts.md](../fonts.md)). | `write_app` |
@@ -113,7 +114,7 @@ MathJax, links) resolves against `/`.
 | `/<course>/practice` | Practice's setup |
 | `/<course>/practice/do`, `/practice/mark`, `/practice/results` | The set being done, marking a paper, the results |
 | `/<course>/build` | The paper builder |
-| `/<course>/library` | My library (`/papers` and `/mine` open the same page; `/mine` scrolls to My questions) |
+| `/<course>/library` | My library |
 | `/<course>/edit/<id>` | The question editor |
 | `/<course>/practice#s-…` | A shared practice set: the questions as share codes, what the parts match, and the mode |
 | `/<course>/build#p-…` | A shared paper: the whole paper as base64url JSON |
@@ -126,22 +127,34 @@ How it works (`app.js`):
 
 - `start()` loads your own questions (`bkLoad`) and the four sqa-font faces, then applies the theme. It then loads a
   course: the one the address names, else the one last chosen (`qb-course`), else the first in `SITE.courses`. On a
-  first visit, when no course was named or chosen before, the course picker opens over the start page.
+  first visit, when no course was named or chosen before, the course picker opens over the start page. The course under
+  it is a stand-in: it is not kept as chosen, and the first pick takes its place in the history (`replaceState`), so
+  Back does not return to it. A course whose data fails to load says so in the page, with Try again (`courseFailed`;
+  on the first load, Try again reloads the page).
 - `route()` reads the address (`here()`) and draws the page (`render()`). It rewrites the address in place
   (`history.replaceState`) when that differs from how the site writes it:
   - no page, or an unknown page, becomes the start page;
-  - an unknown course becomes the course shown, with the page kept.
+  - an unknown course becomes the course shown, with the page kept;
+  - a malformed escape is read as it is (`decoded`).
+
+  A page that cannot draw what its address names sends elsewhere in place (`redirect`), with a toast saying why, so Back
+  leaves it: an unknown question (a wrong id, one taken down, or someone's own question opened in another browser) goes
+  to Browse, and in the editor to My library; Practice's `do`, `mark` or `results` with no set becomes the setup's
+  address.
 - An address naming another course with data (Back or Forward across a change of course) loads that course first.
 - `go(page, arg)` moves to a page of the course shown (`history.pushState`, then `moved()`). Back and Forward arrive at
   `moved()` through `popstate`. `moved()` runs each page's `onRoute` hooks with the address it is going to, so a page
-  can close its windows when it is left. It then closes any pop-up and draws the page again.
+  can close its windows when it is left. It then closes any pop-up and any window in `#layer`, and draws the page
+  again.
 - `render()` first loads the questions the page needs (`pageNeeds`: the question for its page, the paper's questions
   for the builder, the question for the editor and, for a copy, the bank question it came from). Then it calls the page's render function
-  (`renderHome`, `renderBrowse`, `renderQuestion`, `renderPractice`, `renderBuild`, `renderPapers`, `renderMine`,
-  `renderLibrary`, `renderEdit`), marks the current page in the bar and fits the drawn questions to their width.
+  (`renderHome`, `renderBrowse`, `renderQuestion`, `renderPractice`, `renderBuild`, `renderLibrary`, `renderEdit`),
+  marks the current page in the bar, fits the drawn questions to their width and sets the tab's title (`pageTitle`:
+  "2026 P2 Q3 · H Physics · ExamBank Scot", "Practice · H Physics · ExamBank Scot").
 - Clicks are handled by delegation. An element with `data-go` goes to a page. `data-act` names an action, which the
-  page's own handler takes. `data-add` adds a question to the paper. A link with `data-go` keeps its `href`, so Ctrl- or
-  Cmd-click opens it in a new tab. A plain click stays in the tab.
+  page's own handler takes. `data-add` adds a question to the paper. A link with `data-go` keeps its `href`, and the
+  browser opens it where it is asked to: in a new tab with Ctrl or Cmd, a new window with Shift, and where its own
+  `target` says (Browse's Open in new page). A plain click stays in the tab.
 - Each page keeps its state for each course (`perCourse(state, make)`). The fields `make()` returns are put aside when
   another course is chosen, and come back with it. Course-derived data is rebuilt by `onCourse` hooks.
 
@@ -157,7 +170,6 @@ and the development pages import them as they are ([rendering.md](rendering.md))
 | `app.js` | The course (`loadCourse`, `readCourse`, `C`), loading (`loadPaper`, `loadEdit`, `loadGlyphs`, `need`), labels (`shortLabel`, `longLabel`), the exam's sections, the practice record, sheets and thumbnails, share codes (`packIds`, `unpackIds`), routing and `start()`. |
 | `profiles.js` | What a course is beyond its data: `BASE`, `FAMILIES`, `profileOf`, the cover details `CV_FIELDS`, the kinds' names. |
 | `bank.js` | Your own questions in IndexedDB, and bank files. |
-| `sample.js` | Stand-ins: the sample saved papers and starred questions ([Stand-ins and gaps](#stand-ins-and-gaps)). |
 | `nav.js` | The bar, the pop-ups (`openPop`, `placePop`), the settings menu, the course picker (`CATALOGUE`, `NOT_TAKEN`), About. |
 | `themes.js` | The colour schemes, the theme menu and the site's font. |
 | `browse.js` | Browse and a question's own page. Also the filters, which Practice shares, and `partsShown`. |
@@ -254,12 +266,14 @@ slots filled from the converted frame's. Nothing is fetched from elsewhere but G
 | | store `drafts` | What the editor has not saved yet. |
 | localStorage (every key has the prefix `qb-`) | `course` | The course last shown. |
 | | `starred-courses` | The starred courses, as `level|subject`. |
+| | `starred` | The starred questions: `{course: [id]}`. |
+| | `zoom` | The question size, a step of `ZOOMS`. |
 | | `record` | The practice record: `{course: {id: {got, of, at}}}`, each question's last try. |
 | | `scheme` | The theme mode, the scheme chosen for light and for dark, and the font. Only what was chosen in the menu is kept, so a new default reaches everyone who has not chosen. |
 | | `bdview` | The builder's one page or two pages across. |
 | | `ed-snap`, `ed-parts`, `ed-aids`, `ed-fxtab` | The editor's own settings ([editor.md](editor.md)). |
 
-Kept for the visit only, in memory: the question size (zoom), Browse's starred questions, every page's filters and
+Kept for the visit only, in memory: every page's filters and
 choices, the practice set being done, and the builder's saved papers and the paper being built.
 
 `store` (ui.js) wraps localStorage and says nothing when storage is refused. Without IndexedDB (some private windows),
@@ -399,8 +413,8 @@ test. The copy is served by `site/serve.py` on a free port.
 `site.test.mjs` walks every page in a fresh browser. It fails on any failed check, page error, console error, failed
 request, or data file fetched without its `?v=`. It covers:
 
-- the first visit (the start page, with the picker over it, its levels and greyed courses, and Choose starred moving
-  nothing);
+- the first visit (the start page, with the picker over it, its levels and greyed courses, Choose starred moving
+  nothing, and nothing starred or saved);
 - Browse's filters, search and preview;
 - a question's page, by its address and with Back and Forward;
 - the editor, briefly;
@@ -416,9 +430,8 @@ request, or data file fetched without its `?v=`. It covers:
 
 What the site does not do yet, as the code stands:
 
-- **Saved papers live in memory.** The builder's saved papers and the paper being built are lost on reload, and each
-  course's list starts with sample papers (`sample.js`).
-- **Starred questions are in memory too**, starting as sample questions.
+- **Saved papers live in memory.** The builder's saved papers and the paper being built are lost on reload, though
+  the builder says "Saved".
 - **No paper file.** Share's file, a saved paper's "Download as a file" and importing a paper show a "Not built yet"
   toast.
 - **No printing and no PDF.** Export's Download and Print show "Not built yet". Both are wanted (the user,
@@ -430,9 +443,6 @@ What the site does not do yet, as the code stands:
   as vector snippets cut from the original PDFs at build time (the same region and text removal as their SVG); table
   rules as lines; the booklets' own pages (covers, instructions, answer grid) from their recipes.
 - **No help.** Help in the settings menu says "Help pages come later".
-
-The sample papers, the sample starred questions and every course starred at first are testing leftovers to remove
-(the user's bug list); where each comes from: [pages.md](pages.md#known-problems).
 
 ## Decisions
 

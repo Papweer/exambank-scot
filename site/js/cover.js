@@ -239,12 +239,12 @@ function cvSize() {
   for (const p of $$(".cv-ppage", box)) { scaleBox(p, z, PAGE.w, PAGE.h); p.style.setProperty("--cv-unz", (1 / z).toFixed(3)); }   // (--cv-unz: the editor's marks on a cover at screen size)
 }
 let cvSizer = null;                                        // (watches the covers' space while the window is open)
-function cvClose() {                                       // (the teacher's own paragraphs left empty go)
+function cvClose(again = true) {                          // (the teacher's own paragraphs left empty go; again: the page drawn again)
   for (const [k, v] of Object.entries(CV.texts)) if (!v.trim()) cvDropText(k);
   Object.assign(CV, { open: false, adding: false, editing: null });
   cvSizer?.disconnect();
   $(".cv-layer")?.remove();
-  redraw();
+  if (again) redraw();
 }
 function cvDropText(key) { delete CV.texts[key]; for (const b of Object.keys(CV.partOrder)) CV.partOrder[b] = CV.partOrder[b].filter(p => p !== key); }
 function cvNewText(book) {                                 // (a paragraph of the teacher's own, at the cover's end, ready to type)
