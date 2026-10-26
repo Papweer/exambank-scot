@@ -590,8 +590,32 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.fats_oils",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
+  ],
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "on_course",
+   "course_note"
   ]
  },
  {

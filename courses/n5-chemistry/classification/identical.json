@@ -2,7 +2,6 @@
  "about": "Identical questions merged, each dropped question's id with the id of the copy kept (found by the Python catalogue's merge, 2026-10-22; pipeline/tools/export-site.ts merges them): reviewed data from here on.",
  "merged": {
   "modern_2015_p1_q15": "modern_2022_p1_q15",
-  "modern_2018_p1_q23": "modern_2022_p1_q15",
-  "modern_2019_p1_q19": "modern_2023_p1_q18"
+  "modern_2018_p1_q23": "modern_2022_p1_q15"
  }
 }

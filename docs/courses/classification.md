@@ -158,7 +158,8 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   is first indexed ([When the index changes a part](#when-the-index-changes-a-part)).
 - `fixed`, on a question or a part: the fields set by hand, which `merge` never overwrites.
 - `classification/identical.json`, `{"merged": {dropped id: kept id}}`: questions set again in a later year, written
-  by hand. The newest series' copy is kept (and classified); the others are left out of the catalogue, and the site
+  by hand: the same question, printed again with the same marks and parts (its wording re-set, its options in another
+  order at most), never two of one paper. The newest series' copy is kept (and classified); the others are left out of the catalogue, and the site
   lists their sources in the kept one's `also_in`.
 - The reasons (`why`, `sure` and their challenging twins) stay in `runs.json`; the review page shows them.
 
@@ -204,7 +205,11 @@ All free. `classify.py report`:
   question's;
 - every code one the course has, `depends_on` earlier parts only, no `given` without a part it depends on,
   `on_course` yes, partial or no;
-- every question the site keeps labelled.
+- every question the site keeps labelled;
+- every identical copy (`identical.json`) has its kept copy's facts (type, marks, its parts and their marks), and is
+  never of the same paper (a paper's alternative sections each print it). Other wording or numbers it does not see (the
+  index text's are not reliable enough: lines glue numbers, graph labels change order): a new merge is checked by eye
+  against the printed pages, as the 371 were in the review (44 were not copies, 2026-10-26).
 
 ## Review and fixes by hand
 

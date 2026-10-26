@@ -925,16 +925,80 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.avogadro",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "calculation",
+    "relationships": [
+     "molar-volume"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.redox",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.catalysts",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
+  ],
+  "on_course": "partial",
+  "course_note": "Part (a) counts molecules with the Avogadro constant and part (c) asks what a heterogeneous catalyst is, which the current course no longer has.",
+  "fixed": [
+   "on_course",
+   "course_note"
   ]
  },
  {

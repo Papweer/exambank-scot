@@ -864,16 +864,76 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.periodicity",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "CCS.periodicity",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.alcohols",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
+  ],
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "on_course",
+   "course_note"
   ]
  },
  {
@@ -1262,16 +1322,78 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.fuels",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "CIS.hess",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "hess-law"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.equilibria",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
+  ],
+  "on_course": "partial",
+  "course_note": "Part (a)(i) names synthesis gas, which the current course no longer has.",
+  "fixed": [
+   "on_course",
+   "course_note"
   ]
  },
  {

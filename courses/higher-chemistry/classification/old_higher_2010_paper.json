@@ -313,8 +313,35 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.avogadro",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "n=m/GFM",
+     "n=cV"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests the Avogadro constant (numbers of atoms, molecules and ions in given amounts), which the current course no longer has.",
+  "fixed": [
+   "on_course",
+   "course_note"
   ]
  },
  {

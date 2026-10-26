@@ -354,28 +354,159 @@
   "parts": [
    {
     "label": "a.i.A",
-    "marks": 1
+    "marks": 1,
+    "topic": "ODU.gravitation",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "a.i.B",
-    "marks": 1
+    "marks": 1,
+    "topic": "ODU.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "vectors"
+    ],
+    "depends_on": [
+     "a.i.A"
+    ],
+    "given": "The release speed of the shot at this angle is 11·6 m s⁻¹.",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "a.i.C",
-    "marks": 1
+    "marks": 1,
+    "topic": "ODU.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "vectors"
+    ],
+    "depends_on": [
+     "a.i.A"
+    ],
+    "given": "The release speed of the shot at this angle is 11·6 m s⁻¹.",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "a.ii.A",
-    "marks": 2
+    "marks": 2,
+    "topic": "ODU.gravitation",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "s=ut+½at²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "a.ii.B",
-    "marks": 2
+    "marks": 2,
+    "topic": "ODU.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "d=vt"
+    ],
+    "depends_on": [
+     "a.i.B",
+     "a.ii.A"
+    ],
+    "given": "The horizontal component of the initial velocity of the shot is 8·9 m s⁻¹. The total time between the shot being released and hitting the ground is 1·7 s.",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "ODU.forces",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "Ek=½mv²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
+  ],
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "on_course",
+   "course_note"
   ]
  },
  {
@@ -778,20 +909,105 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "PW.refraction",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "PW.refraction",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "sinθ1/sinθ2=λ1/λ2=v1/v2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "PW.interference",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "v=fλ",
+     "dsinθ=mλ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "PW.interference",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "dsinθ=mλ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
+  ],
+  "on_course": "yes",
+  "course_note": "",
+  "fixed": [
+   "on_course",
+   "course_note"
   ]
  },
  {

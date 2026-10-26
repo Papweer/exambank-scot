@@ -1,12 +1,5 @@
 {
  "about": "Identical questions merged, each dropped question's id with the id of the copy kept (found by the Python catalogue's merge, 2026-10-22; pipeline/tools/export-site.ts merges them): reviewed data from here on.",
  "merged": {
-  "modern_2016_p1_q3": "modern_2018_p1_q3",
-  "modern_2017_p1_q1": "modern_2026_p2_q2",
-  "modern_2018_p1_q12": "modern_2025_p2_q15",
-  "modern_2019_p1_q14": "modern_2025_p2_q15",
-  "modern_2021_p2_q10": "modern_2025_p2_q15",
-  "modern_2023_p2_q12": "modern_2025_p2_q15",
-  "old_ah_2009_p1_q4": "modern_2025_p2_q15"
  }
 }

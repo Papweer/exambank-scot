@@ -58,6 +58,19 @@ def main():
                     problem(f"{at} {p['label']}: a given, but it depends on no part")
             if e.get("on_course", "yes") not in ("yes", "partial", "no"):
                 problem(f"{at}: on_course {e['on_course']}")
+    # identical copies (identical.json): the same facts (type, marks, parts and their marks), and never two of one paper,
+    # whose alternative sections print a question twice (AH Computing Science 2025's Database and Web): , the
+    # 44 merges of questions that were not identical
+    facts = {question_id(os.path.basename(f)[:-len(".json")], e["part"], e["q"]): (e["type"], e["marks"], [(p["label"], p["marks"]) for p in e["parts"]])
+             for f in glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json")) for e in json.load(open(f))}
+    merged = json.load(open(os.path.join(CLASSIFICATION_DIR, "identical.json"))).get("merged", {})
+    for dropped, kept in sorted(merged.items()):
+        if dropped not in facts or kept not in facts:
+            problem(f"identical.json: {dropped} or {kept} is no question of the classification")
+        elif facts[dropped] != facts[kept]:
+            problem(f"identical.json: {dropped} is not {kept}'s copy: {facts[dropped]} against {facts[kept]}")
+        elif dropped.rsplit("_q", 1)[0] == kept.rsplit("_q", 1)[0]:
+            problem(f"identical.json: {dropped} and {kept} are one paper's (its alternative sections each print it)")
     unlabelled = [e["id"] for e in catalogue() if not labelled[e["id"]]]
     if unlabelled:
         problem(f"{len(unlabelled)} questions on the site without every label (tools/classify.py run, then merge): "
