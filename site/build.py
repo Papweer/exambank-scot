@@ -353,6 +353,19 @@ def write_supps(course, data, out):
     return found
 
 
+WORKERS_FILES, WORKERS_FILE_BYTES = 20_000, 25 * 2**20     # (Cloudflare Workers' static assets: files a version, bytes a file)
+
+
+def check_limits(out):
+    """The build fails where Workers would refuse it: more files than a version takes, or a file larger
+    than one may be."""
+    files = [p for p in out.rglob("*") if p.is_file()]
+    big = [p for p in files if p.stat().st_size > WORKERS_FILE_BYTES]
+    if len(files) > WORKERS_FILES or big:
+        raise SystemExit(f"Over Workers' limits: {len(files)} files (at most {WORKERS_FILES})"
+                         + "".join(f"; {p.relative_to(out)} {p.stat().st_size / 2**20:.1f} MiB (at most 25)" for p in big))
+
+
 def write_sitemap(out, courses):
     """sitemap.xml: each course's start page, Browse and Practice, and every question's page (hidden ones left out:
     the built index), at the site's domain."""
@@ -541,6 +554,7 @@ def main(out=OUT):
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
     if LAUNCHED:                                           # (every course's pages and questions, for search engines: )
         write_sitemap(out, courses)
+    check_limits(out)
     page = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*DESCRIPTION*/", html.escape(DESCRIPTION)).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
     (out / "index.html").write_text(page)                  # (the last file: tests/serve.mjs waits for it)
     print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.1f} MB, {len(courses)} course(s)")

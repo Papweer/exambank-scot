@@ -15,7 +15,7 @@ classification, the fonts and the site's build are Python (`tools/`, `site/`). H
 
 ```
 npm install && npx playwright install chromium firefox     # MathJax, MathLive, mupdf, the QR code maker, pdf-lib, Wrangler, test browsers (pinned)
-python -m venv .venv && .venv/bin/pip install pymupdf fonttools brotli numpy freetype-py pytest
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 .venv/bin/python site/build.py      # the website, from site/data/ into site/build/
 python3 site/serve.py               # http://localhost:8100 (a tablet on the same network: this computer's address)
