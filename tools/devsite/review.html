@@ -338,6 +338,7 @@ async function show() {
   const els = {};
   const left = Math.min(0, ...Object.values(pieces || {}).map(p => p.x0 || 0));   // (the pieces' number edges in line)
   for (const [name, piece] of Object.entries(pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0] < b[0] ? -1 : 1))) {
+    if (piece.same) continue;                                  // (a merged part: drawn by the piece holding it)
     const el = renderPiece(piece, style, { fill: true, base });
     els[name] = el;
     const x0 = Math.min(0, piece.x0 || 0);
