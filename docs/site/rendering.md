@@ -404,11 +404,6 @@ forced break kept, and made wide again.
 
 ## Known problems
 
-- **A new written question of yours has no scheme drawn on its page.** `renderScheme`'s default number reads
-  `q.source.q` (`site/js/core/scheme.js:57`), and a question made from scratch has no `source` (`bkNew`). Its question
-  page's "Marking scheme" tab is empty and throws "Cannot read properties of undefined (reading 'q')"; Browse's preview
-  and Practice call it the same way (`drawScheme`, ui.js). The editor passes the number itself, so its marking rows
-  draw. To see it: My questions › New question › Written in any course, saved, then its page's Marking scheme tab.
 - **Old schemes keep their outer margin.** The decided cut of the pre-2013 physics schemes' outer-margin column (each
   question's total) is not made: old Higher Physics 2010 P1 Q23's marking rows are tables of columns 297, 153, 36 and
   36 pt, the last the outer margin, and its header row still prints "Outer Margin".

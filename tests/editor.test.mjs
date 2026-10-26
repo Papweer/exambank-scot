@@ -895,6 +895,13 @@ async function saving() {
   await page.click('.b-f[data-f="mine"] .chip[data-v="yes"]').catch(async () => { await page.click('[data-act="f-more"]'); await page.click('.b-mw .b-f[data-f="mine"] .chip[data-v="yes"]'); await page.click('[data-act="f-more-close"]'); });
   await page.waitForFunction(() => document.querySelector("#b-count")?.textContent.startsWith("2 "));
   check(bank > 2 && await page.evaluate(() => [...document.querySelectorAll(".card")].every(c => c.dataset.id.startsWith("local-"))), "Browse: your own questions when their filter is on");
+  // the new one's own page: its marking scheme drawn (it has no paper: number 1, as its question)
+  const made = await page.evaluate(() => C.mine.find(e => !e.from).id);
+  await page.evaluate(id => go("question", id), made);
+  await page.waitForSelector('.qbar [data-v="scheme"]');
+  await page.click('.qbar [data-v="scheme"]');
+  await page.waitForSelector("#desk .scheme", { timeout: 10000 }).catch(() => {});
+  check(!!(await page.$("#desk .scheme")), "a new question's page: its marking scheme drawn");
   // from the builder, your copy takes the original's place; deleting it says the paper uses it
   await page.evaluate(() => { state.basket = C.entries.filter(e => e.in_spec !== "no").slice(0, 3).map(e => e.id); go("build"); });   // (the builder starts empty)
   await page.waitForSelector(".bd-page");

@@ -53,8 +53,9 @@ export function filled(frame, marks, labels, state, style, parts = null) {
   return { ...frame, objects: walk(frame.objects || []) };
 }
 
+// (a question of yours made new has no paper: its number 1, as drawQuestion's)
 export function renderScheme(q, opts = {}) {
-  const { num = `${q.source.q}.`, keep = null, labels = null, header = true, ...pieceOpts } = opts;
+  const { num = `${q.source?.q ?? 1}.`, keep = null, labels = null, header = true, ...pieceOpts } = opts;
   const keys = schemeRows(q, keep);
   if (!keys.length) return null;
   const style = q.ms_style;
