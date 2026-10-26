@@ -430,7 +430,7 @@ when its PDF changes (the course's `cache/site-res.json`). Questions, keys and i
 | `site/data/<course>/index.json` | One entry per question: what Browse, Practice and the builder filter by (below) |
 | `site/data/<course>/search.json` | `{id: its words}` for free-text search: its text runs and formulas' characters, and the words of the supplementary sheets it uses (variation selectors removed, so "90°" is found as typed) |
 | `site/data/<course>/taxonomy.json` | `units` (with `course.json`'s `unit_names` over them), `topics`, `kinds` (the family's kinds of task), `formulas` (the relationships by group, from `taxonomy.md`), `relationships` (each `{svg}`, typeset as the relationships sheet prints it from `relationships.json`, or `{text}`) |
-| `site/data/<course>/profile.json` | What the site shows of the course: `course.json`'s `family`, `series`, `share_codes`, `options`, `units_short`, `exam`, `sample`, `answers` where it has them, and `sheets` (the sheets' ids) ([courses/adding_a_course.md](courses/adding_a_course.md)) |
+| `site/data/<course>/profile.json` | What the site shows of the course: `course.json`'s `family`, `series`, `share_codes`, `options`, `units_short`, `exam`, `exam_format` (the later year whose format `exam` follows: 2027 in the six sciences), `sample`, `answers` where it has them, and `sheets` (the sheets' ids) ([courses/adding_a_course.md](courses/adding_a_course.md)) |
 | `site/data/<course>/glyphs.svg` | Every glyph its formulas draw, once, by id (a course with formulas) |
 | `site/data/<course>/q/<id>.json` | The full question, with its classification and given its credits |
 | `site/data/<course>/q/<id>/` | Its figure files (and originals) |
