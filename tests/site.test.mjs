@@ -113,7 +113,8 @@ check(await page.evaluate(() => document.querySelectorAll('#b-applied .chip[data
 await page.click('#b-applied .chip[data-unit]');
 await until(() => !B.sel.topic?.size);
 check(await page.evaluate(() => [...document.querySelectorAll(".card .b-tagrow")].every(r => r.scrollWidth <= r.clientWidth + 1)), "a card's units and topics fit their lines");
-check(await page.evaluate(() => !C.entries.some(e => e.in_spec === "no") === !document.querySelector('.filters [data-act="f-cycle"]')), "the current course's box only where some questions are not on it");
+check(await page.evaluate(() => !document.querySelector(".b-cycle") && (!C.unit.OFF || C.unit.OFF.colour === "off" && document.querySelector('.b-unit[data-unit="OFF"] .count').textContent === "0")),
+      "no current-course box: the unit off the course grey, counting 0 until one of its topics is chosen");
 await page.click('[data-act="b-view"][data-v="table"]');
 await until(() => document.querySelector(".b-table"));
 await page.click(".b-table tbody tr td:nth-child(2)");
@@ -384,10 +385,17 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-physics"))) {
   check(await page.evaluate(() => !document.querySelector('.b-f[data-f="type"]') && C.entries.every(e => e.type === "written")
                                   && !document.querySelector(".card .card-ref > span:not(.rec)")),
         "a course without multiple choice: no question type to choose, none named on its cards");
-  const onCourse = await page.evaluate(() => { B.sel = {}; update(); return results().length; }), seen = [];
-  for (let i = 0; i < 3; i++) { await page.click('.filters [data-act="f-cycle"]'); seen.push(await page.evaluate(() => [results().length, results().every(e => e.in_spec === "no")])); }
-  check(seen[0][0] > onCourse && seen[1][1] && seen[1][0] === seen[0][0] - onCourse && seen[2][0] === onCourse,
-    "the current course's box, clicked round: questions not on it added, only them, left out", JSON.stringify([onCourse, seen]));
+  const off = await page.evaluate(() => {                     // (a topic of the unit off the course chosen: it filters as any topic)
+    B.sel = {}; update();
+    const c = counts(FILTER.topic), t = topicsOfUnit("OFF").find(x => c[x] > 0);
+    selOf("topic").add(t); update();
+    const list = results(), out = { t, n: list.length, expected: c[t], whole: list.filter(e => e.in_spec === "no").length,
+      shown: list.filter(e => e.in_spec !== "no").every(e => { const k = browseKeep(e); return !k || e.parts.filter(p => p.topic === t).every(p => k.includes(p.label)); }) };
+    B.sel = {}; update();
+    return out;
+  });
+  check(off.n === off.expected && off.whole > 0 && off.shown,
+    "a topic off the current course lists what its count said, questions wholly off the course among them, its matching parts shown", JSON.stringify(off));
   await page.evaluate(() => { PR.count = "custom"; PR.customBy = "marks"; go("practice"); });
   await until(() => document.querySelector('[data-act="pr-fullexam"]'));
   check(await page.evaluate(() => document.querySelectorAll(".pr-cfield").length === 1

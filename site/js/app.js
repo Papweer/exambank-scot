@@ -50,10 +50,11 @@ async function readCourse(meta) {
                    tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, papers: data.papers,
                    edits: data.edits || {}, editLoads: new Map(), glyphs: data.glyphs || null, glyphLoad: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
-  // the units in the taxonomy's order, a colour each (one with no question on the course a grey)
+  // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one with no question on
+  // the course a grey)
   let slot = 0;
   course.units = Object.entries(data.taxonomy.units).map(([uid, name]) => {
-    const off = !entries.some(e => e.unit === uid && e.in_spec !== "no");
+    const off = uid === "OFF" || !entries.some(e => e.unit === uid && e.in_spec !== "no");
     return { id: uid, name, short: profile.units_short[uid] || name, off, colour: off ? "off" : slot++ % 6 + 1 };
   });
   course.unit = Object.fromEntries(course.units.map(u => [u.id, u]));

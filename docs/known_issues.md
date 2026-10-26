@@ -129,10 +129,6 @@ Each problem below is described, with its cause and how to see it, in the file l
   - a changed or new formula is not kept in the question's `maths`, so it is lost on reload, and a new one stops the
     question drawing ([site/editor.md](site/editor.md#known-problems-and-gaps));
   - a new written question of yours throws on its Marking scheme tab ([site/rendering.md](site/rendering.md#known-problems));
-  - the "Off-spec" unit takes a unit colour in Higher Physics and AH Chemistry; it should always be grey
-    ([site/pages.md](site/pages.md#known-problems));
-  - choosing the "Off-spec" unit or one of its topics lists questions with the matching parts hidden; decided: it
-    filters like any topic and replaces the Current course filter ([site/pages.md](site/pages.md#known-problems));
   - `scheme.js`, `fillSlots` and `ptGrid` read `ms_style` fields the converter never writes
     ([site/rendering.md](site/rendering.md#known-problems)).
 - **Printed pages taller than the builder's page:** 67 parts and 17 marking blocks, single pages of older papers, run

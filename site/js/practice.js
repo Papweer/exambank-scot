@@ -296,11 +296,10 @@ function srcHtml() {                                       // the questions sent
 }
 const PR_MAIN = ["topic", "type", "practice", "starred"];   // (the filters on the setup; every one, these too, in All filters)
 function filtersHtml() {                                   // Browse's filters with Practice's own choices: a few, the rest behind All filters
-  const others = FILTERS.filter(f => !PR_MAIN.includes(f.id) && f.id !== "spec" && isOn(f, PR));   // (the course's box shown)
+  const others = FILTERS.filter(f => !PR_MAIN.includes(f.id) && isOn(f, PR));
   return `<section class="panel pr-what" data-fx="pr"><div class="panel-head"><h2 class="panel-title">What</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(PR) ? "" : "disabled"}` })}</div>
     <div class="panel-body"><button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${others.length ? `<b class="badge">${others.length}</b>` : ""}</button>
       ${PR_MAIN.map(id => FILTER[id]).filter(Boolean).map(f => filterSection(f, PR)).join("")}
-      ${FILTER.spec ? controlHtml(FILTER.spec, PR) : ""}
       ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, PR)}</div></section>` : ""}</div></section>`;
 }
 function modeHtml() {

@@ -179,7 +179,7 @@ are (`counts`).
 
 | Filter | Control | Group | Shown when |
 |---|---|---|---|
-| Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them | What it covers | Always (sidebar) |
+| Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them. The unit off the current course (`OFF`, "Off-spec", always grey) filters as any: it counts 0 until one of its topics is chosen, its topics what choosing them lists (`offChosen`) | What it covers | Always (sidebar) |
 | Question type / Section / Calculator (`sectionHead`) | Chips | The question | The exam has more than one section (sidebar) |
 | Routine or non-routine | Chips, with an info tip | The question | Always (sidebar) |
 | Difficulty (Challenging, Normal) | Chips, with an info tip | The question | Always (sidebar) |
@@ -189,7 +189,6 @@ are (`counts`).
 | Relationships used (or "From the formulae list") | Chips with the relationships typeset as their sheet prints them, a column per unit, and a box to find one | Along the bottom of All filters | The course has relationships |
 | Command words | Chips | What it covers | Always (each family has its own) |
 | Course version | Chips | Where it comes from | The course has more than one series |
-| Current course | A box clicked round: questions not on the course left out, included, or only they | Where it comes from | Some questions are not on the course (sidebar too) |
 | Your paper | Chips | Your paper and practice | Always |
 | Your practice (Not tried, Full marks, Lost marks, Tried, no mark) | Chips | Your paper and practice | Always |
 | Starred | Chip | Your questions | Always |
@@ -246,8 +245,10 @@ a part filter is on, each result lists its marked parts with the matching ones m
 
 ### Parts hidden
 
-Parts are hidden where they are off the current course, unless questions not on the course are asked for, or where a
-part filter leaves them out (`partsShown`, `browseKeep`):
+Parts are hidden where they are off the current course, unless a topic of the unit off the course is chosen, or
+where a part filter leaves them out (`partsShown`, `browseKeep`). Questions wholly off the course (`in_spec: "no"`) are
+listed only when such a topic is chosen; the off-course parts it matches then show, the others cut by the filters (the
+maintainer's decision, 2026-10-26):
 
 - **A card's picture** leaves the hidden parts out and gives the marks of what it shows ("9 of 14 marks").
 - **The question opened, and its page,** cut the hidden parts where they were, with a dashed line naming them and why
@@ -265,7 +266,8 @@ Decisions:
   data sheet, reading, number of parts, context, kind of drawing, contains, maths needed, and how candidates did (the
   course reports' results are not shown).
 - **No description of a question anywhere**, and no Practise button on each question.
-- **The current course only**, unless asked for.
+- **The current course only**, unless a topic off it is chosen: the unit off the course stands for the old Current
+  course box (dropped 2026-10-26).
 - **No list or large previews.** They were dropped for cards and the table.
 
 ## A question's page
@@ -299,7 +301,7 @@ address.
 ### The setup (`renderSetup`)
 
 - **Two columns, centred.** At the left is What: the filters (`PR_MAIN`: unit and topic, type, your practice,
-  starred), with All filters (Browse's window, holding Practice's own choices) and the current course's box. Questions
+  starred), with All filters (Browse's window, holding Practice's own choices). Questions
   sent from Browse (Practise these), the paper (Practise this paper), the results (Similar) or a shared link take the
   place of the filters, with Back and "Choose with filters instead". At the right is How.
 - **Mode**, as two cards: One at a time, or As a paper.
@@ -793,14 +795,3 @@ From the user's bug list (`docs/bugs-and-issues.md`) and checked here. The edito
   against the sheet's right edge at 901 px. The builder's `.bd-given` is an HTML block 400 pt wide, so it wraps there.
   The given's text also holds raw LaTeX, which every page prints as typed, with its `$…$`: for example AH Physics 2019
   P1 Q15 (b)(ii), "$v_{d}=\dfrac{V}{Bd}$" (`runsHtml`, `drawQuestion`). 998 parts in the dataset have a given.
-- **The "Off-spec" unit has a colour.** A unit is grey only when none of its questions is on the course (`readCourse`,
-  `app.js:57`). Higher Physics' unit OFF holds 6 questions marked `in_spec: "partial"` beside 73 marked `"no"`, and AH
-  Chemistry's 18 beside 76. So the unit takes a unit colour. Decided by the user (2026-10-26): the Off-spec unit is
-  always grey.
-- **Choosing the "Off-spec" unit hides the parts it matched.** With questions off the course left out (the default),
-  `partsShown(e, match, true)` drops every off-course part before matching, so a question listed for an off-spec topic
-  shows its other parts, and the parts that matched are cut "not on the current course" (18 questions in Higher
-  Physics). Decided by the user (2026-10-26): the Off-spec unit and its topics filter like every other topic, showing
-  the off-spec parts that match and hiding the other parts that do not meet the filters. The Current course filter
-  goes too, as choosing the Off-spec unit covers it: with the unit not chosen, questions and parts not on the course
-  are left out; chosen, every question with something on it comes in, whole off-course questions included.
