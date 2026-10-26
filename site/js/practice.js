@@ -3,8 +3,8 @@
 // across the page; how (the mode as two cards, how many, the order, a timer) and Start at the side. Two modes: one at a
 // time (each question with the parts that match the filters and the answer beside it, its marking scheme once the
 // question is done, a multiple-choice answer marked as it is clicked; a progress bar a step per question) and as a
-// paper (one long page, an optional timer from the marks in the corner, then marked against marking instructions set
-// out as the papers' are, each part with its mark and its question in a window). Marks are optional, entered part by
+// paper (one long page, an optional timer from the marks in the corner, then marked against the marking scheme set
+// out as the papers' is, each part with its mark and its question in a window). Marks are optional, entered part by
 // part as a bar of numbers; with marks, the results start with where marks were lost and offer similar questions. The
 // course's sheets open in a panel at the side; a set goes as a short link (and a QR code); each try goes into the
 // practice record (app.js).
@@ -16,11 +16,22 @@ const PR = {
   opts: false,                                             // More options open (the order)
   count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: newSeed(),   // count: a number, "0" (all) or "custom" (so many of each section)
   mcFirst: false,                                          // order: listed (as sent), shuffle or paper (newest paper first); mcFirst: multiple choice first
-  custom: { marks: { mcq: 10, written: 40, noncalc: 15, calc: 30 }, questions: { mcq: 10, written: 5, noncalc: 3, calc: 4 } },
+  custom: null,                                            // a custom set's sizes (prCustom), the course's own
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
 };
-perCourse(PR, () => ({ src: null, sel: {}, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0 }));
+perCourse(PR, () => ({ src: null, sel: {}, units: new Set(), relQ: "", run: prKept(), sheet: null, showQ: null, resultsY: 0, custom: prCustom() }));
+// A custom set's sizes to start from, for each of the course's sections: by marks about 40% of the
+// section's in the exam (a written section's in fives), by questions ten multiple choice and four of a written section
+function prCustom() {
+  const marks = {}, questions = {};
+  for (const [k] of courseSections()) {
+    const m = (C.profile.exam?.[k]?.marks ?? 50) * 0.4;
+    marks[k] = k === "mcq" ? Math.round(m) : Math.max(5, Math.round(m / 5) * 5);
+    questions[k] = k === "mcq" ? 10 : 4;
+  }
+  return { marks, questions };
+}
 // The set being done, kept in this browser for each course ({course: run}, its questions seen as a list), so a reload,
 // or a tab the browser dropped, finds it again: written after each click, key or change on Practice and when the page
 // is hidden. A set not finished comes back with its clock stopped where it was last kept, until Carry on.
@@ -66,8 +77,8 @@ function prChosen() {                                      // the setup's questi
     const c = PR.custom[PR.customBy], keep = new Set(), match = prMatch();   // section's questions up to that many)
     for (const [k] of courseSections()) {
       const of = list.filter(e => sectionOf(e) === k);
-      if (PR.customBy === "questions" || k === "mcq") { of.slice(0, c[k]).forEach(e => keep.add(e)); continue; }
-      let left = c[k];
+      if (PR.customBy === "questions" || k === "mcq") { of.slice(0, c[k] ?? 0).forEach(e => keep.add(e)); continue; }
+      let left = c[k] ?? 0;
       for (const e of of) if (left > 0) { const m = shownMarks(e, match); if (m <= left) { keep.add(e); left -= m; } }
     }
     list = list.filter(e => keep.has(e));
@@ -139,7 +150,7 @@ const noteScore = it => { const got = prScore(it); noteTry(it.id, got ?? null, g
 // the time: limit and elapsed in seconds
 const elapsed = () => { const R = PR.run; return Math.floor((Date.now() - R.start - R.paused - (R.pausedAt ? Date.now() - R.pausedAt : 0)) / 1000); };
 const clock = s => { s = Math.abs(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(x).padStart(2, "0")}`; };
-const minutes = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s / 60) % 60 ? `${Math.round(s / 60) % 60} min` : ""}`.trim() : `${Math.max(1, Math.round(s / 60))} min`;
+const minutes = s => { const t = Math.max(1, Math.round(s / 60)), h = Math.floor(t / 60); return h ? `${h} h${t % 60 ? ` ${t % 60} min` : ""}` : `${t} min`; };   // (rounded first: 7,170 s is 2 h)
 function timerHtml() {
   const R = PR.run, left = R.limit - elapsed();
   return `<span class="pr-time${left < 0 ? " over" : left < 300 ? " low" : ""}">${icon("clock")}<b>${left < 0 ? `Time's up · +${clock(left)}` : `${clock(left)} left`}</b></span>
@@ -219,6 +230,8 @@ function renderPractice(main) {
   }
   clearInterval(prTick); prTick = 0;
   gutterObs.disconnect(); widthObs.disconnect();
+  if (state.arg === "do" && R?.finished && R.mode === "one") R.finished = false;   // (Back from the results: the questions again)
+  suppFollow();                                            // (before drawing: the sheet buttons drawn as they are)
   if (state.arg === "do" && R && !R.finished) R.mode === "one" ? renderOne(main) : renderPaper(main);
   else if (state.arg === "mark" && R?.mode === "paper") renderMarking(main);
   else if (state.arg === "results" && R) renderResults(main);
@@ -226,7 +239,6 @@ function renderPractice(main) {
     if (state.arg) { history.replaceState(null, "", addressOf("practice")); state.arg = null; }
     renderSetup(main);
   }
-  suppFollow();
   renderSheets();
 }
 const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}" title="${esc(s.title)}"` })).join("")
@@ -244,10 +256,10 @@ function suppFollow() {
 // ---------- the setup ----------
 function renderSetup(main) {
   const list = prChosen(), match = prMatch(), R = PR.run;
-  const going = R && !R.finished && R.items.length > 1;
+  const going = R && !R.finished;
   const cont = going ? `<div class="notice pr-continue">${icon("practice")}<span><b>Carry on with your set:</b> ${R.mode === "one" ? `question ${R.i + 1} of ${R.items.length}` : `${R.name}, as a paper`}</span>
       ${btn("Carry on", "right", { kind: "primary", sm: true, attrs: 'data-go="practice" data-arg="do"' })}</div>` : "";
-  main.innerHTML = `<div class="pr-wrap">${pagehead("Practice", PR.src ? esc(PR.src.name) : "Pick what to practise and how, then start", cont)}
+  main.innerHTML = `<div class="pr-wrap">${pagehead("Practice", PR.src ? esc(PR.src.name) : "", cont)}
     <div class="pr-setup"><div class="pr-col">${PR.src ? srcHtml() : filtersHtml()}</div><div class="pr-col">${howHtml()}</div>
       <div class="pr-startrow">${startHtml(list, match)}</div></div></div>`;   // (the set going: beside the heading; Start under How)
 }
@@ -267,7 +279,7 @@ function howHtml() {
   const counts = [...(PR.src && total <= 20 ? [] : [["5", "5"], ["10", "10"], ["20", "20"]]), ["0", `All ${total}`], ["custom", "Custom"]];
   const by = PR.customBy, c = PR.custom[by], unit = by === "marks" ? "marks" : "questions", full = courseSections().filter(([k]) => exam?.[k]);
   const field = (k, name) => `<div class="pr-cfield"><span>${name}</span><span class="pr-cstep">${iconbtn("minus", "Fewer", `data-act="pr-cstep" data-k="${k}" data-d="-1" ${c[k] ? "" : "disabled"}`)}
-      <span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k]}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>${iconbtn("plus", "More", `data-act="pr-cstep" data-k="${k}" data-d="1"`)}</span><span class="dim">${unit}</span></div>`;
+      <span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k] ?? 0}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>${iconbtn("plus", "More", `data-act="pr-cstep" data-k="${k}" data-d="1"`)}</span><span class="dim">${unit}</span></div>`;
   const custom = PR.count === "custom" ? `<div class="pr-custom">${tabs([["marks", "By marks"], ["questions", "By questions"]], by, "pr-customby", "choice")}
       ${courseSections().map(([k, name]) => field(k, calcCourse() ? `Paper ${k === "calc" ? 2 : 1} (${name.toLowerCase()})` : name)).join("")}
       ${by === "marks" && full.length ? (choiceSections().length ? choiceSections() : [""]).map(pick => {   // (one a choice: Computing Science's with Database, with Web)
@@ -303,8 +315,7 @@ function filtersHtml() {                                   // Browse's filters w
       ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, PR)}</div></section>` : ""}</div></section>`;
 }
 function modeHtml() {
-  const modes = [["one", "One at a time", "Questions one at a time, mark before moving on."],
-                 ["paper", "As a paper", "All questions at once, then mark after you finish."]];
+  const modes = [["one", "One at a time", "Mark each as you go"], ["paper", "As a paper", "Mark them all at the end"]];
   return `<div class="fgroup"><h3 class="fgroup-title">Mode</h3><div class="pr-modes" role="radiogroup">${modes.map(([v, l, d]) =>
     `<button class="pr-modecard" role="radio" data-act="pr-mode" data-v="${v}" aria-checked="${PR.mode === v}">${icon(v === "one" ? "practice" : "build")}<b>${l}</b><span>${d}</span></button>`).join("")}</div></div>`;
 }
@@ -422,7 +433,7 @@ function renderPaper(main) {                               // one long page, a s
       <div class="pr-pq-body"><div class="desk pr-desk" data-draw="q" data-i="${k}"></div>${e.type === "mcq" ? `<div class="pr-mc" id="pr-mc-${k}">${mcPickHtml(k)}</div>` : ""}</div></article>`;
   };
   const sec = g => `<h2 class="pr-section">${g.title ? `${g.title}${g.k === "mcq" ? " · multiple choice" : ""}` : "Questions"} <span class="dim">${plural(g.items.reduce((s, [it]) => s + itemMarks(it), 0), "mark")}</span></h2>${g.items.map(([it, k]) => qHtml(it, k)).join("")}`;
-  main.innerHTML = `${pagehead(R.name === "Your set" ? "Practice paper" : esc(R.name), `As a paper · ${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}`,
+  main.innerHTML = `${pagehead(R.name === "Your set" ? "Practice paper" : esc(R.name), `${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}`,
       btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share"' }))}
     <div class="pr-runbar">${sheetBtns()}<span class="grow"></span>
       ${btn("Finish and mark", "check", { kind: "primary", attrs: 'data-act="pr-finish"' })}</div>
@@ -438,7 +449,7 @@ function mcPickHtml(k) {                                   // a multiple-choice 
     `<button class="answer-opt" role="radio" data-act="pr-pick" data-i="${k}" data-v="${x}" aria-checked="${chosen === x}">${x}</button>`).join("")}</div>`;
 }
 
-// ---------- marking a paper: the marking instructions as the papers set them out ----------
+// ---------- marking a paper: the marking scheme as the papers set it out ----------
 function renderMarking(main) {
   const R = PR.run, groups = runSections();
   const qbtn = (k, part, text) => `<button class="btn sm ghost pr-qbtn" data-act="pr-showq" data-i="${k}" data-part="${part}" title="Show the question${part === "q" ? "" : ` (${text})`}">${icon("eye")}<span class="lbl">${text}</span></button>`;
@@ -446,7 +457,7 @@ function renderMarking(main) {
       <td class="pr-mi-side" id="pr-row-${k}">${markedState(it)}</td><td class="pr-mi-side">${qbtn(k, "q", "Question")}</td></tr>`).join("");
   const mcTable = g => `<h2 class="pr-section">${g.title}</h2>
       <table class="pr-mi-table"><thead><tr><th>Question</th><th>Answer</th><th>Max<br>mark</th><th class="pr-mi-side"><span class="sr">Your mark</span></th><th class="pr-mi-side"></th></tr></thead><tbody>${mcRows(g.items)}</tbody></table>`;
-  const schemes = g => `<h2 class="pr-section">${g.title || "Marking instructions"}</h2>${g.items.map(([it, k]) =>
+  const schemes = g => `<h2 class="pr-section">${g.title || "Marking scheme"}</h2>${g.items.map(([it, k]) =>
     `<section class="pr-mi-q" id="mi-${k}"><div class="pr-mi-row"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${k}"></div>
         <div class="pr-gutter" style="--n:${Math.max(...markParts(it).map(p => markSteps(k, p.marks).length))}">${markParts(it).map(p => `<div class="pr-gitem" data-part="${p.label}">${numsHtml(k, p.label, p.marks)}${qbtn(k, p.label, p.label === "q" ? "Question" : label(p.label))}</div>`).join("")}</div></div>
       <div class="pr-mark pr-total" id="pr-total-${k}">${totalHtml(k)}</div></section>`).join("")}`;
@@ -530,23 +541,24 @@ function renderResults(main) {
   }
   const lostTopics = list => [...new Set(list.filter(x => x.got < x.of).map(x => x.topic))].join(" ");
   const head = pagehead("Results", `${esc(R.name)} · ${plural(rows.length, "question")}${R.used ? ` · done in ${minutes(R.used)}${R.limit ? ` (of ${minutes(R.limit)})` : ""}` : ""}`,
-    `${btn("Do them again", "shuffle", { attrs: 'data-act="pr-again"' })}${btn("New set", "plus", { kind: "primary", attrs: 'data-act="pr-new"' })}`);
+    `${R.mode === "paper" ? btn("Back to the marking", "left", { kind: "ghost", attrs: 'data-go="practice" data-arg="mark"' }) : btn("Back to the questions", "left", { kind: "ghost", attrs: 'data-act="pr-reopen"' })}
+     ${btn("Do them again", "shuffle", { attrs: 'data-act="pr-again"' })}${btn("New set", "plus", { kind: "primary", attrs: 'data-act="pr-new"' })}`);
   const list = `<section class="panel"><div class="panel-head"><h2 class="panel-title">Each question</h2></div><div class="panel-body flush"><table class="dtable pr-qtable"><tbody>${rows.map(r => {
     const open = r.got == null ? 0 : markParts(r.it).filter(p => R.pgot[r.it.id]?.[p.label] == null).length, tops = lostTopics(bits.filter(x => x.r === r));
     return `<tr><td class="num">${r.i + 1}</td><td><a href="${addressOf("question", r.e.id)}" data-go="question" data-arg="${r.e.id}">${esc(shortLabel(r.e))}</a>${r.it.parts ? ` <span class="dim">${itemLeaves(r.it).map(p => label(p.label)).join(" ")}</span>` : ""}</td>
-      <td class="pr-hide-s">${unitTag(r.e.unit)}</td><td class="pr-hide-s">${esc(shortTopic(r.topic))}</td><td class="num"><span class="pr-score" data-s="${r.got == null ? "none" : r.got >= r.of ? "full" : "lost"}">${r.got == null ? "Not marked" : `${markStr(r.got)} / ${r.of}`}</span>${r.e.type === "written" && open > 0 ? `<span class="dim"> · ${plural(open, "part")} not marked</span>` : ""}</td>
+      <td class="pr-hide-s">${unitTag(r.e.unit)}</td><td class="pr-hide-s">${esc(shortTopic(r.topic))}</td><td class="num"><span class="pr-score" data-s="${r.got == null || open > 0 ? "none" : r.got >= r.of ? "full" : "lost"}">${r.got == null ? "Not marked" : `${markStr(r.got)} / ${open > 0 ? itemMarks(r.it) : r.of}`}</span>${r.e.type === "written" && open > 0 ? `<span class="dim"> · ${plural(open, "part")} not marked</span>` : ""}</td>
       <td class="pr-tact">${tops ? btn("Similar", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${tops}"` }) : ""}</td></tr>`;
   }).join("")}</tbody></table></div></section>`;
   if (!marked.length) {
     main.innerHTML = `${head}<div class="empty pr-nomarks"><span class="empty-icon">${icon("check")}</span><h2>Set done</h2>
-        <p>You didn't enter any marks, so there is nothing to sum up. Enter them to see where you lost marks and to practise similar questions.</p>
-        ${R.mode === "paper" ? btn("Mark the paper", "edit", { kind: "primary", attrs: 'data-go="practice" data-arg="mark"' }) : btn("Back to the questions", "left", { attrs: 'data-act="pr-reopen"' })}</div><div class="pr-results">${list}</div>`;
+        <p>No marks entered. Enter them to see where you lost marks.</p>
+        ${R.mode === "paper" ? btn("Mark the paper", "edit", { kind: "primary", attrs: 'data-go="practice" data-arg="mark"' }) : ""}</div><div class="pr-results">${list}</div>`;
     return;
   }
   const topics = {};
   for (const x of bits) { const t = topics[x.topic] ||= { topic: x.topic, got: 0, of: 0, lost: [] }; t.got += x.got; t.of += x.of; if (x.got < x.of) t.lost.push(x); }
   const tlist = Object.values(topics).sort((a, b) => (b.of - b.got) - (a.of - a.got) || b.of - a.of);
-  const byTopic = `<section class="panel"><div class="panel-head"><h2 class="panel-title">Where you lost marks</h2></div><div class="panel-body pr-topics">${tlist.map(t =>
+  const byTopic = `<section class="panel"><div class="panel-head"><h2 class="panel-title">By topic</h2></div><div class="panel-body pr-topics">${tlist.map(t =>
     `<div class="pr-topic"><div class="pr-topic-head"><b>${esc(shortTopic(t.topic))}</b><span class="dim">${markStr(t.got)} / ${t.of}${t.of > t.got ? ` · lost ${markStr(t.of - t.got)}` : " · full marks"}</span>
         ${t.lost.length ? btn("Practise this topic", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${t.topic}"` }) : ""}</div>
       <div class="pr-bar-track"><i style="width:${t.got / t.of * 100}%"></i></div>
@@ -655,7 +667,7 @@ document.addEventListener("click", ev => {
     case "pr-customby": PR.customBy = d.v; return redraw();
     case "pr-cstep": {                                     // (a written section's marks go in fives)
       const c = PR.custom[PR.customBy], step = PR.customBy === "marks" && d.k !== "mcq" ? 5 : 1;
-      c[d.k] = Math.max(0, c[d.k] + +d.d * step);
+      c[d.k] = Math.max(0, (c[d.k] ?? 0) + +d.d * step);
       return redraw();
     }
     case "pr-order": PR.order = d.v; return redraw();
@@ -699,11 +711,15 @@ document.addEventListener("click", ev => {
       $("#pr-progress").innerHTML = progressHtml();
       return;
     }
-    case "pr-end": R.seen.add(R.i); R.finished = true; return go("practice", "results");
-    case "pr-reopen": R.finished = false; R.i = 0; return go("practice", "do");
+    case "pr-end": {                                       // (asked first while questions are left undone)
+      R.seen.add(R.i);
+      const end = () => { R.finished = true; go("practice", "results"); }, left = R.items.filter(it => !R.done[it.id]).length;
+      return left ? dialog(`End with ${plural(left, "question")} not done?`, "", [["Keep going", "", null], ["End", "primary", end]]) : end();
+    }
+    case "pr-reopen": R.finished = false; return go("practice", "do");
     case "pr-pick": { const it = R.items[+d.i]; if (R.chosen[it.id] === d.v) delete R.chosen[it.id]; else R.chosen[it.id] = d.v; $(`#pr-mc-${d.i}`).innerHTML = mcPickHtml(+d.i); return; }
     case "pr-pause": { if (R.pausedAt) { R.paused += Date.now() - R.pausedAt; R.pausedAt = null; } else R.pausedAt = Date.now(); return tick(); }
-    case "pr-finish": return dialog("Finish and mark?", `<p>You'll mark your answers against the marking instructions next${R.limit && elapsed() < R.limit ? `, with ${clock(R.limit - elapsed())} still on the clock` : ""}.</p>`,
+    case "pr-finish": return dialog("Finish and mark?", `<p>You'll mark your answers against the marking scheme next${R.limit && elapsed() < R.limit ? `, with ${clock(R.limit - elapsed())} still on the clock` : ""}.</p>`,
       [["Keep going", "", null], ["Finish and mark", "primary", () => {
         R.used = elapsed(); R.finished = true;
         for (const it of R.items) noteScore(it);

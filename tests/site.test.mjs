@@ -590,6 +590,55 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-scie
   await page.evaluate(id => BD.keep.delete(id), id);
 }
 
+// ---------- the audit's Browse and Practice fixes (2026-10-26): a unit counts what picking it lists, and is coloured so
+//; a kind found part by part; a search as printed; a year's papers one after another
+//; Practice's custom sizes for a course of named sections; its times rounded; End asks first
+// while questions are left, and the results lead back ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-graphic-communication"))) {
+  await page.evaluate(async () => { await loadCourse("n5-graphic-communication"); go("browse"); });
+  await until(() => document.querySelector(".b-unit .count"));
+  const units = await page.evaluate(() => [...document.querySelectorAll("#b-filters .b-unit")].filter(el => el.dataset.unit !== "OFF").map(el => {
+    const u = el.dataset.unit, shown = +el.querySelector(".count").textContent;
+    B.sel.topic = new Set(topicsOfUnit(u)); const listed = results().length; B.sel = {};
+    return { u, shown, listed, grey: C.unit[u].off };
+  }));
+  check(units.length > 0 && units.every(x => x.shown === x.listed && (x.shown === 0) === x.grey), "a unit counts the questions picking it lists, and only a unit with none is grey", JSON.stringify(units));
+}
+await page.evaluate(async () => { await loadCourse("higher-physics"); go("browse"); });
+await until(() => document.querySelector("#b-q"));
+const searched = await page.evaluate(() => {
+  const n = q => { B.q = q; return results().length; }, out = { dot: n("1.6"), middot: n("1·6"), unit: n("m s-1"), printed: n("m s − 1"), phrase: n('"kinetic energy"'), loose: n("kinetic energy") };
+  B.q = ""; return out;
+});
+check(searched.dot === searched.middot && searched.dot > 0 && searched.unit === searched.printed && searched.unit > 0 && searched.phrase > 0 && searched.phrase <= searched.loose,
+      "a search matches as printed: a point or a middle dot, a minus or a hyphen, a phrase in quotes", JSON.stringify(searched));
+const kinds = await page.evaluate(() => { B.sel = { kind: new Set(["explanation"]) }; const ids = results().map(e => e.id); B.sel = {}; return { n: ids.length, byQuestion: C.entries.filter(e => e.in_spec !== "no" && e.kind === "explanation").length }; });
+check(kinds.n > kinds.byQuestion, "a kind of question finds the questions with a part of that kind", JSON.stringify(kinds));
+const order = await page.evaluate(() => { B.sort = "new"; const r = results().filter(e => year(e) === year(results()[0])), papers = r.map(e => e.source.paper + e.source.section);
+  return papers.every((p, i) => !i || p === papers[i - 1] || !papers.slice(i).includes(papers[i - 1])); });
+check(order, "newest first: a year's papers one after another, not question by question");
+check(await page.evaluate(() => [minutes(7170), minutes(7199.9), minutes(3599.6), minutes(5400)].join()) === "2 h,2 h,1 h,1 h 30 min", "times round to the minute before hours are taken");
+await page.evaluate(() => { PR.src = null; PR.count = "5"; PR.order = "shuffle"; PR.mode = "one"; go("practice"); });
+await until(() => document.querySelector('[data-act="pr-start"]'));
+await page.click('[data-act="pr-start"]');
+await until(() => document.querySelector(".pr-onebar"));
+await page.click('.pr-onetools [data-act="pr-end"]');
+await until(() => document.querySelector("#layer .dialog"));
+check(await page.$eval("#layer .dialog-title", el => el.textContent) === "End with 5 questions not done?", "End asks first while questions are left undone");
+await page.click("#layer [data-dlg='1']");
+await until(() => document.querySelector('.pagehead [data-act="pr-reopen"]'));
+await page.click('.pagehead [data-act="pr-reopen"]');
+await until(() => document.querySelector(".pr-onebar"));
+check(true, "the results lead back to the questions");
+await page.evaluate(() => { PR.run = null; prKeep(); });
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-science"))) {
+  await page.evaluate(async () => { await loadCourse("higher-computing-science"); PR.src = null; PR.count = "custom"; PR.customBy = "marks"; go("practice"); });
+  await until(() => document.querySelector("[data-pr-custom]"));
+  const custom = await page.evaluate(() => ({ fields: [...document.querySelectorAll("[data-pr-custom]")].map(i => +i.value), sum: document.querySelector(".pr-sum").textContent }));
+  check(custom.fields.length === 3 && custom.fields.every(v => v > 0) && !/^0 questions/.test(custom.sum), "a course of named sections: Custom starts with marks in each section", JSON.stringify(custom));
+  await page.evaluate(() => { PR.count = "10"; });
+}
+
 // ---------- the theme menu: a scheme chosen is kept ----------
 await page.click('[data-act="theme-menu"]');
 await page.click('.th-mitem[data-v="nord"]');

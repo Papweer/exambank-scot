@@ -38,6 +38,8 @@
 .b-rel-find { margin-bottom: 2px; }
 .chip.b-rel { height: auto; min-height: var(--ctl-sm); padding-block: 3px; white-space: normal; text-align: left; }   /* (a typeset relationship: as tall as its fractions; one in words wraps) */
 .chip:has(.b-math) { max-width: 100%; }
+.tag.b-rel { padding-block: 3px; max-width: 100%; }   /* (a relationship on a question's page, typeset) */
+.q-steps { display: inline-flex; gap: 2px; }   /* (a question opened from Browse: the results' previous and next) */
 .b-math { display: inline-flex; align-items: center; min-width: 0; }
 .b-math svg { display: block; overflow: visible; max-width: 100%; height: auto; }   /* (smaller only where it would not fit: a phone, the sidebar) */
 .b-tree { display: flex; flex-direction: column; gap: 2px; }
@@ -105,7 +107,7 @@
 .card .card-thumb { border-bottom: 1px solid var(--surface1); }
 .thumb-box { height: 100%; padding: 10px 10px 0; }
 .thumb-box .sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 0 0 1px rgba(16, 18, 22, .06); }
-.thumb-box[data-whole] { display: flex; justify-content: center; align-items: flex-start; padding: 8px; }
+.thumb-box[data-whole] { display: flex; justify-content: center; align-items: flex-start; padding: calc(var(--ctl-sm) + 12px) 8px 8px; }   /* (the picture under the corner's marks and star: ) */
 .thumb-box[data-whole] .sheet { border-radius: var(--r-sheet); }
 .card-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: calc(var(--pad) * .8) var(--pad) 0; }
 .card-ref { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: .88em; color: var(--subtext0); }

@@ -183,7 +183,7 @@ are (`counts`).
 
 | Filter | Control | Group | Shown when |
 |---|---|---|---|
-| Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them. The unit off the current course (`OFF`, "Off-spec", always grey) filters as any: it counts 0 until one of its topics is chosen, its topics what choosing them lists (`offChosen`) | What it covers | Always (sidebar) |
+| Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them. A unit counts the questions picking it lists (any of its topics among theirs), and a unit no question on the course has a topic of is grey. The unit off the current course (`OFF`, "Off-spec", always grey) filters as any: it counts 0 until one of its topics is chosen, its topics what choosing them lists (`offChosen`) | What it covers | Always (sidebar) |
 | Question type / Section / Calculator (`sectionHead`) | Chips | The question | The exam has more than one section (sidebar) |
 | Routine or non-routine | Chips, with an info tip | The question | Always (sidebar) |
 | Difficulty (Challenging, Normal) | Chips, with an info tip | The question | Always (sidebar) |
@@ -214,13 +214,17 @@ a part filter is on, each result lists its marked parts with the matching ones m
 
 - **Search.** The search box sits above the results. It looks in the question's words, its supplementary sheets' words,
   its topics' names, its label and its relationships (`hayOf`). While searching, a card shows the words around the
-  first match, with the matches marked. When the filters hide some matches, the count offers "N more outside your
-  filters: search all".
-- **Sort.** Newest first (the default), Oldest first, Most marks, Fewest marks, By topic, Shuffled, and Best match while
-  searching.
+  first match, with the matches marked. A search matches the text as printed (`searchNorm`): a point finds a middle dot,
+  a hyphen a minus, spaces round a sign do not count ("m s-1" finds "m s − 1"), and a phrase in quotes is one word. The
+  box says how many questions it searches, those on the course. When the filters hide some matches, the count offers
+  "N more outside your filters: search all", and when questions off the course match, "N in questions not on the
+  current course: show them", which chooses the unit off the course.
+- **Sort.** Newest first (the default; a year's papers one after another), Oldest first, Most marks, Fewest marks, By
+  topic, Shuffled, and Best match while searching.
 - **Cards or a table**, on a switch, in pages of 24. A card's picture is the whole question, drawn small, with its marks
-  and a star on its corner. Its units and topics take a line each: as many as fit, with "+N" for the rest
-  (`fitTags`). A table's row opens its question wherever it is clicked.
+  and a star on its corner, the picture starting under them. Its units and topics take a line each: as many as fit, with
+  "+N" for the rest (`fitTags`). A table's row opens its question wherever it is clicked. The question's reference is a
+  link to its page: a click opens it over the results, Ctrl-click or a middle click in a new tab.
 - **A question opened over the results** (`modalHtml`):
   - its tags, the Question and Marking scheme tabs (Answer for multiple choice, which boxes the answer in green where it
     is printed: its option group or its row of a "which row" table, the letter alone where its option's box runs into
@@ -278,8 +282,8 @@ Decisions:
 
 Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
 
-- **The head.** The question's long label ("2026 Paper 1 · Question 20"), its unit and topic, Edit a copy (or Edit),
-  and Add to paper. A link leads back to where the page was opened from (`state.back`: Browse, Practice, Results, My
+- **The head.** The question's long label ("2026 Paper 1 · Question 20"), Edit a copy (or Edit), and Add to paper.
+  Opened from Browse, ‹ and › go to the previous and next of Browse's results. A link leads back to where the page was opened from (`state.back`: Browse, Practice, Results, My
   library…) by going back in history, or to Browse when it was opened from its address.
 - **The tabs.** Question and Marking scheme (Answer for multiple choice).
 - **Supplementary sheets** are beside the question, first in the side column, which widens for them; a tab for each
@@ -289,7 +293,7 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   - Details: unit, topic, marks, type (where the exam has sections), kind, and routine and challenging for a question
     without parts;
   - Parts: each part's label, topic, non-routine and challenging tags, and marks, with the total;
-  - the relationships it uses.
+  - the relationships it uses, typeset as Browse's filter shows them.
 - **Hidden parts.** Parts off the current course are cut, with Show, as in Browse.
 - **Credits.** The question's credits are under its sheet.
 
@@ -310,7 +314,8 @@ address.
   place of the filters, with Back and "Choose with filters instead". At the right is How.
 - **Mode**, as two cards: One at a time, or As a paper.
 - **How many:** 5, 10 (the default), 20, All N, or Custom. Custom sets each section's questions or marks; written marks
-  go in fives. With marks, "A full exam" chips give the exam's own (Computing Science's with Database or with Web).
+  go in fives. It starts at about 40% of each section's marks in the exam, or ten multiple-choice and four written
+  questions (`prCustom`, for each course). With marks, "A full exam" chips give the exam's own (Computing Science's with Database or with Web).
   A set of 20 or fewer sent here offers All and Custom only. A shared set is practised whole.
 - **The timer**, as a paper only: No timer (the default), Less time (−20 %), Exam pace, Extra time (+25 %). The pace is
   the exam's minutes per mark (course.json's `exam`).
@@ -322,7 +327,7 @@ address.
   are chosen, so the mix is the same. As a paper, sections already put multiple choice first.
 - **The start bar,** in the right column under How: the set in a line (questions, marks with each section's share,
   and the time), Share and Start. In one column (below 1024 px) it is last, held at the screen's foot.
-- **Carry on.** A set left part-way offers "Carry on with your set" beside the heading. Each course's set is kept in this browser
+- **Carry on.** A set left part-way, even of one question, offers "Carry on with your set" beside the heading. Each course's set is kept in this browser
   (`qb-practice`), written after every click, key or change on Practice and when the page is hidden, so a reload or a
   tab the browser dropped finds it again (`prKept`, `prKeep`). A timed paper comes back with its clock stopped where it
   was last kept, until its Carry on.
@@ -352,14 +357,16 @@ The site's own steppers are used; number boxes show no browser arrows.
 - **Loading ahead.** The next and previous questions are loaded ahead.
 - **Wide screens.** From 1024 px the page fits the screen and never scrolls. The question is in a panel of its own,
   scrolling inside, with Qualifications Scotland's wording at the foot of its scroll in place of the page's foot.
-- **Finishing.** Finish (or End) goes to the results.
+- **Finishing.** Finish (or End) goes to the results. With questions not done, it asks first ("End with 4 questions not
+  done?"). The results lead back to the questions (Back to the questions; Back to the marking for a paper), and so
+  does the browser's Back.
 
 ### As a paper (`renderPaper`, `renderMarking`)
 
 - **The paper.** One long page, a section after another: Section 1 then Section 2, or Mathematics' Paper 1 then Paper
   2. A multiple-choice answer can be given on screen. The clock in the corner counts down from the marks at the pace
   chosen, with Pause. The sheet buttons and Finish and mark sit in a bar that stays in view.
-- **Marking** (`/practice/mark`) sets out the marking instructions as the papers do. Section 1's answers are one table,
+- **Marking** (`/practice/mark`) sets out the marking scheme as the papers do. Section 1's answers are one table,
   with a tick box for "Got it right" (or the answer given on screen, marked). Each written question's scheme has each
   part's mark bar beside its row (`placeGutter`), with a button that shows the part's question in a window.
 - **The rail.** A rail of numbered dots at the left follows the question being marked (`spy`), and a click goes to a
@@ -369,11 +376,12 @@ The site's own steppers are used; number boxes show no browser arrows.
 
 - **With marks:**
   - Your marks and Marks lost, with Practise similar questions;
-  - Where you lost marks, by topic, with each topic's lost parts and Practise this topic;
-  - Each question, with its unit, topic, mark and Similar.
+  - By topic, the most lost first, with each topic's lost parts and Practise this topic;
+  - Each question, with its unit, topic, mark and Similar. A question with parts not marked is shown in grey, out of
+    its whole marks.
 - **Similar** questions (`similarTo`) are those on the same topics and not in the set: untried ones first, then those
   lost before. They are shuffled, at most 10.
-- **Without marks:** "Set done", with a way back to mark.
+- **Without marks:** "Set done": "No marks entered. Enter them to see where you lost marks."
 - **Actions:** Do them again, and New set.
 
 Each try goes into the practice record (`noteTry`): the mark entered, or "tried" without one. Browse's Your practice

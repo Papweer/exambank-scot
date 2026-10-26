@@ -50,11 +50,11 @@ async function readCourse(meta) {
                    tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, papers: data.papers,
                    edits: data.edits || {}, editLoads: new Map(), glyphs: data.glyphs || null, glyphLoad: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
-  // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one with no question on
-  // the course a grey)
+  // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
+  // course has a topic of, a grey: as the filter tests)
   let slot = 0;
   course.units = Object.entries(data.taxonomy.units).map(([uid, name]) => {
-    const off = uid === "OFF" || !entries.some(e => e.unit === uid && e.in_spec !== "no");
+    const off = uid === "OFF" || !entries.some(e => e.in_spec !== "no" && e.topics.some(t => t.split(".")[0] === uid));
     return { id: uid, name, short: profile.units_short[uid] || name, off, colour: off ? "off" : slot++ % 6 + 1 };
   });
   course.unit = Object.fromEntries(course.units.map(u => [u.id, u]));
@@ -119,8 +119,11 @@ const hardOf = p => p.challenging ? "yes" : "no";
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);
 const markedParts = e => { const ps = leafParts(e); return ps.length ? ps : [e]; };   // (an index entry: the question if one part)
 const marksOf = ids => ids.reduce((s, id) => s + C.byId[id].marks, 0);
-const haystack = e => `${C.search[e.id] || ""} ${e.topics.map(topicName).join(" ")} ${shortLabel(e)}`.toLowerCase();   // (what a search looks in)
-const findWords = q => q.toLowerCase().split(/\s+/).filter(Boolean);
+// A search matches text as the papers print it: a middle dot as a point, a minus or a dash as a hyphen, no
+// spaces round a sign ("m s − 1" is "m s-1"), and a phrase in quotes one word
+const searchNorm = s => s.toLowerCase().replace(/·/g, ".").replace(/[−–]/g, "-").replace(/\s*([-+=×÷/^<>])\s*/g, "$1");
+const haystack = e => searchNorm(`${C.search[e.id] || ""} ${e.topics.map(topicName).join(" ")} ${shortLabel(e)}`);   // (what a search looks in)
+const findWords = q => [...searchNorm(q).matchAll(/["“”]([^"“”]*)["“”]?|[^\s"“”]+/g)].map(m => (m[1] ?? m[0]).trim()).filter(Boolean);
 
 // The practice record: each question's last try (the mark entered, or none), kept in this browser for each course;
 // Practice writes it, Browse filters by it
@@ -454,8 +457,9 @@ document.addEventListener("click", ev => { if (ev.target.closest?.('a[href="#"]'
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-go],[data-act],[data-add]");
   if (!t || t.disabled) return;
-  if (t.tagName === "A" && t.dataset.go && (t.target || ev.ctrlKey || ev.metaKey || ev.shiftKey)) return;   // (a page's link: the browser's own where it opens
-                                                           //  elsewhere: its target, Ctrl or Cmd for a tab, Shift for a window)
+  const real = t.tagName === "A" && !!t.getAttribute("href") && t.getAttribute("href") !== "#";
+  if (real && ((t.dataset.go && t.target) || ev.ctrlKey || ev.metaKey || ev.shiftKey)) return;   // (a page's link: the browser's own where it
+                                                           //  opens elsewhere: its target, Ctrl or Cmd for a tab, Shift for a window)
   if (t.tagName === "A") ev.preventDefault();
   const d = t.dataset;
   if (d.go === "question" && state.page !== "question")  // (its back link returns to the page it was opened from)

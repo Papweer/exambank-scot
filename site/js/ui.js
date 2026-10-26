@@ -332,7 +332,7 @@ document.addEventListener("click", ev => {
   const set = revealed.get(t.dataset.id) || new Set();
   for (const l of t.dataset.labels.split(" ")) set[t.dataset.act === "q-show" ? "add" : "delete"](l);
   revealed.set(t.dataset.id, set);
-  render();
+  redraw();                                                // (where it was: the results under a window stay put)
 });
 // a question drawn (drawQuestion's) on its sheet into a desk, its credits under the sheet
 function sheetInto(desk, d, opts) {

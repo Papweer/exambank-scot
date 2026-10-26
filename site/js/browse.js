@@ -20,9 +20,9 @@ function browseFilters() {
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
     ...(courseSections().length > 1 ? [{ id: "type", name: sectionHead(true), group: "question", main: true,
       opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: sectionOf }] : []),
-    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
+    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn: )
     { id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
-      opts: [["routine", DEMAND_NAMES.routine, "A question that is not non-routine."],
+      opts: [["routine", DEMAND_NAMES.routine, "The question leads you through each step."],
              ["non", DEMAND_NAMES.non, "Questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together."]],
       info: "Non-routine questions ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together." },
     { id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
@@ -43,7 +43,7 @@ function browseFilters() {
   FILTER = Object.fromEntries(FILTERS.map(f => [f.id, f]));
   HAY = Object.fromEntries(C.entries.map(e => [e.id, hayOf(e)]));
 }
-const hayOf = e => `${haystack(e)} ${e.formulas.map(relText).join(" ").toLowerCase()}`;
+const hayOf = e => `${haystack(e)} ${searchNorm(e.formulas.map(relText).join(" "))}`;
 const hay = e => e.local ? hayOf(e) : HAY[e.id];           // (yours change as they are edited: never kept)
 // The filters work on a page's own choices (st: Browse's B, or Practice's PR: {sel, units, relQ, more}); a page's filter
 // controls sit in an element marked data-fx (fxOf) so a click, a key or a drag changes that page's choices
@@ -95,8 +95,9 @@ const clearable = (st = B) => (st === B && !!B.q.trim()) || FILTERS.some(f => is
 function sortList(list) {
   const ws = words(), scores = new Map();
   if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + hay(e).split(w).length - 1, 0));   // (how often the words come)
-  const tOrder = Object.keys(C.tax.topics), newest = (a, b) => year(b) - year(a) || a.source.q - b.source.q;
-  const by = { new: newest, old: (a, b) => year(a) - year(b) || a.source.q - b.source.q, marks: (a, b) => b.marks - a.marks || newest(a, b),
+  const tOrder = Object.keys(C.tax.topics), inPaper = (a, b) => a.source.paper.localeCompare(b.source.paper) || (a.source.section || "").localeCompare(b.source.section || "") || a.source.q - b.source.q;
+  const newest = (a, b) => year(b) - year(a) || inPaper(a, b);   // (a year's papers one after another, not question by question)
+  const by = { new: newest, old: (a, b) => year(a) - year(b) || inPaper(a, b), marks: (a, b) => b.marks - a.marks || newest(a, b),
                fewest: (a, b) => a.marks - b.marks || newest(a, b),
                topic: (a, b) => tOrder.indexOf(a.topics[0]) - tOrder.indexOf(b.topics[0]) || newest(a, b),
                match: (a, b) => scores.get(b.id) - scores.get(a.id) || newest(a, b),
@@ -124,7 +125,7 @@ function controlHtml(f, st = B) {
   const c = counts(f, st), s = selOf(f.id, st);
   if (f.ctl === "range") return sliderHtml(f, s) + (f.id === "year" ? yearChips(f, s) : "");
   if (f.ctl === "topics") return unitTree({ chosen: s, open: st.units, count: c,   // (the unit off the course: 0 until one of its topics is chosen)
-    unitCount: u => u === "OFF" && !offChosen(st) ? 0 : pool(st).filter(e => e.unit === u && passes(e, "topic", st, u === "OFF" || offChosen(st))).length,
+    unitCount: u => u === "OFF" && !offChosen(st) ? 0 : pool(st).filter(e => e.topics.some(t => unitOfTopic(t) === u) && passes(e, "topic", st, u === "OFF" || offChosen(st))).length,
                                             acts: { unit: "f-unit", open: "f-unit-open", topic: "data-topic" } });
   if (f.ctl === "rels") return relsHtml(c, s, st);
   return chipsHtml(f, c, s);
@@ -217,7 +218,7 @@ function renderMore() {                                    // (kept open across 
 }
 
 // ---------- the results ----------
-const searchField = () => `<label class="field search b-search">${icon("search")}<span class="sr">Search questions</span><input id="b-q" class="b-q" type="search" placeholder="Search ${C.entries.length} questions: words, topics${FILTER.rel ? ", relationships" : ""}" value="${esc(B.q)}" autocomplete="off"></label>`;
+const searchField = () => `<label class="field search b-search">${icon("search")}<span class="sr">Search questions</span><input id="b-q" class="b-q" type="search" placeholder="Search ${C.entries.filter(e => e.in_spec !== "no").length} questions: words, topics${FILTER.rel ? ", relationships" : ""}" value="${esc(B.q)}" autocomplete="off"></label>`;
 const appliedHtml = () => activeCount() ? `<div class="active-filters">${B.q.trim() ? `<button class="chip removable" data-act="f-remove" data-f="q" data-v="" aria-label="Remove the search">“${esc(B.q.trim())}”${icon("x")}</button>` : ""}${chipsOf(activeFilters())}
   ${clearable() ? btn("Clear all", "", { kind: "ghost", sm: true, attrs: 'data-act="f-clear"' }) : ""}</div>` : "";
 const thumbBox = e => { const k = browseKeep(e);
@@ -225,13 +226,16 @@ const thumbBox = e => { const k = browseKeep(e);
 const marksText = e => { const k = browseKeep(e); return k ? `${keptMarks(e, k)} of ${e.marks} marks` : plural(e.marks, "mark"); };   // (parts hidden: the marks of those shown)
 const pickBox = e => B.selecting ? `<label class="check b-pick"><input type="checkbox" data-pick="${e.id}" ${B.picked.has(e.id) ? "checked" : ""}><span class="box">${icon("check")}</span><span class="sr">Select ${esc(shortLabel(e))}</span></label>` : "";
 const starBtn = e => iconbtn(B.starred.has(e.id) ? "starfill" : "star", B.starred.has(e.id) ? "Unstar" : "Star", `data-act="b-star" data-id="${e.id}" aria-pressed="${B.starred.has(e.id)}"`, "b-star");
+// a word searched for (searchNorm's) as a pattern of the text as printed: a point or a middle dot, a hyphen or a minus,
+// spaces or none round a sign
+const asPrinted = w => [...w].map(ch => ch === "." ? "[.·]" : ch === "-" ? "\\s*[-−–]\\s*" : /[+=×÷/^<>]/.test(ch) ? `\\s*\\${ch}\\s*` : ch.replace(/[*+?^${}()|[\]\\]/g, "\\$&")).join("");
 function snippet(e) {                                      // (when searching: the question's words around the first match, the matches marked)
   const ws = words(), text = C.search[e.id] || "";
   if (!ws.length) return "";
-  const at = text.toLowerCase().indexOf(ws[0]);
+  const at = new RegExp(asPrinted(ws[0]), "i").exec(text)?.index ?? -1;
   if (at < 0) return "";
   const a = Math.max(0, text.lastIndexOf(" ", Math.max(0, at - 50))), b = Math.min(text.length, text.indexOf(" ", at + 70) < 0 ? text.length : text.indexOf(" ", at + 70));
-  const re = new RegExp(`(${ws.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  const re = new RegExp(`(${ws.map(asPrinted).join("|")})`, "gi");
   return `<p class="b-snip">${a > 0 ? "…" : ""}${esc(text.slice(a, b)).replace(re, "<mark>$1</mark>")}${b < text.length ? "…" : ""}</p>`;
 }
 // a written question's marked parts with their marks, those matching the part filters in use marked (on a card and the
@@ -283,14 +287,14 @@ function browseCard(e) {
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${marksText(e)}</span>${starBtn(e)}</div></div>
     <div class="card-body">
-      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a>${oneSection() ? "" : `<span>${namedSections() ? shortOfSection(sectionOf(e)) : sectionName(e)}</span>`}${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
+      <div class="card-ref"><a href="${addressOf("question", e.id)}" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a>${oneSection() ? "" : `<span>${namedSections() ? shortOfSection(sectionOf(e)) : sectionName(e)}</span>`}${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
       <div class="card-tags">${tagRow(unitsOf(e).map(u => unitTag(u)))}${tagRow(topicsOf(e).map(topicTag))}</div>
     </div>
     ${state.adding ? `<div class="card-foot">${addBtn(e.id, { sm: true })}</div>` : ""}
   </article>`;
 }
 const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th>${oneSection() ? "" : `<th class="b-hide-s">${sectionHead()}</th>`}<th class="num">Marks</th>${state.adding ? `<th><span class="sr">Add</span></th>` : ""}</tr></thead>
-  <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-act="b-open" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(unitsOf(e)[0])} ${esc(shortTopic(topicsOf(e)[0]))}${topicsOf(e).length > 1 ? ` <span class="dim" title="${esc(topicsOf(e).slice(1).map(topicName).join(", "))}">+${topicsOf(e).length - 1}</span>` : ""}</td>
+  <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-act="b-open" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="${addressOf("question", e.id)}" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(unitsOf(e)[0])} ${esc(shortTopic(topicsOf(e)[0]))}${topicsOf(e).length > 1 ? ` <span class="dim" title="${esc(topicsOf(e).slice(1).map(topicName).join(", "))}">+${topicsOf(e).length - 1}</span>` : ""}</td>
     ${oneSection() ? "" : `<td class="b-hide-s">${shortOfSection(sectionOf(e))}</td>`}<td class="num">${browseKeep(e) ? `${keptMarks(e, browseKeep(e))} of ${e.marks}` : e.marks}</td>${state.adding ? `<td class="b-tact">${addBtn(e.id, { sm: true })}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
 const listHtml = items => B.view === "table" ? tableHtml(items) : `<div class="cards">${items.map(browseCard).join("")}</div>`;
 function pagerHtml(n) {                                    // pages of 24
@@ -304,9 +308,14 @@ function pagerHtml(n) {                                    // pages of 24
 function countText(n) {
   const from = B.pageNo * PAGE_SIZE;
   let out = `<b>${plural(n, "question")}</b>${n > PAGE_SIZE ? ` <span class="dim">· ${from + 1}–${Math.min(n, from + PAGE_SIZE)} shown</span>` : ""}`;
+  const found = e => words().every(w => hay(e).includes(w));
   if (words().length && FILTERS.some(f => isOn(f))) {     // (matches the filters hide)
-    const all = pool().filter(e => words().every(w => hay(e).includes(w)) && passes(e, null, { sel: {} })).length - n;
+    const all = pool().filter(e => found(e) && passes(e, null, { sel: {} })).length - n;
     if (all > 0) out += ` · <button class="btn-text" data-act="b-search-all">${all} more outside your filters: search all</button>`;
+  }
+  if (words().length && !offChosen()) {                    // (and those in questions off the course: shown when its unit is chosen)
+    const off = pool().filter(e => e.in_spec === "no" && found(e) && passes(e, null, B, true)).length;
+    if (off) out += ` · <button class="btn-text" data-act="b-search-off">${off} in questions not on the current course: show them</button>`;
   }
   return out;
 }
@@ -324,7 +333,7 @@ function headHtml(n) {                                     // the search box; th
 function bulkHtml(items) {                                 // the selection's bar
   if (!B.selecting) return "";
   const n = B.picked.size;
-  return `<div class="b-bulk${n ? " has" : ""}" role="region" aria-label="Selection"><span><b>${n}</b> selected${n ? ` · ${marksOf([...B.picked])} marks` : ""}</span>
+  return `<div class="b-bulk${n ? " has" : ""}" role="region" aria-label="Selection"><span><b>${n}</b> selected${n ? ` · ${plural(marksOf([...B.picked]), "mark")}` : ""}</span>
     ${btn("Select this page", "", { kind: "ghost", sm: true, attrs: `data-act="b-all" data-ids="${items.map(e => e.id).join(" ")}" title="Select this page (Ctrl+A: every result)"` })}
     ${n ? btn("Clear", "", { kind: "ghost", sm: true, attrs: 'data-act="b-none"' }) : ""}<span class="grow"></span>
     ${btn("Practise these", "practice", { sm: true, kind: state.adding ? "" : "primary", attrs: `data-act="b-bulk-practise" ${n ? "" : "disabled"}` })}${state.adding ? btn(`Add ${n || ""} to the paper`, "plus", { kind: "primary", sm: true, attrs: `data-act="b-bulk-add" ${n ? "" : "disabled"}` }) : ""}</div>`;
@@ -453,7 +462,10 @@ function renderQuestion(main, id) {
   const e = C.byId[id], q = C.q[id];
   if (!e) return redirect("browse", NOT_HERE);
   const parts = leafParts(q), supps = suppsOf(id), tab = state.tab === "scheme" ? "scheme" : "question";
-  const actions = `${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
+  const list = state.back === "Browse" ? results() : [], at = list.findIndex(x => x.id === id);   // (opened from Browse: its results' previous and next)
+  const step = (d, name) => { const x = list[at + d]; return x ? `<a class="iconbtn" href="${addressOf("question", x.id)}" data-go="question" data-arg="${x.id}" aria-label="${name}" title="${name}">${icon(d < 0 ? "left" : "right")}</a>`
+    : `<button class="iconbtn" disabled aria-label="${name}">${icon(d < 0 ? "left" : "right")}</button>`; };
+  const actions = `${at >= 0 ? `<span class="q-steps">${step(-1, "Previous result")}${step(1, "Next result")}</span>` : ""}${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
   const details = `<dl class="details">
       <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
       <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
@@ -465,7 +477,7 @@ function renderQuestion(main, id) {
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
-  main.innerHTML = `${pagehead(longLabel(e), [C.unit[e.unit]?.name, topicName(e.topics[0])].filter(Boolean).map(esc).join(" · "), actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
+  main.innerHTML = `${pagehead(longLabel(e), "", actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
     <div class="layout side-right${supps.length ? " with-sheets" : ""}">
       <section class="qmain">
         <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}</div>
@@ -474,7 +486,7 @@ function renderQuestion(main, id) {
       <aside class="side">${supps.length ? `<section class="panel q-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
         ${panel("Details", details)}
         ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
-        ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag mono">${esc(f)}</span>`).join("")}</div>`) : ""}
+        ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag b-rel" aria-label="${esc(relText(f))}">${relHtml(f)}</span>`).join("")}</div>`) : ""}
       </aside>
     </div>`;
   const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse()), keep = withRevealed(id, base);   // (its parts off the current course cut)
@@ -649,6 +661,7 @@ document.addEventListener("click", ev => {
   const d = t.dataset;
   switch (d.act) {
     case "b-search-all": B.sel = {}; return update();
+    case "b-search-off": return toggleTopics(topicsOfUnit("OFF"), true);
     case "b-drawer": return setDrawer(true);
     case "b-drawer-close": return setDrawer(false);
     case "b-view": B.view = d.v; for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t)); return updateResults();
@@ -657,7 +670,8 @@ document.addEventListener("click", ev => {
     case "b-none": B.picked.clear(); B.anchor = null; refreshPicks(); return picksDone();
     case "b-bulk-add": return addPicked();
     case "b-bulk-practise": { const ids = [...B.picked]; B.picked.clear(); B.selecting = false; return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} you picked on Browse`, match: filterMatch(), onCourse: filterOnCourse() }); }
-    case "b-open": ev.preventDefault(); B.preview = d.id; B.previewTab = "question"; return updateResults();
+    case "b-open": if (t.tagName === "A" && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) return;   // (the browser's: a tab or a window)
+      ev.preventDefault(); B.preview = d.id; B.previewTab = "question"; return updateResults();
     case "b-close": B.preview = null; return updateResults();
     case "b-close-scrim": if (ev.target === t) { B.preview = null; updateResults(); } return;
     case "b-step": {
