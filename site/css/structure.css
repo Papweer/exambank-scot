@@ -71,7 +71,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .btn.primary[aria-pressed="true"] { background: var(--surface0); border-color: transparent; color: var(--text); }
 .btn.ghost { background: transparent; color: var(--subtext0); }
 .btn.ghost:hover:not(:disabled) { background: var(--hover-row, var(--surface0)); color: var(--text); }
-.btn.danger { color: var(--bad); }
+.btn.danger { color: var(--bad-ink); }
 .btn .badge { margin-left: 2px; }
 .iconbtn { display: inline-grid; place-items: center; width: var(--ctl); height: var(--ctl); padding: 0; flex: none; border: 0; border-radius: var(--r-btn);
            background: transparent; color: var(--subtext0); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -100,7 +100,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .field { position: relative; display: flex; align-items: center; gap: 8px; height: var(--ctl); padding: 0 calc(var(--ctl) * .3); border: 1px solid transparent;
          border-radius: var(--r-input); background: var(--surface0); color: var(--overlay1); min-width: 0; }
 .field input, .field select { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; outline: none; color: var(--text); }
-.field input::placeholder { color: var(--overlay1); }
+.field input::placeholder { color: var(--faint); }
 .field.select { padding: 0; }   /* (the select across the whole field, the arrow over it: a click anywhere opens it) */
 .field.select select { padding: 0 calc(var(--ctl) * .3 + 22px) 0 calc(var(--ctl) * .3); appearance: none; -webkit-appearance: none; cursor: pointer; }
 .field .caret { position: absolute; right: calc(var(--ctl) * .3); pointer-events: none; --icon: 15px; }
@@ -211,7 +211,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .q-adapted { position: absolute; left: 9px; bottom: 8px; color: #9ca3af; font: 6.5px/1 var(--font); white-space: nowrap; }   /* (a question of yours copied from
    the bank's, in its sheet's lower corner: ui.js's sheet; its baseline as far from the foot as its start from the side) */
 .q-given::before { content: ""; position: absolute; left: 22px; top: 1px; bottom: 1px; width: 2px; border-radius: 1px; background: #d1d5db; }
-.q-credits { align-self: stretch; max-width: 640px; margin: 0 auto; color: var(--overlay1); font-size: 11.5px; line-height: 1.45; text-align: center;
+.q-credits { align-self: stretch; max-width: 640px; margin: 0 auto; color: var(--faint); font-size: 11.5px; line-height: 1.45; text-align: center;
              overflow-wrap: anywhere; }   /* (a question's acknowledgements under its sheet, off the paper: ui.js's sheetInto) */
 .q-credits b { font-weight: 600; color: var(--subtext0); }
 .q-credits p { margin: 0; }
@@ -223,7 +223,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
    are sticky in their own columns and come to rest above it. A page with none (the builder, Browse, whose foot is under
    its results) keeps that room itself. The page is at least the screen's height (.app, by dvh: Safari's bars left out),
    so a short page's foot is at the screen's foot and a page that fits never scrolls */
-.site-foot { padding: 0 var(--gutter) calc(var(--gap-lg) + var(--bottom-h, 0px)); color: var(--overlay1); font-size: 11.5px; line-height: 1.45; text-align: center; }
+.site-foot { padding: 0 var(--gutter) calc(var(--gap-lg) + var(--bottom-h, 0px)); color: var(--faint); font-size: 11.5px; line-height: 1.45; text-align: center; }
 .app:has(> .site-foot[hidden]) .main { padding-bottom: calc(var(--gap-lg) + var(--bottom-h, 0px)); }
 .app:has(.pr-timer) .site-foot { padding-bottom: calc(64px + var(--bottom-h, 0px)); }   /* (a paper's timer, fixed at the corner) */
 .sf-in { display: flex; flex-direction: column; gap: 2px; max-width: 760px; margin: 0 auto; }
@@ -300,8 +300,8 @@ body.sheet-open { overflow: hidden; }
 
 /* a question's last try in Practice (app.js recTag), on Browse's results and Practice's lists */
 .rec { margin-left: auto; padding: 0 6px; border-radius: 6px; font-size: .86em; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.rec[data-r="full"] { background: var(--ok-soft); color: var(--ok); }
-.rec[data-r="lost"] { background: var(--bad-soft); color: var(--bad); }
+.rec[data-r="full"] { background: var(--ok-soft); color: var(--ok-ink); }
+.rec[data-r="lost"] { background: var(--bad-soft); color: var(--bad-ink); }
 .rec[data-r="unmarked"] { background: var(--surface0); color: var(--subtext0); }
 
 /* a sheet's page as an image (app.js sheetPages: Practice's sheets panel, a question's supplementary sheets) */

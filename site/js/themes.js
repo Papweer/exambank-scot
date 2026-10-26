@@ -58,10 +58,19 @@ const THEMES = {
 };
 const TH_ALL = [...THEMES.light.map(t => ["light", ...t]), ...THEMES.dark.map(t => ["dark", ...t])];
 const thOf = id => TH_ALL.find(t => t[1] === id);
-function thPalette([mode, , , page, ink, accent, onAccent, more = {}]) {
+// Text in a faint or a status colour held to 4.5:1 on the page, the panels and Surface 0: the colour
+// mixed a step at a time towards the scheme's text until it reads there (borders and icons keep the colour itself, 3:1)
+function thInk(c, text, backs) {
+  for (let s = 0; s <= 100; s += 4) { const x = s ? thMix(text, c, s) : c; if (backs.every(b => thContrast(x, b) >= 4.5)) return x; }
+  return text;
+}
+const thInks = p => ({ faint: thInk(p.overlay1, p.text, [p.base, p.mantle, p.surface0]),
+                       ...Object.fromEntries(["ok", "bad", "warn"].map(k => [`${k}-ink`, thInk(p[k], p.text, [p.base, p.mantle, p.surface0])])) });
+function thPalette(t) { const p = thColours(t); return { ...p, ...thInks(p) }; }
+function thColours([mode, , , page, ink, accent, onAccent, more = {}]) {
   if (more.ctp) {                                         // (secondary and faint text a step stronger where the palette's read too faint on
-    const P = CTP[more.ctp], ok = (a, n) => thContrast(P[a], P.mantle) >= n;   //  Mantle: Latte's Subtext 0 and Overlay 1)
-    return { ...Object.fromEntries(TH_NEUTRALS.map(k => [k, P[k]])), subtext0: ok("subtext0", 4.5) ? P.subtext0 : P.subtext1,
+    const P = CTP[more.ctp], ok = (a, n) => thContrast(P[a], P.mantle) >= n;   //  Mantle and Surface 0: Latte's Subtext 0 and Overlay 1)
+    return { ...Object.fromEntries(TH_NEUTRALS.map(k => [k, P[k]])), subtext0: thInk(P.subtext0, P.text, [P.mantle, P.surface0]),
              overlay1: ok("overlay1", 3) ? P.overlay1 : P.overlay2, accent: P.mauve, "on-accent": P.base, ok: P.green, bad: P.red, warn: P.yellow,
              units: [P.blue, P.pink, P.peach, P.green, P.teal, P.yellow], off: P.overlay2, caret: P.rosewater };
   }
@@ -71,7 +80,7 @@ function thPalette([mode, , , page, ink, accent, onAccent, more = {}]) {
   for (let share = 20; mode === "dark" && !more.mantle && thContrast(p.mantle, page) < 1.06 && share < 60;) p.mantle = thMix("#000000", page, ++share);   // (panels show on a very dark page)
   p.crust = more.crust || (mode === "light" ? thMix(ink, page, 10.5) : thMix("#000000", page, 42));
   for (const [k, want] of [["subtext0", 4.5], ["overlay1", 3]])   // (secondary and faint text stay readable on the panels)
-    for (let share = steps[k]; thContrast(p[k], p.mantle) < want && share < 100;) p[k] = thMix(ink, page, ++share);
+    for (let share = steps[k]; (thContrast(p[k], p.mantle) < want || (k === "subtext0" && thContrast(p[k], p.surface0) < want)) && share < 100;) p[k] = thMix(ink, page, ++share);   // (secondary text on Surface 0 too)
   return { ...p, accent, "on-accent": onAccent, ok: d.ok, bad: d.bad, warn: d.warn, units: d.units, off: d.off, caret: d.caret || accent };
 }
 const TH_PAL = Object.fromEntries(TH_ALL.map(t => [t[1], thPalette(t)]));
@@ -84,6 +93,7 @@ function thRule([mode, id, , , , , , more = {}]) {
   return `[data-scheme="${id}"] { color-scheme: ${mode};
   ${TH_NEUTRALS.map(k => `--${k}: ${p[k]};`).join(" ")}
   --accent: ${p.accent}; --on-accent: ${p["on-accent"]}; --ok: ${p.ok}; --bad: ${p.bad}; --warn: ${p.warn}; --caret: ${p.caret};
+  --faint: ${p.faint}; --ok-ink: ${p["ok-ink"]}; --bad-ink: ${p["bad-ink"]}; --warn-ink: ${p["warn-ink"]};
   --surface0-page: var(--${light ? "mantle" : "surface0"}); --surface0-mantle: var(--${light ? "base" : "surface0"}); --mantle-page: var(--mantle);
   --hover-on-mantle: var(--${light ? "mantle" : "surface1"});        /* (what is filled Surface 0, pointed at, where that has turned Base: Mantle) */   /* (Surface 0 on Base and on Mantle: in */
   --tab-on-mantle: var(--${light ? "surface0" : "base"});           /*  a light scheme Mantle and Base, a chosen tab on Base track its Surface 0) */

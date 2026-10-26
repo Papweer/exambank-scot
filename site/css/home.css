@@ -6,7 +6,7 @@
 /* the course shown: its name and Change course, its figures */
 .hm-course { display: flex; flex-direction: column; gap: 16px; padding: calc(var(--pad) * 1.4); border-radius: var(--r-panel); background: var(--mantle); }
 .hm-chead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.hm-eyebrow { display: block; margin: 0 0 4px; color: var(--overlay1); font-size: .78em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.hm-eyebrow { display: block; margin: 0 0 4px; color: var(--faint); font-size: .78em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .hm-cname { margin: 0; font-size: 1.4em; font-weight: 600; }
 .hm-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 0; }
 .hm-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 10px 14px; border-radius: var(--r-panel); background: var(--base); }

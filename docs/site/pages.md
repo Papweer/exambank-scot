@@ -91,14 +91,17 @@ Mantle the bar, panels and cards, Surface 0 the controls, and so on) is listed a
 
 How the palettes are made (`thPalette`):
 
-- **Latte and Mocha** are Catppuccin's own palettes. Their secondary and faint text move a step stronger where it reads
-  too faint on Mantle.
+- **Latte and Mocha** are Catppuccin's own palettes. Their secondary text is held to 4.5:1 on Mantle and Surface 0,
+  their faint marks a step stronger where they read too faint on Mantle.
 - **Every other scheme** gives its page, text and accent (a light one its Mantle too). The rest is worked out as
   Catppuccin's are:
   - Mantle and Crust sit a step and two below the page;
   - the Surfaces, Overlays and Subtexts are the text mixed into the page at Mocha's shares (dark) or Latte's (light);
-  - secondary text reaches 4.5:1 on Mantle and faint text 3:1;
+  - secondary text reaches 4.5:1 on Mantle and Surface 0, and faint marks (borders, icons) 3:1;
   - every accent and the text on it reach 4.5:1.
+- **Text in a faint or a status colour** (`thInks`: `--faint`, `--ok-ink`, `--bad-ink`, `--warn-ink`) is that colour
+  mixed towards the text until it reads at 4.5:1 on the page, Mantle and Surface 0: the credit lines,
+  the foot, captions, scores, "Changes not saved". Fills, borders and icons keep the colours themselves.
 - **Every dark scheme is flipped** (`flip`, `TH_FLIPPED`): on each Mantle background but the bar, Mantle and Surface 0
   trade places.
 - **In a light scheme**, Surface 0 is Mantle where it sits on Base and Base where it sits on Mantle

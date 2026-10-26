@@ -39,7 +39,7 @@
 .pr-startrow .pr-start-actions { width: auto; margin-left: auto; }
 .pr-startrow .pr-start-actions .btn.primary { flex: none; min-width: 160px; }
 .pr-left { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface0); color: var(--subtext0); font-weight: 600; white-space: nowrap; --icon: 14px; }
-.pr-left[data-done="true"] { color: var(--ok); }
+.pr-left[data-done="true"] { color: var(--ok-ink); }
 .pr-src .chips { gap: 4px; }
 
 /* ---------- one at a time: the answer beside the question (a written one the whole width until its scheme shows) ---------- */
@@ -96,7 +96,7 @@
 .pr-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; scrollbar-gutter: stable; padding: calc(var(--pad) * .6) var(--pad) 0; border-bottom: var(--pad) solid transparent;
               display: flex; flex-direction: column; }
 .pr-scroll > * { flex: none; }
-.pr-qs { margin: auto 0 0; padding-top: 14px; color: var(--overlay1); font-size: 11.5px; line-height: 1.45; text-align: center; }   /* (at the scroll's foot: under a short question, the panel's foot) */
+.pr-qs { margin: auto 0 0; padding-top: 14px; color: var(--faint); font-size: 11.5px; line-height: 1.45; text-align: center; }   /* (at the scroll's foot: under a short question, the panel's foot) */
 .pr-marks-panel { flex: none; max-height: 45%; overflow-y: auto; overscroll-behavior-y: none; }
 .pr-marks-panel .pr-pmark:first-child { padding-top: 0; border-top: 0; }
 .pr-answer .answer-opt { width: 100%; height: calc(var(--ctl) + 4px); }
@@ -126,7 +126,7 @@
 .pr-timer { position: fixed; right: 16px; bottom: calc(16px + var(--bottom-h, 0px)); z-index: 30; display: flex; align-items: center; gap: 6px;
             padding: 6px 6px 6px 14px; border: 1px solid var(--surface1); border-radius: 999px; background: var(--base); box-shadow: var(--shadow-pop); transition: right .2s; }
 .pr-time { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
-.pr-time.low, .pr-time.over { color: var(--bad); }
+.pr-time.low, .pr-time.over { color: var(--bad-ink); }
 .pr-pausebtn { width: var(--ctl-sm); height: var(--ctl-sm); background: var(--surface0); }
 .pr-paper { display: flex; flex-direction: column; gap: var(--gap-lg); }
 .pr-section { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 -4px; font-size: 1.1em; font-weight: 600; }
@@ -166,8 +166,8 @@
 .pr-mi-table .pr-mi-c { min-width: 76px; padding: 4px 10px; text-align: center; }
 .pr-mi-table .pr-mi-side { padding: 3px 0 3px 12px; font: var(--fs)/1.45 var(--font); color: var(--text); text-align: left; white-space: nowrap; }
 .pr-auto { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.pr-auto[data-ok="true"] { color: var(--ok); }
-.pr-auto[data-ok="false"] { color: var(--bad); }
+.pr-auto[data-ok="true"] { color: var(--ok-ink); }
+.pr-auto[data-ok="false"] { color: var(--bad-ink); }
 .pr-tick { min-height: 0; }
 /* Section 2: each question's scheme, the parts' marks and Question buttons beside their rows, the total under it */
 .pr-mi-q { display: flex; flex-direction: column; gap: 10px; }
@@ -195,9 +195,9 @@
 .pr-qtable td { vertical-align: middle; }
 .pr-qtable a { font-weight: 600; }
 .pr-score { font-weight: 600; white-space: nowrap; }
-.pr-score[data-s="full"] { color: var(--ok); }
-.pr-score[data-s="lost"] { color: var(--bad); }
-.pr-score[data-s="none"] { color: var(--overlay1); font-weight: 500; }
+.pr-score[data-s="full"] { color: var(--ok-ink); }
+.pr-score[data-s="lost"] { color: var(--bad-ink); }
+.pr-score[data-s="none"] { color: var(--faint); font-weight: 500; }
 .pr-tact { width: 1%; text-align: right; white-space: nowrap; }
 .pr-nomarks { padding-block: 32px; }
 

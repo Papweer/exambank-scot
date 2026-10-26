@@ -84,7 +84,7 @@
 .pop-item:hover { background: var(--surface0); }
 .pop-item:disabled { opacity: .4; cursor: default; }
 .pop-item:disabled:hover { background: none; }
-.pop-item.danger, .pop-item.danger > .icon { color: var(--bad); }
+.pop-item.danger, .pop-item.danger > .icon { color: var(--bad-ink); }
 .pop-item[aria-current="true"], .pop-item[aria-current="page"] { background: var(--surface0); }
 .pop-item > .icon { color: var(--subtext0); }
 .pop-item > .icon:last-child:not(:first-child) { color: var(--text); }
