@@ -232,6 +232,27 @@ async function adding() {
   check(Math.abs(row3 - row1) < 0.5 && Math.abs(under2 - under0) < 0.5, "typing: the lines deleted again, the row shrinks back and what is under the text comes back up",
         `${row2} -> ${row3} (${row1}), ${under1} -> ${under2} (${under0})`);
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  // a marking row is a box round its texts, not a table (the maintainer's bug list): a text in it is picked by a click,
+  // at the row's level, the table never is; dragged down past the row's foot, the row grows, and back up, shrinks
+  const boxOf = id => page.evaluate(id => { const sf = edSurfaceOf({ fk: "ms:c" }), b = edBoxes(sf).find(x => x.fk === "ms:c" && x.id === id);
+    window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight / 4, behavior: "instant" });   // (in view, room under it to drag)
+    const r = sf.el.getBoundingClientRect();
+    return { x: r.left + b.x + Math.min(15, b.w / 2), y: r.top + b.y + b.h / 2, parent: b.parent }; }, id);
+  await page.evaluate(() => edSelect([]));
+  let bx = await boxOf("o105");
+  await page.mouse.click(bx.x, bx.y);
+  await pause(200);
+  check(await picked(page) === "o105" && bx.parent === null && await page.evaluate(() => !edBoxes(edSurfaceOf({ fk: "ms:c" })).some(b => b.fk === "ms:c" && b.o.t === "table")),
+        "marking: a text in a marking row is picked by a click, at the row's level; its table is no thing to pick", await picked(page));
+  const rowA = await rowOf();
+  await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y + 300, { steps: 8 }); await page.mouse.up();
+  await pause(300);
+  const rowB = await rowOf();
+  bx = await boxOf("o105");
+  await page.mouse.move(bx.x, bx.y); await page.mouse.down(); await page.mouse.move(bx.x, bx.y - 300, { steps: 8 }); await page.mouse.up();
+  await pause(300);
+  check(rowB > rowA + 20 && Math.abs(await rowOf() - rowA) < 1.5, "marking: a text dragged past the row's foot grows it, and back up the row shrinks again (to where the drag left it)", `${rowA} -> ${rowB} -> ${await rowOf()}`);
+  await page.keyboard.press("Escape");
   // below everything: after the last row, nothing moves
   await page.click('[data-ed="add"][data-v="text"]');
   was = await ys("q:d");

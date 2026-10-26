@@ -164,7 +164,8 @@ thing at the level), Delete or Backspace, Enter (open what is picked: type in a 
 type in a table's cell), Esc (let go of a popover, the thing being added or Pick several, else up a level).
 
 - **A picked thing's box** is what it draws (`edBoxes`), but a text's reaches its last line as laid out, so empty lines
-  at its end, which draw nothing, are inside it, as while it is typed in.
+  at its end, which draw nothing, are inside it, as while it is typed in. A marking row's table has no box: what it
+  holds is picked at the row's level ([Tables and options](#tables-and-options)).
 - **Snapping** is on by default (Snap in the toolbar, kept as `ed-snap`; Alt turns it off for one drag). A moving box
   snaps within 8 px (`ED_SNAP`) to the other things at its level (their edges, centres and a text's baselines), to the
   piece's column (the number edge, the text edge, the right edge) and, for one thing, to where the paper printed it.
@@ -347,6 +348,14 @@ style (`eq: 1`) where the question has two. A formula's settings are listed in `
 edit keeps them.
 
 ## Tables and options
+
+**A marking row is a box, not a table** (the maintainer's bug list, 2026-10-26). Its table draws its lines, but is no
+thing to pick or edit: what its cells hold is at the row's level (`edBoxes`), so a text, a mark or a formula in it is
+picked, typed in, moved and deleted as any text is, can sit over the lines anywhere, and a text added to it is picked
+again by a click. The row's height follows what it holds: after every change each row of its table is as tall as what
+its cells hold needs, keeping the row's own space under it, never shorter than as printed (`edFitRows`; a question of
+your own: the space each row had as it opened). Things in two columns are each in their cell's list, so they are not
+grouped together. A table in a question's piece is a table, as below.
 
 A table is picked whole by a click; then:
 

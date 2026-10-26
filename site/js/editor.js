@@ -106,6 +106,8 @@ function edOpen(id) {                                       // a question to edi
                       from: e.local ? e.from : id, isNew: e.local && !e.from,
                       undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem" });
   ED.saved = edSnap();
+  ED.rowSpace = new Map();
+  for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) if (t.t === "table") edRowSpace(fk, t);   // (as opened)
   addMaths(q.maths);
   edIndexMaths(q);
   edDraftBack();
@@ -116,6 +118,7 @@ const edDirty = () => edSnap() !== ED.saved;
 function edChange(fn, { merge = null } = {}) {              // merge: a key; a change with the last one's key joins its step
   const before = edSnap();
   fn(ED.q);
+  edFitRows();
   if (edSnap() === before) return;
   const now = Date.now();
   if (!(merge && ED.lastMerge === merge && now - ED.lastAt < 1200)) { ED.undo.push(before); ED.redo = []; }
@@ -127,8 +130,44 @@ const edBegin = () => { ED.gestBefore = edSnap(); };        // a gesture changin
 function edCommit() {
   const before = ED.gestBefore;
   ED.gestBefore = null;
+  edFitRows();
   if (before && edSnap() !== before) { ED.undo.push(before); ED.redo = []; ED.lastMerge = null; }
   edRefresh();
+}
+// A marking row is a box round what it holds: after each change each row of its table is as tall as what the row's
+// cells hold needs, keeping the row's own space under it, never shorter than as printed (the bank's question's row and
+// its space, ED.orig; a question of your own: the space each row had when first seen, ED.rowSpace). Things may sit
+// over its lines anywhere: only the height follows them. (The maintainer's bug list, 2026-10-26.)
+const edTall = (m, st) => m.t === "text" ? textBox(m, st) : m.t === "table" ? m.rows.reduce((a, b) => a + b, 0) : m.h ?? 0;
+function edFeet(t, h) {                                     // each row's: the foot of what its cells ending there hold, from its top
+  return t.rows.map((_, r) => {
+    let f = null;
+    for (const c of t.cells || []) if (c.children?.length && c.r + (c.rs || 1) - 1 === r)
+      f = Math.max(f ?? -Infinity, Math.max(...c.children.map(m => (m.y || 0) + h(m))) - t.rows.slice(c.r, r).reduce((a, b) => a + b, 0));
+    return f;
+  });
+}
+function edRowSpace(fk, t) {                                // {floor, space}: a row's least height, and its own space under what it holds
+  const key = `${fk}|${t.id}`, had = ED.rowSpace?.get(key);
+  if (had && had.space.length === t.rows.length) return had;
+  const printed = !ED.isNew && edFind(edObjects(fk, ED.orig), t.id), same = printed?.t === "table" && printed.rows.length === t.rows.length;
+  const of = same ? printed : t, feet = edFeet(of, m => edTall(m, edStyle(fk, same ? ED.orig : ED.q)));
+  const fit = { floor: same ? printed.rows.slice() : [], space: feet.map((f, r) => f == null ? null : of.rows[r] - f) };
+  (ED.rowSpace ||= new Map()).set(key, fit);
+  return fit;
+}
+const edFramesOf = q => [...Object.entries(q.pieces || {}).map(([k, f]) => [`q:${k}`, f]), ...Object.entries(q.ms || {}).map(([k, f]) => [`ms:${k}`, f])];
+function edFitRows(q = ED.q, only = null) {                 // (every marking row's tables; only: one table typed in, wherever it is)
+  if (!q || q !== ED.q) return;
+  for (const [fk, f] of edFramesOf(q)) for (const [t] of CORE.frame.walk(f.objects || [])) {
+    if (t.t !== "table" || (only ? t !== only : edSplit(fk)[0] !== "ms")) continue;
+    const style = edStyle(fk, q), fit = edRowSpace(fk, t);
+    edFeet(t, m => edTall(m, style)).forEach((ft, r) => {
+      if (ft == null || fit.space[r] == null) return;
+      const h = Math.round(Math.max(fit.floor[r] ?? 0, ft + fit.space[r]) * 100) / 100;
+      if (Math.abs(h - t.rows[r]) > 0.005) t.rows[r] = h;
+    });
+  }
 }
 function edRestore(snap) { Object.assign(ED.q, JSON.parse(snap)); if (ED.q.answer === null) delete ED.q.answer; edCheckSel(); edRefresh(); }
 function edUndo() { if (!ED.undo.length) return; ED.redo.push(edSnap()); ED.lastMerge = null; edRestore(ED.undo.pop()); }
@@ -334,12 +373,14 @@ function edRect(el, base) {
   return { x: x0 - base.left, y: y0 - base.top, w: x1 - x0, h: y1 - y0 };
 }
 // Each object's box with its level (parent: the group's id, or null at the top), the origin its x and y count from
-// (ox, oy: its parent's corner), and a text's baselines (bl), all in px on the sheet.
+// (ox, oy: its parent's corner), and a text's baselines (bl), all in px on the sheet. A marking row's table is no thing
+// of its own: what its cells hold is at the row's level, picked as any text is, and it has no box (the maintainer's bug
+// list, 2026-10-26: a marking scheme is a box round its texts, not a table: edFitRows).
 function edBoxes(sf) {
   if (sf.boxes) return sf.boxes;
   const base = sf.el.getBoundingClientRect(), out = [];
   for (const fr of sf.frames) {
-    const style = edStyle(fr.fk);
+    const style = edStyle(fr.fk), marking = edSplit(fr.fk)[0] === "ms";
     const walk = (list, parent) => {
       for (const o of list) {
         const el = fr.el.querySelector(`[data-id="${o.id}"]`);
@@ -352,9 +393,10 @@ function edBoxes(sf) {
           if (foot > b.y + b.h) b.h = foot - b.y;              //  nothing, but are in it, as while it is typed in)
         }
         if (o.t === "text" && !txHasText(o)) Object.assign(b, { x: ox + o.x * sf.s, y: oy + o.y * sf.s, w: o.w * sf.s, h: (o.size || style.size) * (style.lf || 1.2) * sf.s });   // (an empty text: the line it waits on)
-        out.push(b);
+        const through = marking && o.t === "table";        // (a marking row's table: not picked, its cells' things at its level)
+        if (!through) out.push(b);
         const k = edKids(o);
-        if (k) walk(k, o.id);
+        if (k) walk(k, through ? parent : o.id);
       }
     };
     walk(edObjects(fr.fk), null);
@@ -962,6 +1004,9 @@ function edGroup() {
   const u = edUnion(bs), ox = bs[0].ox, oy = bs[0].oy;
   const gx = Math.round((u.x - ox) / s * 100) / 100, gy = Math.round((u.y - oy) / s * 100) / 100;
   const fk = ED.sels[0].fk, ids = bs.map(b => b.id), next = { n: edMaxId() + 1 }, gid = `o${next.n}`;
+  const list0 = edListOf(edObjects(fk), ids[0]);
+  if (ED.sels.some(r => r.fk !== fk) || !ids.every(id => list0?.some(o => o.id === id)))   // (a marking row's columns: each its own list)
+    return toast("Only things in the same place can be grouped: in a marking row, in the same column");
   edChange(q => {
     const list = edListOf(edObjects(fk, q), ids[0]), at = Math.min(...ids.map(id => list.findIndex(o => o.id === id)));
     const kids = list.filter(o => ids.includes(o.id)).map(o => ({ ...o, x: Math.round((o.x - gx) * 100) / 100, y: Math.round((o.y - gy) * 100) / 100 }));

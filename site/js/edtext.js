@@ -67,32 +67,17 @@ function txEdit(fn, merge = null) {                         // (the question cop
   txDraw(true);
 }
 // A text typed longer or shorter in a table's cell (every marking row is a table): what starts under its foot in the
-// cell moves with the foot, down or back up, and the cell's row is as tall as what it holds needs, keeping the row's
-// own space under it, never shorter than as printed; so the table, and the marking row or piece holding it, grow and
-// shrink back as a piece does with a text (frameHeight). As printed: the bank's question's row (ED.orig), its height
-// and its space under what it holds; a question of your own keeps the space its row had. (compact.js only pushes down:
-// what is under the text keeps its gap to everything above it, so it would never come back up.)
+// cell moves with the foot, down or back up (compact.js only pushes down: what is under keeps its gap to everything
+// above it, so it would never come back up), and the cell's row fits what it holds (edFitRows): the marking row grows
+// and shrinks back as a piece does with a text (frameHeight)
 function txGrowCell(o, h0) {
   const holder = edHolder(ET.ref.fk), style = edStyle(ET.ref.fk);
   let table = null, cell = null;
   for (const [t] of CORE.frame.walk(holder.objects)) if (t.t === "table") { cell = t.cells?.find(c => c.children?.includes(o)); if (cell) { table = t; break; } }
   if (!table) return;
-  const tall = (m, st) => m.t === "text" ? textBox(m, st) : m.t === "table" ? m.rows.reduce((a, b) => a + b, 0) : m.h ?? 0;
-  const feet = (t, h) => t.rows.map((_, r) => {             // (each row's: the foot of what its cells ending there hold, from its top)
-    let f = null;
-    for (const c of t.cells || []) if (c.children?.length && c.r + (c.rs || 1) - 1 === r)
-      f = Math.max(f ?? -Infinity, Math.max(...c.children.map(m => (m.y || 0) + h(m))) - t.rows.slice(c.r, r).reduce((a, b) => a + b, 0));
-    return f;
-  });
-  const before = feet(table, m => m === o ? h0 : tall(m, style));
-  const printed = !ED.isNew && edFind(edObjects(ET.ref.fk, ED.orig), table.id), same = printed?.t === "table" && printed.rows.length === table.rows.length;
-  const space = same ? feet(printed, m => tall(m, edStyle(ET.ref.fk, ED.orig))).map((f, r) => f == null ? null : printed.rows[r] - f) : table.rows.map((h, r) => before[r] == null ? null : h - before[r]);
   const foot0 = (o.y || 0) + h0, d = textBox(o, style) - h0;
   if (Math.abs(d) > 0.005) for (const m of cell.children) if (m !== o && (m.y || 0) >= foot0 - 1) m.y = Math.round(((m.y || 0) + d) * 100) / 100;
-  feet(table, m => tall(m, style)).forEach((f, r) => {
-    if (f == null || space[r] == null) return;
-    table.rows[r] = Math.round(Math.max(same ? printed.rows[r] : 0, f + space[r]) * 100) / 100;
-  });
+  edFitRows(ED.q, table);
 }
 function txDelete(o, st, A, B) {                            // the text between two places taken out; the place it leaves
   if (!txCmp(A, B)) return A;
