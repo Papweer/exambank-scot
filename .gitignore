@@ -22,3 +22,7 @@ tests/out/
 # the built website (site/build.py) and Wrangler's local state (npx wrangler dev)
 site/build/
 site/.wrangler/
+
+# The maintainer's own papers in docs/, never committed
+/docs/self-certification*
+/docs/signature.png
