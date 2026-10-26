@@ -186,7 +186,7 @@ are (`counts`).
 
 | Filter | Control | Group | Shown when |
 |---|---|---|---|
-| Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them. A unit counts the questions picking it lists (any of its topics among theirs), and a unit no question on the course has a topic of is grey. The unit off the current course (`OFF`, "Off-spec", always grey) filters as any: it counts 0 until one of its topics is chosen, its topics what choosing them lists (`offChosen`) | What it covers | Always (sidebar) |
+| Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them. A unit counts the questions picking it lists (any of its topics among theirs), and a unit no question on the course has a topic of is grey. The unit off the current course (`OFF`, "Old course topics", always grey) filters as any: it counts 0 until one of its topics is chosen, its topics what choosing them lists (`offChosen`) | What it covers | Always (sidebar) |
 | Question type / Section / Calculator (`sectionHead`) | Chips | The question | The exam has more than one section (sidebar) |
 | Routine or non-routine | Chips, with an info tip | The question | Always (sidebar) |
 | Difficulty (Challenging, Normal) | Chips, with an info tip | The question | Always (sidebar) |
@@ -318,7 +318,9 @@ address.
 - **Mode**, as two cards: One at a time, or As a paper.
 - **How many:** 5, 10 (the default), 20, All N, or Custom. Custom sets each section's questions or marks; written marks
   go in fives. It starts at about 40% of each section's marks in the exam, or ten multiple-choice and four written
-  questions (`prCustom`, for each course). With marks, "A full exam" chips give the exam's own (Computing Science's with Database or with Web).
+  questions (`prCustom`, for each course). With marks, "A full exam" chips give the exam's own (Computing Science's with Database or with Web);
+  each one's tooltip gives its marks and time, and names the exam's format where the course's exam is a later year's
+  (`exam_format`: "The 2027 exam format: 130 marks in 2 h 30").
   A set of 20 or fewer sent here offers All and Custom only. A shared set is practised whole.
 - **The timer**, as a paper only: No timer (the default), Less time (−20 %), Exam pace, Extra time (+25 %). The pace is
   the exam's minutes per mark (course.json's `exam`).
