@@ -124,10 +124,12 @@ Each problem below is described, with its cause and how to see it, in the file l
     question drawing ([site/editor.md](site/editor.md#known-problems-and-gaps));
   - a new written question of yours throws on its Marking scheme tab ([site/rendering.md](site/rendering.md#known-problems));
   - the "Off-spec" unit takes a unit colour in Higher Physics and AH Chemistry ([site/pages.md](site/pages.md#known-problems));
+  - choosing the "Off-spec" unit or one of its topics lists questions with the matching parts hidden
+    ([site/pages.md](site/pages.md#known-problems));
   - `scheme.js`, `fillSlots` and `ptGrid` read `ms_style` fields the converter never writes
     ([site/rendering.md](site/rendering.md#known-problems)).
-- **Not built**: saved papers and starred questions live only in memory; there is no paper file, no PDF export and no
-  help ([site/overview.md](site/overview.md#stand-ins-and-gaps)); in the editor, drawing shapes and the other gaps in
+- **Not built**: saved papers and starred questions live only in memory; there is no paper file, no printing, no PDF
+  download (both are wanted, 2026-10-26) and no help ([site/overview.md](site/overview.md#stand-ins-and-gaps)); in the editor, drawing shapes and the other gaps in
   [site/editor.md](site/editor.md#known-problems-and-gaps).
 - **Ticked drawn options** ("Identify the correct sectional plan by ticking (✓) a box") are answered on paper: the only
   answer given on screen is one letter.

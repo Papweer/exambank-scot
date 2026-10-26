@@ -447,7 +447,8 @@ paper.
 ### Export, keeping and sharing
 
 - **Export PDF** opens a window to tick each booklet and the marking instructions, with their page counts, and to choose
-  A PDF for each or One PDF. Download and Print say "Not built yet".
+  A PDF for each or One PDF. Download and Print say "Not built yet". Decided by the user (2026-10-26): both are wanted,
+  Print through the browser and a Download PDF button ([overview.md](overview.md#stand-ins-and-gaps)).
 - **Keeping.** Save (or Ctrl+S) keeps the paper among the saved papers. The panel says "Changes not saved" or "Not saved
   yet". Opening another paper with changes not saved asks first (`bdAskToSave`). Saved papers live in memory for the
   visit ([overview.md](overview.md#stand-ins-and-gaps)).
@@ -699,3 +700,9 @@ From the user's bug list (`docs/bugs-and-issues.md`) and checked here. The edito
   `app.js:57`). Higher Physics' unit OFF holds 6 questions marked `in_spec: "partial"` beside 73 marked `"no"`, and AH
   Chemistry's 18 beside 76. So the unit takes a unit colour, and the sample "starter" paper picks it as the last unit
   ("Off-spec starter").
+- **Choosing the "Off-spec" unit hides the parts it matched.** With questions off the course left out (the default),
+  `partsShown(e, match, true)` drops every off-course part before matching, so a question listed for an off-spec topic
+  shows its other parts, and the parts that matched are cut "not on the current course" (18 questions in Higher
+  Physics). Decided by the user (2026-10-26): the Off-spec unit and its topics filter like every other topic, showing
+  the off-spec parts that match and hiding the other parts that do not meet the filters. Whole questions off the
+  course still follow the Current course filter.

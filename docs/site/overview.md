@@ -421,7 +421,10 @@ What the site does not do yet, as the code stands:
 - **Starred questions are in memory too**, starting as sample questions.
 - **No paper file.** Share's file, a saved paper's "Download as a file" and importing a paper show a "Not built yet"
   toast.
-- **No PDF.** Export's Download and Print show "Not built yet". The approach decided for it: pages drawn from the same
+- **No printing and no PDF.** Export's Download and Print show "Not built yet". Both are wanted (the user,
+  2026-10-26): a Print button that sends the pages to the browser's print, and a Download PDF button beside it. A trial
+  print view (the builder's pages scaled onto A4 sheets) printed a correct paper. The PDF's approach,
+  decided earlier: pages drawn from the same
   models, not scraped from the page, with pdf-lib; text placed at the layout model's glyph positions in TJ arrays that
   carry the kerning, with sqa-font embedded (pdf-lib ignores a font's kerning); formulas as their SVG paths; drawings
   as vector snippets cut from the original PDFs at build time (the same region and text removal as their SVG); table
