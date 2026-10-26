@@ -308,7 +308,11 @@ address.
   A set of 20 or fewer sent here offers All and Custom only. A shared set is practised whole.
 - **The timer**, as a paper only: No timer (the default), Less time (−20 %), Exam pace, Extra time (+25 %). The pace is
   the exam's minutes per mark (course.json's `exam`).
-- **The order**, behind More options: Shuffled (the default for filters) or By paper (As sent).
+- **The order**, behind More options, with an (i) saying what it is (the maintainer's orders, 2026-10-26): As sent
+  (only for questions sent here, and their default), Shuffled (the default for the filters), or Newest paper first
+  (newest year, then paper, section and question: `byPaper`). With Shuffled or Newest paper first, one at a time, a set
+  holding both types offers "Multiple choice first", which puts the multiple-choice questions ahead once the questions
+  are chosen, so the mix is the same. As a paper, sections already put multiple choice first.
 - **The start bar,** in the right column under How: the set in a line (questions, marks with each section's share,
   and the time), Share and Start. In one column (below 1024 px) it is last, held at the screen's foot.
 - **Carry on.** A set left part-way offers "Carry on with your set" beside the heading. Each course's set is kept in this browser

@@ -15,6 +15,7 @@ const PR = {
   sel: {}, units: new Set(), relQ: "", more: false,   // the filters' choices (Browse's filters: browse.js), All filters open
   opts: false,                                             // More options open (the order)
   count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: 1,   // count: a number, "0" (all) or "custom" (so many of each section)
+  mcFirst: false,                                          // order: listed (as sent), shuffle or paper (newest paper first); mcFirst: multiple choice first
   custom: { marks: { mcq: 10, written: 40, noncalc: 15, calc: 30 }, questions: { mcq: 10, written: 5, noncalc: 3, calc: 4 } },
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
@@ -53,10 +54,14 @@ const byPaper = (a, b) => year(b) - year(a) || a.source.paper.localeCompare(b.so
 
 const prPool = () => pool(PR).filter(e => passes(e, null, PR));   // what the setup's filters give (Browse's filters, Practice's own choices)
 const prFiltered = () => { redraw(); renderMore(); };       // (a filter changed: the setup and the All filters window again)
+const prCandidates = () => PR.src ? PR.src.ids.map(id => C.byId[id]).filter(Boolean) : prPool();
+// "Multiple choice first" is offered one at a time (a paper's sections already put it first), where the order is not
+// As sent and the set holds both types (the maintainer's orders, 2026-10-26)
+const prMcOffered = () => PR.mode === "one" && PR.order !== "listed" && new Set(prCandidates().map(e => e.type)).size > 1;
 function prChosen() {                                      // the setup's questions in order, as many as asked for
-  let list = PR.src ? PR.src.ids.map(id => C.byId[id]).filter(Boolean) : prPool();
+  let list = prCandidates();
   if (PR.order === "shuffle") list = prShuffled(list, PR.seed);
-  else if (!PR.src) list = [...list].sort(byPaper);
+  else if (PR.order === "paper") list = [...list].sort(byPaper);
   if (PR.count === "custom") {                             // so many of each section: questions, or marks (a written
     const c = PR.custom[PR.customBy], keep = new Set(), match = prMatch();   // section's questions up to that many)
     for (const [k] of courseSections()) {
@@ -68,6 +73,7 @@ function prChosen() {                                      // the setup's questi
     list = list.filter(e => keep.has(e));
   } else if (+PR.count) list = list.slice(0, +PR.count);
   if (PR.mode === "paper") list = bySection(list);
+  else if (PR.mcFirst && prMcOffered()) list = [...list.filter(e => e.type === "mcq"), ...list.filter(e => e.type !== "mcq")];   // (after choosing: the same mix)
   return list;
 }
 // what the parts shown must match ({topics, kinds, rels}: lists, each optional), from the setup or what sent the questions
@@ -109,7 +115,7 @@ function practiseFrom(src) {                               // questions sent fro
 function prSource(src) {
   PR.src = src;
   PR.count = src.from === "link" || src.ids.length <= 20 ? "0" : "20";   // (a shared set: all of it)
-  PR.order = src.from === "paper" || src.from === "link" ? "listed" : "shuffle";
+  PR.order = "listed"; PR.mcFirst = false;                 // (as sent, whatever sent it)
 }
 // Marks are entered part by part (a question without parts as one, "q"); a question's mark is its marked parts', out
 // of what those parts are worth
@@ -274,7 +280,9 @@ function howHtml() {
         : `${tabs(counts, String(PR.count), "pr-count", "choice")}${custom}`}</div>
       ${PR.mode === "paper" ? `<div class="fgroup"><h3 class="fgroup-title">Timer</h3><div class="chips">${PR_TIMERS.map(([v, l]) =>
         `<button class="chip" data-act="pr-timer" data-v="${v}" aria-pressed="${PR.timer === v}">${l}</button>`).join("")}</div></div>` : ""}
-      ${PR.opts ? `<div class="fgroup"><h3 class="fgroup-title">Order</h3>${tabs([["shuffle", "Shuffled"], ["listed", PR.src ? "As sent" : "By paper"]], PR.order, "pr-order", "choice")}</div>` : ""}
+      ${PR.opts ? `<div class="fgroup"><h3 class="fgroup-title b-ftitle">Order${infoTip("The order in which questions are shown.")}</h3>
+        ${tabs([...(PR.src ? [["listed", "As sent"]] : []), ["shuffle", "Shuffled"], ["paper", "Newest paper first"]], PR.order, "pr-order", "choice")}
+        ${prMcOffered() ? checkbox(`data-pr-mcfirst ${PR.mcFirst ? "checked" : ""}`, "Multiple choice first", "", "pr-mcfirst") : ""}</div>` : ""}
       ${btn(PR.opts ? "Fewer options" : "More options", PR.opts ? "up" : "down", { kind: "ghost", sm: true, attrs: `data-act="pr-opts" aria-expanded="${PR.opts}"` })}
     </div></section>`;   // (the order behind More options: fewer choices before Start)
 }
@@ -645,7 +653,7 @@ document.addEventListener("click", ev => {
     case "pr-opts": PR.opts = !PR.opts; return redraw();
     case "pr-mode": PR.mode = d.v; return redraw();
     case "pr-timer": PR.timer = d.v; return redraw();
-    case "pr-unsrc": PR.src = null; PR.count = "10"; PR.order = "shuffle"; return redraw();
+    case "pr-unsrc": PR.src = null; PR.count = "10"; PR.order = "shuffle"; PR.mcFirst = false; return redraw();
     case "pr-start": { const list = prChosen(); PR.seed++; return startRun(list, { match: prMatch(), name: PR.src ? PR.src.name : "Your set" }); }
     case "pr-share-setup": return share(prChosen().map(e => e.id), prMatch(), PR.mode);
     case "pr-share": return share(R.items.map(it => it.id), R.match, R.mode);
@@ -713,6 +721,7 @@ document.addEventListener("change", ev => {
   if (state.page !== "practice") return;
   const t = ev.target, R = PR.run;
   if (t.dataset.prCustom) { PR.custom[PR.customBy][t.dataset.prCustom] = Math.max(0, Math.round(+t.value || 0)); return redraw(); }
+  if ("prMcfirst" in t.dataset) { PR.mcFirst = t.checked; return redraw(); }
   if (t.dataset.prOk) { const it = R.items[+t.dataset.prOk]; R.mcOk[it.id] = t.checked; for (const x of R.items) if (C.byId[x.id].type === "mcq") noteScore(x); return updateLeft(); }
 });
 document.addEventListener("keydown", ev => {

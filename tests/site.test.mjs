@@ -193,6 +193,18 @@ check(await page.evaluate(n => prPool().length < n && PR.sel.hard?.has("yes") &&
   && !!document.querySelector('.pr-what [data-act="f-remove"][data-f="hard"]'), before), "Practice's All filters: its own choices, a chip for each on the setup");
 await page.click('.pr-what [data-act="f-clear"]');
 await until(n => prPool().length === n, before);
+await page.click('[data-act="pr-opts"]');                   // (the orders: Shuffled, Newest paper first, each with multiple choice first)
+await page.click('[data-act="pr-order"][data-v="paper"]');
+const newest = await page.evaluate(() => prChosen().map(e => e.id));
+await page.click("label.pr-mcfirst");
+check(await page.evaluate(ids => { const got = prChosen(), k = got.findIndex(e => e.type !== "mcq");
+  return [...document.querySelectorAll('[data-act="pr-order"]')].map(b => b.textContent.trim()).join("|") === "Shuffled|Newest paper first"
+    && got.map(e => e.id).sort().join() === [...ids].sort().join() && (k < 0 || got.slice(k).every(e => e.type !== "mcq"))
+    && ids.every((id, i) => !i || byPaper(C.byId[ids[i - 1]], C.byId[id]) <= 0); }, newest),
+  "Practice's orders: Newest paper first, and multiple choice first keeps the questions chosen, its own first");
+await page.click("label.pr-mcfirst");
+await page.click('[data-act="pr-order"][data-v="shuffle"]');
+await page.click('[data-act="pr-opts"]');
 await page.click('[data-act="pr-start"]');
 await until(() => document.querySelectorAll(".pr-step").length > 0 && document.querySelector(".main .sheet"));
 check(true, "Practice one at a time");
