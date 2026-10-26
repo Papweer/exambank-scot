@@ -412,10 +412,23 @@ function edRebuild(sf) {                                    // one sheet drawn a
 }
 
 // ---------- what is where: each object's box on its sheet, in screen px ----------
+// What an element draws, on its sheet. A run of words is its line box as the layout model has it, the font's ascent and
+// descent about its baseline: the browser's box of a run sits where the browser puts the baseline in it, 1.3 pt lower in
+// Chromium than in Firefox (piece.js draws its glyphs on the model's baseline either way: run._low), so a new thing
+// placed under a text or a slot, or a snap to its foot, came lower in Chromium. Formulas and pictures count as drawn.
 function edRect(el, base) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const add = r => { if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); };
-  const walk = e => { add(e.getBoundingClientRect()); if (e.matches(".maths, svg, img")) return; for (const c of e.children) walk(c); };
+  const walk = e => {
+    const r = e.getBoundingClientRect();
+    if (e._low != null && e.offsetHeight) {                 // (a run: moved up onto the model's line box, as scaled)
+      const dy = -e._low * r.height / e.offsetHeight;
+      return add({ left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy, width: r.width, height: r.height });
+    }
+    add(r);
+    if (e.matches(".maths, svg, img")) return;
+    for (const c of e.children) walk(c);
+  };
   walk(el);
   if (x0 === Infinity) { const r = el.getBoundingClientRect(); return { x: r.left - base.left - 5, y: r.top - base.top - 5, w: 10, h: 10 }; }
   return { x: x0 - base.left, y: y0 - base.top, w: x1 - x0, h: y1 - y0 };

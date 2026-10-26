@@ -21,7 +21,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 async function fresh({ touch = false, viewport = { width: 1400, height: 1000 } } = {}) {
   const ctx = await browser.newContext({ viewport, hasTouch: touch, acceptDownloads: true });
   const page = await ctx.newPage();
-  page.on("pageerror", e => problems.push(`page error: ${e.message} (${e.stack?.split("\n")[0] || ""})`));
+  page.on("pageerror", e => problems.push(`page error: ${e.message} (${e.stack?.split("\n").slice(0, 5).join(" < ") || ""})`));
   page.on("console", m => { if (m.type() === "error" && !/downloadable font/.test(m.text())) problems.push(`console: ${m.text()}`); });
   await page.goto(`${base}higher-physics/browse`);           // (the checks below use Higher Physics' questions)
   await page.waitForFunction(() => document.querySelectorAll(".card").length > 0, null, { timeout: 30000 });
@@ -188,7 +188,7 @@ async function adding() {
   let m = await made(), now = await ys("q:b"), h = await lineOf("q:b");
   const d = moved(was, now, ["o19", "o20", "o21", "o29", "o30"]);
   check(m?.fk === "q:b" && m.t === "text" && m.x === edge && Math.abs(m.y - 53) < 0.6 && m.idx === at21, "adding: a click between two rows puts it after the first, at the text edge", JSON.stringify(m));
-  check(d[0] === 0 && d[1] === 0 && Math.abs(d[2] - (h + 8)) < 0.6 && d[2] === d[3] && d[3] === d[4], "adding: what comes after moves down to make room", d.join());
+  check(d[0] === 0 && d[1] === 0 && Math.abs(d[2] - (h + 8)) < 0.6 && Math.abs(d[2] - d[3]) < 0.15 && Math.abs(d[3] - d[4]) < 0.15, "adding: what comes after moves down to make room", d.join());   // (moved alike: 21.25 can round either way)
   await page.keyboard.type("Placed text.");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   check((await page.evaluate(id => edSnippet(edObj({ fk: "q:b", id })), m.id)) === "Placed text.", "adding: the new text typed in at once");

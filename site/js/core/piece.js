@@ -49,6 +49,9 @@ function runSpan(run, x, baseline, sz, style, spacing) {
   const st = el.style;
   st.position = "absolute";
   const base = baselineOffset(run, sz, a + d);
+  el._low = a * sz - base;                               // (how far below the model's line box, the font's ascent and descent about
+                                                         //  the baseline, the browser's box of the run lies: 1.3 px at 11 px in
+                                                         //  Chromium, none in Firefox; the editor's boxes take the model's: edRect)
   st.left = `${x}px`;
   st.top = `${baseline + shift - base}px`;
   const sx = run.sx ?? 1, sy = run.sy ?? 1;              // (printed scaled, as InDesign's horizontal and vertical scale: about
