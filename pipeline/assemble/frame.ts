@@ -163,7 +163,8 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     }
     const fy = placed.length ? Math.min(...placed.map((q) => q.y)) : rect[1];
     const widest = placed.length ? Math.max(...placed.map((q) => q.x + q.w)) : right;
-    w ??= Math.max(right, widest) - fx;
+    w = Math.max(w ?? 0, Math.max(right, widest) - fx);   // (every region's: a shared stem's first region may hold only narrow
+                                                         //  content, N5 Chemistry 2020 Q10's)
     let dy = rno === 0 ? 0 : r2(bottom + style.ps + style.lf * style.size - style.size);
     if (rno && s.side === "ms" && Math.abs(ruledFoot - bottom) < 1 && placed.some((q) => (q.ir.t === "table" || q.ir.t === "shape") && Math.abs(q.y - fy) < 1)) dy = r2(bottom);
     regions.push({ doc: s.doc, page: r.page, rect: [r2(rect[0]), r2(rect[1]), r2(rect[2]), r2(rect[3])], dy, at: [r2(fx), r2(fy)] });

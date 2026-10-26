@@ -3,7 +3,8 @@
 // it), numbers rounded; a file over SVG_MAX, or one using blend modes (which a browser does not draw as MuPDF writes
 // them), is a PNG at RASTER px/pt instead.
 //   selectionOf(raw, pg, items) -> Selection: the ops (whole, or partial: a text op's glyph rows, a path op's
-//   commands) that draw the items, and the paint-outs over them (white fills the page model keeps apart from drawings)
+//   commands) that draw the items, and the paint-outs over them (white fills the page model keeps apart from drawings);
+//   a tile picture's cell whole
 //   paintsIn(pg, box) -> the paint-outs whose middle is inside a box (the white a figure paints over its ink, drawn by it)
 //   figureFile(doc, page, sel, box, hooks?) -> { kind, bytes }
 //   round(svg), roundPath(d, places): its numbers rounded; prune(svg) -> the SVG without empty groups and unused clip
@@ -53,7 +54,17 @@ export function selectionOf(raw: RawPage, pg: PageModel, items: { drawings: read
       }
     }
   }
-  for (const i of items.pictures) ops[pg.pictures.op[i]!] = 1;
+  for (const i of items.pictures) {
+    const op = pg.pictures.op[i]!;
+    ops[op] = 1;
+    if (raw.ops.kind[op] !== Op.BEGIN_TILE) continue;
+    for (let o = op + 1, depth = 1; o < raw.ops.n && depth; o++) {   // (a tile's cell whole: never a page item, its pattern's
+      const k = raw.ops.kind[o]!;                                    //  spots and stipple, AH CS 2026 Q4's snakes)
+      if (k === Op.BEGIN_TILE) depth++;
+      else if (k === Op.END_TILE) depth--;
+      ops[o] = 1;
+    }
+  }
   for (const i of items.paints ?? []) ops[pg.paintOuts.op[i]!] = 1;   // (white painted over its ink: a logo's lettering)
   for (const k of items.glyphs) { const row = pg.glyphs.raw[k]!, op = pg.glyphs.op[k]!; if (row >= 0) { glyphs[row] = 1; if (ops[op] !== 1) ops[op] = 2; } }
   return { ops, cmds, glyphs };

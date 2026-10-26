@@ -22,10 +22,11 @@ import { figureFile, paintsIn, selectionOf } from "./svg.ts";
 
 export interface RegionInk { box: Box; glyphs: number[]; drawings: number[]; pictures: number[]; paints: number[] }
 
-export function regionInk(ctx: QuestionContext, s: Side, piece: number, region: RegionIR, head = false): RegionInk | null {
+export function regionInk(ctx: QuestionContext, s: Side, piece: number, region: RegionIR, head = false, asText: ReadonlySet<number> = new Set()): RegionInk | null {
   const pg = ctx.page(s.doc, region.page), m = s.members.get(region.page), fu = ctx.measures(s.doc).furniture[region.page];
   if (!m) return null;
-  const r = region.rect, slotted = new Set(s.slots.filter((x) => x.page === region.page).flatMap((x) => x.glyphs));
+  const r = region.rect, slotted = new Set(s.slots.filter((x) => x.page === region.page && !asText.has(x.id)).flatMap((x) => x.glyphs));   // (a mark
+                                    // the frame sets as text, no slot: its printed ink, old AH Mathematics 2013 Q16's Max mark)
   const box = [Infinity, Infinity, -Infinity, -Infinity], out: RegionInk = { box: box as unknown as Box, glyphs: [], drawings: [], pictures: [], paints: [] };
   const grow = (b: ArrayLike<number>, i: number) => { box[0] = Math.min(box[0]!, b[4 * i]!); box[1] = Math.min(box[1]!, b[4 * i + 1]!); box[2] = Math.max(box[2]!, b[4 * i + 2]!); box[3] = Math.max(box[3]!, b[4 * i + 3]!); };
   const inside = (b: ArrayLike<number>, i: number) => centreAt(b, i, r, EDGE);

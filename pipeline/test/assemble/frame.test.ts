@@ -24,3 +24,10 @@ test("frames: a scheme row's origin at its leftmost column rule, its cells' obje
   const table = f.objects.find((o) => o.t === "table");
   assert.ok(table && table.t === "table" && table.cells[0]!.children.some((c) => c.t === "slot" && c.k === "num"));
 });
+
+test("frames: a frame is as wide as any of its regions' content, not its first's (N5 Chemistry 2020 P1 Q10's shared stem)", () => {
+  const ctx = new QuestionContext(loadCourse("n5-chemistry"), "modern_2020_p1_q10", env), s = claimSide(ctx, "paper");
+  const f = buildFrame(ctx, s, s.pieces.findIndex((p) => p.key === "stem"), styleOf(ctx.measures(s.doc)));
+  const widest = Math.max(...f.objects.map((o) => o.x + ("w" in o && typeof o.w === "number" ? o.w : 0)));
+  assert.ok(f.regions.length > 1 && f.w >= widest - 0.01, `${f.w} < ${widest}`);
+});

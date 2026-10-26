@@ -29,3 +29,12 @@ test("prune: groups holding nothing and clip paths nothing uses go; what paints 
     + `<g clip-path="url(#a)"><g style="mix-blend-mode:screen"></g></g><g clip-path="url(#b)"><path d="M1 1H5"/></g></svg>`;
   assert.equal(prune(svg), `<svg><defs><clipPath id="b"><path d="M0 0H2"/></clipPath></defs><g clip-path="url(#b)"><path d="M1 1H5"/></g></svg>`);
 });
+
+test("svg: a figure's tiling pattern carries its cell, so the pattern is not written empty (AH CS 2026 Q4's snakes)", () => {
+  const course = loadCourse("ah-computing-science"), ctx = new QuestionContext(course, "modern_2026_p1_q4", workerEnv()), s = claimSide(ctx, "paper");
+  const tiled = s.objects.filter((o): o is FigureObj => o.kind === "figure").find((f) => f.pictures.some((i) => ctx.page(s.doc, f.page).pictures.kind[i] === 3))!;
+  const raw = ctx.doc(s.doc).raw.pages[tiled.page]!, sel = selectionOf(raw, ctx.page(s.doc, tiled.page), tiled);
+  const svg = new TextDecoder().decode(figureFile(ctx.pdf(s.doc), tiled.page, sel, tiled.cluster).bytes);
+  const tiles = [...svg.matchAll(/<g id="pattern_tile_\d+">([\s\S]*?)<\/g>/g)].map((m) => m[1]!.trim().length);
+  assert.ok(tiles.length > 0 && tiles.every((n) => n > 0), JSON.stringify(tiles));
+});

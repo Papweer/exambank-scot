@@ -296,8 +296,9 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   };
   const origOf = (f: FrameIR, s: Side): Json => {      // (a course shown as printed: the frame's ink by region, then its slots)
     const piece = s.pieces.findIndex((p) => p.key === f.key), objects: Json[] = [], tag = f.side === "paper" ? "q" : f.side;
+    const asText = new Set([...objectsOf(f.objects)].flatMap(([o]) => (o.t === "text" && o.mark ? [o.id] : [])));   // (marks set as text)
     f.regions.forEach((r, k) => {
-      const ink = piece >= 0 ? regionInk(ctx, s, piece, r, f.side === "head") : null;
+      const ink = piece >= 0 ? regionInk(ctx, s, piece, r, f.side === "head", asText) : null;
       if (!ink) return;
       const { kind, bytes } = originalFile(ctx, s, ink, r.page), src = `q/${spec.id}/orig-${tag}-${f.side === "head" ? "row" : f.key}-${k}.${kind}`;
       ctx.files.push({ path: src, bytes });

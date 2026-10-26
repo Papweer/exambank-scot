@@ -109,8 +109,9 @@ are in its frame, or in its cell or group.
 - **Regions stack** in their printed order. A region after the first starts a paragraph step below the frame so far
   (`bottom + ps + lf × size − size`). On a scheme, a region whose first object is a table or a rule at its top, after
   a region ending on its table's rule, joins with no gap: a row run on over a page.
-- **The width** `w` is the first region's column less the origin: on a paper the text profile's right edge (or the
-  region's, where nearer), on a scheme its rightmost upright; wider where an object reaches further. **The height**
+- **The width** `w` is the widest of its regions' columns less the origin: on a paper the text profile's right edge
+  (or the region's, where nearer), on a scheme its rightmost upright; wider where an object of any region reaches
+  further (a shared stem's first region may hold only narrow content: N5 Chemistry 2020 Q10's later text was cut). **The height**
   `h` is the lowest object's foot. `x0` is set where something prints left of the origin (by more than `X0_MIN`,
   0.1 pt).
 - **What each object becomes:**
@@ -408,7 +409,9 @@ of MuPDF's devices (`pdf/replay.ts`, [1_reading.md](1_reading.md)).
 
 **A selection** (`selectionOf(raw, pg, items)`) marks the operations that draw the items: whole, or partial (a text
 operation's glyph rows, a path's commands, a rectangle with its moves), and the paint-outs over them (white painted
-over ink, which the page model keeps apart from drawings: `paintsIn`, those whose middle is in the figure's box).
+over ink, which the page model keeps apart from drawings: `paintsIn`, those whose middle is in the figure's box). A
+tile picture (a tiling pattern's fill) takes its cell whole, every operation to its END_TILE: the cell's operations are
+never page items, and without them the pattern is written empty (AH CS 2026 Q4's snakes lost their spots).
 
 **Figure files** (`figureFile(doc, page, sel, box, hooks)`, `render/svg.ts`):
 
@@ -437,7 +440,9 @@ Mathematics). Each frame gets `orig`: `{h, x0?, objects}`, which the pages draw 
 
 - `regionInk` takes the frame's piece's items in each region by membership, not claims (an original is the ink as
   printed, whatever reading it got), leaving out furniture (but in the header row, whose titles are what it shows)
-  and the slots' glyphs, with the white painted over them.
+  and the slots' glyphs, with the white painted over them. A mark the frame sets as text (`asText`: no slot there)
+  keeps its printed ink, as the original carries no slot for it (old AH Mathematics 2013 Q16's Max mark column was
+  empty).
 - `originalFile` replays that ink as a figure file is made, `q/<id>/orig-<q|ms|head>-<key>-<region>.svg` (the
   header's key `row`), placed in the frame where the page printed it.
 - Then a copy of each of the frame's slots at its printed place, under the converted slot's id, so a page fills them
