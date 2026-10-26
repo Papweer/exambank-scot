@@ -1109,10 +1109,43 @@ async function markingRoom() {
   await ctx.close();
 }
 
+// ---------- a change draws again only the sheets it touched ----------
+async function redraw() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q7");
+  const r = await page.evaluate(() => {
+    const els = () => ED.surfaces.map(sf => sf.el);
+    const k = ED.surfaces.findIndex(sf => sf.frames.some(f => f.fk.startsWith("q:") && ED.q.pieces[f.fk.slice(2)].objects.some(o => o.t === "text")));
+    const fk = ED.surfaces[k].frames.find(f => f.fk.startsWith("q:")).fk, o = ED.q.pieces[fk.slice(2)].objects.find(x => x.t === "text");
+    const at = () => ED.surfaces[k].frames.find(f => f.fk === fk).el.querySelector(`[data-id="${o.id}"]`).style.left;
+    const kept = (a, b) => a.filter((el, i) => i !== k && el === b[i]).length;
+    const e0 = els(), x0 = at();
+    ED.sels = [{ fk, id: o.id }];
+    edNudge(1, 0, 5);
+    const e1 = els(), x1 = at();
+    edUndo();
+    const e2 = els(), x2 = at();
+    const p = { sf: ED.surfaces[k] };                       // (a drag the browser took for a scroll: nothing moved, the thing back)
+    edDragStart(p); edDragMove(p, { shiftKey: false, altKey: false }, 40 * p.sf.s, 0);
+    const x3 = at();
+    edRefresh();
+    const x4 = at();
+    const part = ED.q.parts.find(x => x.marks && ED.q.pieces[x.label]), m = part.marks;
+    edChange(q => { q.parts.find(x => x.label === part.label).marks = m + 1; });
+    const named = $(`.ed-block[data-key="${part.label}"] .ed-plabel`)?.textContent || "";
+    return { n: e0.length, kept1: kept(e1, e0), new1: e1[k] !== e0[k], kept2: kept(e2, e1), new2: e2[k] !== e1[k], x0, x1, x2, x3, x4, named, m };
+  });
+  check(r.n > 10 && r.kept1 === r.n - 1 && r.new1 && r.x1 !== r.x0, "redraw: a nudge draws again only its own sheet", JSON.stringify(r));
+  check(r.kept2 === r.n - 1 && r.new2 && r.x2 === r.x0, "redraw: its undo too, the thing back", JSON.stringify(r));
+  check(r.x3 !== r.x0 && r.x4 === r.x0, "redraw: a drag given up puts the thing back", JSON.stringify(r));
+  check(r.named.includes(`${r.m + 1} marks`), "redraw: a part's new marks are drawn", r.named);
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

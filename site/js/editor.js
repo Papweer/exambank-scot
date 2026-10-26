@@ -46,6 +46,7 @@ const ED = {
   part: null,                                               // the part worked on (the part of what is picked, or a part picked by its name;
                                                             //  "q", the question): its details in the panel, lit on the page and in the sidebar
   placing: false,                                           // the toolbar's Part: every place a part can go shown, for a click (edparts.js)
+  drawn: null,                                              // the canvas as last drawn: its blocks and what each is drawn from (edCanvas)
 };
 
 // ---------- opening ----------
@@ -312,16 +313,33 @@ const edBlock = (labelHtml, child, cls = "", key = "") => { // a sheet (or a car
   return b;
 };
 const edPieceLabel = key => ptCaption(key);                 // (its name, a click on it picking the part: edparts.js)
+// Each formula's drawing as kept (mathsBox), by an id of its own: a sheet is drawn again when one of its formulas gets a
+// drawing or another one (typeset, or a scaled one replaced)
+const edMathsIds = new WeakMap();
+let edMathsNext = 0;
+function edMathsDrawn(frames, style) {
+  const out = [];
+  for (const f of frames) for (const [o] of CORE.frame.walk(f?.objects || [])) if (o.t === "text") for (const p of o.paras) for (const r of p.runs) {
+    if (!("tex" in r)) continue;
+    const m = mathsBox(r, r.size ?? o.size ?? style.size);
+    if (m && !edMathsIds.has(m)) edMathsIds.set(m, ++edMathsNext);
+    out.push(m ? edMathsIds.get(m) : 0);
+  }
+  return out;
+}
+const edSheetsIn = node => [...(node.matches?.(".ed-sheet") ? [node] : []), ...(node.querySelectorAll?.(".ed-sheet") || [])].map(el => el._sf);
 // The sheets are made aside and put in at once, so the page never empties under the scroll (which would put it back at
-// the top).
+// the top). After a change only the blocks whose inputs changed are made again (: every sheet of a 17-sheet
+// question was 69-82 ms a nudge): each block keeps what it is drawn from as a signature (its frames, their formulas'
+// drawings, its name), and what every sheet is drawn from (the styles, the parts, the scale, the note) is one more;
+// that one changed, or the blocks are others, and every block is made again. A sheet changed on the screen as it was
+// (sf.touched: a drag moves its things, a resize draws it as it goes, a text typed in has its editable copy in it) is
+// made again whatever its signature.
 function edCanvas(box) {
-  ED.surfaces = [];
   const scroll = window.scrollY;
   const q = edShown();
   edEnsureMaths(q);
-  const parts = [];
   const note = ED.showOrig ? edViewNote() : edChangedNote();  // (a version or the bank's shown; the bank's changed since: edpage.js)
-  if (note) parts.push(note);
   const avail = Math.max(240, box.clientWidth - 24);
   const pieces = orderedPieces(q);
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
@@ -331,34 +349,54 @@ function edCanvas(box) {
   const msW = msKeys.length ? Math.max(...msFrames.map(f => f.w)) - Math.min(0, ...msFrames.map(f => f.x0 || 0)) + 2 * ED_PAD : 0;
   const s = ED.zoom ? ED.zoom * PRINT : Math.min(1.25 * PRINT, avail / Math.max(qW, msW));
   ED.scale = s;
-  const stack = document.createElement("div");
-  stack.className = "ed-stack";
-  parts.push(stack);
+  const blocks = [];                                        // ({id, sig, make: -> its node}, in order)
   let first = true;
   const marking = keys => {
-    const sh = edSchemeSheet(q, keys, s, first);
-    if (!sh) return;
+    if (!CORE.scheme.schemeRows(q, k => keys.includes(k)).length) return;
+    const head = first, name = `<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, rows = keys.map(k => q.ms[k]);
     first = false;
-    const b = edBlock(`<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, sh, "ed-msblock");
-    b.dataset.ms = keys[0];
-    stack.appendChild(b);
+    blocks.push({ id: `ms:${keys}`, sig: [name, head, rows, edMathsDrawn(rows, q.ms_style)],
+                  make: () => { const b = edBlock(name, edSchemeSheet(q, keys, s, head), "ed-msblock"); b.dataset.ms = keys[0]; return b; } });
   };
   const order = (q.parts || []).map(p => p.label), placing = ED.placing && q.type !== "mcq" && !ED.showOrig;   // (Part: the places between the parts)
-  const places = (after, before) => { const h = ptSlotsHtml(after, before, "ed-pslots"); if (h) stack.insertAdjacentHTML("beforeend", h); };
+  const places = (after, before) => { const h = ptSlotsHtml(after, before, "ed-pslots"); if (h) blocks.push({ id: `places:${after}|${before}`, sig: [h], make: () => html(h).firstChild }); };
   for (const [key] of pieces) {
     if (placing && key !== "stem") {                        // (the place before a part: before the lead-ins whose label it prints)
       const b = ptCarried(key)[0] || key;
       places(order[order.indexOf(b) - 1] || null, b);
     }
-    stack.appendChild(edBlock(edPieceLabel(key), edPieceSheet(q, key, left, qW, s), "", key));
-    if (q.type === "mcq") { if (key === "stem") stack.appendChild(edBlock(`<b>Marking</b><span>the answer</span>`, edAnswerCard(q), "ed-msblock")); continue; }
+    const name = edPieceLabel(key), piece = q.pieces[key];
+    blocks.push({ id: `q:${key}`, sig: [name, piece, edMathsDrawn([piece], q.style)], make: () => edBlock(name, edPieceSheet(q, key, left, qW, s), "", key) });
+    if (q.type === "mcq") {
+      if (key === "stem") blocks.push({ id: "answer", sig: [q.answer ?? null, edLetters(q)], make: () => edBlock(`<b>Marking</b><span>the answer</span>`, edAnswerCard(q), "ed-msblock") });
+      continue;
+    }
     const keys = msKeys.filter(k => k === key || (key === "stem" && k === "q"));
     if (keys.length) marking(keys);
   }
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
   if (placing) places(order.at(-1) || null, null);
-  box.replaceChildren(...parts);
+  for (const b of blocks) b.sig = JSON.stringify(b.sig);
+  const all = JSON.stringify([note?.outerHTML ?? "", s, left, qW, ED.showOrig, q.type, q.marks, q.source ?? null, q.style, q.ms_style ?? null,
+                              q.ms_head ?? null, (q.parts || []).map(({ meta, ...p }) => p), printedSteps(q)]);
+  const was = ED.drawn;
+  ED.surfaces = [];
+  if (was && was.q === q && was.all === all && was.stack.parentNode === box && was.blocks.length === blocks.length && blocks.every((b, i) => b.id === was.blocks[i].id)) {
+    blocks.forEach((b, i) => {
+      const old = was.blocks[i];
+      const sheets = edSheetsIn(old.node);
+      if (old.sig === b.sig && !sheets.some(sf => sf.touched)) { b.node = old.node; ED.surfaces.push(...sheets); }
+      else { b.node = b.make(); old.node.replaceWith(b.node); }
+    });
+  } else {
+    const stack = document.createElement("div");
+    stack.className = "ed-stack";
+    for (const b of blocks) stack.appendChild(b.node = b.make());
+    box.replaceChildren(...(note ? [note] : []), stack);
+    ED.drawn = { stack };
+  }
+  Object.assign(ED.drawn, { q, all, blocks: blocks.map(({ id, sig, node }) => ({ id, sig, node })) });
   if (window.scrollY !== scroll) window.scrollTo(0, scroll);
   edOverlay();
   ptMark();
@@ -367,6 +405,7 @@ function edRebuild(sf) {                                    // one sheet drawn a
   const i = ED.surfaces.indexOf(sf);
   const el = sf.make();
   const nsf = ED.surfaces.pop();
+  nsf.touched = true;                                       // (drawn from the copy as the gesture leaves it: edCanvas)
   sf.el.replaceWith(el);
   if (i >= 0) ED.surfaces[i] = nsf;
   return nsf;
@@ -481,7 +520,7 @@ function edOverlay() {
   }
 }
 function edEmptyHints(sf) {                                 // an empty text: where its words go ("Type here", "Option C")
-  if (ED.showOrig) return;
+  if (ED.showOrig || !sf.frames.some(fr => [...CORE.frame.walk(edObjects(fr.fk))].some(([o]) => o.t === "text" && !txHasText(o)))) return;   // (none: its boxes not measured)
   const parts = [];
   for (const b of edBoxes(sf)) {
     if (b.o.t !== "text" || txHasText(b.o) || (ET && edSame(ET.ref, b))) continue;
@@ -763,6 +802,7 @@ function edPointerUp(ev) {
 function edDragStart(p) {
   p.drag = true;
   const sf = p.sf;
+  sf.touched = true;                                        // (its things moved on the screen: edCanvas)
   const bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean);
   if (!bs.length) { p.drag = false; return; }
   const fr = sf.frames.find(f => f.fk === bs[0].fk);
@@ -1319,7 +1359,10 @@ function edPanels() {                                       // every panel shown
   edPanelsBusy = true;
   try {
     const f = document.activeElement?.dataset?.edProp;
-    for (const el of $$("[data-ed-panel]")) el.innerHTML = edPanelHtml(el.dataset.edPanel);
+    for (const el of $$("[data-ed-panel]")) {               // (a panel whose HTML is the same: left as it is)
+      const h = edPanelHtml(el.dataset.edPanel);
+      if (el._html !== h || !el.firstChild) { el.innerHTML = h; el._html = h; }
+    }
     if (f) { const i = $(`[data-ed-prop="${f}"]`); if (i) { i.focus(); i.select?.(); } }
     dtWindow();                                             // (the question's details' window: eddetails.js)
     ptMark(); ptSpy();

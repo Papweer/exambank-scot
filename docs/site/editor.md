@@ -128,6 +128,16 @@ most 125 % of the printed size (`PRINT`, 4/3 px per pt, is 100 %). The zoom step
 pixels (`.ed-over`), so they keep their size at any zoom. The sheets are built aside and swapped in at once, so the page
 keeps its scroll.
 
+**Drawn again after a change** (`edCanvas`, `ED.drawn`). Only the blocks whose inputs changed are made again. Each block
+(a piece's sheet, a marking block's, the answer card, Part's places) keeps a signature of what it is drawn from: its
+frames, the drawings of their formulas (`edMathsDrawn`, so a formula typeset later draws its sheet again) and its name.
+One more signature covers what every sheet is drawn from: the styles, the parts, the scale, the note and the marks'
+steps. If that one changed, or the blocks are not the same ones in the same order, everything is drawn again. A sheet
+changed on the screen as it was is always made again: a drag moves its things, a resize draws it as it goes, and a text
+typed in holds its editable copy (`sf.touched`). A panel whose HTML is unchanged is left as it is. An arrow nudge on a
+17-sheet question takes about 20 ms instead of 70-100 ms. The "Type here" hints measure a sheet's boxes only where it
+has an empty text.
+
 **What the panel shows** (`edPropsHtml`):
 
 | Picked | Fields |
@@ -535,13 +545,13 @@ table's cells either). Shown over the question, in the save's toast and on the c
 | `site/js/edmaths.js` | Loading MathJax (tuned by `CORE.mjtune`) and MathLive; `edTypeset(tex, size, own, doc)` |
 | `site/js/edtables.js` | Tables (`tbInsert`, `tbDelete`, `tbMove`, `tbMerge`, `tbSplit`, `tbLines`, the bars and lines on screen, typing in cells) and options (`optSwap`) |
 | `site/js/edparts.js` | The parts (`PT`): the tree, the rules (`ptGrid`, `ptApply`, `PT_OPS`), the sidebar, Part's places, dragging, the settle animation |
-| `site/js/eddetails.js` | The details (`DT`): the fields, derived labels (`dtDerive`), what is missing (`dtWarnings`) |
+| `site/js/eddetails.js` | The details (`DT`): the fields, derived labels (`dtDerive`); what is missing (`dtWarnings`) is in bank.js, which My library badges with too |
 | `site/js/edpage.js` | The page (`renderEdit`, `edPageHtml`), the way in (`editQuestion`, `edNewQuestion`), saving (`edSave`), drafts, Cancel, versions, the original, the notes |
 | `site/js/bank.js` | Your questions in IndexedDB (`BK`): records, versions, drafts, pictures as data or object URLs, index entries for yours, the bank file ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)) |
 | `site/css/editor.css` | The page's styles; classes `ed-`, `ea-`, `dt-` |
 
-The editor's scripts are plain scripts in the site's shared scope, loaded after the pages' scripts (`SCRIPTS` in
-`site/build.py`); they use the core through `CORE` and the pages' helpers (`renderPiece`, `fillSlots`, `printed`,
+The editor's scripts are plain scripts in the site's shared scope, bundled apart as `edit.js` (`EDITOR` in
+`site/build.py`) and loaded when the editor is first opened (`loadEditor`, app.js); they use the core through `CORE` and the pages' helpers (`renderPiece`, `fillSlots`, `printed`,
 `orderedPieces` in ui.js). Its own settings in localStorage are `ed-snap`, `ed-parts`, `ed-aids` and `ed-fxtab`.
 
 ## Tests
@@ -555,7 +565,8 @@ The editor's scripts are plain scripts in the site's shared scope, loaded after 
 resizing, grouping, the menu), `touch`, `adding`, `typing` (the typing aids, the compact bar), `formulas` (MathLive,
 MathJax, the settings), `tables`, `tablerows`, `options`, `details` (and the parts), `saving` (a copy, a draft over a
 reload, versions, Cancel, My questions, a new question, the bank's question changed, Browse's filter for your own, the
-builder taking your copy) and `copies` (a copy with a drawing reopened after a reload). It fails on any failed check,
+builder taking your copy), `copies` (a copy with a drawing reopened after a reload), `storage`, `fixes`, `rulewidths`
+and `redraw` (a change drawing again only its own sheet, its undo, a drag given up, new marks). It fails on any failed check,
 page error or console error. Both need a build (`site/build.py`); they serve their own copy of it
 ([overview.md](overview.md#tests)).
 

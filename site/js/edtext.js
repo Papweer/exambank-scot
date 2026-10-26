@@ -389,6 +389,7 @@ function txCeMount() {
   ce.setAttribute("aria-label", "Typing in the text");
   el.parentElement.appendChild(ce);
   ET.ce = ce; ET.hidden = el;
+  sf.touched = true;                                        // (the copy in its sheet: drawn again after, edCanvas)
   ce.addEventListener("beforeinput", txCeBefore);
   ce.addEventListener("keydown", txKeydown);
   ce.addEventListener("compositionstart", () => { ET.composing = true; });
