@@ -21,7 +21,7 @@
 //                               characters between spaces (overlaps and the comparison pair them with printed words)
 //   textBox(section, style)     the section's height, from its top to its last line's text, subscript or formula depth
 import { getMetrics, faceTables, face, isSelector } from "./fontmetrics.js";
-import { mathsBox } from "./maths.js";
+import { mathsBox, mathsStandIn } from "./maths.js";
 
 export function size(run, style) {
   if (run.size) return run.size;
@@ -71,8 +71,8 @@ export function textWidth(s, faceName, sz, kerned = true) {
 
 export function runWidth(run, style) {
   if ("tex" in run) {                                    // typeset, else as printed (before the cache exists)
-    const m = mathsBox(run, size(run, style));
-    return m ? m.w : run._ph.w;
+    const sz = size(run, style), m = mathsBox(run, sz);
+    return m ? m.w : (run._ph || mathsStandIn(run, sz)).w;
   }
   const sz = size(run, style);                            // (tracking: after every character, as CSS sets it; a horizontal
   return (textWidth(run.s, face(run), sz, style.kern !== 0) + tracking(run, style) * sz * units(run.s).length) * (run.sx ?? 1);   //  scale: all of it)

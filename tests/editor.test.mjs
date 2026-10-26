@@ -380,6 +380,16 @@ async function formulas() {
   await pause(500);
   const made = await page.evaluate(() => { const o = edSelObj(), last = Math.max(...edObjects("q:stem").filter(x => x !== o).map(x => x.y)); return { tex: o?.paras?.[0]?.runs?.[0]?.tex, after: o.y > last }; });
   check(/^\\frac(\{1\}\{2\}|12)mv\^2$/.test(made.tex || "") && made.after, "formulas: a new one typed as it looks (1/2 a fraction), where the click was", JSON.stringify(made));
+  // kept with the question: saved and reloaded, the new formula drawn, nothing missing
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+s");
+  await pause(1500);
+  const keptKeys = await page.evaluate(() => Object.keys(BK.recs.get(ED.id)?.q.maths || {}));
+  await page.reload();
+  await page.waitForSelector(".ed-sheet", { timeout: 30000 });
+  await pause(800);
+  check(keptKeys.some(k => /mv\^2/.test(k)) && await page.evaluate(() => !document.querySelector("#ed-canvas .maths.missing") && [...document.querySelectorAll("#ed-canvas .maths svg")].length > 0),
+        "formulas: kept with the question, the new one drawn after a save and a reload", keptKeys.filter(k => /mv/.test(k)).join(" "));
   // a nuclide: its number changed in the field, \prescript kept
   await open(page, "modern_2026_p2_q6");
   const nu = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") { const r = b.o.paras.flatMap(p => p.runs).find(x => x.tex?.includes("\\prescript")); if (r) return { fk: b.fk, id: b.id, tex: r.tex }; } return null; });

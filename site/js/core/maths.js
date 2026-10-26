@@ -56,6 +56,17 @@ export function mathsKey(tex, sz, own) {
   return `${sz.toFixed(2)}${mathsOwn(own)}|${tex}`;
 }
 
+/** a drawing kept by its key (a question's `maths`, which the editor keeps with a question of yours: bank.js) */
+export function mathsEntry(key) {
+  return cache.get(key) || null;
+}
+
+/** a formula's box where it has neither a drawing nor a printed box (a copy kept without it): about its LaTeX's
+ * length, drawn marked as missing, so one formula never stops its question drawing */
+export function mathsStandIn(run, sz) {
+  return { w: sz * Math.min(12, Math.max(1, run.tex.length * 0.45)), h: sz * 0.72, d: sz * 0.22 };
+}
+
 export function mathsBox(run, sz) {
   const key = mathsKey(run.tex, sz, run);
   let m = cache.get(key);

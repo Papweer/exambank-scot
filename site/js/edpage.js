@@ -63,6 +63,7 @@ function renderEdit(main, id) {
   edViewport(true);
   main.innerHTML = edPageHtml();
   edRefresh();
+  edTypesetMissing();                                       // (a formula with no drawing kept: typeset, then drawn)
   edDocking();
   if (ED.draftAt) {                                         // (a draft put back: said, with a way to throw it away)
     const at = ED.draftAt;
@@ -206,14 +207,16 @@ async function edDraftFlush() {
   if (!ED.id || !ED.q || ED.saving) return;                 // (saving: the draft goes once it is saved)
   const id = ED.id, snap = edSnap(), seq = ++edDraftSeq;
   if (snap === ED.saved) return bkDropDraft(id);
-  const kept = JSON.stringify(await bkPortable(JSON.parse(snap)));   // (its pictures as data URLs: kept, they outlast this visit)
+  const kept = JSON.stringify(await bkPortable({ ...JSON.parse(snap), maths: bkMathsOf(ED.q) }));   // (its pictures as data URLs and its
+                                                                                                        //  formulas' drawings: kept, they outlast this visit)
   if (seq === edDraftSeq && bkDraft(id)?.snap !== kept) bkSetDraft(id, { at: new Date().toISOString(), snap: kept });
 }
 function edDraftBack() {                                    // (edOpen: a draft from before, put back; Undo takes it out again)
   const d = bkDraft(ED.id), was = d && bkShort(JSON.parse(d.snap));
   if (!was || bkSnapOf(was) === ED.saved) return;
   ED.undo.push(ED.saved);
-  Object.assign(ED.q, was);
+  addMaths(was.maths);
+  Object.assign(ED.q, was, { maths: { ...ED.q.maths, ...was.maths } });
   if (ED.q.answer === null) delete ED.q.answer;
   ED.draftAt = d.at;
 }

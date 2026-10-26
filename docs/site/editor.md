@@ -483,6 +483,13 @@ table's cells either). Shown over the question, in the save's toast and on the c
 - **Cancel** (or the way back) leaves at once when nothing is unsaved; otherwise a window asks, and Discard changes
   drops the draft.
 - **Save** (or Ctrl+S) ends any typing, writes the question (`bkSave`) and drops the draft.
+- **Formulas kept with it**. A save and a draft keep each formula's drawing in the question's `maths`,
+  under its key (`bkMathsOf`, `bkFormulaKeys`): every formula the question draws and every one its versions draw, from
+  its own `maths`, the last save's, or the page's (a formula typeset, scaled or pasted here); none it no longer draws.
+  A draft put back brings its drawings with it. A formula with none kept (a copy saved before this, or a file without
+  them) is typeset again when the editor opens it (`edTypesetMissing`); every page meanwhile draws it as a box about
+  its LaTeX's length, marked missing (`mathsStandIn`), so one formula never stops its question drawing. A changed
+  formula loses its printed box (`_ph`).
 
 ## How it keeps the format's rules
 
@@ -581,13 +588,6 @@ The editor was chosen from clickable concepts drawing real questions; what was p
 
 Known problems:
 
-- **A changed or new formula is not kept with the question.** Done puts the formula's drawing in the page's maths
-  cache only (`addMaths`, `edtext.js:714`), never in the question's `maths`, and a save keeps the question's `maths` as
-  it was. Within the visit it draws; after a reload, a changed formula is drawn as its printed box, marked missing
-  (`.maths.missing`), on every page; a new formula has no printed box (`_ph`), so drawing the question throws ("Cannot
-  read properties of undefined (reading 'w')", `run._ph.w` in `site/js/core/layout.js:75`) and neither the editor nor
-  the question's page shows it (for example a copy of Higher Physics 2025 Paper 1 Q25 with a formula changed or added,
-  saved and reloaded). Drafts, versions and the bank file carry the same gap.
 - **Decided but not built** (the hidden-data decision above):
   - the editing view draws a `kern: 0` paragraph kerned (`.ed-ce` sets `font-kerning: normal`, `editor.css:148`), its
     lines a hair wider than the page's while typed in;

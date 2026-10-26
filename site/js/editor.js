@@ -76,6 +76,23 @@ function edEnsureMaths(q) {
   for (const p of Object.values(q.pieces)) each(p.objects, q.style);
   for (const p of Object.values(q.ms || {})) each(p.objects, q.ms_style);
 }
+// A formula drawn with no drawing kept (a copy saved before formulas were kept with it, or a file without them): typeset
+// again as the formula editor does, then the question drawn again; until then it is a marked box
+async function edTypesetMissing() {
+  const q = ED.q, todo = [];
+  const each = (objs, style) => { for (const o of objs || []) {
+    if (o.t === "text") for (const p of o.paras) for (const r of p.runs) { const sz = r.size ?? o.size ?? style.size; if ("tex" in r && !mathsBox(r, sz)) todo.push([r, sz]); }
+    each(edKids(o), style);
+  } };
+  for (const p of Object.values(q.pieces)) each(p.objects, q.style);
+  for (const p of Object.values(q.ms || {})) each(p.objects, q.ms_style);
+  if (!todo.length) return;
+  for (const [r, sz] of todo) {
+    const own = fxOwnOf(r), res = await edTypeset(r.tex, sz, own, fxParams(own)).catch(() => null);
+    if (res?.ok) addMaths({ [mathsKey(r.tex, sz, own)]: { w: res.w, h: res.h, d: res.d, svg: res.svg } });
+  }
+  if (ED.q === q && state.page === "edit") edRefresh();
+}
 const edSnap = (q = ED.q) => bkSnapOf(q);                  // (what undo, saving and drafts keep: bank.js)
 const edConverted = q => {                                  // (the frames as converted: their originals are the bank's alone)
   for (const f of [...Object.values(q.pieces || {}), ...Object.values(q.ms || {}), q.ms_head]) if (f) delete f.orig;
@@ -89,6 +106,7 @@ function edOpen(id) {                                       // a question to edi
                       from: e.local ? e.from : id, isNew: e.local && !e.from,
                       undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem" });
   ED.saved = edSnap();
+  addMaths(q.maths);
   edIndexMaths(q);
   edDraftBack();
 }

@@ -157,7 +157,9 @@ settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `r<rel>`, `b<bin>`
 places but `eq`), `t` (serif digits), `l` (house upright letters), `y<sy>`, as in `12.00e1b0.21n1.00t|…` (`mathsKey`,
 `site/js/core/maths.js`). On the site the SVG draws each glyph by `<use href="#g…">` from the course's glyph sheet; in
 the development export and in a question of yours the outlines are in the SVG itself
-([site/rendering.md](site/rendering.md#formulas-and-the-glyph-sheet-mathsjs)).
+([site/rendering.md](site/rendering.md#formulas-and-the-glyph-sheet-mathsjs)). A question of yours keeps the entry of
+every formula it draws, and of every one its saved versions draw, and none other ([site/editor.md](site/editor.md#undo-drafts-and-saving));
+its draft carries its own. A file's `maths` keys are taken only in this form.
 
 `maths_styles` holds each document's equation style, the paper's first and the scheme's second, measured from all of
 that document's formulas (`pipeline/maths/styles.ts`, `styleEntry`). A formula run's `eq` names its own (absent the

@@ -118,8 +118,34 @@ const bkBankChanged = e => !!e?.from && !!C.byId[e.from] && BK.recs.get(e.id)?.q
 
 // ---------- keeping one: a copy made the first time, a version each time ----------
 const bkSnapOf = q => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks });
+// The formulas a question draws, each by the key its drawing is kept under in the question's `maths` (core/maths.js's
+// mathsKey: its size, as the layout sizes it, its own settings and its LaTeX)
+function bkFormulaKeys(q) {
+  const out = new Set(), walk = (objs, style) => { for (const o of objs || []) {
+    if (o.t === "text") for (const p of o.paras || []) for (const r of p.runs || []) if ("tex" in r) out.add(CORE.maths.mathsKey(r.tex, r.size ?? o.size ?? style?.size ?? 0, r));
+    walk(o.children, style);
+    for (const c of o.cells || []) walk(c.children, style);
+  } };
+  for (const f of Object.values(q.pieces || {})) walk(f.objects, q.style);
+  for (const f of Object.values(q.ms || {})) walk(f.objects, q.ms_style);
+  walk(q.ms_head?.objects, q.ms_style);
+  return out;
+}
+// What a question of yours keeps of its formulas' drawings: each it draws, and each its versions draw (so
+// going back to one draws it), from its own `maths`, the ones given, or the page's (a formula typeset, scaled or pasted
+// in the editor: core/maths.js's cache); none it no longer draws
+function bkMathsOf(q, versions = [], from = []) {
+  const out = {};
+  for (const k of new Set([q, ...versions].flatMap(x => [...bkFormulaKeys(x)]))) {
+    const v = [q.maths, ...from].map(m => m?.[k]).find(Boolean) ?? CORE.maths.mathsEntry(k);
+    if (v) out[k] = v;
+  }
+  return out;
+}
 async function bkSave(q, from) {                           // q: the editor's (object URLs); from: the bank question a new copy is of. -> its id
-  const kept = await bkPortable(structuredClone(q)), now = new Date().toISOString();
+  const was = BK.recs.get(q.id), copy = structuredClone(q);
+  copy.maths = bkMathsOf(copy, (was?.versions || []).map(v => JSON.parse(v.snap)), [was?.q.maths]);
+  const kept = await bkPortable(copy), now = new Date().toISOString();
   let rec = BK.recs.get(kept.id);
   if (!rec) {                                              // (the first save of a copy: a question of yours)
     const id = `local-${Date.now().toString(36)}`;
@@ -221,6 +247,7 @@ async function bkTake(qs, course) {
 // part's label, a key: BK_KEY), a frame's objects of the format's types, a picture a data URL, and each formula's SVG
 // is cut down to what MathJax draws -> the question, its id, origin and source left to the taker, or null ----------
 const BK_KEY = /^[\w.@+-]{1,80}$/, BK_REL = /^[^<>"&`]{1,120}$/;   // (a relationship's name is a formula: "n=m/GFM", "l'=l√(1-v²/c²)")
+const BK_MATHS = /^\d+\.\d\d[\w./]*\|[^]{1,4000}$/;     // (a formula's key, core/maths.js's mathsKey: a lookup, never written into the page)
 const BK_SVG = new Set(["svg", "g", "use", "rect", "line", "path"]);   // (MathJax's elements, and a copy's glyphs drawn as paths)
 const BK_SVG_ATTRS = new Set(["xmlns", "width", "height", "viewBox", "stroke", "fill", "stroke-width", "transform", "x", "y", "x1", "y1", "x2", "y2", "d", "preserveAspectRatio", "style", "href"]);
 function bkSvg(svg) {                                       // -> the SVG with only those elements and attributes, or null
@@ -259,7 +286,7 @@ function bkClean(q) {
       || !frames(q.pieces) || !frames(q.ms) || (q.ms_head != null && !bkFrameOk(q.ms_head)) || !(q.parts == null || Array.isArray(q.parts) && q.parts.every(part))
       || (q.derived_from != null && !key(q.derived_from.id))) return null;
   const maths = {};
-  for (const [k, v] of Object.entries(q.maths || {})) if (BK_KEY.test(k) && v && typeof v === "object") {
+  for (const [k, v] of Object.entries(q.maths || {})) if (BK_MATHS.test(k) && v && typeof v === "object") {
     maths[k] = Object.fromEntries(Object.entries(v).filter(([f, x]) => Number.isFinite(x) || (f === "tex" && typeof x === "string")));
     const svg = typeof v.svg === "string" && bkSvg(v.svg);
     if (svg) maths[k].svg = svg;

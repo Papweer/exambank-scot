@@ -123,8 +123,6 @@ Each problem below is described, with its cause and how to see it, in the file l
   - a given (stated result) holding LaTeX prints it raw, and a long one with no space in it cannot wrap (old AH
     Mathematics 2012 P1 Q15 (b)); it needs the export to make its `$…$` formula runs
     ([site/pages.md](site/pages.md#known-problems));
-  - a changed or new formula is not kept in the question's `maths`, so it is lost on reload, and a new one stops the
-    question drawing ([site/editor.md](site/editor.md#known-problems-and-gaps));
   - a new written question of yours throws on its Marking scheme tab ([site/rendering.md](site/rendering.md#known-problems));
   - `scheme.js`, `fillSlots` and `ptGrid` read `ms_style` fields the converter never writes
     ([site/rendering.md](site/rendering.md#known-problems)).
