@@ -706,6 +706,11 @@ await page.click('[data-act="settings"]');
 await page.click('.pop [data-act="clear-record"]');
 check(await page.evaluate(() => !recOf(C.entries[0].id) && /cleared/.test(document.querySelector("#toasts").textContent)), "Settings clears the course's practice record, with Undo");
 
+// ---------- an address naming no course or no page says so ----------
+await page.goto(`${base}higher-physics/nopage`);
+await until(() => typeof C !== "undefined" && C && document.querySelector("#toasts .toast"));
+check(/no page at that address/.test(await page.textContent("#toasts")) && new URL(page.url()).pathname.endsWith("/home"), "an address naming no page says so, and shows the start page");
+
 // ---------- the theme menu: a scheme chosen is kept ----------
 await page.click('[data-act="theme-menu"]');
 await page.click('.th-mitem[data-v="nord"]');

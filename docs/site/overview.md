@@ -137,8 +137,8 @@ How it works (`app.js`):
   on the first load, Try again reloads the page).
 - `route()` reads the address (`here()`) and draws the page (`render()`). It rewrites the address in place
   (`history.replaceState`) when that differs from how the site writes it:
-  - no page, or an unknown page, becomes the start page;
-  - an unknown course becomes the course shown, with the page kept;
+  - no page, or an unknown page, becomes the start page; an unknown one says so in a toast;
+  - an unknown course becomes the course shown, with the page kept, and a toast says so;
   - a malformed escape is read as it is (`decoded`).
 
   A page that cannot draw what its address names sends elsewhere in place (`redirect`), with a toast saying why, so Back
