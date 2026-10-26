@@ -4,8 +4,8 @@
 // documents' loading taken out), and a document's loading is charged to the document, so the slow lists show questions,
 // not whichever came first.
 //   new QuestionContext(course, id, env, at?): at(node) is told each node as it starts (the watchdog's "where")
-//   ctx.node(name, make) -> make()'s value, once; ctx.doc(source); ctx.page(source, i), ctx.ruled(source, i) (with its
-//   rule lines); ctx.measures(source); ctx.ix(source), ctx.ixPage(source, i) (the index's view: words, columns);
+//   ctx.node(name, make) -> make()'s value, once (or its error, thrown again); ctx.doc(source); ctx.page(source, i),
+//   ctx.ruled(source, i) (with its rule lines); ctx.measures(source); ctx.ix(source), ctx.ixPage(source, i) (the index's view: words, columns);
 //   ctx.docWork(source, work): lazy document work charged to the document; ctx.names(); ctx.spec()
 //   ctx.times: own ms per node; ctx.docTimes: ms per document loaded; ctx.failedAt: the node an error came from
 //   workerEnv(bytes): a worker's documents (least recently used out past `bytes`) and name tables, shared by its tasks
@@ -96,6 +96,7 @@ export class QuestionContext {
   private readonly env: WorkerEnv;
   private readonly at?: (node: string) => void;
   private readonly memo = new Map<string, unknown>();
+  private readonly errors = new Map<string, unknown>();   // (a node that threw: its error, thrown again to every later asker)
   private readonly open: number[] = [];          // per node being made: the ms its children took
 
   constructor(course: Course, id: QuestionId, env: WorkerEnv, at?: (node: string) => void) {
@@ -117,7 +118,8 @@ export class QuestionContext {
 
   node<T>(name: string, make: () => T): T {
     if (this.memo.has(name)) return this.memo.get(name) as T;
-    this.at?.(name);
+    if (this.errors.has(name)) { this.failedAt ??= name; throw this.errors.get(name); }   // (never made twice: a throw
+    this.at?.(name);                                                                       //  partway left its files once)
     const t0 = performance.now();
     this.open.push(0);
     let value: T;
@@ -125,6 +127,7 @@ export class QuestionContext {
       value = make();
     } catch (e) {
       this.failedAt ??= name;
+      this.errors.set(name, e);
       throw e;
     } finally {
       const total = performance.now() - t0, children = this.open.pop()!;

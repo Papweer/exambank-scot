@@ -130,11 +130,14 @@ const CHECKS = ["coverage", "layout", "spacing", "structure", "reset"] as const;
 export function reviewEntry(q: Question, work: { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> },
   reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
   const todo: Record<string, SideTodo> = {}, reset: Record<string, boolean> = {};
+  const failed = [...reports.values()].flatMap((r) => r.failures.filter((f) => !f.side)   // (a stage that threw: no side, both sides')
+    .map((f) => `conversion failed in ${r.stage}${f.at ? ` at ${f.at}` : ""}: ${f.message}`));
   for (const side of ["paper", "ms"] as const) {
     const frames = framesOf(q, side);
     if (!Object.keys(side === "paper" ? q.pieces ?? {} : q.ms ?? {}).length) continue;
     const why: string[] = [], marks: Mark[] = [], malformed: string[] = [], at = new Places(frames, (side === "paper" ? q.style : q.ms_style) ?? ({} as LayoutStyle));
     const isReset = !!work.reset?.[side], mine = (r: Report | undefined) => (r?.failures ?? []).filter((f: StageFailure) => f.side === side);
+    why.push(...failed); malformed.push(...failed);
     if (isReset) { const r = work.reset![side]!; reset[side] = !!(r.rebroken.length || r.shrunk.length || r.overlaps.length); }
     if (CHECKS.some((c) => !reports.has(c))) why.push("not checked");
     else {

@@ -66,13 +66,6 @@ type Values = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositi
 
 class UsageError extends Error {}
 
-/** a question's figure files no longer written (a figure gone, or now a PNG) removed from its folder */
-function pruneFigures(exp: string, id: string, files: readonly { path: string }[]): void {
-  const dir = path.join(exp, "q", id), keep = new Set(files.map((f) => path.join(exp, f.path)));
-  if (!fs.existsSync(dir)) return;
-  for (const name of fs.readdirSync(dir)) if (!keep.has(path.join(dir, name))) fs.rmSync(path.join(dir, name));
-}
-
 function courses(values: Values): string[] {
   if (values["all-courses"]) return allCourses();
   if (!values.course?.length) throw new UsageError("name a course (--course C) or --all-courses");
@@ -189,6 +182,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
   const { Reports } = await import("./reports.ts");
   const { STAGES, STAGE_ORDER } = await import("./stages.ts");
   const { questionSpec } = await import("../index/spec.ts");
+  const { writeQuestion } = await import("./files.ts");
   type Done = { reports: import("./stages.ts").Report[]; times: [string, number][]; docTimes: [string, number][]; files: { path: string; text?: string; bytes?: Uint8Array }[];
     digest: string | null; todo: unknown; census?: [string, number, number][] };
   const { writeIfChanged } = await import("../core/json.ts");
@@ -239,14 +233,14 @@ async function convert(values: Values, names: string[]): Promise<number> {
       progress.result(r);
       const db = dbs.get(r.course)!, at = runs.get(r.course)!;
       at.done++;
-      if (!r.ok) {                      // (a timeout, a dead worker: every stage it owed fails with it)
+      if (!r.ok) {                      // (a timeout, a dead worker: every stage it owed fails with it, and its review entry says so)
         db.write(at.run, r.key, stages.map((stage) => ({ stage, ok: false, counts: {}, failures: [r.error!] })));
+        db.failedTodo(at.run, r.key, `conversion failed: ${r.error!.message}`);
         return;
       }
       const d = r.detail as Done;
       const exp = loadCourse(r.course).path.export;
-      for (const f of d.files) writeIfChanged(path.join(exp, f.path), f.text ?? f.bytes!);
-      pruneFigures(exp, r.key, d.files);
+      writeQuestion(exp, r.key, d.files);
       db.write(at.run, r.key, d.reports, d.times, d.digest);
       if (d.census) {                                 // (each rule: the questions it decided something in, its events, subjects)
         const m = census.get(r.course) ?? census.set(r.course, new Map()).get(r.course)!;

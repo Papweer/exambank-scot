@@ -22,8 +22,12 @@ test("context: nodes made once, own time without children or document loading, t
   const own = Object.fromEntries(ctx.times);
   assert.ok(own.inner! >= 30 && own.outer! >= 10 && own.outer! < 25, JSON.stringify(own));   // (not the inner's 30, not the load's 20)
   assert.deepEqual([...ctx.docTimes], [["modern_2024_paper", 20]]);
-  assert.throws(() => ctx.node("bad", () => ctx.node("worse", () => { throw new Error("no"); })));
+  let tries = 0;
+  assert.throws(() => ctx.node("bad", () => ctx.node("worse", () => { tries++; throw new Error("no"); })));
   assert.equal(ctx.failedAt, "worse");
+  ctx.failedAt = null;                                            // (a later stage asking again: the error, not a second try)
+  assert.throws(() => ctx.node("worse", () => { tries++; return 1; }), /no/);
+  assert.deepEqual([tries, ctx.failedAt], [1, "worse"]);
 });
 
 test("stages: the spec stage on a real question; an unknown node's error becomes the stage's failure", () => {

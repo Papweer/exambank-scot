@@ -4,7 +4,8 @@
 // and each document's loading time feed the scheduler's costs and the slow lists; the review list's entry per question
 // (run/review.ts); each question's comparison report, with its key (the export digest and its work file's: the
 // selections the comparison replays, compareKey) and the checker it was made with.
-//   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times, digest); todo(run, qid, entry); docs(run, docTimes);
+//   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times, digest); todo(run, qid, entry);
+//   failedTodo(run, qid, message); docs(run, docTimes);
 //   compare(run, qid, report, digest, checker); end(run, code, done); todos() -> each question's entry; digests() -> the
 //   exports' digests and the comparisons'
 //   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; costs() -> own ms per id
@@ -76,6 +77,15 @@ export class Reports {
   /** a question's review list entry (run/review.ts), written with its reports */
   todo(run: number, qid: string, body: unknown): void {
     this.put.todo.run(qid, JSON.stringify(body), run);
+  }
+
+  /** a question whose task failed (a timeout, a dead worker): its last review entry, if any, told so on both sides */
+  failedTodo(run: number, qid: string, message: string): void {
+    const row = this.db.prepare("SELECT body FROM todo WHERE qid = ?").get(qid) as { body: string } | undefined;
+    if (!row) return;                                 // (never exported: nothing to review, the convert's summary names it)
+    const entry = JSON.parse(row.body) as { todo: Record<string, { why: string[]; malformed?: string[] }> };
+    for (const t of Object.values(entry.todo)) { t.why = [message, ...t.why]; t.malformed = [message, ...(t.malformed ?? [])]; }
+    this.todo(run, qid, entry);
   }
 
   /** a question's comparison report, with the export digest and the checker it was made with */

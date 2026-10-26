@@ -414,6 +414,7 @@ in the `todo` table):
 
 | Reason in `why` | From |
 |---|---|
+| conversion failed in <stage> at <node>: <message> | A stage that threw (a failure without a side), on both sides; a task that timed out or whose worker died marks its last entry "conversion failed: …" the same way |
 | not checked | A check's report is missing (coverage, layout, spacing, structure or reset) |
 | coverage: N items | `lost`, `doubled`, `unnamed` |
 | coverage: the question's totals, marks or neighbours | Paper side: `outside`, `totals` |
@@ -430,7 +431,8 @@ in the `todo` table):
 | figures: N with labels far off; N labels of five words or more | Figures marked `far` or `long` |
 | changed since your verdict | Added by the server when a verdict's digest is not the side's ([Verdicts and digests](#verdicts-and-digests)) |
 
-**Malformed** (the maintainer, 2026-10-25: what a reader sees broken, not spacing or sizes): items lost or doubled;
+**Malformed** (the maintainer, 2026-10-25: what a reader sees broken, not spacing or sizes): a conversion that failed;
+items lost or doubled;
 each `maths-malformed` formula ("<LaTeX>: <what>"); every `export` and `structure` failure; a formula not drawn; a
 picture drawn empty or faint; every collision. Re-setting's overflows and overlaps are reasons but not malformed.
 
@@ -577,9 +579,9 @@ closer.
 
 ## Pitfalls
 
-- **A side is "cleared" by its `why` alone.** `malformed` is a separate list; today every malformed reason also
-  leaves a reason in `why`, except a formula whose only fault is brackets round nothing. A new malformed reason must
-  also add to `why`, or its side can be cleared unseen.
+- **A side is "cleared" only with nothing in `why` and nothing `malformed`** (`cleared` in review.html): a formula
+  whose only fault is brackets round nothing is malformed with no reason in `why`. Any tool that clears sides
+  automatically tests both lists.
 - **Layout failures vanish from a compared paper side kept in place.** Words judge it there; when changing the layout
   model, read the `layout` report itself.
 - **A `convert` that changes the export leaves the side "not compared"** until `compare` runs: the stored comparison

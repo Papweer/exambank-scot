@@ -68,14 +68,10 @@ any course can use: [../](../).
 
 **Known faults in the run**, each documented where it bites:
 
-- `convert --stages` without `export`, `structure` or `reset` empties the question's figure folder
-  ([converter/run_and_tools.md](converter/run_and_tools.md#pitfalls));
 - the measures cache does not stamp `site/fonts/metrics.json`, and the equation-style cache does not stamp the glyph
   names, the vocabulary, `course.json` or `outlines.json` ([converter/run_and_tools.md](converter/run_and_tools.md#caches-and-stamps));
 - `explain.ts` does not start MathJax, so on a formula course its `reset` and `why` can differ from a run
   ([converter/run_and_tools.md](converter/run_and_tools.md#explain));
-- a side whose only fault is a formula with brackets round nothing adds nothing to `why`, so it can be cleared unseen
-  ([converter/6_checks.md](converter/6_checks.md#pitfalls));
 - a verdict without a digest holds for the review server but is "unknown" to `verdicts.ts`
   ([converter/6_checks.md](converter/6_checks.md#verdicts-and-digests));
 - `course.json` `code_faces` reach the formula reader as face names, not families

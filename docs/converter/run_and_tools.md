@@ -94,8 +94,11 @@ index's questions, those merged into another in `classification/identical.json` 
 Before the questions, a course with formulas measures each document's equation style once (a `style` task per
 document, into `cache/maths-styles/`), so that the questions find it there.
 
-The main thread writes each question's files into `pipeline/export/` (only when their bytes change), removes figure
-files the question no longer has, and writes its reports, own times and review list entry into `reports.sqlite`. A
+The main thread writes each question's files into `pipeline/export/` (only when their bytes change; `run/files.ts`),
+removes figure files the question no longer has once the run wrote its question file (a run without the export
+stage, or whose export threw, keeps them), and writes its reports, own times and review list entry into
+`reports.sqlite`. A task that timed out or whose worker died fails every stage it owed, and its last review entry
+says so on both sides. A
 question's review entry is made from this run's reports and the stored ones of the stages it did not run.
 
 `census` is `convert` with every traced rule's events counted. It writes `pipeline/census.json` per course (each
@@ -200,7 +203,8 @@ to load, the peak worker and the process's peak memory; `progress.txt` keeps thi
 `run/context.ts`'s `QuestionContext` is one question's work, as lazy, memoised, timed nodes:
 
 - `ctx.node(name, make)` makes a value once however many stages ask, and records its own time (its children's and its
-  documents' loading taken out) in `ctx.times`, which become the `time` table's rows.
+  documents' loading taken out) in `ctx.times`, which become the `time` table's rows. A node that throws is not made
+  again: every later stage asking for it gets the same error, its node in `ctx.failedAt`.
 - `ctx.doc(source)`, `ctx.page(source, i)`, `ctx.ruled(source, i)` (with rule lines), `ctx.measures(source)`,
   `ctx.ix(source)` (the index's view), `ctx.pdf(source)` (the PDF open for replay) come from the worker's documents
   (`workerEnv`), and their time is charged to the document (`ctx.docTimes`, the `doc_time` table).
@@ -449,7 +453,9 @@ list's ([6_checks.md](6_checks.md#the-review-list)).
 | `npm run test:slow` | `pipeline/test/slow/determinism.slow.ts`: every eighth N5 Design and Manufacture question converted with one worker and with four, every export file and report byte for byte the same. It writes that course's export and reports as any convert does |
 | `npm test` | After a site export: the core's layout cases, the site walked, and `fontcheck.ts` |
 
-The run-level tests: `run/context.test.ts` (nodes made once, own times, the failing node named), `run/pool.test.ts`
+The run-level tests: `run/context.test.ts` (nodes made once, an error once, own times, the failing node named),
+`run/files.test.ts` (stale figures removed only after the question file is written), `run/review.test.ts` (a stage
+that threw is on both sides, as a reason and malformed; a clean side's reasons), `run/pool.test.ts`
 (every task run, a spinning task timed out, a failure and a dying worker recorded, with its own worker
 `run/worker.fixture.ts`), `run/reports.test.ts` (reports per question and stage, `--failed`, costs),
 `tools/serve.test.ts` (a verdict recorded with its side's digest, only as JSON, the file written whole),
@@ -461,10 +467,6 @@ can reach everything.
 
 ## Pitfalls
 
-- **`--stages` without `export`, `structure` or `reset` removes the question's figure files.** Those three are the
-  stages that assemble the question; after any convert the main thread deletes every file in `export/q/<id>/` the run
-  did not write. A run of, say, `--stages layout` writes none, so the folder is emptied while `q/<id>.json` still
-  names its figures. Include `export` in a stage list, or convert the question again in full.
 - **A partial `--stages` run replaces the question's times** with the nodes that ran, so its cost in the next run's
   order is too low. Harmless, but the slow lists after it mislead.
 - **`convert` exits 1 on a whole course** whenever any check finds anything. Read the failures by code in the
