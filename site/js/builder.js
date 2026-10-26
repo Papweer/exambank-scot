@@ -204,11 +204,12 @@ function bdSetPart(id, part, on) {
 // ---------- the contents ----------
 // What a question's words say of the paper it was printed in: a question or a page by its number, which a built paper
 // numbers otherwise; its row says to check (one text rule over its words, never a change to them: )
-const bdRefsSeen = new Map();
+const bdRefsSeen = new Map();                              // ("course/id": the courses share ids)
 function bdRefs(id) {
-  if (bdRefsSeen.has(id)) return bdRefsSeen.get(id);
+  const key = `${C.id}/${id}`;
+  if (bdRefsSeen.has(key)) return bdRefsSeen.get(key);
   const refs = [...new Set([...bkWords(C.q[id] || {}).matchAll(/\b(question|page)\s+(\d+)/gi)].map(m => `${m[1].toLowerCase()} ${m[2]}`))];
-  if (!C.byId[id]?.local) bdRefsSeen.set(id, refs);       // (yours change as they are edited)
+  if (C.q[id] && !C.byId[id]?.local) bdRefsSeen.set(key, refs);   // (not loaded yet: asked again; yours change as they are edited)
   return refs;
 }
 function bdRow(id, num) {
