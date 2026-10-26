@@ -467,11 +467,13 @@ only with an operand after it; a quarter-em gap is a space; a row with scripts o
   middles alike → `gathered` (a choice of words in tall brackets, centred); right ends alike → `aligned` without `&`.
   A row printed further apart than MathJax's `PILE_PITCH` (1.3 em) or its ink with `PILE_GAP` (0.3 em) between, by
   `PITCH_KEEP` (0.05 em) or more, gets its own `\\[x em]`.
-- **A bracket with no partner, a drawn bar**: the fixed size whose drawn height (`DRAWN`, em: "[" 0.88, 1.20, 1.63,
-  2.05, 2.47; "|" 0.80, 1.39, 1.66, 2.39, 3.07) is nearest the printed one: plain, `\bigl`, `\Bigl`, `\biggl`, `\Biggl`.
+- **A bracket with no partner, a drawn bar**: the fixed size whose drawn height is nearest the printed one: plain,
+  `\bigl`, `\Bigl`, `\biggl`, `\Biggl`. The heights are MathJax's own, measured once from the tuned font
+  (`mathjax.ts` `drawn()`: "[" 0.875, 1.2, 1.623, 2.047, 2.47 em, the plain one its traced glyph's, the rest built from
+  its pieces; "|" 0.8, 1.199, 1.621, 2.044, 2.47), so a regenerated `glyphs.json` cannot leave them stale.
 - **Big operators.** `\mathop{<style>\int}` in the style whose drawn height is nearest its printed one by log ratio:
-  `\textstyle` (∫ 1.19 em, ∑ and ∏ 0.95), `\displaystyle` (the `glyphs.json` large operator's height), or
-  `\large` to `\Huge` on `\displaystyle`. `\limits` for centred limits, `\nolimits` for limits beside it.
+  `\textstyle` (measured: ∫ and ∮ 1.188 em, ∑ and ∏ 0.954), `\displaystyle` (measured: the `glyphs.json` large
+  operators', ∫ 1.526, ∑ 1.26, and Termes's ∮ 1.694), or `\large` to `\Huge` on `\displaystyle`. `\limits` for centred limits, `\nolimits` for limits beside it.
 - **Arrows with labels.** `\xrightarrow[under]{over}` (`\xleftarrow` for ←); a label printed at least `FULL_LABEL`
   (0.8) of the arrow's size gets `\textstyle`. Its labels' sizes are not checked (MathType sizes them its own way).
 - **Matrices.** `pmatrix`, `bmatrix`, `Bmatrix` or `vmatrix` where the two brackets are a pair; with separators, or sides no

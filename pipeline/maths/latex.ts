@@ -16,6 +16,7 @@ import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
 import { ACCENTS, EXTENDER, OVER_HEADS } from "./drawn.ts";
+import { drawn } from "./mathjax.ts";
 import { FUNCTIONS } from "./formulas.ts";
 import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
 
@@ -33,7 +34,6 @@ const LONG: Readonly<Record<string, string>> = { "→": "⟶", "⇒": "⟹" };  
 const LABELLED: Readonly<Record<string, string>> = { "→": "\\xrightarrow", "⟶": "\\xrightarrow", "←": "\\xleftarrow", "⟵": "\\xleftarrow" };
 const TEX_FUNCTIONS = new Set([...FUNCTIONS].filter((f) => f !== "cosec"));   // MathJax's own; others as \operatorname (cosec)
 const BY_LENGTH = [...FUNCTIONS].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
-const SIZED = ["\\big", "\\Big", "\\bigg", "\\Bigg"];  // TeX's fixed bracket sizes
 const SIZE_SWITCHES: readonly [string, number][] = [["\\large", 1.2], ["\\Large", 1.44], ["\\LARGE", 1.728], ["\\huge", 2.074], ["\\Huge", 2.488]];
 export const QUAD = 1.0;            // em: a gap wider than this between two items is a quad
 export const SPACE = 0.22;          // em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
@@ -58,18 +58,11 @@ const SIGNS = "+−-±∓×÷";            // operators MathJax takes for a sign
                                     // number's "× 10⁻²⁷" after its text: Higher 2015 Q12)
 
 const STYLE = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "style.json"), "utf8")) as { script: number; number: number };
-const GLYPHS = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "glyphs.json"), "utf8")) as { number: number; largeop: Record<string, [number, number, number, unknown]>; delimiters: Record<string, { sizes: number[] }> };
+const GLYPHS = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "glyphs.json"), "utf8")) as { number: number };
 export const NUMBER = GLYPHS.number;   // the house digits' share of the maths size
 export const TFRAC = (STYLE.script + STYLE.script ** 2) / 2;   // of a formula's size: a fraction set as a script with letters
                                     // or digits this big or bigger is \tfrac (MathJax sets them at a script's size), smaller \frac
-/** each big operator: its macro and the ink heights MathJax draws it at in text and display style (em; text style's
- *  measured, display's its large-operator glyph's, ∮'s measured too) */
-const BIG: Readonly<Record<string, readonly [string, number, number]>> = (() => {
-  const display = (c: number) => { const g = GLYPHS.largeop[String(c)]!; return g[0] + g[1]; };
-  return { "∫": ["\\int", 1.19, display(0x222B)], "∑": ["\\sum", 0.95, display(0x2211)], "∏": ["\\prod", 0.95, display(0x220F)], "∮": ["\\oint", 1.19, 1.7] };
-})();
-/** the ink heights MathJax draws a bracket's and a bar's fixed sizes at (em: plain, \big, \Big, \bigg, \Bigg) */
-const DRAWN: Readonly<Record<string, readonly number[]>> = { "[": [0.88, 1.20, 1.63, 2.05, 2.47], "|": [0.80, 1.39, 1.66, 2.39, 3.07] };
+const BIG: Readonly<Record<string, string>> = { "∫": "\\int", "∑": "\\sum", "∏": "\\prod", "∮": "\\oint" };   // each big operator's macro
 
 export interface PrintCtx { size: number }      // the formula's size (pt)
 
@@ -123,10 +116,9 @@ function joined(parts: readonly string[]): string {
 
 /** a tall bracket with no partner, or a drawn bar, at TeX's fixed size nearest its printed height h (pt), or plain */
 function sizedDelim(br: string, h: number, size: number, opening: boolean): string {
-  const tex = br === "{" ? "\\{" : br === "}" ? "\\}" : br, heights = DRAWN[br === "|" ? "|" : "["]!;
-  let k = 0;
-  for (let j = 1; j < heights.length; j++) if (Math.abs(heights[j]! - h / size) < Math.abs(heights[k]! - h / size)) k = j;
-  return k === 0 ? tex : SIZED[k - 1]! + (opening ? "l" : "r") + tex;
+  const tex = br === "{" ? "\\{" : br === "}" ? "\\}" : br, em = h / size;
+  const [sw] = Object.entries(drawn().delims[br === "|" ? "|" : "["]).reduce((a, b) => (Math.abs(b[1] - em) < Math.abs(a[1] - em) ? b : a));
+  return sw ? sw + (opening ? "l" : "r") + tex : tex;
 }
 
 class Printer {
@@ -365,7 +357,7 @@ class Printer {
       }
       case "bigop": {
         this.add(n.op.c, at, n.op, false, false);
-        const body = this.size, [name, text, display] = BIG[n.op.c] ?? BIG["∫"]!, em = n.height / body;   // (its line's size: the formula's)
+        const body = this.size, name = BIG[n.op.c] ?? BIG["∫"]!, [text, display] = drawn().ops[name]!, em = n.height / body;   // (its line's size: the formula's)
         const styles: [string, number][] = [["\\textstyle", text], ["\\displaystyle", display], ...SIZE_SWITCHES.map(([sw, k]): [string, number] => [`${sw}\\displaystyle`, k * display])];
         const style = styles.reduce((best, s) => (Math.abs(Math.log(s[1] / em)) < Math.abs(Math.log(best[1] / em)) ? s : best))[0];   // (the nearest
         const op = `\\mathop{${style}${name}}`;     //  its print: an old scheme's ∫ a text one, an em high beside its limits)

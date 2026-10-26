@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "../../core/root.ts";
-import { forgetTypesets, sized, startMathJax, STYLE, typeset, type Typeset } from "../../maths/mathjax.ts";
+import { drawn, forgetTypesets, sized, startMathJax, STYLE, typeset, type Typeset } from "../../maths/mathjax.ts";
 
 const GLYPHS = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "glyphs.json"), "utf8"));
 const glyph = (t: Typeset, c: string) => t.glyphs.find((g) => g.c === c)!;
@@ -163,4 +163,14 @@ test("places, TeX's errors, and sizes", () => {
   assert.ok(Math.abs(s.w - t.w * 12) < 1e-9 && Math.abs(s.h - t.h * 15) < 1e-9);
   assert.match(s.svg, /^<svg preserveAspectRatio="none" /);
   assert.equal(sized(t, 12).svg, t.svg);
+});
+
+test("mathjax: the bracket, bar and big-operator heights the printer sizes by, measured from the tuned font", () => {
+  const { delims, ops } = drawn();
+  for (const d of ["[", "|"] as const) {
+    const h = ["", "\\big", "\\Big", "\\bigg", "\\Bigg"].map((s) => delims[d][s]!);
+    assert.ok(h.every((v, i) => i === 0 || v > h[i - 1]!), `${d}: ${h}`);   // (each fixed size taller than the last)
+    assert.ok(Math.abs(h[1]! - 1.2) < 0.01, `${d} \\big: ${h[1]}`);         // (TeX's \big: 1.2 em)
+  }
+  for (const [name, [text, display]] of Object.entries(ops)) assert.ok(text < display, `${name}: ${text} ${display}`);
 });
