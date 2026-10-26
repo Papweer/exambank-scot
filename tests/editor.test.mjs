@@ -961,7 +961,7 @@ async function fixes() {
   // the Size field re-breaks the text's lines
   const breaks = () => page.evaluate(() => edFind(edObjects("q:stem"), "o2").paras.flatMap(p => p.runs).filter(x => x.lb).length);
   const lb0 = await breaks();
-  await page.evaluate(() => { ED.sels = [{ fk: "q:stem", id: "o2" }]; edSetProp("size", "14"); });
+  await page.evaluate(() => { ED.sels = [{ fk: "q:stem", id: "o2" }]; edSetProp("size", "20"); });
   const lb1 = await breaks();
   check(lb1 > lb0, "fixes: a new size re-breaks the text's lines", `${lb0} -> ${lb1}`);
   await page.keyboard.press("Control+z");
