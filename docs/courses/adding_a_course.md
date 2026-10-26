@@ -386,6 +386,9 @@ Where a subject unlike those in the bank would break it first:
   width (its "MARKS" header in the page's top tenth); the old layout's marks right of 0.85 of it; Paper 2 found by a
   page saying "Paper 2" and "Total marks" once Paper 1's questions are seen, or by the numbering starting again at 1;
   the paper's sections by their "SECTION n" headings.
+- **Answer space** (ruled courses): answer lines and boxes reach `EDGE`, 0.75 of the page's width
+  (`structure/answers.ts`); a portrait, one-column page. A landscape page or a ruled left column never does: measure
+  them against their own column first.
 - **Marking instructions:** a table per question, a row per part, drawn as printed
   ([../site/rendering.md](../site/rendering.md)). Schemes written as prose (the social subjects') need a new row
   model.
