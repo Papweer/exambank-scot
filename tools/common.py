@@ -1,7 +1,8 @@
 """Shared paths, naming conventions and cached loaders for the pipeline tools.
 
 Everything one course owns lives in courses/<course>/ (its papers, its course.json, classification, indexes and
-caches); the tools work on one course at a time, COURSE (environment variable, default higher-physics). What serves
+caches); the tools work on one course at a time, COURSE (environment variable, required by any tool that reads a
+course: without it they stop with a usage line, ; the font tools need none). What serves
 every course lives in shared/ (the classification's definitions, sqa-font's extra sources, the booklet reference).
 
 The course's papers come in series (course.json "series": its versions of the course, newest first), each with the
@@ -19,21 +20,31 @@ import glob, json, os, re
 from functools import lru_cache
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-COURSE = os.environ.get("COURSE", "higher-physics")
-COURSE_DIR = os.path.join(ROOT, "courses", COURSE)       # course.json, taxonomy.md and the *_overrides.json fixes too
-PAPERS_DIR = os.path.join(COURSE_DIR, "papers")
-INDEX_DIR = os.path.join(COURSE_DIR, "index")             # question / marking-scheme / parts indexes
-CLASSIFICATION_DIR = os.path.join(COURSE_DIR, "classification")   # <paper>.json per paper; runs.json the model's answers
-EXPORT_DIR = os.path.join(COURSE_DIR, "pipeline", "export", "q")  # the pipeline's development export (cli.ts convert)
+COURSE = os.environ.get("COURSE")
 SHARED_DIR = os.path.join(ROOT, "shared")
 SITE_DIR = os.path.join(ROOT, "site")
 MATHJAX_STYLE = os.path.join(SHARED_DIR, "mathjax", "style.json")     # MathType's spacing and sizes (tools/fit-mathjax.ts)
 MATHJAX_GLYPHS = os.path.join(SHARED_DIR, "mathjax", "glyphs.json")   # the papers' digits and operators (mathjax_glyphs.py)
 
-with open(os.path.join(COURSE_DIR, "course.json")) as _fh:
-    CONFIG = json.load(_fh)
-SERIES = CONFIG["series"]
-SOURCE_RE = re.compile(r"^(" + "|".join(sorted({s["folder"] for s in SERIES})) + r")_(\d{4})_(paper|ms)$")
+_COURSE_NAMES = {"COURSE_DIR", "PAPERS_DIR", "INDEX_DIR", "CLASSIFICATION_DIR", "EXPORT_DIR", "CONFIG", "SERIES", "SOURCE_RE"}
+if COURSE:
+    COURSE_DIR = os.path.join(ROOT, "courses", COURSE)       # course.json, taxonomy.md and the *_overrides.json fixes too
+    PAPERS_DIR = os.path.join(COURSE_DIR, "papers")
+    INDEX_DIR = os.path.join(COURSE_DIR, "index")             # question / marking-scheme / parts indexes
+    CLASSIFICATION_DIR = os.path.join(COURSE_DIR, "classification")   # <paper>.json per paper; runs.json the model's answers
+    EXPORT_DIR = os.path.join(COURSE_DIR, "pipeline", "export", "q")  # the pipeline's development export (cli.ts convert)
+    with open(os.path.join(COURSE_DIR, "course.json")) as _fh:
+        CONFIG = json.load(_fh)
+    SERIES = CONFIG["series"]
+    SOURCE_RE = re.compile(r"^(" + "|".join(sorted({s["folder"] for s in SERIES})) + r")_(\d{4})_(paper|ms)$")
+
+
+def __getattr__(name):
+    """a course's name asked for with no COURSE set: stop with the usage line (never a default course: )"""
+    if name in _COURSE_NAMES:
+        import sys
+        sys.exit(f"set the course: COURSE=<course> {' '.join(sys.argv)}  (one of courses/*/)")
+    raise AttributeError(name)
 
 
 # ---------------------------------------------------------------- naming

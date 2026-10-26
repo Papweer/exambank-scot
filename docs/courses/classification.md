@@ -22,8 +22,8 @@ Contents:
 - [Limits](#limits)
 - [Decisions](#decisions)
 
-All the Python tools here take the course from `COURSE=<course>` in the environment (`tools/common.py`), which
-defaults to `higher-physics`: set it on every call.
+All the Python tools here take the course from `COURSE=<course>` in the environment (`tools/common.py`), required:
+without it they stop with a usage line.
 
 | Command | What it does | Paid |
 |---|---|---|

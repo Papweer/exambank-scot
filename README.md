@@ -85,7 +85,7 @@ COURSE=C .venv/bin/python tools/answer_space.py               # a booklet course
 .venv/bin/python tools/trace_font.py                          # the traced fonts they are built from (rarely)
 ```
 
-The Python tools take the course from `COURSE`, which defaults to `higher-physics`. Every command and option:
+The Python tools take the course from `COURSE`, required (no default). Every command and option:
 [docs/converter/run_and_tools.md](docs/converter/run_and_tools.md) and
 [docs/courses/classification.md](docs/courses/classification.md).
 

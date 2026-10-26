@@ -294,8 +294,8 @@ Pitfalls:
 
 ## 5. The classification
 
-The Python tools take the course from `COURSE=<course>` in the environment, which defaults to `higher-physics`: set it
-on every call. The tools, files and checks are in [classification.md](classification.md).
+The Python tools take the course from `COURSE=<course>` in the environment, required: without it they stop with a
+usage line. The tools, files and checks are in [classification.md](classification.md).
 
 1. **Topics** in `taxonomy.md` from the course specification: its units (`### CODE — Name`) and topics
    (``- `UNIT.topic` — Name``), an `OFF` unit for an older course's content no longer on it, a `SKILLS` unit for the
