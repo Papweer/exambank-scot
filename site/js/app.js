@@ -263,11 +263,30 @@ const modeObs = new ResizeObserver(([en]) => {
   const mode = MODES.find(([min]) => en.contentRect.width >= min)[1];
   if (mode !== state.mode) { state.mode = mode; closePop(); navbar(); } else measureNav();
 });
-// the foot of every page: Qualifications Scotland's wording and the site's contact address (build.py's CONTACT)
+// A page's foot: Qualifications Scotland's wording where the page shows its questions, the start page's own line about
+// the site's content, no wording where no question is shown (the maintainer, 2026-10-26: the wording is kept wherever
+// the original questions are shown); then About and the site's contact address (build.py's CONTACT). The builder has no
+// foot (its paper carries the wording, as Practice's one-screen page does in its own scroll), and Browse's is under its
+// results, so the filters' column runs to the page's end and nothing pushes them up (browse.js)
 const contactLink = () => `<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`;
-function shell() {                                         // (About's address once the course is known: navbar)
-  $("#app").innerHTML = `<header class="navbar" id="navbar"></header><main class="main" id="main"></main>
-    <footer class="site-foot"><div class="sf-in" id="sitefoot"><p>${esc(QS_WORDS)}</p><p><a class="sf-about" href="#" data-go="about">About and privacy</a>${SITE.contact ? ` · Contact: ${contactLink()}` : ""}</p></div></footer>
+const footHtml = words => `<div class="sf-in">${words ? `<p>${esc(words)}</p>` : ""}<p><a class="sf-about" href="${addressOf("about")}" data-go="about">About and privacy</a>${SITE.contact ? ` · Contact: ${contactLink()}` : ""}</p></div>`;
+function pageFoot() {                                      // the page's wording: QS_WORDS, SITE_WORDS, "" (none) or null (no foot)
+  switch (state.page) {
+    case "home": return SITE_WORDS;
+    case "about": return "";                               // (its text gives the wording)
+    case "build": case "browse": return null;
+    case "practice": return prShowsQuestions() ? QS_WORDS : "";
+    case "library": return $("#main [data-thumb]") ? QS_WORDS : "";   // (questions of yours listed)
+    default: return QS_WORDS;                              // (a question's page, the editor)
+  }
+}
+function setFoot() {
+  const words = pageFoot(), foot = $("#sitefoot");
+  foot.hidden = words === null;
+  foot.innerHTML = words === null ? "" : footHtml(words);
+}
+function shell() {
+  $("#app").innerHTML = `<header class="navbar" id="navbar"></header><main class="main" id="main"></main><footer class="site-foot" id="sitefoot"></footer>
     <nav class="bottomnav" id="bottomnav" aria-label="Main" hidden></nav><div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
   resizeObs.observe($("#main"));
 }
@@ -418,6 +437,7 @@ function render() {
   ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
      library: renderLibrary, edit: m => renderEdit(m, state.arg), about: renderAbout })[state.page](main);
   setActiveNav();
+  setFoot();
   fit(main);
   document.title = pageTitle();
   for (const fn of renderHooks) fn();

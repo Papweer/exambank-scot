@@ -251,7 +251,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-title h1 { font-size: 1.3em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ea-acts { display: flex; gap: 6px; }
 .ea-tools { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 4px; }
-.ea-ttools { align-items: center; gap: 2px; }
+.ea-ttools { align-items: center; align-content: flex-end; gap: 2px; }   /* (as tall as the tools' row: its buttons level with theirs, edPageChrome) */
 .ea-grp { display: flex; flex-direction: column; gap: 1px; padding: 0 10px; border-left: 1px solid var(--surface1); }
 .ea-grp:first-child { padding-left: 0; border-left: 0; }
 .ea-gcap { padding-left: 8px; font-size: .72em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--overlay1); }

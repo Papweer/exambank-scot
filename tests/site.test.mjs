@@ -60,8 +60,12 @@ await page.evaluate(() => localStorage.clear());
 await page.reload();
 await until(() => document.querySelectorAll(".hm .hm-card").length === 4);
 check(await page.evaluate(() => location.pathname === `/${SITE.courses[0].id}/home`), "the address names the course and the page", await page.evaluate(() => location.pathname));
-check(await page.$eval("#sitefoot", el => el.textContent.includes("This content is an original creation of Qualifications Scotland.")), "every page's foot carries Qualifications Scotland's wording");
+check(await page.$eval("#sitefoot", el => el.textContent.startsWith("The past-paper questions and marking instructions on this website are an original creation of Qualifications Scotland.")),
+      "the start page's foot has its own line about the site's content");
 check(await page.$eval("#sitefoot .sf-about", (a, at) => a.getAttribute("href") === at, await page.evaluate(() => addressOf("about"))), "and a link to About");
+const footWords = () => page.evaluate(() => [...document.querySelectorAll(".site-foot")].filter(f => !f.hidden).map(f => f.querySelector("p:not(:last-child)")?.textContent || "").join("|"));
+await visit(["practice"], () => document.querySelector(".pr-setup"));
+check(await footWords() === "", "Practice's setup, which shows no question, has no wording in its foot");
 await visit(["about"], () => document.querySelector(".ab"));
 check(await page.$eval(".ab", el => el.textContent.includes(SITE.contact) && /Privacy/.test(el.textContent) && el.querySelectorAll('a[href^="ui-fonts/"]').length === SITE.fonts.length),
       "About gives the contact address, the privacy note and the fonts' licences");
@@ -74,6 +78,15 @@ const starred = await page.$eval(".card [data-act='b-star']", el => el.dataset.i
 await page.click(".card [data-act='b-star']");
 const all = await count();
 check(all > 100, "Browse counts the course's questions", String(all));
+await page.setViewportSize({ width: 1366, height: 650 });     // (a laptop's screen: the filters are pushed up there if anything does)
+await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => { scrollTo(0, document.scrollingElement.scrollHeight); requestAnimationFrame(() => requestAnimationFrame(ok)); })));
+check(await page.evaluate(() => {
+  const f = document.querySelector(".browse .filters").getBoundingClientRect(), bar = document.querySelector("#navbar").getBoundingClientRect();
+  return f.top >= bar.bottom && f.bottom <= innerHeight && document.querySelector("#sitefoot").hidden
+    && document.querySelector("#b-results .site-foot").textContent.includes("This content is an original creation of Qualifications Scotland.");
+}), "Browse's foot, with Qualifications Scotland's wording, is under its results; at the page's end the filters stay clear of the bar");
+await page.evaluate(() => scrollTo(0, 0));
+await page.setViewportSize({ width: 1400, height: 900 });
 check(await page.evaluate(() => !C.mine?.length && !document.querySelector('.filters .b-f[data-f="mine"]')), "no filter for your own questions before there are any");
 await page.click('.b-f[data-f="type"] .chip[data-v="mcq"]');
 await until(n => parseInt(document.querySelector("#b-count").textContent.replace(/,/g, ""), 10) < n, all);

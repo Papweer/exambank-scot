@@ -372,7 +372,8 @@ function updateResults(head = false) {                     // the results (and t
   B.pageNo = Math.min(B.pageNo, pages - 1);
   const shown = items.slice(B.pageNo * PAGE_SIZE, (B.pageNo + 1) * PAGE_SIZE);
   res.classList.toggle("selecting", B.selecting);
-  if (head || !$("#b-count", res)) res.innerHTML = `<div id="b-head">${headHtml(items.length)}</div><div id="b-applied"></div><div id="b-list"></div><div id="b-pager"></div><div id="b-bulkslot" class="b-bulkslot"></div>`;
+  if (head || !$("#b-count", res)) res.innerHTML = `<div id="b-head">${headHtml(items.length)}</div><div id="b-applied"></div><div id="b-list"></div><div id="b-pager"></div><div id="b-bulkslot" class="b-bulkslot"></div>
+    <footer class="site-foot b-sitefoot">${footHtml(QS_WORDS)}</footer>`;   // (the page's foot, under the results: app.js's pageFoot)
   else $("#b-count").innerHTML = countText(items.length);
   $("#b-applied").innerHTML = appliedHtml();
   $("#b-list").innerHTML = items.length ? listHtml(shown) : `<div class="empty"><span class="empty-icon">${icon("search")}</span><h2>No questions match</h2>
@@ -396,14 +397,17 @@ function updateFilters() {                                  // the sidebar again
 }
 function update() { B.pageNo = 0; updateFilters(); updateResults(); renderMore(); }
 // The sidebar ends at the bottom of the screen wherever it is: lower down under the page's title before it sticks,
-// under the bar once it has; it scrolls inside that. (The narrow sites' sheet has its own height.)
+// under the bar once it has; it scrolls inside that. Its column runs to the page's end (the page's foot is under the
+// results), and it ends no lower than the page's own padding, so nothing ever pushes it up under the bar. (The narrow
+// sites' sheet has its own height.)
 let fitting = false;
 function fitSidebar() {
   fitting = false;
   const root = $("#b-root");
   if (!root) return;
   const gap = parseFloat(getComputedStyle(root).getPropertyValue("--gap")), stuck = $("#navbar").offsetHeight + gap;
-  root.style.setProperty("--side-max", `${Math.round(innerHeight - Math.max(root.getBoundingClientRect().top, stuck) - gap)}px`);
+  const under = Math.max(gap, parseFloat(getComputedStyle($("#main")).paddingBottom));
+  root.style.setProperty("--side-max", `${Math.round(innerHeight - Math.max(root.getBoundingClientRect().top, stuck) - under)}px`);
 }
 const fitSoon = () => { if (!fitting) { fitting = true; requestAnimationFrame(fitSidebar); } };
 addEventListener("scroll", fitSoon, { passive: true });
@@ -466,7 +470,7 @@ function renderQuestion(main, id) {
       </aside>
     </div>`;
   const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse()), keep = withRevealed(id, base);   // (its parts off the current course cut)
-  if (tab === "supp") desk.innerHTML = supps.map(s => `<figure class="b-supp"><figcaption>${esc(s.title)}</figcaption>${sheetPages(s)}</figure>`).join("");   // (its sheets as printed: a page opens full size)
+  if (tab === "supp") desk.innerHTML = supps.map(s => `<figure class="b-supp" aria-label="${esc(s.title)}">${sheetPages(s)}</figure>`).join("");   // (its sheets as printed, each under its own printed title: a page opens full size)
   else if (tab === "question") sheetInto(desk, drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else { const s = drawScheme(q, keep); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
@@ -652,7 +656,7 @@ document.addEventListener("click", ev => {
     case "b-close-scrim": if (ev.target === t) { B.preview = null; updateResults(); } return;
     case "b-step": {
       const items = results(), i = items.findIndex(x => x.id === B.preview), next = items[i + +d.d];
-      if (next) { B.preview = next.id; B.previewTab = "question"; renderModal(); }
+      if (next) { B.preview = next.id; B.previewTab = "question"; B.pageNo = Math.floor((i + +d.d) / PAGE_SIZE); renderModal(); }   // (closed: the list at its page)
       return;
     }
     case "b-tab": B.previewTab = d.v; return renderModal();
@@ -708,6 +712,12 @@ document.addEventListener("keydown", ev => {
     for (const e of results()) B.picked.add(e.id);
     refreshPicks();
     return picksDone();
+  }
+  if (state.page === "browse" && B.preview && (ev.key === "ArrowLeft" || ev.key === "ArrowRight") && !ev.ctrlKey && !ev.metaKey && !ev.altKey
+      && !ev.target.closest?.("input, select, textarea, [contenteditable]")) {   // (the question window: the previous and next result, as ‹ and ›)
+    const b = $(`.b-modal [data-act="b-step"][data-d="${ev.key === "ArrowRight" ? 1 : -1}"]`);
+    if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+    return;
   }
   if (state.page !== "browse" || ev.key !== "Escape") return;
   if (B.preview) { B.preview = null; updateResults(); }

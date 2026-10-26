@@ -23,7 +23,7 @@ function edNewQuestion() {
   if (!courseSections().some(([t]) => t === "mcq")) return edStartNew("written");   // (a course without multiple choice)
   const keys = optionKeys(), n = ["", "one", "two", "three", "four", "five", "six"][keys.length] || keys.length;
   dialog("A new question", `<p>Which kind? A multiple-choice question starts with ${n} options, ${keys[0]} to ${keys.at(-1)}; a written one with a part, (a), and its marking. It is in My questions at once.</p>`,
-    [["Cancel", "", null], ["Written", "", () => edStartNew("written")], ["Multiple choice", "primary", () => edStartNew("mcq")]]);
+    [["Cancel", "ghost", null], ["Written", "", () => edStartNew("written")], ["Multiple choice", "", () => edStartNew("mcq")]]);   // (the two kinds alike: neither the default)
 }
 async function edStartNew(type) {
   const id = await bkNew(type);
@@ -136,9 +136,10 @@ function edPageChrome() {                                   // (the title; typin
   if (ED.arming) $("[data-ed-armtext]", arm).textContent = `Click or tap where the ${ED_ADD[ED.arming].toLowerCase()} goes: before or after what is there · Esc to cancel`;
   const h1 = $("[data-ed-title]");
   if (h1 && h1.textContent !== edTitleText()) h1.textContent = edTitleText();
-  const t = txToolsState();
-  $(".ea-tools:not(.ea-ttools)").hidden = !!t;
-  $(".ea-ttools").hidden = !t;
+  const t = txToolsState(), tools = $(".ea-tools:not(.ea-ttools)"), ttools = $(".ea-ttools");
+  if (!tools.hidden) ttools.style.minHeight = `${tools.offsetHeight}px`;   // (the text's row as tall as the tools' with their group names:
+  tools.hidden = !!t;                                                      //  the page under the bar stays still as typing starts and ends)
+  ttools.hidden = !t;
   const typing = $("[data-ed-typing]");
   if (typing) typing.textContent = t && ET ? `Typing in ${edFrameName(ET.ref.fk)}` : "";
   for (const b of $$('[data-pt="addpart"]')) b.setAttribute("aria-pressed", String(ED.placing));

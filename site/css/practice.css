@@ -2,12 +2,16 @@
    marking instructions, the results, the data and relationships sheets beside the questions. */
 :root { --pr-sheet-w: clamp(340px, 34vw, 540px); }        /* the sheets panel */
 
-/* ---------- the setup: what and how side by side, centred, Start in a bar under both ---------- */
+/* ---------- the setup: what and how side by side, centred, Start in a bar under How; the set going beside the
+   heading (no row of their own: the setup fits a tablet's screen) ---------- */
 .pr-wrap { max-width: 1120px; margin-inline: auto; }
-.pr-continue .btn { margin-left: auto; }
-.pr-setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.ph-actions .pr-continue { margin: 0; padding: 5px 5px 5px 12px; }
+.ph-actions .pr-continue > span { flex: none; }
+.pr-setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: var(--gap); align-items: start; }
 .pr-col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
-.pr-startrow { grid-column: 1 / -1; }
+.pr-setup > .pr-col:first-child { grid-row: span 2; }   /* (What down the left; How, then the start bar under it, at the right:
+                                                          the second row takes What's extra height) */
+.pr-startrow { grid-column: 2; }
 .pr-setup .panel-body { display: flex; flex-direction: column; gap: 16px; }
 .pr-how .fgroup-title { margin-bottom: 8px; }   /* (the filters set out as Browse's) */
 .pr-modes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
@@ -197,7 +201,6 @@
                   background: color-mix(in srgb, var(--warn) 14%, var(--base)); font-size: 0.875rem; }                                          /*  question, not the sheet's text) */
 .pr-sheets-note .icon { flex: none; margin-top: 1px; color: var(--warn); }
 .pr-sheets-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; display: flex; flex-direction: column; gap: 10px; padding: 10px 10px 0; border-bottom: 10px solid transparent; background: var(--mantle); }
-.pr-supptitle { padding: 8px 12px; border-bottom: 1px solid var(--surface1); font-size: 0.875rem; color: var(--subtext); }
 .pr-qr { display: grid; place-items: center; min-height: 120px; margin: 4px 0 12px; }
 .pr-qr svg { display: block; border-radius: 6px; background: #fff; }
 
@@ -208,8 +211,9 @@
   .pr-sheets-open .pr-timer { right: calc(var(--pr-sheet-w) + 24px); }
 }
 @container app (max-width: 1023px) {
-  .pr-setup { grid-template-columns: minmax(0, 1fr); }
-  .pr-startrow { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; }
+  .pr-setup { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .pr-setup > .pr-col:first-child { grid-row: auto; }
+  .pr-startrow { grid-column: auto; position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; }
   .pr-start { box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
   .pr-onepage { display: block; height: auto; min-height: 0; }   /* (one column: the page scrolls) */
   .main:has(> .pr-onepage) { padding-bottom: calc(var(--gap-lg) + var(--bottom-h, 0px)); }   /* (the phone's tabs' room, which the hidden foot no longer keeps) */

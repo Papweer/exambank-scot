@@ -26,8 +26,7 @@ function renderHome(main) {
       <div><h2 class="hm-name">${p.name}</h2><span class="hm-page">${p.pageName}</span></div></div>
       <p class="hm-text">${p.text}</p>${btn(p.act, "right", { kind: "primary", attrs: `data-go="${p.page}"` })}</section>`;
   main.innerHTML = `<div class="hm">${hmCourse()}
-    <div class="hm-cards">${HM_PAGES.map(card).join("")}</div>
-    <p class="hm-about"><a href="${addressOf("about")}" data-go="about">About ${esc(SITE.name)}</a>: where the questions come from, the contact address, and what this browser keeps</p></div>`;
+    <div class="hm-cards">${HM_PAGES.map(card).join("")}</div></div>`;   // (About: the foot's link)
   hmFit();
   document.fonts?.ready.then(hmFit);
 }
@@ -39,7 +38,7 @@ function hmFit() {                                         // the pages in one r
 }
 addEventListener("resize", () => { if (state.page === "home") hmFit(); });
 
-// ---------- About (/<course>/about; the foot, the start page and Settings lead to it): what the site is, where its
+// ---------- About (/<course>/about; the foot and Settings lead to it): what the site is, where its
 // questions come from, the contact for mistakes and takedowns, what the browser keeps (docs/site/overview.md, "What the
 // browser keeps"), the pages' fonts and their licences. Classes start ab- ----------
 function renderAbout(main) {

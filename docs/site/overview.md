@@ -346,7 +346,7 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    dashboard's "Redirect from WWW to root" template, with the proxied `www` record it asks for. A second domain goes in
    the same account, with a Redirect Rule sending every address to the same path on the main one.
 6. **A contact address.** Done: every address at exambank.scot is forwarded to the maintainer's inbox, and `CONTACT`
-   in `site/build.py` is contact@exambank.scot; every page's foot and About show it.
+   in `site/build.py` is contact@exambank.scot; the pages' foot and About show it.
 7. **Qualifications Scotland's form.** The maintainer sends Qualifications Scotland's self-certification form to
    permissions@qualifications.gov.scot when the site is published ([../courses/subjects.md](../courses/subjects.md),
    "Permission"). Qualifications Scotland asks only for the form: the site does not wait for a reply. The site already
@@ -360,11 +360,17 @@ The wording is `QS_WORDS` in ui.js: "This content is an original creation of Qua
 Scotland does not promote or endorse the use of any content associated with its reproduction. Copyright ©
 Qualifications Scotland." It appears in these places:
 
-- at the foot of every page (`shell()`);
-- at the foot of the scroll on Practice's one-screen page, in place of the page's foot;
+- at the foot of every page that shows questions (`pageFoot` in app.js), and under Browse's results;
+- at the foot of the scroll on Practice's one-screen page, in place of the page's foot, and under the question
+  Practice's results open in a window;
 - at the foot of each built paper's cover, and above the number on each booklet's last page (`bdEndnote`);
 - on the marking instructions' cover and last page;
 - in About.
+
+Pages that show no question do not carry it (the maintainer, 2026-10-26: "the wording is required by qs but the places
+I want to change it dont have questions"). The start page has its own line, the same sentences said of the site's
+past-paper content (`SITE_WORDS`): "The past-paper questions and marking instructions on this website are an original
+creation of Qualifications Scotland. …" Practice's setup and results, About's foot and an empty My library have none.
 
 A question of yours copied from the bank's is marked as modified. It has a faint line in the lower corner of its sheet
 and of its scheme's (`ADAPTED`, `isAdapted`). A built paper lists such questions at the end of each booklet instead

@@ -39,7 +39,7 @@ html { overscroll-behavior-y: none; }
 /* no text enlarged by the browser (iOS Safari enlarges small text, as a question's is when drawn smaller than printed;
    every run is placed by the layout model, so enlarged text would overlap its neighbours) */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-.app { container: app / inline-size; min-height: 100vh; background: var(--base); color: var(--text); font: var(--fs)/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+.app { container: app / inline-size; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--base); color: var(--text); font: var(--fs)/1.45 var(--font); -webkit-font-smoothing: antialiased; }
 :where(.app) :is(button, input, select, textarea) { font: inherit; color: inherit; }
 :where(.app) a { color: inherit; text-decoration: none; }
 .app :where(h1, h2, h3, p) { margin: 0; }                  /* (as weak as one class, so a class's own margin wins) */
@@ -214,13 +214,18 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .q-credits p { margin: 0; }
 
 /* ---------- page header: a title ---------- */
-.main { width: 100%; min-width: 0; padding: var(--gap-lg) var(--gutter); }
-/* the foot of every page (app.js): Qualifications Scotland's wording, the contact address; room under it for what
-   floats at the screen's foot (a selection's bar, the phone's tabs) */
-.site-foot { padding: 0 var(--gutter) calc(72px + var(--bottom-h, 0px)); color: var(--overlay1); font-size: 11.5px; line-height: 1.45; text-align: center; }
+.main { flex: 1 0 auto; width: 100%; min-width: 0; padding: var(--gap-lg) var(--gutter); }   /* (down to the screen's foot: .app) */
+/* a page's foot (app.js's pageFoot): Qualifications Scotland's wording or the start page's line, About and the contact
+   address, its links underlined; room under it for the phone's tabs only, as the bars that float at the screen's foot
+   are sticky in their own columns and come to rest above it. A page with none (the builder, Browse, whose foot is under
+   its results) keeps that room itself. The page is at least the screen's height (.app, by dvh: Safari's bars left out),
+   so a short page's foot is at the screen's foot and a page that fits never scrolls */
+.site-foot { padding: 0 var(--gutter) calc(var(--gap-lg) + var(--bottom-h, 0px)); color: var(--overlay1); font-size: 11.5px; line-height: 1.45; text-align: center; }
+.app:has(> .site-foot[hidden]) .main { padding-bottom: calc(var(--gap-lg) + var(--bottom-h, 0px)); }
+.app:has(.pr-timer) .site-foot { padding-bottom: calc(64px + var(--bottom-h, 0px)); }   /* (a paper's timer, fixed at the corner) */
 .sf-in { display: flex; flex-direction: column; gap: 2px; max-width: 760px; margin: 0 auto; }
 .sf-in p { margin: 0; }
-.sf-in a { color: inherit; }
+.sf-in a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: var(--gap-lg); }
 .crumb { flex-basis: 100%; display: inline-flex; align-items: center; gap: 4px; width: fit-content; margin-bottom: -4px; color: var(--subtext0); font-weight: 500; }
 .crumb:hover { color: var(--text); }
@@ -274,6 +279,7 @@ body.sheet-open { overflow: hidden; }
           display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 6px 6px 16px; border-radius: var(--r-panel); background: var(--surface0); color: var(--text);
          box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); pointer-events: auto; transition: opacity .3s, transform .3s; }
+.toast:not(:has(.btn)) { padding-right: 16px; }       /* (words alone: as much room on the right; a button brings its own) */
 .toast .btn.ghost { color: var(--text); }
 .toast .btn.ghost:hover { background: var(--surface1); color: var(--text); }
 .toast.leaving { opacity: 0; transform: translateY(8px); }

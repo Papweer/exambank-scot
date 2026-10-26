@@ -5,6 +5,7 @@
 .browse { --side-w: 292px; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); gap: var(--gap-lg); align-items: start; }   /* (the kinds' chips two or three to a line) */
 .b-filters-slot { display: contents; }
 .results { min-width: 0; }
+.b-sitefoot { padding: var(--gap-lg) 0 0; }           /* (the page's foot under the results: the page keeps the room under it) */
 .btn-text { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .btn-text:hover { color: var(--accent); }
 .b-scrim { display: none; }
@@ -198,4 +199,3 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 
 /* a question's supplementary sheets on its page: each under its heading, its pages one under another */
 .b-supp { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 900px; margin: 0 auto 24px; }
-.b-supp figcaption { font-weight: 600; color: var(--subtext); }

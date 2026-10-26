@@ -215,8 +215,18 @@ function edPieceSheet(q, key, left, wPt, s) {
   Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px`, marginLeft: `${x0 - left}px` });
   return edSheet(p, wPt, Math.ceil(p.frameHeight) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s));
 }
+// A part's marking drawn apart from the row above it (under its part, without the header) has the line along its top
+// that the scheme prints as the row above's bottom: drawn on the table of its first row where that table has no rule
+// there, and never kept (the data stays as printed)
+function edTopRuled(q, keys) {
+  const k = CORE.scheme.schemeRows(q, x => keys.includes(x))[0], fr = k && q.ms[k];
+  const t = fr?.objects?.find(o => o.t === "table" && o.y <= 0.5 && o.rules);
+  if (!t || t.rules.h?.some(([e]) => e === 0)) return q;
+  const ruled = { ...t, rules: { ...t.rules, h: [[0, 0, t.cols.length], ...(t.rules.h || [])] } };
+  return { ...q, ms: { ...q.ms, [k]: { ...fr, objects: fr.objects.map(o => o === t ? ruled : o) } } };
+}
 function edSchemeSheet(q, keys, s, first) {
-  const el = renderScheme(q, { fill: true, keep: k => keys.includes(k), header: first, num: first ? `${q.source?.q ?? 1}.` : "" });
+  const el = renderScheme(first ? q : edTopRuled(q, keys), { fill: true, keep: k => keys.includes(k), header: first, num: first ? `${q.source?.q ?? 1}.` : "" });
   if (!el) return null;
   const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
   const frames = $$(".piece[data-piece]", el).filter(b => b.dataset.piece !== "head")   // (the header row is the scheme's,

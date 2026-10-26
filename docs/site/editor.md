@@ -101,14 +101,17 @@ the site's bar
 - **The bar** (`edPageHtml`, edpage.js): the way back, the title ("… · a copy" for a bank question), the saved state
   (`edStatus`), Show original (not on a question made from scratch), Versions, Cancel and Save. The second row holds
   the tools in named groups. While a text is typed in, the text's tools take that row and it says what is typed in
-  ("Typing in the marking for (b)(i)"). Below 1500 px wide the Edit and Arrange groups show icons only (Pick several
+  ("Typing in the marking for (b)(i)"). The row keeps the tools' height (`edPageChrome`), so the question under the bar
+  stays still as typing starts and ends. Below 1500 px wide the Edit and Arrange groups show icons only (Pick several
   keeps its label).
 - **The sidebar** at the left is the parts' outline ([Parts](#parts)); ‹ folds it to a strip (`ed-parts` in
   localStorage).
 - **The middle** holds the question's details folded to a line ([details](#the-questions-details)), then a sheet per
   piece in order, each under its name: "Question text" (the stem), "(a)", and "(a) ›" before a piece that prints a
   lead-in's label too. A click on the name picks the part. Each part's marking row is under its piece, the scheme's
-  header over the first one; a multiple-choice question has its answer under the stem as buttons. Rows of parts with
+  header over the first one. A later row shows the line along its top that the scheme prints as the row above's bottom
+  (`edTopRuled`: drawn on its table, never kept); a multiple-choice question has its answer under the stem as
+  buttons. Rows of parts with
   no piece of their own come last. The part worked on is outlined.
 - **The panel** at the right holds only what is picked: a thing's properties, or a part's details when a part is picked
   by its name or its row, with "In (b)(i): its details" over a thing's properties. With nothing picked it says what

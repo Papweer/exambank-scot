@@ -6,7 +6,7 @@
 /* ---------- the columns: the contents at the left, the pages, the layout settings at the right ---------- */
 .bd-body { display: grid; grid-template-columns: var(--bd-side) minmax(0, 1fr) var(--bd-lay); gap: var(--gap-lg); align-items: start; }
 .bd-side { position: sticky; top: calc(var(--sticky-top) + var(--gap-lg)); display: flex; flex-direction: column; gap: var(--gap); min-width: 0;   /* (held where it */
-           max-height: calc(100vh - var(--sticky-top) - var(--gap-lg) - var(--gap)); overflow-y: auto;                                              /*  starts: no jump) */ overscroll-behavior-y: none; scrollbar-width: thin;
+           max-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap-lg)); overflow-y: auto;                                                     /*  starts: no jump) */ overscroll-behavior-y: none; scrollbar-width: thin;
            margin-right: -10px; padding-right: 10px; }      /* (its scrollbar in the gap beside the panels, never over them) */
 .bd-side > .panel { flex: none; }
 .btn.bd-laybtn, .btn.bd-sidebtn, .bd-x { display: none; }
@@ -71,7 +71,8 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-link { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 /* ---------- the pages ---------- */
-.bd-canvas { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 70vh; padding: 14px; background: var(--mantle); border-radius: var(--r-panel); }
+.bd-canvas { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 14px; background: var(--mantle); border-radius: var(--r-panel);
+             min-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap-lg) - var(--bottom-h, 0px)); }   /* (down to the screen's foot, as the panels beside it: the page no taller) */
 .bd-scroll { display: flex; flex-direction: column; gap: 30px; min-width: 0; padding: 6px 4px 10px; overflow-x: auto; }
 .bd-book { display: flex; flex-direction: column; align-items: safe center; gap: 10px; scroll-margin-top: calc(var(--sticky-top) + 14px); }
 .bd-booklabel { font-size: 1em; font-weight: 600; }
@@ -151,8 +152,8 @@ body.bd-resizing .bd-shsize { display: block; }
 body.bd-resizing, body.bd-resizing * { cursor: ns-resize !important; user-select: none; }
 body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }        /* (while a space is dragged, only it shows) */
 
-/* the view tools, floating at the foot of the pages */
-.bd-float { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 6; align-self: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+/* the view tools, floating at the foot of the pages (with few pages or none, at the canvas's foot) */
+.bd-float { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 6; align-self: center; margin-top: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
             gap: 4px; max-width: 100%; padding: 5px; border: 1px solid var(--surface1); border-radius: calc(var(--r-panel) + 4px); background: var(--base); box-shadow: var(--shadow-pop); }
 
 /* ---------- the marking instructions, in place of the pages ---------- */

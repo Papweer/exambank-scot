@@ -72,7 +72,6 @@ function navbar() {
   const bottom = $("#bottomnav");
   bottom.innerHTML = phone ? NAV_PAGES.map(p => link(p, true)).join("") : "";
   bottom.hidden = !phone;
-  for (const a of $$(".sf-about")) a.href = addressOf("about");
   setActiveNav();
   requestAnimationFrame(measureNav);
 }
@@ -81,7 +80,6 @@ function measureNav() {                                   // (after the bar is d
   const root = document.documentElement.style;
   root.setProperty("--nav-h", `${$("#navbar").offsetHeight}px`);
   root.setProperty("--bottom-h", `${$("#bottomnav").hidden ? 0 : $("#bottomnav").offsetHeight}px`);
-  root.setProperty("--foot-h", `${$("#sitefoot").offsetHeight}px`);   // (the page's foot: its words, without its padding)
 }
 function setActiveNav() {
   const p = state.page === "question" ? "browse" : state.page;
@@ -135,7 +133,7 @@ function coursePop() {
   return `<div class="cp-head"><b>Choose a course</b>${iconbtn("x", "Close", 'data-act="close-pop"')}</div>
     <div class="cp-cards" role="tablist" aria-label="Level">${LEVELS.map(([id, name, short]) =>
       `<button role="tab" class="cp-card" data-act="cp-level" data-v="${id}" aria-selected="${lv === id}"><b>${short}</b><span>${name}</span><small>${plural(SITE.courses.filter(c => c.level === name).length, "course")}</small></button>`).join("")}</div>
-    ${LEVELS.some(([id]) => SUBJECTS[id].some(s => !courseWithData(id, s))) ? `<p class="cp-greyed">Greyed subjects are coming later.</p>` : ""}
+    ${LEVELS.some(([id]) => SUBJECTS[id].some(s => !courseWithData(id, s))) ? `<p class="cp-greyed">Greyed subjects are coming soon.</p>` : ""}
     <div class="cp-body" data-level="${lv}">${cpBody(lv)}</div>`;
 }
 const courseKey = (lv, s) => `${lv}|${s}`;               // (a starred course)
@@ -143,7 +141,7 @@ function cpPill(s, lv, short = false) {                    // a subject: a compa
   const c = state.course, starred = state.starred.has(courseKey(lv, s)), name = esc(`${short ? `${levelOf(lv)[2]} ` : ""}${subjectName(s)}`);   //  the same
   const has = !!courseWithData(lv, s);                     //  pill, its star on its corner, so nothing moves; one without questions
   if (state.cpStarEdit) return `<button class="cp-pill${has ? "" : " cp-later"}" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${name}${icon(starred ? "starfill" : "star", "cp-star")}</button>`;
-  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" ${has ? "" : "disabled"} title="${esc(courseName({ level: lv, subject: s }))}${has ? "" : ": coming later"}">${name}</button>`;
+  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" ${has ? "" : "disabled"} title="${esc(courseName({ level: lv, subject: s }))}${has ? "" : ": coming soon"}">${name}</button>`;
 }                                                          //  yet: greyed out, not picked)
 function cpBody(lv) {
   const tree = CATALOGUE.map(([area, groups]) => [area, groups.map(([g, ss]) => [g, ss.filter(s => offered(s, lv))]).filter(([, ss]) => ss.length)]).filter(([, gs]) => gs.length);

@@ -202,6 +202,8 @@ function placeGutter(desk) {                               // each part's mark a
 }
 
 // ---------- the page ----------
+// whether the page drawn shows questions (a set being done, or its marking): the setup and the results show none
+const prShowsQuestions = () => { const R = PR.run; return (state.arg === "do" && !!R && !R.finished) || (state.arg === "mark" && R?.mode === "paper"); };
 function renderPractice(main) {
   const R = PR.run;
   if (location.hash.startsWith("#s-")) {                   // (a shared set's link: opened once, then the address is Practice's)
@@ -239,9 +241,9 @@ function renderSetup(main) {
   const going = R && !R.finished && R.items.length > 1;
   const cont = going ? `<div class="notice pr-continue">${icon("practice")}<span><b>Carry on with your set:</b> ${R.mode === "one" ? `question ${R.i + 1} of ${R.items.length}` : `${R.name}, as a paper`}</span>
       ${btn("Carry on", "right", { kind: "primary", sm: true, attrs: 'data-go="practice" data-arg="do"' })}</div>` : "";
-  main.innerHTML = `<div class="pr-wrap">${pagehead("Practice", PR.src ? esc(PR.src.name) : "Pick what to practise and how, then start")}${cont}
+  main.innerHTML = `<div class="pr-wrap">${pagehead("Practice", PR.src ? esc(PR.src.name) : "Pick what to practise and how, then start", cont)}
     <div class="pr-setup"><div class="pr-col">${PR.src ? srcHtml() : filtersHtml()}</div><div class="pr-col">${howHtml()}</div>
-      <div class="pr-startrow">${startHtml(list, match)}</div></div></div>`;
+      <div class="pr-startrow">${startHtml(list, match)}</div></div></div>`;   // (the set going: beside the heading; Start under How)
 }
 function startHtml(list, match) {                          // the set in a line (what the timer gives, when there is one), Share, Start
   const marks = list.reduce((s, e) => s + shownMarks(e, match), 0);
@@ -487,7 +489,7 @@ function markedState(it) {                                 // a multiple-choice 
 function shownQHtml() {                                    // the question of the part asked for
   const { i, part } = PR.showQ, it = PR.run.items[i], e = C.byId[it.id];
   return `<div class="pr-shownq"><div class="pr-shownq-head"><b>Question ${i + 1}${part === "q" ? "" : ` ${label(part)}`}</b><span class="dim">${esc(shortLabel(e))}</span>
-      ${iconbtn("x", "Close", 'data-act="pr-showq-close"')}</div><div class="desk pr-desk" data-draw="part" data-part="${part}" data-i="${i}"></div></div>`;
+      ${iconbtn("x", "Close", 'data-act="pr-showq-close"')}</div><div class="desk pr-desk" data-draw="part" data-part="${part}" data-i="${i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div>`;   // (the results' page has no wording: the window its own)
 }
 function showQ(i, part) {
   PR.showQ = { i, part };
@@ -554,7 +556,7 @@ function renderSheets() {
   const supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
   box.innerHTML = `<div class="pr-sheets" role="complementary" aria-label="${esc(s.title)}">
       <div class="pr-sheets-head">${tabs([...C.sheets.map(x => [x.id, esc(x.title)]), ...supps.map(x => [x.id, esc(suppShort(x, years))])], PR.sheet, "pr-sheet-tab")}${iconbtn("x", "Close", 'data-act="pr-sheet-close"')}</div>
-      ${sheetNote(s)}${s.id?.startsWith("supp:") ? `<div class="pr-supptitle">${esc(s.title)}</div>` : ""}<div class="pr-sheets-body">${sheetPages(s)}</div></div>`;
+      ${sheetNote(s)}<div class="pr-sheets-body">${sheetPages(s)}</div></div>`;   // (a supplementary sheet prints its own title: the tab names it)
 }
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of
 // it than the one shown (Chemistry's data booklet: course.json "older", the last year sat with one)

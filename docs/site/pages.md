@@ -46,7 +46,7 @@ layout. It runs again once the site's font has loaded.
 The picker covers the page. On phones it is a sheet rising from the foot. It holds, from the top:
 
 - **Level cards:** N5, H and AH, each with its count of courses with questions. A line under them says that greyed
-  subjects are coming later.
+  subjects are coming soon.
 - **Starred courses**, at any level. Choose starred turns every subject's pill into a star toggle, with the star on the
   pill's corner, so nothing moves.
 - **Nested boxes of subjects** by curriculum area and group, with the short names timetables use (`SHORT_NAMES`). The
@@ -54,7 +54,7 @@ The picker covers the page. On phones it is a sheet rising from the foot. It hol
   row under it, as wide as each other.
 
 The picker lists only the courses the site takes (`CATALOGUE` minus `NOT_TAKEN`, 75 in all; see
-[../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out ("coming later") and cannot be
+[../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out ("coming soon") and cannot be
 picked. Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the editor goes to
 Browse instead. A first visit opens the picker over the start page; its course is not kept until one is picked
 ([overview.md](overview.md#addresses-and-routing)). No course is starred at first.
@@ -112,8 +112,14 @@ is kept (`qb-scheme`), so a new default reaches everyone who has not chosen.
 
 ### The foot, pop-ups and windows
 
-- **The foot** of every page holds Qualifications Scotland's wording, small, faint and centred, then a link to About and
-  the contact address (`shell()`; the link's address set by `navbar()` once the course is known).
+- **The foot** (`pageFoot`, `setFoot` in app.js, drawn with each page) is small, faint and centred. Its first line is
+  Qualifications Scotland's wording where the page shows questions (Browse, a question's page, Practice's set and its
+  marking, My library listing questions of yours, the editor); the start page's own line about the site's past-paper
+  content; or nothing, where no question is shown (Practice's setup and results, About, an empty My library). Under it
+  are links, underlined, to About and the contact address. The builder has no foot: its paper carries the wording.
+  Browse's is under its results, so the filters' column runs to the page's end and is never pushed under the bar. A
+  page shorter than the screen keeps its foot at the screen's foot (`.app` at least `100dvh` tall), so a page that fits
+  never scrolls.
 - **Pop-ups** (`openPop`, `placePop`) open under their button, or above it where there is more room above. A page
   scroll, a click outside or Escape closes them. On phones they are sheets from the foot.
 - **Dialogs** (`dialog()`) and **toasts** (`toast()`, with an optional Undo) are in ui.js. Tab stays inside the window
@@ -137,13 +143,13 @@ The page has two parts:
   says what it does in a line or two, and has an accent button to go there (`HM_PAGES`).
 
 The cards sit two to a row. Where two rows would run past the screen's foot, they go into one row (`hmFit`), unless the
-app is narrower than 960 px. Below 560 px there is one card to a row. A line under them leads to About, then comes the
-site's foot.
+app is narrower than 960 px. Below 560 px there is one card to a row. The site's foot follows, with the start page's
+own line (`SITE_WORDS`).
 
 ## About
 
-Code: `renderAbout` in home.js, `home.css` (classes `ab-`). Address: `/<course>/about`, from every page's foot, the
-start page and Settings. One column of prose:
+Code: `renderAbout` in home.js, `home.css` (classes `ab-`). Address: `/<course>/about`, from the pages' foot and
+Settings. One column of prose:
 
 - **What it is**: a bank of past exam questions for N5, Higher and AH, shown as printed, run independently of
   Qualifications Scotland.
@@ -216,7 +222,8 @@ a part filter is on, each result lists its marked parts with the matching ones m
   - its tags, the Question and Marking scheme tabs (Answer for multiple choice, which boxes the answer in green where it
     is printed: its option group or its row of a "which row" table, the letter alone where its option's box runs into
     another option's, and the letter under the question where the data marks out no options: `answerBoxes`,
-    `answeredInto` in ui.js), and Previous and Next;
+    `answeredInto` in ui.js), and Previous and Next, also on the left and right arrow keys. They step through every
+    result, across the pages of 24, and closing the window shows the page holding the question last open;
   - Edit a copy at the top right (Edit your copy and Edit another copy once you have one; Edit for one of yours);
   - Open in new page at the foot's left, which opens the question's page in another tab, and Add to paper at its
     right.
@@ -266,7 +273,7 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   and Add to paper. A link leads back to where the page was opened from (`state.back`: Browse, Practice, Results, My
   library…) by going back in history, or to Browse when it was opened from its address.
 - **The tabs.** Question, Marking scheme (Answer for multiple choice), and Supplementary sheet(s) where the question has
-  any. A sheet's page opens full size in a new tab.
+  any, each sheet under its own printed title. A sheet's page opens full size in a new tab.
 - **The side panels:**
   - Details: unit, topic, marks, type (where the exam has sections), kind, and routine and challenging for a question
     without parts;
@@ -297,8 +304,9 @@ address.
 - **The timer**, as a paper only: No timer (the default), Less time (−20 %), Exam pace, Extra time (+25 %). The pace is
   the exam's minutes per mark (course.json's `exam`).
 - **The order**, behind More options: Shuffled (the default for filters) or By paper (As sent).
-- **The start row:** the set in a line (questions, marks with each section's share, and the time), Share and Start.
-- **Carry on.** A set left part-way offers "Carry on with your set". Each course's set is kept in this browser
+- **The start bar,** in the right column under How: the set in a line (questions, marks with each section's share,
+  and the time), Share and Start. In one column (below 1024 px) it is last, held at the screen's foot.
+- **Carry on.** A set left part-way offers "Carry on with your set" beside the heading. Each course's set is kept in this browser
   (`qb-practice`), written after every click, key or change on Practice and when the page is hidden, so a reload or a
   tab the browser dropped finds it again (`prKept`, `prKeep`). A timed paper comes back with its clock stopped where it
   was last kept, until its Carry on.
@@ -357,7 +365,8 @@ moves over for it:
 
 - **Pages.** Each page is shown with most of its margin cut away (build.py's crop), all of a sheet's pages at one size.
 - **Tabs.** The panel has a tab for each sheet, and for each supplementary sheet of the question in hand (or of the
-  set, as a paper).
+  set, as a paper), "Sheet 1". A supplementary sheet's title is the one it prints at its head, inside its crop (every
+  sheet's, checked 2026-10-26), so the panel does not repeat it.
 - **Supplementary sheets.** One at a time, a question's supplementary sheet opens by itself (`suppFollow`). Once closed
   by hand it stays closed for the set.
 - **Older editions.** Over a sheet the question was sat with an older edition of, a tinted note with an info icon says
@@ -391,14 +400,16 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
   its marks and its topic, with the unit's colour. The marks breakdown sits under it (`bdBalance`): by unit and topic as
   a bar and a list, by kind, and routine or non-routine, each part's own.
 - **In the middle: the pages** as they will print. They open as wide as fits, never past the printed size. After the
-  last page is a dashed Add questions.
+  last page is a dashed Add questions. Their grey canvas reaches the screen's foot, as the side panels do, so a paper
+  with few pages or none never scrolls (the builder has no site foot: its paper carries Qualifications Scotland's
+  wording).
 - **At the right: the paper's panel** (`bdPaperPanel`):
   - the paper's name, which opens the recent papers, Start a new paper and All saved papers;
   - whether it is saved, with Save (Ctrl+S);
   - its summary;
   - Print…, Share, Start a new paper, and ⋯ (Practise this paper, Save a copy);
   - the layout settings under it.
-- **The view tools** float at the foot of the pages, centred:
+- **The view tools** float at the foot of the pages, centred, or rest at the canvas's foot when the pages are short:
   - the Paper 1 / Paper 2 jump (with two booklets);
   - one page (the default) or two pages across, in pairs 1–2, 3–4… (a two-column grid: `.bd-sheets[data-view="spread"]`;
     kept in `qb-bdview`). Switching fits the pages to the width again;
