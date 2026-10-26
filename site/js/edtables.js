@@ -343,13 +343,20 @@ function tbTypeIn(ref, cell, sf, at) {                      // typing in a cell:
   else {
     const id = `o${edMaxId() + 1}`, cx = tbOffsets(t.cols), cy = tbOffsets(t.rows), st = edStyle(ref.fk);
     const w = cx[cell.c1 + 1] - cx[cell.c0] - 8, h = cy[cell.r1 + 1] - cy[cell.r0];
+    // set as the column's other cells set theirs (their alignment, inset and face: a code column's code); in a marking
+    // row with none, left and at the top, as a scheme's answers are; else centred
+    const like = t.cells.filter(x => x.c === cell.c0 && x !== c).flatMap(x => x.children || []).find(o => o.t === "text" && o.paras?.[0]);
+    const marking = edSplit(ref.fk)[0] === "ms", runSt = like?.paras[0].runs?.find(r => "s" in r);
+    const align = like ? like.paras[0].align : marking ? undefined : "c";
+    const y = like ? like.y : marking ? 2 : Math.max(0, Math.round((h - st.size * st.lf) / 2 * 10) / 10);
     edChange(q => {
       const tt = edFind(edObjects(ref.fk, q), ref.id);
       let cc = tt.cells.find(x => x.r === cell.r0 && x.c === cell.c0);
       if (!cc) { cc = { r: cell.r0, c: cell.c0, children: [] }; tt.cells.push(cc); }
-      (cc.children ||= []).push({ id, t: "text", x: 4, y: Math.max(0, Math.round((h - st.size * st.lf) / 2 * 10) / 10), w: Math.max(10, w), paras: [{ align: "c", runs: [] }] });
+      (cc.children ||= []).push({ id, t: "text", x: like ? like.x : 4, y, w: Math.max(10, w), paras: [{ ...(align ? { align } : {}), runs: [] }] });
     });
     txBegin({ fk: ref.fk, id }, null);
+    if (ET && runSt?.font) ET.style = { font: runSt.font };   // (a code column: typed in its code face)
   }
   if (ET) ET.cell = { ref, at: span };
 }
@@ -365,7 +372,7 @@ function tbTab(d) {                                         // Tab: the next cel
 }
 function tbClear() {                                        // Delete with cells picked: what they hold taken out
   const s = ED.tbSel;
-  edChange(q => { const t = edFind(edObjects(s.fk, q), s.id); t.cells = t.cells.filter(c => !(c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1) || c.rs > 1 || c.cs > 1).map(c => c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1 ? { ...c, children: [] } : c); });
+  edChange(q => { const t = edFind(edObjects(s.fk, q), s.id); t.cells = t.cells.filter(c => !(c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1) || c.rs > 1 || c.cs > 1).map(c => c.r >= s.r0 && c.r <= s.r1 && c.c >= s.c0 && c.c <= s.c1 ? { ...c, children: (c.children || []).filter(o => o.t === "slot") } : c); });   // (their slots kept: )
 }
 
 // ---------- the actions (bars' menus, the panel, the right-click menu) ----------
@@ -457,5 +464,5 @@ function optSwap(letter) {                                  // the picked option
   });
   ED.sels = [one];
   edSelect(one, { keepInside: true });
-  toast(`${a} and ${letter} swapped`, () => edUndo());
+  toast(`${a} and ${letter} swapped`, edUndoThis());
 }

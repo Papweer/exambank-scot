@@ -482,3 +482,11 @@ body.ed-ptdrag, body.ed-ptdrag * { cursor: grabbing !important; user-select: non
 .ed-moved { animation: ed-flash 1.8s ease-out; }
 @keyframes ed-flash { 0%, 30% { background: color-mix(in srgb, var(--warn) 42%, transparent); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .ed-orow, .ed-gapz { transition: none; } .ed-moved, .ed-block.ed-pulse > .ed-sheet { animation: none; } }
+/* a touch screen shows no tooltips: each tool keeps its name, under its icon, and Typing aids says what it is; a part
+   row's grip is a finger's width (the maintainer's choice of 2026-10-26) */
+@media (pointer: coarse) {
+  .ea-grp .btn { flex-direction: column; gap: 1px; width: auto !important; min-width: var(--ctl); height: auto; padding: 4px 6px !important; }
+  .ea-grp .btn .lbl, .ea-ttools .ed-aids .lbl { display: block !important; font-size: .68em; line-height: 1.1; }
+  .ea-grp .ed-addico { margin: 0 0 4px; }                  /* (its corner + clear of the name under it) */
+  .ed-orow > .ed-ogrip { min-width: 28px; justify-content: center; }
+}

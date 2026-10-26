@@ -63,7 +63,6 @@ function txEdit(fn, merge = null) {                         // (the question cop
   txGrowCell(o, h0);
   if (!joins) { ED.undo.push(before); ED.redo = []; }
   ED.lastMerge = merge; ED.lastAt = now;
-  ET.dirty = true;
   txDraw(true);
 }
 // A text typed longer or shorter in a table's cell (every marking row is a table): what starts under its foot in the
@@ -112,7 +111,8 @@ function txInsertText(str) {
     return;
   }
   if (TX.aids && str.length === 1 && txAid(o, str)) return;
-  const st = txStyleAt(o, txMin(ET.a, ET.f));
+  const A = txMin(ET.a, ET.f), first = !txCollapsed() && txAtoms(o.paras[A.p]).atoms[A.i];   // (over a selection: its first character's style)
+  const st = first && "c" in first && !ET.style ? { ...first.st } : txStyleAt(o, A);
   txInsertAtoms(Array.from(str).map(c => ({ c, st })));
 }
 function txAid(o, c) {                                      // the typing aids (each its own undo step after the plain key)
@@ -275,7 +275,7 @@ function txBegin(ref, at = null, how = "point") {
   if (!o || o.t !== "text" || ED.showOrig) return;
   if (ET) txEnd({ keepSel: false, quiet: true });
   ED.sels = [ref]; ED.hover = null;
-  ET = { ref, a: { p: 0, i: 0 }, f: { p: 0, i: 0 }, style: null, hint: "", dirty: false };
+  ET = { ref, a: { p: 0, i: 0 }, f: { p: 0, i: 0 }, style: null, hint: "" };
   const last = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) };
   if (how === "all") { ET.a = { p: 0, i: 0 }; ET.f = last; }
   else if (at) { const F = txFrame(), l = txLocal(F, at.x, at.y), G = txGeom(); ET.a = ET.f = txPosAt(G, l.x, l.y); if (how === "word") txSelectWord(); }
@@ -467,7 +467,13 @@ function txSyncSel() {                                      // the browser's sel
   if (a) ET.a = a;
   if (f) ET.f = f;
 }
-document.addEventListener("selectionchange", () => { if (ET?.ce && !ET.composing) { txSyncSel(); ET.style = null; edRefreshChrome(); txSelBar(); } });
+document.addEventListener("selectionchange", () => {    // (the style chosen for what is typed next goes only when the caret is moved
+  if (!ET?.ce || ET.composing) return;                     //  elsewhere, not where the editor put it: "x10^" raises its power)
+  const a = ET.a, f = ET.f;
+  txSyncSel();
+  if (a?.p !== ET.a?.p || a?.i !== ET.a?.i || f?.p !== ET.f?.p || f?.i !== ET.f?.i) ET.style = null;
+  edRefreshChrome(); txSelBar();
+});
 function txCeBefore(ev) {
   if (!ET || ev.isComposing || ev.inputType === "insertCompositionText") return;
   ev.preventDefault();
@@ -745,7 +751,7 @@ function txFxApply(tex, own, r) {
     if (run) { set(run, run.tex).tex = tex; edRefresh(); }
   } else if (t) {                                           // (one in the text typed in)
     const o = txObj();
-    if (o) { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = set({ ...atoms[t.i], tex }, atoms[t.i].tex); txWrite(o, t.p, atoms, soft, t.i, txStyleOf(o, edStyle(ET.ref.fk))); ET.dirty = true; txDraw(true); }
+    if (o) { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = set({ ...atoms[t.i], tex }, atoms[t.i].tex); txWrite(o, t.p, atoms, soft, t.i, txStyleOf(o, edStyle(ET.ref.fk))); txDraw(true); }
   } else {                                                  // (a new one at the caret: put in, then changed in place)
     txInsertAtoms([set({ tex })], null);
     FX.target = { p: ET.a.p, i: ET.a.i - 1 };
@@ -756,7 +762,13 @@ async function txFxDone() {
   if (!FX) return;
   const tex = txFxTex();
   if (!tex) return FX.target ? txFxRemove() : txFxEnd(false);   // (emptied: the formula goes; a new one never typed: nothing)
-  const own = { ...FX.own }, r = await edTypeset(tex, FX.size, own, fxParams(own));
+  const own = { ...FX.own };
+  let r;
+  try { r = await edTypeset(tex, FX.size, own, fxParams(own)); }
+  catch (err) {                                            // (MathJax not loaded: said, and Done tries again next time)
+    if (FX) { const box = $(".ed-fxerr", FX.pop); box.hidden = false; box.textContent = `The formula could not be drawn (${err?.message || "MathJax did not load"}): check the connection and press Done again`; }
+    return;
+  }
   if (!FX) return;
   if (!r.ok) { const err = $(".ed-fxerr", FX.pop); err.hidden = false; err.textContent = "The formula has a gap or a mistake: finish it, or Cancel"; return; }
   txFxApply(tex, own, r);

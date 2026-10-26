@@ -86,7 +86,7 @@ sets `maximum-scale=1` on its viewport, so iOS does not zoom into a text being t
 
 ```
 the site's bar
-┌ way back · the question's name · saved state ─────────── Show original · Versions · Cancel · Save ┐
+┌ way back · the question's name · saved state ── Show original · Versions · Discard changes · Save ┐
 │ Add: Text Formula Picture Table Part │ Edit: Undo Redo Duplicate Delete │ Arrange: Pick several    │
 │ Group Ungroup │ View: Snap, zoom − Fit + │                                    Parts · Properties   │
 └──────────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -99,8 +99,9 @@ the site's bar
 ```
 
 - **The bar** (`edPageHtml`, edpage.js): the way back, the title ("… · a copy" for a bank question), the saved state
-  (`edStatus`), Show original (not on a question made from scratch), Versions, Cancel and Save. The second row holds
-  the tools in named groups. While a text is typed in, the text's tools take that row and it says what is typed in
+  (`edStatus`), Show original (not on a question made from scratch), Versions, Discard changes and Save. The second
+  row holds the tools in named groups; on a touch screen each tool keeps its name under its icon, as no tooltip shows
+  there (the maintainer, 2026-10-26). While a text is typed in, the text's tools take that row and it says what is typed in
   ("Typing in the marking for (b)(i)"). The row keeps the tools' height (`edPageChrome`), so the question under the bar
   stays still as typing starts and ends. Below 1500 px wide the Edit and Arrange groups show icons only (Pick several
   keeps its label).
@@ -160,7 +161,7 @@ A picked thing inside groups shows its path over the fields ("Table › Text"), 
 
 Keys on the page (`edKey`, in the capture phase): Ctrl+S save, Ctrl+C, X, V and D (copy, cut, paste, duplicate),
 Ctrl+G and Ctrl+Shift+G (group, ungroup), Ctrl+A (everything at the level), Tab and Shift+Tab (the next or previous
-thing at the level), Delete or Backspace, Enter (open what is picked: type in a text, open a formula, go into a group,
+thing at the level, while something is picked; with nothing picked, Tab leaves the page for the bars), Delete or Backspace, Enter (open what is picked: type in a text, open a formula, go into a group,
 type in a table's cell), Esc (let go of a popover, the thing being added or Pick several, else up a level).
 
 - **A picked thing's box** is what it draws (`edBoxes`), but a text's reaches its last line as laid out, so empty lines
@@ -217,7 +218,7 @@ stay at the piece's start (`edPinned`); a marks slot rides the line of the text 
 |---|---|
 | Text | "New text", one line high, typed in at once with its words picked |
 | Formula | The formula editor opens; Done places a text holding the formula, as wide as it is drawn |
-| Picture | A PNG, JPEG or SVG file, at most 240 pt wide (or the room, or its pixels × 0.75). A photograph over 2000 px across is made 2000 px across, as a JPEG at quality 0.85 (`edPictureData`). It is kept as a data URL. |
+| Picture | A PNG, JPEG or SVG file, at most 240 pt wide (or the room, or its pixels × 0.75). A picture over 2000 px across is made 2000 px across: a JPEG as a JPEG at quality 0.85, any other as a PNG, its transparency kept (`edPictureData`). It is kept as a data URL. |
 | Table | Three columns of 80 pt by three rows of 22 pt, every line drawn (`tbNew`) |
 
 Drawing shapes has no button ([gaps](#known-problems-and-gaps)).
@@ -393,9 +394,10 @@ fainter: its sub-parts' total). A lead-in folds. Question at the top picks the q
 marked as the page scrolls (`ptSpy`). Add a part at the end is the last row.
 
 - **A row's tools** show when it is pointed at (on a touch screen, on the picked row, with its grip): move up, move
-  down, out a level, in a level, + a part after it, ↳ a sub-part under it, ⋯ (the same, Duplicate, Delete). Each says
-  what it makes of the part ("In a level: it becomes (a)(iii)"). A right click or a long press opens the menu.
-- **Keys on a row**: Alt+↑ and Alt+↓ move it, Tab and Shift+Tab change its level, Enter picks it.
+  down and ⋯, at the row's right edge (the maintainer, 2026-10-26: a click on the row's middle never lands on a tool).
+  ⋯ holds the rest: a part after it, a sub-part under it, move up or down, in or out a level, Duplicate, Delete, each
+  saying what it makes of the part ("In a level → (a)(iii)"). A right click or a long press opens the same menu.
+- **Keys on a row**: Alt+↑ and Alt+↓ move it, Alt+← and Alt+→ change its level, Enter picks it; Tab moves on.
 - **Dragging a row** (anywhere on it with a mouse; by its grip with a finger) moves it up or down for its place and a
   step left or right for its level. The rows open a gap where it will go, the gap names the label it will have, and
   the other rows show the labels they will have, those that change marked.
@@ -489,8 +491,11 @@ table's cells either). Shown over the question, in the save's toast and on the c
   out again) and a toast says so, with Discard them.
 - **The saved state** says "No changes yet", "Unsaved changes · your copy is made when you save", "Unsaved changes",
   "Saving…" or "Saved in My questions today at 14:02".
-- **Cancel** (or the way back) leaves at once when nothing is unsaved; otherwise a window asks, and Discard changes
-  drops the draft.
+- **The way back** leaves as every other link does: what is not saved stays a draft (the maintainer, 2026-10-26).
+- **Discard changes**, there only while something is not saved, asks, then throws the changes and the draft away and
+  leaves. A question New question made and left as it was made is not kept.
+- **A toast's Undo** takes back the step it names, only while that step is the last (`edUndoThis`). Two fingers tapped
+  undo, three redo, each said in a toast with the way back.
 - **Save** (or Ctrl+S) ends any typing, writes the question (`bkSave`) and drops the draft. A write that fails says
   "Not saved" and keeps the changes and the draft; where the browser keeps nothing, the save lasts the visit and says
   so. After a copy's first save, the way back leads to the copy's page, not the bank question's.

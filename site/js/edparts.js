@@ -8,7 +8,7 @@
 // label changed says for a moment what it was; while a part is dragged its gap shows the label it will have, and the
 // other rows theirs.
 
-const PT = { drag: null, press: null, folded: new Set(), inview: null, justDragged: false, open: store.get("ed-parts", true) };
+const PT = { drag: null, press: null, folded: new Set(), justDragged: false, open: store.get("ed-parts", true) };
 const PT_MAX = 2;                                            // the deepest level: (a), (i), (A)
 
 // ---------- the rules every change of the parts follows: the tree changed, then every label, indent and marking label
@@ -222,7 +222,7 @@ function ptOp(fn, { say = null, pick = true, from = null } = {}) {
   });
   if (refused) return toast(refused);
   if (pick && res) { ED.part = res; ptShow(res); }
-  if (say && res) toast(say(res), () => edUndo());
+  if (say && res) toast(say(res), edUndoThis());
   edPanels(); edRefreshChrome();
   if (res) ptSettle(before, (ED.q.parts || []).find(p => p.label === res) || null, from);
   return res;
@@ -356,7 +356,7 @@ function ptSideHtml() {
   if (!PT.open && ($("#app")?.clientWidth || innerWidth) >= 900) return `<button class="ed-rail" data-pt="side" title="Show the parts">${icon("right")}<span>Parts</span></button>`;   // (folded away; a narrow screen's drawer is never)
   const marked = (q.parts || []).filter(p => p.marks != null), total = marked.length ? marked.reduce((a, p) => a + p.marks, 0) : q.marks || 0;   // (no parts: its own)
   const head = `<div class="ed-ohead"><span class="ed-otitle">Parts</span>${ptMcq() ? "" : `<span class="ed-ototal">${plural(total, "mark")}</span>`}<span class="grow"></span>
-    <span class="ed-ohelp" title="Point at a row for its tools. Drag a row: up or down for its place, left or right for its level. Keys on a row: Alt+↑ ↓ move it, Tab and Shift+Tab change its level. Right click for its menu.">${icon("help")}</span>${iconbtn("left", "Fold the sidebar away", 'data-pt="side"', "ed-ofoldside")}${iconbtn("x", "Close", 'data-ed="drawer" data-v=""', "ed-oclose")}</div>`;
+    <span class="ed-ohelp" title="Point at a row for its tools. Drag a row: up or down for its place, left or right for its level. Keys on a row: Alt+↑ ↓ move it, Alt+← → change its level. Right click for its menu.">${icon("help")}</span>${iconbtn("left", "Fold the sidebar away", 'data-pt="side"', "ed-ofoldside")}${iconbtn("x", "Close", 'data-ed="drawer" data-v=""', "ed-oclose")}</div>`;
   const qrow = `<div class="ed-orow ed-oq" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">Question</span><span class="ed-omarks">${ptMcq() ? "1" : ""}</span></div>`;
   if (ptMcq()) return `${head}<div class="ed-orows">${qrow}</div>`;
   const cur = ptCur(), parts = q.parts || [], hidden = k => [...PT.folded].some(f => k.startsWith(`${f}.`));
@@ -383,7 +383,7 @@ function ptRowHtml(p, cur, lastOf, total) {
     <span class="ed-olbl">(${esc(k.split(".").pop())})</span><span class="ed-omarks" title="${lead ? "Its sub-parts' marks" : "Its marks"}">${m ?? "–"}</span>
     <span class="ed-oacts" data-k="${k}"></span></div>`;
 }
-const PT_ACTS = [["up", "up", "Move up"], ["down", "down", "Move down"], ["outdent", "left", "Out a level"], ["indent", "right", "In a level"], ["after", "plus", "Add a part after it"], ["sub", "subadd", "Add a sub-part under it"]];
+const PT_ACTS = [["up", "up", "Move up"], ["down", "down", "Move down"]];   // (the rest in ⋯: the row's middle never under a tool)
 function ptActs(row) {                                       // a row's tools, made when it is pointed at (or picked), each saying what it makes
   const box = row.querySelector(".ed-oacts");
   if (!box || box.dataset.made) return;
@@ -483,7 +483,6 @@ function ptSpy() {
   let key = null;
   for (const b of $$(".ed-block[data-key]")) { if (b.getBoundingClientRect().top <= line) key = b.dataset.key; else break; }
   if (key === "stem") key = null;
-  PT.inview = key;
   const rowOf = k => { for (let a = k; a; a = ptUp(a)) if ($(`.ed-orow[data-k="${a}"]`)) return a; return null; };   // (a folded part: its lead-in's row)
   const at = key && rowOf(key);
   for (const r of $$(".ed-orow[data-k]")) r.classList.toggle("inview", r.dataset.k === at);
@@ -550,7 +549,7 @@ document.addEventListener("contextmenu", ev => {             // (a row's menu by
   ev.preventDefault();
   edPopAt(ev.clientX, ev.clientY, ptRowMenu(row.dataset.k), "dt-popw");
 });
-document.addEventListener("keydown", ev => {                 // Esc lets go of Part; on a row: Alt+↑ ↓ move it, Tab and Shift+Tab its level
+document.addEventListener("keydown", ev => {                 // Esc lets go of Part; on a row: Alt+↑ ↓ move it, Alt+← → its level (Tab moves on: )
   if (state.page !== "edit" || !ED.q) return;
   if (ED.placing && ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); return ptPlacing(false); }
   const row = ev.target.closest?.(".ed-orow[data-k]");
@@ -559,7 +558,8 @@ document.addEventListener("keydown", ev => {                 // Esc lets go of P
   const go = op => { ev.preventDefault(); ev.stopPropagation(); const r = ptOp(PT_OPNAMES[op](k), { say: PT_SAY[op] }); if (r) requestAnimationFrame(() => $(`.ed-orow[data-k="${r}"]`)?.focus()); };
   if (ev.altKey && ev.key === "ArrowUp") return go("up");
   if (ev.altKey && ev.key === "ArrowDown") return go("down");
-  if (ev.key === "Tab") return go(ev.shiftKey ? "outdent" : "indent");
+  if (ev.altKey && ev.key === "ArrowLeft") return go("outdent");
+  if (ev.altKey && ev.key === "ArrowRight") return go("indent");
   if (ev.key === "Enter") { ev.preventDefault(); return ptPick(k); }
 }, true);
 

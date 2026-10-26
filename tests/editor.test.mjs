@@ -796,8 +796,8 @@ async function details() {
   await page.keyboard.press("Control+z");
   await pause(300);
   // (b) in a level: under (a), it is (a)(iii), its text at the (a)(ii)'s indent
-  await page.hover('.ed-orow[data-k="b"]');
-  await page.click('.ed-orow[data-k="b"] .ed-oacts [data-op="indent"]');
+  await page.focus('.ed-orow[data-k="b"]');                  // (a row's level by the keyboard: Alt+→; Tab moves on)
+  await page.keyboard.press("Alt+ArrowRight");
   const ind = await page.evaluate(() => { const p = ED.q.pieces["a.iii"], t = p?.objects.find(o => o.t === "text"), t2 = ED.q.pieces["a.ii"].objects.find(o => o.t === "text");
     return { label: p?.objects.find(o => o.t === "slot" && o.k === "label")?.part, x: t && Math.round(t.x * 10) / 10, at: Math.round(t2.x * 10) / 10 }; });
   check(ind.label === "a.iii" && ind.x === ind.at, "parts: (b) in a level is (a)(iii), its text at its level's indent", JSON.stringify(ind));
@@ -805,9 +805,11 @@ async function details() {
   await pause(300);
   // a sub-part under (b), a marked part: (b)(i) takes its marks, what it uses and its marking; (b) is a lead-in
   const bWas = (await Q()).parts.find(p => p.label === "b"), bRowMarks = (await Q()).ms.b;
-  await page.hover('.ed-orow[data-k="b"]');
-  check((await page.getAttribute('.ed-orow[data-k="b"] .ed-oacts [data-op="sub"]', "title")).includes("the new part is (b)(ii), and (b) becomes (b)(i)"), "parts: a row's ↳ names what it adds and what the part becomes");
-  await page.click('.ed-orow[data-k="b"] .ed-oacts [data-op="sub"]');
+  await page.hover('.ed-orow[data-k="b"]');                   // (a row's tools: ↑ ↓ and ⋯, the rest in ⋯'s menu)
+  check(await page.$$eval('.ed-orow[data-k="b"] .ed-oacts button', bs => bs.map(b => b.dataset.op || b.dataset.pt).join()) === "up,down,rowmenu", "parts: a row's tools are up, down and ⋯");
+  await page.click('.ed-orow[data-k="b"] .ed-oacts [data-pt="rowmenu"]');
+  check((await page.textContent('.pop [data-op="sub"]')).includes("(b)(ii)"), "parts: ⋯ names the sub-part it adds");
+  await page.click('.pop [data-op="sub"]');
   await pause(200);
   const sub1 = await Q(), bi = sub1.parts.find(p => p.label === "b.i");
   check(await page.evaluate(() => ET?.ref?.fk) === "q:b.ii" && sub1.parts.find(p => p.label === "b").marks == null && bi?.marks === bWas.marks && bi.depends_on?.join() === "a.ii" && sub1.ms["b.i"] === bRowMarks && !("b" in sub1.ms),
@@ -882,7 +884,7 @@ async function saving() {
   await page.keyboard.press("Escape");
   await page.click('[data-ed="save"]');
   await pause(300);
-  await page.click('.ea-acts [data-ed="leave"]');
+  await page.click('[data-ed="back"]');                     // (the way back: saved, nothing to keep as a draft)
   await page.waitForSelector(".lb-card");
   check(await page.evaluate(() => document.querySelectorAll(".lb-card").length === 2 && document.querySelectorAll(".lb-card .lb-badge").length === 1 && [...document.querySelectorAll(".lb-card b")].some(b => b.textContent.includes("A ball is thrown"))),
         "My questions: two cards, the new one by its words, badged (no marks, no marking)");

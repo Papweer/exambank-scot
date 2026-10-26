@@ -176,7 +176,7 @@ check((await page.textContent(".ed-status")).includes("Unsaved"), "the editor op
 await page.click('[data-ed="save"]');
 await until(() => location.pathname.includes("/edit/local-") && C.mine.length === 1);
 check(true, "Save keeps the copy in My questions");
-await page.click('.ea-acts [data-ed="leave"]');
+await page.click('[data-ed="back"]');
 await until(() => !location.pathname.includes("/edit/"));
 await visit(["question", await page.evaluate(() => C.mine[0].id)], () => document.querySelector(".main .sheet"));
 check(await page.$eval(".main .sheet", el => /not the original/.test(el.querySelector(".q-adapted")?.textContent || "")), "the copy says under it that it is modified, not the original");

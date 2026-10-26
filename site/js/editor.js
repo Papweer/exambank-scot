@@ -175,6 +175,11 @@ function edFitRows(q = ED.q, only = null) {                 // (every marking ro
 }
 function edRestore(snap) { Object.assign(ED.q, JSON.parse(snap)); if (ED.q.answer === null) delete ED.q.answer; edCheckSel(); edRefresh(); }
 function edUndo() { if (!ED.undo.length) return; ED.redo.push(edSnap()); ED.lastMerge = null; edRestore(ED.undo.pop()); }
+// a toast's Undo: the step it names, only while that step is still the last
+function edUndoThis() {
+  const top = ED.undo.at(-1);
+  return () => ED.undo.at(-1) === top ? edUndo() : toast("Something was changed after it: undo from the bar");
+}
 function edRedo() { if (!ED.redo.length) return; ED.undo.push(edSnap()); ED.lastMerge = null; edRestore(ED.redo.pop()); }
 
 // ---------- the question's frames and objects ----------
@@ -631,6 +636,10 @@ function edPointerDown(ev) {
     }
     txEnd({ quiet: true });
   }
+  if (!ev.target.isConnected) {                             // (the typing ended or a field let go: the sheets drawn again, the press found
+    const target = document.elementFromPoint(ev.clientX, ev.clientY);   //  on them as they are now, so it picks at once: )
+    if (target) ev = new Proxy(ev, { get: (o, k) => k === "target" ? target : typeof o[k] === "function" ? o[k].bind(o) : o[k] });
+  }
   const sheet = ev.target.closest(".ed-sheet"), type = ev.pointerType || "mouse";
   const base = { x: ev.clientX, y: ev.clientY, type, id: ev.pointerId, shift: ev.shiftKey || ED.mods.add, alt: ev.altKey, mod: ev.ctrlKey || ev.metaKey, t: Date.now() };
   if (!sheet) { edPress = { ...base, sf: null }; return; }
@@ -855,10 +864,11 @@ function edResizeMove(p, ev) {
     let w = Math.max(6, o0.w + sx * dx), hh = Math.max(6, o0.h + sy * dy);
     const free = o.t === "img" && ED.lock === (ev.shiftKey || ED.mods.add);   // (Shift the other way from the panel's lock)
     if (!free) { const f = Math.max(w / o0.w, hh / o0.h); w = o0.w * f; hh = o0.h * f; }
+    const r2 = v => Math.round(v * 100) / 100;              // (to 0.01 pt, as moves and nudges: )
     if (o.t === "group" || o.t === "table") edScaleBody(o, o0, w / o0.w, p.style);
-    else { o.w = w; o.h = hh; }
-    o.x = sx > 0 ? o0.x : o0.x + o0.w - w;
-    o.y = sy > 0 ? o0.y : o0.y + o0.h - hh;
+    else { o.w = r2(w); o.h = r2(hh); }
+    o.x = r2(sx > 0 ? o0.x : o0.x + o0.w - w);
+    o.y = r2(sy > 0 ? o0.y : o0.y + o0.h - hh);
   }
   edEnsureMaths(ED.q);                                      // (a formula in a scaled group, at its new size)
   p.sf = edRebuild(p.sf);
@@ -889,7 +899,12 @@ function edPinchEnd() {
   const p = edPinch;
   edPinch = null;
   if (!p) return;
-  if (!p.moved && Date.now() - p.t < 350) { p.stack.style.transform = ""; return p.n >= 3 ? edRedo() : edUndo(); }
+  if (!p.moved && Date.now() - p.t < 350) {                // (two fingers tapped undo, three redo: said, with the way back)
+    p.stack.style.transform = "";
+    if (p.n >= 3) { if (!ED.redo.length) return; edRedo(); return toast("Redone", () => edUndo()); }
+    if (!ED.undo.length) return;
+    edUndo(); return toast("Undone", () => edRedo(), "Redo");
+  }
   if (!p.f || Math.abs(p.f - 1) < 0.04) { p.stack.style.transform = ""; return; }
   ED.zoom = Math.round(p.z0 * p.f * 100) / 100;
   edRefresh();
@@ -947,7 +962,7 @@ function edKey(ev) {                                        // (in the capture p
   if (mod && k === "d") { ev.preventDefault(); return edDuplicate(); }
   if (mod && k === "g") { ev.preventDefault(); return ev.shiftKey ? edUngroup() : edGroup(); }
   if (mod && k === "a") { ev.preventDefault(); return edSelectAll(); }
-  if (ev.key === "Tab" && onPage) { ev.preventDefault(); if (ED.tbSel && tbTab(ev.shiftKey ? -1 : 1)) return; return edTab(ev.shiftKey ? -1 : 1); }
+  if (ev.key === "Tab" && onPage && (ED.sels.length || ED.tbSel)) { ev.preventDefault(); if (ED.tbSel && tbTab(ev.shiftKey ? -1 : 1)) return; return edTab(ev.shiftKey ? -1 : 1); }   // (nothing picked: Tab leaves the page)
   if (ED.tbSel && onPage && (ev.key === "Delete" || ev.key === "Backspace")) { ev.preventDefault(); return tbClear(); }   // (a table's cells: what they hold)
   if (ED.tbSel && onPage && ev.key === "Enter") { ev.preventDefault(); return tbTypeIn(ED.tbSel, ED.tbSel, null, null); }
   if (!ED.sels.length) return;
@@ -981,7 +996,7 @@ function edDelete() {
   const refs = ED.sels.slice();
   ED.sels = [];
   edChange(q => { for (const r of refs) { const list = edListOf(edObjects(r.fk, q), r.id); list.splice(list.findIndex(o => o.id === r.id), 1); } });
-  toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, () => edUndo());
+  toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, edUndoThis());
 }
 function edCopy() {
   const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
@@ -1147,13 +1162,13 @@ function edAddGhost(sf, at) {                               // where it would go
   sf.over.insertAdjacentHTML("beforeend", `<div class="ed-addghost" style="left:${b.left - base.left + at.x * s}px;top:${b.top - base.top + at.line * s}px;width:${at.room * s}px"></div>`);
   sf.ghost = key;
 }
-function edPictureData(img, type, data) {                   // a photograph over 2000 px across: made smaller (kept as a JPEG)
+function edPictureData(img, type, data) {                   // a picture over 2000 px across: made smaller (a JPEG kept a JPEG; any other a PNG, its transparency kept: )
   const big = Math.max(img.naturalWidth, img.naturalHeight);
   if (type === "image/svg+xml" || big <= 2000) return data;
   const k = 2000 / big, c = document.createElement("canvas");
   c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
   c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.85);
+  return type === "image/jpeg" ? c.toDataURL("image/jpeg", 0.85) : c.toDataURL("image/png");
 }
 const edPinned = o => o.t === "slot" && (o.k === "num" || o.k === "label");   // (a question's number and a part's label stay at its start)
 // What rides a text beside it as things move down (compact.js's anchors): each slot but a number or a label, with the
@@ -1214,7 +1229,8 @@ function edSetProp(prop, raw) {
   const v = parseFloat(String(raw).replace(",", "."));
   const set = fn => edChange(q => fn(edFind(edObjects(ref.fk, q), ref.id)), { merge: `${prop}:${ref.id}` });
   switch (prop) {
-    case "x": case "y": case "size": case "lf": case "ps": if (Number.isFinite(v)) set(t => { t[prop] = v; }); return;
+    case "x": case "y": case "lf": case "ps": if (Number.isFinite(v)) set(t => { t[prop] = v; }); return;
+    case "size": if (Number.isFinite(v) && v > 0) set(t => { t.size = v; if (t.t === "text") txReflow(t, edStyle(ref.fk)); }); return;   // (its lines broken again: )
     case "w": if (Number.isFinite(v) && v > 0) set(t => { t.w = v; if (t.t === "text") txReflow(t, edStyle(ref.fk)); }); return;
     case "rot": return set(t => { if (Number.isFinite(v) && v) t.rot = v; else delete t.rot; });
     case "align": return set(t => { for (const p of t.paras) { if (raw === "l") delete p.align; else p.align = raw; } });
@@ -1297,19 +1313,25 @@ function edPanelHtml(kind) {
   if (ED.part && ED.part !== "q" && ED.q.parts?.some(p => p.label === ED.part)) return dtPartHtml(ED.part);
   return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it${ptMcq() ? "" : ", or a part in the sidebar for its details"}.</p></div>`;
 }
+let edPanelsBusy = false, edPanelsAgain = false;
 function edPanels() {                                       // every panel shown, filled again (the focused field kept)
-  const f = document.activeElement?.dataset?.edProp;
-  for (const el of $$("[data-ed-panel]")) el.innerHTML = edPanelHtml(el.dataset.edPanel);
-  if (f) { const i = $(`[data-ed-prop="${f}"]`); if (i) { i.focus(); i.select?.(); } }
-  dtWindow();                                               // (the question's details' window: eddetails.js)
-  ptMark(); ptSpy();
+  if (edPanelsBusy) { edPanelsAgain = true; return; }       // (a field's change fired by its own removal: drawn once more after)
+  edPanelsBusy = true;
+  try {
+    const f = document.activeElement?.dataset?.edProp;
+    for (const el of $$("[data-ed-panel]")) el.innerHTML = edPanelHtml(el.dataset.edPanel);
+    if (f) { const i = $(`[data-ed-prop="${f}"]`); if (i) { i.focus(); i.select?.(); } }
+    dtWindow();                                             // (the question's details' window: eddetails.js)
+    ptMark(); ptSpy();
+  } finally { edPanelsBusy = false; }
+  if (edPanelsAgain) { edPanelsAgain = false; edPanels(); }
 }
 function edRefreshChrome() {
   edDraftSoon();                                            // (what is not saved, kept as a draft: edpage.js)
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
   const n = ED.sels.length, one = edSelObj();
-  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n };
+  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n, leave: !edDirty() };   // (Discard changes: only with some)
   for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));
@@ -1394,6 +1416,7 @@ function edAction(t) {
     case "answer": return edChange(q => { q.answer = d.v; });
     case "prop": return edSetProp(d.p, d.v);
     case "leave": return edLeave();
+    case "back": return edBack();
     case "drawer": return edDrawer(d.v && ED.drawer !== d.v ? d.v : null);
   }
 }

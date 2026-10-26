@@ -26,8 +26,10 @@ function edNewQuestion() {
   dialog("New question", "",
     [["Cancel", "ghost", null], ["Written", "", () => edStartNew("written")], ["Multiple choice", "", () => edStartNew("mcq")]]);   // (the two kinds alike: neither the default)
 }
+let edMadeNow = null;                                       // (the question New question just made, until the editor is left)
 async function edStartNew(type) {
   const id = await bkNew(type);
+  edMadeNow = id;
   ED.typeFirst = true;                                      // (typed in at once: the question's words)
   editQuestion(id);
 }
@@ -97,11 +99,11 @@ function edPageHtml() {
   const mcq = ED.q.type === "mcq";
   return `<div class="ea" data-parts="${PT.open ? "open" : "folded"}">
     <div class="ea-bar"><div class="ea-row">
-        <a class="crumb ea-crumb" href="#" data-ed="leave">${icon("left")}<span>${esc(ED.back?.name || "Back")}</span></a>
+        <a class="crumb ea-crumb" href="#" data-ed="back">${icon("left")}<span>${esc(ED.back?.name || "Back")}</span></a>
         <div class="ea-title"><h1 data-ed-title>${esc(edTitleText())}</h1><span class="ed-status" data-ed-status></span></div>
         <div class="ea-acts">${ED.isNew ? "" : `<button class="btn ed-origbtn" data-ed="orig" aria-pressed="false" title="${ED.printed ? "Show the question as the paper prints it" : "Show the question as the bank has it"}">${icon("eye")}<span class="lbl">Show original</span></button>`}
           <button class="btn" data-ed="versions" aria-haspopup="true" title="Earlier versions, and the bank's question">${icon("clock")}<span class="lbl">Versions</span></button>
-          ${btn("Cancel", "", { attrs: 'data-ed="leave"' })}${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}</div></div>
+          ${btn("Discard changes", "", { attrs: 'data-ed="leave" title="Throw away what is not saved, and leave"' })}${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}</div></div>
       <div class="ea-tools" role="toolbar" aria-label="Tools">
         ${grp("Add", `${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"]].map(([k, l]) => `<button class="btn ghost" data-ed="add" data-v="${k}" aria-pressed="false" aria-label="Add a ${l.toLowerCase()}" title="Add a ${l.toLowerCase()}, then click where it goes"><span class="ed-addico">${icon(k)}${icon("plus", "ed-addplus")}</span><span class="lbl">${l}</span></button>`).join("")}
           <button class="btn ghost" data-pt="addpart" aria-pressed="${ED.placing}" ${mcq ? "disabled" : ""} title="${mcq ? "A multiple-choice question has no parts" : "Add a part, then click where it goes"}"><span class="ed-addico">${icon("list")}${icon("plus", "ed-addplus")}</span><span class="lbl">Part</span></button>`, "ed-addgroup")}
@@ -184,6 +186,12 @@ onRoute(to => {                                             // (leaving the page
   if (ET) txEnd({ quiet: true });
   if (FX) txFxEnd(true);
   edPopClose();
+  if (edMadeNow === ED.id && !edDirty() && !BK.recs.get(ED.id)?.versions.length) {   // (New question left as it was made: not kept)
+    bkDelete([ED.id]);
+    Object.assign(ED, { id: null, q: null, back: null, sels: [], inside: null });
+  }
+  if (!ED.q) { edMadeNow = null; return; }
+  edMadeNow = null;
   edDraftFlush();
 });
 
@@ -225,6 +233,8 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   if (ED.showOrig) return toast("Back to your copy first");
   if (ET) txEnd({ quiet: true });
   if (ED.saving || !ED.q) return;
+  const field = document.activeElement;                     // (a panel's field typed in and not yet let go: kept first)
+  if (field?.matches?.("input, textarea, select") && field.closest(".ea, .dt-win, .ed-poplayer")) field.dispatchEvent(new Event("change", { bubbles: true }));
   const was = ED.id, first = !C.byId[was].local, from = ED.from, snap = edSnap();
   ED.saving = true;
   clearTimeout(edDraftTimer);
@@ -257,7 +267,12 @@ function edIntoPaper(from, id) {                            // (the paper being 
   dialog("Use your copy in your paper?", `<p>The paper you are building has the original, ${esc(longLabel(C.byId[from]))}. Your copy can take its place, with the same parts, space and page breaks.</p>`,
     [["Keep the original", "", null], ["Use my copy", "primary", () => { bdSwapQuestion(from, id); toast("Your copy is in the paper, in the original's place"); }]]);
 }
-function edLeave() {                                        // Cancel (or the way back): changes not saved are discarded, after asking
+function edBack() {                                         // the way back: as every other link, what is not saved kept as a draft
+  const back = ED.back || { page: "browse" };
+  if (back.mine) LB.toMine = true;
+  go(back.page, back.arg);
+}
+function edLeave() {                                        // Discard changes: what is not saved thrown away, after asking
   const go_ = () => {
     clearTimeout(edDraftTimer);
     if (ED.id) bkDropDraft(ED.id);
@@ -273,7 +288,10 @@ function edLeave() {                                        // Cancel (or the wa
 }
 
 // ---------- versions; the original; the bank's question changed since your copy was made ----------
-const edVersionName = v => `Saved ${edWhen(v.at)}`;
+const edVersionName = v => {                                // (to the second where another was saved in the same minute: )
+  const vs = BK.recs.get(ED.id)?.versions || [], same = vs.some(x => x !== v && x.at.slice(0, 16) === v.at.slice(0, 16));
+  return `Saved ${edWhen(v.at)}${same ? `:${String(new Date(v.at).getSeconds()).padStart(2, "0")}` : ""}`;
+};
 function edVersionsHtml() {
   const vs = BK.recs.get(ED.id)?.versions || [], e = C.byId[ED.id];
   const row = (title, sub, acts = "", cls = "") => `<div class="ed-v ${cls}"><div class="ed-vt"><b>${esc(title)}</b>${sub ? `<span class="dim">${esc(sub)}</span>` : ""}</div>${acts ? `<div class="ed-vacts">${acts}</div>` : ""}</div>`;
@@ -306,7 +324,7 @@ function edGoBackTo(i) {                                    // a version (or the
   if (!v) return;
   edShowOrig(false);
   edChange(q => { Object.assign(q, JSON.parse(v.snap)); if (q.answer === null) delete q.answer; });
-  toast(i === "bank" ? "Back to the bank's question" : `Back to the version ${v.name.toLowerCase()}`, () => edUndo());
+  toast(i === "bank" ? "Back to the bank's question" : `Back to the version ${v.name.toLowerCase()}`, edUndoThis());
 }
 // A question the site shows as printed is edited as a program read it from the paper (ui.js printed): said each time the
 // editor opens one (or a copy of one), with the way to the original, Show original

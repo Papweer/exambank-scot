@@ -12,10 +12,12 @@
 let edMJ = null;
 function edMathJax() {
   if (edMJ) return edMJ;
-  return edMJ = new Promise((ok, fail) => {
-    const base = new URL("mathjax/", document.baseURI).href;
-    window.MathJax = {
-      ...CORE.mjtune.mathjaxConfig({ mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` }),
+  return edMJ = new Promise((ok, no) => {
+    const fail = err => { edMJ = null; no(err); };         // (any failure: the next formula tries again)
+    const base = new URL("mathjax/", document.baseURI).href, config = CORE.mjtune.mathjaxConfig({ mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` });
+    config.loader.load.splice(config.loader.load.indexOf("[tex]/cancel"), 0, "[tex]/enclose");   // (cancel's own package first: the browser's
+    window.MathJax = {                                                                            //  loader sometimes ran cancel before it)
+      ...config,
       startup: { typeset: false, ready() {
         MathJax.startup.defaultReady();
         const glyphs = fetch(new URL(SITE.mathjax.glyphs, document.baseURI)).then(r => r.json());       // (the papers' glyphs:
@@ -28,7 +30,7 @@ function edMathJax() {
     };
     const s = document.createElement("script");
     s.src = `${base}startup.js`;
-    s.onerror = () => { edMJ = null; fail(new Error("MathJax could not load")); };
+    s.onerror = () => fail(new Error("MathJax could not load"));
     document.head.appendChild(s);
   });
 }
