@@ -9,6 +9,7 @@
 //   indexEntry(entry, q, section) -> its index.json entry;  plainText(q) -> its words for search
 
 import { vocabulary } from "../core/vocabulary.ts";
+import { SYMBOL_TEX } from "../maths/latex.ts";
 
 type Json = Record<string, any>;
 
@@ -167,12 +168,62 @@ export function pieceOrder(q: Json, of: Json): string[] {
   return Object.keys(of).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
 }
 
-/** a question's words, for search: its text runs and its formulas' characters, stem and parts in order */
+const GREEK = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega".split(" ");
+const LETTERS: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(GREEK.map((g, k) => [g, String.fromCodePoint(0x3b1 + k + (k >= 17 ? 1 : 0))])),   // (α…ω, skipping final ς)
+  ...Object.fromEntries(GREEK.map((g, k) => [g[0]!.toUpperCase() + g.slice(1), String.fromCodePoint(0x391 + k + (k >= 17 ? 1 : 0))])),
+  varepsilon: "ε", vartheta: "θ", varphi: "φ", varrho: "ρ", varsigma: "ς", varpi: "π", ell: "ℓ",
+  ...Object.fromEntries(Object.entries(SYMBOL_TEX).filter(([, t]) => /^\\[A-Za-z]+$/.test(t)).map(([c, t]) => [t.slice(1), c])),   // (the converter's own
+};                                                                                                            //  table, read backwards)
+const SPACING = new Set(["left", "right", "big", "Big", "bigg", "Bigg", "displaystyle", "textstyle", "scriptstyle", "limits", "nolimits"]);
+const CONTENT = new Set(["mathrm", "mathit", "mathbf", "mathsf", "mathtt", "mathbb", "boldsymbol", "operatorname", "text", "textrm", "textit",
+  "bar", "vec", "hat", "dot", "ddot", "tilde", "overline", "underline", "overrightarrow", "widehat", "cancel", "boxed"]);
+
+/** a formula's LaTeX as the words and signs a search finds and a snippet shows: a fraction a/b (a side bracketed unless
+ *  it is one word: \dfrac{dy}{dx} is dy/dx), a root √, a power ^, a command its character, an environment's name, its
+ *  alignment marks and the sizing commands left out (AH Mathematics' "pmatrix 2 & 0") */
+export function texWords(tex: string): string {
+  let i = 0;
+  const wrap = (a: string) => (/^[\p{L}\p{N}.·′']+$/u.test(a) ? a : `(${a.trim()})`);
+  const group = (): string => {
+    while (tex[i] === " ") i++;
+    if (tex[i] !== "{") return token();
+    i++;
+    let out = "";
+    while (i < tex.length && tex[i] !== "}") out += token();
+    i++;
+    return out;
+  };
+  const token = (): string => {
+    const c = tex[i]!;
+    if (c === "{") return group();
+    if (c === "^") { i++; const a = group(); return a === "∘" ? "°" : `^${wrap(a)}`; }
+    if (c === "_") { i++; return group(); }
+    if (c === "&" || c === "~") { i++; return " "; }
+    if (c !== "\\") { i++; return c; }
+    const m = /^\\([A-Za-z]+|.)/.exec(tex.slice(i))!, name = m[1]!;
+    i += m[0].length;
+    if (name === "frac" || name === "dfrac" || name === "tfrac" || name === "cfrac") { const a = group(), b = group(); return `${wrap(a)}/${wrap(b)}`; }
+    if (name === "sqrt") { if (tex[i] === "[") i = tex.indexOf("]", i) + 1; return `√${wrap(group())}`; }
+    if (name === "begin" || name === "end") { group(); if (tex[i] === "{") group(); return " "; }
+    if (name === "\\") return "; ";
+    if (SPACING.has(name)) return "";
+    if (CONTENT.has(name)) return group();
+    if (name in LETTERS) return LETTERS[name]!;
+    if (name.length === 1) return /[A-Za-z]/.test(name) ? "" : name === "," || name === ";" || name === ":" || name === "!" || name === " " ? " " : name;
+    return ` ${name} `;                                 // (a function's name: sin, log)
+  };
+  let out = "";
+  while (i < tex.length) out += token();
+  return out.replace(/\s+/g, " ").trim();
+}
+
+/** a question's words, for search: its text runs and its formulas as words (texWords), stem and parts in order */
 export function plainText(q: Json): string {
   const out: string[] = [];
   const walk = (objs: readonly Json[]) => {
     for (const o of objs) {
-      for (const para of o.paras ?? []) out.push(para.runs.map((r: Json) => r.s || (r.tex ?? "").replace(/\\[A-Za-z]+|[{}^_\\]/g, " ")).join(" "));
+      for (const para of o.paras ?? []) out.push(para.runs.map((r: Json) => r.s || texWords(r.tex ?? "")).join(" "));
       walk(o.children ?? []);
       for (const cell of o.cells ?? []) walk(cell.children);
     }

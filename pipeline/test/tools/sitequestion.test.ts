@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { commandWords, givenRuns, indexEntry, labelsOf, plainText, siteQuestion, type Entry } from "../../tools/sitequestion.ts";
+import { commandWords, givenRuns, indexEntry, labelsOf, plainText, siteQuestion, texWords, type Entry } from "../../tools/sitequestion.ts";
 
 const text = (...paras: string[]) => ({ t: "text", paras: paras.map((s) => ({ runs: [{ s }] })) });
 const piece = (...objects: object[]) => ({ objects });
@@ -61,5 +61,13 @@ test("a booklet's question that is one part takes its own space there", () => {
 
 test("search words: the stem first, formulas' characters, a sign's second width as typed", () => {
   const q = { parts: [{ label: "a" }], pieces: { a: piece(text("Find 90°︀ here.")), stem: piece({ t: "text", paras: [{ runs: [{ s: "A" }, { tex: "\\frac{v}{2}" }] }] }) } };
-  assert.equal(plainText(q), "A v 2 Find 90° here.");
+  assert.equal(plainText(q), "A v/2 Find 90° here.");
+});
+
+test("a formula in the search text as words and signs: fractions a/b, roots, powers, its characters; no environment or alignment mark (AH Mathematics)", () => {
+  assert.equal(texWords("\\dfrac{dy}{dx}=3x^{2}"), "dy/dx=3x^2");
+  assert.equal(texWords("\\dfrac{3x+3}{\\left(x+4\\right)\\left(6-x\\right)}"), "(3x+3)/((x+4)(6-x))");
+  assert.equal(texWords("A=\\begin{pmatrix}2 & 0\\\\ \\lambda & -1\\end{pmatrix}"), "A= 2 0; λ -1");
+  assert.equal(texWords("\\sqrt{x^{2}+1}\\times\\pi r^{\\circ}\\sin\\theta"), "√(x^2+1)×π r° sin θ");
+  assert.equal(texWords("v=\\sqrt{\\dfrac{Q_{1}Q_{2}}{4\\pi\\varepsilon_{0}rm}}"), "v=√(Q1Q2/4πε0rm)");
 });
