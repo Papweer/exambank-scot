@@ -225,7 +225,9 @@ printed ones, and `claimSide` claims them before anything else, so the pieces' t
 - **The number:** on each row region's first line of content (words whose middles lie within `LINE`, half the body
   size, of the top word's), the leftmost word, when it is the question's number ("3", "3.", "3,"). A scheme's number
   may sit lower than its row's first line (N5 CS 2017's bold "1."). Each page's reprint of the number is a slot too.
-- **Labels:** as on the paper.
+- **Labels:** as on the paper. On a row's first line, the words right after the number that repeat the row's
+  ancestors' letters, in order (old schemes' "6 c iii"), are those ancestors' labels too, drawn in the house form as a
+  modern scheme's repeated "(b)" is (they were bare letters beside "(iii)": 269 in 131 old questions).
 - **Marks:** `index/marks.ts` `schemeMarks` per row, from the scheme's Max mark column (read once per document,
   `maxColumns`). A whole-question row that restates its parts with their marks (old AH Mathematics 2013's "(a)
   |z + i| = 1   2") gives each mark the label at the start of its line.
@@ -267,6 +269,10 @@ UML diagram's boxes are still a table (AH CS 2023 Q4).
 - Uprights end to end at one x are one rule, unless a row rule passes through where they meet or they meet on the
   grid's top or bottom border. An upright shorter than `STUB` (25%) of the longest is a neighbouring row's stub and is
   left out.
+- A level rule at an underline's depth (`UNDER`) under one line of words, its ends within half an em of theirs and
+  not both on uprights, is the words' underline and no rule of the grid (Higher CS 2015 MS Q14's "Reference Language",
+  underlined from its column's rule, was its cell's foot drawn across the column); a row rule under a line filling its
+  cell ends on the column's rules.
 - Column edges are the uprights' x, clustered within 1 pt; row edges are the horizontals' y and the uprights' ends,
   clustered, within the uprights' extent.
 - An inner edge counts where more than `EDGE` (5%) of it is drawn. An inner row edge also counts where an inner
@@ -323,8 +329,9 @@ baseline 0.3 pt to 0.35 em above it (`UNDER`), when:
 
 - it runs no more than half an em past the glyphs standing over it (within an em above it): a wire under a label is
   no underline;
-- no other drawing's line passes within `JOIN` (0.75 pt) of either end, and neither end lies in an arrowhead (a
-  filled shape under `HEAD`): those are wires, arrows' shafts, graph lines and leaders (Higher GC 2021 Q2's "2·5").
+- no other drawing nobody owns has its line within `JOIN` (0.75 pt) of either end, and neither end lies in an
+  arrowhead (a filled shape under `HEAD`): those are wires, arrows' shafts, graph lines and leaders (Higher GC 2021
+  Q2's "2·5"). A table's or frame's rule, owned by then, does not count: words underlined from their column's rule.
   A thin horizontal within 1.5 pt of its height does not count, so an underline drawn in pieces (stepping under a
   subscript) stays one.
 
@@ -345,7 +352,10 @@ nobody owns:
   rule). Lines with the same ends (within 3 pt) no more than `STEP` (40 pt) apart are one run.
 - **Answer boxes:** a stroked rectangle (one path) or four rules, at least `MIN_BOX` (150 × 20 pt), reaching `EDGE`,
   holding nothing but their own rules, not framed by another drawing or a picture (a mock web page's frame belongs to
-  its figure).
+  its figure). Blank lines short of `EDGE` that end at most `BESIDE` (60 pt) left of a kept box and fill its height
+  (the first within `STEP` of its top, the last within `STEP` of its bottom, none further apart, each within half a
+  `STEP` of its span) are the box's answer area: its run holds them and reaches them (N5 D&M 2023-2026 Q1's lines
+  beside a sketch box, 14-33 pt from it, were figures, one per line).
 
 Each run is a `space` object (`ANSWER`). Assembly decides whether it is the part's own answer space, a space inside
 the piece, or rules drawn as printed ([5_assembly.md](5_assembly.md#answer-space)).
@@ -394,7 +404,9 @@ lines that cut a line where they cross it (every drawing's segments but glyph ou
 `buildSections(pg, recs, ctx)` takes records by (baseline, x0). A horizontal, alone record tries the latest sections
 first, and continues the first whose model carries on to it:
 
-- the section's last line is alone and in the same direction;
+- the section's last line is alone, in the same direction and in the same table cell (by its middle; none for both
+  outside tables): a code line under a note, in the cell below it spanning three columns, is a text of its own (AH CS
+  2026 MS Q8);
 - the step from the section's model baseline is the layout's predicted line step (`layout.step(runs, style)`)
   within `STEP_TOL` (0.4 pt): a line; or that plus the paragraph step: a new paragraph. A section's paragraph step is
   set once: 0 for list items a line apart (written `ps: 0`), else the style's;

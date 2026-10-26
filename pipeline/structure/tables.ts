@@ -22,7 +22,9 @@ import { pale } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { UnionFind } from "../core/spatial.ts";
 import { clusters, median } from "../core/stats.ts";
+import { isSpace } from "../core/chars.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
+import { UNDER } from "./decorations.ts";
 import type { PageModel } from "../pdf/page.ts";
 
 export const TOUCH = 1.6, THIN = 2.5, GRAPH = 14, BEYOND = 3.0, MIN_RULE = 2.0, NARROW = 20.0, ONE_LINE = 20.0;
@@ -157,21 +159,30 @@ function frameOf(H: readonly Seg[], V: readonly Seg[]): Set<number> {
   });
   const borders = cluster([...across, ...joints], TOUCH), near = (y: number, ys: number[]) => ys.some((b) => Math.abs(y - b) <= TOUCH);
   for (const h of H) if (near(h.at, across)) out.add(h.piece);
-  const sorted = [...V].sort((a, b) => Math.round(a.at / TOUCH) - Math.round(b.at / TOUCH) || a.from - b.from), chains: Seg[][] = [];
+  const col = columnsOf(V), sorted = [...V].sort((a, b) => col.get(a)! - col.get(b)! || a.from - b.from), chains: Seg[][] = [];
   let chain: Seg[] = [];
   for (const v of [...sorted, null]) {
-    if (chain.length && (v === null || Math.abs(v.at - chain[0]!.at) > TOUCH || v.from > Math.max(...chain.map((c) => c.to)) + TOUCH)) { chains.push(chain); chain = []; }
+    if (chain.length && (v === null || col.get(v) !== col.get(chain[0]!) || v.from > Math.max(...chain.map((c) => c.to)) + TOUCH)) { chains.push(chain); chain = []; }
     if (v) chain.push(v);
   }
   const byX = new Map<number, { c: Seg[]; reached: Set<number> }[]>();
   for (const c of chains) {
-    const lo = Math.min(...c.map((p) => p.from)) - TOUCH, hi = Math.max(...c.map((p) => p.to)) + TOUCH, key = Math.round(c[0]!.at / TOUCH);
+    const lo = Math.min(...c.map((p) => p.from)) - TOUCH, hi = Math.max(...c.map((p) => p.to)) + TOUCH, key = col.get(c[0]!)!;
     (byX.get(key) ?? byX.set(key, []).get(key)!).push({ c, reached: new Set(borders.flatMap((b, k) => (lo <= b && b <= hi ? [k] : []))) });
   }
   for (const parts of byX.values()) {
     const all = new Set(parts.flatMap((p) => [...p.reached]));
     if (all.size >= 2) for (const p of parts) for (const s of p.c) out.add(s.piece);
   }
+  return out;
+}
+
+/** each upright's column: their x clustered, each within TOUCH of the last, as grid() clusters edges (binned by
+ *  round(x / TOUCH), pieces at 10.39 and 10.41 fell in two bins: a column drawn row by row with that drift split) */
+function columnsOf(V: readonly Seg[]): Map<Seg, number> {
+  const out = new Map<Seg, number>();
+  let k = -1, last = -Infinity;
+  for (const v of [...V].sort((a, b) => a.at - b.at)) { if (v.at - last > TOUCH) k++; last = v.at; out.set(v, k); }
   return out;
 }
 
@@ -183,11 +194,11 @@ function uprights(V: readonly Seg[], H: readonly Seg[]): Seg[][] {
     const border = ends.some((e) => Math.abs(y - e) <= TOUCH);
     return H.some((h) => Math.abs(h.at - y) <= TOUCH && ((h.from < x - TOUCH && h.to > x + TOUCH) || (border && h.from - TOUCH <= x && x <= h.to + TOUCH)));
   };
-  const out: Seg[][] = [];
+  const out: Seg[][] = [], col = columnsOf(V);
   let end = 0;
-  for (const v of [...V].sort((a, b) => Math.round(a.at / TOUCH) - Math.round(b.at / TOUCH) || a.from - b.from)) {
+  for (const v of [...V].sort((a, b) => col.get(a)! - col.get(b)! || a.from - b.from)) {
     const last = out[out.length - 1];
-    if (last && Math.abs(v.at - last[0]!.at) <= TOUCH && v.from <= end + TOUCH && !parted(v.at, v.from)) { last.push(v); end = Math.max(end, v.to); }
+    if (last && col.get(v) === col.get(last[0]!) && v.from <= end + TOUCH && !parted(v.at, v.from)) { last.push(v); end = Math.max(end, v.to); }
     else { out.push([v]); end = v.to; }
   }
   return out;
@@ -285,6 +296,24 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   return { xs: xs.map(r2), ys: ys.map(r2), cells, rules, stroke, drawings: [...own].sort((a, b) => a - b) };
 }
 
+/** a level rule at an underline's depth (decorations.ts' UNDER) under one line of words, its ends within half an em of
+ *  theirs, not standing on uprights at both ends: the words' underline, never a table's side (Higher CS 2015 MS Q14's
+ *  "Reference Language", underlined from its column's rule, was its cell's foot drawn across the column) */
+function underline(pg: PageModel, r: Rule, rules: readonly Rule[]): boolean {
+  if (r.axis !== 0 || r.virtual) return false;
+  const g = pg.glyphs, over: number[] = [];
+  for (let k = 0; k < g.n; k++) {
+    if (g.dir[k] !== 0 || isSpace(g.c[k]!)) continue;
+    const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, depth = r.at - g.y[k]!;
+    if (r.from - 0.5 <= cx && cx <= r.to + 0.5 && UNDER[0] <= depth && depth <= UNDER[1] * g.size[k]!) over.push(k);
+  }
+  if (!over.length) return false;
+  const em = Math.max(...over.map((k) => g.size[k]!)), x0 = Math.min(...over.map((k) => g.box[4 * k]!)), x1 = Math.max(...over.map((k) => g.box[4 * k + 2]!));
+  if (Math.abs(r.from - x0) > 0.5 * em || Math.abs(r.to - x1) > 0.5 * em) return false;
+  const upright = (x: number) => rules.some((u) => u.axis === 1 && Math.abs(u.at - x) <= 1.5 && u.from <= r.at + 1.5 && u.to >= r.at - 1.5);
+  return !(upright(r.from) && upright(r.to));
+}
+
 /**
  * the tables of a region: its rules are the drawings `take` accepts (in the region, not furniture, not claimed but by
  * a table), `words` its text's boxes (a graph's grid tells itself by them); `scheme` for a scheme's side
@@ -318,6 +347,7 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
     }
     flush();
   }
+  for (let i = rules.length - 1; i >= 0; i--) if (underline(pg, rules[i]!, rules)) rules.splice(i, 1);
   // uprights running past the region's top or bottom: cut at its edge when a line or more past it; on a scheme's
   // side the edge joins them, and those ending within NEAR inside it, as a border (virtual: it draws nothing), so a
   // row's columns are one table though its borders are the next row's or the header's

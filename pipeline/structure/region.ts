@@ -181,10 +181,12 @@ function claimFormulas(cl: Claiming, textSize: number, maths: MathsCtx & { style
   }
 }
 
-/** 6. decorations: underlines among the rules nobody has (rings went with their glyphs) */
+/** 6. decorations: underlines among the rules nobody has (rings went with their glyphs); a rule joined to a drawing
+ *  nobody has is a figure's line, joined to a table's rule still the words' underline (Higher CS 2015 MS Q14's from its
+ *  column's rule) */
 function claimUnderlines(cl: Claiming): void {
-  const { s, pg, c, r } = cl;
-  const under = underlines(pg, unclaimed(cl, ItemKind.GLYPH, cl.glyphs), unclaimed(cl, ItemKind.DRAWING, cl.drawings), cl.drawings);
+  const { s, pg, c, r } = cl, free = unclaimed(cl, ItemKind.DRAWING, cl.drawings);
+  const under = underlines(pg, unclaimed(cl, ItemKind.GLYPH, cl.glyphs), free, free);
   if (TRACING) for (const [d, gs] of under) trace("decorations.underline", [drawingSubject(pg, d), ...gs.map((k) => glyphSubject(pg, k))]);
   for (const d of under.keys()) c.claim(ItemKind.DRAWING, r.page, d, PENDING, Why.UNDERLINE);
   if (under.size) {

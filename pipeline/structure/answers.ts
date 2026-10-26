@@ -2,7 +2,8 @@
 // index's boundary pass, extended in stage 2): ruled lines to write on and empty boxes among a region's drawings, in a
 // course whose papers rule it (course.json "answer_space": "ruled").
 //   runs(page, ruled, rect, glyphs, drawings, taken) -> AnswerRun[] in reading order: a run of answer lines (blank
-//     rules reaching the writing area's right edge, one under another), or an empty box as wide
+//     rules reaching the writing area's right edge, one under another), or an empty box as wide (with the ruled lines
+//     beside it, short of the edge)
 //   clearRun(page, run, drawings, near): nothing drawn across or beside its lines (a drawing's long centre line through
 //     its outlines is no answer line), no picture beside them
 
@@ -18,6 +19,9 @@ export const STEP = 40.0;           // pt: one run's lines are no further apart
 export const ON = 9.0;              // pt: a glyph's foot this close above a line is written on it; one on a line's
 export const LABEL = 150.0;         // baseline left of it, this far, labels it ("Mantissa ____": a template)
 export const MIN_BOX: [number, number] = [150.0, 20.0];   // pt: an answer box is at least this wide and tall
+export const BESIDE = 60.0;         // pt: ruled lines ending this close left of a kept box and filling its height (from its
+                                    // top to its bottom, no further apart than STEP) are its answer area's (N5 D&M 2023-2026
+                                    // Q1's lines beside a sketch box, 14-33 pt from it)
 
 export interface AnswerRun { k: "lines" | "box"; d: Set<number>; top: number; bottom: number; x0: number; x1: number; ys: number[] }
 
@@ -42,6 +46,11 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
     const within = (b: R) => x0 + 1 < (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 < x1 - 1 && y0 + 1 < (b[1] + b[3]) / 2 && (b[1] + b[3]) / 2 < y1 - 1;
     return !printed.some((k) => within(gb(k))) && !drawings.some((k) => !own.has(k) && within(r(k)));
   };
+  const blank = (d: number) => {                       // (nothing written on it, no label before it)
+    const [x0, y, x1] = r(d);
+    return !printed.some((k) => { const b = gb(k); return x0 - 1 <= (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 <= x1 + 1 && y - ON <= b[3] && b[3] <= y + 2; })
+      && !printed.some((k) => { const b = gb(k); return Math.abs(b[3] - y) <= ON && x0 - LABEL <= b[2] && b[2] <= x0 + 2; });
+  };
   // boxes: a stroked rectangle, or four rules, two of the lines as wide one over the other, joined at both ends
   const boxes: AnswerRun[] = [];
   for (const d of shapes) {
@@ -60,11 +69,20 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
     }
   });
   const kept = boxes.filter((b) => !framed([b.x0, b.top, b.x1, b.bottom], b.d)), inBox = new Set(kept.flatMap((b) => [...b.d]));
+  for (const box of kept) {                           // (lines short of the edge filling a kept box's height beside it:
+    const by = hs.filter((d) => {                     //  written on as it is)
+      const [x0, y, x1] = r(d);
+      return !inBox.has(d) && box.x0 - x1 >= -1 && box.x0 - x1 <= BESIDE && box.top - STEP / 2 <= y && y <= box.bottom + STEP / 2
+        && x1 - x0 >= MIN_LINE && !framed(r(d), new Set([d])) && blank(d);
+    }), ys = by.map((d) => r(d)[1]);
+    if (!ys.length || ys[0]! - box.top > STEP || box.bottom - ys[ys.length - 1]! > STEP || ys.some((y, i) => i && y - ys[i - 1]! > STEP)) continue;   // (its
+                                                      //  first line may stand a little over its top: N5 D&M 2023 Q1 (b)(iii)'s, 3.7 pt)
+    for (const d of by) { box.d.add(d); inBox.add(d); }
+    box.top = Math.min(box.top, ys[0]!); box.bottom = Math.max(box.bottom, ys[ys.length - 1]!);   // (the area: its lines too)
+  }
   const lines = hs.filter((d) => {
     const [x0, y, x1] = r(d);
-    if (inBox.has(d) || x1 < EDGE * W || x1 - x0 < MIN_LINE || framed(r(d), new Set([d]))) return false;
-    if (printed.some((k) => { const b = gb(k); return x0 - 1 <= (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 <= x1 + 1 && y - ON <= b[3] && b[3] <= y + 2; })) return false;   // (written on)
-    if (printed.some((k) => { const b = gb(k); return Math.abs(b[3] - y) <= ON && x0 - LABEL <= b[2] && b[2] <= x0 + 2; })) return false;   // (labelled)
+    if (inBox.has(d) || x1 < EDGE * W || x1 - x0 < MIN_LINE || framed(r(d), new Set([d])) || !blank(d)) return false;
     if (vs.some((v) => (near(r(v)[0], x0, 2.5) || near(r(v)[0], x1, 2.5)) && r(v)[1] - 2.5 <= y && y <= r(v)[3] + 2.5)) return false;   // (a table's rule)
     return true;
   });

@@ -127,7 +127,7 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     for (const s of marks) if (s.text.includes(",") || per.get(s.part)! > 1) s.steps = s.text.replace(/[()]/g, "").split(",").map(Number);
     return [...out, ...marks];
   }
-  const doc = `${spec.paper}_ms`, ix = ctx.ix(doc), q = Number(/_q(\d+)$/.exec(spec.id)![1]), seen = new Set<string>();
+  const doc = `${spec.paper}_ms`, ix = ctx.ix(doc), q = Number(/_q(\d+)$/.exec(spec.id)![1]), seen = new Set<string>(), parents: Slot[] = [];
   const same = LINE * bodySize(ctx.measures(doc));   // (a number set lower than its row's first line: N5 2017's "1.")
   ctx.docWork(doc, () => ix.maxColumns());
   for (const p of spec.msPieces) for (const r of p.regions) {   // (the number on a row's first line of content, leftmost
@@ -137,11 +137,18 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     const w = line[0], m = w && NUM.exec(w.text.trim());
     if (!w || !m || Number(m[1]) !== q) continue;
     const ids = [...w.ids].filter((k) => k >= 0), at = `${r.page}:${ids[0]}`;
+    const above = p.key.includes(".") ? p.key.split(".").slice(0, -1) : [];   // (its ancestors' letters reprinted after it, in
+    above.forEach((label, i) => {                                             //  order: old schemes' "6 c iii", the parent
+      const x = line[i + 1], t = x?.text.trim().replace(/^\(|\)?\.?$/g, "");    //  as a label of its own, drawn "(c)")
+      if (x && t === label && line.slice(1, i + 1).every((y, j) => y.text.trim().replace(/^\(|\)?\.?$/g, "") === above[j]))
+        parents.push({ kind: "label", part: above.slice(0, i + 1).join("."), page: r.page, box: [...x.box] as Box, glyphs: [...x.ids].filter((k) => k >= 0), text: x.text.trim() });
+    });
     if (seen.has(at)) continue;
     seen.add(at);
     out.push({ kind: "num", part: null, page: r.page, box: [...w.box] as Box, glyphs: ids, text: w.text.trim() });
   }
-  out.push(...labels(ctx, doc, spec.msPieces));
+  const labelled = labels(ctx, doc, spec.msPieces), taken = new Set(labelled.map((l) => `${l.page}:${l.glyphs[0]}`));
+  out.push(...labelled, ...parents.filter((l) => l.glyphs.length && !taken.has(`${l.page}:${l.glyphs[0]}`) && (taken.add(`${l.page}:${l.glyphs[0]}`), true)));
   if (spec.type === "mcq") return out;
   const tops = new Set(spec.parts.filter((pt) => !pt.label.includes(".")).map((pt) => pt.label));
   const restated = (m: MarkWord): string | null => {   // (a question's row restating its parts, each with its marks: old AH

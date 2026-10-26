@@ -38,6 +38,7 @@ export interface Rec {
   x0: number; x1: number; dir: number; page: number; top: number; bottom: number;
   hang?: number;
   right: number | null;             // the edge its line could have run to: its cell's inner edge, or the column's
+  cell: number;                     // the table cell it stands in (ctx.cells), −1 for none
 }
 export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja"; kern?: 0; _mixed?: Kerning }   // (kern 0: printed
                                     // unkerned; _mixed: an InDesign paragraph printed partly kerned, kept kerned, the spacing
@@ -72,11 +73,11 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
   const starts = ctx.mcq ? [...new Set(lines.map((l) => Math.round(v.a0(l.find((k) => !sp(k))!) * 10) / 10))] : null;
   const vr = new Rules(ctx.vrules), recs: Rec[] = [];
   const text = (ids: readonly number[]) => ids.filter((k) => !sp(k)).map(ch).join("");
-  const rightOf = (x0: number, top: number, x1: number, bottom: number): number | null => {
+  const cellOf = (x0: number, top: number, x1: number, bottom: number): number => {
     const cx = (x0 + x1) / 2, cy = (top + bottom) / 2;
-    const cell = ctx.cells.find((c) => c[0] <= cx && cx <= c[2] && c[1] <= cy && cy <= c[3]);
-    return cell ? cell[2] - Math.max(x0 - cell[0], 1) : ctx.right;
+    return ctx.cells.findIndex((c) => c[0] <= cx && cx <= c[2] && c[1] <= cy && cy <= c[3]);
   };
+  const rightOf = (x0: number, cell: number): number | null => (cell >= 0 ? ctx.cells[cell]![2] - Math.max(x0 - ctx.cells[cell]![0], 1) : ctx.right);
   const baseOf = (l: ArrayLike<number>) => {          // (a page line's; a formula's own line, or lines it joined: theirs)
     const first = Array.from(l).find((q) => !sp(q))!;
     if (!ph.length) return ln.baseline[ln.line[first]!]!;
@@ -98,9 +99,9 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
         const pd = d.filter((q) => !sp(q)), dx = v.a0(pd[0]!);
         return vr.between(x1, dx, base, v.size(pd[0]!)) || (MARKLIKE.test(text(pd)) && dx > x1);
       });
-      const top = Math.min(...printed.map((q) => v.box(q, 1))), bottom = Math.max(...printed.map((q) => v.box(q, 3)));
+      const top = Math.min(...printed.map((q) => v.box(q, 1))), bottom = Math.max(...printed.map((q) => v.box(q, 3))), cell = cellOf(x0, top, x1, bottom);
       recs.push({ glyphs: c.filter((q) => q >= 0), items: c, ph, runs: rs, base: lifted(pg, c, ph)?.base ?? base, line: k, alone: cs.length === 1 || (ci === 0 && besides()), x0, x1,
-        dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, top, x1, bottom) });
+        dir: v.dir(printed[0]!), page: pg.index, top, bottom, right: rightOf(x0, cell), cell });
     });
   });
   return hanging(pg, recs, vr);
@@ -196,7 +197,8 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
   };
   const step = (sec: Sec, rec: Rec, pred: number): "line" | "para" | null => {
     const last = sec.lines[sec.lines.length - 1]!;
-    if (!last.alone || last.dir !== rec.dir) return null;
+    if (!last.alone || last.dir !== rec.dir || last.cell !== rec.cell) return null;   // (lines in two of a table's cells are
+                                                      // two texts: AH CS 2026 MS Q8's code line in the cell under a note)
     if (ctx.mcq && (letter(rec, ctx.options) || sec.lines.some((l) => letter(l, ctx.options)) || beside(rec))) return null;   // (an option's letter
                                                       // alone; an option's value starts on its letter's line: revised AH Chemistry 2013 Q10's equations)
     const st = rec.base - sec._model;

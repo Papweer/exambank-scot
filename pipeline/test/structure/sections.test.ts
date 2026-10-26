@@ -77,3 +77,26 @@ test("sections: the spaces inside a formula are its own, no text's after it (Hig
   const runs = o!.section.paras[0]!.runs;
   assert.deepEqual(runs.map((r) => r.s ?? "{}"), ["2·67 ", "{}", "\u2006J"]);   // ("J" 0.17 em after it: a sixth space, not two spaces)
 });
+
+test("sections: lines in two of a table's cells are two texts, a code line under a note in the cell below (AH CS 2026 MS Q8)", () => {
+  const os = other("ah-computing-science", "modern_2026_p1_q8", "ms");
+  assert.equal(plain(find(os, "See correct code below.")), "See correct code below.");
+  assert.ok(plain(find(os, "mysqli_connect(\"pawsomeServer\"")).includes("\"pa$$word!23\","));
+});
+
+test("sections: words underlined from their column's rule keep their underline, which is no row rule (Higher CS 2015 MS Q14)", () => {
+  const run = other("higher-computing-science", "modern_2015_p1_q14", "ms").flatMap((o) => o.section.paras.flatMap((p) => p.runs)).find((r) => r.s === "Reference Language");
+  assert.equal(run?.u, 1);
+});
+
+test("sections: a turned label holding scripts stays turned text, never a level formula (AH Physics revised 2014 Q4's L/L_sun)", () => {
+  const o = other("ah-physics", "revised_ah_2014_p1_q4", "paper").find((x) => x.section.paras.some((p) => p.runs.some((r) => r.s === "sun")))!;
+  assert.equal(o.section.rot, -90);
+});
+
+test("slots: an old scheme row's reprinted parent letter is that part's label, drawn in the house form (old AH Physics 2010 Q6 \"6 c iii\")", () => {
+  const s = claimSide(new QuestionContext(loadCourse("ah-physics"), "old_ah_2010_p1_q6", env), "ms");
+  const parents = s.slots.filter((sl) => sl.kind === "label" && sl.part === "c");
+  assert.ok(parents.length >= 4, String(parents.length));                     // (c (i), c (ii), c (iii), c (iv))
+  assert.ok(!s.objects.some((o) => o.kind === "text" && o.section.paras.map((p) => p.runs.map((r) => r.s ?? "").join("")).join("").trim() === "c"));
+});

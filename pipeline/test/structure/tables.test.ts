@@ -30,7 +30,7 @@ function page(lines: Line[]): PageModel {
     width: Float32Array.from(widths), dash: new Uint8Array(n), seq: Int32Array.from({ length: n }, (_, i) => i), op: new Int32Array(n), op2: new Int32Array(n).fill(-1),
     items: { start: Int32Array.from(start), kind: Uint8Array.from(ik), xy: Float64Array.from(xy), cmd: new Int32Array(ik.length) } };
   let rules: ReturnType<typeof buildRules> | undefined;
-  const pg = { index: 0, w: 600, h: 800, drawings, rules: () => (rules ??= buildRules(pg as never)) };
+  const pg = { index: 0, w: 600, h: 800, drawings, glyphs: { n: 0 }, rules: () => (rules ??= buildRules(pg as never)) };   // (no text)
   return pg as never;
 }
 const all = () => true, region: Box = [0, 0, 600, 800];
@@ -94,4 +94,13 @@ test("tables: a thick border drawn as a box, thin uprights to its edges and squa
   const [g] = grids(page(lines), region, all, all, fill(xs, ys), false);
   assert.deepEqual(g!.ys, ys);
   assert.deepEqual(g!.rules.h, [[0, 0, 2], [1, 0, 1], [1, 1, 2, t], [2, 0, 2]]);
+});
+
+test("tables: a column drawn row by row, its pieces drifting across a 1.6 pt bin's edge (101.59, 101.61), is one column", () => {
+  const ys = [100, 130, 160];
+  const lines: Line[] = [...ys.map((y) => ({ h: [50, 250, y] as [number, number, number] })), { v: [50, 100, 160] }, { v: [250, 100, 160] },
+    { v: [101.59, 100, 130] }, { v: [101.61, 130, 160] }];
+  const [g] = grids(page(lines), region, all, all, fill([50, 101.6, 250], ys), false);
+  assert.equal(g!.xs.length, 3);
+  assert.deepEqual(g!.cells.map((c) => [c.r, c.c, c.rs, c.cs]), [[0, 0, 1, 1], [0, 1, 1, 1], [1, 0, 1, 1], [1, 1, 1, 1]]);
 });
