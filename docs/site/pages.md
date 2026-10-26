@@ -504,8 +504,10 @@ paper.
 - **Share** opens a window (`bdShareWindow`):
   - a paper of bank questions only goes as a link with its QR code (`bdLink`). The link holds the whole paper as
     base64url JSON: its questions as share codes, the parts kept, stated results as edited, answer space set by hand,
-    page breaks, the layout and the title. Opening it puts a copy in the builder, not yet saved (`bdOpenLink`);
-  - a paper holding questions of your own can only go as a file, which is not built yet;
+    page breaks, the layout and the title. Opening it puts a copy in the builder, not yet saved, its contents checked
+    as a file's are (`bdOpenLink`, `bdCleanSnap`: [../format.md](../format.md#what-the-browser-keeps-the-bank-format));
+  - a paper holding questions of your own goes as a paper file, which carries them (`bdFileOf`); any paper can go as
+    one too ("Or as a file");
   - the device's share sheet is offered where there is one.
 
 ## Booklets and marking instructions
@@ -692,7 +694,8 @@ My library is one page with both lists, each course's own. The head counts both.
 
 - **Saved papers**, as rows: title, questions, marks and when changed, with "In the builder" on the paper in hand.
   - A click opens a paper in the builder.
-  - Its ⋯ holds Open in the builder, Duplicate, Download as a file (not built yet) and Delete.
+  - Its ⋯ holds Open in the builder, Duplicate, Download as a file (a paper file) and Delete. Select's Download gives a
+    paper file for each paper ticked, and one bank file of the questions ticked.
   - The list also has Import and New paper.
 - **My questions**, as cards with their pictures (`lbQuestion`). Each is tagged "your copy" or "your own", with its
   topic, marks and when changed.
@@ -711,8 +714,9 @@ My library is one page with both lists, each course's own. The head counts both.
   (a bank file). On Safari, the line adds that Safari clears them after 7 days without a visit, unless the site is on
   the Home Screen.
 - **Import** takes files from the Import button, or dropped anywhere on the page. Questions and bank files come into My
-  questions. A question whose id is taken by a different one comes in as new. Paper files are not imported yet, and the
-  page says so.
+  questions, each under a new id, one here already as it is not kept twice. A paper file goes into its course's saved
+  papers with the questions of your own it holds, and the toast offers Open. Everything a file brings is checked first,
+  and a question that fails is left out and counted ([../format.md](../format.md#what-the-browser-keeps-the-bank-format)).
 
 Your questions are the editor's ([editor.md](editor.md)) and the saved papers the builder's, both kept in IndexedDB
 (`bank.js`).

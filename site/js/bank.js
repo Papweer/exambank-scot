@@ -183,24 +183,87 @@ function bkDownload(name, obj) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-async function bkImport(files) {                            // -> {added, papers, other}: how many came in, and what was not ours to take
-  let added = 0, papers = 0, other = 0;
+async function bkImport(files) {                            // -> {added, refused, papers (the paper files' contents: builder.js), other}
+  let added = 0, refused = 0, other = 0;
+  const papers = [];
   for (const f of files) {
     let data;
     try { data = JSON.parse(await f.text()); } catch { other++; continue; }
-    if (data?.kind === "paper" || data?.items) { papers++; continue; }
-    const qs = data?.kind === "bank" ? data.questions || [] : data?.pieces ? [data] : null;
-    if (!qs) { other++; continue; }
-    for (const q of qs) {
-      if (!q?.pieces || !q.type) continue;
-      const have = BK.recs.get(q.id), now = new Date().toISOString(), course = q.course || data.course || C.id;
-      if (have && bkSnapOf(have.q) === bkSnapOf(q)) continue;   // (already here, as it is)
-      const kept = { ...structuredClone(q), course, origin: "local", created: q.created || now, modified: q.modified || now };
-      if (have || !/^local-/.test(kept.id || "")) kept.id = `local-${Date.now().toString(36)}${added}`;
-      await bkPutRec({ q: kept, versions: [] });
-      added++;
-    }
+    if (data?.kind === "paper") { papers.push(data); continue; }
+    const qs = data?.kind === "bank" ? data.questions : data?.pieces ? [data] : null;
+    if (!Array.isArray(qs)) { other++; continue; }
+    const took = await bkTake(qs, data.course);
+    added += took.added; refused += took.refused;
+  }
+  return { added, refused, papers, other };
+}
+// Questions from a file kept as yours, each under an id of its own (one here already as it is: that one), checked first
+// (bkClean) -> {map: the file's id -> the id kept, added, refused}
+async function bkTake(qs, course) {
+  const map = new Map(), now = new Date().toISOString(), have = new Map([...BK.recs.values()].map(r => [bkSnapOf(r.q), r.q.id]));
+  let added = 0, refused = 0;
+  for (const raw of qs) {
+    const q = bkClean(raw);
+    if (!q) { refused++; continue; }
+    const same = have.get(bkSnapOf(q));
+    if (same) { map.set(raw.id, same); continue; }
+    const id = `local-${Date.now().toString(36)}${added}`, when = t => typeof t === "string" && !isNaN(Date.parse(t)) ? t : now;
+    await bkPutRec({ q: { ...q, id, course: BK_KEY.test(q.course || "") ? q.course : course || C.id, origin: "local", created: when(q.created), modified: when(q.modified) }, versions: [] });
+    map.set(raw.id, id);
+    added++;
   }
   if (added) bkKeep();
-  return { added, papers, other };
+  return { map, added, refused };
+}
+
+// ---------- a question from a file, checked before it is kept: a file can be anyone's, and nothing in it may run on the
+// site. Every field the pages write into HTML must be of the format's kind (an id, a unit, a topic, a
+// part's label, a key: BK_KEY), a frame's objects of the format's types, a picture a data URL, and each formula's SVG
+// is cut down to what MathJax draws -> the question, its id, origin and source left to the taker, or null ----------
+const BK_KEY = /^[\w.@+-]{1,80}$/, BK_REL = /^[^<>"&`]{1,120}$/;   // (a relationship's name is a formula: "n=m/GFM", "l'=l√(1-v²/c²)")
+const BK_SVG = new Set(["svg", "g", "use", "rect", "line", "path"]);   // (MathJax's elements, and a copy's glyphs drawn as paths)
+const BK_SVG_ATTRS = new Set(["xmlns", "width", "height", "viewBox", "stroke", "fill", "stroke-width", "transform", "x", "y", "x1", "y1", "x2", "y2", "d", "preserveAspectRatio", "style", "href"]);
+function bkSvg(svg) {                                       // -> the SVG with only those elements and attributes, or null
+  const doc = new DOMParser().parseFromString(svg, "image/svg+xml"), root = doc.documentElement;
+  if (root.nodeName !== "svg" || doc.querySelector("parsererror")) return null;
+  const tidy = el => {
+    for (const c of [...el.children]) if (BK_SVG.has(c.nodeName)) tidy(c); else c.remove();
+    for (const a of [...el.attributes]) if (!BK_SVG_ATTRS.has(a.name) || (a.name === "href" && !/^#[\w-]+$/.test(a.value))
+                                          || (a.name === "style" && !/^vertical-align: ?-?[\d.]+(ex)?;?$/.test(a.value))) el.removeAttribute(a.name);
+  };
+  tidy(root);
+  return new XMLSerializer().serializeToString(root);
+}
+const BK_OBJECTS = new Set(["text", "slot", "group", "table", "shape", "img"]);
+function bkObjectOk(o) {
+  if (!o || typeof o !== "object" || !BK_OBJECTS.has(o.t) || ["x", "y", "w", "h"].some(k => o[k] != null && !Number.isFinite(o[k]))) return false;
+  if ([o.id, o.part, o.key, o.k, o.role].some(v => v != null && !(typeof v === "string" && BK_KEY.test(v)))) return false;
+  if (o.t === "text") return Array.isArray(o.paras) && o.paras.every(p => Array.isArray(p?.runs) && p.runs.every(r => r && typeof r === "object"
+    && (r.s == null || typeof r.s === "string") && (r.tex == null || typeof r.tex === "string") && (r.font == null || BK_KEY.test(r.font)) && (r.color == null || /^#[0-9a-f]{3,8}$/i.test(r.color))));
+  if (o.t === "img") return typeof o.src === "string" && /^data:image\/(png|jpeg|svg\+xml)[;,]/.test(o.src);
+  if (o.t === "group") return (o.children || []).every(bkObjectOk);
+  if (o.t === "table") return Array.isArray(o.rows) && Array.isArray(o.cols) && [...o.rows, ...o.cols].every(Number.isFinite)
+    && (o.cells || []).every(c => Number.isInteger(c?.r) && Number.isInteger(c?.c) && (c.children || []).every(bkObjectOk));
+  return true;
+}
+const bkFrameOk = f => !!f && typeof f === "object" && (f.same != null && f.objects == null ? BK_KEY.test(f.same)   // (a part printed in another's frame: that one's key)
+  : Array.isArray(f.objects) && f.objects.every(bkObjectOk) && ["w", "h", "x0"].every(k => f[k] == null || Number.isFinite(f[k])) && (f.same == null || BK_KEY.test(f.same)));
+function bkClean(q) {
+  const key = v => v == null || (typeof v === "string" && BK_KEY.test(v)), keys = (v, re = BK_KEY) => v == null || (Array.isArray(v) && v.every(x => typeof x === "string" && re.test(x)));
+  const frames = fs => fs == null || (typeof fs === "object" && Object.entries(fs).every(([k, f]) => BK_KEY.test(k) && bkFrameOk(f)));
+  const part = p => p && typeof p === "object" && BK_KEY.test(p.label) && key(p.parent) && (p.marks == null || Number.isFinite(p.marks)) && (p.space == null || Number.isFinite(p.space))
+    && key(p.meta?.topic) && key(p.meta?.kind) && keys(p.meta?.skills) && keys(p.meta?.formulas, BK_REL) && keys(p.depends_on) && (p.given == null || Array.isArray(p.given) && p.given.every(r => typeof r?.s === "string"));
+  const m = q?.meta || {};
+  if (!q || typeof q !== "object" || !["mcq", "written"].includes(q.type) || !Number.isFinite(q.marks ?? 0) || !key(q.section) || (q.answer != null && !/^[A-Z]$/.test(q.answer))
+      || !key(m.unit) || !keys(m.topics) || !key(m.kind) || !keys(m.formulas, BK_REL) || !keys(m.commands) || (m.summary != null && typeof m.summary !== "string")
+      || !frames(q.pieces) || !frames(q.ms) || (q.ms_head != null && !bkFrameOk(q.ms_head)) || !(q.parts == null || Array.isArray(q.parts) && q.parts.every(part))
+      || (q.derived_from != null && !key(q.derived_from.id))) return null;
+  const maths = {};
+  for (const [k, v] of Object.entries(q.maths || {})) if (BK_KEY.test(k) && v && typeof v === "object") {
+    maths[k] = Object.fromEntries(Object.entries(v).filter(([f, x]) => Number.isFinite(x) || (f === "tex" && typeof x === "string")));
+    const svg = typeof v.svg === "string" && bkSvg(v.svg);
+    if (svg) maths[k].svg = svg;
+  }
+  return { ...structuredClone(q), maths, id: undefined, origin: undefined, source: undefined,
+           derived_from: q.derived_from ? { id: q.derived_from.id, hash: typeof q.derived_from.hash === "string" ? q.derived_from.hash : null } : undefined };
 }

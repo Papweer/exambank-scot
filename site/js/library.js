@@ -83,14 +83,20 @@ const renderLibrary = lbRender;
 onRoute(() => { LB.selecting = null; LB.picked.clear(); });
 
 // ---------- importing: Import picks files, or they are dropped anywhere on the page. Questions and banks of them come
-// into My questions; a paper file is not imported yet (it says so). ----------
+// into My questions (bank.js, checked first); a paper file into its course's saved papers, with the questions of the
+// file's own it holds (builder.js) ----------
 async function lbImported(files) {
   if (!files.length) return;
-  const { added, papers, other } = await bkImport(files);
-  const said = [added ? `${plural(added, "question")} added to My questions` : "", papers ? "paper files can't be imported yet" : "", other ? `${plural(other, "file")} not a question file` : ""].filter(Boolean);
-  toast(said.length ? `${said.join("; ")}.`.replace(/^./, c => c.toUpperCase()) : "Those questions are here already");
-  if (added) redraw();
+  const { added, refused, papers, other } = await bkImport(files), took = [];
+  for (const data of papers) took.push(await bdImportPaper(data));
+  const here = took.filter(t => t?.course.id === C.id), there = took.filter(t => t && t.course.id !== C.id), bad = took.filter(t => !t).length + other;
+  const said = [added ? `${plural(added, "question")} added to My questions` : "", refused ? `${plural(refused, "question")} this site cannot read left out` : "",
+    ...here.map(t => `“${t.title}” added to Saved papers`), ...there.map(t => `“${t.title}” added to ${shortName(t.course)}'s saved papers`),
+    bad ? `${plural(bad, "file")} not a question or paper file` : ""].filter(Boolean);
+  toast(said.length ? `${said.join("; ")}.`.replace(/^./, c => c.toUpperCase()) : "Those questions are here already", here.length === 1 ? () => bdOpenPaper(here[0].id) : null, "Open");
+  if (added || took.some(Boolean)) redraw();
 }
+const shortName = c => `${LEVELS.find(l => l[1] === c.level)?.[2] || c.level} ${subjectName(c.subject)}`;   // ("H Physics": another course)
 function lbPick() {
   const input = document.createElement("input");
   input.type = "file";
@@ -193,7 +199,7 @@ document.addEventListener("click", ev => {
     case "lb-menu": {
       const [kind, id] = d.v.split(":");
       if (kind === "paper") return openPop(t, `<div class="pop-list">${bdItem(`data-act="bd-open" data-v="${id}"`, "Open in the builder", "build")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
-        ${bdItem('data-act="todo" data-msg="Not built yet: this would download the paper as a file."', "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
+        ${bdItem(`data-act="lb-pdown" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
       const inPaper = state.basket.includes(id);
       return openPop(t, `<div class="pop-list">${bdItem(`data-go="question" data-arg="${id}"`, "Open", "eye")}${bdItem(`data-act="edit" data-id="${id}"`, "Edit", "edit")}
         ${bdItem(`data-act="lb-add" data-v="${id}"`, inPaper ? "Take it out of the paper" : "Add to the paper", inPaper ? "check" : "plus")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
@@ -204,10 +210,11 @@ document.addEventListener("click", ev => {
     case "lb-del": return lbDelete([d.v]);
     case "lb-down": return bkDownload(lbFileName([d.v]), bkFile([d.v]));
     case "lb-backup": return bkDownload(lbFileName(lbMine().map(e => e.id)), bkFile(lbMine().map(e => e.id)));
-    case "lb-bdown": {
+    case "lb-pdown": { const p = bdPaperList().find(x => x.id === d.v); return p && bdDownloadPaper(p.title, p.snap); }
+    case "lb-bdown": {                                     // (the papers ticked: a file each; the questions: one bank file)
       const ids = qIds();
-      if (!ids.length) return toast("Not built yet: papers download from the builder.");
-      return bkDownload(lbFileName(ids), bkFile(ids));
+      for (const k of LB.picked) if (k.startsWith("paper:")) { const p = bdPaperList().find(x => x.id === k.slice(6)); if (p) bdDownloadPaper(p.title, p.snap); }
+      return ids.length ? bkDownload(lbFileName(ids), bkFile(ids)) : undefined;
     }
     case "lb-badd": return addToPaper(qIds());
     case "lb-bdel": return lbDelete([...LB.picked]);

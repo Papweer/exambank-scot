@@ -92,7 +92,7 @@ onCourse(() => {
   bdShelfOf = C.id;
   bdPapers = shelf?.papers || kept?.papers || null;
   if (shelf) { bdLoad(shelf.snap, shelf.current, shelf.loadedAt); Object.assign(BD, { savedSig: shelf.savedSig, savedAt: shelf.savedAt }); }
-  else if (kept) bdLoad(kept.hand.snap, kept.hand.current, kept.hand.at, kept.hand.changed);
+  else if (kept?.hand) bdLoad(kept.hand.snap, kept.hand.current, kept.hand.at, kept.hand.changed);
   else bdLoad(bdBlank(), null, null);
   bdKeptSig = bdSig();
 });
@@ -372,11 +372,60 @@ function bdLink() {
 function bdOpenLink(payload) {                             // a shared paper: a copy of it in the builder, not saved yet
   try {
     const bin = atob(payload.replace(/-/g, "+").replace(/_/g, "/")), data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-    const ids = unpackIds(data.q), back = m => Object.entries(m || {}).map(([k, v]) => { const [i, part] = k.split("|"); return [`${ids[+i]}|${part}`, v]; });
-    bdLoad({ title: data.t || "A shared paper", basket: ids.filter(id => C.byId[id]), keep: Object.entries(data.k || {}).map(([i, ls]) => [ids[+i], ls]), given: back(data.g), space: back(data.s),
-             breaks: (data.b || []).map(i => ids[i]), pbreaks: (data.p || []).map(k => { const [i, part] = k.split("|"); return `${ids[+i]}|${part}`; }), L: { ...BD.L, ...data.L } }, null, null);
+    const ids = unpackIds(String(data.q || "")), keyed = m => Object.entries(m && typeof m === "object" ? m : {}).map(([k, v]) => { const [i, part] = k.split("|"); return [`${ids[+i]}|${part}`, v]; });
+    const snap = bdCleanSnap({ title: data.t || "A shared paper", basket: ids.filter(id => C.byId[id]), keep: Object.entries(data.k && typeof data.k === "object" ? data.k : {}).map(([i, ls]) => [ids[+i], ls]),
+                               given: keyed(data.g), space: keyed(data.s), breaks: (Array.isArray(data.b) ? data.b : []).map(i => ids[i]),
+                               pbreaks: (Array.isArray(data.p) ? data.p : []).map(k => { const [i, part] = String(k).split("|"); return `${ids[+i]}|${part}`; }), L: data.L }, BD.L);
+    bdLoad(snap, null, null);
     toast(`Opened a shared paper, “${BD.title}”`);
   } catch { toast("This link isn't a paper we can open"); }
+}
+// A paper as kept, from a link or a file (anyone's: ): the layout's own settings only, each of its kind and
+// in its range (from base where missing), ids and part labels of the format's kind, stated results text, the cover
+// cleaned (cvFromFile) -> the paper, or null
+const BD_ID = /^[\w.-]{1,80}$/, BD_PART = /^[\w.@+-]{1,24}$/;
+function bdCleanLayout(raw, base = BD_LAYOUT) {
+  const L = raw && typeof raw === "object" ? raw : {}, bool = k => typeof L[k] === "boolean" ? L[k] : base[k];
+  return { time: Number.isFinite(L.time) ? Math.max(5, Math.min(600, Math.round(L.time / 5) * 5)) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
+           numbering: ["sections", "throughout"].includes(L.numbering) ? L.numbering : base.numbering, cover: bool("cover"),
+           sheets: Object.fromEntries(Object.entries(L.sheets && typeof L.sheets === "object" ? L.sheets : base.sheets).filter(([k, v]) => BD_ID.test(k) && typeof v === "boolean")),
+           extra: Number.isInteger(L.extra) ? Math.max(0, Math.min(6, L.extra)) : base.extra, pad: bool("pad"), relabel: bool("relabel"), source: bool("source") };
+}
+function bdCleanSnap(raw, base = BD_LAYOUT) {
+  if (!raw || typeof raw !== "object") return null;
+  const list = v => Array.isArray(v) ? v : [], basket = [...new Set(list(raw.basket).filter(id => typeof id === "string" && BD_ID.test(id)))];
+  const key = k => { if (typeof k !== "string") return false; const [id, part, ...more] = k.split("|"); return !more.length && basket.includes(id) && BD_PART.test(part ?? ""); };
+  const pairs = (v, ok) => list(v).filter(p => Array.isArray(p) && p.length === 2 && ok(...p));
+  return { title: typeof raw.title === "string" && raw.title.trim() ? raw.title.trim().slice(0, 200) : "Untitled paper", basket,
+           keep: pairs(raw.keep, (id, ls) => basket.includes(id) && Array.isArray(ls) && ls.length > 0 && ls.every(l => typeof l === "string" && BD_PART.test(l))),
+           given: pairs(raw.given, (k, v) => key(k) && typeof v === "string").map(([k, v]) => [k, v.slice(0, 2000)]),
+           space: pairs(raw.space, (k, v) => key(k) && Number.isFinite(v)).map(([k, v]) => [k, Math.max(0, Math.min(v, PAGE.h))]),
+           breaks: list(raw.breaks).filter(id => basket.includes(id)), pbreaks: list(raw.pbreaks).filter(key),
+           L: bdCleanLayout(raw.L, base), cover: cvFromFile(raw.cover) };
+}
+
+// ---------- paper files: a paper as kept (bdSnap) with the questions of your own it holds, to share or keep; My library's
+// Import puts one in its course's saved papers (docs/format.md, "Paper files") ----------
+const bdFileOf = (snap, course = C.id) => ({ format: 1, kind: "paper", course, paper: snap,
+                                            questions: snap.basket.filter(id => BK.recs.has(id)).map(id => BK.recs.get(id).q), assets: {} });
+const bdDownloadPaper = (title, snap) => bkDownload(`${title}.paper.json`, bdFileOf(snap));
+async function bdImportPaper(data) {                       // -> {title, course, id} or null (not a paper of a course here)
+  const course = SITE.courses.find(c => c.id === data?.course), raw = bdCleanSnap(data?.paper);
+  if (!course || !raw) return null;
+  const { map } = await bkTake(Array.isArray(data.questions) ? data.questions : [], course.id), own = id => map.get(id) ?? id;
+  const keyed = ([k, v]) => { const [id, part] = k.split("|"); return [`${own(id)}|${part}`, v]; };
+  const snap = { ...raw, basket: raw.basket.map(own), keep: raw.keep.map(([id, ls]) => [own(id), ls]), given: raw.given.map(keyed), space: raw.space.map(keyed),
+                 breaks: raw.breaks.map(own), pbreaks: raw.pbreaks.map(k => keyed([k])[0]) };
+  const entry = { id: `paper-${Date.now()}`, title: snap.title, at: Date.now(), snap };
+  if (course.id === bdShelfOf) { bdPaperList().push(entry); await bdKeepNow(); }
+  else {                                                   // (another course's: into its record, read when it is next shown)
+    const rec = BK.papers.get(course.id) || { course: course.id, papers: bdShelves[course.id]?.papers || [], hand: null };
+    if (bdShelves[course.id] && !bdShelves[course.id].papers) bdShelves[course.id].papers = rec.papers;
+    rec.papers.push(entry);
+    BK.papers.set(course.id, rec);
+    await bkWrite("papers", st => st.put(rec));
+  }
+  return { title: snap.title, course, id: entry.id };
 }
 function bdShareWindow() {
   const own = bdOwnQuestions(), link = own ? "" : bdLink();
@@ -873,7 +922,7 @@ document.addEventListener("click", ev => {
     case "bd-share": return bdShareWindow();
     case "bd-shareclose": return bdCloseLayer();
     case "bd-sheet": bdCloseLayer(); return shareSheet(BD.title, bdLink());
-    case "bd-sharefile": bdCloseLayer(); return toast(`Not built yet: this would download “${BD.title}.paper.json”, which Saved papers can open.`);
+    case "bd-sharefile": bdCloseLayer(); return bdDownloadPaper(BD.title, bdSnap());
     case "bd-dup": return bdCopy();
     case "bd-new": return bdNewPaper();
     case "bd-open": return bdOpenPaper(d.v);

@@ -290,6 +290,36 @@ check(await page.evaluate(n => state.basket.length === n - 1, saved.split(",").l
 await visit(["library"], () => document.querySelectorAll("#lb-papers .lb-item").length > 0 && document.querySelectorAll("#lb-mine .lb-item").length > 0);
 check(await page.$$eval("#lb-papers .lb-item", els => els.length === 1), "My library lists the paper saved, and your questions");
 
+// ---------- paper files: a paper holding one of your questions, written out and read into a fresh browser; a tampered
+// file (script in an id, a formula and the cover, layout values out of range) brings in nothing that runs ----------
+const paperFile = await page.evaluate(() => JSON.stringify(bdFileOf({ ...bdSnap(), title: "Shared prelim", basket: [...state.basket.slice(0, 3), C.mine[0].id] })));
+const reader = await browser.newPage();
+watch(reader);
+await reader.goto(`${base}${await page.evaluate(() => C.id)}/library`);
+await reader.waitForFunction(() => typeof lbImported !== "undefined" && document.querySelector(".lb"), null, { timeout: 30000 });
+const read = await reader.evaluate(async text => {
+  await lbImported([new File([text], "Shared prelim.paper.json")]);
+  const p = bdPaperList().find(x => x.title === "Shared prelim"), own = p?.snap.basket.find(id => id.startsWith("local-"));
+  return { found: !!p, n: p?.snap.basket.length, own: !!own && C.mine.some(e => e.id === own) && !!C.byId[own] };
+}, paperFile);
+check(read.found && read.n === 4 && read.own, "a paper file read into another browser: the paper in Saved papers, your question with it", JSON.stringify(read));
+const bad = JSON.parse(paperFile), q0 = bad.questions[0], evil = '"><img src=x onerror="window.__ran=1">';
+bad.questions.push({ ...q0, id: `local-x${evil}` }, { ...q0, id: "local-y", meta: { ...q0.meta, unit: evil } });
+for (const m of Object.values(q0.maths || {})) m.svg = `<svg xmlns="http://www.w3.org/2000/svg"><img src="x" onerror="window.__ran=1"/><g onload="window.__ran=1"><use href="javascript:x"/></g></svg>`;
+bad.paper = { ...bad.paper, title: "Tampered", L: { ...bad.paper.L, extra: 500, time: "x" }, cover: { edits: { "one|note": `<b>bold</b><img src=x onerror="window.__ran=1">` } } };
+const tampered = await reader.evaluate(async text => {
+  await lbImported([new File([text], "t.paper.json")]);
+  const p = bdPaperList().find(x => x.title === "Tampered");
+  bdOpenPaper(p.id);
+  await new Promise(r => setTimeout(r, 800));
+  go("library");
+  await new Promise(r => setTimeout(r, 800));
+  return { ran: !!window.__ran, extra: p.snap.L.extra, time: p.snap.L.time, edit: p.snap.cover.edits["one|note"], unit: C.mine.some(e => /onerror/.test(e.unit || "")) };
+}, JSON.stringify(bad));
+check(!tampered.ran && tampered.extra === 6 && tampered.time === null && tampered.edit === "<b>bold</b>" && !tampered.unit,
+      "a tampered paper file: nothing in it runs, its layout clamped, its cover's words cleaned, a question with a bad field left out", JSON.stringify(tampered));
+await reader.close();
+
 // ---------- a course whose exam is one written section (Advanced Higher Physics): no type to choose, a full exam of
 // its one section, papers that print their total and no "SECTION 1" ----------
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-physics"))) {

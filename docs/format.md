@@ -480,12 +480,31 @@ pictures are object URLs (`bkShort`). For the course shown, each of yours is giv
 one's `ms_style`) copied from the course's newest written question, `pieces`, `ms` and an empty `maths`.
 
 **A bank file** downloads yours, as a backup or to share: `{"format": 1, "kind": "bank", "course", "questions": […],
-"assets": {}}` (`bkFile`). Importing takes a bank file or a single question (any object with `pieces`). A question
-already here as it is is skipped; one whose id is taken by a different question, or whose id is not `local-…`, comes in
-with a new id. A paper file (`kind: "paper"`, or `items`) is counted and left out: papers are not imported.
+"assets": {}}` (`bkFile`). Importing takes a bank file, a single question (any object with `pieces`) or a paper file.
 
-A paper goes out as a link instead (`/<course>/build#p-…`, base64url JSON in the fragment) when it holds only bank
-questions ([site/pages.md](site/pages.md)).
+**A paper file** carries a paper, to share or keep: `{"format": 1, "kind": "paper", "course", "paper": {title, basket,
+keep, given, space, breaks, pbreaks, L, cover}, "questions": […], "assets": {}}` (`bdFileOf`, named `<title>.paper.json`).
+`paper` is the paper as kept (`bdSnap`); `questions` holds the questions of your own it uses, as a bank file does. My
+library's Import puts it in its course's saved papers (another course's into that course's record, read when it is
+next shown), never in place of the paper in hand (`bdImportPaper`).
+
+**What a file brings is checked**, since a file can be anyone's and nothing in it may run on
+the site:
+
+- each question (`bkClean`): its type, marks, section, answer, unit, topics, kind, part labels and every object's ids
+  and keys of the format's kind (`BK_KEY`; a relationship's name, a formula, without `< > " &` and backticks:
+  `BK_REL`), a frame's objects of the format's types with numbers where numbers go, a picture a `data:image/` URL;
+  each formula's SVG cut down to what MathJax draws (`bkSvg`: `svg`, `g`, `use`, `rect`, `line`, `path`, their
+  drawing attributes, `href` only to `#…`). A question failing is left out, and Import says how many;
+- every question kept gets a new id (`local-…`, `bkTake`); one here already as it is is not kept twice, and a paper
+  using it points at the one here;
+- a paper, from a file or a share link (`bdCleanSnap`): ids and part labels of the format's kind, stated results as
+  text, the layout's own settings only, each of its kind and clamped to its range (`bdCleanLayout`: Extra answer pages
+  0 to 6, the time 5 to 600 minutes); the cover's keys plain, its words text, its changed paragraphs cleaned to bold,
+  italic and line breaks as the cover editor keeps them (`cvFromFile`).
+
+A paper holding only bank questions also goes as a link (`/<course>/build#p-…`, base64url JSON in the fragment:
+[site/pages.md](site/pages.md#export-keeping-and-sharing)).
 
 ## Decisions
 

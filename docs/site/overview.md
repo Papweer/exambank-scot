@@ -436,8 +436,6 @@ request, request to another site, or data file fetched without its `?v=`. It cov
 
 What the site does not do yet, as the code stands:
 
-- **No paper file.** Share's file, a saved paper's "Download as a file" and importing a paper show a "Not built yet"
-  toast.
 - **No PDF download.** The builder prints (its Print window, [pages.md](pages.md#export-keeping-and-sharing)), and the
   browser's print saves a PDF, but there is no Download PDF button yet. Wanted (the user, 2026-10-26), and decided the
   same day: written with pdf-lib from the laid-out print view, so it gives Print's pages, not rebuilt from models (the

@@ -454,7 +454,6 @@ document.addEventListener("click", ev => {
     }
     case "edit": return editQuestion(d.id || state.arg);   // (a bank question: a copy; yours: itself; edpage.js)
     case "new-question": return edNewQuestion();
-    case "todo": return toast(d.msg || "Not built yet");
     case "retry": return retry?.();
     case "copy-link": { const box = t.parentElement.querySelector("input"); box.select(); return copyText(box.value); }
   }
