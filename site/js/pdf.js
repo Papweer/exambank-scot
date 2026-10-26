@@ -3,7 +3,8 @@
 // in the order it is painted: backgrounds and borders (the grid's bubbles round) from computed style; pictures (a
 // figure file's SVG as vector paths, pdfSvg; one with a mask or a pattern as a picture at PDF_RASTER px a point);
 // inline SVG (formulas, rules); and text, each glyph where the browser set it (a Range round each character: its font's
-// own advances and kerning, tracking, justified spacing), in the site's own fonts (SITE.faces) embedded as subsets. A
+// own advances and kerning, tracking, justified spacing), in the site's own fonts (SITE.faces) embedded whole. A JPEG
+// goes in as it is, any other picture as its pixels; pages and pixels are compressed by the browser (pdfStream). A
 // CSS transform (a turned text, a run's scale, a cross's strokes) is taken off its element while the page is measured
 // and put back as a matrix. The PDF's y runs down the page, as the page lays out. What it cannot draw (an element, a
 // font or a CSS feature it does not know) is named on the console (pdfOf's missing), and the tests fail on it.
@@ -24,7 +25,7 @@ async function pdfOf(docs, title, step) {
   doc.registerFontkit(L.fontkit);
   doc.setTitle(title);
   doc.setCreator(SITE.name);
-  const view = bdPrintView(docs, true), P = { L, doc, fonts: new Map(), images: new Map(), base: new Map(), missing: new Set(), view };
+  const view = bdPrintView(docs, true), P = { L, doc, fonts: new Map(), glyphs: new Map(), images: new Map(), base: new Map(), missing: new Set(), view, pending: [] };
   try {
     await Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);
     for (const sheet of [...view.children]) {
@@ -32,6 +33,7 @@ async function pdfOf(docs, title, step) {
       if (step?.() === false) return null;
     }
   } finally { view.remove(); }
+  await Promise.all(P.pending);                            // (the streams compressed meanwhile)
   if (P.missing.size) console.warn(`The PDF leaves out: ${[...P.missing].join("; ")}`);
   return { bytes: await doc.save(), missing: [...P.missing] };
 }
@@ -59,8 +61,8 @@ async function pdfPage(P, el) {
     await pdfWalk(W, e, false, true);
     W.ops.push(P.L.popGraphicsState());
   }
-  for (let k = 0; k < W.ops.length; k += 10000) page.pushOperators(...W.ops.slice(k, k + 10000));   // (a page of formulas: more
-}                                                          //  operators than a call takes)
+  page.node.set(P.L.PDFName.of("Contents"), pdfStream(P, P.L.PDFContentStream.of(P.doc.context.obj({}), W.ops, false).getUnencodedContents()));
+}
 function pdfFrame(W, e, cs, r) {                           // an element's transform and clip, for what it holds
   const L = W.P.L, t = e._pdfT;
   if (t) {                                                 // (its transform about its origin)
@@ -197,6 +199,14 @@ async function pdfText(W, node, cs) {                     // (set vertically, ve
   const f = await pdfFont(W, cs);
   if (!f) return;
   const L = W.P.L, size = parseFloat(cs.fontSize), base = pdfBaseline(W, cs, f.face), s = node.data, rg = document.createRange(), lines = [];
+  const glyph = ch => {                                    // (its code and its advance at 1000, once a face and character:
+    const k = `${f.face}|${ch}`;                           //  fontkit shapes each call)
+    if (!W.P.glyphs.has(k)) {
+      if (!f.font.embedder.font.hasGlyphForCodePoint(ch.codePointAt(0))) W.P.missing.add(`"${ch}" (not in ${f.face.split("|")[0]})`);
+      W.P.glyphs.set(k, { hex: f.font.encodeText(ch), w: f.font.widthOfTextAtSize(ch, 1000) });
+    }
+    return W.P.glyphs.get(k);
+  };
   for (let i = 0; i < s.length;) {                         // (a character, a variation selector with the one before it)
     let j = i + (s.codePointAt(i) > 0xffff ? 2 : 1);
     while (j < s.length && /[︀-️]/.test(s[j])) j++;
@@ -205,7 +215,6 @@ async function pdfText(W, node, cs) {                     // (set vertically, ve
     const rect = rg.getBoundingClientRect();
     i = j;
     if (!rect.width && !rect.height || !ch.trim()) continue;
-    if (!f.font.embedder.font.hasGlyphForCodePoint(ch.codePointAt(0))) W.P.missing.add(`"${ch}" (not in ${f.face.split("|")[0]})`);
     const at = pdfAt(W, rect), [x, y, w] = vert ? [at.y, at.x, at.w] : [at.x, at.y, at.h];   // (x along the line, y and w across)
     const line = lines.find(l => Math.abs(l.y - y) < 0.5);
     (line || (lines.push({ y, w, chars: [] }), lines.at(-1))).chars.push({ ch: pdfCase(ch, cs.textTransform), x });
@@ -220,8 +229,9 @@ async function pdfText(W, node, cs) {                     // (set vertically, ve
     let pen = ln.chars[0].x;
     for (const { ch, x } of ln.chars) {
       if (items.length) items.push(L.PDFNumber.of(+(-(x - pen) / size * 1000).toFixed(3)));
-      items.push(f.font.encodeText(ch));
-      pen = x + f.font.widthOfTextAtSize(ch, size);
+      const g = glyph(ch);
+      items.push(g.hex);
+      pen = x + g.w * size / 1000;
     }
     W.ops.push(vert ? L.setTextMatrix(0, 1, 1, 0, ln.y + ln.w - base, ln.chars[0].x) : L.setTextMatrix(1, 0, 0, -1, ln.chars[0].x, ln.y + base), pdfOp(W, "TJ", W.P.doc.context.obj(items)));
   }
@@ -229,18 +239,41 @@ async function pdfText(W, node, cs) {                     // (set vertically, ve
   if (vert && cs.textDecorationLine !== "none") W.P.missing.add("a vertical text's line");
   else if (cs.textDecorationLine.includes("underline")) {      // (sqa-font gives no underline: the browser's own, a tenth of the size
     const th = Math.max(1, size / 10), gap = Math.max(1, Math.ceil(th / 2));   //  thick, half that below the baseline, as Chromium sets it)
-    for (const ln of lines) { const last = ln.chars.at(-1); W.ops.push(L.rectangle(ln.chars[0].x, ln.y + base + gap, last.x + f.font.widthOfTextAtSize(last.ch, size) - ln.chars[0].x, th), L.fill()); }
+    for (const ln of lines) { const last = ln.chars.at(-1); W.ops.push(L.rectangle(ln.chars[0].x, ln.y + base + gap, last.x + glyph(last.ch).w * size / 1000 - ln.chars[0].x, th), L.fill()); }
   }
   W.ops.push(L.popGraphicsState());
 }
 
 // ---------- pictures ----------
 async function pdfBytes(src) { return new Uint8Array(await (await fetch(src)).arrayBuffer()); }
-async function pdfRaster(W, src, bytes) {                  // a PNG or JPEG embedded once -> the page's name for it
-  if (!W.P.images.has(src)) W.P.images.set(src, (async () => { const b = bytes || await pdfBytes(src); return b[0] === 0xff && b[1] === 0xd8 ? W.P.doc.embedJpg(b) : W.P.doc.embedPng(b); })());
-  const img = await W.P.images.get(src), k = `im:${src}`;
-  if (!W.keys.has(k)) W.keys.set(k, W.page.node.newXObject("Im", img.ref));
-  return { img, key: W.keys.get(k) };
+function pdfStream(P, bytes, dict = {}) {                  // a stream deflated by the browser (pdf-lib's deflate, in script, is
+  const C = P.doc.context, ref = C.nextRef();               //  slower), its ref at once, the stream itself before the PDF is saved
+  P.pending.push(new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer()
+    .then(z => C.assign(ref, C.stream(new Uint8Array(z), { ...dict, Filter: "FlateDecode" }))));
+  return ref;
+}
+async function pdfRaster(W, src, make) {                   // a picture embedded once (make -> its ref) -> the page's name for it
+  if (!W.P.images.has(src)) W.P.images.set(src, make());
+  const ref = await W.P.images.get(src), k = `im:${src}`;
+  if (!W.keys.has(k)) W.keys.set(k, W.page.node.newXObject("Im", ref));
+  return W.keys.get(k);
+}
+const pdfPicture = (W, src, bytes) => pdfRaster(W, src, async () => {   // (a JPEG as it is; any other as its pixels, as the
+  const b = bytes || await pdfBytes(src);                                //  browser decodes it)
+  if (b[0] === 0xff && b[1] === 0xd8) return (await W.P.doc.embedJpg(b)).ref;
+  const bm = await createImageBitmap(new Blob([b])), cv = Object.assign(document.createElement("canvas"), { width: bm.width, height: bm.height });
+  cv.getContext("2d", { willReadFrequently: true }).drawImage(bm, 0, 0);   // (read back: kept off the GPU)
+  return pdfPixels(W, cv);
+});
+function pdfPixels(W, cv) {                                // a canvas as an image, its alpha a soft mask where it has any
+  const { width: w, height: h } = cv, px = cv.getContext("2d").getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3), a = new Uint8Array(w * h);
+  let opaque = true;
+  for (let i = 0, j = 0, k = 0; i < px.length; i += 4, j += 3, k++) {
+    rgb[j] = px[i]; rgb[j + 1] = px[i + 1]; rgb[j + 2] = px[i + 2]; a[k] = px[i + 3];
+    if (px[i + 3] !== 255) opaque = false;
+  }
+  const img = { Type: "XObject", Subtype: "Image", Width: w, Height: h, BitsPerComponent: 8 };
+  return pdfStream(W.P, rgb, { ...img, ColorSpace: "DeviceRGB", ...opaque ? {} : { SMask: pdfStream(W.P, a, { ...img, ColorSpace: "DeviceGray" }) } });
 }
 const pdfPlace = (W, key, x, y, w, h) => W.ops.push(W.P.L.pushGraphicsState(), W.P.L.concatTransformationMatrix(w, 0, 0, -h, x, y + h), W.P.L.drawObject(key), W.P.L.popGraphicsState());
 async function pdfImg(W, e, cs, r) {
@@ -257,15 +290,16 @@ async function pdfImg(W, e, cs, r) {
     W.svgImages = new Map();                               // (its pictures embedded first: the drawing itself is synchronous)
     for (const im of svg.querySelectorAll("image")) {
       const href = im.getAttribute("href") || im.getAttribute("xlink:href") || "";
-      if (href.startsWith("data:image/") && !W.svgImages.has(href)) W.svgImages.set(href, (await pdfRaster(W, href)).key);
+      if (href.startsWith("data:image/") && !W.svgImages.has(href)) W.svgImages.set(href, await pdfPicture(W, href));
     }
     try { pdfSvgRoot(W, svg, box, [0, 0, 0]); ops.push(...W.ops); }
     catch (err) {                                          // (a mask, a pattern: drawn as a picture)
       if (!(err instanceof PdfAsPicture)) throw err;
-      const cv = Object.assign(document.createElement("canvas"), { width: Math.ceil(box.w * PDF_RASTER), height: Math.ceil(box.h * PDF_RASTER) });
-      cv.getContext("2d").drawImage(e, 0, 0, cv.width, cv.height);
-      const png = new Uint8Array(await (await new Promise(ok => cv.toBlob(ok, "image/png"))).arrayBuffer());
-      const { key } = await pdfRaster(W, `${src}#raster`, png);
+      const key = await pdfRaster(W, `${src}#raster`, () => {
+        const cv = Object.assign(document.createElement("canvas"), { width: Math.ceil(box.w * PDF_RASTER), height: Math.ceil(box.h * PDF_RASTER) });
+        cv.getContext("2d", { willReadFrequently: true }).drawImage(e, 0, 0, cv.width, cv.height);
+        return pdfPixels(W, cv);
+      });
       W.ops = ops;
       pdfPlace(W, key, box.x, box.y, box.w, box.h);
       return;
@@ -273,8 +307,7 @@ async function pdfImg(W, e, cs, r) {
     W.ops = ops;
     return;
   }
-  const { key } = await pdfRaster(W, src, bytes);
-  pdfPlace(W, key, box.x, box.y, box.w, box.h);
+  pdfPlace(W, await pdfPicture(W, src, bytes), box.x, box.y, box.w, box.h);
 }
 
 // ---------- SVG: the figure files' (MuPDF's), the formulas' (MathJax's) and the rules' ----------
