@@ -183,6 +183,15 @@ function loadEdit(id) {                                     // (a question with 
   return course.editLoads.get(id);
 }
 const need = ids => Promise.all([...new Set(ids)].filter(id => C.files[id] && !C.q[id]).map(loadQuestion));
+// The editor's scripts (edit.js: build.py EDITOR), loaded when it is first opened, in this script's scope
+let editorLoad = null;
+const loadEditor = () => editorLoad ||= new Promise((ok, no) => {
+  const s = Object.assign(document.createElement("script"), { src: SITE.editor });
+  s.onload = ok;
+  s.onerror = () => { editorLoad = null; s.remove(); no(new Error("The editor could not load")); };
+  document.head.appendChild(s);
+});
+const withEditor = fn => loadEditor().then(fn, () => toast("The editor could not load: check the connection and try again"));
 
 // A question's supplementary sheets (Graphic Communication prints its layouts, renders and larger drawings apart from
 // the question paper, "for use with question 2 (a)"): those of its paper it uses, [{n, title, for, spread, pages}], each
@@ -447,6 +456,12 @@ function render() {
     need(missing).then(() => render(), err => { main.innerHTML = `<p class="hint">Could not load the questions (${esc(err.message)}).</p>`; });
     return;
   }
+  if (state.page === "edit" && typeof renderEdit === "undefined") {
+    main.innerHTML = `<p class="hint loading">Opening the editor…</p>`;
+    loadEditor().then(() => { if (state.page === "edit") render(); },
+                      () => { main.innerHTML = `<p class="hint">The editor could not load: check the connection, then reload the page.</p>`; });
+    return;
+  }
   main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
   const draw = () => ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
      library: renderLibrary, edit: m => renderEdit(m, state.arg), about: renderAbout })[state.page](main);
@@ -491,8 +506,8 @@ document.addEventListener("click", ev => {
       if ($(".pop.settings-pop")) refillPop(settingsPop());
       return;
     }
-    case "edit": return editQuestion(d.id || state.arg);   // (a bank question: a copy; yours: itself; edpage.js)
-    case "new-question": return edNewQuestion();
+    case "edit": return withEditor(() => editQuestion(d.id || state.arg));   // (a bank question: a copy; yours: itself; edpage.js)
+    case "new-question": return withEditor(() => edNewQuestion());
     case "retry": return retry?.();
     case "copy-link": { const box = t.parentElement.querySelector("input"); box.select(); return copyText(box.value); }
   }

@@ -5,13 +5,12 @@
 // in the right panel when the part is picked (its name on the page, its row in the sidebar). The fields are the bank's
 // classification's (shared/classification/fields.md); a multiple-choice question is one marked part. The question's
 // own topics, unit, kind, relationships, marks and demand follow from its parts'. What a question still lacks
-// (dtWarnings: marks, a part's marking, an answer) is listed there, said on saving, and badged on its card in My
-// questions. The parts themselves (added, moved, removed): edparts.js.
+// (dtWarnings, bank.js: marks, a part's marking, an answer) is listed there, said on saving, and badged on its card
+// in My questions. The parts themselves (added, moved, removed): edparts.js.
 
 const DT = { top: false, more: null };                      // (the details' window open; the table row opened for the rest)
 
-// ---------- a marked part's labels (key: its label, or "q" for a multiple-choice question) ----------
-const dtLeaves = (q = ED.q) => q.type === "mcq" ? [] : (q.parts || []).filter(p => !q.parts.some(c => c.parent === p.label));
+// ---------- a marked part's labels (key: its label, or "q" for a multiple-choice question; dtLeaves: bank.js) ----------
 const dtKeys = (q = ED.q) => q.type === "mcq" ? ["q"] : dtLeaves(q).map(p => p.label);
 const dtPart = (q, key) => q.parts?.find(p => p.label === key);
 const dtIsSkill = t => t?.startsWith("SKILLS.");
@@ -48,23 +47,6 @@ function dtSetMarks(q, key, d) {                            // a part's marks, i
   dtDerive(q);
 }
 const dtEarlier = (q, key) => { const ks = dtKeys(q); return ks.slice(0, ks.indexOf(key)); };
-
-
-// ---------- what is missing (the plan: marks, an answer, a part's marking) ----------
-// whether objects hold something to read: a text, a picture or a figure, in a table's cells too (its lines, slots and
-// empty cells are no marking: a new part's row)
-const dtHolds = list => list.some(o => o.t === "text" || o.t === "img" || o.t === "group" ||
-                                       o.t === "table" && o.cells.some(c => dtHolds(c.children || [])));
-function dtWarnings(q = ED.q) {
-  const out = [];
-  if (q.type === "mcq") { if (!q.answer) out.push({ key: "q", text: "No right answer is chosen" }); return out; }
-  for (const p of dtLeaves(q)) {
-    if (!p.marks) out.push({ key: p.label, text: `${label(p.label)} has no marks` });
-    const own = q.ms?.[p.label], ms = own?.same ? q.ms[own.same] : own;   // (a part marked in another's row: that row)
-    if (!ms || !dtHolds(ms.objects || [])) out.push({ key: p.label, text: `${label(p.label)}'s marking is empty` });
-  }
-  return out;
-}
 
 // ---------- the fields (a part's, in the panel; in the table over the question) ----------
 const dtDemand = (q, key) => { const r = dtGet(q, key, "routine"); return r == null ? "" : r ? "routine" : "non"; };

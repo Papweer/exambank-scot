@@ -57,6 +57,7 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 | `_headers` | Every answer's headers (`SECURITY`): a Content-Security-Policy (only the site's own scripts; its inline styles and data and blob pictures allowed), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `X-Robots-Tag: noindex` until `LAUNCHED` is true. Then caching: `app.js`, `app.css`, `fonts/*` and `data/*` kept a year as immutable (`HASHED`); everything else is checked again on each visit. | `main` |
 | `robots.txt` | Every address open to search engines. Without it, the host would answer `/robots.txt` with the page. | `main` |
 | `app.js` | `const SITE = {…}`, then the rendering core bundled as `CORE`, then the app's scripts in `SCRIPTS` order, all with their comments removed. | `write_app`, `bundle_core`, `without_comments` |
+| `edit.js` | The question editor's scripts in `EDITOR` order, their comments removed: about a third of the scripts, which only the editor runs (`SITE.editor`). | `write_app` |
 | `app.css` | The `@font-face` rules for sqa-font, sqa-code and sqa-serif (four faces each) and for the pages' fonts, then the stylesheets in `STYLES` order. | `write_app` |
 | `fonts/*.woff2` | The 12 WOFF2 files of sqa-font, sqa-code and sqa-serif ([../fonts.md](../fonts.md)). | `write_app` |
 | `ui-fonts/` | The pages' own fonts (`UI_FONTS`: IBM Plex Sans, Noto Sans, Red Hat Text, Literata) from their `@fontsource` packages as published: Regular, Medium, SemiBold, Bold and Italic (`UI_FACES`), Latin and Latin Extended only (`UI_SUBSETS`), each `@font-face` on the package's `unicode-range`, and each family's licence (the SIL Open Font License), which About links to. A browser fetches a face only when text uses it. | `ui_fonts` |
@@ -170,14 +171,16 @@ How it works (`app.js`):
 
 ## How the code is put together
 
-The app is plain scripts sharing one scope, in `SCRIPTS` order. A file's top level may use only what the files before
-it define. The rendering core (`site/js/core/`) is ES modules. The build bundles them into `CORE`, while the converter
+The app is plain scripts sharing one scope, in `SCRIPTS` order, then the editor's in `EDITOR` order. A file's top
+level may use only what the files before it define. The editor's are a second script, `edit.js`, which app.js loads
+when the editor is first opened (`loadEditor`, `withEditor`): nothing outside it may call into it before then, and
+what My library and the editor share (`dtWarnings`) is in `bank.js`. The rendering core (`site/js/core/`) is ES modules. The build bundles them into `CORE`, while the converter
 and the development pages import them as they are ([rendering.md](rendering.md)).
 
 | Script | What it holds |
 |---|---|
 | `ui.js` | Helpers (`$`, `esc`, `store`), the icons, buttons and tabs, toasts and dialogs. Also the drawing of questions as the site shows them: `drawQuestion`, `drawScheme`, `fillSlots`, `printed`, `sheet`, `scaleBox`. And Qualifications Scotland's wording (`QS_WORDS`), the line for modified questions (`ADAPTED`) and credits (`creditsOf`). |
-| `app.js` | The course (`loadCourse`, `readCourse`, `C`), loading (`loadQuestion`, `loadEdit`, `loadGlyphs`, `need`), labels (`shortLabel`, `longLabel`), the exam's sections, the practice record, sheets and thumbnails, share codes (`packIds`, `unpackIds`), routing and `start()`. |
+| `app.js` | The course (`loadCourse`, `readCourse`, `C`), loading (`loadQuestion`, `loadEdit`, `loadGlyphs`, `need`, the editor's scripts: `loadEditor`), labels (`shortLabel`, `longLabel`), the exam's sections, the practice record, sheets and thumbnails, share codes (`packIds`, `unpackIds`), routing and `start()`. |
 | `profiles.js` | What a course is beyond its data: `BASE`, `FAMILIES`, `profileOf`, the cover details `CV_FIELDS`, the kinds' names. |
 | `bank.js` | Your own questions and the builder's papers in IndexedDB, and bank files. |
 | `nav.js` | The bar, the pop-ups (`openPop`, `placePop`), the settings menu, the course picker (`CATALOGUE`, `NOT_TAKEN`), About. |
@@ -189,7 +192,7 @@ and the development pages import them as they are ([rendering.md](rendering.md))
 | `cover.js` | The covers and the cover editor. |
 | `library.js` | My library. |
 | `home.js` | The start page. |
-| `editor.js`, `edmaths.js`, `edtext.js`, `edtables.js`, `eddetails.js`, `edparts.js`, `edpage.js` | The question editor ([editor.md](editor.md)). |
+| `editor.js`, `edmaths.js`, `edtext.js`, `edtables.js`, `eddetails.js`, `edparts.js`, `edpage.js` | The question editor ([editor.md](editor.md)), in `edit.js`. |
 
 The stylesheets are listed in `STYLES`: `structure.css`, `nav.css`, `themes.css`, `browse.css`, `practice.css`,
 `builder.css`, `cover.css`, `library.css`, `home.css`, `editor.css`. `structure.css` holds the shared components, and at
@@ -259,9 +262,10 @@ text holds its sheets' words, so Browse's search finds a word printed on a sheet
 | `app.js`, `app.css`, the fonts | On the first page load: sqa-font's four faces, and the faces of the pages' font the page uses. | `page.html`, `start` |
 | `data/<course>/course.json` | When the course is chosen. Each course is kept once loaded (`courses`). | `readCourse` |
 | `data/<course>/q/<id>.<v>.json` | As pages need questions: a question at a time, those a page draws (a thumbnail as it comes into view). Its SVG drawings become object URLs (`figUrls`, `pointAt`). | `loadQuestion`, `need` |
-| `data/<course>/glyphs.svg` | With the course's first question. It is put in the page (`CORE.maths.useGlyphs`) before any formula is drawn, since formulas `<use>` its glyphs. | `loadGlyphs` |
+| `data/<course>/glyphs.svg` | With the course's first question, or the first relationship shown (Browse's filter, a question's page, the editor). It is put in the page (`CORE.maths.useGlyphs`) before any formula is drawn, since formulas and relationships `<use>` its glyphs. | `loadGlyphs`, `relHtml` |
 | `data/<course>/q/<id>.edit.<v>.json` | When the editor first opens the question, or a copy of it (a course shown as printed). | `loadEdit` |
 | `data/<course>/res/*` | When a sheet is shown. The images load lazily. | `sheetPages` |
+| `edit.js` | The first time the editor is opened (its page, Edit, New question). | `loadEditor` |
 | `mathjax/…`, `mathlive/…` | The first time the editor opens a formula. | `edmaths.js` |
 | `qrcode/qrcode.js` | The first time a share window shows a QR code. | `loadQr` |
 | `pdf-lib/…`, the sqa fonts' TTFs (`SITE.faces`) | The first time Download PDF is pressed; a face's TTF when a page first sets text in it. | `pdfLoad`, `pdfFont` |

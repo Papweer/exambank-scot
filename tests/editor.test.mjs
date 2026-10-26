@@ -27,7 +27,7 @@ async function fresh({ touch = false, viewport = { width: 1400, height: 1000 } }
   await page.waitForFunction(() => document.querySelectorAll(".card").length > 0, null, { timeout: 30000 });
   return { ctx, page };
 }
-const open = async (page, id) => { await page.evaluate(id => editQuestion(id), id); await page.waitForFunction(id => ED.id === id && document.querySelector(".ed-sheet"), id, { timeout: 30000 }); };
+const open = async (page, id) => { await page.evaluate(id => loadEditor().then(() => editQuestion(id)), id); await page.waitForFunction(id => ED.id === id && document.querySelector(".ed-sheet"), id, { timeout: 30000 }); };
 // the point on screen of an object's box (fx, fy: where in it, 0..1)
 const where = (page, id, fx = 0.5, fy = 0.5) => page.evaluate(([id, fx, fy]) => {
   for (const sf of ED.surfaces) { const b = edBoxes(sf).find(x => x.id === id); if (b) { const r = sf.el.getBoundingClientRect(); return { x: r.left + b.x + b.w * fx, y: r.top + b.y + b.h * fy }; } }
@@ -160,7 +160,7 @@ async function touch() {
   check(await page.$(".ea-parts.open .ed-orow") !== null, "touch: the parts open over the page");
   await ctx.close();
   const phone = await fresh({ viewport: { width: 390, height: 800 } });
-  await phone.page.evaluate(() => editQuestion("modern_2025_p1_q4"));
+  await phone.page.evaluate(() => loadEditor().then(() => editQuestion("modern_2025_p1_q4")));
   await phone.page.waitForSelector(".main .empty");
   check((await phone.page.textContent(".main")).includes("bigger screen"), "a phone: editing needs a bigger screen");
   await phone.ctx.close();
@@ -899,7 +899,7 @@ async function saving() {
   await page.evaluate(() => { state.basket = C.entries.filter(e => e.in_spec !== "no").slice(0, 3).map(e => e.id); go("build"); });   // (the builder starts empty)
   await page.waitForSelector(".bd-page");
   const orig = await page.evaluate(() => state.basket[0]);
-  await page.evaluate(id => editQuestion(id), orig);
+  await page.evaluate(id => loadEditor().then(() => editQuestion(id)), orig);
   await page.waitForSelector(".ed-sheet");
   await page.evaluate(() => { const t = edObjects("q:stem").find(o => o.t === "text"); ED.sels = [{ fk: "q:stem", id: t.id }]; edNudge(1, 0, 0.5); });
   await page.click('[data-ed="save"]');
@@ -926,7 +926,7 @@ async function copies() {
   await page.waitForFunction(() => location.pathname.includes("/edit/local-"));
   await pause(300);
   await page.reload();
-  await page.waitForFunction(() => ED.q && document.querySelector(".ed-sheet"), null, { timeout: 30000 });
+  await page.waitForFunction(() => typeof ED !== "undefined" && ED.q && document.querySelector(".ed-sheet"), null, { timeout: 30000 });
   await pause(300);
   const st = await page.evaluate(id => ({ dirty: edDirty(), changed: edChanged({ fk: "q:stem", id }), moved: edChanged({ fk: "q:stem", id: "o2" }), status: document.querySelector(".ed-status").textContent }), img);
   check(!st.dirty && !st.changed && st.moved && st.status.includes("Saved"), "a copy reopened after a reload: as saved, its drawing the bank's (not changed), its move kept", JSON.stringify(st));

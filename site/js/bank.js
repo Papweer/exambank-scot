@@ -61,7 +61,7 @@ if (bkChannel) bkChannel.onmessage = async ({ data }) => {
   const { store, key } = data || {};
   if (!BK.db || !["questions", "papers"].includes(store)) return;
   const rec = await bkReq(BK.db.transaction(store).objectStore(store).get(key)).catch(() => undefined);
-  if (store === "questions" && !rec && state.page === "edit" && ED.id === key) return toast("This question was deleted in another tab: Save keeps it", null, "", true);   // (the one being edited here stays)
+  if (store === "questions" && !rec && state.page === "edit" && typeof ED !== "undefined" && ED.id === key) return toast("This question was deleted in another tab: Save keeps it", null, "", true);   // (the one being edited here stays; ED: edit.js, once loaded)
   if (store === "questions") { if (rec) BK.recs.set(key, rec); else BK.recs.delete(key); bkSync(key); }
   else bdPapersHeard(key, rec);
   if (state.page === "library") redraw();
@@ -140,6 +140,24 @@ function bkLabel(e, long) {
   return words ? (words.length > (long ? 80 : 34) ? `${words.slice(0, long ? 78 : 32).replace(/\s+\S*$/, "")}…` : words) : "Your own question";
 }
 const bkBankChanged = e => !!e?.from && !!C.byId[e.from] && BK.recs.get(e.id)?.q.derived_from?.hash !== C.byId[e.from].v;
+
+// ---------- what one still lacks (the plan: marks, an answer, a part's marking): My library's badges and the editor's
+// details (eddetails.js); q the editor's question (ED) by default ----------
+const dtLeaves = (q = ED.q) => q.type === "mcq" ? [] : (q.parts || []).filter(p => !q.parts.some(c => c.parent === p.label));
+// whether objects hold something to read: a text, a picture or a figure, in a table's cells too (its lines, slots and
+// empty cells are no marking: a new part's row)
+const dtHolds = list => list.some(o => o.t === "text" || o.t === "img" || o.t === "group" ||
+                                       o.t === "table" && o.cells.some(c => dtHolds(c.children || [])));
+function dtWarnings(q = ED.q) {
+  const out = [];
+  if (q.type === "mcq") { if (!q.answer) out.push({ key: "q", text: "No right answer is chosen" }); return out; }
+  for (const p of dtLeaves(q)) {
+    if (!p.marks) out.push({ key: p.label, text: `${label(p.label)} has no marks` });
+    const own = q.ms?.[p.label], ms = own?.same ? q.ms[own.same] : own;   // (a part marked in another's row: that row)
+    if (!ms || !dtHolds(ms.objects || [])) out.push({ key: p.label, text: `${label(p.label)}'s marking is empty` });
+  }
+  return out;
+}
 
 // ---------- keeping one: a copy made the first time, a version each time ----------
 const bkSnapOf = q => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks });

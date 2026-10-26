@@ -8,6 +8,7 @@ site/publish.py):
                                            with the page)
     build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
                                            the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
+    build/edit.js                          the question editor's scripts (EDITOR), loaded when it is first opened
     build/app.css, build/fonts/            the app's stylesheets (css/), and sqa-font, sqa-code and sqa-serif
     build/ui-fonts/                        the pages' own fonts (UI_FONTS, from @fontsource in node_modules) and their
                                            licences (the SIL Open Font License), linked from About
@@ -76,8 +77,10 @@ LOGO = {"sheet": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "
 HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}}} (site/hide.py)
 CORE = ["fontmetrics", "maths", "mjtune", "layout", "rebreak", "frame", "compact", "piece", "scheme"]     # in dependency order
 SCRIPTS = ["ui.js", "app.js", "profiles.js", "bank.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js",
-           "builder.js", "pdf.js", "cover.js", "library.js", "home.js", "editor.js", "edmaths.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edpage.js"]
-                                                                 # (one scope: a file's top level may use only those before it)
+           "builder.js", "pdf.js", "cover.js", "library.js", "home.js"]
+EDITOR = ["editor.js", "edmaths.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edpage.js"]
+                                                                 # (one scope: a file's top level may use only those before it;
+                                                                 #  the editor's, edit.js, loaded after app.js when it is first opened)
 STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css",
           "home.css", "editor.css"]
 MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"), ("mathjax/input/tex.js", "input/tex.js"),   # (the loader,
@@ -90,7 +93,7 @@ UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
-HASHED = ["app.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
+HASHED = ["app.js", "edit.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
               "commands", "answer", "parts", "supp"]
 
@@ -453,7 +456,8 @@ def write_licences(out):
 
 
 def write_app(courses, out):
-    """app.js, app.css and the fonts (sqa-font, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
+    """app.js, edit.js (the editor's scripts: app.js loads it when the editor is first opened), app.css and
+    the fonts (sqa-font, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
     glyphs = (ROOT / "shared" / "mathjax" / "glyphs.json").read_bytes()   # (the editor's alone: fetched with MathJax, not
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
@@ -472,7 +476,10 @@ def write_app(courses, out):
         ttf = (SITE / "fonts" / f"{family}-{face}.ttf").read_bytes()   # (the PDFs': a PDF embeds TrueType, not WOFF2)
         (out / "fonts" / f"{family}-{face}.ttf").write_bytes(ttf)
         files[f"{family}|{weight}|{style}"] = f"fonts/{family}-{face}.ttf?v={version(ttf)}"
+    editor = "\n".join(without_comments((SITE / "js" / f).read_text()) for f in EDITOR).encode()
+    (out / "edit.js").write_bytes(editor)
     site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+            "editor": f"edit.js?v={version(editor)}",
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)
             "faces": files,                                                                  # (sqa-font's, sqa-code's and sqa-serif's files)
@@ -552,7 +559,7 @@ def main(out=OUT):
     page = page.replace("/*PRELOAD*/", "\n".join(f'<link rel="preload" href="{u}" as="font" type="font/woff2" crossorigin>' for u in preload))   # (the questions' font
                                                            #  asked for with the page, not after app.js has run: )
     (out / "index.html").write_text(page)                  # (the last file: tests/serve.mjs waits for it)
-    print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.1f} MB, {len(courses)} course(s)")
+    print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.2f} MB, edit.js {(out / 'edit.js').stat().st_size / 1e6:.2f} MB, {len(courses)} course(s)")
 
 
 if __name__ == "__main__":
