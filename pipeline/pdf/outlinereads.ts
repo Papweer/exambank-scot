@@ -16,8 +16,10 @@
 //   withOutlines(glyphs, drawings, pictures, cluster, font) -> the page's glyphs with an accepted cluster's characters
 //     after them, each on its drawings (outline: its first; parts: all of them) or its picture (pics), which its claim takes
 //   rulesRead(cluster) -> its bars (RULE) read from a picture, each with the picture: its formula's (maths/rules.ts)
-//   acceptReadWhole(course, reads, rejected, when) -> the picture clusters read whole accepted unreviewed (auto: the
-//     user, 2026-10-24, to go over later on the Outlines tab), but a lone circle; auto ones read again follow the reading
+//   readSurely(pg, cluster) -> read whole and surely: each character well read, in a line of printed text at its size
+//   acceptUnseen(course, sure, rejected, when) -> the clusters read surely, pictures and outline characters alike,
+//     accepted unreviewed (auto: the user, 2026-10-24 for pictures, 2026-10-26 for the sciences' outline characters, to
+//     go over later on the Outlines tab); auto ones read again follow the reading
 
 import path from "node:path";
 import * as mupdf from "mupdf";
@@ -150,33 +152,50 @@ export function accept(cl: ReadCluster, chars: readonly string[]): AcceptedClust
   }) };
 }
 
-export const LONE_CIRCLE = /^[Oo0°○]$/;   // a picture read as one of these alone: most often a diagram's ball, never accepted unseen
-/** the picture clusters read whole, accepted as read and marked auto where nothing is accepted or rejected yet (the
- *  user, 2026-10-24: accepted unreviewed, to be gone over later); a lone circle left for review. An auto acceptance is
- *  the reading's own: read again it follows the reading (gone where no longer read whole, or where its cluster is no
- *  longer read at all); the user's acceptances and rejections stay as they are. The count accepted, and dropped */
-export function acceptReadWhole(course: Course, reads: ReadonlyMap<string, readonly ReadCluster[]>, rejected: ReadonlySet<string>, when: string): { accepted: number; dropped: number } {
+const LONE_CIRCLE = /^[Oo0°○]$/;   // read as one of these alone: most often a diagram's ball
+const SURE = 0.9;                   // a character read this well (the reader takes SHAPE_MIN) is sure
+const LINE = 0.3, GAP = 1.5, SIZES = 2;   // of the printed text's size: its baseline within LINE of the cluster's height,
+                                    // the cluster within GAP of it, the two sizes within SIZES of each other
+/** a cluster read whole and surely: each character well read, not a lone circle, no hyphen between digits (a point
+ *  printed as a bar, "2-4", or a minus typed as one), and printed text beside it on its line at about its size. Off a
+ *  line of text it is a figure's, drawn as printed whatever it reads as (a spring's coils read "••", a structure's CH₃,
+ *  a graph's scale): reading it gains nothing */
+export function readSurely(pg: PageModel, cl: ReadCluster): boolean {
+  const s = cl.chars.map((r) => r.c ?? "").join("");
+  if (!cl.chars.every((r) => r.c && r.score >= SURE) || LONE_CIRCLE.test(s) || /\d-\d/.test(s)) return false;
+  const g = pg.glyphs, [x0, y0, x1, y1] = cl.box;
+  for (let k = 0; k < g.n; k++) {
+    const sz = g.size[k]!, y = g.y[k]!;
+    if (g.raw[k]! < 0 || !g.c[k]!.trim() || y < y0 - LINE * sz || y > y1 + LINE * sz || cl.em > SIZES * sz || sz > SIZES * cl.em) continue;
+    if (Math.max(0, g.box[4 * k]! - x1, x0 - g.box[4 * k + 2]!) <= GAP * sz) return true;
+  }
+  return false;
+}
+
+/** the clusters read surely, accepted as read and marked auto where nothing is accepted or rejected yet (the user,
+ *  2026-10-24: accepted unreviewed, to be gone over later). An auto acceptance is the reading's own: read again it
+ *  follows the reading (gone where its cluster is no longer read surely); the user's acceptances and rejections stay
+ *  as they are. The count accepted, and dropped */
+export function acceptUnseen(course: Course, sure: ReadonlyMap<string, readonly ReadCluster[]>, rejected: ReadonlySet<string>, when: string): { accepted: number; dropped: number } {
   const accepted = acceptedOutlines(course), seen = new Set<string>();
   let n = 0, dropped = 0, changed = false;
-  for (const [source, cls] of reads) for (const cl of cls) {
+  for (const [source, cls] of sure) for (const cl of cls) {
     const key = outlineKey(cl.page, cl.box), had = accepted[source]?.[key];
-    if (cl.picture === undefined || (had && !had.auto) || rejected.has(`${source}:${key}`)) continue;
+    if ((had && !had.auto) || rejected.has(`${source}:${key}`)) continue;
     seen.add(`${source}:${key}`);
-    const whole = cl.chars.every((r) => r.c) && !(cl.chars.length === 1 && LONE_CIRCLE.test(cl.chars[0]!.c!));
-    if (!whole) { if (had) { delete accepted[source]![key]; dropped++; changed = true; } continue; }
     const now = accept(cl, cl.chars.map((r) => r.c!));
     if (had && JSON.stringify(had.chars) === JSON.stringify(now.chars)) continue;
     (accepted[source] ??= {})[key] = { ...now, when, auto: true };
     n++; changed = true;
   }
-  for (const [source, cls] of Object.entries(accepted)) for (const [key, cl] of Object.entries(cls)) {   // (an auto acceptance whose
-    if (cl.auto && !seen.has(`${source}:${key}`)) { delete cls[key]; dropped++; changed = true; }          //  cluster is read no more)
+  for (const [source, cls] of Object.entries(accepted)) for (const [key, cl] of Object.entries(cls)) {   // (an auto acceptance
+    if (cl.auto && !seen.has(`${source}:${key}`)) { delete cls[key]; dropped++; changed = true; }          //  no longer read surely)
   }
   if (changed) writeAccepted(course, accepted);
   return { accepted: n, dropped };
 }
 
-/** the accepted readings written back, sorted (the review server's: its one writer, but acceptReadWhole) */
+/** the accepted readings written back, sorted (the review server's: its one writer, but acceptUnseen) */
 export function writeAccepted(course: Course, accepted: Accepted): void {
   const sorted = Object.fromEntries(Object.keys(accepted).sort().map((s) => [s, Object.fromEntries(Object.keys(accepted[s]!).sort().map((k) => [k, accepted[s]![k]!]))]));
   for (const [s, v] of Object.entries(sorted)) if (!Object.keys(v).length) delete sorted[s];

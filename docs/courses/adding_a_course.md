@@ -265,7 +265,7 @@ stage reports and comparison read against the run's after, question by question
 | A glyph's name | `shared/glyph_keys.json` | A glyph nothing names fails coverage ("unnamed"). `node pipeline/tools/names.ts --course C` proposes names by shape (`--write` puts them in `glyph_keys.json` for review in git) |
 | A one-off of the SQA's | `corrections.json`, `{"corrections": [{q, doc, page, text, at, show \| track, why}]}` | A difference made by hand in that one place, with a visible problem and no general handling: `show` a misprint's text to read, `track` a word printed tighter than sqa-font sets it that otherwise runs into a line (`pipeline/core/corrections.ts`). Pinned to its glyphs; one that matches nothing fails its question's export |
 | Words the print lost | `text_overrides.json`, `{id: [{piece, after, runs, why}]}` | Text a printed paper cut off, so nothing of it is in the PDF (`applyOverrides` in `pipeline/assemble/question.ts`) |
-| Outline characters | `outlines.json` | Characters printed as outlines or pictures, accepted on the review page's Outlines tab; `node pipeline/tools/acceptpictures.ts C` accepts the picture readings read whole, unreviewed |
+| Outline characters | `outlines.json` | Characters printed as outlines or pictures, accepted on the review page's Outlines tab; `node pipeline/tools/acceptreadings.ts C` accepts the readings read surely (whole, well, in a line of text), unreviewed |
 
 Check: coverage and structure pass on every question; maths, layout and re-setting on all but a few, each named in
 [../known_issues.md](../known_issues.md) with its cause; every other course no worse than at the baseline; the

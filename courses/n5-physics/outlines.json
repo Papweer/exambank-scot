@@ -1,0 +1,63 @@
+{
+ "modern_2014_ms": {
+  "8:136,74,154,84": {
+   "em": 11,
+   "baseline": 82.3,
+   "picture": 0,
+   "chars": [
+    {
+     "c": "f",
+     "family": "serif-italic",
+     "box": [
+      135.5,
+      73.6,
+      144.2,
+      84.3
+     ],
+     "drawings": [],
+     "size": 11.04,
+     "base": 82.32
+    },
+    {
+     "c": "=",
+     "family": "symbol",
+     "box": [
+      146.9,
+      77.5,
+      153.7,
+      80.5
+     ],
+     "drawings": [],
+     "size": 11.04,
+     "base": 82.32
+    }
+   ],
+   "when": "2026-10-26 23:05",
+   "auto": true
+  }
+ },
+ "modern_2017_paper": {
+  "26:397,575,407,585": {
+   "em": 12,
+   "baseline": 584,
+   "picture": 49,
+   "chars": [
+    {
+     "c": "Q",
+     "family": "serif",
+     "box": [
+      397,
+      575.2,
+      407,
+      585.3
+     ],
+     "drawings": [],
+     "size": 12,
+     "base": 583.97
+    }
+   ],
+   "when": "2026-10-26 23:05",
+   "auto": true
+  }
+ }
+}

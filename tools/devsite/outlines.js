@@ -7,7 +7,7 @@
 // after a convert); Reject marks it wrong with the reason typed beside it (review.json, under "outlines": left as
 // printed); Clear takes either back. Enter in a field accepts, in the reason rejects. The clusters most read come
 // first, those judged after the rest; those nothing of which was read (a figure's parts, mostly) only when asked for.
-// Pictures read whole were accepted as read, unreviewed (tools/acceptpictures.ts: auto, a dashed card): shown alone
+// Pictures read whole were accepted as read, unreviewed (pipeline/tools/acceptreadings.ts: auto, a dashed card): shown alone
 // when asked for, each confirmed by accepting it again.
 const SCALE = 6, PAD = 4;                                     // (the server's OUTLINE_SCALE and OUTLINE_PAD)
 const $ = id => document.getElementById(id);

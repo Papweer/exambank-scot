@@ -499,7 +499,7 @@ over their source's ([../fonts.md](../fonts.md)). **Outlines** (`tools/devsite/o
 characters printed as outlines or pictures, as read: each cluster over its print with a field per shape. Accept keeps
 the reading as the fields have it (`courses/<course>/outlines.json`, which the page model reads: convert after);
 Reject records it wrong with the reason (`review.json` under `outlines`, left as printed); Clear takes either back.
-Pictures read whole and accepted unreviewed (`pipeline/tools/acceptpictures.ts`) show as dashed cards, confirmed by
+Clusters read surely and accepted unreviewed (`pipeline/tools/acceptreadings.ts`) show as dashed cards, confirmed by
 accepting them again ([1_reading.md](1_reading.md)).
 
 ## Verdicts and digests

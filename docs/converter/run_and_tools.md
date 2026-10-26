@@ -307,7 +307,7 @@ is still in the WAL file.
 | resetsheet | `node pipeline/tools/resetsheet.ts --course C …` | Contact sheet of re-setting's changes and overlaps |
 | shared | `node pipeline/tools/shared.ts --course C \| --all-courses [ids…]` | Every pair of pieces whose printed content crosses their border (merged parts) |
 | names | `node pipeline/tools/names.ts --course C [--frozen] [--sheet out.svg] [--write]` | Characters proposed for glyphs nothing names, by shape ([1_reading.md](1_reading.md)) |
-| acceptpictures | `node pipeline/tools/acceptpictures.ts COURSE…` | Formulas printed as pictures and read whole, accepted as read, unreviewed ([1_reading.md](1_reading.md)) |
+| acceptreadings | `node pipeline/tools/acceptreadings.ts COURSE…` | Clusters read surely (formulas printed as pictures, characters drawn as outlines, in a line of text), accepted as read, unreviewed ([1_reading.md](1_reading.md)) |
 | fontcheck | `node pipeline/tools/fontcheck.ts [--build]` | The site's files clean of the papers' fonts ([../fonts.md](../fonts.md)); part of `npm test` |
 | fit-mathjax | `node tools/fit-mathjax.ts [--course C]… [--write]` | The advance fit into `shared/mathjax/advances.json` ([4_formulas.md](4_formulas.md)) |
 | fit-fences | `node tools/fit-fences.ts [--course C]… [--write]` | The tall brackets' spaces fit ([4_formulas.md](4_formulas.md)) |
@@ -422,7 +422,7 @@ course's export; an overlap's place is outlined in blue.
 
 - **shared** lists every pair of pieces whose printed content crosses their border, from the index and the page
   models alone: the merged parts ([3_structure.md](3_structure.md)).
-- **names**, **acceptpictures**: glyph naming and outline readings ([1_reading.md](1_reading.md)).
+- **names**, **acceptreadings**: glyph naming and outline readings ([1_reading.md](1_reading.md)).
 - **fontcheck**: [../fonts.md](../fonts.md).
 - **fit-mathjax**, **fit-fences** live in `tools/` (the repository's), not `pipeline/tools/`; they write their
   tables (`shared/mathjax/advances.json`, and `style.json` for the fences) only with `--write`

@@ -60,7 +60,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `pdf/page.ts` | `loadDoc()`, `DocModel`, `PageModel`, `Glyphs`, `FontInfo`, `fontInfo()` |
 | `pdf/replay.ts` | `openDoc()`, `replay()`, `replayMany()`: chosen ops of a page sent to any device |
 | `pdf/outlines.ts` | shapes as 24 × 24 bitmaps, references, `outlineClusters()`, `readCluster()`, `smallPictures()`, `readPicture()` |
-| `pdf/outlinereads.ts` | outline characters for review: `documentOutlines()`, `acceptedOutlines()`, `withOutlines()`, `rulesRead()`, `acceptReadWhole()` |
+| `pdf/outlinereads.ts` | outline characters for review: `documentOutlines()`, `acceptedOutlines()`, `withOutlines()`, `rulesRead()`, `readSurely()`, `acceptUnseen()` |
 | `core/chars.ts` | character classes with Python's meaning, from `shared/chars.json`: `cls()`, `isAlpha()`, `isSpace()`, `strip()`, `split()`, the maths alphanumerics |
 | `core/fonts.ts` | the installed fonts the run compares against, checked at start-up: `referenceFonts()`, `checkFonts()`, `FONT_DIRS` |
 | `core/spatial.ts` | `Grid`, `SortedIndex`, `UnionFind`, `grow()`, `orderBy()` |
@@ -517,10 +517,16 @@ more are read (`PICTURE_READ`) and it is not a bar alone or a lone shape with no
 `courses/<c>/pipeline/cache/outlines/<source>.json`, under a stamp of the raw key and `outlinereads.ts`'s code. The
 review server shows them; what the maintainer accepts (with the characters given, one a shape) is written to
 `courses/<c>/outlines.json` (`writeAccepted()`): `{source: {"<page>:<x0>,<y0>,<x1>,<y1>": {em, baseline, picture?,
-chars: [{c, family, box, drawings, size?, base?}], when?, auto?}}}`. `node pipeline/tools/acceptpictures.ts COURSE…`
-accepts unreviewed the picture clusters read whole (marked `auto`), but a lone circle (O, o, 0, °, ○: most often a
-diagram's ball) and any cluster the maintainer has accepted or rejected (`review.json` `outlines`); an auto acceptance
-follows its reading when run again.
+chars: [{c, family, box, drawings, size?, base?}], when?, auto?}}}`. `node pipeline/tools/acceptreadings.ts COURSE…`
+accepts unreviewed the clusters read surely (`readSurely()`), pictures and outline characters (marked `auto`), but any
+cluster the maintainer has accepted or rejected (`review.json` `outlines`); an auto acceptance follows its reading when
+run again, and goes when it is no longer read surely. Read surely: whole, each character at a score of 0.9 or more (the
+reader takes 0.85), not a lone circle (O, o, 0, °, ○: most often a diagram's ball), no hyphen between digits (a point
+printed as a bar, "2-4", or a minus typed as one), and printed text beside it on its line (its baseline within 0.3 of
+its size of the cluster's height, the cluster within 1.5 of it, the two sizes within twice each other). A cluster off
+any line of text is a figure's: the figure draws it as printed whatever it reads as (AH Physics 2014's spring coils read
+"••", N5 Chemistry 2015's CH₃ in its structures, a graph's scale), so reading it gains nothing, and the rest wait on
+the Outlines tab.
 
 **In the page model.** `loadDoc()` adds each accepted cluster's characters after the page's own glyphs
 (`withOutlines()`), in the face `outlineFamily()` gives (a letter MathType's italic unless read upright, a digit
@@ -962,6 +968,9 @@ difference ([overview.md](overview.md), [run_and_tools.md](run_and_tools.md)). H
   Science 2015).
 - **`read.ts` reads sqa-font's advances itself** (for ligature splits): the reading does not load the site's layout
   model.
-- **Outline and picture characters change nothing until accepted**: a misread character is worse than a picture, so
-  every reading goes through the review page, but for the pictures read whole that `acceptpictures.ts` accepts marked
-  `auto`, to be gone over later.
+- **Outline and picture characters change nothing until accepted**, and every cluster read surely is accepted
+  unreviewed by `acceptreadings.ts`, marked `auto` and listed on the review page to be gone over later (the maintainer:
+  pictures 2026-10-24; the sciences' outline characters 2026-10-26: one left unread in a line of text is drawn across
+  its line once the line is set again). Read surely only: a figure's outlines are drawn as printed anyway, and the
+  first acceptance of the sciences, of everything read whole, read a spring's coils as bullets and a scheme's "2·4" as
+  "2-4".

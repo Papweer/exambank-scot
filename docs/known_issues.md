@@ -23,9 +23,11 @@ hand fix again:
 - N5 Graphic Communication 2016 Q4: "122" runs into its dimension line (a `track` correction);
 - Higher Physics 2019 P2 Q3: the scheme ends where its print is cut off (a text override).
 
-Their formats are in [converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides). AH
-Mathematics' `outlines.json` holds 191 picture readings accepted unreviewed (`auto`, by `acceptpictures.ts`), to be
-gone over on the Outlines tab ([converter/1_reading.md](converter/1_reading.md#outline-characters-and-characters-printed-as-bitmaps)).
+Their formats are in [converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides). The
+readings accepted unreviewed (`auto`, by `acceptreadings.ts`: read surely, in a line of text) are to be gone over on
+the Outlines tab, with the clusters it leaves ([converter/1_reading.md](converter/1_reading.md#outline-characters-and-characters-printed-as-bitmaps)):
+AH Mathematics 185 (172 pictures, 13 outline clusters), AH Chemistry 13 (old 2011 scheme's × Δ λ =), Higher Chemistry
+8 (old 2015 scheme's →), N5 Physics 2.
 
 **Formulas.** Seven courses read formulas, and each has formulas failing the maths stage, AH Mathematics most. The
 review page's Checks filter lists the malformed sides first. To count them for a course, query its
