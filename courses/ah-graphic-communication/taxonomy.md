@@ -158,12 +158,12 @@ Excellence Advanced Higher: as far as they test it, their content is on the curr
 - `SOC.environment` — Environmental impact (the environmental footprint of graphics technologies and printing: sources, supply chains and disposal, recycled and biodegradable substrates, solvent-free and natural inks, solid ink systems, efficient pre-press, energy-efficient and renewable systems, digital displays and online sources instead of print; the environmental outcomes of 3D printing, CAD/CAM and digital simulation; digital advertising's advantages and disadvantages for the environment)
 - `SOC.society` — Impact on society (how digital technologies and graphics affect society: digital systems such as VRML tours, internet-based graphics, a company's public image, advertising's social responsibilities)
 
-### OFF — Off-spec (older courses)
+### OFF — Old course topics
 Not on the current course: content the papers tested that the current specification (version 4.0) does not have, in the
 first CfE Advanced Higher papers (2016, 2018, 2019) and, for the .3gp format removed in 2026, in the 2021–2026 papers
 too.
-- `OFF.file_types` — Video formats the current course does not list (.3gp, removed from the specification in 2026; .wmv)
-- `OFF.other` — Anything else not on the current course (the question's note says what)
+- `OFF.file_types` — Video formats (.3gp, removed from the specification in 2026; .wmv)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Off the course: .3gp and .wmv for an accessible website (2019 Q5(c)(i)), the advantage of .3gp beside .mpeg's (2022
 Q3(e)), .3gp for social media adverts (2025 Q6(c)), .3gp beside .avi for playback on devices (2026 Q5(d)).

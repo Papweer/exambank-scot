@@ -40,19 +40,19 @@ Cross-cutting: tested beside a content topic.
 - `SKILLS.uncertainty` — Uncertainties (random/scale-reading/systematic, mean, percentage uncertainty, combining)
 - `SKILLS.experimental` — Experimental design / evaluation / data analysis / graph-drawing
 
-### OFF — Off-spec (old course)
+### OFF — Old course topics
 Not on the current course: its earlier courses' content.
-- `OFF.density_pressure` — density, pressure, pressure in fluids, upthrust/buoyancy
-- `OFF.gas_laws` — gas laws, kinetic theory, absolute zero / Kelvin conversions as a topic
-- `OFF.wheatstone` — Wheatstone bridge (balanced/unbalanced)
-- `OFF.opamps` — operational amplifiers
-- `OFF.mosfet_transistors` — MOSFETs / transistors / photodiode photoconductive-photovoltaic *mode* detail beyond current course
-- `OFF.lasers` — lasers, stimulated emission
-- `OFF.dosimetry` — absorbed dose, equivalent dose, radiation weighting factor, half-value thickness, background radiation, radiation safety
-- `OFF.radioactivity_basic` — activity, half-life, alpha/beta/gamma properties (now National 5)
-- `OFF.ac_capacitor_frequency` — current vs frequency in capacitive/resistive a.c. circuits
-- `OFF.polarisation` — polarisation / Brewster angle
-- `OFF.other` — anything else not on the current course (the question's note says what)
+- `OFF.density_pressure` — Density and pressure (pressure in fluids, upthrust and buoyancy)
+- `OFF.gas_laws` — Gas laws (kinetic theory, absolute zero and Kelvin conversions as a topic)
+- `OFF.wheatstone` — Wheatstone bridge (balanced and unbalanced)
+- `OFF.opamps` — Operational amplifiers
+- `OFF.mosfet_transistors` — Transistors (MOSFETs and transistors; a photodiode's photoconductive and photovoltaic modes in detail beyond the current course)
+- `OFF.lasers` — Lasers (stimulated emission)
+- `OFF.dosimetry` — Dosimetry (absorbed dose, equivalent dose, radiation weighting factor, half-value thickness, background radiation, radiation safety)
+- `OFF.radioactivity_basic` — Radioactivity (activity, half-life, alpha, beta and gamma properties: now National 5)
+- `OFF.ac_capacitor_frequency` — Capacitors in a.c. circuits (current against frequency in capacitive and resistive circuits)
+- `OFF.polarisation` — Polarisation (the Brewster angle)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Still on the current course, though they may look old: vectors, suvat, projectiles, momentum, impulse, a.c.,
 capacitors, internal resistance, semiconductors and LEDs, the photoelectric effect, interference, refraction, spectra,

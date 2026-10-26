@@ -145,11 +145,11 @@ vector, watermarks, the design elements and principles, DTP techniques and pre-p
 - `SOC.international` — Communication across international boundaries (publications offered in several languages, graphics understood without a common language)
 - `SOC.working` — Remote working (its advantages to companies and designers)
 
-### OFF — Off-spec (older course)
+### OFF — Old course topics
 Not on the current course: content of the first CfE Higher course (the 2015–2018 papers) that the current specification
 dropped. As far as these papers test them, both courses' content is the same, so a part takes this code only for content
 the specification nowhere covers.
-- `OFF.other` — Anything not on the current course (the question's note says what)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Still on the current course, though they may look old: the 3P's (2015 Q2(a)); the factors that influence a scale (2015
 Q2(b)); digital publications against hardcopy (2015 Q3); tolerances applied and calculated for an assembly (2015

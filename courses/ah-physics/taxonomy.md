@@ -51,14 +51,14 @@ Cross-cutting: tested beside a content topic.
 - `SKILLS.data` — Data and graphs (what to plot to give a straight line, drawing a graph with a line of best fit and error bars, a gradient or intercept read and a constant found from it, graphing software's equation and uncertainties used, what an intercept means)
 - `SKILLS.experimental` — Experimental methods and evaluation (describing an experiment or a measurement and its circuit, a source of systematic uncertainty and why a line misses the origin, why many fringes or oscillations are measured, an improvement to accuracy or precision, accuracy and precision told apart, evaluating a procedure, a result or a claim)
 
-### OFF — Off-spec (old course)
+### OFF — Old course topics
 Not on the current course: content the old AH course (the 2007–2015 papers; its arrangements, fourth edition, 2004)
 had and the current course dropped.
 - `OFF.relativistic` — Relativistic mass and energy (a moving body's relativistic mass and its speed, its energy E = mc² at relativistic speed, relativistic effects above about a tenth of the speed of light in accelerators and cyclotrons)
 - `OFF.doppler` — The Doppler effect (the frequency heard from a moving source of sound or by a moving observer, its derivation from wavefronts, radar speed checks, the shift of a star's spectral lines in a binary system or from its motion)
 - `OFF.conductors` — Conductors in electric fields (charging by induction, the charge on a conductor's surface, no field and a constant potential inside a hollow conductor, an uncharged conductor attracted to a charged one)
 - `OFF.particles` — Elementary particles and quarks (the quark make-up and charges of protons, neutrons and mesons, baryon number, a quark changing in beta decay, the weak force's link with beta decay: the old course's forces of nature, now Higher's)
-- `OFF.other` — anything else not on the current course (the question's note says what), such as the definition of the tesla
+- `OFF.other` — Other topics (anything else not on the current course, such as the definition of the tesla; the question's note says what)
 
 Still on the current course, though they may look old: angular motion and rotational dynamics, gravitation, escape
 velocity and black holes, SHM, the Bohr model and the de Broglie wavelength, travelling and stationary waves, thin

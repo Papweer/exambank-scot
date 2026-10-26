@@ -152,7 +152,7 @@ through each paper.
 - `WDD.javascript` — JavaScript events (onmouseover and onmouseout for an image or text that changes as the pointer moves over or away; the language named)
 - `WDD.testing` — Testing and evaluation (tests that a website matches its user-interface design, that links and navigation work, that media display correctly and that pages are consistent; a broken link's cause; a page or a design judged fit for purpose against its requirements)
 
-### OFF — Off-spec (older courses)
+### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers, units Software Design and
 Development and Information System Design and Development) had and the current course dropped. The 2018 and 2019 papers
 were set for the current content.
@@ -164,7 +164,7 @@ were set for the current content.
 - `OFF.information_systems` — Information systems (an information system's purpose, features and functionality; types of user such as novice and expert; accessibility features; interfaces for kiosks, touchscreens, phones and desktops compared; templates; the advantage of a type of selection such as a drop-down menu or option buttons)
 - `OFF.file_size` — File-size and storage calculations (a bit-mapped graphic's file size from its dimensions, or from its size in inches, its resolution in dots per inch and its colour depth, the units converted; how many files a storage device holds)
 - `OFF.databases` — Flat-file databases (flat files and their problems: duplicated data, inconsistencies, insertion, deletion and update anomalies; the advantages of linked tables over them; field types the course no longer has: graphic or object, link)
-- `OFF.other` — Anything else not on the current course (the question's note says what: a development environment's editing features, versions of an app for different devices)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what: a development environment's editing features, versions of an app for different devices)
 
 Still on the current course, though they may look old: binary and floating-point representation, ASCII text, vector
 and bit-mapped graphics; the processor's registers, arithmetic logic unit and control unit, buses and memory addresses;

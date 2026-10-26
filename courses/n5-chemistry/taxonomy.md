@@ -99,12 +99,12 @@ work, and the skills of the question paper).
 - `SKILLS.data` — Data and information (information selected from a passage, a table, a graph or a diagram; tables with headings and units; bar, line and scatter graphs with suitable scales, labels and units, points plotted and a line or curve of best fit; the mean of results; values, trends and relationships read; predictions and generalisations from data; conclusions)
 - `SKILLS.numeracy` — Numeracy in a chemical context (proportion, percentages and ratios, a cost, scaling a quantity up or down, a quantity per gram or per litre, units converted: arithmetic rather than a course relationship)
 
-### OFF — Off-spec (first course)
+### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) had and the current course
 dropped.
 - `OFF.esters` — Esters, fats and oils (the ester link and the ester family recognised or named without the question's help, esters' uses as flavourings, fragrances and solvents, fats and oils as esters of glycerol; a question that names an ester or shows its structure and asks only what the course teaches, or what its examples show, is on the course)
 - `OFF.condensation` — Condensation polymerisation (condensation polymers and polyesters, monomers with two functional groups, the repeating unit of a polyester drawn from a diol and a dicarboxylic acid, the reaction named condensation)
-- `OFF.other` — Anything else not on the current course (the question's note says what)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Still on the current course, though they may look old: electrolysis and its products, the extraction of metals by
 heat, carbon or electrolysis, cells with non-metal half-cells, nuclear equations and half-life, the uses of

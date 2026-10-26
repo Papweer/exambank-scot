@@ -89,10 +89,10 @@ non-routine), so neither has a skill code.
 - `SKILLS.justify` — Reasoning and justification (a reason, a conclusion or an interpretation in words that the part's marks are for: why a series has a sum to infinity, why a matrix has no inverse, whether a function is odd or even, that a point is a point of inflection, what the outcome of an elimination means, how two planes are related, the geometric meaning of a result, whether a value is possible, a comment on ill-conditioning; not a proof, and not a "show that" reached by calculation alone)
 - `SKILLS.modelling` — Modelling in context (the mathematics formed from a real situation the question describes: a differential equation from a stated rate, a volume or a length from a shape, rates the question does not relate; or a result interpreted in its context: a long-term value, whether a claim holds, when a tank empties, the time something happened)
 
-### OFF — Off-spec (older courses)
+### OFF — Old course topics
 Not on the current course: content the old AH course (the 2007–2015 papers; its arrangements of March 2001, units
 Mathematics 1, 2 and 3 (AH)) or the CfE AH course (the 2016–2019 papers) had and the current course dropped.
-- `OFF.other` — anything not on the current course (the question's note says what)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 No content of the 2007–2019 papers was found off the current course. The old arrangements' content the current course
 dropped (iterative schemes xₙ₊₁ = g(xₙ) and their convergence, the integral as the limit of a sum of rectangles,

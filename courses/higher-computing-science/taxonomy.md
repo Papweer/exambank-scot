@@ -145,7 +145,7 @@ databases, CSS, JavaScript, encryption, intelligent systems), the rest is off it
 - `WDD.javascript` — JavaScript mouse events (onmouseover, onmouseout and onclick calling functions, with this as a parameter or an element found by getElementById; functions that change an element's style (size, colour, display to show or hide it), its src for a rollover image, or call another function; a missing event or call found)
 - `WDD.testing` — Testing and evaluation (usability testing of low-fidelity prototypes with personas, test cases and scenarios, and the issues it should find; testing input validation, the navigation bar's links and that media display correctly; compatibility testing on device types (tablet, smartphone, desktop: screen size and resolution) and browsers; a site evaluated for fitness for purpose and usability)
 
-### OFF — Off-spec (older course)
+### OFF — Old course topics
 Not on the current course: content of the first CfE Higher course (the 2015–2018 papers) that the current specification
 dropped. The 2019, 2021 and later papers are all on it.
 - `OFF.paradigms` — Programming paradigms (declarative languages: facts, rules, queries, variables and instantiation, recursion; object-oriented programming: classes and subclasses, inheritance, objects and methods, and how software is built from them; procedural, scripting and domain-specific languages compared)
@@ -155,10 +155,10 @@ dropped. The 2019, 2021 and later papers are all on it.
 - `OFF.systems_software` — Operating systems and compatibility (operating system functions: memory, file and process management, input and output, access rights for groups of users; emulators, virtual machines and compatibility modes; software and hardware reasons a program will not run; interfaces: buffering, data format, voltage and protocol conversion, status signals)
 - `OFF.web_technologies` — Web technologies (client-side and server-side scripting, what each generates and how it runs; database-driven websites and pages generated dynamically; search engines, search engine optimisation and meta tags; web apps against native apps)
 - `OFF.information_systems` — Information systems and their management (public, private and hybrid clouds and their security; backup strategies and schedules, RAID mirroring, protection against data loss; open-source against proprietary software; the costs of scaling a system; online communities; features for users with impairments; security threats and precautions other than encryption: keylogging, brute-force attacks and partial passwords)
-- `OFF.databases` — Database features the current course dropped (surrogate keys; reports: a total or a count placed in a report footer or a summary field; the tables, fields and criteria of a report's query are on the course as a query design)
-- `OFF.legal` — Legislation the current course does not have (the Regulation of Investigatory Powers Act 2000 and its implications for businesses; data protection: the Data Protection Act and UK GDPR, consent to share personal data; the Copyright, Designs and Patents Act; the Computer Misuse Act is on the course)
+- `OFF.databases` — Database features (surrogate keys; reports: a total or a count placed in a report footer or a summary field; the tables, fields and criteria of a report's query are on the course as a query design)
+- `OFF.legal` — Legislation (the Regulation of Investigatory Powers Act 2000 and its implications for businesses; data protection: the Data Protection Act and UK GDPR, consent to share personal data; the Copyright, Designs and Patents Act; the Computer Misuse Act is on the course)
 - `OFF.environment` — Environmental impact other than intelligent systems (computers' energy use and its reduction, disposal and landfill, upgrading against replacing computers; intelligent heating, traffic control and car management are on the course)
-- `OFF.other` — Anything else not on the current course (the question's note says what)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Off the course in the CfE papers: declarative and object-oriented features (2015 Q4, 2016 Q3, 2017 Q8, 2018 Q3), RAD
 (2015 Q8, 2016 Q4), passing by value or by reference (2015 Q14(c), 2016 Q10(c)), media sizes and compression (2015

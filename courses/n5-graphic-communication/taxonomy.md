@@ -134,11 +134,11 @@ course; only the test print they once asked about is not (`OFF`).
 - `SOC.printing` — 3D printing (its advantages and uses in developing and producing products: prototypes tested, strong and light parts, low cost per print, accuracy, little waste; "cheap" or "quick" alone are not answers)
 - `SOC.international` — Communication across international boundaries (graphic icons, symbols and wordless instructions understood without a common language: their advantages to users and to manufacturers)
 
-### OFF — Off-spec (older courses)
+### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) tested that the current
 specification does not have. The 2018 and later papers are all on it.
 - `OFF.printing` — Proofs and printing processes (a test print or proof made before commercial printing and why; printing processes and their set-up: Higher and Advanced Higher content)
-- `OFF.other` — Anything else not on the current course (the question's note says what)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Off the course in the first course's papers: the scaled-down test print made before the vinyl point of sale was printed
 (2015 Q4(d)).

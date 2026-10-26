@@ -77,7 +77,7 @@ Cross-cutting: tested beside a content topic (Researching chemistry, and the ski
 - `SKILLS.data` — Data handling (tables with headings and units; scatter graphs with scales, labels and a line or curve of best fit; the mean of repeated results, rogue results and concordant titres; reproducibility; measurement ± uncertainty; values, trends and relationships read from tables, graphs, spectra and chromatograms; predictions, generalisations and conclusions from data)
 - `SKILLS.numeracy` — Numeracy in a chemical context (proportion, percentages and ratios, a dose per kilogram of body mass, a cost, scaling a quantity up or down, a quantity per mole, per gram or per litre, units converted: arithmetic rather than a course relationship)
 
-### OFF — Off-spec (old course)
+### OFF — Old course topics
 Not on the current course: the old Higher's content (the 2007–2015 old Higher papers) that the current course does not
 have. The Revised and CfE Highers' content is almost all on it.
 - `OFF.acids_bases` — Acids and bases as equilibria (strong and weak acids and bases, the pH of a strong acid's or alkali's solution from its concentration, the ionic product of water, why a salt's solution is acidic or alkaline, dilution's effect on pH and conductivity)
@@ -85,13 +85,13 @@ have. The Revised and CfE Highers' content is almost all on it.
 - `OFF.nuclear` — Nuclear chemistry (alpha, beta, gamma and positron emission, nuclear equations, half-life and count rates, radioisotopes' uses and dating, fission and fusion, isotopes in nuclide notation)
 - `OFF.polymers` — Synthetic polymers (addition and condensation polymerisation, monomers and repeating units, polyesters and polyamides such as Kevlar, new polymers such as poly(ethenol) and photoconductive polymers, chain length controlled)
 - `OFF.fuels` — Fuels (petrol: its hydrocarbons, reforming, cracking, knocking, oxygenates such as MTBE; alternative fuels: methanol, hydrogen, biogas; synthesis gas and steam reforming)
-- `OFF.organic` — Carbon chemistry the current course dropped (alkynes and their additions, dehydration of alcohols and the addition of hydrogen halides as reactions to recall, benzene and aromatic compounds, amines)
+- `OFF.organic` — Carbon chemistry (alkynes and their additions, dehydration of alcohols and the addition of hydrogen halides as reactions to recall, benzene and aromatic compounds, amines)
 - `OFF.enthalpies` — Other enthalpy changes (the enthalpies of solution, neutralisation and formation as course definitions, and the experiments that measure the first two; a Hess's law calculation whose equation defines the enthalpy it asks for is on the course)
 - `OFF.catalysts` — Kinds of catalyst (heterogeneous and homogeneous catalysts, adsorption, catalyst poisoning and regeneration, catalytic converters)
 - `OFF.avogadro` — The Avogadro constant (the number of atoms, molecules or ions in a mass, a volume or an amount)
-- `OFF.industry` — The old course's chemical industry (batch and continuous processes, raw materials told from feedstocks, capital, fixed and variable costs, siting a plant)
+- `OFF.industry` — The chemical industry (batch and continuous processes, raw materials told from feedstocks, capital, fixed and variable costs, siting a plant)
 - `OFF.ozone` — The ozone layer and CFCs (ozone absorbing ultraviolet radiation, CFCs breaking it down and their replacements; free radical chain reactions themselves are on the course)
-- `OFF.other` — Anything else not on the current course (the question's note says what), such as an old prescribed practical activity the current course does not name (the effect of pH on an enzyme's activity)
+- `OFF.other` — Other topics (anything else not on the current course, such as an old prescribed practical activity the current course does not name: the effect of pH on an enzyme's activity; the question's note says what)
 
 Still on the current course, though they may look old: the molar volume and reacting volumes of gases, Hess's law with
 combustion or formation equations the question gives, bond enthalpies, the bonding and structure of the first 20

@@ -140,7 +140,7 @@ Section 3 `DDD`'s).
 - `SKILLS.maintenance` — Maintenance (perfective, corrective and adaptive: the type a change needs, named and justified from the scenario; who pays for it)
 - `SKILLS.evaluation` — Evaluation (fitness for purpose judged against the requirements and the evidence given; robustness; efficiency; usability of a program's or a page's interface, a design's suitability for a device; accuracy of output)
 
-### OFF — Off-spec (older course)
+### OFF — Old course topics
 Not on the current course: content the first CfE AH course (the 2016–2019 papers) had and the current course dropped.
 - `OFF.stacks_queues` — Stacks and queues (push and pop, adding at the rear and removing from the front, their pointers, overflow and underflow, LIFO and FIFO; a stack or a queue chosen or rejected for a use; implemented as a 1-D array; a linked list that implements one is `SDD.linked_lists`)
 - `OFF.recursion` — Recursion (a recursive subprogram named, traced and explained; its base case and why it is needed; the call stack's role)
@@ -149,7 +149,7 @@ Not on the current course: content the first CfE AH course (the 2016–2019 pape
 - `OFF.methodologies` — Development methodologies (iterative prototyping, rapid application development and agile methods named, and their benefits)
 - `OFF.implications` — Legal, ethical, social, economic and environmental implications (intellectual property rights, copyright, design right and trademarks, a licence to users' images; consent and data protection in marketing; the energy and carbon emissions of servers and cloud services; the ethics and social effects of intelligent systems such as driverless vehicles; a legal question asked as a feasibility study is `SKILLS.feasibility`)
 - `OFF.big_data` — Big data and analytics (sources of big data and the benefit or the implication of analysing it for an organisation)
-- `OFF.other` — Anything else not on the current course (the question's note says what)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Still on the current course, though they may look old: 2-D arrays, arrays of records and arrays of objects and the
 standard algorithms on them; a linked list that implements a stack (2016 Q3(d)(ii)) or that a stack would be built

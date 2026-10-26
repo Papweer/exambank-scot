@@ -142,13 +142,13 @@ through each paper.
 - `IMP.society` — Impact on society (changes to the workforce: jobs, skills and working conditions; the supply of products: their cost, quality, choice and availability; the impact of mass manufacture, automation, CAM, laser cutters and 3D printers on society and the workforce)
 - `IMP.environment` — Impact on the environment (energy production and consumption, pollution and waste; the methods designers and manufacturers use to reduce a product's environmental impact and make it more sustainable: recycled and recyclable materials, less material and energy, parts easy to separate and labelled, less packaging; a product at the end of its life; environmental considerations in choosing a material)
 
-### OFF — Off-spec (older courses)
+### OFF — Old course topics
 Not on the current course: content of the first National 5 course (the 2014–2017 papers) that the current specification
 dropped. The 2018 and later papers are all on it.
 - `OFF.quality` — Quality assurance and product standards (the quality assurance issues of self-assembly kits; the purpose of the safety and conformity symbols on electrical products)
-- `OFF.people` — Roles the current course does not name (an engineer's and an accountant's role in a design team; designers, manufacturers, marketing teams, consumers and retailers are on the course)
+- `OFF.people` — Design team roles (an engineer's and an accountant's role in a design team; designers, manufacturers, marketing teams, consumers and retailers are on the course)
 - `OFF.global` — Manufacture in developing countries (why manufacturers choose to operate there; consumers' social expectations of such a manufacturer: a living wage, safe working conditions)
-- `OFF.other` — Anything else not on the current course (the question's note says what)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Off the course in the 2014–2017 papers: quality assurance of self-assembly kits (2015 Q2(b)), the symbols on electrical
 products (2017 Q4(b)), the roles of an engineer and an accountant (2015 Q5(d)), manufacturing in developing countries

@@ -15,7 +15,7 @@
  "share_codes": ["modern", "old_ah"],
  "options": "ABCD",
  "units_short": {"CALC": "Calculus", "ALG": "Algebra & proof", "MVC": "Matrices, vectors & complex", "SKILLS": "Skills",
-                 "OFF": "Off-spec"},
+                 "OFF": "Old course topics"},
  "sheets": [
   {"id": "formulae", "title": "Formulae list", "pages": [2, 3]}
  ],

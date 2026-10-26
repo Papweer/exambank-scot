@@ -58,13 +58,13 @@ Cross-cutting: tested beside a content topic.
 - `SKILLS.experimental` — Experimental methods and evaluation (describing a method or a measurement, a variable to keep the same, safety, a source of uncertainty, improving a procedure's reliability or accuracy, evaluating a procedure, a conclusion or a claim)
 - `SKILLS.data` — Data and graphs (drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship from data, a mean of repeated readings)
 
-### OFF — Off-spec (first course)
+### OFF — Old course topics
 Not on the current course: content the first National 5 course (the 2014–2017 papers) had and the 2017 course
 dropped.
-- `OFF.em_energy` — the energy of electromagnetic radiation and its frequency (which band carries the most energy)
-- `OFF.space_benefits` — the benefits of space exploration beyond satellites (technologies developed for it, their impact on everyday life)
-- `OFF.diffraction_limits` — the practical limitations of demonstrating diffraction
-- `OFF.other` — anything else not on the current course (the question's note says what)
+- `OFF.em_energy` — Energy of electromagnetic radiation (its frequency; which band carries the most energy)
+- `OFF.space_benefits` — Benefits of space exploration (beyond satellites: technologies developed for it, their impact on everyday life)
+- `OFF.diffraction_limits` — Demonstrating diffraction (its practical limitations)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 Still on the current course, though they may look old: transistor switching circuits, fuses' ratings, specific
 latent heat, the gas laws, satellites, dose and dose rate, half-life, fission and fusion. What the 2017 course added

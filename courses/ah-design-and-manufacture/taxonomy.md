@@ -141,10 +141,10 @@ question is therefore marked holistically"), the rest one mark a valid point.
 - `EVO.impact` — Impact of the product (the impact a product researched has had on society, the economy and the environment)
 - `EVO.future` — Future evolution (possible future developments in a product, the future developments in materials and technologies that may influence it, and why they are likely)
 
-### OFF — Off-spec
+### OFF — Old course topics
 All the papers in the bank (2022–2026) were set for the current course; this code is for a part whose content its
 specification does not name.
-- `OFF.other` — Anything not on the current course (the question's note says what)
+- `OFF.other` — Other topics (anything else not on the current course; the question's note says what)
 
 ## Routine or non-routine — in Advanced Higher Design and Manufacture
 The three Design and Manufacture courses (National 5, Higher, Advanced Higher) apply one principle, the bank's rule in

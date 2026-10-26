@@ -13,7 +13,7 @@
  "share_codes": ["modern"],
  "options": "ABCDE",
  "units_short": {"DYN": "Dynamics", "SPACE": "Space", "ELEC": "Electricity", "MATTER": "Properties of matter", "WAVES": "Waves",
-                 "RAD": "Radiation", "SKILLS": "Skills", "OFF": "Off-spec"},
+                 "RAD": "Radiation", "SKILLS": "Skills", "OFF": "Old course topics"},
  "sheets": [
   {"id": "datasheet", "title": "Data sheet", "pages": [2]},
   {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}

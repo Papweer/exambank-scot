@@ -17,7 +17,7 @@
  "share_codes": ["modern", "old_ah", "revised_ah"],
  "options": "ABCD",
  "units_short": {"INORG": "Inorganic", "PHYS": "Physical", "ORG": "Organic & instrumental", "SKILLS": "Researching chemistry",
-                 "OFF": "Off-spec"},
+                 "OFF": "Old course topics"},
  "sheets": [
   {"id": "databooklet", "title": "Data booklet", "file": "data_booklet.pdf", "edition": "June 2021",
    "older": {"to": 2020}}

@@ -17,7 +17,7 @@
  "share_codes": ["modern", "old_ah", "revised_ah"],
  "options": "ABCDE",
  "units_short": {"ROT": "Rotation & astrophysics", "QW": "Quanta & waves", "EM": "Electromagnetism", "SKILLS": "Skills",
-                 "OFF": "Off-spec"},
+                 "OFF": "Old course topics"},
  "sheets": [
   {"id": "datasheet", "title": "Data sheet", "pages": [2]},
   {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}
