@@ -53,6 +53,13 @@ options in a table among carbon atoms' C.
 **Marks not found** (the structure check's `marks`): in four old Higher Physics schemes (2013 Q27 and Q31, 2014 Q23,
 2015 Q26), and on two old AH Mathematics papers (2009 Q13 (i), 2010 Q16 (a)).
 
+**Characters the site's fonts lack** (a sweep of every run against its face, 2026-10-26; Download PDF names them):
+lookalikes the papers' text layer gives that `LOOKALIKES` (`pipeline/structure/runs.ts`) does not read as the character
+printed: Cyrillic "е" (N5 Chemistry 2017 P1 Q15, 15 times), Hebrew "־" in "OH ־(aq)" (old Higher Chemistry 2012 P2
+Q14), Hebrew "׀" (old AH Chemistry 2013 P2 Q7), "ɰ" in "ɰ*" (revised AH Chemistry 2015 P1 Q10), and "˗" (old AH Physics
+2013 P1 Q8, revised 2013 P1 Q14). The site draws them in a system font, and a PDF lacks them. sqa-serif Bold has no
+heavier ± (`HEAVY_SIGNS`), so the old physics schemes' bold "±︀" (9 runs) show the plain one.
+
 **The old schemes' outer margin is kept.** The maintainer decided (2026-10-14) that the pre-2013 physics schemes'
 outer-margin question totals stay out with their column, and confirmed it on 2026-10-26. Nothing cuts them, so their
 marking rows and header row still draw that column ([site/rendering.md](site/rendering.md#known-problems),
