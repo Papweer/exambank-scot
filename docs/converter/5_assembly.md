@@ -469,7 +469,10 @@ question kept lists their sources (`also_in`).
   most marks, every relationship; routine and challenging only for a question that is one part), `in_spec`,
   `spec_notes`, `formulas` (relationships) and `commands`.
 - each part: `marks` from the classification, `meta` (`topic`, `skills`, `kind`, `formulas`, `routine`,
-  `challenging`, `commands`), `depends_on`, and `given` as runs (powers as superscripts, `givenRuns`).
+  `challenging`, `commands`), `depends_on`, and `given` as runs (powers as superscripts outside formulas; a `$…$`
+  span a formula run, `{tex}`, in a course that sets formulas: AH Computing Science's `$result` is PHP's: `givenRuns`), each given's formulas typeset into the question's `maths` at its text
+  size in its paper's equation style, as the site draws a given (`givenMaths`; AH Mathematics' 108 and AH Physics'
+  13 givens in LaTeX).
 - **Command words** (`commandWords`, the vocabulary's `commands`): the task verbs a part's own text asks with, at a
   sentence's start or after a lead-in ("Use … to calculate"), in the family's order; a part with none takes its
   nearest ancestor's (the stem's last).

@@ -4,7 +4,8 @@
 // each part's space there; its index entry; its words for search.
 //   labelsOf(entry) -> the question's labels from its parts' (classification fields.md)
 //   commandWords(family) -> {ask(piece): the command words its own text asks with, in the family's order; order}
-//   siteQuestion(entry, dev, ask, booklet) -> the site's question (dev changed in place)
+//   siteQuestion(entry, dev, ask, booklet, formulas) -> the site's question (dev changed in place; formulas: the course
+//     sets them, so a given's $…$ is one)
 //   indexEntry(entry, q, section) -> its index.json entry;  plainText(q) -> its words for search
 
 import { vocabulary } from "../core/vocabulary.ts";
@@ -54,15 +55,22 @@ export function labelsOf(e: Entry): Labels {
 
 const SUP: Record<string, string> = Object.fromEntries([..."⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺"].map((c, i) => [c, "0123456789−+"[i]!]));
 
-/** a given (plain text, powers as superscript characters or ^x) as runs */
-export function givenRuns(text: string): Json[] {
-  const runs: Json[] = [], cs = [...text];
-  for (let k = 0; k < cs.length; k++) {
-    let c = cs[k]!, sup = false;
-    if (c === "^" && k + 1 < cs.length) { k++; c = cs[k]!; sup = true; } else if (SUP[c]) { c = SUP[c]!; sup = true; }
-    const last = runs.at(-1);
-    if (last && !!last.sup === sup) last.s += c;
-    else runs.push({ s: c, ...(sup ? { sup: 1 } : {}) });
+/** a given (plain text, powers as superscript characters or ^x, formulas as $LaTeX$) as runs: a formula a run of its
+ *  own, {tex}, which the export typesets into the question's maths (export-site.ts); the power rules only outside one.
+ *  A course whose papers set no formulas (course.json "formulas": false) has none in its givens: its "$" is the text's
+ *  (AH Computing Science's PHP variables, "$query … $result") */
+export function givenRuns(text: string, formulas = true): Json[] {
+  const runs: Json[] = [];
+  for (const part of formulas ? text.split(/(\$[^$]+\$)/) : [text]) {
+    if (formulas && part.length > 2 && part.startsWith("$") && part.endsWith("$")) { runs.push({ tex: part.slice(1, -1) }); continue; }
+    const cs = [...part];
+    for (let k = 0; k < cs.length; k++) {
+      let c = cs[k]!, sup = false;
+      if (c === "^" && k + 1 < cs.length) { k++; c = cs[k]!; sup = true; } else if (SUP[c]) { c = SUP[c]!; sup = true; }
+      const last = runs.at(-1);
+      if (last && last.s !== undefined && !!last.sup === sup) last.s += c;
+      else runs.push({ s: c, ...(sup ? { sup: 1 } : {}) });
+    }
   }
   return runs;
 }
@@ -118,7 +126,7 @@ function bookletSpace(b: Booklet, id: string, label: string, marks: number | und
 /** the site's question: the export's with its source label, classification and parts' metadata (a marked part's command
  *  words its own, else its nearest ancestor's: the stem's last) */
 export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Json | undefined) => string[], order: readonly string[],
-  booklet: Booklet | null): Json {
+  booklet: Booklet | null, formulas = true): Json {
   const own = new Map(Object.entries(q.pieces as Json).map(([key, piece]) => [key, ask(piece)]));
   const parent = new Map((q.parts as Json[]).map((p) => [p.label as string, (p.parent as string | undefined) ?? "stem"]));
   const asked = (label: string | undefined): string[] => {
@@ -132,7 +140,7 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
     return { ...rest, marks: m?.marks ?? null, ...(space !== undefined ? { space } : {}), ...(ruled && !booklet ? { space_style: ruled } : {}),
       meta: { topic: m?.topic ?? null, skills: m?.skills ?? [], kind: m?.kind ?? null, formulas: m?.relationships ?? [],
         routine: m?.routine ?? null, challenging: m?.challenging ?? null, commands: m?.marks ? asked(p.label) : [] },
-      ...(m?.depends_on?.length ? { depends_on: m.depends_on } : {}), ...(m?.given ? { given: givenRuns(m.given) } : {}) };
+      ...(m?.depends_on?.length ? { depends_on: m.depends_on } : {}), ...(m?.given ? { given: givenRuns(m.given, formulas) } : {}) };
   });
   if (booklet && !q.parts.length && q.type === "written") {      // (a question that is one part: its own space in the booklet)
     delete q.space; delete q.space_style;

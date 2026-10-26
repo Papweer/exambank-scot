@@ -27,7 +27,9 @@ import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
 import { readIndex, type IndexFile } from "../index/write.ts";
 import type { Credit } from "../index/credits.ts";
-import { startMathJax, typeset } from "../maths/mathjax.ts";
+import { startMathJax, STYLE, typeset, type Style } from "../maths/mathjax.ts";
+import { mathsOf, useStyles } from "../maths/run.ts";
+import type { Run } from "../structure/runs.ts";
 import { release } from "../pdf/mupdf.ts";
 import { GlyphSheet } from "./glyphsheet.ts";
 import { RENDER, sheetImage, textLength } from "./sheets.ts";
@@ -245,6 +247,16 @@ function profile(course: Course, sheetIds: string[]): Json {
   return { ...Object.fromEntries(keys.filter((k) => k in c).map((k) => [k, c[k]])), sheets: sheetIds };
 }
 
+/** the formulas of its parts' givens typeset into the question's maths: at its text's size, in its paper's equation style,
+ *  as the site draws a given (a text in the question's style: site/js/ui.js) */
+async function givenMaths(q: Json): Promise<void> {
+  const runs = (q.parts as Json[]).flatMap((p) => ((p.given ?? []) as Json[]).filter((r) => r.tex !== undefined));
+  if (!runs.length) return;
+  await startMathJax();
+  useStyles(((q.maths_styles ?? []) as Json[]).map((st) => ({ ...STYLE, ...st }) as Style));
+  q.maths = mathsOf(runs as Run[], q.style.size, q.maths ?? {});
+}
+
 export async function exportSite(courseId: string): Promise<string> {
   const course = loadCourse(courseId), out = new Out(path.join(SITE_DATA, courseId)), exp = course.path.export;
   const kept = catalogue(course), missing = kept.filter((e) => !fs.existsSync(path.join(exp, "q", `${e.id}.json`)));
@@ -256,7 +268,8 @@ export async function exportSite(courseId: string): Promise<string> {
   let figures = 0;
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
-    const q = siteQuestion(e, labels, dev, ask, order, booklet);
+    const q = siteQuestion(e, labels, dev, ask, order, booklet, course.config.formulas !== false);
+    await givenMaths(q);
     const cs = credited.get(e.id);
     if (cs?.length) q.credits = cs; else delete q.credits;
     for (const m of Object.values((q.maths ?? {}) as Record<string, { svg: string }>)) m.svg = glyphs.use(m.svg);

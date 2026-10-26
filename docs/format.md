@@ -121,7 +121,7 @@ Contents:
 | `space_style` | How the paper rules the space, where it does (Computing Science): `{k: "lines", first, pitch, x0, x1}`, lines from `first` under its top every `pitch` while the space holds them, from `x0` to `x1` in the piece's frame; or `{k: "box", top, pad, x0, x1}`, a box from `top` to `pad` above its foot. Absent in a booklet course. |
 | `meta` | Its labels: `topic`, `skills`, `kind`, `formulas` (the relationships it uses), `routine`, `challenging`, `commands` (the command words its own text asks with, else its nearest ancestor's). Every part has it; a lead-in's are null and empty. |
 | `depends_on` | The earlier parts it uses |
-| `given` | What a paper prints for them when they are left out: runs, so powers show as printed (`[{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}]`) |
+| `given` | What a paper prints for them when they are left out: runs, so powers show as printed (`[{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}]`), a formula a formula run (`{"tex": "y=2e^{5x}"}`) drawn from the question's `maths` at the question's text size |
 
 ### meta
 

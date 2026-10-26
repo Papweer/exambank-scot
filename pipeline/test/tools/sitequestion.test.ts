@@ -28,6 +28,8 @@ test("a question's labels come from its parts': the content unit and the kind wi
 
 test("a given's powers become superscript runs", () => {
   assert.deepEqual(givenRuns("3.0 × 10⁻⁴ m s^2"), [{ s: "3.0 × 10" }, { s: "−4", sup: 1 }, { s: " m s" }, { s: "2", sup: 1 }]);
+  assert.deepEqual(givenRuns("The solution is $y=2e^{5x}$ m^2."), [{ s: "The solution is " }, { tex: "y=2e^{5x}" }, { s: " m" }, { s: "2", sup: 1 }, { s: "." }]);   // (a formula whole, AH Mathematics 2023 Q7)
+  assert.deepEqual(givenRuns("The query stored in $query gives $result.", false), [{ s: "The query stored in $query gives $result." }]);   // (no formulas: PHP's $)
 });
 
 test("the site's question: parts' labels and command words (the nearest ancestor's), a booklet's spaces, the index entry", () => {
