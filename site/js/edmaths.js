@@ -13,17 +13,35 @@
 // components), then the papers' glyphs fetched and its tuning installed; a failure in either lets the next formula try
 // again, the startup itself only where its script never loaded
 let edMJ = null, edMJStart = null;
+// The TeX extensions loaded one after another, each after those it needs (MathJax's own dependency map), before MathJax
+// is made: its loader in a browser fetches an extension with the ones it needs, and runs whichever arrives first, so
+// \cancel came before the enclose it is built on and failed (13 of 25 loads with the files' timings varied: audit
+// ). Under Node, the converter's, they are read in order.
+async function edLoadInOrder(names) {
+  const needs = MathJax.config.loader.dependencies || {}, asked = new Set();
+  const loaded = name => MathJax._.components.package.Package.packages.get(name)?.isLoaded;   // (what input/tex holds: tex-base, ams…)
+  const one = async name => {
+    if (asked.has(name) || loaded(name)) return;
+    asked.add(name);
+    for (const d of needs[name] || []) await one(d);
+    await MathJax.loader.load(name);
+  };
+  for (const name of names) await one(name);
+}
 function edMathJax() {
   if (edMJ) return edMJ;
   edMJStart ||= new Promise((ok, no) => {
     const base = new URL("mathjax/", document.baseURI).href;
+    const config = CORE.mjtune.mathjaxConfig({ mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` });
+    const ext = config.loader.load.filter(n => n.startsWith("[tex]/"));
     window.MathJax = {
-      ...CORE.mjtune.mathjaxConfig({ mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` }),
+      ...config,
+      loader: { ...config.loader, load: config.loader.load.filter(n => !ext.includes(n)) },
       startup: { typeset: false, ready() {
-        MathJax.startup.defaultReady();
-        MathJax.startup.promise.then(() => MathJax.startup.output.font.loadDynamicFiles()).then(ok, no);   // (every range of the font first, as
-      } },                                                                                                   //  the converter: the tuning changes
-    };                                                                                                       //  glyphs in them all)
+        edLoadInOrder(ext).then(() => { MathJax.startup.defaultReady(); return MathJax.startup.promise; })
+          .then(() => MathJax.startup.output.font.loadDynamicFiles()).then(ok, no);   // (every range of the font first, as the converter:
+      } },                                                                          //  the tuning changes glyphs in them all)
+    };
     const s = document.createElement("script");
     s.src = `${base}startup.js`;
     s.onerror = () => { edMJStart = null; no(new Error("MathJax could not load")); };

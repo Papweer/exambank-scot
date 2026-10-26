@@ -1109,6 +1109,16 @@ async function markingRoom() {
   await ctx.close();
 }
 
+// ---------- MathJax's extensions loaded each after those it needs, however its files arrive (: \cancel
+// ran before the enclose it is built on) ----------
+async function mathjaxOrder() {
+  const { ctx, page } = await fresh();
+  await page.route("**/extensions/enclose.js*", async r => { await pause(400); await r.continue(); });   // (enclose last in)
+  const t = await page.evaluate(() => loadEditor().then(() => edTypeset("\\cancel{x}", 12)).then(r => ({ ok: r.ok, error: r.error }), e => ({ ok: false, error: String(e) })));
+  check(t.ok, "mathjax: \\cancel typesets with enclose.js arriving last", JSON.stringify(t));
+  await ctx.close();
+}
+
 // ---------- a change draws again only the sheets it touched ----------
 async function redraw() {
   const { ctx, page } = await fresh();
@@ -1145,7 +1155,7 @@ async function redraw() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["mathjax", mathjaxOrder]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

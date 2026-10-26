@@ -322,8 +322,11 @@ the question back as it was. Done on an emptied formula removes it (one step, fr
 with a gap or a mistake says so and stays open.
 
 MathJax and MathLive load the first time a formula is opened (`edMathJax`, `edMathLive`, from `mathjax/` and
-`mathlive/` in the build). The papers' glyphs (`mathjax/glyphs.json`) load with MathJax. Formulas are typeset one at a
-time, since a formula's own settings are set MathJax-wide (`edTypesetting`).
+`mathlive/` in the build). The papers' glyphs (`mathjax/glyphs.json`) load with MathJax. Its TeX extensions (`\cancel`,
+`mathtools`, `\boldsymbol`) are loaded one after another, each after those MathJax's dependency map says it needs
+(`edLoadInOrder`). MathJax's loader in a browser fetches an extension together with the ones it needs and runs whichever
+arrives first, so `\cancel` could run before `enclose` and fail. Formulas are typeset one at a time, since a formula's
+own settings are set MathJax-wide (`edTypesetting`).
 
 MathLive gives back the LaTeX of whatever is not changed, so a formula opened and closed is untouched (nothing changed
 stores nothing: `FX.shown`, set from the field as it opens). Two forms go in and out converted (`fxInto`, `fxOutOf`): "½" (one character, as
@@ -566,7 +569,8 @@ resizing, grouping, the menu), `touch`, `adding`, `typing` (the typing aids, the
 MathJax, the settings), `tables`, `tablerows`, `options`, `details` (and the parts), `saving` (a copy, a draft over a
 reload, versions, Cancel, My questions, a new question, the bank's question changed, Browse's filter for your own, the
 builder taking your copy), `copies` (a copy with a drawing reopened after a reload), `storage`, `fixes`, `rulewidths`
-and `redraw` (a change drawing again only its own sheet, its undo, a drag given up, new marks). It fails on any failed check,
+`redraw` (a change drawing again only its own sheet, its undo, a drag given up, new marks) and `mathjax` (`\cancel` with
+`enclose.js` arriving last). It fails on any failed check,
 page error or console error. Both need a build (`site/build.py`); they serve their own copy of it
 ([overview.md](overview.md#tests)).
 
