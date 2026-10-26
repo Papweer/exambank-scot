@@ -260,6 +260,10 @@ UML diagram's boxes are still a table (AH CS 2023 Q4).
 
 **The grid** (`grid`), for each group:
 
+- An upright ending, or a sliver of rule lying, within a thick horizontal rule's band (half its width and `WIDE`),
+  further from its middle than the edges' clustering (1 pt) joins, is on that middle: Word draws a 2 pt border as filled boxes and makes that
+  row's border band as tall, so every column's uprights end at its near or far edge (Higher CS 2026 Q7's scheme). A
+  thin rule's ends cluster with it as they are.
 - Uprights end to end at one x are one rule, unless a row rule passes through where they meet or they meet on the
   grid's top or bottom border. An upright shorter than `STUB` (25%) of the longest is a neighbouring row's stub and is
   left out.
@@ -276,8 +280,11 @@ UML diagram's boxes are still a table (AH CS 2023 Q4).
 - Cells: a cell's side divides only where `DIVIDES` (50%) of it is drawn, so spanning cells (`rs`, `cs`) come from
   undrawn sides. A row joins the cell above only where it is ruled the same at the cell's sides.
 - `rules`: per edge, the runs of cells whose side is drawn, `{h: [[edge, c0, c1]], v: [[edge, r0, r1]]}`; `stroke`,
-  the median width of its rules; `drawings`, its rule pieces on its edges and within its extent (an upright's piece
-  below its last row is the scheme frame's, not the grid's).
+  the median width of its rules. A side's width is the widest the pieces covering `DIVIDES` of it give (a 2 pt border
+  printed over the thin grid round the cells to fill), a run is broken where that changes by more than `WIDE`
+  (0.25 pt), and a run more than `WIDE` from `stroke` carries its own width, `[edge, c0, c1, width]`; `drawings`, its
+  rule pieces on its edges and within its extent (an upright's piece below its last row is the scheme frame's, not the
+  grid's).
 
 **A scheme's frame** (`frameOf`, scheme side only): its borders are the horizontals across `BORDER` (90%) of the
 uprights' span, and the joints where three or more uprights end across 90% of it; its uprights are those at an x

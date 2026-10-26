@@ -10,12 +10,13 @@
 // running past it or ending just inside it, a border drawing nothing (a row whose rules end on the next row's borders
 // or the header's: tables.py joined equal uprights at any distance instead, on both sides). Chains that meet, across or
 // end to end, are one group, found by a sweep; a group of dimension or extension lines (arrowheads at their ends) is no
-// table. Then tables.py's grid, unchanged in rule, on the chains' pieces: column edges where uprights stand, row
-// edges where rules lie, an inner edge only where EDGE of it is drawn or an inner upright stops short of a line
-// printed across it (so its rule is drawn only where it is), cells joined (spans) where DIVIDES of a side is not; a
-// graph's grid (more than GRAPH edges, few words), bars round a character and boxes holding less than two cells of
-// text are no tables. On a scheme's side the table's own frame (its borders across BORDER of its width, and the
-// uprights reaching two) is split from what is drawn inside its cells.
+// table. Then tables.py's grid on the chains' pieces: column edges where uprights stand, row edges where rules lie
+// (an upright ending, or a sliver lying, in a thick rule's band is on it), an inner edge only where EDGE of it is drawn
+// or an inner upright stops short of a line printed across it (so its rule is drawn only where it is), cells joined
+// (spans) where DIVIDES of a side is not; each drawn side at the width of the widest pieces covering DIVIDES of it, a
+// run of sides broken where that changes; a graph's grid (more than GRAPH edges, few words), bars round a character
+// and boxes holding less than two cells of text are no tables. On a scheme's side the table's own frame (its borders
+// across BORDER of its width, and the uprights reaching two) is split from what is drawn inside its cells.
 
 import { pale } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
@@ -30,13 +31,17 @@ export const PAST = 11.0;           // pt: an upright running this far past the 
 export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
 export const JUNCTION = 1.0;        // pt: a drawing no bigger both ways, touching two of the frame's rules, is where they meet
 export const ACROSS = 0.5;          // of a glyph's height: two glyphs this close either side of an upright are one line across it
+export const WIDE = 0.25;           // pt: rules this close in width are one width (a run of them one rule; within it of the stroke,
+                                    // written without a width of their own)
 
 export interface Cell { r: number; c: number; rs: number; cs: number }
+/** [edge, from, to] a run of drawn cell sides along one edge, [edge, from, to, width] where its width is not the stroke's */
+export type Run = [number, number, number] | [number, number, number, number];
 export interface Grid {
   xs: number[]; ys: number[];
   cells: Cell[];
-  rules: { h: [number, number, number][]; v: [number, number, number][] };   // [edge, from, to]: the segments drawn
-  stroke: number;
+  rules: { h: Run[]; v: Run[] };   // the segments drawn
+  stroke: number;                   // the rules' median width; a run of another width carries its own
   drawings: number[];               // its rules on its edges, within its extent (a line crossing one, a scheme's leader, is a
                                     // figure's; an upright's piece past its last row, the scheme frame's)
   frame: boolean;                   // a scheme's own frame
@@ -45,8 +50,9 @@ export interface Grid {
 interface Rule { axis: 0 | 1; at: number; from: number; to: number; pieces: number[]; virtual: boolean; joins?: number[] }
 interface Seg { at: number; from: number; to: number; piece: number }
 
+const CLUSTER = 1.0;                // pt: edges this close (each to the last) are one, their median
 /** values clustered (each within tol of the last), each cluster's median */
-const cluster = (values: readonly number[], tol = 1.0): number[] => clusters(values, tol).map(median);
+const cluster = (values: readonly number[], tol = CLUSTER): number[] => clusters(values, tol).map(median);
 
 /** the share of [lo, hi] the segments at `at` cover */
 function covered(segs: readonly Seg[], at: number, lo: number, hi: number): number {
@@ -198,7 +204,12 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   let xs = cluster(V.map((v) => v.at));
   if (xs.length < 2) return null;
   const vTop = Math.min(...V.map((v) => v.from)), vBottom = Math.max(...V.map((v) => v.to));
-  let ys = cluster([...H.map((h) => h.at), ...V.map((v) => v.from), ...V.map((v) => v.to)]);
+  // an upright ending, or a sliver of rule lying, within a thick rule's band, further from its middle than the edges'
+  // clustering joins, is on it: Word draws a 2 pt border as filled boxes and makes that row's border band as tall,
+  // every column's uprights ending at its near or far edge, a point off its middle (Higher CS 2026 Q7's scheme); a thin
+  // rule's ends cluster as they are
+  const end = (y: number) => H.find((h) => Math.abs(h.at - y) > CLUSTER && Math.abs(h.at - y) <= width(h.piece) / 2 + WIDE)?.at ?? y;
+  let ys = cluster([...H.map((h) => end(h.at)), ...V.map((v) => end(v.from)), ...V.map((v) => end(v.to))]);
   const inV = ys.filter((y) => vTop - TOUCH <= y && y <= vBottom + TOUCH);
   if (inV.length) ys = inV;
   if (ys.length < 2) return null;
@@ -242,23 +253,36 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   const cells = [...new Set(owner.values())].sort((a, b) => a.r - b.r || a.c - b.c || a.rs - b.rs || a.cs - b.cs);
   const filled = cells.filter((cl) => words.some((b) => holds(b, xs[cl.c]!, ys[cl.r]!, xs[cl.c + cl.cs]!, ys[cl.r + cl.rs]!))).length;
   if (filled < 2) return null;                       // (boxes in a diagram)
+  const stroke = r2(median([...H0, ...V0].map((s) => width(s.piece))));
   const rules: Grid["rules"] = { h: [], v: [] };
-  const drawnRuns = (n: number, drawn: (k: number) => boolean, push: (from: number, to: number) => void) => {
-    let run: number | null = null;
-    for (let k = 0; k < n; k++) {
-      const d = drawn(k);
-      if (d && run === null) run = k;
-      if (!d && run !== null) { push(run, k); run = null; }
+  // a cell's side as drawn: null, or its width, the widest the pieces covering DIVIDES of it give (a 2 pt border printed
+  // over the thin grid round the cells to fill: Higher CS 2026 Q7's "highlighted boxes")
+  const side = (segs: readonly Seg[], at: number, lo: number, hi: number): number | null => {
+    const near = segs.filter((s) => Math.abs(s.at - at) <= TOUCH && s.to > lo && s.from < hi);
+    for (const w of [...new Set(near.map((s) => width(s.piece)))].sort((a, b) => b - a)) {
+      if (covered(near.filter((s) => width(s.piece) >= w - WIDE), at, lo, hi) >= DIVIDES) return w;
     }
-    if (run !== null) push(run, n);
+    return null;
   };
-  ys.forEach((y, e) => drawnRuns(nc, (c) => covered(H, y, xs[c]!, xs[c + 1]!) >= DIVIDES, (a, b) => rules.h.push([e, a, b])));
-  xs.forEach((x, e) => drawnRuns(nr, (r) => covered(V, x, ys[r]!, ys[r + 1]!) >= DIVIDES, (a, b) => rules.v.push([e, a, b])));
-  const all = [...H0, ...V0], own = new Set<number>();   // (its rules: on its edges and within its extent; an upright's piece below
+  // an edge's drawn sides as runs, a run broken where the width changes; a run's width written only where it is not the
+  // table's stroke
+  const drawnRuns = (n: number, drawn: (k: number) => number | null, push: (rule: [number, number] | [number, number, number]) => void) => {
+    let run: number | null = null, ws: number[] = [];
+    const flush = (to: number) => { const w = r2(median(ws)); push(Math.abs(w - stroke) > WIDE ? [run!, to, w] : [run!, to]); run = null; ws = []; };
+    for (let k = 0; k < n; k++) {
+      const w = drawn(k);
+      if (run !== null && (w === null || Math.abs(w - ws[0]!) > WIDE)) flush(k);
+      if (w !== null) { run ??= k; ws.push(w); }
+    }
+    if (run !== null) flush(n);
+  };
+  ys.forEach((y, e) => drawnRuns(nc, (c) => side(H, y, xs[c]!, xs[c + 1]!), (r) => rules.h.push([e, ...r])));
+  xs.forEach((x, e) => drawnRuns(nr, (r) => side(V, x, ys[r]!, ys[r + 1]!), (r) => rules.v.push([e, ...r])));
+  const own = new Set<number>();                    // (its rules: on its edges and within its extent; an upright's piece below
   const within = (s: Seg, lo: number, hi: number) => Math.min(s.to, hi) > Math.max(s.from, lo);   //  its last row is the scheme frame's)
   for (const s of H0) if (ys.some((e) => Math.abs(s.at - e) <= TOUCH) && within(s, xs[0]!, xs[nc]!)) own.add(drawing(s.piece));
   for (const s of V0) if (xs.some((e) => Math.abs(s.at - e) <= TOUCH) && within(s, ys[0]!, ys[nr]!)) own.add(drawing(s.piece));
-  return { xs: xs.map(r2), ys: ys.map(r2), cells, rules, stroke: r2(median(all.map((s) => width(s.piece)))), drawings: [...own].sort((a, b) => a - b) };
+  return { xs: xs.map(r2), ys: ys.map(r2), cells, rules, stroke, drawings: [...own].sort((a, b) => a - b) };
 }
 
 /**

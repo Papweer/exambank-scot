@@ -349,8 +349,8 @@ Shapes are a scheme's rules no table draws and its header's shading. The editor 
 |---|---|
 | `cols`, `rows` | The columns' widths and rows' heights (pt) |
 | `cells` | `[{r, c, rs?, cs?, children}]`: the cell at row `r`, column `c`, spanning `rs` rows and `cs` columns, its children placed in it (any objects, a table printed inside a cell too) |
-| `rules` | The lines drawn: `{h: [[edge, c0, c1]], v: [[edge, r0, r1]]}`, a horizontal line along row edge `edge` from column `c0` to `c1`, a vertical one along column edge `edge` from row `r0` to `r1`; absent, a full grid |
-| `stroke` | The rules' width (pt) |
+| `rules` | The lines drawn: `{h: [[edge, c0, c1, width?]], v: [[edge, r0, r1, width?]]}`, a horizontal line along row edge `edge` from column `c0` to `c1`, a vertical one along column edge `edge` from row `r0` to `r1`; `width` (pt) where the line is not `stroke` wide (a 2 pt border round the cells to fill); absent, a full grid |
+| `stroke` | The rules' width (pt), each line's without a `width` of its own |
 | `rowkeys` | A "which row" multiple-choice table: the option each row is (`""` for a row that is none) |
 
 ### slot
