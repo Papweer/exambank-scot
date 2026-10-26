@@ -9,30 +9,29 @@
 //     doc: its document's equation style, the question's maths_styles[eq] ({params, cdot?, point?}), over the shared style)
 //   edMathLive() -> Promise<MathLive>                                (the visual formula editor, edtext.js)
 
-let edMJ = null;
+// MathJax started once a page (its startup script loaded again would start a second MathJax over the first's
+// components), then the papers' glyphs fetched and its tuning installed; a failure in either lets the next formula try
+// again, the startup itself only where its script never loaded
+let edMJ = null, edMJStart = null;
 function edMathJax() {
   if (edMJ) return edMJ;
-  return edMJ = new Promise((ok, no) => {
-    const fail = err => { edMJ = null; no(err); };         // (any failure: the next formula tries again)
-    const base = new URL("mathjax/", document.baseURI).href, config = CORE.mjtune.mathjaxConfig({ mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` });
-    config.loader.load.splice(config.loader.load.indexOf("[tex]/cancel"), 0, "[tex]/enclose");   // (cancel's own package first: the browser's
-    window.MathJax = {                                                                            //  loader sometimes ran cancel before it)
-      ...config,
+  edMJStart ||= new Promise((ok, no) => {
+    const base = new URL("mathjax/", document.baseURI).href;
+    window.MathJax = {
+      ...CORE.mjtune.mathjaxConfig({ mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` }),
       startup: { typeset: false, ready() {
         MathJax.startup.defaultReady();
-        const glyphs = fetch(new URL(SITE.mathjax.glyphs, document.baseURI)).then(r => r.json());       // (the papers' glyphs:
-        Promise.all([glyphs, MathJax.startup.promise.then(() => MathJax.startup.output.font.loadDynamicFiles())]).then(([g]) => {   //  every
-          const tuned = CORE.mjtune.install(MathJax, g, SITE.mathjax.tuning);                               //  range of the font
-          tuned.setStyle(SITE.mathjax.style);                                                               //  first, as the
-          ok(tuned);                                                                                        //  converter: the tuning
-        }, fail);                                                                                           //  changes glyphs in them all)
-      } },
-    };
+        MathJax.startup.promise.then(() => MathJax.startup.output.font.loadDynamicFiles()).then(ok, no);   // (every range of the font first, as
+      } },                                                                                                   //  the converter: the tuning changes
+    };                                                                                                       //  glyphs in them all)
     const s = document.createElement("script");
     s.src = `${base}startup.js`;
-    s.onerror = () => fail(new Error("MathJax could not load"));
+    s.onerror = () => { edMJStart = null; no(new Error("MathJax could not load")); };
     document.head.appendChild(s);
   });
+  return edMJ = edMJStart.then(() => fetch(new URL(SITE.mathjax.glyphs, document.baseURI)).then(r => jsonOf(r, "glyphs")))   // (the papers' glyphs)
+    .then(g => { const tuned = CORE.mjtune.install(MathJax, g, SITE.mathjax.tuning); tuned.setStyle(SITE.mathjax.style); return tuned; })
+    .catch(err => { edMJ = null; throw err; });
 }
 let edTypesetting = Promise.resolve();                      // (one at a time: a formula's settings are MathJax-wide)
 function edTypeset(tex, size, own = {}, doc = null) {
