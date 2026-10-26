@@ -570,12 +570,22 @@ function renderSheets() {
   const s = PR.sheet && state.page === "practice" ? sheetOf(PR.sheet) : null;
   if (!s) { box?.remove(); document.body.classList.remove("pr-sheets-open"); return; }
   if (!box) { box = document.createElement("div"); box.id = "pr-sheets"; box.className = "pr-sheets-side"; $("#app").appendChild(box); }
-  document.body.classList.add("pr-sheets-open");             // (the page moves over for it, where there is room)
+  document.body.classList.add("pr-sheets-open");             // (what is under the run bar moves over for it, where there is room)
   const supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
   box.innerHTML = `<div class="pr-sheets" role="complementary" aria-label="${esc(s.title)}">
       <div class="pr-sheets-head">${tabs([...C.sheets.map(x => [x.id, esc(x.title)]), ...supps.map(x => [x.id, esc(suppShort(x, years))])], PR.sheet, "pr-sheet-tab")}${iconbtn("x", "Close", 'data-act="pr-sheet-close"')}</div>
       ${sheetNote(s)}<div class="pr-sheets-body">${sheetPages(s)}</div></div>`;   // (a supplementary sheet prints its own title: the tab names it)
+  sheetsTop();
 }
+// The panel's top: under the run bar, which keeps its width (the maintainer, 2026-10-26), following it as it sticks
+// (a paper's bar starts under the page's head)
+function sheetsTop() {
+  const box = $("#pr-sheets");
+  if (!box) return;
+  const bar = $(".main .pr-runbar")?.getBoundingClientRect(), nav = $("#navbar").getBoundingClientRect().bottom;
+  box.style.top = `${Math.round(Math.max(nav + 8, bar ? bar.bottom + 12 : 0))}px`;
+}
+for (const type of ["scroll", "resize"]) addEventListener(type, () => { if ($("#pr-sheets")) requestAnimationFrame(sheetsTop); }, { passive: true });
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of
 // it than the one shown (Chemistry's data booklet: course.json "older", the last year sat with one)
 function sheetNote(s) {

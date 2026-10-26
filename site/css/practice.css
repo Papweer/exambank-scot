@@ -200,7 +200,8 @@
 .pr-tact { width: 1%; text-align: right; white-space: nowrap; }
 .pr-nomarks { padding-block: 32px; }
 
-/* ---------- the data and relationships sheets: a panel at the side, the page moving over for it ---------- */
+/* ---------- the data and relationships sheets: a panel at the side under the run bar (its top: sheetsTop), what is
+   under the bar moving over for it; the bar keeps its width ---------- */
 .pr-sheets-side { position: fixed; top: calc(var(--sticky-top) + 8px); right: 8px; bottom: calc(8px + var(--bottom-h, 0px)); z-index: 40;
                   width: min(var(--pr-sheet-w), calc(100% - 16px)); }
 .pr-sheets { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
@@ -216,7 +217,7 @@
 
 /* ---------- by width ---------- */
 @container app (min-width: 1024px) {
-  .pr-sheets-open .main { padding-right: calc(var(--pr-sheet-w) + var(--gutter)); transition: padding-right .2s; }
+  .pr-sheets-open :is(.pr-one, .pr-paper) { margin-right: calc(var(--pr-sheet-w) + var(--gutter)); transition: margin-right .2s; }
   .pr-sheets-open .pr-timer { right: calc(var(--pr-sheet-w) + 24px); }
 }
 @container app (max-width: 1023px) {

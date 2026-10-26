@@ -377,8 +377,9 @@ filter and its cards read it.
 
 ### The sheets panel (`renderSheets`)
 
-The course's sheets (data sheet, relationships sheet, data booklet, formulae list) open in a side panel, and the page
-moves over for it:
+The course's sheets (data sheet, relationships sheet, data booklet, formulae list) and a question's supplementary sheets
+open in a side panel under the run bar, which keeps its width; the panel's top follows the bar as it sticks
+(`sheetsTop`), and what is under the bar moves over for it (the maintainer, 2026-10-26: the bar is not to shrink):
 
 - **Pages.** Each page is shown with most of its margin cut away (build.py's crop), all of a sheet's pages at one size.
 - **Tabs.** The panel has a tab for each sheet, and for each supplementary sheet of the question in hand (or of the
