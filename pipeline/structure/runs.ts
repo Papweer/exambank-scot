@@ -253,8 +253,8 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   };
   const out: Run[] = [];
   const add = (c: string, a: Attrs, k: number) => {
-    if (a.font === "serif" && !hasSerifChar(c) && !isSelector(c)) { a = { ...a }; delete a.font; }   // (what sqa-serif has not, a
-    const last = out[out.length - 1];                                                                //  special space: the house face's)
+    if (a.font === "serif" && !hasSerifChar(c) && !isSelector(c)) { a = { ...a }; delete a.font; }   // (what sqa-serif has not:
+    const last = out[out.length - 1];                                                                //  the house face's)
     if (last?.s !== undefined && keyOf(last) === keyOf(a)) { last.s += c; last._g!.push(k); }
     else out.push({ s: c, ...a, _g: [k] });
   };
