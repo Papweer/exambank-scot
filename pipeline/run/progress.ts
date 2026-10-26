@@ -6,6 +6,7 @@
 //   progress.own(r, ms); progress.loaded(course, source, ms); progress.end(extra) -> the exit code
 
 import fs from "node:fs";
+import { Code } from "../core/errors.ts";
 import type { Report } from "./stages.ts";
 import type { Result } from "./worker.ts";
 
@@ -123,7 +124,8 @@ export class Progress {
     for (const f of this.files) {
       try { fs.writeFileSync(f, lines.join("\n") + "\n"); } catch { /* (as above) */ }
     }
-    return this.failed.length || this.stageFailures.size ? 1 : 0;
+    const errors: ReadonlySet<string> = new Set(Object.values(Code));   // (a stage that threw or timed out; a check's findings are no failure)
+    return this.failed.length || [...this.stageFailures.keys()].some((c) => errors.has(c)) ? 1 : 0;
   }
 }
 

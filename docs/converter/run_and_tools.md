@@ -60,9 +60,10 @@ worker keeps every course's documents it has seen, and WebAssembly memory never 
 | `--port N` | `serve`: the port (8770) |
 
 Questions are named or chosen (`--failed`, `--sample`, `--testset`), not both. **Exit codes:** 0 when every task
-succeeded; 1 when any failed (for `convert`, also when any stage report has a failure, which is usual for a whole
-course; for `index`, also a refused paper, or `--check` with a change); 2 for a usage error, or when an installed
-font the run compares against is missing or another version.
+succeeded, a check's findings included; 1 when a task failed (timed out, its worker died) or a stage threw (for
+`index`, also a refused paper, or `--check` with a change); 2 for a usage error, a named question not found, or when
+an installed font the run compares against is missing or another version. `--failed` still takes every question
+with a failing report, findings included.
 
 ### trace
 
@@ -109,11 +110,13 @@ deciding something in `FEW` (3) questions or fewer: candidates for a general mec
 
 Draws each stale exported question with the site's rendering core in Chromium and compares it with its print
 ([6_checks.md](6_checks.md#the-comparison)). A question is stale when its compare key (its export digest and its
-work file's hash) or the checker stamp differs from its stored comparison's; `--force` takes every exported question.
-Named ids are matched against the exported questions: one not exported is skipped, and "compare: nothing stale" is
-printed when nothing is left. A capture of the same export drawn by the same drawer stamp is compared again without
-drawing. It prints one summary line: questions drawn, captures reused, compared, workers, peak memory, and the
-failures by check. The comparison's findings are not task failures: the exit code is 1 only when a task failed.
+work file's hash) or the checker stamp differs from its stored comparison's; `--force` takes every exported question
+and draws each again. Named ids must be exported questions (else a usage error); `--sample` is convert's (every tenth
+and the costliest tenth). A capture of the same compare key drawn by the same drawer stamp is compared again without
+drawing; a capture's PNGs are written before its meta. A question the core cannot draw, or whose comparison fails, is
+told on its review entry ("not drawn: …", "not compared: …") and the run goes on. It prints one summary line:
+questions drawn, captures reused, compared, workers, peak memory, and the failures by check. The comparison's
+findings are not task failures: the exit code is 1 only when a task failed.
 
 ### serve
 
@@ -469,12 +472,9 @@ can reach everything.
 
 - **A partial `--stages` run replaces the question's times** with the nodes that ran, so its cost in the next run's
   order is too low. Harmless, but the slow lists after it mislead.
-- **`convert` exits 1 on a whole course** whenever any check finds anything. Read the failures by code in the
-  summary, not the exit code.
 - **`compare` after `convert` compares only what changed.** A change to a check in `compare/` changes the checker
-  stamp and so compares everything; a change to the site core or `pieces.html` draws everything again. To compare one
-  question again regardless, name it with `--force`; its capture is still reused if the drawer stamp and its export
-  are the same, so to draw it again remove `cache/captures/<id>.json` and its PNGs.
+  stamp and so compares everything; a change to the site core or `pieces.html` draws everything again. To draw and
+  compare one question again regardless, name it with `--force`.
 - **`compare` and its browsers.** A page's script errors are printed after the drawing ("compare: page errors: …",
   the first five): a fault in the site's core shows there first. Nothing restarts a Chromium that dies: the call
   fails, the questions already compared keep their reports, and the next `compare` takes up only what is still stale.

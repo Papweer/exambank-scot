@@ -16,16 +16,18 @@
 //     firing in FEW questions or fewer listed (candidates for a general mechanism or a hand fix)
 //   node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--sample] [--force] [--workers N]
 //     the comparison (docs/converter/6_checks.md, "How it runs"): each exported question whose export or the
-//     comparison's code changed since it was compared (--force: all; --sample: every tenth) drawn by the site's core in
-//     Chromium (its captures in the course's cache; one of the same export drawn by the same code, page, fonts and
-//     Chromium is not drawn again), each compared with its print in the workers as soon as it is drawn; reports and
-//     review list entries into the reports database
+//     comparison's code changed since it was compared (--force: all, drawn again; --sample: as convert's) drawn by the
+//     site's core in Chromium (its captures in the course's cache; one of the same export and work file drawn by the
+//     same code, page, fonts and Chromium is not drawn again), each compared with its print in the workers as soon as it
+//     is drawn; reports and review list entries into the reports database; a question not drawn or not compared is
+//     told on its review entry and the run goes on
 //   node pipeline/run/cli.ts serve [--port 8770]
 //     the development server (tools/serve.ts): the review page and what it reads, verdicts into review.json
 //   node pipeline/run/cli.ts export-site [--course C]… | --all-courses
 //     the site's dataset (tools/export-site.ts): site/data/<course>/ from the development export, the index and the
 //     classification, a course at a time; site/data/courses.json
-// Exit 0 when every task succeeded, 1 when any failed, 2 for a usage error.
+// Exit 0 when every task succeeded (a check's findings are no failure), 1 when a task or a stage failed (threw, timed
+// out), 2 for a usage error.
 
 import fs from "node:fs";
 import os from "node:os";
@@ -295,12 +297,15 @@ async function compare(values: Values, names: string[]): Promise<number> {
   const { Pieces, BROWSERS, PAGES, drawer } = await import("../compare/browser.ts");
   const { checker } = await import("../compare/report.ts");
   const { Feed } = await import("./pool.ts");
+  const { writeIfChanged } = await import("../core/json.ts");
   const pieces = await Pieces.open(), stampNow = checker(pieces.version()), drawStamp = drawer(pieces.version()), dbs = new Map<string, InstanceType<typeof Reports>>();
   const t0 = performance.now(), todo: { c: string; course: ReturnType<typeof loadCourse>; dir: string; captures: string; ids: string[]; digests: Map<string, string | null>; keys: Map<string, string> }[] = [];
+  const found = new Set<string>();
   for (const c of courses(values)) {                  // (what is stale: each course's questions drawn and compared since)
     const course = loadCourse(c), db = new Reports(course.path.reports), dir = path.join(course.path.export, "q"), { export: digests, compared } = db.digests();
     const exported = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".work.json")).map((f) => f.slice(0, -5)).sort() : [];
-    const keys = new Map((names.length ? exported.filter((id) => names.includes(id)) : values.sample ? exported.filter((_, i) => i % 10 === 0) : exported)
+    for (const id of exported) if (names.includes(id)) found.add(id);
+    const keys = new Map((names.length ? exported.filter((id) => names.includes(id)) : values.sample ? sample(exported, db.costs()) : exported)
       .map((id) => [id, compareKey(digests.get(id) ?? null, path.join(dir, `${id}.work.json`))]));   // (its export and its work file: the
     const ids = [...keys.keys()].filter((id) => values.force || compared.get(id)?.digest !== keys.get(id) || compared.get(id)?.checker !== stampNow);   //  selections it replays)
     if (!ids.length) { db.close(); continue; }
@@ -309,14 +314,16 @@ async function compare(values: Values, names: string[]): Promise<number> {
     fs.mkdirSync(captures, { recursive: true });
     todo.push({ c, course, dir, captures, ids, digests, keys });
   }
+  const unknown = names.filter((id) => !found.has(id));
+  if (unknown.length) { await pieces.close(); for (const db of dbs.values()) db.close(); throw new UsageError(`no exported question ${unknown.join(", ")}`); }
   if (!todo.length) { await pieces.close(); process.stderr.write("compare: nothing stale\n"); return 0; }
   const total = todo.reduce((n, t) => n + t.ids.length, 0), runs = new Map<string, number>(), failed: string[] = [], bad = new Map<string, number>();
   for (const t of todo) runs.set(t.c, dbs.get(t.c)!.begin(process.argv.slice(2).join(" "), t.ids.length));
   const keyOf = new Map(todo.flatMap((t) => t.ids.map((id) => [`${t.c}/${id}`, t.keys.get(id)!] as const)));
   const queue: { t: (typeof todo)[number]; id: string }[] = [], again: typeof queue = [];
-  for (const t of todo) for (const id of t.ids) {      // (a capture of the same export by the same drawing: compared again, not drawn)
-    const at = path.join(t.captures, id), meta = fs.existsSync(`${at}.json`) ? JSON.parse(fs.readFileSync(`${at}.json`, "utf8")) as { drawer?: string; digest?: string | null } : null;
-    (meta?.drawer === drawStamp && meta.digest === (t.digests.get(id) ?? null) ? again : queue).push({ t, id });
+  for (const t of todo) for (const id of t.ids) {      // (a capture of the same export and work file by the same drawing: compared
+    const at = path.join(t.captures, id), meta = fs.existsSync(`${at}.json`) ? JSON.parse(fs.readFileSync(`${at}.json`, "utf8")) as { drawer?: string; key?: string } : null;
+    (!values.force && meta?.drawer === drawStamp && meta.key === t.keys.get(id) ? again : queue).push({ t, id });   //  again, not drawn)
   }
   if (queue.length) await pieces.grow(Math.min(BROWSERS, Math.ceil(queue.length / PAGES)));   // (a few questions: no more browsers than they fill)
   const free = os.freemem() / 1e6 - pieces.pages * PAGE_MB, fit = Math.max(1, Math.min(COMPARE_MAX, os.availableParallelism() - 2, Math.floor(free / COMPARE_MB)));
@@ -325,7 +332,7 @@ async function compare(values: Values, names: string[]): Promise<number> {
   const comparing = pool.run(feed, (r) => {           // (each question compared as soon as it is drawn)
     const db = dbs.get(r.course)!;
     if (values.verbose) process.stdout.write(`  ${r.course}/${r.key} ${r.ok ? "ok" : "failed"} ${(r.ms / 1000).toFixed(1)} s\n`);
-    if (!r.ok) { failed.push(`${r.course}/${r.key}: ${r.error?.message}`); return; }
+    if (!r.ok) { failed.push(`${r.course}/${r.key}: ${r.error?.message}`); db.failedTodo(runs.get(r.course)!, r.key, `not compared: ${r.error?.message}`); return; }
     const d = r.detail as { report: { frames: Record<string, Record<string, { bad: unknown[] }>> }; todo: unknown };
     db.compare(runs.get(r.course)!, r.key, d.report, keyOf.get(`${r.course}/${r.key}`) ?? null, stampNow);
     if (d.todo) db.todo(runs.get(r.course)!, r.key, d.todo);
@@ -338,9 +345,18 @@ async function compare(values: Values, names: string[]): Promise<number> {
     for (const { t, id } of again) feedOne(t, id, path.join(t.captures, id));
     await Promise.all(Array.from({ length: pieces.pages }, async () => {   // (every page drawing while there is a question)
       for (let next = queue.shift(); next; next = queue.shift()) {
-        const { t, id } = next, { meta, pngs } = await pieces.draw(t.c, forDrawing(t.dir, id)), at = path.join(t.captures, id);
-        fs.writeFileSync(`${at}.json`, JSON.stringify({ ...meta, drawer: drawStamp, digest: t.digests.get(id) ?? null }));
-        pngs.forEach((b, k) => fs.writeFileSync(`${at}-${k}.png`, b));
+        const { t, id } = next, at = path.join(t.captures, id);
+        let drawing: Awaited<ReturnType<typeof pieces.draw>>;
+        try {
+          drawing = await pieces.draw(t.c, forDrawing(t.dir, id));
+        } catch (e) {                                 // (one question the core cannot draw: told on its review entry, the run goes on)
+          const message = e instanceof Error ? e.message : String(e);
+          failed.push(`${t.c}/${id}: not drawn: ${message}`);
+          dbs.get(t.c)!.failedTodo(runs.get(t.c)!, id, `not drawn: ${message}`);
+          continue;
+        }
+        drawing.pngs.forEach((b, k) => writeIfChanged(`${at}-${k}.png`, b));   // (the meta last: a capture without its PNGs is never reused)
+        writeIfChanged(`${at}.json`, JSON.stringify({ ...drawing.meta, drawer: drawStamp, digest: t.digests.get(id) ?? null, key: t.keys.get(id) }));
         feedOne(t, id, at);
         drawn++;
       }
