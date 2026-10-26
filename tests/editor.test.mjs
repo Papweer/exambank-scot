@@ -226,6 +226,11 @@ async function adding() {
   const row2 = await rowOf(), under1 = (await cellYs()).o105;
   check(await page.evaluate(() => ET?.ref?.fk) === "ms:c" && row2 > row1 + 60 && under1 > under0 + 60 && Math.abs((row2 - row1) - (under1 - under0)) < 1,
         "typing: lines typed into a marking cell grow its row, what is under the text in the cell moving down with it", `${row1} -> ${row2}, ${under0} -> ${under1}`);
+  for (let i = 0; i < 6 * 5; i++) await page.keyboard.press("Backspace");
+  await pause(200);
+  const row3 = await rowOf(), under2 = (await cellYs()).o105;
+  check(Math.abs(row3 - row1) < 0.5 && Math.abs(under2 - under0) < 0.5, "typing: the lines deleted again, the row shrinks back and what is under the text comes back up",
+        `${row2} -> ${row3} (${row1}), ${under1} -> ${under2} (${under0})`);
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   // below everything: after the last row, nothing moves
   await page.click('[data-ed="add"][data-v="text"]');

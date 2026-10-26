@@ -278,10 +278,12 @@ special spaces are characters like any other.
 a frame is drawn as tall as its lowest object (`frameHeight`, [rendering.md](rendering.md#frames-and-closing-spaces-framejs)).
 Nothing else moves: what the text now runs into that it did not as printed (a figure, another text at its level) is
 outlined and named in the tools' note ("It now runs into a figure: move one of them, or make the text narrower";
-`txRunsInto`, `txOverlay`). A text in a table's cell (every marking row is a table) grows the cell's row to hold it,
-what is under it in the cell moving down with it and the row keeping its own space under them (`txGrowCell`, by
-`compact` as a thing added does); the table, and the marking row or piece holding it, grow with it. A row never shrinks
-back as the text does: Undo puts it back.
+`txRunsInto`, `txOverlay`). A text in a table's cell (every marking row is a table) moves what starts under its foot in
+the cell with the foot, down or back up, and its row is as tall as what it holds needs, keeping the row's own space
+under it, never shorter than as printed (the bank's question's row, `ED.orig`; a question of your own keeps the space
+its row had): `txGrowCell`. The table, and the marking row or piece holding it, grow and shrink back with it, as a
+piece does (the maintainer's bug list, 2026-10-26). `compact` only pushes down (what is under keeps its gap to all
+above it), so it is not used here.
 
 **An empty text** is removed when typing ends, except an option's text and a piece's only text, which wait with "Type
 here" or "Option C" on them (`txKeepEmpty`, `edEmptyHints`).
@@ -490,8 +492,9 @@ table's cells either). Shown over the question, in the save's toast and on the c
 - **Lines are data.** No line is broken except from the one edited, until the breaks meet the stored ones again;
   resizing a text's width breaks all its lines at the new width (`txReflow`), forced breaks staying.
 - **Nothing re-flows across objects.** A text that grows pushes nothing at its piece's level; only adding a thing moves
-  what comes after it in its piece, keeping their gaps (`compact`). Inside a table's cell a text typed longer moves
-  what is under it in the cell, and its row grows (the maintainer's bug list, 2026-10-26).
+  what comes after it in its piece, keeping their gaps (`compact`). Inside a table's cell a text typed longer or
+  shorter moves what is under it in the cell, and its row grows or shrinks back (the maintainer's bug list,
+  2026-10-26).
 - **The paper's chrome stays slots.** Numbers, labels, marks and letters are filled when drawn, never typed; parts'
   labels are placed by the rules above.
 - **Hidden settings stay.** A paragraph's tracking and `kern: 0`, a run's own tracking and scale, a sign's variant and a

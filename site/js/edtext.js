@@ -66,14 +66,33 @@ function txEdit(fn, merge = null) {                         // (the question cop
   ET.dirty = true;
   txDraw(true);
 }
-// A text typed longer in a table's cell (every marking row is a table) grows the cell's row to hold it, keeping the row's
-// own space under it (compact.js, as a thing added does: edPlace), so the table, and the marking row or piece holding
-// it, grow with it, as a piece grows to hold a text (frameHeight); a row never shrinks back (Undo puts it back)
+// A text typed longer or shorter in a table's cell (every marking row is a table): what starts under its foot in the
+// cell moves with the foot, down or back up, and the cell's row is as tall as what it holds needs, keeping the row's
+// own space under it, never shorter than as printed; so the table, and the marking row or piece holding it, grow and
+// shrink back as a piece does with a text (frameHeight). As printed: the bank's question's row (ED.orig), its height
+// and its space under what it holds; a question of your own keeps the space its row had. (compact.js only pushes down:
+// what is under the text keeps its gap to everything above it, so it would never come back up.)
 function txGrowCell(o, h0) {
   const holder = edHolder(ET.ref.fk), style = edStyle(ET.ref.fk);
-  let table = null;
-  for (const [t] of CORE.frame.walk(holder.objects)) if (t.t === "table" && t.cells?.some(c => c.children?.includes(o))) { table = t; break; }
-  if (table) compact(table, { height: m => m.t === "text" ? textBox(m, style) : undefined, was: m => m === o ? [o.y || 0, (o.y || 0) + h0] : undefined });
+  let table = null, cell = null;
+  for (const [t] of CORE.frame.walk(holder.objects)) if (t.t === "table") { cell = t.cells?.find(c => c.children?.includes(o)); if (cell) { table = t; break; } }
+  if (!table) return;
+  const tall = (m, st) => m.t === "text" ? textBox(m, st) : m.t === "table" ? m.rows.reduce((a, b) => a + b, 0) : m.h ?? 0;
+  const feet = (t, h) => t.rows.map((_, r) => {             // (each row's: the foot of what its cells ending there hold, from its top)
+    let f = null;
+    for (const c of t.cells || []) if (c.children?.length && c.r + (c.rs || 1) - 1 === r)
+      f = Math.max(f ?? -Infinity, Math.max(...c.children.map(m => (m.y || 0) + h(m))) - t.rows.slice(c.r, r).reduce((a, b) => a + b, 0));
+    return f;
+  });
+  const before = feet(table, m => m === o ? h0 : tall(m, style));
+  const printed = !ED.isNew && edFind(edObjects(ET.ref.fk, ED.orig), table.id), same = printed?.t === "table" && printed.rows.length === table.rows.length;
+  const space = same ? feet(printed, m => tall(m, edStyle(ET.ref.fk, ED.orig))).map((f, r) => f == null ? null : printed.rows[r] - f) : table.rows.map((h, r) => before[r] == null ? null : h - before[r]);
+  const foot0 = (o.y || 0) + h0, d = textBox(o, style) - h0;
+  if (Math.abs(d) > 0.005) for (const m of cell.children) if (m !== o && (m.y || 0) >= foot0 - 1) m.y = Math.round(((m.y || 0) + d) * 100) / 100;
+  feet(table, m => tall(m, style)).forEach((f, r) => {
+    if (f == null || space[r] == null) return;
+    table.rows[r] = Math.round(Math.max(same ? printed.rows[r] : 0, f + space[r]) * 100) / 100;
+  });
 }
 function txDelete(o, st, A, B) {                            // the text between two places taken out; the place it leaves
   if (!txCmp(A, B)) return A;
@@ -727,16 +746,21 @@ function txFxApply(tex, own, r) {
   if (shown === FX.shown) return;                           // (as it is in the question already)
   FX.shown = shown;
   addMaths({ [mathsKey(tex, FX.size, own)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
-  const t = FX.target, set = run => { for (const k of FX_SETTINGS) { if (own[k] != null) run[k] = own[k]; else delete run[k]; } return run; };   // (its settings as left)
+  const t = FX.target, set = (run, was) => {               // (its settings as left; a printed box no longer its own)
+    for (const k of FX_SETTINGS) { if (own[k] != null) run[k] = own[k]; else delete run[k]; }
+    if (was !== tex) delete run._ph;
+    return run;
+  };
   if (FX.fresh) {                                           // (a new formula object: placed, then changed in place)
     edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [set({ tex })] }] }, r.h + r.d, FX.place);
     FX.fresh = false; FX.target = { ref: ED.sels[0] };
   } else if (t?.ref) {
     const o = edFind(edObjects(t.ref.fk), t.ref.id);
-    if (o) { set(Object.assign(o.paras[0].runs.find(x => "tex" in x), { tex })); edRefresh(); }
+    const run = o?.paras[0].runs.find(x => "tex" in x);
+    if (run) { set(run, run.tex).tex = tex; edRefresh(); }
   } else if (t) {                                           // (one in the text typed in)
     const o = txObj();
-    if (o) { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = set({ ...atoms[t.i], tex }); txWrite(o, t.p, atoms, soft, t.i, txStyleOf(o, edStyle(ET.ref.fk))); ET.dirty = true; txDraw(true); }
+    if (o) { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = set({ ...atoms[t.i], tex }, atoms[t.i].tex); txWrite(o, t.p, atoms, soft, t.i, txStyleOf(o, edStyle(ET.ref.fk))); ET.dirty = true; txDraw(true); }
   } else {                                                  // (a new one at the caret: put in, then changed in place)
     txInsertAtoms([set({ tex })], null);
     FX.target = { p: ET.a.p, i: ET.a.i - 1 };
