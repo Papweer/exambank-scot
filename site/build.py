@@ -54,6 +54,7 @@ ROOT = SITE.parent
 OUT = SITE / "build"
 NAME = "ExamBank Scot"                                           # the site's name (its domain exambank.scot): the bar, the start page, the tab
 CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
+DOMAIN = "exambank.scot"                                         # its address once launched (the sitemap's)
 LAUNCHED = False                                                 # until the maintainer launches it: every answer says noindex (X-Robots-Tag), so
                                                                  #  search engines keep the first deploys out (the maintainer, 2026-10-26: )
 # What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
@@ -351,6 +352,17 @@ def write_supps(course, data, out):
     return found
 
 
+def write_sitemap(out, courses):
+    """sitemap.xml: each course's start page, Browse and Practice, and every question's page (hidden ones left out:
+    the built index), at the site's domain."""
+    urls = []
+    for c in courses:
+        idx = json.loads((out / "data" / c["id"] / "course.json").read_text())["index"]
+        urls += [f"https://{DOMAIN}/{c['id']}/{p}" for p in ("home", "browse", "practice")] + [f"https://{DOMAIN}/{c['id']}/question/{e['id']}" for e in idx]
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + "".join(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
+
+
 def build_course(course, out):
     """A course's data folder (in out/data/); returns what the page lists of it."""
     cid, data = course["id"], SITE / "data" / course["id"]
@@ -495,7 +507,9 @@ def main(out=OUT):
     every = {**SECURITY, **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
     (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
                                   + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED))
-    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n")
+    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
+    if LAUNCHED:                                           # (every course's pages and questions, for search engines: )
+        write_sitemap(out, courses)
     page = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*DESCRIPTION*/", html.escape(DESCRIPTION)).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
     (out / "index.html").write_text(page)                  # (the last file: tests/serve.mjs waits for it)
     print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.1f} MB, {len(courses)} course(s)")

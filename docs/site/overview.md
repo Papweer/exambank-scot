@@ -361,7 +361,9 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    "Permission"). Qualifications Scotland asks only for the form: the site does not wait for a reply. The site already
    carries the wording and the credits (below). The fonts need no licence beyond their own ([../fonts.md](../fonts.md);
    the pages' fonts' licences ship in `ui-fonts/`).
-8. **Launch.** Set `LAUNCHED = True` in `site/build.py` (the noindex goes) and publish. Once on exambank.scot, add
+8. **Launch.** Set `LAUNCHED = True` in `site/build.py` and publish: the noindex goes, and the build writes
+   `sitemap.xml` (each course's start page, Browse, Practice and every question's page at `DOMAIN`), named in
+   `robots.txt`. Once on exambank.scot, add
    `Strict-Transport-Security` to `SECURITY`.
 9. **Publishing again.** Run `site/publish.py` after any change. Roll back with `npx wrangler rollback`.
 
