@@ -265,9 +265,9 @@ const modeObs = new ResizeObserver(([en]) => {
 });
 // the foot of every page: Qualifications Scotland's wording and the site's contact address (build.py's CONTACT)
 const contactLink = () => `<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`;
-function shell() {
+function shell() {                                         // (About's address once the course is known: navbar)
   $("#app").innerHTML = `<header class="navbar" id="navbar"></header><main class="main" id="main"></main>
-    <footer class="site-foot"><div class="sf-in" id="sitefoot"><p>${esc(QS_WORDS)}</p>${SITE.contact ? `<p>Contact: ${contactLink()}</p>` : ""}</div></footer>
+    <footer class="site-foot"><div class="sf-in" id="sitefoot"><p>${esc(QS_WORDS)}</p><p><a class="sf-about" href="#" data-go="about">About and privacy</a>${SITE.contact ? ` · Contact: ${contactLink()}` : ""}</p></div></footer>
     <nav class="bottomnav" id="bottomnav" aria-label="Main" hidden></nav><div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
   resizeObs.observe($("#main"));
 }
@@ -343,7 +343,7 @@ const unpackIds = s => s.startsWith("~") ? s.slice(1).split("~") : (s.match(/.{3
 // /higher-physics/build#p-…), which never goes to the server. Moving between pages changes the address in place
 // (history.pushState); a reload or a link opens the same page (the host serves the site's page at every address).
 const PAGES = [["browse", "Browse", "Browse"], ["practice", "Practice", "Practice"], ["build", "Paper builder", "Paper"], ["library", "My library", "Library"]];
-const ROUTES = ["home", "browse", "question", "practice", "build", "library", "edit"];
+const ROUTES = ["home", "browse", "question", "practice", "build", "library", "edit", "about"];
 const BASE_PATH = new URL(document.baseURI).pathname;
 const addressOf = (page, arg = null, course = C.id) => `${BASE_PATH}${course}/${page}${arg ? `/${encodeURIComponent(arg)}` : ""}`;
 const decoded = s => { try { return decodeURIComponent(s); } catch { return s; } };   // (a malformed escape: as it is)
@@ -416,14 +416,14 @@ function render() {
   }
   main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
   ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
-     library: renderLibrary, edit: m => renderEdit(m, state.arg) })[state.page](main);
+     library: renderLibrary, edit: m => renderEdit(m, state.arg), about: renderAbout })[state.page](main);
   setActiveNav();
   fit(main);
   document.title = pageTitle();
   for (const fn of renderHooks) fn();
 }
 function pageTitle() {                                     // "2026 P2 Q3 · H Physics · ExamBank Scot"
-  const e = C.byId[state.arg], own = { question: e && shortLabel(e), edit: e && `Editing ${shortLabel(e)}`, home: "" }[state.page];
+  const e = C.byId[state.arg], own = { question: e && shortLabel(e), edit: e && `Editing ${shortLabel(e)}`, home: "", about: "About" }[state.page];
   return [own ?? pageLabel(state.page)?.[1], shortCourse(), SITE.name].filter(Boolean).join(" · ");
 }
 function redraw() { const y = scrollY; render(); window.scrollTo(0, y); }   // (the page drawn again where it is scrolled)

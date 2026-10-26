@@ -51,12 +51,13 @@ http.server` cannot do this. The server logs only failed requests.
 
 | Output (in `site/build/`) | What it is | Made by |
 |---|---|---|
-| `index.html` | The page, from `site/page.html`: `<base href="/">`, the description for search results and shared links (`DESCRIPTION`, as `description`, `og:title` and `og:description`), the IBM Plex Sans stylesheet from Google Fonts, `app.css?v=`, `app.js?v=`, and a line for a browser with JavaScript off. Every address of the app opens it. Written last: `tests/serve.mjs` waits for it. | `main` |
+| `index.html` | The page, from `site/page.html`: `<base href="/">`, the description for search results and shared links (`DESCRIPTION`, as `description`, `og:title` and `og:description`), `app.css?v=`, `app.js?v=`, and a line for a browser with JavaScript off. Every address of the app opens it. Written last: `tests/serve.mjs` waits for it. | `main` |
 | `_headers` | Tells Cloudflare to cache `app.js`, `app.css`, `fonts/*` and `data/*` for a year as immutable (`HASHED`). Everything else gets no header and is checked again on each visit. | `main` |
 | `robots.txt` | Every address open to search engines. Without it, the host would answer `/robots.txt` with the page. | `main` |
 | `app.js` | `const SITE = {…}`, then the rendering core bundled as `CORE`, then the app's scripts in `SCRIPTS` order, all with their comments removed. | `write_app`, `bundle_core`, `without_comments` |
-| `app.css` | The `@font-face` rules for sqa-font, sqa-code and sqa-serif (four faces each), then the stylesheets in `STYLES` order. | `write_app` |
+| `app.css` | The `@font-face` rules for sqa-font, sqa-code and sqa-serif (four faces each) and for the pages' fonts, then the stylesheets in `STYLES` order. | `write_app` |
 | `fonts/*.woff2` | The 12 WOFF2 files of sqa-font, sqa-code and sqa-serif ([../fonts.md](../fonts.md)). | `write_app` |
+| `ui-fonts/` | The pages' own fonts (`UI_FONTS`: IBM Plex Sans, Noto Sans, Red Hat Text, Literata) from their `@fontsource` packages as published: Regular, Medium, SemiBold, Bold and Italic (`UI_FACES`), Latin and Latin Extended only (`UI_SUBSETS`), each `@font-face` on the package's `unicode-range`, and each family's licence (the SIL Open Font License), which About links to. A browser fetches a face only when text uses it. | `ui_fonts` |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | The logo (`LOGO`), white on black: the tab's icon, and a phone's home-screen icon (180 px, square and opaque, since the phone rounds it). | `write_icons` |
 | `data/<course>/course.json` | The course's index, search text, taxonomy, typeset relationships, profile, sheets, supplementary sheets, and the version of each paper file. | `build_course` |
 | `data/<course>/papers/<paper>.json` | A paper's questions in full, with their drawings: `{questions: {id: q}, figs: {src: drawing}}`. | `write_papers` |
@@ -86,9 +87,10 @@ What the build does on the way:
   print its own heading over it.
 - **Hidden things.** Anything listed in `site/hidden.json` is left out or replaced ([Taking something
   down](#taking-something-down)).
-- **The site's facts.** `SITE` holds `name` (`NAME`, "ExamBank Scot"), `contact` (`CONTACT`, empty for now), `logo`, the
-  `courses` (id, name, level, subject, v), sqa-font's `metrics` (`site/fonts/metrics.json`) and the MathJax tuning
-  (`shared/mathjax/style.json`, `advances.json`, the arrows of `glyphs.json`).
+- **The site's facts.** `SITE` holds `name` (`NAME`, "ExamBank Scot"), `contact` (`CONTACT`, contact@exambank.scot),
+  `logo`, the `courses` (id, name, level, subject, v), the pages' `fonts` (each family with its licence's address),
+  sqa-font's `metrics` (`site/fonts/metrics.json`) and the MathJax tuning (`shared/mathjax/style.json`,
+  `advances.json`, the arrows of `glyphs.json`).
 
 Pitfalls:
 
@@ -242,7 +244,7 @@ text holds its sheets' words, so Browse's search finds a word printed on a sheet
 
 | What | When | Code |
 |---|---|---|
-| `app.js`, `app.css`, the fonts, IBM Plex Sans | On the first page load. | `page.html` |
+| `app.js`, `app.css`, the fonts | On the first page load: sqa-font's four faces, and the faces of the pages' font the page uses. | `page.html`, `start` |
 | `data/<course>/course.json` | When the course is chosen. Each course is kept once loaded (`courses`). | `readCourse` |
 | `data/<course>/papers/<paper>.json` | As pages need questions: a paper at a time. The paper's SVG drawings become object URLs (`figUrls`, `pointAt`). | `loadPaper`, `need` |
 | `data/<course>/glyphs.svg` | With the course's first paper. It is put in the page (`CORE.maths.useGlyphs`) before any formula is drawn, since formulas `<use>` its glyphs. | `loadGlyphs` |
@@ -250,13 +252,13 @@ text holds its sheets' words, so Browse's search finds a word printed on a sheet
 | `data/<course>/res/*` | When a sheet is shown. The images load lazily. | `sheetPages` |
 | `mathjax/…`, `mathlive/…` | The first time the editor opens a formula. | `edmaths.js` |
 | `qrcode/qrcode.js` | The first time a share window shows a QR code. | `loadQr` |
-| Other fonts from Google Fonts | When the theme menu opens. It loads every font it lists, so each name can be shown in its own face. | `fontCss` |
+| The pages' other fonts (`ui-fonts/`) | When the theme menu opens: each name is shown in its own face. | `fontsHtml` |
 
 Thumbnails (Browse's cards, My library's) are drawn when they come within 400 px of the screen (`thumbObserver`). Each
 is kept, keyed by course, question and parts shown, for the next render. A question is drawn as printed wherever it
 appears except in the editor (`printed(q)` in ui.js): each frame with an `orig` is drawn from its original, with its
-slots filled from the converted frame's. Nothing is fetched from elsewhere but Google Fonts (IBM Plex Sans in
-`page.html`, and the other three fonts the theme menu offers).
+slots filled from the converted frame's. Nothing is fetched from another site: About says so, and the site test fails
+on any request that is.
 
 ## What the browser keeps
 
@@ -303,7 +305,7 @@ format, and takes up to 100 rules.
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python site/publish.py` | Builds into a temporary folder (leaving `site/build/` and any build under way there alone) and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. The new version takes over at once, never half uploaded. It says when `CONTACT` is still empty. |
+| `.venv/bin/python site/publish.py` | Builds into a temporary folder (leaving `site/build/` and any build under way there alone) and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. The new version takes over at once, never half uploaded. It refuses to deploy without a `CONTACT` (a dry run goes ahead). |
 | `… publish.py --dry-run` | Builds and checks, uploading nothing. |
 | `npx wrangler login` (once) | Signs Wrangler in. Alternatively, put an API token in `CLOUDFLARE_API_TOKEN`. |
 | `npx wrangler deployments list -c site/wrangler.jsonc` | Lists the versions. |
@@ -314,7 +316,7 @@ Wrangler is pinned in `package.json`. Its local state, `site/.wrangler/`, is ign
 
 ## Going live
 
-The steps left to do by hand, in order. Nothing is deployed until step 2, and nothing is public until step 7 is done.
+The steps to do by hand, in order. Nothing is deployed until step 2.
 
 1. **Cloudflare and Wrangler.** Set up a free Cloudflare account. Then run `npx wrangler login` once, or make an API token
    from the "Edit Cloudflare Workers" template and set it as `CLOUDFLARE_API_TOKEN`.
@@ -342,11 +344,13 @@ The steps left to do by hand, in order. Nothing is deployed until step 2, and no
    publish again. Workers makes the domain's DNS record and certificate. For `www.`, add a Redirect Rule from the
    dashboard's "Redirect from WWW to root" template, with the proxied `www` record it asks for. A second domain goes in
    the same account, with a Redirect Rule sending every address to the same path on the main one.
-6. **A contact address.** Use Cloudflare Email Routing on the domain to forward `contact@exambank.scot` to the
-   maintainer's inbox. Then set `CONTACT` in `site/build.py`; every page's foot and About show it.
-7. **Before going public.** The maintainer sends Qualifications Scotland's self-certification form to
-   permissions@qualifications.gov.scot ([../courses/subjects.md](../courses/subjects.md), "Permission"). The site
-   already carries the wording and the credits (below). The fonts need no licence ([../fonts.md](../fonts.md)).
+6. **A contact address.** Done: every address at exambank.scot is forwarded to the maintainer's inbox, and `CONTACT`
+   in `site/build.py` is contact@exambank.scot; every page's foot and About show it.
+7. **Qualifications Scotland's form.** The maintainer sends Qualifications Scotland's self-certification form to
+   permissions@qualifications.gov.scot when the site is published ([../courses/subjects.md](../courses/subjects.md),
+   "Permission"). Qualifications Scotland asks only for the form: the site does not wait for a reply. The site already
+   carries the wording and the credits (below). The fonts need no licence beyond their own ([../fonts.md](../fonts.md);
+   the pages' fonts' licences ship in `ui-fonts/`).
 8. **Publishing again.** Run `site/publish.py` after any change. Roll back with `npx wrangler rollback`.
 
 ## Qualifications Scotland's wording and credits
@@ -412,10 +416,10 @@ hard-linked to the build's, taken when no build is under way. A build run meanwh
 test. The copy is served by `site/serve.py` on a free port.
 
 `site.test.mjs` walks every page in a fresh browser. It fails on any failed check, page error, console error, failed
-request, or data file fetched without its `?v=`. It covers:
+request, request to another site, or data file fetched without its `?v=`. It covers:
 
 - the first visit (the start page, with the picker over it, its levels and greyed courses, Choose starred moving
-  nothing, and nothing starred or saved);
+  nothing, and nothing starred or saved), the foot's link to About, and About;
 - Browse's filters, search and preview;
 - a question's page, by its address and with Back and Forward;
 - the editor, briefly;

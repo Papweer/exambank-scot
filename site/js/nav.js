@@ -72,6 +72,7 @@ function navbar() {
   const bottom = $("#bottomnav");
   bottom.innerHTML = phone ? NAV_PAGES.map(p => link(p, true)).join("") : "";
   bottom.hidden = !phone;
+  for (const a of $$(".sf-about")) a.href = addressOf("about");
   setActiveNav();
   requestAnimationFrame(measureNav);
 }
@@ -125,7 +126,7 @@ function settingsPop() {                                  // (Larger greyed wher
   return `<div class="pop-pad stack"><span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of printed size</span>
       <span class="stepper">${iconbtn("minus", "Smaller", `data-act="zoom" data-d="-1" ${k > 0 ? "" : "disabled"}`)}${iconbtn("plus", room ? "Larger" : "Larger: the screen is too narrow", `data-act="zoom" data-d="1" ${larger ? "" : "disabled"}`)}</span></div></div>
     <div class="pop-list pop-sep"><button class="pop-item" data-act="help">${icon("help")}<span class="pi-main"><b>Help</b></span></button>
-      <button class="pop-item" data-act="about">${icon("info")}<span class="pi-main"><b>About this site</b></span></button></div>`;
+      <a class="pop-item" href="${addressOf("about")}" data-go="about">${icon("info")}<span class="pi-main"><b>About and privacy</b></span></a></div>`;
 }
 
 // ---------- the course picker: it covers the page; level cards, starred courses, nested boxes (areas, groups) ----------
@@ -204,9 +205,5 @@ document.addEventListener("click", ev => {
     case "set-scheme": return setScheme(d.v);
     case "set-font": return setFont(d.v);
     case "help": closePop(); return toast("Help pages come later");
-    case "about": closePop(); return dialog("About this site", `<p>A bank of past-paper questions with data about topic and difficulty to practise and build papers from.</p>
-      <p>The questions and their marking instructions are from Qualifications Scotland's past papers (Qualifications Scotland was formerly the Scottish Qualifications Authority). ${esc(QS_WORDS)}</p>
-      <p>Questions you have modified in the editor say so wherever they are shown, and a paper you build lists them at its end.</p>
-      ${SITE.contact ? `<p>Found a mistake, or own something on this site and want it taken down? Write to ${contactLink()}.</p>` : ""}`);
   }
 });

@@ -471,8 +471,9 @@ How the site carries the wording and the credits, and takes something down:
 - **Review:** each course on the review page before it is published, not holding up the next course.
 - **The course picker:** courses the site will take are shown greyed out; courses it leaves out, or without an exam,
   are hidden. Gaelic-medium papers are left out as near-identical translations.
-- **Permission:** do as the mirroring sites do. The maintainer sends the self-certification before the site is
-  published; third parties' material stays as the papers publish it; the site prints Qualifications Scotland's wording
+- **Permission:** do as the mirroring sites do. The maintainer sends the self-certification when the site is
+  published (Qualifications Scotland asks only for the form, not that a site wait for its reply: the maintainer,
+  2026-10-26); third parties' material stays as the papers publish it; the site prints Qualifications Scotland's wording
   wherever its questions appear, gives a contact address, and can hide a question or its picture quickly if an owner
   asks.
 - **Later:** answers typed on screen (not needed for the sciences and mathematics, whose answers stay on paper).

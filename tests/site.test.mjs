@@ -21,6 +21,7 @@ const watch = p => {
   p.on("console", m => { if (m.type() === "error" && !/downloadable font/.test(m.text())) problems.push(`console: ${m.text()}`); });
   p.on("response", r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${r.url()}`); });
   p.on("request", r => { if (/\/data\/.+\.(json|png|jpg)/.test(r.url()) && !/\?v=\w+/.test(r.url())) problems.push(`no version: ${r.url()}`); });
+  p.on("request", r => { if (/^https?:/.test(r.url()) && !r.url().startsWith(base)) problems.push(`another site: ${r.url()}`); });   // (About says none is)
 };
 watch(page);
 const finish = async () => {
@@ -59,6 +60,11 @@ await page.reload();
 await until(() => document.querySelectorAll(".hm .hm-card").length === 4);
 check(await page.evaluate(() => location.pathname === `/${SITE.courses[0].id}/home`), "the address names the course and the page", await page.evaluate(() => location.pathname));
 check(await page.$eval("#sitefoot", el => el.textContent.includes("This content is an original creation of Qualifications Scotland.")), "every page's foot carries Qualifications Scotland's wording");
+check(await page.$eval("#sitefoot .sf-about", (a, at) => a.getAttribute("href") === at, await page.evaluate(() => addressOf("about"))), "and a link to About");
+await visit(["about"], () => document.querySelector(".ab"));
+check(await page.$eval(".ab", el => el.textContent.includes(SITE.contact) && /Privacy/.test(el.textContent) && el.querySelectorAll('a[href^="ui-fonts/"]').length === SITE.fonts.length),
+      "About gives the contact address, the privacy note and the fonts' licences");
+await page.evaluate(() => go("home"));
 await page.click('.hm [data-go="browse"]');
 await until(() => document.querySelectorAll(".card").length > 0);
 check(await page.evaluate(() => document.documentElement.dataset.scheme === "default-light" || document.documentElement.dataset.scheme === "default-dark"), "a default colour scheme");

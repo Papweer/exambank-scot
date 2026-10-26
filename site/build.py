@@ -8,7 +8,9 @@ site/publish.py):
                                            with the page)
     build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
                                            the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
-    build/app.css, build/fonts/            the app's stylesheets (css/) and sqa-font
+    build/app.css, build/fonts/            the app's stylesheets (css/), and sqa-font, sqa-code and sqa-serif
+    build/ui-fonts/                        the pages' own fonts (UI_FONTS, from @fontsource in node_modules) and their
+                                           licences (the SIL Open Font License), linked from About
     build/favicon.svg, favicon-32.png      the logo (LOGO) as the browser tab's icon, and as a phone's home-screen icon
     build/apple-touch-icon.png             (180 px, square: the phone rounds it)
     build/data/<course>/course.json        a course's index, search text, taxonomy, typeset relationships (from the
@@ -49,7 +51,7 @@ SITE = Path(__file__).parent
 ROOT = SITE.parent
 OUT = SITE / "build"
 NAME = "ExamBank Scot"                                           # the site's name (its domain exambank.scot): the bar, the start page, the tab
-CONTACT = ""                                                     # its contact address (contact@exambank.scot, once forwarded): every page's foot, About
+CONTACT = "contact@exambank.scot"                                # its contact address (every address at the domain forwarded): every page's foot, About
 DESCRIPTION = ("Past exam questions for Scottish National 5, Higher and Advanced Higher courses, as printed: find them by topic, "
                "practise them and build papers from them.")       # (the page's description, for search results and shared links)
 # The logo: a solid sheet, its corner turned, with the e of Playfair Display ExtraBold Italic cut out of it (the glyph's
@@ -70,7 +72,11 @@ MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"),
            ("@mathjax/mathjax-termes-font/svg.js", "termes/svg.js"), ("@mathjax/mathjax-termes-font/svg", "termes/svg")]  #  out: no menu or speech)
 MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]
 QRCODE = [("qrcode-generator/qrcode.js", "qrcode.js")]
-HASHED = ["app.js", "app.css", "fonts/*", "data/*"]               # what the page fetches with ?v=: kept a year (_headers)
+UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat Text": "red-hat-text", "Literata": "literata"}
+                                                                 # the pages' fonts (themes.js TH_FONTS), served with the site
+UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
+UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
+HASHED = ["app.js", "app.css", "fonts/*", "ui-fonts/*", "data/*"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
               "commands", "answer", "parts", "supp"]
 
@@ -391,7 +397,9 @@ def write_app(courses, out):
     glyphs = (ROOT / "shared" / "mathjax" / "glyphs.json").read_bytes()   # (the editor's alone: fetched with MathJax, not
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
+    ui, ui_faces = ui_fonts(out)
     site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
+            "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
                         "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},
@@ -407,10 +415,39 @@ def write_app(courses, out):
         (out / "fonts" / f"{family}-{face}.woff2").write_bytes(font)
         faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}.woff2?v={version(font)}") format("woff2"); '
                      f"font-weight: {weight}; font-style: {style}; }}")
-    css = "\n".join([*faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
+    css = "\n".join([*faces, *ui_faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
     (out / "app.js").write_bytes(js)
     (out / "app.css").write_bytes(css)
     return version(js), version(css)
+
+
+def ui_fonts(out):
+    """The pages' own fonts (UI_FONTS) from their @fontsource packages, as published, into build/ui-fonts/: each face's
+    WOFF2 files for UI_SUBSETS, with an @font-face for each on the package's unicode-range (a browser fetches a file only
+    for text that uses it), and each family's licence. Returns [[family, its licence's address]] and the @font-face
+    rules."""
+    faces, fonts = [], []
+    (out / "ui-fonts").mkdir()
+    for family, pkg in UI_FONTS.items():
+        src = ROOT / "node_modules" / "@fontsource" / pkg
+        if not src.exists():
+            raise SystemExit(f"{src.relative_to(ROOT)} is missing: run npm install")
+        licence = (src / "LICENSE").read_bytes()
+        (out / "ui-fonts" / f"{pkg}-LICENSE.txt").write_bytes(licence)
+        fonts.append([family, f"ui-fonts/{pkg}-LICENSE.txt?v={version(licence)}"])
+        for face in UI_FACES:
+            rules = re.findall(rf"/\* {pkg}-([a-z-]+)-(\d+)-(normal|italic) \*/\s*@font-face \{{[^}}]*?unicode-range: ([^;]+);", (src / f"{face}.css").read_text())
+            for subset, weight, style, ranges in rules:
+                if subset not in UI_SUBSETS:
+                    continue
+                name = f"{pkg}-{subset}-{weight}-{style}.woff2"
+                font = (src / "files" / name).read_bytes()
+                (out / "ui-fonts" / name).write_bytes(font)
+                faces.append(f'@font-face {{ font-family: "{family}"; src: url("ui-fonts/{name}?v={version(font)}") format("woff2"); font-weight: {weight}; '
+                             f"font-style: {style}; font-display: swap; unicode-range: {ranges}; }}")
+            if not any(subset in UI_SUBSETS for subset, *_ in rules):
+                raise SystemExit(f"{family} {face}: no {' or '.join(UI_SUBSETS)} face in {src.relative_to(ROOT)}/{face}.css")
+    return fonts, faces
 
 
 def write_icons(out):

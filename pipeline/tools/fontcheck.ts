@@ -8,7 +8,8 @@
 //   - question data: every string but its text runs and LaTeX, which are content (a question about fonts, CSS);
 //   - font files: only the site's own (sqa-*), and no name record of theirs naming one (site/fonts/*.ttf, which the
 //     build's .woff2 are made from).
-// Third-party libraries published as their authors made them (build/mathjax, mathlive, qrcode) are not the papers'.
+// Third-party libraries published as their authors made them (build/mathjax, mathlive, qrcode, and ui-fonts: the pages'
+// own fonts, from their @fontsource packages) are not the papers'.
 //   node pipeline/tools/fontcheck.ts [--build]   (--build: site/build/ only) -> exit 1 listing each finding
 
 import fs from "node:fs";
@@ -16,7 +17,7 @@ import path from "node:path";
 import { ROOT } from "../core/root.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 
-const LIBRARIES = new Set(["mathjax", "mathlive", "qrcode"]);
+const LIBRARIES = new Set(["mathjax", "mathlive", "qrcode", "ui-fonts"]);
 const GENERIC = /\b(?:serif|sans-serif|monospace|system-ui|ui-monospace|cursive|fantasy)\b/;
 const CSS_FONT = /font(?:-family)?\s*:\s*([^;}"'`\\]+)/g;
 const SVG_FONT = /font-family\s*=\s*\\?["']([^"'\\]*)/g;

@@ -26,7 +26,8 @@ function renderHome(main) {
       <div><h2 class="hm-name">${p.name}</h2><span class="hm-page">${p.pageName}</span></div></div>
       <p class="hm-text">${p.text}</p>${btn(p.act, "right", { kind: "primary", attrs: `data-go="${p.page}"` })}</section>`;
   main.innerHTML = `<div class="hm">${hmCourse()}
-    <div class="hm-cards">${HM_PAGES.map(card).join("")}</div></div>`;
+    <div class="hm-cards">${HM_PAGES.map(card).join("")}</div>
+    <p class="hm-about"><a href="${addressOf("about")}" data-go="about">About ${esc(SITE.name)}</a>: where the questions come from, the contact address, and what this browser keeps</p></div>`;
   hmFit();
   document.fonts?.ready.then(hmFit);
 }
@@ -37,3 +38,31 @@ function hmFit() {                                         // the pages in one r
   cards.classList.toggle("hm-row", cards.getBoundingClientRect().bottom + scrollY > innerHeight);
 }
 addEventListener("resize", () => { if (state.page === "home") hmFit(); });
+
+// ---------- About (/<course>/about; the foot, the start page and Settings lead to it): what the site is, where its
+// questions come from, the contact for mistakes and takedowns, what the browser keeps (docs/site/overview.md, "What the
+// browser keeps"), the pages' fonts and their licences. Classes start ab- ----------
+function renderAbout(main) {
+  const fonts = SITE.fonts.map(([family, licence]) => `${esc(family)} (<a href="${licence}" target="_blank" rel="noopener">licence</a>)`);
+  main.innerHTML = `<div class="ab">${pagehead(`About ${SITE.name}`, "")}
+    <section class="ab-sec"><h2>What it is</h2>
+      <p>${esc(SITE.name)} is a bank of past exam questions for National 5, Higher and Advanced Higher courses. Each question is shown as it was printed, with its
+        marking instructions, and labelled by topic and difficulty, so you can find questions, practise them and build papers from them. It is run independently
+        of Qualifications Scotland.</p></section>
+    <section class="ab-sec"><h2>Where the questions come from</h2>
+      <p>The questions and their marking instructions are from Qualifications Scotland's past papers (Qualifications Scotland was formerly the Scottish
+        Qualifications Authority). ${esc(QS_WORDS)}</p>
+      <p>Photographs, extracts and other material the papers credit to others are credited under each question, and at the end of a paper you build, as the
+        papers credit them.</p>
+      <p>Questions you have modified in the editor say so wherever they are shown, and a paper you build lists them at its end.</p></section>
+    ${SITE.contact ? `<section class="ab-sec"><h2>Contact</h2><p>Found a mistake, or own something on this site and want it taken down? Write to ${contactLink()}.</p></section>` : ""}
+    <section class="ab-sec"><h2>Privacy</h2>
+      <p>There are no accounts on this site. It sets no cookies and has no adverts or tracking.</p>
+      <p>What you make here stays in this browser, on this device: your own questions and saved papers, and your practice record, starred questions and
+        courses, the set you are practising, the course you last chose and your settings. None of it is sent anywhere, and no other browser or device sees it.
+        To clear it, delete your questions and papers in My library, or clear this site's data in your browser's settings, which deletes all of it.</p>
+      <p>The site is hosted by Cloudflare, which receives your browser's requests, as any website's host does, to send the pages. Everything the pages use,
+        their fonts included, comes from this site: no other site is contacted.</p></section>
+    <section class="ab-sec"><h2>Fonts</h2>
+      <p>The pages use ${fonts.slice(0, -1).join(", ")} and ${fonts.at(-1)}, each under the SIL Open Font License.</p></section></div>`;
+}

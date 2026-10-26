@@ -10,6 +10,7 @@ Contents:
 - [Every page](#every-page): the bar, the course picker, settings, colours and the theme menu, the foot, pop-ups and
   windows
 - [The start page](#the-start-page)
+- [About](#about)
 - [Browse](#browse)
 - [A question's page](#a-questions-page)
 - [Practice](#practice): the setup, one at a time, as a paper, marking, the results, the sheets panel, sharing
@@ -68,9 +69,7 @@ The settings menu holds:
   page could be drawn larger (`zoomRoom`; on a page without one, a page's width in the main column): on a phone,
   always. Pinch to zoom is the browser's own.
 - **Help**, which says "Help pages come later".
-- **About this site**, a dialog. It says where the questions come from and gives Qualifications Scotland's wording. It
-  says that questions you modify say so, and that built papers list them. It gives the contact address once there is
-  one.
+- **About and privacy**, which opens [About](#about).
 
 ### Colours and the theme menu
 
@@ -106,15 +105,15 @@ How the palettes are made (`thPalette`):
   (`--surface0-page`, `--surface0-mantle`).
 
 The theme menu offers Light, Dark or Match this device (the default). Under these, the light and dark schemes are listed
-side by side, then the font. The fonts are IBM Plex Sans (the default), Noto Sans, Red Hat Text and Literata, each name
-set in its own face. The menu stays open while fonts are tried. Once a font is in, the bar and the page are measured
+side by side, then the font. The fonts are IBM Plex Sans (the default), Noto Sans, Red Hat Text and Literata, served
+with the site ([overview.md](overview.md#the-build), `ui-fonts/`), each name set in its own face. The menu stays open while fonts are tried. Once a font is in, the bar and the page are measured
 again. Questions always keep sqa-font. The two Defaults are what a browser starts with. Only what is chosen in the menu
 is kept (`qb-scheme`), so a new default reaches everyone who has not chosen.
 
 ### The foot, pop-ups and windows
 
-- **The foot** of every page holds Qualifications Scotland's wording, small, faint and centred, and the contact address
-  once `CONTACT` is set (`shell()`).
+- **The foot** of every page holds Qualifications Scotland's wording, small, faint and centred, then a link to About and
+  the contact address (`shell()`; the link's address set by `navbar()` once the course is known).
 - **Pop-ups** (`openPop`, `placePop`) open under their button, or above it where there is more room above. A page
   scroll, a click outside or Escape closes them. On phones they are sheets from the foot.
 - **Dialogs** (`dialog()`) and **toasts** (`toast()`, with an optional Undo) are in ui.js. Tab stays inside the window
@@ -138,7 +137,22 @@ The page has two parts:
   says what it does in a line or two, and has an accent button to go there (`HM_PAGES`).
 
 The cards sit two to a row. Where two rows would run past the screen's foot, they go into one row (`hmFit`), unless the
-app is narrower than 960 px. Below 560 px there is one card to a row. The site's foot is under them.
+app is narrower than 960 px. Below 560 px there is one card to a row. A line under them leads to About, then comes the
+site's foot.
+
+## About
+
+Code: `renderAbout` in home.js, `home.css` (classes `ab-`). Address: `/<course>/about`, from every page's foot, the
+start page and Settings. One column of prose:
+
+- **What it is**: a bank of past exam questions for N5, Higher and AH, shown as printed, run independently of
+  Qualifications Scotland.
+- **Where the questions come from**: Qualifications Scotland's past papers, with its wording; third parties' material
+  credited as the papers credit it; modified questions saying so.
+- **Contact**: the contact address, for mistakes and takedowns.
+- **Privacy**: no accounts, cookies, adverts or tracking; what this browser keeps and how to clear it
+  ([overview.md](overview.md#what-the-browser-keeps)); Cloudflare as the host; nothing fetched from another site.
+- **Fonts**: the pages' fonts, each with a link to its licence.
 
 Decisions: no description of the site or of the course, and no figures per unit, since the figures and the pages say
 enough. No page is put first.

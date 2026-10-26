@@ -115,19 +115,16 @@ function setScheme(id) {                                   // (the scheme for it
   applyTheme();
   navbar();
 }
-// ---------- the site's font (the theme menu): IBM Plex Sans, or one of the three others the user kept (2026-10-19), Google
-// Fonts' families, each one's stylesheet loaded the first time it is shown (the site's own by page.html); the questions
-// keep sqa-font ----------
-const TH_FONTS = ["IBM Plex Sans", "Noto Sans", "Red Hat Text", "Literata"];
-const thFontCss = new Map([["IBM Plex Sans", Promise.resolve()]]);
-const fontCss = family => thFontCss.get(family) || thFontCss.set(family, new Promise(ok => document.head.appendChild(Object.assign(document.createElement("link"),
-  { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap`, onload: ok, onerror: ok })))).get(family);
+// ---------- the site's font (the theme menu): IBM Plex Sans, or one of the three others the user kept (2026-10-19),
+// served with the site (build.py's UI_FONTS, as SITE.fonts: app.css's @font-face, each face fetched the first time text
+// uses it); the questions keep sqa-font ----------
+const TH_FONTS = SITE.fonts.map(([family]) => family);
 const fontOf = family => TH_FONTS.includes(family) ? family : TH_FONTS[0];
 const fontStack = family => `"${family}", system-ui, -apple-system, sans-serif`;
 function applyFont() {                                     // (done once its faces are in: what is measured can be measured again)
   const f = fontOf(TH.font);
   document.documentElement.style.setProperty("--font", fontStack(f));
-  return fontCss(f).then(() => Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 16px "${f}"`)))).catch(() => {});
+  return Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 16px "${f}"`))).catch(() => {});
 }
 applyFont().then(() => { if ($("#navbar")?.childElementCount) measureNav(); });   // (at once, before the page is drawn)
 function setFont(family) {                                 // (the menu kept open to try the next)
@@ -147,6 +144,6 @@ function themePop() {                                      // (light, dark or as
     ${fontsHtml()}</div>`;
 }
 function fontsHtml() {                                     // (each name in itself)
-  return `<div class="pop-sep"><h4 class="th-mh">Font</h4><div class="th-fonts">${TH_FONTS.map(f => { fontCss(f); const on = fontOf(TH.font) === f;
+  return `<div class="pop-sep"><h4 class="th-mh">Font</h4><div class="th-fonts">${TH_FONTS.map(f => { const on = fontOf(TH.font) === f;
     return `<button class="pop-item th-fitem" data-act="set-font" data-v="${esc(f)}" aria-current="${on}" style="font-family:${esc(fontStack(f))}"><span class="pi-main">${esc(f)}</span>${on ? icon("check") : ""}</button>`; }).join("")}</div></div>`;
 }
