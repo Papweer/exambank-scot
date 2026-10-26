@@ -43,7 +43,16 @@ const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const html = s => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-const hashOf = s => { let h = 2166136261; for (let k = 0; k < s.length; k++) h = Math.imul(h ^ s.charCodeAt(k), 16777619); return h >>> 0; };
+// a string's hash, for shuffling (a list sorted by the hashes of seed|id): FNV-1a, then murmur3's final mixing, without
+// which ids sharing a long prefix ("modern_2025_p1_q…") stay together and a set clusters by paper (: Higher
+// Physics' 10 questions from 4.3 papers on average, 8.2 mixed, as a true shuffle)
+const hashOf = s => {
+  let h = 2166136261;
+  for (let k = 0; k < s.length; k++) h = Math.imul(h ^ s.charCodeAt(k), 16777619);
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return h >>> 0;
+};
+const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];   // (a shuffle's seed: another every visit)
 const label = key => key.split(".").map(k => `(${k})`).join("");   // a part's label as printed: "a.ii" -> "(a)(ii)"
 const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 

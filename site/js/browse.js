@@ -54,7 +54,7 @@ const PAGE_SIZE = 24;
 const B = {
   q: "", sel: {}, sort: "new", view: "cards", pageNo: 0, units: new Set(), relQ: "",
   drawer: false, more: false, selecting: false, picked: new Set(), anchor: null, preview: null, previewTab: "question", previewSheet: null,   // (its sheet: the first where not one of its own)
-  starred: new Set(), seed: 1, scrollY: 0,
+  starred: new Set(), seed: newSeed(), scrollY: 0,
 };
 // the starred questions, kept in this browser for each course: {course: [id]}
 const starredQs = store.get("starred", {});

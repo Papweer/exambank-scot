@@ -194,6 +194,8 @@ check(await page.evaluate(n => prPool().length < n && PR.sel.hard?.has("yes") &&
   && !!document.querySelector('.pr-what [data-act="f-remove"][data-f="hard"]'), before), "Practice's All filters: its own choices, a chip for each on the setup");
 await page.click('.pr-what [data-act="f-clear"]');
 await until(n => prPool().length === n, before);
+check(await page.evaluate(() => { const pool = prPool(); let n = 0; for (let seed = 1; seed <= 50; seed++) n += new Set(prShuffled(pool, seed).slice(0, 10).map(e => e.source.paper)).size;
+  return n / 50 > 7; }), "Shuffled mixes the papers: 10 questions from more than 7 papers on average, as a true shuffle (: 4.3)");
 await page.click('[data-act="pr-opts"]');                   // (the orders: Shuffled, Newest paper first, each with multiple choice first)
 await page.click('[data-act="pr-order"][data-v="paper"]');
 const newest = await page.evaluate(() => prChosen().map(e => e.id));

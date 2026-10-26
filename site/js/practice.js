@@ -14,7 +14,7 @@ const PR = {
   src: null,                                               // questions sent here: {from, ids, name, match, onCourse}; null: the filters below
   sel: {}, units: new Set(), relQ: "", more: false,   // the filters' choices (Browse's filters: browse.js), All filters open
   opts: false,                                             // More options open (the order)
-  count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: 1,   // count: a number, "0" (all) or "custom" (so many of each section)
+  count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: newSeed(),   // count: a number, "0" (all) or "custom" (so many of each section)
   mcFirst: false,                                          // order: listed (as sent), shuffle or paper (newest paper first); mcFirst: multiple choice first
   custom: { marks: { mcq: 10, written: 40, noncalc: 15, calc: 30 }, questions: { mcq: 10, written: 5, noncalc: 3, calc: 4 } },
   run: null,                                               // the set being done (startRun)

@@ -311,7 +311,8 @@ address.
 - **The timer**, as a paper only: No timer (the default), Less time (−20 %), Exam pace, Extra time (+25 %). The pace is
   the exam's minutes per mark (course.json's `exam`).
 - **The order**, behind More options, with an (i) saying what it is (the maintainer's orders, 2026-10-26): As sent
-  (only for questions sent here, and their default), Shuffled (the default for the filters), or Newest paper first
+  (only for questions sent here, and their default), Shuffled (the default for the filters; a set mixes the papers as
+  a true shuffle does, and another seed every visit gives another set: `hashOf`, `newSeed`), or Newest paper first
   (newest year, then paper, section and question: `byPaper`). With Shuffled or Newest paper first, one at a time, a set
   holding both types offers "Multiple choice first", which puts the multiple-choice questions ahead once the questions
   are chosen, so the mix is the same. As a paper, sections already put multiple choice first.
