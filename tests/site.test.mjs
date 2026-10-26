@@ -676,6 +676,14 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   const reset = await page.evaluate(() => { CV.words.line = "Prelim"; cvOpen?.(); document.querySelector('[data-act="cv-reset"]')?.click(); const after = CV.words.line;
     document.querySelector("#toasts .toast:last-child .btn")?.click(); const back = CV.words.line; document.querySelector('[data-act="cv-done"]')?.click(); return { after, back }; });
   check(reset.after !== "Prelim" && reset.back === "Prelim", "Reset to Exam has Undo", JSON.stringify(reset));
+  const apart = await page.evaluate(() => {                  // (a sheet the SQA issues apart, as course.json's separate marks one: )
+    const s = C.sheets[0]; if (!s) return null;
+    s.separate = true; const was = BD.L.sheets[s.id]; delete BD.L.sheets[s.id];
+    const out = { off: !sheetOn(s.id), line: cvFacts().sheets("") };
+    delete s.separate; if (was != null) BD.L.sheets[s.id] = was;
+    return out;
+  });
+  check(!apart || (apart.off && /^Reference may be made to the /.test(apart.line) && !/ on page/.test(apart.line)), "a sheet issued apart is out of the paper by default, its cover naming it", JSON.stringify(apart));
   await page.evaluate(() => { CV.words.line = CV_WORDS.line; state.basket = []; });
 }
 await page.evaluate(async () => { await loadCourse("higher-physics"); });

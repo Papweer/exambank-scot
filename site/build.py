@@ -285,8 +285,10 @@ def write_sheets(course, data, order, out):
     pages at one size) and as tall as each page's own."""
     out.mkdir(parents=True)
     sheets = []
-    for sid in order:
+    for entry in order:                                    # (an id, or {id, separate}: a sheet the SQA issues apart)
+        sid = entry["id"] if isinstance(entry, dict) else entry
         m = json.loads((data / "res" / f"{sid}.json").read_text())
+        apart = bool(m.get("separate") or (isinstance(entry, dict) and entry.get("separate")))
         pages = []
         for n, page in enumerate(m["pages"], 1):
             src = next(o["src"] for o in page["objects"] if o.get("t") == "img")
@@ -300,7 +302,7 @@ def write_sheets(course, data, order, out):
             box = [max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)]
             crops.append({"src": url, "crop": [round(box[0] / w, 4), round(box[1] / h, 4), round(box[2] / w, 4), round(box[3] / h, 4)],
                           "aspect": round((box[2] - box[0]) / (box[3] - box[1]), 4)})
-        sheets.append({"id": m["id"], "title": m["title"], "pages": crops, **{k: m[k] for k in ("edition", "older") if k in m}})
+        sheets.append({"id": m["id"], "title": m["title"], "pages": crops, **{k: m[k] for k in ("edition", "older") if k in m}, **({"separate": True} if apart else {})})
     return sheets
 
 

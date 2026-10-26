@@ -582,7 +582,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 | Step | What it puts in |
 |---|---|
 | `cover` | The cover ([below](#covers-and-the-cover-editor)), when Covers is on. |
-| `sheets` | The course's sheets that are on, page images. |
+| `sheets` | The course's sheets that are on, page images. A sheet the SQA issues as a booklet of its own (course.json `separate`: Chemistry's data booklets) is off until switched on, and the cover names it ("Reference may be made to the Data booklet"). |
 | `section:<k>` | A section's heading ("SECTION 1 — 25 marks / Attempt ALL questions", or "Total marks — N marks" for one section) and its questions. |
 | `sections` | Every section of the course's, in order. |
 | `spaces[:<k>]` | A separate answer booklet's spaces: each kept part's, under its number in the QUESTION NUMBER margin ("3.(a)"). |

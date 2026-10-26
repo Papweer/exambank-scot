@@ -11,7 +11,9 @@ const bdFormat = () => C.profile.booklet;
 const bdHasEdges = () => { const F = bdFormat(); return [F.two, F.one, F.answerBooks?.two, F.answerBooks?.one].flat().some(b => b?.answers); };   // (an answer booklet: its grey edges, bdPage)
 const BD_GIVEN_W = 400;                                    // a stated result's width (pt; it sits 30 pt from the question's number: builder.css)
 const bdMaxSpace = () => { const g = bdFormat().page.answers; return g.bottom - g.top - 40; };   // (the tallest a part's answer space can be, pt)
-const sheetOn = id => BD.L.sheets[id] !== false;           // (a course's sheet in the paper: all of them unless left out)
+// a course's sheet in the paper: all of them unless left out, but one the SQA issues as a booklet of its own (course.json
+// `separate`: Chemistry's data booklets), which is in only when put in
+const sheetOn = id => BD.L.sheets[id] ?? !C.sheets.find(s => s.id === id)?.separate;
 
 // ---------- the paper's questions: their sections, numbers, parts kept and marks ----------
 // The paper's sections in the exam's order, those it has questions in: {k, ids, n (its number among them)} (Section 1
