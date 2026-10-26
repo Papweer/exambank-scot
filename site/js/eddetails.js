@@ -86,7 +86,7 @@ function dtDepsHtml(key) {                                  // the earlier parts
   return `<div class="chips dt-deps">${earlier.map(l => `<button class="chip" data-dt-act="dep" data-k="${key}" data-v="${l}" aria-pressed="${on.includes(l)}">${esc(label(l))}</button>`).join("")}</div>
     ${on.length ? `<label class="ed-fld dt-given"><span>When ${esc(on.map(label).join(" and "))} ${on.length > 1 ? "are" : "is"} left out of a paper, it prints</span>
       <textarea class="field" data-dt="given" data-k="${key}" rows="2" placeholder="The value it uses, as the paper would give it">${esc(runsText(p.given))}</textarea>
-      ${p.given?.length ? `<span class="dt-givenp">${runsHtml(p.given)}</span>` : `<small class="hint">^ for a power, e.g. m s^-2; "." between digits is the paper's decimal point.</small>`}</label>` : ""}`;
+      ${p.given?.length ? `<span class="dt-givenp" data-k="${key}"></span>` : `<small class="hint">${givenHint()}; "." between digits is the paper's decimal point.</small>`}</label>` : ""}`;
 }
 function dtFieldsHtml(key) {                                // a marked part's fields, one under another (the panel; skills and
                                                            // relationships where the course has them: none in Computing Science)
@@ -160,6 +160,14 @@ function dtWindow() {
   win.scrollTop = y;
   if (first) $('[data-dt-act="top"]', win)?.focus();
 }
+// each part's given as the paper prints it (ui.js's givenFrame), under its field: drawn each time the panels are, so a
+// formula typeset since shows
+function dtGivens() {
+  for (const el of $$(".dt-givenp[data-k]")) {
+    const p = dtPart(ED.q, el.dataset.k);
+    if (p?.given?.length) el.replaceChildren(givenFrame(p.given, ED.q.style, Math.max(120, el.clientWidth - 16), 0));
+  }
+}
 document.addEventListener("click", ev => { if (ev.target.classList?.contains("dt-scrim")) { DT.top = false; edPanels(); } });
 onRoute(to => { if (to.page !== "edit") DT.top = false; });
 
@@ -199,7 +207,10 @@ document.addEventListener("change", ev => {
   if (f === "challenging") return edChange(q => dtSet(q, k, "challenging", t.checked || null));
   if (f === "rel") return edChange(q => { const s = dtGet(q, k, "formulas"); dtSet(q, k, "formulas", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
   if (f === "summary") return edChange(q => { (q.meta ||= {}).summary = t.value.trim(); });
-  if (f === "given") return edChange(q => { const p = dtPart(q, k), runs = textRuns(t.value.trim(), txUsesMiddleDot()); if (runs.length) p.given = runs; else delete p.given; });
+  if (f === "given") {                                     // (a formula typed in it typeset, then drawn: edTypesetMissing)
+    edChange(q => { const p = dtPart(q, k), runs = textRuns(t.value.trim(), txUsesMiddleDot()); if (runs.length) p.given = runs; else delete p.given; });
+    return edTypesetMissing();
+  }
 });
 document.addEventListener("input", ev => {                  // (the relationships' search: the list narrowed as it is typed)
   const t = ev.target;

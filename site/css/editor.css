@@ -360,7 +360,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-rels { align-items: center; }
 .dt-rels .tag { font-size: .86em; }
 .dt-given textarea { height: auto; min-height: 44px; padding-block: 5px; resize: vertical; font: inherit; }
-.dt-givenp { padding: 4px 8px; border-radius: var(--r-input); background: var(--surface0); font-size: .92em; }
+.dt-givenp { display: block; padding: 4px 8px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: #fff; color: #000; }   /* (on paper: dtGivens) */
 .dt-popw { width: min(340px, calc(100vw - 16px)); }
 .dt-pop { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
 .ed-poph { font-weight: 600; }

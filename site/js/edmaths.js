@@ -1,12 +1,15 @@
 // MathJax and MathLive in the editor (docs/site/editor.md, "Formulas": the site shows formulas from each
-// question's maths cache, and loads MathJax only to typeset LaTeX the user changes). Both are loaded the first time a
-// formula is opened, from build/mathjax/ (MathJax 4's loader, core, TeX input and SVG output, without its menu and
+// question's maths cache, and loads MathJax only to typeset LaTeX the user changes), and MathJax for a given's formula
+// typed in the builder (in app.js, so the builder needs no editor). Both are loaded the first time a formula is opened,
+// from build/mathjax/ (MathJax 4's loader, core, TeX input and SVG output, without its menu and
 // speech, and the Termes font, and the papers' glyphs, mathjax/glyphs.json) and build/mathlive/ (site/build.py copies them
 // from node_modules). MathJax is set up and
 // tuned by the module the converter's is (core/mjtune.js: the same extensions, the papers' glyphs, MathType's spacing
 // and script sizes, SITE.mathjax), so a formula typeset here is drawn as the bank's are, its run's own settings too.
 //   edTypeset(tex, size, own, doc?) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt;
 //     doc: its document's equation style, the question's maths_styles[eq] ({params, cdot?, point?}), over the shared style)
+//   edTypesetRuns(runs, size, doc?) -> Promise<how many were added>  (runs' formulas with no drawing typeset into the
+//     page's cache: a given's typed in the builder or the editor)
 //   edMathLive() -> Promise<MathLive>                                (the visual formula editor, edtext.js)
 
 // MathJax started once a page (its startup script loaded again would start a second MathJax over the first's
@@ -61,6 +64,24 @@ function edTypeset(tex, size, own = {}, doc = null) {
   });
   edTypesetting = job.catch(() => {});
   return job;
+}
+// Each formula typeset once at a time; one MathJax cannot read is not tried again (a page drawing it again at each
+// change asks once), one MathJax failed to load for is, at the next draw
+const edRunsBusy = new Map(), edRunsBad = new Set();
+async function edTypesetRuns(runs, size, doc = null) {
+  let added = 0;
+  for (const r of runs || []) {
+    if (!("tex" in r) || CORE.maths.mathsBox(r, size)) continue;
+    const key = CORE.maths.mathsKey(r.tex, size, r);
+    if (edRunsBad.has(key)) continue;
+    if (!edRunsBusy.has(key)) edRunsBusy.set(key, edTypeset(r.tex, size, {}, doc).then(res => {
+      if (!res.ok) { edRunsBad.add(key); return false; }
+      addMaths({ [key]: { w: res.w, h: res.h, d: res.d, svg: res.svg } });
+      return true;
+    }, () => false).finally(() => edRunsBusy.delete(key)));
+    if (await edRunsBusy.get(key)) added++;
+  }
+  return added;
 }
 let edML = null;
 function edMathLive() {

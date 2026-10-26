@@ -9,7 +9,6 @@
 
 const bdFormat = () => C.profile.booklet;
 const bdHasEdges = () => { const F = bdFormat(); return [F.two, F.one, F.answerBooks?.two, F.answerBooks?.one].flat().some(b => b?.answers); };   // (an answer booklet: its grey edges, bdPage)
-const BD_GIVEN_W = 400;                                    // a stated result's width (pt; it sits 30 pt from the question's number: builder.css)
 const bdMaxSpace = () => { const g = bdFormat().page.answers; return g.bottom - g.top - 40; };   // (the tallest a part's answer space can be, pt)
 // a course's sheet in the paper: all of them unless left out, but one the SQA issues as a booklet of its own (course.json
 // `separate`: Chemistry's data booklets), which is in only when put in
@@ -120,15 +119,9 @@ function bdLabels(id) {                                    // relabelled in orde
 }
 const bdShown = (id, l) => label((bdLabels(id) || {})[l] || l);   // a part's label as the paper shows it
 // the result of a part left out, stated before the part using it: the bank's words (runs) or as edited (ui.js's way:
-// "^" raised, "_" lowered)
+// "^" raised, "_" lowered, "$…$" a formula)
 const bdGivenText = (id, p) => BD.given.get(`${id}|${p.label}`) ?? runsText(p.given);
-const bdGivenHtml = (id, p) => runsHtml(BD.given.has(`${id}|${p.label}`) ? textRuns(BD.given.get(`${id}|${p.label}`)) : p.given);
-let bdProbe = null;
-function bdGivenHeight(h) {                                // (measured once laid out in the paper's face, for the pages)
-  if (!bdProbe) { bdProbe = document.createElement("div"); bdProbe.className = "bd-given bd-probe"; bdProbe.style.width = `${BD_GIVEN_W}px`; document.body.appendChild(bdProbe); }
-  bdProbe.innerHTML = h;
-  return Math.ceil(bdProbe.offsetHeight) + 8;
-}
+const bdGivenRuns = (id, p) => BD.given.has(`${id}|${p.label}`) ? textRuns(BD.given.get(`${id}|${p.label}`)) : p.given;
 // The time allowed: as set, or from the marks at the exam's pace (practice.js), in 5 minutes; of: the sections a
 // booklet holds (Mathematics' papers each have their own); of two sections the candidate chooses between (Computing
 // Science's Database or Web), the longer
@@ -205,12 +198,13 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     pieces.forEach(([key, piece], k) => {
       const own = cur.length;                              // (where the part's own blocks start: after what comes before it)
       const meta = (C.byId[id].parts || []).find(p => p.label === key);
-      if (meta && bdMissing(id, meta).length) {
-        const g = document.createElement("div");
-        g.className = "bd-given";
-        g.style.width = `${BD_GIVEN_W}px`;
-        g.innerHTML = bdGivenHtml(id, meta);
-        cur.push({ el: g, h: bdGivenHeight(g.innerHTML), item: id, part: key, given: true });
+      if (meta && bdMissing(id, meta).length) {          // (drawn as the pages draw it; a formula typed in it typeset, then
+        const runs = bdGivenRuns(id, meta), g = givenFrame(runs, q.style, piece.w);   //  the paper drawn again)
+        g.classList.add("bd-given");
+        Object.assign(g.style, { width: `${Math.ceil(piece.w)}px`, height: `${Math.ceil(g.frameHeight)}px`, marginLeft: `${-left}px` });
+        $(".text", g).style.height = `${Math.ceil(g.frameHeight)}px`;   // (its words' box, marked on screen: builder.css)
+        cur.push({ el: g, h: Math.ceil(g.frameHeight) + 8, item: id, part: key, given: true });
+        edTypesetRuns(runs, q.style.size, q.maths_styles?.[0]).then(n => { if (n && state.page === "build") redraw(); });
       }
       const x0 = Math.min(0, piece.x0 || 0), spaced = isWritten && L.space && book.def.answers;
       const inner = j => spaced ? Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace()) : 0;

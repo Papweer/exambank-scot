@@ -505,6 +505,25 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-mathematics"))
   check(await page.$$eval(".bd-abnum", els => els.length > 0 && els.every(e => /^\d+\./.test(e.textContent))) && await page.$$eval(".bd-marker", els => els.length === 2),
         "the Answer booklet button shows each paper's answer booklet: spaces under their numbers, the marker's grid");
   await page.click('[data-act="bd-answers"]');
+  // a part's stated result holding a formula (2023 P2 Q7 (b) without (a)): drawn as a formula on the pages and in the
+  // builder, inside its frame, and taken in from a file
+  const gid = "modern_2023_p2_q7";
+  await page.evaluate(async id => { await need([id]); state.basket = [id]; BD.keep.set(id, ["b"]); redraw(); }, gid);
+  await until(() => document.querySelector(".bd-givenblock"));
+  const given = await page.evaluate(id => {
+    const { el } = drawQuestion(C.q[id], { keep: ["b"] }), q = structuredClone(C.q[id]);
+    document.body.append(el);
+    const drawn = g => { const f = g?.querySelector(".maths"), r = g?.getBoundingClientRect(), b = f?.getBoundingClientRect();
+                         return !!f?.querySelector("svg") && !g.querySelector(".missing") && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5; };
+    const out = { page: drawn(el.querySelector(".q-given")), builder: drawn(document.querySelector(".bd-givenblock .bd-given")) };
+    el.remove();
+    delete q.ms;                                           // (a copy keeps no originals)
+    out.file = !!bkClean(q)?.parts.find(p => p.label === "b").given.some(r => r.tex === "y=2e^{5x}-3e^{2x}")
+      && !bkClean({ ...q, parts: [{ label: "b", given: [{ tex: 5 }] }] }) && bkFormulaKeys(q).has("11.00|y=2e^{5x}-3e^{2x}");
+    BD.keep.delete(id); state.basket = [];
+    return out;
+  }, gid);
+  check(given.page && given.builder && given.file, "a stated result's formula drawn on the pages and in the builder, inside its frame, and kept and taken in from a file", JSON.stringify(given));
 }
 
 // ---------- a course whose candidates choose one of two sections (National 5 Computing Science: Section 1, then
@@ -678,7 +697,8 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
   await page.evaluate(async () => { await loadCourse("n5-physics"); state.basket = ["modern_2023_p2_q7"]; go("build"); });
   await until(() => document.querySelector(".bd-crow"));
-  check(/page 47/.test(await page.$eval(".bd-crow .bd-crefs", el => el.title).catch(() => "")), "a builder row says its question names a page as printed");
+  const crefs = await page.evaluate(() => ({ title: document.querySelector(".bd-crow .bd-crefs")?.title, rows: [...document.querySelectorAll(".bd-crow")].map(r => r.textContent.trim().replace(/\s+/g, " ")) }));
+  check(/page 47/.test(crefs.title), "a builder row says its question names a page as printed", JSON.stringify(crefs));
   const reset = await page.evaluate(() => { CV.words.line = "Prelim"; cvOpen?.(); document.querySelector('[data-act="cv-reset"]')?.click(); const after = CV.words.line;
     document.querySelector("#toasts .toast:last-child .btn")?.click(); const back = CV.words.line; document.querySelector('[data-act="cv-done"]')?.click(); return { after, back }; });
   check(reset.after !== "Prelim" && reset.back === "Prelim", "Reset to Exam has Undo", JSON.stringify(reset));

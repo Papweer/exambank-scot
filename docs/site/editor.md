@@ -470,7 +470,9 @@ what is picked on the page:
 
 A part picked (its name on the page, its row in the sidebar) shows its details in the right panel: marks, topic and
 skills, kind, routine or not, challenging, relationships, the parts it uses and what a paper prints for them when they
-are left out (`given`, typed the typing aids' way and shown as it prints). A lead-in's lists its sub-parts. A course
+are left out (`given`, typed the typing aids' way, "$…$" a formula where the course has formulas, and drawn under its
+field as it prints: `dtGivens`, ui.js's `givenFrame`; a formula typed in it is typeset by `edTypesetMissing` and kept
+with the copy, `bkFormulaKeys`). A lead-in's lists its sub-parts. A course
 without skills topics or relationships (Computing Science) shows neither. The fields are the classification's
 ([../courses/classification.md](../courses/classification.md)).
 
@@ -548,7 +550,7 @@ table's cells either). Shown over the question, in the save's toast and on the c
 |---|---|
 | `site/js/editor.js` | The editor's state (`ED`), opening (`edOpen`), the sheets (`edCanvas`, `edPieceSheet`, `edSchemeSheet`), boxes and picking (`edBoxes`, `edPick`), the overlay (`edOverlay`), snapping (`edSnapMove`, `edGuides`), the pointer and touch (`edPointerDown`, `edPointerUp`, the pinch), resizing and turning, keys (`edKey`), the actions (copy, paste, group, align), adding (`edAdd`, `edAddAt`, `edPlace`), the panel (`edPropsHtml`), zoom, popovers, undo (`edChange`, `edUndo`) |
 | `site/js/edtext.js` | Typing (`ET`: `txBegin`, `txEnd`, `txEdit`, `txInsertText`), the typing aids (`txAid`), the editable copy (`txCeMount`, `txCeRender`, `txCeBefore`), the text tools and symbols, the formula editor (`FX`: `txFormula`, `txFxDone`, `txFxOwn`, `txFxAll`) |
-| `site/js/edmaths.js` | Loading MathJax (tuned by `CORE.mjtune`) and MathLive; `edTypeset(tex, size, own, doc)` |
+| `site/js/edmaths.js` | Loading MathJax (tuned by `CORE.mjtune`) and MathLive; `edTypeset(tex, size, own, doc)`, `edTypesetRuns` (in app.js: the builder typesets a given's formula with it) |
 | `site/js/edtables.js` | Tables (`tbInsert`, `tbDelete`, `tbMove`, `tbMerge`, `tbSplit`, `tbLines`, the bars and lines on screen, typing in cells) and options (`optSwap`) |
 | `site/js/edparts.js` | The parts (`PT`): the tree, the rules (`ptGrid`, `ptApply`, `PT_OPS`), the sidebar, Part's places, dragging, the settle animation |
 | `site/js/eddetails.js` | The details (`DT`): the fields, derived labels (`dtDerive`); what is missing (`dtWarnings`) is in bank.js, which My library badges with too |

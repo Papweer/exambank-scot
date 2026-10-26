@@ -133,10 +133,12 @@ const dayWord = t => { const d = new Date(t); return d.toDateString() === new Da
 
 // ---------- a short rich text (a part's stated result): runs, typed as text the typing aids' way ----------
 // "^" raises and "_" lowers what follows to a space ("m s^-2"), "x10^" is a power of ten; "." between digits becomes
-// the paper's "·" where it prints that (middleDot)
-const runsHtml = runs => (runs || []).map(r => { let h = esc(r.s); if (r.sup) h = `<sup>${h}</sup>`; if (r.sub) h = `<sub>${h}</sub>`; if (r.b) h = `<b>${h}</b>`; if (r.i) h = `<i>${h}</i>`; return h; }).join("");
-const runsText = runs => (runs || []).map(r => r.sup ? `^${r.s}` : r.sub ? `_${r.s}` : r.s).join("");
-function textRuns(text, middleDot = false) {
+// the paper's "·" where it prints that (middleDot); "$…$" is a formula, its LaTeX kept whole, in a course whose
+// questions have formulas (its profile's `formulas`: not Computing Science's "$query")
+const givenHint = () => `^ for a power: m s^-1${C.profile.formulas !== false ? "; $…$ for a formula" : ""}`;
+const runsText = runs => (runs || []).map(r => "tex" in r ? `$${r.tex}$` : r.sup ? `^${r.s}` : r.sub ? `_${r.s}` : r.s).join("");
+function textRuns(text, middleDot = false, formulas = C.profile.formulas !== false) {
+  if (formulas) return text.split(/(\$[^$]+\$)/).flatMap((t, i) => i % 2 ? [{ tex: t.slice(1, -1).trim() }] : textRuns(t, middleDot, false)).filter(r => r.tex || r.s);
   text = text.replace(/(\d) ?[x×] ?10 ?\^/g, "$1 × 10^");   // ("3 x10^" is "3 × 10" with a raised power)
   if (middleDot) text = text.replace(/(\d)\.(?=\d)/g, "$1·");
   const runs = [], re = /([\^_])(\S+)/g;
@@ -265,6 +267,27 @@ function answerBoxes(objects, key, style, ox = 0, oy = 0, out = []) {
 // Show (q-show: parts shown anyway); null: left out without a word (a thumbnail). shown: the parts drawn only because
 // Show brought them back, a like line over them with Hide (q-hide: left out again)
 const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated result's left edge (as the builder sets it); a cut's line
+// A part's stated result (its `given`, runs with formulas among them) drawn as a text of the paper's at x, broken into
+// lines at its width (a given has no breaks of its own), in a frame w wide: the pages', the builder's and the editor's
+//. Its lines are a new text's, with no printed places, so they are spaced for the formulas on them (a
+// fraction): the pitch the tallest pair of lines needs with the paper's leading between them, at least the paper's,
+// the first moved down for its own, and the frame as tall as the last one's depth (textBox; a frame's reach counts the
+// font's only). A formula with no drawing yet is drawn marked as missing (edTypesetRuns typesets one typed).
+function givenFrame(runs, style, w, x = GIVEN_X) {
+  const given = { id: "given", t: "text", x, y: 0, w: Math.min(400, w - x), paras: [{ runs }] };
+  CORE.rebreak.txReflow(given, style);
+  const L = CORE.layout, m = CORE.fontmetrics.getMetrics().Regular, sz = style.size, a = m.ascent / m.upem * sz, d = -m.descent / m.upem * sz;
+  const lines = L.place(given, style), ext = lines.map(l => l.runs.reduce(([up, down], { run }) => {   // (each line's ink above and
+    const b = "tex" in run && CORE.maths.mathsBox(run, sz);                                            //  below its baseline)
+    return b ? [Math.max(up, b.h), Math.max(down, b.d)] : [up, down];
+  }, [a, d]));
+  if (lines.length) {
+    const lead = Math.max(0, style.lf * sz - a - d), pitch = Math.max(style.lf * sz, ...ext.slice(1).map(([up], k) => ext[k][1] + up + lead));
+    if (pitch > style.lf * sz + 0.01) given.lf = pitch / sz;
+    given.y = Math.max(0, ext[0][0] - L.first(lines[0].runs.map(p => p.run), L.sectionStyle(given, style)));
+  }
+  return renderPiece({ w, h: given.y + L.textBox(given, style), objects: [given] }, style);
+}
 function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, keep = null, cut = null, shown = [] } = {}) {   // (a question of your own made new: no paper, number 1)
   q = printed(q);
   addMaths(q.maths);
@@ -303,9 +326,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     }
     const meta = kept && metas.find(m => m.label === key);
     if (meta?.given && (meta.depends_on || []).some(d => !kept.has(d))) {
-      const given = { id: "given", t: "text", x: GIVEN_X, y: 0, w: Math.min(400, piece.w - GIVEN_X), paras: [{ runs: meta.given }] };
-      CORE.rebreak.txReflow(given, q.style);                // (broken into lines at its width: a given has no breaks of its own)
-      const g = renderPiece({ w: piece.w, h: 0, objects: [given] }, q.style);
+      const g = givenFrame(meta.given, q.style, piece.w);
       g.classList.add("q-given");
       Object.assign(g.style, { width: `${Math.ceil(piece.w)}px`, height: `${Math.ceil(g.frameHeight)}px`, marginLeft: `${-left}px`, marginBottom: `${gap}px` });
       el.appendChild(g);

@@ -77,8 +77,9 @@ function edEnsureMaths(q) {
   for (const p of Object.values(q.pieces)) each(p.objects, q.style);
   for (const p of Object.values(q.ms || {})) each(p.objects, q.ms_style);
 }
-// A formula drawn with no drawing kept (a copy saved before formulas were kept with it, or a file without them): typeset
-// again as the formula editor does, then the question drawn again; until then it is a marked box
+// A formula drawn with no drawing kept (a copy saved before formulas were kept with it, or a file without them), or
+// typed in a part's given: typeset again as the formula editor does, then the question drawn again;
+// until then it is a marked box
 async function edTypesetMissing() {
   const q = ED.q, todo = [];
   const each = (objs, style) => { for (const o of objs || []) {
@@ -87,6 +88,7 @@ async function edTypesetMissing() {
   } };
   for (const p of Object.values(q.pieces)) each(p.objects, q.style);
   for (const p of Object.values(q.ms || {})) each(p.objects, q.ms_style);
+  for (const p of q.parts || []) for (const r of p.given || []) if ("tex" in r && !mathsBox(r, q.style.size)) todo.push([r, q.style.size]);   // (a given: the paper's size)
   if (!todo.length) return;
   for (const [r, sz] of todo) {
     const own = fxOwnOf(r), res = await edTypeset(r.tex, sz, own, fxParams(own)).catch(() => null);
@@ -1378,6 +1380,7 @@ function edPanels() {                                       // every panel shown
     }
     if (f) { const i = $(`[data-ed-prop="${f}"]`); if (i) { i.focus(); i.select?.(); } }
     dtWindow();                                             // (the question's details' window: eddetails.js)
+    dtGivens();
     ptMark(); ptSpy();
   } finally { edPanelsBusy = false; }
   if (edPanelsAgain) { edPanelsAgain = false; edPanels(); }

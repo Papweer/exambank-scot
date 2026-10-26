@@ -172,6 +172,7 @@ function bkFormulaKeys(q) {
   for (const f of Object.values(q.pieces || {})) walk(f.objects, q.style);
   for (const f of Object.values(q.ms || {})) walk(f.objects, q.ms_style);
   walk(q.ms_head?.objects, q.ms_style);
+  for (const p of q.parts || []) for (const r of p.given || []) if ("tex" in r) out.add(CORE.maths.mathsKey(r.tex, q.style?.size ?? 0, r));   // (a given: the paper's size)
   return out;
 }
 // What a question of yours keeps of its formulas' drawings: each it draws, and each its versions draw (so
@@ -344,7 +345,7 @@ function bkClean(q) {
   const key = v => v == null || (typeof v === "string" && BK_KEY.test(v)), keys = (v, re = BK_KEY) => v == null || (Array.isArray(v) && v.every(x => typeof x === "string" && re.test(x)));
   const frames = fs => fs == null || (typeof fs === "object" && Object.entries(fs).every(([k, f]) => BK_KEY.test(k) && bkFrameOk(f)));
   const part = p => p && typeof p === "object" && BK_KEY.test(p.label) && key(p.parent) && (p.marks == null || Number.isFinite(p.marks)) && (p.space == null || Number.isFinite(p.space))
-    && key(p.meta?.topic) && key(p.meta?.kind) && keys(p.meta?.skills) && keys(p.meta?.formulas, BK_REL) && keys(p.depends_on) && (p.given == null || Array.isArray(p.given) && p.given.every(r => typeof r?.s === "string"));
+    && key(p.meta?.topic) && key(p.meta?.kind) && keys(p.meta?.skills) && keys(p.meta?.formulas, BK_REL) && keys(p.depends_on) && (p.given == null || Array.isArray(p.given) && p.given.every(r => typeof r?.s === "string" || typeof r?.tex === "string"));
   const m = q?.meta || {};
   if (!q || typeof q !== "object" || !["mcq", "written"].includes(q.type) || !Number.isFinite(q.marks ?? 0) || !key(q.section) || (q.answer != null && !/^[A-Z]$/.test(q.answer))
       || !key(m.unit) || !keys(m.topics) || !key(m.kind) || !keys(m.formulas, BK_REL) || !keys(m.commands) || (m.summary != null && typeof m.summary !== "string")

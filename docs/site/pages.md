@@ -266,7 +266,8 @@ maintainer's decision, 2026-10-26):
   ("Part (a) hidden by your filters", "… not on the current course"). Show draws them; Hide, on a like line over them,
   cuts them again (`revealed`, for the visit).
 - **A kept part that builds on a hidden one** has the hidden part's result stated before it (its `given`, drawn by
-  `drawQuestion`). A part that another needs stays only where its result cannot be stated.
+  `drawQuestion` with `givenFrame`: a text of the paper's broken at its width, its formulas drawn from the question's
+  `maths`, its lines spaced for them). A part that another needs stays only where its result cannot be stated.
 - **A question matched only by its overall labels** shows its parts on the course.
 
 Practice and the builder show the same parts.
@@ -521,7 +522,10 @@ control is a row, its name at the left and the control at the right.
   Relabel parts on, each kept part's new label shows. A question keeps at least one part.
 - **Stated results.** A kept part that uses one left out gets that part's result stated before it: the bank's `given`,
   editable in the window ("(b) uses the answer to (a), which is left out. Printed before (b) instead:") or on the page
-  ("Printed before (b) in place of (a)", with Original wording), and marked on screen (`bdGivenPop`). "Keep (a)" brings
+  ("Printed before (b) in place of (a)", with Original wording), and marked on screen (`bdGivenPop`). It is typed the
+  typing aids' way ("^" raises, "$…$" a formula where the course has formulas) and drawn as the pages draw it
+  (`givenFrame`); a formula typed in it is typeset when the paper is drawn (`edTypesetRuns`, which loads MathJax), and
+  shown as a marked box until then, or for good if its LaTeX has a mistake. "Keep (a)" brings
   the part back.
 
 ### The marking scheme view
@@ -825,8 +829,3 @@ Checked here; the editor's are in [editor.md](editor.md).
   median and 59 pt at most, and 17 marking blocks, by 4 pt at the median and 20 at most. Decided by the user
   (2026-10-26): each is to be edited by hand to take a little less room; until then they are left as they are.
   `node tests/builder-sweep.mjs` lists them.
-- **A stated result holding LaTeX prints it as typed.** A kept part's `given` is broken into lines at its width
-  (`txReflow`, in `drawQuestion`), but its text also holds raw LaTeX, which every page prints as typed, with its
-  `$…$`: for example AH Physics 2019 P1 Q15 (b)(ii), "$v_{d}=\dfrac{V}{Bd}$" (`runsHtml`, `drawQuestion`). A long one
-  with no space cannot wrap: old AH Mathematics 2012 P1 Q15 (b)'s runs 9 px past its sheet. The export is to make its
-  `$…$` formula runs. Of 917 givens drawn in seven courses (2026-10-26), only that one runs past.

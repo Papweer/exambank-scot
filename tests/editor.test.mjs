@@ -767,6 +767,13 @@ async function details() {
   await page.locator('.ea-side textarea[data-dt="given"]').blur();
   const b = (await Q()).parts.find(p => p.label === "b");
   check(b.depends_on?.join() === "a.ii" && b.given?.some(r => r.sup && r.s === "−25") && b.given.some(r => r.s.includes("3.9 × 10")), "details: (b) uses (a)(ii); what is printed for it, its power raised", JSON.stringify(b.given));
+  // a formula in it ("$…$"): typeset, drawn under the field as the paper prints it, and kept with the copy
+  await page.fill('.ea-side textarea[data-dt="given"]', "Its energy is $E=\\dfrac{hc}{\\lambda}$ in J.");
+  await page.locator('.ea-side textarea[data-dt="given"]').blur();
+  await page.waitForFunction(() => document.querySelector(".ea-side .dt-givenp .maths svg"), null, { timeout: 30000 }).catch(() => {});
+  const fx = await page.evaluate(() => ({ given: ED.q.parts.find(p => p.label === "b").given, drawn: !!document.querySelector(".ea-side .dt-givenp .maths svg"),
+                                           kept: [...bkFormulaKeys(ED.q)].some(k => k.endsWith("|E=\\dfrac{hc}{\\lambda}") && CORE.maths.mathsEntry(k)?.svg) }));
+  check(fx.given.some(r => r.tex === "E=\\dfrac{hc}{\\lambda}") && fx.drawn && fx.kept, "details: a formula in what is printed for it typeset, drawn and kept", JSON.stringify(fx));
   // the parts: (c) up a place by its tool on hover, the rows saying what they were
   const cText = await page.evaluate(() => ED.q.pieces.c.objects.find(o => o.t === "text").id);
   await page.hover('.ed-orow[data-k="c"]');

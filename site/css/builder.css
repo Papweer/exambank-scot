@@ -94,11 +94,8 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-space.on { outline: 1.5px solid rgba(47, 111, 237, .75); }                       /* (the space pointed at: its tools over it) */
 .bd-arule { position: absolute; height: 0; border-top: .5px solid #000; }             /* (a ruled space's lines, as the paper's) */
 .bd-abox { position: absolute; border: .5px solid #000; box-sizing: border-box; }       /* (a boxed space's box) */
-.bd-given { position: absolute; left: 30px; top: 0; font: 11px/13.2px "sqa-font", sans-serif; color: #000; }   /* (a stated result: its width set with BD_GIVEN_W) */
-.bd-given sup { font-size: 70%; line-height: 0; }
-.bd-probe { left: -9999px; visibility: hidden; }
-.bd-givenblock { cursor: text; }
-.bd-givenblock:hover .bd-given { background: rgba(47, 111, 237, .07); outline: 1px dashed rgba(47, 111, 237, .45); outline-offset: 2px; }
+.bd-givenblock { cursor: text; }   /* (a stated result: drawn by the core, givenFrame; its words' box .text) */
+.bd-givenblock:hover .bd-given .text { background: rgba(47, 111, 237, .07); outline: 1px dashed rgba(47, 111, 237, .45); outline-offset: 2px; }
 .bd-pick, .bd-hov { position: absolute; z-index: 1; pointer-events: none; border-radius: 4px; }
 .bd-pick { border: 1.5px solid var(--accent); }
 .bd-hov { border: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent); }
@@ -251,7 +248,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
             background: var(--mantle); box-shadow: var(--shadow-pop); pointer-events: none; }
 
 /* a stated result, marked on screen (printed plain) */
-.bd-givenblock .bd-given { background: rgba(255, 196, 0, .2); box-shadow: 0 0 0 3px rgba(255, 196, 0, .2); }
+.bd-givenblock .bd-given .text { background: rgba(255, 196, 0, .2); box-shadow: 0 0 0 3px rgba(255, 196, 0, .2); }
 .bd-givenblock::before { content: "stated"; position: absolute; left: -32px; top: 2px; color: #a06a00; font: 600 7px/1 var(--font); text-transform: uppercase; letter-spacing: .04em; }
 
 /* the paper's summary, Export and ⋯, above the layout settings */
@@ -338,7 +335,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 #printview :is(.bd-coveredit, .bd-brkmark, .bd-overmark) { display: none; }
 #printview .bd-space { outline: none; }
 #printview .bd-givenblock::before, #printview .bd-page[data-kind="cover"]::after { content: none; }
-#printview .bd-givenblock .bd-given { background: none; box-shadow: none; }
+#printview .bd-givenblock .bd-given .text { background: none; box-shadow: none; }
 @page { size: A4; margin: 0; }
 @media print {
   html, body { margin: 0; background: #fff; }

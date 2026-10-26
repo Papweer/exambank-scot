@@ -85,7 +85,8 @@ What the build does on the way:
 - **Originals.** A question whose frames carry `orig` (a course with `"originals": true` in course.json, at present AH
   Mathematics) has its drawings split by `printed()`. The originals' drawings go in the question's file. The converted
   frames' drawings and formulas go in its edit file (`<id>.edit.<v>.json`), which only the editor fetches. The formulas move
-  there only when every frame with content has its original.
+  there only when every frame with content has its original, and its parts' givens' stay: every page draws a given
+  from its runs.
 - **Drawings.** An SVG drawing goes in as its text. A PNG goes in as a data URI (`drawing()`). The converter decides
   which format each figure takes.
 - **Sheets.** Each sheet page is copied, and given a crop: the box of what is printed (`ink_box`, grey below 200) plus a
@@ -181,6 +182,7 @@ and the development pages import them as they are ([rendering.md](rendering.md))
 |---|---|
 | `ui.js` | Helpers (`$`, `esc`, `store`), the icons, buttons and tabs, toasts and dialogs. Also the drawing of questions as the site shows them: `drawQuestion`, `drawScheme`, `fillSlots`, `printed`, `sheet`, `scaleBox`. And Qualifications Scotland's wording (`QS_WORDS`), the line for modified questions (`ADAPTED`) and credits (`creditsOf`). |
 | `app.js` | The course (`loadCourse`, `readCourse`, `C`), loading (`loadQuestion`, `loadEdit`, `loadGlyphs`, `need`, the editor's scripts: `loadEditor`), labels (`shortLabel`, `longLabel`), the exam's sections, the practice record, sheets and thumbnails, share codes (`packIds`, `unpackIds`), routing and `start()`. |
+| `edmaths.js` | MathJax (and MathLive) loaded when first needed, and typesetting: `edTypeset`, and `edTypesetRuns` for a given's formula typed in the builder or the editor ([editor.md](editor.md#formulas)). |
 | `profiles.js` | What a course is beyond its data: `BASE`, `FAMILIES`, `profileOf`, the cover details `CV_FIELDS`, the kinds' names. |
 | `bank.js` | Your own questions and the builder's papers in IndexedDB, and bank files. |
 | `nav.js` | The bar, the pop-ups (`openPop`, `placePop`), the settings menu, the course picker (`CATALOGUE`, `NOT_TAKEN`), About. |
@@ -192,7 +194,7 @@ and the development pages import them as they are ([rendering.md](rendering.md))
 | `cover.js` | The covers and the cover editor. |
 | `library.js` | My library. |
 | `home.js` | The start page. |
-| `editor.js`, `edmaths.js`, `edtext.js`, `edtables.js`, `eddetails.js`, `edparts.js`, `edpage.js` | The question editor ([editor.md](editor.md)), in `edit.js`. |
+| `editor.js`, `edtext.js`, `edtables.js`, `eddetails.js`, `edparts.js`, `edpage.js` | The question editor ([editor.md](editor.md)), in `edit.js`. |
 
 The stylesheets are listed in `STYLES`: `structure.css`, `nav.css`, `themes.css`, `browse.css`, `practice.css`,
 `builder.css`, `cover.css`, `library.css`, `home.css`, `editor.css`. `structure.css` holds the shared components, and at
@@ -266,7 +268,7 @@ text holds its sheets' words, so Browse's search finds a word printed on a sheet
 | `data/<course>/q/<id>.edit.<v>.json` | When the editor first opens the question, or a copy of it (a course shown as printed). | `loadEdit` |
 | `data/<course>/res/*` | When a sheet is shown. The images load lazily. | `sheetPages` |
 | `edit.js` | The first time the editor is opened (its page, Edit, New question). | `loadEditor` |
-| `mathjax/…`, `mathlive/…` | The first time the editor opens a formula. | `edmaths.js` |
+| `mathjax/…`, `mathlive/…` | The first time the editor opens a formula (MathJax: or a given's formula is typed). | `edmaths.js` |
 | `qrcode/qrcode.js` | The first time a share window shows a QR code. | `loadQr` |
 | `pdf-lib/…`, the sqa fonts' TTFs (`SITE.faces`) | The first time Download PDF is pressed; a face's TTF when a page first sets text in it. | `pdfLoad`, `pdfFont` |
 | The pages' other fonts (`ui-fonts/`) | When the theme menu opens: each name is shown in its own face. | `fontsHtml` |

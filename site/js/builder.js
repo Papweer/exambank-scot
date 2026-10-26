@@ -170,7 +170,7 @@ function bdNeedHtml(id, p) {                               // a kept part using 
   const missing = bdMissing(id, p);
   const names = missing.map(label).join(" and ");
   return missing.length ? `<div class="bd-pneed">${label(p.label)} uses the answer to ${names}, which ${missing.length > 1 ? "are" : "is"} left out. Printed before ${label(p.label)} instead:
-    <textarea data-bd-given="${id}|${p.label}" rows="2" placeholder="^ for a power: m s^-1">${esc(bdGivenText(id, p))}</textarea>
+    <textarea data-bd-given="${id}|${p.label}" rows="2" placeholder="${givenHint()}">${esc(bdGivenText(id, p))}</textarea>
     <button class="bd-link" data-act="bd-pkeep" data-id="${id}" data-v="${missing.join(",")}">Keep ${missing.map(label).join(" and ")}</button></div>` : "";
 }
 function bdPartsList(id) {
@@ -873,7 +873,7 @@ function bdPick(id, scroll = true) {
 function bdGivenPop(anchor, key) {                         // the stated result of a part left out, edited in place
   const [id, part] = key.split("|"), p = bdLeaves(id).find(x => x.label === part);
   openPop(anchor, `<div class="pop-pad stack bd-givenpop"><b>Printed before ${bdShown(id, part)} in place of ${bdMissing(id, p).map(label).join(" and ")}</b>
-    <textarea data-bd-given="${key}" rows="3" placeholder="^ for a power: m s^-1">${esc(bdGivenText(id, p))}</textarea>
+    <textarea data-bd-given="${key}" rows="3" placeholder="${givenHint()}">${esc(bdGivenText(id, p))}</textarea>
     <div class="row">${btn("Original wording", "undo", { sm: true, kind: "ghost", attrs: `data-act="bd-givenreset" data-key="${key}" ${BD.given.has(key) ? "" : "disabled"}` })}${btn("Done", "", { sm: true, kind: "primary", attrs: 'data-act="bd-popclose"' })}</div></div>`);
 }
 
