@@ -278,7 +278,10 @@ special spaces are characters like any other.
 a frame is drawn as tall as its lowest object (`frameHeight`, [rendering.md](rendering.md#frames-and-closing-spaces-framejs)).
 Nothing else moves: what the text now runs into that it did not as printed (a figure, another text at its level) is
 outlined and named in the tools' note ("It now runs into a figure: move one of them, or make the text narrower";
-`txRunsInto`, `txOverlay`). A text in a table's cell does not grow its row ([known problems](#known-problems-and-gaps)).
+`txRunsInto`, `txOverlay`). A text in a table's cell (every marking row is a table) grows the cell's row to hold it,
+what is under it in the cell moving down with it and the row keeping its own space under them (`txGrowCell`, by
+`compact` as a thing added does); the table, and the marking row or piece holding it, grow with it. A row never shrinks
+back as the text does: Undo puts it back.
 
 **An empty text** is removed when typing ends, except an option's text and a piece's only text, which wait with "Type
 here" or "Option C" on them (`txKeepEmpty`, `edEmptyHints`).
@@ -479,8 +482,9 @@ table's cells either). Shown over the question, in the save's toast and on the c
   are shown with Show original and never saved into a copy.
 - **Lines are data.** No line is broken except from the one edited, until the breaks meet the stored ones again;
   resizing a text's width breaks all its lines at the new width (`txReflow`), forced breaks staying.
-- **Nothing re-flows across objects.** A text that grows pushes nothing; only adding a thing moves what comes after it
-  in its piece, keeping their gaps (`compact`).
+- **Nothing re-flows across objects.** A text that grows pushes nothing at its piece's level; only adding a thing moves
+  what comes after it in its piece, keeping their gaps (`compact`). Inside a table's cell a text typed longer moves
+  what is under it in the cell, and its row grows (the maintainer's bug list, 2026-10-26).
 - **The paper's chrome stays slots.** Numbers, labels, marks and letters are filled when drawn, never typed; parts'
   labels are placed by the rules above.
 - **Hidden settings stay.** A paragraph's tracking and `kern: 0`, a run's own tracking and scale, a sign's variant and a
@@ -567,11 +571,6 @@ The editor was chosen from clickable concepts drawing real questions; what was p
 
 From the user's bug list (`docs/bugs-and-issues.md`), checked:
 
-- **Lines typed into a marking row run off the page.** A text in a table's cell grows past its row and its sheet,
-  over what is under it in the cell, while a text in a question's piece makes the piece taller. A frame's height counts a
-  table by its rows only (`frameHeight`, `site/js/core/frame.js:39`), and typing never grows the cell's row (only
-  adding a thing runs `compact`: `edPlace`). To see it: Higher Physics 2015 Section 2 Q4, many lines typed into (a)'s
-  answer cell; the text runs down past the marking row's foot while the table's row stays 166.1 pt.
 - **The formula editor stores nothing until Done.** "Prints as" follows each change after 100 ms (`txFxPreview`), but
   the question changes only on Done or Enter (`txFxDone`, `edtext.js:706`); the saved state still says "No changes
   yet". A click outside the popover closes it (`edPopAt`, `editor.js:1254`) and loses the change. It also leaves the

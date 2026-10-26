@@ -57,13 +57,23 @@ function txEdit(fn, merge = null) {                         // (the question cop
   const o = txObj();
   if (!o) return;
   const now = Date.now(), joins = merge && ED.lastMerge === merge && now - ED.lastAt < 1500;
-  const before = joins ? null : edSnap(), was = JSON.stringify(o.paras);
+  const before = joins ? null : edSnap(), was = JSON.stringify(o.paras), h0 = textBox(o, edStyle(ET.ref.fk));
   fn(o, txStyleOf(o, edStyle(ET.ref.fk)));
   if (JSON.stringify(o.paras) === was) return txDraw();
+  txGrowCell(o, h0);
   if (!joins) { ED.undo.push(before); ED.redo = []; }
   ED.lastMerge = merge; ED.lastAt = now;
   ET.dirty = true;
   txDraw(true);
+}
+// A text typed longer in a table's cell (every marking row is a table) grows the cell's row to hold it, keeping the row's
+// own space under it (compact.js, as a thing added does: edPlace), so the table, and the marking row or piece holding
+// it, grow with it, as a piece grows to hold a text (frameHeight); a row never shrinks back (Undo puts it back)
+function txGrowCell(o, h0) {
+  const holder = edHolder(ET.ref.fk), style = edStyle(ET.ref.fk);
+  let table = null;
+  for (const [t] of CORE.frame.walk(holder.objects)) if (t.t === "table" && t.cells?.some(c => c.children?.includes(o))) { table = t; break; }
+  if (table) compact(table, { height: m => m.t === "text" ? textBox(m, style) : undefined, was: m => m === o ? [o.y || 0, (o.y || 0) + h0] : undefined });
 }
 function txDelete(o, st, A, B) {                            // the text between two places taken out; the place it leaves
   if (!txCmp(A, B)) return A;

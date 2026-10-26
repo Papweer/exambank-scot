@@ -219,6 +219,13 @@ async function adding() {
   const d3 = moved(was, now, ["o95", "o96", "o97", "o98", "o99", "o105"]), row1 = await rowOf();
   check(m?.fk === "ms:c" && m.x === 4.2 && Math.abs(m.w - 184.6) < 1 && m.y > 29 && m.y < 40 && d3.slice(0, 4).every(v => v === 0) && d3[4] > 10 && d3[4] === d3[5] && row1 > row0,
         "adding: in a marking table, into the cell clicked, as wide as it", `${JSON.stringify(m)} ${d3} ${row0} -> ${row1}`);
+  // typed longer: the cell's row grows to hold it, what is under it in the cell moving down (the maintainer's bug list)
+  const under0 = (await cellYs()).o105;
+  for (let i = 0; i < 6; i++) { await page.keyboard.press("Enter"); await page.keyboard.type("more"); }
+  await pause(200);
+  const row2 = await rowOf(), under1 = (await cellYs()).o105;
+  check(await page.evaluate(() => ET?.ref?.fk) === "ms:c" && row2 > row1 + 60 && under1 > under0 + 60 && Math.abs((row2 - row1) - (under1 - under0)) < 1,
+        "typing: lines typed into a marking cell grow its row, what is under the text in the cell moving down with it", `${row1} -> ${row2}, ${under0} -> ${under1}`);
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   // below everything: after the last row, nothing moves
   await page.click('[data-ed="add"][data-v="text"]');
