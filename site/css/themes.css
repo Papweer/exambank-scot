@@ -6,3 +6,9 @@
 .th-mitem .theme-dot { width: 16px; height: 16px; }
 .th-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; }   /* (each font's name in itself) */
 .th-fitem { min-height: calc(var(--ctl) - 2px); padding-block: 4px; font-size: 14px; }
+/* Square corners (the theme menu's Corners, the maintainer's bug list, 2026-10-26): no rounding on anything of the
+   site's own, circles included; the printed pages (the builder's, the print view's) keep the papers' own look */
+:root[data-corners="square"] { --r-btn: 0px; --r-panel: 0px; --r-input: 0px; --r-chip: 0px; --r-sheet: 0px; }
+:root[data-corners="square"] :not(.bd-page, .bd-page *),
+:root[data-corners="square"] :not(.bd-page *)::before,
+:root[data-corners="square"] :not(.bd-page *)::after { border-radius: 0 !important; }

@@ -107,8 +107,10 @@ How the palettes are made (`thPalette`):
 The theme menu offers Light, Dark or Match this device (the default). Under these, the light and dark schemes are listed
 side by side, then the font. The fonts are IBM Plex Sans (the default), Noto Sans, Red Hat Text and Literata, served
 with the site ([overview.md](overview.md#the-build), `ui-fonts/`), each name set in its own face. The menu stays open while fonts are tried. Once a font is in, the bar and the page are measured
-again. Questions always keep sqa-font. The two Defaults are what a browser starts with. Only what is chosen in the menu
-is kept (`qb-scheme`), so a new default reaches everyone who has not chosen.
+again. Questions always keep sqa-font. Last come the corners: Rounded (the default) or Square, which takes the rounding
+off everything of the site's own, circles included (`data-corners`, themes.css), but not the builder's printed pages,
+which keep the papers' look. The two Defaults are what a browser starts with. Only what is chosen in the menu is kept
+(`qb-scheme`), so a new default reaches everyone who has not chosen.
 
 ### The foot, pop-ups and windows
 

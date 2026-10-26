@@ -202,6 +202,7 @@ document.addEventListener("click", ev => {
     case "set-theme": closePop(); return setTheme(d.v);
     case "set-scheme": return setScheme(d.v);
     case "set-font": return setFont(d.v);
+    case "set-corners": return setCorners(d.v);
     case "help": closePop(); return toast("Help pages come later");
   }
 });

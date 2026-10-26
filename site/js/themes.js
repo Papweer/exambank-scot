@@ -98,13 +98,15 @@ document.head.insertAdjacentHTML("beforeend", `<style id="themes">${TH_ALL.map(t
 
 // ---------- which scheme shows: the theme menu's mode (light, dark, as the device is set) and the scheme for each ----------
 const thChosen = store.get("scheme", {});                  // (only what was chosen in the menu, so a new default shows)
-const TH = { mode: "system", light: THEMES.light[0][0], dark: THEMES.dark[0][0], font: "IBM Plex Sans", ...thChosen };   // (each list's first the default)
+const TH = { mode: "system", light: THEMES.light[0][0], dark: THEMES.dark[0][0], font: "IBM Plex Sans", corners: "round", ...thChosen };   // (each list's first the default)
 const thDevice = matchMedia("(prefers-color-scheme: dark)");
 const thPick = mode => thOf(TH[mode]) ? TH[mode] : THEMES[mode][0][0];
 function applyTheme() {
   const dark = TH.mode === "dark" || (TH.mode === "system" && thDevice.matches);
   document.documentElement.dataset.scheme = thPick(dark ? "dark" : "light");
+  document.documentElement.dataset.corners = TH.corners === "square" ? "square" : "round";   // (square: no rounding anywhere but the printed pages)
 }
+function setCorners(v) { thChoose({ corners: v }); applyTheme(); refillPop(themePop()); }   // (the menu kept open, as for a font)
 const thChoose = changes => { Object.assign(TH, changes); Object.assign(thChosen, changes); store.set("scheme", thChosen); };
 thDevice.addEventListener("change", () => { if (TH.mode === "system") { applyTheme(); navbar(); } });
 function setTheme(mode) { thChoose({ mode }); applyTheme(); navbar(); }
@@ -145,5 +147,7 @@ function themePop() {                                      // (light, dark or as
 }
 function fontsHtml() {                                     // (each name in itself)
   return `<div class="pop-sep"><h4 class="th-mh">Font</h4><div class="th-fonts">${TH_FONTS.map(f => { const on = fontOf(TH.font) === f;
-    return `<button class="pop-item th-fitem" data-act="set-font" data-v="${esc(f)}" aria-current="${on}" style="font-family:${esc(fontStack(f))}"><span class="pi-main">${esc(f)}</span>${on ? icon("check") : ""}</button>`; }).join("")}</div></div>`;
+    return `<button class="pop-item th-fitem" data-act="set-font" data-v="${esc(f)}" aria-current="${on}" style="font-family:${esc(fontStack(f))}"><span class="pi-main">${esc(f)}</span>${on ? icon("check") : ""}</button>`; }).join("")}</div></div>
+    <div class="pop-sep"><h4 class="th-mh">Corners</h4><div class="th-fonts">${[["round", "Rounded"], ["square", "Square"]].map(([v, l]) => { const on = (TH.corners === "square" ? "square" : "round") === v;
+      return `<button class="pop-item th-fitem" data-act="set-corners" data-v="${v}" aria-current="${on}"><span class="pi-main">${l}</span>${on ? icon("check") : ""}</button>`; }).join("")}</div></div>`;
 }
