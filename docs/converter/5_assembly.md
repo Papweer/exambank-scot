@@ -479,7 +479,7 @@ format (the 2027 sciences), or it stops and names the sections. Then `.venv/bin/
 
 **The catalogue** (`catalogue`): every question of the classification files, ordered as the site lists them (by the
 series' order in `course.json`, newest year first). Identical copies (`identical.json` `merged`) are left out, and the
-question kept lists their sources (`also_in`).
+question kept lists their sources (`also_in`: each `{paper, section, q}`, as its own `source` without the label).
 
 **Each question** (`siteQuestion`, `tools/sitequestion.ts`), from its export file:
 

@@ -86,7 +86,8 @@ function catalogue(course: Course): Entry[] {
   const byId = new Map(ordered.map((e) => [e.id, e])), merged = course.merged();
   for (const e of ordered) {
     const into = merged.get(e.id);
-    if (into && byId.has(into)) byId.get(into)!.also_in.push(course.sourceLabel(e.paper.slice(0, -"_paper".length), e.part, e.q));
+    if (into && byId.has(into)) byId.get(into)!.also_in.push({ paper: e.paper, section: `p${e.part}`, q: e.q });   // (as the export's
+                                                                                                                 //  source, assemble/question.ts)
   }
   return ordered.filter((e) => !merged.has(e.id));
 }

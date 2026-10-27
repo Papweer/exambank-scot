@@ -19,10 +19,10 @@ export interface ClassPart {
   depends_on?: string[]; given?: string; routine?: boolean; challenging?: boolean;
 }
 /** a question of a classification file, with what the catalogue adds: its paper ("<folder>_<year>_paper"), id and the
- *  sources of its identical copies (also_in) */
+ *  sources of its identical copies (also_in: each as a question's `source`, its label left to the site) */
 export interface Entry {
   part: number; q: number; type: "mcq" | "written"; marks: number; parts: ClassPart[]; on_course?: string; course_note?: string;
-  paper: string; id: string; also_in: string[];
+  paper: string; id: string; also_in: { paper: string; section: string; q: number }[];
 }
 export interface Labels {
   unit?: string; kind?: string; topics?: string[]; relationships?: string[]; routine?: boolean; challenging?: boolean;

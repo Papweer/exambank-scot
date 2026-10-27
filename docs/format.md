@@ -440,7 +440,9 @@ when its PDF changes (the course's `cache/site-res.json`). Questions, keys and i
 | `site/data/<course>/res/<paper>-supp.json` and `res/<paper>-supp/` | A paper's supplementary sheets (its index file's): `{format, course, paper, title, sheets: [{n, title, for: [{q, parts}], spread, pages: [{src, w, h, turn, head?}]}]}`, each page an image at 150 dpi without its footer (a JPEG where pictures cover more than 8 % of it, else a PNG), `turn` 90 or 270 for a page printed turned, `head` its heading's box |
 
 Identical questions printed in two papers are merged into the one kept (`identical.json`): the others are left out and
-the kept one's entry lists their sources in `also_in`.
+the kept one's entry lists their sources in `also_in`: each `{paper, section, q}` as a question's `source` without its
+label (the site names a source from its paper), in the catalogue's order (the newest series and year first); `[]` for
+a question with no copies.
 
 **An index entry**: `id`, `source`, `also_in`, `type`, `section` (its section of the exam: `mcq` or `written`, `calc` or
 `noncalc` in Mathematics, a named section where the course names them), `marks`, the question's `meta` fields (`unit`,
