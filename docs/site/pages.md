@@ -267,7 +267,10 @@ maintainer's decision, 2026-10-26):
 - **A card's picture** leaves the hidden parts out and gives the marks of what it shows ("9 of 14 marks").
 - **The question opened, and its page,** cut the hidden parts where they were, with a dashed line naming them and why
   ("Part (a) hidden by your filters", "… not on the current course"). Show draws them; Hide, on a like line over them,
-  cuts them again (`revealed`, for the visit).
+  cuts them again (`revealed`, for the visit). The marking scheme (its tab, and Practice's) cuts their rows the same
+  way, and a Show on either tab shows the part on both (`drawScheme`'s `cut`, `shown`). A label printed
+  in a row left out goes on the first row drawn under it, on that row's label's line ("(b)" with "(ii)" where "(b) (i)"
+  shared a row), as does the question's number where its first row is left out.
 - **A kept part that builds on a hidden one** has the hidden part's result stated before it (its `given`, drawn by
   `drawQuestion` with `givenFrame`: a text of the paper's broken at its width, in its face (`style.face`, old AH
   Mathematics' serif), its formulas drawn from the question's `maths`, its lines spaced for them). A part that another needs stays only where its result cannot be stated.

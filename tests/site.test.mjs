@@ -145,6 +145,18 @@ check(true, "Show draws them, under a line with Hide");
 await page.click(".b-modal .q-shown .q-cut-show");
 await until(n => document.querySelector(".b-modal .sheet") && document.querySelectorAll(".b-modal .q-cut:not(.q-shown)").length === n && !document.querySelector(".b-modal .q-shown"), cuts);
 check(true, "Hide leaves them out again");
+await page.evaluate(() => { B.previewTab = "scheme"; renderModal(); });   // (the marking scheme cuts their rows too: )
+await until(() => document.querySelector(".b-modal .b-desk.filled .sheet"));
+check(await page.evaluate(id => { const q = printed(C.q[id]), keep = withRevealed(id, browseKeep(C.byId[id]));
+  const out = CORE.scheme.schemeRows(q).length > CORE.scheme.schemeRows(q, k => k === "q" || keep.includes(k)).length;
+  return !out || /hidden by your filters/.test(document.querySelector(".b-modal .q-cut")?.textContent); }, cutOne), "the marking scheme cuts their rows, with a note");
+if (await page.$(".b-modal .q-cut:not(.q-shown)")) {
+  await page.click(".b-modal .q-cut:not(.q-shown) .q-cut-show");
+  await until(() => document.querySelector(".b-modal .q-shown"));
+  await page.click(".b-modal .q-shown .q-cut-show");
+  await until(() => document.querySelector(".b-modal .b-desk.filled .sheet") && !document.querySelector(".b-modal .q-shown"));
+  check(true, "and Show and Hide there too");
+}
 await page.keyboard.press("Escape");
 await page.evaluate(() => { delete B.sel.hard; update(); });
 
@@ -769,6 +781,21 @@ await page.evaluate(() => { PR.src = null; noteTry(C.entries[0].id, 1, 2); });
 await page.click('[data-act="settings"]');
 await page.click('.pop [data-act="clear-record"]');
 check(await page.evaluate(() => !recOf(C.entries[0].id) && /cleared/.test(document.querySelector("#toasts").textContent)), "Settings clears the course's practice record, with Undo");
+
+// ---------- a label printed in a scheme row left out goes on the first row drawn under it (: old AH
+// Chemistry 2011 Q5, "(b) (i)" in one row, (b)(i) off the course: "(b)" drawn with "(ii)") ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-chemistry"))) {
+  const id = "old_ah_2011_p2_q5";
+  const row = await page.evaluate(async id => {
+    await loadCourse("ah-chemistry"); await need([id]);
+    const keep = (C.byId[id].parts || []).filter(p => p.label !== "b.i").map(p => p.label), d = drawScheme(C.q[id], keep, { cut: partsCut(C.byId[id]) });
+    document.body.appendChild(d.el);                       // (laid out to read its lines, then gone)
+    const piece = d.el.querySelector('[data-piece="b.ii"]'), words = piece?.innerText.replace(/\s+/g, " ");
+    d.el.remove();
+    return { cut: d.el.querySelector(".q-cut")?.textContent, words };
+  }, id);
+  check(/\(b\)/.test(row.words || "") && /\(ii\)/.test(row.words || "") && /Part \(b\)\(i\) not on the current course/.test(row.cut || ""), "a scheme's row left out is cut with a note, and a label printed in it drawn on the next row under it", JSON.stringify(row));
+}
 
 // ---------- the keyboard's focus: the question's window takes it and gives it back to its result;
 // All filters the same; a redraw keeps it on the control pressed ----------

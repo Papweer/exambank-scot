@@ -267,6 +267,7 @@ function answerBoxes(objects, key, style, ox = 0, oy = 0, out = []) {
 // Show (q-show: parts shown anyway); null: left out without a word (a thumbnail). shown: the parts drawn only because
 // Show brought them back, a like line over them with Hide (q-hide: left out again)
 const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated result's left edge (as the builder sets it); a cut's line
+const cutEl = (id, labels, words, act, word) => html(`<div class="q-cut${act === "q-hide" ? " q-shown" : ""}"><span>${esc(words)}</span><button type="button" class="q-cut-show" data-act="${act}" data-id="${esc(id)}" data-labels="${esc(labels.join(" "))}">${word}</button></div>`).firstChild;
 // A part's stated result (its `given`, runs with formulas among them) drawn as a text of the paper's at x, broken into
 // lines at its width (a given has no breaks of its own), in a frame w wide: the pages', the builder's and the editor's
 //. Its lines are a new text's, with no printed places, so they are spaced for the formulas on them (a
@@ -299,9 +300,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
   el.className = "qdraw";
   let w = 0, h = 0, answered = 0, out = [], back = null, drawn = [];
   const line = (labels, words, act, word) => {
-    const c = document.createElement("div");
-    c.className = `q-cut${act === "q-hide" ? " q-shown" : ""}`;
-    c.innerHTML = `<span>${esc(words)}</span><button type="button" class="q-cut-show" data-act="${act}" data-id="${esc(q.id)}" data-labels="${esc(labels.join(" "))}">${word}</button>`;
+    const c = cutEl(q.id, labels, words, act, word);
     Object.assign(c.style, { width: `${Math.ceil(colW)}px`, height: `${CUT_H}px`, marginLeft: `${-left}px`, marginBottom: `${gap}px` });
     el.appendChild(c);
     h += CUT_H + gap;
@@ -380,11 +379,60 @@ function answeredInto(desk, q, answer, opts = {}) {
   sheetInto(desk, d, opts);
   if (!d.answered) desk.appendChild(answerKey({ answer }));
 }
-function drawScheme(q, keep = null) {                       // (keep: the parts whose rows are drawn, as drawQuestion's)
+// A question's marking scheme as printed: {el, w, note}. keep, cut and shown as drawQuestion's: the rows of the parts
+// kept, a line naming the rows left out with Show, and one over rows shown anyway with Hide. A label
+// printed in a row left out, or the question's number, goes on the first row drawn under it, on that row's label's line
+// ("(b)" with "(ii)", where "(b) (i)" shared a row).
+function drawScheme(q, keep = null, { cut = null, shown = [] } = {}) {
   q = printed(q);
   addMaths(q.maths);
-  const el = renderScheme(q, { fill: true, ...(keep ? { keep: k => k === "q" || keep.includes(k) } : {}) });
-  return el ? { el, w: parseFloat(el.style.width), note: isAdapted(q) ? "ms" : null } : null;
+  if (!keep) {
+    const el = renderScheme(q, { fill: true });
+    return el ? { el, w: parseFloat(el.style.width), note: isAdapted(q) ? "ms" : null } : null;
+  }
+  const S = CORE.scheme, ms = q.ms || {}, all = S.schemeRows(q), kept = new Set(S.schemeRows(q, k => k === "q" || keep.includes(k)));
+  if (!kept.size) return null;
+  const partsOf = k => Object.keys(ms).filter(j => (ms[j]?.same ?? j) === k);   // (a row's parts: its own and those printed in it)
+  const runs = [];                                         // (rows in order, in runs: left out, shown anyway, or kept)
+  for (const k of all) {
+    const as = !kept.has(k) ? "out" : partsOf(k).some(j => shown.includes(j)) ? "anyway" : "in";
+    if (runs.at(-1)?.as === as) runs.at(-1).rows.push(k); else runs.push({ as, rows: [k] });
+  }
+  const frames = { ...ms }, drawn = all.filter(k => kept.has(k));
+  for (const k of all.filter(k => !kept.has(k))) for (const [, , s] of schemeSlots(ms[k].objects)) {
+    if (s.k !== "num" && !(s.k === "label" && keep.includes(s.part))) continue;   // (a label of a part kept, the number)
+    const at = all.indexOf(k), mine = t => t.k === "label" && (s.k === "num" || !!t.part?.startsWith(`${s.part}.`));
+    const to = drawn.find(d => all.indexOf(d) > at && schemeSlots(frames[d].objects).some(([, , t]) => mine(t)));
+    if (!to || schemeSlots(frames[to].objects).some(([, , t]) => t.k === s.k && t.part === s.part)) continue;
+    frames[to] = structuredClone(frames[to]);
+    const [list, , own] = schemeSlots(frames[to].objects).find(([, , t]) => mine(t));
+    const { id, ...slot } = s;                             // (a copy drawn, not the slot itself)
+    list.push({ ...slot, y: own.y });
+  }
+  const r = { ...q, ms: frames }, el = document.createElement("div"), segs = [];
+  let first = true;
+  for (const run of runs) {
+    if (run.as === "out") { if (cut) segs.push(cutEl(q.id, run.rows.flatMap(partsOf), cut(run.rows.flatMap(partsOf)), "q-show", "Show")); continue; }
+    if (run.as === "anyway" && cut) segs.push(cutEl(q.id, run.rows.flatMap(partsOf), `${cut(run.rows.flatMap(partsOf))}, shown anyway`, "q-hide", "Hide"));
+    const rows = new Set(run.rows), seg = renderScheme(r, { fill: true, header: first, ...(!first && { num: "" }), keep: k => rows.has(ms[k]?.same ?? k) });
+    if (seg) { seg._left = Math.min(0, ...[first && q.ms_head, ...run.rows.map(k => frames[k])].filter(Boolean).map(f => f.x0 || 0)); segs.push(seg); first = false; }
+  }
+  const left = Math.min(0, ...segs.map(s => s._left ?? 0)), w = Math.max(...segs.map(s => s._left == null ? 0 : parseFloat(s.style.width) + s._left - left));
+  for (const s of segs) {
+    if (s._left == null) Object.assign(s.style, { width: `${Math.ceil(w)}px`, height: `${CUT_H}px`, margin: "6px 0" });
+    else s.style.marginLeft = `${s._left - left}px`;
+    el.appendChild(s);
+  }
+  el.style.width = `${w}px`;
+  return { el, w, note: isAdapted(q) ? "ms" : null };
+}
+function schemeSlots(objs, out = []) {                      // a frame's slots, as [the list holding it, its index, the slot]
+  (objs || []).forEach((o, i) => {
+    if (o.t === "slot") out.push([objs, i, o]);
+    schemeSlots(o.children, out);
+    for (const c of o.cells || []) schemeSlots(c.children, out);
+  });
+  return out;
 }
 // Drawn content (in pt, 1 px = 1 pt) shown at z px per pt: scaled by a transform, its margins giving it the scaled size
 // in the page (w, h: its size unscaled). Never CSS zoom: WebKit (Safari, and every browser on an iPad) draws no zoomed

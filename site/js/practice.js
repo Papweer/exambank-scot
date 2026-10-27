@@ -196,7 +196,7 @@ function drawDesk(desk) {
     desk.innerHTML = "";
     if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }));   // (parts left out cut, with Show)
     else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part)), { num: n, answer }));
-    else { const s = drawScheme(trimmed(q, ps && new Set(ps), n)); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
+    else { const s = drawScheme(trimmed(q, null, n), withRevealed(id, ps), { cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }   // (as its question: parts left out cut, with Show)
     fit(desk);
     widthObs.observe(desk);
     if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
