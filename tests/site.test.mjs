@@ -583,12 +583,17 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-
   check(shown && !await note(".bd-book .bd-block"), "the builder draws a working space under its note; closed, the note goes with it");
 }
 
-// ---------- merged frames drawn whole (a part printed in another's frame: `same`): Higher Computing Science 2021 Q8's
-// (b) in (a)'s piece, old Higher Chemistry 2007 Q12's (a)(ii) in (a)(i)'s marking row; a part kept alone keeps it ----------
+// ---------- merged frames drawn whole (a part printed in another's frame: `same`): (b) in (a)'s piece, made so from
+// Higher Computing Science 2021 Q8 as the converter merges one (a figure or a table's cell across their border: no
+// question has one at present), and old Higher Chemistry 2007 Q12's (a)(ii) in (a)(i)'s marking row; a part kept
+// alone keeps it ----------
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-science"))) {
   await page.evaluate(async () => { await loadCourse("higher-computing-science"); await need(["modern_2021_p1_q8"]); });
   const piece = await page.evaluate(() => {
-    const q = C.q.modern_2021_p1_q8, words = keep => drawQuestion(q, { keep }).el.textContent;
+    const q = structuredClone(C.q.modern_2021_p1_q8), a = q.pieces.a, b = q.pieces.b, words = keep => drawQuestion(q, { keep }).el.textContent;
+    a.objects.push(...b.objects.map(o => ({ ...o, y: (o.y || 0) + a.h })));
+    a.h += b.h;
+    q.pieces.b = { same: "a" };
     return { same: q.pieces.b.same, alone: words(["b"]), both: words(["a", "b"]), a: Object.keys(trimmed(q, new Set(["b"])).pieces).join() };
   });
   check(piece.same === "a" && piece.a === "a,b,stem" && piece.alone === piece.both && /\(b\)/.test(piece.alone), "a part printed in another's frame: kept alone, its frame drawn whole", JSON.stringify({ ...piece, alone: piece.alone.slice(0, 80), both: piece.both.slice(0, 80) }));
