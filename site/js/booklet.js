@@ -518,7 +518,7 @@ function bdMcTable(ids) {                                  // Section 1's answer
 // to); then Section 2, each question starting a page under the table's header (repeated over a question carried to
 // the next page), split between pages between rows, and a row taller than a page where its paper's page broke
 // (bdCutsOf). A heading is never left at a page's foot: it goes on with what follows it.
-const BD_MSX = { head: 42.6, mcq: 43.9, scheme: 40.2 }, BD_MSTOP = 42.6, BD_MSBOTTOM = PAGE.h - 60, BD_MSHEAD = 34;   // where they sit, pt
+const BD_MSX = { head: 42.6, mcq: 43.9, scheme: 40.2 }, BD_MSTOP = 42.6, BD_MSBOTTOM = PAGE.h - 60;   // where they sit, pt
 function bdSchemePages() {
   const { groups } = paperItems(), F = bdFormat(), pages = [{ cover: true, items: [] }];
   let page = null, y = 0;
@@ -553,13 +553,14 @@ function bdSchemePages() {
       if (qi > 0 || gi > 0) newPage();
       if (qi === 0 && sectioned()) heading(bdSecName(g), 12);
       const q = printed(C.q[id]), rows = bdSchemeRows(id);
+      const head = rows.length ? parseFloat(bdScheme(id, { rows: [rows[0].k] })?.style.height || 0) - rows[0].h : 0;   // (its header row as drawn)
       let first = true;
       while (rows.length) {
-        let n = 0, h = BD_MSHEAD;                           // (the header over the rows on this page)
+        let n = 0, h = head;                                // (the header over the rows on this page)
         while (n < rows.length && (n === 0 || y + h + rows[n].h <= BD_MSBOTTOM)) { h += rows[n].h; n++; }
         if (y + h > BD_MSBOTTOM) {                          // (not even its first row fits)
-          const r = rows[0], cuts = r.h > BD_MSBOTTOM - BD_MSTOP - BD_MSHEAD ? bdCutsOf(r.frame, q, q.ms_style) : [];
-          let cut = cuts.filter(c => y + BD_MSHEAD + c <= BD_MSBOTTOM).at(-1);
+          const r = rows[0], cuts = r.h > BD_MSBOTTOM - BD_MSTOP - head ? bdCutsOf(r.frame, q, q.ms_style) : [];
+          let cut = cuts.filter(c => y + head + c <= BD_MSBOTTOM).at(-1);
           if (cut == null && y > BD_MSTOP + 0.5 && onward()) continue;   // (the next page, unless this one holds only headings)
           cut ??= cuts[0];                                  // (not even its first page fits: cut there, running over least)
           if (cut != null) { rows.splice(0, 1, ...bdCutAt(r.frame, cut).map(f => bdMsRow(id, r.k, f, true))); continue; }
