@@ -12,11 +12,10 @@
      question is drawn by the site's rendering core (site/js/core/), every piece stacked in order. Every reason the
      checks left is marked where it is drawn (hover for what was found): what the comparison did not clear (each word
      or formula that does not match the original, each figure), a line the layout check measured off, a failing
-     formula, an object a check names, a re-broken paragraph, a figure with labels far off. A paper side in the house
-     font that the comparison cleared whole needs no look (its dot is a ring); a re-set side (every scheme, the
-     papers in another font) is compared letter by letter, formula by formula and by its places against each other,
-     never cleared whole, so it is always to look at. A multiple-choice question has no
-     scheme side.
+     formula, an object a check names, a re-broken paragraph, a figure with labels far off. A side the checks and the
+     comparison found nothing in needs no look (its dot is a ring): a paper side in the house font matched whole, a
+     re-set side (every scheme, the papers in another font) letter by letter, formula by formula and by its places
+     against each other, nothing re-broken, shrunk or overlapping. A multiple-choice question has no scheme side.
      Labels: the question's labels as the site has them (site/data/<course>/index.json, after tools/classify.py merge
      and export-site) beside its original: its unit and whether it is on the course, and for each marked part
      its topic and skills, kind, relationships, routine or not and challenging or not with the model's reasons and
@@ -199,8 +198,8 @@ const key = (it, s) => `${it.id}:${s}`;
 const year = it => +it.paper.match(/_(\d{4})_/)[1];
 const seriesOf = it => series.find(s => it.paper.startsWith(`${s.folder}_`) && year(it) >= (s.from ?? 0) && year(it) <= (s.to ?? 9999));
 const sides = it => [...(it.todo ? Object.keys(it.todo) : ["paper", "ms"]), ...(index[it.id] ? ["labels"] : [])];   // (multiple choice: no scheme)
-const cleared = (it, s) => it.todo?.[s]?.by === "comparison" && it.todo[s].why.length === 0 && !it.todo[s].malformed?.length;   // (matched the
-                                                               //  original, and nothing found broken)
+const cleared = (it, s) => it.todo?.[s]?.why.length === 0 && !it.todo[s].malformed?.length;   // (matched the original, and nothing
+                                                                                               //  found broken)
 const changed = (it, s) => it.todo?.[s]?.verdict === "changed";   // (its verdict judged what it showed before)
 const look = (it, s) => sides(it).includes(s) && (!verdicts[key(it, s)] || changed(it, s)) && !cleared(it, s);
 const fails = (it, s) => it.todo?.[s]?.why.length > 0;   // (a reason the checks left: review.todo)
@@ -262,14 +261,14 @@ function list() {
   const count = test => items.reduce((n, it) => n + sides(it).filter(s => test(it, s)).length, 0);
   const all = count(() => true), done = count((it, s) => verdicts[key(it, s)]), wrong = count((it, s) => verdicts[key(it, s)]?.status === "wrong");
   const auto = count((it, s) => !verdicts[key(it, s)] && cleared(it, s)), left = count(look), failing = count(fails), broken = count(malformed);
-  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the comparison · <b>${left}</b> to look at · ${failing} failing a check · <b>${broken}</b> malformed · <b>${wrong}</b> wrong`;
+  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared · <b>${left}</b> to look at · ${failing} failing a check · <b>${broken}</b> malformed · <b>${wrong}</b> wrong`;
 }
 
 // the bar's line about the side on show: the question, and why the side is still to look at (or why not)
 function metaHtml(it) {
   const t = it.todo?.[side];
   const checksNote = side === "labels" ? "" : !t ? "" : (t.malformed?.length ? ` · <b>malformed: ${escape(t.malformed.join("; "))}</b>` : "") + (t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
-    : t.by === "comparison" ? " · cleared: matches the original" : " · re-set: the checks and the comparison found nothing (a re-set side is never cleared whole)");
+    : side in (it.reset ?? {}) ? " · cleared: re-set, and the checks and the comparison found nothing" : " · cleared: matches the original");
   return `${it.id} · ${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}`;
 }
 

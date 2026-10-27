@@ -7,7 +7,8 @@
 //     line, a changed word, a re-set size, a moved figure or a rule lost or thickened changes it.
 //   sideContent(q, side): what the digest covers, for a look at what changed
 //   reviewEntry(q, work, reports, compared) -> the review page's row: {id, type, marks, paper, ms, reset, todo: {side:
-//     {why, by, marks?, digest}}}
+//     {why, marks?, malformed?, digest}}}; a side with no reason and nothing malformed is cleared, re-set or not (the
+//     maintainer, 2026-10-27: of Higher CS's judged re-set sides so cleared, 186 marked OK, 3 wrong)
 // Malformed, apart (the user, 2026-10-25: what a reader sees broken, not spacing or sizes): formulas the maths check
 // finds malformed, items lost or doubled, the export's and structure's failures, a formula not drawn, a picture drawn
 // empty, and the comparison's collisions (a text or formula drawn across a line its print does not touch: a fraction's
@@ -15,7 +16,7 @@
 // often as anything broken (AH Maths, 2026-10-25: 28 sides by them alone, most of them looking right).
 // The reasons, as review.py's: a check not run; coverage's items and the paper's totals, marks or neighbours; the
 // layout check's lines where nothing compares them; the structure's and the re-setting's failures; paragraphs re-set
-// and re-broken; the comparison's failures (a house paper's words that fail leave its objects not cleared; elsewhere
+// and re-broken, labels shrunk to fit; the comparison's failures (a house paper's words that fail leave its objects not cleared; elsewhere
 // words, pictures, collisions, slots, overruns, rules and formulas are what the eye should check), or not compared; figures with
 // labels far off or long; texts whose raised full stop (a decimal point) is drawn as a middle dot. A reason with a
 // place is marked there: a line found by its text, an object by its id, a box in its frame.
@@ -38,7 +39,7 @@ type Question = { id: string; type?: string; marks?: number; source: { paper: st
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[]; malformed?: true }[] };
 type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check; formulas?: Check }> };
-export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string; malformed?: string[] }   // (malformed:
+export interface SideTodo { why: string[]; marks?: Mark[]; digest: string; malformed?: string[] }   // (malformed:
                                     // what a reader sees broken, the review's first look: the user, 2026-10-25)
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
@@ -190,11 +191,12 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
         marks.push(...(box ? at.box(f.piece, box, f.message) : (f.ids ?? []).flatMap((id) => at.object(f.piece, id, f.message))));
       }
     }
-    if (isReset) {
-      const rebroken = work.reset![side]!.rebroken;
-      if (rebroken.length) {
-        why.push(`re-set: ${plural(rebroken.length, "paragraph")} re-broken`);
-        for (const id of rebroken) marks.push(...at.object(undefined, id, "re-set: this paragraph was re-broken"));
+    if (isReset) {                                    // (what re-setting changed beside its failures: re-broken, shrunk)
+      const r = work.reset![side]!;
+      for (const [ids, what, done] of [[r.rebroken, "paragraph", "re-broken"], [r.shrunk, "label", "shrunk to fit"]] as const) {
+        if (!ids.length) continue;
+        why.push(`re-set: ${plural(ids.length, what)} ${done}`);
+        for (const id of ids) marks.push(...at.object(undefined, id, `re-set: this ${what} was ${done}`));
       }
     }
     if (!compared) why.push("not compared");
@@ -220,7 +222,7 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
     if (raised.length) { why.push(`printed: ${plural(raised.length, "text")} with a raised full stop for a decimal point, drawn as a middle dot`); for (const [n, id] of raised) marks.push(...at.object(n, id, "a decimal point printed as a raised full stop: drawn as the middle dot it stands for (does it fit?)")); }
     if (far.length) { why.push(`figures: ${far.length} with labels far off`); for (const [n, id] of far) marks.push(...at.object(n, id, "figure: labels far from where they were printed")); }
     if (long.length) { why.push(`figures: ${plural(long.length, "label")} of five words or more`); for (const [n, id] of long) marks.push(...at.object(n, id, "figure label of five words or more: a sentence the figure took?")); }
-    todo[side] = { why, by: isReset ? "checks" : "comparison", ...(marks.length ? { marks } : {}), ...(malformed.length ? { malformed } : {}), digest: sideDigest(q, side) };
+    todo[side] = { why, ...(marks.length ? { marks } : {}), ...(malformed.length ? { malformed } : {}), digest: sideDigest(q, side) };
   }
   return { id: q.id, type: q.type, marks: q.marks, paper: q.source.paper, ...(q.source.ms ? { ms: q.source.ms } : {}), reset, todo };
 }

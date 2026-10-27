@@ -35,15 +35,18 @@ test("review: a maths reason names its formulas, LaTeX and measure, and marks ea
   assert.ok(ms.marks![0]!.box[0]! > 10, `the formula's own box, after "v = ": ${ms.marks![0]!.box}`);
 });
 
-test("review: a re-set side is the checks' to clear, its re-broken paragraphs a reason and marked", () => {
+test("review: a re-set side's re-broken paragraphs and shrunk labels are reasons, marked; with none and nothing found it is cleared", () => {
   const withText = { ...q, ms_style: { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }, sub: { size: 0.67, down: 0.25 } },
-    ms: { q: { objects: [{ t: "text", id: "o3", x: 0, y: 0, w: 100, h: 14, paras: [{ runs: [{ s: "Answer" }] }] }] } } };
-  const e = reviewEntry(withText as never, { reset: { ms: { rebroken: ["o3"], shrunk: [], overlaps: [] } } }, checks());
-  assert.equal(e.todo.ms!.by, "checks");
+    ms: { q: { objects: [{ t: "text", id: "o3", x: 0, y: 0, w: 100, h: 14, paras: [{ runs: [{ s: "Answer" }] }] },
+      { t: "text", id: "o4", x: 0, y: 20, w: 40, h: 10, paras: [{ runs: [{ s: "label" }] }] }] } } };
+  const e = reviewEntry(withText as never, { reset: { ms: { rebroken: ["o3"], shrunk: ["o4"], overlaps: [] } } }, checks());
   assert.equal(e.reset.ms, true);
   assert.ok(e.todo.ms!.why.includes("re-set: 1 paragraph re-broken"), JSON.stringify(e.todo.ms!.why));
-  assert.equal(e.todo.ms!.marks?.[0]?.title, "re-set: this paragraph was re-broken");
-  assert.equal(e.todo.paper!.by, "comparison");
+  assert.ok(e.todo.ms!.why.includes("re-set: 1 label shrunk to fit"), JSON.stringify(e.todo.ms!.why));
+  assert.deepEqual(e.todo.ms!.marks?.map((m) => m.title), ["re-set: this paragraph was re-broken", "re-set: this label was shrunk to fit"]);
+  const same = reviewEntry(withText as never, { reset: { ms: { rebroken: [], shrunk: [], overlaps: [] } } }, checks(), { frames: {} });
+  assert.equal(same.reset.ms, false);
+  assert.deepEqual([same.todo.ms!.why, same.todo.ms!.malformed], [[], undefined]);
 });
 
 test("review: a structure failure is malformed; once compared, the maths check's look gives way to the comparison's", () => {

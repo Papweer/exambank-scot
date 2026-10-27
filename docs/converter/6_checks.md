@@ -156,7 +156,7 @@ review list gives them reasons.
 | `overlap` | Two objects overlap after re-setting that did not in print (the failure says how deep, in pt, and where) |
 
 What was re-broken, scaled with its figure or table, tracked or shrunk is counted. The review list lists re-broken
-paragraphs as a reason; overlaps are a reason but not "malformed" (boxes meeting, a power beside its letter, often
+paragraphs and shrunk labels as reasons (a re-set side with none is cleared); overlaps are a reason but not "malformed" (boxes meeting, a power beside its letter, often
 look right).
 
 ### maths
@@ -414,11 +414,11 @@ Each question's entry (`run/review.ts` `reviewEntry`, made in the worker after `
 in the `todo` table):
 
 ```
-{id, type, marks, paper, ms?, reset: {side: bool}, todo: {side: {why: [..], by, marks?: [{piece, box, title}], malformed?: [..], digest}}}
+{id, type, marks, paper, ms?, reset: {side: bool}, todo: {side: {why: [..], marks?: [{piece, box, title}], malformed?: [..], digest}}}
 ```
 
-- `by` is `"comparison"` for a side kept in place and `"checks"` for a re-set one. `reset[side]` is true where
-  re-setting re-broke, shrank or overlapped something (the page's Re-set filter).
+- `reset` has a key for each re-set side, true where re-setting re-broke, shrank or overlapped something (the page's
+  Re-set filter); each of these is a reason too.
 - `why` lists every reason the side still needs a look; `malformed` lists apart what a reader would see broken;
   `marks` place each reason in its frame (a line found by its text, an object by its id, a box); `digest` is the
   side's digest ([Verdicts and digests](#verdicts-and-digests)).
@@ -436,7 +436,7 @@ in the `todo` table):
 | the spacing failure's message | Each `spacing` and `kerning` failure |
 | maths: N formulas not compiling, set otherwise than read, set off their print, drawn unlike their print, drawn a little unlike their print, naming the first three (`NAMED`) by their LaTeX and measure; each formula marked where the page sets it, the mark's title its measure. Once the side is compared, only compiling and structure: the comparison's look and place of what the page drew are the formula's one reason | `maths-compile`, `-structure`, `-place`, `-look`, `-fine` |
 | the failure's message | Each `export`, `structure` and `reset` failure |
-| re-set: N paragraphs re-broken | The work file's re-set report |
+| re-set: N paragraphs re-broken, N labels shrunk to fit | The work file's re-set report |
 | not compared | No comparison of the current export |
 | comparison: N objects not cleared | A paper side in place whose words fail |
 | look: N words drawn unlike the print | Word findings on any other side |
@@ -460,12 +460,12 @@ site's dataset (`site/data/<course>/index.json`, `taxonomy.json`, `profile.json`
 `classification/runs.json` and `course_reports.json`. The address's hash (`#<id>:<side>`) keeps the question and side.
 
 **The list** (left) shows each question with a dot per side (paper, scheme, labels): filled green OK, filled red
-Wrong, a green ring cleared by the comparison, an amber ring changed since its verdict, empty not yet judged.
+Wrong, a green ring cleared (the checks and the comparison found nothing), an amber ring changed since its verdict, empty not yet judged.
 Questions with a side changed since its verdict come first. A multiple-choice question has no scheme side.
 
 **The question** (right): a bar with the question's label, a line about the side (its type and marks, "changed by
-re-setting", "malformed: …", "to look at: <reasons>", or "cleared: matches the original", or for a re-set side with
-nothing found "re-set: the checks and the comparison found nothing (a re-set side is never cleared whole)"), the side
+re-setting", "malformed: …", "to look at: <reasons>", or "cleared: matches the original", or for a re-set side "cleared: re-set, and the checks and the comparison found
+nothing"), the side
 buttons, OK and Wrong, and a note field; below, the original (the server's render of the side's regions, stacked as
 the converted frames are) beside the converted side (drawn by the site's core: `renderPiece` for the paper's pieces,
 `renderScheme` for the scheme, as one table). Every reason with a place is a red box over the converted side, its
@@ -556,10 +556,11 @@ reasons, and the page lists the question first with an amber ring, the verdict k
 
 A side needs no look when:
 
-- **the comparison cleared it**: a side kept in place (`by: "comparison"`) whose `why` is empty, every check passed and
+- **the checks and the comparison cleared it**: its `why` is empty and nothing is malformed: every check passed and
   every word, picture, line, collision, slot, overrun and formula clean (a green ring). A re-set side (every scheme
-  side, and a paper side printed in another face) is never cleared whole: it is compared letter by letter and by its
-  places, and always waits for a verdict;
+  side, and a paper side printed in another face) is compared letter by letter and by its places, and cleared alike
+  where re-setting re-broke, shrank and overlapped nothing (the maintainer, 2026-10-27: measured against the Higher CS
+  verdicts, of 189 judged re-set sides so cleared, 186 marked OK and 3 wrong, each a defect of a table's edges);
 - **a verdict holds**: OK recorded while the side shows what was judged.
 
 A flag goes away for good by a change at its cause, then `convert` and `compare` of the touched questions:
