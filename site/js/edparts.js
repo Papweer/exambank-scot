@@ -58,7 +58,7 @@ function ptGrid(q) {
     }
   }
   const med = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null;
-  const t = T.map(med), l = L.map(med), r = R.map(med), step = [0, 30, 51];   // (the house grid: text at 50, 79, 101)
+  const t = T.map(med), l = L.map(med), r = R.map(med), step = [0, 30, 51];   // (the house grid: text at 48.6, 78.6, 99.6)
   const base = t[0] ?? (t[1] != null ? t[1] - 30 : t[2] != null ? t[2] - 51 : 48.6);
   for (let d = 0; d <= PT_MAX; d++) { t[d] ??= base + step[d]; r[d] ??= t[d] - 11.3; }
   l[0] ??= t[0] - 22.7;

@@ -7,7 +7,8 @@
 // tuned by the module the converter's is (core/mjtune.js: the same extensions, the papers' glyphs, MathType's spacing
 // and script sizes, SITE.mathjax), so a formula typeset here is drawn as the bank's are, its run's own settings too.
 //   edTypeset(tex, size, own, doc?) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt;
-//     doc: its document's equation style, the question's maths_styles[eq] ({params, cdot?, point?}), over the shared style)
+//     doc: its document's equation style, the question's maths_styles[eq] ({params, cdot?, point?, and the ink and spacing
+//     measures it was fitted with: ink, op_ink, op_shift, bracket, surd, matrix_gap, stretch_pad}), over the shared style)
 //   edTypesetRuns(runs, size, doc?) -> Promise<how many were added>  (runs' formulas with no drawing typeset into the
 //     page's cache: a given's typed in the builder or the editor)
 //   edMathLive() -> Promise<MathLive>                                (the visual formula editor, edtext.js)

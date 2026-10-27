@@ -442,7 +442,7 @@ function route() {
   const page = ROUTES.includes(at.page) ? at.page : "home", arg = page === at.page ? at.arg : null;
   if (at.course && !hasData(at.course)) toast(`There is no course at that address: here is ${C.name}`);   // (said, not a silent move:
   else if (at.page && page !== at.page) toast("There is no page at that address: here is the start page");   //  )
-  const url = addressOf(page, arg);                        // (the address as the site writes it: an unknown course or page, or none, the start page)
+  const url = addressOf(page, arg);                        // (the address as the site writes it: an unknown course the current one's, an unknown page or none the start page)
   if (url !== location.pathname) history.replaceState(null, "", url + location.hash);
   const changed = page !== state.page || arg !== state.arg;
   state.page = page; state.arg = arg;
