@@ -371,8 +371,9 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    - A new domain cannot move to another registrar for 60 days.
 5. **The domain on the site.** Uncomment the `routes` line in `site/wrangler.jsonc`, set `workers_dev` to false, and
    publish again. Workers makes the domain's DNS record and certificate. Done 2026-10-27: exambank.scot serves the site,
-   still noindex (the maintainer: not launched yet), and workers.dev answers 404; www, the Redirect Rule and DNSSEC are
-   the dashboard's, still to do. For `www.`, add a Redirect Rule from the
+   still noindex (the maintainer: not launched yet), and workers.dev answers 404. www.exambank.scot (an A record to
+   192.0.2.1, proxied) redirects with a 301 to the same path on exambank.scot, http to https first; DNSSEC is on and
+   validates (the DS record at the registry). For `www.`, add a Redirect Rule from the
    dashboard's "Redirect from WWW to root" template, with the proxied `www` record it asks for. A second domain goes in
    the same account, with a Redirect Rule sending every address to the same path on the main one.
 6. **A contact address.** Done: every address at exambank.scot is forwarded to the maintainer's inbox, and `CONTACT`
