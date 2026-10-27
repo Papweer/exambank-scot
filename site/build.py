@@ -437,17 +437,22 @@ def copy_scripts(out):
 def write_licences(out):
     """The licence of each library and font the site serves, in build/licences/: the package's own file
     where it ships one; else its licence's text with the copyright it states (the QR code maker's file header, fontkit's
-    package authors), and for the KaTeX fonts MathLive brings, the SIL OFL their own name record gives. Returns
-    [[what, its licence's name, its file's address]] for About."""
+    package authors); for the KaTeX fonts MathLive brings, the SIL OFL their own name record gives; and for the Termes
+    font's glyphs (TeX Gyre Termes Math, under the Apache-licensed package's code), the GUST Font License their own name
+    record gives, with the LPPL it is an instance of (site/licences/). Returns [[what, its licence's name, its file's
+    address]] for About."""
     nm = ROOT / "node_modules"
     pkg = lambda p: json.loads((nm / p / "package.json").read_text())
     mit = (nm / "pdf-lib" / "LICENSE.md").read_text().split("\n", 3)[3].strip()   # (MIT's words, after its title and copyright line)
     ofl = (nm / "@fontsource" / "literata" / "LICENSE").read_text()
     ofl = ofl[ofl.index("This Font Software is licensed"):]
     katex = TTFont(nm / "mathlive" / "fonts" / "KaTeX_Main-Regular.woff2")["name"].getDebugName(13).split("This Font Software")[0].strip()
+    termes = TTFont(min((nm / "@mathjax" / "mathjax-termes-font" / "chtml" / "woff2").glob("*.woff2")))["name"].getDebugName(0)
+    gfl = "\n\n".join((SITE / "licences" / f).read_text().strip() for f in ("GUST-FONT-LICENSE.txt", "lppl-1.3c.txt"))
     qr_head = (nm / "qrcode-generator" / "qrcode.js").read_text().split("\n//------", 1)[0]
     items = [("mathjax", f"MathJax {pkg('mathjax')['version']}, with its Termes font {pkg('@mathjax/mathjax-termes-font')['version']}", "Apache License 2.0",
               (nm / "mathjax" / "LICENSE").read_text()),
+             ("termes", "The Termes font's glyphs (TeX Gyre Termes Math)", "GUST Font License", f"{termes}\n\n{gfl}"),
              ("mathlive", f"MathLive {pkg('mathlive')['version']}", "MIT License", (nm / "mathlive" / "LICENSE.txt").read_text()),
              ("katex-fonts", "The KaTeX fonts (with MathLive)", "SIL Open Font License 1.1", f"{katex}\n\n{ofl}"),
              ("pdf-lib", f"pdf-lib {pkg('pdf-lib')['version']}", "MIT License", (nm / "pdf-lib" / "LICENSE.md").read_text()),

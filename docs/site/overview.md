@@ -48,7 +48,7 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 ## The build
 
 `site/build.py` (`main(out)`) empties its output folder, then writes everything again from `site/data/`, `site/js/`,
-`site/css/`, `site/fonts/`, `site/page.html`, `site/hidden.json` and `node_modules/`. `site/data/` is kept in git;
+`site/css/`, `site/fonts/`, `site/licences/`, `site/page.html`, `site/hidden.json` and `node_modules/`. `site/data/` is kept in git;
 `site/build/` is not.
 
 | Output (in `site/build/`) | What it is | Made by |
@@ -61,7 +61,7 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 | `app.css` | The `@font-face` rules for sqa-font, sqa-code and sqa-serif (four faces each) and for the pages' fonts, then the stylesheets in `STYLES` order. | `write_app` |
 | `fonts/*.woff2` | The 12 WOFF2 files of sqa-font, sqa-code and sqa-serif ([../fonts.md](../fonts.md)). | `write_app` |
 | `ui-fonts/` | The pages' own fonts (`UI_FONTS`: IBM Plex Sans, Noto Sans, Red Hat Text, Literata) from their `@fontsource` packages as published: Regular, Medium, SemiBold, Bold and Italic (`UI_FACES`), Latin and Latin Extended only (`UI_SUBSETS`), each `@font-face` on the package's `unicode-range`, and each family's licence (the SIL Open Font License), which About links to. A browser fetches a face only when text uses it. | `ui_fonts` |
-| `licences/` | The licence of each library and font the site serves (`write_licences`): MathJax and its Termes font (Apache 2.0), MathLive, pdf-lib, @pdf-lib/fontkit and the QR code maker (MIT), and the KaTeX fonts MathLive brings (SIL OFL 1.1, as their own name record says). About lists them. | `main` |
+| `licences/` | The licence of each library and font the site serves (`write_licences`): MathJax and its Termes font's code (Apache 2.0), MathLive, pdf-lib, @pdf-lib/fontkit and the QR code maker (MIT), the KaTeX fonts MathLive brings (SIL OFL 1.1, as their own name record says), and the Termes font's glyphs, TeX Gyre Termes Math (the GUST Font License, as their own name record says, with the LPPL 1.3c it is an instance of: `site/licences/`). About lists them. | `main` |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | The logo (`LOGO`), white on black: the tab's icon, and a phone's home-screen icon (180 px, square and opaque, since the phone rounds it). | `write_icons` |
 | `data/<course>/course.<v>.json` | The course's index, search text, taxonomy, typeset relationships, profile, sheets, supplementary sheets, and the version of each question's file (`files`) and edit file (`edits`). | `build_course` |
 | `data/<course>/q/<id>.<v>.json` | A question in full, with its drawings: `{q, figs: {src: drawing}}`. One file a question, so a page fetches only the questions it draws. | `write_questions` |
@@ -376,7 +376,7 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    permissions@qualifications.gov.scot when the site is published ([../courses/subjects.md](../courses/subjects.md),
    "Permission"). Qualifications Scotland asks only for the form: the site does not wait for a reply. The site already
    carries the wording and the credits (below). The fonts need no licence beyond their own ([../fonts.md](../fonts.md);
-   the pages' fonts' licences ship in `ui-fonts/`, the libraries' and the KaTeX fonts' in `licences/`, all listed in
+   the pages' fonts' licences ship in `ui-fonts/`, the libraries', the KaTeX fonts' and the Termes glyphs' in `licences/`, all listed in
    About).
 8. **Launch.** Set `LAUNCHED = True` in `site/build.py` and publish: the noindex goes, and the build writes
    `sitemap.xml` (each course's start page, Browse, Practice and every question's page at `DOMAIN`), named in
