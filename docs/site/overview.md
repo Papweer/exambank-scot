@@ -136,12 +136,12 @@ address.
 
 How it works (`app.js`):
 
-- `start()` fetches the course's file (the one the address names, else the one last chosen, `qb-course`, else the first
-  in `SITE.courses`) at once, beside your own questions (`bkLoad`) and the four sqa-font faces, which the page preloads
-  from its head; then it applies the theme and loads that course. On a
-  first visit, when no course was named or chosen before, the course picker opens over the start page. The course under
-  it is a stand-in: it is not kept as chosen, and the first pick takes its place in the history (`replaceState`), so
-  Back does not return to it. A course whose data fails to load says so in the page, with Try again (`courseFailed`;
+- `start()` fetches the course's file (the one the address names, else the one last chosen, `qb-course`) at once,
+  beside your own questions (`bkLoad`) and the four sqa-font faces, which the page preloads from its head; then it
+  applies the theme and loads that course. On a first visit, when no course was named or chosen before, no course is
+  loaded (`C` stays null): the landing page at `/` holds only a Choose a subject button, with the course picker open
+  over it (`landing`), and the bar has the logo, that button and the theme. The first pick loads its course at its start
+  page, taking the landing's place in the history (`replaceState`), so Back does not return to it. A course whose data fails to load says so in the page, with Try again (`courseFailed`;
   on the first load, Try again reloads the page).
 - `route()` reads the address (`here()`) and draws the page (`render()`). It rewrites the address in place
   (`history.replaceState`) when that differs from how the site writes it:
@@ -249,8 +249,7 @@ Each unit takes a colour in the taxonomy's order, six in turn. A unit with no qu
 (`readCourse`). The course picker lists the courses the site takes: 75 of them, by level (`CATALOGUE` minus `NOT_TAKEN`,
 see [../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out and cannot be picked. A
 course's `level` and `subject` in course.json must match the picker's names exactly, or its data is never found
-(`courseWithData`). `site/data/courses.json` lists the courses with data by level, then by subject. The first one is
-what a first visit opens.
+(`courseWithData`). `site/data/courses.json` lists the courses with data by level, then by subject.
 
 Supplementary sheets (Graphic Communication's colour layouts and renders) are page images.
 `suppsOf(id)` gives a question's sheets (its index entry's `supp`). `sheetPages(s)` draws a sheet: a page printed
@@ -462,8 +461,8 @@ test. The copy is served by `site/serve.py` on a free port.
 `site.test.mjs` walks every page in a fresh browser. It fails on any failed check, page error, console error, failed
 request, request to another site, or data file fetched without its `?v=`. It covers:
 
-- the first visit (the start page, with the picker over it, its levels and greyed courses, Choose starred moving
-  nothing, and nothing starred or saved), the foot's link to About, and About;
+- the first visit (the landing page, with the picker over it and no course loaded, its levels and greyed courses,
+  Choose starred moving nothing, nothing starred or saved, then a course chosen), the foot's link to About, and About;
 - Browse's filters, search and preview;
 - a question's page, by its address and with Back and Forward;
 - the editor, briefly;

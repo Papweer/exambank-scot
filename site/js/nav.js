@@ -46,7 +46,7 @@ const NAV_PAGES = ["browse", "practice", "build", "library"];
 const pageLabel = p => PAGES.find(x => x[0] === p);
 const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
 const logo = () => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path class="logo-sheet" d="${SITE.logo.sheet}"/><path class="logo-fold" d="${SITE.logo.fold}"/><path class="logo-e" d="${SITE.logo.e}"/></svg>`;   // (build.py's LOGO)
-const brand = (nameShown = true) => `<a class="brand" href="${addressOf("home")}" data-go="home" aria-label="${esc(SITE.name)}, the start page"><span class="brand-mark">${logo()}</span>${nameShown ? `<span class="brand-name">${esc(SITE.name)}</span>` : ""}</a>`;
+const brand = (nameShown = true) => `<a class="brand" href="${C ? addressOf("home") : BASE_PATH}"${C ? ' data-go="home"' : ""} aria-label="${esc(SITE.name)}, the start page"><span class="brand-mark">${logo()}</span>${nameShown ? `<span class="brand-name">${esc(SITE.name)}</span>` : ""}</a>`;
 const link = (p, short = state.mode === "tablet") => { const [, l, s] = pageLabel(p);
   return `<a class="nb-link" href="${addressOf(p)}" data-go="${p}"${short && s !== l ? ` title="${l}"` : ""}>${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
 const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-divider" aria-hidden="true"></span>${link("build")}
@@ -56,7 +56,7 @@ const courseCtl = phone => `<button class="nb-course" data-act="course-menu" ari
   ? shortCourse() : courseName())}</span>${icon("down", "chev")}</button>`;
 function fitCourse() {                                     // the course in full; short where that would be cut; then, still cut,
   const c = $(".nb-course .cname"), name = $(".brand-name");   // the site's name left to its mark (as on phones)
-  if (!c || state.mode === "phone") return;
+  if (!c || !C || state.mode === "phone") return;
   c.textContent = courseName();
   if (name) name.hidden = false;
   if (c.scrollWidth > c.clientWidth) c.textContent = shortCourse();
@@ -66,6 +66,12 @@ function fitCourse() {                                     // the course in full
 function navbar() {
   const phone = state.mode === "phone", head = $("#navbar");
   head.className = `navbar mode-${state.mode}`;
+  if (!C) {                                                // (the landing page: no course yet, so none of the pages or settings)
+    head.innerHTML = `<div class="nb-row1"><div class="nb-left">${brand(!phone)}<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false"><span class="cname">Choose a subject</span>${icon("down", "chev")}</button></div>
+      <div class="nb-right">${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}</div></div>`;
+    $("#bottomnav").hidden = true;
+    return requestAnimationFrame(measureNav);
+  }
   head.innerHTML = `<div class="nb-row1"><div class="nb-left">${brand(!phone)}${courseCtl(phone)}</div>
     ${phone ? "" : `<span class="nb-sep" aria-hidden="true"></span><nav class="nb-center" aria-label="Main">${pageLinks()}</nav>`}
     <div class="nb-right">${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}${iconbtn("settings", "Settings", 'data-act="settings" aria-haspopup="true" aria-expanded="false"')}</div></div>`;
@@ -169,11 +175,11 @@ async function pickCourse(level, subject) {                // (only a course wit
   closePop();
   const data = courseWithData(level, subject), first = !store.get("course");   // (a first visit's first choice: in place of
   if (!data) return;                                                           //  its stand-in, Back not returning to it)
-  if (data.id === C.id) return store.set("course", C.id);
+  if (data.id === C?.id) return store.set("course", C.id);
   $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
   try { await loadCourse(data.id); } catch (err) { toast(`Could not load ${data.name} (${err.message})`); return render(); }
   state.course = { level, subject };                        // (the same page of the course now shown; a question's page or the editor: Browse)
-  const page = ["question", "edit"].includes(state.page) ? "browse" : state.page;
+  const page = !state.page ? "home" : ["question", "edit"].includes(state.page) ? "browse" : state.page;   // (from the landing page: the start page)
   history[first ? "replaceState" : "pushState"](null, "", addressOf(page, page === state.page ? state.arg : null));
   navbar();
   moved();

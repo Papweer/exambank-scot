@@ -56,8 +56,10 @@ The picker covers the page. On phones it is a sheet rising from the foot. It hol
 The picker lists only the courses the site takes (`CATALOGUE` minus `NOT_TAKEN`, 75 in all; see
 [../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out ("coming soon") and cannot be
 picked. Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the editor goes to
-Browse instead. A first visit opens the picker over the start page; its course is not kept until one is picked
-([overview.md](overview.md#addresses-and-routing)). No course is starred at first.
+Browse instead. A first visit (no course named or chosen before) opens a page holding only a Choose a subject button,
+the picker open over it and no course loaded (`landing`; the bar its logo, the same button and the theme); the course
+picked then loads at its start page ([overview.md](overview.md#addresses-and-routing); the maintainer, 2026-10-27). No
+course is starred at first.
 
 ### Settings (`settingsPop`)
 

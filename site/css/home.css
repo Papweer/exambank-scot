@@ -32,3 +32,6 @@
 .ab-sec h2 { margin: 0 0 6px; font-size: 1.1em; font-weight: 600; }
 .ab-sec p { margin: 0 0 10px; line-height: 1.55; }
 .ab-sec a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+/* the landing page, a first visit's (no course yet: app.js landing): only the course picker's button, centred */
+.landing { display: grid; place-items: center; min-height: calc(100vh - var(--nav-h, 52px) - 2 * var(--gap-lg)); }
+.landing-btn { height: 44px; padding: 0 26px; font-size: 1.08em; }

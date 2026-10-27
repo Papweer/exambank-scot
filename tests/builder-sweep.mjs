@@ -11,8 +11,8 @@ const { base, close } = await serveBuild();
 const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 const errors = [];
 page.on("pageerror", e => errors.push(e.message));
-await page.goto(`${base}`);
-await page.waitForFunction(() => typeof C !== "undefined" && C);
+await page.goto(`${base}`);                                  // (the landing page: no course yet, each loaded below)
+await page.waitForFunction(() => typeof SITE !== "undefined" && document.querySelector(".landing, .hm"));
 const courses = process.argv[2]?.split(",") || await page.evaluate(() => SITE.courses.map(c => c.id));
 let failed = 0, exams = 0, opened = 0, msOpened = 0;
 const small = [];

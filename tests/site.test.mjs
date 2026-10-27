@@ -44,8 +44,9 @@ const count = () => page.$eval("#b-count", el => parseInt(el.textContent.replace
 
 // ---------- the start page; Browse: the first course, named in the address; filters, search, a question opened ----------
 await page.goto(base);
-await until(() => document.querySelector(".hm .hm-card") && document.querySelector(".pop.cp"));
-check(true, "a first visit opens the start page, the course picker over it");
+await until(() => document.querySelector(".landing [data-act='course-menu']") && document.querySelector(".pop.cp"));
+check(await page.evaluate(() => C === null && location.pathname === "/" && !document.querySelector("#navbar .nb-link")),
+      "a first visit opens a page with only a button to choose a subject, the course picker over it, no course loaded");
 const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll(".cp-card small")].map(s => s.textContent),
   on: [...document.querySelectorAll(".cp-boxes .cp-pill:not(:disabled)")].map(b => b.title), off: document.querySelectorAll(".cp-boxes .cp-pill:disabled").length,
   counts: LEVELS.map(([, name]) => plural(SITE.courses.filter(c => c.level === name).length, "course")), later: !!document.querySelector(".cp-greyed"),
@@ -60,8 +61,7 @@ const unstarring = await pillsAt();
 await page.click('[data-act="cp-star-edit"]');
 check(await pillsAt() === unstarring && !!(await page.$(".cp-pill .cp-star")), "Choose starred moves no subject");
 await page.click('[data-act="cp-star-edit"]');
-await page.evaluate(() => localStorage.clear());
-await page.reload();
+await page.click(`.cp-boxes .cp-pill[data-act="cp-pick"][data-subject="${await page.evaluate(() => SITE.courses[0].subject)}"]`);   // (the first course chosen)
 await until(() => document.querySelectorAll(".hm .hm-card").length === 4);
 check(await page.evaluate(() => location.pathname === `/${SITE.courses[0].id}/home`), "the address names the course and the page", await page.evaluate(() => location.pathname));
 check(await page.$eval("#sitefoot", el => el.textContent.startsWith("The past-paper questions and marking instructions on this website are an original creation of Qualifications Scotland.")),

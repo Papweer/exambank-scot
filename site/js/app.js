@@ -433,6 +433,7 @@ function redirect(page, why) {                             // (a page that canno
 }
 const NOT_HERE = "This question isn't on the site: it may have been taken down, or it was someone's own question kept in their browser.";
 function route() {
+  if (!C) return;                                          // (the landing page: no course yet, landing)
   const at = here();
   if (at.course !== C.id && hasData(at.course)) {          // (another course's address: Back or Forward over a change of course)
     $("#main").innerHTML = `<p class="hint loading">Loading…</p>`;
@@ -528,26 +529,35 @@ document.addEventListener("keydown", ev => {
   else if ($("#layer").innerHTML) $("#layer").innerHTML = "";
 });
 
-// ---------- start: the course the address names (or the one last chosen, or the first), then its page; on a first
-// visit (no course named or chosen before) the course picker opens over it ----------
+// ---------- start: the course the address names (or the one last chosen), then its page; on a first visit (no course
+// named or chosen before) no course, the landing page with the course picker open over it ----------
 async function start() {
   setMetrics(SITE.metrics);
   shell();
   document.fonts?.ready.then(() => measureNav());          // (the bar and the page's foot measured again in the site's font)
   if (!SITE.courses.length) { $("#main").innerHTML = `<p class="hint">No course has questions yet.</p>`; return; }
-  const named = [here().course, store.get("course")].find(hasData), id = named || SITE.courses[0].id;
-  const early = readCourse(SITE.courses.find(c => c.id === id)).then(c => { courses[id] ||= c; }, () => {});   // (the course's file fetched at
-  await Promise.all([bkLoad(), early, ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   //  once, beside
-  applyTheme();                                            //  the fonts and your own questions: )
-  try { await loadCourse(id, !!named); }                   // (the course the address names, else the one last chosen, else the
-  catch { return courseFailed(id, () => location.reload()); }   //  first: a stand-in, not kept until one is chosen)
-  state.course = { level: C.levelId, subject: C.subject };
+  const named = [here().course, store.get("course")].find(hasData);
+  const early = named && readCourse(SITE.courses.find(c => c.id === named)).then(c => { courses[named] ||= c; }, () => {});   // (the course's file
+  await Promise.all([bkLoad(), early, ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   //  fetched at once,
+  applyTheme();                                            //  beside the fonts and your own questions: )
+  if (named) {
+    try { await loadCourse(named); } catch { return courseFailed(named, () => location.reload()); }
+    state.course = { level: C.levelId, subject: C.subject };
+  } else state.course = { level: LEVELS[0][0], subject: null };   // (none yet: the picker opens on the first level)
   state.mode = MODES.find(([min]) => $("#app").clientWidth >= min)[1];
   navbar();
   modeObs.observe($("#app"));                              // (the bar drawn again when the width changes its mode)
   addEventListener("scroll", () => { if ($(".pop-layer:not(.as-sheet, .as-screen, .ed-keep)")) closePop(); }, { passive: true });   // (the formula editor stays: a touch keyboard scrolls)
   addEventListener("popstate", moved);
-  route();
-  if (!named) openPop($(".nb-course"), coursePop(), "cp screen-pop");
+  if (named) route(); else landing();
+}
+// A first visit (no course named or chosen before): a page holding only a button for the course picker, which opens
+// over it; the bar its logo, the same button and the theme (nothing of a course yet). Choosing a course loads it,
+// at its start page's address in place of this one (pickCourse). The maintainer, 2026-10-27.
+function landing() {
+  if (here().course) toast("There is no course at that address: choose one");
+  if (location.pathname !== BASE_PATH) history.replaceState(null, "", BASE_PATH);
+  $("#main").innerHTML = `<section class="landing"><button class="btn primary landing-btn" data-act="course-menu" aria-haspopup="true"><span class="lbl">Choose a subject</span></button></section>`;
+  openPop($(".nb-course"), coursePop(), "cp screen-pop");
 }
 document.addEventListener("DOMContentLoaded", start);
