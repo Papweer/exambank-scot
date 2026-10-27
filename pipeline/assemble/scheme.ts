@@ -71,10 +71,11 @@ function printed(slots: readonly SlotIR[]): string | null {
 function headDrawn(ctx: QuestionContext, s: Side) {
   const head = ctx.spec().head!, pg = ctx.ruled(s.doc, head.page), ds = pg.drawings, rect = head.rect;
   const out: { d: number; b: Box }[] = [];
-  for (let d = 0; d < ds.n; d++) {                  // (in it, within a point; one running on past its side cut there: the
-    const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];   //  header's rules and shading
-    if (b[1] < rect[1] - 0.5 || b[3] > rect[3] + 0.5 || b[2] < rect[0] - 1 || b[0] > rect[2] + 1) continue;   //  over a column
-    out.push({ d, b: [b[0] < rect[0] - 1 ? rect[0] : b[0], b[1], b[2] > rect[2] + 1 ? rect[2] : b[2], b[3]] });   //  left out)
+  for (let d = 0; d < ds.n; d++) {                  // (in it, within a point; one across its side, from inside it, cut there:
+    const b: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];   //  the header's rules and
+    if (b[1] < rect[1] - 0.5 || b[3] > rect[3] + 0.5) continue;                                     //  shading over a column
+    if (!(b[0] >= rect[0] - 1 && b[2] <= rect[2] + 1) && !(b[0] < rect[2] && b[2] > rect[0])) continue;   //  left out; never a
+    out.push({ d, b: [b[0] < rect[0] - 1 ? rect[0] : b[0], b[1], b[2] > rect[2] + 1 ? rect[2] : b[2], b[3]] });   //  piece wholly past it)
   }
   return { pg, ds, rect, out };
 }
