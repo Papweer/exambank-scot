@@ -53,9 +53,9 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 
 | Output (in `site/build/`) | What it is | Made by |
 |---|---|---|
-| `index.html` | The page, from `site/page.html`: `<base href="/">`, the start's title and description for search results and shared links (`DESCRIPTION`, as `description` and `og:description`), `app.css?v=`, `app.js?v=`, a line for a browser with JavaScript off, and the courses by level, linked (shown until the app takes over). Every address of the app without a page of its own opens it, so it names no canonical address. Written last: `tests/serve.mjs` waits for it. | `start_page` |
+| `index.html` | The page, from `site/page.html`: `<base href="/">`, the start's title and description for search results and shared links (`DESCRIPTION`, as `description` and `og:description`), `app.css?v=`, `app.js?v=`, a line for a browser with JavaScript off, and the courses by level, linked. Its first script (in the head, its comments and lines taken out, each scheme's page and text colours written in from `themes.js`: `scheme_grounds`) colours the page in the scheme last chosen, or the default for how the device is set, from the first frame, and marks it `.js`, so the words for search engines are hidden where the app will draw over them (shown after 5 s if it has not started). The app's theme takes over as it starts. About 1 kB. Every address of the app without a page of its own opens it, so it names no canonical address. Written last: `tests/serve.mjs` waits for it. | `start_page` |
 | `<course>/home.html`, `browse.html`, `practice.html` | The pages search engines read, each course's start page, Browse and Practice (served at `/<course>/home` and the rest, as Workers serves `x.html` at `/x`): `site/page.html` with the page's own title and description in the words people search for ("Higher Physics Question Bank – Past Paper Questions by Topic", "AH Maths …"), its canonical address and its words (the start page its topics; Browse every question by topic, linked), which the app takes over as it starts and titles the same (`pageTitle`). A question's address has no page of its own (the maintainer, 2026-10-27: files for little): it opens `index.html`, the app titling it "Higher Physics 2026 Paper 2 Question 7 – Wave-particle duality" (`titleOf`). | `write_pages` |
-| `_headers` | Every answer's headers (`SECURITY`): a Content-Security-Policy (only the site's own scripts; its inline styles and data and blob pictures allowed), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `X-Robots-Tag: noindex` until `LAUNCHED` is true. Then caching: `app.js`, `app.css`, `fonts/*` and `data/*` kept a year as immutable (`HASHED`); everything else is checked again on each visit. | `main` |
+| `_headers` | Every answer's headers (`SECURITY`): a Content-Security-Policy (only the site's own scripts, and the page's first script by its hash; its inline styles and data and blob pictures allowed), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `X-Robots-Tag: noindex` until `LAUNCHED` is true. Then caching: `app.js`, `app.css`, `fonts/*` and `data/*` kept a year as immutable (`HASHED`); everything else is checked again on each visit. | `main` |
 | `robots.txt` | Every address open to search engines. Without it, the host would answer `/robots.txt` with the page. | `main` |
 | `app.js` | `const SITE = {…}`, then the rendering core bundled as `CORE`, then the app's scripts in `SCRIPTS` order, all with their comments removed. | `write_app`, `bundle_core`, `without_comments` |
 | `edit.js` | The question editor's scripts in `EDITOR` order, their comments removed: about a third of the scripts, which only the editor runs (`SITE.editor`). | `write_app` |
@@ -137,9 +137,9 @@ address.
 
 How it works (`app.js`):
 
-- `start()` fetches the course's file (the one the address names, else the one last chosen, `qb-course`) at once,
-  beside your own questions (`bkLoad`) and the four sqa-font faces, which the page preloads from its head; then it
-  applies the theme and loads that course. On a first visit, when no course was named or chosen before, no course is
+- `start()` applies the theme, then fetches the course's file (the one the address names, else the one last chosen,
+  `qb-course`) at once, beside your own questions (`bkLoad`) and the four sqa-font faces, which the page preloads from
+  its head; then it loads that course. On a first visit, when no course was named or chosen before, no course is
   loaded (`C` stays null): the landing page at `/` holds only a Choose a subject button, with the course picker open
   over it, and the start page's foot (`landing`, `landingRoute`); the bar's pages and settings are greyed, its course
   button Choose a subject. The foot's About opens at `/about` (with a course, the course's About), Back returning to the

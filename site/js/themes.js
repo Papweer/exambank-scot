@@ -115,6 +115,7 @@ function applyTheme() {
   const dark = TH.mode === "dark" || (TH.mode === "system" && thDevice.matches), id = thPick(dark ? "dark" : "light");
   document.documentElement.dataset.scheme = id;
   document.documentElement.dataset.corners = TH.corners === "square" ? "square" : "round";   // (square: no rounding anywhere but the printed pages)
+  Object.assign(document.documentElement.style, { background: "", color: "", colorScheme: "" });   // (page.html's first colours: the scheme's own now)
   thTabIcon(TH_PAL[id]);
 }
 // The browser tab's icon in the scheme's colours, as the bar's logo is (build.py's favicon.svg, white on black, in its

@@ -543,6 +543,7 @@ document.addEventListener("keydown", ev => {
 // ---------- start: the course the address names (or the one last chosen), then its page; on a first visit (no course
 // named or chosen before) no course, the landing page with the course picker open over it ----------
 async function start() {
+  applyTheme();                                            // (at once: page.html's first script has coloured the page until now)
   setMetrics(SITE.metrics);
   shell();
   document.fonts?.ready.then(() => measureNav());          // (the bar and the page's foot measured again in the site's font)
@@ -550,7 +551,7 @@ async function start() {
   const named = [here().course, store.get("course")].find(hasData);
   const early = named && readCourse(SITE.courses.find(c => c.id === named)).then(c => { courses[named] ||= c; }, () => {});   // (the course's file
   await Promise.all([bkLoad(), early, ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   //  fetched at once,
-  applyTheme();                                            //  beside the fonts and your own questions: )
+                                                           //  beside the fonts and your own questions: )
   if (named) {
     try { await loadCourse(named); } catch { return courseFailed(named, () => location.reload()); }
     state.course = { level: C.levelId, subject: C.subject };

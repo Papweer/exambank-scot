@@ -595,6 +595,18 @@ def excerpt(text, n=150):                                  # (its first words, c
     return text if len(text) <= n else text[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
 
 
+def scheme_grounds():
+    """Each colour scheme's page and text colours, as themes.js's THEMES gives them (each list's first, the default, also as
+    "light" and "dark"): what page.html's first script colours the page with before app.js has run"""
+    src, grounds = (SITE / "js" / "themes.js").read_text(), {}
+    for mode in ("light", "dark"):
+        block = re.search(rf"^  {mode}: \[\n(.*?)^  \],", src, re.M | re.S).group(1)
+        schemes = re.findall(r'^    \["([\w-]+)", "[^"]*", "(#[0-9a-f]{6})", "(#[0-9a-f]{6})"', block, re.M)
+        grounds[mode] = list(schemes[0][1:])
+        grounds.update((i, [page, text]) for i, page, text in schemes)
+    return grounds
+
+
 def page_html(template, title, description, body, path=None):
     canon = f'<link rel="canonical" href="https://{DOMAIN}/{path}">\n<meta property="og:url" content="https://{DOMAIN}/{path}">' if path is not None else ""
     return (template.replace("/*TITLE*/", html.escape(title)).replace("/*DESCRIPTION*/", html.escape(description))
@@ -659,15 +671,20 @@ def main(out=OUT):
     copy_scripts(out)
     v_js, v_css, preload = write_app(courses, out)
     write_icons(out)
-    every = {**SECURITY, **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
+    template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
+    template = template.replace("/*PRELOAD*/", "\n".join(f'<link rel="preload" href="{u}" as="font" type="font/woff2" crossorigin>' for u in preload))   # (the questions'
+                                                           #  font asked for with the page, not after app.js has run: )
+    first = re.search(r"<script>(.*?)</script>", template, re.S).group(1)   # (page.html's first script: its colours in, its comments
+    small = re.sub(r"\s*\n\s*", "", without_comments(first.replace("/*GROUNDS*/", json.dumps(scheme_grounds(), separators=(",", ":")))))   #  and lines out,
+    template = template.replace(first, small)              #  allowed by its hash)
+    sha = base64.b64encode(hashlib.sha256(small.encode()).digest()).decode()
+    every = {**SECURITY, "Content-Security-Policy": SECURITY["Content-Security-Policy"].replace("script-src 'self'", f"script-src 'self' 'sha256-{sha}'"),
+             **({} if LAUNCHED else {"X-Robots-Tag": "noindex"})}
     (out / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in every.items())
                                   + "".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED))
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
     if LAUNCHED:                                           # (every course's pages and questions, for search engines: )
         write_sitemap(out, courses)
-    template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
-    template = template.replace("/*PRELOAD*/", "\n".join(f'<link rel="preload" href="{u}" as="font" type="font/woff2" crossorigin>' for u in preload))   # (the questions'
-                                                           #  font asked for with the page, not after app.js has run: )
     for meta, info in built:
         write_pages(out, template, meta, info)
     check_limits(out)

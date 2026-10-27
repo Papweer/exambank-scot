@@ -897,6 +897,24 @@ await page.click('.th-mitem[data-v="nord"]');
 await page.reload();
 await until(() => document.documentElement.dataset.scheme);
 check(await page.evaluate(() => document.documentElement.dataset.scheme) === "nord", "a scheme chosen is kept");
+// (before app.js has run, page.html's first script, allowed by the CSP, colours the page in the scheme's colours and
+//  hides the words for search engines, shown after 5 s if the app has not started; once it has, the scheme's own)
+const firstFrame = async (p, url) => {
+  await p.route(/\/app\.js/, r => r.abort());
+  await p.goto(url);
+  const seen = await p.evaluate(() => {
+    const pre = document.querySelector(".pre"), shown = () => getComputedStyle(pre).visibility, before = shown();
+    pre.getAnimations().forEach(a => a.finish());
+    return [getComputedStyle(document.documentElement).backgroundColor, before, shown()];
+  });
+  await p.close();
+  return seen;
+};
+const [chosen, fresh] = [await browser.newContext({ storageState: await page.context().storageState() }), await browser.newContext({ colorScheme: "dark" })];
+const kept = await firstFrame(await chosen.newPage(), `${base}higher-physics/home`), device = await firstFrame(await fresh.newPage(), base);
+await Promise.all([chosen.close(), fresh.close()]);
+check(kept.join() === "rgb(46, 52, 64),hidden,visible" && device[0] === "rgb(17, 19, 24)" && await page.evaluate(() => !document.documentElement.style.background),
+  "before app.js has run the page is in its scheme's colours (a first visit's as the device is set), the words for search engines hidden for 5 s", JSON.stringify([kept, device]));
 const corners = await page.evaluate(async () => {          // (square corners keep a scrolling panel's space at its top and
   go("browse");                                             //  foot: the maintainer's bug list, 2026-10-27)
   await new Promise(r => setTimeout(r, 300));

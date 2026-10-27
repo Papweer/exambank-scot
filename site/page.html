@@ -14,6 +14,14 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 /*PRELOAD*/
+<script>(() => {                                          // the page in its scheme's colours from the first frame, before app.js has run (build.py
+  const d = document.documentElement, ground = /*GROUNDS*/;   //  writes each scheme's page and text colours; the CSP allows this script by its hash),
+  let s = {};                                             //  and the words for search engines hidden where the app will draw (structure.css)
+  try { s = JSON.parse(localStorage.getItem("qb-scheme")) || {}; } catch {}
+  const mode = s.mode === "dark" || (s.mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light", [page, text] = ground[s[mode]] || ground[mode];
+  d.classList.add("js");
+  Object.assign(d.style, { background: page, color: text, colorScheme: mode });
+})();</script>
 <link rel="stylesheet" href="app.css?v=/*CSS*/">
 <div class="app" id="app">/*BODY*/
 <noscript><p style="padding:2rem;font:15px system-ui,sans-serif">/*NAME*/ needs JavaScript to show its questions. Turn it on for this site, then reload the page.</p></noscript></div>
