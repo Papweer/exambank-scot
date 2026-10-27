@@ -865,6 +865,16 @@ await page.click('.th-mitem[data-v="nord"]');
 await page.reload();
 await until(() => document.documentElement.dataset.scheme);
 check(await page.evaluate(() => document.documentElement.dataset.scheme) === "nord", "a scheme chosen is kept");
+const corners = await page.evaluate(async () => {          // (square corners keep a scrolling panel's space at its top and
+  go("browse");                                             //  foot: the maintainer's bug list, 2026-10-27)
+  await new Promise(r => setTimeout(r, 300));
+  const f = $("aside.filters"), at = () => parseFloat(getComputedStyle(f).borderTopWidth), round = at();
+  document.documentElement.dataset.corners = "square";
+  const square = at();
+  document.documentElement.dataset.corners = "round";
+  return { round, square };
+});
+check(corners.square > 0 && corners.square === corners.round, "square corners keep a scrolling panel's space at its top and foot", JSON.stringify(corners));
 // (Browse's window leaves the bar free: Paper builder takes you there while adding, the maintainer's bug list 2026-10-27)
 await page.evaluate(() => go("browse"));
 await until(() => document.querySelector("#b-q"));

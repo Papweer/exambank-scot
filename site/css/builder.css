@@ -208,7 +208,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
   .bd .btn.bd-sidebtn { display: inline-flex; }
   .bd-side { position: fixed; top: calc(var(--sticky-top) + 8px); bottom: calc(8px + var(--bottom-h, 0px)); z-index: 41; width: min(330px, calc(100% - 16px)); max-height: none;
              border-radius: var(--r-panel); background: var(--mantle); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop);
-             margin-right: 0; padding-right: 0; border-block: var(--r-panel) solid transparent; }   /* (as .panel.scrolls) */
+             margin-right: 0; padding-right: 0; border-block: max(var(--r-panel), var(--pad)) solid transparent; }   /* (as .panel.scrolls) */
   .bd-side > .panel:first-child > :first-child { min-height: var(--ctl-sm); padding-top: 0; }
   .bd-side > .panel:last-child > .panel-body { padding-bottom: 0; }
   .bd-left { left: 8px; display: none; }
