@@ -225,6 +225,9 @@ a part filter is on, each result lists its marked parts with the matching ones m
   current course: show them", which chooses the unit off the course.
 - **Sort.** Newest first (the default; a year's papers one after another), Oldest first, Most marks, Fewest marks, By
   topic, Shuffled, and Best match while searching.
+- **Starred**, beside Select once a question of the course is starred, with how many: pressed, it lists only the
+  starred questions (the Starred filter, `starredBtn`); pressed again, every one (the maintainer's bug list,
+  2026-10-27).
 - **Cards or a table**, on a switch, in pages of 24. A card's picture is the whole question, drawn small, with its marks
   and a star on its corner, the picture starting under them. Its units and topics take a line each: as many as fit, with
   "+N" for the rest (`fitTags`). A table's row opens its question wherever it is clicked. The question's reference is a

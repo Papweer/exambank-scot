@@ -77,9 +77,14 @@ await page.evaluate(() => go("home"));
 await page.click('.hm [data-go="browse"]');
 await until(() => document.querySelectorAll(".card").length > 0);
 check(await page.evaluate(() => document.documentElement.dataset.scheme === "default-light" || document.documentElement.dataset.scheme === "default-dark"), "a default colour scheme");
-check(await page.evaluate(() => !B.starred.size), "no question starred at first");
+check(await page.evaluate(() => !B.starred.size && !document.querySelector("[data-act='b-starred']")), "no question starred at first, and no Starred button");
 const starred = await page.$eval(".card [data-act='b-star']", el => el.dataset.id);
 await page.click(".card [data-act='b-star']");
+await page.click("[data-act='b-starred']");                  // (Starred: the starred questions only, a press away; again, every one)
+await until(() => results().length === 1);
+check(await page.evaluate(id => results()[0].id === id && document.querySelector("[data-act='b-starred']").getAttribute("aria-pressed") === "true", starred), "Starred lists the starred questions");
+await page.click("[data-act='b-starred']");
+await until(() => results().length > 1);
 const all = await count();
 check(all > 100, "Browse counts the course's questions", String(all));
 await page.setViewportSize({ width: 1366, height: 650 });     // (a laptop's screen: the filters are pushed up there if anything does)

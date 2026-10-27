@@ -321,6 +321,12 @@ function countText(n) {
   }
   return out;
 }
+// Starred: your starred questions only, or every one again (the Starred filter, a press away: the maintainer's bug
+// list, 2026-10-27); there once a question of the course is starred
+function starredBtn() {
+  const on = isOn(FILTER.starred);
+  return B.starred.size || on ? `<button class="btn" data-act="b-starred" aria-pressed="${on}" title="${on ? "Show every question again" : "Only the questions you starred"}">${icon(on ? "starfill" : "star")}<span class="lbl">Starred</span><b class="badge">${B.starred.size}</b></button>` : "";
+}
 function headHtml(n) {                                     // the search box; the count, Filters (narrow), sorting, the layout switch, Select
   const sortOpts = [["new", "Newest first"], ["old", "Oldest first"], ["marks", "Most marks"], ["fewest", "Fewest marks"], ["topic", "By topic"], ["shuffle", "Shuffled"], ...(B.q.trim() ? [["match", "Best match"]] : [])];
   return `<div class="b-searchrow">${searchField()}</div>
@@ -329,7 +335,7 @@ function headHtml(n) {                                     // the search box; th
         <button class="btn b-filters-btn narrow-only" data-act="b-drawer">${icon("sliders")}<span class="lbl">Filters</span>${activeFilters().length ? `<b class="badge">${activeFilters().length}</b>` : ""}</button>
         <label class="field select"><span class="sr">Sort</span><select id="b-sort">${sortOpts.map(([v, l]) => `<option value="${v}" ${B.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>${icon("down", "caret")}</label>
         ${tabs([["cards", "Cards", "grid"], ["table", "Table", "table"]], B.view, "b-view", "choice icons-only")}
-        ${btn(B.selecting ? "Done" : "Select", B.selecting ? "check" : "select", { attrs: `data-act="b-selecting" aria-pressed="${B.selecting}"` })}
+        ${starredBtn()}${btn(B.selecting ? "Done" : "Select", B.selecting ? "check" : "select", { attrs: `data-act="b-selecting" aria-pressed="${B.selecting}"` })}
       </div></div>`;
 }
 function bulkHtml(items) {                                 // the selection's bar
@@ -398,7 +404,11 @@ function updateResults(head = false) {                     // the results (and t
   res.classList.toggle("selecting", B.selecting);
   if (head || !$("#b-count", res)) res.innerHTML = `<div id="b-head">${headHtml(items.length)}</div><div id="b-applied"></div><div id="b-list"></div><div id="b-pager"></div><div id="b-bulkslot" class="b-bulkslot"></div>
     <footer class="site-foot b-sitefoot">${footHtml(QS_WORDS)}</footer>`;   // (the page's foot, under the results: app.js's pageFoot)
-  else $("#b-count").innerHTML = countText(items.length);
+  else {
+    $("#b-count").innerHTML = countText(items.length);
+    const sb = $("#b-head [data-act='b-starred']"), now = starredBtn();   // (Starred as the filter and the stars are now)
+    if (sb) { if (now) sb.outerHTML = now; else sb.remove(); } else if (now) $("#b-head [data-act='b-selecting']")?.insertAdjacentHTML("beforebegin", now);
+  }
   $("#b-applied").innerHTML = appliedHtml();
   $("#b-list").innerHTML = items.length ? listHtml(shown) : `<div class="empty"><span class="empty-icon">${icon("search")}</span><h2>No questions match</h2>
       <p>Remove a filter, or search for fewer words.</p>${clearable() ? btn("Clear all filters", "", { attrs: 'data-act="f-clear"' }) : ""}</div>`;
@@ -695,6 +705,7 @@ document.addEventListener("click", ev => {
     case "b-tab": B.previewTab = d.v; return renderModal();
     case "b-sheet": B.previewSheet = d.v; $(".b-pv-sheets").innerHTML = suppColHtml(suppsOf(B.preview), d.v, "b-sheet"); return;
     case "b-star": toggleStar(d.id); return isOn(FILTER.starred) ? update() : updateResults();
+    case "b-starred": if (isOn(FILTER.starred)) delete B.sel.starred; else B.sel.starred = new Set(["yes"]); return update();
     case "b-page": B.pageNo = +d.v; updateResults(); return $("#b-results")?.scrollIntoView({ block: "start" });
   }
 });
