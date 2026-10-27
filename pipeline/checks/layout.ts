@@ -23,12 +23,14 @@ import type { PageModel } from "../pdf/page.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { claimedSides, styleOf } from "../structure/region.ts";
+import { WORD_GAP } from "../text/rows.ts";
 import { headSections } from "../assemble/scheme.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Rec } from "../structure/sections.ts";
 
 export const POS_TOL = 0.5, WIDTH_TOL = 0.5, WORD_TOL = 0.5;
-export const WORD_BREAK = 0.03;     // em: a gap this wide between two glyphs (no space) parts words
+export const WORD_BREAK = 0.03;     // em: a gap this much wider than its line's tracking between two glyphs (no space)
+                                    // parts words (a line set letter-spaced is measured word by word, not letter by letter)
 export const DRIFT = 0.002;         // share of a line's width more for the word check (Word rounds its positions)
 export const OVERLAP = 0.03;        // em: letters overlapping more than this were set at another program's widths
 export const CONDENSED = 0.007;     // em: a word's letters (three pairs or more) set this much tighter than its line's (their
@@ -74,14 +76,15 @@ export function printedWidth(d: Doc, run: Run, size: number, kerned = true): num
   return w + tracked * size * sx;
 }
 
-/** the line's tracking (em per letter pair): the median gap between letters of a word beyond their kerning */
+/** the line's tracking (em per letter pair): the median gap between letters of a word beyond their kerning (letters
+ *  within WORD_GAP: the rows' own word split) */
 function tracking(d: Doc, ks: readonly number[]): number {
   const g = d.pg.glyphs, gaps: number[] = [];
   for (let i = 1; i < ks.length; i++) {
     const a = ks[i - 1]!, b = ks[i]!;
     if (a < 0 || b < 0 || g.dir[a] || g.dir[b] || isSpace(ch(d, a)) || isSpace(ch(d, b)) || g.font[a] !== g.font[b] || Math.abs(g.size[a]! - g.size[b]!) >= 0.01) continue;
     const gap = (g.a0[b]! - g.a1[a]!) / g.size[b]!;
-    if (Math.abs(gap) < WORD_BREAK) gaps.push(gap - (d.kern[d.names[g.font[b]!]!]?.[ch(d, a) + ch(d, b)] ?? 0));
+    if (Math.abs(gap) < WORD_GAP) gaps.push(gap - (d.kern[d.names[g.font[b]!]!]?.[ch(d, a) + ch(d, b)] ?? 0));
   }
   return gaps.length >= 5 ? median(gaps) : 0;
 }
@@ -110,7 +113,7 @@ function words(d: Doc, rec: Rec): [number, number, boolean][] {
   for (const k of ks) {
     if (k < 0 || isSpace(ch(d, k))) { close(); continue; }
     const prev = word[word.length - 1];
-    if (prev !== undefined && g.a0[k]! - g.a1[prev]! > WORD_BREAK * g.size[k]!) close();
+    if (prev !== undefined && g.a0[k]! - g.a1[prev]! > (track + WORD_BREAK) * g.size[k]!) close();
     word.push(k);
   }
   close();

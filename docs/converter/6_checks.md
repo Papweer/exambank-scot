@@ -97,7 +97,8 @@ width only. Its width (`dw`):
 - **on a house document** the line is measured whole, ending at its last letter (the tracking the model counts after
   it draws nothing). A Trebuchet MS line fits only as its paragraph's tracking fits it, so the others are flagged;
 - **on a document to be re-set** word by word with the line's own tracking (the median gap between its letters past
-  their kerning, from five pairs or more), since such lines' spacing varies (old justification, Word's equation
+  their kerning, letters within the rows' `WORD_GAP` of each other, from five pairs or more; a word parts where a gap
+  passes the tracking by `WORD_BREAK`, so a line set letter-spaced is measured word by word), since such lines' spacing varies (old justification, Word's equation
   spacing): `dw` is the largest word's difference. A word whose letters overlap by more than `OVERLAP` (0.03 em: set
   at another program's widths) or whose own spacing (three pairs or more) is `CONDENSED` (0.007 em) tighter than the
   line's (Word's condensed character spacing) is set aside (`condensed` counts the lines where such a word is off);
@@ -108,7 +109,7 @@ width only. Its width (`dw`):
 | `POS_TOL` | 0.5 pt | start and baseline |
 | `WIDTH_TOL` | 0.5 pt | a house line's width |
 | `WORD_TOL` + `DRIFT` | 0.5 pt + 0.002 × the line's printed width | a re-set line's words (Word rounds its positions) |
-| `WORD_BREAK` | 0.03 em | a gap between two glyphs that parts words |
+| `WORD_BREAK` | 0.03 em | a gap between two glyphs, past the line's tracking, that parts words |
 
 A failure (`layout`) names the page, the line's text and `dx`, `dy`, `dw`. On a paper side kept in place that has
 been compared, the review list leaves layout failures out: the comparison's words judge it there.
