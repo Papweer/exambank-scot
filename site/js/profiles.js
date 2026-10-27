@@ -86,7 +86,7 @@ const BASE = {
     // page a sheet or the grid is on; cover.js)]. The details' words go over their boxes.
     cover: {
       questions: [
-        ["how", "Where Section 1's instructions are", c => c.mcq && c.grid ? `Instructions for the completion of Section 1 are given on ${c.how} of your question and answer booklet.` : ""],
+        ["how", "Where Section 1's instructions are", c => c.mcq && c.grid && c.how ? `Instructions for the completion of Section 1 are given on ${c.how} of your question and answer booklet.` : ""],
         ["grid", "Where to record the answers", c => c.mcq && c.grid ? `Record your answers on the answer grid on ${c.grid} of your question and answer booklet.` : ""],
         ["sheets", sheetsName, c => c.sheets("of this booklet")],
         ["leave", "Handing in", () => "Before leaving the examination room you must give your question and answer booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
@@ -94,7 +94,7 @@ const BASE = {
       answers: [
         ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
         ["total", "Total marks", c => `<b>Total marks — ${c.mcq + c.written}</b>`],
-        ["s1", "Section 1", c => c.mcq ? `<b>SECTION 1 — ${plural(c.mcq, "mark")}</b><br>Attempt ALL questions.${c.grid ? `<br>Instructions for completion of Section 1 are given on ${c.how}.` : ""}` : ""],
+        ["s1", "Section 1", c => c.mcq ? `<b>SECTION 1 — ${plural(c.mcq, "mark")}</b><br>Attempt ALL questions.${c.grid && c.how ? `<br>Instructions for completion of Section 1 are given on ${c.how}.` : ""}` : ""],
         ["s2", () => sectioned() ? "Section 2" : "Attempt all questions", c => !c.written ? "" : sectioned() ? `<b>SECTION ${c.mcq ? 2 : 1} — ${plural(c.written, "mark")}</b><br>Attempt ALL questions.`
                                                                : "Attempt ALL questions."],   // (one section: its total is the cover's)
         ["sheets", sheetsName, c => c.sheets(c.two ? "of the question paper" : "")],

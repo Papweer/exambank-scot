@@ -10,7 +10,8 @@
 // a part left out stated before the part using it. Add questions goes to Browse with a bar back to the paper. The
 // paper is saved when you choose (Ctrl+S); each course keeps its own papers and the one being built.
 
-const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: true, sheets: {}, extra: 1, pad: true, edges: true, relabel: true, source: false };
+const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: true, sheets: {}, extra: 1, pad: true, edges: true, relabel: true, source: false,
+                    grid: true, gridHow: true };   // (Section 1's answer grid and its instructions page: the maintainer's bug list, 2026-10-27)
 const BD = {
   title: "Untitled paper",
   zoom: null,                          // of the printed size; null: the pages as wide as fits (never past the printed size)
@@ -322,6 +323,8 @@ function bdLayout() {
             L.space && hand ? `${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
     ${group("Pages", `<div class="bd-setrow">${bdSwitch('data-bd-set="cover"', L.cover, "Covers")}${cvEditLink()}</div>
       ${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
+      ${paperItems().mcq.length && L.space ? bdSwitch('data-bd-set="grid"', L.grid, `Answer grid<small class="bd-setsub">Section 1's answers, as printed; off, nothing says where they go</small>`)
+        + (L.grid ? bdSwitch('data-bd-set="gridHow"', L.gridHow, "The answer grid's instructions page") : "") : ""}
       ${bdSwitch('data-bd-set="pad"', L.pad, `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>`)}
       ${bdHasEdges() ? bdSwitch('data-bd-set="edges"', L.edges, `Grey edges<small class="bd-setsub">On the answer booklet's outer edges, as printed</small>`) : ""}
       ${row("Extra answer pages", bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6]))}`)}
@@ -444,7 +447,8 @@ function bdCleanLayout(raw, base = BD_LAYOUT) {
   return { time: Number.isFinite(L.time) ? Math.max(5, Math.min(600, Math.round(L.time / 5) * 5)) : L.time === null ? null : base.time, booklets: bool("booklets"), space: bool("space"),
            numbering: ["sections", "throughout"].includes(L.numbering) ? L.numbering : base.numbering, cover: bool("cover"),
            sheets: Object.fromEntries(Object.entries(L.sheets && typeof L.sheets === "object" ? L.sheets : base.sheets).filter(([k, v]) => BD_ID.test(k) && typeof v === "boolean")),
-           extra: Number.isInteger(L.extra) ? Math.max(0, Math.min(6, L.extra)) : base.extra, pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source") };
+           extra: Number.isInteger(L.extra) ? Math.max(0, Math.min(6, L.extra)) : base.extra, pad: bool("pad"), edges: bool("edges"), relabel: bool("relabel"), source: bool("source"),
+           grid: bool("grid"), gridHow: bool("gridHow") };
 }
 function bdCleanSnap(raw, base = BD_LAYOUT) {
   if (!raw || typeof raw !== "object") return null;

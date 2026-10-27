@@ -493,6 +493,15 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
     return { grids, tables: tables.length, over: tables.some(end => end > BD_MSBOTTOM) };
   });
   check(mc.grids.join() === "27,13" && mc.tables === 2 && !mc.over, "40 multiple-choice questions: two grid pages and the answer table over two pages", JSON.stringify(mc));
+  const grid = await page.evaluate(() => {                 // (Layout's Answer grid and its instructions page: the maintainer's bug list)
+    const kinds = () => bdBooklets().flatMap(b => b.pages.map(p => p.kind)), n = k => kinds().filter(x => x === k).length;
+    BD.L.gridHow = false; const noHow = [n("grid"), n("mcqhow")];
+    BD.L.grid = false; const noGrid = [n("grid"), n("mcqhow"), bdBooklets().map(b => bdNameOf(b.def)).join("|")];
+    BD.L.grid = BD.L.gridHow = true;
+    return { noHow, noGrid };
+  });
+  check(grid.noHow[0] === 2 && grid.noHow[1] === 0 && grid.noGrid[0] === 0 && grid.noGrid[1] === 0 && !/Answer grid/.test(grid.noGrid[2]),
+        "the answer grid's instructions page and the grid itself can each be left out", JSON.stringify(grid));
   const ms = await page.evaluate(() => {
     state.basket = ["modern_2022_p2_q9"]; BD.keep.clear();
     return bdSchemePages().slice(1).map(a4 => [a4.querySelectorAll(".bd-msblock[data-item]").length, "over" in a4.dataset]);

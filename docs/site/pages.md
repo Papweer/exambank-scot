@@ -518,6 +518,8 @@ control is a row, its name at the left and the control at the right.
 | Pages: each of the course's sheets | On/off | |
 | Pages: Blank pages for booklet printing | On/off | Pads each booklet to a multiple of 4 pages. |
 | Pages: Grey edges | On/off (on) | The grey band on an answer booklet's outer edge, as the papers print it (the maintainer, 2026-10-26: an option). Only where the course has answer booklets. |
+| Pages: Answer grid | On/off (on) | Section 1's answer grid (and its blank back). Off, the covers say nothing of where Section 1's answers go, and the booklet is named as one without it ("Section 2"): the teacher says (the maintainer, 2026-10-27). Only where the paper has multiple-choice questions and answer space. |
+| Pages: The answer grid's instructions page | On/off (on) | Section 1's instructions, with the sample question; off, the covers leave out the line pointing to it. Only with the answer grid. |
 | Pages: Extra answer pages | 0–6 | |
 | Questions: Numbering | Per section, or Throughout | Not shown where the family fixes it (`numbering: "throughout"`). |
 | Questions: Relabel parts | On/off | The parts kept relabelled (a), (b)… at each level (`bdLabels`). |

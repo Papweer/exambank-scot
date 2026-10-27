@@ -41,7 +41,7 @@ const bdNumbering = () => bdFormat().numbering || BD.L.numbering;    // (a cours
 const bdBookName = def => def.tab === "Cover" ? def.name.replace(/\n/g, " ") : def.tab;
 // the name a booklet's cover prints: with no answer grid in it (no answer space, or no multiple choice), its `plain`
 // name where its recipe has one
-const bdNameOf = def => def.plain && !(paperItems().mcq.length && BD.L.space) ? def.plain : def.name;
+const bdNameOf = def => def.plain && !(paperItems().mcq.length && BD.L.space && BD.L.grid) ? def.plain : def.name;
 const bdBookOf = k => bdFormat().two?.find(d => d.pages.includes(`section:${k}`));
 const bdSecName = (g, two = bdTwo()) => calcCourse() && two ? `Paper ${courseSections().findIndex(([k]) => k === g.k) + 1}` : `Section ${g.n}`;
 const bdSecOf = id => paperItems().groups.find(g => g.ids.includes(id));
@@ -313,14 +313,14 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       });
     }
   };
-  const grid = mcq.length && L.space;
+  const grid = mcq.length && L.space && L.grid;            // (Section 1's answer grid, and its instructions, as Layout has them)
   const steps = {
     cover: () => { if (L.cover) own("cover", { cover: book.def.key }); },
     sheets: () => { for (const s of C.sheets) if (sheetOn(s.id)) for (const { src } of s.pages) own("sheet", { src, sheet: s.id, alt: s.title }); },
     sections: () => { for (const [k] of courseSections()) section(groupOf(k)); },   // (every section of the course's, in order)
     spaces: () => { for (const [k] of courseSections()) spaces(groupOf(k)); },
     supps: () => { for (const x of bdSupps()) x.s.pages.forEach((pg, k) => own("supp", { pg, label: k ? `${x.name} (continued)` : x.label, alt: x.s.title })); },
-    mcqHow: () => { if (grid) own("mcqhow"); },
+    mcqHow: () => { if (grid && L.gridHow) own("mcqhow"); },
     grid: () => { if (grid) for (let k = 0; k < mcq.length; k += BD_GRID_ROWS) own("grid", { ids: mcq.slice(k, k + BD_GRID_ROWS) }); },   // (carried on, numbering continued)
     gridBack: () => { if (grid && Math.ceil(mcq.length / BD_GRID_ROWS) % 2) own("blank"); },   // (a grid page's back, where no grid page is on it)
     startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: sectioned() ? `SECTION ${mcq.length ? 2 : 1}` : "QUESTION 1" }); },   // (a section starts on a left-hand page)
