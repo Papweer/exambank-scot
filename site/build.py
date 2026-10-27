@@ -68,8 +68,8 @@ SECURITY = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; s
                                        "base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
             "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
             "Strict-Transport-Security": "max-age=31536000; includeSubDomains"}
-DESCRIPTION = ("Past exam questions for Scottish National 5, Higher and Advanced Higher courses, as printed: find them by topic, "
-               "practise them and build papers from them.")       # (the page's description, for search results and shared links)
+DESCRIPTION = ("Past paper exam questions for Scottish National 5 (N5), Higher (H) and Advanced Higher (AH) courses. "
+               "Find questions by topic, practise and build custom papers from them.")   # (the site's description, for search results and shared links: the maintainer's words)
 # The logo: a solid sheet, its corner turned, with the e of Playfair Display ExtraBold Italic cut out of it (the glyph's
 # outline, so no font is needed), on a 24-unit square: the sheet filled and outlined (2 units, round), the fold a line
 # in the background's colour carried past the sheet's edges, the e filled in it too. The bar draws it in the colour
@@ -419,7 +419,8 @@ def build_course(course, out):
           + (f", edit files {edit_size / 1e6:.1f} MB" if edits else "")
           + f", {len(body['sheets'])} sheets"
           + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}" if hidden else ""))
-    return {**{k: course[k] for k in ("id", "name", "level", "subject")}, "v": version(text)}
+    meta = {**{k: course[k] for k in ("id", "name", "level", "subject")}, "title": course_title(course), "v": version(text)}
+    return meta, {"index": index, "taxonomy": taxonomy, "search": search, "series": profile.get("series") or []}
 
 
 def copy_scripts(out):
@@ -556,13 +557,113 @@ def write_icons(out):
         doc[0].get_pixmap(matrix=pymupdf.Matrix(px / 24, px / 24), alpha=bool(rx)).save(out / name)
 
 
+# ---------- the pages search engines read: each address in the sitemap a file of its own (<course>/<page>.html, which
+# Workers serves at /<course>/<page>, as site/serve.py does), titled and described in the words people search for
+# ("higher physics question bank", "ah maths past papers", "n5 chemistry questions"), holding the page's words, which
+# the app takes over as it starts (the maintainer, 2026-10-27). index.html, also what every other address is served, is
+# the start's: the courses by level, and no canonical address.
+TITLE_LEVEL = {"National 5": "N5", "Higher": "Higher", "Advanced Higher": "AH"}   # (as searched for)
+TITLE_SUBJECT = {"Mathematics": "Maths"}
+
+
+def course_title(c):
+    """"Higher Physics", "AH Maths", "N5 Chemistry": the pages' titles (app.js's too, SITE.courses' title)"""
+    return f"{TITLE_LEVEL.get(c['level'], c['level'])} {TITLE_SUBJECT.get(c['subject'], c['subject'])}"
+
+
+def year_of(e):
+    return int(re.search(r"\d{4}", e["source"]["paper"]).group())
+
+
+def question_name(e, series):
+    """"2026 Paper 2 Question 7", "2010 Question 4 (Old Higher)": a question as its title names it (app.js's titleOf)"""
+    y = year_of(e)
+    s = next((x for x in series if e["source"]["paper"].startswith(f"{x['folder']}_") and x.get("from", 0) <= y <= x.get("to", 9999)),
+             series[0] if series else {})
+    n = (e["source"].get("section") or "").removeprefix("p")
+    part = f" {s.get('part_name') or 'Paper'} {n}" if n and s.get("parts") == 2 else ""
+    return f"{y}{part} Question {e['source']['q']}" + (f" ({s.get('long') or s['tag']})" if s.get("tag") else "")
+
+
+def short_topic(taxonomy, t):
+    return re.split(r"[:;]", taxonomy["topics"].get(t, t))[0] if t else ""
+
+
+def excerpt(text, n=150):                                  # (its first words, cut at a word)
+    text = " ".join(text.split())
+    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def page_html(template, title, description, body, path=None):
+    canon = f'<link rel="canonical" href="https://{DOMAIN}/{path}">\n<meta property="og:url" content="https://{DOMAIN}/{path}">' if path is not None else ""
+    return (template.replace("/*TITLE*/", html.escape(title)).replace("/*DESCRIPTION*/", html.escape(description))
+            .replace("/*CANONICAL*/", canon).replace("/*BODY*/", body))
+
+
+def write_pages(out, template, meta, info):
+    """A course's pages for search engines: its start page, Browse (every question by unit and topic, linked), Practice
+    and each question's page (its words, topics and marks)."""
+    cid, ct, full, esc = meta["id"], meta["title"], meta["name"], html.escape
+    index, taxonomy, search = info["index"], info["taxonomy"], info["search"]
+    years = sorted({year_of(e) for e in index})
+    span = f"{years[0]}–{years[-1]}" if years else ""
+    units = taxonomy["units"]
+    head = f'<p class="pre-site"><a href="/">{esc(NAME)}</a> · <a href="/{cid}/home">{esc(ct)} question bank</a> · <a href="/{cid}/browse">All {esc(ct)} questions</a></p>'
+    by_topic = {}
+    for e in index:
+        for t in e["topics"][:1]:
+            by_topic.setdefault(t, []).append(e)
+    topics = [t for t in taxonomy["topics"] if t in by_topic]
+    (out / cid).mkdir(parents=True, exist_ok=True)
+    say = f"{full} ({ct}) question bank: {len(index)} past paper questions from {span} SQA and Qualifications Scotland exams, sorted by topic, each with its marking scheme. Practise them, or build your own papers."
+    unit_list = "".join(f"<li>{esc(name)}: {', '.join(esc(short_topic(taxonomy, t)) for t in topics if t.split('.')[0] == u)}</li>" for u, name in units.items()
+                        if any(t.split(".")[0] == u for t in topics))
+    pages = {
+        "home": (f"{ct} Question Bank – Past Paper Questions by Topic | {NAME}", excerpt(say, 160),
+                 f'{head}<h1>{esc(ct)} question bank</h1><p>{esc(say)}</p><h2>Topics</h2><ul>{unit_list}</ul>'
+                 f'<p><a href="/{cid}/browse">Browse every {esc(ct)} question</a> · <a href="/{cid}/practice">Practise {esc(ct)} questions</a></p>'),
+        "browse": (f"{ct} Past Paper Questions by Topic | {NAME}",
+                   excerpt(f"All {len(index)} {full} ({ct}) past paper questions from {span}, by topic: {', '.join(units.values())}. Each with its marking scheme.", 160),
+                   f'{head}<h1>{esc(ct)} past paper questions by topic</h1>' + "".join(
+                       f'<h2>{esc(taxonomy["topics"][t])}</h2><ul>' + "".join(f'<li><a href="/{cid}/question/{e["id"]}">{esc(ct)} {esc(question_name(e, info["series"]))}</a></li>' for e in by_topic[t]) + "</ul>"
+                       for t in topics)),
+        "practice": (f"{ct} Practice Questions with Marking Schemes | {NAME}",
+                     f"Practise {full} ({ct}) past paper questions: choose topics, answer them, and mark yourself against the marking schemes.",
+                     f'{head}<h1>Practise {esc(ct)} questions</h1><p>Choose topics and how many questions, answer them, then mark yourself against the marking schemes.</p>'),
+    }
+    for page, (title, description, body) in pages.items():
+        (out / cid / f"{page}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', f"{cid}/{page}"))
+    (out / cid / "question").mkdir(exist_ok=True)
+    for e in index:
+        name, topic = question_name(e, info["series"]), short_topic(taxonomy, e["topics"][0] if e["topics"] else None)
+        words, marks = search.get(e["id"], ""), plural(e["marks"], "mark")
+        title = f"{ct} {name}" + (f" – {topic}" if topic else "") + f" | {NAME}"
+        description = excerpt(f"{full} past paper, {name}" + (f": {topic}" if topic else "") + f", {marks}, with the marking scheme. {words}", 160)
+        body = (f'{head}<h1>{esc(ct)} {esc(name)}</h1><p>{esc(", ".join(short_topic(taxonomy, t) for t in e["topics"]))} · {esc(marks)}</p>'
+                f"<p>{esc(' '.join(words.split()))}</p>")
+        (out / cid / "question" / f"{e['id']}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', f"{cid}/question/{e['id']}"))
+
+
+def start_page(template, courses):
+    """index.html: the start, what every address without a page of its own is served: the courses by level, linked"""
+    levels = {}
+    for c in courses:
+        levels.setdefault(c["level"], []).append(c)
+    body = (f'<div class="pre"><h1>{html.escape(NAME)}: past paper questions for National 5, Higher and Advanced Higher</h1>'
+            f"<p>{html.escape(DESCRIPTION)}</p>" + "".join(
+                f"<h2>{html.escape(level)}</h2><ul>" + "".join(f'<li><a href="/{c["id"]}/home">{html.escape(c["title"])} question bank</a></li>' for c in cs) + "</ul>"
+                for level, cs in levels.items()) + "</div>")
+    return page_html(template, f"{NAME} – SQA Past Paper Questions for N5, Higher and Advanced Higher", DESCRIPTION, body)
+
+
 def main(out=OUT):
     """The site, into out."""
     out.mkdir(parents=True, exist_ok=True)
     for old in out.iterdir():                              # (nothing kept from an earlier build)
         shutil.rmtree(old) if old.is_dir() else old.unlink()
-    courses = [build_course(c, out) for c in json.loads((SITE / "data" / "courses.json").read_text())
-               if (SITE / "data" / c["id"] / "index.json").exists()]
+    built = [build_course(c, out) for c in json.loads((SITE / "data" / "courses.json").read_text())
+             if (SITE / "data" / c["id"] / "index.json").exists()]
+    courses = [meta for meta, _ in built]
     copy_scripts(out)
     v_js, v_css, preload = write_app(courses, out)
     write_icons(out)
@@ -572,11 +673,13 @@ def main(out=OUT):
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: https://{DOMAIN}/sitemap.xml\n" if LAUNCHED else ""))
     if LAUNCHED:                                           # (every course's pages and questions, for search engines: )
         write_sitemap(out, courses)
+    template = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
+    template = template.replace("/*PRELOAD*/", "\n".join(f'<link rel="preload" href="{u}" as="font" type="font/woff2" crossorigin>' for u in preload))   # (the questions'
+                                                           #  font asked for with the page, not after app.js has run: )
+    for meta, info in built:
+        write_pages(out, template, meta, info)
     check_limits(out)
-    page = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*DESCRIPTION*/", html.escape(DESCRIPTION)).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
-    page = page.replace("/*PRELOAD*/", "\n".join(f'<link rel="preload" href="{u}" as="font" type="font/woff2" crossorigin>' for u in preload))   # (the questions' font
-                                                           #  asked for with the page, not after app.js has run: )
-    (out / "index.html").write_text(page)                  # (the last file: tests/serve.mjs waits for it)
+    (out / "index.html").write_text(start_page(template, courses))   # (the last file: tests/serve.mjs waits for it)
     print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.2f} MB, edit.js {(out / 'edit.js').stat().st_size / 1e6:.2f} MB, {len(courses)} course(s)")
 
 

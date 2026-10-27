@@ -36,8 +36,9 @@ def headers_for(directory, path):
 class Handler(SimpleHTTPRequestHandler):
     def send_head(self):
         self.asked = urlsplit(self.path).path
-        if not os.path.exists(self.translate_path(self.path)):
-            self.path = "/index.html"                      # (any other address: the page, 200)
+        if not os.path.exists(self.translate_path(self.path)):   # (an address with a page of its own, x.html, as Workers serves
+            page = urlsplit(self.path).path.rstrip("/") + ".html"  #  it: build.py's write_pages; any other address: the page, 200)
+            self.path = page if page != ".html" and os.path.isfile(self.translate_path(page)) else "/index.html"
         return super().send_head()
 
     def end_headers(self):

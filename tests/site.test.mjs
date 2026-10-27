@@ -178,7 +178,7 @@ check(true, "a question's page draws the question");
 await page.reload();
 await until(() => document.querySelector(".ph-title") && document.querySelector(".main .sheet"));
 check(await page.evaluate(id => location.pathname.endsWith(`/question/${id}`) && state.arg === id, qid), "its address opens it again on a reload");
-check(await page.evaluate(id => document.title === `${shortLabel(C.byId[id])} · ${shortCourse()} · ${SITE.name}`, qid), "the tab's title names the question", await page.title());
+check(await page.evaluate(id => document.title === pageTitle() && document.title.startsWith(`${C.title} ${titleOf(C.byId[id])}`), qid), "the tab's title names the course and the question", await page.title());
 check(await page.evaluate(id => B.starred.has(id) && B.starred.size === 1, starred), "a question starred stays starred after a reload");
 const at = await page.evaluate(() => location.pathname);
 await page.evaluate(() => go("question", "no_such_id"));

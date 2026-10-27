@@ -486,9 +486,17 @@ function render() {
   document.title = pageTitle();
   for (const fn of renderHooks) fn();
 }
-function pageTitle() {                                     // "2026 P2 Q3 · H Physics · ExamBank Scot"
-  const e = C.byId[state.arg], own = { question: e && shortLabel(e), edit: e && `Editing ${shortLabel(e)}`, home: "", about: "About" }[state.page];
-  return [own ?? pageLabel(state.page)?.[1], shortCourse(), SITE.name].filter(Boolean).join(" · ");
+// A page's title in the words people search for, as the build titles the pages search engines read (build.py's
+// write_pages): "Higher Physics 2026 Paper 2 Question 7 – Wave-particle duality | ExamBank Scot"
+const titleOf = e => { const s = seriesOf(e); return `${year(e)}${partOf(e, true)} Question ${e.source.q}${s.tag ? ` (${s.long || s.tag})` : ""}`; };   // (build.py's question_name)
+function pageTitle() {
+  if (!C) return `${SITE.name} – SQA Past Paper Questions for N5, Higher and Advanced Higher`;   // (the landing page: build.py's start_page)
+  const e = C.byId[state.arg], t = C.title;
+  const own = { home: `${t} Question Bank – Past Paper Questions by Topic`, browse: `${t} Past Paper Questions by Topic`,
+                practice: `${t} Practice Questions with Marking Schemes`, about: "About",
+                question: e && (e.local ? longLabel(e) : `${t} ${titleOf(e)}${e.topics[0] ? ` – ${shortTopic(e.topics[0])}` : ""}`),
+                edit: e && `Editing ${shortLabel(e)} · ${t}` }[state.page];
+  return `${own ?? `${pageLabel(state.page)?.[1]} · ${t}`} | ${SITE.name}`;
 }
 function redraw() { const y = scrollY; render(); window.scrollTo(0, y); }   // (the page drawn again where it is scrolled)
 
@@ -563,6 +571,7 @@ function landing() {
 }
 function landingRoute(first = false) {                     // the landing page, or About from its foot (/about), as the address says;
   const about = here().course === "about" && !here().page, main = $("#main"), foot = $("#sitefoot");   //  the start page's foot
+  document.title = about ? `About | ${SITE.name}` : pageTitle();
   if (!about && location.pathname !== BASE_PATH) history.replaceState(null, "", BASE_PATH);
   if (about) renderAbout(main);
   else main.innerHTML = `<section class="landing"><button class="btn primary landing-btn" data-act="course-menu" aria-haspopup="true"><span class="lbl">Choose a subject</span></button></section>`;

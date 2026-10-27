@@ -39,8 +39,8 @@ Contents:
 After a change, build again and reload. Questions only change when the dataset does: that is `cli.ts export-site
 --course C` ([../converter/run_and_tools.md](../converter/run_and_tools.md)), then a build.
 
-`site/serve.py` behaves as Workers does. It serves a file where one exists, and the site's page at any other address
-(`Handler.send_head`), so a reload on `/higher-physics/practice` works, and a missing data file answers as it will
+`site/serve.py` behaves as Workers does. It serves a file where one exists, an address's own page where there is one
+(`/higher-physics/home` from `higher-physics/home.html`), and the site's page at any other address (`Handler.send_head`), so a reload on `/higher-physics/practice` works, and a missing data file answers as it will
 there. It sends the build's `_headers` with each answer (`headers_for`), so the Content-Security-Policy and the rest are
 the same here as there, and the tests run under them. `python3 -m http.server` does neither. The server logs only failed
 requests. (Restart it after this changes: a running one keeps its own code.)
@@ -53,7 +53,8 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 
 | Output (in `site/build/`) | What it is | Made by |
 |---|---|---|
-| `index.html` | The page, from `site/page.html`: `<base href="/">`, the description for search results and shared links (`DESCRIPTION`, as `description`, `og:title` and `og:description`), `app.css?v=`, `app.js?v=`, and a line for a browser with JavaScript off. Every address of the app opens it. Written last: `tests/serve.mjs` waits for it. | `main` |
+| `index.html` | The page, from `site/page.html`: `<base href="/">`, the start's title and description for search results and shared links (`DESCRIPTION`, as `description` and `og:description`), `app.css?v=`, `app.js?v=`, a line for a browser with JavaScript off, and the courses by level, linked (shown until the app takes over). Every address of the app without a page of its own opens it, so it names no canonical address. Written last: `tests/serve.mjs` waits for it. | `start_page` |
+| `<course>/home.html`, `browse.html`, `practice.html`, `<course>/question/<id>.html` | The pages search engines read, one for each address in the sitemap (served at `/<course>/home` and the rest, as Workers serves `x.html` at `/x`): `site/page.html` with the page's own title and description in the words people search for ("Higher Physics Question Bank – Past Paper Questions by Topic", "AH Maths …", "Higher Physics 2026 Paper 2 Question 7 – Wave-particle duality"), its canonical address and its words (a course's start page its topics; Browse every question by topic, linked; a question its words, topics and marks), which the app takes over as it starts and titles the same (`pageTitle`, `titleOf`). The maintainer, 2026-10-27. | `write_pages` |
 | `_headers` | Every answer's headers (`SECURITY`): a Content-Security-Policy (only the site's own scripts; its inline styles and data and blob pictures allowed), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `X-Robots-Tag: noindex` until `LAUNCHED` is true. Then caching: `app.js`, `app.css`, `fonts/*` and `data/*` kept a year as immutable (`HASHED`); everything else is checked again on each visit. | `main` |
 | `robots.txt` | Every address open to search engines. Without it, the host would answer `/robots.txt` with the page. | `main` |
 | `app.js` | `const SITE = {…}`, then the rendering core bundled as `CORE`, then the app's scripts in `SCRIPTS` order, all with their comments removed. | `write_app`, `bundle_core`, `without_comments` |
