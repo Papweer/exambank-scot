@@ -322,8 +322,8 @@ format, and takes up to 100 rules.
 | `name` | `exambank` | The Worker. It shows only in its workers.dev address, `exambank.<account>.workers.dev`. A new name deploys a new Worker; the old one is then deleted in the dashboard. |
 | `assets.directory` | `build` | `site/build/`, for `npx wrangler deploy` or `dev` by hand. `publish.py` passes its own folder instead. |
 | `assets.not_found_handling` | `single-page-application` | The page, with a 200, at every address without a file: the app's addresses. |
-| `workers_dev` | `true` | Served at workers.dev until the domain is on. |
-| `routes` (commented out) | `exambank.scot`, `custom_domain: true` | The domain, once its zone is active in the same account. Turn `workers_dev` off then. |
+| `workers_dev` | `false` | One address, the domain's (workers.dev served the site until the domain was on). |
+| `routes` | `exambank.scot`, `custom_domain: true` | The domain, its zone active in the same account. |
 
 | Command | What it does |
 |---|---|
@@ -346,7 +346,7 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    `exambank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Done
    2026-10-27: https://exambank.sqa-question-bank-tools.workers.dev, checked as below (the headers, a page's address
    reloaded, a missing data file answered with the page, versioned files kept a year and compressed, a Version URL
-   answering 404); it stays there, off exambank.scot, until the maintainer says (2026-10-27). Anyone with
+   answering 404). Anyone with
    the address can open it, but every answer says noindex (`LAUNCHED = False` in `site/build.py`), so search engines
    leave it out until launch (the maintainer, 2026-10-26). Version URLs are off (`preview_urls: false` in
    `wrangler.jsonc`), so an old version never keeps serving what a takedown removed; check in the dashboard, after the
@@ -370,7 +370,9 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
      take the DS record off first, or the domain stops resolving.
    - A new domain cannot move to another registrar for 60 days.
 5. **The domain on the site.** Uncomment the `routes` line in `site/wrangler.jsonc`, set `workers_dev` to false, and
-   publish again. Workers makes the domain's DNS record and certificate. For `www.`, add a Redirect Rule from the
+   publish again. Workers makes the domain's DNS record and certificate. Done 2026-10-27: exambank.scot serves the site,
+   still noindex (the maintainer: not launched yet), and workers.dev answers 404; www, the Redirect Rule and DNSSEC are
+   the dashboard's, still to do. For `www.`, add a Redirect Rule from the
    dashboard's "Redirect from WWW to root" template, with the proxied `www` record it asks for. A second domain goes in
    the same account, with a Redirect Rule sending every address to the same path on the main one.
 6. **A contact address.** Done: every address at exambank.scot is forwarded to the maintainer's inbox, and `CONTACT`

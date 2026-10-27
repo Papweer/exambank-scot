@@ -9,8 +9,7 @@
     "directory": "build",
     "not_found_handling": "single-page-application"     // (the page, 200, at every address without a file: the app's)
   },
-  "workers_dev": true,
-  "preview_urls": false                                  // (no Version URLs: an old version would keep serving what a takedown removed)
-  // The site's domain, once its zone is active in the same Cloudflare account (workers_dev false then, one address):
-  // "routes": [{ "pattern": "exambank.scot", "custom_domain": true }]
+  "workers_dev": false,                                  // (one address: the domain's)
+  "preview_urls": false,                                 // (no Version URLs: an old version would keep serving what a takedown removed)
+  "routes": [{ "pattern": "exambank.scot", "custom_domain": true }]   // (its zone in the same Cloudflare account)
 }
