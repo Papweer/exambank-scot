@@ -256,6 +256,7 @@ typing began takes back its stored lines exactly (`ET.startParas`). The rules ar
 | Enter | A new paragraph (both halves keep the paragraph's settings) |
 | Shift+Enter | A forced line break |
 | Backspace at a paragraph's start | Joins it to the one before (the first one's settings stay) |
+| ↑ and ↓ (with Shift: extending the highlight) | The line above or below at the same place across, wrapped or not, a paragraph's first or last line too; the place kept while pressed again; on the first line the text's start, on the last its end, as Kate does (`txVertical`: the browser's own move, Firefox's, went to the text's start) |
 | Ctrl+B, I, U | Bold, italic, underline |
 | Ctrl+. and Ctrl+, | Raised and lowered |
 | Ctrl+M | A formula at the caret |

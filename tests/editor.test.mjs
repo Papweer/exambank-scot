@@ -1165,6 +1165,27 @@ async function hidden() {
   await ctx.close();
 }
 
+// ---------- ↑ and ↓ while typing: the line above or below at the same place, wrapped or not, across paragraphs; the
+// text's start on its first line, its end on its last (the maintainer's bug list, 2026-10-27: Firefox went to the start)
+async function arrows() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q7");                    // (its stem's first text: two paragraphs, each wrapped)
+  const at = (p, i) => page.evaluate(([p, i]) => { if (!ET) txBegin({ fk: "q:stem", id: "o2" }, null); ET.a = ET.f = { p, i }; txDraw(); }, [p, i]);
+  const where = () => page.evaluate(() => { txSyncSel(); const G = txGeom(), L = txLineOf(G, ET.f); return { p: ET.f.p, i: ET.f.i, line: G.lines.indexOf(L), x: txX(L, ET.f.i, G.st) }; });
+  const key = async k => { await page.keyboard.press(k); await pause(80); return where(); };
+  await at(0, 0);
+  const lines = await page.evaluate(() => txGeom().lines.map(l => [l.p, l.s, l.e]));
+  const [, s1, e1] = lines[1];
+  await at(0, Math.round((s1 + e1) / 2));
+  const from = await where(), up = await key("ArrowUp"), top = await key("ArrowUp"), down = await key("ArrowDown");
+  await at(lines.at(-1)[0], lines.at(-1)[2] - 2);
+  const end = await key("ArrowDown");
+  check(up.line === from.line - 1 && Math.abs(up.x - from.x) < 6, "arrows: ↑ from a wrapped line goes to the same place on the line above", JSON.stringify({ from, up }));
+  check(top.p === 0 && top.i === 0 && down.line === 1 && Math.abs(down.x - from.x) < 6, "arrows: ↑ on the first line goes to the start, and ↓ comes back to the same place", JSON.stringify({ top, down }));
+  check(end.line === lines.length - 1 && end.i === lines.at(-1)[2], "arrows: ↓ on the last line goes to the end", JSON.stringify(end));
+  await ctx.close();
+}
+
 // ---------- a part's bar on the page has its sidebar row's tools on hover, ↑ ↓ ⋯ (the maintainer's bug list,
 // 2026-10-27) ----------
 async function barTools() {
@@ -1219,7 +1240,7 @@ async function redraw() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["mathjax", mathjaxOrder]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

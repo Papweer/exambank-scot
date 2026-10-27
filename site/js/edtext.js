@@ -350,6 +350,7 @@ function txKeydown(ev) {                                    // keys while typing
   if (!ET) return;                                          //  Backspace and the rest come as beforeinput)
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
   const fmt = { b: "b", i: "i", u: "u", ".": "sup", ",": "sub" };
+  if ((ev.key === "ArrowUp" || ev.key === "ArrowDown") && !mod && !ev.altKey && !ET.composing) { ev.preventDefault(); return txVertical(ev.key === "ArrowUp" ? -1 : 1, ev.shiftKey); }
   if (mod && fmt[k]) { ev.preventDefault(); return txToggle(fmt[k]); }
   if (mod && k === "m") { ev.preventDefault(); return txFormula(null); }
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? txRedo() : txUndo(); }
@@ -357,6 +358,29 @@ function txKeydown(ev) {                                    // keys while typing
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
   if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); return txEnd(); }   // (the text stays picked: not up a level too)
   if (ev.key === "Tab") { ev.preventDefault(); if (ET.cell) { txEnd(); if (tbTab(ev.shiftKey ? -1 : 1)) tbTypeIn(ED.tbSel, ED.tbSel); } }   // (in a table: the next cell)
+}
+// ↑ and ↓: the line above or below, wrapped or not and across paragraphs, at the same place across (the place the first
+// press left from, kept while they are pressed again); on the first line the text's start, on the last its end, as
+// Kate does. The browser's own move went by its layout of the copy's lines, each set where ours is: Firefox's took the
+// caret to the text's start (the maintainer's bug list, 2026-10-27).
+function txVertical(d, extend) {
+  const o = txObj();
+  if (!o) return;
+  txSyncSel();
+  const G = txGeom(), cur = txLineOf(G, ET.f), to = G.lines[G.lines.indexOf(cur) + d];
+  const x = ET.goal && !txCmp(ET.goal.at, ET.f) ? ET.goal.x : txX(cur, ET.f.i, G.st);
+  let pos;
+  if (!to) pos = d < 0 ? { p: 0, i: 0 } : { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) };
+  else {                                                    // (a wrapped line's end is the next line's start: not on it)
+    const end = !to.br && G.lines.some(l => l !== to && l.p === to.p && l.s === to.e) ? to.e - 1 : to.e;
+    let pick = to.s, dist = Infinity;
+    for (let i = to.s; i <= Math.max(to.s, end); i++) { const dx = Math.abs(txX(to, i, G.st) - x); if (dx < dist) { dist = dx; pick = i; } }
+    pos = { p: to.p, i: pick };
+  }
+  ET.f = pos;
+  if (!extend) ET.a = pos;
+  ET.goal = { x, at: pos };
+  txDraw();
 }
 function txUndo() { if (!ED.undo.length) return; const pos = { a: ET.a, f: ET.f }; edUndo(); if (ET) { ET.a = pos.a; ET.f = pos.f; txDraw(true); } }
 function txRedo() { if (!ED.redo.length) return; edRedo(); if (ET) txDraw(true); }
