@@ -225,7 +225,7 @@ the paper's, 1 the scheme's). The editor typesets with the shared style and the 
 ## Re-breaking (rebreak.js)
 
 A paragraph is a row of atoms: a character with its style (`TX_STYLE`: `b`, `i`, `u`, `sup`, `sub`, `size`, `color`,
-`track`, `font`, `sx`, `sy`), a formula, a forced break, a tab; with its soft breaks, where a printed line wrapped
+`track`, `font`, `sx`, `sy`; a sign with its variant selector one character, `txChars`), a formula, a forced break, a tab; with its soft breaks, where a printed line wrapped
 (`txAtoms`). `txRuns(atoms, soft, bare)` writes them back as runs, joining characters of one style.
 
 - **Virtual spaces.** A line that wrapped with no space stored before the break (the data often has none: the break is

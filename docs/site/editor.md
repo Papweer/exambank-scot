@@ -265,7 +265,7 @@ typing began takes back its stored lines exactly (`ET.startParas`). The rules ar
 | Tab | In a table's cell: the next cell |
 
 **The text tools** (`edTextTools`, edpage.js): Done, B, I, U, Raised, Lowered, Code (a computing course only:
-`C.profile.family === "computing"`), Formula, Symbols, alignment, Typing aids, Undo, Redo, and a note. Highlighted
+`C.profile.family === "computing"`), Formula, Symbols, Size and colour, alignment, Typing aids, Undo, Redo, and a note. Highlighted
 words bring a compact bar of B, I, U, raised and lowered (above them with a mouse, below them on a touch screen,
 where the system's own menu is above: `txSelBar`). A style toggled with nothing highlighted applies to what is typed
 next.
@@ -280,20 +280,24 @@ next.
 - **Symbols** opens three rows (`TX_SYMBOLS`): signs and units (× · − ± ° Ω μ λ θ Δ π ρ ≈ and ⁻¹ ² ³, which go in as
   raised digits, as the papers set a unit's power); a reaction's arrows ⇌ → ← ↔, as text, as the papers set chemistry's
   equations; a step's number, ① to ⑳.
+- **Size and colour** opens the character's size (pt), scale (%, `sx` and `sy` together) and colour, for the words
+  highlighted or what is typed next, and where the lines after the first start in the paragraphs they are in (`hang`).
+  A value as the text's own (its size, 100%, black) is no setting (`txSetChar`, `txCharPop`).
 - **Pasted text** comes in as plain text, line by line (each line a paragraph), in the style at the caret, as typed.
   Copy and cut give plain text, a formula as `$…$`.
 
 **The hidden settings stay** ([Decisions](#decisions)). A typed character takes the style of the character before the
 caret (else after it): its bold, italic, size, colour, font, its run's own tracking (`track`) and its scale (`sx`,
 `sy`), all carried by each atom (`TX_STYLE`). A paragraph's tracking and `kern: 0` belong to the paragraph and stay
-through any edit of it. A sign's variant (the character and U+FE00, [../format.md](../format.md#characters)) and the
-special spaces are characters like any other.
+through any edit of it. A sign's variant (the character and U+FE00, [../format.md](../format.md#characters)) is one character with
+its sign: the caret steps over both, and Backspace takes both (`txChars`). The special spaces are characters like any
+other. The text typed in is drawn as the page draws it: a paragraph printed unkerned (`kern: 0`) without kerning, a
+scaled run scaled about its baseline, a run's colour in its colour.
 
 **Growth.** A text typed longer makes its piece (or marking row) taller and shorter again as far as its stored height:
 a frame is drawn as tall as its lowest object (`frameHeight`, [rendering.md](rendering.md#frames-and-closing-spaces-framejs)).
-Nothing else moves: what the text now runs into that it did not as printed (a figure, another text at its level) is
-outlined and named in the tools' note ("It now runs into a figure: move one of them, or make the text narrower";
-`txRunsInto`, `txOverlay`). A text in a table's cell (every marking row is a table) moves what starts under its foot in
+Nothing else moves, and nothing is said of what it now runs into: an edited text only wraps within its box
+([Decisions](#decisions)). A text in a table's cell (every marking row is a table) moves what starts under its foot in
 the cell with the foot, down or back up, and its row fits what it holds as a marking row's does
 ([Tables and options](#tables-and-options)): `txGrowCell`. The table, and the marking row or piece holding it, grow and shrink back with it, as a
 piece does (the maintainer's bug list, 2026-10-26). `compact` only pushes down (what is under keeps its gap to all
@@ -624,15 +628,6 @@ The editor was chosen from clickable concepts drawing real questions; what was p
 
 Known problems:
 
-- **Decided but not built** (the hidden-data decision above):
-  - the editing view draws a `kern: 0` paragraph kerned (`.ed-ce` sets `font-kerning: normal`, `editor.css:148`), its
-    lines a hair wider than the page's while typed in;
-  - the editing view draws a scaled run (`sx`, `sy`) unscaled; only the caret's place takes `sx`;
-  - a sign's variant counts as two characters: a Backspace after "×︀" takes the selector first, leaving the plain ×
-    (`txAtoms` splits every character, `rebreak.js:25`);
-  - the character controls for colour, scale and size, and the paragraph's first-line indent, have no control yet;
-    a text's size is the whole text's (the panel's Size);
-  - the "runs into" outline and note still show (`txRunsInto`), though the decision drops overflow warnings.
 - **Not built**: drawing shapes (lines and boxes: no Shape button), dragging a thing from one piece to another (cut
   and paste instead), editing a drawing's paths, importing paper files (an import counts them and leaves them), Edit on
   Practice's own views, and a maintainer mode that saves a bank question's fixes into the course's content.

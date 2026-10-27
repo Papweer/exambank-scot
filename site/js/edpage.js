@@ -87,7 +87,7 @@ const edTextTools = () => `${btn("Done", "check", { kind: "primary", sm: true, a
   <button class="btn ghost ed-tb" data-tx="sup" aria-pressed="false" title="Raised (Ctrl+.)">x<sup>2</sup><span class="lbl">Raised</span></button>
   <button class="btn ghost ed-tb" data-tx="sub" aria-pressed="false" title="Lowered (Ctrl+,)">x<sub>2</sub><span class="lbl">Lowered</span></button>
   ${C.profile.family === "computing" ? `<button class="btn ghost ed-tb" data-tx="font" aria-pressed="false" title="Set as code, in the code font (as the papers print programs)"><span class="ed-code">{ }</span><span class="lbl">Code</span></button>` : ""}${edSep()}
-  ${btn("Formula", "maths", { kind: "ghost", attrs: 'data-tx="maths" title="A formula at the caret (Ctrl+M)"' })}${btn("Symbols", "", { kind: "ghost", attrs: 'data-tx="sym" title="× · − ° Ω μ and the like, as the papers print them"' })}${edSep()}
+  ${btn("Formula", "maths", { kind: "ghost", attrs: 'data-tx="maths" title="A formula at the caret (Ctrl+M)"' })}${btn("Symbols", "", { kind: "ghost", attrs: 'data-tx="sym" title="× · − ° Ω μ and the like, as the papers print them"' })}${btn("Size and colour", "", { kind: "ghost", attrs: 'data-tx="char" title="The size, colour and scale of the words highlighted, and where a paragraph\'s lines after the first start"' })}${edSep()}
   <div class="tabs ed-talign">${[["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]].map(([v, ic, t]) =>
     `<button data-tx="align" data-v="${v}" aria-selected="false" title="${t}">${icon(ic)}</button>`).join("")}</div>
   <button class="btn ghost ed-tb ed-aids" data-tx="aids" aria-pressed="false" title="· between digits, ^ raised, _ lowered, x10^ for × 10 with a power">${icon("check")}<span class="lbl">Typing aids</span></button>${edSep()}
@@ -155,7 +155,7 @@ function edPageChrome() {                                   // (the title; typin
       if (k === "aids") b.setAttribute("aria-pressed", String(TX.aids));
     }
     const note = $("[data-ed-tnote]");
-    note.textContent = t.note; note.dataset.warn = String(!!ET.runsInto);
+    note.textContent = t.note;
   }
   document.documentElement.style.setProperty("--ea-bar-h", `${bar.offsetHeight}px`);   // (it wraps to more rows when narrow)
   strip.hidden = !ED.mods.add;

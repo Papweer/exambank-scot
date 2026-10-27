@@ -17,7 +17,7 @@ const { face: txFace, getMetrics } = CORE.fontmetrics;
 let ET = null;                                              // the text being typed in: {ref, a, f (anchor, focus: {p, i}), style, comp, …}
 
 // (a paragraph as atoms and its re-breaking: core/rebreak.js)
-const { TX_STYLE, txAtoms, txKey, txBareBreaks, txRuns, txIsSpace, txStyleOf, txMeasure, txLineRanges, TX_OVER, txFurthest, txBrAfter, txRebreak, txReflow } = CORE.rebreak;
+const { TX_STYLE, txChars, txAtoms, txKey, txBareBreaks, txRuns, txIsSpace, txStyleOf, txMeasure, txLineRanges, TX_OVER, txFurthest, txBrAfter, txRebreak, txReflow } = CORE.rebreak;
 const txShift = (soft, at, n) => new Set([...soft].filter(i => n >= 0 || i <= at || i > at - n).map(i => i > at ? i + n : i));
 // A paragraph's content (its characters with their styles, a formula, a break by force): typed back to what it was
 // when the typing began, it takes back its lines as they were.
@@ -113,7 +113,7 @@ function txInsertText(str) {
   if (TX.aids && str.length === 1 && txAid(o, str)) return;
   const A = txMin(ET.a, ET.f), first = !txCollapsed() && txAtoms(o.paras[A.p]).atoms[A.i];   // (over a selection: its first character's style)
   const st = first && "c" in first && !ET.style ? { ...first.st } : txStyleAt(o, A);
-  txInsertAtoms(Array.from(str).map(c => ({ c, st })));
+  txInsertAtoms(txChars(str).map(c => ({ c, st })));
 }
 function txAid(o, c) {                                      // the typing aids (each its own undo step after the plain key)
   const at = txMin(ET.a, ET.f), { atoms } = txAtoms(o.paras[at.p]), prev = atoms[at.i - 1];
@@ -229,10 +229,10 @@ function txX(L, i, st) {
   for (const pr of L.runs) {
     const r = pr.run, s0 = L.starts.get(r);
     if (s0 == null) continue;
-    const len = "s" in r ? Array.from(r.s).length : 1;
+    const len = "s" in r ? txChars(r.s).length : 1;
     if (i < s0 || i > s0 + len) continue;
     if (!("s" in r)) return i === s0 ? pr.x : pr.x + pr.width;
-    const pre = Array.from(r.s).slice(0, i - s0).join(""), sz = txSize(r, st);
+    const pre = txChars(r.s).slice(0, i - s0).join(""), sz = txSize(r, st);
     return pr.x + (textWidth(pre, txFace(r), sz) + ((r.track ?? L.track ?? 0) / 1000) * sz * (i - s0)) * (r.sx ?? 1) + (pr.spacing || 0) * (pre.match(/ /g) || []).length;
   }
   return i <= L.s ? L.x : L.x + L.width;
@@ -280,7 +280,6 @@ function txBegin(ref, at = null, how = "point") {
   if (how === "all") { ET.a = { p: 0, i: 0 }; ET.f = last; }
   else if (at) { const F = txFrame(), l = txLocal(F, at.x, at.y), G = txGeom(); ET.a = ET.f = txPosAt(G, l.x, l.y); if (how === "word") txSelectWord(); }
   else ET.a = ET.f = last;
-  ET.startHits = new Set(txRunsInto().map(b => b.id));      // (what it ran into already, as printed, is not said)
   ET.startParas = new Map(o.paras.map(p => [txContent(txAtoms(p).atoms), JSON.stringify(p.runs)]));
   edPageSelected();
   txCeMount();
@@ -318,7 +317,7 @@ function txSelectWord() {
   ET.a = { p: at.p, i: a }; ET.f = { p: at.p, i: b };
 }
 
-// ---------- drawing: the copy again after a change; the text's box and what it runs into ----------
+// ---------- drawing: the copy again after a change; the text's box ----------
 function txDraw(changed = false) {
   if (!ET) return;
   const o = txObj();
@@ -345,17 +344,6 @@ function txOverlay(sf) {                                    // (edOverlay, for t
   Object.assign(layer.style, { left: `${F.x}px`, top: `${F.y}px`, transform: F.rot ? `rotate(${F.o.rot}deg)` : "" });
   layer.innerHTML = parts.join("");
   sf.over.appendChild(layer);
-  const hits = txRunsInto().filter(b => !ET.startHits?.has(b.id));   // (what the text now runs into: outlined, and said)
-  for (const b of hits) sf.over.insertAdjacentHTML("beforeend", `<div class="ed-runinto" style="${edPx(b, 3)}"></div>`);
-  ET.runsInto = hits.length ? edKind(hits[0].o).toLowerCase() : null;
-}
-function txRunsInto() {                                     // the things at its level the edited text's lines cover
-  const F = txFrame();
-  if (!F || F.rot) return [];
-  const G = txGeom(), H = Math.max(...G.lines.map(L => L.baseline + txDesc(G.st)), G.st.size), me = edBoxOf(F.sf, ET.ref);
-  const box = { x: F.x, y: F.y, w: G.o.w * F.s, h: H * F.s };
-  return edBoxes(F.sf).filter(b => b.fk === ET.ref.fk && b.id !== ET.ref.id && b.parent === me?.parent && b.o.t !== "slot"
-    && b.x < box.x + box.w - 1 && box.x < b.x + b.w - 1 && b.y < box.y + box.h - 1 && box.y < b.y + b.h - 1);
 }
 
 function txKeydown(ev) {                                    // keys while typing (the browser moves the caret itself; Enter,
@@ -416,11 +404,12 @@ function txCeRender() {                                     // the lines as the 
       const r = pr.run, s0 = L.starts.get(r), sz = txSize(r, st);
       if ("tex" in r) { const mb = mathsBox(r, sz); return `<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px;height:${mb ? mb.h + mb.d : sz}px;vertical-align:${-(mb?.d || 0)}px">${mb?.svg || ""}</span>`; }
       if (!("s" in r)) return "";
-      const shift = CORE.layout.scriptShift(r, st);
-      return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? "text-decoration:underline;" : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing}px;` : ""}${(r.track ?? L.track) ? `letter-spacing:${(r.track ?? L.track) / 1000}em;` : ""}">${esc(r.s)}</span>`;
+      const shift = CORE.layout.scriptShift(r, st), sx = r.sx ?? 1, sy = r.sy ?? 1, scaled = sx !== 1 || sy !== 1;
+      const scale = scaled ? `display:inline-block;transform:scale(${sx},${sy});transform-origin:0 ${txBaselineIn(r, sz)}px;margin-right:${pr.width - pr.width / sx}px;` : "";   // (as the page draws it, about its baseline: )
+      return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? "text-decoration:underline;" : ""}${r.color ? `color:${r.color};` : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing / sx}px;` : ""}${(r.track ?? L.track) ? `letter-spacing:${(r.track ?? L.track) / 1000}em;` : ""}${scale}">${esc(r.s)}</span>`;
     }).join("");
-    const top = L.baseline - txBaselineIn({}, st.size);
-    return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="left:${L.x}px;top:${top}px;font-size:${st.size}px;line-height:${a + d}">${spans || "<br>"}</div>`;
+    const top = L.baseline - txBaselineIn({}, st.size), unkerned = o.paras[L.p]?.kern === 0;   // (a paragraph printed unkerned, as the page sets it)
+    return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="left:${L.x}px;top:${top}px;font-size:${st.size}px;line-height:${a + d}${unkerned ? ";font-kerning:none" : ""}">${spans || "<br>"}</div>`;
   }).join("");
   const svgs = ce.querySelectorAll(".ed-cem svg");
   for (const s of svgs) { s.setAttribute("width", "100%"); s.setAttribute("height", "100%"); s.style.display = "block"; s.style.overflow = "visible"; }
@@ -435,10 +424,10 @@ function txCePos(node, off) {                               // a place in the co
     return null;
   }
   const p = +line.dataset.p;
-  if (node.nodeType === 3) { const span = el.closest("[data-a]"); return { p, i: +span.dataset.a + Array.from(node.data.slice(0, off)).length }; }
+  if (node.nodeType === 3) { const span = el.closest("[data-a]"); return { p, i: +span.dataset.a + txChars(node.data.slice(0, off)).length }; }
   if (el === line) { const kids = [...line.children].filter(k => k.dataset.a != null); if (off >= line.childNodes.length || !kids.length) return { p, i: +line.dataset.e }; const k = line.childNodes[off]; return { p, i: k?.dataset?.a != null ? +k.dataset.a : +line.dataset.e }; }
   const span = el.closest("[data-a]");
-  if (span) return { p, i: +span.dataset.a + (off > 0 ? (span.classList.contains("ed-cem") ? 1 : Array.from(span.textContent).length) : 0) };
+  if (span) return { p, i: +span.dataset.a + (off > 0 ? (span.classList.contains("ed-cem") ? 1 : txChars(span.textContent).length) : 0) };
   return { p, i: +line.dataset.s };
 }
 function txCeDom(pos) {                                     // ours to a place in the copy
@@ -447,11 +436,11 @@ function txCeDom(pos) {                                     // ours to a place i
   if (!line) return { node: ET.ce, off: 0 };
   const spans = [...line.querySelectorAll("[data-a]")];
   for (const sp of spans) {
-    const a = +sp.dataset.a, len = sp.classList.contains("ed-cem") ? 1 : Array.from(sp.textContent).length;
+    const a = +sp.dataset.a, len = sp.classList.contains("ed-cem") ? 1 : txChars(sp.textContent).length;
     if (pos.i < a || pos.i > a + len) continue;
     if (sp.classList.contains("ed-cem")) { const k = [...line.childNodes].indexOf(sp); return { node: line, off: k + (pos.i > a ? 1 : 0) }; }
     const t = sp.firstChild;
-    return { node: t || sp, off: t ? Array.from(t.data).slice(0, pos.i - a).join("").length : 0 };
+    return { node: t || sp, off: t ? txChars(t.data).slice(0, pos.i - a).join("").length : 0 };
   }
   return { node: line, off: pos.i <= +line.dataset.s ? 0 : line.childNodes.length };
 }
@@ -506,7 +495,7 @@ function txCeReconcile() {                                  // an input method's
     const now = [...line.childNodes].map(n => n.nodeType === 3 ? n.data : n.classList?.contains("ed-cem") ? "\ufffc" : n.nodeName === "BR" ? "" : n.textContent).join("");
     const was = atoms.slice(s, e).filter(a => !a.v).map(a => a.c ?? (a.br ? "" : "\ufffc")).join("");   // (a virtual space is not drawn)
     if (now === was) continue;
-    const A = Array.from(was), B = Array.from(now);
+    const A = txChars(was), B = txChars(now);
     let k = 0; while (k < A.length && k < B.length && A[k] === B[k]) k++;
     let j = 0; while (j < A.length - k && j < B.length - k && A[A.length - 1 - j] === B[B.length - 1 - j]) j++;
     ET.a = { p, i: s + k }; ET.f = { p, i: s + A.length - j };
@@ -524,6 +513,50 @@ const TX_SYMBOLS = [                                        // (rows: signs and 
   ["Reactions", ["⇌", "→", "←", "↔"]],                       // (chemistry's equations are text: sqa-font's arrows, as printed)
   ["Steps", Array.from({ length: 20 }, (_, i) => String.fromCodePoint(0x2460 + i))],   // (① to ⑳: sqa-font draws them)
 ];
+// A character's size, colour and scale (sx and sy as one), on the selection or what is typed next, and the indent of the
+// paragraphs it is in (`hang`: where the lines after the first start): the text controls the hidden-data decision keeps
+// (docs/site/editor.md, Decisions). A value as the text's own (its size, black, 100%) is no setting.
+function txSetChar(k, raw) {
+  const o = txObj();
+  if (!o) return;
+  const v = k === "color" ? raw : parseFloat(String(raw).replace(",", "."));
+  if (k !== "color" && !(Number.isFinite(v) && v >= 0)) return;
+  if (k === "hang") return txEdit((o2, s2) => {
+    const A = txMin(ET.a, ET.f), B = txMax(ET.a, ET.f);
+    for (let p = A.p; p <= B.p; p++) {
+      if (v > 0) o2.paras[p].hang = v; else delete o2.paras[p].hang;
+      const { atoms, soft } = txAtoms(o2.paras[p]);
+      txWrite(o2, p, atoms, soft, 0, s2);
+    }
+  });
+  const own = txStyleOf(o, edStyle(ET.ref.fk));
+  const put = st0 => {
+    const st = { ...st0 };
+    if (k === "size") { if (v > 0 && v !== own.size) st.size = v; else delete st.size; }
+    if (k === "scale") { if (v > 0 && v !== 100) st.sx = st.sy = v / 100; else { delete st.sx; delete st.sy; } }
+    if (k === "color") { if (v && v.toLowerCase() !== "#000000") st.color = v; else delete st.color; }
+    return st;
+  };
+  if (txCollapsed()) { ET.style = put(txStyleAt(o, ET.f)); return txDraw(); }
+  const A = txMin(ET.a, ET.f), B = txMax(ET.a, ET.f);
+  txEdit((o2, s2) => {
+    for (let p = A.p; p <= B.p; p++) {
+      const { atoms, soft } = txAtoms(o2.paras[p]), a = p === A.p ? A.i : 0, b = p === B.p ? B.i : atoms.length;
+      for (let i = a; i < b; i++) if (atoms[i].c) atoms[i] = { c: atoms[i].c, st: put(atoms[i].st) };
+      txWrite(o2, p, atoms, soft, a, s2);
+    }
+  });
+}
+function txCharPop(anchor) {                                // (its values: the caret's, or the selection's first character's)
+  const o = txObj(), st = txToolsState()?.st || {}, own = txStyleOf(o, edStyle(ET.ref.fk)), para = o.paras[txMin(ET.a, ET.f).p] || {};
+  const fld = (l, k, v, unit) => `<label class="ed-fld"><span>${l}</span><span class="field ed-num"><input inputmode="decimal" data-txset="${k}" value="${esc(v)}"><i>${unit}</i></span></label>`;
+  edPop(anchor, `<div class="pop-pad">
+    <div class="ed-grid3">${fld("Size", "size", edNum(st.size ?? own.size), "pt")}${fld("Scale", "scale", edNum(Math.round((st.sx ?? 1) * 1000) / 10), "%")}
+      <label class="ed-fld"><span>Colour</span><input type="color" data-txset="color" value="${/^#[0-9a-f]{6}$/i.test(st.color || "") ? st.color : "#000000"}"></label></div>
+    ${fld("Lines after the first start at", "hang", edNum(para.hang || 0), "pt")}
+    <p class="hint">On the words highlighted, or what you type next; the start, on the paragraphs they are in.</p></div>`, "ed-charpop");
+}
+document.addEventListener("change", ev => { const k = ev.target.dataset?.txset; if (k && ET) txSetChar(k, ev.target.value); });
 function txRefocus() { ET?.ce?.focus({ preventScroll: true }); }
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("[data-tx]") && ev.pointerType === "mouse") ev.preventDefault(); });   // (the caret keeps the keys)
 document.addEventListener("click", ev => {
@@ -531,9 +564,10 @@ document.addEventListener("click", ev => {
   if (!t || !ET) return;
   ev.preventDefault();
   const d = t.dataset;
-  if (d.tx !== "done") txRefocus();
+  if (d.tx !== "done" && d.tx !== "char") txRefocus();
   switch (d.tx) {
     case "done": return txEnd();
+    case "char": return txCharPop(t);                       // (its fields take the keys: the caret's place kept, ET)
     case "b": case "i": case "u": case "sup": case "sub": return txToggle(d.tx);
     case "font": return txToggle("font", "code");             // (code: set in sqa-code)
     case "maths": return txFormula(null);
@@ -585,7 +619,7 @@ function txToolsState() {                                   // what the text too
   if (!o) return null;
   txFix(o);
   const st = txCollapsed() ? txStyleAt(o, ET.f) : (() => { const A = txMin(ET.a, ET.f), { atoms } = txAtoms(o.paras[A.p]); return atoms[A.i]?.st || {}; })();
-  return { st, align: o.paras[0]?.align || "l", note: ET.runsInto ? `It now runs into a ${ET.runsInto}: move one of them, or make the text narrower` : ET.hint || "" };
+  return { st, align: o.paras[0]?.align || "l", note: ET.hint || "" };
 }
 
 // ---------- formulas: edited as they look (MathLive), what they print as beside it (MathJax), LaTeX on the side ----------

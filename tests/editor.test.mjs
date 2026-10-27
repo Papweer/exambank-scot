@@ -1134,6 +1134,37 @@ async function mathjaxOrder() {
 }
 
 // ---------- a change draws again only the sheets it touched ----------
+// ---------- the hidden settings while typing: a paragraph printed unkerned set so, a scaled run drawn
+// scaled, a sign and its variant one character; a character's size, colour and scale and a paragraph's indent set ----------
+async function hidden() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2016_p1_q8");                    // (its stem's "−︀": a minus with its variant)
+  const r = await page.evaluate(() => {
+    const t = edFind(edObjects("q:stem", ED.q), "o2");
+    t.paras[0].kern = 0;
+    const run = t.paras[0].runs.find(x => "s" in x && x.s.length > 3);
+    run.sx = run.sy = 0.9;
+    txBegin({ fk: "q:stem", id: "o2" }, null);
+    const kern = getComputedStyle(ET.ce.querySelector(".ed-cel")).fontKerning, scaled = [...ET.ce.querySelectorAll("span[data-a]")].some(s => /scale\(0\.9/.test(s.style.transform));
+    const at = txObj().paras.map(p => txAtoms(p).atoms.findIndex(a => a.c === "−︀")), p = at.findIndex(i => i >= 0);
+    ET.a = ET.f = { p, i: at[p] + 1 }; txDraw(); txBackspace();
+    const left = txObj().paras.map(p => p.runs.map(x => x.s ?? "").join("")).join("");
+    ET.a = { p: 0, i: 0 }; ET.f = { p: 0, i: 3 }; txDraw();
+    txSetChar("size", "14"); txSetChar("color", "#ff0000"); txSetChar("scale", "80"); txSetChar("hang", "12");
+    const p0 = txObj().paras[0], r0 = p0.runs[0];
+    return { kern, scaled, variant: p >= 0, gone: !left.includes("︀"), size: r0.size, color: r0.color, sx: r0.sx, sy: r0.sy, hang: p0.hang };
+  });
+  check(r.kern === "none" && r.scaled, "hidden settings: a paragraph printed unkerned and a scaled run, typed in as the page draws them", JSON.stringify(r));
+  check(r.variant && r.gone, "hidden settings: a sign and its variant are one character to Backspace", JSON.stringify(r));
+  check(r.size === 14 && r.color === "#ff0000" && r.sx === 0.8 && r.sy === 0.8 && r.hang === 12, "hidden settings: a character's size, colour and scale, and a paragraph's indent, set", JSON.stringify(r));
+  await page.click('[data-tx="char"]');
+  await page.waitForFunction(() => document.querySelector(".ed-charpop input[data-txset=size]"));
+  await page.fill(".ed-charpop input[data-txset=size]", "16");
+  await page.press(".ed-charpop input[data-txset=size]", "Enter");
+  check(await page.evaluate(() => txObj().paras[0].runs[0].size === 16), "hidden settings: Size and colour's fields set them");
+  await ctx.close();
+}
+
 async function redraw() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2026_p2_q7");
@@ -1169,7 +1200,7 @@ async function redraw() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["mathjax", mathjaxOrder]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["mathjax", mathjaxOrder]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

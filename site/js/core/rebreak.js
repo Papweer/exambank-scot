@@ -9,6 +9,9 @@ export const TX_STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "track", 
                                                                        //  data, kept through edits as InDesign keeps it)
 
 // ---------- a paragraph as atoms ----------
+// A text's characters as the caret steps over them: a sign with its variant (the character and U+FE00,
+// docs/format.md "Characters") one character
+export const txChars = s => s.match(/[\s\S][\uFE00-\uFE0F]?/gu) || [];
 // A printed line that wrapped without a space before the break (the data often has none: the break is the space) gets
 // a virtual space there (v), so the words stay apart if the lines are joined; written back, a virtual space still at a
 // break goes again, so unchanged lines are stored as they were. (None after "-" or "/": a word split across the line.)
@@ -23,7 +26,7 @@ export function txAtoms(para) {
       continue;
     }
     starts.set(r, atoms.length);
-    if ("s" in r) { const st = {}; for (const k of TX_STYLE) if (r[k] != null) st[k] = r[k]; for (const c of Array.from(r.s)) atoms.push({ c, st }); continue; }
+    if ("s" in r) { const st = {}; for (const k of TX_STYLE) if (r[k] != null) st[k] = r[k]; for (const c of txChars(r.s)) atoms.push({ c, st }); continue; }
     atoms.push({ ...r });                                   // (a formula, a forced break, a tab, a page reference)
   }
   soft.delete(0);
