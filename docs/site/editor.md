@@ -416,7 +416,9 @@ marked as the page scrolls (`ptSpy`). Add a part at the end is the last row.
 - **A row's tools** show when it is pointed at (on a touch screen, on the picked row, with its grip): move up, move
   down and ⋯, at the row's right edge (the maintainer, 2026-10-26: a click on the row's middle never lands on a tool).
   ⋯ holds the rest: a part after it, a sub-part under it, move up or down, in or out a level, Duplicate, Delete, each
-  saying what it makes of the part ("In a level → (a)(iii)"). A right click or a long press opens the same menu.
+  saying what it makes of the part ("In a level → (a)(iii)"). A right click or a long press opens the same menu. A
+  part's bar over its piece on the page has the same tools at its right edge, on hover (on a touch screen, on the part
+  worked on): `ptCaption`, `ptActs` (the maintainer's bug list, 2026-10-27).
 - **Keys on a row**: Alt+↑ and Alt+↓ move it, Alt+← and Alt+→ change its level, Enter picks it; Tab moves on.
 - **Dragging a row** (anywhere on it with a mouse; by its grip with a finger) moves it up or down for its place and a
   step left or right for its level. The rows open a gap where it will go, the gap names the label it will have, and

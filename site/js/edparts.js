@@ -337,7 +337,7 @@ const ptCarried = key => {                                   // (the lead-ins wi
 // a piece's name over it, a click on it picking the part (a lead-in whose label it prints, before it)
 function ptCaption(key) {
   const part = ED.q.parts?.find(p => p.label === key), name = key === "stem" ? (ptMcq() ? "Question" : "Question text") : label(key);
-  return `${ptCarried(key).map(a => `<button class="ed-cname lead" data-pt="pick" data-k="${a}" title="${label(a)}: a lead-in, its label printed here">${esc(label(a))}</button>`).join("")}<button class="ed-cname" data-pt="pick" data-k="${key === "stem" ? "q" : key}"><b>${esc(name)}</b></button>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}`;
+  return `${ptCarried(key).map(a => `<button class="ed-cname lead" data-pt="pick" data-k="${a}" title="${label(a)}: a lead-in, its label printed here">${esc(label(a))}</button>`).join("")}<button class="ed-cname" data-pt="pick" data-k="${key === "stem" ? "q" : key}"><b>${esc(name)}</b></button>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}${part ? `<span class="ed-oacts" data-k="${key}"></span>` : ""}`;   // (a part's: the sidebar row's tools, on hover)
 }
 function ptMark() {                                          // the part worked on: lit on the page and in the sidebar
   if (!ED.q) return;
@@ -346,8 +346,9 @@ function ptMark() {                                          // the part worked 
   for (const r of $$(".ed-orow[data-k]")) r.setAttribute("aria-selected", String(r.dataset.k === cur));
   $(".ed-orow[data-stem]")?.setAttribute("aria-selected", String(cur === "q"));
   for (const r of $$(".ed-dt tr[data-k]")) r.classList.toggle("on", r.dataset.k === cur);
-  const sel = $(`.ed-orow[data-k="${cur}"]`);
+  const sel = $(`.ed-orow[data-k="${cur}"]`), bar = $(`.ed-block[data-key="${cur}"] > .ed-plabel`);
   if (sel) ptActs(sel);
+  if (bar) ptActs(bar, true);
 }
 
 // ---------- the sidebar: the outline ----------
@@ -384,9 +385,9 @@ function ptRowHtml(p, cur, lastOf, total) {
     <span class="ed-oacts" data-k="${k}"></span></div>`;
 }
 const PT_ACTS = [["up", "up", "Move up"], ["down", "down", "Move down"]];   // (the rest in ⋯: the row's middle never under a tool)
-function ptActs(row) {                                       // a row's tools, made when it is pointed at (or picked), each saying what it makes
-  const box = row.querySelector(".ed-oacts");
-  if (!box || box.dataset.made) return;
+function ptActs(row, again = false) {                        // a row's tools, made when it is pointed at (or picked), each saying what it makes
+  const box = row.querySelector(".ed-oacts");                //  (again: a part's bar on the page, kept through changes of the parts)
+  if (!box || (box.dataset.made && !again)) return;
   const k = box.dataset.k;
   box.innerHTML = PT_ACTS.map(([d, ic, l]) => {
     const r = ptWould(PT_OPNAMES[d](k));
@@ -540,7 +541,9 @@ document.addEventListener("click", ev => {
 document.addEventListener("pointerover", ev => {
   if (state.page !== "edit" || PT.drag) return;
   const row = ev.target.closest?.(".ed-orow[data-k]");
-  if (row) ptActs(row);
+  if (row) return ptActs(row);
+  const bar = ev.target.closest?.(".ed-block[data-key] > .ed-plabel");   // (a part's bar on the page: the same tools, made again
+  if (bar && !bar.contains(ev.relatedTarget)) ptActs(bar, true);          //  as the pointer comes onto it)
 });
 document.addEventListener("contextmenu", ev => {             // (a row's menu by a right click or a long press)
   if (state.page !== "edit") return;

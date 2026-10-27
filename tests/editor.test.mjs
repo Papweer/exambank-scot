@@ -1165,6 +1165,25 @@ async function hidden() {
   await ctx.close();
 }
 
+// ---------- a part's bar on the page has its sidebar row's tools on hover, ↑ ↓ ⋯ (the maintainer's bug list,
+// 2026-10-27) ----------
+async function barTools() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q7");
+  const sel = '.ed-block[data-key="b"] > .ed-plabel', bar = await page.$(sel);
+  await bar.scrollIntoViewIfNeeded();
+  const r = await bar.boundingBox();
+  await page.mouse.move(r.x + 5, r.y + r.height / 2);
+  await page.mouse.move(r.x + 60, r.y + r.height / 2, { steps: 4 });
+  await page.waitForFunction(sel => document.querySelectorAll(`${sel} .ed-oacts button`).length === 3, sel);
+  const was = await page.evaluate(() => ED.q.parts.map(p => p.label).join(" "));
+  await page.click(`${sel} .ed-oacts [data-op="up"]`);
+  await page.waitForFunction(was => ED.q.parts.map(p => p.label).join(" ") !== was, was);
+  check(await page.evaluate(() => ED.q.parts.filter(p => !p.label.includes(".")).length === 3 && ED.q.parts.some(p => p.label === "b.iv")),
+        "a part's bar on the page has its row's tools on hover: ↑ moves it", await page.evaluate(() => ED.q.parts.map(p => p.label).join(" ")));
+  await ctx.close();
+}
+
 async function redraw() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2026_p2_q7");
@@ -1200,7 +1219,7 @@ async function redraw() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["mathjax", mathjaxOrder]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["mathjax", mathjaxOrder]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

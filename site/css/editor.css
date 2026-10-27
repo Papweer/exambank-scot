@@ -436,9 +436,12 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-oacts .iconbtn:disabled { opacity: .3; }
 .ed-oacts .iconbtn .icon { width: 14px; height: 14px; }
 @media (hover: hover) { .ed-orow[data-k]:hover > .ed-oacts, .ed-orow[data-k]:focus-within > .ed-oacts { display: flex; } }
+.ed-plabel > .ed-oacts { display: none; margin-left: auto; }   /* (a part's bar on the page: its row's tools, on hover) */
+@media (hover: hover) { .ed-plabel:hover > .ed-oacts, .ed-plabel:focus-within > .ed-oacts { display: flex; } }
 @media (pointer: coarse) {
   .ed-orow { --row: 40px; }
   .ed-orow[aria-selected="true"] > .ed-ogrip, .ed-orow[aria-selected="true"] > .ed-oacts { display: flex; }
+  .ed-block.ed-on > .ed-plabel > .ed-oacts { display: flex; }
   .ed-oacts .iconbtn { width: 32px; height: 32px; }
 }
 .ed-orow[aria-selected="true"] > .ed-oacts { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--lv) 11%, var(--mantle)) 10px); }
