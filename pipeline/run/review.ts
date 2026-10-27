@@ -75,7 +75,7 @@ export const sideDigest = (q: Question, side: "paper" | "ms"): string => crypto.
 
 /** where things are drawn on one side: each frame's text lines (placed by the layout model) and its objects' boxes */
 class Places {
-  private placed = new Map<string, { lines: { id: string; chars: string; box: number[] }[]; boxes: Map<string, number[]> }>();
+  private placed = new Map<string, { lines: { id: string; chars: string; box: number[] }[]; boxes: Map<string, number[]>; formulas: { tex: string; box: number[] }[] }>();
   private used = new Set<string>();
   private frames: Record<string, Frame>;
   private style: LayoutStyle;
@@ -85,6 +85,7 @@ class Places {
     let p = this.placed.get(name);
     if (p) return p;
     const reg = metrics("Regular"), a = reg.ascent / reg.upem, d = -reg.descent / reg.upem, lines: { id: string; chars: string; box: number[] }[] = [], boxes = new Map<string, number[]>();
+    const formulas: { tex: string; box: number[] }[] = [];
     for (const [o, ox, oy] of walk(this.frames[name]?.objects ?? [])) {
       const x = ox + (o.x ?? 0), y = oy + (o.y ?? 0);
       if (o.t === "text" && o.id) {
@@ -92,12 +93,13 @@ class Places {
           const sz = layout.lineSize(ln.runs.map((r) => r.run), this.style), base = y + ln.baseline;
           const box = [x + ln.x, base - a * sz, x + ln.x + ln.width, base + d * sz];
           lines.push({ id: o.id, chars: ln.runs.map((r) => (r.run as Run).s ?? "").join("").replace(/\s/g, ""), box });
+          for (const r of ln.runs) { const tex = (r.run as Run).tex; if (tex !== undefined) formulas.push({ tex, box: [x + r.x, box[1]!, x + r.x + r.width, box[3]!] }); }   // (a run's x: its section's)
           const b = boxes.get(o.id);
           boxes.set(o.id, b ? [Math.min(b[0]!, box[0]!), Math.min(b[1]!, box[1]!), Math.max(b[2]!, box[2]!), Math.max(b[3]!, box[3]!)] : box);
         }
       } else if (o.id && o.w !== undefined && o.h !== undefined) boxes.set(o.id, [x, y, x + o.w, y + o.h]);
     }
-    p = { lines, boxes };
+    p = { lines, boxes, formulas };
     this.placed.set(name, p);
     return p;
   }
@@ -117,6 +119,15 @@ class Places {
 
   box(name: string | undefined, box: readonly number[], title: string): Mark[] { return name && this.frames[name] ? this.mark(name, box, title) : []; }
 
+  /** a formula a check names by its LaTeX (the first not yet marked), on its line, in the named frame */
+  formula(name: string | undefined, tex: string, title: string): Mark[] {
+    if (!name || !this.frames[name]) return [];
+    const k = this.of(name).formulas.findIndex((f, n) => f.tex === tex && !this.used.has(`${name}:f${n}`));
+    if (k < 0) return [];
+    this.used.add(`${name}:f${k}`);
+    return this.mark(name, this.of(name).formulas[k]!.box, title);
+  }
+
   /** an object by its id, in the named frame or whichever has it */
   object(name: string | undefined, id: string, title: string): Mark[] {
     for (const n of name && this.frames[name] ? [name] : Object.keys(this.frames)) { const b = this.of(n).boxes.get(id); if (b) return this.mark(n, b, title); }
@@ -126,6 +137,7 @@ class Places {
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const CHECKS = ["coverage", "layout", "spacing", "structure", "reset"] as const;
+const NAMED = 3;                    // formulas a maths reason names (its LaTeX and its measure), the rest marked only
 
 export function reviewEntry(q: Question, work: { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> },
   reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
@@ -145,6 +157,7 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
       if (items) why.push(`coverage: ${plural(items, "item")}`);
       const lost = cov.filter((f) => f.code === "lost" || f.code === "doubled").length;
       if (lost) malformed.push(`coverage: ${plural(lost, "item")} lost or doubled`);
+      for (const f of cov.filter((x) => x.code === "furniture")) { why.push(`coverage: ${f.message}`); malformed.push(`coverage: ${f.message}`); }
       if (side === "paper" && cov.some((f) => ["outside", "totals", "marks"].includes(f.code))) why.push("coverage: the question's totals, marks or neighbours");
       const lines = compared && side === "paper" && !isReset ? [] : mine(reports.get("layout"));
       if (lines.length) {
@@ -152,10 +165,15 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
         for (const l of lines) marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `layout check: ${l.message}`));
       }
       for (const l of mine(reports.get("spacing"))) { why.push(l.message); marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `spacing: ${l.message}`)); }
-      const maths = mine(reports.get("maths"));        // (the maths check's formulas, by their worst reason)
+      const maths = mine(reports.get("maths"));        // (the maths check's formulas, by their worst reason: named, the first
       for (const [code, what] of [["maths-compile", "not compiling"], ["maths-structure", "set otherwise than read"], ["maths-place", "set off their print"], ["maths-look", "drawn unlike their print"], ["maths-fine", "drawn a little unlike their print"]] as const) {
-        const n = maths.filter((f) => f.code === code).length;
-        if (n) why.push(`maths: ${plural(n, "formula")} ${what}`);
+        if (compared && code !== "maths-compile" && code !== "maths-structure") continue;   // (compared: the comparison's look and place
+                                                                                          //  of what the page drew, one reason a formula)
+        const fs = maths.filter((f) => f.code === code), measure = (f: StageFailure) => f.message.replace(/^p\d+ \[[^\]]*\] /, "");   //  few, each
+        if (!fs.length) continue;                                                                                                 //  marked)
+        const named = fs.slice(0, NAMED).map((f) => `${f.text ?? "?"} (${measure(f)})`).join("; ");
+        why.push(`maths: ${plural(fs.length, "formula")} ${what}: ${named}${fs.length > NAMED ? "; …" : ""}`);
+        for (const f of fs) marks.push(...at.formula(f.piece, String(f.text ?? ""), `maths: ${f.text ?? ""}: ${measure(f)}`));
       }
       for (const f of maths.filter((m) => m.code === "maths-malformed")) {
         malformed.push(`${f.text ?? "a formula"}: ${f.message.replace(/^p\d+ \[[^\]]*\] malformed: /, "")}`);
@@ -184,7 +202,7 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
       if (side === "paper" && !isReset) { const ids = new Set(words.map(([, b]) => b.id)); if (ids.size) why.push(`comparison: ${plural(ids.size, "object")} not cleared`); }
       else if (words.length) why.push(`look: ${plural(words.length, "word")} drawn unlike the print`);
       for (const [piece, b] of words) marks.push(...at.box(piece, b.box, `comparison: ${b.why}`));
-      for (const [, b] of [...items("formulas"), ...items("pictures")]) if (/^formula not drawn|^picture drawn empty/.test(b.why)) malformed.push(`look: ${b.why}`);
+      for (const [, b] of [...items("formulas"), ...items("pictures"), ...items("overrun")]) if (/^formula not drawn|^picture drawn empty|the site cuts it$/.test(b.why)) malformed.push(`look: ${b.why}`);
       for (const [, b] of items("collisions")) malformed.push(`look: ${b.why}`);   // (ink drawn across a line its print does not touch)
       for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"], ["lines", "rule"], ["formulas", "formula"]] as const) {
         const bad = items(kind);

@@ -2,7 +2,8 @@
 // ledger.
 //   coverage(ctx) -> { failures, counts }
 // Per side: lost (an item of a piece that no step claimed, or an underline no text took), doubled (the ledger's
-// conflicts: bugs by construction), unnamed (a glyph claimed whose character is U+FFFD). On the paper: outside (text
+// conflicts: bugs by construction), unnamed (a glyph claimed whose character is U+FFFD), furniture (a drawing wholly
+// inside a figure's box taken as the page's furniture: a graph's upright). On the paper: outside (text
 // on the question's pages in no question's regions at all: an index error, rows of it), totals (the question's printed
 // totals near its regions, not inside another question's, against its marks). A scheme with pieces showing nothing
 // but its slots (no text, no figure) is empty (Higher CS 2023 Q1's row taken by Q2's).
@@ -18,6 +19,8 @@ import { claimedSides } from "../structure/region.ts";
 import { Furn } from "../measures/furniture.ts";
 
 export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
+const INSET = 1;                    // pt: a drawing this far inside a figure's box all round lies inside it
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const UNNAMED = "�";
 
 type Box = readonly [number, number, number, number] | ArrayLike<number>;
@@ -48,6 +51,15 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
       }
     }
     if (lost.length) failures.push({ code: "lost", side, message: `${lost.length} items no object holds: ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? ", …" : ""}` });
+    for (const f of s.objects) {                      // (a figure's own drawing taken as the page's furniture: the page's
+      if (f.kind !== "figure") continue;              //  furniture runs across it, never wholly inside: )
+      const ds = ctx.page(s.doc, f.page).drawings, held: number[] = [];
+      for (let d = 0; d < ds.n; d++) {
+        const b = ds.box.subarray(4 * d, 4 * d + 4);
+        if (c.why(ItemKind.DRAWING, f.page, d) === Why.FURNITURE && b[0]! > f.box[0] + INSET && b[1]! > f.box[1] + INSET && b[2]! < f.box[2] - INSET && b[3]! < f.box[3] - INSET) held.push(d);
+      }
+      if (held.length) failures.push({ code: "furniture", side, message: `${plural(held.length, "drawing")} inside a figure taken as the page's furniture, left out of it (page ${f.page}: ${held.slice(0, 6).join(", ")})` });
+    }
     for (const x of c.conflicts) failures.push({ code: "doubled", side, message: `${["glyph", "drawing", "picture"][x.kind] ?? "item"} ${x.id} on page ${x.page}: claimed by ${x.owner}, then by ${x.refused}` });
     if (side === "ms" && spec.msPieces.length && !text) failures.push({ code: "ms_empty", side, message: "the scheme shows nothing but its slots" });
     for (const [k, v] of Object.entries(n)) counts[`${side}.${k}`] = v;

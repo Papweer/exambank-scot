@@ -25,7 +25,7 @@ import type { RegionPlanes } from "../render/layers.ts";
 import type { SourceName } from "../core/course.ts";
 import { planes } from "./planes.ts";
 import { printedInk } from "../look/formula.ts";
-import { SOURCES_FILE } from "./words.ts";
+import { SOURCES_FILE } from "../text/design.ts";
 import { addMaths, clearMaths } from "../../site/js/core/maths.js";
 
 export interface CompareReport { digest: string | null; checker: string; frames: Record<string, Omit<FrameReport, "objects">>; objects: { n: number; cleared: number } }

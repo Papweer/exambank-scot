@@ -42,10 +42,10 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
 | `spec` | `bad-input` | `pieces`, `msPieces`, `regions` |
 | `claims` | none | per side: `members`, `furniture`, `outside`, `slots`, `conflicts`, `lost` |
 | `export` | `correction` | `bytes`, `pieces`, `objects` |
-| `coverage` | `lost`, `doubled`, `unnamed`, `ms_empty`, `outside`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
+| `coverage` | `lost`, `doubled`, `unnamed`, `furniture`, `ms_empty`, `outside`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
 | `layout` | `layout` | `lines`, `condensed`, `bad` |
 | `spacing` | `spacing`, `kerning` | `pairs`, `off` |
-| `structure` | `cell`, `slots`, `options`, `marks`, `parts` | `far`, `long` |
+| `structure` | `cell`, `slots`, `options`, `marks`, `parts`, `sheets` | `far`, `long` |
 | `reset` | `overflow`, `overlap` | `rebroken`, `scaled`, `track`, `shrunk` |
 | `maths` | `maths-compile`, `maths-structure`, `maths-place`, `maths-look`, `maths-fine`, `maths-malformed` | `formulas`, `failing`, `malformed` |
 
@@ -70,6 +70,7 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 | `lost` | An item of a piece that is not furniture and that no object holds (unclaimed, or claimed for an object that never came). One failure per side, listing up to six |
 | `doubled` | Each conflict of the ledger: a step tried to claim an item already owned. A bug by construction |
 | `unnamed` | A glyph claimed as content whose character is U+FFFD (nothing named it) |
+| `furniture` | A drawing wholly inside a figure's printed box (`INSET`, 1 pt, all round) taken as the page's furniture, so left out of the figure: the page's furniture runs across a figure, never inside it (a graph's upright taken for a gutter rule). A reason and malformed |
 | `ms_empty` | A scheme side with pieces that shows nothing but its slots: no text glyph, no figure (a row taken by the next question's) |
 | `outside` | Paper side: on a page of the question, text in no question's regions at all (an index error); one failure per row of it |
 | `totals` | Paper side: a printed total (the document's measured totals) within `TOTALS_NEAR` (20 pt) of the question's regions, not inside another question's, differs from the question's marks (1 for multiple choice) |
@@ -100,7 +101,7 @@ width only. Its width (`dw`):
   spacing): `dw` is the largest word's difference. A word whose letters overlap by more than `OVERLAP` (0.03 em: set
   at another program's widths) or whose own spacing (three pairs or more) is `CONDENSED` (0.007 em) tighter than the
   line's (Word's condensed character spacing) is set aside (`condensed` counts the lines where such a word is off);
-- a line holding a circled number is not width-checked (sqa-font's rings are wider by design).
+- a line holding a circled number or capital is not width-checked (sqa-font's rings are wider by design).
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -140,6 +141,7 @@ cleared](#how-a-flag-is-cleared)). The scheme's header row is not checked.
 | `options` | A multiple-choice question whose options were not found (option groups or a table's row keys: `assemble/options.ts`) |
 | `marks` | A written question's leaf part with no marks on the paper, or in the scheme where the scheme has a Max mark column (a marks slot, or marks printed as text). A part the classification gives no marks (marked with another) needs none; a question without parts needs marks somewhere |
 | `parts` | A leaf part with no marking row: its own, an ancestor's, or a whole question's (`q`) |
+| `sheets` | The question names a supplementary sheet its paper lacks (the index's `sheets_missing`) |
 
 Figures whose labels lie far from them (`far`) or run to five words or more (`long`) are counted, not failed; the
 review list gives them reasons.
@@ -288,7 +290,8 @@ little apart). Along is judged only on a line with `SAME_SHARE` (0.8) of its let
 tracked, with no Trebuchet MS letters. A re-broken text's places are not judged.
 
 A turned text is compared in its own frame: both sides' planes sampled along its line from its corner, an em round.
-Words with a circled number are not checked: sqa-font's rings are another size by design.
+Words with a circled number or capital (`CIRCLED`, ① to ⑳, Ⓐ to Ⓩ) are not checked: sqa-font's rings are another
+size by design.
 
 ### Formulas
 
@@ -313,7 +316,13 @@ design first; one in its printed design against its likes only), within `FORMULA
 all are in their own design, else `POS_DOWN_OTHER`; and along, where the frame keeps its printed sizes (its letters'
 median scale within `KEEPS`, 0.02, of 1: an old scheme's Times), its start against theirs in the same container (a
 table's cell) within `POS_ALONG`. It finds a line of working drawn off the "=" beside it, a text started a few points
-left of its print, a raised reference drawn on the line.
+left of its print, a raised reference drawn on the line. And where one of the two is not judged along so (in another
+design than printed, or the frame at another size), each against what is printed just before it on its line in its
+container, where the two were set together (printed within the re-set's `SET_WITH`, 1 em of its size, of each other,
+nothing printed between, no drawing meeting the second: an equation's arrow its own text, not a structure's atoms
+with a bond between or under them): their gap as
+drawn against as printed, within `POS_ALONG` and the gap's own share of the frame's re-set scale (: old AH
+Chemistry 2011 Q12's arrow had been drawn 21.5 pt off its equation, 2.6 pt in print, with nothing reported).
 
 ### Pictures
 
@@ -376,7 +385,11 @@ number slot showing nothing is skipped: the number shows once, in the first fram
 
 Each text that is not turned and has no aligned paragraph: a line the layout model draws past the text's width by
 more than `DRIFT` (2.25 pt) fails where the part past it meets another object's drawn box (not one holding the text)
-or printed ink in the lines plane.
+or printed ink in the lines plane. And any line or object drawn more than `EDGE_TOL` (1 pt) past the frame's edge and
+the room the site leaves its marks there (`MARKS_ROOM`, 8 pt: a marks slot sits at the frame's edge) fails: the
+capture draws a frame unclipped, but the site's sheet clips `SHEET_PAD` (22 pt) past that, so what runs further is
+lost ("… past the sheet's margin: the site cuts it", malformed; : N5 Chemistry 2020 Q10's words cut off
+had been cleared).
 
 Text drawn over text is no check of its own: in place every word drawn off its print fails, and re-set text's overlaps
 are the reset check's.
@@ -417,10 +430,11 @@ in the `todo` table):
 | conversion failed in <stage> at <node>: <message> | A stage that threw (a failure without a side), on both sides; a task that timed out or whose worker died marks its last entry "conversion failed: …" the same way |
 | not checked | A check's report is missing (coverage, layout, spacing, structure or reset) |
 | coverage: N items | `lost`, `doubled`, `unnamed` |
+| coverage: N drawings inside a figure taken as the page's furniture … | `furniture` (malformed) |
 | coverage: the question's totals, marks or neighbours | Paper side: `outside`, `totals` |
 | layout: N lines off | `layout`, except on a paper side kept in place that has been compared |
 | the spacing failure's message | Each `spacing` and `kerning` failure |
-| maths: N formulas not compiling, set otherwise than read, set off their print, drawn unlike their print, drawn a little unlike their print | `maths-compile`, `-structure`, `-place`, `-look`, `-fine` |
+| maths: N formulas not compiling, set otherwise than read, set off their print, drawn unlike their print, drawn a little unlike their print, naming the first three (`NAMED`) by their LaTeX and measure; each formula marked where the page sets it, the mark's title its measure. Once the side is compared, only compiling and structure: the comparison's look and place of what the page drew are the formula's one reason | `maths-compile`, `-structure`, `-place`, `-look`, `-fine` |
 | the failure's message | Each `export`, `structure` and `reset` failure |
 | re-set: N paragraphs re-broken | The work file's re-set report |
 | not compared | No comparison of the current export |

@@ -19,7 +19,8 @@
 //   failing where it runs through the line (one stroke across a hairline; a script touching a bar from one side does
 //   not): a fraction's bar read as a line of its own, the formula set through it. A text set on a shape's fill as
 //   printed passes wherever in the fill it is drawn; a text pushed onto a rule fails however much the print's touches
-//   other lines. A text with a circled number is not checked (its ring is drawing in print, text here, as in the words).
+//   other lines. A text with a circled number or capital is not checked (its ring is drawing in print, text here, as in
+//   the words).
 // - slots: what a scheme's frame shows in each slot (scheme.js's filled()) against what it printed.
 // - overrun: a line drawn past its text's width by DRIFT that meets another object or printed ink.
 // - formulas: each formula as the page drew it (the blue plane) against its printed ink by the formula look (its
@@ -45,6 +46,9 @@ import { filled } from "../../site/js/core/scheme.js";
 import { and, andNot, at, blobs, count, countIn, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, rows, sample, set, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
 import { checkText, POS_ALONG, POS_DOWN, POS_DOWN_OTHER, POS_MS, TOL, type LineMove, type TextInput } from "./words.ts";
 import { INK as FORMULA_INK, lookAt, PAD as PRINT_PAD, type Ink } from "../look/formula.ts";   // (FORMULA_INK: the formula look's ink)
+import { CIRCLED } from "../core/chars.ts";
+import { SET_WITH } from "../reset/reset.ts";
+import { KEEPS } from "../text/design.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
 import { r2 } from "../core/geom.ts";
@@ -56,15 +60,17 @@ export const SHAPE = 0.8, PICTURE = 0.25, CROSS = 0.02, CROSS_FORMULA = 0.005, D
 export const PIECE = 2;             // pt²: a piece of a picture unexplained (an arrowhead) fails it
 export const LINE_TOL = 1.5, LINE_PIECE = 2;   // pt: a line this close explains a line (a CSS underline sits a point off
                                     // the printed one); pt²: a line printed and not drawn, or drawn and not printed
-const CIRCLED = /[\u2460-\u2473]/;
 const MIN_INK = 20;                 // px: a picture printing less is not compared (a white shape)
 const TURN_MARGIN = 1;              // em round a turned text's own frame
 const LINES_INK = 180;              // a rule or shape this dark is a line (a light fill is not)
 const TONE = 40;                    // grey levels: a raster picture's pixel this near the drawn one's is explained
 const FORMULA_PAD = 0.3;            // em round a drawn formula's box (its glyphs reach past MathJax's box)
 const FORMULA_POS = 1.0;            // pt: a formula drawn this far from where printed is off its place
-const KEEPS = 0.02;                 // a re-set frame whose letters' median scale is this close to 1 keeps its lines' starts
 const ROW = 1.0;                    // pt: a re-set frame's lines and formulas printed on one line, their baselines this close
+const EDGE_TOL = 1.0;               // pt: an object or line drawn further past the frame's edge (and its marks' room) runs off it
+const MARKS_ROOM = 8;               // pt: the site's room past a frame for its marks slots (ui.js drawQuestion: "the marks reach a
+                                    // little past the column")
+const SHEET_PAD = 22;               // pt: the site's sheet's margin round that (ui.js sheet()), past which it clips
 const MOVED = 1.0;                  // pt: a re-set frame's table or shape placed this far from its print moved with the re-set
 const COLUMN_BAND = 1.5;            // pt either side of a moved column boundary: its rule's ink, moved with it
 const FORMULA_BACK = 1.5;           // em: in a frame printed in another face, the text this near before a formula places it along
@@ -166,8 +172,9 @@ interface Checking {
   P(): { text: Plane; lines: Plane; head?: Plane };
   rep: FrameReport; all: [Obj, number, number][];
 }
-/** a re-set frame's printed line, or a formula alone on one: its move (along where judged, down) and its container */
-interface RowItem { id: string; what: string; box: number[]; base: number; move: [number | null, number]; same: boolean; formula: boolean; within: string }
+/** a re-set frame's printed line, or a formula alone on one: its move (along where judged, down), its container, its
+ *  box as drawn and its printed ends along (the frame's pt), its printed size */
+interface RowItem { id: string; what: string; box: number[]; base: number; move: [number | null, number]; same: boolean; formula: boolean; within: string; ends: [number, number]; size: number }
 
 export function checkFrame(f: FrameInput): FrameReport {
   const S = SCALE, x0 = Math.min(0, f.frame.x0 ?? 0), reg = metrics("Regular"), A = reg.ascent / reg.upem, D = -reg.descent / reg.upem;
@@ -192,9 +199,9 @@ export function checkFrame(f: FrameInput): FrameReport {
   // not one line
   const keeps = !f.sameFace && moved.size > 0 && Math.abs(median([...moved.values()].flat().map((m) => m.s)) - 1) <= KEEPS;
   const items: RowItem[] = [];
-  for (const [id, ls] of moved) for (const m of ls) items.push({ id, what: `the line "${m.text}…"`, box: m.box, base: m.base, move: [keeps && m.along ? m.move[0] : null, m.move[1]], same: m.same, formula: false, within: within.get(id)! });
+  for (const [id, ls] of moved) for (const m of ls) items.push({ id, what: `the line "${m.text}…"`, box: m.box, base: m.base, move: [keeps && m.along ? m.move[0] : null, m.move[1]], same: m.same, formula: false, within: within.get(id)!, ends: [m.ends[0] + x0, m.ends[1] + x0], size: m.size });
   checkFormulas(c, moved, keeps, within, items);
-  checkRows(c, items);
+  checkRows(c, items, moved.size ? median([...moved.values()].flat().map((m) => m.s)) : 1);
   checkPictures(c);
   checkLines(c);
   checkCollisions(c);
@@ -306,8 +313,8 @@ function checkFormulas(c: Checking, moved: ReadonlyMap<string, LineMove[]>, keep
       const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), near = (m: LineMove) => Math.abs(m.base - at[1]);   // (a re-set
       const line = f.sameFace ? undefined : moved.get(o.id!)?.filter((m) => near(m) < 0.5 * pf.size).sort((a, c) => near(a) - near(c))[0];   //  one's: its line's)
       const ref: [number | null, number] | null = f.sameFace ? [0, 0] : line ? [line.along ? line.move[0] : null, line.move[1]] : null;
-      if (!f.sameFace && !line && !f.rebroken?.has(o.id!)) items.push({ id: o.id!, what: "formula", box: box2(b.slice(0, 4)), base: at[1],
-        move: [keeps && leads[i] ? b[0]! - at[0] : null, base - at[1]], same: false, formula: true, within: within.get(o.id!)! });
+      if (!f.sameFace && !line && !f.rebroken?.has(o.id!)) { const pb = toFrame(w, pf.box); items.push({ id: o.id!, what: "formula", box: box2(b.slice(0, 4)), base: at[1],
+        move: [keeps && leads[i] ? b[0]! - at[0] : null, base - at[1]], same: false, formula: true, within: within.get(o.id!)!, ends: [pb[0], pb[2]], size: pf.size }); }
       if (ref && !f.rebroken?.has(o.id!)) {           // (its place: where drawn in the frame, against where printed)
         const dy = base - at[1] - ref[1];
         let dx = ref[0] === null ? 0 : b[0]! - at[0] - ref[0];
@@ -325,8 +332,23 @@ function checkFormulas(c: Checking, moved: ReadonlyMap<string, LineMove[]>, keep
   }
 }
 
-/** a re-set frame's rows: each line or lone formula against the rest of its printed line */
-function checkRows(c: Checking, items: RowItem[]): void {
+const GAP_EDGE = 0.5;               // pt: a gap's edges left out of its ink (its two sides' own)
+/** printed ink (either plane, or the lines plane alone: drawings) in a box of the frame (pt) */
+function inkIn(c: Checking, b: readonly number[], drawings = false): boolean {
+  if (b[2]! <= b[0]!) return false;
+  const r = c.px(b);
+  for (const pl of drawings ? [c.P().lines] : [c.P().text, c.P().lines])
+    for (let y = Math.max(0, Math.floor(r[1])); y < Math.min(pl.h, Math.ceil(r[3])); y++)
+      for (let x = Math.max(0, Math.floor(r[0])); x < Math.min(pl.w, Math.ceil(r[2])); x++) if (pl.data[y * pl.w + x]! < LIGHT_INK) return true;
+  return false;
+}
+
+/** a re-set frame's rows: each line or lone formula against the rest of its printed line, and against what was printed
+ *  just before it on that line in its container (within the re-set's SET_WITH, nothing printed between: set with it, an
+ *  equation's arrow its own text), their gap as drawn against as printed (POS_ALONG, and the gap's own share of the
+ *  re-set scale, s: the frame's letters' median), where one of them is not judged along (in another design than
+ *  printed):  */
+function checkRows(c: Checking, items: RowItem[], s: number): void {
   const { rep } = c;
   items.sort((a, b) => a.base - b.base);
   for (let i = 0; i < items.length;) {                // (a printed line: baselines ROW apart at most from its first)
@@ -341,6 +363,19 @@ function checkRows(c: Checking, items: RowItem[]): void {
       if (Math.abs(dx) < POS_ALONG && Math.abs(dy) < down) continue;
       const why = `${it.what} drawn ${Math.abs(dx) / POS_ALONG >= Math.abs(dy) / down ? `${r2(Math.abs(dx))} pt ${dx > 0 ? "right" : "left"} of` : `${r2(Math.abs(dy))} pt ${dy > 0 ? "below" : "above"}`} the rest of its printed line`;
       (it.formula ? rep.formulas : rep.words).bad.push(it.formula ? { id: it.id, why, box: it.box } : { id: it.id, text: it.what, box: it.box, why });
+    }
+    const along = [...row].sort((a, b) => a.ends[0] - b.ends[0]);
+    for (const [n, it] of along.entries()) {
+      const prev = along.slice(0, n).reverse().find((o) => o.id !== it.id && o.within === it.within);
+      if (!prev || (prev.move[0] !== null && it.move[0] !== null)) continue;   // (both judged along above: in their printed design)
+      const printed = it.ends[0] - prev.ends[1], drawn = it.box[0]! - prev.box[2]!;
+      if (printed < -1 || printed > SET_WITH * prev.size || Math.abs(drawn - printed) < POS_ALONG + Math.abs(printed * (s - 1))) continue;
+      if (inkIn(c, [prev.ends[1] + GAP_EDGE, it.base - 0.7 * it.size, it.ends[0] - GAP_EDGE, it.base + 0.2 * it.size])) continue;   // (something
+                                                      //  printed between: not set together, a structure's bond)
+      if (inkIn(c, [it.ends[0] - GAP_EDGE, it.base - 0.8 * it.size - GAP_EDGE, it.ends[1] + GAP_EDGE, it.base + 0.25 * it.size + GAP_EDGE], true)) continue;   // (a drawing
+                                                      //  meeting it: where the drawing puts it, an atom on its bond: the re-set's drawnAt)
+      const why = `${it.what} drawn ${r2(Math.abs(drawn - printed))} pt ${drawn > printed ? "further from" : "nearer"} what is printed before it on its line (${r2(drawn)} pt, printed ${r2(printed)})`;
+      if (!(it.formula ? rep.formulas : rep.words).bad.some((b) => b.id === it.id)) (it.formula ? rep.formulas : rep.words).bad.push(it.formula ? { id: it.id, why, box: it.box } : { id: it.id, text: it.what, box: it.box, why });
     }
     i = k;
   }
@@ -422,7 +457,7 @@ function checkCollisions(c: Checking): void {
   const cross = CROSS * em * em, crossF = CROSS_FORMULA * em * em, near = Math.round(em);
   for (const [o] of all) {
     if ((o.t !== "text" && o.t !== "slot") || !o.id || !f.objects[o.id] || !f.work[o.id]) continue;
-    if (o.paras?.some((p) => p.runs.some((r) => CIRCLED.test(r.s ?? "")))) continue;   // (a circled number: the print's ring is drawing, sqa-font's text)
+    if (o.paras?.some((p) => p.runs.some((r) => CIRCLED.test(r.s ?? "")))) continue;   // (a circled number or capital: the print's ring is drawing, sqa-font's text)
     rep.collisions.n++;
     const w = f.work[o.id]!;
     overD ??= and(mask(f.drawn.text), lines());
@@ -518,16 +553,28 @@ function checkSlots(c: Checking): void {
   }
 }
 
+/** what is drawn past the frame's edge and its marks' room (the site's sheet clips at its margin, SHEET_PAD past that:
+ *  what lies further is lost, malformed, though the capture draws it whole: ) */
+const pastEdge = (d: number) => `${r2(d)} pt past the frame's edge${d > MARKS_ROOM + SHEET_PAD ? ", past the sheet's margin: the site cuts it" : ""}`;
+
 /** the overrun */
 function checkOverrun(c: Checking): void {
   const { f, A, D, px, P, rep, all } = c;
-  // overrun: a line past its text's width that meets something
+  for (const [o] of all) {                            // (an object drawn past the frame's edge; a text's lines below)
+    const b = o.id && o.t !== "text" ? f.objects[o.id] : undefined;
+    if (b && b[2] > f.frame.w + MARKS_ROOM + EDGE_TOL) rep.overrun.bad.push({ id: o.id!, box: box2([f.frame.w, b[1], b[2], b[3]]), why: `drawn ${pastEdge(b[2] - f.frame.w)}` });
+  }
+  // overrun: a line past its text's width that meets something, or past the frame's edge
   for (const [o, ox, oy] of all) {
     if (o.t !== "text" || !o.id || o.rot !== undefined || (o.paras ?? []).some((p) => p.align)) continue;
     rep.overrun.n++;
     const own = f.objects[o.id];
     for (const line of layout.place(o as Section, f.style)) {
       const end = line.x + line.width, sz = layout.lineSize(line.runs.map((r) => r.run), f.style);
+      if (ox + end > f.frame.w + MARKS_ROOM + EDGE_TOL) {
+        rep.overrun.bad.push({ id: o.id, box: box2([f.frame.w, oy + line.baseline - A * sz, ox + end, oy + line.baseline + D * sz]), why: `a line runs ${pastEdge(ox + end - f.frame.w)}` });
+        continue;
+      }
       if (end <= (o.w ?? 0) + DRIFT) continue;
       const over: Box = [ox + (o.w ?? 0), oy + line.baseline - A * sz, ox + end, oy + line.baseline + D * sz];
       const hit = Object.entries(f.objects).some(([id, b]) => id !== o.id && meets(over, b) && !(own && b[0] <= own[0] && b[1] <= own[1] && b[2] >= own[2] && b[3] >= own[3]));   // (not what holds it)

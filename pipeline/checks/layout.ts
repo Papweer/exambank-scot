@@ -13,7 +13,7 @@
 // width (its own width is the comparison's: the words it carries). The texts: every side's, and the
 // scheme header's titles.
 
-import { isSelector, isSpace } from "../core/chars.ts";
+import { CIRCLED, isSelector, isSpace } from "../core/chars.ts";
 import { trackedGlyphs } from "../core/corrections.ts";
 import { median } from "../core/stats.ts";
 import { face, layout } from "../core/site.ts";
@@ -34,7 +34,6 @@ export const OVERLAP = 0.03;        // em: letters overlapping more than this we
 export const CONDENSED = 0.007;     // em: a word's letters (three pairs or more) set this much tighter than its line's (their
                                     // median) were condensed (Word's character spacing: Higher GC 2023's scheme words squeezed
                                     // into their cells by 0.1-0.25 pt a letter; a word's own spacing varies 0.005 at most)
-const CIRCLED = /[①-⑳]/;
 
 export interface Doc { pg: PageModel; names: string[]; kern: Record<string, Record<string, number>>; space: number; tracked: Map<number, number> }
 const ch = (d: Doc, k: number) => d.pg.lines().c.get(k) ?? d.pg.glyphs.c[k]!;

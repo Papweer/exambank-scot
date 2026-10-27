@@ -27,6 +27,8 @@ import { readJson } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
 import type { Word } from "../../site/js/core/layout.js";
 import { layout } from "../core/site.ts";
+import { CIRCLED } from "../core/chars.ts";
+import { SAME_SHARE, sameDesign } from "../text/design.ts";
 import { r2 } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 
@@ -43,7 +45,6 @@ export const MIN_EM = 9;            // pt: the smallest em the areas are measure
 const WEIGH_MIN = 0.02;             // em²: a word with less ink is not weighed
 const PAD = 3;                      // px round a box
 const LINE_PAD = 2;                 // px: line art, grown by this, is no word's ink
-const CIRCLED = /[①-⑳]/;
 type Box = [number, number, number, number];
 
 export interface InkSides { printedText: Plane; printedLines: Plane; drawnText: Plane; drawnGraphics: Plane }
@@ -87,24 +88,6 @@ export function compareInk(s: InkSides, a: Box, b: Box, o: { search: readonly [n
     inkP: darkness(pa, andNot(inA, artA)), inkD: darkness(pb, andNot(inB0, artB)) };   // (each side's in its own box, its edges' grey with it)
 }
 
-/** where each of sqa-font's glyphs was traced from, per style (tools/sqa_font.py): a letter printed in a face is drawn
- *  in its own design where the glyph came from that face (Trebuchet MS's traced letters stand for Trebuchet 2010's
- *  too, its redrawing, and the dashes made on 2010's; Symbol's signs for Symbol's) */
-export const SOURCES_FILE = path.join(ROOT, "shared", "fonts", "sqa-font-sources.json");
-const SOURCES = readJson<{ styles: Record<string, Record<string, string>> }>(SOURCES_FILE).styles;
-const OF_FACE: Record<string, readonly string[]> = { "1": ["2010", "ms", "made", "derived"], m: ["2010", "ms", "derived"], y: ["symbol"],
-  d: ["dingbats", "wingdings", "wingdings2", "mtextra", "arial"] };
-const drawnDesign = (f: string) => (f.startsWith("Code") ? "code" : f.startsWith("Serif") ? "serif" : "font");
-/** a letter printed in the face lh codes drawn in its design: Times in sqa-serif, Courier in sqa-code, the house face,
- *  Trebuchet MS, Symbol and the dingbats in sqa-font where its glyph is traced from that face (a sign's variant, "×" and
- *  its selector, by its own source) */
-export function sameDesign(code: string, c: string, f: string): boolean {
-  const d = drawnDesign(f);
-  if (code === "t") return d === "serif";
-  if (code === "c") return d === "code";
-  return d === "font" && (OF_FACE[code]?.includes(SOURCES[f]?.[c] ?? "") ?? false);
-}
-
 export interface TextInput {
   id: string; words: Word[][];      // (the model's words, in the text's own coordinates)
   lb: readonly number[]; lh: string; // each printed letter's box (pt) and face code
@@ -129,14 +112,15 @@ export interface WordBad { id: string; text: string; box: number[]; area?: numbe
  *  MS's letters), its printed baseline (the frame's pt), its letters' number n and median scale s (drawn over
  *  printed), its first word and its words' drawn box; its words are judged down against its move, along each against
  *  the word before it (from its start, at their size) */
-export interface LineMove { l: number; n: number; move: [number, number]; same: boolean; along: boolean; base: number; s: number; text: string; box: number[] }
+export interface LineMove { l: number; n: number; size: number; move: [number, number]; same: boolean; along: boolean; base: number; s: number; text: string; box: number[]
+  ends: [number, number] }          // (box: as drawn, the frame's pt; ends: its printed letters' first and last edge, the planes' px
+                                    // over S; size: theirs, printed)
 export const POS_ALONG = 2;         // pt along its line: a re-set word off the word before it, or a line's start off its print
                                     // (Times in sqa-serif drifts up to 1 pt by a line's tenth word); Trebuchet MS's, drawn on
                                     // Trebuchet 2010's widths, not judged
 export const POS_DOWN = 1;          // pt down: a re-set word off its line, or a line off its print where the frame keeps it
 export const POS_DOWN_OTHER = 1.5;  // pt down: on a re-set line mostly in another design than printed (an old paper's Times re-set
                                     // in the house sans: its letters fitted 1.0-1.3 pt apart)
-export const SAME_SHARE = 0.8;      // a re-set line's letters drawn in the designs they printed in: its places along compared
 
 /** a word drawn WEIGHT times heavier or lighter than printed (its ink weighed where it has WEIGH_MIN at least) -> why */
 const weight = (text: string, inkP: number, inkD: number, em: number): string | null =>
@@ -152,7 +136,7 @@ const where = (off: [number, number], S: number): string => {
 export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: { line: number; box: number[] }[]; lines: LineMove[] } {
   const S = t.scale, out: WordBad[] = [], carried: { line: number; box: number[] }[] = [];
   type At = { x: number; y: number; base: number; s: number };   // (a re-set letter: its move, px, along less its size's drift)
-  const atLine = new Map<number, { x0: number; wi: number; at: At[]; first: number[]; same: number; ms: boolean; text: string; box: number[] }>(), pending: { l: number; text: string; box: number[]; x: number[]; y: number[] }[] = [];
+  const atLine = new Map<number, { x0: number; wi: number; at: At[]; first: number[]; same: number; ms: boolean; text: string; box: number[]; ends: [number, number]; sz: number[] }>(), pending: { l: number; text: string; box: number[]; x: number[]; y: number[] }[] = [];
   let n = 0, j = 0;
   for (const [l, line] of t.words.entries()) for (const [wi, word] of line.entries()) {
     const js: number[] = [];
@@ -199,9 +183,10 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       if (area >= limit && area / limit > worst) { worst = area / limit; worstWhy = `"${word.text}" drawn unlike its print at "${ch.c}" (${ink.most} px unexplained${same ? "" : ", another face"})`; }
       const along = t.lh[k] === "m" ? POS_MS : POS;
       if (t.reset) {                                  // (any face's: down by its baseline, its box's top moving with its size;
-        const pb = pBox(k), sk = (ch.size * (ch.sy ?? 1)) / psz, ln = atLine.get(l) ?? atLine.set(l, { x0: pb[0], wi, at: [], first: [], same: 0, ms: false, text: word.text, box: box.map(r2) }).get(l)!;   //  along
+        const pb = pBox(k), sk = (ch.size * (ch.sy ?? 1)) / psz, ln = atLine.get(l) ?? atLine.set(l, { x0: pb[0], wi, at: [], first: [], same: 0, ms: false, text: word.text, box: box.map(r2), ends: [pb[0], pb[2]], sz: [] }).get(l)!;   //  along
         const a: At = { x: ink.off[0] - carryPx - (sk - 1) * (pb[0] - ln.x0), y: ink.off[1] + (sk - 1) * t.A * psz * S, base: pb[1] + t.A * psz * S, s: sk };   //  from its line's
-        ln.at.push(a); ln.ms ||= t.lh[k] === "m"; if (same) ln.same++;   //  first letter, at its size)
+        ln.at.push(a); ln.ms ||= t.lh[k] === "m"; if (same) ln.same++;
+        ln.ends = [Math.min(ln.ends[0], pb[0]), Math.max(ln.ends[1], pb[2])]; ln.sz.push(psz);   //  first letter, at its size)
         if (ln.wi === wi) ln.first.push(a.x);
         ln.box = [Math.min(ln.box[0]!, box[0]!), Math.min(ln.box[1]!, box[1]!), Math.max(ln.box[2]!, box[2]!), Math.max(ln.box[3]!, box[3]!)].map(r2);
         if (same) { ownX.push(a.x); ownY.push(a.y); }
@@ -219,7 +204,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[]; carried: {
       else if (t.reset && ownY.length) pending.push({ l, text: word.text, box: box.map(r2), x: t.reset.along && !letters.some((c) => t.lh[c.k] === "m") ? ownX : [], y: ownY }); }
   }
   const lines: LineMove[] = [];                       // (a re-set text's: each line's move, each word's against it)
-  for (const [l, { at, first, same, ms, text, box }] of atLine) lines.push({ l, n: at.length, move: [median(first) / S, median(at.map((a) => a.y)) / S], same: same >= SAME_SHARE * at.length, along: t.reset!.along && !ms && same >= SAME_SHARE * at.length, base: median(at.map((a) => a.base)) / S, s: median(at.map((a) => a.s)), text, box });
+  for (const [l, { at, first, same, ms, text, box, ends, sz }] of atLine) lines.push({ l, n: at.length, size: median(sz), move: [median(first) / S, median(at.map((a) => a.y)) / S], same: same >= SAME_SHARE * at.length, along: t.reset!.along && !ms && same >= SAME_SHARE * at.length, base: median(at.map((a) => a.base)) / S, s: median(at.map((a) => a.s)), text, box, ends: [ends[0] / S, ends[1] / S] });
   const before = new Map<number, number>();          // (along: each word against the word before it on its line, a jump; widths
   for (const w of pending) {                          //  drawn a little apart drift, word by word)
     const mv = lines.find((m) => m.l === w.l)!, x = w.x.length && mv.along ? median(w.x) - mv.move[0] * S : null, y = median(w.y) - mv.move[1] * S;
