@@ -258,10 +258,11 @@ const thumbs = new Map();
 const thumbObserver = new IntersectionObserver(entries => {
   for (const en of entries) {
     if (!en.isIntersecting) continue;
-    const box = en.target, id = box.dataset.thumb;
+    const box = en.target, id = box.dataset.thumb, course = C;
     thumbObserver.unobserve(box);
     need([id]).then(() => {
-      if (!box.isConnected) return;
+      if (!box.isConnected || course !== C || !C.q[id]) return;   // (the course changed, or the question went meanwhile:
+                                                                  //  yours deleted; nothing to draw)
       const keep = box.dataset.keep?.split(" ") || null;    // (data-keep: the parts drawn, as Browse's filters leave them)
       const key = `${C.id}/${id}${C.byId[id]?.local ? `@${C.byId[id].modified}` : ""}|${box.dataset.whole ? "whole" : "top"}|${box.dataset.keep || ""}`;   // (yours: as last saved)
       let s = thumbs.get(key);

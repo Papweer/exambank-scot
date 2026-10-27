@@ -187,10 +187,10 @@ const widthObs = new ResizeObserver(entries => {
 });
 function drawDesks(root) { for (const d of $$(".pr-desk:not(.drawn)", root)) deskObs.observe(d); }
 function drawDesk(desk) {
-  const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw;
+  const it = PR.run.items[+desk.dataset.i], id = it.id, kind = desk.dataset.draw, course = C;
   desk.classList.add("drawn");
   need([id]).then(() => {
-    if (!desk.isConnected) return;
+    if (!desk.isConnected || course !== C || !C.q[id]) return;   // (the course changed, or the question went meanwhile)
     const q = C.q[id], ps = it.parts, n = +desk.dataset.i + 1;
     const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking)
     desk.innerHTML = "";

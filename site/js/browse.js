@@ -439,11 +439,11 @@ addEventListener("resize", fitSoon);
 
 function fillDesks(root) {                                 // question and scheme drawings in previews, loaded as needed
   for (const desk of $$(".b-desk:not(.filled)", root)) {
-    const id = desk.dataset.q || desk.dataset.scheme, scheme = !!desk.dataset.scheme;
+    const id = desk.dataset.q || desk.dataset.scheme, scheme = !!desk.dataset.scheme, course = C;
     desk.classList.add("filled");
     desk.innerHTML = `<p class="hint">Loading…</p>`;
     need([id]).then(() => {
-      if (!desk.isConnected) return;
+      if (!desk.isConnected || course !== C || !C.q[id]) return;   // (the course changed, or the question went meanwhile)
       desk.innerHTML = "";
       const q = C.q[id];
       const e = C.byId[id], base = browseKeep(e), keep = withRevealed(id, base);
