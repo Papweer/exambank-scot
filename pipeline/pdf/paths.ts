@@ -31,7 +31,8 @@ interface ItemList { kind: number[]; xy: number[]; cmd: number[]; orient: number
 
 export interface PathItems {      // CSR: drawing d's items are start[d] .. start[d + 1]
   start: Int32Array; kind: Uint8Array; xy: Float64Array; cmd: Int32Array;
-}
+  turn?: Int8Array;                 // a rectangle's way round as drawn, ±1 (its corners are kept normalised): a frame's two
+}                                   // rectangles drawn opposite ways leave the inner one a hole (none: +1)
 export interface Drawings {
   n: number;
   kind: Uint8Array;               // DrawKind
@@ -242,8 +243,25 @@ function parts(items: ItemList, rect: Rect): [number[], Box][] {
   });
 }
 
-/** page.py's _shown: some of a drawing lies inside its window (a window of no width shows a stroke lying along it) */
-function shown(box: Box, items: ItemList, idx: number[], window: Rect): boolean {
+/** a rectangle item's way round as its path drew it, before normalise(): +1 where its corners run (x0, y0), (x1, y0),
+ *  (x1, y1), (x0, y1) with x0 < x1, y0 < y1; checkrect() keeps its first corner's x first and its third's after */
+function turnOf(items: ItemList, i: number): number {
+  const o = 8 * i, xy = items.xy, a = xy[o]!, c = xy[o + 2]!, up = items.orient[i] === 1;
+  const b = up ? xy[o + 3]! : xy[o + 1]!, d = up ? xy[o + 1]! : xy[o + 3]!;
+  return (c - a) * (d - b) < 0 ? -1 : 1;
+}
+
+/** a path op's outline on the page (a clip's, for what it lets show): its items, rectangles normalised with their turns */
+export function opOutline(page: RawPage, op: number): { kind: number[]; xy: number[]; turn: number[] } {
+  const { items } = pathItems(page, op), turn = items.kind.map((k, i) => (k === Item.RE ? turnOf(items, i) : 0));
+  normalise(items);
+  return { kind: items.kind, xy: items.xy, turn };
+}
+
+/** some of a drawing shows in its window (a window of no width shows a stroke lying along it): a piece of its outline
+ *  (lines, curves flattened, rectangles' and quads' sides) meets the window, or, filled, its inside holds the window's
+ *  middle (a lens's layers drawn whole and clipped to the figure: every end of theirs outside, old AH Physics 2007 Q10) */
+function shown(box: Box, items: ItemList, idx: number[], window: Rect, filled: boolean, evenOdd: boolean, turns: readonly number[]): boolean {
   if (window[0] === -Infinity && window[2] === Infinity && window[1] === -Infinity && window[3] === Infinity) return true;
   const r = meet([box[0] - 0.5, box[1] - 0.5, box[2] + 0.5, box[3] + 0.5], window);
   const along = (window[0] >= window[2] && window[0] - 0.5 <= box[0] && box[2] <= window[2] + 0.5)
@@ -251,19 +269,60 @@ function shown(box: Box, items: ItemList, idx: number[], window: Rect): boolean 
   if (empty(r) && !(along && r[0] <= r[2] && r[1] <= r[3])) return false;
   if (!idx.length || (r[0] <= box[0] && r[1] <= box[1] && box[2] <= r[2] && box[3] <= r[3])) return true;
   const g: Box = [r[0] - 0.5, r[1] - 0.5, r[2] + 0.5, r[3] + 0.5];
-  const inside = (x: number, y: number) => g[0] <= x && x <= g[2] && g[1] <= y && y <= g[3];
+  let hit = false, w = 0;
+  const cx = (g[0] + g[2]) / 2, cy = (g[1] + g[3]) / 2;
+  outline(items.kind, items.xy, turns, idx, (ax, ay, bx, by) => {
+    if (!hit && meetsBox(ax, ay, bx, by, g)) hit = true;
+    if (ay <= cy ? by > cy && (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) > 0 : by <= cy && (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) < 0) w += ay <= cy ? 1 : -1;
+  });
+  return hit || (filled && (evenOdd ? w % 2 !== 0 : w !== 0));
+}
+
+/** each straight piece of an outline's items (kinds, 8 numbers each, rectangles' turns), those of idx in order: lines,
+ *  curves in straight steps of STEP pt at most, rectangles' (their way round) and quads' sides; each subpath closed (a
+ *  subpath ends where the next item starts elsewhere) */
+export function outline(kind: ArrayLike<number>, xy: ArrayLike<number>, turn: ArrayLike<number> | undefined, idx: Iterable<number>,
+  edge: (ax: number, ay: number, bx: number, by: number) => void): void {
+  let sx = NaN, sy = NaN, lx = NaN, ly = NaN;
+  const close = () => { if (!Number.isNaN(sx) && (lx !== sx || ly !== sy)) edge(lx, ly, sx, sy); sx = sy = lx = ly = NaN; };
   for (const i of idx) {
-    const o = 8 * i, kind = items.kind[i], xy = items.xy;
-    if (inside(xy[o]!, xy[o + 1]!)) return true;
-    if (kind === Item.C ? inside(xy[o + 6]!, xy[o + 7]!) : inside(xy[o + 2]!, xy[o + 3]!)) return true;
-    if (kind === Item.QU && (inside(xy[o + 4]!, xy[o + 5]!) || inside(xy[o + 6]!, xy[o + 7]!))) return true;
+    const o = 8 * i, k = kind[i]!;
+    if (k === Item.RE || k === Item.QU) {
+      close();
+      const pts = k === Item.QU ? [xy[o]!, xy[o + 1]!, xy[o + 2]!, xy[o + 3]!, xy[o + 6]!, xy[o + 7]!, xy[o + 4]!, xy[o + 5]!]
+        : rectCorners(xy[o]!, xy[o + 1]!, xy[o + 2]!, xy[o + 3]!, turn?.[i] || 1);
+      for (let j = 0; j < 4; j++) edge(pts[2 * j]!, pts[2 * j + 1]!, pts[(2 * j + 2) % 8]!, pts[(2 * j + 3) % 8]!);
+      continue;
+    }
+    if (Number.isNaN(lx) || Math.abs(xy[o]! - lx) > 0.01 || Math.abs(xy[o + 1]! - ly) > 0.01) { close(); sx = lx = xy[o]!; sy = ly = xy[o + 1]!; }
+    if (k === Item.L) { edge(lx, ly, xy[o + 2]!, xy[o + 3]!); lx = xy[o + 2]!; ly = xy[o + 3]!; continue; }
+    const hull = Math.hypot(xy[o + 2]! - xy[o]!, xy[o + 3]! - xy[o + 1]!) + Math.hypot(xy[o + 4]! - xy[o + 2]!, xy[o + 5]! - xy[o + 3]!)
+      + Math.hypot(xy[o + 6]! - xy[o + 4]!, xy[o + 7]! - xy[o + 5]!), n = Math.min(STEPS_MAX, Math.max(4, Math.ceil(hull / STEP)));
+    for (let st = 1; st <= n; st++) {               // (a curve: a0, p1, p2, b; its control polygon bounds its length)
+      const t = st / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t;
+      const px = a * xy[o]! + b * xy[o + 2]! + c * xy[o + 4]! + e * xy[o + 6]!, py = a * xy[o + 1]! + b * xy[o + 3]! + c * xy[o + 5]! + e * xy[o + 7]!;
+      edge(lx, ly, px, py); lx = px; ly = py;
+    }
   }
-  for (const i of idx) {                       // (a line crossing the clip with both ends outside it)
-    if (items.kind[i] !== Item.L) continue;
-    const b = 8 * i, ax = items.xy[b]!, ay = items.xy[b + 1]!, bx = items.xy[b + 2]!, by = items.xy[b + 3]!;
-    for (const t of [0.25, 0.5, 0.75]) if (inside(ax + (bx - ax) * t, ay + (by - ay) * t)) return true;
+  close();
+}
+const STEP = 1, STEPS_MAX = 64;     // pt: a curve's straight steps at most this long (a narrow gap between two curves, a
+                                    // figure's legs, stays a gap); and how many steps at most
+
+/** a normalised rectangle's corners in its way round */
+export const rectCorners = (x0: number, y0: number, x1: number, y1: number, turn: number): number[] =>
+  turn >= 0 ? [x0, y0, x1, y0, x1, y1, x0, y1] : [x0, y0, x0, y1, x1, y1, x1, y0];
+
+/** the segment meets the box (Liang-Barsky: clipped to it, a piece is left) */
+export function meetsBox(ax: number, ay: number, bx: number, by: number, g: Box): boolean {
+  let t0 = 0, t1 = 1;
+  const dx = bx - ax, dy = by - ay;
+  for (const [q, r] of [[-dx, ax - g[0]], [dx, g[2] - ax], [-dy, ay - g[1]], [dy, g[3] - ay]] as const) {
+    if (q === 0) { if (r < 0) return false; continue; }
+    const t = r / q;
+    if (q < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
   }
-  return false;
+  return t0 <= t1;
 }
 
 /** an item drawn level or upright: a straight line, or a rectangle thinner than a rule (rounded as page.py rounded) */
@@ -324,15 +383,16 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
   // (2) parts that print, within their window; white fills apart
   const d = { kind: [] as number[], box: [] as number[], fill: [] as number[], stroke: [] as number[], width: [] as number[],
     dash: [] as number[], cap: [] as number[], seq: [] as number[], op: [] as number[], op2: [] as number[], start: [0], ikind: [] as number[],
-    xy: [] as number[], cmd: [] as number[] };
+    xy: [] as number[], cmd: [] as number[], turn: [] as number[] };
   const po = { box: [] as number[], seq: [] as number[], op: [] as number[], cover: [] as number[] };
   for (const path of paths) {
     if (ops.within[path.op]) continue;            // (a soft mask's definition or a tile's cell: never printed)
+    const turns = path.items.kind.map((k, i) => (k === Item.RE ? turnOf(path.items, i) : 0));
     normalise(path.items);
     const window = windowOf(page, path.op);
     const fill = ops.kind[path.op] === Op.FILL_PATH ? ops.colour[path.op]! : -1;
     for (const [idx, box0] of parts(path.items, path.rect)) {
-      if (!shown(box0, path.items, idx, window)) continue;
+      if (!shown(box0, path.items, idx, window, fill !== -1, ops.extra[4 * path.op + 2] === 1, turns)) continue;
       const cut = meet(box0, window), box = cut[0] > cut[2] || cut[1] > cut[3] ? box0 : cut;   // (a line, no width or height,
                                                   // cut to its window too: Higher GC 2019 P14's one line in five windows)
       if (fill === WHITE && path.stroke === -1) {
@@ -351,7 +411,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
       d.seq.push(ops.seq[path.op]!);
       d.op.push(path.op); d.op2.push(path.op2);
       for (const i of idx) {
-        d.ikind.push(path.items.kind[i]!); d.cmd.push(path.items.cmd[i]!);
+        d.ikind.push(path.items.kind[i]!); d.cmd.push(path.items.cmd[i]!); d.turn.push(turns[i]!);
         for (let j = 0; j < 8; j++) d.xy.push(r2(path.items.xy[8 * i + j]!));
       }
       d.start.push(d.ikind.length);
@@ -361,7 +421,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
     drawings: { n: d.kind.length, kind: Uint8Array.from(d.kind), box: Float64Array.from(d.box), fill: Int32Array.from(d.fill),
       stroke: Int32Array.from(d.stroke), width: Float32Array.from(d.width), dash: Uint8Array.from(d.dash), cap: Uint8Array.from(d.cap), seq: Int32Array.from(d.seq),
       op: Int32Array.from(d.op), op2: Int32Array.from(d.op2),
-      items: { start: Int32Array.from(d.start), kind: Uint8Array.from(d.ikind), xy: Float64Array.from(d.xy), cmd: Int32Array.from(d.cmd) } },
+      items: { start: Int32Array.from(d.start), kind: Uint8Array.from(d.ikind), xy: Float64Array.from(d.xy), cmd: Int32Array.from(d.cmd), turn: Int8Array.from(d.turn) } },
     paintOuts: { n: po.seq.length, box: Float64Array.from(po.box), seq: Int32Array.from(po.seq), op: Int32Array.from(po.op), cover: Uint8Array.from(po.cover) },
   };
 }

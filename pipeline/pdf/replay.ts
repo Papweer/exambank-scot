@@ -6,13 +6,14 @@
 //   replay(doc, page, sel, target, ctm?, hooks?); replayMany(doc, page, jobs)
 //   Selection: per op 0 skip, 1 whole, 2 partial; a partial text op's glyph rows, a partial path op's commands
 // Clips, groups, masks, tiles and layers always go on, so every target's state stays balanced (MuPDF's SVG writer
-// opens a clip or group only around what is drawn in it). A tile goes on with id 0, so its cell is always sent.
+// opens a clip or group only around what is drawn in it), and a soft mask's definition whole with them. A tile goes on
+// with id 0, so its cell is always sent.
 
 import fs from "node:fs";
 import * as mupdf from "mupdf";
 import { Code, PipelineError } from "../core/errors.ts";
 import { forget, release } from "./mupdf.ts";
-import { Cmd, Op, type RawDoc, type RawPage } from "./trace.ts";
+import { Cmd, Op, Within, type RawDoc, type RawPage } from "./trace.ts";
 
 export interface Selection {
   ops: Uint8Array;                        // per op: 0 skip, 1 whole, 2 partial
@@ -84,13 +85,17 @@ export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matr
     if (drift === null && ops.kind[op] !== kind) drift = `op ${op} is ${kind}, the trace has ${ops.kind[op]}`;
     return op;
   };
-  const chosen = (op: number) => jobs.filter((j) => j.sel.ops[op]);
+  // (a soft mask's definition goes on to every target, whole: it paints the mask, not the page, and the content it
+  //  masks is drawn as it printed only with it; no selection holds it, being no page item: N5 GC 2023 Q2's gradients)
+  const masked = (op: number) => (ops.within[op]! & Within.MASK) !== 0;
+  const chosen = (op: number) => (masked(op) ? jobs : jobs.filter((j) => j.sel.ops[op]));
+  const whole = (j: Job, op: number) => j.sel.ops[op] === 1 || masked(op);
   const guard = <A extends unknown[], R>(fn: (...a: A) => R, fallback: R) => (...a: A): R => {
     try { return fn(...a); } catch (e) { drift ??= String(e); return fallback; }
   };
   const text = (op: number, t: mupdf.Text, send: (j: Job, t: mupdf.Text) => void) => {
     for (const j of chosen(op)) {
-      if (j.sel.ops[op] === 1) { send(j, t); continue; }
+      if (whole(j, op)) { send(j, t); continue; }
       const part = new mupdf.Text();
       let g = page.ops.first[op]!;
       t.walk({ showGlyph: (font, trm, gid, ucs) => { if (j.sel.glyphs?.[g++]) part.showGlyph(font, trm, gid, ucs); } });
@@ -100,7 +105,7 @@ export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matr
   };
   const path = (op: number, pa: mupdf.Path, send: (j: Job, pa: mupdf.Path) => void) => {
     for (const j of chosen(op)) {
-      if (j.sel.ops[op] === 1) { send(j, pa); continue; }
+      if (whole(j, op)) { send(j, pa); continue; }
       const part = partialPath(page, op, j.sel.cmds ?? new Uint8Array(0));
       send(j, part);
       release(part);

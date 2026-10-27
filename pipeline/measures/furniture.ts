@@ -383,7 +383,7 @@ function clipped(doc: DocModel, pg: PageModel, mark: Uint8Array): void {
 }
 const CUT = 0.5;
 
-/** white text on no fill, and text (by its centre) and drawings (wholly) a later cover hides (pdf/covers.ts: hidden
+/** white text on no fill, and text and drawings a later cover hides whole, their ink (pdf/covers.ts: hidden
  *  text left in the file, revised Higher Chemistry 2015 P Q17's "+ 1/2" under the "+ ½" set over it; Higher CS 2018
  *  Q14's label under a grey pill; N5 CS 2018 Q18's underlines under a window's picture; revised AH Chemistry 2013 MS
  *  Q5's outlined letters); a glyph printed twice shows if its last copy is painted after the cover */
@@ -392,9 +392,9 @@ function hidden(doc: DocModel, pg: PageModel, mark: Uint8Array, dmark: Uint8Arra
   for (let d = 0; d < ds.n; d++) if (ds.fill[d] !== -1) fills.push(...ds.box.subarray(4 * d, 4 * d + 4));
   for (let i = 0; i < pics.n; i++) fills.push(...pics.box.subarray(4 * i, 4 * i + 4));
   const fillGrid = new Grid(Float64Array.from(fills));
-  for (let k = 0; k < g.n; k++) {
-    const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2, at: Box = [cx, cy, cx, cy];
-    if (cv.under(cx, cy, g.last[k]!) || (g.color[k] === 0xFFFFFF && !fillGrid.query(at).length)) mark[k] = Furn.HIDDEN;   // (white too:
+  for (let k = 0; k < g.n; k++) {                   // (never one a cover only crosses: old AH Mathematics 2015 MS Q15's
+    const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2, at: Box = [cx, cy, cx, cy];   //  struck digits)
+    if (cv.holds(g.ink.subarray(4 * k, 4 * k + 4), g.last[k]!) || (g.color[k] === 0xFFFFFF && !fillGrid.query(at).length)) mark[k] = Furn.HIDDEN;   // (white too:
   }                                                                                                                      //  N5 GC 2025 Q4's labels
   for (let d = 0; d < ds.n; d++) {                                                                                       //  set under the sketch)
     const half = ds.stroke[d]! >= 0 ? ds.width[d]! / 2 : 0, b = ds.box.subarray(4 * d, 4 * d + 4);   // (whole under one cover, its

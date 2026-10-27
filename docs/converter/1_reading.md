@@ -56,7 +56,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `pdf/names.ts` | glyph names by vote and by hand: `buildNames()`, `NameTable`, `textName()`, `voteSummary()`, `courseVotes()`, `placeKey()`, `AGREE` |
 | `pdf/read.ts` | `readGlyphs()`: each printed glyph named and placed, then the readings (`READINGS`, `CHAIN`) |
 | `pdf/paths.ts` | `pageDrawings()`, `pagePictures()`: drawings, paint-outs and pictures; `lineCap()`, `asLine()` |
-| `pdf/covers.ts` | `covers()`: a page's opaque paint, and whether a point lies under paint laid after a given item |
+| `pdf/covers.ts` | `covers()`: a page's opaque paint, and whether paint laid after a given item holds a box whole |
 | `pdf/page.ts` | `loadDoc()`, `DocModel`, `PageModel`, `Glyphs`, `FontInfo`, `fontInfo()` |
 | `pdf/replay.ts` | `openDoc()`, `replay()`, `replayMany()`: chosen ops of a page sent to any device |
 | `pdf/outlines.ts` | shapes as 24 × 24 bitmaps, references, `outlineClusters()`, `readCluster()`, `smallPictures()`, `readPicture()` |
@@ -444,9 +444,12 @@ and the glyph is bold.
    the last end) whose boxes come within `SPLIT` (10 pt) of each other are one drawing (union-find over pairs); a path
    of one subpath or more than `SPLIT_MAX` (400) is one drawing (hatching, a grid).
 4. **Shown.** A drawing prints when some of it lies in the clip window in force: its box (grown 0.5 pt) meets the
-   window, and it lies inside it, or an item's end lies inside it (0.5 pt slack), or a line crosses it (the point a
-   quarter, half or three quarters along it inside). A window of no width shows a stroke lying along it (grid lines
-   clipped to a line).
+   window, and it lies inside it, or a piece of its outline meets the window (0.5 pt slack; lines, curves in straight
+   steps of `STEP`, 1 pt, at most, rectangles' and quads' sides: `outline()`), or, filled, its inside holds the
+   window's middle by its fill rule (a lens's layers drawn whole and clipped to their figure, every end of theirs
+   outside it: old AH Physics 2007 Q10). A window of no width shows a stroke lying along it (grid lines clipped to a
+   line). A rectangle keeps its way round as drawn (`turn`, ±1; its corners are normalised): a frame's two rectangles
+   drawn opposite ways leave the inner one a hole.
    The kept box is box ∩ window, a line's (no width or height) and a shape's only touching the window's edge too.
 5. **Paint-outs.** A fill of exactly white (0xFFFFFF) without a stroke is a paint-out, not a drawing; it is a `cover`
    when it is all rectangles, painted at call and group alpha 1, and its clip shows some of it. Furniture uses covers to
@@ -587,7 +590,8 @@ pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages 
   commands (`cmds`). A partial text op is rebuilt with only its chosen glyphs; a partial path with only its chosen
   commands, a chosen command after one left out starting with a move to where that one ended.
 - **Always forwarded**: clips, groups, masks, tiles and layers, so every target's state stays balanced (MuPDF's SVG
-  writer opens a clip or group only around what is drawn in it). A tile goes on with id 0 and the filter returns 0, so
+  writer opens a clip or group only around what is drawn in it); and a soft mask's definition whole to every target,
+  since it paints the mask and no selection holds it (without it a masked gradient draws as nothing: N5 GC 2023 Q2). A tile goes on with id 0 and the filter returns 0, so
   its cell is always sent and the op numbering stays the trace's.
 - **Hooks**: `image(img, m)` replaces an image as it is forwarded (null: the image itself); `textColour` forwards text
   in one colour.
@@ -807,15 +811,19 @@ the right band or turned; "continued" with its label run (schemes); "(n)" within
 kept as `totals` where its glyphs are still totals at the end.
 
 Then:
-- **Hidden** (`hidden()`, `pdf/covers.ts`): a glyph whose centre lies under a cover painted after its last copy, and
-  a drawing whose box, grown by half its stroke, one cover painted after it holds whole (not its ends under two: a line
-  between them shows) (an underline under a later picture, N5 CS 2018 Q18's
-  links; outlined letters a later fill hides, revised AH Chemistry 2013 MS Q5's); a white glyph whose centre lies on no
-  fill (no filled drawing, no picture). A cover is opaque paint, at call and group alpha 1 and in no group blended
-  otherwise than normally: an image without a mask, over its own outline (the unit square through its matrix, within
-  its clip: a turned photograph's box has empty corners where text prints, old AH Physics 2012 Q3's); a paint-out
-  cover; a filled shape over its outline (nonzero winding, curves flattened: Higher CS 2018 Q14's grey pill over the
-  first copy of its label). A thin rule never covers.
+- **Hidden** (`hidden()`, `pdf/covers.ts`): a glyph whose ink one cover painted after its last copy holds whole, and
+  a drawing whose box, grown by half its stroke, one does (not its ends under two: a line between them shows) (an
+  underline under a later picture, N5 CS 2018 Q18's links; outlined letters a later fill hides, revised AH Chemistry
+  2013 MS Q5's); a white glyph whose centre lies on no fill (no filled drawing, no picture). A cover holds a box when
+  its corners and its middle lie under it and, for a shape or a clipped image, no edge of its outline passes through
+  the box (0.5 pt inside its sides; a box of a line along its line): a frame drawn as a filled ring holds its corners
+  but not what shows through its hole (N5 GC 2014 Q1's coloured panels, Higher CS 2016 Q14's button), a band crossing
+  a digit does not hide it (old AH Mathematics 2015 MS Q15). A cover is opaque paint, at call and group alpha 1, in no
+  group blended otherwise than normally and under no soft mask: an image without a mask, over its own outline (the
+  unit square through its matrix) and inside every clip path it is drawn through (a turned photograph's box has empty
+  corners where text prints, old AH Physics 2012 Q3's; a photograph cut round its gymnast lets the beam under it show,
+  AH Physics 2019 Q3); a paint-out cover; a filled shape over its outline by its fill rule (a rectangle by its way
+  round: Higher CS 2018 Q14's grey pill over the first copy of its label). A thin rule never covers.
 - **Drawn text** (papers of `unknown_faces: "drawn"` courses): a glyph in the `other` family, in a `sans` face that is
   neither Trebuchet MS nor the body's face (by stem: "Arial-BoldMT" and "ArialMT" are both "arial"), or in a Black or
   Heavy cut of a sans face; and a line's text that its clip cuts (`clipped()`: a glyph's ink 0.5 pt past its clip
