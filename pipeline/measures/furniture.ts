@@ -23,7 +23,7 @@ import { isBlack, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind, RULE } from "../pdf/paths.ts";
 import { covers } from "../pdf/covers.ts";
-import { textOf, wordsOf } from "../text/rows.ts";
+import { APART, textOf, wordsOf } from "../text/rows.ts";
 import type { Profile } from "./profile.ts";
 
 export const Furn = { NONE: 0, BARCODE: 1, FOOTER: 2, WORKING_NOTE: 3, FIXED: 4, REPEATED: 5, HEADER: 6, CONTINUED: 7,
@@ -48,7 +48,6 @@ export const HEADER_TOP = 0.09;     // the "MARKS" header sits in the top 9% of 
 export const JOIN = 2.0;            // pt: two pieces of a rule this close end to end are one (a crossing rule between)
 export const MARGIN_X = 1.0;        // pt: a margin rule this near another page's place is at it (507.15 against 507.65)
 export const MARGIN_FOOT = 15.0;    // pt above the bottom band a margin rule reaches (its column's foot, 763 against 758)
-export const SEGMENT_GAP = 3.0;     // em: a row splits into separate segments at gaps wider than this
 const QUESTION_START = /^\p{Nd}{1,2}\.\s/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u;
 
 export function footerLine(pg: PageModel, v: Vocabulary, turn = true): number {
@@ -66,13 +65,14 @@ const codePoints = (s: string) => { let n = 0; for (const _ of s) n++; return n;
 const allBold = (pg: PageModel, ids: readonly number[]) => ids.every((k) => isSpace(pg.glyphs.c[k]!) || pg.glyphs.bold[k] === 1);
 const stripDots = (s: string, chars: string) => { let a = 0, b = s.length; while (a < b && chars.includes(s[a]!)) a++; while (b > a && chars.includes(s[b - 1]!)) b--; return s.slice(a, b); };
 
-/** a row split where its words are far apart (text set apart on one baseline is not one phrase): its words' glyphs */
+/** a row split where its words are far apart, APART em as the lines split it (text set apart on one baseline is not one
+ *  phrase), but by the gap between its words: a run of typed spaces parts two phrases here, never a line */
 function segments(pg: PageModel, row: ArrayLike<number>): number[][] {
   const out: number[][] = [];
   let cur: number[] = [], prev: number | null = null;
   for (const w of wordsOf(pg, row)) {
     const b = boxOf(pg.glyphs.box, w);
-    if (cur.length && prev !== null && b[0] - prev > SEGMENT_GAP * pg.glyphs.size[w[0]!]!) { out.push(cur); cur = []; }
+    if (cur.length && prev !== null && b[0] - prev > APART * pg.glyphs.size[w[0]!]!) { out.push(cur); cur = []; }
     cur.push(...w); prev = b[2];
   }
   if (cur.length) out.push(cur);
@@ -433,7 +433,7 @@ const BAR = 1.5, SHORT = 2;           // pt; times a line's height
 
 /** the drawings' reasons: in a header band, repeated in the bands, a paper's margin and column rules (with the rule
  *  across the page a column's band ends on), the margin column's boxes; then repeated pieces of a rule running on past
- *  them given back to it. A band's drawing printed within a line of content (its centre in the line's box, no wider
+ *  them given back to it (rulePieces). A band's drawing printed within a line of content (its centre in the line's box, no wider
  *  than its text) is the content's: the band reaches 8 pt under the header's titles, over the first line under them
  *  (N5 Physics 2015 scheme Q9's v̄, its bar 2 pt into the band): a bar BAR pt thick at most, SHORT of the line's
  *  height long (a table's column rules down the band are its own); and a band's drawing reaches across the header,
@@ -441,7 +441,7 @@ const BAR = 1.5, SHORT = 2;           // pt; times a line's height
  *  them, is the table's (Higher CS 2019 Q6's Dishes) */
 function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], paper: boolean, columns: boolean, page: PageInfo, seenDraw: Map<string, number>,
   seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[]): void {
-  const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!, below = new Set<number>(), banded: number[] = [];
+  const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!, below = new Set<number>();
   const inContent = (d: number) => {
     const cx = (box(d, 0) + box(d, 2)) / 2, cy = (box(d, 1) + box(d, 3)) / 2, w = box(d, 2) - box(d, 0), h = box(d, 3) - box(d, 1);
     return h <= BAR && content.some((r) => w <= SHORT * (r[3] - r[1]) && r[0] - 1 <= box(d, 0) && box(d, 2) <= r[2] + 1 && r[0] <= cx && cx <= r[2] && r[1] <= cy && cy <= r[3]);
@@ -449,7 +449,7 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], pa
   for (let d = 0; d < ds.n; d++) {
     if (bands.some(([y0, y1, x0, x1]) => y0 <= box(d, 1) && box(d, 3) <= y1 && box(d, 0) <= x1 && x0 <= box(d, 2)) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }
     const x = (box(d, 0) + box(d, 2)) / 2, mk = paper ? page.margin[d]! : null;
-    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg)) { dmark[d] = Furn.REPEATED; banded.push(d); }
+    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg)) dmark[d] = Furn.REPEATED;
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)
     else if (paper && marginBelow(pg, d, seenMargin)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one that starts part way down a page)
     else if (columns && ds.kind[d] === DrawKind.V && box(d, 2) - box(d, 0) <= RULE && pg.w / 3 <= x && x <= 2 * pg.w / 3
@@ -458,18 +458,6 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], pa
     }                                            // where other pages' do: a thin upright nothing crosses, on an old paper
                                                  // (the current layout prints no two columns: a frame, a board's lines, a
                                                  // graph's grid there, AH CS 2026 Q4, AH Physics 2016 Q16)
-  }
-  for (let grew = true; grew;) {                  // (a piece of a content rule drawn line by line: a scheme's column rules
-    grew = false;                                  //  beside its first row, at one place under the header on every page,
-    for (const d of banded) {                      //  old AH Physics 2010 MS: running on into a piece alike long below it,
-                                                   //  the rule's; never a short connector over a long rule, AH Chemistry's)
-      if (!dmark[d] || ds.kind[d] !== DrawKind.V) continue;
-      const x = (box(d, 0) + box(d, 2)) / 2, len = (e: number) => box(e, 3) - box(e, 1);
-      const on = (e: number) => e !== d && !dmark[e] && ds.kind[e] === DrawKind.V && Math.abs((box(e, 0) + box(e, 2)) / 2 - x) <= RULE_EDGE * 2
-        && (Math.abs(box(e, 1) - box(d, 3)) <= JOIN || Math.abs(box(e, 3) - box(d, 1)) <= JOIN)
-        && Math.abs(len(e) - len(d)) <= PITCH * Math.max(len(e), len(d));   // (pieces of one rule drawn line by line: alike long)
-      for (let e = 0; e < ds.n; e++) if (on(e)) { dmark[d] = Furn.NONE; grew = true; break; }
-    }
   }
   const ends: number[] = [];
   for (let d = 0; d < ds.n; d++) if (dmark[d] === Furn.COLUMN_RULE) ends.push(d);
@@ -490,12 +478,15 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], pa
   rulePieces(pg, dmark);
 }
 
-/** furniture.py's _rule_pieces: repeated pieces of a rule that runs on past them are the rule's (an old scheme draws
- *  its column rules a line at a time, the same pieces at the same places page after page); never in the top or bottom
- *  band, where a page's header and footer are */
+/** repeated pieces of a rule that runs on past them are the rule's, given back to the content: a piece another of its
+ *  line (the same kind, within RULE_EDGE·2 across) continues end to end (within JOIN), not furniture. In the body a
+ *  piece repeats only because a table does, at one place page after page (an old scheme draws its column rules a line
+ *  at a time, its row rules a cell at a time); in the top or bottom band, where a header's own short rules meet the
+ *  content's, only a piece alike long (PITCH) to the one continuing it: a rule drawn line by line (its pieces beside a
+ *  scheme's first row, under the header: old AH Physics 2010 MS), never a header's connector over a long rule (AH
+ *  Chemistry's) */
 function rulePieces(pg: PageModel, dmark: Uint8Array): void {
-  const ds = pg.drawings, top = BANDS[0] * pg.h, bottom = BANDS[1] * pg.h;
-  const line = (d: number) => {
+  const ds = pg.drawings, top = BANDS[0] * pg.h, bottom = BANDS[1] * pg.h, line = (d: number) => {
     const b = ds.box.subarray(4 * d, 4 * d + 4), h = ds.kind[d] === DrawKind.H;
     return h ? { at: (b[1]! + b[3]!) / 2, s0: b[0]!, s1: b[2]! } : { at: (b[0]! + b[2]!) / 2, s0: b[1]!, s1: b[3]! };
   };
@@ -505,14 +496,19 @@ function rulePieces(pg: PageModel, dmark: Uint8Array): void {
     const key = `${ds.kind[d]},${pyRound(line(d).at)}`;
     (byLine.get(key) ?? byLine.set(key, []).get(key)!).push(d);
   }
+  const banded = (d: number) => ds.box[4 * d + 3]! < top || ds.box[4 * d + 1]! > bottom;
+  const runsOn = (d: number, j: number) => {
+    const a = line(d), o = line(j), len = (l: typeof a) => l.s1 - l.s0;
+    return j !== d && !dmark[j] && Math.abs(o.at - a.at) <= RULE_EDGE * 2 && (Math.abs(o.s0 - a.s1) <= JOIN || Math.abs(o.s1 - a.s0) <= JOIN)
+      && (!banded(d) || Math.abs(len(o) - len(a)) <= PITCH * Math.max(len(o), len(a)));
+  };
   let todo: number[] = [];
-  for (let d = 0; d < ds.n; d++) if (dmark[d] === Furn.REPEATED && ds.kind[d] !== DrawKind.SHAPE && ds.box[4 * d + 3]! >= top && ds.box[4 * d + 1]! <= bottom) todo.push(d);
+  for (let d = 0; d < ds.n; d++) if (dmark[d] === Furn.REPEATED && ds.kind[d] !== DrawKind.SHAPE) todo.push(d);
   while (todo.length) {
     const kept: number[] = [];
     for (const d of todo) {
-      const { at, s0, s1 } = line(d), r = pyRound(at);
-      const near = [r - 1, r, r + 1].flatMap((k) => byLine.get(`${ds.kind[d]},${k}`) ?? []);
-      if (near.some((j) => { const o = line(j); return j !== d && !dmark[j] && (Math.abs(o.s0 - s1) <= JOIN || Math.abs(o.s1 - s0) <= JOIN); })) dmark[d] = Furn.NONE;
+      const r = pyRound(line(d).at);
+      if ([r - 1, r, r + 1].some((k) => (byLine.get(`${ds.kind[d]},${k}`) ?? []).some((j) => runsOn(d, j)))) dmark[d] = Furn.NONE;
       else kept.push(d);
     }
     if (kept.length === todo.length) break;

@@ -773,7 +773,7 @@ for content, and the header bands; furniture is visible to the index but never c
 The bands (`BANDS`): repeated furniture lives above 12% or below 90% of the height, or left of 8.5% or right of 85% of
 the width.
 
-**Counting passes**, over every page first: each row's segments (split at gaps over `SEGMENT_GAP`, 3 em) with their
+**Counting passes**, over every page first: each row's segments (split at gaps over `APART`, 3 em, between its words: the lines' measure, typed spaces no bridge) with their
 text, box and words; rows seen by (text, rounded x0, rounded y0); compact texts in the top band; compact texts of
 rows outside the bands; drawing boxes rounded (only those within a point of some page's bands);
 and on papers, margin rules (upright, half the page tall, in a side band) and column rules (upright, a sixth of the page
@@ -829,11 +829,8 @@ Then:
 - **Drawings**: inside a header band and across the header, its titles, the shading it grew to and the rules over and
   under it where they run under the titles, a point either side (but a bar no thicker than 1.5 pt and no longer than
   twice a content line's height, centred in that line: an overbar 2 pt into the band) → header; a table's top rule
-  printed beside the margin's titles, in the band's 8 pt under them, is the table's (Higher CS 2019 Q6); repeated in the bands → repeated, but an upright
-  running on end to end (within `JOIN`) into a content upright at its place, the two alike in length (within `PITCH`,
-  30%: one rule drawn line by line), is that rule's (a scheme's column rules drawn line by line, their first row's
-  pieces at one place under every page's header: old AH Physics 2010 MS; never a short connector under the header over a
-  long rule, AH Chemistry's schemes); a paper's repeated
+  printed beside the margin's titles, in the band's 8 pt under them, is the table's (Higher CS 2019 Q6); repeated in the bands → repeated (but a rule's
+  pieces: Rule pieces below); a paper's repeated
   margin rule → repeated, and an upright at such a rule's place (`MARGIN_X`, 1 pt) that starts part way down and runs
   to the bottom band (`MARGIN_FOOT`, 15 pt above it), the margin column of a page whose top is printed across the full
   width (Higher CS 2017 P13's code listing) → repeated; on a paper of an old series (the current layout prints no two
@@ -845,9 +842,14 @@ Then:
   line above its words and ending at or above the first rule under them, go with its words (`CONTINUED`); that rule
   stays content, the top border of what follows, so the page's content starts there and no empty ruled strip opens a
   row carried over (AH GC 2025 MS Q1 (a)).
-- **Rule pieces** (`rulePieces()`): a repeated H or V piece outside the top and bottom bands with an unmarked piece on
-  its line (rounded to the point, ±1) within `JOIN` (2 pt) of either end is content after all, repeated until nothing
-  changes: an old scheme draws its column rules a line at a time, the same pieces at the same places page after page.
+- **Rule pieces** (`rulePieces()`): a repeated H or V piece with an unmarked piece of its line (within `RULE_EDGE` ×
+  2, 0.5 pt across) running on from either end (within `JOIN`, 2 pt) is content after all, repeated until nothing
+  changes. In the body a piece repeats only because a table does, at one place page after page (an old scheme draws its
+  column rules a line at a time, its row rules a cell at a time); in the top or bottom band, where a header's own short
+  rules meet the content's, only a piece alike in length to the one continuing it (within `PITCH`, 30%: one rule drawn
+  line by line, its pieces beside a scheme's first row under every page's header, old AH Physics 2010 MS), never a
+  header's connector over a long rule (AH Chemistry's schemes). One pass, so a piece under the header is given back
+  once the body's pieces it runs on from are.
 
 ### The footer line
 

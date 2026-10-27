@@ -119,6 +119,9 @@ test("a column rule drawn line by line, its first row's pieces at one place unde
   const ahp = loadCourse("ah-physics"), doc = loadDoc(ahp, "old_ah_2010_ms", buildNames(ahp)), fu = furniture(doc, profile(doc)).pages[15]!, ds = doc.page(15).drawings;
   const at = (x0: number, y0: number) => [...Array(ds.n).keys()].find((d) => Math.abs(ds.box[4 * d]! - x0) < 0.1 && Math.abs(ds.box[4 * d + 1]! - y0) < 0.1)!;
   assert.deepEqual([fu.drawing[at(23.16, 70.14)], fu.drawing[at(23.16, 82.8)], fu.drawing[at(23.16, 44.34)]], [Furn.NONE, Furn.NONE, Furn.HEADER]);
+  const p19 = furniture(doc, profile(doc)).pages[19]!, d19 = doc.page(19).drawings;   // (given back once the body's pieces under them are: one pass)
+  const at19 = (x0: number, y0: number) => [...Array(d19.n).keys()].find((d) => Math.abs(d19.box[4 * d]! - x0) < 0.1 && Math.abs(d19.box[4 * d + 1]! - y0) < 0.1)!;
+  assert.deepEqual([p19.drawing[at19(22.02, 70.2)], p19.drawing[at19(22.02, 82.86)]], [Furn.NONE, Furn.NONE]);
 });
 
 test("a drawing is hidden only when one later cover holds it whole, its stroke too (old AH Physics 2010 P Q11's line between two)", () => {
