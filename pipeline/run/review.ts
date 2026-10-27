@@ -25,6 +25,7 @@ import crypto from "node:crypto";
 import { canonical } from "../core/json.ts";
 import { layout, metrics } from "../core/site.ts";
 import { walk } from "../../site/js/core/frame.js";
+import { addMaths } from "../../site/js/core/maths.js";
 import type { Section, Style as LayoutStyle } from "../../site/js/core/layout.js";
 import type { Report, StageFailure } from "./stages.ts";
 import { r2 } from "../core/geom.ts";
@@ -34,7 +35,7 @@ type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: num
   size?: number; rot?: number; cols?: number[]; rows?: number[]; cells?: { r: number; c: number; rs?: number; cs?: number; children: Obj[] }[]; children?: Obj[]; far?: boolean; long?: boolean;
   rules?: { h?: number[][]; v?: number[][] }; stroke?: number; fill?: string; color?: string; dash?: number; cap?: string };
 type Frame = { objects?: Obj[]; spaces?: { y: number; h: number; k: string }[]; marks?: string | null };
-type Question = { id: string; type?: string; marks?: number; source: { paper: string; ms?: string }; pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame;
+type Question = { id: string; type?: string; marks?: number; source: { paper: string; ms?: string }; pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame; maths?: object;
   style?: LayoutStyle; ms_style?: LayoutStyle };
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[]; malformed?: true }[] };
@@ -146,6 +147,8 @@ const NAMED = 3;                    // formulas a maths reason names (its LaTeX 
 export function reviewEntry(q: Question, work: { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> },
   reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
   const todo: Record<string, SideTodo> = {}, reset: Record<string, boolean> = {};
+  if (q.maths) addMaths(q.maths as never);              // (its formulas' boxes as the site sets them, so each mark is placed as the
+                                                        //  page draws it, whoever asks: the comparison's are its own)
   const failed = [...reports.values()].flatMap((r) => r.failures.filter((f) => !f.side)   // (a stage that threw: no side, both sides')
     .map((f) => `conversion failed in ${r.stage}${f.at ? ` at ${f.at}` : ""}: ${f.message}`));
   for (const side of ["paper", "ms"] as const) {
