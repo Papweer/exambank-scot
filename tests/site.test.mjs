@@ -45,8 +45,11 @@ const count = () => page.$eval("#b-count", el => parseInt(el.textContent.replace
 // ---------- the start page; Browse: the first course, named in the address; filters, search, a question opened ----------
 await page.goto(base);
 await until(() => document.querySelector(".landing [data-act='course-menu']") && document.querySelector(".pop.cp"));
-check(await page.evaluate(() => C === null && location.pathname === "/" && !document.querySelector("#navbar .nb-link")),
-      "a first visit opens a page with only a button to choose a subject, the course picker over it, no course loaded");
+check(await page.evaluate(() => C === null && location.pathname === "/" && !document.querySelector("#navbar [data-go].nb-link")
+        && document.querySelectorAll("#navbar .nb-link.nb-off").length === 4 && document.querySelector('[data-act="settings"]').disabled),
+      "a first visit opens a page with only a button to choose a subject, the course picker over it, no course loaded, the bar's pages greyed");
+check(await page.$eval("#sitefoot", el => !el.hidden && el.textContent.startsWith("The past-paper questions and marking instructions on this website are an original creation of Qualifications Scotland.")
+        && el.querySelector(".sf-about").getAttribute("href") === "/about"), "and the start page's foot, its About at /about");
 const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll(".cp-card small")].map(s => s.textContent),
   on: [...document.querySelectorAll(".cp-boxes .cp-pill:not(:disabled)")].map(b => b.title), off: document.querySelectorAll(".cp-boxes .cp-pill:disabled").length,
   counts: LEVELS.map(([, name]) => plural(SITE.courses.filter(c => c.level === name).length, "course")), later: !!document.querySelector(".cp-greyed"),

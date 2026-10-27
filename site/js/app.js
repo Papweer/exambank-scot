@@ -299,7 +299,7 @@ const modeObs = new ResizeObserver(([en]) => {
 // foot (its paper carries the wording, as Practice's one-screen page does in its own scroll), and Browse's is under its
 // results, so the filters' column runs to the page's end and nothing pushes them up (browse.js)
 const contactLink = () => `<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`;
-const footHtml = words => `<div class="sf-in">${words ? `<p>${esc(words)}</p>` : ""}<p><a class="sf-about" href="${addressOf("about")}" data-go="about">About and privacy</a>${SITE.contact ? ` · Contact: ${contactLink()}` : ""}</p></div>`;
+const footHtml = words => `<div class="sf-in">${words ? `<p>${esc(words)}</p>` : ""}<p><a class="sf-about" href="${C ? addressOf("about") : `${BASE_PATH}about`}" ${C ? 'data-go="about"' : 'data-act="landing-about"'}>About and privacy</a>${SITE.contact ? ` · Contact: ${contactLink()}` : ""}</p></div>`;   // (no course yet: About at /about, landingRoute)
 function pageFoot() {                                      // the page's wording: QS_WORDS, SITE_WORDS, "" (none) or null (no foot)
   switch (state.page) {
     case "home": return SITE_WORDS;
@@ -433,8 +433,9 @@ function redirect(page, why) {                             // (a page that canno
 }
 const NOT_HERE = "This question isn't on the site: it may have been taken down, or it was someone's own question kept in their browser.";
 function route() {
-  if (!C) return;                                          // (the landing page: no course yet, landing)
+  if (!C) return landingRoute();                           // (no course yet: the landing page, or About from it)
   const at = here();
+  if (at.course === "about" && !at.page) Object.assign(at, { course: C.id, page: "about" });   // (/about, the landing's: the course's About)
   if (at.course !== C.id && hasData(at.course)) {          // (another course's address: Back or Forward over a change of course)
     $("#main").innerHTML = `<p class="hint loading">Loading…</p>`;
     loadCourse(at.course).then(() => { state.course = { level: C.levelId, subject: C.subject }; navbar(); route(); }, () => courseFailed(at.course, route));
@@ -507,6 +508,8 @@ document.addEventListener("click", ev => {
   if (d.add) return toggleBasket(d.add);
   switch (d.act) {
     case "skip": return $("#main").focus();
+    case "landing-about": case "landing-home":            // (no course yet: About and the landing page by their addresses)
+      history.pushState(null, "", d.act === "landing-about" ? `${BASE_PATH}about` : BASE_PATH); closePop(); landingRoute(); return scrollTo(0, 0);
     case "back": return history.back();
     case "tab": state.tab = d.v; return render();
     case "zoom": {
@@ -555,9 +558,16 @@ async function start() {
 // over it; the bar its logo, the same button and the theme (nothing of a course yet). Choosing a course loads it,
 // at its start page's address in place of this one (pickCourse). The maintainer, 2026-10-27.
 function landing() {
-  if (here().course) toast("There is no course at that address: choose one");
-  if (location.pathname !== BASE_PATH) history.replaceState(null, "", BASE_PATH);
-  $("#main").innerHTML = `<section class="landing"><button class="btn primary landing-btn" data-act="course-menu" aria-haspopup="true"><span class="lbl">Choose a subject</span></button></section>`;
-  openPop($(".nb-course"), coursePop(), "cp screen-pop");
+  if (here().course && here().course !== "about") toast("There is no course at that address: choose one");
+  landingRoute(true);
+}
+function landingRoute(first = false) {                     // the landing page, or About from its foot (/about), as the address says;
+  const about = here().course === "about" && !here().page, main = $("#main"), foot = $("#sitefoot");   //  the start page's foot
+  if (!about && location.pathname !== BASE_PATH) history.replaceState(null, "", BASE_PATH);
+  if (about) renderAbout(main);
+  else main.innerHTML = `<section class="landing"><button class="btn primary landing-btn" data-act="course-menu" aria-haspopup="true"><span class="lbl">Choose a subject</span></button></section>`;
+  foot.hidden = false;
+  foot.innerHTML = footHtml(about ? "" : SITE_WORDS);
+  if (first && !about) openPop($(".nb-course"), coursePop(), "cp screen-pop");
 }
 document.addEventListener("DOMContentLoaded", start);

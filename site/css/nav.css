@@ -41,6 +41,8 @@
 .nb-center .nb-link:hover { background: var(--hover-btn, var(--surface1)); }
 .nb-center .nb-link[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
 .nb-center .nb-link[aria-current="page"] .badge { background: var(--on-accent); color: var(--accent); }
+.nb-link.nb-off, .nb-link.nb-off:hover { opacity: .45; cursor: default; color: var(--subtext0); }   /* (the landing page's: no course yet) */
+.nb-center .nb-link.nb-off:hover { background: var(--surface0); }
 
 /* phones: the logo's mark, the course and the two buttons; the pages as tabs at the bottom */
 .navbar.mode-phone .nb-row1 { gap: 8px; }

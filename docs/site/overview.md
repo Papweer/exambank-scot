@@ -140,8 +140,10 @@ How it works (`app.js`):
   beside your own questions (`bkLoad`) and the four sqa-font faces, which the page preloads from its head; then it
   applies the theme and loads that course. On a first visit, when no course was named or chosen before, no course is
   loaded (`C` stays null): the landing page at `/` holds only a Choose a subject button, with the course picker open
-  over it (`landing`), and the bar has the logo, that button and the theme. The first pick loads its course at its start
-  page, taking the landing's place in the history (`replaceState`), so Back does not return to it. A course whose data fails to load says so in the page, with Try again (`courseFailed`;
+  over it, and the start page's foot (`landing`, `landingRoute`); the bar's pages and settings are greyed, its course
+  button Choose a subject. The foot's About opens at `/about` (with a course, the course's About), Back returning to the
+  landing page. The first pick loads its course at its start page, taking the landing's place in the history
+  (`replaceState`), so Back does not return to it. A course whose data fails to load says so in the page, with Try again (`courseFailed`;
   on the first load, Try again reloads the page).
 - `route()` reads the address (`here()`) and draws the page (`render()`). It rewrites the address in place
   (`history.replaceState`) when that differs from how the site writes it:

@@ -46,14 +46,15 @@ const NAV_PAGES = ["browse", "practice", "build", "library"];
 const pageLabel = p => PAGES.find(x => x[0] === p);
 const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
 const logo = () => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path class="logo-sheet" d="${SITE.logo.sheet}"/><path class="logo-fold" d="${SITE.logo.fold}"/><path class="logo-e" d="${SITE.logo.e}"/></svg>`;   // (build.py's LOGO)
-const brand = (nameShown = true) => `<a class="brand" href="${C ? addressOf("home") : BASE_PATH}"${C ? ' data-go="home"' : ""} aria-label="${esc(SITE.name)}, the start page"><span class="brand-mark">${logo()}</span>${nameShown ? `<span class="brand-name">${esc(SITE.name)}</span>` : ""}</a>`;
+const brand = (nameShown = true) => `<a class="brand" href="${C ? addressOf("home") : BASE_PATH}" ${C ? 'data-go="home"' : 'data-act="landing-home"'} aria-label="${esc(SITE.name)}, the start page"><span class="brand-mark">${logo()}</span>${nameShown ? `<span class="brand-name">${esc(SITE.name)}</span>` : ""}</a>`;
 const link = (p, short = state.mode === "tablet") => { const [, l, s] = pageLabel(p);
+  if (!C) return `<span class="nb-link nb-off" aria-disabled="true" title="${l}: choose a subject first">${icon(p)}<span class="lbl">${short ? s : l}</span></span>`;   // (the landing page: greyed)
   return `<a class="nb-link" href="${addressOf(p)}" data-go="${p}"${short && s !== l ? ` title="${l}"` : ""}>${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
 const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-divider" aria-hidden="true"></span>${link("build")}
   ${link("library")}`;
 const shortCourse = () => `${levelOf(state.course.level)[2]} ${subjectName(state.course.subject)}`;   // ("H Physics", as timetables write it)
-const courseCtl = phone => `<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false" title="Change course"><span class="cname">${esc(phone
-  ? shortCourse() : courseName())}</span>${icon("down", "chev")}</button>`;
+const courseCtl = phone => `<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false" title="${C ? "Change course" : "Choose a subject"}"><span class="cname">${esc(!C
+  ? "Choose a subject" : phone ? shortCourse() : courseName())}</span>${icon("down", "chev")}</button>`;
 function fitCourse() {                                     // the course in full; short where that would be cut; then, still cut,
   const c = $(".nb-course .cname"), name = $(".brand-name");   // the site's name left to its mark (as on phones)
   if (!c || !C || state.mode === "phone") return;
@@ -66,15 +67,9 @@ function fitCourse() {                                     // the course in full
 function navbar() {
   const phone = state.mode === "phone", head = $("#navbar");
   head.className = `navbar mode-${state.mode}`;
-  if (!C) {                                                // (the landing page: no course yet, so none of the pages or settings)
-    head.innerHTML = `<div class="nb-row1"><div class="nb-left">${brand(!phone)}<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false"><span class="cname">Choose a subject</span>${icon("down", "chev")}</button></div>
-      <div class="nb-right">${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}</div></div>`;
-    $("#bottomnav").hidden = true;
-    return requestAnimationFrame(measureNav);
-  }
   head.innerHTML = `<div class="nb-row1"><div class="nb-left">${brand(!phone)}${courseCtl(phone)}</div>
     ${phone ? "" : `<span class="nb-sep" aria-hidden="true"></span><nav class="nb-center" aria-label="Main">${pageLinks()}</nav>`}
-    <div class="nb-right">${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}${iconbtn("settings", "Settings", 'data-act="settings" aria-haspopup="true" aria-expanded="false"')}</div></div>`;
+    <div class="nb-right">${iconbtn("palette", "Theme", 'data-act="theme-menu" aria-haspopup="true" aria-expanded="false"')}${iconbtn("settings", C ? "Settings" : "Settings: choose a subject first", `data-act="settings" aria-haspopup="true" aria-expanded="false"${C ? "" : " disabled"}`)}</div></div>`;   // (the landing page: the pages and settings greyed, there being no course yet)
   const bottom = $("#bottomnav");
   bottom.innerHTML = phone ? NAV_PAGES.map(p => link(p, true)).join("") : "";
   bottom.hidden = !phone;

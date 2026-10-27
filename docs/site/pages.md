@@ -57,7 +57,8 @@ The picker lists only the courses the site takes (`CATALOGUE` minus `NOT_TAKEN`,
 [../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out ("coming soon") and cannot be
 picked. Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the editor goes to
 Browse instead. A first visit (no course named or chosen before) opens a page holding only a Choose a subject button,
-the picker open over it and no course loaded (`landing`; the bar its logo, the same button and the theme); the course
+the picker open over it and no course loaded, and the start page's foot (`landing`; the bar's pages and settings
+greyed, its course button Choose a subject; About at `/about`); the course
 picked then loads at its start page ([overview.md](overview.md#addresses-and-routing); the maintainer, 2026-10-27). No
 course is starred at first.
 
