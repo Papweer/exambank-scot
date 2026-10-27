@@ -676,6 +676,26 @@ check(kinds.n > kinds.byQuestion, "a kind of question finds the questions with a
 const order = await page.evaluate(() => { B.sort = "new"; const r = results().filter(e => year(e) === year(results()[0])), papers = r.map(e => e.source.paper + e.source.section);
   return papers.every((p, i) => !i || p === papers[i - 1] || !papers.slice(i).includes(papers[i - 1])); });
 check(order, "newest first: a year's papers one after another, not question by question");
+// a question printed in another paper too: "Also in" under its title in Browse's window and on its page;
+// the Years filter and the search find it by that paper
+const copy = await page.evaluate(() => { const e = C.entries.find(e => copiesOf(e).some(c => year(c) !== year(e))), c = e && copiesOf(e).find(c => year(c) !== year(e));
+  return e && { id: e.id, also: alsoIn(e), name: longLabel(c), y: year(c), ref: shortLabel(c) }; });
+check(!!copy && copy.also.includes(copy.name), "a question kept for several papers names them", JSON.stringify(copy));
+if (copy) {
+  check(await page.evaluate(({ id, y, ref }) => {
+    B.sel = { year: { lo: y, hi: y } }; const byYear = results().some(e => e.id === id); B.sel = {};
+    B.q = ref; const bySearch = results().some(e => e.id === id); B.q = "";
+    return byYear && bySearch;
+  }, copy), "the Years filter and the search find it by the paper it was also printed in");
+  await page.evaluate(id => { B.preview = id; updateResults(); }, copy.id);
+  await until(() => document.querySelector(".b-modal .b-pv-also"));
+  check(await page.$eval(".b-modal .b-pv-also", (el, also) => el.textContent === also, copy.also), "Browse's window says it under the title");
+  await page.evaluate(id => { B.preview = null; updateResults(); go("question", id); }, copy.id);
+  await until(() => document.querySelector(".ph-title"));
+  check(await page.$eval(".pagehead .ph-sub", (el, also) => el.textContent === also, copy.also).catch(() => false), "and so does its page");
+  await page.evaluate(() => go("browse"));
+  await until(() => document.querySelector("#b-q"));
+}
 check(await page.evaluate(() => [minutes(7170), minutes(7199.9), minutes(3599.6), minutes(5400)].join()) === "2 h,2 h,1 h,1 h 30 min", "times round to the minute before hours are taken");
 await page.evaluate(() => { PR.src = null; PR.count = "5"; PR.order = "shuffle"; PR.mode = "one"; go("practice"); });
 await until(() => document.querySelector('[data-act="pr-start"]'));

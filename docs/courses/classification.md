@@ -42,7 +42,8 @@ without it they stop with a usage line.
 | Field | Of | Made by | Defined in | Used by the site |
 |---|---|---|---|---|
 | type, marks, parts (labels, marks) | question, part | the index (`cli.ts index`), as the classification file's facts | — | everywhere |
-| answer, also in | question | the index (the key); `identical.json` | — | Practice, a question's page |
+| answer | question | the index (the key) | — | Practice, a question's page |
+| also in | question | `identical.json` | — | Browse's window and a question's page ("Also in …"), the Years filter, search |
 | command words | part | rules (`commandWords` in `pipeline/tools/sitequestion.ts`, `shared/vocabulary.json` `commands`) | the family's command words | Browse |
 | `topic`, `skills` | part | the model | the course's Topics (skills: its `SKILLS` topics) | Browse, Practice, the builder |
 | `kind` | part | the model | the family's kinds | Browse, the booklets |

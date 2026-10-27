@@ -192,7 +192,7 @@ are (`counts`).
 | Difficulty (Challenging, Normal) | Chips, with an info tip | The question | Always (sidebar) |
 | Kind of question | Chips | The question | Always (last in the sidebar) |
 | Marks | A bar with two handles | The question | Always |
-| Years | A bar with two handles, plus quick chips: the current course version, the two newest, all years | Where it comes from | Always |
+| Years | A bar with two handles, plus quick chips: the current course version, the two newest, all years. A question printed in several papers is found by each one's year (`copiesOf`) | Where it comes from | Always |
 | Relationships used (or "From the formulae list") | Chips with the relationships typeset as their sheet prints them, a column per unit, and a box to find one | Along the bottom of All filters | The course has relationships |
 | Command words | Chips | What it covers | Always (each family has its own) |
 | Course version | Chips | Where it comes from | The course has more than one series |
@@ -216,7 +216,8 @@ a part filter is on, each result lists its marked parts with the matching ones m
 ### Results
 
 - **Search.** The search box sits above the results. It looks in the question's words, its supplementary sheets' words,
-  its topics' names, its label and its relationships (`hayOf`). While searching, a card shows the words around the
+  its topics' names, its label (and the labels of the other papers it was printed in) and its relationships (`hayOf`).
+  While searching, a card shows the words around the
   first match, with the matches marked. A search matches the text as printed (`searchNorm`): a point finds a middle dot,
   a hyphen a minus, spaces round a sign do not count ("m s-1" finds "m s − 1"), and a phrase in quotes is one word. The
   box says how many questions it searches, those on the course. When the filters hide some matches, the count offers
@@ -229,6 +230,8 @@ a part filter is on, each result lists its marked parts with the matching ones m
   "+N" for the rest (`fitTags`). A table's row opens its question wherever it is clicked. The question's reference is a
   link to its page: a click opens it over the results, Ctrl-click or a middle click in a new tab.
 - **A question opened over the results** (`modalHtml`):
+  - under its long label, the other papers it was printed in ("Also in 2023 Paper 1 · Question 8": `alsoIn`, from the
+    index's `also_in`; only one copy of an identical question is kept);
   - its tags, the Question and Marking scheme tabs (Answer for multiple choice, which boxes the answer in green where it
     is printed: its option group or its row of a "which row" table, the letter alone where its option's box runs into
     another option's, and the letter under the question where the data marks out no options: `answerBoxes`,
@@ -286,7 +289,8 @@ Decisions:
 
 Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
 
-- **The head.** The question's long label ("2026 Paper 1 · Question 20"), Edit a copy (or Edit), and Add to paper.
+- **The head.** The question's long label ("2026 Paper 1 · Question 20"), under it the other papers it was printed in
+  ("Also in 2023 Paper 1 · Question 8", as Browse's window says it), Edit a copy (or Edit), and Add to paper.
   Opened from Browse, ‹ and › go to the previous and next of Browse's results. A link leads back to where the page was opened from (`state.back`: Browse, Practice, Results, My
   library…) by going back in history, or to Browse when it was opened from its address.
 - **The tabs.** Question and Marking scheme (Answer for multiple choice).

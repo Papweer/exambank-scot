@@ -94,8 +94,8 @@ UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
 HASHED = ["app.js", "edit.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
-INDEX_KEYS = ["id", "v", "source", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
-              "commands", "answer", "parts", "supp"]
+INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
+              "formulas", "commands", "answer", "parts", "supp"]
 
 
 def bundle_core():

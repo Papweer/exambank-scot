@@ -29,7 +29,7 @@ function browseFilters() {
       opts: [["yes", "Challenging", "Fewer than half of candidates usually get it right"], ["no", "Normal", "Most candidates usually get it right"]],
       info: "How candidates do on a part. Challenging: fewer than half usually get it right. Normal: most do." },
     { id: "marks", name: "Marks", group: "question", ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
-    { id: "year", name: "Years", group: "source", ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: year },
+    { id: "year", name: "Years", group: "source", ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: e => [e, ...copiesOf(e)].map(year) },   // (a copy's years too)
     ...(hasRels ? [{ id: "rel", name: C.profile.rels.used, group: "content", ctl: "rels", get: e => e.formulas }] : []),
     ...(C.profile.commands.length ? [{ id: "cmd", name: "Command words", group: "content", opts: C.profile.commands, get: e => e.commands || [] }] : []),
     ...(C.series.length > 1 ? [{ id: "series", name: "Course version", group: "source", opts: C.series.map(s => [s.id, s.name]), get: e => seriesOf(e).id }] : []),
@@ -72,7 +72,7 @@ const asList = v => Array.isArray(v) ? v : [v];
 const values = (f, e) => f.dynamic || e.local ? asList(f.get(e)) : ((f.cache ||= {})[e.id] ||= asList(f.get(e)));   // (cached: the bank's never change)
 function test(f, e, st = B) {
   const s = st.sel[f.id];
-  if (f.ctl === "range") { const v = f.get(e); return v >= s.lo && v <= s.hi; }
+  if (f.ctl === "range") return values(f, e).some(v => v >= s.lo && v <= s.hi);
   if (f.ctl === "topics") return e.topics.some(t => s.has(t));
   return values(f, e).some(v => s.has(v));
 }
@@ -110,7 +110,7 @@ const results = () => sortList(pool().filter(e => passes(e)));
 function counts(f, st = B) {                                // choice -> how many questions it would give with the other filters as they are
   const topics = f.ctl === "topics", off = offChosen(st);   // (a topic off the course: what choosing it lists, those wholly off it too)
   const base = (f.id === "mine" ? C.mine || [] : pool(st)).filter(e => passes(e, f.id, st, topics || off)), out = {};
-  for (const e of base) for (const v of new Set(topics ? e.topics : f.ctl === "range" ? [f.get(e)] : values(f, e)))
+  for (const e of base) for (const v of new Set(topics ? e.topics : values(f, e)))
     if (!topics || off || e.in_spec !== "no" || unitOfTopic(v) === "OFF") out[v] = (out[v] || 0) + 1;
   return out;
 }
@@ -346,11 +346,13 @@ function suppColHtml(supps, cur, act) {
   const s = supps.find(x => x.id === cur) || supps[0];
   return `${supps.length > 1 ? `<div class="b-sheets-bar">${tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, act)}</div>` : ""}<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s)}</div>`;
 }
+// the papers a kept question was also printed in, under its title (Browse's window, the question's page: )
+const alsoIn = e => { const ls = copiesOf(e).map(longLabel); return ls.length ? `Also in ${ls.join(", ")}` : ""; };
 function modalHtml() {                                     // a question opened over the results, with previous and next; its
   const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = suppsOf(e.id);   //  sheets beside it
   const q = `<div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>`;
-  return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b></div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
+  return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b>${alsoIn(e) ? `<span class="b-pv-also">${esc(alsoIn(e))}</span>` : ""}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : ""}${recTag(e.id)}</div>${partsLine(e)}
     ${supps.length ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${suppColHtml(supps, B.previewSheet, "b-sheet")}</aside></div>` : q}
@@ -488,7 +490,7 @@ function renderQuestion(main, id) {
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
-  main.innerHTML = `${pagehead(longLabel(e), "", actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
+  main.innerHTML = `${pagehead(longLabel(e), esc(alsoIn(e)), actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
     <div class="layout side-right${supps.length ? " with-sheets" : ""}">
       <section class="qmain">
         <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}</div>

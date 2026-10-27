@@ -45,7 +45,7 @@ const hasData = id => SITE.courses.some(c => c.id === id);
 async function readCourse(meta) {
   const data = await fetch(`data/${meta.id}/course.${meta.v}.json?v=${meta.v}`).then(r => jsonOf(r, meta.id));
   const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
-  const entries = data.index, years = entries.map(year);
+  const entries = data.index, years = entries.flatMap(e => [e, ...copiesOf(e)]).map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
                    tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
                    edits: data.edits || {}, editLoads: new Map(), glyphs: data.glyphs || null, glyphLoad: null,
@@ -62,6 +62,9 @@ async function readCourse(meta) {
   return course;
 }
 const year = e => +e.source.paper.match(/\d{4}/)[0];
+// the other papers an identical question was printed in (the index's also_in, each a source: the copy kept is the one
+// shown), as entries enough for year, seriesOf and the labels
+const copiesOf = e => (e.also_in || []).map(source => ({ source }));
 const seriesOf = e => C.series.find(s => e.source.paper.startsWith(`${s.folder}_`) && year(e) >= (s.from ?? 0) && year(e) <= (s.to ?? 9999)) || C.series[0];
 const halves = e => !!seriesOf(e).halves;                 // its scheme gives half marks (the old schemes' "(½)": course.json)
 const markStr = n => n % 1 ? `${Math.floor(n) || ""}½` : String(n);   // a mark as the schemes print it: 1½, ½
@@ -122,7 +125,7 @@ const marksOf = ids => ids.reduce((s, id) => s + C.byId[id].marks, 0);
 // A search matches text as the papers print it: a middle dot as a point, a minus or a dash as a hyphen, no
 // spaces round a sign ("m s − 1" is "m s-1"), and a phrase in quotes one word
 const searchNorm = s => s.toLowerCase().replace(/·/g, ".").replace(/[−–]/g, "-").replace(/\s*([-+=×÷/^<>])\s*/g, "$1");
-const haystack = e => searchNorm(`${C.search[e.id] || ""} ${e.topics.map(topicName).join(" ")} ${shortLabel(e)}`);   // (what a search looks in)
+const haystack = e => searchNorm(`${C.search[e.id] || ""} ${e.topics.map(topicName).join(" ")} ${[e, ...copiesOf(e)].map(shortLabel).join(" ")}`);   // (what a search looks in)
 const findWords = q => [...searchNorm(q).matchAll(/["“”]([^"“”]*)["“”]?|[^\s"“”]+/g)].map(m => (m[1] ?? m[0]).trim()).filter(Boolean);
 
 // The practice record: each question's last try (the mark entered, or none), kept in this browser for each course;
