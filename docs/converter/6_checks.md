@@ -537,11 +537,13 @@ else computed from its export); a labels verdict has none.
 |---|---|
 | text | its box's top left corner to 1 pt (and its right edge where a paragraph has an alignment: else the width shows nothing), size, rotation, and each paragraph's alignment and runs: text, LaTeX, bold, italic, underline, superscript, subscript, size, colour, font, `sx`, `sy`; line breaks and tabs |
 | slot | its corner, kind and part |
-| table | its corner, column widths and row heights to 1 pt, each cell's place, spans and contents |
+| table | its corner, column widths and row heights to 1 pt, each cell's place, spans and contents, its rules (each line's place and width, as written) and stroke |
+| shape | its `k`, box, stroke, fill, colour, dash and ends |
 | group, figure | its box and its children, images left out: a figure counts by its box |
 | anything else | its kind, `k` and box |
 
-Sub-point noise does not change it; a moved line, a changed word, a re-set size or a moved figure does. Tracking is
+Sub-point noise does not change it; a moved line, a changed word, a re-set size, a moved figure or a rule lost or
+thickened does. Tracking is
 left out (invisible by design), and a figure's file bytes too (two writers' files differ for one drawing; how a figure
 looks is the comparison's).
 

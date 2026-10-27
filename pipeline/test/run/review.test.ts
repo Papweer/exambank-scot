@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reviewEntry } from "../../run/review.ts";
+import { reviewEntry, sideDigest } from "../../run/review.ts";
 import type { Report } from "../../run/stages.ts";
 
 const q = { id: "modern_2024_p1_q1", source: { paper: "modern_2024_paper", ms: "modern_2024_ms" }, pieces: { stem: { objects: [] } }, ms: { q: { objects: [] } }, style: {}, ms_style: {} };
@@ -58,4 +58,17 @@ test("review: a structure failure is malformed; once compared, the maths check's
   assert.ok(paper.why.some((w) => w.startsWith("maths: 1 formula not compiling")), JSON.stringify(paper.why));
   const uncompared = reviewEntry(q as never, {}, reports).todo.paper!;
   assert.ok(uncompared.why.some((w) => w.startsWith("maths: 1 formula drawn unlike their print: x^{2}")), JSON.stringify(uncompared.why));
+});
+
+test("review: the side digest sees a rule lost or thickened, and a shape's stroke, not sub-point noise", () => {
+  const table = (rules: unknown, x = 0) => ({ ...q, pieces: { a: { objects: [{ t: "table", id: "o1", x, y: 0, cols: [50, 50], rows: [14], cells: [], rules, stroke: 0.5 },
+    { t: "shape", id: "o2", k: "line", x: 0, y: 20, w: 100, h: 0, stroke: 0.5 }] } } });
+  const ruled = { h: [[0, 0, 2], [1, 0, 2]], v: [[0, 0, 1], [1, 0, 1], [2, 0, 1]] };
+  const d = sideDigest(table(ruled) as never, "paper");
+  assert.equal(sideDigest(table(ruled, 0.3) as never, "paper"), d);
+  assert.notEqual(sideDigest(table({ ...ruled, h: [[1, 0, 2]] }) as never, "paper"), d);
+  assert.notEqual(sideDigest(table({ ...ruled, v: [[0, 0, 1], [1, 0, 1, 2], [2, 0, 1]] }) as never, "paper"), d);
+  const thick = table(ruled);
+  (thick.pieces.a.objects[1] as { stroke: number }).stroke = 2;
+  assert.notEqual(sideDigest(thick as never, "paper"), d);
 });

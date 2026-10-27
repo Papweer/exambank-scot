@@ -2,9 +2,9 @@
 // side still needs a look, and each side's digest, so a verdict can say what it judged.
 //   sideDigest(q, side) -> hex: what the side shows, frame by frame (each object's kind, its text, its box to 1 pt (a
 //     text's width only where it is justified: else it shows nothing; each paragraph's alignment), a
-//     slot's kind and part, a frame's max mark; a figure by its box: the two writers' files differ in bytes, their look
-//     is the comparison's). Sub-point noise leaves it; a moved line, a changed word, a re-set size or a moved figure
-//     changes it. The same function digests Python's export (regress import), so an old verdict is judged against it.
+//     slot's kind and part, a table's rules and a shape's stroke, fill and dash, a frame's max mark; a figure by its
+//     box: the two writers' files differ in bytes, their look is the comparison's). Sub-point noise leaves it; a moved
+//     line, a changed word, a re-set size, a moved figure or a rule lost or thickened changes it.
 //   sideContent(q, side): what the digest covers, for a look at what changed
 //   reviewEntry(q, work, reports, compared) -> the review page's row: {id, type, marks, paper, ms, reset, todo: {side:
 //     {why, by, marks?, digest}}}
@@ -30,7 +30,8 @@ import { r2 } from "../core/geom.ts";
 
 type Run = { s?: string; tex?: string; [k: string]: unknown };
 type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; role?: string; paras?: { runs: Run[]; align?: string }[];
-  size?: number; rot?: number; cols?: number[]; rows?: number[]; cells?: { r: number; c: number; rs?: number; cs?: number; children: Obj[] }[]; children?: Obj[]; far?: boolean; long?: boolean };
+  size?: number; rot?: number; cols?: number[]; rows?: number[]; cells?: { r: number; c: number; rs?: number; cs?: number; children: Obj[] }[]; children?: Obj[]; far?: boolean; long?: boolean;
+  rules?: { h?: number[][]; v?: number[][] }; stroke?: number; fill?: string; color?: string; dash?: number; cap?: string };
 type Frame = { objects?: Obj[]; spaces?: { y: number; h: number; k: string }[]; marks?: string | null };
 type Question = { id: string; type?: string; marks?: number; source: { paper: string; ms?: string }; pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame;
   style?: LayoutStyle; ms_style?: LayoutStyle };
@@ -54,7 +55,9 @@ function seen(o: Obj): unknown {
     case "text": return ["text", box.slice(0, (o.paras ?? []).some((p) => p.align) ? 3 : 2), o.size ?? null, o.rot ?? null, (o.paras ?? []).map((p) => [p.align ?? null, ...p.runs.map((r) =>
       r.lb || r.br ? "/" : r.tab ? "\t" : [r.s ?? null, r.tex ?? null, ...VISIBLE.map((k) => r[k] ?? null)])])];   // (its width shows only justified)
     case "slot": return ["slot", box.slice(0, 2), o.k, o.part ?? null];
-    case "table": return ["table", box.slice(0, 2), (o.cols ?? []).map(Math.round), (o.rows ?? []).map(Math.round), (o.cells ?? []).map((c) => [c.r, c.c, c.rs ?? 1, c.cs ?? 1, kids(c.children)])];
+    case "table": return ["table", box.slice(0, 2), (o.cols ?? []).map(Math.round), (o.rows ?? []).map(Math.round), (o.cells ?? []).map((c) => [c.r, c.c, c.rs ?? 1, c.cs ?? 1, kids(c.children)]),
+      o.rules ?? null, o.stroke ?? null];             // (its rules as written: their widths the PDF's, to 0.01 pt)
+    case "shape": return ["shape", o.k ?? null, box, o.stroke ?? null, o.fill ?? null, o.color ?? null, o.dash ?? null, o.cap ?? null];
     case "group": return [o.role === "figure" ? "figure" : "group", box, kids((o.children ?? []).filter((c) => c.t !== "img"))];
     default: return [o.t, o.k ?? null, box];
   }
