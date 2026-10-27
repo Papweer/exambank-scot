@@ -19,7 +19,8 @@ import { r2 } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
 import { frameSelections } from "../compare/original.ts";
 import { readIndex } from "../index/write.ts";
-import { isBlack, isCourierNew, isHouse, isTimesNewRoman, isTrebuchetMS } from "../pdf/faces.ts";
+import { FAMILIES } from "../pdf/faces.ts";
+import { faceCode, heldAlong } from "../text/design.ts";
 import type { FontInfo } from "../pdf/page.ts";
 import { pictureHook } from "../render/pictures.ts";
 import type { RegionPlanes } from "../render/layers.ts";
@@ -30,6 +31,7 @@ import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts
 import { widenLabels } from "../reset/labelcols.ts";
 import { courseGrid, gridMove } from "../reset/grid.ts";
 import type { Ink } from "../reset/rooms.ts";
+import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { segments } from "../structure/decorations.ts";
 import { claimSide, styleOf, type FigureObj, type Side } from "../structure/region.ts";
@@ -40,7 +42,7 @@ import type { Style } from "../structure/sections.ts";
 import { buildFrame, textHeight } from "./frame.ts";
 import { objectsOf, placed, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
 import { applyOptions, planOptions, type OptionsReport } from "./options.ts";
-import { schemeFrames, type SchemeFrame } from "./scheme.ts";
+import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
 
 type Json = Record<string, unknown>;
 /** a word a correction tracks given that tracking: its letters a run of their own, split from the run they are in
@@ -70,18 +72,30 @@ function paraTrack(runs: readonly Run[], kern?: 0): { track?: number; kern?: 0; 
   const out = runs.map(({ _g, _t, _ts, _tk, _ms, _f, track, ...r }) => (r.s === undefined || (track ?? 0) === t ? r : { ...r, track: track ?? 0 }));
   return { ...(t ? { track: t } : {}), ...(kern === 0 ? { kern } : {}), runs: out };
 }
-/** a printed letter's face for the comparison (lh): "1" the house face, "b" its Black, "m" Trebuchet MS (sqa-font's
- *  design), "t" Times New Roman (sqa-serif's), "c" Courier New (sqa-code's; the base-14 Times and Courier, which a viewer
- *  fills with its own, the heavier Courier, are other faces), "y" Symbol, "d" a dingbat face, "0" another face */
-function faceCode(f: FontInfo): string {
-  if (isHouse(f)) return isBlack(f.name) ? "b" : "1";
-  if (isTrebuchetMS(f)) return "m";
-  if (isTimesNewRoman(f.name)) return "t";
-  if (isCourierNew(f.name)) return "c";
-  if (f.family === "symbol") return "y";
-  return f.family.startsWith("wingdings") || f.family === "zapf-dingbats" ? "d" : "0";
-}
 const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: st.sup, sub: st.sub });
+/** the paper's marks slots the site shows as printed, the others set as the text they print, as the scheme's are
+ *  (assemble/scheme.ts): the site fills a slot with its part's marks (a question without parts: its own), by the steps
+ *  its slots print where they add up to them, else the mark (site/js/ui.js fillSlots); a slot whose part has none, or
+ *  whose steps that do not add up print another number than the mark, would print otherwise or nothing (old AH
+ *  Mathematics 2009 Q13's marks by step in a question of one part) */
+function paperMarks(frames: readonly FrameIR[], parts: readonly { label: string; marks: number | null }[], total: number | null, style: Style): void {
+  const own = (part: string | null | undefined) => (part != null ? parts.find((p) => p.label === part)?.marks ?? null : parts.length ? null : total);
+  const slots = frames.flatMap((f) => marksSlots(f.objects)), steps = new Map<string | null, number>();
+  for (const { slot } of slots) if (slot.steps) steps.set(slot.part ?? null, (steps.get(slot.part ?? null) ?? 0) + slot.steps.reduce((a, b) => a + b, 0));
+  for (const { slot, list } of slots) {
+    const o = own(slot.part);
+    const shown = o !== null && ((!!slot.steps && steps.get(slot.part ?? null) === o) || /^\D*(\d+)\D*$/.exec(markText(slot.fill.s ?? ""))?.[1] === String(o));   // (its
+                                    // steps where they add up, else the mark: the number it prints, "(3)", a margin's "2" beside it)
+    if (!shown) slotAsText(list, slot, style);
+  }
+}
+
+/** where a course is shown as printed, the face its paper prints its text in when it is no sans ({face: "serif"}): what
+ *  the site sets beside the original in that face, a part's given (: old AH Mathematics' Times) */
+const printedFace = (ctx: QuestionContext, doc: SourceName): { face?: "serif" } => {
+  const family = ctx.measures(doc).profile.body.family;
+  return ctx.course.config.originals && family && FAMILIES[family].face === "serif" ? { face: "serif" } : {};
+};
 
 type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
   : T[K] extends Finding[] ? { piece: string; ids: string[]; what: string[]; at: number[]; deeper: number }[] : T[K] };
@@ -210,6 +224,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const mathsStyles = [documentStyle(ctx, paper.doc), ...(ms ? [documentStyle(ctx, ms.doc)] : [])];
   useStyles(mathsStyles);                             // (each formula typeset in its document's style, as its eq names it)
   const pieces: FrameIR[] = paper.pieces.map((_, k) => buildFrame(ctx, paper, k, pstyle));
+  paperMarks(pieces, spec.parts, spec.parts.length ? null : spec.marks, pstyle);
   const scheme = ms && mstyle ? schemeFrames(ctx, ms, mstyle) : { frames: [] as SchemeFrame[], head: null };
   const work: Work = { objects: {}, planes: {}, face: {} };
   const msFrames: FrameIR[] = [...scheme.frames, ...(scheme.head ? [scheme.head] : [])], all = [...pieces, ...msFrames];
@@ -225,6 +240,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const sided: [Side, FrameIR[]][] = [[paper, pieces], ...(ms ? [[ms, msFrames] as [Side, FrameIR[]]] : [])];
   const letters = new Map<ObjIR, number[] | null>(), boxes = new Map<ObjIR, LetterBoxes>();
   for (const [s, frames] of sided) printedBoxes(ctx, s, frames, letters, boxes);
+  const held = (t: TextIR) => { const b = boxes.get(t); return !!b && heldAlong(t, b.lh); };   // (a text the comparison holds to its
+                                                                                              //  printed places along: re-setting too)
   const { fills, stale } = applyCorrections(ctx, sided, letters), lost = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
   if (stale.length || lost.length) work.corrections = { stale: [...stale.map((c) => ({ side: c.doc === paper.doc ? "paper" as const : "ms" as const, what: `${c.doc} p${c.page} "${c.text}"` })),
     ...lost.map((what) => ({ side: "paper" as const, what }))] };
@@ -235,14 +252,14 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   if (needed(ctx.measures(paper.doc))) {
     const t = target(ctx, paper.doc, pstyle);       // (an old paper's label columns onto the newest paper's grid first)
     const grid = ctx.measures(paper.doc).profile.body.family === "text-serif" ? gridMove(pieces, courseGrid(ctx), spec.type === "mcq") : null;
-    resets.paper = { ...resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper), grid?.moved), ...(grid ? { grid: grid.shift } : {}) };
+    resets.paper = { ...resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper), held, grid?.moved), ...(grid ? { grid: grid.shift } : {}) };
     pOut = t.style;
   }
   if (ms && mstyle) {
     const reset = needed(ctx.measures(ms.doc)), t = reset ? target(ctx, ms.doc, mstyle) : null;
     for (const [f, moves] of widenLabels(msFrames, t?.style ?? mstyle, `${q}.`)) if (moves.length) (work.columns ??= {})[f.side === "head" ? "ms/head" : `ms/${f.key}`] = moves;   // (the
                                     // labels as the site sets them, their columns widened where they overran)
-    if (t) { resets.ms = resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms)); mOut = t.style; }
+    if (t) { resets.ms = resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms), held); mOut = t.style; }
   }
   for (const [f, plan] of plans) {                     // (the options made groups of the objects as set)
     applyOptions(f, plan, pOut);
@@ -344,7 +361,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     type: spec.type, ...(spec.answer ? { answer: spec.answer } : {}), marks: spec.marks, parts,
     ...(!spec.parts.length && stem?.space ? { space: stem.space, ...(stem.spaceStyle ? { space_style: stem.spaceStyle } : {}) } : {}),
     ...(credits?.length ? { credits } : {}),
-    style: publicStyle(pOut), ...(mOut ? { ms_style: publicStyle(mOut) } : {}),
+    style: { ...publicStyle(pOut), ...printedFace(ctx, paper.doc) }, ...(mOut ? { ms_style: publicStyle(mOut) } : {}),
     pieces: piecesOut, ms: msOut, ...(head ? { ms_head: head } : {}),
     maths, ...(Object.keys(maths).length ? { maths_styles: mathsStyles.map(styleEntry) } : {}),
   };

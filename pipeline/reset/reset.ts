@@ -11,7 +11,8 @@
 // rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
 // one size; each text on its printed first baseline (its top moving with its first line's height); what lies under a
 // text that grew moves down (compact.js), slots and marks riding the line they printed
-// level with; and last, what now runs into something it stood apart from in print (overlaps.ts).
+// level with, and what was set with a line's end (a space or two after it) along with that end; and last, what now runs
+// into something it stood apart from in print (overlaps.ts).
 // The report: { rebroken, track, scaled: [{ group, scale }], shrunk, overflow, overlaps: [{ a, b, what, at }] } (objects;
 // the writer names them by their ids).
 // An old paper's label columns move onto the newest paper's grid first (grid.ts;
@@ -26,19 +27,22 @@ import type { QuestionContext } from "../run/context.ts";
 import { styleOf } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
-import { objectsOf, placed, type FrameIR, type ObjIR, type TextIR } from "../assemble/ir.ts";
+import { objectsOf, placed, type FrameIR, type ObjIR, type PrintedLine, type TextIR } from "../assemble/ir.ts";
 import { textHeight } from "../assemble/frame.ts";
-import { fitGroup, fitText, over, ownStyle, type Fitting } from "./fit.ts";
+import { fitGroup, fitText, lines, over, ownStyle, type Fitting } from "./fit.ts";
 import { trace, TRACING } from "../core/trace.ts";
-import { limit, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
+import { drawnAt, limit, nextBeside, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
 import { overlaps, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
 import { r2 } from "../core/geom.ts";
 import type { Grid } from "./grid.ts";
+import { KEEPS } from "../text/design.ts";
 
 export const HOUSE_SIZE = 11;
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
 const BASE_MOVE = 0.05;             // pt: a text's first baseline moved less than this by its sizes stays (a body of 11.04 pt
                                     // re-set at 11: rounding)
+export const SET_WITH = 1.0;               // em: a thing printed this close after the end of a text's line was set with it (a space or
+                                    // two: an equation's arrow, its own text); further off it stood at a tab or in a column
 
 export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: Finding[];
   grid?: Grid }                     // (an old paper's: each level's shift onto the newest paper's grid, grid.ts)
@@ -115,8 +119,31 @@ function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map
   }
 }
 
+/** what was set with a line of the text before it keeps its printed gap to the line's re-set end: a rider of anchorsOf's
+ *  printed within SET_WITH of the line's end, the first thing printed beside it (nothing drawn between: a structure's
+ *  bond), and no drawing meets it (an atom on its bond: where the drawing puts it), unless the comparison holds the line to its printed place (text/design.ts' heldAlong, the frame at its
+ *  printed size: a line in its printed design ends where it printed, and what follows keeps its place too). The
+ *  line set narrower or wider moves it along (old
+ *  AH Chemistry 2011 Q12's "C₆H₅CHO + CH₃CHO", Imprint MT set in the house face: its arrow, its own text, had stood
+ *  21.5 pt off it, 2.6 pt in print); a chain moves link by link, left to right. A text set on other lines than
+ *  printed leaves what follows */
+export function alongLines(anchors: ReadonlyMap<ObjIR, { to: ObjIR; line: number }>, style: Style, scale: number, held: (t: TextIR) => boolean,
+  beside: (to: TextIR, line: PrintedLine) => ObjIR | null, drawn: (s: ObjIR) => boolean): void {
+  const moved = new Map<ObjIR, number>();
+  for (const [s, { to, line }] of [...anchors].sort(([a], [b]) => a.x - b.x)) {
+    if (to.t !== "text" || !to.src || (Math.abs(scale - 1) <= KEEPS && held(to))) continue;
+    const now = lines(to, style), k = line < 0 ? to.src.lines.length - 1 : line, was = to.src.lines[k];
+    if (!was || now.length !== to.src.lines.length || beside(to, was) !== s || drawn(s)) continue;
+    const gap = s.x - (to.x - (moved.get(to) ?? 0) + was.x1 - to.src.x);   // (from the line's printed end)
+    if (gap < -1 || gap > SET_WITH * ownStyle(to, style).size) continue;
+    const x = r2(to.x + now[k]!.x + now[k]!.w + Math.max(0, gap));
+    moved.set(s, x - s.x);
+    s.x = x;
+  }
+}
+
 export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt,
-  moved: ReadonlyMap<ObjIR, number> = new Map()): ResetReport {
+  held: (t: TextIR) => boolean, moved: ReadonlyMap<ObjIR, number> = new Map()): ResetReport {
   const report: ResetReport = { rebroken: [], track: [], scaled: [], shrunk: [], overflow: [], overlaps: [] };
   for (const frame of frames) {
     const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
@@ -170,6 +197,9 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       for (const o of objs) { if (o.t === "table") for (const c of o.cells) lists(c.children); if (o.t === "group" && o.role !== "figure") lists(o.children); }
     };
     lists(frame.objects);
+    const obstaclesOf = (r: number) => obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
+    alongLines(anchors, style, scale, held, (to, line) => nextBeside(obstaclesOf(to.printed.region), line, to)?.ob.owner ?? null,
+      (s) => drawnAt(obstaclesOf(s.printed.region), s.printed.box));
     const height = new Map<ObjIR, number>(texts.map(([t]) => [t, textHeight(t, style)]));
     compact(frame, {                                  // (lineTop: of a text's lines)
       height: (o) => height.get(o), was: (o) => was.get(o), anchors,

@@ -187,7 +187,12 @@ part.
 A merged frame has no mark of its own ([Merged frames](#merged-frames)). The site shows a frame's mark in its max mark
 slot, or a part's own marks where the frame has none (`scheme.js` `filled()`). So every marks slot that printed
 something else (a line's mark, a part's mark in a frame marked line by line) becomes a text of its printed run, with
-`mark: true` in the work file, which the structure check counts as marked.
+`mark: true` in the work file, which the structure check counts as marked. The paper's marks slots follow the same rule
+(`paperMarks`): the site fills one with its part's marks (a question without parts: its own), by its steps where they
+add up to them, else the mark (`fillSlots`), so a slot whose part has none, or whose steps do not add up and whose
+printed number ("(3)" prints 3) is not the mark, is its printed text (old AH Mathematics 2009 Q13 and 2010 Q16, one
+part marked by step: their marks had shown empty). Old Higher Chemistry prints a question's mark twice,
+"(2)" at its line's end and "2" in the margin: both slots show it.
 
 **The header row** (`headFrame`): the index's head region ([2_index.md](2_index.md)) as a frame of its own, `ms_head`.
 Its drawings inside the region (1 pt across, 0.5 pt down) become shapes: fills (not white) as `rect`s with their
@@ -331,6 +336,16 @@ A text's `w` afterwards holds its lines and never crosses its narrowest room: it
 - **Riders** (`anchorsOf`): a slot rides the nearest text whose lines hold its middle, starting at or above it within
   `LEVEL` (2 pt); a text level (within `LEVEL`) with a printed line of a text on its left that ended before it rides
   that line (a marks column, an old scheme's "(1)").
+- **Set with a line** (`alongLines`): a rider printed within `SET_WITH` (1 em of the text's size: a space or two) after
+  its line's end, the first thing printed beside it (`nextBeside`: nothing drawn between, as a structure's bond is),
+  and no drawing meeting it (`drawnAt`: an atom on its bond, a label on its leader, stands where the drawing puts it),
+  was set with it, and keeps that gap to the line's re-set end, moving along as the line is set narrower or wider; a
+  chain link by link, left to right (old AH Chemistry 2011 Q12's equation "C₆H₅CHO + CH₃CHO", its arrow and its
+  product three texts: the arrow had stood 21.5 pt off the equation re-set in the house face, 2.6 pt in print, audit
+  ). Not after a line the comparison holds to its printed place (`heldAlong`, text/design.ts: the frame within
+  `KEEPS` of its printed size, the text untracked, no Trebuchet MS letter, `SAME_SHARE` of its letters in their printed
+  design): such a line ends where it printed, and what follows keeps its place too. Further off, a rider stood at a tab or in a column and keeps its place; a text
+  set on other lines than printed leaves what follows it.
 - **Compaction** (`site/js/core/compact.js`, shared with the editor): what lies under a text that grew moves down by
   the growth, keeping its gap; riders move with their line; a table's row grows with its cells, a frame or option
   group with its content; a figure is rigid; a drawn shape keeps what is inside it inside; an answer space moves
@@ -473,7 +488,9 @@ question kept lists their sources (`also_in`).
   `spec_notes`, `formulas` (relationships) and `commands`.
 - each part: `marks` from the classification, `meta` (`topic`, `skills`, `kind`, `formulas`, `routine`,
   `challenging`, `commands`), `depends_on`, and `given` as runs (powers as superscripts outside formulas; a `$…$`
-  span a formula run, `{tex}`, in a course that sets formulas: AH Computing Science's `$result` is PHP's: `givenRuns`), each given's formulas typeset into the question's `maths` at its text
+  span a formula run, `{tex}`, in a course that sets formulas: AH Computing Science's `$result` is PHP's: `givenRuns`;
+  the site sets its text in the paper's printed face where the course is shown as printed, `style.face`: old AH
+  Mathematics' Times), each given's formulas typeset into the question's `maths` at its text
   size in its paper's equation style, as the site draws a given (`givenMaths`; AH Mathematics' 108 and AH Physics'
   13 givens in LaTeX).
 - **Command words** (`commandWords`, the vocabulary's `commands`): the task verbs a part's own text asks with, at a

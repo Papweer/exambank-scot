@@ -22,12 +22,20 @@ import type { FrameIR, ObjIR, SlotIR, TextIR } from "./ir.ts";
 import { schemeGrid } from "./schemegrid.ts";
 import { trace, TRACING } from "../core/trace.ts";
 
-const markText = (s: string) => s.trim().replace(/[•●+]+$/, "").trim();
+export const markText = (s: string) => s.trim().replace(/[•●+]+$/, "").trim();
+
+/** a marks slot set as the text it printed (a mark the frame does not show in its slot: as printed), in place */
+export function slotAsText(list: ObjIR[], slot: SlotIR, style: Style): void {
+  const run = { ...slot.fill, s: slot.fill.s ?? "" }, w = r2(layout.textWidth(run.s, run.b ? "Bold" : "Regular", (run.size as number | undefined) ?? style.size) + 1);
+  const b = slot.printed.box, text: TextIR = { t: "text", id: slot.id, printed: slot.printed, x: slot.x, y: slot.y, w, h: slot.h, paras: [{ runs: [run] }], mark: true,
+    src: { x: b[0], y: b[1], lines: [{ x0: b[0], x1: b[2], top: b[1], bottom: b[3], base: b[3], right: null }] } };
+  list[list.indexOf(slot)] = text;
+}
 
 export interface SchemeFrame extends FrameIR { marks: string | null }
 
 /** every marks slot of a frame's objects, in reading order, with the list holding it */
-function marksSlots(objs: ObjIR[], out: { slot: SlotIR; list: ObjIR[]; abs: number }[] = [], ox = 0): typeof out {
+export function marksSlots(objs: ObjIR[], out: { slot: SlotIR; list: ObjIR[]; abs: number }[] = [], ox = 0): typeof out {
   for (const o of objs) {
     if (o.t === "slot" && o.k === "marks") out.push({ slot: o, list: objs, abs: ox + o.x });
     if (o.t === "table") {
@@ -122,12 +130,7 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
     const column = marksColumn(f.regions[0]?.page);
     const fx = f.regions[0]?.at[0] ?? 0, inColumn = (abs: number) => !!column && column.x0 - 1 <= abs + fx && abs + fx <= column.x1 + 1;
     const max = slots.find((x) => inColumn(x.abs)) ?? slots[0];
-    const asText = (x: (typeof slots)[number]) => {   // (a mark the frame does not show in its slot: as printed)
-      const run = { ...x.slot.fill, s: x.slot.fill.s ?? "" }, w = r2(layout.textWidth(run.s, run.b ? "Bold" : "Regular", (run.size as number | undefined) ?? style.size) + 1);
-      const b = x.slot.printed.box, text: TextIR = { t: "text", id: x.slot.id, printed: x.slot.printed, x: x.slot.x, y: x.slot.y, w, h: x.slot.h, paras: [{ runs: [run] }], mark: true,
-        src: { x: b[0], y: b[1], lines: [{ x0: b[0], x1: b[2], top: b[1], bottom: b[3], base: b[3], right: null }] } };
-      x.list[x.list.indexOf(x.slot)] = text;
-    };
+    const asText = (x: (typeof slots)[number]) => slotAsText(x.list, x.slot, style);
     const part = spec.parts.find((q) => q.label === p.key), given = part?.marks != null ? String(part.marks) : (p.key === "q" && spec.marks ? String(spec.marks) : null);
     const inCol = slots.filter((x) => inColumn(x.abs)), sum = printed(inCol.map((x) => x.slot));
     if (TRACING && inCol.length > 1 && sum === given) trace("scheme.marks-by-line", subjects(inCol.map((x) => x.slot.id)), { sum: Number(sum) });

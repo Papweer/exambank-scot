@@ -1,0 +1,35 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { alongLines, SET_WITH } from "../../reset/reset.ts";
+import { lines } from "../../reset/fit.ts";
+import type { ObjIR, TextIR } from "../../assemble/ir.ts";
+import type { Style } from "../../structure/sections.ts";
+
+const style: Style = { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }, sub: { size: 0.67, down: 0.25 }, space: 0.3 };
+/** a one-line text at x, printed from px to px1 */
+const text = (id: number, s: string, x: number, px1: number, px = x): TextIR => ({ t: "text", id, printed: { region: 0, page: 0, box: [px, 0, px1, 12] }, x, y: 0, w: px1 - px, h: 14,
+  paras: [{ runs: [{ s }] }], src: { x: px, y: 0, lines: [{ x0: px, x1: px1, top: 0, bottom: 12, base: 10, right: null }] } } as unknown as TextIR);
+
+test("re-set: what was set with a line's end keeps its printed gap to the line's re-set end, a chain link by link; a tab's stays", () => {
+  const eq = text(1, "C6H5CHO + CH3CHO", 0, 103.5), arrow = text(2, "→", 106.1, 116), product = text(3, "C6H5CHCHCHO", 118.5, 198.5);
+  const tabbed = text(4, "(aq)", 198.5 + SET_WITH * 11 + 5, 230);
+  const anchors = new Map<ObjIR, { to: ObjIR; line: number }>([[arrow, { to: eq, line: 0 }], [product, { to: arrow, line: 0 }], [tabbed, { to: product, line: 0 }]]);
+  const end = (t: TextIR) => t.x + lines(t, style)[0]!.w, next = new Map<ObjIR, ObjIR>([[eq, arrow], [arrow, product], [product, tabbed]]);
+  alongLines(anchors, style, 1, () => false, (to) => next.get(to) ?? null, () => false);
+  assert.ok(Math.abs(arrow.x - (end(eq) + 2.6)) < 0.01, `arrow at ${arrow.x}, the equation ending at ${end(eq)}`);
+  assert.ok(Math.abs(product.x - (end(arrow) + 2.5)) < 0.01, `product at ${product.x}`);
+  assert.equal(tabbed.x, 198.5 + SET_WITH * 11 + 5);       // (further than SET_WITH: at a tab, it stays)
+});
+
+test("re-set: a rider stays where something is drawn between it and its line (a structure's bond), or after a line held to its print", () => {
+  const c = text(1, "C", 0, 20), h = text(2, "H", 30, 37), bond = { t: "shape" } as unknown as ObjIR;
+  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[h, { to: c, line: 0 }]]), style, 1, () => false, () => bond, () => false);
+  assert.equal(h.x, 30);
+  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[h, { to: c, line: 0 }]]), style, 1, () => false, () => h, () => true);
+  assert.equal(h.x, 30);                                 // (a bond meeting it from below: where the bond puts it)
+  const times = text(3, "NO2(aq) +", 0, 50), arrow = text(4, "→", 52.5, 62);
+  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[arrow, { to: times, line: 0 }]]), style, 1, (t) => t === times, () => arrow, () => false);
+  assert.equal(arrow.x, 52.5);                           // (in its printed design at its printed size: it ends where its print did, what follows stays)
+  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[arrow, { to: times, line: 0 }]]), style, 11 / 12, (t) => t === times, () => arrow, () => false);
+  assert.notEqual(arrow.x, 52.5);                        // (set at another size: it follows)
+});

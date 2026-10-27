@@ -147,7 +147,9 @@ is, challenging when any is ([site/editor.md](site/editor.md#the-questions-detai
 The measured typography of the question's paper (`style`) and its scheme (`ms_style`, written questions only): `size`
 (the body size, pt), `lf` (a line's pitch is `lf` × the largest size on it), `ps` (the space more before a paragraph,
 pt), `sup: {size, up}` and `sub: {size, down}` (a script's share of the size, and its shift as a share of the size it
-was set at). A re-set document carries its re-set style. A copy keeps both, so it renders exactly as the bank's.
+was set at), and on a course shown as printed `face: "serif"` where the paper prints its text in a serif (old AH
+Mathematics' Times: the site sets a part's given in it, any of its runs without a `font`). A re-set document carries its re-set style. A copy
+keeps both, so it renders exactly as the bank's.
 
 ### maths and maths_styles
 
