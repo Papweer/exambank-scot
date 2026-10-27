@@ -1,7 +1,9 @@
 // A paper's supplementary sheets (docs/converter/2_index.md, "Supplementary sheets"; from supplements.py): Graphic
 // Communication prints its colour layouts, renders and larger drawings on sheets apart from the question paper; each
 // sheet's pages, how they are turned, the questions it serves and its words for search.
-//   readSupplements(supp, furniture, paper, questions) -> Sheet[] (furniture: the supplement's own, per page)
+//   mentioned(ix, questions) -> each question's sheets named (its words: "supplementary sheets 2 and 3"; null unnumbered)
+//   readSupplements(supp, furniture, named) -> Sheet[] (furniture: the supplement's own, per page; named: mentioned's)
+//   missingSheets(named, sheets) -> each question's sheets named that the paper lacks (the index records them: )
 // A sheet's heading ("Supplementary sheet 1 for use with question 1 (a) (i), (ii) and (iv)") gives its number, title
 // and the parts it serves; a question's own words name more ("Refer to supplementary sheet 2"). The cover, blank pages
 // and the acknowledgements are no sheet's; a page without a heading is the sheet's before it, and so is one repeating
@@ -168,7 +170,7 @@ function spread(pa: PageModel, pb: PageModel): boolean {
 /** the sheets each question's words name: "supplementary sheet 2", "sheets 2 and 3", "sheets 1 to 3", "sheets 4a and
  *  4b"; null for an unnumbered one. Its words leave out the marks column (AH 2026 Q2's "sheet 1," at a line's end,
  *  its mark 3 beside it, names no sheet 3) */
-function mentioned(ix: IxDoc, questions: readonly Question[]): Map<number, (string | null)[]> {
+export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<number, (string | null)[]> {
   const out = new Map<number, (string | null)[]>(), column = marksColumn(ix);
   for (const e of questions) {
     const text = e.regions.flatMap((r) => wordsIn(ix.page(r.page), r.rect).filter((w) => !(/^\p{Nd}/u.test(w.text) && inMarksColumn(r.page, w.box, column))))
@@ -194,7 +196,7 @@ function readingOrder(ls: { text: string; box: Box }[], t: number): { text: stri
   return [...ls].sort((a, b) => { const ka = key(a.box), kb = key(b.box); return ka[0]! - kb[0]! || ka[1]! - kb[1]!; });
 }
 
-export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], ix: IxDoc, questions: readonly Question[]): Sheet[] {
+export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], named: ReadonlyMap<number, readonly (string | null)[]>): Sheet[] {
   const sheets: Sheet[] = [], texts: string[][] = [];
   for (let p = 0; p < supp.pages; p++) {
     const pg = supp.page(p), ls = lines(pg), text = ls.map((l) => l.text).join("\n"), k = kind(pg, paintText(pg));
@@ -224,7 +226,7 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
     s.text = texts[i]!.join("\n").replace(/\s+/g, " ").trim();
   });
   const numbered = new Map(sheets.map((s) => [s.n, s]));
-  for (const [q, ns] of [...mentioned(ix, questions)].sort((a, b) => a[0] - b[0])) {
+  for (const [q, ns] of [...named].sort((a, b) => a[0] - b[0])) {
     for (const n of ns) {                            // (an unnumbered one: the sheets for the question already, or the
       const targets = n === null                     //  paper's only sheet)
         ? (sheets.filter((s) => s.for.some((f) => f.q === q)).length ? sheets.filter((s) => s.for.some((f) => f.q === q)) : sheets.length === 1 ? sheets.slice(0, 1) : [])
@@ -234,4 +236,16 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
   }
   for (const s of sheets) s.for.sort((a, b) => a.q - b.q);
   return sheets;
+}
+
+/** the sheets a question names that its paper lacks: a number no sheet has, or an unnumbered one ("?") with no sheet
+ *  for it (AH Graphic Communication 2021 Q4's sheet 4, once lost whole: ) */
+export function missingSheets(named: ReadonlyMap<number, readonly (string | null)[]>, sheets: readonly Sheet[]): Map<number, string[]> {
+  const out = new Map<number, string[]>();
+  for (const [q, ns] of named) for (const n of ns) {
+    if (sheets.some((s) => (n === null ? s.for.some((f) => f.q === q) : s.n === n))) continue;
+    const list = out.get(q) ?? out.set(q, []).get(q)!;
+    if (!list.includes(n ?? "?")) list.push(n ?? "?");
+  }
+  return out;
 }

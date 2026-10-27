@@ -482,7 +482,10 @@ colour layouts, renders and larger drawings):
   (2 pt rows, darker than a pale tint: more than 15% of the rows and half the smaller count).
 - **Questions naming sheets**: a question's own words ("Refer to supplementary sheet 2", "sheets 1 to 3", "4a and
   4b"), the marks column's numbers left out, add it to those sheets; one naming an unnumbered sheet goes to the sheets
-  already for it, or to the paper's only sheet.
+  already for it, or to the paper's only sheet. A sheet named that the paper lacks (a number no sheet has, an
+  unnumbered one with none for it, or a paper with no supplement) is the question's `sheets_missing` ("?" for an
+  unnumbered one) and an index problem; the structure check fails the question on it (`sheets`: AH Graphic
+  Communication 2021 Q4's sheet 4 had once been lost whole, with no reason given).
 - **Text**: the sheet's words, for search.
 
 A sheet: `{n, title, pages: [{page, turn, head?}], for: [{q, parts}], spread, text}`.

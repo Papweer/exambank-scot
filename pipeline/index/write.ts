@@ -25,6 +25,7 @@ export interface IndexScheme { regions: Region[]; head?: Region; rows: Record<st
 export interface IndexQuestion {
   part: number; q: number; type: "mcq" | "written"; marks: number; page: number; box: Box; regions: Region[]; text: string; section: number | null;
   stem?: Region[]; parts?: IndexPart[]; scheme?: IndexScheme;
+  sheets_missing?: string[];        // supplementary sheets its words name that its paper lacks ("?": an unnumbered one)
 }
 export interface IndexFile {
   format: number; paper: string;
@@ -41,6 +42,7 @@ export interface Readings {
   numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null;
   questions: Question[]; key: [number, string][]; schemes: SchemeQuestion[];
   parts: ReadonlyMap<string, QuestionParts>; facts: QuestionFacts[]; sheets: Sheet[]; credits: Record<string, Credit[]>;
+  missing?: ReadonlyMap<number, string[]>;   // each question's sheets named and not found (by its number)
   schemeMarks: ReadonlyMap<string, Record<string, number | null>>;   // each question's Max-mark numbers by row
 }
 
@@ -67,6 +69,8 @@ export function indexFile(x: Readings): IndexFile {
       Object.assign(marks, x.schemeMarks.get(k) ?? {});
       out.scheme = { regions: regions(s.regions), ...(s.head ? { head: regions([s.head])[0]! } : {}), rows, labs, marks };
     }
+    const missing = x.missing?.get(e.q);
+    if (missing?.length) out.sheets_missing = missing;
     return out;
   });
   const sheets = x.sheets.map((s) => ({ ...s, pages: s.pages.map((p) => ({ ...p, ...(p.head ? { head: box(p.head) } : {}) })) }));

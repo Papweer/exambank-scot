@@ -3,13 +3,15 @@
 // for every leaf part on the paper and in the scheme (a part marked with another prints none, so the classification's
 // parts without marks need none; a scheme with no Max mark column prints no part's marks: old AH Mathematics; a scheme
 // frame whose marks print as text, by line or by alternative, marks its own part); a marking row for every leaf part or
-// one above it; a multiple-choice question's options found (option groups or a table's row keys: assemble/options.ts).
+// one above it; a multiple-choice question's options found (option groups or a table's row keys: assemble/options.ts);
+// every supplementary sheet its words name among its paper's (the index's sheets_missing).
 // Counted for review, not failures: figures whose labels lie far from them or run long (far, long).
 //   structureCheck(ctx) -> { failures, counts }
 
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { assembleQuestion } from "../assemble/question.ts";
+import { readIndex } from "../index/write.ts";
 import { walk } from "../../site/js/core/frame.js";
 
 export const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top (right: x)
@@ -70,5 +72,8 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     const noRow = leaves.filter((l) => ![...rows].some((r) => l === r || l.startsWith(`${r}.`)) && !rows.has("q"));
     if (noRow.length && hasMs) failures.push({ code: "parts", side: "ms", message: `no marking row for ${noRow.join(", ")}` });
   }
+  const entry = readIndex(ctx.course, spec.paper)?.questions.find((e) => `${spec.paper}_p${e.part}_q${e.q}` === spec.id);
+  if (entry?.sheets_missing?.length)                 // (a sheet its words name that its paper lacks: the index's)
+    failures.push({ code: "sheets", side: "paper", message: `names supplementary sheet ${entry.sheets_missing.join(", ")}, which the paper lacks` });
   return { failures, counts: { far, long } };
 }

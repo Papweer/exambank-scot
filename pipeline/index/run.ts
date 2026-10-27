@@ -22,7 +22,7 @@ import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
 import { settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
 import { readScheme } from "./scheme.ts";
-import { readSupplements } from "./supplements.ts";
+import { mentioned, missingSheets, readSupplements } from "./supplements.ts";
 import { indexFile, readIndex, type IndexFile } from "./write.ts";
 
 export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } {
@@ -46,7 +46,8 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
   const fixes = marksFixes(indexOverrides(course));
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes);
-  const sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, p.ix, questions) : [];
+  const named = mentioned(p.ix, questions), sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named) : [];
+  const missing = missingSheets(named, sheets);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course));
   const schemeMarks = new Map<string, Record<string, number | null>>(), sum = (ns: number[]) => ns.length ? ns.reduce((a, b) => a + b, 0) : null;
   if (ms) for (const s of written) {
@@ -54,7 +55,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     schemeMarks.set(k, rows.length ? Object.fromEntries(rows.map(([l, rs]) => [l, sum(schemeNumbers(ms.ix, rs))])) : { q: sum(schemeNumbers(ms.ix, s.regions)) });
   }
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets,
-    credits: credits.credits, schemeMarks });
+    credits: credits.credits, schemeMarks, missing });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
   for (const d of [p.doc, ms?.doc, supp]) {
     if (!d) continue;
@@ -64,7 +65,8 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
       if (!names.placed.has(place)) stale.push(`glyph_keys.json's position ${place} names no glyph (stale?)`);
     }
   }
-  return { file, facts: facts.facts, problems: [...facts.problems, ...credits.problems, ...stale] };
+  const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
+  return { file, facts: facts.facts, problems: [...facts.problems, ...credits.problems, ...stale, ...unmatched] };
 }
 
 export interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

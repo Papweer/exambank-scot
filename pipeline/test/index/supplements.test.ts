@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { ixDoc } from "../../index/doc.ts";
 import { findQuestions } from "../../index/questions.ts";
-import { readSupplements, refs } from "../../index/supplements.ts";
+import { mentioned, missingSheets, readSupplements, refs } from "../../index/supplements.ts";
 import { docMeasures } from "../../measures/document.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc } from "../../pdf/page.ts";
@@ -22,8 +22,14 @@ test("refs: the questions and parts a sheet's heading names", () => {
 
 test("AH Graphic Communication 2024: two sheets printed on one turned page, each under its heading; sheets for the questions naming them", () => {
   const c = loadCourse("ah-graphic-communication"), names = buildNames(c), paper = loadDoc(c, "modern_2024_paper", names);
-  const ix = ixDoc(paper, docMeasures(paper, names)), supp = loadDoc(c, "modern_2024_supp", names), sheets = readSupplements(supp, docMeasures(supp, names).furniture, ix, findQuestions(ix).questions);
+  const ix = ixDoc(paper, docMeasures(paper, names)), supp = loadDoc(c, "modern_2024_supp", names), sheets = readSupplements(supp, docMeasures(supp, names).furniture, mentioned(ix, findQuestions(ix).questions));
   assert.deepEqual(sheets.map((s) => `${s.n} p${s.pages.map((p) => p.page).join("+")}↻${s.pages[0]!.turn} for ${s.for.map((f) => `Q${f.q}(${f.parts.join(",")})`).join(" ")}`),
     ["1 p1↻90 for Q2(d)", "2 p2↻90 for Q4(a)", "3 p3↻90 for Q4(b)", "4 p3↻90 for Q4(c)", "4a p4↻90 for Q5(a)", "4b p5↻90 for Q5(a)"]);
   assert.ok(sheets.every((s) => s.text.length > 20 && !s.spread));
+});
+
+test("supplements: a sheet a question names that its paper lacks is listed, numbered or not", () => {
+  const sheet = (n: string, qs: number[]) => ({ n, title: "", pages: [], for: qs.map((q) => ({ q, parts: [] })), spread: false, text: "" });
+  const named = new Map<number, (string | null)[]>([[3, ["1", "2"]], [4, ["4"]], [5, [null]], [6, [null]]]);
+  assert.deepEqual([...missingSheets(named, [sheet("1", [3]), sheet("2", [3]), sheet("3", [6])])], [[4, ["4"]], [5, ["?"]]]);
 });
