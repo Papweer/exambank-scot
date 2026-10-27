@@ -29,3 +29,15 @@ test("reports: written per question and stage, queried for --failed, costs from 
     fs.rmSync(dir, { recursive: true });
   }
 });
+
+test("reports: the comparison's sample is the last sample convert's questions, whatever their times since", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reports-")), db = new Reports(path.join(dir, "reports.sqlite"));
+  try {
+    assert.equal(db.sampled(), null);
+    const s = db.begin("convert --course x --sample --workers 6", 2), ok = [{ stage: "spec", ok: true, failures: [], counts: {} }];
+    db.write(s, "q1", ok, [["spec", 9]]); db.write(s, "q3", ok, [["spec", 1]]); db.end(s, 0, 2);
+    const ids = db.begin("convert --course x q2", 1);
+    db.write(ids, "q2", ok, [["spec", 50]]); db.end(ids, 0, 1);
+    assert.deepEqual(db.sampled(), ["q1", "q3"]);
+  } finally { db.close(); fs.rmSync(dir, { recursive: true }); }
+});

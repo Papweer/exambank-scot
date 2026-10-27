@@ -8,7 +8,8 @@
 //   failedTodo(run, qid, message); docs(run, docTimes);
 //   compare(run, qid, report, digest, checker); end(run, code, done); todos() -> each question's entry; digests() -> the
 //   exports' digests and the comparisons'
-//   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; costs() -> own ms per id
+//   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; costs() -> own ms per id;
+//   sampled() -> the ids the last `convert --sample` converted, or null
 //   reportsOf(qid) -> its reports; close()
 //   compareKey(digest, workFile) -> "<export digest>:<work file's>"; exportOf(key) -> the export digest it was made of
 
@@ -123,6 +124,14 @@ export class Reports {
 
   ran(): Set<string> {
     return new Set(this.db.prepare("SELECT DISTINCT qid FROM report").all().map((r) => String(r.qid)));
+  }
+
+  /** the questions the last `convert --sample` run converted (the reports it wrote), or null where none ran: the
+   *  comparison's sample, as the reports' times the sample was chosen by have changed with it */
+  sampled(): string[] | null {
+    const last = this.db.prepare("SELECT MAX(id) AS id FROM run WHERE args LIKE 'convert %' AND args LIKE '%--sample%'").get() as { id: number | null };
+    if (last.id === null) return null;
+    return this.db.prepare("SELECT DISTINCT qid FROM report WHERE run = ? ORDER BY qid").all(last.id).map((r) => String(r.qid));
   }
 
   /** each question's own time in its last run, ms (document loading not counted) */

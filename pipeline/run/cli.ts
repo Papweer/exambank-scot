@@ -16,7 +16,8 @@
 //     firing in FEW questions or fewer listed (candidates for a general mechanism or a hand fix)
 //   node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--sample] [--force] [--workers N]
 //     the comparison (docs/converter/6_checks.md, "How it runs"): each exported question whose export or the
-//     comparison's code changed since it was compared (--force: all, drawn again; --sample: as convert's) drawn by the
+//     comparison's code changed since it was compared (--force: all, drawn again; --sample: those the last convert
+//     --sample converted, else its choice) drawn by the
 //     site's core in Chromium (its captures in the course's cache; one of the same export and work file drawn by the
 //     same code, page, fonts and Chromium is not drawn again), each compared with its print in the workers as soon as it
 //     is drawn; reports and review list entries into the reports database; a question not drawn or not compared is
@@ -305,7 +306,8 @@ async function compare(values: Values, names: string[]): Promise<number> {
     const course = loadCourse(c), db = new Reports(course.path.reports), dir = path.join(course.path.export, "q"), { export: digests, compared } = db.digests();
     const exported = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".work.json")).map((f) => f.slice(0, -5)).sort() : [];
     for (const id of exported) if (names.includes(id)) found.add(id);
-    const keys = new Map((names.length ? exported.filter((id) => names.includes(id)) : values.sample ? sample(exported, db.costs()) : exported)
+    const sampled = values.sample ? db.sampled()?.filter((id) => exported.includes(id)) ?? sample(exported, db.costs()) : null;
+    const keys = new Map((names.length ? exported.filter((id) => names.includes(id)) : sampled ?? exported)
       .map((id) => [id, compareKey(digests.get(id) ?? null, path.join(dir, `${id}.work.json`))]));   // (its export and its work file: the
     const ids = [...keys.keys()].filter((id) => values.force || compared.get(id)?.digest !== keys.get(id) || compared.get(id)?.checker !== stampNow);   //  selections it replays)
     if (!ids.length) { db.close(); continue; }

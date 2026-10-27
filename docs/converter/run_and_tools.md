@@ -52,7 +52,7 @@ worker keeps every course's documents it has seen, and WebAssembly memory never 
 | `--force` | `trace`: trace again what is cached. `compare`: compare every exported question, stale or not |
 | `--check` | `index`: write nothing; exit 1 on any change |
 | `--accept-parts` | `index`: write a paper whose part trees or marked labels changed |
-| `--sample` | `convert`: every tenth question and the costliest tenth by the last run's own times. `compare`: every tenth exported question |
+| `--sample` | `convert`: every tenth question and the costliest tenth by the last run's own times. `compare`: the questions the last `convert --sample` converted (the reports that run wrote; its times chose them and it changed them), else convert's choice |
 | `--testset` | `convert`: the questions of `courses/<c>/testset.json` |
 | `--failed [stage]` | `convert`: the questions with a failing report (of that stage, when the first name is a stage) and those never run |
 | `--stages a,b` | `convert`: run only these stages (`spec`, `claims`, `export`, `coverage`, `layout`, `spacing`, `structure`, `reset`, `maths`) |
@@ -111,8 +111,9 @@ deciding something in `FEW` (3) questions or fewer: candidates for a general mec
 Draws each stale exported question with the site's rendering core in Chromium and compares it with its print
 ([6_checks.md](6_checks.md#the-comparison)). A question is stale when its compare key (its export digest and its
 work file's hash) or the checker stamp differs from its stored comparison's; `--force` takes every exported question
-and draws each again. Named ids must be exported questions (else a usage error); `--sample` is convert's (every tenth
-and the costliest tenth). A capture of the same compare key drawn by the same drawer stamp is compared again without
+and draws each again. Named ids must be exported questions (else a usage error); `--sample` is the last `convert --sample`'s
+questions (its reports' run), else convert's choice (every tenth and the costliest tenth): the convert rewrites the times
+it chose by, so choosing again would take others and leave some it converted uncompared. A capture of the same compare key drawn by the same drawer stamp is compared again without
 drawing; a capture's PNGs are written before its meta. A question the core cannot draw, or whose comparison fails, is
 told on its review entry ("not drawn: …", "not compared: …") and the run goes on. It prints one summary line:
 questions drawn, captures reused, compared, workers, peak memory, and the failures by check. The comparison's
