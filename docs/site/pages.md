@@ -229,7 +229,8 @@ a part filter is on, each result lists its marked parts with the matching ones m
   and a star on its corner, the picture starting under them. Its units and topics take a line each: as many as fit, with
   "+N" for the rest (`fitTags`). A table's row opens its question wherever it is clicked. The question's reference is a
   link to its page: a click opens it over the results, Ctrl-click or a middle click in a new tab.
-- **A question opened over the results** (`modalHtml`):
+- **A question opened over the results** (`modalHtml`), its backdrop under the bars, which stay in use (Paper builder
+  goes back to the paper while adding questions: the maintainer's bug list, 2026-10-27):
   - under its long label, the other papers it was printed in ("Also in 2023 Paper 1 · Question 8": `alsoIn`, from the
     index's `also_in`; only one copy of an identical question is kept);
   - its tags, the Question and Marking scheme tabs (Answer for multiple choice, which boxes the answer in green where it

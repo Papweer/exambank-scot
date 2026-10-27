@@ -169,7 +169,8 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
           padding: 8px 10px 8px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
 
 /* ---------- the question opened over the results ---------- */
-.b-modal-box { width: min(880px, 100%); max-height: calc(100vh - 32px); gap: 10px; }
+.scrim-layer.b-modal { top: var(--nav-h, 0px); bottom: var(--bottom-h, 0px); }   /* (the bars free over it: Paper builder takes you there, as you add) */
+.b-modal-box { width: min(880px, 100%); max-height: calc(100vh - 32px - var(--nav-h, 0px) - var(--bottom-h, 0px)); gap: 10px; }
 .b-pv-head { display: flex; align-items: flex-start; gap: 4px; }
 .b-pv-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .b-pv-title b { font-size: 1.05em; line-height: 1.3; }

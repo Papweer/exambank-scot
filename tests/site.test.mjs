@@ -865,5 +865,13 @@ await page.click('.th-mitem[data-v="nord"]');
 await page.reload();
 await until(() => document.documentElement.dataset.scheme);
 check(await page.evaluate(() => document.documentElement.dataset.scheme) === "nord", "a scheme chosen is kept");
+// (Browse's window leaves the bar free: Paper builder takes you there while adding, the maintainer's bug list 2026-10-27)
+await page.evaluate(() => go("browse"));
+await until(() => document.querySelector("#b-q"));
+await page.evaluate(() => { state.adding = true; B.preview = C.entries[0].id; updateResults(); });
+await until(() => document.querySelector(".b-modal .sheet"));
+await page.click('.nb-link[data-go="build"]');
+await until(() => state.page === "build" && !document.querySelector(".b-modal"));
+check(true, "with a question open in Browse's window, the bar's Paper builder goes to the builder");
 
 await finish();
