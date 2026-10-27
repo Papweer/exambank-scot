@@ -144,8 +144,11 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const CHECKS = ["coverage", "layout", "spacing", "structure", "reset"] as const;
 const NAMED = 3;                    // formulas a maths reason names (its LaTeX and its measure), the rest marked only
 
-export function reviewEntry(q: Question, work: { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> },
-  reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
+type Work = { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> };
+/** a side's reasons as they are gathered: why it is listed, where on it, and what makes it malformed */
+interface Reasons { why: string[]; marks: Mark[]; malformed: string[]; at: Places }
+
+export function reviewEntry(q: Question, work: Work, reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
   const todo: Record<string, SideTodo> = {}, reset: Record<string, boolean> = {};
   if (q.maths) addMaths(q.maths as never);              // (its formulas' boxes as the site sets them, so each mark is placed as the
                                                         //  page draws it, whoever asks: the comparison's are its own)
@@ -154,78 +157,96 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
   for (const side of ["paper", "ms"] as const) {
     const frames = framesOf(q, side);
     if (!Object.keys(side === "paper" ? q.pieces ?? {} : q.ms ?? {}).length) continue;
-    const why: string[] = [], marks: Mark[] = [], malformed: string[] = [], at = new Places(frames, (side === "paper" ? q.style : q.ms_style) ?? ({} as LayoutStyle));
-    const isReset = !!work.reset?.[side], mine = (r: Report | undefined) => (r?.failures ?? []).filter((f: StageFailure) => f.side === side);
-    why.push(...failed); malformed.push(...failed);
+    const out: Reasons = { why: [...failed], marks: [], malformed: [...failed], at: new Places(frames, (side === "paper" ? q.style : q.ms_style) ?? ({} as LayoutStyle)) };
+    const isReset = !!work.reset?.[side];
     if (isReset) { const r = work.reset![side]!; reset[side] = !!(r.rebroken.length || r.shrunk.length || r.overlaps.length); }
-    if (CHECKS.some((c) => !reports.has(c))) why.push("not checked");
-    else {
-      const cov = mine(reports.get("coverage")), items = cov.filter((f) => ["lost", "doubled", "unnamed"].includes(f.code)).length;
-      if (items) why.push(`coverage: ${plural(items, "item")}`);
-      const lost = cov.filter((f) => f.code === "lost" || f.code === "doubled").length;
-      if (lost) malformed.push(`coverage: ${plural(lost, "item")} lost or doubled`);
-      for (const f of cov.filter((x) => x.code === "furniture")) { why.push(`coverage: ${f.message}`); malformed.push(`coverage: ${f.message}`); }
-      if (side === "paper" && cov.some((f) => ["outside", "totals", "marks"].includes(f.code))) why.push("coverage: the question's totals, marks or neighbours");
-      const lines = compared && side === "paper" && !isReset ? [] : mine(reports.get("layout"));
-      if (lines.length) {
-        why.push(`layout: ${plural(lines.length, "line")} off`);
-        for (const l of lines) marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `layout check: ${l.message}`));
-      }
-      for (const l of mine(reports.get("spacing"))) { why.push(l.message); marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `spacing: ${l.message}`)); }
-      const maths = mine(reports.get("maths"));        // (the maths check's formulas, by their worst reason: named, the first
-      for (const [code, what] of [["maths-compile", "not compiling"], ["maths-structure", "set otherwise than read"], ["maths-place", "set off their print"], ["maths-look", "drawn unlike their print"], ["maths-fine", "drawn a little unlike their print"]] as const) {
-        if (compared && code !== "maths-compile" && code !== "maths-structure") continue;   // (compared: the comparison's look and place
-                                                                                          //  of what the page drew, one reason a formula)
-        const fs = maths.filter((f) => f.code === code), measure = (f: StageFailure) => f.message.replace(/^p\d+ \[[^\]]*\] /, "");   //  few, each
-        if (!fs.length) continue;                                                                                                 //  marked)
-        const named = fs.slice(0, NAMED).map((f) => `${f.text ?? "?"} (${measure(f)})`).join("; ");
-        why.push(`maths: ${plural(fs.length, "formula")} ${what}: ${named}${fs.length > NAMED ? "; …" : ""}`);
-        for (const f of fs) marks.push(...at.formula(f.piece, String(f.text ?? ""), `maths: ${f.text ?? ""}: ${measure(f)}`));
-      }
-      for (const f of maths.filter((m) => m.code === "maths-malformed")) {
-        malformed.push(`${f.text ?? "a formula"}: ${f.message.replace(/^p\d+ \[[^\]]*\] malformed: /, "")}`);
-      }
-      const resets = new Set(mine(reports.get("reset")));
-      for (const f of [...mine(reports.get("export")), ...mine(reports.get("structure")), ...resets]) {
-        if (!resets.has(f)) malformed.push(f.message);   // (re-setting's: a text past its room, often a little, or objects' boxes
-                                                         //  meeting, as often a power beside its letter; the collisions are by ink)
-        why.push(f.message);
-        const box = (f as { box?: number[] }).box;
-        marks.push(...(box ? at.box(f.piece, box, f.message) : (f.ids ?? []).flatMap((id) => at.object(f.piece, id, f.message))));
-      }
-    }
-    if (isReset) {                                    // (what re-setting changed beside its failures: re-broken, shrunk)
-      const r = work.reset![side]!;
-      for (const [ids, what, done] of [[r.rebroken, "paragraph", "re-broken"], [r.shrunk, "label", "shrunk to fit"]] as const) {
-        if (!ids.length) continue;
-        why.push(`re-set: ${plural(ids.length, what)} ${done}`);
-        for (const id of ids) marks.push(...at.object(undefined, id, `re-set: this ${what} was ${done}`));
-      }
-    }
-    if (!compared) why.push("not compared");
-    else {                                            // (the comparison: its failures, each marked where it found it)
-      const frames = Object.entries((compared as Compared).frames).filter(([k]) => k.startsWith(`${side}/`)).map(([k, c]) => [k.slice(side.length + 1), c] as const);
-      const items = (kind: keyof Compared["frames"][string]) => frames.flatMap(([piece, c]) => (c[kind]?.bad ?? []).map((b) => [piece, b] as const));
-      const words = items("words");
-      if (side === "paper" && !isReset) { const ids = new Set(words.map(([, b]) => b.id)); if (ids.size) why.push(`comparison: ${plural(ids.size, "object")} not cleared`); }
-      else if (words.length) why.push(`look: ${plural(words.length, "word")} drawn unlike the print`);
-      for (const [piece, b] of words) marks.push(...at.box(piece, b.box, `comparison: ${b.why}`));
-      for (const kind of ["formulas", "pictures", "overrun", "collisions"] as const) for (const [, b] of items(kind)) if (b.malformed) malformed.push(`look: ${b.why}`);
-      for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"], ["lines", "rule"], ["formulas", "formula"]] as const) {
-        const bad = items(kind);
-        if (!bad.length) continue;
-        why.push(`look: ${plural(bad.length, what)} ${{ pictures: "not drawn as printed", collisions: "running into a line", slots: "not as printed", overrun: "running past their text", lines: "drawn or left out unlike the print", formulas: "drawn unlike or away from the print" }[kind]}`);
-        for (const [piece, b] of bad) marks.push(...at.box(piece, b.box, `look: ${b.why}`));
-      }
-    }
-    const where = (pred: (o: Obj, w: NonNullable<typeof work.objects>[string] | undefined) => boolean): [string, string][] =>   // (each object
-      Object.entries(frames).flatMap(([name, f]) => [...walk(f.objects ?? [])].flatMap(([o]) => (o.id && pred(o, work.objects?.[o.id]) ? [[name, o.id] as [string, string]] : [])));   //  pred picks: its frame and id)
-    const figure = (o: Obj) => o.t === "group" && o.role === "figure";
-    const far = where((o, w) => figure(o) && !!w?.far), long = where((o, w) => figure(o) && !!w?.long), raised = where((o, w) => o.t === "text" && !!w?.raised);
-    if (raised.length) { why.push(`printed: ${plural(raised.length, "text")} with a raised full stop for a decimal point, drawn as a middle dot`); for (const [n, id] of raised) marks.push(...at.object(n, id, "a decimal point printed as a raised full stop: drawn as the middle dot it stands for (does it fit?)")); }
-    if (far.length) { why.push(`figures: ${far.length} with labels far off`); for (const [n, id] of far) marks.push(...at.object(n, id, "figure: labels far from where they were printed")); }
-    if (long.length) { why.push(`figures: ${plural(long.length, "label")} of five words or more`); for (const [n, id] of long) marks.push(...at.object(n, id, "figure label of five words or more: a sentence the figure took?")); }
+    if (CHECKS.some((c) => !reports.has(c))) out.why.push("not checked");
+    else checkReasons(out, side, reports, compared, isReset);
+    if (isReset) resetReasons(out, work.reset![side]!);
+    if (!compared) out.why.push("not compared");
+    else comparisonReasons(out, side, compared as Compared, isReset);
+    objectReasons(out, frames, work);
+    const { why, marks, malformed } = out;
     todo[side] = { why, ...(marks.length ? { marks } : {}), ...(malformed.length ? { malformed } : {}), digest: sideDigest(q, side) };
   }
   return { id: q.id, type: q.type, marks: q.marks, paper: q.source.paper, ...(q.source.ms ? { ms: q.source.ms } : {}), reset, todo };
+}
+
+/** the checks' reasons: coverage, the layout and spacing checks, the maths check's formulas by their worst reason, and
+ *  the export's, structure's and re-setting's failures */
+function checkReasons(out: Reasons, side: "paper" | "ms", reports: ReadonlyMap<string, Report>, compared: unknown, isReset: boolean): void {
+  const { why, marks, malformed, at } = out, mine = (r: Report | undefined) => (r?.failures ?? []).filter((f: StageFailure) => f.side === side);
+  const cov = mine(reports.get("coverage")), items = cov.filter((f) => ["lost", "doubled", "unnamed"].includes(f.code)).length;
+  if (items) why.push(`coverage: ${plural(items, "item")}`);
+  const lost = cov.filter((f) => f.code === "lost" || f.code === "doubled").length;
+  if (lost) malformed.push(`coverage: ${plural(lost, "item")} lost or doubled`);
+  for (const f of cov.filter((x) => x.code === "furniture")) { why.push(`coverage: ${f.message}`); malformed.push(`coverage: ${f.message}`); }
+  if (side === "paper" && cov.some((f) => ["outside", "totals", "marks"].includes(f.code))) why.push("coverage: the question's totals, marks or neighbours");
+  const lines = compared && side === "paper" && !isReset ? [] : mine(reports.get("layout"));
+  if (lines.length) {
+    why.push(`layout: ${plural(lines.length, "line")} off`);
+    for (const l of lines) marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `layout check: ${l.message}`));
+  }
+  for (const l of mine(reports.get("spacing"))) { why.push(l.message); marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `spacing: ${l.message}`)); }
+  const maths = mine(reports.get("maths"));        // (the maths check's formulas, by their worst reason: named, the first
+  for (const [code, what] of [["maths-compile", "not compiling"], ["maths-structure", "set otherwise than read"], ["maths-place", "set off their print"], ["maths-look", "drawn unlike their print"], ["maths-fine", "drawn a little unlike their print"]] as const) {
+    if (compared && code !== "maths-compile" && code !== "maths-structure") continue;   // (compared: the comparison's look and place
+                                                                                      //  of what the page drew, one reason a formula)
+    const fs = maths.filter((f) => f.code === code), measure = (f: StageFailure) => f.message.replace(/^p\d+ \[[^\]]*\] /, "");   //  few, each
+    if (!fs.length) continue;                                                                                                 //  marked)
+    const named = fs.slice(0, NAMED).map((f) => `${f.text ?? "?"} (${measure(f)})`).join("; ");
+    why.push(`maths: ${plural(fs.length, "formula")} ${what}: ${named}${fs.length > NAMED ? "; …" : ""}`);
+    for (const f of fs) marks.push(...at.formula(f.piece, String(f.text ?? ""), `maths: ${f.text ?? ""}: ${measure(f)}`));
+  }
+  for (const f of maths.filter((m) => m.code === "maths-malformed")) {
+    malformed.push(`${f.text ?? "a formula"}: ${f.message.replace(/^p\d+ \[[^\]]*\] malformed: /, "")}`);
+  }
+  const resets = new Set(mine(reports.get("reset")));
+  for (const f of [...mine(reports.get("export")), ...mine(reports.get("structure")), ...resets]) {
+    if (!resets.has(f)) malformed.push(f.message);   // (re-setting's: a text past its room, often a little, or objects' boxes
+                                                     //  meeting, as often a power beside its letter; the collisions are by ink)
+    why.push(f.message);
+    const box = (f as { box?: number[] }).box;
+    marks.push(...(box ? at.box(f.piece, box, f.message) : (f.ids ?? []).flatMap((id) => at.object(f.piece, id, f.message))));
+  }
+}
+
+/** what re-setting changed beside its failures: paragraphs re-broken, labels shrunk */
+function resetReasons(out: Reasons, r: NonNullable<Work["reset"]>[string]): void {
+  for (const [ids, what, done] of [[r.rebroken, "paragraph", "re-broken"], [r.shrunk, "label", "shrunk to fit"]] as const) {
+    if (!ids.length) continue;
+    out.why.push(`re-set: ${plural(ids.length, what)} ${done}`);
+    for (const id of ids) out.marks.push(...out.at.object(undefined, id, `re-set: this ${what} was ${done}`));
+  }
+}
+
+/** the comparison's failures, each marked where it found it; its worst ones malformed by their flag */
+function comparisonReasons(out: Reasons, side: "paper" | "ms", compared: Compared, isReset: boolean): void {
+  const { why, marks, malformed, at } = out;
+  const frames = Object.entries(compared.frames).filter(([k]) => k.startsWith(`${side}/`)).map(([k, c]) => [k.slice(side.length + 1), c] as const);
+  const items = (kind: keyof Compared["frames"][string]) => frames.flatMap(([piece, c]) => (c[kind]?.bad ?? []).map((b) => [piece, b] as const));
+  const words = items("words");
+  if (side === "paper" && !isReset) { const ids = new Set(words.map(([, b]) => b.id)); if (ids.size) why.push(`comparison: ${plural(ids.size, "object")} not cleared`); }
+  else if (words.length) why.push(`look: ${plural(words.length, "word")} drawn unlike the print`);
+  for (const [piece, b] of words) marks.push(...at.box(piece, b.box, `comparison: ${b.why}`));
+  for (const kind of ["formulas", "pictures", "overrun", "collisions"] as const) for (const [, b] of items(kind)) if (b.malformed) malformed.push(`look: ${b.why}`);
+  for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"], ["lines", "rule"], ["formulas", "formula"]] as const) {
+    const bad = items(kind);
+    if (!bad.length) continue;
+    why.push(`look: ${plural(bad.length, what)} ${{ pictures: "not drawn as printed", collisions: "running into a line", slots: "not as printed", overrun: "running past their text", lines: "drawn or left out unlike the print", formulas: "drawn unlike or away from the print" }[kind]}`);
+    for (const [piece, b] of bad) marks.push(...at.box(piece, b.box, `look: ${b.why}`));
+  }
+}
+
+/** what the export noted of its objects: texts with a raised full stop for a decimal point, figures with labels far
+ *  off or of five words or more */
+function objectReasons(out: Reasons, frames: ReturnType<typeof framesOf>, work: Work): void {
+  const { why, marks, at } = out;
+  const where = (pred: (o: Obj, w: NonNullable<typeof work.objects>[string] | undefined) => boolean): [string, string][] =>   // (each object
+    Object.entries(frames).flatMap(([name, f]) => [...walk(f.objects ?? [])].flatMap(([o]) => (o.id && pred(o, work.objects?.[o.id]) ? [[name, o.id] as [string, string]] : [])));   //  pred picks: its frame and id)
+  const figure = (o: Obj) => o.t === "group" && o.role === "figure";
+  const far = where((o, w) => figure(o) && !!w?.far), long = where((o, w) => figure(o) && !!w?.long), raised = where((o, w) => o.t === "text" && !!w?.raised);
+  if (raised.length) { why.push(`printed: ${plural(raised.length, "text")} with a raised full stop for a decimal point, drawn as a middle dot`); for (const [n, id] of raised) marks.push(...at.object(n, id, "a decimal point printed as a raised full stop: drawn as the middle dot it stands for (does it fit?)")); }
+  if (far.length) { why.push(`figures: ${far.length} with labels far off`); for (const [n, id] of far) marks.push(...at.object(n, id, "figure: labels far from where they were printed")); }
+  if (long.length) { why.push(`figures: ${plural(long.length, "label")} of five words or more`); for (const [n, id] of long) marks.push(...at.object(n, id, "figure label of five words or more: a sentence the figure took?")); }
 }

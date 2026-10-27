@@ -204,10 +204,34 @@ function uprights(V: readonly Seg[], H: readonly Seg[]): Seg[][] {
   return out;
 }
 
-/** one group of meeting rules made a table, or null (tables.py's _grid) */
+/** one group of meeting rules made a table, or null (tables.py's _grid): its edges, its cells, its rules as drawn */
 function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], width: (piece: number) => number, drawing: (piece: number) => number): Omit<Grid, "frame"> | null {
+  const H = [...H0], edges = edgesOf(H, V0, words, width);
+  if (!edges) return null;
+  const { xs, ys, V } = edges, x0 = xs[0]!, x1 = xs[xs.length - 1]!, y0 = ys[0]!, y1 = ys[ys.length - 1]!;
+  if (H.some((h) => h.from < x0 - BEYOND || h.to > x1 + BEYOND) || V.some((v) => v.from < y0 - BEYOND || v.to > y1 + BEYOND)) return null;   // (a diagram's lines run on past it)
+  const holds = (b: Box, bx0: number, by0: number, bx1: number, by1: number) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return bx0 <= cx && cx <= bx1 && by0 <= cy && cy <= by1; };
+  const inside = words.filter((b) => holds(b, x0, y0, x1, y1)).length;
+  if ((xs.length > GRAPH || ys.length > GRAPH) && inside < ((xs.length - 1) * (ys.length - 1)) / 4) return null;   // (a graph's grid)
+  const nr = ys.length - 1, nc = xs.length - 1;
+  if (nc === 1 && x1 - x0 < NARROW) return null;    // (bars round a character)
+  if (!H.length && y1 - y0 < ONE_LINE) return null;  // (a line's bars, nothing across them)
+  const cells = cellsOf(H, V, xs, ys);
+  const filled = cells.filter((cl) => words.some((b) => holds(b, xs[cl.c]!, ys[cl.r]!, xs[cl.c + cl.cs]!, ys[cl.r + cl.rs]!))).length;
+  if (filled < 2) return null;                       // (boxes in a diagram)
+  const stroke = r2(median([...H0, ...V0].map((s) => width(s.piece))));
+  const own = new Set<number>();                    // (its rules: on its edges and within its extent; an upright's piece below
+  const within = (s: Seg, lo: number, hi: number) => Math.min(s.to, hi) > Math.max(s.from, lo);   //  its last row is the scheme frame's)
+  for (const s of H0) if (ys.some((e) => Math.abs(s.at - e) <= TOUCH) && within(s, xs[0]!, xs[nc]!)) own.add(drawing(s.piece));
+  for (const s of V0) if (xs.some((e) => Math.abs(s.at - e) <= TOUCH) && within(s, ys[0]!, ys[nr]!)) own.add(drawing(s.piece));
+  return { xs: xs.map(r2), ys: ys.map(r2), cells, rules: rulesOf(H, V, xs, ys, width, stroke), stroke, drawings: [...own].sort((a, b) => a - b) };
+}
+
+/** a group's edges: its uprights' places (stubs left out: a neighbouring row's rules' ends) that run down more than
+ *  EDGE of it, its levels' (within the uprights' span) that run across more than EDGE, or where an inner upright stops
+ *  short of a line printed across its column; null under two either way */
+function edgesOf(H: readonly Seg[], V0: readonly Seg[], words: readonly Box[], width: (piece: number) => number): { xs: number[]; ys: number[]; V: Seg[] } | null {
   let V = [...V0];
-  const H = [...H0];
   if (V.length) {                                    // (stubs: a neighbouring row's rules' ends)
     const longest = Math.max(...V.map((v) => v.to - v.from));
     V = uprights(V, H).filter((r) => Math.max(...r.map((v) => v.to)) - r[0]!.from >= STUB * longest).flat();
@@ -240,14 +264,13 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
     if (v.from > vTop + TOUCH && !runsOn(v.from) && (words.some((b) => crosses(b, false)) || v.from - vTop >= ONE_LINE)) stops.push(v.from);  //  a figure's under it)
   }
   ys = ys.filter((y, k) => k === 0 || k === ys.length - 1 || covered(H, y, xs[0]!, xs[xs.length - 1]!) > EDGE || stops.some((e) => Math.abs(e - y) <= TOUCH));
-  const x0 = xs[0]!, x1 = xs[xs.length - 1]!, y0 = ys[0]!, y1 = ys[ys.length - 1]!;
-  if (H.some((h) => h.from < x0 - BEYOND || h.to > x1 + BEYOND) || V.some((v) => v.from < y0 - BEYOND || v.to > y1 + BEYOND)) return null;   // (a diagram's lines run on past it)
-  const holds = (b: Box, bx0: number, by0: number, bx1: number, by1: number) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return bx0 <= cx && cx <= bx1 && by0 <= cy && cy <= by1; };
-  const inside = words.filter((b) => holds(b, x0, y0, x1, y1)).length;
-  if ((xs.length > GRAPH || ys.length > GRAPH) && inside < ((xs.length - 1) * (ys.length - 1)) / 4) return null;   // (a graph's grid)
+  return { xs, ys, V };
+}
+
+/** the cells: from each free top-left place, as many columns as no upright parts (DIVIDES of a side) and rows as no
+ *  level parts and are ruled as this one at its sides (not where uprights stop) */
+function cellsOf(H: readonly Seg[], V: readonly Seg[], xs: readonly number[], ys: readonly number[]): Cell[] {
   const nr = ys.length - 1, nc = xs.length - 1;
-  if (nc === 1 && x1 - x0 < NARROW) return null;    // (bars round a character)
-  if (!H.length && y1 - y0 < ONE_LINE) return null;  // (a line's bars, nothing across them)
   const right = Array.from({ length: nr }, (_, r) => Array.from({ length: nc - 1 }, (_, c) => covered(V, xs[c + 1]!, ys[r]!, ys[r + 1]!) >= DIVIDES));
   const below = Array.from({ length: nr - 1 }, (_, r) => Array.from({ length: nc }, (_, c) => covered(H, ys[r + 1]!, xs[c]!, xs[c + 1]!) >= DIVIDES));
   const owner = new Map<string, Cell>();
@@ -261,11 +284,13 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
     const cell = { r, c, rs, cs };
     for (let rr = r; rr < r + rs; rr++) for (let cc = c; cc < c + cs; cc++) if (!owner.has(`${rr},${cc}`)) owner.set(`${rr},${cc}`, cell);
   }
-  const cells = [...new Set(owner.values())].sort((a, b) => a.r - b.r || a.c - b.c || a.rs - b.rs || a.cs - b.cs);
-  const filled = cells.filter((cl) => words.some((b) => holds(b, xs[cl.c]!, ys[cl.r]!, xs[cl.c + cl.cs]!, ys[cl.r + cl.rs]!))).length;
-  if (filled < 2) return null;                       // (boxes in a diagram)
-  const stroke = r2(median([...H0, ...V0].map((s) => width(s.piece))));
-  const rules: Grid["rules"] = { h: [], v: [] };
+  return [...new Set(owner.values())].sort((a, b) => a.r - b.r || a.c - b.c || a.rs - b.rs || a.cs - b.cs);
+}
+
+/** each edge's drawn sides as runs, a run broken where the width changes; a run's width written only where it is not
+ *  the table's stroke */
+function rulesOf(H: readonly Seg[], V: readonly Seg[], xs: readonly number[], ys: readonly number[], width: (piece: number) => number, stroke: number): Grid["rules"] {
+  const nr = ys.length - 1, nc = xs.length - 1, rules: Grid["rules"] = { h: [], v: [] };
   // a cell's side as drawn: null, or its width, the widest the pieces covering DIVIDES of it give (a 2 pt border printed
   // over the thin grid round the cells to fill: Higher CS 2026 Q7's "highlighted boxes")
   const side = (segs: readonly Seg[], at: number, lo: number, hi: number): number | null => {
@@ -275,8 +300,6 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
     }
     return null;
   };
-  // an edge's drawn sides as runs, a run broken where the width changes; a run's width written only where it is not the
-  // table's stroke
   const drawnRuns = (n: number, drawn: (k: number) => number | null, push: (rule: [number, number] | [number, number, number]) => void) => {
     let run: number | null = null, ws: number[] = [];
     const flush = (to: number) => { const w = r2(median(ws)); push(Math.abs(w - stroke) > WIDE ? [run!, to, w] : [run!, to]); run = null; ws = []; };
@@ -289,11 +312,7 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   };
   ys.forEach((y, e) => drawnRuns(nc, (c) => side(H, y, xs[c]!, xs[c + 1]!), (r) => rules.h.push([e, ...r])));
   xs.forEach((x, e) => drawnRuns(nr, (r) => side(V, x, ys[r]!, ys[r + 1]!), (r) => rules.v.push([e, ...r])));
-  const own = new Set<number>();                    // (its rules: on its edges and within its extent; an upright's piece below
-  const within = (s: Seg, lo: number, hi: number) => Math.min(s.to, hi) > Math.max(s.from, lo);   //  its last row is the scheme frame's)
-  for (const s of H0) if (ys.some((e) => Math.abs(s.at - e) <= TOUCH) && within(s, xs[0]!, xs[nc]!)) own.add(drawing(s.piece));
-  for (const s of V0) if (xs.some((e) => Math.abs(s.at - e) <= TOUCH) && within(s, ys[0]!, ys[nr]!)) own.add(drawing(s.piece));
-  return { xs: xs.map(r2), ys: ys.map(r2), cells, rules, stroke, drawings: [...own].sort((a, b) => a - b) };
+  return rules;
 }
 
 /** a level rule at an underline's depth (decorations.ts' UNDER) under one line of words, its ends within half an em of

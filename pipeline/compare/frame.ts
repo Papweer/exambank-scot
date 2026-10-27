@@ -263,74 +263,94 @@ function checkWords(c: Checking): Map<string, LineMove[]> {
 
 /** the formulas: each as the page drew it against its print, and its place; those alone on a line among the rows' items */
 function checkFormulas(c: Checking, moved: ReadonlyMap<string, LineMove[]>, keeps: boolean, within: ReadonlyMap<string, string>, items: RowItem[]): void {
-  const { f, S, x0, px, toFrame, P, rep, all } = c;
+  const { f, toFrame, rep, all } = c;
   // formulas: each as the page drew it (the blue plane) against its print, aligned by the formula look, and in place
   // its place in its text (a re-set text's: against its line's move; one alone on its line, against its printed line's)
+  if (!f.drawn.formulas || !f.formulaInk) return;
   const drawnFormulas = Object.values(f.maths ?? {}).flat();   // (every formula the page drew in the frame)
-  if (f.drawn.formulas && f.formulaInk) for (const [o] of all) {
+  for (const [o] of all) {
     const fw = o.id ? f.work[o.id]?.formulas : undefined, drawnBoxes = o.id ? f.maths?.[o.id] : undefined, w = o.id ? f.work[o.id] : undefined;
     if (!fw || !drawnBoxes || !w || o.rot !== undefined) continue;
-    const leads: boolean[] = [], sizes: number[] = [];   // (each of its formulas: the first run of a line of its text; its size)
-    for (const para of (o as { paras?: { runs?: { tex?: string; lb?: number; s?: string }[] }[] }).paras ?? []) {
-      let first = true;
-      for (const r of para.runs ?? []) {
-        if (r.lb) { first = true; continue; }
-        if (r.tex !== undefined) { leads.push(first); sizes.push(layout.size(r, f.style)); }
-        if (r.tex !== undefined || (r.s && r.s.trim())) first = false;
-      }
-    }
+    const { leads, sizes } = formulaRuns(o, f.style);
     fw.forEach((pf, i) => {
       const b = drawnBoxes[i];
       rep.formulas.n++;
       if (!b) { rep.formulas.bad.push({ id: o.id!, why: "formula not drawn", box: box2(toFrame(w, pf.box)), malformed: true }); return; }
-      const size = sizes[i] ?? pf.size, pad = FORMULA_PAD * size, base = b[1]! + b[4]!;
-      const cb = px([b[0]! - pad, b[1]! - pad, b[2]! + pad, b[3]! + pad]), c = crop(f.drawn.formulas!, cb), own = px(b);
-      const cx0 = Math.floor(cb[0]), cy0 = Math.floor(cb[1]), half = (pad / 2) * S;
-      for (const ob of drawnFormulas) {               // (another formula drawn within its pad, the next line's in a scheme's
-        if (ob === b) continue;                       //  cell: its box and half the pad round it no ink of this one's, but
-        const r = px(ob);                             //  where this one's own box is; its print is its own glyphs alone)
-        for (let y = Math.max(0, Math.floor(r[1] - half) - cy0); y < Math.min(c.h, Math.ceil(r[3] + half) - cy0); y++) {
-          for (let x = Math.max(0, Math.floor(r[0] - half) - cx0); x < Math.min(c.w, Math.ceil(r[2] + half) - cx0); x++) {
-            const X = x + cx0, Y = y + cy0;
-            if (!(X >= own[0] && X < own[2] && Y >= own[1] && Y < own[3])) c.data[y * c.w + x] = 255;
-          }
-        }
-      }
-      let ink: Ink = { w: c.w, h: c.h, data: Uint8Array.from(c.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: (base - (b[1]! - pad)) * S };
-      if (Math.abs(size / pf.size - 1) > 0.005) {     // (one drawn at another size, a group's fitted: sampled at its printed)
-        const k = pf.size / size, W = Math.max(1, Math.round(c.w * k)), H = Math.max(1, Math.round(c.h * k)), sm = sample(c, 0, 0, [1 / k, 0], [0, 1 / k], W, H);
-        ink = { w: W, h: H, data: Uint8Array.from(sm.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: ink.base * k };
-      }
-      const vis0 = Math.max(0, -cy0), vis1 = Math.min(c.h, f.drawn.formulas!.h - cy0), kk = ink.h / Math.max(c.h, 1);
-      let printedInk = f.formulaInk!(pf);
-      if (vis0 > 0 || vis1 < c.h) {                   // (a formula reaching past the frame's capture, a tall fraction on its first
-        const top = vis0 * kk - ink.base, bottom = vis1 * kk - ink.base, pi = printedInk;   //  line: both sides compared where
-        const data = Uint8Array.from(pi.data);                                              //  the capture shows it)
-        for (let y = 0; y < pi.h; y++) if (y - pi.base < top || y - pi.base >= bottom) data.fill(0, y * pi.w, (y + 1) * pi.w);
-        printedInk = { ...pi, data };
-      }
-      const look = lookAt(printedInk, ink, pf.size, S);
+      const size = sizes[i] ?? pf.size, look = formulaLook(c, b, pf, size, drawnFormulas);
       if (!look.ok) rep.formulas.bad.push({ id: o.id!, why: `formula drawn unlike its print: ${look.why}`, box: box2(b.slice(0, 4)) });
-      const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), near = (m: LineMove) => Math.abs(m.base - at[1]);   // (a re-set
-      const line = f.sameFace ? undefined : moved.get(o.id!)?.filter((m) => near(m) < 0.5 * pf.size).sort((a, c) => near(a) - near(c))[0];   //  one's: its line's)
-      const ref: [number | null, number] | null = f.sameFace ? [0, 0] : line ? [line.along ? line.move[0] : null, line.move[1]] : null;
-      if (!f.sameFace && !line && !f.rebroken?.has(o.id!)) { const pb = toFrame(w, pf.box); items.push({ id: o.id!, what: "formula", box: box2(b.slice(0, 4)), base: at[1],
-        move: [keeps && leads[i] ? b[0]! - at[0] : null, base - at[1]], same: false, formula: true, within: within.get(o.id!)!, ends: [pb[0], pb[2]], size: pf.size }); }
-      if (ref && !f.rebroken?.has(o.id!)) {           // (its place: where drawn in the frame, against where printed)
-        const dy = base - at[1] - ref[1];
-        let dx = ref[0] === null ? 0 : b[0]! - at[0] - ref[0];
-        if (!f.sameFace && !leads[i] && ref[0] !== null) {   // (its text drawn in another face, at the site's widths: along its line,
-          const back = Math.round(FORMULA_BACK * size * S);   //  its gap from the text before it; one starting a line of its text
-                                                              //  stands where its text is placed: the ink before it another's)
-          const band = (y: number) => [(y - 0.6 * size) * S, y * S] as const;
-          const drawnGap = inkBefore(f.drawn.text, (b[0]! - x0) * S, ...band(base), back), printedGap = inkBefore(P().text, (at[0] - x0) * S, ...band(at[1]), back);
-          if (drawnGap !== null && printedGap !== null) dx = (drawnGap - printedGap) / S;
-        }
-        if (f.sameFace ? Math.hypot(dx, dy) > FORMULA_POS : Math.abs(dx) > POS_MS || Math.abs(dy) > (line && !line.same ? POS_DOWN_OTHER : FORMULA_POS))   // (a letter's ink
-          rep.formulas.bad.push({ id: o.id!, why: `formula drawn ${r2(dx)} pt along and ${r2(dy)} pt down from its printed place${f.sameFace ? "" : ` on its line (along: ${leads[i] ? "from its line's start" : "from the text before it"})`}`, box: box2(b.slice(0, 4)) });   //  in another face: the words' POS_MS)
-      }
+      formulaPlace(c, o.id!, w, pf, b, size, leads[i]!, { moved, keeps, within, items });
     });
   }
+}
+
+/** each formula run of a text: whether it is the first run of a line of its text, and its size */
+function formulaRuns(o: Obj, style: FrameInput["style"]): { leads: boolean[]; sizes: number[] } {
+  const leads: boolean[] = [], sizes: number[] = [];
+  for (const para of (o as { paras?: { runs?: { tex?: string; lb?: number; s?: string }[] }[] }).paras ?? []) {
+    let first = true;
+    for (const r of para.runs ?? []) {
+      if (r.lb) { first = true; continue; }
+      if (r.tex !== undefined) { leads.push(first); sizes.push(layout.size(r, style)); }
+      if (r.tex !== undefined || (r.s && r.s.trim())) first = false;
+    }
+  }
+  return { leads, sizes };
+}
+
+/** a formula's look: its ink as drawn (another formula within its pad left out: the next line's in a scheme's cell;
+ *  sampled at its printed size where drawn at another) against its printed ink, both where the capture shows it */
+function formulaLook(ck: Checking, b: number[], pf: WorkFormula, size: number, drawnFormulas: readonly number[][]): ReturnType<typeof lookAt> {
+  const { f, S, px } = ck, pad = FORMULA_PAD * size, base = b[1]! + b[4]!;
+  const cb = px([b[0]! - pad, b[1]! - pad, b[2]! + pad, b[3]! + pad]), c = crop(f.drawn.formulas!, cb), own = px(b);
+  const cx0 = Math.floor(cb[0]), cy0 = Math.floor(cb[1]), half = (pad / 2) * S;
+  for (const ob of drawnFormulas) {               // (another formula drawn within its pad, the next line's in a scheme's
+    if (ob === b) continue;                       //  cell: its box and half the pad round it no ink of this one's, but
+    const r = px(ob);                             //  where this one's own box is; its print is its own glyphs alone)
+    for (let y = Math.max(0, Math.floor(r[1] - half) - cy0); y < Math.min(c.h, Math.ceil(r[3] + half) - cy0); y++) {
+      for (let x = Math.max(0, Math.floor(r[0] - half) - cx0); x < Math.min(c.w, Math.ceil(r[2] + half) - cx0); x++) {
+        const X = x + cx0, Y = y + cy0;
+        if (!(X >= own[0] && X < own[2] && Y >= own[1] && Y < own[3])) c.data[y * c.w + x] = 255;
+      }
+    }
+  }
+  let ink: Ink = { w: c.w, h: c.h, data: Uint8Array.from(c.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: (base - (b[1]! - pad)) * S };
+  if (Math.abs(size / pf.size - 1) > 0.005) {     // (one drawn at another size, a group's fitted: sampled at its printed)
+    const k = pf.size / size, W = Math.max(1, Math.round(c.w * k)), H = Math.max(1, Math.round(c.h * k)), sm = sample(c, 0, 0, [1 / k, 0], [0, 1 / k], W, H);
+    ink = { w: W, h: H, data: Uint8Array.from(sm.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: ink.base * k };
+  }
+  const vis0 = Math.max(0, -cy0), vis1 = Math.min(c.h, f.drawn.formulas!.h - cy0), kk = ink.h / Math.max(c.h, 1);
+  let printedInk = f.formulaInk!(pf);
+  if (vis0 > 0 || vis1 < c.h) {                   // (a formula reaching past the frame's capture, a tall fraction on its first
+    const top = vis0 * kk - ink.base, bottom = vis1 * kk - ink.base, pi = printedInk;   //  line: both sides compared where
+    const data = Uint8Array.from(pi.data);                                              //  the capture shows it)
+    for (let y = 0; y < pi.h; y++) if (y - pi.base < top || y - pi.base >= bottom) data.fill(0, y * pi.w, (y + 1) * pi.w);
+    printedInk = { ...pi, data };
+  }
+  return lookAt(printedInk, ink, pf.size, S);
+}
+
+/** a formula's place: where drawn in the frame against where printed (a re-set text's against its line's move; one
+ *  alone on its line, an item of its printed line for the rows) */
+function formulaPlace(ck: Checking, id: string, w: WorkObject, pf: WorkFormula, b: number[], size: number, lead: boolean,
+  rows: { moved: ReadonlyMap<string, LineMove[]>; keeps: boolean; within: ReadonlyMap<string, string>; items: RowItem[] }): void {
+  const { f, S, x0, toFrame, P, rep } = ck, base = b[1]! + b[4]!;
+  const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), near = (m: LineMove) => Math.abs(m.base - at[1]);   // (a re-set
+  const line = f.sameFace ? undefined : rows.moved.get(id)?.filter((m) => near(m) < 0.5 * pf.size).sort((a, c) => near(a) - near(c))[0];   //  one's: its line's)
+  const ref: [number | null, number] | null = f.sameFace ? [0, 0] : line ? [line.along ? line.move[0] : null, line.move[1]] : null;
+  if (!f.sameFace && !line && !f.rebroken?.has(id)) { const pb = toFrame(w, pf.box); rows.items.push({ id, what: "formula", box: box2(b.slice(0, 4)), base: at[1],
+    move: [rows.keeps && lead ? b[0]! - at[0] : null, base - at[1]], same: false, formula: true, within: rows.within.get(id)!, ends: [pb[0], pb[2]], size: pf.size }); }
+  if (!ref || f.rebroken?.has(id)) return;
+  const dy = base - at[1] - ref[1];
+  let dx = ref[0] === null ? 0 : b[0]! - at[0] - ref[0];
+  if (!f.sameFace && !lead && ref[0] !== null) {  // (its text drawn in another face, at the site's widths: along its line,
+    const back = Math.round(FORMULA_BACK * size * S);   //  its gap from the text before it; one starting a line of its text
+                                                        //  stands where its text is placed: the ink before it another's)
+    const band = (y: number) => [(y - 0.6 * size) * S, y * S] as const;
+    const drawnGap = inkBefore(f.drawn.text, (b[0]! - x0) * S, ...band(base), back), printedGap = inkBefore(P().text, (at[0] - x0) * S, ...band(at[1]), back);
+    if (drawnGap !== null && printedGap !== null) dx = (drawnGap - printedGap) / S;
+  }
+  if (f.sameFace ? Math.hypot(dx, dy) > FORMULA_POS : Math.abs(dx) > POS_MS || Math.abs(dy) > (line && !line.same ? POS_DOWN_OTHER : FORMULA_POS))   // (a letter's ink
+    rep.formulas.bad.push({ id, why: `formula drawn ${r2(dx)} pt along and ${r2(dy)} pt down from its printed place${f.sameFace ? "" : ` on its line (along: ${lead ? "from its line's start" : "from the text before it"})`}`, box: box2(b.slice(0, 4)) });   //  in another face: the words' POS_MS)
 }
 
 const GAP_EDGE = 0.5;               // pt: a gap's edges left out of its ink (its two sides' own)
@@ -452,92 +472,101 @@ function checkLines(c: Checking): void {
 
 /** the collisions */
 function checkCollisions(c: Checking): void {
-  const { f, S, px, toFrame, P, rep, all } = c;
+  const { f, S, all, rep } = c;
   // collisions (a text's formulas with it: the page's formula plane in their drawn boxes, the print's by each one's replay)
-  const em = f.style.size * S, tolPx = Math.round(TOL * S);
+  const em = f.style.size * S;
   let overD: Mask | null = null, overF: Mask | null = null, lineInk: Mask | null = null;
   const lines = () => (lineInk ??= dilate(lineMask(f.drawn.graphics), 1));
-  const cross = CROSS * em * em, crossF = CROSS_FORMULA * em * em, near = Math.round(em);
+  const cross = CROSS * em * em, crossF = CROSS_FORMULA * em * em;
   for (const [o] of all) {
     if ((o.t !== "text" && o.t !== "slot") || !o.id || !f.objects[o.id] || !f.work[o.id]) continue;
     if (o.paras?.some((p) => p.runs.some((r) => CIRCLED.test(r.s ?? "")))) continue;   // (a circled number or capital: the print's ring is drawing, sqa-font's text)
     rep.collisions.n++;
-    const w = f.work[o.id]!;
+    const w = f.work[o.id]!, db = c.px(f.objects[o.id]!);
     overD ??= and(mask(f.drawn.text), lines());
-    const db = px(f.objects[o.id]!), pb = px(toFrame(w, w.box));
-    const fd = f.drawn.formulas && w.formulas ? (f.maths?.[o.id] ?? []).map((b) => px(b)) : [];   // (its formulas as drawn)
+    const fd = f.drawn.formulas && w.formulas ? (f.maths?.[o.id] ?? []).map((b) => c.px(b)) : [];   // (its formulas as drawn)
     if (fd.length) overF ??= and(mask(f.drawn.formulas!, FORMULA_INK), lines());
     if (countIn(overD, db) < cross && !fd.some((b) => countIn(overF!, b) >= crossF)) continue;   // (most texts: no ink over a line at all)
-    const fp = fd.length ? w.formulas!.map((pf) => { const pad = PRINT_PAD * pf.size; return px(toFrame(w, [pf.box[0]! - pad, pf.box[1]! - pad, pf.box[2]! + pad, pf.box[3]! + pad])); }) : [];
-    // (one window round every box, an em more: the lines are where they printed on both sides)
-    const boxes = [db, pb, ...fd, ...fp], wx = Math.floor(Math.min(...boxes.map((b) => b[0]))) - near, wy = Math.floor(Math.min(...boxes.map((b) => b[1]))) - near;
-    const W = Math.ceil(Math.max(...boxes.map((b) => b[2]))) + near - wx, H = Math.ceil(Math.max(...boxes.map((b) => b[3]))) + near - wy;
-    const side = (text: Plane, lines: Plane, b: Box, formulas: (own: Mask) => void) => {
-      const t = mask(cut(text, wx, wy, W, H)), l = dilate(lineMask(cut(lines, wx, wy, W, H)), 1);
-      const own = and(t, rectMask(t.w, t.h, b[0] - wx, b[1] - wy, b[2] - b[0], b[3] - b[1]));   // (its own box's: not a neighbour's)
-      formulas(own);
-      return { t: own, l, over: and(own, l) };
-    };
-    const fOwn = rectMask(W, H, 0, 0, 0, 0);          // (its formulas' drawn ink alone)
-    const d = side(f.drawn.text, f.drawn.graphics, db, (own) => {
-      if (!fd.length) return;
-      const m = mask(cut(f.drawn.formulas!, wx, wy, W, H), FORMULA_INK);
-      for (const b of fd) for (let y = Math.max(0, Math.floor(b[1]) - wy); y < Math.min(H, Math.ceil(b[3]) - wy); y++)
-        for (let x = Math.max(0, Math.floor(b[0]) - wx); x < Math.min(W, Math.ceil(b[2]) - wx); x++) if (at(m, x, y)) { set(own, x, y); set(fOwn, x, y); }
-    });
-    const printedSide = () => side(P().text, P().lines, pb, (own) => {
-      if (!fp.length || !f.formulaInk) return;
-      w.formulas!.forEach((pf, i) => {                 // (each formula's printed ink, replayed, where it printed)
-        const ink = f.formulaInk!(pf), x0 = Math.floor(fp[i]![0]) - wx, y0 = Math.floor(fp[i]![1]) - wy;
-        for (let y = 0; y < ink.h; y++) for (let x = 0; x < ink.w; x++) {
-          const X = x + x0, Y = y + y0;
-          if (ink.data[y * ink.w + x] && X >= 0 && Y >= 0 && X < W && Y < H) set(own, X, Y);
-        }
-      });
-    });
-    const part = labels(d.l), touched = new Map<number, { area: number; formula: number; box: Box }>();
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {   // (each line or drawing the drawn text is over, and how much: its
-      if (!at(d.over, x, y)) continue;                           //  formulas' ink apart, a stroke across a hairline failing)
-      const c = part[y * W + x]!, t = touched.get(c), fm = at(fOwn, x, y) ? 1 : 0;
-      if (!t) touched.set(c, { area: 1, formula: fm, box: [x, y, x + 1, y + 1] });
-      else { t.area++; t.formula += fm; t.box = [Math.min(t.box[0], x), Math.min(t.box[1], y), Math.max(t.box[2], x + 1), Math.max(t.box[3], y + 1)]; }
-    }
-    let worst = 0, p: ReturnType<typeof side> | null = null, pNear: Mask | null = null, raw: Mask | null = null;
-    const crosses = (c: number, b: Box): boolean => {   // (its formulas' ink through the line, not touching it from one side: in
-      raw ??= lineMask(cut(f.drawn.graphics, wx, wy, W, H));   //  a row or column across it, ink on it and just past both its edges)
-      let x0 = W, y0 = H, x1 = 0, y1 = 0;              // (the piece's own extent: a bar lies along, a modulus bar stands)
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (part[y * W + x] === c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      const along = x1 - x0 >= y1 - y0, xy = (u: number, v: number): [number, number] => (along ? [u, v] : [v, u]);
-      const [u0, u1, v0, v1] = along ? [b[0], b[2], b[1] - 3, b[3] + 3] : [b[1], b[3], b[0] - 3, b[2] + 3];
-      for (let u = u0; u < u1; u++) {
-        let lo = -1, hi = -1, on = false;
-        for (let v = v0; v <= v1; v++) {
-          const [x, y] = xy(u, v);
-          if (x < 0 || y < 0 || x >= W || y >= H || part[y * W + x] !== c || !at(raw, x, y)) continue;
-          if (lo < 0) lo = v;
-          hi = v; on ||= at(fOwn, x, y);
-        }
-        if (on && at(fOwn, ...xy(u, lo - 2)) && at(fOwn, ...xy(u, hi + 2))) return true;
-      }
-      return false;
-    };
-    const bad = new Set<number>();
-    for (const [c, t] of touched) {
-      if (t.area < cross && (t.formula < crossF || !crosses(c, t.box))) continue;
-      p ??= printedSide(); pNear ??= dilate(p.over, tolPx);
-      let printed = false;                               // (the print's text over the same line or drawing, within an em)
-      for (let y = Math.max(0, t.box[1] - near); y < Math.min(H, t.box[3] + near) && !printed; y++) for (let x = Math.max(0, t.box[0] - near); x < Math.min(W, t.box[2] + near); x++)
-        if (part[y * W + x] === c && at(pNear, x, y)) { printed = true; break; }
-      if (!printed) { worst = Math.max(worst, t.area); bad.add(c); }
-    }
-    if (f.onCollision) {
-      const unexplained = and(d.over, d.over);           // (a copy: the ink over the pieces that failed)
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(unexplained, x, y) && !bad.has(part[y * W + x]!)) unset(unexplained, x, y);
-      p ??= printedSide();
-      f.onCollision({ id: o.id, printed: p.t, printedLines: p.l, drawn: d.t, drawnLines: d.l, unexplained, failed: worst > 0 });
-    }
-    if (worst) rep.collisions.bad.push({ id: o.id, box: box2(f.objects[o.id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)`, malformed: true });
+    textCollision(c, o.id, w, db, fd);
   }
+}
+
+/** a text whose drawn ink (its formulas' too) lies over a line or drawing: each line it is over, and how much, failing
+ *  where the print's text is over no part of the same line within an em (one window round every box, an em more: the
+ *  lines are where they printed on both sides) */
+function textCollision(c: Checking, id: string, w: WorkObject, db: Box, fd: readonly Box[]): void {
+  const { f, S, px, toFrame, P, rep } = c, em = f.style.size * S, tolPx = Math.round(TOL * S), near = Math.round(em);
+  const cross = CROSS * em * em, crossF = CROSS_FORMULA * em * em, pb = px(toFrame(w, w.box));
+  const fp = fd.length ? w.formulas!.map((pf) => { const pad = PRINT_PAD * pf.size; return px(toFrame(w, [pf.box[0]! - pad, pf.box[1]! - pad, pf.box[2]! + pad, pf.box[3]! + pad])); }) : [];
+  const boxes = [db, pb, ...fd, ...fp], wx = Math.floor(Math.min(...boxes.map((b) => b[0]))) - near, wy = Math.floor(Math.min(...boxes.map((b) => b[1]))) - near;
+  const W = Math.ceil(Math.max(...boxes.map((b) => b[2]))) + near - wx, H = Math.ceil(Math.max(...boxes.map((b) => b[3]))) + near - wy;
+  const side = (text: Plane, lines: Plane, b: Box, formulas: (own: Mask) => void) => {
+    const t = mask(cut(text, wx, wy, W, H)), l = dilate(lineMask(cut(lines, wx, wy, W, H)), 1);
+    const own = and(t, rectMask(t.w, t.h, b[0] - wx, b[1] - wy, b[2] - b[0], b[3] - b[1]));   // (its own box's: not a neighbour's)
+    formulas(own);
+    return { t: own, l, over: and(own, l) };
+  };
+  const fOwn = rectMask(W, H, 0, 0, 0, 0);          // (its formulas' drawn ink alone)
+  const d = side(f.drawn.text, f.drawn.graphics, db, (own) => {
+    if (!fd.length) return;
+    const m = mask(cut(f.drawn.formulas!, wx, wy, W, H), FORMULA_INK);
+    for (const b of fd) for (let y = Math.max(0, Math.floor(b[1]) - wy); y < Math.min(H, Math.ceil(b[3]) - wy); y++)
+      for (let x = Math.max(0, Math.floor(b[0]) - wx); x < Math.min(W, Math.ceil(b[2]) - wx); x++) if (at(m, x, y)) { set(own, x, y); set(fOwn, x, y); }
+  });
+  const printedSide = () => side(P().text, P().lines, pb, (own) => {
+    if (!fp.length || !f.formulaInk) return;
+    w.formulas!.forEach((pf, i) => {                 // (each formula's printed ink, replayed, where it printed)
+      const ink = f.formulaInk!(pf), x0 = Math.floor(fp[i]![0]) - wx, y0 = Math.floor(fp[i]![1]) - wy;
+      for (let y = 0; y < ink.h; y++) for (let x = 0; x < ink.w; x++) {
+        const X = x + x0, Y = y + y0;
+        if (ink.data[y * ink.w + x] && X >= 0 && Y >= 0 && X < W && Y < H) set(own, X, Y);
+      }
+    });
+  });
+  const part = labels(d.l), touched = new Map<number, { area: number; formula: number; box: Box }>();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {   // (each line or drawing the drawn text is over, and how much: its
+    if (!at(d.over, x, y)) continue;                           //  formulas' ink apart, a stroke across a hairline failing)
+    const k = part[y * W + x]!, t = touched.get(k), fm = at(fOwn, x, y) ? 1 : 0;
+    if (!t) touched.set(k, { area: 1, formula: fm, box: [x, y, x + 1, y + 1] });
+    else { t.area++; t.formula += fm; t.box = [Math.min(t.box[0], x), Math.min(t.box[1], y), Math.max(t.box[2], x + 1), Math.max(t.box[3], y + 1)]; }
+  }
+  let worst = 0, p: ReturnType<typeof side> | null = null, pNear: Mask | null = null, raw: Mask | null = null;
+  const bad = new Set<number>();
+  for (const [k, t] of touched) {
+    if (t.area < cross && (t.formula < crossF || !crosses(part, (raw ??= lineMask(cut(f.drawn.graphics, wx, wy, W, H))), fOwn, W, H, k, t.box))) continue;
+    p ??= printedSide(); pNear ??= dilate(p.over, tolPx);
+    let printed = false;                               // (the print's text over the same line or drawing, within an em)
+    for (let y = Math.max(0, t.box[1] - near); y < Math.min(H, t.box[3] + near) && !printed; y++) for (let x = Math.max(0, t.box[0] - near); x < Math.min(W, t.box[2] + near); x++)
+      if (part[y * W + x] === k && at(pNear, x, y)) { printed = true; break; }
+    if (!printed) { worst = Math.max(worst, t.area); bad.add(k); }
+  }
+  if (f.onCollision) {
+    const unexplained = and(d.over, d.over);           // (a copy: the ink over the pieces that failed)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(unexplained, x, y) && !bad.has(part[y * W + x]!)) unset(unexplained, x, y);
+    p ??= printedSide();
+    f.onCollision({ id, printed: p.t, printedLines: p.l, drawn: d.t, drawnLines: d.l, unexplained, failed: worst > 0 });
+  }
+  if (worst) rep.collisions.bad.push({ id, box: box2(f.objects[id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)`, malformed: true });
+}
+
+/** a text's formulas' ink through a line (piece c of the labels part), not touching it from one side: in a row or column
+ *  across it, ink on it and just past both its edges (the piece's own extent: a bar lies along, a modulus bar stands) */
+function crosses(part: ArrayLike<number>, raw: Mask, fOwn: Mask, W: number, H: number, c: number, b: Box): boolean {
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (part[y * W + x] === c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const along = x1 - x0 >= y1 - y0, xy = (u: number, v: number): [number, number] => (along ? [u, v] : [v, u]);
+  const [u0, u1, v0, v1] = along ? [b[0], b[2], b[1] - 3, b[3] + 3] : [b[1], b[3], b[0] - 3, b[2] + 3];
+  for (let u = u0; u < u1; u++) {
+    let lo = -1, hi = -1, on = false;
+    for (let v = v0; v <= v1; v++) {
+      const [x, y] = xy(u, v);
+      if (x < 0 || y < 0 || x >= W || y >= H || part[y * W + x] !== c || !at(raw, x, y)) continue;
+      if (lo < 0) lo = v;
+      hi = v; on ||= at(fOwn, x, y);
+    }
+    if (on && at(fOwn, ...xy(u, lo - 2)) && at(fOwn, ...xy(u, hi + 2))) return true;
+  }
+  return false;
 }
 
 /** the slots */
