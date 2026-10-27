@@ -420,7 +420,7 @@ def build_course(course, out):
           + f", {len(body['sheets'])} sheets"
           + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}" if hidden else ""))
     meta = {**{k: course[k] for k in ("id", "name", "level", "subject")}, "title": course_title(course), "v": version(text)}
-    return meta, {"index": index, "taxonomy": taxonomy, "search": search, "series": profile.get("series") or []}
+    return meta, {"index": index, "taxonomy": taxonomy, "series": profile.get("series") or []}
 
 
 def copy_scripts(out):
@@ -557,11 +557,12 @@ def write_icons(out):
         doc[0].get_pixmap(matrix=pymupdf.Matrix(px / 24, px / 24), alpha=bool(rx)).save(out / name)
 
 
-# ---------- the pages search engines read: each address in the sitemap a file of its own (<course>/<page>.html, which
-# Workers serves at /<course>/<page>, as site/serve.py does), titled and described in the words people search for
-# ("higher physics question bank", "ah maths past papers", "n5 chemistry questions"), holding the page's words, which
-# the app takes over as it starts (the maintainer, 2026-10-27). index.html, also what every other address is served, is
-# the start's: the courses by level, and no canonical address.
+# ---------- the pages search engines read: each course's start page, Browse and Practice a file of its own
+# (<course>/<page>.html, which Workers serves at /<course>/<page>, as site/serve.py does), titled and described in the
+# words people search for ("higher physics question bank", "ah maths past papers", "n5 chemistry questions"), holding the
+# page's words, which the app takes over as it starts (the maintainer, 2026-10-27: none for each question, files for
+# little). index.html, also what every other address is served, is the start's: the courses by level, and no canonical
+# address.
 TITLE_LEVEL = {"National 5": "N5", "Higher": "Higher", "Advanced Higher": "AH"}   # (as searched for)
 TITLE_SUBJECT = {"Mathematics": "Maths"}
 
@@ -601,10 +602,10 @@ def page_html(template, title, description, body, path=None):
 
 
 def write_pages(out, template, meta, info):
-    """A course's pages for search engines: its start page, Browse (every question by unit and topic, linked), Practice
-    and each question's page (its words, topics and marks)."""
+    """A course's pages for search engines: its start page, Browse (every question by unit and topic, linked) and
+    Practice."""
     cid, ct, full, esc = meta["id"], meta["title"], meta["name"], html.escape
-    index, taxonomy, search = info["index"], info["taxonomy"], info["search"]
+    index, taxonomy = info["index"], info["taxonomy"]
     years = sorted({year_of(e) for e in index})
     span = f"{years[0]}–{years[-1]}" if years else ""
     units = taxonomy["units"]
@@ -633,15 +634,6 @@ def write_pages(out, template, meta, info):
     }
     for page, (title, description, body) in pages.items():
         (out / cid / f"{page}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', f"{cid}/{page}"))
-    (out / cid / "question").mkdir(exist_ok=True)
-    for e in index:
-        name, topic = question_name(e, info["series"]), short_topic(taxonomy, e["topics"][0] if e["topics"] else None)
-        words, marks = search.get(e["id"], ""), plural(e["marks"], "mark")
-        title = f"{ct} {name}" + (f" – {topic}" if topic else "") + f" | {NAME}"
-        description = excerpt(f"{full} past paper, {name}" + (f": {topic}" if topic else "") + f", {marks}, with the marking scheme. {words}", 160)
-        body = (f'{head}<h1>{esc(ct)} {esc(name)}</h1><p>{esc(", ".join(short_topic(taxonomy, t) for t in e["topics"]))} · {esc(marks)}</p>'
-                f"<p>{esc(' '.join(words.split()))}</p>")
-        (out / cid / "question" / f"{e['id']}.html").write_text(page_html(template, title, description, f'<div class="pre">{body}</div>', f"{cid}/question/{e['id']}"))
 
 
 def start_page(template, courses):
