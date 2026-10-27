@@ -565,6 +565,8 @@ paper.
 
   **Download PDF** in the same window writes the ticked documents as PDFs (`bdDownloadPdf`, `pdf.js`'s `pdfOf`): a
   file for each (named "<paper> – <document>.pdf") or one ("<paper>.pdf"), chosen under Download as (`BD.pdfFiles`).
+  With a PDF for each, Print opens a menu of the ticked documents ("Print the marking scheme"), each its own print
+  job, the window staying open for the next (`bdPrintName`; the maintainer's bug list, 2026-10-27).
   pdf-lib loads the first time. The button shows how far it has got, and closing the window stops it. Each page is
   the print view's ([overview.md](overview.md#decisions)): what Print would print, in the site's own fonts, its text
   selectable. Print fidelity outside Chromium (sheet size, the browser's own
@@ -700,8 +702,11 @@ These follow the SQA's 2025 National 5 instructions:
   Qualifications Scotland's wording where the real ones have their copyright paragraphs (`msCover`, `msNote`).
 - **"Marking instructions for each question",** then Section 1's answers in a table (Question / Answer / Mark),
   carried over as many pages as it takes, its header repeated.
-- **Each written question** starts a page under its header row (measured as drawn: each subject's is its own height),
-  repeated when a question carries on. Its rows are split between pages between rows; a row taller than a page is cut
+- **Each written question** goes under its header row (measured as drawn: each subject's is its own height), repeated
+  when a question carries on: where the last one ended when the whole of it fits there (its section's heading, its
+  header, all its rows), its rows then joining the question's above as one table under one header, else on a new page
+  (the maintainer, 2026-10-27: as Computing Science's schemes print, and a short question no longer has a page to
+  itself). Its rows are split between pages between rows; a row taller than a page is cut
   where its paper's page broke, and a single printed page taller than the builder's opens its page, as a question's
   part does ([above](#placing-the-questions-place-in-bdbooklets)). Only the kept parts' rows are drawn, numbered and labelled
   as in the paper (`renderScheme`'s `num`, `keep`, `labels`, `header`). A row's maximum mark is filled in.

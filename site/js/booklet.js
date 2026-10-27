@@ -582,13 +582,18 @@ function bdSchemePages() {
       return;
     }
     g.ids.forEach((id, qi) => {
-      if (qi > 0 || gi > 0) newPage();
-      if (qi === 0 && sectioned()) heading(bdSecName(g), 12);
       const q = printed(C.q[id]), rows = bdSchemeRows(id);
       const head = rows.length ? parseFloat(bdScheme(id, { rows: [rows[0].k] })?.style.height || 0) - rows[0].h : 0;   // (its header row as drawn)
-      let first = true;
+      // where the last ended when the whole of it fits there (the maintainer, 2026-10-27), its rows joining the question's
+      // above as one table (as Computing Science's print), else on a new page under its section's heading and its header
+      const after = page.items.at(-1), follows = (qi > 0 || gi > 0) && !!after?.item && !(qi === 0 && sectioned());
+      const tall = rows.reduce((s, r) => s + r.h, 0), whole = follows ? tall - after.gap : (qi === 0 && sectioned() ? 14 + 12 : 0) + head + tall;
+      if ((qi > 0 || gi > 0) && y + whole > page.g.bottom) newPage();
+      if (qi === 0 && sectioned()) heading(bdSecName(g), 12);
+      let first = true, joined = follows && page.items.at(-1) === after;
+      if (joined) { y -= after.gap; after.gap = 0; }
       while (rows.length) {
-        let n = 0, h = head;                                // (the header over the rows on this page)
+        let n = 0, h = joined ? 0 : head;                   // (the header over the rows on this page, but joined)
         while (n < rows.length && (n === 0 || y + h + rows[n].h <= page.g.bottom)) { h += rows[n].h; n++; }
         if (y + h > page.g.bottom) {                        // (not even its first row fits)
           const r = rows[0], cuts = r.h > BD_MSBOTTOM - BD_MSTOP - head ? bdCutsOf(r.frame, q, q.ms_style) : [];
@@ -598,9 +603,9 @@ function bdSchemePages() {
           cut ??= cuts[0];                                  //  page opened for it; not even then its first page: cut there)
           if (cut != null) { rows.splice(0, 1, ...bdCutAt(r.frame, cut).map(f => bdMsRow(id, r.k, f, true))); continue; }
         }
-        const shown = rows.slice(0, n), el = bdScheme(id, { rows: shown.map(r => r.k), num: first, ms: Object.fromEntries(shown.filter(r => r.cut).map(r => [r.k, r.frame])) });
+        const shown = rows.slice(0, n), el = bdScheme(id, { header: !joined, rows: shown.map(r => r.k), num: first, ms: Object.fromEntries(shown.filter(r => r.cut).map(r => [r.k, r.frame])) });
         if (el) put(el, bdShrunk({ el, h: parseFloat(el.style.height) }, page.g.bottom - y).h, BD_MSX.scheme, id, first, 10, true);   // (drawn smaller where even an opened page is too short)
-        first = false;
+        first = joined = false;
         rows.splice(0, n);
       }
     });

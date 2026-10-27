@@ -598,6 +598,18 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-scie
   const sum = await page.evaluate(() => { const ids = state.basket, m = k => bdMarksOf(ids.filter(id => C.byId[id].section === k));
     return { text: bdSummaryMarks(ids), once: m("core") + Math.max(m("database"), m("web")), all: bdMarksOf(ids) }; });
   check(sum.text === `${sum.once} marks (${sum.all} with both choices)`, "the summary counts a choice of sections once, as the cover does", JSON.stringify(sum));
+  // the marking scheme: a question whose whole scheme fits where the last ended goes there, its rows joining the table
+  // above under one header (the maintainer, 2026-10-27); Print a button for each document with a PDF for each
+  const ms = await page.evaluate(() => bdSchemePages().slice(1).map(a4 => [a4.querySelectorAll(".bd-msblock[data-first]").length,
+    [...a4.querySelectorAll(".bd-msblock[data-item]")].filter(w => w.querySelector('[data-piece="head"]')).length]));
+  check(ms.some(([qs, heads]) => qs > 1 && heads < qs), "short questions' schemes share a page, one table under one header", JSON.stringify(ms));
+  await page.evaluate(() => { BD.pdfFiles = "each"; bdPrintWindow(); });
+  await until(() => document.querySelector(".bd-printwin"));
+  await page.click('.bd-printwin [data-act="bd-printmenu"]');
+  await until(() => document.querySelector('.pop [data-act="bd-printone"]'));
+  check(await page.$$eval('.pop [data-act="bd-printone"]', (els, n) => els.length === n && els.every(b => /^Print the /.test(b.textContent.trim())), await page.evaluate(() => BD.printing.size)),
+        "with a PDF for each, Print opens a menu of the documents, each printed alone");
+  await page.evaluate(() => { closePop(); BD.pdfFiles = "one"; bdCloseLayer(); BD.docs = null; });
   // ruled answer space: the paper's lines, a line more or less at its pitch
   await page.evaluate(() => { state.basket = ["modern_2024_p1_q7"]; BD.space.clear(); go("build"); });
   await until(() => document.querySelectorAll(".bd-arule").length > 0);
