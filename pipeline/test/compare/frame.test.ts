@@ -120,3 +120,9 @@ test("frame: on a re-set frame a rule the export moved with the text re-set abov
   assert.equal(run(false), 0);
   assert.ok(run(true) > 0);                           // (in the site's face nothing is re-set: a rule off its print)
 });
+
+test("frame: a rule printed and drawn a pixel apart either side of a re-set text's blank is explained", () => {
+  const upright = (x: number): Plane => { const p = white(); for (let y = 15; y < 75; y++) p.data[y * p.w + x] = 0; return p; };
+  const r = checkFrame(input({ text: letters(white()), graphics: upright(276) }, { sameFace: false, printed: () => ({ text: letters(white()), lines: upright(274) }) }));
+  assert.deepEqual(r.lines.bad.map((b) => b.why), []);   // (the text's blank reaches 275 px: the printed rule in it, the drawn one past it)
+});

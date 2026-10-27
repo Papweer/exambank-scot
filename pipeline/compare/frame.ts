@@ -423,7 +423,7 @@ function checkLines(c: Checking): void {
       if (f.work[o.id]) blank(px(toFrame(f.work[o.id]!, f.work[o.id]!.box)));
     }
     for (const sp of f.frame.spaces ?? []) blank(px([sp.x0, sp.y, sp.x1, sp.y + sp.h]));
-    const inside = mask(keep), md = and(mask(crop(dg, [0, 0, W, H]), LINES_INK), inside), deep = Math.max(H, pl.h);
+    const inside = mask(keep), drawn = mask(crop(dg, [0, 0, W, H]), LINES_INK), md = and(drawn, inside), deep = Math.max(H, pl.h);
     let mp = mask(crop(pl, [0, 0, W, deep]), LINES_INK);   // (blanked after its moves, as the drawn lines are where they stand;
     for (const [x, dx] of f.columns ?? []) {              //  a column rule its labels' column widened moved: the band round
       const r = rectMask(W, deep, Math.round((x - x0 - COLUMN_BAND) * S), 0, Math.round(2 * COLUMN_BAND * S), deep);   //  it moved with it)
@@ -437,11 +437,12 @@ function checkLines(c: Checking): void {
       const r = rectMask(W, deep, pb[0] - tol, pb[1] - tol, pb[2] - pb[0] + 2 * tol, pb[3] - pb[1] + 2 * tol);
       mp = or(andNot(mp, r), shiftMask(and(mp, r), dx, dy));
     }
-    mp = and(rows(mp, H), inside);
+    const printed = rows(mp, H);                          // (what is judged lies outside the blanks; what explains it, anywhere:
+    mp = and(printed, inside);                            //  a blank's edge cuts a rule printed and drawn a pixel apart differently)
     if (count(mp) || count(md)) {
       rep.lines.n++;
-      const head = P().head, above = head ? and(mask(crop(head, [0, 0, W, H]), LINES_INK), inside) : null;   // (a rule its region starts under:
-      const missing = andNot(mp, dilate(md, tol)), extra = andNot(md, dilate(above ? or(mp, above) : mp, tol)), was = rep.lines.bad.length;   //  it explains a rule drawn on its top)
+      const head = P().head, above = head ? mask(crop(head, [0, 0, W, H]), LINES_INK) : null;   // (a rule its region starts under:
+      const missing = andNot(mp, dilate(drawn, tol)), extra = andNot(md, dilate(above ? or(printed, above) : printed, tol)), was = rep.lines.bad.length;   //  it explains a rule drawn on its top)
       for (const [m, what] of [[missing, "printed here is not drawn"], [extra, "drawn here is not printed"]] as const)
         for (const b of blobs(m, Math.ceil(LINE_PIECE * S * S))) rep.lines.bad.push({ id: "", box: box2([b.box[0] / S + x0, b.box[1] / S, b.box[2] / S + x0, b.box[3] / S]), why: `a line ${what} (${b.area} px)` });
       f.onLines?.({ key: f.key, printed: mp, drawn: md, unexplained: or(missing, extra), failed: rep.lines.bad.length > was });
