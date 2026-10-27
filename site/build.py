@@ -91,7 +91,11 @@ MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"),
 MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]
 QRCODE = [("qrcode-generator/qrcode.js", "qrcode.js")]
 PDFLIB = [("pdf-lib/dist/pdf-lib.min.js", "pdf-lib.min.js"), ("@pdf-lib/fontkit/dist/fontkit.umd.min.js", "fontkit.umd.min.js")]
-UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat Text": "red-hat-text", "Literata": "literata"}
+UI_FONTS = {"IBM Plex Sans": "ibm-plex-sans", "Noto Sans": "noto-sans", "Red Hat Text": "red-hat-text", "Literata": "literata",
+            # (to try, 2026-10-27: the maintainer keeps two of these; Comic Neue for Comic Sans, which is Microsoft's)
+            "Comic Neue": "comic-neue", "OpenDyslexic": "opendyslexic", "Atkinson Hyperlegible": "atkinson-hyperlegible",
+            "Lexend": "lexend", "Nunito": "nunito", "Inter": "inter", "Merriweather": "merriweather", "Bitter": "bitter",
+            "JetBrains Mono": "jetbrains-mono", "IBM Plex Mono": "ibm-plex-mono", "Space Mono": "space-mono"}
                                                                  # the pages' fonts (themes.js TH_FONTS), served with the site
 UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights and styles the pages use)
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
@@ -525,15 +529,18 @@ def ui_fonts(out):
         (out / "ui-fonts" / f"{pkg}-LICENSE.txt").write_bytes(licence)
         fonts.append([family, f"ui-fonts/{pkg}-LICENSE.txt?v={version(licence)}"])
         for face in UI_FACES:
-            rules = re.findall(rf"/\* {pkg}-([a-z-]+)-(\d+)-(normal|italic) \*/\s*@font-face \{{[^}}]*?unicode-range: ([^;]+);", (src / f"{face}.css").read_text())
-            for subset, weight, style, ranges in rules:
+            if not (src / f"{face}.css").exists():               # (a weight or style the family has not: the browser takes its
+                continue                                         #  nearest, or slants it)
+            blocks = re.findall(rf"/\* {pkg}-([a-z-]+)-(\d+)-(normal|italic) \*/\s*@font-face \{{([^}}]*)\}}", (src / f"{face}.css").read_text())
+            rules = [(subset, weight, style, re.search(r"unicode-range: ([^;]+);", body)) for subset, weight, style, body in blocks]   # (one face
+            for subset, weight, style, ranges in rules:                                                                          #  for all: none)
                 if subset not in UI_SUBSETS:
                     continue
                 name = f"{pkg}-{subset}-{weight}-{style}.woff2"
                 font = (src / "files" / name).read_bytes()
                 (out / "ui-fonts" / name).write_bytes(font)
                 faces.append(f'@font-face {{ font-family: "{family}"; src: url("ui-fonts/{name}?v={version(font)}") format("woff2"); font-weight: {weight}; '
-                             f"font-style: {style}; font-display: swap; unicode-range: {ranges}; }}")
+                             f"font-style: {style}; font-display: swap;{f' unicode-range: {ranges[1]};' if ranges else ''} }}")
             if not any(subset in UI_SUBSETS for subset, *_ in rules):
                 raise SystemExit(f"{family} {face}: no {' or '.join(UI_SUBSETS)} face in {src.relative_to(ROOT)}/{face}.css")
     return fonts, faces
