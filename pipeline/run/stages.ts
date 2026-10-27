@@ -26,8 +26,9 @@ import { spacingCheck } from "../checks/spacing.ts";
 import { mathsCheck } from "../checks/maths.ts";
 import type { Failure } from "./worker.ts";
 
-export interface StageFailure extends Failure { side?: string; piece?: string; ids?: string[]; text?: string; box?: number[]; entry?: unknown }   // (text: a line's; box: in
-                                    // the frame; entry: what a correction of it would pin, the spacing check's)
+export interface StageFailure extends Failure { side?: string; piece?: string; ids?: string[]; text?: string; box?: number[]; entry?: unknown;
+  printed?: { page: number; box: number[] } }   // (text: a line's; box: in the frame; entry: what a correction of it would pin, the
+                                    // spacing check's; printed: where on its printed page, its frame's place unknown to the check)
 export interface Report { stage: string; ok: boolean; failures: StageFailure[]; counts: Record<string, number> }
 type Stage = (ctx: QuestionContext) => { failures: StageFailure[]; counts: Record<string, number> };
 

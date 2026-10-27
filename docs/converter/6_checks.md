@@ -42,7 +42,7 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
 | `spec` | `bad-input` | `pieces`, `msPieces`, `regions` |
 | `claims` | none | per side: `members`, `furniture`, `outside`, `slots`, `conflicts`, `lost` |
 | `export` | `correction` | `bytes`, `pieces`, `objects` |
-| `coverage` | `lost`, `doubled`, `unnamed`, `furniture`, `ms_empty`, `outside`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
+| `coverage` | `lost`, `ink`, `doubled`, `unnamed`, `furniture`, `ms_empty`, `outside`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
 | `layout` | `layout` | `lines`, `condensed`, `bad` |
 | `spacing` | `spacing`, `kerning` | `pairs`, `off` |
 | `structure` | `cell`, `slots`, `options`, `marks`, `parts`, `sheets` | `far`, `long` |
@@ -68,6 +68,7 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 | Code | Fails when |
 |---|---|
 | `lost` | An item of a piece that is not furniture and that no object holds (unclaimed, or claimed for an object that never came). One failure per side, listing up to six |
+| `ink` | Ink the piece's region prints that the page model lost before any step saw it (Lost ink, below): each blob, where it is, the characters the reading left out there. Malformed |
 | `doubled` | Each conflict of the ledger: a step tried to claim an item already owned. A bug by construction |
 | `unnamed` | A glyph claimed as content whose character is U+FFFD (nothing named it) |
 | `furniture` | A drawing wholly inside a figure's printed box (`INSET`, 1 pt, all round) taken as the page's own furniture (a header's, repeated, a margin's or column rule: `PAGE_FURNITURE`; not a figure's piece hidden under its later fills, unseen in print too), so left out of the figure: the page's furniture runs across a figure, never inside it (a graph's upright taken for a gutter rule). A reason and malformed |
@@ -76,6 +77,20 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 | `totals` | Paper side: a printed total (the document's measured totals) within `TOTALS_NEAR` (20 pt) of the question's regions, not inside another question's, differs from the question's marks (1 for multiple choice) |
 
 `outside` is found on every question of the page, as the text belongs to none of them.
+
+**Lost ink** (`checks/ink.ts`). Coverage counts what the page model holds, and the comparison
+replays the page model's items: both agree on what the reading lost. So each page is also drawn by replay at `SCALE`
+(2 px/pt): every op, the print; and the page model's items, those furniture finds hidden left out (as a cover hides
+them), its drawings, pictures and paint-outs as printed and its glyphs laid over them (a content glyph shows: one
+printed twice, before and after a white box, is held by its first copy, old Higher Physics 2010 Q9's "6 Ω"), a
+character assembled from pieces (no one glyph of the trace's) as its box. Grey under `INK` (160) in the print with
+none under `KNOWN` (230) in the model's drawing a pixel round is lost; blobs of it (`JOIN`, 2 px) of `MIN` (6 px) or
+more, each in the piece whose region holds its middle, fail. Once per document, cached in the course's
+`pipeline/cache/ink.sqlite` by the trace's key, the names' digest, this code and the data the furniture reads. It
+found, on the first pass over the bank (2026-10-27), 34 sides losing ink, every one a reading or furniture fault
+since fixed: filled rings, frames of two rectangles drawn opposite ways and photographs clipped round their subject
+taken as covers of what shows through them, clipped curves and fills whose ends lie outside their window taken as
+unprinted, a band crossing digits hiding them, and masked gradients replayed without their masks.
 
 ### layout
 
@@ -434,6 +449,7 @@ in the `todo` table):
 | conversion failed in <stage> at <node>: <message> | A stage that threw (a failure without a side), on both sides; a task that timed out or whose worker died marks its last entry "conversion failed: …" the same way |
 | not checked | A check's report is missing (coverage, layout, spacing, structure or reset) |
 | coverage: N items | `lost`, `doubled`, `unnamed` |
+| coverage: N pieces of printed ink the reading lost | `ink` (malformed), each marked where it prints |
 | coverage: N drawings inside a figure taken as the page's furniture … | `furniture` (malformed) |
 | coverage: the question's totals, marks or neighbours | Paper side: `outside`, `totals` |
 | layout: N lines off | `layout`, except on a paper side kept in place that has been compared |
@@ -594,6 +610,7 @@ closer.
 | Test | What it holds to |
 |---|---|
 | `pipeline/test/checks/coverage.test.ts` | A converted question accounts for every item; an item no object holds is lost, a second claim doubled |
+| `pipeline/test/checks/ink.test.ts` | No lost ink where the page model holds the print (a glyph printed twice, a masked gradient, a character from pieces); a drawing left out is a blob at its place |
 | `pipeline/test/checks/structure.test.ts` | A turned text in its cell measured by its turned box; a table printed across its cell's rules stays the frame's; a scheme's number set lower than its row's first line is its number slot |
 | `pipeline/test/look/ink.test.ts` | Crops, masks, shifts and dilation never wrap across rows or word edges; placing finds the offset that explains everything (a dense word in about a millisecond); blobs; a rectangle mask |
 | `pipeline/test/compare/planes.test.ts` | A PNG with each of the five filters, RGB or RGBA, decodes to its three planes |

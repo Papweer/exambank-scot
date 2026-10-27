@@ -1,7 +1,8 @@
 // Coverage (docs/converter/6_checks.md, "coverage"): every item in the question's regions accounted for, from the
 // ledger.
 //   coverage(ctx) -> { failures, counts }
-// Per side: lost (an item of a piece that no step claimed, or an underline no text took), doubled (the ledger's
+// Per side: lost (an item of a piece that no step claimed, or an underline no text took), ink (ink its regions print
+// that the page model lost before any step saw it: checks/ink.ts), doubled (the ledger's
 // conflicts: bugs by construction), unnamed (a glyph claimed whose character is U+FFFD), furniture (a drawing wholly
 // inside a figure's box taken as the page's own furniture, a header's, repeated, a margin's or column rule: a graph's
 // upright). On the paper: outside (text
@@ -18,6 +19,7 @@ import type { StageFailure } from "../run/stages.ts";
 import { ItemKind, NOBODY, PENDING, Why } from "../structure/claims.ts";
 import { claimedSides } from "../structure/region.ts";
 import { Furn } from "../measures/furniture.ts";
+import { inkFailures } from "./ink.ts";
 
 export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
 const INSET = 1;                    // pt: a drawing this far inside a figure's box all round lies inside it
@@ -54,6 +56,7 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
       }
     }
     if (lost.length) failures.push({ code: "lost", side, message: `${lost.length} items no object holds: ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? ", …" : ""}` });
+    failures.push(...inkFailures(ctx, side, side === "paper" ? spec.pieces : [...spec.msPieces, ...(spec.head ? [{ key: "head", regions: [spec.head], labels: [] }] : [])]));
     for (const f of s.objects) {                      // (a figure's own drawing taken as the page's furniture: the page's
       if (f.kind !== "figure") continue;              //  furniture runs across it, never wholly inside: )
       const ds = ctx.page(s.doc, f.page).drawings, held: number[] = [], reason = ctx.measures(s.doc).furniture[f.page]!.drawing;

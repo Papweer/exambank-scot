@@ -34,7 +34,8 @@ type Run = { s?: string; tex?: string; [k: string]: unknown };
 type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; role?: string; paras?: { runs: Run[]; align?: string }[];
   size?: number; rot?: number; cols?: number[]; rows?: number[]; cells?: { r: number; c: number; rs?: number; cs?: number; children: Obj[] }[]; children?: Obj[]; far?: boolean; long?: boolean;
   rules?: { h?: number[][]; v?: number[][] }; stroke?: number; fill?: string; color?: string; dash?: number; cap?: string };
-type Frame = { objects?: Obj[]; spaces?: { y: number; h: number; k: string }[]; marks?: string | null };
+type Frame = { objects?: Obj[]; spaces?: { y: number; h: number; k: string }[]; marks?: string | null;
+  source?: { page: number; rect: number[]; at: number[]; dy: number }[] };
 type Question = { id: string; type?: string; marks?: number; source: { paper: string; ms?: string }; pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame; maths?: object;
   style?: LayoutStyle; ms_style?: LayoutStyle };
 export interface Mark { piece: string; box: number[]; title: string }
@@ -124,6 +125,13 @@ class Places {
 
   box(name: string | undefined, box: readonly number[], title: string): Mark[] { return name && this.frames[name] ? this.mark(name, box, title) : []; }
 
+  /** a box on the printed page, where its frame's region (the one holding its middle) places it */
+  printed(name: string | undefined, at: { page: number; box: number[] }, title: string): Mark[] {
+    const b = at.box, cx = (b[0]! + b[2]!) / 2, cy = (b[1]! + b[3]!) / 2;
+    const r = name ? this.frames[name]?.source?.find((s) => s.page === at.page && s.rect[0]! <= cx && cx <= s.rect[2]! && s.rect[1]! <= cy && cy <= s.rect[3]!) : undefined;
+    return r ? this.mark(name!, [b[0]! - r.at[0]!, b[1]! - r.at[1]! + r.dy, b[2]! - r.at[0]!, b[3]! - r.at[1]! + r.dy], title) : [];
+  }
+
   /** a formula a check names by its LaTeX (the first not yet marked), on its line, in the named frame */
   formula(name: string | undefined, tex: string, title: string): Mark[] {
     if (!name || !this.frames[name]) return [];
@@ -181,6 +189,11 @@ function checkReasons(out: Reasons, side: "paper" | "ms", reports: ReadonlyMap<s
   const lost = cov.filter((f) => f.code === "lost" || f.code === "doubled").length;
   if (lost) malformed.push(`coverage: ${plural(lost, "item")} lost or doubled`);
   for (const f of cov.filter((x) => x.code === "furniture")) { why.push(`coverage: ${f.message}`); malformed.push(`coverage: ${f.message}`); }
+  const ink = cov.filter((f) => f.code === "ink");    // (printed and lost before anything read it: content gone)
+  if (ink.length) {
+    why.push(`coverage: ${plural(ink.length, "piece")} of printed ink the reading lost`);
+    for (const f of ink) { malformed.push(`coverage: ${f.message}`); if (f.printed) marks.push(...at.printed(f.piece, f.printed, `lost ink: ${f.message}`)); }
+  }
   if (side === "paper" && cov.some((f) => ["outside", "totals", "marks"].includes(f.code))) why.push("coverage: the question's totals, marks or neighbours");
   const lines = compared && side === "paper" && !isReset ? [] : mine(reports.get("layout"));
   if (lines.length) {
