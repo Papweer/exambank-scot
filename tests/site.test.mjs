@@ -658,6 +658,21 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-graphic-commun
   await page.evaluate(() => go("browse"));
   await until(() => document.querySelector("#b-q"));
   await page.fill("#b-q", "");
+  const flat = await page.evaluate(async () => {           // (a drawing through a mask printed as a picture: Chromium's print
+    const was = state.basket, ids = C.entries.filter(e => e.source.paper === "modern_2024_paper").map(e => e.id);   //  frames it)
+    await need(ids);
+    const id = ids.find(id => [...MASKED].some(u => JSON.stringify([C.q[id].pieces, C.q[id].ms]).includes(u)));
+    if (!id) return null;
+    state.basket = [id];
+    const view = bdPrintView(bdDocs()), masked = () => $$("img", view).filter(i => MASKED.has(i.src)).length;
+    await Promise.all($$("img", view).map(i => i.decode().catch(() => {})));
+    const before = masked();
+    await bdFlatten(view);
+    const out = { before, after: masked(), pictures: $$("img", view).filter(i => i.src.startsWith("blob:") && !MASKED.has(i.src)).length };
+    view.remove(); state.basket = was;
+    return out;
+  });
+  check(flat && flat.before > 0 && flat.after === 0, "printing, a drawing through a mask is drawn as a picture", JSON.stringify(flat));
 }
 
 // ---------- credits (N5 Computing Science 2019 Q15(b)(ii)'s picture): under the question on its page, a part's with its

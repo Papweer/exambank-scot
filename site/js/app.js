@@ -149,7 +149,13 @@ const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r
 // (one file a question, so a page fetches only what it draws: ; a course shown as printed: its questions'
 // originals, `orig`, and in a file of its own what only the editor draws, their formulas and drawings: loadEdit, when
 // the editor first opens the question)
-const figUrls = figs => Object.fromEntries(Object.entries(figs).map(([src, v]) => [src, v.startsWith("data:") ? v : URL.createObjectURL(new Blob([v], { type: "image/svg+xml" }))]));
+const MASKED = new Set();                                  // (drawings through a mask: printed as pictures, bdPrint)
+const figUrls = figs => Object.fromEntries(Object.entries(figs).map(([src, v]) => {
+  if (v.startsWith("data:")) return [src, v];
+  const url = URL.createObjectURL(new Blob([v], { type: "image/svg+xml" }));
+  if (v.includes("<mask")) MASKED.add(url);
+  return [src, url];
+}));
 function pointAt(q, urls) {                                 // each of a question's drawings at its object URL
   const point = o => {
     if (Array.isArray(o)) o.forEach(point);

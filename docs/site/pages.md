@@ -552,8 +552,12 @@ paper.
   - what marks a page on screen only left out: the cover's pencil, page-break and overflow marks, the spaces' outlines,
     the stated results' tag;
   - a booklet's covers and instructions refer to the pages of its own set (`bdDocPages`);
-  - the browser's own print (Ctrl+P) on the builder prints the documents in view (`beforeprint`); the view goes after
-    printing (`afterprint`).
+  - a drawing through a mask (Graphic Communication's drawings carry soft masks: `MASKED`, noted as a question loads)
+    printed as a picture at 4 px a point, as Download PDF draws it, since Chromium's print framed it faintly
+    (`bdFlatten`);
+  - Ctrl+P on the builder prints the documents in view as Print does (`bdInView`); the browser's menu print does too
+    (`beforeprint`), but gives no time to make the masked drawings pictures. The view, and the pictures made for it,
+    go after printing (`afterprint`).
 
   **Download PDF** in the same window writes the ticked documents as PDFs (`bdDownloadPdf`, `pdf.js`'s `pdfOf`): a
   file for each (named "<paper> – <document>.pdf") or one ("<paper>.pdf"), chosen under Download as (`BD.pdfFiles`).
@@ -843,10 +847,4 @@ Site-wide:
 
 ## Known problems
 
-Checked here; the editor's are in [editor.md](editor.md).
-
-- **Chromium's print of a figure drawn through a mask** (Graphic Communication's drawings carry soft masks) adds a
-  faint frame round it, and of a scheme's figure a hairline where its file has a stroke of no width. Neither shows on
-  screen or in Download PDF, which draws a masked figure as a picture (`pdf.js`). Seen in Chromium's print of eight
-  whole exams against Download PDF (2026-10-26).
-
+None known here (2026-10-27); the editor's are in [editor.md](editor.md).

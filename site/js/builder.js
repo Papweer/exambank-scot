@@ -535,9 +535,12 @@ function bdPrintWindow() {
     <div class="dialog-actions">${btn("Cancel", "", { attrs: 'data-act="bd-printclose"' })}<span class="grow"></span>${btn(BD.pdfJob ? "Making the PDF…" : "Download PDF", "download", { attrs: `data-act="bd-pdfgo" ${BD.pdfJob ? "disabled" : ""}` })}${btn("Print", "print", { kind: "primary", attrs: 'data-act="bd-printgo"' })}</div></div></div>`;
 }
 function bdPrintView(docs, raw = false) {                  // (off screen: only print shows it; raw: a point a pixel, for the PDF)
-  $("#printview")?.remove();
+  const old = $("#printview");
+  for (const url of old?._urls || []) URL.revokeObjectURL(url);
+  old?.remove();
   const view = document.createElement("div");
   view.id = "printview";
+  view._urls = [];
   view.classList.toggle("pv-raw", raw);
   for (const d of docs) for (const pg of bdDocPages(d)) {
     const sheet = document.createElement("div");
@@ -549,12 +552,27 @@ function bdPrintView(docs, raw = false) {                  // (off screen: only 
   document.body.appendChild(view);
   return view;
 }
-async function bdPrint(keys) {                             // (its pictures and fonts in before the browser's print)
-  const docs = BD.docs.filter(d => keys.includes(d.key));
+async function bdPrint(keys, docs = BD.docs.filter(d => keys.includes(d.key))) {   // (its pictures and fonts in before the browser's print)
   if (!docs.length) return toast("Nothing ticked to print");
   const view = bdPrintView(docs);
   await Promise.all([document.fonts.ready, ...$$("img", view).map(img => img.decode().catch(() => {}))]);
+  await bdFlatten(view);
   print();
+}
+// Chromium prints a drawing through a mask (Graphic Communication's drawings carry soft masks) with a faint frame round
+// it: each printed as a picture instead, as Download PDF draws it (PDF_RASTER px a point)
+async function bdFlatten(view) {
+  for (const img of $$("img", view)) {
+    if (!MASKED.has(img.src) || !img.naturalWidth) continue;
+    const w = Math.ceil(img.offsetWidth * PDF_RASTER), cv = Object.assign(document.createElement("canvas"), { width: w, height: Math.ceil(w * img.naturalHeight / img.naturalWidth) });
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(done => cv.toBlob(done));
+    cv.width = cv.height = 0;                              // (its pixels let go: one at a time)
+    if (!blob) continue;
+    img.src = URL.createObjectURL(blob);
+    view._urls.push(img.src);
+    await img.decode().catch(() => {});
+  }
 }
 // Download PDF: the documents ticked, as drawn for the window, a PDF each or one, named the paper's and (holding one)
 // the document's. The window shows how far it has got; closing it stops it
@@ -578,11 +596,11 @@ async function bdDownloadPdf() {
   } catch (err) { console.error(err); toast("The PDF could not be made"); }
   finally { if (BD.pdfJob === job) { BD.pdfJob = BD.docs = null; bdCloseLayer(); } }
 }
-addEventListener("afterprint", () => $("#printview")?.remove());
-addEventListener("beforeprint", () => {                    // (the browser's own print, Ctrl+P, on the builder: the pages in view)
-  if (state.page !== "build" || $("#printview") || !paperItems().all.length) return;
-  const shown = BD.scheme ? "ms" : BD.answers && bdAnswerBooks() ? "a" : "p";
-  bdPrintView(bdDocs().filter(d => d.key.startsWith(shown)));
+addEventListener("afterprint", () => { const v = $("#printview"); for (const url of v?._urls || []) URL.revokeObjectURL(url); v?.remove(); });
+const bdInView = () => { const shown = BD.scheme ? "ms" : BD.answers && bdAnswerBooks() ? "a" : "p"; return bdDocs().filter(d => d.key.startsWith(shown)); };
+addEventListener("beforeprint", () => {                    // (the browser's own print from its menu, on the builder: the pages in
+  if (state.page !== "build" || $("#printview") || !paperItems().all.length) return;   //  view, as drawn: it gives no time to
+  bdPrintView(bdInView());                                 //  print a drawing through a mask as a picture, as Ctrl+P does)
 });
 
 // ---------- working on the pages: a question's tools, a part's answer space ----------
@@ -1084,6 +1102,7 @@ document.addEventListener("keydown", ev => {
     if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); return bdMove(row.dataset.id, ev.key === "ArrowUp" ? -1 : 1); }
   }
   if ((ev.ctrlKey || ev.metaKey) && ev.key === "s") { ev.preventDefault(); return bdSave(); }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === "p" && paperItems().all.length) { ev.preventDefault(); return bdPrint(null, bdInView()); }   // (the pages in view, as Print prints them)
   if (ev.key !== "Escape" || $(".pop-layer") || $("#layer").innerHTML) return;
   if (BD.sideOpen || BD.layOpen) { BD.sideOpen = BD.layOpen = false; return bdClass(); }
   if (BD.choosing) { BD.choosing = null; return redraw(); }
