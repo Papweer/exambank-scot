@@ -68,11 +68,27 @@ export function limit(obstacles: readonly Obstacle[], line: PrintedLine, self: T
 }
 
 /** a drawing (a figure's stroke or picture, a shape, a table's rule) meets the box, within TOUCH: what it meets stands
- *  where the drawing puts it (a structure's atom on its bond, a label on its leader) */
+ *  where the drawing puts it (a structure's atom on its bond, a label on its leader). A stroke by its own line, not its
+ *  box: a diagonal bond's box covers labels it never reaches */
 export function drawnAt(obstacles: readonly Obstacle[], box: Box): boolean {
-  return obstacles.some((ob) => (ob.seg || ob.owner.t === "shape") && ob.box[0] <= box[2] + TOUCH && ob.box[2] >= box[0] - TOUCH && ob.box[1] <= box[3] + TOUCH && ob.box[3] >= box[1] - TOUCH);
+  const near: Box = [box[0] - TOUCH, box[1] - TOUCH, box[2] + TOUCH, box[3] + TOUCH];
+  const meets = (b: Box) => b[0] <= near[2] && b[2] >= near[0] && b[1] <= near[3] && b[3] >= near[1];
+  return obstacles.some((ob) => (ob.seg ? crosses(ob.seg, near) : ob.owner.t === "shape" && meets(ob.box)));
 }
 const TOUCH = 1.0;                  // pt
+
+/** a segment passes through a box (Liang-Barsky: its part inside the box is not empty) */
+function crosses([x0, y0, x1, y1]: readonly [number, number, number, number], b: Box): boolean {
+  let t0 = 0, t1 = 1;
+  const dx = x1 - x0, dy = y1 - y0;
+  for (const [p, q] of [[-dx, x0 - b[0]], [dx, b[2] - x0], [-dy, y0 - b[1]], [dy, b[3] - y0]] as const) {
+    if (p === 0) { if (q < 0) return false; continue; }
+    const r = q / p;
+    if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
 
 /** what is printed first in a line's band beyond its printed end (from STOP_TOL inside it), but its own text, and where */
 export function nextBeside(obstacles: readonly Obstacle[], line: PrintedLine, self: ObjIR): { ob: Obstacle; x: number } | null {

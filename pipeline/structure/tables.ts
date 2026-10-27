@@ -4,7 +4,7 @@
 //   no grid holds too; uprights running past the region or ending at its edge, a column's row by row) and junctions,
 //   the scheme's to draw, never a figure's
 // The candidates are the page's rule chains (docs/converter/1_reading.md, "Rule lines") through the region, split where
-// a gap passes TOUCH, made of solid rules no thicker than THIN, from drawings MIN_RULE long at least, neither white nor
+// a gap passes TOUCH, made of solid rules (level or upright drawings: thinner than paths.ts' RULE), from drawings MIN_RULE long at least, neither white nor
 // light grey nor in a colour (a filled box's fill judged where it has no stroke). An upright running a line or more
 // past the region's top or bottom is cut there (assembly cut the grid); on a scheme's side the edge joins the uprights
 // running past it or ending just inside it, a border drawing nothing (a row whose rules end on the next row's borders
@@ -27,7 +27,7 @@ import { DrawKind, Item } from "../pdf/paths.ts";
 import { UNDER } from "./decorations.ts";
 import type { PageModel } from "../pdf/page.ts";
 
-export const TOUCH = 1.6, THIN = 2.5, GRAPH = 14, BEYOND = 3.0, MIN_RULE = 2.0, NARROW = 20.0, ONE_LINE = 20.0;
+export const TOUCH = 1.6, GRAPH = 14, BEYOND = 3.0, MIN_RULE = 2.0, NARROW = 20.0, ONE_LINE = 20.0;
 export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5, BORDER = 0.9, HEAD = 8.0, AT_HEAD = 1.5;
 export const PAST = 11.0;           // pt: an upright running this far past the region (a line) is cut at its edge
 export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
@@ -327,7 +327,7 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
     const colour = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!;
     if (colour >= 0 && pale(colour)) continue;
     const w = ds.box[4 * d + 2]! - ds.box[4 * d]!, h = ds.box[4 * d + 3]! - ds.box[4 * d + 1]!;
-    if (Math.max(w, h) < MIN_RULE || (k === DrawKind.H ? h : w) > THIN) continue;
+    if (Math.max(w, h) < MIN_RULE) continue;      // (thin already: a drawing is level or upright only thinner than paths.ts' RULE)
     ok[d] = 1;
   }
   const rules: Rule[] = [];

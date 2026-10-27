@@ -209,7 +209,7 @@ export function texWords(tex: string): string {
     if (name === "\\") return "; ";
     if (SPACING.has(name)) return "";
     if (CONTENT.has(name)) return group();
-    if (name in LETTERS) return LETTERS[name]!;
+    if (Object.hasOwn(LETTERS, name)) return LETTERS[name]!;
     if (name.length === 1) return /[A-Za-z]/.test(name) ? "" : name === "," || name === ";" || name === ":" || name === "!" || name === " " ? " " : name;
     return ` ${name} `;                                 // (a function's name: sin, log)
   };

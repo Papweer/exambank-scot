@@ -35,7 +35,7 @@ type Frame = { objects?: Obj[]; spaces?: { y: number; h: number; k: string }[]; 
 type Question = { id: string; type?: string; marks?: number; source: { paper: string; ms?: string }; pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame;
   style?: LayoutStyle; ms_style?: LayoutStyle };
 export interface Mark { piece: string; box: number[]; title: string }
-type Check = { bad: { id: string; why: string; box: number[] }[] };
+type Check = { bad: { id: string; why: string; box: number[]; malformed?: true }[] };
 type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check; formulas?: Check }> };
 export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string; malformed?: string[] }   // (malformed:
                                     // what a reader sees broken, the review's first look: the user, 2026-10-25)
@@ -202,8 +202,7 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
       if (side === "paper" && !isReset) { const ids = new Set(words.map(([, b]) => b.id)); if (ids.size) why.push(`comparison: ${plural(ids.size, "object")} not cleared`); }
       else if (words.length) why.push(`look: ${plural(words.length, "word")} drawn unlike the print`);
       for (const [piece, b] of words) marks.push(...at.box(piece, b.box, `comparison: ${b.why}`));
-      for (const [, b] of [...items("formulas"), ...items("pictures"), ...items("overrun")]) if (/^formula not drawn|^picture drawn empty|the site cuts it$/.test(b.why)) malformed.push(`look: ${b.why}`);
-      for (const [, b] of items("collisions")) malformed.push(`look: ${b.why}`);   // (ink drawn across a line its print does not touch)
+      for (const kind of ["formulas", "pictures", "overrun", "collisions"] as const) for (const [, b] of items(kind)) if (b.malformed) malformed.push(`look: ${b.why}`);
       for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"], ["lines", "rule"], ["formulas", "formula"]] as const) {
         const bad = items(kind);
         if (!bad.length) continue;

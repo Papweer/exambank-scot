@@ -202,17 +202,15 @@ function loneExtenders(glyphs: G[]): G[] {
   return glyphs;
 }
 
-/** an en dash half as large again as the text either side on its baseline: a minus at the text's size (between
- *  digits, an en dash) */
 /** Symbol's ⋅ coded 0xD7 and read as WinAnsi's × (a Symbol font not embedded, written as Latin: AH Physics 2014 schemes'
  *  "1·7 × 10⁸" shown "1×7´10⁸"): the PDF sizes it for the dot, its pen advance to the next glyph on its line short of
  *  the × drawn for it by more than SHORTER em; a × printed so advances at least as far */
 function symbolDots(glyphs: G[]): G[] {
-  const printed = glyphs.filter((g) => !isSpace(g.c) && level(g));
-  for (const g of printed) {
+  const flat = glyphs.filter(level);                // (the next glyph a space too: "3 ⋅ 10" measured to the space)
+  for (const g of flat) {
     if (g.c !== "×" || familyOf(baseName(g.fname)) !== "symbol" || g.adv === undefined) continue;
     let pen = Infinity;
-    for (const h of printed) if (h !== g && Math.abs(h.y - g.y) <= 0.3 * g.sz && h.x > g.x + 0.01) pen = Math.min(pen, h.x - g.x);
+    for (const h of flat) if (h !== g && Math.abs(h.y - g.y) <= 0.3 * g.sz && h.x > g.x + 0.01) pen = Math.min(pen, h.x - g.x);
     if (!(pen < g.adv - SHORTER * g.sz)) continue;
     g.c = "⋅"; g.adv = DOTMATH * g.sz; g.ink = null;
     g.bb = [g.bb[0], g.bb[1], g.bb[0] + g.adv, g.bb[3]];
@@ -220,6 +218,8 @@ function symbolDots(glyphs: G[]): G[] {
   return glyphs;
 }
 
+/** an en dash half as large again as the text either side on its baseline: a minus at the text's size (between
+ *  digits, an en dash) */
 function minus(glyphs: G[]): G[] {
   const printed = glyphs.filter((g) => !isSpace(g.c));
   for (let k = 0; k + 2 < printed.length; k++) {

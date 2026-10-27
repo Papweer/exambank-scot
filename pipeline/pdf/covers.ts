@@ -30,7 +30,8 @@ function blended(doc: DocModel, p: number): Uint8Array {
   return out;
 }
 
-/** the winding number of a drawing's outline (its subpaths closed, curves flattened) about the point */
+/** the winding number of a drawing's outline (its subpaths closed, curves flattened) about the point (its parity the
+ *  even-odd rule's count) */
 function winding(doc: DocModel, p: number, d: number, x: number, y: number): number {
   const it = doc.page(p).drawings.items;
   let w = 0, sx = NaN, sy = NaN, lx = NaN, ly = NaN;
@@ -83,7 +84,8 @@ export function covers(doc: DocModel, p: number): Covers {
   const ds = pg.drawings;
   for (let d = 0; d < ds.n; d++) {
     if (ds.kind[d] !== DrawKind.SHAPE || ds.fill[d]! < 0 || !opaque(ds.op[d]!)) continue;
-    add(ds.box.subarray(4 * d, 4 * d + 4), ds.seq[d]!, (x, y) => winding(doc, p, d, x, y) !== 0);
+    const evenOdd = ops.extra[4 * ds.op[d]! + 2] === 1;   // (its fill rule, as traced: an even-odd ring leaves its hole)
+    add(ds.box.subarray(4 * d, 4 * d + 4), ds.seq[d]!, (x, y) => { const w = winding(doc, p, d, x, y); return evenOdd ? w % 2 !== 0 : w !== 0; });
   }
   const grid = new Grid(Float64Array.from(boxes));
   return {

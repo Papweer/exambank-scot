@@ -3,7 +3,8 @@
 //   coverage(ctx) -> { failures, counts }
 // Per side: lost (an item of a piece that no step claimed, or an underline no text took), doubled (the ledger's
 // conflicts: bugs by construction), unnamed (a glyph claimed whose character is U+FFFD), furniture (a drawing wholly
-// inside a figure's box taken as the page's furniture: a graph's upright). On the paper: outside (text
+// inside a figure's box taken as the page's own furniture, a header's, repeated, a margin's or column rule: a graph's
+// upright). On the paper: outside (text
 // on the question's pages in no question's regions at all: an index error, rows of it), totals (the question's printed
 // totals near its regions, not inside another question's, against its marks). A scheme with pieces showing nothing
 // but its slots (no text, no figure) is empty (Higher CS 2023 Q1's row taken by Q2's).
@@ -20,6 +21,8 @@ import { Furn } from "../measures/furniture.ts";
 
 export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
 const INSET = 1;                    // pt: a drawing this far inside a figure's box all round lies inside it
+const PAGE_FURNITURE: ReadonlySet<number> = new Set([Furn.REPEATED, Furn.HEADER, Furn.COLUMN_RULE, Furn.MARGIN]);   // (the page's
+                                    // own: not a figure's piece hidden under its later fills, Furn.HIDDEN, unseen in print too)
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const UNNAMED = "�";
 
@@ -53,10 +56,10 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
     if (lost.length) failures.push({ code: "lost", side, message: `${lost.length} items no object holds: ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? ", …" : ""}` });
     for (const f of s.objects) {                      // (a figure's own drawing taken as the page's furniture: the page's
       if (f.kind !== "figure") continue;              //  furniture runs across it, never wholly inside: )
-      const ds = ctx.page(s.doc, f.page).drawings, held: number[] = [];
+      const ds = ctx.page(s.doc, f.page).drawings, held: number[] = [], reason = ctx.measures(s.doc).furniture[f.page]!.drawing;
       for (let d = 0; d < ds.n; d++) {
         const b = ds.box.subarray(4 * d, 4 * d + 4);
-        if (c.why(ItemKind.DRAWING, f.page, d) === Why.FURNITURE && b[0]! > f.box[0] + INSET && b[1]! > f.box[1] + INSET && b[2]! < f.box[2] - INSET && b[3]! < f.box[3] - INSET) held.push(d);
+        if (PAGE_FURNITURE.has(reason[d]!) && b[0]! > f.box[0] + INSET && b[1]! > f.box[1] + INSET && b[2]! < f.box[2] - INSET && b[3]! < f.box[3] - INSET) held.push(d);
       }
       if (held.length) failures.push({ code: "furniture", side, message: `${plural(held.length, "drawing")} inside a figure taken as the page's furniture, left out of it (page ${f.page}: ${held.slice(0, 6).join(", ")})` });
     }

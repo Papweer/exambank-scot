@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { alongLines, SET_WITH } from "../../reset/reset.ts";
 import { lines } from "../../reset/fit.ts";
+import { drawnAt } from "../../reset/rooms.ts";
 import type { ObjIR, TextIR } from "../../assemble/ir.ts";
 import type { Style } from "../../structure/sections.ts";
 
@@ -15,7 +16,7 @@ test("re-set: what was set with a line's end keeps its printed gap to the line's
   const tabbed = text(4, "(aq)", 198.5 + SET_WITH * 11 + 5, 230);
   const anchors = new Map<ObjIR, { to: ObjIR; line: number }>([[arrow, { to: eq, line: 0 }], [product, { to: arrow, line: 0 }], [tabbed, { to: product, line: 0 }]]);
   const end = (t: TextIR) => t.x + lines(t, style)[0]!.w, next = new Map<ObjIR, ObjIR>([[eq, arrow], [arrow, product], [product, tabbed]]);
-  alongLines(anchors, style, 1, () => false, (to) => next.get(to) ?? null, () => false);
+  alongLines(anchors, style, true, () => false, (to) => next.get(to) ?? null, () => false);
   assert.ok(Math.abs(arrow.x - (end(eq) + 2.6)) < 0.01, `arrow at ${arrow.x}, the equation ending at ${end(eq)}`);
   assert.ok(Math.abs(product.x - (end(arrow) + 2.5)) < 0.01, `product at ${product.x}`);
   assert.equal(tabbed.x, 198.5 + SET_WITH * 11 + 5);       // (further than SET_WITH: at a tab, it stays)
@@ -23,13 +24,20 @@ test("re-set: what was set with a line's end keeps its printed gap to the line's
 
 test("re-set: a rider stays where something is drawn between it and its line (a structure's bond), or after a line held to its print", () => {
   const c = text(1, "C", 0, 20), h = text(2, "H", 30, 37), bond = { t: "shape" } as unknown as ObjIR;
-  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[h, { to: c, line: 0 }]]), style, 1, () => false, () => bond, () => false);
+  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[h, { to: c, line: 0 }]]), style, true, () => false, () => bond, () => false);
   assert.equal(h.x, 30);
-  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[h, { to: c, line: 0 }]]), style, 1, () => false, () => h, () => true);
+  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[h, { to: c, line: 0 }]]), style, true, () => false, () => h, () => true);
   assert.equal(h.x, 30);                                 // (a bond meeting it from below: where the bond puts it)
   const times = text(3, "NO2(aq) +", 0, 50), arrow = text(4, "→", 52.5, 62);
-  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[arrow, { to: times, line: 0 }]]), style, 1, (t) => t === times, () => arrow, () => false);
+  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[arrow, { to: times, line: 0 }]]), style, true, (t) => t === times, () => arrow, () => false);
   assert.equal(arrow.x, 52.5);                           // (in its printed design at its printed size: it ends where its print did, what follows stays)
-  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[arrow, { to: times, line: 0 }]]), style, 11 / 12, (t) => t === times, () => arrow, () => false);
-  assert.notEqual(arrow.x, 52.5);                        // (set at another size: it follows)
+  alongLines(new Map<ObjIR, { to: ObjIR; line: number }>([[arrow, { to: times, line: 0 }]]), style, false, (t) => t === times, () => arrow, () => false);
+  assert.notEqual(arrow.x, 52.5);                        // (the frame set at another size: it follows)
+});
+
+test("re-set: a stroke meets a box by its own line, not its box (a diagonal bond's box covers labels it never reaches)", () => {
+  const owner = { t: "group" } as unknown as ObjIR, bond = (x0: number, y0: number, x1: number, y1: number) => ({ owner, box: [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)] as [number, number, number, number], seg: [x0, y0, x1, y1] as const });
+  assert.equal(drawnAt([bond(0, 0, 40, 40)], [30, 2, 38, 10]), false);   // (in the bond's box, off its line)
+  assert.equal(drawnAt([bond(0, 0, 40, 40)], [18, 15, 26, 23]), true);   // (on it)
+  assert.equal(drawnAt([bond(10, 30, 10, 12)], [6, 3, 14, 11]), true);    // (an upright ending 1 pt under the atom)
 });

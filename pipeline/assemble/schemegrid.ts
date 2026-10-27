@@ -6,9 +6,8 @@
 // replaces the marks-column widths of 50 and 80 pt); none where the page prints no such title.
 
 import { pale } from "../core/colours.ts";
-import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { BORDER, MIN_RULE, THIN, TOUCH } from "../structure/tables.ts";
+import { BORDER, MIN_RULE, TOUCH } from "../structure/tables.ts";
 
 export const COLUMN_MIN = 20.0;      // pt: an upright this long or longer can be a column rule
 
@@ -28,9 +27,8 @@ export function schemeGrid(pg: PageModel, words: readonly { text: string; box: r
   const rl = pg.rules(), C = rl.chains, P = rl.pieces, ds = pg.drawings;
   const solid = (c: number) => {                     // (a chain of solid, thin, dark rules)
     for (let i = C.start[c]!; i < C.start[c + 1]!; i++) {
-      const d = P.drawing[C.pieces[i]!]!, colour = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!;
-      const th = ds.kind[d] === DrawKind.H ? ds.box[4 * d + 3]! - ds.box[4 * d + 1]! : ds.box[4 * d + 2]! - ds.box[4 * d]!;
-      if (ds.dash[d] || th > THIN || (colour > 0 && pale(colour))) return false;   // (a light or coloured rule none of the grid's, as with tables)
+      const d = P.drawing[C.pieces[i]!]!, colour = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!;   // (thin already: a rule)
+      if (ds.dash[d] || (colour > 0 && pale(colour))) return false;   // (a light or coloured rule none of the grid's, as with tables)
     }
     return true;
   };

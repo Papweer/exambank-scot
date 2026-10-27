@@ -119,19 +119,32 @@ function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map
   }
 }
 
+/** a frame set at its printed sizes, as the comparison measures it (its letters' median scale within KEEPS of 1): each
+ *  text's letters at the frame's scale, but those in a face kept at its printed size (scaleRuns: sqa-serif's Times,
+ *  sqa-code's Courier) at 1 */
+function keepsSizes(texts: readonly TextIR[], scale: number): boolean {
+  const kept = (r: Run) => r.font === "code" || r.font === "serif";
+  const weights: [number, number][] = texts.flatMap((t) => t.paras.flatMap((p) => p.runs.filter((r) => r.s?.trim()).map((r): [number, number] => [kept(r) ? 1 : scale, [...r.s!.replace(/\s/g, "")].length])));
+  const n = weights.reduce((a, [, w]) => a + w, 0);
+  if (!n) return Math.abs(scale - 1) <= KEEPS;
+  let at = 0;
+  for (const [sc, w] of weights.sort((a, b) => a[0] - b[0])) if ((at += w) >= n / 2) return Math.abs(sc - 1) <= KEEPS;
+  return false;
+}
+
 /** what was set with a line of the text before it keeps its printed gap to the line's re-set end: a rider of anchorsOf's
  *  printed within SET_WITH of the line's end, the first thing printed beside it (nothing drawn between: a structure's
- *  bond), and no drawing meets it (an atom on its bond: where the drawing puts it), unless the comparison holds the line to its printed place (text/design.ts' heldAlong, the frame at its
+ *  bond), and no drawing meets it (an atom on its bond: where the drawing puts it), unless the comparison holds the line to its printed place (the frame at its printed sizes, keepsSizes, and the line held, heldAlong) (text/design.ts' heldAlong, the frame at its
  *  printed size: a line in its printed design ends where it printed, and what follows keeps its place too). The
  *  line set narrower or wider moves it along (old
  *  AH Chemistry 2011 Q12's "C₆H₅CHO + CH₃CHO", Imprint MT set in the house face: its arrow, its own text, had stood
  *  21.5 pt off it, 2.6 pt in print); a chain moves link by link, left to right. A text set on other lines than
  *  printed leaves what follows */
-export function alongLines(anchors: ReadonlyMap<ObjIR, { to: ObjIR; line: number }>, style: Style, scale: number, held: (t: TextIR) => boolean,
+export function alongLines(anchors: ReadonlyMap<ObjIR, { to: ObjIR; line: number }>, style: Style, keeps: boolean, held: (t: TextIR) => boolean,
   beside: (to: TextIR, line: PrintedLine) => ObjIR | null, drawn: (s: ObjIR) => boolean): void {
   const moved = new Map<ObjIR, number>();
   for (const [s, { to, line }] of [...anchors].sort(([a], [b]) => a.x - b.x)) {
-    if (to.t !== "text" || !to.src || (Math.abs(scale - 1) <= KEEPS && held(to))) continue;
+    if (to.t !== "text" || !to.src || (keeps && held(to))) continue;
     const now = lines(to, style), k = line < 0 ? to.src.lines.length - 1 : line, was = to.src.lines[k];
     if (!was || now.length !== to.src.lines.length || beside(to, was) !== s || drawn(s)) continue;
     const gap = s.x - (to.x - (moved.get(to) ?? 0) + was.x1 - to.src.x);   // (from the line's printed end)
@@ -161,13 +174,14 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       tops.set(o, lineTops(o, printed));
       was.set(o, [o.y, o.y + textHeight(o, printed)]);
     }
-    const obstacles = new Map<number, Obstacle[]>(), fitting = new Map<TextIR, Fitting>(), groups = new Map<ObjIR, Fitting[]>(), pending = new Map<ObjIR, Fitting[]>();
+    const obstacles = new Map<number, Obstacle[]>(), obstaclesOf = (r: number) => obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
+    const fitting = new Map<TextIR, Fitting>(), groups = new Map<ObjIR, Fitting[]>(), pending = new Map<ObjIR, Fitting[]>();
     const base0 = new Map<TextIR, number>(texts.map(([t]) => [t, firstBase(t, printed)]));   // (each text's first baseline as printed)
     for (const [t, holder] of texts) {
       scaleRuns(t, printed, scale);
       if (t.rot !== undefined || !t.src) continue;
       const r = t.printed.region, at = frame.regions[r]!, edge = at.at[0] + frame.w;
-      const obs = obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
+      const obs = obstaclesOf(r);
       const right = (holder?.t === "table" ? edge      // (in a cell: to what is drawn beside it, its rule, the next cell's text;
         : t.src.lines[0]!.right ?? edge) - (shiftOf.get(t) ?? 0);   //  else its column's edge, a section's lines sharing its first's: a hang
                                                       //  is no inset; less its grid move, the edge staying where it is)
@@ -197,8 +211,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       for (const o of objs) { if (o.t === "table") for (const c of o.cells) lists(c.children); if (o.t === "group" && o.role !== "figure") lists(o.children); }
     };
     lists(frame.objects);
-    const obstaclesOf = (r: number) => obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
-    alongLines(anchors, style, scale, held, (to, line) => nextBeside(obstaclesOf(to.printed.region), line, to)?.ob.owner ?? null,
+    alongLines(anchors, style, keepsSizes(texts.map(([t]) => t), scale), held, (to, line) => nextBeside(obstaclesOf(to.printed.region), line, to)?.ob.owner ?? null,
       (s) => drawnAt(obstaclesOf(s.printed.region), s.printed.box));
     const height = new Map<ObjIR, number>(texts.map(([t]) => [t, textHeight(t, style)]));
     compact(frame, {                                  // (lineTop: of a text's lines)

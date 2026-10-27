@@ -85,7 +85,8 @@ function inkBefore(p: Plane, x: number, y0: number, y1: number, back: number): n
 type Box = [number, number, number, number];
 type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; rot?: number; paras?: { runs: { s?: string }[]; align?: string }[];
   cols?: number[]; rows?: number[]; cells?: { r: number; c: number; children: Obj[] }[]; children?: Obj[]; size?: number; _fill?: { s?: string } | null; [k: string]: unknown };
-export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number }
+export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number; malformed?: true }   // (malformed:
+                                    // content lost or misplaced, the review list's worst: not drawn, drawn empty, cut, run into a line)
 export interface Check { n: number; bad: Bad[] }
 export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; lines: Check; formulas: Check; objects: { n: number; cleared: number } }
 export interface WorkFormula { page: number; box: number[]; base: number; size: number; glyphs: number[]; drawings: number[] }
@@ -281,7 +282,7 @@ function checkFormulas(c: Checking, moved: ReadonlyMap<string, LineMove[]>, keep
     fw.forEach((pf, i) => {
       const b = drawnBoxes[i];
       rep.formulas.n++;
-      if (!b) { rep.formulas.bad.push({ id: o.id!, why: "formula not drawn", box: box2(toFrame(w, pf.box)) }); return; }
+      if (!b) { rep.formulas.bad.push({ id: o.id!, why: "formula not drawn", box: box2(toFrame(w, pf.box)), malformed: true }); return; }
       const size = sizes[i] ?? pf.size, pad = FORMULA_PAD * size, base = b[1]! + b[4]!;
       const cb = px([b[0]! - pad, b[1]! - pad, b[2]! + pad, b[3]! + pad]), c = crop(f.drawn.formulas!, cb), own = px(b);
       const cx0 = Math.floor(cb[0]), cy0 = Math.floor(cb[1]), half = (pad / 2) * S;
@@ -392,7 +393,7 @@ function checkPictures(c: Checking): void {
     const na = count(ma), nb = count(mb), at = box2([ox, oy, ox + (o.w ?? 0), oy + (o.h ?? 0)]);
     if (na < MIN_INK) continue;
     rep.pictures.n++;
-    if (nb < PICTURE * na) { rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn empty or faint (${nb} px of ink, ${na} printed)` }); continue; }
+    if (nb < PICTURE * na) { rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn empty or faint (${nb} px of ink, ${na} printed)`, malformed: true }); continue; }
     const fit = place(ma, mb, { dx: 3, dy: 3, tol: 2 }), share = 1 - fit.cost / Math.max(1, fit.ink), raster = !!f.work[o.id]!.raster;
     const apart = raster ? toneApart(fit.unexplained, cut(P().lines, pb[0], pb[1], W, H), cut(f.drawn.graphics, db[0], db[1], W, H), fit.dx, fit.dy) : fit.unexplained;
     const piece = blobs(raster ? erode(apart, 1) : apart, Math.ceil(PIECE * S * S * (raster ? 0.5 : 1)))[0];   // (a picture's soft edges
@@ -533,7 +534,7 @@ function checkCollisions(c: Checking): void {
       p ??= printedSide();
       f.onCollision({ id: o.id, printed: p.t, printedLines: p.l, drawn: d.t, drawnLines: d.l, unexplained, failed: worst > 0 });
     }
-    if (worst) rep.collisions.bad.push({ id: o.id, box: box2(f.objects[o.id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)` });
+    if (worst) rep.collisions.bad.push({ id: o.id, box: box2(f.objects[o.id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)`, malformed: true });
   }
 }
 
@@ -555,14 +556,15 @@ function checkSlots(c: Checking): void {
 
 /** what is drawn past the frame's edge and its marks' room (the site's sheet clips at its margin, SHEET_PAD past that:
  *  what lies further is lost, malformed, though the capture draws it whole: ) */
-const pastEdge = (d: number) => `${r2(d)} pt past the frame's edge${d > MARKS_ROOM + SHEET_PAD ? ", past the sheet's margin: the site cuts it" : ""}`;
+const pastEdge = (d: number) => `${r2(d)} pt past the frame's edge${clipped(d) ? ", past the sheet's margin: the site cuts it" : ""}`;
+const clipped = (d: number) => d > MARKS_ROOM + SHEET_PAD;
 
 /** the overrun */
 function checkOverrun(c: Checking): void {
   const { f, A, D, px, P, rep, all } = c;
   for (const [o] of all) {                            // (an object drawn past the frame's edge; a text's lines below)
     const b = o.id && o.t !== "text" ? f.objects[o.id] : undefined;
-    if (b && b[2] > f.frame.w + MARKS_ROOM + EDGE_TOL) rep.overrun.bad.push({ id: o.id!, box: box2([f.frame.w, b[1], b[2], b[3]]), why: `drawn ${pastEdge(b[2] - f.frame.w)}` });
+    if (b && b[2] > f.frame.w + MARKS_ROOM + EDGE_TOL) rep.overrun.bad.push({ id: o.id!, box: box2([f.frame.w, b[1], b[2], b[3]]), why: `drawn ${pastEdge(b[2] - f.frame.w)}`, ...(clipped(b[2] - f.frame.w) ? { malformed: true as const } : {}) });
   }
   // overrun: a line past its text's width that meets something, or past the frame's edge
   for (const [o, ox, oy] of all) {
@@ -572,7 +574,7 @@ function checkOverrun(c: Checking): void {
     for (const line of layout.place(o as Section, f.style)) {
       const end = line.x + line.width, sz = layout.lineSize(line.runs.map((r) => r.run), f.style);
       if (ox + end > f.frame.w + MARKS_ROOM + EDGE_TOL) {
-        rep.overrun.bad.push({ id: o.id, box: box2([f.frame.w, oy + line.baseline - A * sz, ox + end, oy + line.baseline + D * sz]), why: `a line runs ${pastEdge(ox + end - f.frame.w)}` });
+        rep.overrun.bad.push({ id: o.id, box: box2([f.frame.w, oy + line.baseline - A * sz, ox + end, oy + line.baseline + D * sz]), why: `a line runs ${pastEdge(ox + end - f.frame.w)}`, ...(clipped(ox + end - f.frame.w) ? { malformed: true as const } : {}) });
         continue;
       }
       if (end <= (o.w ?? 0) + DRIFT) continue;

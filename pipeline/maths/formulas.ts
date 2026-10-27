@@ -504,7 +504,8 @@ function functionBefore(ln: readonly Item[], i: number, text: readonly Item[]): 
     const k = word.findIndex((t) => lvOf(t) !== 0), name = k > 1 ? word.slice(0, k) : [], scripts = k > 1 ? word.slice(k) : [];
     if (name.length && FUNCTIONS.has(name.map(ch).join("")) && !WORDS_TOO.has(name.map(ch).join("")) && name.every((t, m) => m === 0 || touch(name[m - 1]!, t)) && apart && scripts.every((t) => lvOf(t) !== 0)
       && touch(name[name.length - 1]!, scripts[0]!) && along(ln[i]!)[0] - along(scripts[scripts.length - 1]!)[1] <= FUNCTION_ROOM * ln[i]!.size) return n;
-    if (FUNCTIONS.has(word.map(ch).join("") + ch(ln[i]!)) && level && lvOf(ln[i]!) === 0 && apart && [...word, ln[i]!].every((t, m, w) => m === 0 || touch(w[m - 1]!, t))
+    const whole = word.map(ch).join("") + ch(ln[i]!);
+    if (FUNCTIONS.has(whole) && !WORDS_TOO.has(whole) && level && lvOf(ln[i]!) === 0 && apart && [...word, ln[i]!].every((t, m, w) => m === 0 || touch(w[m - 1]!, t))
       && (i + 1 >= ln.length || !isAlpha(ch(ln[i + 1]!)) || lvOf(ln[i + 1]!) !== 0)) return n;
   }
   return 0;

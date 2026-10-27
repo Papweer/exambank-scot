@@ -122,8 +122,8 @@ function marginBelow(pg: PageModel, d: number, seenMargin: Map<string, number>):
   return false;
 }
 
-/** a "(continued)" row's own rules, furniture with its words: those starting at most a line above them and ending at or
- *  above the next rule under them (drawn in pieces, column by column; that rule kept: the content's own top border), so the
+/** a "(continued)" row's own rules, furniture with its words: those across its table (the next rule under it, its pieces
+ *  end to end) starting at most a line above them and ending at or above that rule (drawn in pieces, column by column; that rule kept: the content's own top border), so the
  *  page's content starts there and no empty ruled strip opens the row carried over (AH GC 2025 MS Q1 (a)). A row
  *  is its own only with that rule within a line under its words; else the words are a line of the cell carried over, and
  *  the rules beside them its columns' (old AH Mathematics 2013 MS Q10, its uprights drawn line by line) */
@@ -132,8 +132,16 @@ function continuedRules(pg: PageModel, dmark: Uint8Array, row: Box): void {
   let next = Infinity;
   for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.H && box(d, 1) >= row[3] - 0.5 && box(d, 0) < row[2] && box(d, 2) > row[0]) next = Math.min(next, box(d, 1));
   if (next - row[3] > line) return;
+  let x0 = row[0], x1 = row[2];                     // (the rule under it, its pieces end to end from under the row: its
+  for (let grew = true; grew;) {                    //  table, across)
+    grew = false;
+    for (let d = 0; d < ds.n; d++) {
+      if (ds.kind[d] !== DrawKind.H || Math.abs(box(d, 1) - next) > 0.5 || box(d, 0) > x1 + JOIN || box(d, 2) < x0 - JOIN) continue;
+      if (box(d, 0) < x0 || box(d, 2) > x1) { x0 = Math.min(x0, box(d, 0)); x1 = Math.max(x1, box(d, 2)); grew = true; }
+    }
+  }
   for (let d = 0; d < ds.n; d++) {
-    if (dmark[d] || box(d, 1) < row[1] - line || box(d, 1) >= row[3] || box(d, 3) > next + 0.5) continue;
+    if (dmark[d] || box(d, 1) < row[1] - line || box(d, 1) >= row[3] || box(d, 3) > next + 0.5 || box(d, 2) < x0 - JOIN || box(d, 0) > x1 + JOIN) continue;
     if (ds.kind[d] === DrawKind.H && Math.abs(box(d, 1) - next) <= 0.5) continue;
     dmark[d] = Furn.CONTINUED;
   }
@@ -307,13 +315,13 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       for (let k = 0; k < g.n; k++) if (!mark[k] && !isSpace(g.c[k]!) && unknown[g.font[k]!]) mark[k] = Furn.DRAWN_TEXT;
       clipped(doc, pg, mark);
     }
-    const shades: Box[] = [], rules: Box[] = [], pieces: Box[] = [];
+    const shades: Box[] = [], pieces: Box[] = [];
     for (let d = 0; d < ds.n; d++) {
       const r: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
       if (ds.fill[d] !== -1 && ds.fill[d] !== 0xFFFFFF) shades.push(r);
-      if (r[3] - r[1] <= 1.5) { pieces.push(r); if (r[2] - r[0] >= 20) rules.push(r); }
+      if (r[3] - r[1] <= THIN) pieces.push(r);
     }
-    const bands = headerBands(headerRows.map((r) => boxOf(pg.glyphs.box, r)), shades, page.rows.map((r) => r.box), rules, pieces);
+    const bands = headerBands(headerRows.map((r) => boxOf(pg.glyphs.box, r)), shades, page.rows.map((r) => r.box), pieces);
     for (const row of later) {
       const b = boxOf(pg.glyphs.box, row);
       if (bands.some(([y0, y1]) => y0 <= b[1] && b[3] <= y1)) set(row, Furn.HEADER);
@@ -367,11 +375,14 @@ function hidden(doc: DocModel, pg: PageModel, mark: Uint8Array, dmark: Uint8Arra
   }                                                                                                                           //  under two show between)
 }
 
+const THIN = 1.5, LONG = 20;       // pt: a rule's piece at most this thick; a header's rule at least this long
+
 /** furniture.py's _header_bands: the bands of the page's header rows (rows within `join` pt one header), grown to
  *  the shading its titles are set on, to the rules just over and under it running across half its titles' width under
  *  or over them, and to empty shading adjoining it (no text on it); each band [top, bottom, left, right], across what
  *  it is made of: its titles, the shading grown to, the rules over and under them where they run under the titles */
-function headerBands(rows: Box[], shades: Box[], texts: Box[], rules: Box[], pieces: Box[], join = 20.0, below = 8.0, above = 4.0, frame = 1.0): Band[] {
+function headerBands(rows: Box[], shades: Box[], texts: Box[], pieces: Box[], join = 20.0, below = 8.0, above = 4.0, frame = 1.0): Band[] {
+  const rules = pieces.filter((r) => r[2] - r[0] >= LONG);   // (a header's rules: its pieces as long as a title or more)
   const bands: { y0: number; y1: number; boxes: Box[] }[] = [];
   for (const b of rows.map((b, i) => ({ b, i })).sort((p, q) => p.b[1] - q.b[1] || p.i - q.i).map((e) => e.b)) {
     const last = bands[bands.length - 1];

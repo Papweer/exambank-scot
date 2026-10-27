@@ -243,7 +243,8 @@ and the rules they draw. `claimTables` (`region.ts`) calls it and claims the res
   outside, and nobody's but a table's or a frame's;
 - are solid (not dashed), not pale (`core/colours.ts` `pale`: white or light grey, every channel `LIGHT` 0xA0 or
   more, or a colour, channels more than `HUE` 0x50 apart; a filled box judged by its fill where it has no stroke);
-- are at least `MIN_RULE` (2 pt) long and at most `THIN` (2.5 pt) thick.
+- are at least `MIN_RULE` (2 pt) long (thin already: a drawing is level or upright only when thinner than `RULE`, 2.5
+  pt, by its geometry; a thick stroke's width is not tested, so Higher CS 2024 Q10's thick rules are a table's).
 
 They are taken along the page's rule chains, a chain split where its pieces leave a gap of more than `TOUCH` (1.6 pt).
 

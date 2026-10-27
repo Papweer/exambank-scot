@@ -85,7 +85,8 @@ function paperMarks(frames: readonly FrameIR[], parts: readonly { label: string;
   for (const { slot, list } of slots) {
     const o = own(slot.part);
     const shown = o !== null && ((!!slot.steps && steps.get(slot.part ?? null) === o) || /^\D*(\d+)\D*$/.exec(markText(slot.fill.s ?? ""))?.[1] === String(o));   // (its
-                                    // steps where they add up, else the mark: the number it prints, "(3)", a margin's "2" beside it)
+                                    // steps where they add up, else the mark: the one number it prints, "(3)", a margin's "2" beside
+                                    // it; not "2,2", which the site would show as its sum)
     if (!shown) slotAsText(list, slot, style);
   }
 }

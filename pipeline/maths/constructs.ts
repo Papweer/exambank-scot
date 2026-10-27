@@ -39,7 +39,6 @@ export const HUG = 0.5;            // em: a construct this close under a bar (ov
 export const LINKED = 0.75;         // em: a part's row this far from the last row joined or less is the part's
 export const TALL_GLYPH = 1.3;      // of its size: a bracket glyph whose ink is this tall is a tall bracket
 export const TALL_BAR = 2.0;        // of its size: a drawn modulus bar this tall is a delimiter round rows (a determinant's)
-export const LIMIT_REACH = 0.3;     // em of its line: a big operator's limit stands this close to its top or foot
 export const ARROW_LABEL = 1.5;     // em of its arrow: a label's baseline is no further over or under the arrow's
 export const TEXT_APART = 0.8;      // em: a row nearer an arrow than this is no line of text: its label
 export const ARROW_HEADS = "→←⟶⟵";
@@ -47,7 +46,6 @@ export const ARROW_HEADS = "→←⟶⟵";
 export const MARK_CHARS = "0123456789½¼¾";
 export const ENDS = "=<>≤≥≈≠≡∝→←⇒+−-×÷±.·⋅∙";   // signs that end a fraction's part where it runs on past its bar (a
                                     // product's dot too: old AH 2012 scheme Q11's "x . [x over √(1 − x²)]", its dot on the line)
-export const CIRCLED = (c: string) => c >= "①" && c <= "⑳";
 
 export interface BuildCtx extends RowCtx {
   sh: Shapes;
