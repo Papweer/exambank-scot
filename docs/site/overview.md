@@ -311,8 +311,8 @@ My library says so and offers a backup (a bank file).
 
 The site is hosted on Cloudflare Workers as static assets only. There is no Worker script, so every request is for a
 file, and Cloudflare serves such requests free and without limit. The free plan takes up to 20,000 files per version,
-each up to 25 MiB (Cloudflare's limits page). The build has 548 files and 414 MB. The largest file is AH Mathematics'
-2025 paper, at 7.1 MB, since a course shown as printed carries its originals' drawings. `_headers` is Workers' own
+each up to 25 MiB (Cloudflare's limits page). The build has about 5,700 files and 430 MB, a file a question (2026-10-27);
+the largest is under 2 MB. `_headers` is Workers' own
 format, and takes up to 100 rules.
 
 `site/wrangler.jsonc`:
@@ -327,7 +327,7 @@ format, and takes up to 100 rules.
 
 | Command | What it does |
 |---|---|
-| `.venv/bin/python site/publish.py` | Builds into a temporary folder (leaving `site/build/` and any build under way there alone) and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. The new version takes over at once, never half uploaded. It refuses to deploy without a `CONTACT` (a dry run goes ahead). |
+| `.venv/bin/python site/publish.py` | Builds into a temporary folder (leaving `site/build/` and any build under way there alone) and runs `npx wrangler deploy -c site/wrangler.jsonc --assets <folder>`. The new version takes over at once, never half uploaded. It refuses to deploy without a `CONTACT` (a dry run goes ahead). Where `/tmp` is held in memory (the maintainer's laptop), give it a folder on disk: `TMPDIR=~/.cache/exambank-publish`. |
 | `… publish.py --dry-run` | Builds and checks, uploading nothing. |
 | `npx wrangler login` (once) | Signs Wrangler in. Alternatively, put an API token in `CLOUDFLARE_API_TOKEN`. |
 | `npx wrangler deployments list -c site/wrangler.jsonc` | Lists the versions. |
@@ -343,7 +343,10 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
 1. **Cloudflare and Wrangler.** Set up a free Cloudflare account. Then run `npx wrangler login` once, or make an API token
    from the "Edit Cloudflare Workers" template and set it as `CLOUDFLARE_API_TOKEN`.
 2. **The first deploy.** Run `site/publish.py --dry-run`, then `site/publish.py`. The site is then at
-   `exambank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Anyone with
+   `exambank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Done
+   2026-10-27: https://exambank.sqa-question-bank-tools.workers.dev, checked as below (the headers, a page's address
+   reloaded, a missing data file answered with the page, versioned files kept a year and compressed, a Version URL
+   answering 404); it stays there, off exambank.scot, until the maintainer says (2026-10-27). Anyone with
    the address can open it, but every answer says noindex (`LAUNCHED = False` in `site/build.py`), so search engines
    leave it out until launch (the maintainer, 2026-10-26). Version URLs are off (`preview_urls: false` in
    `wrangler.jsonc`), so an old version never keeps serving what a takedown removed; check in the dashboard, after the
