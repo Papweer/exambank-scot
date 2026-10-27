@@ -788,7 +788,8 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
 ## Pitfalls
 
 - **Formulas are on by default.** A new course reads formulas unless its `course.json` says `"formulas": false`; a
-  course whose papers print none should say so. The fits' `COURSES` lists name the formula courses: add a new one there.
+  course whose papers print none should say so. The fits take the formula courses from it (`formulaCourses()`), so a
+  new one is fitted with the rest.
 - **`code_faces` reach the reader unconverted.** `region.ts` and `styles.ts` pass `course.json`'s `code_faces` names
   ("times") as families, which never match one ("times" is the family `serif`; `measures/profile.ts` maps it with
   `familyOf`). No formula course has code faces today, so nothing shows; a course with both would read its Times code

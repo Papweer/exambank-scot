@@ -202,3 +202,6 @@ export function allCourses(): string[] {
   const dir = path.join(ROOT, "courses");
   return fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, "course.json"))).sort();
 }
+
+/** the courses whose papers set formulas (course.json's formulas not false): the formula fits' and MathJax's */
+export const formulaCourses = (): string[] => allCourses().filter((c) => loadCourse(c).config.formulas !== false);

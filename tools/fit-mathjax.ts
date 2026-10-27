@@ -16,7 +16,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { loadCourse } from "../pipeline/core/course.ts";
+import { formulaCourses, loadCourse } from "../pipeline/core/course.ts";
 import { ROOT } from "../pipeline/core/root.ts";
 import { median } from "../pipeline/core/stats.ts";
 import { startMathJax } from "../pipeline/maths/mathjax.ts";
@@ -26,7 +26,6 @@ import { RELATIONS } from "../pipeline/pdf/symbols.ts";
 import { QuestionContext, workerEnv } from "../pipeline/run/context.ts";
 import { claimSide } from "../pipeline/structure/region.ts";
 
-const COURSES = ["n5-physics", "higher-physics", "ah-physics", "n5-chemistry", "higher-chemistry", "ah-chemistry", "ah-mathematics"];
 const MIN_PAIRS = 20, MIN_DOCS = 3, FEW_PAIRS = 10, MANY_DOCS = 5, KEEP = 0.01, TYPED = 0.5;
 const SPACED = "+−×±∓÷";
 const PIECES: Readonly<Record<string, string>> = { "⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[",
@@ -37,7 +36,7 @@ const args = process.argv.slice(2), courses = args.flatMap((a, i) => (args[i - 1
 await startMathJax();
 const env = workerEnv(300e6), found = new Map<string, { d: number[]; docs: Set<string> }>();
 const note = (key: string, d: number, doc: string) => { const e = found.get(key) ?? found.set(key, { d: [], docs: new Set() }).get(key)!; e.d.push(d); e.docs.add(doc); };
-for (const c of courses.length ? courses : COURSES) {
+for (const c of courses.length ? courses : formulaCourses()) {
   const course = loadCourse(c);
   for (const qid of course.ids()) {
     const ctx = new QuestionContext(course, qid, env);

@@ -16,7 +16,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { loadCourse } from "../pipeline/core/course.ts";
+import { formulaCourses, loadCourse } from "../pipeline/core/course.ts";
 import { ROOT } from "../pipeline/core/root.ts";
 import { median } from "../pipeline/core/stats.ts";
 import { drawnInk, printedInk } from "../pipeline/look/formula.ts";
@@ -26,7 +26,6 @@ import { SCALE } from "../pipeline/render/layers.ts";
 import { QuestionContext, workerEnv } from "../pipeline/run/context.ts";
 import { claimSide } from "../pipeline/structure/region.ts";
 
-const COURSES = ["n5-physics", "higher-physics", "ah-physics", "n5-chemistry", "higher-chemistry", "ah-chemistry", "ah-mathematics"];
 const MIN_SIDES = 15, KEEP = 0.01, TALL = 0.8, NEAR_SUP = 1;   // (another ink this share of a bracket's height: no one pair;
                                                                //  a power within this many em of its closing bracket)
 const PIECES = "⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎪⎫⎬⎭", OPEN = "([{", CLOSE = ")]}";
@@ -73,7 +72,7 @@ const args = process.argv.slice(2), courses = args.flatMap((a, i) => (args[i - 1
 await startMathJax();
 const env = workerEnv(300e6), found = new Map<string, number[]>();
 const note = (k: string, d: number) => (found.get(k) ?? found.set(k, []).get(k)!).push(d);
-for (const c of courses.length ? courses : COURSES) {
+for (const c of courses.length ? courses : formulaCourses()) {
   const course = loadCourse(c);
   for (const qid of course.ids()) {
     const ctx = new QuestionContext(course, qid, env);
