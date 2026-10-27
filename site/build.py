@@ -61,11 +61,13 @@ LAUNCHED = False                                                 # until the mai
                                                                  #  search engines keep the first deploys out (the maintainer, 2026-10-26: )
 # What every answer carries (_headers, as Workers sends it; site/serve.py too): a Content-Security-Policy, so nothing but
 # the site's own scripts runs whatever a page holds (: inline styles, the themes' and the drawings', and data
-# and blob pictures are the site's own), no MIME sniffing, the address kept to the site
+# and blob pictures are the site's own), no MIME sniffing, the address kept to the site, and HTTPS only for a year, www
+# too (on exambank.scot since 2026-10-27; not preloaded: that list is slow to leave)
 SECURITY = {"Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
                                        "font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; "
                                        "base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
-            "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin"}
+            "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
+            "Strict-Transport-Security": "max-age=31536000; includeSubDomains"}
 DESCRIPTION = ("Past exam questions for Scottish National 5, Higher and Advanced Higher courses, as printed: find them by topic, "
                "practise them and build papers from them.")       # (the page's description, for search results and shared links)
 # The logo: a solid sheet, its corner turned, with the e of Playfair Display ExtraBold Italic cut out of it (the glyph's

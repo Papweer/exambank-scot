@@ -386,8 +386,8 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    About).
 8. **Launch.** Set `LAUNCHED = True` in `site/build.py` and publish: the noindex goes, and the build writes
    `sitemap.xml` (each course's start page, Browse, Practice and every question's page at `DOMAIN`), named in
-   `robots.txt`. Once on exambank.scot, add
-   `Strict-Transport-Security` to `SECURITY`.
+   `robots.txt`. (`Strict-Transport-Security` is in `SECURITY` since the site moved to exambank.scot, 2026-10-27: a
+   year, with its subdomains, not preloaded.)
 9. **Publishing again.** Run `site/publish.py` after any change. Roll back with `npx wrangler rollback`.
 
 ## Qualifications Scotland's wording and credits
