@@ -77,13 +77,16 @@ await page.evaluate(() => go("home"));
 await page.click('.hm [data-go="browse"]');
 await until(() => document.querySelectorAll(".card").length > 0);
 check(await page.evaluate(() => document.documentElement.dataset.scheme === "default-light" || document.documentElement.dataset.scheme === "default-dark"), "a default colour scheme");
-check(await page.evaluate(() => !B.starred.size && !document.querySelector("[data-act='b-starred']")), "no question starred at first, and no Starred button");
+const starChip = "#b-filters .b-f[data-f='starred'] [data-act='f-chip']";
+check(await page.evaluate(sel => !B.starred.size && !document.querySelector(sel), starChip), "no question starred at first, and no Starred in the filters");
 const starred = await page.$eval(".card [data-act='b-star']", el => el.dataset.id);
 await page.click(".card [data-act='b-star']");
-await page.click("[data-act='b-starred']");                  // (Starred: the starred questions only, a press away; again, every one)
+await until(sel => document.querySelector(sel), starChip);   // (Starred first in the filters once one is: the starred only, a press away)
+check(await page.evaluate(sel => document.querySelector("#b-filters .b-f")?.dataset.f === "starred" && document.querySelector(sel).textContent.includes("1"), starChip), "a question starred: Starred first in the filters, with its count");
+await page.click(starChip);
 await until(() => results().length === 1);
-check(await page.evaluate(id => results()[0].id === id && document.querySelector("[data-act='b-starred']").getAttribute("aria-pressed") === "true", starred), "Starred lists the starred questions");
-await page.click("[data-act='b-starred']");
+check(await page.evaluate(id => results()[0].id === id, starred), "Starred lists the starred questions");
+await page.click(starChip);
 await until(() => results().length > 1);
 const all = await count();
 check(all > 100, "Browse counts the course's questions", String(all));

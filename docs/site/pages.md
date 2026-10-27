@@ -188,8 +188,8 @@ are (`counts`).
 |---|---|---|---|
 | Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them. A unit counts the questions picking it lists (any of its topics among theirs), and a unit no question on the course has a topic of is grey. The unit off the current course (`OFF`, "Old course topics", always grey) filters as any: it counts 0 until one of its topics is chosen, its topics what choosing them lists (`offChosen`) | What it covers | Always (sidebar) |
 | Question type / Section / Calculator (`sectionHead`) | Chips | The question | The exam has more than one section (sidebar) |
-| Routine or non-routine | Chips, with an info tip | The question | Always (sidebar) |
 | Difficulty (Challenging, Normal) | Chips, with an info tip | The question | Always (sidebar) |
+| Routine or non-routine | Chips, with an info tip | The question | Always (sidebar) |
 | Kind of question | Chips | The question | Always (last in the sidebar) |
 | Marks | A bar with two handles | The question | Always |
 | Years | A bar with two handles, plus quick chips: the current course version, the two newest, all years. A question printed in several papers is found by each one's year (`copiesOf`) | Where it comes from | Always |
@@ -198,7 +198,7 @@ are (`counts`).
 | Course version | Chips | Where it comes from | The course has more than one series |
 | Your paper | Chips | Your paper and practice | Always |
 | Your practice (Not tried, Full marks, Lost marks, Tried, no mark) | Chips | Your paper and practice | Always |
-| Starred | Chip | Your questions | Always |
+| Starred | Chip | Your questions | Always (first in the sidebar once a question of the course is starred: the maintainer's bug list, 2026-10-27) |
 | Your own questions | Chip | Your questions | Always (in the sidebar once you have some) |
 
 The page shows the filters in three places:
@@ -225,9 +225,6 @@ a part filter is on, each result lists its marked parts with the matching ones m
   current course: show them", which chooses the unit off the course.
 - **Sort.** Newest first (the default; a year's papers one after another), Oldest first, Most marks, Fewest marks, By
   topic, Shuffled, and Best match while searching.
-- **Starred**, beside Select once a question of the course is starred, with how many: pressed, it lists only the
-  starred questions (the Starred filter, `starredBtn`); pressed again, every one (the maintainer's bug list,
-  2026-10-27).
 - **Cards or a table**, on a switch, in pages of 24. A card's picture is the whole question, drawn small, with its marks
   and a star on its corner, the picture starting under them. Its units and topics take a line each: as many as fit, with
   "+N" for the rest (`fitTags`). A table's row opens its question wherever it is clicked. The question's reference is a
