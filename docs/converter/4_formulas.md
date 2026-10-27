@@ -381,10 +381,12 @@ Each item of a line gets a kind:
 | seed (makes a formula) | constructs; glyphs with an accent or a cancel; drawn brackets and bars; tall bracket glyphs; a maths-role glyph that is italic or in a face only formulas use (Word's equation font, a Greek face, MathType's anonymous fonts); a Symbol or MT Extra bracket piece or character sqa-font lacks; italic seeds; stacked scripts |
 | maths (joins at either end) | other maths-role glyphs (upright Times letters and digits) |
 | between (joins only between two formula glyphs) | spaces and . , ; :; other Symbol and MT Extra characters (MT Extra a symbol face as Symbol is: Word inserts from both into text, N5 Chemistry 2015 Q5's equation's ⇋, AH Chemistry's state "(ℓ)"); digits and the signs `= + − - – × ÷ / ( ) [ ] · ∙ ⋅ . , : < > ≤ ≥ ≈ ± ∝ → ← ⇒`; a function name of the text face just before maths ("name": spaced as an operator) |
-| none (text) | everything else; quotation marks; bold digits and brackets (a mark); a scheme's marks; upright maths-face words of two letters or more set apart by spaces that are no function names (MathType's text style) |
+| none (text) | everything else; quotation marks; a scheme's marks; upright maths-face words of two letters or more set apart by spaces that are no function names (MathType's text style) |
 
 - **Italic seeds** (`italicSeeds`): an italic run of the text face is maths where it is one letter inside upright text,
-  or a formula of letters and digits joined by `= + − - × /` (no word of three letters).
+  or a formula of letters and digits joined by `= + − - × /` (no word of three letters). A part referred to by its
+  question's number is no maths: a letter between brackets right after a number on the line ("QUESTION 14(b)", the
+  old papers' labels in italic).
 - **Stacked scripts** (`stacked`): a superscript over a subscript (text cannot stack) and the base touching them,
   before or after (²³⁸₉₂U, ⁴₂He), an element's second letter too.
 - **Function names** (`functionWords`): a word of `FUNCTIONS` (sin, cos, tan, sec, cot, csc, cosec, sinh, cosh,
@@ -405,9 +407,14 @@ From each seed or maths item, a formula's span:
   0.35 em, beside a sign MathJax spaces or before a function name, which TeX and MathType space as an operator: old AH
   Mathematics' schemes leave 0.37 em in "i sin θ"; plus the width of one space glyph of a maths face, MathType's own) in the
   larger size: seeds, maths items and a script right after the last join; a "between" item joins only where no space
-  came since the last formula glyph; anything else ends it. A sentence's stop at its end is left out.
+  came since the last formula glyph; anything else ends it. A sentence's stop at its end is left out. **Weight:** a bold
+  digit or bracket on the line joins a formula only where the formula's letters and digits (not Symbol's signs) are
+  all bold too: the schemes print their marks in bold beside formulas set in regular weight ("(1)", "(1),(1)", old AH
+  Mathematics 2011's "1M"), and old schemes reprint a question in bold, its formulas bold throughout ("y = −2, x = 3.");
+  a formula of signs alone has no weight and takes none, but a number is never split ("5∙4", its point Cambria
+  Math's).
 - **reaches back left** over what is set against its first item: the digits of a number, a script's base, a prescript, a
-  stacked script, a "between" item touching it (`TOUCH`, 0.15 em: "−9.8", "(2×"), or a sign in a formula face within
+  stacked script, a "between" item touching it (`TOUCH`, 0.15 em: "−9.8", "(2×"; a bold mark by the weight rule only), or a sign in a formula face within
   reach of a construct or a formula-face glyph (MathType's "γ = [fraction]"; never a text face's "=" before Word's
   formula); and over a function name before it within `FUNCTION_ROOM` as one inside a formula is taken ("cos θ" at
   0.16 em, "sinθ", "sin⁻¹ x": `functionBefore`; min and max only set against it).
@@ -449,7 +456,7 @@ where the formula is claimed; the run, the maths check and the export share it.
 | a dot between operands | MathType's Symbol ⋅: `\cdot` (its operator dot), `{\cdot}` where set tight against both neighbours (a point); Word's Cambria Math ·: `·`; a text face's point between digits: `{·}` |
 | a point | "." or "·" with a variation selector chosen by its printed step to the next digit: the one whose advance is nearest (`STOP`: the house 0.302, Times New Roman 0.25, Trebuchet MS 0.367 em; `MIDDLE_DOT`: 0.367, 0.333); none where it is its face's own |
 | a dash | a minus, but a dash within `TIGHT` (0.08 em) of both neighbours, or ending the formula against what it follows, joins names: `\text{–}` or `{-}`, unspaced ("s–t", "x-axis") |
-| a gap | wider than `QUAD` (1 em): `\quad`; wider than `SPACE` (0.22 em), or a space character printed (typed text), between two operands, a construct among them (a gap before a fraction is a space, as before a glyph): `\ `; none beside a sign MathJax spaces, before a prime, or beside a function name (MathJax spaces it); a sign opening the formula keeps its printed gap |
+| a gap | wider than `QUAD` (1 em): `\quad`; wider than `SPACE` (0.22 em), or a space character printed (typed text), between two operands, a construct among them (a gap before a fraction is a space, as before a glyph): `\ `; none beside a sign MathJax spaces, before a prime, or beside a function name (MathJax spaces it); a sign opening the formula keeps its printed gap (`spaceOf`, one rule for lines and scripts) |
 | prescripts | `\prescript{sup}{sub}{base}` (mathtools: set flush right against the base, as the papers print nuclides); before nothing `{}_{sub}^{sup}` |
 | a construct | its node (table above); a bracket pair's scripts on the bracket (`\right)^{2}`) |
 | a modulus bar | a printed one `\vert`; a drawn one `\|`, or the fixed size nearest its printed height (`\bigl\|` …) |
@@ -458,7 +465,9 @@ A gap is measured from where the glyph before reaches: its ink where that runs p
 overhang is no typed space before a bracket).
 
 **A script's row** (`chars`) prints its letters as words (`\mathrm{max}`, `\mathit{eff}`), a function name an operator
-only with an operand after it; a quarter-em gap is a space; a row with scripts of its own is printed as a line.
+only with an operand after it; its gaps by the line's rule (`spaceOf`), except that a sign's printed gaps are kept
+(TeX spaces no sign in a script's style: "r = 1" under a Σ, "k + 1" as an exponent); a row with scripts of its own is
+printed as a line.
 
 **Constructs**:
 

@@ -107,6 +107,21 @@ const isFunction = (piece: string) => { const m = FUNCTION.exec(piece); return !
 /** where a glyph ends on its line: its box's end, or its ink's where that runs past it (an italic f's overhang) */
 const reach = (g: MG): number => Math.max(g.box[2], g.ink[2]);
 
+/** the space a gap between two items prints, in a line and in a script alike (tex.py's): a quad past QUAD em; a space
+ *  past SPACE em or where a space character was typed (whatever its width), none after a construct or before a prime
+ *  (f‴'s gap over f's narrow box), nor beside a sign MathJax spaces itself: in a line, never in a script (TeX spaces no
+ *  sign in a script's style: "r = 1" under a Σ keeps its printed gaps); a sign opening the formula spaced as printed,
+ *  MathJax spacing none there (Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂") */
+function spaceOf(gap: number, em: number, typed: boolean, c: string | null, prevC: string | null, opening: boolean, script: boolean): string | null {
+  if (gap > QUAD * em) return "\\quad ";
+  if (c === null || prevC === null) return null;
+  const signed = !script && (SIGNS_SPACED.has(c) || SIGNS_SPACED.has(prevC));
+  if ((gap > SPACE * em || typed) && !signed && !(c && "′″‴'".includes(c))) return "\\ ";
+  return gap > SPACE * em && opening && SIGNS.includes(prevC) ? "\\ " : null;
+}
+/** a space beside a function name left out: MathJax spaces the name itself */
+const unspaced = (out: readonly string[]) => out.filter((t, k) => !(t === "\\ " && [k - 1, k + 1].some((m) => m >= 0 && m < out.length && isFunction(out[m]!))));
+
 /** the pieces of a line joined; a control word never runs into the letter after it ("\times s") */
 function joined(parts: readonly string[]): string {
   let tex = "";
@@ -200,12 +215,9 @@ class Printer {
         if (a.presup || a.presub) gap = Math.min(start, ...[...glyphsOf(a.presup), ...glyphsOf(a.presub)].map((g) => g.box[0])) - prevEnd;
         const joins = !isCon(b!) && asciiAlpha(b!.c) && !italic(b!) && !b!.acc && b!.cancel === undefined && !bold(b!);
         if (run.length && !joins && gap < TYPED * em) typed = true;   // (a word ending against what follows: typed text)
-        const typedSpace = !isCon(b!) && !!b!.spaced;  // (a space character printed: a typed space, whatever its width)
-        if (gap > QUAD * em) { flush(); out.push("\\quad "); }
-        else if ((gap > SPACE * em || typedSpace) && c !== null && prevC !== null && !SIGNS_SPACED.has(c) && !SIGNS_SPACED.has(prevC) && !(c && "′″‴'".includes(c))) { flush(); out.push("\\ "); }   // (a prime
-                                                      //  is its letter's: f‴'s gap over f's narrow box no space)
-        else if (gap > SPACE * em && n === 1 && prevC !== null && SIGNS.includes(prevC) && !at) { flush(); out.push("\\ "); }   // (a sign
-      }                                               //  opening the formula, spaced by none in MathJax: Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂")
+        const space = spaceOf(gap, em, !isCon(b!) && !!b!.spaced, c, prevC, n === 1 && !at, false);
+        if (space) { flush(); out.push(space); }
+      }
       const pre = a.presup || a.presub ? this.prescripts(a, at) : "";
       if (!b) { flush(); out.push(preWrap(pre, "")); return; }   // (prescripts before nothing: {}^{a}_{b})
       if (isCon(b)) {
@@ -257,8 +269,7 @@ class Printer {
                                                       //  where none is printed: MathType's; Word's spaces are characters)
     });
     flush();
-    const parts = out.filter((t, k) => !(t === "\\ " && [k - 1, k + 1].some((m) => m >= 0 && m < out.length && isFunction(out[m]!))));   // (MathJax
-    return joined(parts);                                                                                                                //  spaces a function name itself)
+    return joined(unspaced(out));
   }
 
   /** a script's row: as characters (words as one \mathrm{} or \mathit{}), or as a line where it has scripts of its own
@@ -286,7 +297,8 @@ class Printer {
       }
       this.add(want(t), at, t, true, true);
       if (t.acc) this.add(canon(t.acc.c), join(at, "over"), t.acc, true, false);
-      if (prev && t.box[0] - prev.box[2] > 0.25 * t.size) { flush(c); out.push("\\ "); }   // (a quarter em: a space)
+      const space = prev && spaceOf(t.box[0] - (isCon(prev) ? prev.box[2] : reach(prev)), t.size, !!t.spaced, t.c, isCon(prev) ? null : prev.c, false, true);
+      if (space) { flush(c); out.push(space); }
       const l = t.c.normalize("NFKC");
       if (asciiAlpha(l) && !t.acc) {
         const face = (bold(t) ? "bf" : "") + (italic(t) ? "it" : "rm");
@@ -296,7 +308,7 @@ class Printer {
       prev = t;
     }
     flush();
-    return joined(out);
+    return joined(unspaced(out));
   }
 
   private scripts(a: Atom, at: string): string {

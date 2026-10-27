@@ -35,6 +35,27 @@ test("a formula never cuts a number", () => {
   assert.deepEqual(texts(z), ["z=0.159"]);
 });
 
+test("a mark set bold beside a formula is the text's; a formula set bold keeps its bold digits", () => {
+  const regular = [{ c: "(", x: 100, f: UP }, { c: "1", x: 104, f: UP }, { c: "+", x: 112, f: SYM }, { c: "x", x: 121, f: IT },
+    { c: ")", x: 127, f: UP }, ...word("1M", 131.5, { b: true })];
+  assert.deepEqual(texts(regular), ["(1+x)"]);
+  const bold = [{ c: "y", x: 100, f: IT, b: true }, { c: "=", x: 108, f: SYM }, { c: "−", x: 117, f: SYM }, ...word("2,", 124, { b: true }),
+    { c: "x", x: 133, f: IT, b: true }, { c: "=", x: 141, f: SYM }, ...word("3", 150, { b: true })];
+  assert.deepEqual(texts(bold), ["y=−2,x=3"]);
+});
+
+test("a script keeps its signs' printed gaps (TeX spaces none there), and a function name in it is unspaced", () => {
+  const up = { y: 95, sz: 7 };
+  const gs = [{ c: "p", x: 100, f: IT }, { c: "k", x: 106, f: IT, ...up }, { c: "+", x: 112, f: SYM, ...up }, { c: "1", x: 118.5, f: UP, ...up }];
+  assert.deepEqual(texs(gs), ["p^{k\\ +\\ 1}"]);
+  const ln = [{ c: "e", x: 100, f: IT }, { c: "l", x: 106, f: UP, ...up }, { c: "n", x: 108, f: UP, ...up }, { c: "4", x: 114, f: UP, ...up }];
+  assert.deepEqual(texs(ln), ["e^{\\ln4}"]);
+});
+
+test("a part referred to by its question's number is text: its letter in italic between brackets", () => {
+  assert.deepEqual(texts([...word("QUESTION 14(", 100), { c: "b", x: 172.3, f: TEXT_IT }, { c: ")", x: 178.3 }]), []);
+});
+
 test("small italic letters on a letter's baseline are its subscript, not the formula's size", () => {
   const gs = [{ c: "T", x: 134.9, y: 128.8, sz: 12.26, f: IT, w: 6.8 }, ...word("kelvin", 141.7, { y: 128.8, sz: 7.1, f: IT }),
     { c: "=", x: 161.2, y: 128.8, sz: 12.26, f: SYM, w: 6.7 }, { c: "x", x: 171.4, y: 128.8, sz: 12.26, f: IT, w: 5.4 }];
