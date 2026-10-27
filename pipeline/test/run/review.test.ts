@@ -34,3 +34,28 @@ test("review: a maths reason names its formulas, LaTeX and measure, and marks ea
   assert.equal(ms.marks![0]!.piece, "b");
   assert.ok(ms.marks![0]!.box[0]! > 10, `the formula's own box, after "v = ": ${ms.marks![0]!.box}`);
 });
+
+test("review: a re-set side is the checks' to clear, its re-broken paragraphs a reason and marked", () => {
+  const withText = { ...q, ms_style: { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }, sub: { size: 0.67, down: 0.25 } },
+    ms: { q: { objects: [{ t: "text", id: "o3", x: 0, y: 0, w: 100, h: 14, paras: [{ runs: [{ s: "Answer" }] }] }] } } };
+  const e = reviewEntry(withText as never, { reset: { ms: { rebroken: ["o3"], shrunk: [], overlaps: [] } } }, checks());
+  assert.equal(e.todo.ms!.by, "checks");
+  assert.equal(e.reset.ms, true);
+  assert.ok(e.todo.ms!.why.includes("re-set: 1 paragraph re-broken"), JSON.stringify(e.todo.ms!.why));
+  assert.equal(e.todo.ms!.marks?.[0]?.title, "re-set: this paragraph was re-broken");
+  assert.equal(e.todo.paper!.by, "comparison");
+});
+
+test("review: a structure failure is malformed; once compared, the maths check's look gives way to the comparison's", () => {
+  const reports = checks();
+  reports.set("structure", { stage: "structure", ok: false, counts: {}, failures: [{ code: "sheets", side: "paper", message: "names supplementary sheet 4, which the paper lacks" }] });
+  reports.set("maths", { stage: "maths", ok: false, counts: {}, failures: [{ code: "maths-look", side: "paper", piece: "stem", text: "x^{2}", message: "p1 [0,0,1,1] drawn unlike" },
+    { code: "maths-compile", side: "paper", piece: "stem", text: "\\frac{", message: "p1 [0,0,1,1] does not compile" }] });
+  const compared = { frames: {} };
+  const paper = reviewEntry(q as never, {}, reports, compared).todo.paper!;
+  assert.deepEqual(paper.malformed, ["names supplementary sheet 4, which the paper lacks"]);
+  assert.ok(!paper.why.some((w) => w.startsWith("maths: 1 formula drawn unlike")), JSON.stringify(paper.why));
+  assert.ok(paper.why.some((w) => w.startsWith("maths: 1 formula not compiling")), JSON.stringify(paper.why));
+  const uncompared = reviewEntry(q as never, {}, reports).todo.paper!;
+  assert.ok(uncompared.why.some((w) => w.startsWith("maths: 1 formula drawn unlike their print: x^{2}")), JSON.stringify(uncompared.why));
+});
