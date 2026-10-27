@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createServer } from "../../tools/serve.ts";
+import { createServer, diffPng } from "../../tools/serve.ts";
+import { planes } from "../../compare/planes.ts";
 
 test("serve: a verdict is recorded with the side's digest, only as JSON, the file written whole; questions carry their verdicts' state", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "serve-")), file = path.join(dir, "review.json");   // (never a course's live review.json)
@@ -31,4 +32,17 @@ test("serve: a verdict is recorded with the side's digest, only as JSON, the fil
     server.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("serve: the diff lays a side kept in place over its original: ink in only one of them is an edge's fringe", (t) => {
+  const got = diffPng("n5-design-and-manufacture", "modern_2024_p1_q2", "paper");
+  if (!got) return t.skip("no comparison of this export (compare it)");
+  assert.equal(got.scale, 3);
+  const { w, h, graphics: red, formulas: blue } = planes(got.png);   // (the PNG's red channel: 255 less the converted's ink; blue: the original's)
+  let ink = 0, apart = 0;
+  for (let i = 0; i < w * h; i++) {
+    const orig = 255 - blue.data[i]!, conv = 255 - red.data[i]!;
+    if (Math.max(orig, conv) >= 128) { ink++; if (Math.abs(orig - conv) >= 128) apart++; }
+  }
+  assert.ok(ink > 10000 && apart / ink < 0.15, `${apart} of ${ink} inked pixels in one only (5.6% when measured)`);
 });

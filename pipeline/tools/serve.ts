@@ -14,6 +14,10 @@
 //                                       converted frames (review.py's question_png), each region grown to all its
 //                                       objects printed (the work file's printed boxes); a place outlined (X-Mark-Y:
 //                                       its top in px)
+//   GET /api/original/<course>/<id>/<paper|ms>?diff   the original and the comparison's capture of the converted side
+//                                       over each other, frame by frame, at the capture's scale (X-Scale): ink in both
+//                                       dark, in the original only red, in the converted only blue; 404 where no capture
+//                                       of the export and work file now on disk
 //   POST /api/review/<course>           a verdict, JSON {key: "<id>:<paper|ms|labels>", status: ok | wrong | "", note}:
 //                                       recorded in courses/<course>/review.json under "question" with the side's
 //                                       current digest, the file written whole (the server its only writer)
@@ -42,6 +46,10 @@ import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { accept, acceptedOutlines, documentOutlines, outlineKey, writeAccepted, type ReadCluster } from "../pdf/outlinereads.ts";
 import { printedExtents } from "../compare/original.ts";
+import { planes } from "../compare/planes.ts";
+import type { DrawMeta, FrameMeta } from "../compare/browser.ts";
+import { compareKey } from "../run/reports.ts";
+import { SCALE as CAPTURE_SCALE } from "../render/layers.ts";
 
 export const SCALE = 2, GAP = 6, EDGE = 1.0;   // px per pt; pt between a paper's pieces; pt either side of a scheme's frames
 export const OUTLINE_SCALE = 6, OUTLINE_PAD = 4;   // px per pt an outline cluster is drawn at; pt round it
@@ -112,46 +120,54 @@ export function questionList(c: string): Entry[] | null {
 
 type Frame = { w: number; h: number; x0?: number; source: { doc: string; page: number; at: [number, number]; dy: number; rect?: [number, number, number, number] }[] };
 
+/** a frame's place in a stacked side: its block's pixels and corner, its left edge (frame pt), and each region's top in
+ *  frame pt and its shift down from frame to block (a region pushed below the one before it, grown to its print) */
+interface Block { key: string; rgb: Uint8Array; w: number; h: number; x: number; y: number; L: number; regions: { dy: number; shift: number }[] }
+
 /** the original of a question's side, framed and stacked as the converted one is, each region grown to all it printed
  *  (its objects' printed boxes, from the work file: a re-set frame shorter than its print, the marks past its width, a
- *  last line's subscripts) -> PNG and the mark's top, or null */
-export function originalPng(c: string, id: string, side: "paper" | "ms", mark: { page: number; box: number[] } | null): { png: Buffer; markY: number | null } | null {
+ *  last line's subscripts), at s px a pt; also grown to `more`'s box of a frame (frame pt) -> its blocks and the mark's top, or null */
+function stackOriginal(c: string, id: string, side: "paper" | "ms", mark: { page: number; box: number[] } | null, S: number,
+  more: (key: string) => number[] | null = () => null): { blocks: Block[]; markY: number | null } | null {
   const q = questionOf(c, id) as { pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame; parts?: { label: string }[] } | null;
   const pieces = q ? (side === "paper" ? q.pieces : q.ms) : null;
   if (!q || !pieces || !Object.keys(pieces).length) return null;
   const order = ["stem", "q", ...(q.parts ?? []).map((p) => p.label)], rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
-  const frames = Object.keys(pieces).filter((k) => !(pieces[k] as { same?: string }).same).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).map((k) => pieces[k]!);   // (merged parts: their piece's)
-  if (side === "ms" && q.ms_head) frames.unshift(q.ms_head);
+  const frames = Object.keys(pieces).filter((k) => !(pieces[k] as { same?: string }).same).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).map((k) => ({ key: k, f: pieces[k]! }));   // (merged parts: their piece's)
+  if (side === "ms" && q.ms_head) frames.unshift({ key: "head", f: q.ms_head });
   const wf = exportOf(c, `${id}.work.json`), work = (fs.existsSync(wf) ? JSON.parse(fs.readFileSync(wf, "utf8")).objects : {}) as Record<string, { box?: number[]; region?: number }>;
   const gap = side === "ms" ? 0 : GAP, edge = side === "ms" ? EDGE : 0;
-  const laid = frames.map((f) => {                    // (each region's clip, page coordinates: the frame's, grown to its print;
+  const laid = frames.map(({ key, f }) => {           // (each region's clip, page coordinates: the frame's, grown to its print;
     const x0 = Math.min(0, f.x0 ?? 0) - edge, ext = printedExtents(f as never, work);   //  its place in the block, frame
     const clips = f.source.map((s, k) => {                                               //  coordinates, after the one before)
       const bottom = k + 1 < f.source.length ? f.source[k + 1]!.dy : f.h, e = ext[k], b = [s.at[0] + x0, s.at[1], s.at[0] + f.w + edge, s.at[1] + bottom - s.dy];
       const grown = e ? [Math.min(b[0]!, e[0] - EDGE), Math.min(b[1]!, e[1] - EDGE), Math.max(b[2]!, e[2] + EDGE), Math.max(b[3]!, e[3] + EDGE)] : b;
       return s.rect ? [Math.max(grown[0]!, s.rect[0] - EDGE), grown[1]!, Math.min(grown[2]!, s.rect[2] + EDGE), grown[3]!] : grown;   // (across, within its region:
     });                                                                                   //  a right column's question from its column, not the page's edge)
-    const L = Math.min(...clips.map((b, k) => b[0]! - f.source[k]!.at[0])), R = Math.max(...clips.map((b, k) => b[2]! - f.source[k]!.at[0]));
+    const extra = more(key);
+    const L = Math.min(...clips.map((b, k) => b[0]! - f.source[k]!.at[0]), extra?.[0] ?? Infinity), R = Math.max(...clips.map((b, k) => b[2]! - f.source[k]!.at[0]), extra?.[2] ?? -Infinity);
     const lift = clips[0]![1]! - f.source[0]!.at[1], tops: number[] = [];
     let below = 0;
     clips.forEach((b, k) => { const t = Math.max(below, f.source[k]!.dy + b[1]! - f.source[k]!.at[1] - lift); tops.push(t); below = t + b[3]! - b[1]!; });
-    return { f, clips, tops, L, R, h: below };
+    const regions = f.source.map((s, k) => ({ dy: s.dy, shift: tops[k]! - (s.dy + clips[k]![1]! - s.at[1]) }));
+    if (extra) below = Math.max(below, extra[3]! + regions.at(-1)!.shift);
+    return { key, f, clips, tops, L, R, h: below, regions };
   });
   const left = Math.min(...laid.map((l) => l.L));
-  const docs = new Map<string, mupdf.Document>(), blocks: { rgb: Uint8Array; w: number; h: number; x: number; y: number }[] = [];
+  const docs = new Map<string, mupdf.Document>(), blocks: Block[] = [];
   let y = 0, markY: number | null = null;
   try {
-    for (const { f, clips, tops, L, R, h: fh } of laid) {
-      const W = Math.ceil((R - L) * SCALE), H = Math.ceil(fh * SCALE), rgb = new Uint8Array(W * H * 3).fill(255);
+    for (const { key, f, clips, tops, L, R, h: fh, regions } of laid) {
+      const W = Math.ceil((R - L) * S), H = Math.ceil(fh * S), rgb = new Uint8Array(W * H * 3).fill(255);
       f.source.forEach((s, k) => {
         const clip = clips[k]!, m = /^(.+)_(\d{4})_(paper|ms)$/.exec(s.doc);
         if (!m || clip[3]! <= clip[1]!) return;
         let doc = docs.get(s.doc);
         if (!doc) docs.set(s.doc, (doc = mupdf.Document.openDocument(fs.readFileSync(path.join(courseDir(c), "papers", m[1]!, `${m[2]}_${m[3]}.pdf`)), "application/pdf")));
-        const w = Math.ceil((clip[2]! - clip[0]!) * SCALE), h = Math.ceil((clip[3]! - clip[1]!) * SCALE), x0 = Math.round((clip[0]! - s.at[0] - L) * SCALE), y0 = Math.round(tops[k]! * SCALE);
+        const w = Math.ceil((clip[2]! - clip[0]!) * S), h = Math.ceil((clip[3]! - clip[1]!) * S), x0 = Math.round((clip[0]! - s.at[0] - L) * S), y0 = Math.round(tops[k]! * S);
         const pg = doc.loadPage(s.page), pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, w, h], false);
         pix.clear(255);
-        const dev = new mupdf.DrawDevice([SCALE, 0, 0, SCALE, -clip[0]! * SCALE, -clip[1]! * SCALE], pix);
+        const dev = new mupdf.DrawDevice([S, 0, 0, S, -clip[0]! * S, -clip[1]! * S], pix);
         try {
           pg.run(dev, mupdf.Matrix.identity); dev.close();
           const px = pix.getPixels(), n = pix.getNumberOfComponents();
@@ -160,26 +176,87 @@ export function originalPng(c: string, id: string, side: "paper" | "ms", mark: {
             for (let ch = 0; ch < 3; ch++) rgb[o + ch] = Math.min(rgb[o + ch]!, px[i + ch]!);
           }
           if (mark && mark.page === s.page && mark.box[0]! < clip[2]! && clip[0]! < mark.box[2]! && mark.box[1]! < clip[3]! && clip[1]! < mark.box[3]!) {
-            const bx = [mark.box[0]! - 2.5, mark.box[1]! - 2.5, mark.box[2]! + 2.5, mark.box[3]! + 2.5].map((v, i) => (v - clip[i % 2]!) * SCALE + (i % 2 ? y0 : x0));
-            const t = Math.round(1.2 * SCALE), put = (px2: number, py: number) => { if (px2 >= 0 && py >= 0 && px2 < W && py < H) rgb.set([217, 26, 26], 3 * (Math.round(py) * W + Math.round(px2))); };
+            const bx = [mark.box[0]! - 2.5, mark.box[1]! - 2.5, mark.box[2]! + 2.5, mark.box[3]! + 2.5].map((v, i) => (v - clip[i % 2]!) * S + (i % 2 ? y0 : x0));
+            const t = Math.round(1.2 * S), put = (px2: number, py: number) => { if (px2 >= 0 && py >= 0 && px2 < W && py < H) rgb.set([217, 26, 26], 3 * (Math.round(py) * W + Math.round(px2))); };
             for (let d = 0; d < t; d++) {
               for (let x = bx[0]!; x <= bx[2]!; x++) { put(x, bx[1]! + d); put(x, bx[3]! - d); }
               for (let yy = bx[1]!; yy <= bx[3]!; yy++) { put(bx[0]! + d, yy); put(bx[2]! - d, yy); }
             }
-            markY = (y + tops[k]! + mark.box[1]! - clip[1]!) * SCALE;
+            markY = (y + tops[k]! + mark.box[1]! - clip[1]!) * S;
           }
         } finally { release(dev, pix, pg); }
       });
-      blocks.push({ rgb, w: W, h: H, x: Math.round((L - left) * SCALE), y: Math.round(y * SCALE) });
+      blocks.push({ key, rgb, w: W, h: H, x: Math.round((L - left) * S), y: Math.round(y * S), L, regions });
       y += fh + gap;
     }
   } finally { for (const d of docs.values()) release(d); }
+  return { blocks, markY };
+}
+
+/** the blocks as one PNG, the darker where frames meet */
+function stacked(blocks: readonly Block[]): Buffer {
   const W = Math.max(...blocks.map((b) => b.x + b.w)), H = Math.max(...blocks.map((b) => b.y + b.h)), out = new Uint8Array(W * H * 3).fill(255);
-  for (const b of blocks) for (let r = 0; r < b.h; r++) for (let x = 0; x < b.w; x++) for (let ch = 0; ch < 3; ch++) {   // (the darker where frames meet)
+  for (const b of blocks) for (let r = 0; r < b.h; r++) for (let x = 0; x < b.w; x++) for (let ch = 0; ch < 3; ch++) {
     const i = 3 * ((b.y + r) * W + b.x + x) + ch;
     out[i] = Math.min(out[i]!, b.rgb[3 * (r * b.w + x) + ch]!);
   }
-  return { png: encodePng(W, H, out), markY };
+  return encodePng(W, H, out);
+}
+
+/** the original of a question's side at SCALE (stackOriginal's) -> PNG and the mark's top, or null */
+export function originalPng(c: string, id: string, side: "paper" | "ms", mark: { page: number; box: number[] } | null): { png: Buffer; markY: number | null } | null {
+  const got = stackOriginal(c, id, side, mark, SCALE);
+  return got && { png: stacked(got.blocks), markY: got.markY };
+}
+
+/** the comparison's capture of a question where it drew the export and work file on disk now (its compare key): each
+ *  frame's place in its column, and each column's ink (255 less its darkest plane), or null */
+function captured(c: string, id: string): { frames: Map<string, FrameMeta>; columns: { w: number; h: number; ink: Uint8Array }[] } | null {
+  const at = path.join(loadCourse(c).path.cache, "captures", id), file = path.join(courseDir(c), "pipeline", "reports.sqlite");
+  if (!fs.existsSync(`${at}.json`) || !fs.existsSync(file)) return null;
+  const meta = JSON.parse(fs.readFileSync(`${at}.json`, "utf8")) as DrawMeta & { key?: string };
+  const db = new DatabaseSync(file, { readOnly: true });
+  let digest: string | null;
+  try { digest = (db.prepare("SELECT digest FROM report WHERE qid = ? AND stage = 'export'").get(id) as { digest: string | null } | undefined)?.digest ?? null; } finally { db.close(); }
+  if (!digest || meta.key !== compareKey(digest, exportOf(c, `${id}.work.json`))) return null;
+  const columns = meta.columns.map((_, k) => {
+    const png = fs.readFileSync(`${at}-${k}.png`);
+    if (!png.length) return { w: 0, h: 0, ink: new Uint8Array(0) };
+    const { w, h, graphics, text, formulas } = planes(png), ink = new Uint8Array(w * h);
+    for (let i = 0; i < ink.length; i++) ink[i] = 255 - Math.min(graphics.data[i]!, text.data[i]!, formulas.data[i]!);
+    return { w, h, ink };
+  });
+  return { frames: new Map(meta.frames.map((f) => [f.key, f])), columns };
+}
+
+/** the original and the converted side over each other, at the capture's scale: ink in both dark, in the original only
+ *  red, in the converted only blue (each pixel by how dark each is: an edge a fraction of a pixel off is a pale fringe)
+ *  -> PNG and its scale, or null (no capture of the export now) */
+export function diffPng(c: string, id: string, side: "paper" | "ms"): { png: Buffer; scale: number } | null {
+  const drawn = captured(c, id);
+  if (!drawn) return null;
+  const S = CAPTURE_SCALE, frameOf = (key: string) => drawn.frames.get(`${side}/${key}`);
+  const got = stackOriginal(c, id, side, null, S, (key) => {   // (the frame's rows as the converted drew them, its column's
+    const f = frameOf(key), col = f && drawn.columns[f.column];   //  width across: a frame is alone in its rows, and what
+    return f && col ? [-f.origin[0]!, f.clip[1]! - f.origin[1]!, col.w / S - f.origin[0]!, f.clip[1]! + f.clip[3]! - f.origin[1]!] : null;   //  it draws past its
+  });                                                                                                                                         //  width, its marks, too)
+  if (!got) return null;
+  for (const b of got.blocks) {
+    const conv = new Uint8Array(b.w * b.h), f = frameOf(b.key), col = f && drawn.columns[f.column];
+    if (f && col?.w) {
+      const ox = Math.round(-(f.origin[0]! + b.L) * S);
+      for (let r = Math.round(f.clip[1]! * S); r < Math.min(col.h, Math.round((f.clip[1]! + f.clip[3]!) * S)); r++) {
+        const fy = r / S - f.origin[1]!, region = b.regions.findLast((g) => g.dy <= fy) ?? b.regions[0]!, y = r + Math.round((region.shift - f.origin[1]!) * S);
+        if (y < 0 || y >= b.h) continue;
+        for (let x = 0; x < col.w; x++) { const bx = x + ox; if (bx >= 0 && bx < b.w) conv[y * b.w + bx] = col.ink[r * col.w + x]!; }
+      }
+    }
+    for (let i = 0; i < conv.length; i++) {
+      const o = 3 * i, orig = 255 - Math.min(b.rgb[o]!, b.rgb[o + 1]!, b.rgb[o + 2]!), cv = conv[i]!;
+      b.rgb[o] = 255 - cv; b.rgb[o + 1] = 255 - Math.max(orig, cv); b.rgb[o + 2] = 255 - orig;
+    }
+  }
+  return { png: stacked(got.blocks), scale: S };
 }
 
 const courses = new Map<string, { course: Course; names: NameTable; reads: Map<string, ReadCluster[]> }>();
@@ -313,6 +390,10 @@ export function createServer(opts: ServeOptions = {}): http.Server {
           return send(res, 404);
         }
         if (what === "original" && id && ID.test(id) && (side === "paper" || side === "ms")) {
+          if (url.search === "?diff") {
+            const got = diffPng(c, id, side);
+            return got ? send(res, 200, got.png, "image/png", { "x-scale": String(got.scale) }) : send(res, 404, "no comparison of this export: compare it first", "text/plain");
+          }
           const m = /^mark=(\d+):([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)$/.exec(url.search.slice(1));
           const got = originalPng(c, id, side, m ? { page: Number(m[1]), box: [m[2], m[3], m[4], m[5]].map(Number) } : null);
           return got ? send(res, 200, got.png, "image/png", got.markY !== null ? { "x-mark-y": String(Math.round(got.markY)) } : {}) : send(res, 404);

@@ -9,7 +9,9 @@
      A side whose content changed since its verdict (the verdict's digest is not the side's now) is to look at again:
      its dot a ring in amber, its reasons led by "changed since your verdict", its question listed first.
      Paper and Scheme: the original is the server's render of the question's regions (/api/original); the converted
-     question is drawn by the site's rendering core (site/js/core/), every piece stacked in order. Every reason the
+     question is drawn by the site's rendering core (site/js/core/), every piece stacked in order. Diff (d) shows in
+     the original's place the two over each other, frame by frame (/api/original…?diff: the comparison's capture of
+     this export): dark in both, red in the original only, blue in the converted only. Every reason the
      checks left is marked where it is drawn (hover for what was found): what the comparison did not clear (each word
      or formula that does not match the original, each figure), a line the layout check measured off, a failing
      formula, an object a check names, a re-broken paragraph, a figure with labels far off. A side the checks and the
@@ -125,6 +127,7 @@
   <label>Labels <select id="doubt"><option value="">all</option><option value="unsure">the model unsure</option><option value="reports">challenging, unlike the reports</option><option value="none">no labels yet</option></select></label>
   <label>Zoom <select id="zoom"><option value="fit" selected>fit</option><option>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
   <label><input id="marks" type="checkbox" checked> Marks</label>
+  <label title="the original and the converted over each other: dark in both, red in the original only, blue in the converted only"><input id="diff" type="checkbox"> Diff</label>
   <input id="find" type="search" placeholder="question id…">
   <span class="counts" id="counts"></span>
   <div class="keys" id="keys">
@@ -142,6 +145,7 @@
     <span><kbd>f</kbd> a check failing only</span>
     <span><kbd>+</kbd>/<kbd>−</kbd> zoom</span>
     <span><kbd>m</kbd> marks shown / hidden</span>
+    <span><kbd>d</kbd> diff: the two over each other</span>
     <span><kbd>?</kbd> hide these</span>
   </div>
 </header>
@@ -285,7 +289,7 @@ async function show() {
       ${Object.entries(SIDES).map(([s, name]) => `<button data-side="${s}" aria-pressed="${side === s}"${sides(it).includes(s) ? "" : " disabled"}>${name[0].toUpperCase() + name.slice(1)}</button>`).join("")}
       <button class="okb" aria-pressed="${v?.status === "ok"}">OK</button><button class="badb" aria-pressed="${v?.status === "wrong"}">Wrong</button>
       <input id="note" placeholder="note (what is wrong)" value="${escape(v?.note || "")}"><span class="saved" id="saved"></span></div>
-    <div class="pair"><div class="pane orig"><span>original</span><div id="o"><p class="note">loading…</p></div></div>
+    <div class="pair"><div class="pane orig"><span id="olabel">original</span><div id="o"><p class="note">loading…</p></div></div>
       <div class="pane conv"><span>${side === "labels" ? "labels" : "converted"}</span><div id="c"><p class="note">loading…</p></div></div></div>`;
   for (const b of main.querySelectorAll("[data-side]")) b.onclick = () => toSide(b.dataset.side);
   const now = () => verdicts[key(it, side)]?.status;      // (as it stands: a verdict given since toggles from there)
@@ -297,18 +301,23 @@ async function show() {
     else if (ev.key === "Escape") note.blur();
     ev.stopPropagation();
   };
-  const want = it.id, wantSide = side, original = side === "labels" ? "paper" : side;
-  const [res, q] = await Promise.all([fetch(`/api/original/${course}/${it.id}/${original}`),
+  const want = it.id, wantSide = side, original = side === "labels" ? "paper" : side, diff = $("diff").checked && side !== "labels";
+  const [got, q] = await Promise.all([fetch(`/api/original/${course}/${it.id}/${original}${diff ? "?diff" : ""}`),
                                       data?.id === it.id ? data : fetch(`${base}q/${it.id}.json`).then(r => r.json())]);
+  // (the diff: the comparison's capture of this export over the original, at the capture's scale; none since its
+  //  convert: the original alone, said so)
+  const res = diff && !got.ok ? await fetch(`/api/original/${course}/${it.id}/${original}`) : got;
   if (shown[cur]?.it.id !== want || side !== wantSide) return;
   data = q;
+  $("olabel").innerHTML = !diff ? "original" : got.ok ? `<b>both</b> · <b style="color:#d00">original only</b> · <b style="color:#00d">converted only</b>`
+    : "original (no comparison of this export to lay over it)";
   const o = $("o");
   if (res.ok) {
     const img = new Image();
     img.src = URL.createObjectURL(await res.blob());
     await img.decode();
     o.innerHTML = ""; o.appendChild(img);
-    view.img = img; view.ow = img.naturalWidth / SCALE;
+    view.img = img; view.ow = img.naturalWidth / (Number(res.headers.get("x-scale")) || SCALE);
   } else o.innerHTML = `<p class="note">${side === "ms" ? "No marking pieces (multiple choice: the answer only)." : "Not found."}</p>`;
   const c = $("c");
   c.innerHTML = "";
@@ -505,6 +514,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "-") setZoom(-1);
   else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
   else if (e.key === "m") { $("marks").checked = !$("marks").checked; showMarks(); }
+  else if (e.key === "d") { $("diff").checked = !$("diff").checked; showDiff(); }
 });
 for (const id of ["series", "reset", "state", "checks", "doubt"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
 $("zoom").onchange = scale;
@@ -527,6 +537,13 @@ function showMarks() {
 try { $("marks").checked = localStorage.getItem("review-marks") !== "hidden"; } catch {}
 $("marks").onchange = showMarks;
 showMarks();
+// the original pane as the two over each other (the server's ?diff), or the original alone; remembered
+function showDiff() {
+  try { localStorage.setItem("review-diff", $("diff").checked ? "on" : ""); } catch {}
+  if (shown[cur]) show();
+}
+try { $("diff").checked = localStorage.getItem("review-diff") === "on"; } catch {}
+$("diff").onchange = showDiff;
 $("find").oninput = () => { filter(shown[cur]?.it.id); show(); };
 load();
 </script>

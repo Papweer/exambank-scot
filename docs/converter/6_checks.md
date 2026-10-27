@@ -469,7 +469,10 @@ nothing"), the side
 buttons, OK and Wrong, and a note field; below, the original (the server's render of the side's regions, stacked as
 the converted frames are) beside the converted side (drawn by the site's core: `renderPiece` for the paper's pieces,
 `renderScheme` for the scheme, as one table). Every reason with a place is a red box over the converted side, its
-title what was found (at least 6 px across); Marks hides them.
+title what was found (at least 6 px across); Marks hides them. Diff (`d`) shows in the original's place the two over
+each other, frame by frame, from the comparison's capture of the export (`/api/original/…?diff`): dark where both
+have ink, red where only the original has, blue where only the converted has (an edge a fraction of a pixel off a pale
+fringe); where the export changed since its comparison, the original alone, said so.
 
 | Control | What it does |
 |---|---|
