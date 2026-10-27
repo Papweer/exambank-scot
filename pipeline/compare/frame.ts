@@ -347,8 +347,8 @@ function inkIn(c: Checking, b: readonly number[], drawings = false): boolean {
 /** a re-set frame's rows: each line or lone formula against the rest of its printed line, and against what was printed
  *  just before it on that line in its container (within the re-set's SET_WITH, nothing printed between: set with it, an
  *  equation's arrow its own text), their gap as drawn against as printed (POS_ALONG, and the gap's own share of the
- *  re-set scale, s: the frame's letters' median), where one of them is not judged along (in another design than
- *  printed):  */
+ *  re-set scale, s: the frame's letters' median), where the line before is not judged along (re-setting moves what
+ *  follows only such a line: reset.ts alongLines):  */
 function checkRows(c: Checking, items: RowItem[], s: number): void {
   const { rep } = c;
   items.sort((a, b) => a.base - b.base);
@@ -368,7 +368,8 @@ function checkRows(c: Checking, items: RowItem[], s: number): void {
     const along = [...row].sort((a, b) => a.ends[0] - b.ends[0]);
     for (const [n, it] of along.entries()) {
       const prev = along.slice(0, n).reverse().find((o) => o.id !== it.id && o.within === it.within);
-      if (!prev || (prev.move[0] !== null && it.move[0] !== null)) continue;   // (both judged along above: in their printed design)
+      if (!prev || prev.move[0] !== null) continue;   // (the line before held to its printed place, judged along above: what
+                                                      //  follows keeps its own place, as re-setting leaves it)
       const printed = it.ends[0] - prev.ends[1], drawn = it.box[0]! - prev.box[2]!;
       if (printed < -1 || printed > SET_WITH * prev.size || Math.abs(drawn - printed) < POS_ALONG + Math.abs(printed * (s - 1))) continue;
       if (inkIn(c, [prev.ends[1] + GAP_EDGE, it.base - 0.7 * it.size, it.ends[0] - GAP_EDGE, it.base + 0.2 * it.size])) continue;   // (something
