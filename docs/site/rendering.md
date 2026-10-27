@@ -354,9 +354,9 @@ columns, titles and lines are data, so a new subject needs no renderer code.
 
 **Decided by the user**: the older schemes are drawn as printed too, with their own column titles, title boxes and
 margins, except that the old schemes' outer-margin question totals stay out with their column: the frames end at that
-column's left rule (2026-10-14, confirmed 2026-10-26). That cut is not built: the frames keep the outer margin's
-column and its totals ([Known problems](#known-problems); the plan:
-[../../](../../)). Old schemes' labels are shown in the house form ("8.", "(c)", "(i)") and their narrow
+column's left rule (2026-10-14, confirmed 2026-10-26). Old and revised Higher Physics schemes' frames and header band
+end at the Inner Margin column's right rule, and the header prints no "Outer Margin" (the series' `scheme_columns` in
+`course.json`: [../converter/2_index.md](../converter/2_index.md#a-schemes-columns)). Old schemes' labels are shown in the house form ("8.", "(c)", "(i)") and their narrow
 label columns widen into the answer column's spare room (2026-10-24, `pipeline/reset/labelcols.ts`). How the converter
 builds the frames (the scheme grid, the Max mark column, the header band, the label columns, re-setting within the
 rules) is [../converter/5_assembly.md](../converter/5_assembly.md).
@@ -404,8 +404,5 @@ forced break kept, and made wide again.
 
 ## Known problems
 
-- **Old schemes keep their outer margin.** The decided cut of the pre-2013 physics schemes' outer-margin column (each
-  question's total) is not made: old Higher Physics 2010 P1 Q23's marking rows are tables of columns 297, 153, 36 and
-  36 pt, the last the outer margin, and its header row still prints "Outer Margin".
 - **A text in a table's cell does not grow the frame.** `frameHeight` counts a table by its rows only
   (`frame.js:39`), so text typed past its cell runs out of the row and the frame ([editor.md](editor.md#known-problems-and-gaps)).
