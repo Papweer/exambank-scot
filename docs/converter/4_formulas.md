@@ -378,9 +378,9 @@ Each item of a line gets a kind:
 
 | Kind | Items |
 |---|---|
-| seed (makes a formula) | constructs; glyphs with an accent or a cancel; drawn brackets and bars; tall bracket glyphs; a maths-role glyph that is italic or in a face only formulas use (Word's equation font, MT Extra, a Greek face, MathType's anonymous fonts); a Symbol bracket piece or a Symbol character sqa-font lacks; italic seeds; stacked scripts |
+| seed (makes a formula) | constructs; glyphs with an accent or a cancel; drawn brackets and bars; tall bracket glyphs; a maths-role glyph that is italic or in a face only formulas use (Word's equation font, a Greek face, MathType's anonymous fonts); a Symbol or MT Extra bracket piece or character sqa-font lacks; italic seeds; stacked scripts |
 | maths (joins at either end) | other maths-role glyphs (upright Times letters and digits) |
-| between (joins only between two formula glyphs) | spaces and . , ; :; other Symbol characters; digits and the signs `= + − - – × ÷ / ( ) [ ] · ∙ ⋅ . , : < > ≤ ≥ ≈ ± ∝ → ← ⇒`; a function name of the text face just before maths |
+| between (joins only between two formula glyphs) | spaces and . , ; :; other Symbol and MT Extra characters (MT Extra a symbol face as Symbol is: Word inserts from both into text, N5 Chemistry 2015 Q5's equation's ⇋, AH Chemistry's state "(ℓ)"); digits and the signs `= + − - – × ÷ / ( ) [ ] · ∙ ⋅ . , : < > ≤ ≥ ≈ ± ∝ → ← ⇒`; a function name of the text face just before maths ("name": spaced as an operator) |
 | none (text) | everything else; quotation marks; bold digits and brackets (a mark); a scheme's marks; upright maths-face words of two letters or more set apart by spaces that are no function names (MathType's text style) |
 
 - **Italic seeds** (`italicSeeds`): an italic run of the text face is maths where it is one letter inside upright text,
@@ -388,9 +388,10 @@ Each item of a line gets a kind:
 - **Stacked scripts** (`stacked`): a superscript over a subscript (text cannot stack) and the base touching them,
   before or after (²³⁸₉₂U, ⁴₂He), an element's second letter too.
 - **Function names** (`functionWords`): a word of `FUNCTIONS` (sin, cos, tan, sec, cot, csc, cosec, sinh, cosh,
-  tanh, arcsin, arccos, arctan, log, ln, lg, exp, lim, max, min, det, arg) in the text face, followed within
-  `FUNCTION_ROOM` (0.3 em) by maths, is "between": taken only inside a formula. min and max never are: they are words
-  and units in the text ("l⁻¹ min⁻¹").
+  tanh, arcsin, arccos, arctan, log, ln, lg, exp, lim, max, min, det, arg) in the text face, no letter set against it
+  (`TOUCH`: "i sin θ"'s i 0.37 em off is no letter of it), followed within `FUNCTION_ROOM` (0.3 em) by maths, is a
+  "name": "between", taken only inside a formula, with an operator's room before it. min and max never are: they are
+  words and units in the text ("l⁻¹ min⁻¹").
 
 A formula needs a seed, or two maths glyphs (MathType's "3.00 × 10⁸" in upright Times). So one Times glyph alone (a
 unit's Ω) is text, and "where v = 3·0 m s⁻¹" makes only v maths. Chemistry equations typed as text (letters in the
@@ -401,13 +402,15 @@ text face, subscripts as small text, the chemistry society's arrows) hold no see
 From each seed or maths item, a formula's span:
 
 - **grows right** while the gap to the next item is at most the document's widest word space (plus `OPERATOR_ROOM`,
-  0.35 em, beside a sign MathJax spaces; plus the width of one space glyph of a maths face, MathType's own) in the
+  0.35 em, beside a sign MathJax spaces or before a function name, which TeX and MathType space as an operator: old AH
+  Mathematics' schemes leave 0.37 em in "i sin θ"; plus the width of one space glyph of a maths face, MathType's own) in the
   larger size: seeds, maths items and a script right after the last join; a "between" item joins only where no space
   came since the last formula glyph; anything else ends it. A sentence's stop at its end is left out.
 - **reaches back left** over what is set against its first item: the digits of a number, a script's base, a prescript, a
   stacked script, a "between" item touching it (`TOUCH`, 0.15 em: "−9.8", "(2×"), or a sign in a formula face within
   reach of a construct or a formula-face glyph (MathType's "γ = [fraction]"; never a text face's "=" before Word's
-  formula); and over a function name set against it ("sinθ", "sin⁻¹ x": `functionBefore`).
+  formula); and over a function name before it within `FUNCTION_ROOM` as one inside a formula is taken ("cos θ" at
+  0.16 em, "sinθ", "sin⁻¹ x": `functionBefore`; min and max only set against it).
 - **closes its brackets**: it runs on to close a bracket it opened; a bracket it cannot close is the text's
   ("563×10⁻⁹(m)"); a bracket it closes, set just before it, is taken; the text's brackets round a whole formula
   ("(s–t)") are left out; it never ends inside a number.

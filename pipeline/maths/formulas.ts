@@ -87,7 +87,8 @@ export function glyphOf(pg: PageModel, k: number, fonts: readonly FontInfo[], bo
     ...(Math.abs(g.sy[k]! - 1) > 0.01 ? { sy: g.sy[k]! } : {}) };
 }
 
-type Kind = "seed" | "maths" | "between" | null;
+type Kind = "seed" | "maths" | "between" | "name" | null;   // (name: a function name's letters, joining only between, spaced as an
+                                    //  operator is: functionWords)
 const ch = (t: Item) => (isCon(t) ? "￼" : t.c);
 const sp = (t: Item) => !isCon(t) && isSpace(t.c);
 const lvOf = (t: Item) => (isCon(t) ? 0 : t.lv);
@@ -297,13 +298,13 @@ function extent(ln: Item[], input: ReadInput): FormulaRead[] {
   return out;
 }
 
-/** each glyph of a line: "seed" (makes a formula), "maths" (joins at either end), "between" (joins only between) or
- *  none; MathType's text-style words made text */
+/** each glyph of a line: "seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), "name"
+ *  (a function name's: between, spaced as an operator) or none; MathType's text-style words made text */
 function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   const seeds = new Set([...italicSeeds(ln), ...stacked(ln)]);
   const kinds = ln.map((t) => kindOf(t, seeds, input));
   for (const [a, b] of setApartWords(ln, seeds)) for (let m = a; m < b; m++) kinds[m] = null;
-  for (const [a, b] of functionWords(ln, kinds)) for (let m = a; m < b; m++) kinds[m] = "between";
+  for (const [a, b] of functionWords(ln, kinds)) for (let m = a; m < b; m++) kinds[m] = "name";
   const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss);   // (a scheme's marks are the text's, "(1)" in stretched brackets too)
   ln.forEach((t, m) => { if (!isCon(t) && mark.has(t)) kinds[m] = null; });
   return kinds;
@@ -317,8 +318,10 @@ function kindOf(t: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (isSpace(g.c) || ".,;:".includes(g.c)) return "between";   //  "(1)", is never a formula's: AH 2020 Q7 (b)(i))
   if (QUOTES.includes(g.c)) return null;                // (quotation marks are the text's, in whatever font: AH Mathematics
   if (seeds.has(g)) return "seed";                      //  2025 scheme Q14's “P(x) = −2/x”)
+  if (g.role === "symbol" || g.family === "maths-extra") return BRACKET_PIECES.includes(g.c) || !input.hasChar(g.c) ? "seed" : "between";   // (MT
+                                    // Extra a symbol face as Symbol is, Word inserting from both into text: N5 Chemistry 2015 Q5's
+                                    // equation's ⇋, AH Chemistry's state "(ℓ)"; MathType's own join the formula they stand in)
   if (g.role === "maths") return g.it || MATHS_ONLY.includes(g.family) ? "seed" : "maths";
-  if (g.role === "symbol") return BRACKET_PIECES.includes(g.c) || !input.hasChar(g.c) ? "seed" : "between";
   if (isDigit(g.c) || OPERATORS.includes(g.c)) return "between";
   return null;
 }
@@ -400,7 +403,7 @@ function functionWords(ln: readonly Item[], kinds: readonly Kind[]): [number, nu
     const word = ln.slice(k, j).map(ch).join("");
     let next = j;
     while (next < ln.length && sp(ln[next]!)) next++;
-    if (FUNCTIONS.has(word) && !WORDS_TOO.has(word) && !letter(k - 1) && next < ln.length && kinds[next] !== null && !".,;:".includes(ch(ln[next]!))
+    if (FUNCTIONS.has(word) && !WORDS_TOO.has(word) && !(letter(k - 1) && touch(ln[k - 1]!, ln[k]!)) && next < ln.length && kinds[next] !== null && !".,;:".includes(ch(ln[next]!))
         && along(ln[next]!)[0] - along(ln[j - 1]!)[1] <= FUNCTION_ROOM * ln[next]!.size) out.push([k, j]);
     k = j;
   }
@@ -428,19 +431,20 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
     let prev: Item | null = null;
     for (const h of ln.slice(i, k)) if (!sp(h) && (!prev || along(h)[1] > along(prev)[1])) prev = h;
     if (!prev) break;
-    const room = widest + (SIGNS_SPACED.has(ch(g)) || SIGNS_SPACED.has(ch(prev)) ? OPERATOR_ROOM : 0);
+    const room = widest + (SIGNS_SPACED.has(ch(g)) || SIGNS_SPACED.has(ch(prev)) || (kinds[k] === "name" && kinds[k - 1] !== "name") ? OPERATOR_ROOM : 0);   // (a
+                                    // function name spaced as an operator before it: "i sin θ", 0.37 em in old AH Mathematics' schemes)
     const gap = ln.slice(i, k + 1).filter((h) => sp(h) && along(h)[0] >= along(prev!)[1] - 0.01);
     const own = gap.length === 1 && (gap[0] as MG).role === "maths" ? along(gap[0]!)[1] - along(gap[0]!)[0] : 0;
     if (along(g)[0] - along(prev)[1] > room * Math.max(g.size, prev.size) + own) break;   // (MathType leaves more room round
     if (sp(g)) spaced = true;                                                            //  = in display; one space glyph of its
     else if (kinds[k] === "seed" || kinds[k] === "maths" || (lvOf(g) !== 0 && k === last + 1 && !QUOTES.includes(ch(g)))) { last = k; spaced = false; }   // own is inside)
-    else if (kinds[k] === "between") { if (!spaced) last = k; }
+    else if (kinds[k] === "between" || kinds[k] === "name") { if (!spaced) last = k; }
     else break;
   }
   while (last > i && ".,;:".includes(ch(ln[last]!)) && (last + 1 === ln.length || sp(ln[last + 1]!))) last--;   // (a sentence's stop)
   const reaches = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= (widest + (SIGNS_SPACED.has(ch(a)) || SIGNS_SPACED.has(ch(b)) ? OPERATOR_ROOM : 0)) * Math.max(a.size, b.size);
   while (i > 0 && text.length && text[text.length - 1] === ln[i - 1] && (inNumber(ln[i - 1]!, ln[i]!) || baseOf(ln[i - 1]!, ln[i]!) || prescript(ln, i) || stackedOn(ln[i - 1]!, ln[i]!)
-      || (kinds[i - 1] === "between" && !sp(ln[i - 1]!) && !".,;:".includes(ch(ln[i - 1]!)) && (touch(ln[i - 1]!, ln[i]!)
+      || ((kinds[i - 1] === "between" || kinds[i - 1] === "name") && !sp(ln[i - 1]!) && !".,;:".includes(ch(ln[i - 1]!)) && (touch(ln[i - 1]!, ln[i]!)
         || ((isCon(ln[i]!) ? formulaFace(ln[i - 1]!) : formulaFace(ln[i]!)) && reaches(ln[i - 1]!, ln[i]!)))))) {   // (before a construct,
                                                       //  a MathType sign: "γ = [fraction]"; never a text face's "=" before Word's)
     i--; text.pop();                                  // (never start inside a number, nor after the base of a script, nor
@@ -484,17 +488,19 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
   return { i, last, end };
 }
 
-/** the number of glyphs before ln[i] that are a function name set against it (a word of its own), its scripts with it
- *  ("sin⁻¹ x", a thin space on: FUNCTION_ROOM), or 0; or that are a function name with ln[i], its last letter, scripted
- *  ("sin⁻¹x", its n the formula's seed: old AH 2012 scheme Q11) */
+/** the number of glyphs before ln[i] that are a function name before it within FUNCTION_ROOM (a word of its own: "cos θ",
+ *  as functionWords takes one inside a formula), its scripts with it ("sin⁻¹ x"), or 0; or that are a function name
+ *  with ln[i], its last letter, scripted ("sin⁻¹x", its n the formula's seed: old AH 2012 scheme Q11) */
 function functionBefore(ln: readonly Item[], i: number, text: readonly Item[]): number {
   for (let n = 8; n >= 1; n--) {
     if (i - n < 0 || text.length < n) continue;
     let ok = true;
     for (let m = 0; m < n; m++) if (text[text.length - n + m] !== ln[i - n + m]) { ok = false; break; }
     if (!ok) continue;
-    const word = ln.slice(i - n, i), apart = i - n === 0 || !isAlpha(ch(ln[i - n - 1]!)), level = word.every((t) => lvOf(t) === 0);
-    if (n > 1 && FUNCTIONS.has(word.map(ch).join("")) && level && apart && touch(word[word.length - 1]!, ln[i]!)) return n;
+    const word = ln.slice(i - n, i), apart = i - n === 0 || !isAlpha(ch(ln[i - n - 1]!)) || !touch(ln[i - n - 1]!, ln[i - n]!), level = word.every((t) => lvOf(t) === 0);
+    const named = word.map(ch).join(""), close = WORDS_TOO.has(named) ? touch(word[word.length - 1]!, ln[i]!)   // (min, max: set
+      : along(ln[i]!)[0] - along(word[word.length - 1]!)[1] <= FUNCTION_ROOM * ln[i]!.size;                  //  against it, else words)
+    if (n > 1 && FUNCTIONS.has(named) && level && apart && close) return n;
     const k = word.findIndex((t) => lvOf(t) !== 0), name = k > 1 ? word.slice(0, k) : [], scripts = k > 1 ? word.slice(k) : [];
     if (name.length && FUNCTIONS.has(name.map(ch).join("")) && !WORDS_TOO.has(name.map(ch).join("")) && name.every((t, m) => m === 0 || touch(name[m - 1]!, t)) && apart && scripts.every((t) => lvOf(t) !== 0)
       && touch(name[name.length - 1]!, scripts[0]!) && along(ln[i]!)[0] - along(scripts[scripts.length - 1]!)[1] <= FUNCTION_ROOM * ln[i]!.size) return n;

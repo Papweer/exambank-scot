@@ -11,13 +11,13 @@ import { buildRules } from "../../structure/rulelines.ts";
 import { buildLines, buildRows } from "../../text/rows.ts";
 import { width } from "../text/glyphs.ts";
 
-// fonts: the house face, Times italic, Times, Symbol, the house italic, a sans face (MathType's digits)
-export const TEXT = 0, IT = 1, UP = 2, SYM = 3, TEXT_IT = 4, SANS = 5;
+// fonts: the house face, Times italic, Times, Symbol, the house italic, a sans face (MathType's digits), MT Extra
+export const TEXT = 0, IT = 1, UP = 2, SYM = 3, TEXT_IT = 4, SANS = 5, MTX = 6;
 const font = (name: string, family: FontInfo["family"], role: FontInfo["role"], italic = false): FontInfo =>
   ({ name, family, role, encoding: family === "symbol" ? "symbol" : null, bold: false, italic, mono: false, asc: 0.8 });
 export const FONTS: FontInfo[] = [font("Trebuchet2010", "house", "text"), font("TimesNewRomanPS-ItalicMT", "serif", "maths", true),
   font("TimesNewRomanPSMT", "serif", "maths"), font("SymbolMT", "symbol", "symbol"), font("Trebuchet2010-Italic", "house", "text", true),
-  font("ArialMT", "sans", "text")];
+  font("ArialMT", "sans", "text"), font("MT-Extra", "maths-extra", "maths")];
 
 const DESCENDS = "gjpqyf(),;";      // (their ink reaches under the baseline; the others' stands on it)
 export interface G { c: string; x: number; y?: number; sz?: number; w?: number; f?: number; box?: Box; ink?: Box; sy?: number; b?: boolean }

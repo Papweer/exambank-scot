@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bar, IT, read, SANS, stroke, SYM, TEXT_IT, UP, word, type G } from "./page.ts";
+import { bar, IT, MTX, read, SANS, stroke, SYM, TEXT_IT, UP, word, type G } from "./page.ts";
 
 const texts = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.text.replace(/\s/g, ""));
 const texs = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.tex);
@@ -139,6 +139,20 @@ test("lines underlined in a table's cell are no fraction: a descender cut by the
   const right = 377 + line.reduce((s, g) => s + (g.w ?? 0), 0);
   const plain = (g: G) => ({ ...g, w: g.w ?? undefined });
   assert.ok(!texs([...line.map(plain), ...next], [bar(377, right, 159.25)]).some((t) => t.includes("frac")));
+});
+
+test("function names spaced as operators are their formula's: \"cos θ + i sin θ\" (old AH Mathematics 2012 scheme Q16)", () => {
+  const g = (c: string, x: number, w: number, f?: number): G => ({ c, x, sz: 12, w, ...(f === undefined ? {} : { f }) });
+  const line = [g("=", 225.63, 6.77), g(" ", 232.4, 3), ...word("cos", 235.4, { sz: 12 }), g("θ", 253.3, 6.25, IT), g("+", 265.4, 7.2, SYM),
+    g("i", 277.9, 3.34, IT), ...word("sin", 285.7, { sz: 12 }), g("θ", 302.2, 6.25, IT), g(" ", 308.9, 3), ...word("and", 311.9, { sz: 12 })];
+  assert.deepEqual(texts(line, [], 12), ["cosθ+isinθ"]);   // (cos 0.16 em before θ, sin 0.37 em after i: an operator's room)
+});
+
+test("MT Extra's symbols in text are the text's, as Symbol's are: a text equation's ⇋ (N5 Chemistry 2015 Q5), a state's ℓ", () => {
+  const line = [...word("3H", 248, { sz: 10 }), { c: "2", x: 259, y: 102.9, sz: 7.27 }, ...word("(g)", 263.3, { sz: 10 }), { c: "⇋", x: 282, sz: 10, w: 11.8, f: MTX },
+    ...word("2NH", 299.4, { sz: 10 }), { c: "3", x: 317.3, y: 102.9, sz: 7.27 }, ...word("(", 321.4, { sz: 10 }), { c: "ℓ", x: 325.7, sz: 10, w: 4.4, f: MTX }, ...word(")", 330.1, { sz: 10 })];
+  assert.deepEqual(texts(line.map((g) => ({ ...g, y: g.y ?? 100 })), [], 10), []);
+  assert.deepEqual(texts([{ c: "x", x: 100, f: IT }, { c: "∈", x: 106, f: SYM }, { c: "ℝ", x: 114, w: 7, f: MTX }]), ["x∈ℝ"]);   // (within a formula: its)
 });
 
 test("a ruled table's rows are no fraction: its columns stand apart", () => {
