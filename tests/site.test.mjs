@@ -475,6 +475,25 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-physics"))) {
     return bdSchemePages().slice(1).map(a4 => [a4.querySelectorAll(".bd-msblock[data-item]").length, "over" in a4.dataset]);
   });
   check(ms.every(([n, over]) => n > 0 && !over) && ms.length >= 2, "a marking row printed over two pages is cut where its page broke, no page of headings only", JSON.stringify(ms));
+  // a single printed page taller than the builder's, made so from 2023 P2 Q7's stem: its page opened only
+  // as far as it needs, its foot first, at most to the room the papers printed in, without crop marks and with its
+  // margin moved up; what is still too tall drawn smaller
+  const opened = await page.evaluate(() => {
+    const id = "modern_2023_p2_q7", was = C.q[id], G = bdFormat().page.answers;
+    const at = h => {
+      C.q[id] = structuredClone(was);
+      C.q[id].pieces.stem.h = h;
+      Object.assign(state, { basket: [id] }); BD.keep.clear();
+      const books = bdBooklets(), book = books.find(b => b.pages.some(p => p.blocks?.some(x => x.part === "stem")));
+      const pg = book.pages.find(p => p.blocks?.some(x => x.part === "stem")), bl = pg.blocks.find(x => x.part === "stem"), a4 = bdPage(pg, 0, false, book);
+      return { top: pg.g.top, bottom: pg.g.bottom, over: pg.over, scale: bl.scale || 1, crops: a4.querySelectorAll(".bd-crop").length, lift: parseFloat(a4.style.getPropertyValue("--lift")) || 0 };
+    };
+    try { return { G, foot: BD_TALL.foot, fits: at(G.bottom - G.top - 30), little: at(G.bottom - G.top + 20), much: at(G.bottom - G.top + 200) }; } finally { C.q[id] = was; }
+  });
+  const { G, foot, fits, little, much } = opened;
+  check(fits.top === G.top && fits.bottom === G.bottom && fits.crops === 4 && little.top === G.top && Math.abs(little.bottom - G.bottom - 20) < 1.5
+        && little.scale === 1 && !little.over && little.crops === 0 && much.top < G.top && much.bottom === foot && much.lift > 0 && much.scale < 1 && !much.over,
+        "a printed page taller than the builder's opens its page as far as it needs, then is drawn smaller", JSON.stringify(opened));
 }
 
 // ---------- a course of two papers, without and with a calculator (Advanced Higher Mathematics): the calculator as

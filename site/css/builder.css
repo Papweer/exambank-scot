@@ -273,7 +273,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-crop.br { right: 42.5px; bottom: 39.7px; border-width: 0 2.9px 2.9px 0; }
 .bd-edge { position: absolute; top: 0; bottom: 0; width: 19.8px; background: #a8a8ab; }
 .bd-edge.left { left: 0; } .bd-edge.right { right: 0; }
-.bd-margin { position: absolute; left: 536px; top: 48.2px; width: 28.3px; height: 711.5px; border: 0 solid #000; border-width: 0 .5px; }
+.bd-margin { position: absolute; left: 536px; top: calc(48.2px - var(--lift, 0px)); width: 28.3px; height: calc(711.5px + var(--lift, 0px) + var(--down, 0px)); border: 0 solid #000; border-width: 0 .5px; }   /* (--lift, --down: a page opened for a tall printed page, booklet.js bdTall) */
 .bd-margin b { position: absolute; right: calc(100% + 4px); top: -2px; font-size: 10px; line-height: 12px; }
 .bd-margin span { display: grid; place-items: center; height: 28.3px; border-bottom: .5px solid #000; font-size: 6px; line-height: 7px; text-align: center; }
 /* a separate answer booklet (Mathematics'): the QUESTION NUMBER column at the left, each part's space ruled off under
@@ -283,7 +283,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-abspace.bd-abrule { border-top: .5px solid #000; }
 .bd-abnum { position: absolute; left: 3.3px; font-size: 11px; line-height: 13.6px; white-space: nowrap; }
 .bd-extra.bd-abextra { top: 54px; left: 0; width: 100%; }
-.bd-markshead { position: absolute; top: 30px; font-size: 10px; line-height: 12px; }
+.bd-markshead { position: absolute; top: calc(30px - var(--lift, 0px)); font-size: 10px; line-height: 12px; }
 .bd-marker { position: absolute; left: 163.2px; top: 168.6px; width: 268.9px; border-collapse: collapse; font-size: 10px; letter-spacing: .1em; }
 .bd-marker th, .bd-marker td { height: 22.2px; padding: 0; border: .5px solid #000; font-weight: normal; text-align: center; }
 .bd-marker tr:first-child th { height: 28.7px; }

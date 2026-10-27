@@ -636,8 +636,25 @@ pt ending at 499 pt on an answer page.
   those lines that fits (`bdCutsOf`, `bdCutAt`), the rest carried on; what starts within `BD_CUT_TOL` (2 pt) above
   the line goes with the part below it, as a figure file is drawn with a point of margin. A question of your own may
   also be cut wherever no object crosses (`frameCuts` in frame.js), since it may be made taller than a page.
-- **What still runs over** (a single printed page taller than the builder's page) is placed at a page's top, and the
-  page is marked "Runs past the page" on screen (`pg.over`, `bdOverflow`).
+- **A single printed page taller than the builder's page** opens its page. The builder's pages copy the latest papers'
+  layout (`bdFormat().page`: a question paper's text from 54 to 778 pt, a question and answer booklet's from 74 to
+  758 pt inside its MARKS column). Some older papers, and some single pages of the technologies', printed a part or a
+  marking row on one page taller than that: a multiple-choice question whose five options are drawings, a stem with a
+  large drawing. Where no cut of such a frame fits a page, its page (only that one) opens as far as it needs, at
+  most to the room the papers printed in (the user, 2026-10-27; `bdTall`, `BD_TALL`):
+  - first its foot, down to 805 pt, just over the page number (811 pt);
+  - then its top, up to 28 pt (the older papers' first line). What is printed over the text moves up with it (a
+    question paper's MARKS heading, an answer booklet's margin and its MARKS: `BD_OVER`, the CSS's `--lift`), no
+    nearer the sheet's edge than 18 pt, about 6 mm, inside most printers' margin;
+  - an answer booklet's page opened so has no crop marks, and a booklet whose last page opened down has a blank page
+    after it, for the wording over the last page's number.
+
+  What even an opened page is too short for is drawn as much smaller as it must be (`bdShrunk`). Anything else that
+  runs past its page's foot is marked "Runs past the page" on screen (`pg.over`, `bdOverflow`). Across every past
+  exam (2026-10-27, `node tests/builder-sweep.mjs`): 67 question pages and 11 marking-instruction pages open, nothing
+  runs past, and two parts are drawn smaller, revised Higher Chemistry 2015 Paper 2 Q4's page of chromatograms (98%)
+  and old Higher Physics 2010 Q10 (99.7%). A marking row's first printed page under the marking instructions'
+  headings (its question first in a paper) may be drawn smaller still, as the row is cut only where its page broke.
 - **Breaks set by hand.** "Start on a new page" (`BD.breaks`) and a new page after a part (`BD.pbreaks`) are
   followed.
 - **Numbers.** Each question's number is the paper's. A number other than the printed one keeps the printed one's right
@@ -672,9 +689,10 @@ These follow the SQA's 2025 National 5 instructions:
   Qualifications Scotland's wording where the real ones have their copyright paragraphs (`msCover`, `msNote`).
 - **"Marking instructions for each question",** then Section 1's answers in a table (Question / Answer / Mark),
   carried over as many pages as it takes, its header repeated.
-- **Each written question** starts a page under its header row, repeated when a question carries on. Its rows are
-  split between pages between rows; a row taller than a page is cut where its paper's page broke, as a question's part
-  is ([above](#placing-the-questions-place-in-bdbooklets)). Only the kept parts' rows are drawn, numbered and labelled
+- **Each written question** starts a page under its header row (measured as drawn: each subject's is its own height),
+  repeated when a question carries on. Its rows are split between pages between rows; a row taller than a page is cut
+  where its paper's page broke, and a single printed page taller than the builder's opens its page, as a question's
+  part does ([above](#placing-the-questions-place-in-bdbooklets)). Only the kept parts' rows are drawn, numbered and labelled
   as in the paper (`renderScheme`'s `num`, `keep`, `labels`, `header`). A row's maximum mark is filled in.
 - **No heading is left alone** at a page's foot: it goes on to the next page with what follows it (`onward`). A page
   holding only headings keeps what follows, cut at its first page line where it is taller than the room.
@@ -824,12 +842,8 @@ Site-wide:
 
 Checked here; the editor's are in [editor.md](editor.md).
 
-- **Printed pages taller than the builder's page run past it.** The builder's pages copy the latest papers' layout
-  (`bdFormat().page`: a question paper's text from 54 to 778 pt, a question and answer booklet's from 74 to 758 pt
-  inside its MARKS column). Some older papers, and some single pages of the technologies', printed a part or a
-  marking row on one page taller than that: a multiple-choice question whose five options are drawings, a stem with a
-  large drawing. Since a part is not cut except where its own page broke, such a part runs past the builder's page,
-  which is marked "Runs past the page" on screen. Across every past exam (2026-10-26): 67 parts, by 19 pt at the
-  median and 59 pt at most, and 17 marking blocks, by 4 pt at the median and 20 at most. Decided by the user
-  (2026-10-26): each is to be edited by hand to take a little less room; until then they are left as they are.
-  `node tests/builder-sweep.mjs` lists them.
+- **Chromium's print of a figure drawn through a mask** (Graphic Communication's drawings carry soft masks) adds a
+  faint frame round it, and of a scheme's figure a hairline where its file has a stroke of no width. Neither shows on
+  screen or in Download PDF, which draws a masked figure as a picture (`pdf.js`). Seen in Chromium's print of eight
+  whole exams against Download PDF (2026-10-26).
+

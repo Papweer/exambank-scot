@@ -114,11 +114,8 @@ Details: [courses/classification.md](courses/classification.md#limits).
 
 Each problem below is described, with its cause and how to see it, in the file linked.
 
-- **Printed pages taller than the builder's page:** 67 parts and 17 marking blocks, single pages of older papers, run
-  a little past the builder's page; each is to be edited by hand to take less room
-  ([site/pages.md](site/pages.md#known-problems), listed by `node tests/builder-sweep.mjs`).
 - **Chromium's print of a figure drawn through a mask** (the GC drawings' soft masks) adds a faint frame round it,
   and of a scheme's figure a hairline where its file has a stroke of no width; neither shows on screen or in Download
-  PDF, which draws such a figure as a picture.
+  PDF, which draws such a figure as a picture ([site/pages.md](site/pages.md#known-problems)).
 - **Not built**: no help ([site/overview.md](site/overview.md#stand-ins-and-gaps)); in the editor, drawing shapes and the other gaps in
   [site/editor.md](site/editor.md#known-problems-and-gaps).
