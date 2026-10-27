@@ -21,6 +21,8 @@ test("outlines: the user's characters taken, a shape left empty is none; each se
   assert.equal(a.chars[1]!.size, undefined);         // (typed: its cluster's)
   assert.deepEqual(["x", "2", "+", "ℝ"].map((c) => outlineFamily(c, null)), ["serif-italic", "serif", "symbol", "maths-extra"]);
   assert.equal(outlineFamily("x", { ...cluster.chars[0]!, c: "x", family: "serif" }), "serif");   // (read upright: upright)
+  assert.equal(outlineFamily("2", { ...cluster.chars[0]!, c: "2", family: "text-serif" }), "text-serif");   // (read as an old paper's own
+                                                                                                              //  text: in its face)
   assert.equal(outlineFamily("4", { ...cluster.chars[0]!, c: "4", family: "sqa-font-Regular" }), "house");   // (read in the house face: in it)
 });
 

@@ -10,8 +10,9 @@
 //     through its clips and masks, at PICTURE_PX px an em)
 //   acceptedOutlines(course) -> Accepted: courses/<course>/outlines.json ({} where none)
 //   outlineKey(page, box) -> "<page>:<x0>,<y0>,<x1>,<y1>", a cluster's place to the point
-//   outlineFamily(c, reading) -> the face a character read from an outline is set in, by what it is: a Latin or Greek
-//     letter MathType's italic (upright where its reading was), a digit upright, a sign Symbol's (ℝ ℤ ℚ ℕ ℂ MT Extra's)
+//   outlineFamily(c, reading) -> the face a character read from an outline is set in: one read as the paper's own text
+//     (the house face, an old paper's Times) in it; else by what it is: a Latin or Greek letter MathType's italic
+//     (upright where its reading was), a digit upright, a sign Symbol's (ℝ ℤ ℚ ℕ ℂ MT Extra's)
 //   OUTLINE_FONTS: the faces they are set in, a document's fonts after its own (page.ts)
 //   withOutlines(glyphs, drawings, pictures, cluster, font) -> the page's glyphs with an accepted cluster's characters
 //     after them, each on its drawings (outline: its first; parts: all of them) or its picture (pics), which its claim takes
@@ -206,6 +207,8 @@ const LATIN_GREEK = /^[A-Za-zΑ-ω]$/u, DIGIT = /^\d$/;
 export function outlineFamily(c: string, reading: ReadChar | null): string {
   const fam = reading?.c === c ? reading.family ?? "" : "";
   if (fam.startsWith("sqa-font")) return /italic/i.test(fam) ? "house-italic" : "house";   // (read in the house face: in it)
+  if (fam.startsWith("text-serif")) return /italic/i.test(fam) ? "text-serif-italic" : "text-serif";   // (read as the paper's own
+                                    //  text, an old paper's Times: in its face, text; old AH Chemistry 2015's ½ coefficients)
   if (LATIN_GREEK.test(c)) return /italic/i.test(fam) || !fam ? "serif-italic" : "serif";   // (a letter: MathType's italic, unless read upright)
   if (DIGIT.test(c)) return "serif";
   return DOUBLE_STRUCK.includes(c) || fam === "maths-extra" ? "maths-extra" : "symbol";      // (a sign: a formula's, never text)
@@ -221,6 +224,8 @@ export const OUTLINE_FONTS: Readonly<Record<string, FontInfo>> = {
   "serif-italic": { ...base, role: "text", name: "outline-serif-italic", family: "serif", bold: false, italic: true },
   "serif-bold": { ...base, role: "text", name: "outline-serif-bold", family: "serif", bold: true, italic: false },
   "serif-bold-italic": { ...base, role: "text", name: "outline-serif-bold-italic", family: "serif", bold: true, italic: true },
+  "text-serif": { ...base, role: "text", name: "outline-text-serif", family: "text-serif", bold: false, italic: false },
+  "text-serif-italic": { ...base, role: "text", name: "outline-text-serif-italic", family: "text-serif", bold: false, italic: true },
   "house": { ...base, role: "text", name: "outline-house", family: "house", bold: false, italic: false },
   "house-italic": { ...base, role: "text", name: "outline-house-italic", family: "house", bold: false, italic: true },
   "symbol": { ...base, role: "symbol", name: "outline-symbol", family: "symbol", bold: false, italic: false },

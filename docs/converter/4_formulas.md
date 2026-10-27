@@ -428,7 +428,8 @@ big operators left out. Its **size**, the size its LaTeX is set at:
 - else its numbers' size over `number` (MathType sets numbers at 11 pt in 12 pt maths);
 - a big operator alone at full size: its size over `DISPLAY`;
 - a case fraction of small text-face numbers no larger than `CASE` (0.85) of the text's size, in a line of text: the
-  text's size over `number`.
+  text's size over `number`. Text-face is the glyph's role: the document's body face is text, so an old paper's Times
+  digits are (old AH Chemistry 2015's ½N₂, read from outlines), MathType's Times digits in a modern paper not.
 
 ## LaTeX
 

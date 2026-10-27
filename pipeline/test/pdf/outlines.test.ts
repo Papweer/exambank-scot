@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readPicture, RULE, type Bitmap } from "../../pdf/outlines.ts";
+import { outlineClusters, readPicture, RULE, type Bitmap } from "../../pdf/outlines.ts";
+import { pageDrawings, type Drawings } from "../../pdf/paths.ts";
+import { Cmd, Op } from "../../pdf/trace.ts";
 import { page, word } from "../text/glyphs.ts";
+import { page as rawPage, type Spec } from "./rawpage.ts";
 
 /** a bitmap at 10 px a pt, its top left corner at (200, 90), with these rectangles (pt, from that corner) inked; dots:
  *  discs of that diameter at those centres */
@@ -27,4 +30,20 @@ test("pictures: three round dots in a row are one ellipsis, however small; a bar
   assert.equal(readPicture(pg, 0, bitmap([[1, 1, 30, 19]]), 11, []), null);   // (a blob too large for a character: no characters)
   assert.equal(readPicture(pg, 0, bitmap([[1, 9, 12, 9.6]]), 11, []), null);    // (a bar alone: a line)
   assert.equal(readPicture(page(word("so", 170, { y: 300 })), 0, bitmap([[2, 2, 4, 5]]), 11, []), null);   // (one shape, no text on its line)
+});
+
+test("clusters: a numerator and denominator drawn as one shape across a short rule are a stacked fraction (old AH Chemistry 2015's ½), the rule left a drawing", () => {
+  const M = Cmd.MOVE, L = Cmd.LINE, C = Cmd.CURVE, Z = Cmd.CLOSE;
+  const one: Spec["cmds"] = [[M, 101, 90], [L, 102.1, 90], [L, 102.1, 94.5], [L, 100.2, 94.5], [C, 100.2, 93, 100.5, 92, 101, 91.5], [Z]];
+  const two: Spec["cmds"] = [[M, 100, 97.5], [C, 100.5, 96.5, 102.5, 96.5, 103, 97.5], [L, 101.3, 100], [L, 103, 100], [L, 103, 101], [L, 100, 101], [L, 100, 100], [L, 101.8, 98], [Z]];
+  const tall: Spec["cmds"] = [[M, 100, 90], [C, 101, 89, 102, 89, 103, 90], [L, 103, 101], [L, 102, 101], [L, 102, 92], [L, 101, 92], [L, 101, 101], [L, 100, 101], [L, 100, 95], [L, 100.5, 94], [Z]];
+  const rule = (x0: number, x1: number): Spec => ({ kind: Op.STROKE_PATH, cmds: [[M, x0, 95.5], [L, x1, 95.5]], width: 0.5 });
+  const clusters = (specs: Spec[]) => {
+    const pg = page(word("N", 105, { y: 100 }));
+    (pg as { drawings: Drawings }).drawings = pageDrawings(rawPage(specs), 0).drawings;
+    return outlineClusters(pg).map((k) => k.drawings);
+  };
+  assert.deepEqual(clusters([{ kind: Op.FILL_PATH, cmds: [...one, ...two] }, rule(99.2, 104.9)]), [[0]]);
+  assert.deepEqual(clusters([{ kind: Op.FILL_PATH, cmds: tall }, rule(99.2, 104.9)]), []);         // (no contour wholly over it)
+  assert.deepEqual(clusters([{ kind: Op.FILL_PATH, cmds: [...one, ...two] }, rule(95, 113)]), []);   // (a rule too wide for one)
 });

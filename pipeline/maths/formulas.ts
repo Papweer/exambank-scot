@@ -13,7 +13,7 @@
 import { isAlnum, isAlpha, isDigit, isLower, isSpace, isUpper } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
-import { FAMILIES, lookOf, type Family, type Role } from "../pdf/faces.ts";
+import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { BRACKET_PIECES, TWINS } from "../pdf/symbols.ts";
 
@@ -567,10 +567,11 @@ function formulaSize(base: Item[], input: ReadInput): number {
   if (lead && BIG_OPS.includes(lead.c)) sz = lead.size / DISPLAY;   // (a big operator alone at full size, its limits small: the text's size
                                                                 //  it is set larger than, as its limits are read: old AH 2007 scheme
                                                                 //  Q4's 18 pt ∫ over its own line, 12 pt)
-  if (!plain.length && inner.length && inner.every(numberGlyph) && Math.max(...inner.map((h) => h.size)) <= CASE * input.size && !inner.some((h) => lookOf(h.family) === "serif"))
-    sz = input.size / NUMBER;                         // (a case fraction: numbers set small in a line of text, "½N₂(g)", at
-  return sz;                                          //  its size, as the "½" of "1½" is)
-}
+  const fractions = base.filter(isCon).every((c) => c.node.k === "frac" || c.node.k === "case");   // (an integral's small limits no case)
+  if (!plain.length && inner.length && fractions && inner.every(numberGlyph) && Math.max(...inner.map((h) => h.size)) <= CASE * input.size && inner.every((h) => h.role === "text"))
+    sz = input.size / NUMBER;                         // (a case fraction: numbers of the text's face set small in a line of
+  return sz;                                          //  text, "½N₂(g)", at its size, as the "½" of "1½" is: Times digits in an
+}                                                     //  old paper set in Times too, MathType's in a modern one not)
 
 function mostCommon(xs: readonly number[]): number {
   if (!xs.length) return -1;

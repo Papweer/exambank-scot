@@ -6,6 +6,7 @@ import { hasChar } from "../../core/site.ts";
 import { readFormulas, type FormulaRead } from "../../maths/formulas.ts";
 import { NUMBER, print } from "../../maths/latex.ts";
 import type { FontInfo, Glyphs, PageModel } from "../../pdf/page.ts";
+import type { Family } from "../../pdf/faces.ts";
 import { DrawKind, Item } from "../../pdf/paths.ts";
 import { buildRules } from "../../structure/rulelines.ts";
 import { buildLines, buildRows } from "../../text/rows.ts";
@@ -64,10 +65,10 @@ export function mathsPage(gs: G[], ds: D[] = []): PageModel {
   return pg;
 }
 
-/** the formulas the reader finds on a synthetic page, each with its LaTeX */
-export function read(gs: G[], ds: D[] = [], size = 11): (FormulaRead & { tex: string })[] {
+/** the formulas the reader finds on a synthetic page, each with its LaTeX (body: the document's body face) */
+export function read(gs: G[], ds: D[] = [], size = 11, body: Family = "house"): (FormulaRead & { tex: string })[] {
   const pg = mathsPage(gs, ds);
-  const { formulas } = readFormulas({ pg, glyphs: gs.map((_, k) => k), drawings: ds.map((_, d) => d), fonts: FONTS, body: "house", codeFaces: [], size,
+  const { formulas } = readFormulas({ pg, glyphs: gs.map((_, k) => k), drawings: ds.map((_, d) => d), fonts: FONTS, body, codeFaces: [], size,
     widest: 0.38, ss: 0.6664, number: NUMBER, hasChar });
   return formulas.map((f) => ({ ...f, tex: print(f.tree, f.baseline, { size: f.size }).tex }));
 }

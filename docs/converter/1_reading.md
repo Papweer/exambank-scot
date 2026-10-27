@@ -493,6 +493,11 @@ regular and italic.
 **Outline clusters** (`outlineClusters(pg)`): filled, unstroked shapes no larger than 1.4 em either way, with 3 or more
 items, not all rectangles (`glyphlike`), grouped where within half an em of each other: three or more shapes, with a
 curve among them, `DETAIL` (10) items a shape on average, at most 60; a short filled bar (a minus) in or beside joins.
+Fewer shapes are a cluster when they are a drawn stacked fraction (`stacked`): a horizontal rule `FRACTION` (0.3 to
+1.2 em) long across them, they within its width (0.1 em either side), some of their contours wholly over it and some
+wholly under (a numerator and denominator drawn as one outline: old AH Chemistry 2015's ½ and 1½ coefficients, 11 in
+all, none elsewhere). The rule stays a drawing, the bar the formula reader reads the two digits with, as it does a
+fraction printed in glyphs (`\frac{1}{2}`).
 The em and baseline are those of the nearest text on its line (within 1.5 em); with none, the em makes the cluster a
 cap height of 0.7 em. `readCluster()` splits each drawing's contours into characters (contours overlapping across by
 more than 0.6 of the narrower and within `JOIN`, 0.2 em, of each other in height, dots 2.5 times that: an "i"'s dot, a

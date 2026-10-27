@@ -234,9 +234,9 @@ function bar(pg: PageModel, d: number, em: number): boolean {
 }
 const BAR = { h: 0.12, w: [0.2, 0.8] } as const;
 
-/** the page's clusters: three or more character shapes within half an em of one another, a word of text on their
- *  line within an em and a half, detailed (DETAIL items a shape on average) with a curve among them; a bar in or
- *  beside one (a minus) joins it */
+/** the page's clusters: three or more character shapes within half an em of one another, or a drawn stacked fraction
+ *  (stacked), a word of text on their line within an em and a half, detailed (DETAIL items a shape on average) with a
+ *  curve among them; a bar in or beside one (a minus) joins it */
 interface Word { box: Box; size: number; base: number }
 /** the page's printed characters, left to right, each its size and its line's baseline (once a page) */
 function pageWords(pg: PageModel): Word[] {
@@ -265,6 +265,24 @@ function lineWord(words: readonly Word[], [x0, y0, x1, y1]: Box): Word | null {
   return near.length ? near.reduce((a, b) => (gap(b) < gap(a) ? b : a)) : null;
 }
 
+/** a drawn stacked fraction: fewer shapes than a cluster asks, a short rule (FRACTION em) across them, within its
+ *  width, and their contours, some wholly over it, some wholly under (a numerator and denominator drawn as one outline:
+ *  old AH Chemistry 2015's ½ and 1½ coefficients). The rule stays a drawing: the formula's bar its digits are read with,
+ *  as a fraction printed in glyphs is */
+function stacked(pg: PageModel, group: readonly number[], em: number): boolean {
+  const ds = pg.drawings, b = (d: number): Box => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
+  const g = group.map(b).reduce((a, c) => [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])]);
+  const contours = group.flatMap((d) => drawingContours(pg, d)), tol = FRACTION.tol * em;
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] !== DrawKind.H) continue;
+    const [x0, y0, x1, y1] = b(d), y = (y0 + y1) / 2;
+    if (x1 - x0 < FRACTION.w[0] * em || x1 - x0 > FRACTION.w[1] * em || g[0] < x0 - tol || g[2] > x1 + tol || !(g[1] < y && y < g[3])) continue;
+    if (contours.some((c) => c.every(([, cy]) => cy < y)) && contours.some((c) => c.every(([, cy]) => cy > y))) return true;
+  }
+  return false;
+}
+const FRACTION = { w: [0.3, 1.2], tol: 0.1 } as const;   // em: a stacked fraction's rule (old AH Chemistry 2015's ½, 0.57), its
+                                                          //  digits within its width but this
 export function outlineClusters(pg: PageModel): Cluster[] {
   const ds = pg.drawings, out: Cluster[] = [], words = pageWords(pg);
   if (!words.length) return out;
@@ -284,7 +302,7 @@ export function outlineClusters(pg: PageModel): Cluster[] {
         if (c[0] < b[2] + 0.5 * em0 && b[0] < c[2] + 0.5 * em0 && c[1] < b[3] + 0.5 * em0 && b[1] < c[3] + 0.5 * em0) { taken.add(o); group.push(o); todo.push(o); }
       }
     }
-    if (group.length < 3) continue;
+    if (group.length < 3 && !stacked(pg, group, em0)) continue;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, items = 0, curve = false;
     for (const d of group) {
       const b = box(d); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]);

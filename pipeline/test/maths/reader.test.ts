@@ -88,6 +88,14 @@ test("a superscript before a slash is its base's, not a case fraction over a let
 
 // ── fractions and bars ──
 
+test("a case fraction of the text's face: small Times digits in a paper set in Times are one (old AH Chemistry 2015's ½N₂ and 1½H₂), a \\frac", () => {
+  const half = (x: number): G[] => [{ c: "1", x: x + 0.2, y: 96.4, sz: 6.7, f: UP, w: 2.4 }, { c: "2", x, y: 103, sz: 6.7, f: UP, w: 2.7 }];
+  const gs = [...word("(g)", 110, { y: 100, sz: 10, f: UP }), ...half(131.4), ...word("N", 134.6, { y: 100, sz: 10, f: UP })];
+  assert.deepEqual(read(gs, [bar(131, 136.7, 98.6)], 10, "serif").map((f) => f.tex), ["\\frac{1}{2}"]);
+  const mixed = [...word("(g)", 110, { y: 100, sz: 10, f: UP }), { c: "1", x: 126, y: 100, sz: 10, f: UP, w: 5 }, ...half(131.4), ...word("H", 134.6, { y: 100, sz: 10, f: UP })];
+  assert.deepEqual(read(mixed, [bar(131, 136.7, 98.6)], 10, "serif").map((f) => f.tex), ["1\\frac{1}{2}"]);
+});
+
 test("a fraction before brackets set a little lower stays in its formula", () => {
   const gs = [{ c: "s", x: 352.46, y: 127.43, sz: 12.23, f: IT, w: 4.76 }, { c: "=", x: 360.18, y: 127.43, sz: 12.23, f: SYM, w: 6.71 },
     { c: "1", x: 370.34, y: 119.82, sz: 12.23, f: UP, w: 6.11 }, { c: "2", x: 370.53, y: 136.87, sz: 12.23, f: UP, w: 6.11 },
