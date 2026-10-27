@@ -51,7 +51,7 @@ Contents:
 | `assemble/ir.ts` | The frame IR: `FrameIR`, `RegionIR`, the object kinds (`TextIR`, `SlotIR`, `TableIR`, `GroupIR`, `OptionIR`, `ImgIR`, `ShapeIR`), `objectsOf`, `placed` |
 | `assemble/frame.ts` | `buildFrame`: a piece's objects placed region by region; the number edge (`numberEdge`); answer spaces (`answerSpaces`, `spaceStyle`); `textHeight` |
 | `assemble/scheme.ts` | `schemeFrames`: each marking row's frame and max mark, the header row (`headFrame`, `headSections`) |
-| `assemble/schemegrid.ts` | `schemeGrid`: a scheme page's column rules, borders and Max mark column |
+| `index/schemegrid.ts` | `schemeGrid`: a scheme page's column rules, borders and Max mark column, `titledColumn` ([2_index.md](2_index.md#a-schemes-columns)) |
 | `assemble/options.ts` | `planOptions`, `applyOptions`: a multiple-choice piece's option groups, or a table's row keys |
 | `reset/reset.ts` | `needed`, `target`, `resetFrames`: re-setting a side, and its report |
 | `reset/rooms.ts` | `regionObstacles`, `limit`: how far a re-set line may run |
@@ -168,9 +168,10 @@ new subject's scheme needs no renderer code ([../site/rendering.md](../site/rend
 
 **The Max mark column** (`schemeGrid`, once per page): the page's column rules (vertical chains 20 pt or longer,
 `COLUMN_MIN`, solid, thin and not pale, reaching two borders or more) and borders (horizontal chains across the
-uprights' span, or drawing `BORDER`, 90%, of it); the Max mark column is the column holding the "Max mark" title (on
-one line, or "Max" over "Mark"; "Maximum" too). A page with no title (a row run on) uses the header page's. The grid
-is used for this column only.
+uprights' span, or drawing `BORDER`, 90%, of it); the Max mark column is the cell titled "Max mark" (`titledColumn`:
+on one line, or "Max" over "Mark"; "Maximum" too; each next word beside the one before or under it, overlapping it;
+the topmost such title, a note's "maximum mark" lower down never). A page with no title (a row run on) uses the header
+page's. The index finds a column left out the same way ([2_index.md](2_index.md#a-schemes-columns)).
 
 **The frame's mark** (`marks`), in this order:
 
@@ -219,8 +220,9 @@ them bare ("8 c i") in columns as narrow as they are, which the house labels can
 
 **Not made.** The converter writes `ms_style` with the scheme's measured size, leading, paragraph step and scripts
 only. It writes no label or number looks: every scheme's labels and numbers are drawn in the house form (`filled` in
-`scheme.js`). An old scheme's outer margin (its question totals) is kept as
-printed, a column of its table holding the totals.
+`scheme.js`). An old scheme's outer margin (its question totals) is left out with its column: its regions end at the
+column's left rule ([2_index.md](2_index.md#a-schemes-columns)), and the header band takes its rules and shading cut
+there (`headDrawn`: a drawing running on past the head region's side is cut at it).
 
 ## Merged frames
 
@@ -547,7 +549,7 @@ how far over it was) and `reset.scaled` (a group's size).
 | Test | What it holds to |
 |---|---|
 | `pipeline/test/assemble/frame.test.ts` | A paper piece's origin at the number edge and its first object; a scheme row's at its leftmost column rule, its cells' objects in their cells |
-| `pipeline/test/assemble/schemegrid.test.ts` | A page's column rules and Max mark column by its title; a frame's max mark; the header row with its titles |
+| `pipeline/test/index/schemegrid.test.ts` | A page's column rules and Max mark column by its title; a frame's max mark; the header row with its titles |
 | `pipeline/test/assemble/options.test.ts` | One letter of each key in line; a list's options; a structural formula's atom with its letter; row keys; a key slot on the text's baseline |
 | `pipeline/test/reset/fit.test.ts` | Each step of the fit; one size for a figure's labels; a group's size undoing the fit's tracking; rooms |
 | `pipeline/test/reset/grid.test.ts` | Levels, the move, a second column's number, figures to the edge at most |
@@ -602,10 +604,9 @@ how far over it was) and `reset.scaled` (a group's size).
   would lose the re-set's overlap check.
 - **Old schemes' labels in the house form** ("8.", "(c)"), their narrow label columns widened into the answer
   column's room (the maintainer, 2026-10-24), rather than the labels printed bare.
-- **Old schemes' outer-margin totals stay out** (the maintainer, 2026-10-14, confirmed 2026-10-26). The assembly does
-  not meet this: it keeps the outer margin's column and totals ([../known_issues.md](../known_issues.md)). The plan
-  cuts the index's scheme regions at the column's left rule, set per series in `course.json` by the column's title
-  ([../../](../../)).
+- **Old schemes' outer-margin totals stay out** (the maintainer, 2026-10-14, confirmed 2026-10-26): the index's
+  scheme regions end at the column's left rule, set per series in `course.json` by the column's title
+  ([2_index.md](2_index.md#a-schemes-columns)).
 - **Merged parts are one frame, drawn whole, with no highlight** (the maintainer, 2026-10-22).
 - **Corrections only for one-offs** with no general handling and a visible fault (the maintainer, 2026-10-23): patterns
   and converter weaknesses are fixed where they are made, and spacing the site does not follow is flagged, not

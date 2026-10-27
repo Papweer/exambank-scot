@@ -367,6 +367,11 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
     if (scheme && reach.length > 1) rules.push({ axis: 0, at: y, from: Math.min(...reach.map((i) => rules[i]!.at)), to: Math.max(...reach.map((i) => rules[i]!.at)), pieces: [], virtual: true, joins: reach });
     if (scheme) for (const i of reach) for (const j of rules[i]!.pieces) edgeRules.add(j);   // (a scheme's column rules, row to row)
   }
+  if (scheme) for (const [edge, x] of [[0, rect[0]], [1, rect[2]]] as const) for (const r of rules) {   // (on a scheme's side,
+    if (r.axis !== 0 || r.virtual || !(edge === 0 ? r.from < x - TOUCH : r.to > x + TOUCH)) continue;   //  level rules running
+    if (edge === 0) r.from = x; else r.to = x;                                                         //  past its left or
+    for (const j of r.pieces) { const [a, b] = clip.get(j) ?? [P.from[j]!, P.to[j]!]; clip.set(j, edge === 0 ? [Math.max(a, x), b] : [a, Math.min(b, x)]); }   //  right
+  }                                                                                                     //  edge cut there: a column left out, index/columns.ts)
   const seg = (j: number): Seg => { const [from, to] = clip.get(j) ?? [P.from[j]!, P.to[j]!]; return { at: P.at[j]!, from, to, piece: j }; };
   const segsOf = (ids: readonly number[], axis: 0 | 1) => ids.flatMap((i) => (rules[i]!.axis === axis ? rules[i]!.pieces.map(seg) : [])).filter((s) => s.to > s.from || axis === 0);
   let comps = components(rules, rules.map((_, i) => i));

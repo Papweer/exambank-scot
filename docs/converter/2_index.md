@@ -75,6 +75,8 @@ classified by hand in the classification file; a number that would need a batch 
 | `index/labels.ts` | `classifyLabel()`, `labelsIn()`, the label filters, `buildTree()` |
 | `index/parts.ts` | `readParts()`: a question's tree, its parts' regions, its scheme rows |
 | `index/regions.ts` | `settlePaper()`, `settleSchemes()`, `settleRows()`, `settleHead()`, `reach()`: the regions as converted |
+| `index/schemegrid.ts` | `schemeGrid(pg, words)`: a scheme page's column rules and borders; `titledColumn()`: a column by its printed title (the Max mark column, a column left out); the assembly's too |
+| `index/columns.ts` | `leftOut()`, `cutRegions()`: a scheme's columns left out by `course.json`'s `scheme_columns` |
 | `index/marks.ts` | `marksColumn()`, `paperMarks()`/`paperNumbers()`, `schemeMarks()`/`schemeNumbers()`: the one marks reader, shared with the converter's slots |
 | `index/facts.ts` | `readFacts()`: each question's marked parts and marks, the printed totals checked |
 | `index/supplements.ts` | `readSupplements()`, `refs()`, `paintText()` |
@@ -85,7 +87,7 @@ classified by hand in the classification file; a number that would need a batch 
 | `structure/answers.ts` | `runs()`, `clearRun()`: ruled answer space, which the parts' boundary pass needs ([3_structure.md](3_structure.md)) |
 
 Inputs: the paper's `<paper>_paper`, `_ms` and `_supp` sources, `course.json` (each series' `layout`, `parts`, `mcq`,
-`sections`, `marks`; `options`; `answer_space`), `shared/vocabulary.json` (`labels`, `index`), `index_overrides.json`,
+`sections`, `marks`, `scheme_columns`; `options`; `answer_space`), `shared/vocabulary.json` (`labels`, `index`), `index_overrides.json`,
 `credit_overrides.json`, the classification files (for the gate) and the committed index files.
 
 ## The index file
@@ -421,6 +423,22 @@ converted (rules A and B):
 **The head** (`settleHead()`): the header drawings (furniture HEADER) nearest above the question's first row (ending
 within `HEAD_GAP`, 3 pt, of its top), clustered one under another within `HEAD_JOIN` (4 pt), grown to the rules and
 shading they overlap; null where the scheme prints none (old AH Mathematics). This is the file's `scheme.head`.
+
+### A scheme's columns
+
+A series may leave a printed column of its schemes out, named by its title in `course.json`
+(`"scheme_columns": {"leave_out": ["Outer Margin"]}`: old and revised Higher Physics, whose last column holds each
+question's total on one row; the maintainer, 2026-10-14 and 2026-10-26). After the settling above, `leftOut()` finds the
+column on each scheme page (`titledColumn()`: the cell between two column rules holding the title's words, compact, on
+one line or stacked; a page printing no titles takes the nearest page above's where its grid has the same two rules),
+and `cutRegions()` ends every scheme region, row and head on that page at the column's left rule (a last column) or
+starts it at its right rule (a first), at the rule's centre: the rule stays the scheme's border. Every later stage
+reads a scheme that ends there: nothing in the column is claimed, the frames, the header band, the comparison's
+planes and the review page's originals end at the rule. The column runs only down its table (between the grid's first
+and last borders): a region wholly over or under it keeps its width (old Higher Physics 2007 MS Q30's last "(½)",
+printed over the next page's table across the rule's place). The facts read no totals there (the old layout's come from
+the paper). **Problems** (the index fails): a middle column (none known: it would need an assembly step), a scheme page
+with regions and no column found, a word crossing the cut, a title printed on no page of the scheme.
 
 ## Marks and facts
 

@@ -13,6 +13,7 @@ import { readJson, readJsonOr } from "../core/json.ts";
 import { docMeasures } from "../measures/document.ts";
 import type { NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
+import { cutRegions, leftOut } from "./columns.ts";
 import { creditOverrides, readCredits } from "./credits.ts";
 import { ixDoc } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
@@ -43,6 +44,13 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
     parts.set(k, got);
   }
+  const leave = msSrc ? course.series(msSrc).scheme_columns?.leave_out ?? [] : [], columnProblems: string[] = [];
+  if (ms && leave.length) {                          // (the scheme's columns left out: every region ends at the column)
+    const { kept, problems } = leftOut(ms.ix, leave), regions = [...areas.values(), ...scheme.written.map((w) => w.regions)].flat();
+    for (const got of parts.values()) for (const rs of got.ms.values()) regions.push(...rs);
+    for (const h of heads.values()) if (h) regions.push(h);
+    columnProblems.push(...problems, ...cutRegions(ms.ix, new Set(regions), kept, true));
+  }
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
   const fixes = marksFixes(indexOverrides(course));
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes);
@@ -66,7 +74,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...facts.problems, ...credits.problems, ...stale, ...unmatched] };
+  return { file, facts: facts.facts, problems: [...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
 export interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

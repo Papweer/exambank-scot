@@ -251,7 +251,10 @@ They are taken along the page's rule chains, a chain split where its pieces leav
 **Rules past the region.** An upright running more than `PAST` (11 pt, a line) past the region's top or bottom is cut
 at that edge. On a scheme, the edge also joins every upright that reaches it or ends within `NEAR` (6 pt) inside it,
 as a border that draws nothing: a row whose borders are the next row's (or the header's) is still one table, and those
-uprights are the scheme frame's.
+uprights are the scheme frame's. On a scheme, a level rule running past the region's left or right edge (more than
+`TOUCH`) is cut at it: the borders of a column left out, its region ending at the column's rule
+([2_index.md](2_index.md#a-schemes-columns)); else they would run on past the last upright and the table be taken for
+a diagram's lines (`BEYOND`).
 
 **Groups.** Rules that meet (a horizontal and an upright crossing or touching within `TOUCH`, two collinear rules
 continuing each other) are one group, found by a sweep over the horizontals sorted by height.

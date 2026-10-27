@@ -62,12 +62,6 @@ Q14), Hebrew "׀" (old AH Chemistry 2013 P2 Q7), "ɰ" in "ɰ*" (revised AH Chemi
 2013 P1 Q8, revised 2013 P1 Q14). The site draws them in a system font, and a PDF lacks them. sqa-serif Bold has no
 heavier ± (`HEAVY_SIGNS`), so the old physics schemes' bold "±︀" (9 runs) show the plain one.
 
-**The old schemes' outer margin is kept.** The maintainer decided (2026-10-14) that the pre-2013 physics schemes'
-outer-margin question totals stay out with their column, and confirmed it on 2026-10-26. Nothing cuts them, so their
-marking rows and header row still draw that column ([site/rendering.md](site/rendering.md#known-problems),
-[converter/5_assembly.md](converter/5_assembly.md#scheme-frames)). The plan, a `course.json` setting per series that
-any course can use: [../](../).
-
 **Known faults in the run**, each documented where it bites:
 
 - `explain.ts` does not start MathJax, so on a formula course its `reset` and `why` can differ from a run

@@ -22,6 +22,7 @@ export interface Series {
   label: string; name: string; short: string;
   tag?: string; long?: string; part_name?: string; halves?: boolean;
   calculator?: boolean | boolean[];
+  scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
   [key: string]: unknown;
 }
 
