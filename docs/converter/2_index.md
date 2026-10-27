@@ -124,7 +124,7 @@ line). A file of another `format` reads as none.
 | Field | What |
 |---|---|
 | `sources` | the paper's source names; `ms` and `supp` null where the course has none |
-| `numbers` | the question numbers' style (`face`: the family's look as text, "sans" or "serif", else the family; `bold`) and their column's x per page parity ("0" even pages, "1" odd), the median of the numbers' left edges. A record only: assembly measures its number columns from the questions' boxes (`assemble/frame.ts` `numberX()`) |
+| `numbers` | the question numbers' style (`face`: the family's look as text, "sans" or "serif", else the family; `bold`) and their column's x per page parity ("0" even pages, "1" odd), the median of the numbers' left edges. A record only: assembly takes each question's number edge from its own number (`assemble/frame.ts` `numberEdge()`) |
 | `key` | the multiple-choice key, `[number, letter]` pairs by number |
 | `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, else null) |
 | `stem`, `parts[]` | a question with parts: the stem's regions and each part's `label` (joined by ".": "c.i", "b.ii.A"), `parent`, `regions`, `lab` (its printed label: page, box, text) and `marks` (the facts', null for a part marked with others or printing none). Stem and parts partition the question's area. |

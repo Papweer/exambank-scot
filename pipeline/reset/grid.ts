@@ -29,7 +29,6 @@ export type Level = "num" | "mcq" | "part" | "sub" | "subsub";
 export type Grid = Partial<Record<Level, number>>;
 export const LINE = 3;              // pt: a thing whose top is this close to a label's is on its line
 export const EDGE = 1;              // pt: a thing starting this far before a column's start is in it
-export const COLUMN = 40;           // pt: a number this far from the frame's origin stands in a column of its own
 
 export function levelOf(s: SlotIR, mcq: boolean): Level | null {
   if (s.k === "num") return mcq ? "mcq" : "num";
@@ -38,21 +37,15 @@ export function levelOf(s: SlotIR, mcq: boolean): Level | null {
 }
 
 const slotsOf = (f: FrameIR) => f.objects.filter((o): o is SlotIR => o.t === "slot");
-/** the question number's edge in its frames: the frames' origin (the page's number column), but for a question whose
- *  number stands in another column (an old paper's multiple choice on two columns) that number's */
-const originOf = (frames: readonly FrameIR[]) => {
-  const x = frames.flatMap(slotsOf).find((s) => s.k === "num")?.x ?? 0;
-  return Math.abs(x) > COLUMN ? x : 0;
-};
 
 export function starts(frames: readonly FrameIR[], mcq: boolean): Partial<Record<Level, number[]>> {
-  const out: Partial<Record<Level, number[]>> = {}, origin = originOf(frames);
+  const out: Partial<Record<Level, number[]>> = {};
   for (const f of frames) for (const s of slotsOf(f)) {
     const lv = levelOf(s, mcq);
     if (!lv) continue;
     const beside = f.objects.filter((o) => (o.t === "text" || o.t === "slot") && Math.abs(o.y - s.y) < LINE && o.x > s.x);
     const next = beside.reduce<ObjIR | null>((a, o) => (!a || o.x < a.x ? o : a), null);
-    if (next?.t === "text") (out[lv] ??= []).push(next.x - origin);   // (not "(a)" followed by "(i)")
+    if (next?.t === "text") (out[lv] ??= []).push(next.x);   // (from the number's edge, the frame's origin; not "(a)" then "(i)")
   }
   return out;
 }
@@ -88,14 +81,14 @@ export function courseGrid(ctx: QuestionContext): Grid {
 }
 
 export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): { shift: Grid; moved: Map<ObjIR, number> } {
-  const own = starts(frames, mcq), origin = originOf(frames), moved = new Map<ObjIR, number>();
+  const own = starts(frames, mcq), moved = new Map<ObjIR, number>();
   const cols = (Object.entries(own) as [Level, number[]][]).filter(([lv]) => grid[lv] !== undefined)
     .map(([lv, xs]) => ({ lv, x: median(xs) })).sort((a, b) => a.x - b.x);
   if (!cols.length) return { shift: {}, moved };
   const shift = Object.fromEntries(cols.map((c) => [c.lv, r2(grid[c.lv]! - c.x)])) as Grid;
   const columnOf = (x: number) => {                   // (the last column starting at or before it)
     let d = shift[cols[0]!.lv]!;
-    for (const c of cols) if (x - origin >= c.x - EDGE) d = shift[c.lv]!;
+    for (const c of cols) if (x >= c.x - EDGE) d = shift[c.lv]!;
     return d;
   };
   for (const f of frames) for (const o of f.objects) {

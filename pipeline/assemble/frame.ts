@@ -1,8 +1,7 @@
 // Frames (docs/converter/5_assembly.md, "Frames"): a piece's structure objects placed in its frame, region by region.
 //   buildFrame(ctx, s, piece, style) -> FrameIR
-// The origin: on a paper, x = 0 is the question-number edge (the median left of the paper's question numbers on pages
-// of its parity, in the region's column: a two-column paper's right column has its own; on a parity none starts on,
-// the other's moved as the text column is), on a scheme the region's
+// The origin: on a paper, x = 0 is the question-number edge, where a one-digit number starts beside the question's own
+// (numberEdge): one for all its pieces, so those on two pages keep their print's places; on a scheme the region's
 // leftmost upright rule; y = 0 is where the first region's first object prints (its top as the layout sets it).
 // Regions stack in their printed order: a later one starts a paragraph step below the frame so far (a scheme row run
 // on over a page with its table's rule there joins with no gap). The frame is as wide as its column (the paper's text
@@ -13,7 +12,7 @@
 import { hex } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
-import { clusters, median } from "../core/stats.ts";
+import { median } from "../core/stats.ts";
 import { readIndex } from "../index/write.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
@@ -26,20 +25,19 @@ import type { AnswerRun } from "../structure/answers.ts";
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
 export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (answers.py's and assemble.py's: the papers' measures)
 
-/** the paper's question-number edges per page parity: each column's median left of its questions' numbers (a
- *  two-column paper's numbers COLUMN_GAP pt apart or more are two columns), left to right */
-export function numberX(ctx: QuestionContext): Partial<Record<0 | 1, number[]>> {
-  return ctx.node("numberX", () => {
-    const file = readIndex(ctx.course, ctx.spec().paper)!, xs: [number[], number[]] = [[], []];
-    for (const q of file.questions) xs[(q.page % 2) as 0 | 1].push(q.box[0]);
-    const out: Partial<Record<0 | 1, number[]>> = {};
-    for (const p of [0, 1] as const) if (xs[p].length) out[p] = clusters(xs[p], COLUMN_GAP).map((c) => r2(median(c)));
-    return out;
+/** a paper question's x origin, its number's edge: where a one-digit number starts beside its own, its number's right
+ *  edge less the paper's one-digit width (numbers end in line, "10." a digit left of "4.": 222 of the 251 parts that
+ *  print both); a paper with no one-digit number, its number's left. One origin for every piece of a question on
+ *  whatever page, and the same place in every question whatever its digits, column or page layout. Taken as a median
+ *  of the paper's numbers, it moved with their mix: by page parity, Higher Chemistry 2022's 63.67 on odd pages and
+ *  60.28 on even (a question's marks 3.4 pt apart across its pages); over a part, a two-column page's numbers far from
+ *  it (revised Higher Chemistry 2014 P1's "26." 14.7 pt left) and an old paper's grid move with them (reset/grid.ts) */
+export function numberEdge(ctx: QuestionContext): number {
+  return ctx.node("numberEdge", () => {
+    const ones = readIndex(ctx.course, ctx.spec().paper)!.questions.filter((q) => q.q < 10), n = ctx.spec().number.box;
+    return r2(ones.length ? n[2] - median(ones.map((q) => q.box[2] - q.box[0])) : n[0]);
   });
 }
-export const COLUMN_GAP = 100;      // pt
-/** the edge of a region's column: the first at or right of its left, else the last */
-const columnEdge = (edges: readonly number[], left: number): number => edges.find((x) => x >= left - 1.5) ?? edges[edges.length - 1]!;
 
 type SlotAt = Omit<SlotObj, "kind"> & { kind: "slot"; slot: SlotObj["kind"] };   // (a slot among the objects)
 type Placeable = Obj | SlotAt;
@@ -133,7 +131,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
   const slots: SlotAt[] = s.slots.map((sl) => ({ ...sl, kind: "slot", slot: sl.kind }));
   const p = s.pieces[piece]!, byId = new Map<number, Placeable>([...s.objects.map((o) => [o.id, o] as const), ...slots.map((sl) => [sl.id, sl] as const)]);
   const inside = new Set(s.objects.flatMap((o) => (o.kind === "table" ? o.children.flat() : o.kind === "figure" ? o.labels : [])));
-  const numbers = s.side === "paper" ? numberX(ctx) : {};
+  const edge = s.side === "paper" ? numberEdge(ctx) : 0;
   const regions: RegionIR[] = [], objects: ObjIR[] = [], spaces: SpaceIR[] = [];
   let w: number | null = null, bottom = 0, ruledFoot = -1, space = 0, ruled: SpaceStyle | null = null;
   const texty = p.regions.map((_, rno) => s.objects.some((o) => o.piece === piece && s.regionOf.get(o.id) === rno && o.kind === "text"));
@@ -147,11 +145,9 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     }
     const placed = mine.map((o) => place(ctx, s, o, style, byId, rno)).filter((x): x is Placed => !!x);
     let fx: number, right: number;
-    if (s.side === "paper") {                         // (a parity no question starts on: the other's edge, moved as its
-      const par = (r.page % 2) as 0 | 1, other = (1 - par) as 0 | 1;   //  text column is, N5 GC 2023 Q1 (d) going on over the page)
-      const shift = s.right[par] !== undefined && s.right[other] !== undefined ? s.right[par]! - s.right[other]! : 0;
-      fx = numbers[par] ? columnEdge(numbers[par]!, rect[0]) : numbers[other] ? r2(columnEdge(numbers[other]!, rect[0] - shift) + shift) : rect[0];
-      right = Math.min(s.right[par] ?? rect[2], rect[2]);   // (a column's: a two-column paper's left question ends at its gutter)
+    if (s.side === "paper") {
+      fx = edge;
+      right = Math.min(s.right[(r.page % 2) as 0 | 1] ?? rect[2], rect[2]);   // (a column's: a two-column paper's left question ends at its gutter)
     } else {
       const vs: Box[] = [];
       for (let d = 0; d < ds.n; d++) {

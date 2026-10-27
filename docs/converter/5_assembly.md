@@ -49,7 +49,7 @@ Contents:
 |---|---|
 | `assemble/question.ts` | `assembleQuestion`: the order of work; corrections and text overrides; ids; the question and work files; figure files and originals as written |
 | `assemble/ir.ts` | The frame IR: `FrameIR`, `RegionIR`, the object kinds (`TextIR`, `SlotIR`, `TableIR`, `GroupIR`, `OptionIR`, `ImgIR`, `ShapeIR`), `objectsOf`, `placed` |
-| `assemble/frame.ts` | `buildFrame`: a piece's objects placed region by region; the number edge (`numberX`); answer spaces (`answerSpaces`, `spaceStyle`); `textHeight` |
+| `assemble/frame.ts` | `buildFrame`: a piece's objects placed region by region; the number edge (`numberEdge`); answer spaces (`answerSpaces`, `spaceStyle`); `textHeight` |
 | `assemble/scheme.ts` | `schemeFrames`: each marking row's frame and max mark, the header row (`headFrame`, `headSections`) |
 | `assemble/schemegrid.ts` | `schemeGrid`: a scheme page's column rules, borders and Max mark column |
 | `assemble/options.ts` | `planOptions`, `applyOptions`: a multiple-choice piece's option groups, or a table's row keys |
@@ -99,11 +99,15 @@ Contents:
 keeps its printed box (`printed`: region, page, box in page coordinates), set once and never moved; its `x` and `y`
 are in its frame, or in its cell or group.
 
-- **The x origin.** On a paper, x = 0 is the question-number edge: the median left of the paper's question numbers on
-  pages of the region's parity, from the index file (`numberX`). Numbers `COLUMN_GAP` (100 pt) or more apart are two
-  columns, and a region takes the first edge at or right of its left. On a parity where no question starts, the other
-  parity's edge is moved by as much as the text column is (the text profile's `right` on the two parities). On a
-  scheme, x = 0 is the leftmost upright line drawn in the region (its table's left rule), else the region's left.
+- **The x origin.** On a paper, x = 0 is the question-number edge: where a one-digit number starts beside the
+  question's own, its number's right edge less the paper's one-digit width (`numberEdge`, from the index file; a
+  paper with no one-digit number, its number's left). Numbers end in line ("10." starts a digit left of "4.": 222 of
+  the 251 parts that print both), so this is one place in every question whatever its digits, and one origin for all
+  its pieces on whatever page or column. A median of the paper's numbers moved with their mix: by page parity, Higher
+  Chemistry 2022's 63.67 on odd pages and 60.28 on even, a question's marks 3.4 pt apart across its pages; over a part,
+  a two-column page's numbers far from it (revised Higher Chemistry 2014 P1's "26." 14.7 pt left) and the grid an old
+  paper is moved onto with them. On a scheme, x = 0 is the leftmost upright line drawn in the region
+  (its table's left rule), else the region's left.
 - **The y origin** of each region is its first object's top. Each region records where its origin sits on the page
   (`at`) and where it starts in the frame (`dy`).
 - **Regions stack** in their printed order. A region after the first starts a paragraph step below the frame so far
@@ -288,11 +292,10 @@ level a little apart from where the newest paper does. Each level's text column 
 - **The grid** (`courseGrid`): for each level (`num`, a multiple-choice stem's `mcq`, `part`, `sub`, `subsub`), the
   median x, from the number's edge, of the text next on each label's line in the newest paper. It is kept in
   `courses/<c>/pipeline/cache/grid.json`, stamped by `grid.ts` and the newest paper's PDF.
-- **The move** (`gridMove`): each level's shift is the grid's start less this paper's median. A label moves with its
+- **The move** (`gridMove`): each level's shift is the grid's start less the question's own (its median start). A label moves with its
   level's text; every other object with the last column starting at or before it (within `EDGE`, 1 pt); the number
   and the marks stay. A figure or table moves right at most to the frame's edge (past it, it would be cut); a text
-  re-breaks instead. A question whose number stands `COLUMN` (40 pt) or more from the origin (a second column)
-  measures from its own number. The re-set takes the move off each text's room to its column's edge.
+  re-breaks instead. The re-set takes the move off each text's room to its column's edge.
 
 ### Rooms
 
