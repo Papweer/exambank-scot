@@ -263,6 +263,14 @@ hour writes the instructions again with every request, which can be most of a ru
   by hand. Every request goes through the Batch API, however long it takes.
 - **Questions go as text.** An image of the printed question as well changed 3 labels in 162 for 40% more cost.
 - **Effort `high`.** Medium hardly reasoned; xhigh changed little for 45% more output.
+- **Sonnet 5.5 for the Biology courses** (`CLASSIFY_MODEL=claude-sonnet-5-5`), from a trial on 2026-10-28: 90
+  questions (294 parts, one paper of each Biology course) asked of both Opus 5.5 and Sonnet 5.5 at effort `high`.
+  They agreed on 86-89% of topics (units 88-95%), 88-96% of kinds, 96-100% of dependencies, 93-97% of routine labels
+  and 83-93% of challenging ones; against the item statistics both labelled challenging alike (70.7% and 70.1%). Of
+  the 37 topic disagreements, checked one by one, Sonnet was better on 16 and Opus on 11 (10 either way), with two
+  clear errors of Sonnet's and none of Opus's; Sonnet marked more parts unsure (49 to 33). Sonnet cost $0.46 to
+  Opus's $1.26. Both answers are kept in `runs.json`; the courses' labels are Sonnet's. The courses before keep
+  Opus's.
 - **Challenging from the statistics first, then the reports' words.** Where both speak of a part they agree on 92-98%
   of parts. Where the reports' reader misreads a comment, decide comment by comment.
 - **Routine follows Dynamic Maths' idea** (its question bank's routine and non-routine filter). A mathematics course
