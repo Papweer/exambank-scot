@@ -226,7 +226,9 @@ points.
 4. **Comparing.** The capture is saved (`cache/captures/<id>.json` and `<id>-<k>.png`) and the question goes to a
    worker as a `compare` task at once, so drawing and comparing overlap. The worker decodes the planes, makes the
    printed planes by replay when a check first wants them, runs the frame checks (`compare/frame.ts`), and returns the
-   report with the question's new review entry.
+   report with the question's new review entry. On a course with formulas the worker starts MathJax and empties the
+   site's maths cache before each question, as a convert worker does, so the entry's marks are laid out as a
+   conversion lays them out, never with another question's formula boxes.
 
 A capture of the same export by the same drawer stamp is reused: a change to the checks alone compares again without
 drawing. The comparison needs no structure and no page model: what it replays (each region's selections for the
