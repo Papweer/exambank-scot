@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Course } from "../core/course.ts";
-import { readJson, readJsonOr } from "../core/json.ts";
+import { readJson } from "../core/json.ts";
 import { docMeasures } from "../measures/document.ts";
 import type { NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";

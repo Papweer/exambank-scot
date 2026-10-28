@@ -12,6 +12,7 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
+    "noUnusedLocals": true,
     "skipLibCheck": true
   },
   "include": ["pipeline/**/*.ts", "tools/*.ts"]

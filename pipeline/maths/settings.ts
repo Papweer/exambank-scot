@@ -15,7 +15,7 @@ import path from "node:path";
 import { isDigit } from "../core/chars.ts";
 import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
-import { lookOf, type Family } from "../pdf/faces.ts";
+import { lookOf } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { byPlace } from "./places.ts";
 import { EXTENDER, growRun } from "./drawn.ts";

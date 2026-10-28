@@ -21,10 +21,7 @@
 // arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
 // foot). Circled numbers are not checked: sqa-font's rings are another size by design.
 
-import path from "node:path";
 import { and, andNot, at, blobs, count, crop, dilate, mask, or, place, rectMask as rect, sample, shift, type Mask, type Plane } from "../look/ink.ts";
-import { readJson } from "../core/json.ts";
-import { ROOT } from "../core/root.ts";
 import type { Word } from "../../site/js/core/layout.js";
 import { layout } from "../core/site.ts";
 import { CIRCLED } from "../core/chars.ts";

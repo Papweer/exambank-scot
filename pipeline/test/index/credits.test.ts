@@ -1,8 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import path from "node:path";
 import { loadCourse } from "../../core/course.ts";
-import { readJsonOr } from "../../core/json.ts";
 import { creditOverrides, readCredits } from "../../index/credits.ts";
 import { ixDoc } from "../../index/doc.ts";
 import { readOverrides, readParts, type QuestionParts } from "../../index/parts.ts";

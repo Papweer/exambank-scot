@@ -6,7 +6,7 @@
 //   READINGS: each reading by name, over glyphs as page.py held them (for tests)
 
 import path from "node:path";
-import { cls, isAlpha, isDigit, isLower, isSpace } from "../core/chars.ts";
+import { cls, isDigit, isLower, isSpace } from "../core/chars.ts";
 import { transformRect } from "../core/geom.ts";
 import { readJson } from "../core/json.ts";
 import { Grid } from "../core/spatial.ts";
