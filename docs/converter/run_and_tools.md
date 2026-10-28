@@ -138,7 +138,7 @@ prints a summary line per course. It takes no question names. What it writes is 
 |---|---|
 | `npm run pipeline -- …` | `node pipeline/run/cli.ts …` |
 | `npm run check` | `tsc -p tsconfig.json`: the pipeline type-checked (`pipeline/**/*.ts`) |
-| `npm run test:pipeline` | `node --test "pipeline/test/**/*.test.ts"`: the unit tests, seconds |
+| `npm run test:pipeline` | `node pipeline/test/shards.ts`: the unit tests in six processes side by side, about 15 s |
 | `npm run test:slow` | `node --test "pipeline/test/**/*.slow.ts"`: the determinism test |
 | `npm test` | The rendering core's layout cases, the site test and the fonts check ([../site/overview.md](../site/overview.md#tests)) |
 | `npm run test:editor` | The question editor's test ([../site/editor.md](../site/editor.md)) |
@@ -462,7 +462,7 @@ list's ([6_checks.md](6_checks.md#the-review-list)).
 | Command | What it covers |
 |---|---|
 | `npm run check` | Types, `strict` with `noUncheckedIndexedAccess` |
-| `npm run test:pipeline` | The unit tests, `pipeline/test/<area>/*.test.ts`, one folder per area of the pipeline (`core`, `pdf`, `text`, `measures`, `index`, `structure`, `maths`, `assemble`, `reset`, `render`, `look`, `checks`, `compare`, `run`, `tools`); they run in seconds on synthetic input, small extracts of page models or a PDF in the repository |
+| `npm run test:pipeline` | The unit tests, `pipeline/test/<area>/*.test.ts`, one folder per area of the pipeline (`core`, `pdf`, `text`, `measures`, `index`, `structure`, `maths`, `assemble`, `reset`, `render`, `look`, `checks`, `compare`, `run`, `tools`); they run in seconds on synthetic input, small extracts of page models or a PDF in the repository. `pipeline/test/shards.ts` splits the files into six shards (`--test-shard`), each run in one process (`--test-isolation=none`), side by side: a process a file spent most of the suite's CPU loading the same modules and documents again (251 s of CPU against 105 s, 25 s wall against 15). So the tests share a process with others: a test leaves no state behind that another could trip on (no closing of shared connections, no global settings changed). `node --test FILE` runs one file alone |
 | `npm run test:slow` | `pipeline/test/slow/determinism.slow.ts`: every eighth N5 Design and Manufacture question converted with one worker and with four, every export file and report byte for byte the same. It writes that course's export and reports as any convert does |
 | `npm test` | After a site export: the core's layout cases, the site walked, and `fontcheck.ts` |
 

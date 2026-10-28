@@ -6,7 +6,7 @@
     "test": "node tests/core.test.mjs && node tests/site.test.mjs && node pipeline/tools/fontcheck.ts",
     "test:editor": "node tests/editor.test.mjs",
     "check": "tsc -p tsconfig.json",
-    "test:pipeline": "node --test \"pipeline/test/**/*.test.ts\"",
+    "test:pipeline": "node pipeline/test/shards.ts",
     "pipeline": "node pipeline/run/cli.ts",
     "test:slow": "node --test \"pipeline/test/**/*.slow.ts\""
   },
