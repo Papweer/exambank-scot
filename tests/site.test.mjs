@@ -221,8 +221,15 @@ check(await page.evaluate(n => prPool().length < n && PR.sel.hard?.has("yes") &&
   && !!document.querySelector('.pr-what [data-act="f-remove"][data-f="hard"]'), before), "Practice's All filters: its own choices, a chip for each on the setup");
 await page.click('.pr-what [data-act="f-clear"]');
 await until(n => prPool().length === n, before);
-check(await page.evaluate(() => { const pool = prPool(); let n = 0; for (let seed = 1; seed <= 50; seed++) n += new Set(prShuffled(pool, seed).slice(0, 10).map(e => e.source.paper)).size;
-  return n / 50 > 7; }), "Shuffled mixes the papers: 10 questions from more than 7 papers on average, as a true shuffle (: 4.3)");
+const mix = await page.evaluate(() => {                   // (the papers in 10 questions, on average: 50 shuffles, and a true shuffle's
+  const pool = prPool(), by = {}, k = 10;                   //  from the pool's questions per paper, whichever course the test is on)
+  for (const e of pool) by[e.source.paper] = (by[e.source.paper] || 0) + 1;
+  const absent = n => { let p = 1; for (let i = 0; i < k; i++) p *= Math.max(0, pool.length - n - i) / (pool.length - i); return p; };
+  let seen = 0;
+  for (let seed = 1; seed <= 50; seed++) seen += new Set(prShuffled(pool, seed).slice(0, k).map(e => e.source.paper)).size;
+  return [seen / 50, Object.values(by).reduce((s, n) => s + 1 - absent(n), 0)];
+});
+check(mix[0] > mix[1] * .85, "Shuffled mixes the papers: 10 questions from as many papers as a true shuffle's, on average (: 4.3)", mix.join(" for "));
 await page.click('[data-act="pr-opts"]');                   // (the orders: Shuffled, Newest paper first, each with multiple choice first)
 await page.click('[data-act="pr-order"][data-v="paper"]');
 const newest = await page.evaluate(() => prChosen().map(e => e.id));

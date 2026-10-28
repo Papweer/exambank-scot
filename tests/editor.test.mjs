@@ -195,12 +195,13 @@ async function adding() {
   // before a part's first row: its label stays; a table, undone in one step
   await page.click('[data-ed="add"][data-v="table"]');
   was = await ys("q:c");
+  const edgeC = await page.evaluate(() => edTextEdge("q:c"));
   p = await inFrame(page, "q:c", 200, 2);
   await page.mouse.click(p.x, p.y);
   await pause(200);
   m = await made(); now = await ys("q:c");
   const d2 = moved(was, now, ["o31", "o32", "o33", "o40"]);
-  check(m?.t === "table" && m.y === 0 && m.x === 50.28 && d2[0] === 0 && d2[1] === 74 && d2[2] === 74 && d2[3] === 74, "adding: before the first row, the part's label stays, the rest moves", `${JSON.stringify(m)} ${d2}`);
+  check(m?.t === "table" && m.y === 0 && m.x === edgeC && d2[0] === 0 && d2[1] === 74 && d2[2] === 74 && d2[3] === 74, "adding: before the first row, the part's label stays, the rest moves", `${JSON.stringify(m)} ${d2}`);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+z");
   now = await ys("q:c");
