@@ -266,14 +266,18 @@ a part filter is on, each result lists its marked parts with the matching ones m
   goes back to the paper while adding questions: the maintainer's bug list, 2026-10-27):
   - under its long label, the other papers it was printed in ("Also in 2023 Paper 1 · Question 8": `alsoIn`, from the
     index's `also_in`; only one copy of an identical question is kept);
-  - its tags, the Question and Marking scheme tabs (Answer for multiple choice, which boxes the answer in green where it
-    is printed: its option group or its row of a "which row" table, the letter alone where its option's box runs into
-    another option's, and the letter under the question where the data marks out no options: `answerBoxes`,
-    `answeredInto` in ui.js), and Previous and Next, also on the left and right arrow keys. They step through every
-    result, across the pages of 24, and closing the window shows the page holding the question last open;
-  - Edit a copy at the top right (Edit your copy and Edit another copy once you have one; Edit for one of yours);
-  - Open in new page at the foot's left, which opens the question's page in another tab, and Add to paper at its
-    right;
+  - as much height for the question as can be (the maintainer, 2026-10-28): its head one band over a rule, holding the
+    title, the papers it was also in, and its tags in one row under them, as many as fit and "+N" for the rest
+    (`tagRow`, `fitTags`, fitted again as the window's width changes: `pvTags`), named on hover, which opens the row out
+    with Less to close it; at its right Edit a copy as an icon (Edit your copy and Edit another copy once you have one;
+    Edit for one of yours), Previous and Next (also on the left and right arrow keys: through every result, across the
+    pages of 24, closing the window showing the page holding the question last open), full screen and Close;
+  - floating at the question's foot as it scrolls, and under it at its end (`.b-pv-float`, sticky in what scrolls):
+    the Question and Marking scheme switch, one unit, at its left (Answer for multiple choice, which boxes the answer
+    in green where it is printed: its option group or its row of a "which row" table, the letter alone where its
+    option's box runs into another option's, and the letter under the question where the data marks out no options:
+    `answerBoxes`, `answeredInto` in ui.js), and at its right Open in new tab (the question's page in another tab) and
+    Add to paper, on a phone as their icons;
   - a question's supplementary sheets beside it (`suppColHtml`): the window widens (to 1400 px), the sheet in a column
     of its own, each column scrolling inside the window, a tab for each sheet where there are several. Below 1100 px
     the sheet is under the question and the window scrolls as one.

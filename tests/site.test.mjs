@@ -988,6 +988,18 @@ await until(() => typeof C !== "undefined" && C?.id === "n5-graphic-communicatio
 const withSheet = await page.evaluate(() => C.entries.find(e => suppsOf(e.id).length)?.id);
 if (!withSheet) check(false, "a question with a supplementary sheet in N5 Graphic Communication");
 else {
+  // (Browse's window: the tags one row under the title, the rest as +N, which opens them out; Question and Marking
+  //  scheme, Open in new tab and Add to paper floating at the question's foot: the maintainer, 2026-10-28)
+  await page.evaluate(id => { B.preview = id; renderModal(); }, withSheet);
+  await until(() => document.querySelector(".b-modal .desk .sheet") && !document.querySelector(".b-pv-head .b-tagmore").hidden);
+  const pv = await page.evaluate(() => {
+    const row = $(".b-pv-head .b-tagrow"), more = $(":scope > .b-tagmore", row), one = row.offsetHeight < 30, n = more.textContent;
+    more.click();
+    return { one, n, opened: row.classList.contains("all") && [...row.children].every(x => !x.hidden), float: getComputedStyle($(".b-pv-q > .b-pv-float")).position,
+             parts: !!$(".b-pv-float .b-pv-tabs [data-act=b-tab]") && /Open in new tab/.test($(".b-pv-acts").textContent) && !!$(".b-pv-acts [data-add]") };
+  });
+  check(pv.one && /^\+\d+$/.test(pv.n) && pv.opened && pv.float === "sticky" && pv.parts, "Browse's window: its tags one row with +N, which opens them out; its tabs and actions floating at the question's foot", JSON.stringify(pv));
+  await page.evaluate(() => { B.preview = null; renderModal(); });
   await visit(["question", withSheet], () => document.querySelector(".q-sheets .sp-doc img") && document.querySelector(".qbar .zm-full"));
   const dbox = await page.locator(".q-sheets .sp-doc").boundingBox();
   await page.mouse.move(dbox.x + dbox.width / 2, dbox.y + 60);

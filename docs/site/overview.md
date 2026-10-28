@@ -169,7 +169,7 @@ How it works (`app.js`):
 - Clicks are handled by delegation. An element with `data-go` goes to a page. `data-act` names an action, which the
   page's own handler takes. `data-add` adds a question to the paper. A link with `data-go` keeps its `href`, and the
   browser opens it where it is asked to: in a new tab with Ctrl or Cmd, a new window with Shift, and where its own
-  `target` says (Browse's Open in new page). A plain click stays in the tab.
+  `target` says (Browse's Open in new tab). A plain click stays in the tab.
 - Each page keeps its state for each course (`perCourse(state, make)`). The fields `make()` returns are put aside when
   another course is chosen, and come back with it. Course-derived data is rebuilt by `onCourse` hooks.
 

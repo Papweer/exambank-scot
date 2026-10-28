@@ -171,14 +171,24 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 /* ---------- the question opened over the results ---------- */
 .scrim-layer.b-modal { top: var(--nav-h, 0px); bottom: var(--bottom-h, 0px); }   /* (the bars free over it: Paper builder takes you there, as you add) */
 .b-modal-box { width: min(880px, 100%); max-height: calc(100vh - 32px - var(--nav-h, 0px) - var(--bottom-h, 0px)); gap: 10px; }
-.b-pv-head { display: flex; align-items: flex-start; gap: 4px; }
-.b-pv-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.b-pv-head { display: flex; align-items: center; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--surface1); }
+.b-pv-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .b-pv-title b { font-size: 1.05em; line-height: 1.3; }
 .b-pv-also { color: var(--subtext0); font-size: .88em; }
-.b-pv-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.b-tagrow.all { flex-wrap: wrap; }                                           /* (the window's tags opened out by their +N) */
+.b-tagmore[data-act] { cursor: pointer; }
 .b-modal-box .desk { padding: 16px 10px; }
-.b-pv-edit { display: flex; gap: 4px; margin-right: 6px; }
-.b-pv-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }   /* (Open in new page at the left, Add to paper at the right) */
+.b-pv-edit { display: flex; gap: 4px; margin-right: 2px; }
+/* Question and Marking scheme at the question's foot's left, Open in new tab and Add to paper at its right: floating
+   over it as it scrolls (sticky in what scrolls: the window, or the question's column beside its sheets), under it at
+   its end */
+.b-pv-float { position: sticky; bottom: 12px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+.b-pv-float > * { pointer-events: auto; }
+.b-pv-tabs { flex: none; border: 1px solid var(--surface1); box-shadow: var(--shadow-pop); }
+.b-pv-acts { display: flex; gap: 8px; }
+.b-pv-acts .btn { box-shadow: var(--shadow-pop); }
+.b-pv-acts .btn.ghost { background: var(--base); border-color: var(--surface1); }
+@container app (max-width: 599px) { .b-pv-acts .btn { width: var(--ctl); padding: 0; } .b-pv-acts .btn .lbl { display: none; } }   /* (a phone: their icons, named on hover) */
 
 /* ---------- narrower sites: the sidebar becomes a sheet from the bottom ---------- */
 @container app (max-width: 1023px) {
@@ -232,6 +242,5 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 }
 .full .scrim-layer.b-modal { inset: 0; padding: 0; }
 .full .b-modal-box, .full .b-modal-box.with-sheets { width: 100%; height: 100dvh; max-height: none; border-radius: 0; }
-.full .b-modal-box :is(.b-pv-tags, .b-pv-actions, .b-pv-edit) { display: none; }
-.full .b-modal-box > .desk { flex: 1; min-height: 0; overflow: auto; }
+.full .b-modal-box :is(.b-pv-head .b-tagrow, .b-pv-acts, .b-pv-edit) { display: none; }
 .full .b-pv-cols { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 760px); }
