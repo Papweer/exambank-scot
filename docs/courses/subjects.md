@@ -413,7 +413,9 @@ Suggestions: any source with clean copies will do.
 - **The Wayback Machine** has many of the SQA's older files (`https://web.archive.org/web/<timestamp>id_/<url>`; its
   CDX index lists them): clean originals for about 2008-2019, patchy for some subjects (most 2014-19 Economics and
   Accounting papers, most 2016-18 papers of the social subjects; their marking instructions survive better), and the
-  older course reports.
+  older course reports. Captures of about 2019-2020 stop at 1 MiB, so a larger file needs a later capture. 2021's
+  papers, never in the past-paper folders, are in `sqa/files_ccc/`, as are the older reports, under names that vary
+  by year. A file may have been reissued after its first capture (N5 History's 2015 scheme, amended in 2017).
 - **scotpapers.com**: the CfE papers of 32 subjects (N5 from 2014, Higher from 2015, AH from 2016; 2021's resource
   papers; Higher Mathematics back to 1995) with maps, inserts and data booklets, in public GitHub repositories
   (`qwkdev/papers-nat5`, `papers-higher`, `papers-ah`; 2.7, 2.6 and 1 GB), course reports in their `reports/`
