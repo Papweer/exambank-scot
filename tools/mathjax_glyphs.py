@@ -19,7 +19,7 @@ digits at the same share, so a formula's `num` sizes both faces alike), and so d
 over a reaction's arrow read into a formula: Termes has none); "letters": its upright Latin and Greek letters at full size, which
 a formula printed with its upright letters in a sans face draws in place of Termes's (its `letters`: "sans"; the 2022
 Higher paper's decay series, the units and nuclides typed in Trebuchet); "largeop": ∫ ∑ ∏ from Symbol at 1.5 em, as
-MathType sets them large, which a display-style operator (\\mathop{\\displaystyle\\int}: tex.py) draws in place of
+MathType sets them large, which a display-style operator (\\mathop{\\displaystyle\\int}: maths/latex.ts) draws in place of
 Termes's; = + − × ⋅ ± ( ) [ ] and the bracket pieces
 ⎛⎜⎝ ⎞⎟⎠ ⎡⎢⎣ ⎤⎥⎦ from
 Symbol (the papers' SymbolMT), traced (tools/trace_font.py: shared/fonts/traced/symbol-Regular.ttf), by its codes. "arrows": → ← ↔ ⇒ ⇐ ⇔ from Symbol (0.99 em, as the papers print them:
