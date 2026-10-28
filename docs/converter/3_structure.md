@@ -352,8 +352,10 @@ nobody owns:
 
 - **Answer lines:** horizontal, black (every channel at most `DARK` 0x40), no thicker than `LINE_W` (1 pt), at least
   `MIN_LINE` (100 pt) long, reaching `EDGE` (0.75 of the page's width), or, for the structure only, short of it but
-  starting where the text above it starts (within 3 pt, the text within two `STEP`s above) with nothing after it on
-  its row (N5 Biology's one-word lines; never a template's "____;", Higher CS 2019 Q16; the index keeps to lines
+  starting where a line of the text above it starts (within 3 pt of a glyph with nothing on its row within `TAB`, 6 pt,
+  before it: a label's tab, never a word space; the text within two `STEP`s above) with nothing after it on its row
+  (N5 Biology's one-word lines; never a template's "____;", Higher CS 2019 Q16, nor half of a dimension arrow under a
+  word of the sentence above, N5 CS 2022 Q18 (d)'s "2500px"; the index keeps to lines
   reaching `EDGE`: what follows a short one can be its part's, N5 Graphic Communication 2025 Q3 (a)(i)'s picture
   "shown below"). Not a line inside an answer box, framed by a
   drawing or a picture, written on (a glyph's foot within `ON`, 9 pt, above it), labelled (a glyph on its baseline

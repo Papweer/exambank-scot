@@ -21,6 +21,7 @@ export const STEP = 40.0;           // pt: one run's lines are no further apart
 export const ON = 9.0;              // pt: a glyph's foot this close above a line is written on it; one on a line's
 export const LABEL = 150.0;         // baseline left of it, this far, labels it ("Mantissa ____": a template)
 export const MIN_BOX: [number, number] = [150.0, 20.0];   // pt: an answer box is at least this wide and tall
+export const TAB = 6.0;            // pt: a gap before a word this wide or more starts a column of text (a label's tab, not a space)
 export const BESIDE = 60.0;         // pt: ruled lines ending this close left of a kept box and filling its height (from its
                                     // top to its bottom, no further apart than STEP) are its answer area's (N5 D&M 2023-2026
                                     // Q1's lines beside a sketch box, 14-33 pt from it)
@@ -86,11 +87,16 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
     for (const d of by) { box.d.add(d); inBox.add(d); }
     box.top = Math.min(box.top, ys[0]!); box.bottom = Math.max(box.bottom, ys[ys.length - 1]!);   // (the area: its lines too)
   }
-  const under = (d: number) => {                       // (a line short of the edge starting where the text above it starts,
-    const [x0, y, x1] = r(d);                           //  within two steps, nothing after it on its row: N5 Biology's
-    return printed.some((k) => { const b = gb(k); return Math.abs(b[0] - x0) <= 3 && y - 2 * STEP <= b[3] && b[3] < y - ON; })   // one-word
+  const first = (k: number) => {                       // (a glyph starting its line's text: nothing printed on its row within
+    const b = gb(k);                                    //  a word space before it, its labels a tab's width away)
+    return !printed.some((o) => o !== k && Math.abs(gb(o)[3] - b[3]) < 2 && b[0] - TAB <= gb(o)[2] && gb(o)[2] <= b[0] + 0.5);
+  };
+  const under = (d: number) => {                       // (a line short of the edge starting where a line of the text above it
+    const [x0, y, x1] = r(d);                           //  starts, within two steps, nothing after it on its row: N5 Biology's
+    return printed.some((k) => { const b = gb(k); return Math.abs(b[0] - x0) <= 3 && y - 2 * STEP <= b[3] && b[3] < y - ON && first(k); })   // one-word
       && !printed.some((k) => { const b = gb(k); return Math.abs(b[3] - y) <= ON && x1 - 2 <= b[0] && b[0] <= x1 + LABEL; });   // lines, never
-  };                                                    // a template's "____;", Higher CS 2019 Q16 (b)
+  };                                                    // a template's "____;", Higher CS 2019 Q16 (b), nor a dimension arrow's half
+                                                        // under a word, N5 CS 2022 Q18 (d)'s "2500px"
   const lines = hs.filter((d) => {
     const [x0, y, x1] = r(d);
     if (inBox.has(d) || (x1 < EDGE * W && !(short && under(d))) || x1 - x0 < MIN_LINE || framed(r(d), new Set([d])) || !(labelled ? unwritten(d) : blank(d))) return false;
