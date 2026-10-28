@@ -61,7 +61,7 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     for (const side of ["paper", "ms"] as const) {
       if (side === "ms" && (!hasMs || !column)) continue;
       const marked = marksOf[side], where = side === "ms" ? "scheme" : "paper";
-      if (!spec.parts.length) {
+      if (!spec.parts.length || !units.size) {        // (no parts, or marked whole: Higher Geography's "(a) …, and (b) …")
         if (!marked.size) failures.push({ code: "marks", side, message: `no marks in the ${where}` });
         continue;
       }

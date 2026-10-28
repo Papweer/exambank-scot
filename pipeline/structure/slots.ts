@@ -79,6 +79,8 @@ const markSlot = (m: MarkWord, part: string | null): Slot =>
  *  parts the index marks */
 function attribute(marks: Slot[], key: (s: Slot) => string | null, parts: readonly { label: string; marks: number | null }[], pieces: readonly PieceSpec[], body: number): void {
   const marked = parts.filter((p) => p.marks !== null).map((p) => p.label), own = new Set<string>(), later: Slot[] = [];
+  if (parts.length && !marked.length) { for (const s of marks) s.part = "q"; return; }   // (a question with parts marked whole,
+                                                    // its facts' "q": Higher Geography's "(a) …, and (b) …" printing one mark)
   const under = (label: string) => marked.find((m) => m.startsWith(label + ".") && !own.has(m));
   for (const s of marks) {
     const k = key(s);

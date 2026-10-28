@@ -5,7 +5,8 @@
 //     file's)
 //   compact(text): spaces dropped, lower case
 //   matchFixed(v, compact) -> the fixed phrase a row's compact text matches, or null
-//   matchTitles(v, words) -> the words split wholly into titles, a title's first or last words counting as its line
+//   matchTitles(v, words) -> the words split wholly into titles, a title's first or last words counting as its line (a
+//     long title's middle words too)
 //   v.re: the file's regular expressions compiled (Python's: \d any digit)
 
 import path from "node:path";
@@ -98,6 +99,8 @@ export function matchFixed(v: Vocabulary, c: string): Fixed | null {
   return v.anyFixed.test(c) ? v.fixedPatterns.find((p) => p.re.test(c))?.entry ?? null : null;
 }
 
+const LONG_TITLE = 6, MIDDLE_WORDS = 3;   // words: a title this long may print its middle words on a line of their own, this many
+
 export function matchTitles(v: Vocabulary, words: readonly string[]): boolean {
   const low = words.map((w) => w.toLowerCase());
   if (!low.length || !low.every((w) => v.titleSet.has(w))) return false;
@@ -107,7 +110,10 @@ export function matchTitles(v: Vocabulary, words: readonly string[]): boolean {
     if (!can[i]) continue;
     for (const t of v.titleWords) {
       for (let a = 0; a < t.length; a++) for (let b = a + 1; b <= t.length; b++) {
-        if (a > 0 && b < t.length) continue;            // (a title whole, its first words, or its last words)
+        if (a > 0 && b < t.length && !(t.length >= LONG_TITLE && b - a >= MIDDLE_WORDS)) continue;   // (a title whole, its first
+                                                    // words, or its last words; a long one's middle words too, set over three
+                                                    // lines: "General Marking / Instructions for this type / of question", N5
+                                                    // Geography 2016's scheme)
         const n = b - a;
         if (i + n <= low.length && t.slice(a, b).every((w, k) => w === low[i + k])) can[i + n] = 1;
       }

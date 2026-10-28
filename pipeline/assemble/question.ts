@@ -78,7 +78,7 @@ const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: 
  *  whose steps that do not add up print another number than the mark, would print otherwise or nothing (old AH
  *  Mathematics 2009 Q13's marks by step in a question of one part) */
 function paperMarks(frames: readonly FrameIR[], parts: readonly { label: string; marks: number | null }[], total: number | null, style: Style): void {
-  const own = (part: string | null | undefined) => (part != null ? parts.find((p) => p.label === part)?.marks ?? null : parts.length ? null : total);
+  const own = (part: string | null | undefined) => (part === "q" ? total : part != null ? parts.find((p) => p.label === part)?.marks ?? null : parts.length ? null : total);
   const slots = frames.flatMap((f) => marksSlots(f.objects)), steps = new Map<string | null, number>();
   for (const { slot } of slots) if (slot.steps) steps.set(slot.part ?? null, (steps.get(slot.part ?? null) ?? 0) + slot.steps.reduce((a, b) => a + b, 0));
   for (const { slot, list } of slots) {
@@ -250,7 +250,8 @@ function assembleSides(ctx: QuestionContext): Assembled {
   const mathsStyles = [documentStyle(ctx, paper.doc), ...(ms ? [documentStyle(ctx, ms.doc)] : [])];
   useStyles(mathsStyles);                             // (each formula typeset in its document's style, as its eq names it)
   const pieces: FrameIR[] = paper.pieces.map((_, k) => buildFrame(ctx, paper, k, pstyle));
-  paperMarks(pieces, spec.parts, spec.parts.length ? null : spec.marks, pstyle);
+  paperMarks(pieces, spec.parts, spec.parts.length && spec.parts.some((p) => p.marks !== null) ? null : spec.marks, pstyle);   // (marked
+                                                    // whole: no part marked, its slots the question's, "q")
   const scheme = ms && mstyle ? schemeFrames(ctx, ms, mstyle) : { frames: [] as SchemeFrame[], head: null };
   const work: Work = { objects: {}, planes: {}, face: {} };
   const msFrames: FrameIR[] = [...scheme.frames, ...(scheme.head ? [scheme.head] : [])], all = [...pieces, ...msFrames];

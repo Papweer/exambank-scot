@@ -36,8 +36,6 @@ import { itemView, type Placeholder } from "../text/chunks.ts";
 export const MISSING_SPACE = 0.5, TRACK_MIN = 0.002, TRACK_PAIRS = 3, TOGETHER = 0.3, SPACE_KIND = 0.02, NARROW = 0.75;
 export const VARIANT = "\ufe00";    // a sign's other width (docs/fonts.md): Trebuchet 2010's × and −, a raised full stop,
 const TWO_WIDTHS = "×−°";           // Trebuchet 2010's larger degree sign
-const SYMBOL_VARIANTS = "•";        // ... and Symbol's bullet (History's schemes: sqa_font.py SYMBOL_VARIANTS), where sqa-font has it
-const HAS_VARIANT = new Set([...SYMBOL_VARIANTS].filter((c) => metrics("Regular").adv[c + "\ufe00"] !== undefined));
 // em: a sign in the heavier design, told by where its ink starts above the baseline (its "=" 0.12 and its "+" and ×
 // at it, Bold's 0.11 and at it, where the 1998 design's start 0.23, 0.07 and 0.13, Bold's 0.22, 0.07 and 0.12)
 const HEAVY: Readonly<Record<string, number>> = { "=": 0.175, "+": 0.035, "×": 0.07, "±": 0.035 };   // (its ± on the baseline,
@@ -311,8 +309,7 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     if (c in LOOKALIKES && !ctx.hasChar(c)) c = LOOKALIKES[c]!;
     if (c in TWINS && latinWord(i)) c = TWINS[c]!;
     add(c, a, k);
-    if (!a.font && ((TWO_WIDTHS.includes(c) && isHouse(ctx.fonts[g.font[k]!]!)) || (c === "·" && g.c[k] === ".")
-      || (SYMBOL_VARIANTS.includes(c) && ctx.fonts[g.font[k]!]!.family === "symbol" && HAS_VARIANT.has(c)))) add(VARIANT, a, -1);
+    if (!a.font && ((TWO_WIDTHS.includes(c) && isHouse(ctx.fonts[g.font[k]!]!)) || (c === "·" && g.c[k] === "."))) add(VARIANT, a, -1);
     else if (a.font === "serif" && ((HEAVY[c] !== undefined && (g.y[k]! - g.ink[4 * k + 3]!) / g.size[k]! < HEAVY[c]!)
       || (HEAVY_WIDE[c] !== undefined && (g.ink[4 * k + 2]! - g.ink[4 * k]!) / g.size[k]! > HEAVY_WIDE[c]!))) add(VARIANT, a, -1);
     prev = [k, a]; spaced = false;

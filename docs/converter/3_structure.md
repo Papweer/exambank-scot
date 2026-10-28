@@ -97,7 +97,9 @@ assembly and the checks ([run_and_tools.md](run_and_tools.md#the-question-contex
 3. **Membership.** Each item gets its piece.
 4. **Slots.** The number, labels and marks are claimed `SLOT`, each its own object. Where a marks slot's glyphs are
    furniture totals (a question without parts prints only its total, and an alternative marked whole its own, as the
-   facts read them: old Higher Biology's Section C essays), they are given to the slot.
+   facts read them: old Higher Biology's Section C essays), they are given to the slot. A marks slot takes the part
+   it is printed in (or the marked part above or under it); in a question whose printed parts are marked together
+   (none marked: the facts' "q", Higher Geography's "(a) …, and (b) …"), the question's, part "q".
 5. **Outside.** Every item no piece holds is claimed `PAGE` / `OUTSIDE`: another question's, or nobody's.
 
 Then `claimRegion` runs for each piece's regions, in order:
@@ -557,7 +559,8 @@ Tracking is how much further apart (or closer) a paragraph's letters were printe
 - **A re-set document** is decided once (`docKern`, from the text profile's counts of the pairs sqa-font kerns by
   0.03 em or more). Fewer than `DOC_PAIRS` (10), or `DOC_PLAIN` (30%) or less of them kerned, is unkerned (Word's
   schemes); `DOC_KERNED` (60%) or more is kerned (InDesign's); between, mixed and kept kerned. Every paragraph of an
-  unkerned document is `kern: 0`.
+  unkerned document is `kern: 0`. A house-face document is decided so too where it is unkerned with `DOC_PAIRS` or
+  more (`houseKern`, `region.ts`: a scheme set in Word in Trebuchet 2010, N5 Geography 2025's); else per paragraph.
 
 ## Figures
 

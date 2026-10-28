@@ -51,6 +51,15 @@ export const MARGIN_X = 1.0;        // pt: a margin rule this near another page'
 export const MARGIN_FOOT = 15.0;    // pt above the bottom band a margin rule reaches (its column's foot, 763 against 758)
 const QUESTION_START = /^\p{Nd}{1,2}\.\s/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u;
 const NUMBERED = /^\p{Nd}{1,2}(?:[.,]|[A-Za-z])?$/u;   // a row its question's number heads: its first word "1", "1.", "1A"
+const HEAD_NUMBER = /^Q?\p{Nd}{1,2}(?![\p{Nd}\p{L}])/u;   // ... or a heading's number after its "Question" ("1:", "1—Glaciated"
+                                                        //  as one word: N5 Geography 2014's dash set tight)
+
+/** a row a question's number heads: its first word "1", "1.", "1A", or a heading's "Question 8" (index G13) */
+function questionRow(pg: PageModel, ws: readonly (readonly number[])[], v: Vocabulary): boolean {
+  if (!ws.length) return false;
+  const first = textOf(pg, ws[0]!);
+  return NUMBERED.test(first) || (ws.length > 1 && strip(first).toLowerCase() === v.index.questionWord.toLowerCase() && HEAD_NUMBER.test(strip(textOf(pg, ws[1]!))));
+}
 
 export function footerLine(pg: PageModel, v: Vocabulary, turn = true): number {
   const rows = pg.rows(), ws: { box: Box; text: string }[] = [];
@@ -304,9 +313,10 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
       why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …")
       runsOn = t.endsWith(runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };
     } else if (paper && v.re.headingEnd.test(c)) why = Furn.FIXED;   // (a section heading's second line)
-    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !titles && !(ws.length && NUMBERED.test(textOf(pg, ws[0]!)))) {
+    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !titles && !questionRow(pg, ws, v)) {
       why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never
-                                               // its first question's row: old Higher Biology schemes' Section C, "1A")
+                                               // its first question's row: old Higher Biology schemes' Section C, "1A";
+                                               // N5 Geography's "Question 8" heading)
     } else if ((c.endsWith("]") || c.endsWith(")") || c.endsWith(").")) && prev && (prev.why === Furn.FIXED || prev.why === Furn.FOOTER)
         && "[(".includes(prev.c.slice(0, 1)) && !/[\])]$/.test(prev.c.replace(/\.+$/, "")) && b[1] - prev.bottom < 2 * sz) {
       why = Furn.FIXED;                        // the second line of a bracketed phrase ("… Page 36).")

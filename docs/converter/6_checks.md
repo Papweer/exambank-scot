@@ -159,7 +159,7 @@ cleared](#how-a-flag-is-cleared)). The scheme's header row is not checked.
 | `cell` | A table cell's child reaches past its cell by more than `CELL_OUT` (2 pt left or right, 3 pt above); a turned text by its turned box |
 | `slots` | The paper side has no question number slot |
 | `options` | A multiple-choice question whose options were not found (option groups or a table's row keys: `assemble/options.ts`) |
-| `marks` | A written question's leaf part with no marks on the paper, or in the scheme where the scheme has a Max mark column (a marks slot, or marks printed as text). A part the classification gives no marks (marked with another) needs none; a question without parts needs marks somewhere |
+| `marks` | A written question's leaf part with no marks on the paper, or in the scheme where the scheme has a Max mark column (a marks slot, or marks printed as text). A part the classification gives no marks (marked with another) needs none; a question without parts, or whose parts are marked together (the facts' "q"), needs marks somewhere |
 | `parts` | A leaf part with no marking row: its own, an ancestor's, or a whole question's (`q`) |
 | `sheets` | The question names a supplementary sheet its paper lacks (the index's `sheets_missing`) |
 
