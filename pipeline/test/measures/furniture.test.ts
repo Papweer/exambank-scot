@@ -146,3 +146,8 @@ test("a fixed phrase among a section's instructions keeps the bold rows under it
   const hb = loadCourse("higher-human-biology"), doc = loadDoc(hb, "old_higher_2008_paper", buildNames(hb)), fu = furniture(doc, profile(doc));
   assert.ok(byReason(doc.page(2), fu.pages[2]!.glyph).get(Furn.FIXED)?.includes("Allquestionsinthissectionshouldbeattempted.Answersshouldbegivenontheseparateanswersheetprovided."));
 });
+
+test("a row its question's number heads is no section instructions, its words read apart (revised Human Biology 2013 MS, Section C's \"1A Give an account…\")", () => {
+  const hb = loadCourse("higher-human-biology"), doc = loadDoc(hb, "revised_higher_2013_ms", buildNames(hb)), fu = furniture(doc, profile(doc));
+  assert.equal(byReason(doc.page(15), fu.pages[15]!.glyph).get(Furn.FIXED), "SectionC");
+});

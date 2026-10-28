@@ -71,9 +71,10 @@ export function wordsInRect(page: IxPage, rect: Box, pad = 2): IxWord[] {
 export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: ReadonlySet<string> | null = null): Label[] {
   const W = page.w, words = closed(wordsInRect(page, rect)), column = scheme ? questionColumn(page) : null;
   const numbers = scheme ? page.words.filter((w) => /^\p{Nd}{1,2}\.$/u.test(w.text) && w.box[0] < W * 0.16).map((w) => w.box[0]) : [];
-  const out: Label[] = [];
-  for (const w of words) {
-    const lab = classifyLabel(w.text, w.box[0], W, scheme, column, alts);
+  const out: Label[] = [], upright = words.filter((w) => w.level).length > words.length / 2;   // (a turned word no label where the
+  for (const w of words) {                                                                       //  text is upright: a graph's axis
+    if (upright && !w.level) continue;                                                           //  title's "(g)", old Higher Biology
+    const lab = classifyLabel(w.text, w.box[0], W, scheme, column, alts);                        //  2007 Q6)
     if (lab && numbers.length && !w.text.startsWith("(") && !/^\p{Nd}/u.test(w.text) && Math.abs(w.box[0] - Math.min(...numbers)) < 5) continue;   // (where the
                                                     // numbers stand, but an alternative with its number, "1A": old Human Biology 2013 MS)
     if (!lab || (w.box[0] > W * (scheme ? 0.23 : 0.24) && !(lab[1] && isUpper(lab[1]) && w.box[0] < W * 0.3))) continue;

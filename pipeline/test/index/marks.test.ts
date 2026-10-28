@@ -51,3 +51,9 @@ test("AH Chemistry 2014 Q8's '(a )' read as its part (a), its mark the part's: n
   assert.equal(of(2, 8), "a:1 b.i:1 b.ii:1 b.iii:2");
   assert.ok(!problems.some((p) => p.includes("a missed label?")));
 });
+
+test("a marks column starting under a \"Marks\" heading part way down: its marks read, nothing over the heading a mark; a graph's turned \"(g)\" no part (old Higher Biology 2007 Q6, 2012 Q10)", () => {
+  const q6 = factsOf("higher-biology", "old_higher_2007");
+  assert.equal(q6.of(2, 6), "a.i:2 a.ii:1 a.iii:1 a.iv:1 b:1 c.i:1 c.ii:1");
+  assert.match(factsOf("higher-biology", "old_higher_2012").of(2, 10), /^a\.i:2 a\.ii:1 b:1/);
+});

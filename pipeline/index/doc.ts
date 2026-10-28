@@ -51,6 +51,8 @@ export interface IxDoc {
                                     // read as "[EnD oF QUESTion PAPER]" match as printed)
   marksEdges(): Partial<Record<0 | 1, number>>;    // the current layout's marks column's right edge, per parity (G9)
   marksCentres(): Map<number, number>;             // the old layout's, per page
+  marksTops(): Map<number, number>;                // the old layout's, per page whose "Marks" heading stands part way down: its
+                                                   // top (nothing above it on that page in the column a mark)
   maxColumns(): ([number, number] | null)[];       // a scheme's "Max mark" (or "Inner Margin") column per page
 }
 
@@ -63,6 +65,7 @@ export function ixDoc(doc: DocModel, measures: DocMeasures): IxDoc {
   const pages = new Map<number, IxPage>(), texts = new Map<number, string>(), furnTexts = new Map<number, string>();
   let usual: number | null | undefined, edges: Partial<Record<0 | 1, number>> | undefined, centres: Map<number, number> | undefined;
   let cols: ([number, number] | null)[] | undefined;
+  const tops = new Map<number, number>();
   const ix: IxDoc = {
     course, doc, measures, kind, series, pages: doc.pages,
     page(p) {
@@ -81,7 +84,8 @@ export function ixDoc(doc: DocModel, measures: DocMeasures): IxDoc {
       return t;
     },
     marksEdges: () => (edges ??= measureEdges(ix)),
-    marksCentres: () => (centres ??= measureCentres(ix)),
+    marksCentres: () => (centres ??= measureCentres(ix, tops)),
+    marksTops: () => { if (!centres) centres = measureCentres(ix, tops); return tops; },
     maxColumns: () => (cols ??= measureMaxColumns(ix)),
   };
   const usualHeader = () => {                   // (the document's usual "MARKS" header top: for a page without one)
@@ -272,13 +276,16 @@ function measureEdges(ix: IxDoc): Partial<Record<0 | 1, number>> {
   return out;
 }
 
-function measureCentres(ix: IxDoc): Map<number, number> {
+const HEADED = 6;                   // pt: a mark this near its "Marks" heading's middle stands in its column
+function measureCentres(ix: IxDoc, tops: Map<number, number>): Map<number, number> {
   const out = new Map<number, number>();
   for (let p = 0; p < ix.pages; p++) {
     const ws = wordsOf(ix, p), pg = ix.doc.page(p);
-    const xs = ws.filter((w) => DIGITS.test(strip(w.text)) && w.box[0] > pg.w * 0.85 && alone(w, ws)).map((w) => pyRound((w.box[0] + w.box[2]) / 2));
-    const head = ws.find((w) => w.text === "Marks" && w.box[0] > pg.w * 0.75 && w.box[1] < pg.h * 0.15);
-    if (xs.length) out.set(p, band(xs));
+    const head = ws.find((w) => w.text === "Marks" && w.box[0] > pg.w * 0.75);   // (anywhere: a column starting part way
+    if (head && head.box[1] > pg.h * 0.15) tops.set(p, head.box[1]);
+    const under = (w: IxWord) => !!head && w.box[1] > head.box[3] && Math.abs(w.box[0] + w.box[2] - head.box[0] - head.box[2]) / 2 <= HEADED;   //  down,
+    const xs = ws.filter((w) => DIGITS.test(strip(w.text)) && (w.box[0] > pg.w * 0.85 || under(w)) && alone(w, ws)).map((w) => pyRound((w.box[0] + w.box[2]) / 2));
+    if (xs.length) out.set(p, band(xs));                                    // under the page's figures: old Higher Biology 2012 Q10's
     else if (head) out.set(p, pyRound((head.box[0] + head.box[2]) / 2));   // (else the column its "Marks" heading tops)
   }
   return out;

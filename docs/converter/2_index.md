@@ -197,7 +197,7 @@ from the new top until nothing rises.
 | Layout | Column |
 |---|---|
 | Current (`layout: "current"`) | `marksEdges()`: per page parity, the right edge most lone 1-2 digit words past 0.75 W share (each rounded edge votes for itself and the point either side) |
-| Old | `marksCentres()`: per page, the centre most lone 1-2 digit words past 0.85 W share; else the centre of its "Marks" heading (past 0.75 W, top 15%) |
+| Old | `marksCentres()`: per page, the centre most lone 1-2 digit words past 0.85 W, or under its "Marks" heading in its column (within `HEADED`, 6 pt, of its middle), share; else the centre of its "Marks" heading (past 0.75 W, anywhere on the page). `marksTops()`: a heading part way down (below 15%) tops its column: nothing over it there is a mark (old Higher Biology 2007 Q6, 2012 Q10: a column starting under the page's graphs) |
 | Schemes | `maxColumns()`: per page, the "Max mark" column ("Max" over "mark" within 20 pt, or beside it within 12 pt; old Higher Physics' "Inner Margin"), 6 pt either side of the title; a page without one takes the page before's where a mark ("2", "(6)", "1,1") stands alone in it, else has none (old Higher Biology's extended-response pages print theirs at the page's edge, Section B's column running through their text) |
 
 A number is lone (`alone()`) when no word on its line ends within 1.5 of its heights before it.
@@ -325,7 +325,8 @@ The areas and their rows are settled afterwards ([below](#settling-the-regions))
 ## Part labels
 
 `labelsIn(page, rect, scheme, alts)` (`index/labels.ts`) finds the label tokens of a region: words in the rect (2 pt either
-way), "(a" and ")" printed apart joined (AH Chemistry 2014's "(a )"), each read by `classifyLabel()`:
+way), "(a" and ")" printed apart joined (AH Chemistry 2014's "(a )"), a turned word none where most of them are upright (a
+graph's axis title, "Average dry mass (g)": old Higher Biology 2007 Q6), each read by `classifyLabel()`:
 
 | Form | Reads as |
 |---|---|

@@ -70,7 +70,7 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 | `lost` | An item of a piece that is not furniture and that no object holds (unclaimed, or claimed for an object that never came). One failure per side, listing up to six |
 | `ink` | Ink the piece's region prints that the page model lost before any step saw it (Lost ink, below): each blob, where it is, the characters the reading left out there. Malformed |
 | `doubled` | Each conflict of the ledger: a step tried to claim an item already owned. A bug by construction |
-| `unnamed` | A glyph claimed as content whose character is U+FFFD (nothing named it) |
+| `unnamed` | A glyph set as text whose character is U+FFFD (nothing named it); a figure draws one as printed |
 | `furniture` | A drawing wholly inside a figure's printed box (`INSET`, 1 pt, all round) taken as the page's own furniture (a header's, repeated, a margin's or column rule: `PAGE_FURNITURE`; not a figure's piece hidden under its later fills, unseen in print too), so left out of the figure: the page's furniture runs across a figure, never inside it (a graph's upright taken for a gutter rule). A reason and malformed |
 | `ms_empty` | A scheme side with pieces that shows nothing but its slots: no text glyph, no figure (a row taken by the next question's) |
 | `outside` | Paper side: on a page of the question, text in no question's regions at all (an index error); one failure per row of it |

@@ -3,7 +3,8 @@
 //   coverage(ctx) -> { failures, counts }
 // Per side: lost (an item of a piece that no step claimed, or an underline no text took), ink (ink its regions print
 // that the page model lost before any step saw it: checks/ink.ts), doubled (the ledger's
-// conflicts: bugs by construction), unnamed (a glyph claimed whose character is U+FFFD), furniture (a drawing wholly
+// conflicts: bugs by construction), unnamed (a glyph set as text whose character is U+FFFD; a figure draws one as
+// printed), furniture (a drawing wholly
 // inside a figure's box taken as the page's own furniture, a header's, repeated, a margin's or column rule: a graph's
 // upright). On the paper: outside (text
 // on the question's pages in no question's regions at all: an index error, rows of it), totals (the question's printed
@@ -50,7 +51,7 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
           if (why === Why.FIGURE || why === Why.IMAGE) text++;
           if (kind === ItemKind.GLYPH) {
             text++;
-            if (g.c[i] === UNNAMED) failures.push({ code: "unnamed", side, message: `an unnamed glyph on page ${page} at ${g.x[i]!.toFixed(1)}, ${g.y[i]!.toFixed(1)}` });
+            if (g.c[i] === UNNAMED && why !== Why.FIGURE) failures.push({ code: "unnamed", side, message: `an unnamed glyph on page ${page} at ${g.x[i]!.toFixed(1)}, ${g.y[i]!.toFixed(1)}` });
           }
         }
       }

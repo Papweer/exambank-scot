@@ -8,7 +8,8 @@
 // nothing like where course.json's unknown_faces is "drawn" (a display face; a sans face that is neither the
 // document's body nor Trebuchet MS, which sqa-font draws: Computing Science's mock pages in Calibri or Arial, a
 // logo in Arial Black, a poster in Helvetica Neue; Trebuchet's Black, a weight sqa-font has not: its mock-ups'
-// prices, buttons and logos; text its clip cuts, a list box's last item half shown), the vocabulary's fixed phrases
+// prices, buttons and logos; text its clip cuts, a list box's last item half shown), on a paper a glyph no name reads
+// (drawn as printed), the vocabulary's fixed phrases
 // (with the lines they run on to), a section's heading with the bold instructions under it, a paper's rule between
 // its two columns, text and drawings repeated at the same place on three or more pages (never a scheme's table under
 // its header), hidden text (white on no fill; under a later opaque picture or paint-out), and the totals. The first reason that fits a row wins, in furniture.py's order; a later
@@ -49,7 +50,7 @@ export const JOIN = 2.0;            // pt: two pieces of a rule this close end t
 export const MARGIN_X = 1.0;        // pt: a margin rule this near another page's place is at it (507.15 against 507.65)
 export const MARGIN_FOOT = 15.0;    // pt above the bottom band a margin rule reaches (its column's foot, 763 against 758)
 const QUESTION_START = /^\p{Nd}{1,2}\.\s/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u;
-const NUMBERED = /^\p{Nd}{1,2}(?:[.,]|[A-Za-z](?![A-Za-z]))/u;   // a row its question's number heads ("1.", "1A")
+const NUMBERED = /^\p{Nd}{1,2}(?:[.,]|[A-Za-z])?$/u;   // a row its question's number heads: its first word "1", "1.", "1A"
 
 export function footerLine(pg: PageModel, v: Vocabulary, turn = true): number {
   const rows = pg.rows(), ws: { box: Box; text: string }[] = [];
@@ -196,6 +197,8 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     const { mark, headerRows, later, continued } = glyphReasons(f, n, p, (footer[p] = footerLine(pg, v)), found);
     hidden(doc, pg, mark, dmark);
     if (paper && f.drawn) drawnFaces(f, pg, mark);
+    if (paper) for (let k = 0; k < g.n; k++) if (!mark[k] && g.c[k] === "\uFFFD") mark[k] = Furn.DRAWN_TEXT;   // (a glyph no name reads:
+                                                                     //  drawn as printed, never set "�": old Higher Biology 2013's Wingdings arrows)
     const shades: Box[] = [], pieces: Box[] = [];
     for (let d = 0; d < ds.n; d++) {
       const r: Box = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
@@ -279,7 +282,7 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
                                     // repeated at pages' tops: printed in the body too)
   for (let k = 0; k < g.n; k++) if (g.c[k] === "\ufffc") mark[k] = Furn.OBJECT_MARK;   // (Word's object mark)
   let prev: { why: FurnReason; c: string; bottom: number } | null = null, runsOn: { until: string; bottom: number } | null = null;
-  let acknowledged = false;
+  let acknowledged = false, section: number | null = null;   // (section: the foot of a section's heading or instructions so far)
   for (const { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside } of page.segs) {
     const sz = g.size[row[0]!]!;
     let c = compacted;
@@ -297,18 +300,13 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
     else if (v.anyFixed.test(c) && (fixed = v.fixedPatterns.find((f) => f.re.test(c))?.entry)) {
       why = Furn.FIXED;
       runsOn = fixed.until && !t.endsWith(fixed.until) ? { until: fixed.until, bottom: b[3] } : null;
-      if (prev && v.re.sectionHeading.test(prev.c) && b[1] - prev.bottom < 3 * sz) c = prev.c;   // (among a section's
-                                                // instructions: the bold rows under it are still theirs, old Biology's "All
-                                                // questions in this section should be attempted." over "Answers should be…")
     } else if (runsOn && b[1] - runsOn.bottom < 2 * sz) {
       why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …")
       runsOn = t.endsWith(runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };
     } else if (paper && v.re.headingEnd.test(c)) why = Furn.FIXED;   // (a section heading's second line)
-    else if (prev && v.re.sectionHeading.test(prev.c) && allBold(pg, row) && b[1] - prev.bottom < 3 * sz && !titles
-      && !NUMBERED.test(t.trimStart())) {
-      why = Furn.FIXED;                        // a section's instructions, bold under its heading (never its first question's
-                                               // row: old Higher Biology schemes' Section C under its heading, "1A")
-      c = prev.c;
+    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !titles && !(ws.length && NUMBERED.test(textOf(pg, ws[0]!)))) {
+      why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never
+                                               // its first question's row: old Higher Biology schemes' Section C, "1A")
     } else if ((c.endsWith("]") || c.endsWith(")") || c.endsWith(").")) && prev && (prev.why === Furn.FIXED || prev.why === Furn.FOOTER)
         && "[(".includes(prev.c.slice(0, 1)) && !/[\])]$/.test(prev.c.replace(/\.+$/, "")) && b[1] - prev.bottom < 2 * sz) {
       why = Furn.FIXED;                        // the second line of a bracketed phrase ("… Page 36).")
@@ -318,8 +316,12 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
         && !inBody(ws.length, c)) {
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
     } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!))) why = Furn.HEADER;
-    if (why) {
-      set(row, why);
+    if (why === Furn.FIXED && (v.re.sectionHeading.test(c) || (section !== null && b[1] - section < 3 * sz))) section = b[3];   // (a section's
+    else if (why === Furn.NONE || why === Furn.FIXED || why === Furn.FOOTER) section = null;                                         //  instructions
+    if (why) {                                                                                                                       //  go on: phrases,
+      set(row, why);                                                                                                                 //  bold rows; the
+                                                                                                                                     //  margin's header
+                                                                                                                                     //  between them)
       if (why === Furn.HEADER || why === Furn.REPEATED) headerRows.push(row);
       if (!paper && why === Furn.FIXED && compacted.includes(v.continued)) {   // ("1 (a) (continued)": its rules too, and
         const before = page.segs.filter((o) => o.ids !== row && o.box[2] <= b[0] && o.box[1] < b[3] && o.box[3] > b[1]);   //  its

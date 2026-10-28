@@ -834,7 +834,8 @@ Then:
 - **Drawn text** (papers of `unknown_faces: "drawn"` courses): a glyph in the `other` family, in a `sans` face that is
   neither Trebuchet MS nor the body's face (by stem: "Arial-BoldMT" and "ArialMT" are both "arial"), or in a Black or
   Heavy cut of a sans face; and a line's text that its clip cuts (`clipped()`: a glyph's ink 0.5 pt past its clip
-  window, and the rest of its line in that window: a list box's last item half shown).
+  window, and the rest of its line in that window: a list box's last item half shown). On any paper, a glyph no name
+  reads (U+FFFD) is drawn so too, never set as "�" (old Higher Biology 2013's Wingdings arrows).
 - **Header bands** (`headerBands()`): header and repeated rows within 20 pt of each other are one band, grown to the
   shading their titles are set on, the rules just over and under them (under that shading where it runs lower: AH
   Chemistry 2018 MS's, 20 pt under its titles) running across half their titles' width under

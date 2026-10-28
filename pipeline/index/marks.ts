@@ -16,7 +16,7 @@ import { BAR_MAX } from "../maths/rules.ts";
 import type { IxDoc, IxPage, IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
 
-export type MarksColumn = { kind: "edges"; edges: Partial<Record<0 | 1, number>> } | { kind: "centres"; centres: Map<number, number> };
+export type MarksColumn = { kind: "edges"; edges: Partial<Record<0 | 1, number>> } | { kind: "centres"; centres: Map<number, number>; tops: Map<number, number> };
 
 const MARKS = /^\p{Nd}{1,2}(?:,\p{Nd}{1,2})*$/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u, DIGITS = /^\p{Nd}{1,2}$/u;
 const CAP = /^\(?max(?:imum)?$/i, CAPPED = /^(\p{Nd}{1,2})\)?$/u;   // a cap, "(Max 4)", in two words
@@ -68,15 +68,16 @@ const operand = (words: readonly IxWord[], w: IxWord) => {
 };
 
 export function marksColumn(ix: IxDoc): MarksColumn {
-  return ix.series.layout === "current" ? { kind: "edges", edges: ix.marksEdges() } : { kind: "centres", centres: ix.marksCentres() };
+  return ix.series.layout === "current" ? { kind: "edges", edges: ix.marksEdges() } : { kind: "centres", centres: ix.marksCentres(), tops: ix.marksTops() };
 }
 
 /** a word's box on page p lies in the paper's marks column (a mark there, never the question's words) */
 export function inMarksColumn(p: number, b: Box, column: MarksColumn): boolean {
   if (column.kind === "edges") { const edge = column.edges[(p % 2) as 0 | 1]; return edge !== undefined && Math.abs(b[2] - edge) <= 2.5; }
   const centre = column.centres.get(p);
-  return centre !== undefined && Math.abs((b[0] + b[2]) / 2 - centre) <= 4.5;
-}
+  return centre !== undefined && Math.abs((b[0] + b[2]) / 2 - centre) <= 4.5 && b[1] >= (column.tops.get(p) ?? -Infinity);   // (a column
+}                                                   // starting under a "Marks" heading part way down: nothing over it a mark, a graph's
+                                                    // axis numbers over it, old Higher Biology 2007 Q6)
 
 export interface MarkWord { word: IxWord; page: number; value: number }
 
