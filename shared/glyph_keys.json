@@ -744,6 +744,146 @@
   "a5703f40624ab60f": {
    "c": "7",
    "note": "proposed by the naming tool from fa82b5b954f22d0d (0.99): old_higher_2008_paper:7"
+  },
+  "718d43306eaeeb11": {
+   "c": "R",
+   "note": "proposed by the naming tool from 1e4fb577152f3922 (0.99): old_ah_2007_paper:11"
+  },
+  "a38f2e2019272e4b": {
+   "c": "b",
+   "note": "proposed by the naming tool from a6a88603895bccdc (0.98): old_ah_2007_paper:11"
+  },
+  "c9ccc9d8bc4711c4": {
+   "c": "A",
+   "note": "proposed by the naming tool from 5d0c84ba96249a1d (0.98): old_ah_2007_paper:11"
+  },
+  "5aa52b2191a68057": {
+   "c": "m",
+   "note": "proposed by the naming tool from 131b6d244be39a35 (1.00): old_ah_2007_paper:11"
+  },
+  "dcabc36c69dd89b9": {
+   "c": "1",
+   "note": "proposed by the naming tool from cf2c5e82d8d0fec6 (0.99): old_ah_2007_paper:12"
+  },
+  "e93b542306ac5778": {
+   "c": "2",
+   "note": "proposed by the naming tool from f84e7d8ed494f315 (0.99): old_ah_2007_paper:12"
+  },
+  "e0ecb30a72c1d0d5": {
+   "c": "3",
+   "note": "proposed by the naming tool from c335763404e2c3c9 (0.99): old_ah_2007_paper:12"
+  },
+  "adadb50ca7495a0b": {
+   "c": "4",
+   "note": "proposed by the naming tool from e6f22e76eb7e8033 (1.00): old_ah_2007_paper:12"
+  },
+  "598133f7d7c147da": {
+   "c": "5",
+   "note": "proposed by the naming tool from f1dcbf53d3256b22 (0.99): old_ah_2007_paper:12"
+  },
+  "fcf53eefe9d2efaf": {
+   "c": "6",
+   "note": "proposed by the naming tool from 50c68c37346afd43 (0.98): old_ah_2007_paper:12"
+  },
+  "8341ec2665d8d044": {
+   "c": "B",
+   "note": "proposed by the naming tool from 3e928a4838100dcd (1.00): old_ah_2007_paper:12"
+  },
+  "5abf9941f250a195": {
+   "c": "j",
+   "note": "proposed by the naming tool from 71cb5e999836307a (1.00): old_ah_2007_paper:14"
+  },
+  "d769b4bc81bc59e8": {
+   "c": "1",
+   "note": "proposed by the naming tool from 51058f91176b7d4b (1.00): old_ah_2008_paper:13"
+  },
+  "a6da1384d01f0471": {
+   "c": "3",
+   "note": "proposed by the naming tool from 946360d0100a27e0 (1.00): old_ah_2008_paper:13"
+  },
+  "f4449fbb98a2f487": {
+   "c": "0",
+   "note": "proposed by the naming tool from 70dbf7990e29d999 (0.99): old_ah_2008_paper:13"
+  },
+  "1fd38db863e9ce79": {
+   "c": "7",
+   "note": "proposed by the naming tool from 391f7f2f12339dab (1.00): old_ah_2008_paper:13"
+  },
+  "620ae2e1f9aaa6e9": {
+   "c": "5",
+   "note": "proposed by the naming tool from f3d4a3166c5ee919 (1.00): old_ah_2008_paper:13"
+  },
+  "223670e5704848bc": {
+   "c": "8",
+   "note": "proposed by the naming tool from 44454e1e1df160b8 (0.99): old_ah_2008_paper:13"
+  },
+  "9f5565acb97c816c": {
+   "c": "4",
+   "note": "proposed by the naming tool from 48b0485ef532ed14 (1.00): old_ah_2008_paper:13"
+  },
+  "a729864973cdb84e": {
+   "c": "2",
+   "note": "proposed by the naming tool from 1d4177dfa18847db (1.00): old_ah_2008_paper:13"
+  },
+  "5f7d1e946371e588": {
+   "c": "6",
+   "note": "proposed by the naming tool from 0f30391798938bba (1.00): old_ah_2008_paper:13"
+  },
+  "b09cff20b9c69e73": {
+   "c": "n",
+   "note": "proposed by the naming tool from 132e8923aee67e3c (1.00): old_ah_2008_paper:14"
+  },
+  "801abecf2d98c45a": {
+   "c": "i",
+   "note": "proposed by the naming tool from 40aa278d66101a19 (0.98): old_ah_2008_paper:14"
+  },
+  "33bbdf2ea8a2e337": {
+   "c": "t",
+   "note": "proposed by the naming tool from e39cbfe36c88d3e5 (1.00): old_ah_2008_paper:14"
+  },
+  "09d33399e88f831e": {
+   "c": "r",
+   "note": "proposed by the naming tool from 5ffeab2ac3393370 (1.00): old_ah_2008_paper:14"
+  },
+  "39feaaf4889d6937": {
+   "c": "o",
+   "note": "proposed by the naming tool from 3b49b962c329a109 (0.99): old_ah_2008_paper:14"
+  },
+  "f3786b0d0db946b5": {
+   "c": "g",
+   "note": "proposed by the naming tool from e84d93aab396f008 (1.00): old_ah_2008_paper:14"
+  },
+  "73fa8c8190de4a3d": {
+   "c": "e",
+   "note": "proposed by the naming tool from d92bc65f6500aa4d (0.99): old_ah_2008_paper:14"
+  },
+  "cfb1bf8cbc27ee43": {
+   "c": "f",
+   "note": "proposed by the naming tool from c5dac6c9fedd8121 (1.00): old_ah_2008_paper:14"
+  },
+  "532024973030092d": {
+   "c": "x",
+   "note": "proposed by the naming tool from 5b28ba8e43867cdf (1.00): old_ah_2008_paper:14"
+  },
+  "4d9a8e7d545c8f5b": {
+   "c": "a",
+   "note": "proposed by the naming tool from 9261cd3c69a40902 (0.99): old_ah_2008_paper:14"
+  },
+  "3ddd853808a34dcb": {
+   "c": "P",
+   "note": "proposed by the naming tool from 733cf1eb837aaa0a (0.99): old_ah_2008_paper:14"
+  },
+  "e2c70a761d3d3c7d": {
+   "c": "R",
+   "note": "proposed by the naming tool from 556e2531d3516fc3 (1.00): old_ah_2008_paper:14"
+  },
+  "0df2126f9093bd1d": {
+   "c": "S",
+   "note": "proposed by the naming tool from 2a0f2e70862bac4a (0.99): old_ah_2008_paper:14"
+  },
+  "ae2bc2f795adc6a3": {
+   "c": "=",
+   "note": "proposed by the naming tool from 3f98477e18b70f51 (1.00): old_ah_2009_paper:14"
   }
  },
  "frozen": {

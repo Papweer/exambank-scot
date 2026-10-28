@@ -19,6 +19,8 @@
    "name": "Old AH (2007–15)", "short": "Old AH", "tag": "Old", "long": "Old AH", "part_name": "Section"}
  ],
  "share_codes": ["modern", "revised_ah", "old_ah"],
+ "vocabulary": {"fixed": [{"text": "BIOTECHNOLOGY", "where": "whole"}, {"text": "ANIMAL BEHAVIOUR", "where": "whole"},
+   {"text": "PHYSIOLOGY, HEALTH AND EXERCISE", "where": "whole"}, {"text": "The questions on", "where": "start", "until": "."}]},
  "options": "ABCD",
  "units_short": {"CELLS": "Cells & proteins", "ORG": "Organisms & evolution", "INV": "Investigative biology", "SKILLS": "Skills", "OFF": "Old course topics"},
  "exam": {"mcq": {"marks": 20, "minutes": 35}, "written": {"marks": 65, "minutes": 115}},
