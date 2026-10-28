@@ -1227,9 +1227,33 @@
   "course_note": "The whole question is osmoregulation in fish (chloride secretory cells, kidney function, filtration rate and urine volume), which the current Higher Biology course does not have."
  },
  {
-  "marks": 7,
+  "marks": 10,
   "part": 2,
   "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
    {
     "label": "b",
     "marks": 1,

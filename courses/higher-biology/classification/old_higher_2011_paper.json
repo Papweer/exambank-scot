@@ -1234,9 +1234,57 @@
   "course_note": "Territorial behaviour in (a)(i), foraging economically (energy gained and lost) in (a)(ii), and the snail's avoidance behaviour in (b)(i) and (b)(ii) are old-course content. Co-operative hunting and group defence in herds are still on the course."
  },
  {
-  "marks": 7,
+  "marks": 11,
   "part": 2,
   "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
    {
     "label": "d",
     "marks": 1,
