@@ -449,7 +449,9 @@ and the glyph is bold.
    window's middle by its fill rule (a lens's layers drawn whole and clipped to their figure, every end of theirs
    outside it: old AH Physics 2007 Q10). A window of no width shows a stroke lying along it (grid lines clipped to a
    line). A rectangle keeps its way round as drawn (`turn`, ±1; its corners are normalised): a frame's two rectangles
-   drawn opposite ways leave the inner one a hole.
+   drawn opposite ways leave the inner one a hole. A shown drawing's box is its box cut to the window; one that stops
+   short of the window, within the 0.5 pt, is cut to that margin (never kept whole: a shading's stripe 0.1 pt short of
+   its window kept its 210 pt box, running up over the question before, N5 Biology 2024 Q8).
    The kept box is box ∩ window, a line's (no width or height) and a shape's only touching the window's edge too.
 5. **Paint-outs.** A fill of exactly white (0xFFFFFF) without a stroke is a paint-out, not a drawing; it is a `cover`
    when it is all rectangles, painted at call and group alpha 1, and its clip shows some of it. Furniture uses covers to
@@ -839,7 +841,8 @@ Then:
   twice a content line's height, centred in that line: an overbar 2 pt into the band) → header; a table's top rule
   printed beside the margin's titles, in the band's 8 pt under them, is the table's (Higher CS 2019 Q6); repeated in the bands → repeated (but a rule's
   pieces: Rule pieces below); a paper's repeated
-  margin rule → repeated, and an upright at such a rule's place (`MARGIN_X`, 1 pt) that starts part way down and runs
+  margin rule → repeated, and an upright at such a rule's place (`MARGIN_X`, 1 pt, plus the half point the place's key
+  rounds away: old Human Biology 2007's page printed 1 pt right of the rest) that starts part way down and runs
   to the bottom band (`MARGIN_FOOT`, 15 pt above it), the margin column of a page whose top is printed across the full
   width (Higher CS 2017 P13's code listing) → repeated; on a paper of an old series (the current layout prints no two
   columns), a thin upright (`RULE`, 2.5 pt across at most) in the middle third that no level rule crosses, half the page

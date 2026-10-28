@@ -55,6 +55,13 @@ test("a window of no width shows a stroke lying along it, not one crossing it; k
   assert.equal(pageDrawings(shape, 0).drawings.kind[0], DrawKind.SHAPE);
 });
 
+test("a fill that stops within 0.5 pt of its window is cut to that margin, not kept whole (N5 Biology 2024 Q8's stripes)", () => {
+  const stripe = page([{ kind: Op.FILL_PATH, cmds: [[M, 100, -90], [L, 300, 120], [L, 100, 120], [Z]], window: 1 }], [[200, 120.3, 220, 140]]);
+  const { drawings: d } = pageDrawings(stripe, 0);
+  assert.equal(d.n, 1);
+  assert.deepEqual([...d.box.slice(0, 4)], [199.5, 119.8, 220.5, 120]);
+});
+
 test("a line's ends: a thick one's as printed (a fill's band butt, a stroke's own cap), a thin one's square (the site's)", () => {
   const ds = { cap: Uint8Array.of(Cap.BUTT, Cap.ROUND, Cap.SQUARE) } as unknown as Drawings;
   assert.deepEqual([lineCap(ds, 0, 12.78), lineCap(ds, 1, 2), lineCap(ds, 2, 4), lineCap(ds, 0, 0.48)], ["butt", "round", undefined, undefined]);

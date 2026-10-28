@@ -393,8 +393,11 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
     const fill = ops.kind[path.op] === Op.FILL_PATH ? ops.colour[path.op]! : -1;
     for (const [idx, box0] of parts(path.items, path.rect)) {
       if (!shown(box0, path.items, idx, window, fill !== -1, ops.extra[4 * path.op + 2] === 1, turns)) continue;
-      const cut = meet(box0, window), box = cut[0] > cut[2] || cut[1] > cut[3] ? box0 : cut;   // (a line, no width or height,
-                                                  // cut to its window too: Higher GC 2019 P14's one line in five windows)
+      // (a line, no width or height, cut to its window too: Higher GC 2019 P14's one line in five windows; one shown
+      //  that stops short of its window, within shown's 0.5 pt, cut to that margin: a shading's stripe kept whole ran
+      //  210 pt up over the question before, N5 Biology 2024 Q8's tube)
+      const cut = meet(box0, window), near = meet(box0, [window[0] - 0.5, window[1] - 0.5, window[2] + 0.5, window[3] + 0.5]);
+      const box = cut[0] <= cut[2] && cut[1] <= cut[3] ? cut : near[0] <= near[2] && near[1] <= near[3] ? near : box0;
       if (fill === WHITE && path.stroke === -1) {
         po.box.push(...box.map(r2)); po.seq.push(ops.seq[path.op]!); po.op.push(path.op);
         po.cover.push(!empty(cut) && ops.alpha[path.op] === 1 && ops.galpha[path.op] === 1 && idx.every((i) => path.items.kind[i] === Item.RE) ? 1 : 0);
