@@ -14,8 +14,7 @@ marks, `SKILLS` only when it has no content topic.
 The marks decide, not the context. An experiment's content is the topic it investigates (enzyme inhibition
 `MET.pathways`, oxygen uptake in a respirometer `MET.respiration`, pigments separated by chromatography
 `SUS.photosynthesis`, DNA fragments on a gel `DNA.genomics` or `DNA.replication` by what is asked), its design and
-analysis the skills. A part answered only from the question's data, with no course content, is `SKILLS.data` or
-`SKILLS.numeracy`. Enzymes in a metabolic pathway, their activation energy, induced fit and inhibition are
+analysis the skills. A practical or data part has its `SKILLS` topic as a skill and the experiment's content as its topic when its answer uses that content (a conclusion about the rate of photolysis, a result explained by denaturation); its skill is its topic too when only the design or the handling of the data is tested (a variable kept the same, a control, why repeats, validity or reliability, a graph drawn, a value read, a percentage change). Enzymes in a metabolic pathway, their activation energy, induced fit and inhibition are
 `MET.pathways` in any context; restriction endonucleases and ligase in recombinant DNA `MET.genetic_control`, DNA
 polymerase, primers and ligase in replication or PCR `DNA.replication`. ATP made in the electron transport chain is
 `MET.respiration` in mitochondria and `SUS.photosynthesis` in chloroplasts. Natural selection and speciation are

@@ -154,7 +154,10 @@ Each need: the courses that have it, what the site does now, and what to build. 
   part in each section, about 12 of 50 questions); Psychology (topic options); Geography (N5 question 1 or 2, two
   global issues of six; Higher two of four); Classical Studies (Higher five of seven; AH one section of four); Art and
   Design (image questions of five in each section).
-- **Now:** a choice of whole sections only (Computing Science's Database or Web). Questions take their section from
+- **Now:** a choice of whole sections (Computing Science's Database or Web), and a question's alternatives ("Attempt
+  either A or B", Biology's extended responses): parts "A" and "B", the question's marks one alternative's, named in
+  the site's question as `alternatives` ([../converter/2_index.md](../converter/2_index.md#part-labels)); how the
+  site shows and counts them is not decided. Questions take their section from
   the "SECTION n" heading they are printed under, or from their unit on a paper that prints none (`exam`'s `units`);
   Browse and a question's details name the sections, Practice offers a full exam with either choice, and the builder
   prints "Attempt EITHER Section 2 OR Section 3" and counts one of them in its total and time. The facts count both

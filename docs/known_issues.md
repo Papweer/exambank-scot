@@ -93,7 +93,12 @@ Details: [courses/classification.md](courses/classification.md#limits).
 ## Sources
 
 - **Missing papers**: N5 Design and Manufacture 2016 (its Wayback Machine captures are cut short), AH Graphic
-  Communication 2017, AH Design and Manufacture 2016-2019 (only their schemes were found).
+  Communication 2017, AH Design and Manufacture 2016-2019 (only their schemes were found). The 2020 papers of N5
+  Biology, Higher Human Biology and AH Biology (never sat) each lack a page in the only copy found, so are not on the
+  site ([../](../)). The old Higher series of Biology and Human
+  Biology are held out and old AH Biology is not added; nor is Geography.
+- **Course reports (Biology)**: none before 2022, as for the chemistry courses; the 2022-2023 ones are scotpapers.com's
+  copies.
 - **Course reports**: none before 2022 for the chemistry courses, Higher and AH Computing Science, the Graphic
   Communication courses, and N5 and AH Design and Manufacture, and none for the old and Revised series but old Higher
   Physics 2007 and old AH Mathematics 2014. The 2026 reports are missing for the physics courses, the Computing

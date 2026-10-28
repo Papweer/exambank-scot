@@ -13,10 +13,7 @@ its marks, `SKILLS` only when it has no content topic.
 
 The marks decide, not the context. An experiment's content is the topic it investigates (an enzyme's activity at
 several pH values `CELL.proteins`, a potometer's readings `MULTI.plant_transport`, a quadrat survey
-`LIFE.distribution`), its design and analysis the skills (`SKILLS.design`, `SKILLS.data`). A part answered only from
-the question's table or graph, with no course content (the highest value, a trend, a percentage change), is
-`SKILLS.data` or `SKILLS.numeracy` with the question's content topic as its topic only when the answer needs that
-content. ATP and the energy it carries take the topic of the process asked about (`CELL.respiration` for its
+`LIFE.distribution`), its design and analysis the skills (`SKILLS.design`, `SKILLS.data`, `SKILLS.numeracy`). A practical or data part has its `SKILLS` topic as a skill and the experiment's content as its topic when its answer uses that content (a conclusion about the rate of photolysis, a result explained by denaturation); its skill is its topic too when only the design or the handling of the data is tested (a variable kept the same, a control, why repeats, validity or reliability, a graph drawn, a value read, a percentage change). ATP and the energy it carries take the topic of the process asked about (`CELL.respiration` for its
 production, `LIFE.photosynthesis` for the light reactions). Enzymes in genetic engineering are
 `CELL.genetic_engineering`, in digestion or any other context `CELL.proteins`. Diffusion of oxygen in the lungs is
 `MULTI.absorption`, in a leaf `LIFE.photosynthesis` or `MULTI.plant_transport` by what the part asks, across a cell

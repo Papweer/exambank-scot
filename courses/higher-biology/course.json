@@ -12,6 +12,7 @@
  ],
  "share_codes": ["modern"],
  "options": "ABCD",
+ "units_short": {"DNA": "DNA & the genome", "MET": "Metabolism & survival", "SUS": "Sustainability", "SKILLS": "Skills", "OFF": "Old course topics"},
  "exam": {"mcq": {"marks": 20, "minutes": 32}, "written": {"marks": 80, "minutes": 118}},
  "exam_format": 2027,
  "sample": {"q": "The apparatus used to determine the energy stored in a foodstuff is a",

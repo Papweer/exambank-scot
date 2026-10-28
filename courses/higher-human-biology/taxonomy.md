@@ -12,8 +12,7 @@ tests, and its topic too only when it has no content of its own. A question's un
 its marks, `SKILLS` only when it has no content topic.
 
 The marks decide, not the context. An experiment's content is the topic it investigates (an enzyme's inhibition
-`CELLS.pathways`, a heart rate during exercise `PHYS.heart`), its design and analysis the skills. A part answered
-only from the question's data, with no course content, is `SKILLS.data` or `SKILLS.numeracy`. Hormones of
+`CELLS.pathways`, a heart rate during exercise `PHYS.heart`), its design and analysis the skills. A practical or data part has its `SKILLS` topic as a skill and the experiment's content as its topic when its answer uses that content (a conclusion about the rate of photolysis, a result explained by denaturation); its skill is its topic too when only the design or the handling of the data is tested (a variable kept the same, a control, why repeats, validity or reliability, a graph drawn, a value read, a percentage change). Hormones of
 reproduction and fertility treatments are `PHYS.reproduction` and `PHYS.fertility`; insulin, glucagon and diabetes
 `PHYS.glucose`; the autonomic nervous system's effect on the heart `PHYS.heart` when the part is about the heart,
 `NEURO.nervous_system` when about the nervous system's divisions. Cholesterol, LDL and HDL and atherosclerosis are
