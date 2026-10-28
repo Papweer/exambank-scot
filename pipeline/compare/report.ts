@@ -19,14 +19,15 @@ import { MUPDF_VERSION } from "../pdf/mupdf.ts";
 import { FOOT, SCALE } from "../render/layers.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { fontStamps, type DrawMeta } from "./browser.ts";
-import { checkFrame, schemeFills, type FrameInput, type FrameReport, type WorkObject } from "./frame.ts";
+import { checkFrame, schemeFills, type FrameInput, type FrameReport, type WorkFormula, type WorkObject } from "./frame.ts";
 import { printedExtents, printedPlanes, type ExportFrame } from "./original.ts";
 import type { RegionPlanes } from "../render/layers.ts";
 import type { SourceName } from "../core/course.ts";
 import { planes } from "./planes.ts";
-import { printedInk } from "../look/formula.ts";
+import { printedInks, type Ink } from "../look/formula.ts";
 import { SOURCES_FILE } from "../text/design.ts";
 import { addMaths, clearMaths } from "../../site/js/core/maths.js";
+import { walk, type Obj } from "../../site/js/core/frame.js";
 
 export interface CompareReport { digest: string | null; checker: string; frames: Record<string, Omit<FrameReport, "objects">>; objects: { n: number; cleared: number } }
 
@@ -41,6 +42,23 @@ type Json = Record<string, unknown>;
 function depthOf(frame: ExportFrame, work: Record<string, WorkObject>): number {
   const ext = printedExtents(frame as never, work as never), k = frame.source.length - 1, e = ext[k], r = frame.source[k];
   return e && r ? Math.max(frame.h, e[3] - r.at[1] + r.dy + FOOT) : frame.h;
+}
+
+/** a frame's formulas' printed inks, made together when the first is asked for (each page run once for them all), each
+ *  kept: the comparison asks for one in its look and again in its rows */
+function frameInks(ctx: QuestionContext, doc: SourceName, frame: ExportFrame, work: Record<string, WorkObject>): (pf: WorkFormula) => Ink {
+  let inks: Map<WorkFormula, Ink> | null = null;
+  const printed = (fs: readonly WorkFormula[]) => printedInks(ctx, doc, fs.map((f) => ({ ...f, box: f.box as never, baseline: f.base })));
+  return (pf) => {
+    if (!inks) {
+      const fs = [...walk((frame as { objects?: (Obj & { id?: string })[] }).objects)].flatMap(([o]) => (o.id ? work[o.id]?.formulas ?? [] : []));
+      const made = printed(fs);
+      inks = new Map(fs.map((f, i) => [f, made[i]!]));
+    }
+    let ink = inks.get(pf);
+    if (!ink) inks.set(pf, (ink = printed([pf])[0]!));
+    return ink;
+  };
 }
 
 export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint8Array[], stamps: { digest: string | null; checker: string }, hooks: Pick<FrameInput, "onWord" | "onCollision" | "onLines" | "onPicture"> = {}): CompareReport {
@@ -67,7 +85,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
       ...(work.reset?.[side]?.rebroken.length ? { rebroken: new Set(work.reset[side]!.rebroken) } : {}),
       drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }, depthOf(frame, work.objects)) as { text: Plane; lines: Plane; head: Plane },
       objects: fm.objects as never, work: work.objects, ...(fm.maths ? { maths: fm.maths } : {}),
-      formulaInk: (pf) => printedInk(ctx, doc, { ...pf, box: pf.box as never, baseline: pf.base }),
+      formulaInk: frameInks(ctx, doc, frame, work.objects),
       ...(side === "ms" && fills ? { slotFill: fills } : {}), ...(work.columns?.[fm.key] ? { columns: work.columns[fm.key] } : {}), ...hooks,
     });
     const { objects, ...checks } = rep;
