@@ -69,6 +69,19 @@ export function serveTasks(handlers: Readonly<Record<string, Handler>>): void {
 
 let env: import("./context.ts").WorkerEnv | null = null;   // (the worker's documents and name tables, kept across tasks)
 
+/** a census's subjects: an item ("<source>/<page>/g<k>", d, p) whose box's centre one of the question's regions holds,
+ *  or anything that is no item (a page builds its rows for every glyph on it: another question's are not this one's) */
+function ownItems(ctx: import("./context.ts").QuestionContext): (s: string) => boolean {
+  const spec = ctx.spec(), regions = [...spec.pieces, ...spec.msPieces].flatMap((p) => p.regions).concat(spec.head ? [spec.head] : []);
+  return (s) => {
+    const m = /^(.+)\/(\d+)\/([gdp])(\d+)$/.exec(s);
+    if (!m) return true;
+    const page = Number(m[2]), k = Number(m[4]), pg = ctx.page(m[1]!, page);
+    const b = m[3] === "g" ? pg.glyphs.box : m[3] === "d" ? pg.drawings.box : pg.pictures.box, cx = (b[4 * k]! + b[4 * k + 2]!) / 2, cy = (b[4 * k + 1]! + b[4 * k + 3]!) / 2;
+    return regions.some((r) => r.doc === m[1] && r.page === page && r.rect[0] <= cx && cx <= r.rect[2] && r.rect[1] <= cy && cy <= r.rect[3]);
+  };
+}
+
 const HANDLERS: Readonly<Record<string, Handler>> = {
   async index(task, at) {
     const { loadCourse } = await import("../core/course.ts");
@@ -89,7 +102,9 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     const { runStages, STAGE_ORDER } = await import("./stages.ts");
     env ??= workerEnv();
     const { reviewOf } = await import("./reviewrun.ts");
-    const course = loadCourse(task.course), ctx = new QuestionContext(course, task.key, env, at);
+    const course = loadCourse(task.course), ctx = new QuestionContext(course, task.key, task.census ? workerEnv() : env, at);   // (a
+                                    // census's question builds its pages itself: their rules fire for it, not for whichever
+                                    // question of the worker built them first)
     if (course.config.formulas !== false) {           // (MathJax once a worker, before a formula course's first question;
       at("mathjax");                                  //  the site's maths cache asks it for what it has not met, emptied
       await (await import("../maths/mathjax.ts")).startMathJax();   //  a question)
@@ -97,7 +112,7 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
       (await import("../../site/js/core/maths.js")).clearMaths();
     }
     const { tracing } = await import("../core/trace.ts");
-    const traced = task.census ? tracing(() => runStages(ctx, task.stages ?? STAGE_ORDER), { census: true }) : null;
+    const traced = task.census ? tracing(() => runStages(ctx, task.stages ?? STAGE_ORDER), { census: true, select: ownItems(ctx) }) : null;
     const reports = traced ? traced.value : runStages(ctx, task.stages ?? STAGE_ORDER);
     const todo = ctx.time("review", () => reviewOf(ctx, reports));
     return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes], files: ctx.files, digest: ctx.digest, todo,

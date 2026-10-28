@@ -3,8 +3,9 @@
 // it costs one test: call sites read `if (TRACING) trace(…)`, so nothing is built while tracing is off.
 //   trace(rule, subjects, measured?, verdict?): one event (only while tracing)
 //   tracing(fn, {select, census}): fn run with tracing on -> {value, events, census}; select keeps the events with a
-//     subject it accepts (explain why: one question's); census counts each rule's events and distinct subjects
-//     instead of keeping them (the census: rules firing for few questions are hand fixes in disguise)
+//     subject it accepts (explain why: one selection's; the census: one question's items); census counts each rule's
+//     events and distinct subjects instead of keeping them (the census: rules firing for few questions are hand fixes
+//     in disguise)
 //   glyphSubject(page, k), drawingSubject(page, d), pictureSubject(page, p): an item as a subject, "<source>/<page>/g<k>"
 //   (d<k>, p<k>)
 
@@ -24,13 +25,13 @@ let sink: Sink | null = null;
 
 export function trace(rule: string, subjects: readonly (string | number)[], measured?: Record<string, number>, verdict?: boolean): void {
   if (!TRACING || !sink) return;
+  if (sink.select && !subjects.some((s) => sink!.select!(String(s)))) return;
   if (sink.census) {
     const c = sink.census.get(rule) ?? sink.census.set(rule, { events: 0, subjects: new Set() }).get(rule)!;
     c.events++;
     for (const s of subjects) c.subjects.add(String(s));
     return;
   }
-  if (sink.select && !subjects.some((s) => sink!.select!(String(s)))) return;
   sink.events.push({ rule, subjects, ...(measured ? { measured } : {}), ...(verdict === undefined ? {} : { verdict }) });
 }
 

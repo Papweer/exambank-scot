@@ -102,7 +102,10 @@ stage, or whose export threw, keeps them), and writes its reports, own times and
 says so on both sides. A
 question's review entry is made from this run's reports and the stored ones of the stages it did not run.
 
-`census` is `convert` with every traced rule's events counted. It writes `pipeline/census.json` per course (each
+`census` is `convert` with every traced rule's events counted, each question's on its own items only: a census
+question gets its own document caches, so it builds its pages itself, and an event counts only where one of its
+subjects is an item the question's regions hold or no item at all (a page's rows, built for every glyph on it, are
+otherwise credited to whichever question built the page first). It writes `pipeline/census.json` per course (each
 rule: the questions it decided something in, its events and subjects, sorted by questions) and prints the rules
 deciding something in `FEW` (3) questions or fewer: candidates for a general mechanism, or a hand fix in disguise.
 

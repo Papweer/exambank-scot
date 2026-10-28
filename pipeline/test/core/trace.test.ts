@@ -21,6 +21,8 @@ test("a selection keeps the events touching it; the census counts rules and thei
   assert.deepEqual(tracing(() => buildRows(prime()), { select: (s) => s.endsWith("/g0") }).events, []);
   const { census } = tracing(() => { buildRows(prime()); buildRows(prime()); }, { census: true });
   assert.deepEqual(Object.fromEntries(census), { "rows.primes": { events: 2, subjects: 1 } });
+  const mine = tracing(() => buildRows(prime()), { census: true, select: (s) => s.endsWith("/g0") }).census;   // (a census of one
+  assert.deepEqual(Object.fromEntries(mine), {});                                                             //  question's items)
 });
 
 test("a chunk cut says why: a label and a tab (docs/converter/1_reading.md, 'Chunks')", () => {
