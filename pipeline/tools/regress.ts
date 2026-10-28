@@ -8,9 +8,10 @@
 // (its export JSON, its work file and its figure files' digests), "reports" (each stage's ok, failures and counts),
 // "compare" (the comparison's report, without the checker's stamp), "todo" (its review list entry) and "times" (its
 // own ms per node). diff compares numbers within --tol, everything else exactly, and prints each item's first differing
-// paths; a question's times are told apart, a node over twice as long and 5 s more (they never fail a diff). Without OTHER it compares with the current results of
-// the kinds NAME holds: the page model and measures made now, the export and reports database on disk. summary counts,
-// per course, the comparison's failures by check, the stages failing and the sides malformed or cleared, in each.
+// paths; a question's times are told apart (a node over twice as long and 5 s more), never failing a diff. Without
+// OTHER it compares with the current results of the kinds NAME holds: the page model and measures made now, the export
+// and reports database on disk. summary counts, per course, the comparison's failures by check, the stages failing and
+// the sides malformed or cleared, in each.
 
 import fs from "node:fs";
 import path from "node:path";
