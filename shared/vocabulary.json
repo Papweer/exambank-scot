@@ -232,6 +232,26 @@
    "where": "start"
   },
   {
+   "text": "Question # contains a choice",
+   "where": "start"
+  },
+  {
+   "text": "Questions # and # contain a choice",
+   "where": "start"
+  },
+  {
+   "text": "Questions # and # each contain a choice",
+   "where": "start"
+  },
+  {
+   "text": "Note that Question # contains a choice",
+   "where": "start"
+  },
+  {
+   "text": "Note that Questions # and # contain a choice",
+   "where": "start"
+  },
+  {
    "text": "SECTION # —",
    "where": "start"
   },
