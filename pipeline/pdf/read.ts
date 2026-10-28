@@ -75,7 +75,7 @@ let advances: Record<string, number> | null = null;
 /** a letter's advance in sqa-font's upright face, 500 units for one it lacks */
 function advance(c: string): number {
   advances ??= readJson<{ Regular: { adv: Record<string, number> } }>(path.join(ROOT, "site", "fonts", "metrics.json")).Regular.adv;
-  return [...c].length === 1 ? advances[c] ?? 500 : 500;
+  return c.length === (c.codePointAt(0)! > 0xFFFF ? 2 : 1) ? advances[c] ?? 500 : 500;   // (one character)
 }
 
 /** a glyph's ink meets its op's clip window on the page: it prints. (Structured text's verdict, a character kept at the
@@ -131,17 +131,20 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
       c = SUPERIOR[c]!; y = oy - SUPERIOR_RISE * sz; py = r2(oy); sz *= SUPERIOR_SIZE; along *= SUPERIOR_SIZE;
       box = [bb[0], y - 0.75 * sz, bb[0] + (bb[2] - bb[0]) * SUPERIOR_SIZE, y + 0.2 * sz];
     }
-    const parts = [...c].length > 2 && c.includes("_") ? c.split("_") : [c];   // (a ligature named as Adobe names one)
+    const parts = c.includes("_") && [...c].length > 2 ? c.split("_") : [c];   // (a ligature named as Adobe names one)
     const ws = parts.map(advance), total = ws.reduce((a, b) => a + b, 0);
     let at = 0;
-    parts.forEach((l, k) => {
+    for (let k = 0; k < parts.length; k++) {         // (the glyph's record, its optional fields set after: no spread in this loop)
       const share = ((box[2] - box[0]) * ws[k]!) / total;
       const b: Rect = parts.length > 1 ? [box[0] + at, box[1], box[0] + at + share, box[3]] : box;
-      out.push({ c: l, font: gl.font[g]!, fname: font.name, sz: r2(sz), b: font.bold, i: font.italic, ...(slanted && !font.italic ? { sl: true } : {}), col: settleBlack(ops.colour[op]!),
-        dir: [r2(dx), r2(dy)], x: r2(ox + at), y: r2(y), bb: b.map(r2) as Rect, sq: ops.seq[op]!, ...(py !== undefined ? { py } : {}),
-        raw: g, op, sy: Math.abs(det) / (fsize * fsize), ink, barcode: font.family === "barcode", adv: (along * ws[k]!) / total });
+      const read: G = { c: parts[k]!, font: gl.font[g]!, fname: font.name, sz: r2(sz), b: font.bold, i: font.italic, col: settleBlack(ops.colour[op]!),
+        dir: [r2(dx), r2(dy)], x: r2(ox + at), y: r2(y), bb: [r2(b[0]), r2(b[1]), r2(b[2]), r2(b[3])], sq: ops.seq[op]!,
+        raw: g, op, sy: Math.abs(det) / (fsize * fsize), ink, barcode: font.family === "barcode", adv: (along * ws[k]!) / total };
+      if (slanted && !font.italic) read.sl = true;
+      if (py !== undefined) read.py = py;
+      out.push(read);
       at += share;
-    });
+    }
   }
   return out;
 }
@@ -432,9 +435,8 @@ export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings:
     px: new Float64Array(n).fill(NaN), py: new Float64Array(n).fill(NaN), cls: new Uint32Array(n),
   };
   gs.forEach((g, k) => {
-    const key = `${g.dir[0]},${g.dir[1]}`;
-    let d = dirIndex.get(key);
-    if (d === undefined) { d = doc.dirs.length / 2; doc.dirs.push(g.dir[0], g.dir[1]); dirIndex.set(key, d); }
+    let d = g.dir[0] === 1 && g.dir[1] === 0 ? 0 : dirIndex.get(`${g.dir[0]},${g.dir[1]}`);   // (dirs 0: left to right, most glyphs)
+    if (d === undefined) { d = doc.dirs.length / 2; doc.dirs.push(g.dir[0], g.dir[1]); dirIndex.set(`${g.dir[0]},${g.dir[1]}`, d); }
     const [a0, a1, across] = alongAcross(g);
     out.font[k] = g.font; out.size[k] = g.sz; out.sy[k] = g.sy; out.bold[k] = g.b ? 1 : 0; out.italic[k] = g.i ? 1 : 0; out.slant[k] = g.sl ? 1 : 0;
     out.color[k] = g.col; out.dir[k] = d; out.x[k] = g.x; out.y[k] = g.y; out.box.set(g.bb, 4 * k);
