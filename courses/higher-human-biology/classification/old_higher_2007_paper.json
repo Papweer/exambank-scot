@@ -5,11 +5,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Identifying cell structures (Golgi body, vesicle, endoplasmic reticulum, ribosome) from a diagram is old Higher cell biology content; the current course does not name it."
  },
  {
   "marks": 1,
@@ -17,11 +27,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.pathways",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -29,11 +49,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.mutations",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -41,11 +71,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Dilution of a stock solution (molar concentration) is old Higher content the current Higher Human Biology course does not name; the current course has no equivalent."
  },
  {
   "marks": 1,
@@ -53,11 +95,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.pathways",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -65,11 +117,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.pathways",
+    "skills": [
+     "SKILLS.data",
+     "SKILLS.numeracy"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -77,11 +142,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.expression",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -89,11 +164,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 8,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Cell membrane structure (phospholipids, fluidity, membrane proteins) is from the old Higher cell biology unit; the current Higher Human Biology course does not name it."
  },
  {
   "marks": 1,
@@ -101,11 +186,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Osmosis in red blood cells in hypertonic solution is old Higher cell membrane/transport content; the current Higher Human Biology course does not include it."
  },
  {
   "marks": 1,
@@ -113,11 +208,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 10,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Whole question: endocytosis and exocytosis (bulk transport of materials across the cell membrane) are not named in the current Higher Human Biology specification."
  },
  {
   "marks": 1,
@@ -125,11 +230,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "NEURO.specific",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 11,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -137,11 +252,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "NEURO.specific",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 12,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -149,11 +276,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.division",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 13,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -161,11 +298,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.division",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 14,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -173,11 +320,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.screening",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 15,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -185,11 +342,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 16,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Non-disjunction as a form of chromosome mutation is old Higher content; the current course names only chromosome structure mutations (duplication, deletion, inversion, translocation), not changes in chromosome number."
  },
  {
   "marks": 1,
@@ -197,11 +364,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 17,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Temperature monitoring by the hypothalamus (homeostasis and temperature regulation) is not in the current Higher Human Biology course; the part is off the course."
  },
  {
   "marks": 1,
@@ -209,11 +386,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 18,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Bile salts' function (emulsifying fats) and site of production (liver) are digestion content from the old Higher course; the current Higher Human Biology course does not include them."
  },
  {
   "marks": 1,
@@ -221,11 +408,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.vessels",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 19,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -233,11 +430,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 20,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -245,11 +454,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 21,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Glomerular filtrate and kidney reabsorption (renal physiology, osmoregulation) is from the old Higher course; the current course has no kidney content."
  },
  {
   "marks": 1,
@@ -257,11 +478,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "NEURO.neurons",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 22,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -269,11 +500,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 23,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Child development milestones read from a bar chart belong to the old Higher Human Biology course (2007–15); the current Higher course does not teach them."
  },
  {
   "marks": 1,
@@ -281,11 +524,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 24,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Twin studies in the study of behaviour (genetic versus environmental factors) are old Higher Human Biology content; the current course has no such key area."
  },
  {
   "marks": 1,
@@ -293,11 +546,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 25,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Discrimination and generalisation as learning terms (behaviour and learning) are from the old Higher Human Biology course; the current course has no such content."
  },
  {
   "marks": 1,
@@ -305,11 +568,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 26,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -317,11 +590,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 27,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Demography (population studies) is old Higher content that the current Higher Human Biology course no longer has."
  },
  {
   "marks": 1,
@@ -329,11 +612,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 28,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "The nitrogen cycle (denitrification releasing nitrogen gas) is old Higher Biology content; the current Higher Human Biology course does not include it."
  },
  {
   "marks": 1,
@@ -341,11 +634,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 29,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "The nitrogen cycle and nitrogen fixation are not in the current Higher Human Biology course; this is an old Higher (Biology) ecology topic."
  },
  {
   "marks": 1,
@@ -353,11 +656,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 30,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Eutrophication and algal blooms from fertiliser use come from the old Higher's ecology content (human impact on the environment). The current Higher Human Biology course does not have it."
  },
  {
   "marks": 6,
@@ -365,31 +678,83 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.dna",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.dna",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.dna",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.expression",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.expression",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.expression",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -397,23 +762,59 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CELLS.respiration",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "CELLS.respiration",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.respiration",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "Stage Z is the electron transport chain (cytochrome system).",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "CELLS.respiration",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -421,23 +822,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "PHYS.screening",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.screening",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.screening",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.screening",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -445,23 +880,57 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "NEURO.immunisation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "NEURO.immunisation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "NEURO.immunisation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (b) tests viral characteristics (protein coat, nucleic acid, reproduce only in host cells, not a nucleus, not visible under a light microscope), which the current course does not name. Parts (a)(i)-(iii) on vaccination and active artificial immunity are on the course."
  },
  {
   "marks": 8,
@@ -469,27 +938,73 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "Hormones X and Y are oestrogen and progesterone, and hormone Z is prolactin.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The first milk produced by the mammary glands is called colostrum.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Parts a(i) and a(ii) on placental hormones inhibiting prolactin, b(i) and b(ii) on colostrum composition, and the ADH/oxytocin rows of c are lactation and pituitary-hormone content the current Higher Human Biology course does not name."
  },
  {
   "marks": 7,
@@ -497,31 +1012,83 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "PHYS.heart",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.heart",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.vessels",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.heart",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -529,31 +1096,83 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "Blood vessel X is the hepatic artery and blood vessel Z is the hepatic vein.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "no",
+  "course_note": "Whole question tests liver, hepatic blood vessels, glucose absorption in the small intestine, bile pigment excretion and urea formation, which the current course does not name; the old Higher had them."
  },
  {
   "marks": 4,
@@ -561,23 +1180,64 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.glucose",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.glucose",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.data",
+     "SKILLS.numeracy"
+    ],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.glucose",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -585,19 +1245,45 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "NEURO.cortex",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "NEURO.nervous_system",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "NEURO.neurons",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -605,35 +1291,99 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "The departure of the mother leads to less play than the departure of the father.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "The child plays more when the stranger leaves the room, but plays less when a parent leaves.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "e",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Parts (c)(ii) and (d)(ii) need infant attachment and bonding to a parent, which is old Higher behaviour content the current course dropped. Parts (a), (b), (c)(i), (d)(i) and (e) only read the graph or design the investigation."
  },
  {
   "marks": 7,
@@ -641,27 +1391,71 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.design",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.design"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (d) tests social facilitation, behavioural biology from the old Higher that the current course no longer has. Parts (a) to (c) are general skills (averages, controls, graphing, interpreting data) and fit the current course."
  },
  {
   "marks": 5,
@@ -669,23 +1463,61 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "no",
+  "course_note": "The whole question is about global warming, fossil fuels and greenhouse gases, which is Environmental Biology content in the old Higher and is not in the current Higher Human Biology course."
  },
  {
   "marks": 5,
@@ -693,19 +1525,45 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 13,
-  "type": "written"
+  "type": "written",
+  "on_course": "no",
+  "course_note": "All parts test deforestation, desertification and its environmental effects, an ecology topic the current Higher Human Biology course no longer has."
  },
  {
   "marks": 10,
@@ -713,31 +1571,81 @@
   "parts": [
    {
     "label": "A.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "NEURO.neurons",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "A.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "NEURO.neurons",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "A.iii",
-    "marks": 4
+    "marks": 4,
+    "topic": "NEURO.neurons",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "B.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "NEURO.memory",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "B.ii",
-    "marks": 6
+    "marks": 6,
+    "topic": "NEURO.memory",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "B.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "NEURO.memory",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -745,14 +1653,32 @@
   "parts": [
    {
     "label": "A",
-    "marks": 10
+    "marks": 10,
+    "topic": "PHYS.fertility",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "B",
-    "marks": 10
+    "marks": 10,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part A (causes and treatment of female infertility) is mostly on the current course, though GIFT and the older cause list differ. Part B (red blood cell structure and function) is not on the current course."
  }
 ]

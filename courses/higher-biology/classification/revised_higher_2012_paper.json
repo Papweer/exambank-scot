@@ -5,11 +5,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.structure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -17,11 +27,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.structure",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -29,11 +51,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.genomics",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -41,11 +73,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.evolution",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -53,11 +95,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -65,11 +117,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -77,11 +141,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "partial",
+  "course_note": "Protein fingerprinting by gel electrophoresis to compare species was in the revised Higher but is not named in the current specification; the current course covers sequence comparison in phylogenetics instead."
  },
  {
   "marks": 1,
@@ -89,11 +165,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 8,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Post-translational modification of proteins (cutting and combining polypeptide chains, adding carbohydrate or phosphate groups) is not named in the current Higher Biology specification."
  },
  {
   "marks": 1,
@@ -101,11 +187,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.mutations",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -113,11 +209,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.differentiation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 10,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -125,11 +231,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 11,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "partial",
+  "course_note": "Compartmentation by membranes (surface to volume ratio, substrate concentration in small compartments) was in the revised Higher's metabolism content; the current course does not name it."
  },
  {
   "marks": 1,
@@ -137,11 +253,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.pathways",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 12,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -149,11 +275,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.adverse",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 13,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -161,11 +299,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data",
+     "SKILLS.numeracy"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 14,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -173,11 +324,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.pathways",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 15,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -185,11 +346,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.culture",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 16,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -197,11 +368,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.respiration",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 17,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -209,11 +392,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.conformers",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 18,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -221,11 +416,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.genetic_control",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 19,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -233,11 +438,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.adverse",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 20,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -245,11 +460,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.crop_protection",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 21,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -257,11 +482,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.crop_protection",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 22,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -269,11 +504,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 23,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Continuous versus discrete variation and polygenic versus single-gene inheritance (growth rate in pigs) belong to the old inheritance content, which the current specification does not name."
  },
  {
   "marks": 1,
@@ -281,11 +526,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.crop_protection",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 24,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -293,11 +548,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.social",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 25,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -305,11 +570,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 26,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -317,11 +594,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.social",
+    "skills": [
+     "SKILLS.numeracy",
+     "SKILLS.data"
+    ],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 27,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -329,11 +619,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.biodiversity",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 28,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "partial",
+  "course_note": "Effect of a dominant species on community species diversity (an ecology/biodiversity item from the revised Higher) is not clearly in the current course, which covers components of biodiversity but not succession or dominance in communities."
  },
  {
   "marks": 1,
@@ -341,11 +641,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.social",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 29,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -353,11 +663,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 30,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Algal population, nitrate concentration and light intensity through the seasons (limiting factors and nutrient effects on populations) is old-course ecology the current Higher no longer has. The question tests only this."
  },
  {
   "marks": 9,
@@ -365,31 +687,85 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "DNA.structure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "DNA.expression",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.expression",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iv",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.expression",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "DNA.expression",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -397,31 +773,85 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.replication",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.replication",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.replication",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "DNA.replication",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.replication",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.replication",
+    "skills": [
+     "SKILLS.design"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -429,31 +859,83 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "DNA.mutations",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "DNA.mutations",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.genetic_control",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.genetic_control",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Parts a.i and a.ii test vertical inheritance patterns and recessive alleles in a pedigree, which the current Higher does not cover; the other parts (point mutations, GM micro-organisms) are on the course."
  },
  {
   "marks": 10,
@@ -461,39 +943,119 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [
+     "SKILLS.design"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [
+     "SKILLS.design"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [
+     "SKILLS.design"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.design",
+    "skills": [
+     "SKILLS.design"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.metabolic_rate",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "f",
-    "marks": 2
+    "marks": 2,
+    "topic": "MET.respiration",
+    "skills": [
+     "SKILLS.design"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -501,31 +1063,81 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.respiration",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "MET.respiration",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "MET.respiration",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.respiration",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.respiration",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.respiration",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -533,23 +1145,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "MET.conformers",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "MET.conformers",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.conformers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.conformers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -557,19 +1203,45 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "MET.metabolic_rate",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.metabolic_rate",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "MET.metabolic_rate",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -577,23 +1249,62 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.genetic_control",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.genetic_control",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.genetic_control",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The second enzyme required to modify plasmids is ligase.",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "depends_on"
+    ]
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "MET.genetic_control",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,
@@ -601,43 +1312,133 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "SUS.breeding",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Parts (d)(i) and (d)(iii) test harvest index, biological yield and economic yield, which the current course does not name; the rest (field trial data, fertiliser and food production) is on the course."
  },
  {
   "marks": 5,
@@ -645,27 +1446,69 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.breeding",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.breeding",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.breeding",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.breeding",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.breeding",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -673,19 +1516,45 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.social",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.social",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.social",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -693,19 +1562,45 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.threats",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.threats",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "SUS.threats",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -713,23 +1608,57 @@
   "parts": [
    {
     "label": "A.i",
-    "marks": 7
+    "marks": 7,
+    "topic": "DNA.differentiation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "A.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "DNA.differentiation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "B.i",
-    "marks": 7
+    "marks": 7,
+    "topic": "DNA.evolution",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "B.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "B(ii) genetic drift (random change in allele frequency, neutral mutations, founder effect) is not named in the current course. The other parts (stem cells, natural selection) are on the course."
  },
  {
   "marks": 10,
@@ -737,14 +1666,32 @@
   "parts": [
    {
     "label": "A",
-    "marks": 10
+    "marks": 10,
+    "topic": "SUS.photosynthesis",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "B",
-    "marks": 10
+    "marks": 10,
+    "topic": "SUS.symbiosis",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

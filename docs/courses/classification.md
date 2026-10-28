@@ -270,7 +270,8 @@ hour writes the instructions again with every request, which can be most of a ru
   the 37 topic disagreements, checked one by one, Sonnet was better on 16 and Opus on 11 (10 either way), with two
   clear errors of Sonnet's and none of Opus's; Sonnet marked more parts unsure (49 to 33). Sonnet cost $0.46 to
   Opus's $1.26. Both answers are kept in `runs.json`; the courses' labels are Sonnet's. The courses before keep
-  Opus's.
+  Opus's. The Biology courses' old series added later the same day (old and revised Higher Biology and Human Biology,
+  old AH Biology with Section C's units) were asked of Sonnet too.
 - **Challenging from the statistics first, then the reports' words.** Where both speak of a part they agree on 92-98%
   of parts. Where the reports' reader misreads a comment, decide comment by comment.
 - **Routine follows Dynamic Maths' idea** (its question bank's routine and non-routine filter). A mathematics course
