@@ -77,7 +77,7 @@ Nothing is read by a model and nothing is answered by hand: a formula the rules 
 | `pipeline/maths/mathjax.ts` | `startMathJax`, `typeset` (memoised), `sized`, `fills`, the place walk, `STYLE`, `numberShare`, `ROLE` |
 | `pipeline/maths/run.ts` | `settle`, `ownOf`, `useStyles`, `entryOf`, `mathsMisses`, `formulaRuns`, `mathsOf` |
 | `pipeline/maths/places.ts` | `byPlace`, `places`: printed against drawn glyphs, place by place |
-| `pipeline/look/formula.ts` | `drawnInk`, `printedInk`, `lookAt`: the formula look |
+| `pipeline/look/formula.ts` | `drawnInk`, `printedInk`, `printedInks`, `lookAt`: the formula look |
 | `pipeline/look/ink.ts` | The comparison's ink primitives (masks, dilation, blobs): [6_checks.md](6_checks.md) |
 | `pipeline/checks/maths.ts` | `mathsCheck`: the maths stage |
 | `site/js/core/mjtune.js` | MathJax's configuration and tuning, shared by the converter and the editor: `mathjaxConfig`, `install`, `sized`, `strokedRules`, `VARIANTS` |
@@ -762,8 +762,8 @@ See [run_and_tools.md](run_and_tools.md) for these and the rule census.
 Without `--write`, each fit prints the table it would write with its evidence (median, quartiles, pairs, documents).
 Each reads every question of the seven formula courses (`COURSES` in each tool) or those named, typesets every formula
 with its run's settings, and adds the measured median to what the table holds, so a run after a change measures what
-is left: run it again until nothing moves. They read every question of a course: run them on neo
-([run_and_tools.md](run_and_tools.md)).
+is left: run it again until nothing moves. They read every question of a course: run them where heavy runs go
+([overview.md](overview.md), a machine with memory to spare).
 
 **The advance fit** (`fit-mathjax.ts`) takes two neighbours in one place of a formula read and typeset alike, nothing
 drawn between them, neither a spaced operator nor a relation, the first no drawn character; their printed step less
@@ -795,6 +795,8 @@ stage and comparison show the effect; compare the course's flags before and afte
 | `pipeline/test/maths/reader.test.ts` | The reader on synthetic pages (`page.ts`): prescripts stacking, italic letters in text, one Times glyph text and two maths, numbers never cut, level subscripts, a MathType sign taken before a construct but never the text's, Word's en dash, scripts on another column's row, case fractions and slashes, underlines, ruled tables and broken underlines as no fractions, Word's underlined fraction, cancels, marks' brackets, Latin twins, stretched brackets, tall brackets of pieces, piles' alignment and pitch, nuclides |
 | `pipeline/test/maths/mathjax.test.ts` | The tuning: a style set again typesets alike; radicals; function names, brackets and operators by ink; matrices' rows and columns; no italic correction and the script offsets; both digit faces at `num`; `ss2`; points and their variants; stretched brackets and pieces; `op_shift`; fractions' bars and spaces; places, TeX's errors and sizes |
 | `pipeline/test/maths/look.test.ts` | Places pairing, a script on the wrong side set otherwise, the spacing fit, the look passing a pixel's shift and failing a missing glyph or another size |
+| `pipeline/test/look/printed.test.ts` | A side's printed inks made together (`printedInks`) are each formula's made alone |
+| `pipeline/test/checks/maths.test.ts` | The maths check on a real question, MathJax started: every formula checked, each failure placed ([6_checks.md](6_checks.md#tests)) |
 
 Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipeline` for every stage's).
 

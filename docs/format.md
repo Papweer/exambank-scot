@@ -412,7 +412,7 @@ data ([site/rendering.md](site/rendering.md#marking-schemes-drawn-as-printed-sch
 
 ## The development export
 
-The converter writes each question to `courses/<course>/pipeline/export/q/` (not in git; on neo for every course):
+The converter writes each question to `courses/<course>/pipeline/export/q/` (not in git; every course's on the machine heavy runs go to):
 
 | File | What it is |
 |---|---|

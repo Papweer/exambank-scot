@@ -74,8 +74,8 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   again. [converter/run_and_tools.md](converter/run_and_tools.md#caches-and-stamps)
 - **Checks**: the per-question stages coverage, layout, spacing, structure, reset and maths, each reporting failures
   with cause codes. [converter/6_checks.md](converter/6_checks.md#the-checks)
-- **Chunk**: a stretch of one printed line set as one piece, cut at wide gaps, tabs, labels, rules, strokes and
-  crossing lines. [converter/1_reading.md](converter/1_reading.md#chunks)
+- **Chunk**: a stretch of one printed line set as one piece, cut at wide gaps, tabs, labels, rules and crossing
+  lines (a structural formula's bonds among them). [converter/1_reading.md](converter/1_reading.md#chunks)
 - **Circled number**: a step's number, ① to ⑳, printed as a character or drawn as a ring round digits, and set as
   sqa-font's. [converter/1_reading.md](converter/1_reading.md#the-readings)
 - **Claim, claims ledger**: structure's record that one object owns an item, with its reason; the ledger keeps one

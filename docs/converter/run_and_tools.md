@@ -477,13 +477,16 @@ list's ([6_checks.md](6_checks.md#the-review-list)).
 
 The run-level tests: `run/context.test.ts` (nodes made once, an error once, own times, the failing node named),
 `run/files.test.ts` (stale figures removed only after the question file is written), `run/review.test.ts` (a stage
-that threw is on both sides, as a reason and malformed; a clean side's reasons), `run/pool.test.ts`
+that threw is on both sides, as a reason and malformed; a clean side's reasons; a question as converted and as read
+back from its file give one entry, its marks in one order), `run/scheduler.test.ts` (costliest first, a worker taking
+the task whose documents it holds), `run/pool.test.ts`
 (every task run, a spinning task timed out, a failure and a dying worker recorded, with its own worker
 `run/worker.fixture.ts`), `run/reports.test.ts` (reports per question and stage, `--failed`, costs),
 `tools/serve.test.ts` (a verdict recorded with its side's digest, only as JSON, the file written whole),
 `tools/regress.test.ts` (differences within the tolerance; new, gone, differing and slower items; a run's results read
 from its export and reports, a figure file changed found),
-`core/store.test.ts` and `core/stamp.test.ts` (per-record stamps; a module's stamp follows its imports).
+`core/store.test.ts` and `core/stamp.test.ts` (per-record stamps; a module's stamp follows its imports and ignores its
+comments and spacing, never its code).
 
 Run `npm run check` and `npm run test:pipeline` on every change; the slow test and whole courses only when a change
 can reach everything.
