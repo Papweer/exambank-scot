@@ -603,7 +603,9 @@ pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages 
   referring to tiles they lack (old Higher Biology 2007's graphs, old AH Chemistry 2007's diagrams).
 - **Hooks**: `image(img, m)` replaces an image as it is forwarded (null: the image itself); `textColour` forwards text
   in one colour.
-- **Several targets in one pass**: `replayMany` gives each op to every job whose selection holds it.
+- **Several targets in one pass**: `replayMany` gives each op to every job whose selection holds it. A target that is a
+  draw device carries its own transform, so crops of one page at different places take one run (`render/layers.ts`
+  `framesPlanes`: a side's formula inks).
 - **The guard**: each op's kind is checked against the raw op table, and the count at the end; a difference throws
   `PipelineError(REPLAY_DRIFT)`: the raw trace is stale.
 

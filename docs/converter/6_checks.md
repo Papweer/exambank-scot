@@ -248,14 +248,15 @@ pass). `pieces.html` draws each kind of ink in its own channel:
 All twelve faces (sqa-font, sqa-code, sqa-serif in four styles) are loaded before the first capture.
 
 The printed planes are made by replaying the PDF's own drawing operations into a grey pixmap, each region in its band
-of the frame (`render/layers.ts`, `compare/original.ts`):
+of the frame (`render/layers.ts`, `compare/original.ts`): the page run at `SCALE`, each region's draw device moving it
+to its place, so several frames' regions on one page take one run (`framesPlanes`):
 
 | Printed plane | What it holds |
 |---|---|
 | text | The frame's text: its texts', cells', options' and slots' glyphs, a circled number's ring with its digit, in black |
 | lines | Its drawings (underlines among them), pictures and shadings, in colour turned to luminance (`LUMA` 0.2126, 0.7152, 0.0722, as `#lumR`); the rules of the question's tables, frames and shapes running `RUN` (2 pt) or more down through the region, whatever piece holds them; the furniture's pieces of a rule those run on into (within `JOIN`, 0.5 pt); a figure's drawn text and the white it paints over its ink |
 | head | Horizontal rules printed in the `HEAD` (1 pt) above the frame's top, whoever's: they only explain a rule drawn there |
-| a formula's ink | Each formula's own glyphs and drawings, replayed where it printed (`look/formula.ts` `printedInk`), per formula |
+| a formula's ink | Each formula's own glyphs and drawings, replayed where it printed (`look/formula.ts` `printedInk`), per formula; the maths check's a side's at once (`printedInks`), each page run once for all its formulas |
 
 Left out of the printed planes: furniture, working notes, other questions' items, answer space (the site draws it with
 the part's space; but rules the frame draws as its shapes are kept), and formulas' glyphs and drawings (each formula

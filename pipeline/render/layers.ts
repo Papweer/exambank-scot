@@ -4,6 +4,7 @@
 //   planeSelections(raw, pg, owned) -> { text, lines }: what each plane replays of a region's page (packed: index lists)
 //   framePlanes(doc, frame, selections, want, scale) -> { text?, lines?, head? }   (head: the lines printed in the HEAD pt
 //     above the frame's top, put on its top rows: a rule the frame starts under, cut from its plane)
+//   framesPlanes(doc, wanted, scale) -> each frame's: one pass over a page for all their regions on it
 // The text plane draws the frame's own text (its texts' and slots' glyphs, figure labels with them) in black; the
 // lines plane its paths, pictures and shadings (tables, rules, figures, answer lines), in colour (CMYK through
 // MuPDF's ICC profiles, as the figure files convert it) and then by LUMA's luminance, as the comparison's page turns
@@ -65,68 +66,82 @@ export function planeSelections(raw: RawPage, pg: PageModel, own: Owned): Region
     ...(own.above?.length ? { above: pack(selectionOf(raw, pg, { drawings: own.above, pictures: [], glyphs: [] })) } : {}) };
 }
 
-export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }, scale = SCALE): { text?: Plane; lines?: Plane; head?: Plane } {
-  const x0 = Math.min(0, frame.x0 ?? 0), W = Math.ceil((frame.w - x0) * scale), H = Math.ceil((frame.h + FOOT) * scale), m = Math.ceil(HEAD * scale);
-  const out: { text?: Plane; lines?: Plane; head?: Plane } = {};
-  for (const kind of ["text", "lines"] as const) if (want[kind]) out[kind] = { w: W, h: H, data: new Uint8Array(W * H).fill(255) };
-  if (want.lines) out.head = { w: W, h: H, data: new Uint8Array(W * H).fill(255) };
-  frame.regions.forEach((r, k) => {
-    const top = r.dy, bottom = k + 1 < frame.regions.length ? frame.regions[k + 1]!.dy : frame.h + FOOT;
-    const y0 = Math.round(top * scale), bh = Math.min(H - y0, Math.ceil((bottom - top) * scale));
-    if (bh <= 0) return;
-    const raw = doc.raw.pages[r.page]!, jobs: Job[] = [], done: (() => void)[] = [];
-    for (const kind of ["text", "lines"] as const) {  // (one pass over the page for both planes)
-      const plane = out[kind], packed = selections[k]?.[kind];
-      if (!plane || !packed) continue;
-      const rgb = kind === "lines", above = rgb && k === 0 ? m : 0;   // (the first region's lines from HEAD above it)
-      const pix = new mupdf.Pixmap(rgb ? mupdf.ColorSpace.DeviceRGB : mupdf.ColorSpace.DeviceGray, [0, -above, W, bh], false);
-      pix.clear(255);
-      const dev = new mupdf.DrawDevice(mupdf.Matrix.identity, pix);
-      jobs.push({ sel: unpack(packed, raw), target: dev, hooks: kind === "text" ? { textColour: [mupdf.ColorSpace.DeviceGray, [0]] } : {} });
-      done.push(() => {
-        try {
-          dev.close();
-          const px = pix.getPixels(), d = plane.data;
-          if (!rgb) for (let y = 0; y < bh; y++) d.set(px.subarray(y * W, y * W + W), (y0 + y) * W);
-          else {
-            const luma = (j: number) => (L0 * px[j]! + L1 * px[j + 1]! + L2 * px[j + 2]! + 32768) >>> 16;
-            for (let i = 0, j = 3 * W * above, o = y0 * W, n = W * bh; i < n; i++, j += 3, o++) d[o] = luma(j);
-            const h = out.head!.data;                     // (above the frame: each column's darkest, on its top rows)
-            for (let r = 0; r < above; r++) for (let x = 0; x < W; x++) {
-              const v = luma(3 * (r * W + x));
+export type Planes = { text?: Plane; lines?: Plane; head?: Plane };
+export interface PlanesWanted { frame: FrameIR; selections: readonly RegionPlanes[]; want: { text?: boolean; lines?: boolean } }
+
+export function framePlanes(doc: OpenDoc, frame: FrameIR, selections: readonly RegionPlanes[], want: { text?: boolean; lines?: boolean }, scale = SCALE): Planes {
+  return framesPlanes(doc, [{ frame, selections, want }], scale)[0]!;
+}
+
+/** several frames' planes, each page run once for all their regions on it (a side's formulas, look/formula.ts): the
+ *  page run at scale, each region's devices moving it to its frame (MuPDF's draw device takes its own transform) */
+export function framesPlanes(doc: OpenDoc, wanted: readonly PlanesWanted[], scale = SCALE): Planes[] {
+  const pages = new Map<number, Job[]>(), done: (() => void)[] = [];
+  const jobsOn = (p: number): Job[] => { let js = pages.get(p); if (!js) pages.set(p, (js = [])); return js; };
+  const outs = wanted.map(({ frame, selections, want }) => {
+    const x0 = Math.min(0, frame.x0 ?? 0), W = Math.ceil((frame.w - x0) * scale), H = Math.ceil((frame.h + FOOT) * scale), m = Math.ceil(HEAD * scale);
+    const out: Planes = {};
+    for (const kind of ["text", "lines"] as const) if (want[kind]) out[kind] = { w: W, h: H, data: new Uint8Array(W * H).fill(255) };
+    if (want.lines) out.head = { w: W, h: H, data: new Uint8Array(W * H).fill(255) };
+    frame.regions.forEach((r, k) => {
+      const top = r.dy, bottom = k + 1 < frame.regions.length ? frame.regions[k + 1]!.dy : frame.h + FOOT;
+      const y0 = Math.round(top * scale), bh = Math.min(H - y0, Math.ceil((bottom - top) * scale));
+      if (bh <= 0) return;
+      const raw = doc.raw.pages[r.page]!, jobs = jobsOn(r.page);
+      const at: mupdf.Matrix = [1, 0, 0, 1, -(r.at[0] + x0) * scale, -r.at[1] * scale];   // (page at scale -> frame: x less
+      for (const kind of ["text", "lines"] as const) {                                   //  its origin and x0, y less its origin)
+        const plane = out[kind], packed = selections[k]?.[kind];
+        if (!plane || !packed) continue;
+        const rgb = kind === "lines", above = rgb && k === 0 ? m : 0;   // (the first region's lines from HEAD above it)
+        const pix = new mupdf.Pixmap(rgb ? mupdf.ColorSpace.DeviceRGB : mupdf.ColorSpace.DeviceGray, [0, -above, W, bh], false);
+        pix.clear(255);
+        const dev = new mupdf.DrawDevice(at, pix);
+        jobs.push({ sel: unpack(packed, raw), target: dev, hooks: kind === "text" ? { textColour: [mupdf.ColorSpace.DeviceGray, [0]] } : {} });
+        done.push(() => {
+          try {
+            dev.close();
+            const px = pix.getPixels(), d = plane.data;
+            if (!rgb) for (let y = 0; y < bh; y++) d.set(px.subarray(y * W, y * W + W), (y0 + y) * W);
+            else {
+              const luma = (j: number) => (L0 * px[j]! + L1 * px[j + 1]! + L2 * px[j + 2]! + 32768) >>> 16;
+              for (let i = 0, j = 3 * W * above, o = y0 * W, n = W * bh; i < n; i++, j += 3, o++) d[o] = luma(j);
+              const h = out.head!.data;                     // (above the frame: each column's darkest, on its top rows)
+              for (let r = 0; r < above; r++) for (let x = 0; x < W; x++) {
+                const v = luma(3 * (r * W + x));
+                for (let t = 0; t < m && t < H; t++) if (v < h[t * W + x]!) h[t * W + x] = v;
+              }
+            }
+          } finally {
+            release(dev); release(pix);
+          }
+        });
+      }
+      const others = k === 0 && out.head ? selections[0]?.above : null;
+      if (others) {                                     // (another's rule just above the first region: a header's bottom rule,
+        const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceGray, [0, -m, W, 2 * m], false);   //  the rule a frame's top
+        pix.clear(255);                                                                        //  rule stands for: the head
+        const dev = new mupdf.DrawDevice(at, pix);                                             //  plane's, from HEAD above
+        jobs.push({ sel: unpack(others, raw), target: dev, hooks: {} });                       //  to HEAD below its top)
+        done.push(() => {
+          try {
+            dev.close();
+            const px = pix.getPixels(), h = out.head!.data;
+            for (let r = 0; r < 2 * m; r++) for (let x = 0; x < W; x++) {
+              const v = px[r * W + x]!;
               for (let t = 0; t < m && t < H; t++) if (v < h[t * W + x]!) h[t * W + x] = v;
             }
+          } finally {
+            release(dev); release(pix);
           }
-        } finally {
-          release(dev); release(pix);
-        }
-      });
-    }
-    const others = k === 0 && out.head ? selections[0]?.above : null;
-    if (others) {                                     // (another's rule just above the first region: a header's bottom rule,
-      const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceGray, [0, -m, W, 2 * m], false);   //  the rule a frame's top
-      pix.clear(255);                                                                        //  rule stands for: the head
-      const dev = new mupdf.DrawDevice(mupdf.Matrix.identity, pix);                          //  plane's, from HEAD above
-      jobs.push({ sel: unpack(others, raw), target: dev, hooks: {} });                       //  to HEAD below its top)
-      done.push(() => {
-        try {
-          dev.close();
-          const px = pix.getPixels(), h = out.head!.data;
-          for (let r = 0; r < 2 * m; r++) for (let x = 0; x < W; x++) {
-            const v = px[r * W + x]!;
-            for (let t = 0; t < m && t < H; t++) if (v < h[t * W + x]!) h[t * W + x] = v;
-          }
-        } finally {
-          release(dev); release(pix);
-        }
-      });
-    }
-    if (!jobs.length) return;
-    try {                 // (page -> frame: x less its origin and x0, y less its origin; at scale)
-      replayMany(doc, r.page, jobs, [scale, 0, 0, scale, -(r.at[0] + x0) * scale, -r.at[1] * scale]);
-    } finally {
-      for (const f of done) f();
-    }
+        });
+      }
+    });
+    return out;
   });
-  return out;
+  try {
+    for (const [p, jobs] of pages) if (jobs.length) replayMany(doc, p, jobs, [scale, 0, 0, scale, 0, 0]);
+  } finally {
+    for (const f of done) f();
+  }
+  return outs;
 }

@@ -1,9 +1,9 @@
 // The formula look (docs/converter/4_formulas.md, "The formula look (`look/formula.ts`)"): a
 // formula's ink as MathJax draws it against its printed ink, on one rasteriser (mupdf) at SCALE px/pt.
 //   drawnInk(t, size, sy) -> Ink: MathJax's paths and rules filled (its height times sy), with SVG_PAD round its box
-//   printedInk(ctx, doc, page, glyphs, drawings, box, baseline) -> Ink: the formula's own glyphs and drawings replayed
-//     from its page (nothing beside it is in the crop); the pictures its glyphs were read from (a formula printed as a
-//     bitmap) cut to those glyphs' ink and the bars read with them
+//   printedInk(ctx, doc, f) -> Ink: the formula's own glyphs and drawings replayed from its page (nothing beside it is in
+//     the crop); the pictures its glyphs were read from (a formula printed as a bitmap) cut to those glyphs' ink and
+//     the bars read with them; printedInks(ctx, doc, fs): several, each page run once for them all
 //   lookAt(printed, drawn, size) -> Look: the two aligned column by column (dynamic time warping: MathJax spaces a
 //     formula a little differently everywhere; a glyph in the wrong place or size, missing or extra, leaves ink of one
 //     side the other cannot explain), judged: ink of one side the other cannot explain within FAR em, BLOB em² of it
@@ -21,7 +21,7 @@ import { printsWith } from "../pdf/page.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { SourceName } from "../core/course.ts";
 import type { FrameIR } from "../assemble/ir.ts";
-import { framePlanes, planeSelections, SCALE } from "../render/layers.ts";
+import { framesPlanes, planeSelections, SCALE, type PlanesWanted } from "../render/layers.ts";
 
 export const INK = 170;             // grey level under which a pixel is ink (a formula's thin strokes, a fraction's bar)
 export const TOL_Y = 0.08;          // em: a column's ink is explained by the other side's within this up or down (Termes'
@@ -81,29 +81,43 @@ export function drawnInk(t: Typeset, size: number, sy = 1, scale = SCALE): Ink {
   }
 }
 
+/** a formula as printed: its page, glyphs and drawings, its box, baseline and size */
+export interface PrintedFormula { page: number; glyphs: readonly number[]; drawings: readonly number[]; box: Box; baseline: number; size: number }
+
 /** a formula's printed ink: its own glyphs and drawings replayed from its page, PAD em round its box */
-export function printedInk(ctx: QuestionContext, doc: SourceName, page: number, glyphs: readonly number[], drawings: readonly number[], box: Box, baseline: number, size: number): Ink {
-  const pad = PAD * size, rect: Box = [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad];
-  const frame = { side: "paper", key: "", regions: [{ doc, page, rect, at: [rect[0], rect[1]], dy: 0 }], w: rect[2] - rect[0], h: rect[3] - rect[1], objects: [] } as unknown as FrameIR;
-  const raw = ctx.doc(doc).raw.pages[page]!, pg = ctx.page(doc, page);
-  const prints = new Set([...drawings, ...glyphs.flatMap((k) => printsWith(pg.glyphs, k))]);   // (a character read from
-  const sel = planeSelections(raw, pg, { glyphs: [...glyphs], drawings: [...prints], pictures: [] });      //  an outline: its drawings)
-  const { text, lines } = framePlanes(ctx.pdf(doc), frame, [sel], { text: true, lines: true });
-  const W = text!.w, H = text!.h, data = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++) data[i] = Math.min(text!.data[i]!, lines!.data[i]!) < INK ? 1 : 0;
-  const read = glyphs.filter((k) => pg.glyphs.pics?.has(k)), pics = [...new Set(read.map((k) => pg.glyphs.pics!.get(k)!))];
-  if (pics.length) {                                  // (a picture's ink where the formula's glyphs and bars were read)
-    const own: Box[] = [...read.map((k): Box => [pg.glyphs.ink[4 * k]!, pg.glyphs.ink[4 * k + 1]!, pg.glyphs.ink[4 * k + 2]!, pg.glyphs.ink[4 * k + 3]!]),
-      ...pg.rulesRead.filter((r) => pics.includes(r.pic) && r.box[0] >= rect[0] && r.box[2] <= rect[2] && r.box[1] >= rect[1] && r.box[3] <= rect[3]).map((r) => r.box)];
-    const drawn = framePlanes(ctx.pdf(doc), frame, [planeSelections(raw, pg, { glyphs: [], drawings: [], pictures: pics })], { lines: true }).lines!;
-    const m = PICTURE_CUT * SCALE;
-    for (const b of own) {
-      const x0 = Math.max(0, Math.floor((b[0] - rect[0]) * SCALE - m)), x1 = Math.min(W, Math.ceil((b[2] - rect[0]) * SCALE + m));
-      const y0 = Math.max(0, Math.floor((b[1] - rect[1]) * SCALE - m)), y1 = Math.min(H, Math.ceil((b[3] - rect[1]) * SCALE + m));
-      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (drawn.data[y * W + x]! < INK) data[y * W + x] = 1;
+export const printedInk = (ctx: QuestionContext, doc: SourceName, f: PrintedFormula): Ink => printedInks(ctx, doc, [f])[0]!;
+
+/** formulas' printed inks, as printedInk's, each page run once for all of them on it (layers.ts' framesPlanes) */
+export function printedInks(ctx: QuestionContext, doc: SourceName, fs: readonly PrintedFormula[]): Ink[] {
+  const crops = fs.map((f) => {
+    const pad = PAD * f.size, rect: Box = [f.box[0] - pad, f.box[1] - pad, f.box[2] + pad, f.box[3] + pad];
+    const frame = { side: "paper", key: "", regions: [{ doc, page: f.page, rect, at: [rect[0], rect[1]], dy: 0 }], w: rect[2] - rect[0], h: rect[3] - rect[1], objects: [] } as unknown as FrameIR;
+    const raw = ctx.doc(doc).raw.pages[f.page]!, pg = ctx.page(doc, f.page);
+    const prints = new Set([...f.drawings, ...f.glyphs.flatMap((k) => printsWith(pg.glyphs, k))]);   // (a character read
+    const read = f.glyphs.filter((k) => pg.glyphs.pics?.has(k)), pics = [...new Set(read.map((k) => pg.glyphs.pics!.get(k)!))];   //  from an outline: its drawings)
+    const wanted: PlanesWanted[] = [{ frame, selections: [planeSelections(raw, pg, { glyphs: [...f.glyphs], drawings: [...prints], pictures: [] })], want: { text: true, lines: true } }];
+    if (pics.length) wanted.push({ frame, selections: [planeSelections(raw, pg, { glyphs: [], drawings: [], pictures: pics })], want: { lines: true } });
+    return { f, rect, pg, read, pics, wanted };
+  });
+  const planes = framesPlanes(ctx.pdf(doc), crops.flatMap((c) => c.wanted));
+  let i = 0;
+  return crops.map(({ f, rect, pg, read, pics, wanted }) => {
+    const { text, lines } = planes[i]!, drawn = wanted.length > 1 ? planes[i + 1]!.lines! : null;
+    i += wanted.length;
+    const W = text!.w, H = text!.h, data = new Uint8Array(W * H);
+    for (let j = 0; j < W * H; j++) data[j] = Math.min(text!.data[j]!, lines!.data[j]!) < INK ? 1 : 0;
+    if (drawn) {                                      // (a picture's ink where the formula's glyphs and bars were read)
+      const own: Box[] = [...read.map((k): Box => [pg.glyphs.ink[4 * k]!, pg.glyphs.ink[4 * k + 1]!, pg.glyphs.ink[4 * k + 2]!, pg.glyphs.ink[4 * k + 3]!]),
+        ...pg.rulesRead.filter((r) => pics.includes(r.pic) && r.box[0] >= rect[0] && r.box[2] <= rect[2] && r.box[1] >= rect[1] && r.box[3] <= rect[3]).map((r) => r.box)];
+      const m = PICTURE_CUT * SCALE;
+      for (const b of own) {
+        const x0 = Math.max(0, Math.floor((b[0] - rect[0]) * SCALE - m)), x1 = Math.min(W, Math.ceil((b[2] - rect[0]) * SCALE + m));
+        const y0 = Math.max(0, Math.floor((b[1] - rect[1]) * SCALE - m)), y1 = Math.min(H, Math.ceil((b[3] - rect[1]) * SCALE + m));
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (drawn.data[y * W + x]! < INK) data[y * W + x] = 1;
+      }
     }
-  }
-  return { w: W, h: H, data, base: (baseline - rect[1]) * SCALE };
+    return { w: W, h: H, data, base: (f.baseline - rect[1]) * SCALE };
+  });
 }
 export const PICTURE_CUT = 0.5;     // pt round a glyph read from a picture: its print cut there
 

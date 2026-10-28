@@ -67,7 +67,7 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
       ...(work.reset?.[side]?.rebroken.length ? { rebroken: new Set(work.reset[side]!.rebroken) } : {}),
       drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }, depthOf(frame, work.objects)) as { text: Plane; lines: Plane; head: Plane },
       objects: fm.objects as never, work: work.objects, ...(fm.maths ? { maths: fm.maths } : {}),
-      formulaInk: (pf) => printedInk(ctx, doc, pf.page, pf.glyphs, pf.drawings, pf.box as never, pf.base, pf.size),
+      formulaInk: (pf) => printedInk(ctx, doc, { ...pf, box: pf.box as never, baseline: pf.base }),
       ...(side === "ms" && fills ? { slotFill: fills } : {}), ...(work.columns?.[fm.key] ? { columns: work.columns[fm.key] } : {}), ...hooks,
     });
     const { objects, ...checks } = rep;

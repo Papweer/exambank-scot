@@ -62,7 +62,7 @@ Contents:
 | `render/svg.ts` | `selectionOf`, `figureFile`, `paintsIn`, `round`, `prune`: figure files by replay |
 | `render/pictures.ts` | `pictureHook`: pictures drawn down to the site's density, CMYK converted |
 | `render/originals.ts` | `regionInk`, `originalFile`: a frame's original, for a course shown as printed |
-| `render/layers.ts` | `planeSelections`, `framePlanes`: the comparison's printed planes ([6_checks.md](6_checks.md)) |
+| `render/layers.ts` | `planeSelections`, `framePlanes`, `framesPlanes`: the comparison's printed planes ([6_checks.md](6_checks.md)), several frames' from one run of each page |
 | `tools/export-site.ts` | `exportSite`: the site's dataset for a course |
 | `tools/sitequestion.ts` | `siteQuestion`, `indexEntry`, `labelsOf`, `commandWords`, `plainText`: a question as the site gets it |
 | `tools/glyphsheet.ts` | `GlyphSheet`: a course's formula glyphs, once |

@@ -8,7 +8,7 @@
 // MALFORMED.
 //   mathsCheck(ctx) -> { failures, counts: formulas, failing, malformed }
 
-import { drawnInk, lookAt, printedInk } from "../look/formula.ts";
+import { drawnInk, lookAt, printedInks } from "../look/formula.ts";
 import { places } from "../maths/places.ts";
 import { numberShare } from "../maths/mathjax.ts";
 import { formulaRuns } from "../maths/run.ts";
@@ -32,7 +32,10 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
   if (ctx.course.config.formulas === false) return { failures, counts };
   for (const s of claimedSides(ctx)) {
     const side = s.side;
-    for (const r of formulaRuns(ctx, s)) {
+    const runs = formulaRuns(ctx, s), typeset = runs.filter((r) => r.typeset.ok);   // (their printed inks made together:
+    const inks = printedInks(ctx, s.doc, typeset.map(({ f }) => ({ ...f, glyphs: f.glyphs.filter((g) => g.k >= 0).map((g) => g.k) })));   //  a page run once)
+    const printed = new Map(typeset.map((r, i) => [r, inks[i]!]));
+    for (const r of runs) {
       const f = r.f, why: string[] = [], at = `p${f.page} [${f.box.map((v) => v.toFixed(0)).join(",")}]`;
       let code = "";                                  // (its worst reason's: maths-compile, -structure, -place, -look)
       const fail = (c: string, w: string) => { if (!code) code = c; why.push(w); };
@@ -54,7 +57,7 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
           const sz = worst(pl.pairs.filter((p) => p.size !== null), (p) => Math.max(p.size!, 1 / p.size!));
           if (sz && Math.max(sz.size!, 1 / sz.size!) > SIZE) fail("maths-place", `"${sz.c}" printed ${sz.size!.toFixed(2)} times its drawn size`);
         }
-        const look = lookAt(printedInk(ctx, s.doc, f.page, f.glyphs.filter((g) => g.k >= 0).map((g) => g.k), f.drawings, f.box, f.baseline, f.size), drawnInk(r.typeset, f.size, r.sy), f.size);
+        const look = lookAt(printed.get(r)!, drawnInk(r.typeset, f.size, r.sy), f.size);
         if (!look.ok) fail(look.fine ? "maths-fine" : "maths-look", `looks otherwise: ${look.why}`);
       }
       if (bad.length) {
