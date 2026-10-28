@@ -30,6 +30,14 @@ test("prune: groups holding nothing and clip paths nothing uses go; what paints 
   assert.equal(prune(svg), `<svg><defs><clipPath id="b"><path d="M0 0H2"/></clipPath></defs><g clip-path="url(#b)"><path d="M1 1H5"/></g></svg>`);
 });
 
+test("prune: definitions nothing drawn uses go, those a kept one uses by an id inside it stay (a page's soft masks)", () => {
+  const defs = `<mask id="m1"><image id="i1" width="2" height="1"/></mask>\n<mask id="m2"><use xlink:href="#i1"/></mask>\n`
+    + `<mask id="m3"><use xlink:href="#i1"/></mask>\n<g><mask id="m4"/></g>\n`;
+  assert.equal(prune(`<svg><defs>\n${defs}</defs><g mask="url(#m2)"><path d="M1 1H5"/></g></svg>`),
+    `<svg><defs>\n<mask id="m1"><image id="i1" width="2" height="1"/></mask>\n<mask id="m2"><use xlink:href="#i1"/></mask>\n</defs><g mask="url(#m2)"><path d="M1 1H5"/></g></svg>`);
+  assert.equal(prune(`<svg><defs>\n${defs}</defs><path d="M1 1H5"/></svg>`), `<svg><path d="M1 1H5"/></svg>`);   // (none used: all go)
+});
+
 test("svg: a figure's tiling pattern carries its cell, so the pattern is not written empty (AH CS 2026 Q4's snakes)", () => {
   const course = loadCourse("ah-computing-science"), ctx = new QuestionContext(course, "modern_2026_p1_q4", workerEnv()), s = claimSide(ctx, "paper");
   const tiled = s.objects.filter((o): o is FigureObj => o.kind === "figure").find((f) => f.pictures.some((i) => ctx.page(s.doc, f.page).pictures.kind[i] === 3))!;

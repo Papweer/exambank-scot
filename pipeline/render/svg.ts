@@ -7,8 +7,8 @@
 //   a tile picture's cell whole
 //   paintsIn(pg, box) -> the paint-outs whose middle is inside a box (the white a figure paints over its ink, drawn by it)
 //   figureFile(doc, page, sel, box, hooks?) -> { kind, bytes }
-//   round(svg), roundPath(d, places): its numbers rounded; prune(svg) -> the SVG without empty groups and unused clip
-//   paths
+//   round(svg), roundPath(d, places): its numbers rounded; prune(svg) -> the SVG without empty groups, unused clip
+//   paths and the definitions nothing drawn uses
 
 import * as mupdf from "mupdf";
 import type { Box } from "../core/geom.ts";
@@ -109,11 +109,48 @@ export function round(svg: string): string {
 }
 
 /** an SVG without the groups that hold nothing and the clip paths nothing uses (a figure's selection replays the
- *  groups round what it paints: N5 D&M 2022 Q9's answer lines carried the parasol's, 73 KB a line) */
+ *  groups round what it paints: N5 D&M 2022 Q9's answer lines carried the parasol's, 73 KB a line), nor the
+ *  definitions nothing drawn uses */
 export function prune(svg: string): string {
   for (let was = ""; was !== svg;) { was = svg; svg = svg.replace(/<g\b[^>]*>\s*<\/g>\s*/g, ""); }
+  svg = usedDefs(svg);
   const used = new Set([...svg.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]!));
   return svg.replace(/<clipPath id="([^"]+)">[\s\S]*?<\/clipPath>\s*/g, (all, id: string) => (used.has(id) ? all : "")).replace(/<defs>\s*<\/defs>\s*/g, "");
+}
+
+const TAG = /<(\/?)[A-Za-z][^>]*?(\/?)>/g, REF = /url\(#([^)]+)\)|href="#([^"]+)"/g, ID = /\bid="([^"]+)"/g, SPACE = /\s*/y;
+
+/** the SVG's definitions kept only where the drawing refers to one (url(#id), href="#id"), or a kept one does, by an id
+ *  anywhere inside it (a page's soft masks go to every figure on it, whole: replay.ts. N5 Biology 2024 Q7's 3,000 masks
+ *  over one picture were 1.5 MB in each of its eight figures, drawn in none) */
+function usedDefs(svg: string): string {
+  const a = svg.indexOf("<defs>") + 6, b = svg.indexOf("</defs>", a);
+  if (a < 6 || b < 0) return svg;
+  const defs = svg.slice(a, b), kids: [number, number][] = [];
+  let depth = 0, start = 0;
+  for (const m of defs.matchAll(TAG)) {
+    if (m[1]) { if (--depth === 0) kids.push([start, m.index + m[0].length]); }
+    else if (m[2]) { if (depth === 0) kids.push([m.index, m.index + m[0].length]); }
+    else if (depth++ === 0) start = m.index;
+  }
+  const owner = new Map<string, number>();
+  kids.forEach(([s, e], i) => { for (const m of defs.slice(s, e).matchAll(ID)) owner.set(m[1]!, i); });
+  const refs = (text: string) => [...text.matchAll(REF)].map((m) => (m[1] ?? m[2])!);
+  const kept = new Set<number>(), todo = refs(svg.slice(0, a - 6) + svg.slice(b));
+  for (let id = todo.pop(); id !== undefined; id = todo.pop()) {
+    const i = owner.get(id);
+    if (i === undefined || kept.has(i)) continue;
+    kept.add(i);
+    for (const r of refs(defs.slice(kids[i]![0], kids[i]![1]))) todo.push(r);
+  }
+  if (kept.size === kids.length) return svg;
+  let out = "", at = 0;
+  kids.forEach(([s, e], i) => {
+    if (kept.has(i)) return;
+    out += defs.slice(at, s);
+    SPACE.lastIndex = e; SPACE.exec(defs); at = SPACE.lastIndex;
+  });
+  return svg.slice(0, a) + out + defs.slice(at) + svg.slice(b);
 }
 
 export function figureFile(doc: OpenDoc, page: number, sel: Selection, box: Box, hooks?: ReplayHooks): { kind: "svg" | "png"; bytes: Uint8Array } {

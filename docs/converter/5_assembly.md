@@ -437,8 +437,9 @@ never page items, and without them the pattern is written empty (AH CS 2026 Q4's
 
 - The selection is replayed into MuPDF's SVG writer with its text as paths (`text=path`), on a page of the figure's
   cluster box with `PAD` (1 pt) round it. Numbers are rounded token by token (path data to 2 places, matrices to 4
-  significant digits, positions and sizes to 2: `round`, `roundPath`), and empty groups and unused clip paths are
-  pruned (`prune`).
+  significant digits, positions and sizes to 2: `round`, `roundPath`), and empty groups, unused clip paths and every
+  definition nothing drawn uses, directly or through another kept one, are pruned (`prune`: a page's soft masks go to
+  every figure on it whole, N5 Biology 2024 Q7's 3,000 masks 1.5 MB in each of its eight figures, drawn in none).
 - A PNG at `RASTER` (4 px/pt) instead where the SVG is over `SVG_MAX` (2 MB), or where something the figure paints
   lies in a group with a blend mode: a browser isolates each clipped group of MuPDF's SVG, so a blend would mix with
   nothing (N5 D&M 2022 Q9's parasol). A blended figure's PNG is drawn on white, as printed.
