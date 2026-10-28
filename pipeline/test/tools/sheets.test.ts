@@ -42,3 +42,11 @@ test("a sheet's photograph keeps the colours the PDF draws: a CMYK JPEG's Adobe 
   for (let i = 0; i < shown.length; i++) d += Math.abs(shown[i]! - printed![i]!);
   assert.ok(d / shown.length < 12, `mean difference ${(d / shown.length).toFixed(1)}`);   // (negative: over 100)
 });
+
+test("the cut above a sheet's footer never crosses the page's own words: a turned page's heading up its edge keeps its first letter (AH Graphic Communication 2026's sheet 1)", () => {
+  const gc = loadCourse("ah-graphic-communication"), doc = mupdf.Document.openDocument(fs.readFileSync(gc.pdf("modern_2026_supp")), "application/pdf"), page = doc.loadPage(2);
+  const model = loadDoc(gc, "modern_2026_supp", buildNames(gc)), got = sheetPage(page, model.page(2), model.dirs, "supp");
+  const t = JSON.parse(new TextDecoder().decode(got.text)) as { runs: { s: string }[] };
+  assert.ok(got.h >= 813.5 && got.h <= 814.04, String(got.h));                    // (the heading ends at 813.5, the footer starts at 814.04)
+  assert.ok(t.runs.some((r) => r.s.startsWith("Supplementary sheet 1")), t.runs.map((r) => r.s).join(" | ").slice(0, 200));
+});

@@ -28,17 +28,17 @@ export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}
 
 const r2 = (v: number) => Math.round(v * 100) / 100, r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** a page's words (split at spaces within each line), each with the top of its box */
-function words(page: mupdf.Page): { text: string; y0: number }[] {
-  const st = page.toStructuredText("preserve-whitespace"), out: { text: string; y0: number }[] = [];
-  let text = "", y0 = Infinity;
-  const end = () => { if (text) out.push({ text, y0 }); text = ""; y0 = Infinity; };
+/** a page's words (split at spaces within each line), each with the top and foot of its box */
+function words(page: mupdf.Page): { text: string; y0: number; y1: number }[] {
+  const st = page.toStructuredText("preserve-whitespace"), out: { text: string; y0: number; y1: number }[] = [];
+  let text = "", y0 = Infinity, y1 = -Infinity;
+  const end = () => { if (text) out.push({ text, y0, y1 }); text = ""; y0 = Infinity; y1 = -Infinity; };
   try {
     st.walk({
       onChar: (c, _o, font, _s, q) => {
         release(font);
         if (/\s/.test(c)) { end(); return; }
-        text += c; y0 = Math.min(y0, q[1], q[3]);
+        text += c; y0 = Math.min(y0, q[1], q[3], q[5], q[7]); y1 = Math.max(y1, q[1], q[3], q[5], q[7]);
       },
       endLine: end,
     });
@@ -52,12 +52,20 @@ export function textLength(page: mupdf.Page): number {
   try { return st.asText().trim().length; } finally { release(st); }
 }
 
-/** the part of a sheet's page the site shows: above its footer (and a supplementary sheet's copy stamp) */
+/** the part of a sheet's page the site shows: above its footer (and a supplementary sheet's copy stamp), ABOVE over it,
+ *  never through a word of the page's own that runs on into that gap: below it (a turned page's heading up its edge,
+ *  its first letter 5 pt into the gap: AH GC 2026's sheet 1) */
 function shown(page: mupdf.Page, how: "sheet" | "supp"): Box {
-  const [, , pw, ph] = page.getBounds();
-  const foot = words(page).filter((w) => w.y0 > ph * FOOT && (w.text === "page"
-    || (how === "supp" && (w.text.includes("scotpapers") || w.text.startsWith("Looking"))))).map((w) => w.y0);
-  return [0, 0, pw, foot.length ? Math.min(...foot) - ABOVE : ph];
+  const [, , pw, ph] = page.getBounds(), ws = words(page);
+  const foot = ws.filter((w) => w.y0 > ph * FOOT && (w.text === "page"
+    || (how === "supp" && (w.text.includes("scotpapers") || w.text.startsWith("Looking")))));
+  const top = foot.length ? Math.min(...foot.map((w) => w.y0)) : ph;
+  let cut = foot.length ? top - ABOVE : ph;
+  for (let moved = true; moved;) {
+    moved = false;
+    for (const w of ws) if (!foot.includes(w) && w.y0 < cut && cut < w.y1 && w.y1 < top) { cut = Math.min(top, w.y1 + 0.5); moved = true; }
+  }
+  return [0, 0, pw, cut];
 }
 
 /** a sheet's page as MuPDF's SVG of its vectors, cut above its footer: glyph outlines to a thousandth of an em (their
