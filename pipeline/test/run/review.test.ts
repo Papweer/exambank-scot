@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { canonical } from "../../core/json.ts";
 import { reviewEntry, sideDigest } from "../../run/review.ts";
 import type { Report } from "../../run/stages.ts";
 
@@ -61,6 +62,15 @@ test("review: a structure failure is malformed; once compared, the maths check's
   assert.ok(paper.why.some((w) => w.startsWith("maths: 1 formula not compiling")), JSON.stringify(paper.why));
   const uncompared = reviewEntry(q as never, {}, reports).todo.paper!;
   assert.ok(uncompared.why.some((w) => w.startsWith("maths: 1 formula drawn unlike their print: x^{2}")), JSON.stringify(uncompared.why));
+});
+
+test("review: a question as converted and as read back from its file (keys sorted) give one review entry, its marks in one order", () => {
+  const text = (id: string) => ({ t: "text", id, x: 0, y: 0, w: 50, h: 14, paras: [{ runs: [{ s: "0·5" }] }] });
+  const converted = { ...q, pieces: { stem: { objects: [text("o1")] }, a: { objects: [text("o2")] } } };
+  const work = { objects: { o1: { raised: true }, o2: { raised: true } } };
+  const read = JSON.parse(canonical(converted)), e = reviewEntry(converted as never, work as never, checks());
+  assert.deepEqual(e.todo.paper!.marks?.map((m) => m.piece), ["a", "stem"]);
+  assert.deepEqual(reviewEntry(read as never, work as never, checks()), e);
 });
 
 test("review: the side digest sees a rule lost or thickened, and a shape's stroke, not sub-point noise", () => {

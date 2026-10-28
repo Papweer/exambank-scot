@@ -47,9 +47,12 @@ export interface ReviewEntry { id: string; type?: string; marks?: number; paper:
 
 const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font", "sx", "sy"] as const;   // (tracking is invisible by design)
 
-/** the frames a side shows, by key: the paper's pieces; the scheme's frames and its header */
-export const framesOf = (q: Question, side: "paper" | "ms"): Record<string, Frame> =>
-  side === "paper" ? q.pieces ?? {} : { ...(q.ms ?? {}), ...(q.ms_head ? { head: q.ms_head } : {}) };
+/** the frames a side shows, by key: the paper's pieces; the scheme's frames and its header. In the export's order
+ *  (keys sorted), so a question as converted and as read back from its file (the comparison's) give one review entry */
+export const framesOf = (q: Question, side: "paper" | "ms"): Record<string, Frame> => {
+  const frames = side === "paper" ? q.pieces ?? {} : { ...(q.ms ?? {}), ...(q.ms_head ? { head: q.ms_head } : {}) };
+  return Object.fromEntries(Object.keys(frames).sort().map((k) => [k, frames[k]!]));
+};
 
 function seen(o: Obj): unknown {
   const box = [o.x, o.y, (o.x ?? 0) + (o.w ?? 0), (o.y ?? 0) + (o.h ?? 0)].map((v) => Math.round(v ?? 0));
@@ -68,9 +71,8 @@ function seen(o: Obj): unknown {
 
 /** what a side's digest covers, frame by frame (for a look at what changed) */
 export function sideContent(q: Question, side: "paper" | "ms"): unknown[] {
-  const frames = framesOf(q, side), out: unknown[] = [];
-  for (const key of Object.keys(frames).sort()) {
-    const f = frames[key]!;
+  const out: unknown[] = [];
+  for (const [key, f] of Object.entries(framesOf(q, side))) {
     out.push([key, f.marks ?? null, [...(f.objects ?? [])].map(seen).sort((a, b) => (canonical(a) < canonical(b) ? -1 : 1)),
       (f.spaces ?? []).map((s) => [s.k, Math.round(s.y), Math.round(s.h)])]);
   }
