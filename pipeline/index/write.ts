@@ -16,6 +16,7 @@ import type { QuestionFacts } from "./facts.ts";
 import type { QuestionParts } from "./parts.ts";
 import type { Choice, Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
+import type { MapSheet } from "./maps.ts";
 import type { Sheet } from "./supplements.ts";
 
 export const FORMAT = 1;
@@ -37,6 +38,7 @@ export interface IndexFile {
   questions: IndexQuestion[];
   choices?: Choice[];               // the choices the paper gives: k of the groups answered (questions.ts, G14)
   supplements: Sheet[];
+  maps?: MapSheet[];                // its Ordnance Survey maps and the questions using them (maps.ts)
   credits: Record<string, Credit[]>;
 }
 
@@ -44,7 +46,7 @@ export interface Readings {
   paper: string; ms: string | null; supp: string | null;
   numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null;
   questions: Question[]; choices?: Choice[]; key: [number, string][]; schemes: SchemeQuestion[];
-  parts: ReadonlyMap<string, QuestionParts>; facts: QuestionFacts[]; sheets: Sheet[]; credits: Record<string, Credit[]>;
+  parts: ReadonlyMap<string, QuestionParts>; facts: QuestionFacts[]; sheets: Sheet[]; maps?: MapSheet[]; credits: Record<string, Credit[]>;
   missing?: ReadonlyMap<string, string[]>;   // each question's sheets named and not found (by "part_q")
 }
 
@@ -80,17 +82,18 @@ export function indexFile(x: Readings): IndexFile {
   return {
     format: FORMAT, paper: x.paper, sources: { paper: `${x.paper}_paper`, ms: x.ms, supp: x.supp },
     numbers: x.numbers ? { style: { face: x.numbers.face, bold: x.numbers.bold }, x: xs } : null,
-    key: x.key.map(([n, a]) => [String(n), a]), questions, ...(x.choices?.length ? { choices: x.choices } : {}), supplements: sheets, credits: x.credits,
+    key: x.key.map(([n, a]) => [String(n), a]), questions, ...(x.choices?.length ? { choices: x.choices } : {}), supplements: sheets,
+    ...(x.maps?.length ? { maps: x.maps } : {}), credits: x.credits,
   };
 }
 
 // keys in the format's order, by the key a record stands under (records keyed by data, rows, labs and credits, stay
 // sorted)
 const ORDER: Record<string, readonly string[]> = {
-  "": ["format", "paper", "sources", "numbers", "key", "questions", "choices", "supplements", "credits"],
+  "": ["format", "paper", "sources", "numbers", "key", "questions", "choices", "supplements", "maps", "credits"],
   sources: ["paper", "ms", "supp"], numbers: ["style", "x"], style: ["face", "bold"],
   questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "stem", "parts", "scheme"],
-  choices: ["part", "k", "of"],
+  choices: ["part", "k", "of"], maps: ["n", "title", "file", "page", "for"],
   regions: ["page", "rect"], stem: ["page", "rect"], head: ["page", "rect"], parts: ["label", "parent", "regions", "lab", "marks"],
   lab: ["page", "box", "text"], scheme: ["regions", "head", "rows", "labs"],
   supplements: ["n", "title", "pages", "for", "spread", "text"], pages: ["page", "turn", "head"], for: ["q", "parts"],

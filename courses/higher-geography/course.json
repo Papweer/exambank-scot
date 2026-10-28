@@ -5,6 +5,7 @@
  "subject": "Geography",
  "family": "geography",
  "formulas": false,
+ "unknown_faces": "drawn",
  "answers": "booklet",
  "series": [
   {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 2, "mcq": 0, "label": "Higher {year} Paper {part} Q{q}",
@@ -12,6 +13,8 @@
   {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
    "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "sections": ["physical", "human", "global", "skills"]}
  ],
+ "units_short": {"PHY": "Physical", "HUM": "Human", "GLO": "Global issues", "SKILLS": "Skills", "OFF": "Old course"},
+ "answer_space_like": "n5-design-and-manufacture",
  "share_codes": ["modern", "old_higher"],
  "exam": {"physical": {"name": "Physical environments", "short": "Physical", "marks": 50, "minutes": 55},
           "human": {"name": "Human environments", "short": "Human", "marks": 50, "minutes": 55},

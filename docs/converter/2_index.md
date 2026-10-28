@@ -133,6 +133,7 @@ line). A file of another `format` reads as none.
 | `scheme` | a written question with a scheme: its area `regions`, `head` (the header row printed over its first row, where there is one), `rows` (one entry a marked row, keyed by label; none where the question is marked whole) and `labs` (each row's printed label); a part's marks are its `parts` entry's (the facts', [Marks and facts](#marks-and-facts)) |
 | `choices[]` | the choices the paper gives (G14, only where it gives some): `k` of the groups `of` (each a list of question numbers of `part`) are answered; the totals check and the export's exam check leave the rest's marks out (`unanswered()`, `facts.ts`) |
 | `supplements[]` | the sheets ([below](#supplementary-sheets)) |
+| `maps[]` | a Geography paper's Ordnance Survey maps and the questions using them ([below](#maps)), only where it has some |
 | `credits` | `{question id: [{text, parts?, what?}]}` ([below](#credits)) |
 
 Parts whose printed content crosses their border are not merged here: the index keeps every part's own regions, and
@@ -576,6 +577,17 @@ colour layouts, renders and larger drawings):
 A sheet: `{n, title, pages: [{page, turn, head?}], for: [{part?, q, parts}], spread, text}`. The export writes the sheets
 a kept question uses (a left-out question's are none) and gives each index entry its paper's sheets for its part and
 number (a sheet with no part: any part's question of that number).
+
+## Maps
+
+`readMaps(course, paper, questions)` (`index/maps.ts`) reads a Geography paper's Ordnance Survey map extracts, printed
+apart from the paper: `papers/<folder>/<year>_map.pdf`, or `_map_a.pdf` and `_map_b.pdf` where the paper has two (N5's
+Item A for Section 1, Item B for Section 2). They are no source of the pipeline's (nothing traces or converts them): the
+index records each, `{n, title, file, page, for}` in the index file's `maps` ("Map A", "Ordnance Survey map extract
+(Item A)", its file, its largest page, the cover being A4), and the questions using it. A question uses a map when its
+words name one ("Ordnance Survey map", "OS map", "map extract", "map evidence", "grid reference"): the map its "Item A"
+names, else the paper's one map, else its section's (Item A the first section's). The export renders each map used as
+one of the paper's sheets ([5_assembly.md](5_assembly.md)).
 
 ## Credits
 

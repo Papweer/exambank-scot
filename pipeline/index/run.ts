@@ -17,6 +17,7 @@ import { cutRegions, leftOut } from "./columns.ts";
 import { creditOverrides, readCredits } from "./credits.ts";
 import { ixDoc } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
+import { readMaps } from "./maps.ts";
 import { indexOverrides, marksFixes } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
@@ -56,7 +57,8 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const named = mentioned(p.ix, questions), sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course));
-  const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets,
+  const maps = readMaps(course, paper, questions);
+  const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps,
     credits: credits.credits, missing });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
   for (const d of [p.doc, ms?.doc, supp]) {

@@ -93,6 +93,52 @@
    "Question"
   ],
   [
+   "General",
+   "marking",
+   "instructions",
+   "for",
+   "this",
+   "type",
+   "of",
+   "question"
+  ],
+  [
+   "General",
+   "marking",
+   "principle",
+   "for",
+   "this",
+   "type",
+   "of",
+   "question"
+  ],
+  [
+   "General",
+   "marking",
+   "principles",
+   "for",
+   "this",
+   "type",
+   "of",
+   "question"
+  ],
+  [
+   "Detailed",
+   "marking",
+   "instructions",
+   "for",
+   "this",
+   "question"
+  ],
+  [
+   "Specific",
+   "marking",
+   "instructions",
+   "for",
+   "this",
+   "question"
+  ],
+  [
    "Expected",
    "response"
   ],
@@ -257,6 +303,74 @@
   },
   {
    "text": "SECTION #",
+   "where": "whole"
+  },
+  {
+   "text": "SECTION #:",
+   "where": "start"
+  },
+  {
+   "text": "SECTION # @",
+   "where": "start"
+  },
+  {
+   "text": "Attempt EITHER Question # OR Question #",
+   "where": "start"
+  },
+  {
+   "text": "THEN Questions # to #",
+   "where": "start"
+  },
+  {
+   "text": "THEN attempt Questions # to #",
+   "where": "start"
+  },
+  {
+   "text": "Now attempt Questions # to #",
+   "where": "start"
+  },
+  {
+   "text": "Now attempt Question #",
+   "where": "start"
+  },
+  {
+   "text": "Do not attempt Question # if you have already answered Question #",
+   "where": "start"
+  },
+  {
+   "text": "Do not answer this question if you have already answered Question #",
+   "where": "start"
+  },
+  {
+   "text": "Attempt any TWO questions",
+   "where": "start"
+  },
+  {
+   "text": "Attempt any TWO of the following",
+   "where": "start"
+  },
+  {
+   "text": "Attempt any ONE question",
+   "where": "start"
+  },
+  {
+   "text": "Attempt any ONE of the following",
+   "where": "start"
+  },
+  {
+   "text": "Attempt TWO questions",
+   "where": "start"
+  },
+  {
+   "text": "Attempt ONE question",
+   "where": "start"
+  },
+  {
+   "text": "Attempt the question",
+   "where": "whole"
+  },
+  {
+   "text": "Attempt the question.",
    "where": "whole"
   },
   {
@@ -448,6 +562,17 @@
     ["compare", "compare"],
     ["calculate", "calculate|determine|work out"],
     ["draw", "sketch|draw|annotate|apply (?:\\w+ ){0,2}(?:hatching|conventions?)|add (?:\\w+ ){0,3}(?:hatching|dimensions|symbols?|conventions?)|complete (?:the |a )?(?:\\w+ ){0,3}(?:view|drawing|section|sketch|development|elevation|plan)|circle|label"]
+   ]},
+   "geography": {"verbs": [
+    ["describe", "describe"],
+    ["explain", "explain(?! (?:the |any )?(?:\\w+ )?(?:advantages|disadvantages)\\b)|account for|give (?:\\w+ ){0,2}reasons?|suggest (?:\\w+ ){0,2}reasons?"],
+    ["match", "match"],
+    ["evidence", "(?:give|use|using) (?:\\w+ ){0,2}map evidence"],
+    ["advantages", "(?:give|explain|describe|outline) (?:either |both |the |any )?(?:\\w+ )?(?:advantages|disadvantages)\\b"],
+    ["discuss", "discuss|evaluate|assess|comment on|to what extent"],
+    ["analyse", "analyse|analyze"],
+    ["suggest", "suggest(?! (?:\\w+ ){0,2}reasons?)"],
+    ["state", "state|name|identify|give(?! (?:\\w+ ){0,2}(?:reasons?|map evidence|advantages|disadvantages)\\b)"]
    ]}
   }
  }

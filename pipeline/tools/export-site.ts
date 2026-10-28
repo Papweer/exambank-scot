@@ -33,6 +33,7 @@ import { startMathJax, STYLE, typeset, type Style } from "../maths/mathjax.ts";
 import { mathsOf, useStyles } from "../maths/run.ts";
 import type { Run } from "../structure/runs.ts";
 import { release } from "../pdf/mupdf.ts";
+import { JPEG_QUALITY } from "../render/pictures.ts";
 import { GlyphSheet } from "./glyphsheet.ts";
 import { RENDER, sheetPage, textLength } from "./sheets.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
@@ -210,28 +211,54 @@ function supplements(course: Course, out: Out, cache: Rendered, kept: readonly {
     const key = paper.slice(0, -"_paper".length), ix = indexes.get(key);
     const used = (f: { part?: number; q: number }) => kept.some((e) => e.paper === paper && e.q === f.q && (f.part === undefined || e.part === f.part));
     const live = (ix?.supplements ?? []).filter((s) => !s.for.length || s.for.some(used));
-    if (!live.length) continue;
-    const pdf = course.pdf(`${key}_supp`), rel = `res/${key}-supp.json`;
-    const json = rendered(out, cache, rel, pdf, live, () => {
-      const doc = mupdf.Document.openDocument(fs.readFileSync(pdf), "application/pdf"), files: [string, Uint8Array][] = [];
-      const model = loadDoc(course, `${key}_supp`, names());   // (its text)
-      try {
-        const sheetsOut = live.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {
-          const page = doc.loadPage(pg.page);
-          try {
-            const got = sheetPage(page, model.page(pg.page), model.dirs, "supp"), at = `res/${key}-supp/${s.n}-${k + 1}`, src = `${at}.svg`;
-            files.push([src, got.bytes], [`${at}.text.json`, got.text]);
-            return { src, w: got.w, h: got.h, turn: pg.turn, text: `${at}.text.json`, ...(pg.head ? { head: pg.head } : {}) };
-          } finally { release(page); }
-        }) }));
-        return { files, json: { format: 1, course: course.id, paper, title: "Supplementary sheets", sheets: sheetsOut } };
-      } finally { release(doc); }
+    const maps = (ix?.maps ?? []).filter((m) => m.for.some(used)), folder = path.dirname(course.pdf(`${key}_paper`));
+    if (!live.length && !maps.length) continue;
+    const pdf = live.length ? course.pdf(`${key}_supp`) : path.join(folder, maps[0]!.file), rel = `res/${key}-supp.json`;
+    const made = maps.length ? { live, maps: maps.map((m) => ({ ...m, stamp: fileStamp(path.join(folder, m.file)) })), ppi: MAP_PPI } : live;
+    const json = rendered(out, cache, rel, pdf, made, () => {
+      const files: [string, Uint8Array][] = [], sheetsOut: Json[] = [];
+      if (live.length) {
+        const doc = mupdf.Document.openDocument(fs.readFileSync(pdf), "application/pdf");
+        const model = loadDoc(course, `${key}_supp`, names());   // (its text)
+        try {
+          sheetsOut.push(...live.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {
+            const page = doc.loadPage(pg.page);
+            try {
+              const got = sheetPage(page, model.page(pg.page), model.dirs, "supp"), at = `res/${key}-supp/${s.n}-${k + 1}`, src = `${at}.svg`;
+              files.push([src, got.bytes], [`${at}.text.json`, got.text]);
+              return { src, w: got.w, h: got.h, turn: pg.turn, text: `${at}.text.json`, ...(pg.head ? { head: pg.head } : {}) };
+            } finally { release(page); }
+          }) })));
+        } finally { release(doc); }
+      }
+      for (const m of maps) {                         // (an Ordnance Survey map: its page as one large picture, MAP_PPI)
+        const got = mapImage(path.join(folder, m.file), m.page), src = `res/${key}-supp/${m.n.toLowerCase().replace(/\s+/g, "-")}-1.jpg`;
+        files.push([src, got.bytes]);
+        sheetsOut.push({ n: m.n, title: m.title, for: m.for, spread: false, map: true, pages: [{ src, w: got.w, h: got.h, turn: 0 }] });
+      }
+      return { files, json: { format: 1, course: course.id, paper, title: live.length ? "Supplementary sheets" : "Ordnance Survey map", sheets: sheetsOut } };
     });
     const qs = new Map<string, string[]>();
     for (const s of (JSON.parse(json!) as Json).sheets as Json[]) for (const f of s.for) { const k = `${f.part ?? ""}_${f.q}`; qs.set(k, [...(qs.get(k) ?? []), s.n]); }
     found.set(paper, qs);
   }
   return found;
+}
+
+export const MAP_PPI = 250;          // an Ordnance Survey map's picture: spot heights and six-figure work need more than a sheet's
+                                     // 200 ( 3.2); a 1,710 pt map 5,940 px wide
+
+/** a map PDF's page as a JPEG at MAP_PPI, its picture in full (no footer to cut, no text: it is a picture) */
+function mapImage(file: string, page: number): { bytes: Uint8Array; w: number; h: number } {
+  const doc = mupdf.Document.openDocument(fs.readFileSync(file), "application/pdf");
+  try {
+    const pg = doc.loadPage(page);
+    try {
+      const [x0, y0, x1, y1] = pg.getBounds(), z = MAP_PPI / 72;
+      const pix = pg.toPixmap(mupdf.Matrix.scale(z, z), mupdf.ColorSpace.DeviceRGB, false, true);
+      try { return { bytes: pix.asJPEG(JPEG_QUALITY, false), w: Math.round((x1 - x0) * 100) / 100, h: Math.round((y1 - y0) * 100) / 100 }; } finally { release(pix); }
+    } finally { release(pg); }
+  } finally { release(doc); }
 }
 
 /** the course's vocabulary from its taxonomy.md (its "### CODE — Name" units under "## Topics", "- `UNIT.topic` — Name"
