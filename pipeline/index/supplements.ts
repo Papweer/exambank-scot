@@ -1,4 +1,4 @@
-// A paper's supplementary sheets (docs/converter/2_index.md, "Supplementary sheets"; from supplements.py): Graphic
+// A paper's supplementary sheets (docs/converter/2_index.md, "Supplementary sheets"): Graphic
 // Communication prints its colour layouts, renders and larger drawings on sheets apart from the question paper; each
 // sheet's pages, how they are turned, the questions it serves and its words for search.
 //   mentioned(ix, questions) -> each question's sheets named (its words: "supplementary sheets 2 and 3"; null unnumbered)

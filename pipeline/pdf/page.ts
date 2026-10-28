@@ -1,8 +1,8 @@
 // The document and page model every later stage reads (docs/converter/1_reading.md, "The page and document model";
 // docs/converter/overview.md, "How a run is organised"): built from the raw trace on load, never cached. A page is read
 // on first use and kept with its document.
-// Coordinates are rounded to 0.01 pt as page.py's cache held them: Python's readings, and every stage ported from it,
-// compare positions so (a shared baseline is an equal y), and the validation against Python stays exact.
+// Coordinates are rounded to 0.01 pt, ties to even (core/py.ts): the rules compare positions so (a shared baseline is an
+// equal y).
 //   loadDoc(course, source, names) -> DocModel; doc.page(i) -> PageModel
 //   FontInfo, Glyphs, PageModel, DocModel
 

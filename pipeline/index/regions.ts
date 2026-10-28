@@ -1,5 +1,5 @@
-// Rules A and B at the index (docs/converter/2_index.md, "Settling the regions"; the converter's region adjustments,
-// spec.py's, now done once where the regions are made): each question's pieces as they are converted.
+// Rules A and B at the index (docs/converter/2_index.md, "Settling the regions": the region adjustments, made
+// once where the regions are made): each question's pieces as they are converted.
 //   settlePaper(ix, q, parts) -> parts with the stem's and parts' regions settled
 //   settleSchemes(ms, written) -> each written question's scheme area, boundaries between questions on one page kept
 //     to the table's rules; settleRows(ms, area, parts) -> parts with the scheme rows settled

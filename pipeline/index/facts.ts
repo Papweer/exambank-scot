@@ -1,4 +1,4 @@
-// Each paper's classification facts (docs/converter/2_index.md, "Marks and facts"; from facts.py): every question's
+// Each paper's classification facts (docs/converter/2_index.md, "Marks and facts"): every question's
 // type and marks, and its marked parts with their marks, read twice (the paper's marks column, the scheme's "Max mark"
 // column) and checked by one condition; the old layout's totals under each question and the paper's printed totals
 // checked too.
@@ -15,7 +15,7 @@ export interface PartFacts { label: string; marks: number | null }
 export interface QuestionFacts { part: number; q: number; type: "mcq" | "written"; marks: number; parts: PartFacts[] }
 export type Fixes = Record<string, Record<string, Record<string, number | null>>>;
 
-/** the marks a cover's total leaves out because the candidate answers one of two (facts.py's either) */
+/** the marks a cover's total leaves out because the candidate answers one of two */
 function either(text: string): number {
   let own = 0;
   const seen = new Map<string, number>();

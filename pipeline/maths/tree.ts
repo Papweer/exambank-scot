@@ -147,7 +147,8 @@ export function faceOf(gs: Iterable<MG>): Family | null {
   return best;
 }
 
-/** "serif" where most of a formula's digits print in a serif face (drawn in Termes, on Times New Roman's widths) */
+/** "serif" where most of a formula's digits print in a serif face (drawn in Times New Roman's traced digits, glyphs.json's
+ *  serif) */
 export function digitsFace(gs: Iterable<MG>): "serif" | null {
   const df = faceOf([...gs].filter((g) => isDigit(g.c)));
   return df && lookOf(df) === "serif" ? "serif" : null;

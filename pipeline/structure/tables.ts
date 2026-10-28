@@ -1,4 +1,4 @@
-// Tables (docs/converter/3_structure.md, "Tables"; tables.py): the ruled grids of a region, as tables with their cells
+// Tables (docs/converter/3_structure.md, "Tables"): the ruled grids of a region, as tables with their cells
 // and the rules they draw.
 //   grids(pg, region, take, inRegion, words, scheme) -> Grid[], and on a scheme's side `frame`: the frame's rules (those
 //   no grid holds too; uprights running past the region or ending at its edge, a column's row by row) and junctions,
@@ -8,9 +8,9 @@
 // light grey nor in a colour (a filled box's fill judged where it has no stroke). An upright running a line or more
 // past the region's top or bottom is cut there (assembly cut the grid); on a scheme's side the edge joins the uprights
 // running past it or ending just inside it, a border drawing nothing (a row whose rules end on the next row's borders
-// or the header's: tables.py joined equal uprights at any distance instead, on both sides). Chains that meet, across or
+// or the header's, never equal uprights joined at any distance). Chains that meet, across or
 // end to end, are one group, found by a sweep; a group of dimension or extension lines (arrowheads at their ends) is no
-// table. Then tables.py's grid on the chains' pieces: column edges where uprights stand, row edges where rules lie
+// table. Then the grid on the chains' pieces: column edges where uprights stand, row edges where rules lie
 // (an upright ending, or a sliver lying, in a thick rule's band is on it), an inner edge only where EDGE of it is drawn
 // or an inner upright stops short of a line printed across it (so its rule is drawn only where it is), cells joined
 // (spans) where DIVIDES of a side is not; each drawn side at the width of the widest pieces covering DIVIDES of it, a
@@ -145,7 +145,7 @@ function extensions(comp: readonly Rule[], hs: readonly Head[]): boolean {
 }
 
 /** a scheme table's own rules: its borders (across BORDER of its width, or where uprights across it end: a border
- *  outside the region) and the uprights at an x reaching two borders or more (tables.py's _frame) -> piece ids */
+ *  outside the region) and the uprights at an x reaching two borders or more -> piece ids */
 function frameOf(H: readonly Seg[], V: readonly Seg[]): Set<number> {
   const out = new Set<number>();
   if (!H.length || !V.length) return out;
@@ -187,7 +187,7 @@ function columnsOf(V: readonly Seg[]): Map<Seg, number> {
 }
 
 /** uprights end to end at one x as one rule, unless a row rule passes through where they meet or they meet on the
- *  grid's top or bottom border (tables.py's _runs) */
+ *  grid's top or bottom border */
 function uprights(V: readonly Seg[], H: readonly Seg[]): Seg[][] {
   const ends = H.length ? [Math.min(...H.map((h) => h.at)), Math.max(...H.map((h) => h.at))] : [];
   const parted = (x: number, y: number) => {
@@ -204,7 +204,7 @@ function uprights(V: readonly Seg[], H: readonly Seg[]): Seg[][] {
   return out;
 }
 
-/** one group of meeting rules made a table, or null (tables.py's _grid): its edges, its cells, its rules as drawn */
+/** one group of meeting rules made a table, or null: its edges, its cells, its rules as drawn */
 function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], width: (piece: number) => number, drawing: (piece: number) => number): Omit<Grid, "frame"> | null {
   const H = [...H0], edges = edgesOf(H, V0, words, width);
   if (!edges) return null;
@@ -423,7 +423,7 @@ export function grids(pg: PageModel, rect: Box, take: (d: number) => boolean, in
   }
   if (scheme) {                                       // (the frame's rules, those no grid takes too, and its junctions:
     const own = new Set([...frame, ...edgeRules].map((j) => P.drawing[j]!));   //  the scheme's, never a figure's)
-    const rulesAt: number[][] = [];                   // (any of the region's rules, as tables.py's junctions take them)
+    const rulesAt: number[][] = [];                   // (any of the region's rules, as the junctions take them)
     for (let d = 0; d < ds.n; d++) if ((ds.kind[d] === DrawKind.H || ds.kind[d] === DrawKind.V) && inRegion(d) && Math.max(ds.box[4 * d + 2]! - ds.box[4 * d]!, ds.box[4 * d + 3]! - ds.box[4 * d + 1]!) > 2 * JUNCTION) rulesAt.push([ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!]);
     const touch = (a: number[], b: number[]) => a[0]! <= b[2]! + 0.1 && b[0]! <= a[2]! + 0.1 && a[1]! <= b[3]! + 0.1 && b[1]! <= a[3]! + 0.1;
     for (let d = 0; d < ds.n; d++) {

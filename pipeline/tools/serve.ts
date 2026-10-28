@@ -8,10 +8,9 @@
 //   GET /api/questions/<course>         its review list (the todo rows), each side with its verdict's state: "holds"
 //                                       when the side shows what the verdict judged (its digest), else "changed",
 //                                       which also leads the side's reasons
-//   GET /api/report/<course>/<id>       the comparison's report (the compare table's)
 //   GET /api/original/<course>/<id>/<paper|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>]   the question's original as PNG:
 //                                       each frame's regions rendered by MuPDF at SCALE, stacked as the page stacks the
-//                                       converted frames (review.py's question_png), each region grown to all its
+//                                       converted frames, each region grown to all its
 //                                       objects printed (the work file's printed boxes); a place outlined (X-Mark-Y:
 //                                       its top in px)
 //   GET /api/original/<course>/<id>/<paper|ms>?diff   the original and the comparison's capture of the converted side
@@ -380,14 +379,6 @@ export function createServer(opts: ServeOptions = {}): http.Server {
         if (what === "outline-image" && id && /^[a-z0-9_]+$/.test(id) && side && /^\d+$/.test(side)) {
           const box = /^box=([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)$/.exec(url.search.slice(1));
           return box ? send(res, 200, regionPng(c, id, Number(side), box.slice(1).map(Number)), "image/png") : send(res, 400);
-        }
-        if (what === "report" && id && ID.test(id)) {
-          const file = path.join(courseDir(c), "pipeline", "reports.sqlite");
-          if (fs.existsSync(file)) {
-            const db = new DatabaseSync(file, { readOnly: true });
-            try { const r = db.prepare("SELECT body FROM compare WHERE qid = ?").get(id) as { body: string } | undefined; if (r) return send(res, 200, r.body); } finally { db.close(); }
-          }
-          return send(res, 404);
         }
         if (what === "original" && id && ID.test(id) && (side === "paper" || side === "ms")) {
           if (url.search === "?diff") {

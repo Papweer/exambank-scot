@@ -6,10 +6,6 @@ export const Code = {
   TIMEOUT: "timeout",
   THROWN: "thrown",
   REPLAY_DRIFT: "replay-drift",
-  NO_INDEX: "no-index",
-  PART_TREE: "part-tree",
-  STALE_RAW: "stale-raw",
-  MATHJAX: "mathjax",
   BAD_INPUT: "bad-input",
   FONTS: "fonts",                   // an installed font the run compares against is missing or another version
 } as const;

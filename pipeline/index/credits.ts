@@ -1,4 +1,4 @@
-// A paper's acknowledgements (docs/converter/2_index.md, "Credits"; from credits.py): its "Acknowledgement of
+// A paper's acknowledgements (docs/converter/2_index.md, "Credits"): its "Acknowledgement of
 // copyright" page, on the question paper and on the supplementary sheets (the photographs, logos and designs of others
 // it prints), carried to the questions they name.
 //   readCredits(paper, supp, questions, parts, overrides) -> { credits: {question id: Credit[]}, problems }

@@ -1,4 +1,4 @@
-// Figures (docs/converter/3_structure.md, "Figures"; figures.py): the drawings, pictures and drawn text nothing else
+// Figures (docs/converter/3_structure.md, "Figures"): the drawings, pictures and drawn text nothing else
 // claimed, clustered into figures, each with the text labels it holds.
 //   figures(items, texts, alike?) -> Fig[]: alike(box, text), a text that may label a figure there (a figure in a
 //   table's cell takes its labels from its cell)
@@ -7,7 +7,7 @@
 // past the figure file's margin. Body text bounds each cluster's band above and below (a section of two lines or
 // more; one wide line at such a section's edge or the region's left text edge; anything reading as prose). A text in
 // a band, not body text and not an option's letter, is the nearest figure's label within LABEL_REACH of it, when it
-// touches the figure (within GAP of its box) or a label that does, chained: a text far from every drawing is no
+// touches the figure (within TOUCH of its box) or a label that does, chained: a text far from every drawing is no
 // figure's (the known issue of texts taken from across the page). Reports: labels beyond LABEL_FAR (far), labels of
 // LONG_LABEL words or more (long).
 

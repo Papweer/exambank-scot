@@ -1,4 +1,4 @@
-// A document's measured typography (docs/converter/1_reading.md, "Profile"; from profile.py), so no later stage carries
+// A document's measured typography (docs/converter/1_reading.md, "Profile"), so no later stage carries
 // a fixed size or gap: the body face and size, the marks and totals columns per page parity (left and right pages can
 // sit 28 pt apart), and the faces it prints code in (the code faces; and a course's older code face where it prints the
 // most code, at the size it prints it: Times in Computing Science 2014-2017, codeSize). The question-number edge is the

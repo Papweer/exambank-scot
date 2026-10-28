@@ -1,4 +1,4 @@
-// The maths check (docs/converter/4_formulas.md, "Checking formulas"; checks.py's maths): each formula of a question
+// The maths check (docs/converter/4_formulas.md, "Checking formulas"): each formula of a question
 // that does not compile, whose glyphs MathJax sets otherwise (maths/places.ts: structure), that is drawn WIDTH wider or
 // narrower than printed, with a glyph ACROSS em off along or HEIGHT em up or down from where printed, or SIZE times
 // larger or smaller; and whose ink differs from the printed (look/formula.ts). The limits are tight: a difference the

@@ -1,4 +1,4 @@
-// Runs (docs/converter/3_structure.md, "Runs"; runs.py): a chunk's glyphs as styled runs of text
+// Runs (docs/converter/3_structure.md, "Runs"): a chunk's glyphs as styled runs of text
 // (docs/format.md, "Objects").
 //   runs(pg, lines, chunk, ctx) -> Run[]: {s} with b, i, u, sup, sub, size, color, track, font, sx, sy where they apply;
 //   each run keeps its glyphs (_g: ids, −1 for a space put back or a variation selector) for the checks and the

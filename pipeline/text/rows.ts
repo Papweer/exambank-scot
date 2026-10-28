@@ -1,11 +1,11 @@
-// Rows and words (docs/converter/1_reading.md, "Rows and words"; from lines.py's rows and words): a page's glyphs on
+// Rows and words (docs/converter/1_reading.md, "Rows and words"): a page's glyphs on
 // one baseline along their own direction, built once per page in one sort; a region reads them through a glyph mask.
 //   buildRows(page) -> Rows
 // Rows are grouped by direction (in the page's order of first appearance, as lines.rows' dict), sorted by (across,
 // along), cut where the baseline moves BASELINE from the row's first glyph, each sorted along; a space lying on its
 // row's letters is dropped; a row of primes alone a little above another row joins it; rows are ordered by (top, left).
 // Words split a row at spaces and at gaps wider than WORD_GAP em (wordGap: two glyphs that far apart).
-//   wordsOf(page, ids), textOf(page, ids): lines.py's words and text over any of a page's glyphs in order (a row, or a
+//   wordsOf(page, ids), textOf(page, ids): words and text over any of a page's glyphs in order (a row, or a
 //   segment of its words without their spaces; their box: core/geom.ts boxOf over the glyph boxes)
 //   regionText(page, mask): the page's rows and lines through a glyph mask
 //     (docs/converter/1_reading.md, "Rows and words"), each in its order
@@ -161,7 +161,7 @@ export function textOf(pg: PageModel, ids: ArrayLike<number>): string {
   return t;
 }
 
-/** lines.py's _on_letters: a space whose centre lies ON_LETTER inside a run of the row's letters (touching within 0.3) */
+/** a space whose centre lies ON_LETTER inside a run of the row's letters (touching within 0.3) */
 function onLetters(row: number[], a0: Float64Array, a1: Float64Array, space: boolean[], dropped: Uint8Array): void {
   if (!row.some((k) => space[k])) return;
   const ink = row.filter((k) => !space[k]).map((k) => [a0[k]!, a1[k]!] as [number, number]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
@@ -181,7 +181,7 @@ function onLetters(row: number[], a0: Float64Array, a1: Float64Array, space: boo
   }
 }
 
-// ── Lines (docs/converter/1_reading.md, "Lines and scripts"; from lines.py's lines): rows split into segments, line
+// ── Lines (docs/converter/1_reading.md, "Lines and scripts"): rows split into segments, line
 // normalisations, scripts attached to their bases; built once per page.
 
 export const SCRIPT_SIZE = 0.88;    // a script is set smaller than this share of its base's size
@@ -301,7 +301,7 @@ export function buildLines(pg: PageModel): Lines {
   out.start[keyed.length] = at;
   return out;
 
-  /** lines.py's _between_bases: a segment of scripts split where a larger letter or digit stands between two of them */
+  /** a segment of scripts split where a larger letter or digit stands between two of them */
   function betweenBases(list: number[][]): number[][] {
     const big = list.flat().filter((k) => isAlnum(ch(k))).map((k, p) => ({ k, p })).sort((a, b) => a0(a.k) - a0(b.k) || a.p - b.p).map((e) => e.k);
     const starts = big.map(a0);

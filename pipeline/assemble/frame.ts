@@ -23,7 +23,7 @@ import type { CellIR, FrameIR, ObjIR, RegionIR, SpaceIR, SpaceStyle, TextIR } fr
 import type { AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
-export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (answers.py's and assemble.py's: the papers' measures)
+export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (the papers' measures)
 
 /** a paper question's x origin, its number's edge: where a one-digit number starts beside its own, its number's right
  *  edge less the paper's one-digit width (numbers end in line, "10." a digit left of "4.": 222 of the 251 parts that
@@ -109,7 +109,7 @@ export function spaceStyle(run: AnswerRun, top: number, h: number, fx: number): 
 
 interface Found { run: AnswerRun | null; y: number; h: number; note: number | null; end: number; trailing: boolean; atEnd: boolean }
 
-/** a region's answer spaces (assemble.py's _answer_spaces): each run of lines or box, and the blank under a working
+/** a region's answer spaces: each run of lines or box, and the blank under a working
  *  note, with what lies above and below it: the part's own space when nothing follows in the piece (trailing), else a
  *  space inside the piece from a gap under the content above (or its note) to the content below, nothing beside it */
 function answerSpaces(placed: readonly { y: number; h: number }[], marks: { run: AnswerRun | null; top: number; bottom: number; note: number | null }[], rect: Box, more: boolean, gap: number): Found[] {

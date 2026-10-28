@@ -1,4 +1,4 @@
-// Page furniture (docs/converter/1_reading.md, "Furniture"; from furniture.py and common.footer_y): what a page prints
+// Page furniture (docs/converter/1_reading.md, "Furniture"): what a page prints
 // that is no content, with its reason, and the question totals beside the marks column.
 //   footerLine(page, vocabulary, turn = true) -> the footer's top less 4 pt (97% of the height without one)
 //   furniture(doc, profile) -> { pages: FurniturePage[], totals: Total[] }
@@ -12,14 +12,14 @@
 // (drawn as printed), the vocabulary's fixed phrases
 // (with the lines they run on to), a section's heading with the bold instructions under it, a paper's rule between
 // its two columns, text and drawings repeated at the same place on three or more pages (never a scheme's table under
-// its header), hidden text (white on no fill; under a later opaque picture or paint-out), and the totals. The first reason that fits a row wins, in furniture.py's order; a later
-// pass's reason replaces an earlier one, as Python's dict did.
+// its header), hidden text (white on no fill; under a later opaque picture or paint-out), and the totals. The first reason that fits a row wins, in the order above; a later
+// pass's reason replaces an earlier one.
 
 import { isSpace, isUpper, strip } from "../core/chars.ts";
 import { boxOf, centreIn, type Box } from "../core/geom.ts";
 import { pyRound } from "../core/py.ts";
 import { Grid } from "../core/spatial.ts";
-import { compact, matchTitles, vocabulary, type Fixed, type Vocabulary } from "../core/vocabulary.ts";
+import { compact, matchFixed, matchTitles, vocabulary, type Fixed, type Vocabulary } from "../core/vocabulary.ts";
 import { isBlack, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind, RULE } from "../pdf/paths.ts";
@@ -271,7 +271,7 @@ function counted(f: DocCtx): Counts {
   return n;
 }
 
-/** a page's glyph reasons, segment by segment (the first reason that fits, in furniture.py's order), then its header
+/** a page's glyph reasons, segment by segment (the first reason that fits, in order), then its header
  *  and margin words, a scheme's continued labels and a paper's totals, word by word: the reasons, the rows a header band
  *  grows from, the title lines it may take, and the "(continued)" rows whose rules go with them; totals onto found */
 function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page: number; ids: number[]; value: number }[]) {
@@ -297,7 +297,7 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
     })) why = Furn.CHOICE;                     // (a bold "OR" between two questions a candidate chooses between)
     else if (b[1] >= fy && v.re.footer.test(t)) why = Furn.FOOTER;
     else if (v.re.workingNote.test(c)) why = Furn.WORKING_NOTE;
-    else if (v.anyFixed.test(c) && (fixed = v.fixedPatterns.find((f) => f.re.test(c))?.entry)) {
+    else if ((fixed = matchFixed(v, c) ?? undefined)) {
       why = Furn.FIXED;
       runsOn = fixed.until && !t.endsWith(fixed.until) ? { until: fixed.until, bottom: b[3] } : null;
     } else if (runsOn && b[1] - runsOn.bottom < 2 * sz) {
@@ -414,7 +414,7 @@ function hidden(doc: DocModel, pg: PageModel, mark: Uint8Array, dmark: Uint8Arra
 
 const THIN = 1.5, LONG = 20;       // pt: a rule's piece at most this thick; a header's rule at least this long
 
-/** furniture.py's _header_bands: the bands of the page's header rows (rows within `join` pt one header), grown to
+/** the bands of the page's header rows (rows within `join` pt one header), grown to
  *  the shading its titles are set on, to the rules just over and under it running across half its titles' width under
  *  or over them, and to empty shading adjoining it (no text on it); each band [top, bottom, left, right], across what
  *  it is made of: its titles, the shading grown to, the rules over and under them where they run under the titles */

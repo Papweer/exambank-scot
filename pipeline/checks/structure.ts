@@ -1,4 +1,4 @@
-// The structure check (docs/converter/6_checks.md, "The checks"; checks.py's structure), on the assembled question:
+// The structure check (docs/converter/6_checks.md, "The checks"), on the assembled question:
 // each table cell's content inside its cell (a turned text by its turned box); a question number on the paper; marks
 // for every leaf part on the paper and in the scheme (a part marked with another prints none, so the classification's
 // parts without marks need none; a scheme with no Max mark column prints no part's marks: old AH Mathematics; a scheme

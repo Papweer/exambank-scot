@@ -8,8 +8,8 @@
 //   drawnAt(obstacles, box) -> a drawing meets the box (a rider a bond or leader meets stands where it puts it)
 // Obstacles are other texts by their printed lines (a long paragraph's short last line leaves room beside it), slots,
 // tables by their box and rules as drawn, line shapes, figures by their strokes as segments (a bracket's arm reaching over the
-// text it closes stops it at its upright) and their pictures by box. This one rule replaces reset.py's _room,
-// _line_rooms, _label_room and the code pre-pass.
+// text it closes stops it at its upright) and their pictures by box. One rule for every kind of
+// text: labels, lines and code alike.
 
 import type { Box } from "../core/geom.ts";
 import { objectsOf, type FrameIR, type ObjIR, type PrintedLine, type TextIR } from "../assemble/ir.ts";

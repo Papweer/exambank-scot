@@ -1,4 +1,4 @@
-// Chunks (docs/converter/1_reading.md, "Chunks"; from lines.py's chunks): a line cut where its glyphs leave a gap wider
+// Chunks (docs/converter/1_reading.md, "Chunks"): a line cut where its glyphs leave a gap wider
 // than the document's widest word space (measured from the end of one printed glyph to the start of the next, so a
 // space followed by a tab's jump cuts too; a printed tab always does), where a vertical rule or a slanted stroke stands
 // between them, or where a drawn line crosses the line's letters' height in a gap between two of them (a box's side, a
@@ -64,7 +64,7 @@ export class Rules {
     this.y1 = Float64Array.from(order, (i) => boxes[i]![3]);
   }
 
-  /** lines.py's rule_between: a rule's middle between x0 and x1 (0.3 pt either way: a diagram's line through a
+  /** a rule's middle between x0 and x1 (0.3 pt either way: a diagram's line through a
    *  glyph's edge, 2016 P2 Q4's "of travel", is not between) that crosses the line's lower half em */
   between(x0: number, x1: number, base: number, size: number): boolean {
     const mid = this.mid, from = x0 - 0.3, to = x1 + 0.3;

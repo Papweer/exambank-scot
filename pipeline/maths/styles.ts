@@ -9,10 +9,10 @@
 // (its spacing preferences: 0.17-0.23 em; ink["⋅"]); a text face's point sits on its box (point: a Word scheme's Times
 // middle dot condensed 0.09 em into its digits), but where its ink gaps vary less than its box's (INK_SHARE) by its ink
 // too (ink.point: the 2019-20 schemes' Trebuchet MS middle dot); Word's Cambria Math · on its box (cdot["·"]). Its
-// stretched brackets' spaces (stretch_pad, MIN_PLACES of a side, KEEP em or more from the style's): MathType sets what
-// a stretched bracket holds further from it in the Physics papers (the shared style's), not in AH Mathematics' (0.04 em
-// less inside a closing one), measured inside them beside what no fit moves (no operator or relation). Its operators'
-// places in their gaps (op_shift, by character, MIN_PLACES and KEEP em the same): MathType sets an "=" or "×" up to
+// brackets' ink gaps (bracket, each side's by its neighbour, MIN_PLACES of a side, KEEP em or more from the style's),
+// kept where they set what stands beside them nearer the print than their boxes do (a stretched bracket's spaces,
+// stretch_pad, are fitted to the printed ink by tools/fit-fences.ts, as the shared style's). Its operators' ink gaps
+// (op_ink), kept where they set its formulas nearer the print. Its operators' places in their gaps (op_shift, by character, MIN_PLACES and KEEP em the same): MathType sets an "=" or "×" up to
 // 0.03 em right of the gaps' middle in the Physics papers, AH Mathematics' "=" on it; each formula's fit sets the gaps'
 // size. (A tall bracket's inside spaces are fitted to the printed ink, tools/fit-fences.ts: no glyph's place says them,
 // MathType's tall glyphs and pieces placed otherwise than MathJax's.) Its powers in a denominator or under a radical
@@ -148,7 +148,7 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   };
   const word = kept("·"), point = inkSet ? null : kept("point"), [b0, a0] = style.cdot?.["·"] ?? [0, 0];
   style = { ...style, ...(word ? { cdot: { ...style.cdot, "·": [round3(b0 + word[0]), round3(a0 + word[1])] } } : {}), ...(point ? { point } : {}) };
-  // its stretched brackets' spaces: each side's printed step against the drawn, beside what no fit moves
+  // its brackets' ink gaps: each side's, by its neighbour (letter or other)
   const sides = new Map<string, number[]>(), inks = new Map<string, number[]>(), steps: number[] = [];
   for (const { f } of found) bracketInk(f.glyphs, prints.get(f)!.expect, f.size, inks);
   if (style.bracket) {                                // (its brackets' ink gaps: each side's, by its neighbour)
@@ -305,10 +305,6 @@ function operatorInk(glyphs: readonly MG[], size: number, out: Map<string, [numb
 }
 const OPERATORS_INK = "=+−×÷±<>≤≥≈";
 
-
-/** each stretched bracket pair of a formula read and typeset alike (a fence of one line): the printed step from what
- *  stands before each bracket to it, and from it to what follows, less the drawn (em); where the neighbour is no
- *  operator or relation (each formula's own fit moves their spaces) */
 const SPACED = /^[+−\-–×±∓÷=<>≤≥≈≠∈∉→⇌]$/u;   // (an operator or relation: its space each formula's fit sets)
 
 /** each operator or relation between two operands in its place: how far right of where it is drawn it printed, against

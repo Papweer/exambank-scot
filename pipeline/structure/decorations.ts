@@ -1,4 +1,4 @@
-// Decorations (docs/converter/3_structure.md, "Underlines"): the rules that underline text (runs.py's underline_rules).
+// Decorations (docs/converter/3_structure.md, "Underlines"): the rules that underline text.
 // Rings go with their glyphs in the ledger (claims.ts).
 //   underlines(pg, glyphs, rules, drawings) -> Map(rule drawing -> the glyphs it underlines): of the rules (those not
 //   yet claimed), against the region's glyphs and drawings

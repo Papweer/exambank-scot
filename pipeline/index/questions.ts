@@ -1,5 +1,5 @@
-// A paper's questions and the page regions each occupies (docs/converter/2_index.md, "Questions"; from questions.py
-// with rules G1-G4, G8, G10-G12): numbers found on the page model's words, in one style; regions from each number to
+// A paper's questions and the page regions each occupies (docs/converter/2_index.md, "Questions"; rules
+// G1-G4, G8, G10-G12): numbers found on the page model's words, in one style; regions from each number to
 // the next.
 //   findQuestions(ix) -> { questions, numbers }
 // A number (G1) starts its line in the number zone (left of 0.16 W, or 0.45-0.58 W in a two-column page's right
@@ -32,7 +32,7 @@ interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two
 const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u, DIGITS = /^\p{Nd}{1,2}$/u;
 const LABEL_START = /^\((?:[a-z]|i{1,3}|iv|v|vi{0,3})\)/;
 export const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
-/** a family as a face: the house face and Trebuchet's other cuts are one ("trebuchet" to questions.py) */
+/** a family as a face: the house face and Trebuchet's other cuts are one ("trebuchet") */
 const faceOf = (f: Family) => lookOf(f) ?? f;
 
 function candidates(page: IxPage): Candidate[] {
@@ -285,7 +285,7 @@ function sections(ix: IxDoc): { page: number; y: number; n: number }[] {
   return out;
 }
 
-/** a page's lines of words, top to bottom (rounded to the point, as questions.py's lines_of) */
+/** a page's lines of words, top to bottom (rounded to the point) */
 function linesOf(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
   const rows = new Map<number, IxWord[]>();
   for (const w of [...page.words].filter((w) => strip(w.text)).sort((a, b) => pyRound(a.box[1]) - pyRound(b.box[1]) || a.box[0] - b.box[0])) {

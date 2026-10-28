@@ -1,5 +1,5 @@
 // A marking scheme's multiple-choice key and each written question's scheme area
-// (docs/converter/2_index.md, "The scheme"; from marking.py).
+// (docs/converter/2_index.md, "The scheme").
 //   readScheme(ms, paperQuestions) -> { key: [n, letter][], written: SchemeQuestion[] }
 // The key: a page's "N." followed on its line by a lone option letter; the page holding most of it, and the pages
 // after it while they hold five or more. Written rows begin at the page heading the vocabulary names ("Marking

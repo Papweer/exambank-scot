@@ -8,9 +8,10 @@
 //   each item's piece, its objects; claimedSides(ctx, withHead?): the question's sides, claimed once (the context's node)
 //   styleOf(measures) -> Style; textContext(measures, fonts, dirs, options, mcq): what the text step needs of a document
 // A region's items, for the steps that read it whole (a table's rules, the words a grid holds), are those whose
-// centre lies in it, or within EDGE of it and in no other piece's region (sections.py's piece_items): a rule on the
+// centre lies in it, or within EDGE of it and in no other piece's region: a rule on the
 // border of two rows is both rows'.
-// Object ids are dense per question, the export's o<k>: the paper side's from 1, the scheme's after them.
+// Object ids are dense per question, the paper side's from 1, the scheme's after them (the writer numbers the export's
+// o<k> again, in reading order: assemble/question.ts).
 
 import { isSpace } from "../core/chars.ts";
 import type { SourceName } from "../core/course.ts";
@@ -273,7 +274,7 @@ function claimFigures(cl: Claiming, textSize: number, keys: string | null): void
   const read = new Set(g.pics?.values() ?? []);      // (pictures characters were read from: a formula printed as a bitmap)
   for (let i = 0; i < pics.n; i++) {                 // (a scheme's picture printed across two rows: each row's part of it)
     const b: Box = [pics.box[4 * i]!, pics.box[4 * i + 1]!, pics.box[4 * i + 2]!, pics.box[4 * i + 3]!];
-    if (c.why(ItemKind.PICTURE, r.page, i) === Why.FURNITURE || read.has(i)) continue;
+    if (read.has(i)) continue;                       // (no picture is furniture: the furniture marks glyphs and drawings)
     if (s.side === "ms" && b[2] > r.rect[0] && b[0] < r.rect[2] && (b[1] < r.rect[1] || b[3] > r.rect[3])) {
       const top = Math.max(b[1], r.rect[1]), foot = Math.min(b[3], r.rect[3]);
       if (foot - top > ROW_PICTURE) items.push({ kind: "picture", id: i, box: [b[0], top, b[2], foot] });
@@ -368,7 +369,7 @@ function schemeRules(cl: Claiming): void {
   }
 }
 
-export const SIZE_TOL = 0.05;       // pt: a formula's size this close to the text's is the text's (assemble.py's)
+export const SIZE_TOL = 0.05;       // pt: a formula's size this close to the text's is the text's
 export const CELL_PAST = 2;         // pt a text may reach past its cell's side and still be the cell's
 export const THROUGH = 0.5;         // a scheme's upright down this share of a region it does not centre in is its column rule too
 export const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
@@ -385,7 +386,7 @@ function crossings(pg: PageModel, drawings: readonly number[], rules: readonly B
 }
 
 /** the slanted strokes that cut a line of text (chunks): a structural formula's bonds, as their boxes; not a root
- *  sign drawn in text (its stroke rises to its bar, the short stroke falling to its foot) (sections.py's _strokes) */
+ *  sign drawn in text (its stroke rises to its bar, the short stroke falling to its foot) */
 function strokes(pg: PageModel, drawings: readonly number[], outlines: ReadonlySet<number>): Box[] {
   const ds = pg.drawings;
   const cands: [number, boolean][] = [];

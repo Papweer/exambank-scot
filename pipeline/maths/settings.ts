@@ -5,8 +5,9 @@
 //     tolerances, its script shares (ss, ss2), its numbers' share (num), its digits' and letters' faces, its vertical
 //     scale (sy, the print's own, kept from SY_KEEP), its arrows' length (arrow, kept from ARROW_KEEP)
 //   spacingFit(expect, t, size, style) -> {rel?, bin?}: the space either side of its relations and binary operators
-//     that best puts its glyphs where printed (spacing.py's fit), where it differs from the style's by KEEP or more
-// Faces: digits in a serif face (Times, Word's equation font, the old papers' text serif) are drawn in Termes; upright
+//     that best puts its glyphs where printed, where it differs from the style's by KEEP or more
+// Faces: digits in a serif face (Times, Word's equation font, the old papers' text serif) are drawn in Times New Roman's
+// traced digits (glyphs.json's serif); upright
 // letters in a sans face in the house face. MathType's unnamed faces are judged by their look against the installed
 // fonts; until then they count as neither.
 

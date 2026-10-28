@@ -86,8 +86,8 @@ for (const [key, { d, docs }] of [...found].sort((a, b) => Math.abs(median(b[1].
   if (!ok || /^\d\//.test(key)) continue;           // (digits: their faces are the house font's and Termes's own)
   const script = /^(sub|sup):(.+)$/.exec(key);
   if (script) { const t = scripts[script[1] as "sub" | "sup"], cp = String(script[2]!.codePointAt(0)); t[cp] = Math.round(((t[cp] ?? 0) + m) * 1000) / 1000; continue; }
-  const codes = [key];
-  for (const c of codes) { const cp = String(c.codePointAt(0)); table[cp] = Math.round(((table[cp] ?? 0) + m) * 1000) / 1000; }
+  const cp = String(key.codePointAt(0));
+  table[cp] = Math.round(((table[cp] ?? 0) + m) * 1000) / 1000;
 }
 if (args.includes("--write")) {
   fs.writeFileSync(FILE, JSON.stringify({ ...old, advances: table, sub: scripts.sub, sup: scripts.sup }, null, 1) + "\n");   // (a tall

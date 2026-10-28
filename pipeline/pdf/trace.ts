@@ -412,7 +412,7 @@ function roundEven(v: number): number {
 }
 
 const SPAN = 2 ** 21, HALF = 2 ** 20;
-/** a 0.1 pt grid cell as one number (page.py's (round(x * 10), round(y * 10))) */
+/** a 0.1 pt grid cell as one number ((round(x * 10), round(y * 10))) */
 function cell(cx: number, cy: number): number {
   const x = Math.min(Math.max(cx, -HALF), HALF - 1) + HALF, y = Math.min(Math.max(cy, -HALF), HALF - 1) + HALF;
   return x * SPAN + y;

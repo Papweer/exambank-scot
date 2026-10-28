@@ -1,4 +1,4 @@
-// Part labels (docs/converter/2_index.md, "Part labels"; from parts.py's label rules): tokens in a region that start a
+// Part labels (docs/converter/2_index.md, "Part labels"): tokens in a region that start a
 // line in the label column, the rules that drop a figure's letters, callouts and stray romans, the ninth letter, a
 // scheme's reprinted, ranged and stacked labels, and the tree they make.
 //   classifyLabel(text, x, W, scheme, column, alts) -> [letter, roman] | null ("(a)", "(ii)", "(a)(ii)", "(A)", "(I)"; a

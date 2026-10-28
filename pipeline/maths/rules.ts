@@ -1,5 +1,5 @@
-// A region's horizontal rules as the formula reader takes them (docs/converter/4_formulas.md, "Bars (`rules.ts`)";
-// maths.py's _bars): each candidate bar once, with what the decision list reads of it. constructs.ts decides what each
+// A region's horizontal rules as the formula reader takes them (docs/converter/4_formulas.md, "Bars (`rules.ts`)"):
+// each candidate bar once, with what the decision list reads of it. constructs.ts decides what each
 // is (a fraction's bar, a vinculum, an overline, an underline or a figure's line).
 //   bars(pg, drawings, sh, pics) -> Bar[]: the region's solid level rules no thicker than BAR_MAX, a rule drawn in steps
 //   one bar (rule lines' stepped), BAR_LENGTH long; the vinculum of each root drawn with its sign; the level lines a root

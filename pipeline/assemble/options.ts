@@ -1,4 +1,4 @@
-// Multiple-choice options (docs/converter/5_assembly.md, "Multiple-choice options"; ported from options.py): a
+// Multiple-choice options (docs/converter/5_assembly.md, "Multiple-choice options"): a
 // multiple-choice piece's options made groups, or a table's rows keyed by them. What each option holds is decided on
 // the frame as printed (planOptions, before re-setting moves anything), the groups made of the objects as set
 // (applyOptions, after: re-setting takes a text inside a group for a figure's label, and would scale the option whole);
@@ -124,7 +124,6 @@ export function planOptions(frame: FrameIR, keys: string): OptionsPlan {
   return { kind: "groups", keys: [...keys], letters: keyed, members };
 }
 
-/** an option's printed letter as its key slot (the builder fills in the letter the option gets) */
 /** an option's printed letter as its key slot (the builder fills in the letter the option gets), its letter on the
  *  baseline the text set it on (a slot is drawn in the frame's style: a re-set paper's text has its own size) */
 function keySlot(l: TextIR, style: Style, key: string | null = null): SlotIR {

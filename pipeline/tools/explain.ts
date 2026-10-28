@@ -1,5 +1,5 @@
-// What the pipeline reads of a question or a page, in text (docs/converter/run_and_tools.md, "explain"; the skeleton of
-// stage 1: the page model and the index, before the converter's stages exist).
+// What the pipeline reads of a question or a page, and which rules decided it, in text (docs/converter/run_and_tools.md,
+// "explain").
 //   node pipeline/tools/explain.ts --course C ID                     the question's pieces, regions and each piece's lines
 //   node pipeline/tools/explain.ts --course C ID glyphs [--in p3:x0,y0,x1,y1]   each glyph: character, family, size, sy, box, its
 //                                                                  line's baseline, line and level
@@ -12,7 +12,9 @@
 //                                                                  measurements (g:<page>:<id> a glyph, d:<page>:<id> a drawing,
 //                                                                  p<page>:x0,y0,x1,y1 an area)
 // A question's ID is its site id (modern_2024_p2_q14); its spec comes from the committed index file (index/spec.ts). claims,
-// reset and why build the run's own question context in-process (same caches: they never disagree with a run).
+// reset and why build the run's own question context in-process, with its caches; MathJax is not started, so on a
+// formula course a formula run stays as read and the layout measures it at its printed box (reset and why may differ
+// from a run's there: the work file's `reset` holds the run's own).
 
 import fs from "node:fs";
 import { parseArgs } from "node:util";

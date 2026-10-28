@@ -1,4 +1,4 @@
-// A region's formulas (docs/converter/4_formulas.md, "Reading a region"; maths.py's formulas): which of its glyphs and
+// A region's formulas (docs/converter/4_formulas.md, "Reading a region"): which of its glyphs and
 // constructs are maths, each formula's extent along its line, its record and its tree.
 //   readFormulas(input) -> { formulas, drawn }: the formulas of one piece region, read from its glyphs and drawings
 //   nobody has yet (tables have their rules); drawn: the characters read from its drawings
@@ -56,8 +56,6 @@ export interface ReadInput {
   ss: number;                       // its script share
   number: number;                   // the house digits' share of the maths size (glyphs.json)
   hasChar(c: string): boolean;      // sqa-font has it (one it lacks, in Symbol, is maths)
-  notFormula?(box: Box): boolean;   // a hand answer says the glyphs there are no formula
-  debug?(what: string, detail: unknown): void;   // (explain's view of the reading)
 }
 
 export interface FormulaRead {
@@ -138,12 +136,7 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
   const restGlyphs = [...glyphs, ...drawn].filter((g) => !consumed.has(g));
   homeless(top, ctx);
   const out: FormulaRead[] = [];
-  input.debug?.("drawn", drawn);
-  input.debug?.("constructs", top);
-  for (const line of linesOf(restGlyphs, top)) {
-    input.debug?.("line", { items: line, kinds: kindsOf(line, input) });
-    out.push(...extent(line, input));
-  }
+  for (const line of linesOf(restGlyphs, top)) out.push(...extent(line, input));
   return { formulas: out, drawn, cons: top };
 }
 
@@ -281,7 +274,7 @@ function bridged(lines: Item[][]): Item[][] {
   return ls.map((l) => l.items);
 }
 
-/** the line's formulas: kinds, then each span (maths.py's formulas loop) */
+/** the line's formulas: kinds, then each span */
 function extent(ln: Item[], input: ReadInput): FormulaRead[] {
   const kinds = kindsOf(ln, input), out: FormulaRead[] = [], text: Item[] = [];
   let i = 0;
@@ -294,9 +287,7 @@ function extent(ln: Item[], input: ReadInput): FormulaRead[] {
     let mathsy = 0, seeded = false;
     for (let m = i; m <= last; m++) { if (kinds[m] === "seed") seeded = true; if ((kinds[m] === "seed" || kinds[m] === "maths") && !sp(ln[m]!)) mathsy++; }
     if (seeded || mathsy >= 2) {                        // MathType: two glyphs or more
-      const f = record(members, input);
-      if (input.notFormula?.(f.box)) text.push(...members);   // (said not to be one by hand)
-      else out.push(f);
+      out.push(record(members, input));
     } else text.push(...members);
     if (s.end) { text.push(s.end); last++; }
     i = last + 1;
@@ -438,7 +429,7 @@ const markWeight = (t: Item, members: readonly Item[]) => {
 
 /** the formula a seed or maths glyph at ln[i] starts: grown right over formula glyphs and what lies between them,
  *  then back left over what is set against it (the glyphs it takes back popped from text), the text's brackets round a
- *  whole formula left out of it (maths.py's _span) */
+ *  whole formula left out of it */
 function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item[], input: ReadInput): { i: number; last: number; end: Item | null } {
   const start = i, widest = input.widest;
   let last = i, spaced = false, prev: Item | null = null;   // (prev: what reaches furthest of what it has passed)
@@ -563,7 +554,7 @@ function record(members: Item[], input: ReadInput): FormulaRead {
     text: [...glyphs].sort((a, b) => a.a0 - b.a0).map((g) => g.c).join(""), outline: false };
 }
 
-/** maths.py's _placeholder sizes: its maths faces' (variables, operators) on its line, never a scaled glyph nor a
+/** a formula's size: its maths faces' (variables, operators) on its line, never a scaled glyph nor a
  *  level subscript; none there, its constructs' full-size glyphs'; only numbers, theirs at the numbers' share; a case
  *  fraction of small numbers in a line of text at the text's */
 function formulaSize(base: Item[], input: ReadInput): number {
@@ -578,7 +569,7 @@ function formulaSize(base: Item[], input: ReadInput): number {
   let lead: MG | null = null;
   for (const g of letters) if (!lead || g.size > lead.size) lead = g;
   const maths = lead ? letters.filter((g) => g.size >= scriptShare(input.ss) * lead!.size || Math.abs(g.y - lead!.y) <= 0.02 * lead!.size).map((g) => g.size) : [];
-  const numbers = plain.filter(numberGlyph).map((g) => g.size).length ? plain.filter(numberGlyph).map((g) => g.size) : full.filter(numberGlyph).map((g) => g.size);
+  const own = plain.filter(numberGlyph), numbers = (own.length ? own : full.filter(numberGlyph)).map((g) => g.size);
   const fences = base.filter(isCon).flatMap((c) => [...conGlyphs(c)]).filter((g) => stretchedGlyph(g, 1));   // (a stretched bracket keeps
   let sz = maths.length ? median(maths) : fences.length ? median(fences.map((g) => g.size))                     //  the formula's size: "(1)",
     : numbers.length ? median(numbers) / NUMBER : median(base.map((t) => t.size));                              //  its digits full size)

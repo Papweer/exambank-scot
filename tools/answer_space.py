@@ -1,5 +1,5 @@
 """Each part's answer space in the separate answer booklet a course is answered in (course.json "answers": "booklet":
-Higher and AH Mathematics), read from the SQA's own booklets where they are published, papers/<folder>/<year>_booklet.pdf
+AH Mathematics, Higher and AH Design and Manufacture), read from the SQA's own booklets where they are published, papers/<folder>/<year>_booklet.pdf
 (each paper's booklet in turn, as its question paper): a page's QUESTION NUMBER margin prints where each answer
 starts ("4.(a)", "13.(a)" over "(i)", "14."), and a page carrying one on, "12." over "(cont)". A part's space runs from
 its number to the next one on the page or the foot of the writing area, with the pages it carries on to.

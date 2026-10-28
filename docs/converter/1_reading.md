@@ -886,7 +886,9 @@ within 10 pt of the rest: a two-column page prints it at the right column's foot
 
 `shared/vocabulary.json` holds the papers' structural words as data; `vocabulary(course)` (`core/vocabulary.ts`)
 reads it once a process, merges a course's additions (`course.json` `"vocabulary"`: lists appended, maps merged) and
-compiles its patterns (Python's `\d` becomes any decimal digit). No course adds any now.
+compiles its patterns (Python's `\d` becomes any decimal digit). AH Biology adds its old papers' unit headings as fixed
+phrases. A course's additions reach what reads `vocabulary(course)`: furniture, the footer line and the index's
+phrases; the face table (`pdf/faces.ts`) and the label patterns (`index/labels.ts`) are the shared file's alone.
 
 | Section | What | Read by |
 |---|---|---|
@@ -902,8 +904,8 @@ compiles its patterns (Python's `\d` becomes any decimal digit). No course adds 
 | `commands` | the site's command words by subject family | the site export ([5_assembly.md](5_assembly.md)) |
 
 A difference in what counts as a header is a candidate for the titles list, not for code. `compact(text)` is the
-compact text; `matchTitles(v, words)` the title test. `matchFixed()` and `parseLabel()` are exported too; only the
-tests call them.
+compact text; `matchFixed(v, compact)` the fixed phrase a row's compact text matches; `matchTitles(v, words)` the title
+test.
 
 ## Hand data keyed to the page model
 

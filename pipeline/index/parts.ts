@@ -1,5 +1,5 @@
-// A written question's part tree and regions, and its scheme rows (docs/converter/2_index.md, "Parts and scheme rows";
-// from parts.py's detect): labels read in its regions, the figure's letters, callouts and the part's answer items
+// A written question's part tree and regions, and its scheme rows (docs/converter/2_index.md, "Parts and scheme rows"):
+// labels read in its regions, the figure's letters, callouts and the part's answer items
 // dropped, the ninth letter, then the tree; each part's regions from its label's line to the next label; a lead-in or a
 // sub-part's heading moved to the part it sets up (the current layout); the scheme's labels read in its rows and
 // aligned to the paper's tree.
@@ -28,7 +28,7 @@ export interface QuestionParts {
 export interface LabelFixes { [paper: string]: { [q: string]: { inject: Inject[]; ms_inject: Inject[] } } }
 
 export const SNAP = 18;             // pt: a scheme label's row starts at a rule this far above its top, its column's
-                                    // (parts.py's 16 from MuPDF's word tops, which stand a little higher)
+                                    // (16 from MuPDF's word tops, which stand a little higher)
 export const LEAD_WORDS = 4;        // words a line of a part's lead-in has at least (a sentence, never a label)
 export const PARA_LINES = 4;        // lines of a lead-in's paragraph its first sentence ends within
 type PartR = TreePart & { regions: Region[] };

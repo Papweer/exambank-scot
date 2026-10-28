@@ -1,5 +1,5 @@
-// The row a construct sits in (docs/converter/4_formulas.md, "Constructs (`constructs.ts`)"; maths.py's
-// _construct_glyphs): a construct is axis-centred (a fraction on its bar, a bracket pair on its middle), and the text
+// The row a construct sits in (docs/converter/4_formulas.md, "Constructs (`constructs.ts`)"): a
+// construct is axis-centred (a fraction on its bar, a bracket pair on its middle), and the text
 // beside it stands on a baseline under that axis.
 //   homeOf(con, glyphs, pool, ctx, hasAxis) -> [its baseline, its page line]
 // Its row: one beside it whose baseline lies HOME[0] em above its axis to HOME[1] em below, the nearest to AXIS em

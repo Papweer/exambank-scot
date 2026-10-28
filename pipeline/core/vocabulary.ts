@@ -1,10 +1,10 @@
 // The vocabulary (docs/converter/1_reading.md, "The vocabulary"): shared/vocabulary.json typed and read once, with a
 // course's additions (its course.json "vocabulary": lists appended, maps merged), and the matchers the stages share.
-//   vocabulary(course?) -> Vocabulary
-//   compact(text): spaces dropped, lower case (furniture.py's _compact)
-//   matchFixed(v, text) -> the fixed phrase a row's compact text matches, or null
-//   parseLabel(v, text) -> {kind, level, value}: "3." a number, "(b)" a letter, "(iv)" a roman, "(B)" a capital,
-//     "(II)" a sub-roman, at levels 0-4; null for none
+//   vocabulary(course?) -> Vocabulary (a course's additions reach what reads vocabulary(course): furniture, the index's
+//     phrases, the footer line; the face table, pdf/faces.ts, and the label patterns, index/labels.ts, are the shared
+//     file's)
+//   compact(text): spaces dropped, lower case
+//   matchFixed(v, compact) -> the fixed phrase a row's compact text matches, or null
 //   matchTitles(v, words) -> the words split wholly into titles, a title's first or last words counting as its line
 //   v.re: the file's regular expressions compiled (Python's: \d any digit)
 
@@ -39,7 +39,6 @@ type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" 
 export interface Vocabulary extends VocabularyFile {
   fixedPatterns: { entry: Fixed; re: RegExp }[];
   anyFixed: RegExp;                               // any of them (most rows match none)
-  label: RegExp;                                  // a whole label, its kinds in groups
   titleWords: string[][];                         // titles, lower case
   titleSet: Set<string>;                          // every title's words, lower case (most rows have one in none)
   re: Record<Patterns, RegExp>;
@@ -81,12 +80,10 @@ export function vocabulary(course?: Course): Vocabulary {
   if (v) return v;
   shared ??= readJson<VocabularyFile>(FILE);
   const file = merge(shared, course?.config.vocabulary);
-  const { letter, roman, capital, subroman } = file.labels;
   v = {
     ...file,
     fixedPatterns: file.fixed.map((entry) => ({ entry, re: phrase(entry) })),
     anyFixed: new RegExp(file.fixed.map((entry) => `(?:${phrase(entry).source})`).join("|")),
-    label: new RegExp(`^(?:(\\d{1,2})\\.?|\\((${letter})\\)|\\((${roman})\\)|\\((${capital})\\)|\\((${subroman})\\))$`),
     titleWords: file.titles.map((t) => t.map((w) => w.toLowerCase())),
     titleSet: new Set(file.titles.flat().map((w) => w.toLowerCase())),
     re: Object.fromEntries((["acknowledgements", "footer", "sectionHeading", "headingEnd", "workingNote"] as const)
@@ -96,17 +93,8 @@ export function vocabulary(course?: Course): Vocabulary {
   return v;
 }
 
-export function matchFixed(v: Vocabulary, text: string): Fixed | null {
-  const c = compact(text);
-  return v.fixedPatterns.find((p) => p.re.test(c))?.entry ?? null;
-}
-
-const KINDS = ["number", "letter", "roman", "capital", "subroman"] as const;
-export function parseLabel(v: Vocabulary, text: string): { kind: (typeof KINDS)[number]; level: number; value: string } | null {
-  const m = v.label.exec(text);
-  if (!m) return null;
-  const k = m.slice(1).findIndex((g) => g !== undefined);
-  return { kind: KINDS[k]!, level: k, value: m[k + 1]! };
+export function matchFixed(v: Vocabulary, c: string): Fixed | null {
+  return v.anyFixed.test(c) ? v.fixedPatterns.find((p) => p.re.test(c))?.entry ?? null : null;
 }
 
 export function matchTitles(v: Vocabulary, words: readonly string[]): boolean {

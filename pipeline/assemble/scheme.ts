@@ -2,8 +2,8 @@
 // the header band.
 //   schemeFrames(ctx, ms, style) -> { frames, head }
 // A frame's `marks`: its max mark (the first marks slot in the page's Max mark column, else its first), else the
-// classification's marks for its part, else the paper's (its marks slots summed); a question marked whole falls back
-// on its total. Marks in the column by line adding up to the part's marks (the classification's) make its max mark. The
+// index's marks for its part (spec.parts), else the paper's (its marks slots summed); a question marked whole falls
+// back on its total. Marks in the column by line adding up to the part's marks (the index's) make its max mark. The
 // scheme shows a frame's mark in its max mark slot (scheme.js's filled()), so every marks slot printing something else
 // (a line's mark in a scheme marking each line, the max mark of marks by line) is its printed text. The header band
 // is the index's head region as one more frame: its shading as rect shapes, its rules as lines, its titles as texts,

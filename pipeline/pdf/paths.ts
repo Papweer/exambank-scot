@@ -1,11 +1,11 @@
-// Drawings and pictures from the raw trace (docs/converter/1_reading.md, "Drawings, paint-outs and pictures"; from
-// page.py's drawings and PyMuPDF's line-art device). A path op's items are PyMuPDF's: its points through the ctm in C
+// Drawings and pictures from the raw trace (docs/converter/1_reading.md, "Drawings, paint-outs and pictures"; PyMuPDF's
+// line-art device's). A path op's items are PyMuPDF's: its points through the ctm in C
 // floats, three lines closed on their start a rectangle, four lines of a stroke closed on their start a quad; a stroke
 // whose items equal those of the drawing just before it, a fill, joins it ("fs"). A path's subpaths more than SPLIT
 // apart are drawings of their own; a drawing prints where some of it lies in its clip window; an opaque white fill
 // without a stroke is a paint-out, not a drawing. A rule (H or V) is thin: straight lines that are not (a panel, a
 // circuit or a box drawn as one polyline) are a shape.
-// Boxes and items are handed on rounded to 0.01 pt, as page.py's cache held them (page.ts).
+// Boxes and items are handed on rounded to 0.01 pt (page.ts).
 //   pageDrawings(raw, p) -> { drawings, paintOuts } (pathItems: PyMuPDF's items for a path op)
 //   pagePictures(raw, p) -> Pictures
 //   lineCap(ds, d, width), asLine(ds, d): a rule drawn as a line shape (its width, colour, dash and ends)
@@ -193,7 +193,7 @@ function addEnds(items: ItemList, i: number, b: Rect): void {
   else { add(b, xy[o + 2]!, xy[o + 3]!); add(b, xy[o + 4]!, xy[o + 5]!); add(b, xy[o + 6]!, xy[o + 7]!); }
 }
 
-/** grow b by the points an item lists (page.py's Points: a rectangle or quad lists none) */
+/** grow b by the points an item lists (a rectangle or quad lists none) */
 function addPoints(items: ItemList, i: number, b: Rect): void {
   const xy = items.xy, o = 8 * i, kind = items.kind[i];
   if (kind !== Item.L && kind !== Item.C) return;
@@ -208,7 +208,7 @@ function endsBox(items: ItemList, idx: readonly number[]): Rect {
 }
 
 
-/** page.py's _parts: subpaths grouped where they come within SPLIT -> [item indexes, box] */
+/** subpaths grouped where they come within SPLIT -> [item indexes, box] */
 function parts(items: ItemList, rect: Rect): [number[], Box][] {
   const n = items.kind.length, xy = items.xy;
   if (n === 1) return [[[0], join(rect, endsBox(items, [0]))]];
@@ -325,14 +325,14 @@ export function meetsBox(ax: number, ay: number, bx: number, by: number, g: Box)
   return t0 <= t1;
 }
 
-/** an item drawn level or upright: a straight line, or a rectangle thinner than a rule (rounded as page.py rounded) */
+/** an item drawn level or upright: a straight line, or a rectangle thinner than a rule (rounded to 0.01 pt, ties to even) */
 function straight(items: ItemList, i: number): boolean {
   const b = 8 * i, v = (j: number) => pyRound(items.xy[b + j]!, 2);
   if (items.kind[i] === Item.L) return Math.abs(v(1) - v(3)) < STRAIGHT || Math.abs(v(0) - v(2)) < STRAIGHT;
   return items.kind[i] === Item.RE && (v(3) - v(1) < RULE || v(2) - v(0) < RULE);
 }
 
-/** page.py's _kind: a rule where every item is straight and the box thin, else a shape (N5 CS 2014 Q15's page panel,
+/** a drawing's kind: a rule where every item is straight and the box thin, else a shape (N5 CS 2014 Q15's page panel,
  *  four lines filled, 430 by 480 pt, was an upright through its middle; a circuit drawn as one polyline stays a figure's
  *  shape: its wires as rules would be a table) */
 function drawKind(box: Box, items: ItemList, idx: number[]): number {

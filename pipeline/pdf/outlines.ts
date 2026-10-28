@@ -8,7 +8,7 @@
 //     when its ink is no characters
 //   docReferences(doc) -> the document's own printed glyphs as reference shapes; fontReferences(file, family) -> a font's
 //   shapeOf(d) -> an outline's shape; overlap(a, b), iou(a, b): two shapes alike, with a cell's allowance or cell for cell
-// Shapes are compared as 24 × 24 bitmaps of their ink (drawn at 64 px an em, cropped, reduced), as names.py did: the
+// Shapes are compared as 24 × 24 bitmaps of their ink (drawn at 64 px an em, cropped, reduced): the
 // best overlap (shared ink over all ink) at least SHAPE_MIN and SHAPE_LEAD ahead of the next character, aspect ratios
 // within 1.25, bottom and height within PLACE em of the reference's. References are the document's printed glyphs, the
 // project's own fonts and the installed copies of the papers' (core/fonts.ts: Times New Roman, Symbol, MT Extra; the

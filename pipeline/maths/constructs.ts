@@ -1,4 +1,4 @@
-// Constructs, bottom-up (docs/converter/4_formulas.md, "Constructs (`constructs.ts`)"; maths.py's rules): a region's
+// Constructs, bottom-up (docs/converter/4_formulas.md, "Constructs (`constructs.ts`)"): a region's
 // fractions, overlines and roots on its bars, tall brackets paired round what they enclose (a matrix where that holds
 // rows and columns), big operators with their limits, arrows with their labels, vectors. Candidates are taken narrowest
 // first, and each finished construct is an atom (a Con) for the ones around it: a root under a bar is the denominator,
@@ -156,7 +156,7 @@ export class Builder {
     return this.pool.filter(isCon);
   }
 
-  // ── bars: a root drawn as line art, an overline, a fraction, or a √ glyph with its vinculum (maths.py's _on_bars) ──
+  // ── bars: a root drawn as line art, an overline, a fraction, or a √ glyph with its vinculum ──
 
   private onBar(bar: Bar): Con | null {
     if (bar.sign) return this.drawnRoot(bar);
@@ -410,7 +410,7 @@ export class Builder {
   /** the share of a glyph's size under which another is its script (rows.ts's scriptShare, by the document's) */
   private share(): number { return scriptShare(this.ctx.ss); }
 
-  // ── tall brackets (maths.py's _tall_brackets; tex.py's matrices) ──
+  // ── tall brackets ──
 
   /** each tall bracket: a stack of pieces (⎛⎜⎝), a bracket glyph a line and a third tall, a bracket drawn as a shape that tall */
   private delims(): Delim[] {
@@ -474,7 +474,7 @@ export class Builder {
     return { k: "matrix", open: left, close: right, cells, seps: sepCols };
   }
 
-  // ── big operators with limits (maths.py's _limited, _tall_integrals) ──
+  // ── big operators with limits ──
 
   private limited(op: MG): Con | null {
     if (!this.alive(op)) return null;

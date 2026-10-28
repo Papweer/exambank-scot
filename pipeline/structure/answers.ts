@@ -1,4 +1,4 @@
-// Printed answer space (from answers.py; docs/converter/3_structure.md, "Answer space and working notes"; needed by the
+// Printed answer space (docs/converter/3_structure.md, "Answer space and working notes"; needed by the
 // index's boundary pass, extended in stage 2): ruled lines to write on and empty boxes among a region's drawings, in a
 // course whose papers rule it (course.json "answer_space": "ruled").
 //   runs(page, ruled, rect, glyphs, drawings, taken, labelled?, short?) -> AnswerRun[] in reading order: a run of answer

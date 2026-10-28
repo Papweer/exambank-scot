@@ -1,4 +1,4 @@
-// What each font of the papers is for (docs/converter/1_reading.md, "Fonts and faces"; from faces.py). The face table
+// What each font of the papers is for (docs/converter/1_reading.md, "Fonts and faces"). The face table
 // (shared/vocabulary.json "faces") names the papers' fonts by family; what a family is for is behaviour, here.
 //   familyOf(name) -> Family; baseName(name): the name without its subset tag
 //   FAMILIES: each family's role, encoding and formula face; lookOf(family): "sans", "serif" or none; TIMES: the families

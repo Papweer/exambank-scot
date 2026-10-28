@@ -2,19 +2,18 @@
 // for every stage that reads rules (tables, furniture, the scheme's frame, row rules, formulas' bars) instead of
 // chaining drawings itself.
 //   buildRules(page) -> RuleLines
-// Pieces are what Python's stages read: each H or V drawing's box, an H drawing split where its level strokes leave a
-// gap (maths.py's segments: Word draws two fraction bars side by side as one path, and they stay two). Chains are a
+// Pieces: each H or V drawing's box, an H drawing split where its level strokes leave a gap (segments: Word draws two fraction bars side by side as one path, and they stay two). Chains are a
 // line's pieces end to end: pieces within AT_TOL of a line's first across, along it within JOIN of each other; each
 // keeps the gap before each piece, for a consumer with a stricter end rule. Levels are the H drawings at one height
-// (within LEVEL_TOL of the first), with their span and the length they draw: spec.py's _row_rules, exactly.
-//   rowRules(minSpan, minDrawn): levels spanning minSpan pt, minDrawn of it drawn; stepped(ids, barMin): maths.py's
-//   stepped over the given H pieces (formulas' bars, stage 3)
+// (within LEVEL_TOL of the first), with their span and the length they draw.
+//   rowRules(minSpan, minDrawn): levels spanning minSpan pt, minDrawn of it drawn; stepped(ids, barMin): the given
+//   H pieces stepped into one (formulas' bars)
 
 import { orderBy } from "../core/spatial.ts";
 import { DrawKind, Item, type Drawings } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 
-export const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level (maths.py)
+export const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level
 export const TOUCHING = 0.5;        // pt: an H drawing's level strokes this close end to end are one piece
 export const AT_TOL = 1.0;          // pt: a chain's pieces lie this close across to its first
 export const JOIN = 2.0;            // pt: a chain's pieces this close end to end (a crossing rule between) are one line
@@ -95,7 +94,7 @@ function buildPieces(ds: Drawings): RulePieces & { first: Int32Array } {
   return { n, axis: ax, at, from, to, box: b, drawing: Int32Array.from(drawing), first };
 }
 
-/** maths.py's segments: an H drawing's level strokes in runs touching end to end, [x0, x1] pairs; null when there
+/** an H drawing's level strokes in runs touching end to end, [x0, x1] pairs; null when there
  *  are fewer than two runs (the drawing is one piece, its whole box) */
 function segments(ds: Drawings, d: number): number[] | null {
   const it = ds.items, segs: [number, number][] = [];
@@ -154,7 +153,7 @@ function buildChains(p: RulePieces): RuleChains {
     drawn: Float64Array.from(drawn), pieces: Int32Array.from(pieces), start: Int32Array.from(start), gap: Float64Array.from(gap) };
 }
 
-/** spec.py's _row_rules: the H drawings by the sum of their box's edges, a level each run within LEVEL_TOL of its
+/** the H drawings by the sum of their box's edges, a level each run within LEVEL_TOL of its
  *  first's centre; drawn is the union of their spans, taken along (Python's sorted spans) */
 function buildLevels(ds: Drawings): RuleLevels {
   const hs: number[] = [], sum = new Float64Array(ds.n), x0s = new Float64Array(ds.n), x1s = new Float64Array(ds.n);
@@ -186,7 +185,7 @@ function buildLevels(ds: Drawings): RuleLevels {
   return { n, at: Float64Array.from(at), from, to, drawn, drawings: members, start };
 }
 
-/** maths.py's stepped over the given H pieces (in the order given, as Python's list): pieces end to end within
+/** the given H pieces stepped (in the order given): pieces end to end within
  *  TOUCHING at heights within STEP chain (the first begun wins); a chain whose heights stand at exactly two levels
  *  RISE apart or more, one piece barMin long or more, is one rule; every other piece is alone. Graph paper's lines
  *  drawn a square at a time stay pieces at one height, a curve's short strokes climb through many. */

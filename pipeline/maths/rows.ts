@@ -1,5 +1,5 @@
-// A formula's line, or one of its parts' (docs/converter/4_formulas.md, "Rows and scripts (`rows.ts`)"; tex.py's
-// _line): its items (glyphs, and constructs as atoms) as a row of atoms, each base with the scripts set after it and
+// A formula's line, or one of its parts' (docs/converter/4_formulas.md, "Rows and scripts (`rows.ts`)"): its
+// items (glyphs, and constructs as atoms) as a row of atoms, each base with the scripts set after it and
 // the prescripts set before it (²³⁸₉₂U).
 //   rowOf(items, ctx) -> Row
 //   limitsOf(op, items, em) -> what is set over and under a big operator, centred on it: its limits
@@ -46,7 +46,7 @@ export const scaled = (g: MG) => SCALED.includes(g.c);   // (MathType stretches 
 
 /** the glyphs a line's size and baseline go by: never what MathType scales, unless the rest are its limits alone,
  *  smaller and one over the other (an evaluation's "]" with its "t" over its "0": old AH Physics 2012 scheme Q2; a lone
- *  "∫₀ᵗ"), or there is nothing else (maths.py's sized) */
+ *  "∫₀ᵗ"), or there is nothing else */
 export function sized(glyphs: readonly MG[]): MG[] {
   const plain = glyphs.filter((g) => !scaled(g)), big = glyphs.filter((g) => scaled(g) && !"([{√".includes(g.c));
   if (!plain.length || !big.length || Math.max(...plain.map((g) => g.size)) >= 0.8 * Math.max(...big.map((b) => b.size))) return plain.length ? plain : [...glyphs];
@@ -281,7 +281,7 @@ export function caseFractions(items: Item[], ctx: RowCtx, ref = 0): Item[] {
 }
 
 /** big operators (∫, ∑ larger than the line's text) with the small glyphs set over and under them, where no construct
- *  took them (tex.py's _big_ops): left as glyphs they would set the line's size, its text read as scripts */
+ *  took them: left as glyphs they would set the line's size, its text read as scripts */
 function bigOps(items: Item[], ctx: RowCtx): Item[] {
   const glyphs = items.filter((t): t is MG => !isCon(t)), text = glyphs.filter((g) => !BIG_OPS.includes(g.c)).map((g) => g.size);
   const body = text.length ? Math.max(...text) : 0;

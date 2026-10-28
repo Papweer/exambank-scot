@@ -1,4 +1,4 @@
-// Text sections (docs/converter/3_structure.md, "Text: lines and sections"; sections.py): a region's lines of text,
+// Text sections (docs/converter/3_structure.md, "Text: lines and sections"): a region's lines of text,
 // unclaimed glyphs only, as text objects whose paragraphs hold styled runs and the printed line breaks.
 //   lineRecords(pg, mask, ctx) -> Rec[]: each line cut into chunks (text/chunks.ts), each chunk a record of runs
 //   buildSections(pg, recs, ctx) -> Section[]
@@ -8,8 +8,8 @@
 // A line of a label and its text ("•", "I", "1." then a tab's jump) is one record, its next lines hanging at the
 // text. Each line's right edge is known before building: a line in a table's cell has the cell's inner edge (its
 // inset from the cell's left kept on the right; a section's lines share its first's); the rest the column's measured
-// edge (the text profile's `right`, on a scheme too), none where unmeasured (every break hard). Building is
-// sections.py's, unchanged in rule: lines by (baseline, left), each continuing the latest section whose model carries
+// edge (the text profile's `right`, on a scheme too), none where unmeasured (every break hard). Building:
+// lines by (baseline, left), each continuing the latest section whose model carries
 // on to it (a line step within STEP_TOL of the layout's predicted step, or that and the section's paragraph step),
 // starting at its left (or its hang), nothing printed between; a break is soft where the next word would not have
 // fitted before the edge, else hard; a paragraph with every line but its last at the edge and its spaces stretched or

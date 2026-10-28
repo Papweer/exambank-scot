@@ -1,4 +1,4 @@
-// The review list (docs/converter/6_checks.md, "The review list"; review.py's todo): per exported question, why each
+// The review list (docs/converter/6_checks.md, "The review list"): per exported question, why each
 // side still needs a look, and each side's digest, so a verdict can say what it judged.
 //   sideDigest(q, side) -> hex: what the side shows, frame by frame (each object's kind, its text, its box to 1 pt (a
 //     text's width only where it is justified: else it shows nothing; each paragraph's alignment), a
@@ -14,7 +14,7 @@
 // empty, and the comparison's collisions (a text or formula drawn across a line its print does not touch: a fraction's
 // bar read apart, the formula set through it). Not re-setting's overlaps: boxes meeting, a power beside its letter as
 // often as anything broken (AH Maths, 2026-10-25: 28 sides by them alone, most of them looking right).
-// The reasons, as review.py's: a check not run; coverage's items and the paper's totals, marks or neighbours; the
+// The reasons: a check not run; coverage's items and the paper's totals, marks or neighbours; the
 // layout check's lines where nothing compares them; the structure's and the re-setting's failures; paragraphs re-set
 // and re-broken, labels shrunk to fit; the comparison's failures (a house paper's words that fail leave its objects not cleared; elsewhere
 // words, pictures, collisions, slots, overruns, rules and formulas are what the eye should check), or not compared; figures with

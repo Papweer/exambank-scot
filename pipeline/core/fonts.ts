@@ -15,8 +15,9 @@ import { readJson } from "./json.ts";
 import { ROOT } from "./root.ts";
 
 export const FONT_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/win11fonts-auto", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
-  "/usr/share/fonts/msttcore", path.join(os.homedir(), ".local", "share", "fonts"), path.join(os.homedir(), ".fonts")];   // (tools/fonts.py's,
-                                    //  and Arch's win11fonts-auto; in this order, the first holding a file wins)
+  "/usr/share/fonts/msttcore", path.join(os.homedir(), ".local", "share", "fonts"), path.join(os.homedir(), ".fonts")];   // (where the
+                                    //  Windows core fonts are installed: Arch's packages, Debian's msttcorefonts, the
+                                    //  user's own; in this order, the first holding a file wins)
 
 let found: Record<string, string> | null = null;
 

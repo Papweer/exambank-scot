@@ -1,4 +1,4 @@
-// Characters drawn as shapes (docs/converter/4_formulas.md, "Drawn characters (`drawn.ts`)"; from maths.py): brackets
+// Characters drawn as shapes (docs/converter/4_formulas.md, "Drawn characters (`drawn.ts`)"): brackets
 // MathType drew as curves, a modulus's bars as upright strokes, slashes as slanted ones (each a glyph of its own, its
 // drawing with it), working struck through (a cancel), MathType's accents folded into the glyph under them, and radical
 // signs drawn in strokes with their vinculum.
@@ -19,7 +19,7 @@ import { BASELINE } from "../text/rows.ts";
 import { scriptShare } from "./rows.ts";
 import type { MG } from "./tree.ts";
 
-export const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it (geometry.py)
+export const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it
 export const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level
 export const BAR_LENGTH: readonly [number, number] = [2.0, 250.0];   // pt: a bar is this long at least, at most
 export const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer

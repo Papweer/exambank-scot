@@ -30,12 +30,12 @@ import type { Plane } from "../look/ink.ts";
 import { EDGE } from "../structure/regions.ts";
 
 export interface ExportFrame { w: number; h: number; x0?: number; source: RegionIR[] }
-const TEXT: ReadonlySet<number> = new Set([Why.TEXT, Why.SLOT, Why.CELL, Why.OPTION, Why.RING]);
+const TEXT: ReadonlySet<number> = new Set([Why.TEXT, Why.SLOT, Why.RING]);
 const NOT: ReadonlySet<number> = new Set([Why.FURNITURE, Why.OUTSIDE, Why.NOTE]);
 const NOT_DRAWN: ReadonlySet<number> = new Set([...NOT, Why.ANSWER]);   // (answer space is the page's, drawn with the part's space:
                                     // N5 D&M's sketch boxes beside their lines reach up into the piece, `top` < 0)
 const RUN = 2;                      // pt
-const RULES: ReadonlySet<number> = new Set([Why.TABLE, Why.FRAME, Why.SHAPE]);
+const RULES: ReadonlySet<number> = new Set([Why.TABLE, Why.FRAME]);
 const JOIN = 0.5;                   // pt: a rule's piece ending this close to another's is one rule with it
 
 /** a frame's items per region: its text's glyphs (the text plane), its drawings (underlines with them), pictures, a

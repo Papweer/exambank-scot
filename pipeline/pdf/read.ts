@@ -1,9 +1,8 @@
-// Characters and the readings (docs/converter/1_reading.md, "Characters" and "The readings"; from page.py's _glyphs and
-// its readings). Each printed glyph of the raw trace is described as PyMuPDF's text trace described it (its geometry in
-// C floats: jm_trace_text_span), named, and the page's glyphs go through page.py's readings in its order, on values
-// rounded as its cache held them.
+// Characters and the readings (docs/converter/1_reading.md, "Characters" and "The readings"). Each printed glyph of the
+// raw trace is described as PyMuPDF's text trace described it (its geometry in C floats: jm_trace_text_span), named,
+// and the page's glyphs go through the readings in their order (CHAIN), on values rounded to 0.01 pt.
 //   readGlyphs(doc, p, names, drawings) -> Glyphs
-//   READINGS: each reading by name, over glyphs as page.py held them (for tests)
+//   READINGS: each reading by name, over glyphs as the readings hold them (G; for tests)
 
 import path from "node:path";
 import { cls, isDigit, isLower, isSpace } from "../core/chars.ts";
@@ -40,7 +39,7 @@ const SLANT: [number, number] = [0.1, 0.6];   // a glyph's upright leaning forwa
 type Rect = [number, number, number, number];
 type M6 = [number, number, number, number, number, number];
 
-/** a glyph while the readings work on it: page.py's dict, with what the model adds */
+/** a glyph while the readings work on it */
 export interface G {
   c: string; font: number; fname: string; sz: number; b: boolean; i: boolean; col: number; dir: [number, number];
   sl?: boolean;                     // slanted by its matrix, its face upright (MathType's Symbol Greek)
@@ -73,7 +72,7 @@ function transformRectF(r: Rect, m: M6): Rect {
 }
 
 let advances: Record<string, number> | null = null;
-/** a letter's advance in sqa-font's upright face, 500 units for one it lacks (page.py's _advance) */
+/** a letter's advance in sqa-font's upright face, 500 units for one it lacks */
 function advance(c: string): number {
   advances ??= readJson<{ Regular: { adv: Record<string, number> } }>(path.join(ROOT, "site", "fonts", "metrics.json")).Regular.adv;
   return [...c].length === 1 ? advances[c] ?? 500 : 500;
@@ -406,8 +405,8 @@ export const READINGS = { printedCircled, ligatures, loneExtenders, symbolDots, 
  *  halo, AH CS 2023 Q4's "Size", not a white bold) */
 export const CHAIN: readonly ((gs: G[]) => G[])[] = [printedCircled, ligatures, loneExtenders, symbolDots, minus, harpoons, settleCase, unflip, shafts, halos, undouble];
 
-/** lines.py's along and axes: (start, end) along the glyph's line, and its baseline across; a turned glyph's end by its
- *  advance (its box, turned, holds its height too: near 45° the two cannot be told apart, and lines.py's guess added an
+/** (start, end) along the glyph's line, and its baseline across; a turned glyph's end by its
+ *  advance (its box, turned, holds its height too: near 45° the two cannot be told apart, and a guess from the box added an
  *  em, Higher GC's dimensions at 45° an em too long each) */
 function alongAcross(g: G): [number, number, number] {
   const [c, s] = g.dir, b = g.bb;

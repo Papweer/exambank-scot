@@ -1,4 +1,4 @@
-// Naming the glyphs a PDF cannot name (docs/converter/1_reading.md, "Naming glyphs"; from names.py). The same glyph has
+// Naming the glyphs a PDF cannot name (docs/converter/1_reading.md, "Naming glyphs"). The same glyph has
 // the same outline in every subset of a font, so a glyph unnamed in one document is named by the documents whose text
 // layer names its outline key: each document's summary counts the votes, and a course's table merges its papers', its
 // schemes' and the shared voters' (shared/font_sources). Names given as data (shared/glyph_keys.json) come first.
@@ -8,8 +8,8 @@
 //   voteSummary(raw) -> VoteSummary
 //   buildNames(course, keys?) -> NameTable: rename(key, place, text) for a glyph the PDF names (by place, by hand, else
 //     the text layer's); lookup(key, place) for one it does not (by place; without ink a space; then by
-//     hand, by vote, frozen: names.py's order; docs/converter/1_reading.md, "The names table")
-//   placeKey(course, source, page, x, y): a glyph's place, as names.py and glyph_keys.json "positions" spell it
+//     hand, by vote, frozen; docs/converter/1_reading.md, "The names table")
+//   placeKey(course, source, page, x, y): a glyph's place, as glyph_keys.json "positions" spell it
 //   courseVotes(course): the merged votes, cached by the voters' trace keys and this code
 // A glyph the PDF names in the wrong case takes its outline's agreed case (recased: Trebuchet capitals coded small).
 
@@ -105,7 +105,7 @@ export function readGlyphKeys(file = GLYPH_KEYS): GlyphKeys {
   return { about: data.about, keys: data.keys ?? {}, frozen: data.frozen ?? {}, positions: data.positions ?? {} };
 }
 
-/** the sources whose glyphs vote: the course's papers and schemes (as names.py: no supplementary sheet), and the
+/** the sources whose glyphs vote: the course's papers and schemes (no supplementary sheet), and the
  *  shared voters */
 export function voterRaws(course: Course): { name: string; pdf: string; raw: () => RawDoc }[] {
   const out = course.sources().filter((s) => !s.endsWith("_supp")).map((s) => ({ name: s, pdf: course.pdf(s), raw: () => rawDoc(course, s) }));
@@ -178,7 +178,7 @@ export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKe
     digest: sha256(JSON.stringify([...(Object.keys(outlines).length ? [tally, keys, outlines] : [tally, keys]), fileStamp(DATA.vocabulary)])),   // (and the
                                     // face table the text layer's names are read through)
     rename: (key, place, text) => at(place) ?? (key === null ? null : keys.keys[hex(key)]?.c ?? recased(votes, key, text)) ?? text,
-    // (a glyph that prints nothing is a space: names.py named every unnamed glyph of the empty outline so, by hand)
+    // (a glyph that prints nothing is a space: every unnamed glyph of the empty outline was one, named by hand)
     lookup: (key, place) => at(place)
       ?? (key === null ? " " : keys.keys[hex(key)]?.c ?? voted(votes, key) ?? keys.frozen[hex(key)]?.c ?? null),
   };

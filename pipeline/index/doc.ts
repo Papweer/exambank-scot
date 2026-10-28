@@ -246,7 +246,7 @@ export function inkTop(ix: IxDoc, page: IxPage, top: number, x0: number, x1: num
   }
 }
 
-// ── marks columns (G9, from facts.py's measures)
+// ── marks columns (G9)
 
 const DIGITS = /^\p{Nd}{1,2}$/u, MARK = /^\(?\p{Nd}{1,2}(?:,\p{Nd}{1,2})*\)?$/u;
 
@@ -256,7 +256,7 @@ export function alone(w: IxWord, words: readonly IxWord[]): boolean {
   return !words.some((o) => o !== w && Math.abs(mid(o.box) - mid(w.box)) < h / 2 && w.box[0] - 1.5 * h < o.box[2] && o.box[2] <= w.box[0] + 0.5);
 }
 
-/** the most common value of bins one either side of each (facts.py's Counter over x - 1, x, x + 1; ties: first seen) */
+/** the most common value of bins one either side of each (counted over x - 1, x, x + 1; ties: first seen) */
 function band(xs: number[]): number {
   const counts = new Map<number, number>();
   for (const x of xs) for (const e of [x - 1, x, x + 1]) counts.set(e, (counts.get(e) ?? 0) + 1);

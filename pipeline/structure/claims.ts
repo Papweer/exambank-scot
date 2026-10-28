@@ -5,7 +5,7 @@
 //   new Claims(pages, furniture); claim(kind, page, id, owner, why) -> claimed?; owner(); why(); give(kind, page, id,
 //   from, to, why?): an item claimed for an object to come handed to it (or the page's, as a total read as marks);
 //   claimAll(kind, page, ids, owner, why): each of ids not yet owned
-// Owners are the question's object ids (dense, the export's o<k>), or PAGE for furniture and what lies outside the
+// Owners are the question's object ids (dense per question: structure's, not the export's o<k>), or PAGE for furniture and what lies outside the
 // question's pieces. A working note ("Space for working and answer") is left to the answer space step (NOTE), not
 // copied in as furniture. A glyph claimed claims its ring drawing and the drawing or picture it was read from (an
 // outline character, a bitmap's) with it. Items drawn by two objects (a column rule through two rows) are recorded in alsoDrawn, not
@@ -19,7 +19,7 @@ export type ItemKind = (typeof ItemKind)[keyof typeof ItemKind];
 export const Why = {
   FURNITURE: 1, SLOT: 2, OUTSIDE: 3,             // OUTSIDE: no piece of this question's (another question's, or none)
   TABLE: 4, FRAME: 5, FORMULA: 6, UNDERLINE: 7, RING: 8, ANSWER: 9, NOTE: 10,
-  TEXT: 11, FIGURE: 12, SHAPE: 14, IMAGE: 15, CELL: 16, OPTION: 17,   // (FORMULA, CELL, OPTION: stage 3's)
+  TEXT: 11, FIGURE: 12, IMAGE: 15,
 } as const;
 export type Why = (typeof Why)[keyof typeof Why];
 export const NOBODY = -1, PAGE = -2, PENDING = -3;   // PENDING: claimed for an object a later step makes

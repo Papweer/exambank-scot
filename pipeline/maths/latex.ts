@@ -1,4 +1,4 @@
-// A formula's LaTeX (docs/converter/4_formulas.md, "LaTeX"; tex.py's printing): one walk of its tree, giving the LaTeX
+// A formula's LaTeX (docs/converter/4_formulas.md, "LaTeX"): one walk of its tree, giving the LaTeX
 // and what MathJax must set for it to be right, each printed glyph's character and expected place (the path through the
 // tree, in MathJax's vocabulary: maths/mathjax.ts' walk gives the same for what it sets).
 //   print(tree, ctx) -> {tex, expect}; canon(c): a character as both sides are compared
@@ -107,7 +107,7 @@ const isFunction = (piece: string) => { const m = FUNCTION.exec(piece); return !
 /** where a glyph ends on its line: its box's end, or its ink's where that runs past it (an italic f's overhang) */
 const reach = (g: MG): number => Math.max(g.box[2], g.ink[2]);
 
-/** the space a gap between two items prints, in a line and in a script alike (tex.py's): a quad past QUAD em; a space
+/** the space a gap between two items prints, in a line and in a script alike: a quad past QUAD em; a space
  *  past SPACE em or where a space character was typed (whatever its width), none after a construct or before a prime
  *  (f‴'s gap over f's narrow box), nor beside a sign MathJax spaces itself: in a line, never in a script (TeX spaces no
  *  sign in a script's style: "r = 1" under a Σ keeps its printed gaps); a sign opening the formula spaced as printed,
@@ -190,7 +190,7 @@ class Printer {
     return ways.reduce((a, b) => (Math.abs(b[1] - w) < Math.abs(a[1] - w) ? b : a))[0];
   }
 
-  /** a row as a line (tex.py's _emit): spaces from the gaps, upright letters as words, scripts after and before their
+  /** a row as a line: spaces from the gaps, upright letters as words, scripts after and before their
    *  bases, a product's dot told from a decimal point, a dash joining two names */
   line(row: Row, at: string): string {
     const atoms = longArrows(row.atoms), out: string[] = [], run: string[] = [];
@@ -479,7 +479,7 @@ function partShare(r: Row, cut: number): number {
 /** a construct's character as a line reads it: an arrow's head (a relation: it takes no scripts, nor spaces either
  *  side), a bracket pair's none (no space before it), else "" (a space before it where its gap is one) */
 export const conChar = (c: Con): string | null => (c.node.k === "arrow" ? c.node.head.c : c.node.k === "fence" || c.node.k === "delim" ? null : "");   // (a bracket
-                                                      //  pair is spaced by its own gaps, none before it: tex.py's tall brackets)
+                                                      //  pair is spaced by its own gaps, none before it, as tall brackets are)
 
 /** prescripts with their base: \prescript{sup}{sub}{base} (mathtools: set flush right against it, as the papers print
  *  nuclides); before nothing, an empty base's scripts */

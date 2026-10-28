@@ -3,7 +3,7 @@
 //   transformRect(box, m): the box around the transformed box (MuPDF's fz_transform_rect)
 //   intersect(a, b): the common box; empty when x0 > x1 or y0 > y1; union(a, b); area(b); isEmpty(b)
 //   meets(a, b, pad): the boxes overlap or touch (b grown by pad)
-//   centre(b), midY(b); pointIn(x, y, rect, pad); centreIn(b, rect, pad): geometry.py's tests, edges in; centreAt(boxes,
+//   centre(b), midY(b); pointIn(x, y, rect, pad); centreIn(b, rect, pad): edges in; centreAt(boxes,
 //     i, rect, pad): centreIn for item i of 4n boxes
 //   boxOf(boxes, ids): the box round the items' boxes (4n coordinates: a page model's glyphs, drawings, pictures)
 //   segmentDistance(x, y, s): from a point to the segment [x0, y0, x1, y1]

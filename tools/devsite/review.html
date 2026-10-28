@@ -87,11 +87,9 @@
   .conv .stack { transform-origin: 0 0; }
   .conv .piece { background: #fff; overflow: visible; margin-bottom: 6px; }
   .maths.missing { background: rgba(255, 80, 80, 0.25); }
-  .conv .uncleared { outline: 2px solid rgba(179, 38, 30, 0.6); outline-offset: 1px; }
   .conv .miss { position: absolute; z-index: 2; border: 1.5px solid rgba(179, 38, 30, 0.75); background: rgba(179, 38, 30, 0.08);
                 border-radius: 2px; }
   body.no-marks .conv .miss { display: none; }            /* (the marks hidden: the text under them seen whole) */
-  body.no-marks .conv .uncleared { outline: none; }
   .note { color: var(--muted); }
   .saved { color: var(--muted); font-size: 12px; }
   .labels { display: grid; gap: 10px; }
@@ -360,7 +358,6 @@ async function show() {
   }
   if (!stack.children.length) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
   markTodo(it, els);
-  if (it.compare?.uncleared?.length) await markMisses(it, els);
   if (shown[cur]?.it.id !== want || side !== wantSide) return;
   const box = document.createElement("div");
   box.appendChild(stack);
@@ -418,28 +415,6 @@ function mark(el, b, title) {
 // off, a failing formula, an object a check names, a re-broken paragraph, a figure with labels far off)
 function markTodo(it, els) {
   for (const m of it.todo?.[side]?.marks || []) if (els[m.piece]) mark(els[m.piece], m.box, m.title);
-}
-
-// what the comparison did not clear, marked where the render draws it: each word that does not match the original
-// (or sits further from its printed place than a formula's width explains), each formula whose marks differ, and
-// each figure (its element has a size; a text object's has none, so its words are marked one by one)
-async function markMisses(it, els) {
-  const res = await fetch(`/api/report/${course}/${it.id}`);
-  if (!res.ok) return;
-  const rep = await res.json();
-  for (const [key, objs] of Object.entries(rep.pieces || {})) {
-    const el = els[key.split("/")[1]];
-    if (!el) continue;
-    for (const o of objs) {
-      if (o.cleared) continue;
-      if (o.figure) { el.querySelector(`[data-id="${o.id}"]`)?.classList.add("uncleared"); continue; }
-      for (const w of o.words) {
-        if (!w.ok) mark(el, w.box, `"${w.text}" matches the original ${Math.round(w.score * 100)}%`);
-        else if (w.past) mark(el, w.box, `"${w.text}" runs past its text's box (a wider formula before it, ${w.shift} pt)`);
-      }
-      for (const f of o.formulas || []) if (!f.ok) mark(el, f.box, `formula: ${f.marks?.[0]} marks printed, ${f.marks?.[1]} drawn`);
-    }
-  }
 }
 
 // both sides at one scale: "fit" makes each fit its pane's width (the smaller of the two scales), so nothing scrolls

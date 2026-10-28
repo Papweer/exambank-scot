@@ -1,4 +1,4 @@
-// Multiple-choice option letters (docs/converter/3_structure.md, "Option letters"; options.py's _letter and _choose):
+// Multiple-choice option letters (docs/converter/3_structure.md, "Option letters"):
 // which of a multiple-choice piece's lone letters are its options' (one of each of the course's letters, set in line)
 // and which are a diagram's (an ammeter's A, a graph's curves labelled A to D). The figures step leaves the options'
 // letters to the options (assemble/options.ts), which group what each holds.
