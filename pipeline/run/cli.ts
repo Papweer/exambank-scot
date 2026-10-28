@@ -110,7 +110,7 @@ async function trace(values: Values, names: string[]): Promise<number> {
   }
   if (!tasks.length) throw new UsageError("no sources selected");
   const pool = new Pool({ workers: workers(values) });
-  const progress = new Progress("trace", tasks.length, pool.size, pool.reason, values.verbose);
+  const progress = new Progress("trace", tasks.length, Math.min(pool.size, tasks.length), pool.reason, values.verbose);
   try {
     await pool.run(tasks, (r) => progress.result(r));
   } finally {
@@ -135,7 +135,7 @@ async function index(values: Values, names: string[]): Promise<number> {
   }
   if (!tasks.length) throw new UsageError("no papers selected");
   const pool = new Pool({ workers: workers(values) });
-  const progress = new Progress("index", tasks.length, pool.size, pool.reason, values.verbose);
+  const progress = new Progress("index", tasks.length, Math.min(pool.size, tasks.length), pool.reason, values.verbose);
   const shape = (f: Indexed["facts"][number]) => `${f.type} ${f.marks} ${f.parts.map((p) => `${p.label}:${p.marks}`).join(" ")}`;
   let written = 0, changed = 0, refused = 0, problems = 0, factsDiffer = 0;
   const report: string[] = [];
@@ -225,7 +225,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
     await pool.run([...styles.values()], (r) => { if (!r.ok) failed.push(`${r.course}/${r.key} (${r.error?.message})`); });
     process.stderr.write(`convert: ${styles.size} documents' equation styles in ${((performance.now() - t0) / 1000).toFixed(0)} s${failed.length ? `; failed: ${failed.join(", ")}` : ""}\n`);
   }
-  const progress = new Progress("convert", tasks.length, pool.size, pool.reason, values.verbose,
+  const progress = new Progress("convert", tasks.length, Math.min(pool.size, tasks.length), pool.reason, values.verbose,
     [...dbs.keys()].map((c) => path.join(loadCourse(c).path.pipeline, "progress.txt")));
   const runs = new Map<string, { run: number; done: number }>(), args = process.argv.slice(2).join(" ");
   const census = new Map<string, Map<string, { questions: string[]; events: number; subjects: number }>>();
@@ -375,7 +375,7 @@ async function compare(values: Values, names: string[]): Promise<number> {
     await pool.close();
     for (const t of todo) { const db = dbs.get(t.c)!; db.end(runs.get(t.c)!, failed.length ? 1 : 0, t.ids.length); db.close(); }
   }
-  process.stdout.write(`compare: ${drawn} of ${total} questions drawn in ${(tDrawn / 1000).toFixed(0)} s (${pieces.pages} pages${again.length ? `; ${again.length} captures reused` : ""}), ${total - failed.length} compared in ${((performance.now() - t0) / 1000).toFixed(0)} s (${pool.size} workers, peak ${Math.round(pool.peakWorkerMB)} MB); failures: ${[...bad].map(([k, n]) => `${k} ${n}`).join(", ") || "none"}\n`);
+  process.stdout.write(`compare: ${drawn} of ${total} questions drawn in ${(tDrawn / 1000).toFixed(0)} s (${pieces.pages} pages${again.length ? `; ${again.length} captures reused` : ""}), ${total - failed.length} compared in ${((performance.now() - t0) / 1000).toFixed(0)} s (${pool.most} workers, peak ${Math.round(pool.peakWorkerMB)} MB); failures: ${[...bad].map(([k, n]) => `${k} ${n}`).join(", ") || "none"}\n`);
   for (const f of failed.slice(0, 20)) process.stdout.write(`FAILED ${f}\n`);
   return failed.length ? 1 : 0;
 }

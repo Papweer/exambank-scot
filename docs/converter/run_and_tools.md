@@ -150,7 +150,7 @@ prints a summary line per course. It takes no question names. What it writes is 
 | Constant | Value | Meaning |
 |---|---|---|
 | `PER_WORKER_MB` | 500 MB | A worker's share of free memory when sizing the pool |
-| pool size | max(1, min(cores − 2, free MB / 500)) | Printed with its reason at the start; `--workers` overrides it |
+| pool size | max(1, min(cores − 2, free MB / 500)) | The most workers it runs, printed with its reason at the start (as many as there are tasks, if fewer); `--workers` overrides it. Workers start as tasks need them: one question starts one |
 | `RECYCLE` | 200 tasks | A worker is replaced after this many tasks |
 | retire | 1.5 × `PER_WORKER_MB` | A worker whose V8 heap plus MuPDF's WebAssembly memory passes this after a task is replaced |
 | `DOC_BYTES` (`run/context.ts`) | 400 MB | A worker's documents kept (least recently used out), counted as three times their raw traces' arrays |

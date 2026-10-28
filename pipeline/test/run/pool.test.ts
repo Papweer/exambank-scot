@@ -28,3 +28,16 @@ test("a pool of 2 runs every task; a spinning task times out, a failure and a dy
     await pool.close();
   }
 });
+
+test("a pool starts no more workers than its tasks need, and grows with them", async () => {
+  const pool = new Pool({ workers: 4, script: new URL("./worker.fixture.ts", import.meta.url) });
+  try {
+    const got: string[] = [];
+    await pool.run([task("ok", "1")], (r) => got.push(r.key));
+    assert.deepEqual([got, pool.most], [["1"], 1]);
+    await pool.run(Array.from({ length: 6 }, (_, i) => task("slow", String(i))), (r) => got.push(r.key));
+    assert.deepEqual([got.length, pool.most], [7, 4]);
+  } finally {
+    await pool.close();
+  }
+});

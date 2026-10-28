@@ -1,10 +1,11 @@
 // The worker pool (docs/converter/run_and_tools.md, "Workers, scheduling and limits"). Persistent workers, as many as
 // the cores and the free memory allow, are fed costliest-first with document affinity (scheduler.ts), each task under
-// its kind's time limit (watchdog.ts). A worker over its limit, or one that dies, is terminated and replaced, its task
-// recorded as failed; one that has run `recycle` tasks or grown past 1.5 × perWorkerMB is replaced after its task,
+// its kind's time limit (watchdog.ts). Workers start as tasks need them, never more than `size` (a question alone starts
+// one). A worker over its limit, or one that dies, is terminated and replaced, its task recorded as failed; one that has run `recycle` tasks or grown past 1.5 × perWorkerMB is replaced after its task,
 // since WebAssembly memory never shrinks.
 //   poolSize(perWorkerMB) -> {workers, reason}: the default size and why
-//   new Pool(opts); pool.run(tasks, onResult, onProgress?): resolves when every task has a result; pool.close()
+//   new Pool(opts); pool.run(tasks, onResult, onProgress?): resolves when every task has a result; pool.close();
+//   pool.most: the most workers it ran at once
 //   new Feed(): tasks that arrive while the pool runs (push(task), end()); pool.run(feed, …) resolves once it has ended
 //     and every task pushed has a result (the comparison's: each question compared as soon as it is drawn)
 //   pool.peakWorkerMB: the most any worker held after a task (V8 heap + MuPDF's memory)
@@ -62,6 +63,7 @@ export class Pool {
   readonly size: number;
   readonly reason: string;
   peakWorkerMB = 0;
+  most = 0;
   private opts: PoolOptions;
   private slots: Slot[] = [];
 
@@ -133,22 +135,27 @@ export class Pool {
           error: { code: Code.THROWN, message: `the worker died: ${why}`, at: slot.node } });
         feed(this.replace(slot, wire));
       };
+      const grow = () => {                                   // (a worker more for each task no worker is free for)
+        while (queue.size && this.slots.length < this.size) { const slot = this.start(wire); this.slots.push(slot); this.most = Math.max(this.most, this.slots.length); feed(slot); }
+      };
       for (const slot of this.slots) {                       // (workers kept from an earlier run: this run's handlers)
         slot.unwire?.();
         wire(slot);
       }
-      while (this.slots.length < this.size) this.slots.push(this.start(wire));
       if (fed) {
         for (const t of fed.listen((t) => {
           if (t) queue.add(t);
           while (idle.length && queue.size) { const slot = idle.shift()!; if (this.slots.includes(slot)) feed(slot); }
+          grow();
           done();
         })) queue.add(t);
         for (const slot of [...this.slots]) feed(slot);
+        grow();
         return;
       }
       if (queue.size === 0) return resolve();
       for (const slot of [...this.slots]) feed(slot);
+      grow();
     });
   }
 
