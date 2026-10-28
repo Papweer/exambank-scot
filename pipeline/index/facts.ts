@@ -5,7 +5,7 @@
 //   readFacts(paper, ms, questions, schemes, parts, fixes) -> { facts, problems }
 
 import type { IxDoc } from "./doc.ts";
-import { marksColumn, paperNumbers, schemeNumbers } from "./marks.ts";
+import { marksColumn, paperMarks, paperNumbers, schemeNumbers } from "./marks.ts";
 import { isAlternative } from "./labels.ts";
 import type { QuestionParts } from "./parts.ts";
 import type { Question, Region } from "./questions.ts";
@@ -78,7 +78,8 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
   const paper = ix.doc.source, modern = ix.series.layout === "current", column = marksColumn(ix), problems: string[] = [];
   const scheme = (q: Question) => schemes.find((s) => s.part === q.part && s.q === q.q)?.regions ?? [];
   const sum = (xs: number[]) => xs.reduce((s, n) => s + n, 0);
-  const printsTotals = modern || questions.some((q) => paperNumbers(ix, q.regions, column, true).length > 0);
+  const totalled = new Set(questions.filter((q) => !modern && paperNumbers(ix, q.regions, column, true).length).map((q) => q.part));   // (the
+                                                    // sections printing totals under their questions: old Higher Biology's C, not its B)
   const out: QuestionFacts[] = [];
   for (const e of questions) {
     if (ix.course.isMcq(paper.replace(/_paper$/, ""), e.part, e.q)) { out.push({ part: e.part, q: e.q, type: "mcq", marks: 1, parts: [{ label: "q", marks: 1 }] }); continue; }
@@ -109,7 +110,8 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       return kin.flatMap((k) => regions.get(k) ?? []);
     };
     let totals: number[] | null = modern ? [] : paperNumbers(ix, e.regions, column, true);
-    if (!modern && !printsTotals && ms) { const byPart = schemeTotals(ms, scheme(e)); totals = byPart.length ? [sum(byPart)] : null; }
+    if (!modern && !totalled.size && ms) { const byPart = schemeTotals(ms, scheme(e)); totals = byPart.length ? [sum(byPart)] : null; }
+    else if (!modern && !totalled.has(e.part)) totals = null;
     const fixing = fixes[paper]?.[key] ?? {};
     marked = [...marked.filter((m) => fixing[m] !== null), ...Object.keys(fixing).filter((m) => !marked.includes(m) && fixing[m] !== null)];
     marked.sort((a, b) => (labels.includes(a) ? labels.indexOf(a) : -1) - (labels.includes(b) ? labels.indexOf(b) : -1));
@@ -130,6 +132,10 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       if (!onPaper.length && up && !marked.includes(up) && indexed.find((p) => p.parent === up)?.label === label) onPaper = paperNumbers(ix, regions.get(up) ?? [], column);
       const inScheme = ms ? schemeNumbers(ms, label === "q" ? scheme(e) : rows.get(label) ?? []) : [];
       if (label === "q" && !onPaper.length && totals) onPaper = totals;
+      if (!modern && !onPaper.length && isAlternative(label) && !label.includes(".")) {   // (an alternative marked whole: the total
+        const rs = own(label);                       //  printed in its own region, never the next one's just under it,
+        onPaper = paperMarks(ix, rs, column, true).filter((m) => rs.some((r) => r.page === m.page && m.word.box[1] <= r.rect[3])).map((m) => m.value);
+      }                                              //  revised AH Biology 2013 Q11)
       if (fixed === undefined && !onPaper.length && !inScheme.length) continue;   // (marked with another)
       let marks: number | null;
       if (fixed !== undefined) marks = fixed;
@@ -145,7 +151,8 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     const alts = alternativeMarks(result);
     if (alts.size > 1 && new Set(alts.values()).size > 1) problems.push(`${paper} ${key}: its alternatives are of ${[...alts].map(([a, n]) => `${a} ${n}`).join(", ")} marks`);
     out.push(f);
-    if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks)) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
+    const each = alts.size > 1 && totals !== null && totals.length === alts.size && totals.every((t) => t === f.marks);   // (a total under each alternative)
+    if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks) && !each) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
   }
   for (const [part, total] of printedTotals(ix, [...new Set(questions.map((q) => q.part))].sort((a, b) => a - b))) {
     const got = sum(out.filter((f) => f.part === part).map((f) => f.marks));

@@ -49,7 +49,9 @@ export function classifyLabel(token: string, x: number, W: number, scheme: boole
   const under = column !== null && column[0] - 6 <= x && x <= column[1] + 2;
   if (scheme && (x < W * 0.13 || under) && BARE_LETTER.test(t)) return [t, null];
   if (scheme && (x < W * 0.17 || under) && BARE_ROMAN.test(t)) return [null, t];
-  if (alts?.has(t) && (!scheme || x < W * 0.13 || under)) return [t, null];   // (an alternative: a letter, bare)
+  const alt = t.replace(/\.$/, "").replace(scheme ? /^\p{Nd}{1,2}(?=[A-Z]$)/u : /^$/, "");   // (an alternative: a letter, bare, "A" or
+                                                    // "A.", or a scheme's "1A" with its question's number: old Higher Biology)
+  if (alts?.has(alt) && (!scheme || x < W * 0.13 || under)) return [alt, null];
   return null;
 }
 

@@ -141,7 +141,7 @@ export class Course {
 
   isMcq(paper: PaperKey, part: number, q: number): boolean {
     const s = this.series(paper);
-    return s.parts === 2 ? part === 1 && s.mcq > 0 : q <= s.mcq;   // (two written papers: none)
+    return s.parts >= 2 ? part === 1 && s.mcq > 0 : q <= s.mcq;   // (two written papers: none)
   }
 
   sourceLabel(paper: PaperKey, part: number, q: number): string {

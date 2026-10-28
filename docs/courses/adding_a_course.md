@@ -175,7 +175,7 @@ A series' fields:
 | `id` | The series' name ("current", "cfe", "old"); Browse's "Course version" filter |
 | `folder`, `from`, `to` | Its papers' folder and years (either end open). Two series can share a folder by years |
 | `layout` | `"current"` (the question and answer booklet with its MARKS column) or `"old"` (marks in a margin, each question's total under it) |
-| `parts` | 2 when the numbering starts again in part 2 (Paper 2 or Section 2), else 1 |
+| `parts` | 2 when the numbering starts again in part 2 (Paper 2 or Section 2), 3 when it starts again in a third (old Higher Biology's Section C), else 1 |
 | `mcq` | With `parts: 2`, more than 0 makes all of part 1 multiple choice (0: two written papers, AH Mathematics); with `parts: 1`, the first `mcq` questions are multiple choice (`Course.isMcq`) |
 | `label` | Where a question is from, `{year}`, `{part}`, `{q}` filled in ("Higher 2024 Paper 2 Q3"): the site's and the model's |
 | `name` | Its name in Browse's filter and in the model's instructions |

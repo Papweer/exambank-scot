@@ -9,6 +9,7 @@
 //   indexEntry(entry, q, section) -> its index.json entry;  plainText(q) -> its words for search
 
 import { vocabulary } from "../core/vocabulary.ts";
+import { isAlternative } from "../index/labels.ts";
 import { SYMBOL_TEX } from "../maths/latex.ts";
 
 type Json = Record<string, any>;
@@ -135,6 +136,8 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
     return (label && own.get(label)) || [];
   };
   const marked = new Map(e.parts.map((p) => [p.label, p]));
+  const alts = e.parts.length && e.parts.every((p) => isAlternative(p.label)) ? [...new Set(e.parts.map((p) => p.label.split(".")[0]!))] : [];
+  if (alts.length > 1) q.alternatives = alts;     // (a candidate answers one: the question's marks are one's, docs/format.md)
   q.parts = (q.parts as Json[]).map((p) => {
     const m = marked.get(p.label), space = booklet ? bookletSpace(booklet, e.id, p.label, m?.marks) : p.space;
     const { space: _s, space_style: ruled, marks: _m, ...rest } = p;
@@ -158,6 +161,7 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
 
 export function indexEntry(e: Entry, q: Json, section: string): Json {
   return { id: e.id, source: q.source, also_in: e.also_in, type: q.type, section, marks: q.marks, ...q.meta, answer: q.answer ?? null,
+    ...(q.alternatives ? { alternatives: q.alternatives } : {}),
     parts: (q.parts as Json[]).map((p) => ({ label: p.label, parent: p.parent ?? null, marks: p.marks, space: p.space ?? null, ...p.meta,
       depends_on: p.depends_on ?? [], given: p.given ?? null })) };
 }

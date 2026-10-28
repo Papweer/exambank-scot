@@ -88,12 +88,12 @@ def series_of(name):
 
 def two_parts(name):
     """two papers (or sections), the numbering starting again in part 2"""
-    return series(name)["parts"] == 2
+    return series(name)["parts"] >= 2
 
 
 def is_mcq(paper, part, q):
     s = series(paper)
-    return part == 1 and s["mcq"] > 0 if s["parts"] == 2 else q <= s["mcq"]   # (two written papers: none)
+    return part == 1 and s["mcq"] > 0 if s["parts"] >= 2 else q <= s["mcq"]   # (two written papers: none)
 
 
 def calculator(paper, part):

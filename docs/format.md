@@ -98,7 +98,8 @@ Contents:
 | `source` | Where it was printed: `paper` and `ms` (the documents; `ms` absent for multiple choice), `section` (`p<part>`), `q` (the printed number), `label` (as the course's series names it, from `course.json`: "Higher 2026 Paper 1 Q1") |
 | `type` | `mcq` or `written` |
 | `answer` | A multiple-choice question's right letter: its whole marking |
-| `marks` | The question's marks |
+| `marks` | The question's marks; a question with `alternatives`, one alternative's |
+| `alternatives` | A question a candidate answers one way of several ("Attempt either A or B"): its alternatives' top-level labels, `["A", "B"]`, each of whose parts add up to `marks`; absent elsewhere |
 | `meta` | Its classification as the site uses it (below) |
 | `parts` | Its parts in printed order (below); empty for multiple choice and for a written question that is one part |
 | `space`, `space_style` | A written question that is one part: its answer space (pt) and how the paper rules it, as a part's |
@@ -446,7 +447,8 @@ a question with no copies.
 
 **An index entry**: `id`, `source`, `also_in`, `type`, `section` (its section of the exam: `mcq` or `written`, `calc` or
 `noncalc` in Mathematics, a named section where the course names them), `marks`, the question's `meta` fields (`unit`,
-`topics`, `kind`, `routine`, `challenging`, `in_spec`, `spec_notes`, `formulas`, `commands`), `answer`, `parts` (each
+`topics`, `kind`, `routine`, `challenging`, `in_spec`, `spec_notes`, `formulas`, `commands`), `answer`, `alternatives`
+(where it has them), `parts` (each
 `label`, `parent`, `marks`, `space`, its `meta` fields, `depends_on`, `given`), and `supp` (the numbers of its paper's
 supplementary sheets it uses) where it has any.
 

@@ -81,7 +81,7 @@ function twoColumn(ix: IxDoc, page: IxPage, cands: Candidate[]): boolean {
 export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
   const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), grid = new RegExp(v.grid), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");
   const overrides = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_paper$/, ""));   // (numbers placed by hand)
-  const restarts = ix.series.parts === 2, mcq = ix.series.mcq;
+  const restarts = ix.series.parts >= 2, mcq = ix.series.mcq;
   const coverAfter = mcq ? mcq : 1, restartAfter = mcq ? mcq / 2 : 1;   // (G3: Paper 2 once Paper 1's questions are seen)
   const pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[] = [];
   for (let p = 0; p < ix.pages; p++) {
@@ -115,7 +115,8 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { fa
         return { ...c, page: p, part, col, two: isTwo, zone, wide };
       }).sort((a, b) => a.zone - b.zone || a.col - b.col || a.y - b.y);
       for (const c of placed) {
-        if (restarts && c.q === 1 && expected > restartAfter && part === 1 && anchors.length && p > anchors[anchors.length - 1]!.page) { part = 2; expected = 1; }
+        if (restarts && c.q === 1 && expected > (part === 1 ? restartAfter : 2) && part < ix.series.parts && anchors.length && p > anchors[anchors.length - 1]!.page) { part++; expected = 1; }   // (a third section
+                                                    // numbered from 1 again: old Higher Biology's Section C)
         const last = anchors[anchors.length - 1];
         if (last && last.part === part && !(c.col || c.two || last.col || last.two) && c.x - last.x > INDENT) continue;
         if (style && c.face && c.face !== style.face && !(c.q === expected && c.label)) continue;   // (the face: a paper's
@@ -255,6 +256,8 @@ function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: boolean; sp
     p++; col = 0; zone = 0;
     if (p >= ix.pages) break;
     if ((!nxt || nxt.part !== a.part) && endsPaper(ix, p, ends, pageEnds)) break;
+    if (nxt && nxt.part !== a.part && nxt.page === p) break;   // (the next part's first page is its own: its heading and
+                                                    // instructions, old Higher Biology's Section C)
     while (p < ix.pages - 1 && ix.furnitureText(p).includes(v.blank.toUpperCase()) && !(nxt && nxt.page === p)) p++;   // (a blank page is neither's)
     y0 = ix.page(p).top;
   }

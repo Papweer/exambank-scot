@@ -20,7 +20,7 @@ export interface SchemeQuestion {
   ruled: boolean;                   // its top is the row rule over its number (G5), not its line's ink top
 }
 
-const NUM = /^(\p{Nd}{1,2})[.,]?(?=\(|$)/u;
+const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|[A-Z]$)/u;   // ("1A": a question's number with its alternative's letter, old Higher Biology)
 const EACH = /Instructions for each question|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;
 const TABLE_HEADER = new Set(["Question", "Sample", "Answers", "Answer"]);
 const sameLine = (a: Box, b: Box) => Math.abs((a[1] + a[3]) / 2 - (b[1] + b[3]) / 2) < 5;
@@ -58,7 +58,7 @@ function mcqKey(ix: IxDoc, n: number): { key: Map<number, string>; on: number[] 
 /** the first fifteen words of a page, in reading order */
 const opening = (pg: IxPage) => textWords(pg).sort((a, b) => Math.round(a.box[1] / 4) - Math.round(b.box[1] / 4) || a.box[0] - b.box[0]).slice(0, 15).map((w) => w.text).join(" ");
 
-function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number, part: number): SchemeQuestion[] {
+function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number, part: number, after: { page: number; y: number } | null = null): SchemeQuestion[] {
   const ends = /\[END|END OF/, wide = (pg: IxPage) => pg.w;   // (each page its own width: old AH Mathematics 2012 MS has a 612 pt cover over 595 pt pages)
   const anchors: { q: number; page: number; y: number; box: Box }[] = [];
   let expected = firstQ, column: number | null = null, weight: boolean | null = null;
@@ -76,6 +76,7 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
     }
     found.sort((a, b) => a.y - b.y || a.n - b.n || a.x - b.x);
     for (const f of found) {
+      if (after && p === after.page && f.y <= after.y) continue;   // (a third section's: after the second's last)
       if (column !== null && f.x - column > 15 && !under(f.x)) continue;   // (never right of the first one's column)
       if (!(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) continue;
       const firstRow = head.some((h) => 0 < f.y - h.box[3] && f.y - h.box[3] < 40) && !head.some((h) => ws.some((o) => h.box[3] < o.box[1] && o.box[1] < f.y - 1 && o.box[0] < W * 0.16));
@@ -128,13 +129,22 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
 }
 
 export function readScheme(ms: IxDoc, questions: { part: number; q: number }[]): { key: [number, string][]; written: SchemeQuestion[] } {
-  const n = ms.series.mcq, two = ms.series.parts === 2, last = new Map<number, number>();
+  const n = ms.series.mcq, two = ms.series.parts >= 2, last = new Map<number, number>();
   for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
   const { key, on } = n ? mcqKey(ms, n) : { key: new Map<number, string>(), on: [] };
   let written: SchemeQuestion[];
   if (n) {
     const start = two ? on[on.length - 1]! + 1 : on[0]!;
     written = writtenRows(ms, two ? 1 : n + 1, last.get(two ? 2 : 1) ?? 0, start, two ? 2 : 1);
+    const b = written[written.length - 1];
+    if (ms.series.parts === 3 && b) {                 // (Section C numbered from 1 again after Section B's last: old
+      const c = writtenRows(ms, 1, last.get(3) ?? 0, b.page, 3, { page: b.page, y: b.y }), cut = c[0]?.regions[0];   // Higher
+      if (cut) {                                      //  Biology; Section B's last question ends where it starts)
+        b.regions = b.regions.filter((r) => r.page < cut.page || (r.page === cut.page && r.rect[1] < cut.rect[1]))
+          .map((r) => (r.page === cut.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], cut.rect[1])] } : r));
+        written = written.concat(c);
+      }
+    }
   } else {
     const begins: number[] = [], principles: number[] = [];
     for (let p = 0; p < ms.pages; p++) { const t = opening(ms.page(p)); if (EACH.test(t)) begins.push(p); if (PRINCIPLES.test(t)) principles.push(p); }

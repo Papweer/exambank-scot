@@ -233,7 +233,8 @@ two-column pages).
 **Paper 2 (G3).** A series with `parts: 2` starts its Paper 2, numbering from 1 again, at a page (the fifth or later)
 whose text holds the vocabulary's `paperTwo` and `paperTwoWith` ("Paper 2", "Total marks") once Paper 1's `mcq`
 questions are seen (one question, for a series without multiple choice), or at a restart at "1." on a later page than
-the last number once half of `mcq` are seen. `mcq` is the series' count from `course.json`; `course.isMcq()` says a
+the last number once half of `mcq` are seen. A series with `parts: 3` starts its third part at the next restart at
+"1." on a later page, once two of the second part's questions are seen (old and Revised Higher Biology's Section C). `mcq` is the series' count from `course.json`; `course.isMcq()` says a
 series with `parts: 2` and `mcq` over 0 has a Paper 1 all multiple choice, otherwise the first `mcq` numbers are.
 
 **Covers.** Before the first number, a page whose text matches `cover` ("Read carefully") is skipped: an old cover
@@ -255,7 +256,9 @@ Biology 2016-2019, the answer booklet bound after Section 1).
   the whole width.
 - **Pages.** A page whose furniture says "BLANK PAGE" is skipped (unless the next question starts on it). The last
   question of a part ends where the page before matched `ends` ("[END", "END OF"), the page matches `pageEnds` ("Total
-  marks —" of a cover, "BLANK PAGE", "ADDITIONAL SPACE", "Acknowledgement"), or the page has fewer than 8 words.
+  marks —" of a cover, "BLANK PAGE", "ADDITIONAL SPACE", "Acknowledgement"), or the page has fewer than 8 words; it
+  never runs onto the page the next part's first question starts on (that page's heading and instructions are the
+  next part's: old Higher Biology's Section C).
 - **Empty regions (G4).** A continuation region holding no glyph, drawing or picture outside furniture is dropped,
   however tall; one with content is kept, however short.
 - **Widened.** On a two-column page a region at the outer edge reaches out to glyphs printed up to 30 pt past it
@@ -290,10 +293,11 @@ start on the page after it); from the key's first page in a one-part series (the
 Without multiple choice: the first page whose opening fifteen words match "Instructions for each question" or "Sample
 answer and mark allocation", else after the last page opening "General Marking Principles", else page 0; a two-part
 series without multiple choice starts its Paper 2 rows at the first such heading after the page printing "Paper 2" and
-"Marking".
+"Marking". A third part (`parts: 3`, old Higher Biology's Section C) starts its rows after the second's last question,
+which ends there.
 
-**Written areas** (`writtenRows()`): numbers (one or two digits, with or without a stop, alone or before "(") in the
-left 16% of the page, nothing to their left on their line, from the expected one to 2 past it (never past the paper's
+**Written areas** (`writtenRows()`): numbers (one or two digits, with or without a stop, alone or before "(", or with an
+alternative's letter, "1A") in the left 16% of the page, nothing to their left on their line, from the expected one to 2 past it (never past the paper's
 last question of that part). The first number found sets the column (later ones at most 15 pt right of it, unless under
 the page's "Question" title) and the weight (a number of the other weight is taken only when it is the expected one and
 "(a)" follows within 30 pt, or it is the first row under a "Question" title). A question's area runs from its number
@@ -325,7 +329,7 @@ way), "(a" and ")" printed apart joined (AH Chemistry 2014's "(a )"), each read 
 | "(a)(ii)" | a letter and its roman at one place |
 | "(A)" … "(F)", "(I)" … "(IV)" | a sub-item (`capital`) and a sub-sub-item (`subroman`) |
 | bare "a", "ii" (schemes only) | where the scheme's labels stand: left of 0.13 W (letters) or 0.17 W (romans), or under the "Question" title |
-| bare "A", "B" in a question whose text says "Attempt either A or B" (`alternatives`, `alternativesOf()`) | an alternative, read as a top-level letter ("A", "A.i"): on the paper where its letters stand, on the scheme where its labels do |
+| bare "A", "B" ("A.") in a question whose text says "Attempt either A or B" (`alternatives`, `alternativesOf()`), or a scheme's "1A" | an alternative, read as a top-level letter ("A", "A.i"): on the paper where its letters stand, on the scheme where its labels do |
 
 A question's alternatives are answered one of the two: its marks are one alternative's (`isAlternative()`: a part whose
 top-level label is a capital, which no other part has; [Marks and facts](#marks-and-facts)). A scheme lettering the
@@ -490,7 +494,9 @@ caps are the part's numbers (`schemeNumbers()`).
 - **The question's marks**: its parts' sum, or, where its parts are alternatives ("A", "B": [Part labels](#part-labels)),
   one alternative's (`answered()`); alternatives of different marks are a problem.
 - **Totals**: in the old layout, the totals printed under each question must equal its marks (old AH Mathematics,
-  printing none, from the scheme's "(7)" or "(3,4)" under its number). Each part's sum must equal what the paper prints:
+  printing none, from the scheme's "(7)" or "(3,4)" under its number), in each part that prints any (old Higher
+  Biology prints them in Section C only); a question's alternatives print one each, each its marks. An alternative
+  with no marks of its own takes the total printed in its own region (revised AH Biology 2013 Q11). Each part's sum must equal what the paper prints:
   its cover's "Total marks — N" (plus what the cover leaves out where a candidate attempts either of two: a section
   whose heading says "attempt EITHER", the second of "Attempt EITHER Section 2 OR Section 3"; both are read, `either()`),
   else its sections' "SECTION n — N marks", else the series' `marks`.
