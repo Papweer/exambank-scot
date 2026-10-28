@@ -18,7 +18,7 @@ import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts
 import { r2 } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
 import { frameSelections } from "../compare/original.ts";
-import { readIndex } from "../index/write.ts";
+import { paperIndex } from "../index/spec.ts";
 import { FAMILIES } from "../pdf/faces.ts";
 import { faceCode, heldAlong } from "../text/design.ts";
 import { pictureHook } from "../render/pictures.ts";
@@ -351,7 +351,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     const f = space.get(p.label);
     return { label: p.label, ...(p.parent ? { parent: p.parent } : {}), marks: p.marks, ...(f?.space ? { space: f.space } : {}), ...(f?.spaceStyle ? { space_style: f.spaceStyle } : {}) };
   });
-  const stem = space.get("stem"), credits = readIndex(course, spec.paper)?.credits[spec.id];
+  const stem = space.get("stem"), credits = paperIndex(course, spec.paper).credits[spec.id];
   for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
     const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
     (work.reset ??= {})[side] = { rebroken: name(r.rebroken), track: name(r.track), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),

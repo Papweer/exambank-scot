@@ -1,7 +1,8 @@
 // A question as the converter reads it (docs/converter/2_index.md, "The spec reader";
 // docs/converter/overview.md, "How a run is organised"): the index file's entry in the converter's terms, a format
 // conversion with no geometry computed. Identical-question merges are the run's, not this reader's.
-//   questionSpec(course, id) -> QuestionSpec (each paper's file read once)
+//   questionSpec(course, id) -> QuestionSpec
+//   paperIndex(course, paper) -> IndexFile: a paper's index file, read once a process (every reader in a run takes it here)
 //   specOf(file, part, q) -> QuestionSpec
 // The paper side's pieces are its stem (when it has regions) and each part that has regions, keyed by label; a
 // question without parts is one piece, "stem". The scheme side has a piece per scheme row, "q" for a question marked
@@ -30,15 +31,20 @@ export interface QuestionSpec {
 
 const files = new Map<string, IndexFile>();
 
-export function questionSpec(course: Course, id: QuestionId): QuestionSpec {
-  const paper = course.paperOf(id), m = /_p(\d+)_q(\d+)$/.exec(id)!, at = `${course.id}/${paper}`;
+export function paperIndex(course: Course, paper: PaperKey): IndexFile {
+  const at = `${course.id}/${paper}`;
   let file = files.get(at);
   if (!file) {
     const read = readIndex(course, paper);
     if (!read) throw new PipelineError(Code.BAD_INPUT, `no index file for ${paper}`);
     files.set(at, (file = read));
   }
-  return specOf(file, Number(m[1]), Number(m[2]));
+  return file;
+}
+
+export function questionSpec(course: Course, id: QuestionId): QuestionSpec {
+  const m = /_p(\d+)_q(\d+)$/.exec(id)!;
+  return specOf(paperIndex(course, course.paperOf(id)), Number(m[1]), Number(m[2]));
 }
 
 export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {

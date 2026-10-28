@@ -82,8 +82,8 @@ classified by hand in the classification file; a number that would need a batch 
 | `index/supplements.ts` | `readSupplements()`, `refs()`, `paintText()` |
 | `index/credits.ts` | `readCredits()` |
 | `index/overrides.ts` | `indexOverrides(course)`, `labelsAt()`, `marksFixes()`, `questionsAt()` |
-| `index/write.ts` | `indexFile()`, `indexText()`, `readIndex()`, `writeIndex()`, `FORMAT` |
-| `index/spec.ts` | `questionSpec(course, id)`, `specOf()`: the converter's input |
+| `index/write.ts` | `indexFile()`, `indexText()`, `readIndex()`, `indexPath()`, `FORMAT` |
+| `index/spec.ts` | `questionSpec(course, id)`, `specOf()`: the converter's input; `paperIndex(course, paper)`: a paper's index file, read once a process |
 | `structure/answers.ts` | `runs()`, `clearRun()`: ruled answer space, which the parts' boundary pass needs ([3_structure.md](3_structure.md)) |
 
 Inputs: the paper's `<paper>_paper`, `_ms` and `_supp` sources, `course.json` (each series' `layout`, `parts`, `mcq`,
@@ -598,8 +598,10 @@ scheme's column does not print. A new override is a last resort after a general 
 
 ## The spec reader
 
-`questionSpec(course, id)` (`index/spec.ts`) gives the converter a question from its committed index file (each file
-read once a process), a format conversion with no geometry:
+`questionSpec(course, id)` (`index/spec.ts`) gives the converter a question from its committed index file, a format
+conversion with no geometry. The file is read once a process (`paperIndex`), and every stage that reads more of it (a
+paper's one-digit numbers for the number edge, its credits, the other questions' regions for coverage, its missing
+sheets) takes it there:
 
 | Field | What |
 |---|---|

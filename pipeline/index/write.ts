@@ -3,12 +3,13 @@
 // rows, part trees, printed marks, supplementary sheets and credits.
 //   indexFile(parts) -> IndexFile: built from the index's readings, every coordinate rounded to 0.01
 //   indexText(file): its canonical bytes (two-space indent, boxes on one line, keys in the format's order)
-//   readIndex(course, paper) -> IndexFile | null; writeIndex(course, file) -> true when its bytes changed
+//   readIndex(course, paper) -> IndexFile | null (a run reads it through index/spec.ts' paperIndex, once); indexPath(course,
+//   paper): where it is (cli.ts index writes indexText there, only when its bytes change)
 
 import path from "node:path";
 import type { Course } from "../core/course.ts";
 import type { Box } from "../core/geom.ts";
-import { canonical, readJsonOr, writeIfChanged } from "../core/json.ts";
+import { canonical, readJsonOr } from "../core/json.ts";
 import { pyRound } from "../core/py.ts";
 import type { Credit } from "./credits.ts";
 import type { QuestionFacts } from "./facts.ts";
@@ -109,8 +110,4 @@ export const indexPath = (course: Course, paper: string) => path.join(course.pat
 export function readIndex(course: Course, paper: string): IndexFile | null {
   const f = readJsonOr<IndexFile | null>(indexPath(course, paper), null);
   return f && f.format === FORMAT ? f : null;
-}
-
-export function writeIndex(course: Course, file: IndexFile): boolean {
-  return writeIfChanged(indexPath(course, file.paper), indexText(file));
 }

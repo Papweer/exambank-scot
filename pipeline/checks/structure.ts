@@ -11,7 +11,7 @@
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { assembleQuestion } from "../assemble/question.ts";
-import { readIndex } from "../index/write.ts";
+import { paperIndex } from "../index/spec.ts";
 import { walk } from "../../site/js/core/frame.js";
 
 export const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top (right: x)
@@ -72,7 +72,7 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     const noRow = leaves.filter((l) => ![...rows].some((r) => l === r || l.startsWith(`${r}.`)) && !rows.has("q"));
     if (noRow.length && hasMs) failures.push({ code: "parts", side: "ms", message: `no marking row for ${noRow.join(", ")}` });
   }
-  const entry = readIndex(ctx.course, spec.paper)?.questions.find((e) => `${spec.paper}_p${e.part}_q${e.q}` === spec.id);
+  const entry = paperIndex(ctx.course, spec.paper).questions.find((e) => `${spec.paper}_p${e.part}_q${e.q}` === spec.id);
   if (entry?.sheets_missing?.length)                 // (a sheet its words name that its paper lacks: the index's)
     failures.push({ code: "sheets", side: "paper", message: `names supplementary sheet ${entry.sheets_missing.join(", ")}, which the paper lacks` });
   return { failures, counts: { far, long } };

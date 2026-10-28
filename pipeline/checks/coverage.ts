@@ -15,7 +15,7 @@
 
 import { isSpace } from "../core/chars.ts";
 import { centreAt } from "../core/geom.ts";
-import { readIndex } from "../index/write.ts";
+import { paperIndex } from "../index/spec.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { ItemKind, NOBODY, PENDING, Why } from "../structure/claims.ts";
@@ -74,7 +74,7 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
     for (const [k, v] of Object.entries(n)) counts[`${side}.${k}`] = v;
   }
   // the paper: text in no question's regions on its pages; its printed totals against its marks
-  const file = readIndex(ctx.course, spec.paper)!, mine = file.questions.find((q) => `${spec.paper}_p${q.part}_q${q.q}` === spec.id);
+  const file = paperIndex(ctx.course, spec.paper), mine = file.questions.find((q) => `${spec.paper}_p${q.part}_q${q.q}` === spec.id);
   const doc = `${spec.paper}_paper` as const, m = ctx.measures(doc), pages = [...new Set(spec.pieces.flatMap((p) => p.regions.map((r) => r.page)))].sort((a, b) => a - b);
   for (const page of pages) {
     const pg = ctx.page(doc, page), g = pg.glyphs, fu = m.furniture[page]!, areas = file.questions.flatMap((q) => q.regions.filter((r) => r.page === page).map((r) => r.rect));

@@ -13,7 +13,7 @@ import { hex } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
-import { readIndex } from "../index/write.ts";
+import { paperIndex } from "../index/spec.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
@@ -34,7 +34,7 @@ export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (the papers' 
  *  it (revised Higher Chemistry 2014 P1's "26." 14.7 pt left) and an old paper's grid move with them (reset/grid.ts) */
 export function numberEdge(ctx: QuestionContext): number {
   return ctx.node("numberEdge", () => {
-    const ones = readIndex(ctx.course, ctx.spec().paper)!.questions.filter((q) => q.q < 10), n = ctx.spec().number.box;
+    const ones = paperIndex(ctx.course, ctx.spec().paper).questions.filter((q) => q.q < 10), n = ctx.spec().number.box;
     return r2(ones.length ? n[2] - median(ones.map((q) => q.box[2] - q.box[0])) : n[0]);
   });
 }
