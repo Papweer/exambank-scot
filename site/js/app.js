@@ -70,7 +70,7 @@ const halves = e => !!seriesOf(e).halves;                 // its scheme gives ha
 const markStr = n => n % 1 ? `${Math.floor(n) || ""}½` : String(n);   // a mark as the schemes print it: 1½, ½
 function partOf(e, long) {                                 // " P1", " Paper 1" (" S2", " Section 2": as the series names its parts; one part: "")
   const s = seriesOf(e), n = (e.source.section || "").replace(/^p/, ""), name = s.part_name || "Paper";
-  return n && s.parts === 2 ? ` ${long ? `${name} ` : name[0]}${n}` : "";
+  return n && s.parts >= 2 ? ` ${long ? `${name} ` : name[0]}${n}` : "";
 }
 function shortLabel(e) {                                   // "2026 P1 Q20", "CfE 2018 S2 Q3", "Old 2010 Q4" (yours: bank.js)
   if (e.local) return bkLabel(e, false);

@@ -582,7 +582,7 @@ def question_name(e, series):
     s = next((x for x in series if e["source"]["paper"].startswith(f"{x['folder']}_") and x.get("from", 0) <= y <= x.get("to", 9999)),
              series[0] if series else {})
     n = (e["source"].get("section") or "").removeprefix("p")
-    part = f" {s.get('part_name') or 'Paper'} {n}" if n and s.get("parts") == 2 else ""
+    part = f" {s.get('part_name') or 'Paper'} {n}" if n and (s.get("parts") or 1) >= 2 else ""
     return f"{y}{part} Question {e['source']['q']}" + (f" ({s.get('long') or s['tag']})" if s.get("tag") else "")
 
 
