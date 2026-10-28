@@ -1,0 +1,24 @@
+{
+ "id": "ah-biology",
+ "name": "Advanced Higher Biology",
+ "level": "Advanced Higher",
+ "subject": "Biology",
+ "family": "sciences",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2020, "layout": "current", "parts": 2, "mcq": 20, "label": "AH {year} Section {part} Q{q}",
+   "name": "AH (2020 on)", "short": "AH 2020–", "part_name": "Section",
+   "left_out": {"q": [[2, 1]], "why": "answered from the passage on its supplementary sheet (docs/courses/subjects.md)"}},
+  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 2, "mcq": 25, "label": "AH (CfE) {year} Section {part} Q{q}",
+   "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE", "part_name": "Section",
+   "left_out": {"q": [[2, 1]], "why": "answered from the passage on its supplementary sheet (docs/courses/subjects.md)"}},
+  {"id": "revised", "folder": "revised_ah", "layout": "old", "parts": 2, "mcq": 25, "label": "Revised AH {year} Section {part} Q{q}",
+   "name": "Revised AH (2013–15)", "short": "Revised AH", "tag": "Revised", "long": "Revised AH", "part_name": "Section"}
+ ],
+ "share_codes": ["modern", "revised_ah"],
+ "options": "ABCD",
+ "exam": {"mcq": {"marks": 20, "minutes": 35}, "written": {"marks": 65, "minutes": 115}},
+ "exam_format": 2027,
+ "sample": {"q": "The apparatus used to determine the energy stored in a foodstuff is a",
+            "options": ["calorimeter", "respirometer", "klinostat", "gas burette."], "answer": "A", "changed": "D"},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+}

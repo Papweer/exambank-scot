@@ -1,0 +1,20 @@
+{
+ "id": "higher-human-biology",
+ "name": "Higher Human Biology",
+ "level": "Higher",
+ "subject": "Human Biology",
+ "family": "sciences",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 2, "mcq": 25, "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)", "short": "H 2019–"},
+  {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 2, "mcq": 20, "label": "Higher (CfE) {year} Section {part} Q{q}",
+   "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "part_name": "Section"}
+ ],
+ "share_codes": ["modern"],
+ "options": "ABCD",
+ "exam": {"mcq": {"marks": 20, "minutes": 32}, "written": {"marks": 80, "minutes": 118}},
+ "exam_format": 2027,
+ "sample": {"q": "The digestive enzyme pepsin is most active in the",
+            "options": ["stomach", "mouth", "duodenum", "pancreas."], "answer": "A", "changed": "D"},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+}
