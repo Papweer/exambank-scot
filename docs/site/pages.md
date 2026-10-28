@@ -453,7 +453,9 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
   its marks and its topic, with the unit's colour. A question whose words name a question or a page by its number, as
   printed, has a note on its row to check them against this paper (`bdRefs`). The marks breakdown sits under it (`bdBalance`): by unit and topic as
   a bar and a list, by kind, and routine or non-routine, each part's own: what the paper covers, so both choices of a
-  choice section and every alternative of an either/or question count in full, while the paper's total takes one.
+  choice section count in full while the paper's total takes one. An either/or question's alternatives share its marks
+  equally (half each of two, each half over its own parts' topics and kinds: the maintainer, 2026-10-28), so the
+  breakdown adds up to its marks; a share shows as ½, or to a tenth.
 - **In the middle: the pages** as they will print. They open as wide as fits, never past the printed size. After the
   last page is a dashed Add questions. Their grey canvas reaches the screen's foot, as the side panels do, so a paper
   with few pages or none never scrolls (the builder has no site foot: its paper carries Qualifications Scotland's

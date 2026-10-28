@@ -966,6 +966,8 @@ else {
   const but = k => either.alts.filter((_, i) => i !== k).flat().map(([l]) => l).join();   // (every alternative's parts but one's)
   check(once === but(0) && both === but(1) && score.join() === `${either.marks},${either.marks}`,
     "marking one alternative greys the other's bars; marking both counts the higher, the lower greyed", JSON.stringify({ once, both, score }));
+  const tally = await page.evaluate(id => { state.basket = [id]; const t = bdTally(), alts = C.byId[id].alternatives.length; state.basket = []; return { total: t.total, alts }; }, either.id);
+  check(Math.abs(tally.total - either.marks) < 1e-9, "the builder's breakdown shares an either/or question's marks among its alternatives (half each of two)", JSON.stringify(tally));
 }
 
 await finish();
