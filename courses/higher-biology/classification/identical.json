@@ -1,3 +1,26 @@
 {
- "merged": {}
+ "merged": {
+  "modern_2023_p1_q8": "modern_2026_p1_q14",
+  "old_higher_2007_p1_q5": "old_higher_2014_p1_q7",
+  "old_higher_2013_p1_q7": "old_higher_2015_p1_q8",
+  "old_higher_2014_p1_q1": "revised_higher_2014_p1_q21",
+  "old_higher_2014_p1_q17": "revised_higher_2014_p1_q30",
+  "old_higher_2014_p1_q4": "revised_higher_2014_p1_q3",
+  "old_higher_2014_p2_q2": "revised_higher_2014_p2_q10",
+  "old_higher_2014_p2_q4": "revised_higher_2014_p2_q6",
+  "old_higher_2014_p2_q7": "revised_higher_2014_p2_q11",
+  "old_higher_2015_p1_q27": "revised_higher_2015_p1_q16",
+  "revised_higher_2015_p1_q10": "modern_2015_p1_q6",
+  "revised_higher_2015_p1_q13": "modern_2015_p1_q9",
+  "revised_higher_2015_p1_q14": "modern_2015_p1_q7",
+  "revised_higher_2015_p1_q24": "modern_2015_p1_q15",
+  "revised_higher_2015_p1_q27": "modern_2015_p1_q17",
+  "revised_higher_2015_p1_q28": "modern_2015_p1_q18",
+  "revised_higher_2015_p1_q29": "modern_2015_p1_q19",
+  "revised_higher_2015_p1_q30": "modern_2015_p1_q20",
+  "revised_higher_2015_p1_q4": "modern_2015_p1_q2",
+  "revised_higher_2015_p1_q7": "modern_2015_p1_q4",
+  "revised_higher_2015_p1_q9": "modern_2015_p1_q12",
+  "revised_higher_2015_p2_q9": "modern_2015_p2_q1"
+ }
 }
