@@ -1,0 +1,21 @@
+{
+ "id": "ah-history",
+ "name": "Advanced Higher History",
+ "level": "Advanced Higher",
+ "subject": "History",
+ "family": "history",
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2021, "layout": "current", "parts": 1, "mcq": 0, "label": "AH {year} Q{q}",
+   "name": "AH (2021 on)", "short": "AH 2021–",
+   "left_out": {"q": [], "headings": ["HISTORICAL ISSUES"], "why": "Part A of each section is essays, one question answered whole (subjects.md)"}},
+  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "AH (CfE) {year} Q{q}",
+   "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE",
+   "left_out": {"q": [], "headings": ["HISTORICAL ISSUES"], "why": "Part A of each section is essays, one question answered whole (subjects.md)"}}
+ ],
+ "share_codes": ["modern"],
+ "exam": {"sources": {"name": "Historical sources", "short": "Sources", "marks": 40, "minutes": 80}}
+}

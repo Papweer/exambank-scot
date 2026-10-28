@@ -26,7 +26,9 @@ export interface Series {
   part_names?: string[];                        // each part's name in its label, for {part} (old AH Biology's "C Biotechnology")
   calculator?: boolean | boolean[];
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
-  left_out?: { q: [number, number][]; why: string };   // its questions the site leaves out, [part, q] (subjects.md)
+  left_out?: { q: [number, number][]; headings?: string[]; why: string };   // its questions the site leaves out, [part, q],
+                                                // or those printed under a heading whose title says one of headings
+                                                // (History's essays, "HISTORICAL ISSUES": the index's context; subjects.md)
   [key: string]: unknown;
 }
 
@@ -61,6 +63,7 @@ export class Course {
   private sourceList?: SourceName[];
   private idList?: QuestionId[];
   private merges?: Map<QuestionId, QuestionId>;
+  private indexed = new Map<PaperKey, { part: number; q: number; context?: { section?: string; part?: string } }[]>();
 
   constructor(id: string) {
     this.id = id;
@@ -120,11 +123,12 @@ export class Course {
     return path.join(this.path.papers, folder, `${year}_${kind}.pdf`);
   }
 
-  /** "<folder>_<year>" for every year with both a question paper and its scheme, sorted */
+  /** "<folder>_<year>" for every year with both a question paper and its scheme that a series takes, sorted (a folder
+   *  or a year no series names yet, N5 History 2014-17's, is no paper of the course's) */
   papers(): PaperKey[] {
-    const have = new Set(this.sources());
+    const have = new Set(this.sources()), taken = (p: string) => { const m = /^(.+)_(\d{4})$/.exec(p)!; return this.config.series.some((e) => e.folder === m[1] && (e.from ?? 0) <= Number(m[2]) && Number(m[2]) <= (e.to ?? 9999)); };
     return [...have].filter((s) => s.endsWith("_paper") && have.has(s.slice(0, -"paper".length) + "ms"))
-      .map((s) => s.slice(0, -"_paper".length)).sort();
+      .map((s) => s.slice(0, -"_paper".length)).filter(taken).sort();
   }
 
   /** the newest paper in the current layout (what an old paper's re-set takes its spacing and grid from; Python's
@@ -171,7 +175,11 @@ export class Course {
   /** a question its series leaves out (course.json left_out: one practised only with a passage, AH Biology's Section 2
    *  question 1): indexed, its marks in the paper's totals, never converted, classified or exported */
   leftOut(paper: PaperKey, part: number, q: number): boolean {
-    return (this.series(paper).left_out?.q ?? []).some(([p, n]) => p === part && n === q);
+    const lo = this.series(paper).left_out;
+    if ((lo?.q ?? []).some(([p, n]) => p === part && n === q)) return true;
+    if (!lo?.headings?.length) return false;
+    const e = this.indexQuestions(paper).find((x) => x.part === part && x.q === q), titles = [e?.context?.section, e?.context?.part].filter(Boolean).map((t) => t!.toUpperCase());
+    return lo.headings.some((h) => titles.some((t) => t.includes(h.toUpperCase())));
   }
 
   kept(id: QuestionId): QuestionId {
@@ -194,9 +202,13 @@ export class Course {
   }
 
   /** a paper's questions, from its index file */
-  indexQuestions(paper: PaperKey): { part: number; q: number }[] {
-    const file = path.join(this.path.index, `${paper}.json`);
-    return fs.existsSync(file) ? readJson<{ questions: { part: number; q: number }[] }>(file).questions : [];
+  indexQuestions(paper: PaperKey): { part: number; q: number; context?: { section?: string; part?: string } }[] {
+    let qs = this.indexed.get(paper);
+    if (!qs) {
+      const file = path.join(this.path.index, `${paper}.json`);
+      this.indexed.set(paper, (qs = fs.existsSync(file) ? readJson<{ questions: { part: number; q: number }[] }>(file).questions : []));
+    }
+    return qs;
   }
 
   testset(): QuestionId[] {

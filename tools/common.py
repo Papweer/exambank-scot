@@ -214,8 +214,16 @@ def alternatives(parts):
 
 
 def left_out(paper, part, q):
-    """a question its series leaves out (course.json left_out, pipeline/core/course.ts leftOut)"""
-    return [part, q] in series(paper).get("left_out", {}).get("q", [])
+    """a question its series leaves out (course.json left_out, pipeline/core/course.ts leftOut): by number, or printed
+    under a heading whose title says one of its headings (the index's context: History's essays)"""
+    lo = series(paper).get("left_out", {})
+    if [part, q] in lo.get("q", []):
+        return True
+    if not lo.get("headings"):
+        return False
+    e = next((x for x in load_paper_index(_key(paper))["questions"] if x["part"] == part and x["q"] == q), {})
+    titles = [t.upper() for t in (e.get("context", {}).get("section"), e.get("context", {}).get("part")) if t]
+    return any(h.upper() in t for h in lo["headings"] for t in titles)
 
 
 def load_json(path, default=None):

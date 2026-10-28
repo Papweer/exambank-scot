@@ -128,7 +128,7 @@ line). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where the course has none |
 | `numbers` | the question numbers' style (`face`: the family's look as text, "sans" or "serif", else the family; `bold`) and their column's x per page parity ("0" even pages, "1" odd), the median of the numbers' left edges. A record only: assembly takes each question's number edge from its own number (`assemble/frame.ts` `numberEdge()`) |
 | `key` | the multiple-choice key, `[number, letter]` pairs by number |
-| `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, numbered on through the papers, else null), `title` (a "Question n" heading's title after its dash or colon, "Climate change"; G13) |
+| `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, numbered on through the papers, else null), `title` (a "Question n" heading's title after its dash or colon, "Climate change"; G13), `context` (in a paper with part headings: the titles of the section and part it is printed under, `{section, part}`; G15), `sources` (the sources it names, each `{n, regions}`: G16) |
 | `stem`, `parts[]` | a question with parts: the stem's regions and each part's `label` (joined by ".": "c.i", "b.ii.A"), `parent`, `regions`, `lab` (its printed label: page, box, text) and `marks` (the facts', null for a part marked with others or printing none). Stem and parts partition the question's area. |
 | `scheme` | a written question with a scheme: its area `regions`, `head` (the header row printed over its first row, where there is one), `rows` (one entry a marked row, keyed by label; none where the question is marked whole) and `labs` (each row's printed label); a part's marks are its `parts` entry's (the facts', [Marks and facts](#marks-and-facts)) |
 | `choices[]` | the choices the paper gives (G14, only where it gives some): `k` of the groups `of` (each a list of question numbers of `part`) are answered; the totals check and the export's exam check leave the rest's marks out (`unanswered()`, `facts.ts`) |
@@ -155,8 +155,10 @@ The code's comments tag the index's general rules; each is a rule about how the 
 | G10 | each page's content area: under its furniture, above its footer | `buildPage()` |
 | G11 | two-column pages: the divider and its bands | `divider()`, `twoColumn()` |
 | G12 | a line's ink top: what its first line reaches up to | `inkTop()` |
-| G13 | a "Question n" heading as a question's number | `heading()` |
+| G13 | a "Question n" heading as a question's number (the scheme's too) | `heading()`, `scheme.ts` |
 | G14 | the choices a paper gives, for the totals | `sections()`, `choices()` |
+| G15 | section and part headings: a question's context, History's choices | `headings()`, `choices()` |
+| G16 | History's sources: cut out of the questions, given to the question naming them | `readSources()` |
 | Rule A | a region on a continuation page starts under the page's furniture (G10's top) | `regionsFor()`, `writtenRows()` |
 | Rule B | a boundary never cuts an item; B4: a drawing or picture printed past its region widens it | `clear()`, `regions.ts`, `reach()` |
 
@@ -301,11 +303,38 @@ passed over, and after a later one the numbering may start at 1 again: Higher Ge
 Sections 1 and 2, numbered on as the paper's third and fourth (`sections` in `course.json` names them all). Each
 heading keeps the lines under it on its page before the next question or heading, its rubric.
 
+**Headings and contexts (G15).** "SECTION 1 — SCOTTISH CONTEXTS — 29 marks" and "Part A — The Wars of Independence,
+1286–1328" / "PART B ― HISTORICAL SOURCES ― 40 marks" lines at the left half (never on a cover, a contents page listing
+the paper's sections, a line ending in a page reference, a "(continued)" running head), each with its title (its marks
+and the margin's and header's words left off) and its rubric (the lines under it before the next question or
+heading); a running head repeating the last heading's number is the same heading (AH History's "1249−1334" against
+"1249–1334"). In a paper with part headings (History's), each question records the titles of the section and the part
+it is printed under, its `context`: the classification's unit by rule, and `left_out.headings`. A paper without part
+headings records none (a science's "SECTION 1 — Answer grid" would title nothing). Lines are a page's words whose
+middles lie within 3 pt (a dash set taller than its words is on its line: N5 History 2014).
+
 **Choices (G14).** Where a candidate answers some of the questions, the totals read the choice: "EITHER Question a OR
 Question b" anywhere in the paper (but its covers), each pair once, is `k` 1 of `[[a], [b]]`; a section's rubric
 "Attempt (any) TWO …" (ONE to FOUR, never "… parts") is that many of the section's questions not in a pair (N5
 Geography's six global issues, any two). The index file keeps them (`choices`). Nothing on the site models a choice:
-a learner picks by filtering (the maintainer, 2026-10-28).
+a learner picks by filtering (the maintainer, 2026-10-28). History's (G15): a part heading's rubric "Attempt TWO
+questions" (AH's essays) is that many of the part's questions; "Attempt ONE part", on a cover (N5 History prints it
+only there, under each section) or under a section heading, is one of the parts of the section named on the line
+above it or printed before it, else of the paper; "Attempt one question from the Part you have chosen" is one part of
+its section and one question of the part; "Attempt ONE Section" (a cover's too) one of the paper's sections. Choices
+nest: a group's marks are its own answered ones (AH: two essays of five in each of ten sections, one section
+answered). "[Now attempt either question 29(a) OR 29(b)]" makes the question's lettered parts alternatives, its marks
+one alternative's (`LETTERED`; N5 History 2022-23's modified papers); alternatives of different marks are a problem.
+
+**Sources (G16).** A source's block starts at its label at a line's start, left of 0.13 W ("Source A", "Source B is
+from …", "Source A from Michael Brown, …"), or a lead-in naming it ("Sources A and B are about …", "Source C describes
+…": the first named's; a question's own lines are indented past its number), and runs to the next block, a question's
+number or a part's label, a heading, a fixed rubric ("Attempt ALL of the following questions", "[Now attempt either
+…]") or an "OR" line, on over a page's foot to the next page's content. Every block is cut out of every question's
+regions (N5's sources sit between the question before and the one naming them; Higher's and AH's four come together
+before a part's questions), and goes to the question whose words name it ("How fully does Source D …", "Sources B and
+C"), in its section and part: the question's `sources`, converted as pieces of their own (`source:A`: index/spec.ts).
+A paper with no source labels has none.
 
 **Text.** Each region's words outside furniture in order, regions joined by " | ".
 
@@ -323,7 +352,8 @@ Without multiple choice: the first page whose opening fifteen words match "Instr
 answer and mark allocation", else after the last page opening "General Marking Principles", else page 0; a two-part
 series without multiple choice starts its Paper 2 rows at the first such heading after the page printing "Paper 2" and
 "Marking", else at the first such heading after the page following one printing the first paper's END phrase (Higher
-Geography's Paper 2 scheme cover names the paper, "Global Issues and Geographical Skills"). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
+Geography's Paper 2 scheme cover names the paper, "Global Issues and Geographical Skills"). A question's number may be
+a heading's, "Question 6" (AH History's schemes repeat the question after it: G13). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
 rows after the part before's last question, which ends there, and after its own "Section" heading at a line's start
 where one follows ("Section C: Animal Behaviour"; the numbered points of the essay before it are no questions); a
 sliver of 3 pt or less left of the last question on the next section's page is dropped.

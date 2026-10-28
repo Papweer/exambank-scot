@@ -50,7 +50,7 @@ import argparse, glob, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import batches
 from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, series, question_id, load_json, save_json, load_supplements, \
-    catalogue, load_question
+    catalogue, load_question, load_paper_index
 import taxonomy
 
 MODEL = os.environ.get("CLASSIFY_MODEL", "claude-sonnet-5-5")
@@ -300,13 +300,37 @@ def scheme_rows(q):
     return sorted(q.get("ms", {}).items(), key=lambda kv: (rank(kv[0]), kv[0]))
 
 
+def context_unit(e):
+    """the context a question is printed under (History's "Part A — The Wars of Independence, 1286–1328", the index's
+    context: pipeline/index/questions.ts G15) and its unit by rule, the taxonomy's unit whose name shares most words
+    with it (its part's title, else its section's: AH's field), or (None, None)"""
+    key = re.sub(r"_paper$", "", e["source"]["paper"])
+    entry = next((x for x in load_paper_index(key)["questions"] if x["part"] == e["part"] and x["q"] == e["q"]), {})
+    ctx = entry.get("context") or {}
+    words = lambda t: set(re.findall(r"[a-z]{3,}", t.lower())) - {"the", "and", "from", "its", "historical"}
+    best = (0, None, None)
+    for title in (ctx.get("part"), ctx.get("section")):
+        if not title:
+            continue
+        for code, name in taxonomy.load()["units"].items():
+            n = len(words(title) & words(name))
+            if n > best[0]:
+                best = (n, title, code)
+    return (best[1], best[2]) if best[0] >= 2 else (None, None)
+
+
 def question_text(e, q):
     version = series(e["source"]["paper"])["name"]
     marked = dict(units(e))
     out = [f"{q['source']['label']} ({version}):{'multiple choice' if e['type'] == 'mcq' else 'written'}, "
            f"{e['marks']} mark{'s' if e['marks'] != 1 else ''}", "", "QUESTION"]
+    title, unit = context_unit(e)
+    if unit:                                              # (its context: its unit by rule, the maintainer's decision)
+        out[1:1] = [f"Context: {title}. Its unit is {unit}: every part's topic is one of {unit}'s topics."]
     if e.get("supp"):                                     # (its supplementary sheets: what it refers to)
         out += ["SUPPLEMENTARY SHEETS (printed apart from the question, as drawings and layouts)"] + supp_text(e) + [""]
+    for key in sorted(k for k in q["pieces"] if k.startswith("source:")):   # (the sources it names: History's)
+        out += [f"SOURCE {key.split(':', 1)[1]}"] + lines(q["pieces"][key].get("objects", [])) + [""]
     out += lines(q["pieces"].get("stem", {}).get("objects", []))
     for p in q.get("parts", []):
         head = printed(p["label"]) + (f" [{p['marks']} mark{'s' if p['marks'] != 1 else ''}]" if p.get("marks") else "")

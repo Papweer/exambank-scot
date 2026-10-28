@@ -1,0 +1,17 @@
+{
+ "id": "higher-history",
+ "name": "Higher History",
+ "level": "Higher",
+ "subject": "History",
+ "family": "history",
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)", "short": "H 2019–"}
+ ],
+ "share_codes": ["modern"],
+ "exam": {"scottish": {"name": "Scottish history", "short": "Scottish", "marks": 36, "minutes": 90}}
+}

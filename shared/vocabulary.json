@@ -314,6 +314,40 @@
    "where": "start"
   },
   {
+   "text": "Attempt the following",
+   "where": "start",
+   "until": "appropriate."
+  },
+  {
+   "text": "Study the sources below and attempt the following",
+   "where": "start",
+   "until": "questions."
+  },
+  {
+   "text": "Attempt ALL of the following questions",
+   "where": "start"
+  },
+  {
+   "text": "Attempt ONE part",
+   "where": "start"
+  },
+  {
+   "text": "Attempt BOTH Parts",
+   "where": "start"
+  },
+  {
+   "text": "[Now go to SECTION",
+   "where": "start"
+  },
+  {
+   "text": "Part @ —",
+   "where": "start"
+  },
+  {
+   "text": "SCOTTISH HISTORY",
+   "where": "start"
+  },
+  {
    "text": "Attempt EITHER Question # OR Question #",
    "where": "start"
   },
@@ -573,6 +607,15 @@
     ["analyse", "analyse|analyze"],
     ["suggest", "suggest(?! (?:\\w+ ){0,2}reasons?)"],
     ["state", "state|name|identify|give(?! (?:\\w+ ){0,2}(?:reasons?|map evidence|advantages|disadvantages)\\b)"]
+   ]},
+   "history": {"verbs": [
+    ["describe", "describe"],
+    ["explain", "explain"],
+    ["judgement", "to what extent|how (?:important|successful|far|valid|significant|effective)|how much (?!do sources)"],
+    ["usefulness", "evaluate the usefulness"],
+    ["compare", "compare"],
+    ["fully", "how fully"],
+    ["interpretations", "how much do sources"]
    ]}
   }
  }

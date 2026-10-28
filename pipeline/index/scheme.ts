@@ -8,7 +8,8 @@
 // above its number (G5), else its line's ink top, to the next one's top; a header row of titles just above the next
 // number is the next question's head. It stops at the END phrases, a near-empty page, or the Paper 2 cover; a
 // closing "Total marks" row ends it above. A scheme of two written papers starts the second's rows at its own
-// heading after its cover: a page naming "Paper 2", else the page after the first's END phrase.
+// heading after its cover: a page naming "Paper 2", else the page after the first's END phrase. A question's number
+// may be a heading's, "Question 6" (AH History's schemes: index G13).
 
 import { strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
@@ -81,10 +82,17 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
                                                     // the essay before it, "2." at x 122 of an 842 pt page, are none, old AH Biology)
   for (let p = startPage; p < ix.pages; p++) {
     const pg = ix.page(p), ws = textWords(pg), W = wide(pg);
-    const head = ws.filter((w) => w.text === "Question" && w.box[0] < W * 0.16);
+    const numberAfter = (w: { box: Box }) => ws.find((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12 && /^\p{Nd}{1,2}$/u.test(strip(o.text)));
+    const head = ws.filter((w) => w.text === "Question" && w.box[0] < W * 0.16 && !numberAfter(w));   // (a title, not a heading's word)
     const under = (x: number) => head.some((h) => h.box[0] - 2 <= x && x <= h.box[2]);
     const found: { y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean }[] = [];
     for (const w of ws) {
+      const after = w.box[0] <= W * 0.16 && strip(w.text).toLowerCase() === v.questionWord.toLowerCase() ? numberAfter(w) : undefined;
+      if (after) {                                 // (G13: a "Question 6" heading, AH History's, the question repeated after it)
+        found.push({ y: w.box[1], n: Number(strip(after.text)), x: w.box[0], box: [w.box[0], Math.min(w.box[1], after.box[1]), after.box[2], Math.max(w.box[3], after.box[3])],
+          parted: false, bold: w.bold, letter: false });
+        continue;
+      }
       const m = NUM.exec(strip(w.text));
       if (!m || w.box[0] > W * 0.16) continue;
       if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0])) continue;

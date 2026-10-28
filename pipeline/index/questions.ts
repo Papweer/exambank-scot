@@ -23,6 +23,7 @@ import { median } from "../core/stats.ts";
 import { roundEven } from "../core/geom.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import { lookOf, type Family } from "../pdf/faces.ts";
+import { Furn } from "../measures/furniture.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { divider, inkTop, wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
@@ -32,9 +33,15 @@ export interface Region { page: number; rect: [number, number, number, number] }
 export interface Question {
   part: number; q: number; page: number; box: Box; regions: Region[]; text: string; section: number | null;
   title?: string;                                  // a heading's title ("Climate change": G13)
+  context?: { section?: string; part?: string };   // the titles of the section and part headings it is printed under
+                                                    // (History's "The Wars of Independence, 1286–1328": G15)
+  sources?: { n: string; regions: Region[] }[];     // the sources it names, each its block's regions (G16)
 }
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
+/** a question answered by one of its lettered parts (G14: "[Now attempt either question 29(a) OR 29(b)]", N5 History
+ *  2022-23's modified papers): its marks one alternative's */
+export const LETTERED = /\beither\s+question\s+(\p{Nd}{1,2})\s*\(a\)\s+OR\s+(?:\p{Nd}{1,2})?\s*\(b\)/giu;
 interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean; hand?: boolean; heading?: boolean; title?: string }
 interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two: boolean; zone: number; wide: boolean }
 
@@ -107,7 +114,7 @@ function twoColumn(ix: IxDoc, page: IxPage, cands: Candidate[]): boolean {
   return cands.some((c) => c.x > page.w * 0.42 && c.q <= n) && !cands.some((c) => c.q > n);
 }
 
-export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choice[]; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
+export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choice[]; lettered: Set<string>; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
   const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), grid = new RegExp(v.grid), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");
   const overrides = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_paper$/, ""));   // (numbers placed by hand)
   const restarts = ix.series.parts >= 2, mcq = ix.series.mcq;
@@ -179,16 +186,30 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
       text: "", section: starts.length ? Math.max(1, ...starts.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null,
       ...(a.title ? { title: a.title } : {}) };
   });
+  const heads = headings(ix), parted = heads.some((h) => h.kind === "part");
+  for (const q of questions) {                     // (G15: its section's and part's titles, in a paper organised in parts)
+    if (!parted) break;
+    const before = heads.filter((h) => h.page < q.page || (h.page === q.page && h.y <= q.box[1]));
+    const sec = before.filter((h) => h.kind === "section").at(-1), part = before.filter((h) => h.kind === "part" && (!sec || h.page > sec.page || (h.page === sec.page && h.y > sec.y))).at(-1);
+    if (sec || part) q.context = { ...(sec ? { section: sec.title } : {}), ...(part ? { part: part.title } : {}) };
+  }
   setUp(ix, questions, anchors);
   for (const q of questions) { q.regions = widened(ix, q.regions); for (const r of q.regions) reach(ix, r, true); }   // (rule B4)
   for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
+  if (readSources(ix, questions, heads))           // (G16: the sources cut out of the questions' regions)
+    for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
   const xs: [number[], number[]] = [[], []];
   for (const a of anchors) xs[(a.page % 2) as 0 | 1].push(a.box[0]);
   const x: Partial<Record<0 | 1, number>> = {};
   for (const p of [0, 1] as const) if (xs[p].length) x[p] = roundEven(median(xs[p]), 2);
   const twoPages = pageCands.flatMap((c, p) => (c.two ? [p] : [])), gutters = twoPages.filter((p) => !pageCands[p]!.spans);
   const lead = style ?? (anchors.length ? anchors[0]! : null);
-  return { questions, choices: choices(ix, questions, starts), numbers: lead ? { face: lead.face, bold: lead.bold, x } : null, twoColumn: twoPages, gutters };
+  const lettered = new Set<string>();
+  for (let p = 0; p < ix.pages; p++) for (const m of ix.text(p).matchAll(LETTERED)) {
+    const q = questions.find((x) => x.q === Number(m[1]) && x.page >= p - 1);
+    if (q) lettered.add(`${q.part}_${q.q}`);
+  }
+  return { questions, choices: choices(ix, questions, starts, heads), lettered, numbers: lead ? { face: lead.face, bold: lead.bold, x } : null, twoColumn: twoPages, gutters };
 }
 
 
@@ -305,6 +326,11 @@ function endsPaper(ix: IxDoc, p: number, ends: RegExp, pageEnds: RegExp): boolea
  *  paper's cover (a page printing its "Total marks —": Higher Geography's Paper 2), numbered on through the papers;
  *  each with the lines under it on its page before the next question or heading, its rubric ("Attempt any TWO
  *  questions") */
+/** a contents page listing the paper's sections: three or more of its lines end in a page reference ("pages 04–05": N5
+ *  History's parts) and it prints more than one "SECTION n" (a section's own contents page, N5 Geography's Section 3
+ *  listing its six issues under its heading, opens the section) */
+const contents = (ix: IxDoc, p: number) => { const ls = linesOf(ix.page(p)); return ls.filter((l) => PAGE_REF.test(l.text.trim())).length >= 3 && ls.filter((l) => /^SECTION\s+\p{Nd}/u.test(l.text.trim())).length > 1; };
+
 interface SectionStart { page: number; y: number; n: number; rubric: string }
 function sections(ix: IxDoc): SectionStart[] {
   if (!ix.series.sections) return [];
@@ -312,6 +338,7 @@ function sections(ix: IxDoc): SectionStart[] {
   let printed = 0, afresh = false;
   for (let p = 1; p < ix.pages; p++) {
     if (COVER_TOTAL.test(ix.text(p))) { afresh = out.length > 0; continue; }
+    if (contents(ix, p)) continue;
     const lines = linesOf(ix.page(p));
     lines.forEach((line, i) => {
       const m = re.exec(line.text);
@@ -325,10 +352,108 @@ function sections(ix: IxDoc): SectionStart[] {
   return out;
 }
 
+/** G15: the paper's section and part headings (a question's context recorded only in a paper with part headings:
+ *  History's contexts; a science's "SECTION 1 — Answer grid" titles nothing) ("SECTION 1 — SCOTTISH CONTEXTS — 29 marks", "Part A — The Wars of
+ *  Independence, 1286–1328", "PART B ― HISTORICAL SOURCES ― 40 marks"), each with its title (its marks left off) and
+ *  its rubric (the lines under it before the next question or heading); never a cover's or a contents page's (a line
+ *  ending in a page reference); a running head repeating the last is no new one */
+interface Heading { kind: "section" | "part"; page: number; y: number; key: string; title: string; rubric: string }
+const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/u, PART_HEAD = /^PART\s+([A-Z])\s*[—–―-]\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
+function headings(ix: IxDoc): Heading[] {
+  const out: Heading[] = [];
+  for (let p = 1; p < ix.pages; p++) {
+    if (COVER_TOTAL.test(ix.text(p)) || contents(ix, p)) continue;
+    const lines = linesOf(ix.page(p)), W = ix.page(p).w;
+    lines.forEach((line, i) => {
+      const own = line.words.filter((w) => w.furn === Furn.NONE || w.furn === Furn.FIXED);   // (not the margin's "DO NOT WRITE IN
+      const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), sm = SECTION_HEAD.exec(text), pm = sm ? null : PART_HEAD.exec(text);   // THIS MARGIN", "MARKS")
+      if ((!sm && !pm) || PAGE_REF.test(text) || /continued\)?$/i.test(text) || line.words[0]!.box[0] > W * 0.45) return;
+      const kind = sm ? "section" : "part", key = sm ? sm[1]! : pm![1]!.toUpperCase(), title = (sm ? sm[2]! : pm![2]!).replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
+      if (!/\p{L}{2}/u.test(title)) return;         // (a science's "SECTION 1 — 20 marks": no title)
+      const last = out.filter((h) => h.kind === kind).at(-1);
+      if (last && last.key === key && (kind === "section" || (last.title === title && !out.slice(out.indexOf(last) + 1).some((h) => h.kind === "section")))) return;   // (a
+                                                    // running head, its dash set otherwise: AH History's "1249−1334")
+      const under: string[] = [];
+      for (const l of lines.slice(i + 1, i + 5)) { const t = l.text.trim(); if (SECTION_HEAD.test(t) || PART_HEAD.test(t) || NUM.test(strip(l.words[0]!.text))) break; under.push(t); }
+      out.push({ kind, page: p, y: line.y, key, title, rubric: under.join(" ") });
+    });
+  }
+  return out;
+}
+
+/** G16: History's sources. A source's block starts at its label at the line's start ("Source A", "Source B is from …",
+ *  "Source A from Michael Brown, …") or at a lead-in naming it ("Sources A and B are about …", "Source C describes …":
+ *  the first named's; a question's own lines are indented past its number) and
+ *  runs to the next block, a question's number or a part's label, a heading, a fixed rubric ("Attempt ALL of the following questions",
+ *  "[Now attempt either …]") or "OR" line, on over a page's foot to the next page's content. Each block is cut out of
+ *  every question's regions and goes to the question naming it ("How fully does Source D …", "Sources B and C"), in
+ *  its section and part (G15). Returns whether the paper has any. */
+const SOURCE_START = /^Sources?\s+([A-Z])\b/;   // (its label or a lead-in at the line's start: "Source C describes …")
+const SOURCE_NAMED = /\bSources?\s+([A-Z](?:\s*(?:,|and|&)\s*[A-Z])*)\b/g;
+const SOURCE_STOP = /^(?:Attempt\s+ALL\b|Attempt\s+the\s+following\b|Study\s+the\s+sources\b|\[Now\s+(?:attempt|go)\b|OR$)/i;
+function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolean {
+  type Block = { letter: string; scope: string; regions: Region[] };
+  const blocks: Block[] = [], scopeAt = (p: number, y: number) => {
+    const before = heads.filter((h) => h.page < p || (h.page === p && h.y <= y));
+    return `${before.filter((h) => h.kind === "section").at(-1)?.key ?? ""}/${before.filter((h) => h.kind === "part").at(-1)?.key ?? ""}`;
+  };
+  let open: Block | null = null;
+  for (let p = 1; p < ix.pages; p++) {
+    if (COVER_TOTAL.test(ix.text(p))) { open = null; continue; }
+    const page = ix.page(p), W = page.w, lines = linesOf(page).filter((l) => l.words.some((w) => !w.furn) && l.y >= page.top - 1 && l.y < page.bottom);
+    let top: number | null = open ? page.top : null;
+    const close = (y: number) => { if (open && top !== null && y > top + 1) open.regions.push({ page: p, rect: [24, top, W - 24, y] }); };
+    for (const line of lines) {
+      const t = line.text.trim(), first = line.words[0]!, left = first.box[0] < W * 0.13;
+      const start = left ? SOURCE_START.exec(t) : null;
+      const stop = !start && ((left && (NUM.test(strip(first.text)) || SECTION_HEAD.test(t) || PART_HEAD.test(t))) || SOURCE_STOP.test(t)
+        || LABEL_START.test(strip(first.text)));   // (a part's label: N5 2022's "(b) How fully does Source E …")
+      if (start) {
+        const letter = start[1]!;
+        if (open && open.letter === letter && open.regions.length === 0 && top !== null) continue;   // (its label under its lead-in)
+        close(line.y - 2);
+        open = { letter, scope: scopeAt(p, line.y), regions: [] };
+        blocks.push(open);
+        top = line.y - 2;
+        continue;
+      }
+      if (stop && open) { close(line.y - 2); open = null; top = null; }
+    }
+    if (open) close(page.bottom);
+  }
+  if (!blocks.length) return false;
+  // (a lead-in's block and its first source's label: one block, the lead-in's)
+  for (let i = blocks.length - 1; i > 0; i--) {
+    const a = blocks[i - 1]!, b = blocks[i]!;
+    if (a.letter === b.letter && a.scope === b.scope) { a.regions.push(...b.regions); blocks.splice(i, 1); }
+  }
+  const cut = (r: Region, b: Region): Region[] => {
+    if (r.page !== b.page || b.rect[3] <= r.rect[1] || b.rect[1] >= r.rect[3]) return [r];
+    const out: Region[] = [];
+    if (b.rect[1] > r.rect[1] + 1) out.push({ page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], b.rect[1]] });
+    if (b.rect[3] < r.rect[3] - 1) out.push({ page: r.page, rect: [r.rect[0], b.rect[3], r.rect[2], r.rect[3]] });
+    return out;
+  };
+  for (const q of questions) {
+    for (const b of blocks) for (const br of b.regions) q.regions = q.regions.flatMap((r) => cut(r, br));
+    q.regions = q.regions.filter((r) => !empty(ix, r.page, r.rect));
+  }
+  for (const q of questions) {
+    const scope = scopeAt(q.page, q.box[1]), named = new Set<string>();
+    for (const m of q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ").matchAll(SOURCE_NAMED))
+      for (const l of m[1]!.split(/\s*(?:,|and|&)\s*/)) named.add(l.trim());
+    const mine = blocks.filter((b) => b.scope === scope && named.has(b.letter) && b.regions.length);
+    if (mine.length) q.sources = mine.map((b) => ({ n: b.letter, regions: b.regions }));
+  }
+  return true;
+}
+
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
 /** G14: the choices the paper gives: "EITHER Question a OR Question b" wherever printed (each pair once), and "Attempt
- *  (any) TWO …" in a section's rubric over the section's questions not in a pair */
-function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]): Choice[] {
+ *  (any) TWO …" in a section's rubric over the section's questions not in a pair; and History's (G15): a part
+ *  heading's "Attempt TWO questions" over its questions, "Attempt ONE part" over the parts of its section (or of the
+ *  paper, printed under no section), "Attempt ONE Section" (the cover's too) over the paper's sections */
+function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads: Heading[]): Choice[] {
   const out: Choice[] = [], seen = new Set<string>(), paired = new Set<string>();
   const text = Array.from({ length: ix.pages }, (_, p) => (COVER_TOTAL.test(ix.text(p)) ? "" : ix.text(p)));
   const partAt = (p: number) => (questions.find((q) => q.page >= p) ?? questions[questions.length - 1])?.part ?? 1;
@@ -347,17 +472,70 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[]): Choi
     const k = COUNTS[m[1]!.toUpperCase()]!;
     if (qs.length > k) out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) });
   });
+  // (G15) each question's heading above it, of a kind, by its place in the heads list
+  const at = (q: Question, kind: Heading["kind"]) => heads.filter((h) => h.kind === kind && (h.page < q.page || (h.page === q.page && h.y <= q.box[1]))).at(-1);
+  const groupsBy = (qs: Question[], kind: Heading["kind"]) => {
+    const g = new Map<Heading | undefined, number[]>();
+    for (const q of qs) (g.get(at(q, kind)) ?? g.set(at(q, kind), []).get(at(q, kind))!).push(q.q);
+    return [...g].filter(([h]) => h).map(([, ns]) => ns);
+  };
+  const scopes = new Set<string>();
+  heads.forEach((h, i) => {
+    const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\s+questions?\b/i.exec(h.rubric);
+    if (h.kind !== "part" || !m) return;
+    const next = heads.slice(i + 1).find((x) => x.kind === "part" || x.kind === "section");
+    const qs = questions.filter((q) => at(q, "part") === h && (!next || q.page < next.page || (q.page === next.page && q.box[1] < next.y)));
+    const k = COUNTS[m[1]!.toUpperCase()]!;
+    if (qs.length > k) out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) });
+  });
+  for (let p = 0; p < ix.pages; p++) {           // "Attempt ONE part" (a cover's too: N5 History prints it only there,
+    if (!/\bAttempt\s+ONE\s+part\b/i.test(ix.text(p))) continue;   //  under each section): its section's parts, the
+    const cover = p === 0 || COVER_TOTAL.test(ix.text(p)), lines = linesOf(ix.page(p));   // section named on the line above it
+    lines.forEach((line, i) => {                  //  or printed before it, else the paper's
+      if (!/^Attempt\s+ONE\s+part\b/i.test(line.text.trim())) return;
+      const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/u.exec(l.text.trim())).find(Boolean)?.[1];
+      const sec = named ? null : cover ? undefined : heads.filter((h) => h.kind === "section" && (h.page < p || (h.page === p && h.y <= line.y))).at(-1);
+      if (!named && !sec && heads.some((h) => h.kind === "section")) return;   // (a cover's line above its sections' list: the
+      const key = named ? `n${named}` : sec ? `n${sec.key}` : "paper";            //  sections' own rubrics say, Higher 2015)
+      if (scopes.has(key)) return;
+      scopes.add(key);
+      const inSection = (q: Question) => (key === "paper" ? true : at(q, "section")?.key === key.slice(1));
+      const qs = questions.filter((q) => inSection(q) && (cover || q.part === partAt(p)));
+      const of = groupsBy(qs, "part");
+      if (of.length > 1) out.push({ part: qs[0]!.part, k: 1, of });
+    });
+  }
+  for (let p = 0; p < ix.pages; p++) {           // "Attempt one question from the Part you have chosen": one part of its
+    const lines = linesOf(ix.page(p));            //  section, one question of the part (Higher 2015-18's essay sections)
+    lines.forEach((line, i) => {
+      if (!/^Attempt\s+ONE\s+question\s+from\s+the\s+Part\s+you\s+have\s+chosen/i.test(line.text.trim())) return;
+      const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/u.exec(l.text.trim())).find(Boolean)?.[1];
+      if (!named || scopes.has(`n${named}`)) return;
+      scopes.add(`n${named}`);
+      const qs = questions.filter((q) => at(q, "section")?.key === named), of = groupsBy(qs, "part");
+      if (of.length > 1) out.push({ part: qs[0]!.part, k: 1, of });
+      for (const g of of) if (g.length > 1) out.push({ part: qs[0]!.part, k: 1, of: g.map((n) => [n]) });
+    });
+  }
+  if (ix.text(0).match(/\bAttempt\s+ONE\s+Section\b/i) || text.some((t) => /\bAttempt\s+ONE\s+Section\b/i.test(t))) {
+    const of = groupsBy(questions, "section");
+    if (of.length > 1) out.push({ part: questions[0]!.part, k: 1, of });
+  }
   return out;
 }
 
-/** a page's lines of words, top to bottom (rounded to the point) */
+/** a page's lines of words, top to bottom: words whose middles lie within LINE_MID of the line's first (a dash set
+ *  taller than its words, N5 History 2014's "SECTION 1 — …", is on its line), each line at its words' top rounded to the
+ *  point */
+const LINE_MID = 3;
 function linesOf(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
-  const rows = new Map<number, IxWord[]>();
-  for (const w of [...page.words].filter((w) => strip(w.text)).sort((a, b) => roundEven(a.box[1]) - roundEven(b.box[1]) || a.box[0] - b.box[0])) {
-    const y = roundEven(w.box[1]);
-    (rows.get(y) ?? rows.set(y, []).get(y)!).push(w);
+  const ws = [...page.words].filter((w) => strip(w.text)).sort((a, b) => midY(a.box) - midY(b.box) || a.box[0] - b.box[0]), out: IxWord[][] = [];
+  for (const w of ws) {
+    const last = out[out.length - 1];
+    if (last && Math.abs(midY(w.box) - midY(last[0]!.box)) <= LINE_MID) last.push(w); else out.push([w]);
   }
-  return [...rows].sort((a, b) => a[0] - b[0]).map(([y, ws]) => ({ y, text: ws.map((w) => w.text).join(" "), words: ws }));
+  return out.map((l) => l.sort((a, b) => a.box[0] - b.box[0])).map((l) => ({ y: roundEven(Math.min(...l.map((w) => w.box[1]))), text: l.map((w) => w.text).join(" "), words: l }))
+    .sort((a, b) => a.y - b.y);
 }
 
 /** G8: lines setting up several questions ("Questions 24 and 25 refer to …") go with the first named, whose region

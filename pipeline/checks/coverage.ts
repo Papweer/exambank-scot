@@ -77,7 +77,8 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
   const file = paperIndex(ctx.course, spec.paper), mine = file.questions.find((q) => `${spec.paper}_p${q.part}_q${q.q}` === spec.id);
   const doc = `${spec.paper}_paper` as const, m = ctx.measures(doc), pages = [...new Set(spec.pieces.flatMap((p) => p.regions.map((r) => r.page)))].sort((a, b) => a - b);
   for (const page of pages) {
-    const pg = ctx.page(doc, page), g = pg.glyphs, fu = m.furniture[page]!, areas = file.questions.flatMap((q) => q.regions.filter((r) => r.page === page).map((r) => r.rect));
+    const pg = ctx.page(doc, page), g = pg.glyphs, fu = m.furniture[page]!, areas = file.questions.flatMap((q) => [...q.regions, ...(q.sources ?? []).flatMap((x) => x.regions)].filter((r) => r.page === page).map((r) => r.rect));   // (a source a
+                                                    // question names is its: History's, G16)
     const rows = new Map<number, string>();
     for (let k = 0; k < g.n; k++) {
       if (isSpace(g.c[k]!) || fu.glyph[k] !== Furn.NONE) continue;

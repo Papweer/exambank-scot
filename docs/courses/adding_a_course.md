@@ -188,7 +188,7 @@ A series' fields:
 | `halves` | Its schemes give half marks: self-marking steps in halves |
 | `calculator` | A calculator allowed: one value, or one per part (`[false, true]`); absent, allowed |
 | `scheme_columns` | `{"leave_out": [titles]}`: its schemes' printed columns left out, by their titles (a first or last column: old Higher Physics' "Outer Margin", each question's total); the index fails a title it does not find ([../converter/2_index.md](../converter/2_index.md#a-schemes-columns)) |
-| `left_out` | `{"q": [[part, q], …], "why": …}`: its questions the site leaves out, each paper's (AH Biology's Section 2 question 1, answered from its supplementary sheet's passage): indexed and counted in the paper's totals, never converted, classified or exported (`Course.leftOut`, `left_out()` in `tools/common.py`) |
+| `left_out` | `{"q": [[part, q], …], "headings"?: [titles], "why": …}`: its questions the site leaves out, each paper's (AH Biology's Section 2 question 1, answered from its supplementary sheet's passage), or those printed under a section or part heading whose title says one of `headings` (the index's `context`: AH History's "HISTORICAL ISSUES", its essays): indexed and counted in the paper's totals, never converted, classified or exported (`Course.leftOut`, `left_out()` in `tools/common.py`) |
 | `marks` | The paper's total where the paper prints none, for the facts' check |
 | `sections` | The exam sections its papers print as "SECTION n" headings, in order (`["core", "database", "web"]`) |
 
@@ -205,7 +205,8 @@ A new subject family also needs its kinds of task (`shared/classification/kinds/
 (`shared/vocabulary.json` `commands.families`) and its site profile (`FAMILIES` in `site/js/profiles.js`: the command
 words' and kinds' names, its booklets).
 
-Check: every PDF's folder and year falls in exactly one series; `exam` from the course specification, not the last
+Check: every PDF's folder and year falls in exactly one series (a year no series takes is no paper of the course's:
+`Course.papers()` leaves it out, as N5 History's 2014-17 until their series is read); `exam` from the course specification, not the last
 paper (`exam_format` where it is a later year's: else export-site refuses an exam the newest paper's marks do not match); the papers' multiple-choice letters as `options`; `answer_space: "ruled"` where the papers rule lines or boxes to write in (Biology does, Chemistry and Physics do not: a course copied from one that does not leaves every answer line a figure of its own).
 
 Pitfalls:

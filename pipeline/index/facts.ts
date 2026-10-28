@@ -29,13 +29,28 @@ function either(text: string): number {
   return own + [...pairs].reduce((s, p) => s + (marks.get(p.split("|")[1]!) ?? 0), 0);
 }
 
-/** the marks of the questions a candidate leaves unanswered by the paper's choices (G14): of each choice's groups, all
- *  but the k with most marks; marks(q) a question's of the choice's part */
+/** the marks of the questions a candidate leaves unanswered by the paper's choices (G14), per part: of each choice's
+ *  groups, all but the k with most marks, a group's marks its own answered ones (the choices nested in it applied
+ *  first: AH History's two essays of five in each of its ten sections, one section answered); marks(q) a question's */
 export function unanswered(choices: readonly Choice[], marks: (part: number, q: number) => number): Map<number, number> {
   const out = new Map<number, number>();
-  for (const c of choices) {
-    const each = c.of.map((g) => g.reduce((s, q) => s + marks(c.part, q), 0)).sort((a, b) => b - a);
-    out.set(c.part, (out.get(c.part) ?? 0) + each.slice(c.k).reduce((s, n) => s + n, 0));
+  const within = (c: Choice, g: readonly number[]) => c.of.flat().every((q) => g.includes(q));
+  const all = (part: number, g: readonly number[]) => g.reduce((s, q) => s + marks(part, q), 0);
+  /** a choice's marks unanswered: its groups not chosen whole, the chosen ones' own choices' */
+  const lost = (c: Choice): number => {
+    const each = c.of.map((g) => ({ all: all(c.part, g), answered: answeredIn(c.part, g) })).sort((a, b) => b.answered - a.answered);
+    return each.reduce((s, g, i) => s + (i < c.k ? g.all - g.answered : g.all), 0);
+  };
+  const answeredIn = (part: number, g: readonly number[]): number => {
+    const inner = choices.filter((c) => c.part === part && within(c, g));
+    const top = inner.filter((c) => !inner.some((o) => o !== c && within(c, o.of.flat()) && !within(o, c.of.flat())));
+    return all(part, g) - top.reduce((s, c) => s + lost(c), 0);
+  };
+  const parts = new Set(choices.map((c) => c.part));
+  for (const part of parts) {
+    const mine = choices.filter((c) => c.part === part);
+    const top = mine.filter((c) => !mine.some((o) => o !== c && o.of.some((g) => within(c, g))));
+    out.set(part, top.reduce((s, c) => s + lost(c), 0));
   }
   return out;
 }
@@ -85,7 +100,8 @@ function schemeTotals(ms: IxDoc, regions: Region[]): number[] {
   return m ? m[1]!.split(/\s*,\s*/).map(Number) : [];
 }
 
-export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], schemes: SchemeQuestion[], parts: Map<string, QuestionParts>, fixes: Fixes, choices: readonly Choice[] = []):
+export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], schemes: SchemeQuestion[], parts: Map<string, QuestionParts>, fixes: Fixes, choices: readonly Choice[] = [],
+  lettered: ReadonlySet<string> = new Set()):
   { facts: QuestionFacts[]; problems: string[] } {
   const paper = ix.doc.source, modern = ix.series.layout === "current", column = marksColumn(ix), problems: string[] = [];
   const scheme = (q: Question) => schemes.find((s) => s.part === q.part && s.q === q.q)?.regions ?? [];
@@ -171,7 +187,10 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       else { problems.push(`${paper} ${key} ${label}: paper [${onPaper.join(", ")}], scheme [${inScheme.join(", ")}]`); marks = null; }
       result.push({ label, marks });
     }
-    const f: QuestionFacts = { part: e.part, q: e.q, type: "written", marks: answered(result), parts: result };
+    const tops = new Map<string, number>();         // (G14: a question answered by one of its lettered parts, (a) or (b))
+    if (lettered.has(key)) for (const r of result) { const t = r.label === "q" ? "q" : r.label.split(".")[0]!; tops.set(t, (tops.get(t) ?? 0) + (r.marks ?? 0)); }
+    if (tops.size > 1 && new Set(tops.values()).size > 1) problems.push(`${paper} ${key}: its alternatives (a) and (b) are of ${[...tops].map(([a, n]) => `${a} ${n}`).join(", ")} marks`);
+    const f: QuestionFacts = { part: e.part, q: e.q, type: "written", marks: tops.size > 1 ? Math.max(...tops.values()) : answered(result), parts: result };
     const alts = alternativeMarks(result);
     if (alts.size > 1 && new Set(alts.values()).size > 1) problems.push(`${paper} ${key}: its alternatives are of ${[...alts].map(([a, n]) => `${a} ${n}`).join(", ")} marks`);
     if (!f.marks) problems.push(`${paper} ${key}: no marks read`);   // (old AH Biology 2012 Q3's essay, its "(5)" missed, was
@@ -180,8 +199,9 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks) && !each) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
   }
   const left = unanswered(choices, (part, q) => out.find((f) => f.part === part && f.q === q)?.marks ?? 0);
-  for (const c of choices) {                       // (a choice's groups alike: each the same marks)
-    const each = new Set(c.of.map((g) => g.reduce((s, q) => s + (out.find((f) => f.part === c.part && f.q === q)?.marks ?? 0), 0)));
+  for (const c of choices) {                       // (a choice's groups alike: each the same marks, its own choices applied)
+    const each = new Set(c.of.map((g) => g.reduce((s, q) => s + (out.find((f) => f.part === c.part && f.q === q)?.marks ?? 0), 0)
+      - (unanswered(choices.filter((o) => o !== c && o.part === c.part && o.of.flat().every((q) => g.includes(q))), (part, q) => out.find((f) => f.part === part && f.q === q)?.marks ?? 0).get(c.part) ?? 0)));
     if (each.size > 1) problems.push(`${paper} part ${c.part}: a choice of ${c.k} of ${c.of.map((g) => g.join("-")).join(", ")} has groups of ${[...each].join(", ")} marks`);
   }
   for (const [part, total] of printedTotals(ix, [...new Set(questions.map((q) => q.part))].sort((a, b) => a - b))) {

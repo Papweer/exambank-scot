@@ -70,6 +70,8 @@ export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {
     for (const p of e.parts) if (p.regions.length) pieces.push({ key: p.label, regions: on(paperDoc, p.regions), labels: [] });
     place(pieces, e.parts.flatMap((p) => (p.lab ? [[p.label, p.lab] as [string, Lab]] : [])));
   }
+  for (const x of e.sources ?? []) pieces.push({ key: `source:${x.n}`, regions: on(paperDoc, x.regions), labels: [] });   // (G16: a
+                                                    // source it names, converted as its own piece: History's)
   const msPieces: PieceSpec[] = [];
   if (e.type === "written" && e.scheme && msDoc) {
     const rows = Object.entries(e.scheme.rows), order = (e.parts ?? []).map((p) => p.label);
