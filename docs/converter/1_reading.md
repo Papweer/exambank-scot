@@ -798,9 +798,11 @@ exact halves are common on a 0.01 grid).
 6. a fixed phrase; with `until`, the rows below (each within 2 em of the last) are fixed until one ends in the
    terminator;
 7. a section heading's end (papers: `headingEnd`, "—20 marks");
-8. bold rows within 3 em under a section heading (not titles, nor a row its question's number heads, "1." or "1A":
-   old Higher Biology schemes' Section C under its heading); a fixed phrase among them keeps the rows under it theirs
-   (old Biology's "All questions in this section should be attempted." over "Answers should be given on…");
+8. bold rows within 3 em under a section heading or the instructions under it so far (not titles, nor a row whose
+   first word is its question's number, "1", "1." or "1A": old Higher Biology schemes' Section C under its heading);
+   the instructions go on through fixed phrases and such bold rows, the margin's header rows read between them
+   leaving them be, and end at any other row (old Biology's "Both questions in this section…" down to "Labelled
+   diagrams may be used where appropriate.");
 9. a row ending "]", ")" or ")." within 2 em under a fixed phrase or footer that opened a bracket without closing it;
 10. repeated: a row seen at its place on `REPEATS` (3) pages or more, in a band; or a running heading in the top band,
     seen 3+ times, 6 characters or more. Neither when the body prints it too: once for a sentence of `SENTENCE` (6)
