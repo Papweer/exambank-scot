@@ -518,7 +518,10 @@ alone through their clips and masks at `PICTURE_PX` (128) px an em; ink is what 
 picture no characters. Blobs are joined into characters; thin bars only with each other (=, ≡); a bar with ink over and
 under it, or longer than 0.65 em, is a rule `RULE` ("─": its formula's fraction bar, not a character); a bar with a dot
 centred over and under is ÷; else it joins the one shape over or under it about as wide (≤, ≥, ±). Three round solid
-dots in a row, alike and evenly apart, are "…". A bitmap is often scaled past the text beside it, so its em and
+dots in a row, alike and evenly apart, are "…". A picture whose ink is a speck (under 0.5 em wide and 0.3 em tall) is
+no characters, unless it stands between two digits of its line on one baseline, each within `POINT_GAP` (0.5 em): a
+decimal point printed as a picture (old AH Chemistry 2010-11's schemes), "·" with its foot `RAISED` (0.15 em) over the
+baseline, else ".". A bitmap is often scaled past the text beside it, so its em and
 baseline are fitted (`fitScale()`, `FIT`: shapes alike their references by 0.9 or more propose a scale between 0.6
 and 2.5 times the text size; the best beats the line's by 0.2 a shape). A picture is listed when half its shapes or
 more are read (`PICTURE_READ`) and it is not a bar alone or a lone shape with no text on its line.

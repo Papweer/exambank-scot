@@ -237,7 +237,7 @@ const BAR = { h: 0.12, w: [0.2, 0.8] } as const;
 /** the page's clusters: three or more character shapes within half an em of one another, or a drawn stacked fraction
  *  (stacked), a word of text on their line within an em and a half, detailed (DETAIL items a shape on average) with a
  *  curve among them; a bar in or beside one (a minus) joins it */
-interface Word { box: Box; size: number; base: number }
+interface Word { box: Box; size: number; base: number; c: string }
 /** the page's printed characters, left to right, each its size and its line's baseline (once a page) */
 function pageWords(pg: PageModel): Word[] {
   const had = WORDS.get(pg);
@@ -246,7 +246,7 @@ function pageWords(pg: PageModel): Word[] {
   for (let l = 0; l < ls.n; l++) {
     for (let i = ls.start[l]!; i < ls.start[l + 1]!; i++) {
       const k = ls.order[i]!;
-      if (!isSpace(g.c[k]!) && g.dir[k] === 0 && g.raw[k]! >= 0) words.push({ box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!], size: g.size[k]!, base: ls.y[k]! });
+      if (!isSpace(g.c[k]!) && g.dir[k] === 0 && g.raw[k]! >= 0) words.push({ box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!], size: g.size[k]!, base: ls.y[k]!, c: ls.c.get(k) ?? g.c[k]! });
     }
   }
   const size = textSize(words), out = words.filter((w) => w.size >= TINY * size);   // (no glyph far smaller than the page's
@@ -458,7 +458,8 @@ export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number,
   const word = lineWord(pageWords(pg), all);
   let em = word?.size ?? em0, base = word?.base ?? NaN;
   const wd = (b: Box) => b[2] - b[0], ht = (b: Box) => b[3] - b[1];
-  if (wd(all) < PICTURE.least[0] * em && ht(all) < PICTURE.least[1] * em) return null;   // (ink smaller than a character's: a speck)
+  if (wd(all) < PICTURE.least[0] * em && ht(all) < PICTURE.least[1] * em) return point(pg, pic, all);   // (ink smaller than a character's: a
+                                                                                                          //  speck, or a decimal point)
   if (blobs.some((b) => ht(b.box) > PICTURE.blob * em * bm.scale || (wd(b.box) > PICTURE.blob * em * bm.scale && ht(b.box) > PICTURE.bar * em * bm.scale))) return null;
   const shapes = (emPx: number) => pictureGroups(blobs, emPx).map((g) => {
     const W = wd(g.box), H = ht(g.box), img = new Uint8Array(W * H);
@@ -481,6 +482,20 @@ export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number,
   if (!chars.length || (chars.length === 1 && !word && chars[0]!.c !== "…")) return null;   // (a bar alone, a lone shape with no text on its line: a
   return { cl: { page: pg.index, drawings: [], picture: pic, box: all, em, baseline: base }, found };   //  diagram's line or circle, no character)
 }
+
+/** a speck of ink between two digits of its line, on one baseline, each within POINT_GAP of their size of it: a decimal
+ *  point printed as a picture (old AH Chemistry 2010-11 MS's, each point a bitmap), "·" its foot over the baseline (by
+ *  RAISED of their size), else "." */
+function point(pg: PageModel, pic: number, ink: Box): { cl: Cluster; found: Found[] } | null {
+  const ws = pageWords(pg), cy = (ink[1] + ink[3]) / 2;
+  const by = (left: boolean) => ws.find((w) => /^\p{Nd}$/u.test(w.c) && w.box[1] < cy && cy < w.box[3] + 0.2 * w.size
+    && Math.abs(left ? ink[0] - w.box[2] : w.box[0] - ink[2]) <= POINT_GAP * w.size);
+  const l = by(true), r = by(false);
+  if (!l || !r || Math.abs(l.base - r.base) > 0.1 * l.size) return null;
+  const c = l.base - ink[3] > RAISED * l.size ? "·" : ".";
+  return { cl: { page: pg.index, drawings: [], picture: pic, box: ink, em: l.size, baseline: l.base }, found: [{ drawings: [], box: ink, c, score: 1, rival: null, ref: null }] };
+}
+export const POINT_GAP = 0.5, RAISED = 0.15;
 
 /** a picture's blobs as characters, left to right: blobs one over another joined as readCluster joins contours (an i's
  *  dot, a colon), bars (thin, long for their height) only with each other (=, ≡); then each bar with ink over and under

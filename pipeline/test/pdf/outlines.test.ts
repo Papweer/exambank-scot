@@ -47,3 +47,10 @@ test("clusters: a numerator and denominator drawn as one shape across a short ru
   assert.deepEqual(clusters([{ kind: Op.FILL_PATH, cmds: tall }, rule(99.2, 104.9)]), []);         // (no contour wholly over it)
   assert.deepEqual(clusters([{ kind: Op.FILL_PATH, cmds: [...one, ...two] }, rule(95, 113)]), []);   // (a rule too wide for one)
 });
+
+test("pictures: a speck between two digits of its line is a decimal point, raised \"·\" or on the baseline \".\" (old AH Chemistry 2011 MS's bitmap points)", () => {
+  const pg = page([...word("0", 193, { y: 100, sz: 11 }), ...word("0104", 203, { y: 100, sz: 11 })]);
+  assert.deepEqual(readPicture(pg, 0, bitmap([], [[1, 7, 1]]), 11, [])?.found.map((f) => f.c), ["·"]);
+  assert.deepEqual(readPicture(pg, 0, bitmap([], [[1, 9.4, 1]]), 11, [])?.found.map((f) => f.c), ["."]);
+  assert.equal(readPicture(page(word("so", 193, { y: 100, sz: 11 })), 0, bitmap([], [[1, 7, 1]]), 11, []), null);   // (beside no digits: a speck)
+});
