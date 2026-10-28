@@ -5,7 +5,7 @@
 // starred courses, then nested boxes of subjects by curriculum area and group, with the short names timetables use; a
 // course with questions (SITE.courses) loads when picked, one the site will take later is greyed out.
 
-// ---------- the courses the site takes (docs/courses/subjects.md: only questions practised one at a time; 75 courses):
+// ---------- the courses the site takes (docs/courses/subjects.md: only questions practised one at a time; 74 courses):
 // curriculum areas, each with groups of subjects, and the subjects it does not take at a level (not offered there, no
 // exam, or left out) ----------
 const CATALOGUE = [
@@ -23,7 +23,7 @@ const CATALOGUE = [
 const NOT_TAKEN = {
   n5: ["Human Biology", "Mathematics of Mechanics", "Statistics", "Administration and IT", "Photography", "Physical Education", "Childcare and Development"],
   higher: ["Mathematics of Mechanics", "Statistics", "Electronics", "Modern Studies", "Religious, Moral and Philosophical Studies", "Media", "Practical Cookery"],
-  ah: ["Environmental Science", "Human Biology", "Applications of Mathematics", "Electronics", "Fashion and Textile Technology", "Modern Studies", "Philosophy",
+  ah: ["Environmental Science", "Human Biology", "Applications of Mathematics", "Electronics", "Fashion and Textile Technology", "Geography", "Modern Studies", "Philosophy",
        "Psychology", "Religious, Moral and Philosophical Studies", "Sociology", "Administration and IT", "Art and Design", "Photography", "Dance", "Media",
        "Physical Education", "Care", "Childcare and Development", "Practical Cookery"],
 };

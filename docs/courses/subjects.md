@@ -22,8 +22,8 @@ Contents:
 - In 2025-26, 46 National 5, 49 Higher and 32 Advanced Higher courses have an exam (Chinese Languages counted as its
   three courses). Without one: N5 Physical Education, Practical Cake Craft, Practical Metalworking and Practical
   Woodworking (no exam from 2025-26), AH Art and Design (both), Drama, Music Technology and Physical Education.
-- The site leaves out what can only be practised whole. 52 of the 127 courses go; 75 stay, and the course picker
-  lists those 75 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions yet greyed out.
+- The site leaves out what can only be practised whole. 53 of the 127 courses go; 74 stay, and the course picker
+  lists those 74 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions yet greyed out.
 - Twenty courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology, AH
   Mathematics, and Computing Science, Graphic Communication and Design and Manufacture at all three levels.
 - The site fits numbered questions with lettered parts, each part marked point by point, with a course's sheets
@@ -53,13 +53,15 @@ What can only be practised whole, because it cannot be split into questions, is 
 - papers done on a computer: N5 Administration and IT, and Higher Applications of Mathematics' spreadsheet and R
   questions (the rest of its paper stays);
 - a course left with a third of its exam or less: Higher Modern Studies (28 of 80 marks), AH Modern Studies (30 of
-  90), Higher RMPS (20 of 80), AH RMPS (30 of 90), N5 Drama (20 of 60), Politics (one 8-mark question).
+  90), Higher RMPS (20 of 80), AH RMPS (30 of 90), N5 Drama (20 of 60), Politics (one 8-mark question);
+- AH Geography (the maintainer, 2026-10-28): each of its two or three questions is built on the paper's OS map,
+  tracing overlay and supplementary items, some on an atlas the site cannot give.
 
-So 52 courses go whole: English (3); Latin (3); French, German, Spanish, Italian, the three Chinese Languages and
+So 53 courses go whole: English (3); Latin (3); French, German, Spanish, Italian, the three Chinese Languages and
 Gaelic (Learners) at N5, Higher and AH, and Urdu at N5 and Higher (26); ESOL (2); Gàidhlig (3); Music (N5, Higher, AH,
 and AH Music: Portfolio); Music Technology (N5, Higher); N5 Administration and IT; Politics; Higher Media; Drama (N5,
-Higher); Modern Studies and RMPS at Higher and AH. Coursework (assignments, projects, portfolios, performances) is not
-the site's either.
+Higher); Modern Studies and RMPS at Higher and AH; AH Geography. Coursework (assignments, projects, portfolios,
+performances) is not the site's either.
 
 Kept, as the rule is judged:
 
@@ -152,11 +154,11 @@ Each need: the courses that have it, what the site does now, and what to build. 
 ### 3. Choices: *choice*
 
 - **Who:** Biology and Human Biology (Higher's extended responses "Attempt either A or B"; AH's "Discuss" pair);
-  Environmental Science (one either/or); AH Economics (Section 3, one of four); History (one part in each section: an
-  N5 candidate answers about 15 of 95 questions); N5 Modern Studies (one part of two in each section); N5 RMPS (one
-  part in each section, about 12 of 50 questions); Psychology (topic options); Geography (N5 question 1 or 2, two
-  global issues of six; Higher two of four); Classical Studies (Higher five of seven; AH one section of four); Art and
-  Design (image questions of five in each section).
+  Environmental Science (one either/or); AH Economics (Section 3, one of four); History (one part in each section: an N5
+  candidate answers about 15 of 95 questions); N5 Modern Studies (one part of two in each section); N5 RMPS (one part in
+  each section, about 12 of 50 questions); Psychology (topic options); Geography (N5 question 1 or 2, two global issues
+  of six; Higher two of four: picked by filtering, see [Decisions](#decisions)); Classical Studies (Higher five of
+  seven; AH one section of four); Art and Design (image questions of five in each section).
 - **Now:** a choice of whole sections (Computing Science's Database or Web), and a question's alternatives ("Attempt
   either A or B", Biology's extended responses): parts "A" and "B", the question's marks one alternative's, named in
   the site's question as `alternatives` ([../converter/2_index.md](../converter/2_index.md#part-labels)); how the
@@ -264,9 +266,9 @@ Each need: the courses that have it, what the site does now, and what to build. 
   Environmental Science and N5 Media shorter; Practical Cookery's paper 35 marks. Practical Electronics is renamed
   Electronics (2026-27).
 - **Now:** `exam` follows the 2027 format where a course changes then (Higher Physics 20 + 110, Higher Chemistry 20 +
-  80; `exam_format: 2027` in the six sciences' course.json, so the export checks no paper against it), and the builder's booklets follow the 2025 National 5 booklets, the model for the 2027 single sitting
-  (`shared/booklet_reference/`, `BASE` in `site/js/profiles.js`). A question's `on_course` says whether it is on the
-  current course.
+  80; `exam_format: 2027` in the six sciences' course.json, so the export checks no paper against it), and the builder's
+  booklets follow the 2025 National 5 booklets, the model for the 2027 single sitting (`shared/booklet_reference/`,
+  `BASE` in `site/js/profiles.js`). A question's `on_course` says whether it is on the current course.
 - **Yearly content:** AH Economics' topics (each October), Higher Applications of Mathematics' data booklet. Content
   that dates: Health and Food Technology (dietary advice), Care (law), Modern Studies (current affairs). Options
   renamed or dropped: History's in 2024, AH History's Renaissance field after 2019, Higher Geography's "Trade, aid and
@@ -294,7 +296,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
 
 ### 12. Many courses: *picker*
 
-- The course picker lists the 75 courses the site takes, by level; a course without questions is greyed out, and
+- The course picker lists the 74 courses the site takes, by level; a course without questions is greyed out, and
   the courses left out or without an exam are not listed. A course's `subject` and `level` must match the picker's
   names exactly.
 - Gaelic-medium papers (Mathematics, Applications of Mathematics, Geography, History, Modern Studies; N5 RMPS from
@@ -365,7 +367,7 @@ Every paper here is answered in a separate answer booklet, except N5 Philosophy'
 | Course | Exam | Needs | Notes |
 |---|---|---|---|
 | History | N5: 80 marks, 2 h 20. Higher: Paper 2 (Scottish), 36, 1 h 30. AH: its source questions, 40 of 90 | *choice*, *material*, *criteria* | One part a section. Sources are text with where they are from |
-| Geography | N5: 80 marks, 2 h 20. Higher: Paper 1 100 (scaled to 50), 1 h 50; Paper 2 60 (scaled to 30), 1 h 10. AH: 50, 2 h 30 | *material*, *colour*, *choice*, *answers* | The OS map extract serves many questions; Ordnance Survey's permission. AH: a tracing overlay and data items |
+| Geography | N5: 80 marks, 2 h 20. Higher: Paper 1 100 (scaled to 50), 1 h 50; Paper 2 60 (scaled to 30), 1 h 10. Left out: AH | *material*, *colour*, *answers* | The OS map extract serves many questions: shown beside them as a supplementary sheet is, and a PDF of its own beside a built paper. Choices of whole questions picked by filtering |
 | Modern Studies | N5 only: 80 marks, 2 h 20 | *choice*, *material*, *criteria* | One part of two in each section; each section's 10-mark source question on three sources. Current affairs: answers date |
 | Classical Studies | N5: 80 marks, 2 h. Higher: Paper 1's comparison question and Paper 2, 60 of 80. AH: its extract questions, 50 of 100 | *material*, *choice*, *criteria* | Translated ancient texts and pictures of sites and artefacts. Not on scotpapers.com |
 | RMPS | N5 only: 80 marks, 2 h 20 | *choice*, *criteria* | One part a section (six religions, five moral issues) |
@@ -446,7 +448,7 @@ annual gross revenue: none under £1,000. Whoever thinks their use is excepted c
   license: past papers allow it only "on a non-commercial basis for the purposes of instruction in an educational
   establishment". The published papers already leave some out (Media's posters 2024-26, Photography 2025, Art and
   Design Higher 2023). Geography's OS maps say "For educational use only": reproducing them needs Ordnance Survey's
-  permission.
+  permission, but they are published as the mirroring sites publish them (Decisions).
 - The sites that mirror the papers (scotpapers.com, jabchem.org.uk, mrmackenzie.co.uk, maths.scot) publish them
   whole, third parties' material included, with no action against them that is known; the one thing taken down was
   scotpapers.com's Music audio (commercial recordings). The likely worst case is an owner asking for an item to come
@@ -477,9 +479,13 @@ How the site carries the wording and the credits, and takes something down:
 - **Review:** each course on the review page before it is published, not holding up the next course.
 - **The course picker:** courses the site will take are shown greyed out; courses it leaves out, or without an exam,
   are hidden. Gaelic-medium papers are left out as near-identical translations.
-- **Permission:** do as the mirroring sites do. The maintainer sends the self-certification when the site is
-  published (Qualifications Scotland asks only for the form, not that a site wait for its reply: the maintainer,
-  2026-10-26); third parties' material stays as the papers publish it; the site prints Qualifications Scotland's wording
-  wherever its questions appear, gives a contact address, and can hide a question or its picture quickly if an owner
-  asks.
+- **Permission:** do as the mirroring sites do. The maintainer sends the self-certification when the site is published
+  (Qualifications Scotland asks only for the form, not that a site wait for its reply: the maintainer, 2026-10-26);
+  third parties' material stays as the papers publish it (Geography's OS maps too: the maintainer, 2026-10-28); the site
+  prints Qualifications Scotland's wording wherever its questions appear, gives a contact address, and can hide a
+  question or its picture quickly if an owner asks.
+- **Choices of whole questions** (Geography's "EITHER Question 1 OR Question 2" and "any TWO" of six global issues)
+  are not modelled: a learner picks by filtering Browse and Practice by topic, as Computing Science's Database or
+  Web is picked. A paper-builder option for optional questions may come later, low priority (the maintainer,
+  2026-10-28).
 - **Later:** answers typed on screen (not needed for the sciences and mathematics, whose answers stay on paper).
