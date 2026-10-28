@@ -196,19 +196,22 @@ function sheets(course: Course, out: Out, cache: Rendered): string[] {
   return done;
 }
 
-/** each paper's supplementary sheets (its index file's) as resources, each sheet's pages as images with its heading, the
- *  questions it serves, each page's turn and whether its pages make one picture across the fold -> {paper: {q: sheet
- *  numbers}} for the index */
-function supplements(course: Course, out: Out, cache: Rendered, papers: readonly string[], indexes: Map<string, IndexFile>): Map<string, Map<number, string[]>> {
-  const found = new Map<string, Map<number, string[]>>();
-  for (const paper of papers) {
+/** each paper's supplementary sheets (its index file's) a kept question uses, as resources, each sheet's pages as images
+ *  with its heading, the questions it serves, each page's turn and whether its pages make one picture across the fold ->
+ *  {paper: {"part_q" ("_q" for a sheet any part's question q uses): sheet numbers}} for the index (a sheet only a
+ *  left-out question uses is none: AH Biology's passage sheets) */
+function supplements(course: Course, out: Out, cache: Rendered, kept: readonly { paper: string; part: number; q: number }[], indexes: Map<string, IndexFile>): Map<string, Map<string, string[]>> {
+  const found = new Map<string, Map<string, string[]>>();
+  for (const paper of [...new Set(kept.map((e) => e.paper))].sort()) {
     const key = paper.slice(0, -"_paper".length), ix = indexes.get(key);
-    if (!ix?.supplements.length) continue;
+    const used = (f: { part?: number; q: number }) => kept.some((e) => e.paper === paper && e.q === f.q && (f.part === undefined || e.part === f.part));
+    const live = (ix?.supplements ?? []).filter((s) => !s.for.length || s.for.some(used));
+    if (!live.length) continue;
     const pdf = course.pdf(`${key}_supp`), rel = `res/${key}-supp.json`;
-    const json = rendered(out, cache, rel, pdf, ix.supplements, () => {
+    const json = rendered(out, cache, rel, pdf, live, () => {
       const doc = mupdf.Document.openDocument(fs.readFileSync(pdf), "application/pdf"), files: [string, Uint8Array][] = [];
       try {
-        const sheetsOut = ix.supplements.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {
+        const sheetsOut = live.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {
           const page = doc.loadPage(pg.page);
           try {
             const img = sheetImage(page, "supp"), src = `res/${key}-supp/${s.n}-${k + 1}.${img.ext}`;
@@ -219,8 +222,8 @@ function supplements(course: Course, out: Out, cache: Rendered, papers: readonly
         return { files, json: { format: 1, course: course.id, paper, title: "Supplementary sheets", sheets: sheetsOut } };
       } finally { release(doc); }
     });
-    const qs = new Map<number, string[]>();
-    for (const s of (JSON.parse(json!) as Json).sheets as Json[]) for (const f of s.for) qs.set(f.q, [...(qs.get(f.q) ?? []), s.n]);
+    const qs = new Map<string, string[]>();
+    for (const s of (JSON.parse(json!) as Json).sheets as Json[]) for (const f of s.for) { const k = `${f.part ?? ""}_${f.q}`; qs.set(k, [...(qs.get(k) ?? []), s.n]); }
     found.set(paper, qs);
   }
   return found;
@@ -327,9 +330,9 @@ export async function exportSite(courseId: string): Promise<string> {
   }
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);
   const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
-  const supp = supplements(course, out, cache, [...new Set(kept.map((e) => e.paper))].sort(), indexes);
+  const supp = supplements(course, out, cache, kept, indexes);
   kept.forEach((e, i) => {                            // (its supplementary sheets, and their words found by search)
-    const s = supp.get(e.paper)?.get(e.q);
+    const s = supp.get(e.paper)?.get(`${e.part}_${e.q}`) ?? supp.get(e.paper)?.get(`_${e.q}`);
     if (!s?.length) return;
     index[i]!.supp = s;
     const sheets = indexes.get(e.paper.slice(0, -"_paper".length))?.supplements ?? [];

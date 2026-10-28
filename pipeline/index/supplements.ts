@@ -21,7 +21,8 @@ import { inMarksColumn, marksColumn } from "./marks.ts";
 import { wordsIn, type Question } from "./questions.ts";
 
 export interface SheetPage { page: number; turn: number; head?: Box }
-export interface SheetFor { q: number; parts: string[] }
+export interface SheetFor { part?: number; q: number; parts: string[] }   // (part: in a paper of more than one part, the
+                                                                           //  question naming it: AH Biology's Section 2 Q1)
 export interface Sheet { n: string; title: string; pages: SheetPage[]; for: SheetFor[]; spread: boolean; text: string }
 
 const HEADING = /^\s*supplementary\s+sheets?\b/i;
@@ -170,8 +171,8 @@ function spread(pa: PageModel, pb: PageModel): boolean {
 /** the sheets each question's words name: "supplementary sheet 2", "sheets 2 and 3", "sheets 1 to 3", "sheets 4a and
  *  4b"; null for an unnumbered one. Its words leave out the marks column (AH 2026 Q2's "sheet 1," at a line's end,
  *  its mark 3 beside it, names no sheet 3) */
-export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<number, (string | null)[]> {
-  const out = new Map<number, (string | null)[]>(), column = marksColumn(ix);
+export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<string, (string | null)[]> {
+  const out = new Map<string, (string | null)[]>(), column = marksColumn(ix);
   for (const e of questions) {
     const text = e.regions.flatMap((r) => wordsIn(ix.page(r.page), r.rect).filter((w) => !(/^\p{Nd}/u.test(w.text) && inMarksColumn(r.page, w.box, column))))
       .map((w) => w.text).join(" ").replace(SPACES, " ");
@@ -182,9 +183,9 @@ export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<number
           for (let n = Number(found[found.length - 1]) + 1; n < Number(nums[k + 1]); n++) found.push(String(n));
         } else if (t !== "to") found.push(t);
       });
-      const list = out.get(e.q) ?? [];
+      const key = `${e.part}_${e.q}`, list = out.get(key) ?? [];
       list.push(...(found.length ? found : [null]));
-      out.set(e.q, list);
+      out.set(key, list);
     }
   }
   return out;
@@ -196,7 +197,7 @@ function readingOrder(ls: { text: string; box: Box }[], t: number): { text: stri
   return [...ls].sort((a, b) => { const ka = key(a.box), kb = key(b.box); return ka[0]! - kb[0]! || ka[1]! - kb[1]!; });
 }
 
-export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], named: ReadonlyMap<number, readonly (string | null)[]>): Sheet[] {
+export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], named: ReadonlyMap<string, readonly (string | null)[]>, parts = 1): Sheet[] {
   const sheets: Sheet[] = [], texts: string[][] = [];
   for (let p = 0; p < supp.pages; p++) {
     const pg = supp.page(p), ls = lines(pg), text = ls.map((l) => l.text).join("\n"), k = kind(pg, paintText(pg));
@@ -226,25 +227,28 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
     s.text = texts[i]!.join("\n").replace(/\s+/g, " ").trim();
   });
   const numbered = new Map(sheets.map((s) => [s.n, s]));
-  for (const [q, ns] of [...named].sort((a, b) => a[0] - b[0])) {
+  const at = (key: string) => key.split("_").map(Number) as [number, number];
+  for (const [key, ns] of [...named].sort((a, b) => at(a[0])[0] - at(b[0])[0] || at(a[0])[1] - at(b[0])[1])) {
+    const [part, q] = at(key), mine = (f: SheetFor) => f.q === q && (f.part === undefined || f.part === part);
     for (const n of ns) {                            // (an unnumbered one: the sheets for the question already, or the
       const targets = n === null                     //  paper's only sheet)
-        ? (sheets.filter((s) => s.for.some((f) => f.q === q)).length ? sheets.filter((s) => s.for.some((f) => f.q === q)) : sheets.length === 1 ? sheets.slice(0, 1) : [])
+        ? (sheets.filter((s) => s.for.some(mine)).length ? sheets.filter((s) => s.for.some(mine)) : sheets.length === 1 ? sheets.slice(0, 1) : [])
         : numbered.has(n) ? [numbered.get(n)!] : [];
-      for (const s of targets) if (!s.for.some((f) => f.q === q)) s.for.push({ q, parts: [] });
+      for (const s of targets) if (!s.for.some(mine)) s.for.push({ ...(parts > 1 ? { part } : {}), q, parts: [] });
     }
   }
-  for (const s of sheets) s.for.sort((a, b) => a.q - b.q);
+  for (const s of sheets) s.for.sort((a, b) => (a.part ?? 0) - (b.part ?? 0) || a.q - b.q);
   return sheets;
 }
 
 /** the sheets a question names that its paper lacks: a number no sheet has, or an unnumbered one ("?") with no sheet
  *  for it (AH Graphic Communication 2021 Q4's sheet 4, once lost whole: ) */
-export function missingSheets(named: ReadonlyMap<number, readonly (string | null)[]>, sheets: readonly Sheet[]): Map<number, string[]> {
-  const out = new Map<number, string[]>();
-  for (const [q, ns] of named) for (const n of ns) {
-    if (sheets.some((s) => (n === null ? s.for.some((f) => f.q === q) : s.n === n))) continue;
-    const list = out.get(q) ?? out.set(q, []).get(q)!;
+export function missingSheets(named: ReadonlyMap<string, readonly (string | null)[]>, sheets: readonly Sheet[]): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const [key, ns] of named) for (const n of ns) {
+    const [part, q] = key.split("_").map(Number);
+    if (sheets.some((s) => (n === null ? s.for.some((f) => f.q === q && (f.part === undefined || f.part === part)) : s.n === n))) continue;
+    const list = out.get(key) ?? out.set(key, []).get(key)!;
     if (!list.includes(n ?? "?")) list.push(n ?? "?");
   }
   return out;

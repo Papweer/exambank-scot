@@ -42,7 +42,7 @@ export interface Readings {
   numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null;
   questions: Question[]; key: [number, string][]; schemes: SchemeQuestion[];
   parts: ReadonlyMap<string, QuestionParts>; facts: QuestionFacts[]; sheets: Sheet[]; credits: Record<string, Credit[]>;
-  missing?: ReadonlyMap<number, string[]>;   // each question's sheets named and not found (by its number)
+  missing?: ReadonlyMap<string, string[]>;   // each question's sheets named and not found (by "part_q")
   schemeMarks: ReadonlyMap<string, Record<string, number | null>>;   // each question's Max-mark numbers by row
 }
 
@@ -69,7 +69,7 @@ export function indexFile(x: Readings): IndexFile {
       Object.assign(marks, x.schemeMarks.get(k) ?? {});
       out.scheme = { regions: regions(s.regions), ...(s.head ? { head: regions([s.head])[0]! } : {}), rows, labs, marks };
     }
-    const missing = x.missing?.get(e.q);
+    const missing = x.missing?.get(`${e.part}_${e.q}`);
     if (missing?.length) out.sheets_missing = missing;
     return out;
   });

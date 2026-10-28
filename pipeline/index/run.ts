@@ -54,7 +54,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
   const fixes = marksFixes(indexOverrides(course));
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes);
-  const named = mentioned(p.ix, questions), sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named) : [];
+  const named = mentioned(p.ix, questions), sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course));
   const schemeMarks = new Map<string, Record<string, number | null>>(), sum = (ns: number[]) => ns.length ? ns.reduce((a, b) => a + b, 0) : null;

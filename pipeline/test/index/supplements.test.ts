@@ -30,6 +30,12 @@ test("AH Graphic Communication 2024: two sheets printed on one turned page, each
 
 test("supplements: a sheet a question names that its paper lacks is listed, numbered or not", () => {
   const sheet = (n: string, qs: number[]) => ({ n, title: "", pages: [], for: qs.map((q) => ({ q, parts: [] })), spread: false, text: "" });
-  const named = new Map<number, (string | null)[]>([[3, ["1", "2"]], [4, ["4"]], [5, [null]], [6, [null]]]);
-  assert.deepEqual([...missingSheets(named, [sheet("1", [3]), sheet("2", [3]), sheet("3", [6])])], [[4, ["4"]], [5, ["?"]]]);
+  const named = new Map<string, (string | null)[]>([["1_3", ["1", "2"]], ["1_4", ["4"]], ["1_5", [null]], ["1_6", [null]]]);
+  assert.deepEqual([...missingSheets(named, [sheet("1", [3]), sheet("2", [3]), sheet("3", [6])])], [["1_4", ["4"]], ["1_5", ["?"]]]);
+});
+
+test("supplements: in a paper of two parts, a sheet is the part's whose question names it (AH Biology 2024's passage, Section 2 Q1)", () => {
+  const sheet = { n: "1", title: "", pages: [], for: [{ part: 2, q: 1, parts: [] }], spread: false, text: "" };
+  assert.deepEqual([...missingSheets(new Map([["2_1", [null]]]), [sheet])], []);
+  assert.deepEqual([...missingSheets(new Map([["1_1", [null]]]), [sheet])], [["1_1", ["?"]]]);   // (not Section 1's Q1)
 });
