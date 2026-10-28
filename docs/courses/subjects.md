@@ -486,8 +486,8 @@ How the site carries the wording and the credits, and takes something down:
   prints Qualifications Scotland's wording wherever its questions appear, gives a contact address, and can hide a
   question or its picture quickly if an owner asks.
 - **Sources** (History's, and any later subject's printed before or among its questions) are shown in a panel beside
-  the questions that name them, as the paper's materials, not inside the question (the maintainer, 2026-10-28;
-  ``).
+  the questions that name them, as the paper's materials, not inside the question. A source is converted text, as a
+  question's content is, not a picture of its box (the maintainer, 2026-10-28; ``).
 - **Choices of whole questions** (Geography's "EITHER Question 1 OR Question 2" and "any TWO" of six global issues)
   are not modelled: a learner picks by filtering Browse and Practice by topic, as Computing Science's Database or
   Web is picked. A paper-builder option for optional questions may come later, low priority (the maintainer,
