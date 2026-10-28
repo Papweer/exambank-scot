@@ -69,6 +69,17 @@ export function serveTasks(handlers: Readonly<Record<string, Handler>>): void {
 
 let env: import("./context.ts").WorkerEnv | null = null;   // (the worker's documents and name tables, kept across tasks)
 
+/** before a formula course's question (its conversion, its comparison's review entry): MathJax started once a worker,
+ *  the site's maths cache emptied and asking the converter for what it has not met, so a question's layout never
+ *  takes another question's formula boxes */
+async function formulasFor(course: import("../core/course.ts").Course, at: (node: string) => void): Promise<void> {
+  if (course.config.formulas === false) return;
+  at("mathjax");
+  await (await import("../maths/mathjax.ts")).startMathJax();
+  (await import("../maths/run.ts")).mathsMisses();
+  (await import("../../site/js/core/maths.js")).clearMaths();
+}
+
 /** a census's subjects: an item ("<source>/<page>/g<k>", d, p) whose box's centre one of the question's regions holds,
  *  or anything that is no item (a page builds its rows for every glyph on it: another question's are not this one's) */
 function ownItems(ctx: import("./context.ts").QuestionContext): (s: string) => boolean {
@@ -105,12 +116,7 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     const course = loadCourse(task.course), ctx = new QuestionContext(course, task.key, task.census ? workerEnv() : env, at);   // (a
                                     // census's question builds its pages itself: their rules fire for it, not for whichever
                                     // question of the worker built them first)
-    if (course.config.formulas !== false) {           // (MathJax once a worker, before a formula course's first question;
-      at("mathjax");                                  //  the site's maths cache asks it for what it has not met, emptied
-      await (await import("../maths/mathjax.ts")).startMathJax();   //  a question)
-      (await import("../maths/run.ts")).mathsMisses();
-      (await import("../../site/js/core/maths.js")).clearMaths();
-    }
+    await formulasFor(course, at);
     const { tracing } = await import("../core/trace.ts");
     const traced = task.census ? tracing(() => runStages(ctx, task.stages ?? STAGE_ORDER), { census: true, select: ownItems(ctx) }) : null;
     const reports = traced ? traced.value : runStages(ctx, task.stages ?? STAGE_ORDER);
@@ -136,7 +142,8 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     const { compareQuestion } = await import("../compare/report.ts");
     const { reviewOf } = await import("./reviewrun.ts");
     env ??= workerEnv();
-    const ctx = new QuestionContext(loadCourse(task.course), task.key, env, at);
+    const course = loadCourse(task.course), ctx = new QuestionContext(course, task.key, env, at);
+    await formulasFor(course, at);                    // (its review entry lays its lines out as a conversion's does)
     const meta = JSON.parse(fs.readFileSync(`${task.capture}.json`, "utf8")) as import("../compare/browser.ts").DrawMeta;
     const pngs = meta.columns.map((_, k) => new Uint8Array(fs.readFileSync(`${task.capture}-${k}.png`)));
     at("compare");
