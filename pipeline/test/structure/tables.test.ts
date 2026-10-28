@@ -104,3 +104,11 @@ test("tables: a column drawn row by row, its pieces drifting across a 1.6 pt bin
   assert.equal(g!.xs.length, 3);
   assert.deepEqual(g!.cells.map((c) => [c.r, c.c, c.rs, c.cs]), [[0, 0, 1, 1], [0, 1, 1, 1], [1, 0, 1, 1], [1, 1, 1, 1]]);
 });
+test("tables: a heading row's column rule, drawn row by row and a sixth as tall as the rows under it, parts its cells", () => {
+  const xs = [158, 306, 453], ys = [112, 125, 201, 214, 291];   // (old Higher Biology 2007 MS Q5's "Box 1 | Box 2" over its boxes)
+  const lines: Line[] = [...ys.map((y) => ({ h: [158, 453, y] as [number, number, number] })),
+    ...xs.flatMap((x) => ys.slice(1).map((y, r) => ({ v: [x, ys[r]! + 0.25, y - 0.25] as [number, number, number] })))];
+  const [g] = grids(page(lines), region, all, all, fill(xs, ys), false);
+  assert.deepEqual(g!.cells.map((c) => [c.r, c.c, c.rs, c.cs]), ys.slice(1).flatMap((_y, r) => [[r, 0, 1, 1], [r, 1, 1, 1]]));
+  assert.deepEqual(g!.rules.v, [[0, 0, 4], [1, 0, 4], [2, 0, 4]]);
+});

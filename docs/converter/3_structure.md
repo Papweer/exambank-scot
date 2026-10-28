@@ -273,7 +273,8 @@ UML diagram's boxes are still a table (AH CS 2023 Q4).
   thin rule's ends cluster with it as they are.
 - Uprights end to end at one x are one rule, unless a row rule passes through where they meet or they meet on the
   grid's top or bottom border. An upright shorter than `STUB` (25%) of the longest is a neighbouring row's stub and is
-  left out.
+  left out, unless a level rule meets it at each end (more than `2 × TOUCH` apart): a row's whole side, however short
+  (old Higher Biology 2007 MS Q5's 12.6 pt "Box 1 | Box 2" headings over 76 pt cells).
 - A level rule at an underline's depth (`UNDER`) under one line of words, its ends within half an em of theirs and
   not both on uprights, is the words' underline and no rule of the grid (Higher CS 2015 MS Q14's "Reference Language",
   underlined from its column's rule, was its cell's foot drawn across the column); a row rule under a line filling its

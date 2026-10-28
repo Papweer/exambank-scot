@@ -227,14 +227,18 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   return { xs: xs.map(r2), ys: ys.map(r2), cells, rules: rulesOf(H, V, xs, ys, width, stroke), stroke, drawings: [...own].sort((a, b) => a - b) };
 }
 
-/** a group's edges: its uprights' places (stubs left out: a neighbouring row's rules' ends) that run down more than
- *  EDGE of it, its levels' (within the uprights' span) that run across more than EDGE, or where an inner upright stops
+/** a group's edges: its uprights' places (stubs left out: a neighbouring row's rules' ends, never a row's whole side)
+ *  that run down more than EDGE of it, its levels' (within the uprights' span) that run across more than EDGE, or where an inner upright stops
  *  short of a line printed across its column; null under two either way */
 function edgesOf(H: readonly Seg[], V0: readonly Seg[], words: readonly Box[], width: (piece: number) => number): { xs: number[]; ys: number[]; V: Seg[] } | null {
   let V = [...V0];
-  if (V.length) {                                    // (stubs: a neighbouring row's rules' ends)
-    const longest = Math.max(...V.map((v) => v.to - v.from));
-    V = uprights(V, H).filter((r) => Math.max(...r.map((v) => v.to)) - r[0]!.from >= STUB * longest).flat();
+  if (V.length) {                                    // (stubs: a neighbouring row's rules' ends; never a row's whole side,
+    const longest = Math.max(...V.map((v) => v.to - v.from));   //  a level rule at each end: old Higher Biology 2007 MS Q5's
+    const ruled = (x: number, y: number) => H.some((h) => Math.abs(h.at - y) <= TOUCH && h.from - TOUCH <= x && x <= h.to + TOUCH);
+    V = uprights(V, H).filter((r) => {             //  12.6 pt headings over 76 pt cells)
+      const from = r[0]!.from, to = Math.max(...r.map((v) => v.to));
+      return to - from >= STUB * longest || (to - from > 2 * TOUCH && ruled(r[0]!.at, from) && ruled(r[0]!.at, to));
+    }).flat();
   }
   let xs = cluster(V.map((v) => v.at));
   if (xs.length < 2) return null;
