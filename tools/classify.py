@@ -32,8 +32,8 @@ file (the fields listed in the question's or part's "fixed"). A multiple-choice 
 into parts, is one part labelled "q". The questions are the pipeline's development export (courses/<course>/pipeline/export/q/:
 run `node pipeline/run/cli.ts convert` first), listed as the site lists them (common.catalogue: the classification files,
 the index files' parts and supplementary sheets, the identical copies merged).
-The model is Opus 5.5 (CLASSIFY_MODEL in the environment names another; cost() counts at each run's model's prices,
-PRICES). What the
+The model is Sonnet 5.5 (CLASSIFY_MODEL in the environment names another, such as claude-opus-5-5; cost() counts at
+each run's model's prices, PRICES). What the
 course reports say parts were intended to be (courses/<course>/reports/intended.json) checks the answers, and is never
 shown to the model.
 
@@ -53,7 +53,7 @@ from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, series,
     catalogue, load_question
 import taxonomy
 
-MODEL = os.environ.get("CLASSIFY_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("CLASSIFY_MODEL", "claude-sonnet-5-5")
 PRICES = {"claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10)}   # $ a million tokens, standard input and output
 EFFORT = "high"                                        # (medium hardly reasoned; xhigh was no better, 2026-10-17)
 STORE = os.path.join(CLASSIFICATION_DIR, "runs.json")

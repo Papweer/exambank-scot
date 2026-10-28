@@ -133,8 +133,9 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   cannot be answered. A course without `SKILLS` topics is not asked for skills, one without relationships for
   relationships. Per part: the labels, `depends_on`, `given`, `routine` with `sure` and `why`, `challenging` with
   `challenging_sure` and `challenging_why`; per question `on_course` (yes, partial, no) and `course_note`.
-- **The model** is `claude-opus-5-5` (`CLASSIFY_MODEL` in the environment names another, `claude-sonnet-5-5`; `cost()`
-  counts each run at its model's batch prices, `PRICES`), effort `high`, up to 32,000 output tokens.
+- **The model** is Sonnet 5.5, `claude-sonnet-5-5`, for every batch run (`CLASSIFY_MODEL` in the environment names
+  another, such as `claude-opus-5-5`; `cost()` counts each run at its model's batch prices, `PRICES`), effort `high`,
+  up to 32,000 output tokens.
 - **The cache.** The instructions are cached for an hour. A batch's requests run side by side, so one ordinary request
   first writes them to the cache. A batch queued past the hour would write them again per request, so while `run` or
   `collect` waits it sends the batch's first request again every 45 minutes, cut at 16 output tokens (`keeper`): a
@@ -263,7 +264,7 @@ hour writes the instructions again with every request, which can be most of a ru
   by hand. Every request goes through the Batch API, however long it takes.
 - **Questions go as text.** An image of the printed question as well changed 3 labels in 162 for 40% more cost.
 - **Effort `high`.** Medium hardly reasoned; xhigh changed little for 45% more output.
-- **Sonnet 5.5 for the Biology courses** (`CLASSIFY_MODEL=claude-sonnet-5-5`), from a trial on 2026-10-28: 90
+- **Sonnet 5.5 for batch runs**, from the Biology courses on (the maintainer, 2026-10-28), after a trial that day: 90
   questions (294 parts, one paper of each Biology course) asked of both Opus 5.5 and Sonnet 5.5 at effort `high`.
   They agreed on 86-89% of topics (units 88-95%), 88-96% of kinds, 96-100% of dependencies, 93-97% of routine labels
   and 83-93% of challenging ones; against the item statistics both labelled challenging alike (70.7% and 70.1%). Of
@@ -271,7 +272,8 @@ hour writes the instructions again with every request, which can be most of a ru
   clear errors of Sonnet's and none of Opus's; Sonnet marked more parts unsure (49 to 33). Sonnet cost $0.46 to
   Opus's $1.26. Both answers are kept in `runs.json`; the courses' labels are Sonnet's. The courses before keep
   Opus's. The Biology courses' old series added later the same day (old and revised Higher Biology and Human Biology,
-  old AH Biology with Section C's units) were asked of Sonnet too.
+  old AH Biology with Section C's units) were asked of Sonnet too, as is every course added since (`classify.py`'s
+  default).
 - **Challenging from the statistics first, then the reports' words.** Where both speak of a part they agree on 92-98%
   of parts. Where the reports' reader misreads a comment, decide comment by comment.
 - **Routine follows Dynamic Maths' idea** (its question bank's routine and non-routine filter). A mathematics course

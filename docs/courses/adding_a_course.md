@@ -74,8 +74,8 @@ Python tools'.
 - What no rule can do goes in a hand file (`index_overrides.json`, `credit_overrides.json`, `corrections.json`,
   `text_overrides.json`) or stays flagged for review, and is listed in [../known_issues.md](../known_issues.md).
 - Formulas the rules cannot read stay flagged for review: no model reads formulas, and none is read by hand.
-- The only paid run is the classification, once per question, through the Batch API (step 5). A batch run waits for
-  the maintainer's go-ahead.
+- The only paid run is the classification, once per question, through the Batch API on Sonnet 5.5 (step 5). A batch
+  run waits for the maintainer's go-ahead.
 - Heavy runs (a whole course's `convert` or `compare`) go on the second machine, one course per call.
 - `courses/<course>/review.json` is written by the review page while it is in use: never stash, reset or check it
   out, and commit it on its own.
@@ -324,9 +324,9 @@ usage line. The tools, files and checks are in [classification.md](classificatio
    share at Dynamic Maths', counted by parts.
 5. **Identical questions:** a question set again in a later year is listed in `classification/identical.json`, the
    newest series' copy kept. No tool finds them: compare the papers by hand.
-6. **A test run** (paid, Batch API) of two or three papers (a recent one, a prose-report year, an old series), after
-   `classify.py run --dry`; then `classify.py report` and the review page's Labels side, and the definitions adjusted
-   by general rules. The test papers keep their answers.
+6. **A test run** (paid, Batch API, Sonnet 5.5) of two or three papers (a recent one, a prose-report year, an old
+   series), after `classify.py run --dry`; then `classify.py report` and the review page's Labels side, and the
+   definitions adjusted by general rules. The test papers keep their answers.
 7. **The full run** on the rest, `classify.py merge`, `tools/itemstats.py` and `classify.py challenging --apply
    --stats` (the doubtful parts it lists decided with `--set` or `--keep`), then `tools/check.py`.
 
