@@ -217,8 +217,25 @@ function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFram
   return stale;
 }
 
-export function assembleQuestion(ctx: QuestionContext): { question: Json; work: Work } {
-  const spec = ctx.spec(), course = ctx.course, m = /_p(\d+)_q(\d+)$/.exec(spec.id)!, part = Number(m[1]), q = Number(m[2]);
+/** the question's sides assembled and re-set, before they are written: what the writer reads */
+interface Assembled {
+  paper: Side; ms: Side | null; pieces: FrameIR[]; scheme: { frames: SchemeFrame[]; head: FrameIR | null };
+  work: Work;
+  pOut: Style; mOut: Style | null;                  // (each side's style as written: re-set or as measured)
+  resets: Partial<Record<"paper" | "ms", ResetReport>>;
+  mathsStyles: ReturnType<typeof documentStyle>[];
+  atOf: Map<ObjIR, number[]>;                       // (where each object printed in its frame: before re-setting)
+  absAt: Map<ObjIR, number[]>;                      // (and where in its frame, a cell's object too)
+  printedH: Map<FrameIR, number>;                   // (each frame's height as printed)
+  figureOf: Map<number, { s: Side; f: FigureObj }>;
+  letters: Map<ObjIR, number[] | null>; boxes: Map<ObjIR, LetterBoxes>;   // (each text's printed letters and their boxes)
+  fills: Map<ObjIR, string>;                        // (a slot's fill a correction sets)
+}
+
+/** each side claimed and its frames built; the corrections and text overrides; the old paper's grid move, the re-set
+ *  sides and the scheme's label columns; the options grouped */
+function assembleSides(ctx: QuestionContext): Assembled {
+  const spec = ctx.spec(), course = ctx.course, q = Number(/_q(\d+)$/.exec(spec.id)![1]);
   const paper = ctx.node("side:paper", () => claimSide(ctx, "paper")), pstyle = styleOf(ctx.measures(paper.doc));
   const hasMs = spec.msPieces.length > 0 || !!spec.head;
   const ms: Side | null = hasMs ? ctx.node("side:ms", () => claimSide(ctx, "ms")) : null, mstyle = ms ? styleOf(ctx.measures(ms.doc)) : null;
@@ -230,9 +247,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const work: Work = { objects: {}, planes: {}, face: {} };
   const msFrames: FrameIR[] = [...scheme.frames, ...(scheme.head ? [scheme.head] : [])], all = [...pieces, ...msFrames];
   for (const sd of [paper, ...(ms ? [ms] : [])]) { const dm = ctx.measures(sd.doc); work.face[sd.side] = { house: dm.profile.body.family === "house", size: styleOf(dm).size }; }
-  const atOf = new Map<ObjIR, number[]>();          // (where each object printed in its frame: before re-setting)
+  const atOf = new Map<ObjIR, number[]>(), absAt = new Map<ObjIR, number[]>();
   const printedH = new Map<FrameIR, number>(all.map((f) => [f, f.h]));
-  const absAt = new Map<ObjIR, number[]>();          // (and where in its frame, a cell's object too)
   for (const f of all) for (const [o, x, y] of placed(f.objects)) absAt.set(o, [x, y]);
   for (const f of all) for (const [o] of objectsOf(f.objects)) atOf.set(o, [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)]);
   const sides = [paper, ...(ms ? [ms] : [])], figureOf = new Map<number, { s: Side; f: FigureObj }>();
@@ -266,32 +282,54 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     applyOptions(f, plan, pOut);
     if (plan.kind || !work.options) work.options = { kind: plan.kind, keys: plan.keys };
   }
-  const ids = new Map<ObjIR, string>(), maths: Record<string, MathsEntry> = {};
-  let next = 1, figs = 0, textSize = pOut.size, textSide: Side | null = null;   // (the frame being written's text size and side:
-                                                                                 //  its formulas' entries and print)
-  const hooks = pictureHook();
-  const figureSrc = (fig: number): string => {          // (its file made by replay, named in the order written)
-    const { s, f } = figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);   // (the white painted inside its box: drawn by it)
+  return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, absAt, printedH, figureOf, letters, boxes, fills };
+}
+
+/** the assembled frames as the format writes them: each object with its id in reading order and its work entry, each
+ *  figure's file made by replay and named in the order written, the formulas' maths entries, a course shown as
+ *  printed its originals */
+class QuestionWriter {
+  readonly ids = new Map<ObjIR, string>();
+  readonly maths: Record<string, MathsEntry> = {};
+  private next = 1;
+  private figs = 0;
+  private textSize: number;                           // (the frame being written's text size and side: its formulas'
+  private textSide: Side | null = null;               //  entries and print)
+  private readonly hooks = pictureHook();
+  private readonly ctx: QuestionContext;
+  private readonly a: Assembled;
+
+  constructor(ctx: QuestionContext, a: Assembled) {
+    this.ctx = ctx;
+    this.a = a;
+    this.textSize = a.pOut.size;
+  }
+
+  /** a figure's file, made by replay (the white painted inside its box drawn by it) */
+  private figure(fig: number): string {
+    const ctx = this.ctx, { s, f } = this.a.figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);
     const raw = ctx.doc(s.doc).raw.pages[f.page]!, sel = selectionOf(raw, pg, { ...f, paints });
-    const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, f.cluster, hooks), name = `q/${spec.id}/fig-${figs++}.${kind}`;
+    const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, f.cluster, this.hooks), name = `q/${ctx.spec().id}/fig-${this.figs++}.${kind}`;
     ctx.files.push({ path: name, bytes });
     const faults = kind === "svg" ? svgFaults(new TextDecoder().decode(bytes)) : [];
-    if (faults.length) (work.figures ??= []).push({ side: s.side, file: name, faults });
+    if (faults.length) (this.a.work.figures ??= []).push({ side: s.side, file: name, faults });
     return name;
-  };
-  const out = (o: ObjIR, region: number): Json => {     // (an object as the format writes it, its id in reading order)
-    const id = `o${next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
-    ids.set(o, id);
+  }
+
+  /** an object as the format writes it, its id in reading order */
+  object(o: ObjIR, region: number): Json {
+    const { work, atOf, letters, boxes, fills, figureOf } = this.a, id = `o${this.next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
+    this.ids.set(o, id);
     work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
       ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "text" && letters.get(o) ? { letters: letters.get(o)!, ...boxes.get(o) } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
       ...(o.t === "slot" && fills.has(o) ? { fill: { ...o.fill, s: fills.get(o) } } : {}),
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.role === "figure" && o.far ? { far: true as const } : {}),
       ...(o.t === "group" && o.role === "figure" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
-    const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
+    const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => this.object(c, region));
     switch (o.t) {
-      case "text": for (const p of o.paras) mathsOf(p.runs, o.size ?? textSize, maths);   // (its formulas as the site draws them,
-        if (textSide) {                                //  and as printed, for the comparison: in the order drawn)
-          const fs = o.paras.flatMap((p) => p.runs).filter((r) => r._f !== undefined).map((r) => textSide!.formulas[r._f!]!);
+      case "text": for (const p of o.paras) mathsOf(p.runs, o.size ?? this.textSize, this.maths);   // (its formulas as the site draws
+        if (this.textSide) {                           //  them, and as printed, for the comparison: in the order drawn)
+          const fs = o.paras.flatMap((p) => p.runs).filter((r) => r._f !== undefined).map((r) => this.textSide!.formulas[r._f!]!);
           if (fs.length) work.objects[id]!.formulas = fs.map((f) => ({ page: f.page, box: f.box.map(r2), base: r2(f.baseline), size: r2(f.size),
             glyphs: f.glyphs.filter((g) => g.k >= 0).map((g) => g.k), drawings: f.drawings }));
         }
@@ -301,72 +339,88 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
         rules: o.rules, stroke: o.stroke, ...(o.rowkeys ? { rowkeys: o.rowkeys } : {}) };
       case "group": if (o.role === "option") return { ...base, role: "option", key: o.key, w: r2(o.w), h: r2(o.h),
-        children: o.children.map((c) => out(c, c.printed.region)) };   // (an option run on over a page: each member its own region)
+        children: o.children.map((c) => this.object(c, c.printed.region)) };   // (an option run on over a page: each member its own region)
         return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => {
-        if (c.t !== "img") return out(c, region);
-        const img = { ...c, src: ctx.time("figures", () => figureSrc(o.figure)) };
+        if (c.t !== "img") return this.object(c, region);
+        const img = { ...c, src: this.ctx.time("figures", () => this.figure(o.figure)) };
         atOf.set(img, atOf.get(c)!);
-        const written = out(img, region);
+        const written = this.object(img, region);
         if (figureOf.get(o.figure)?.f.pictures.length) work.objects[written.id as string]!.raster = true;   // (a picture in it: resampled where drawn, its edges soft)
         return written;
       }) };
       case "img": return { ...base, src: o.src, w: r2(o.w), h: r2(o.h) };
       case "shape": return { ...base, k: o.k, w: r2(o.w), h: r2(o.h), ...(o.stroke !== undefined && o.k === "line" ? { stroke: o.stroke } : {}), ...(o.color ? { color: o.color } : {}), ...(o.fill ? { fill: o.fill } : {}), ...(o.dash ? { dash: 1 } : {}), ...(o.cap ? { cap: o.cap } : {}) };
     }
-  };
-  const origOf = (f: FrameIR, s: Side): Json => {      // (a course shown as printed: the frame's ink by region, then its slots)
-    const piece = s.pieces.findIndex((p) => p.key === f.key), objects: Json[] = [], tag = f.side === "paper" ? "q" : f.side;
+  }
+
+  /** a course shown as printed: the frame's ink by region, then its slots */
+  private original(f: FrameIR, s: Side): Json {
+    const ctx = this.ctx, piece = s.pieces.findIndex((p) => p.key === f.key), objects: Json[] = [], tag = f.side === "paper" ? "q" : f.side;
     const asText = new Set([...objectsOf(f.objects)].flatMap(([o]) => (o.t === "text" && o.mark ? [o.id] : [])));   // (marks set as text)
     f.regions.forEach((r, k) => {
       const ink = piece >= 0 ? regionInk(ctx, s, piece, r, f.side === "head", asText) : null;
       if (!ink) return;
-      const { kind, bytes } = ctx.time("originals", () => originalFile(ctx, s, ink, r.page)), src = `q/${spec.id}/orig-${tag}-${f.side === "head" ? "row" : f.key}-${k}.${kind}`;
+      const { kind, bytes } = ctx.time("originals", () => originalFile(ctx, s, ink, r.page)), src = `q/${ctx.spec().id}/orig-${tag}-${f.side === "head" ? "row" : f.key}-${k}.${kind}`;
       ctx.files.push({ path: src, bytes });
       objects.push({ t: "img", src, x: r2(ink.box[0] - PAD - r.at[0]), y: r2(ink.box[1] - PAD - r.at[1] + r.dy), w: r2(ink.box[2] - ink.box[0] + 2 * PAD), h: r2(ink.box[3] - ink.box[1] + 2 * PAD) });
     });
-    for (const [o] of objectsOf(f.objects)) if (o.t === "slot" && ids.has(o)) {
-      const at = absAt.get(o) ?? [o.x, o.y];          // (its printed place in the frame, a cell's slot too)
-      objects.push({ id: ids.get(o), t: "slot", k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}), x: r2(at[0]!), y: r2(at[1]!) });
+    for (const [o] of objectsOf(f.objects)) if (o.t === "slot" && this.ids.has(o)) {
+      const at = this.a.absAt.get(o) ?? [o.x, o.y];   // (its printed place in the frame, a cell's slot too)
+      objects.push({ id: this.ids.get(o), t: "slot", k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}), x: r2(at[0]!), y: r2(at[1]!) });
     }
     const x0 = Math.min(f.x0 ?? 0, ...objects.map((o) => Number(o.x)));
-    return { h: printedH.get(f) ?? f.h, ...(x0 < -0.1 ? { x0: r2(x0) } : {}), objects };
-  };
-  const frame = (f: FrameIR, extra: Json = {}, s: Side | null = null): Json => {
-    textSize = (f.side === "paper" ? pOut : mOut ?? pOut).size; textSide = s;
+    return { h: this.a.printedH.get(f) ?? f.h, ...(x0 < -0.1 ? { x0: r2(x0) } : {}), objects };
+  }
+
+  /** a frame: its objects by (y, x), the comparison's selections of its regions, and its original where shown so */
+  frame(f: FrameIR, extra: Json = {}, s: Side | null = null): Json {
+    const ctx = this.ctx, { pOut, mOut, work } = this.a;
+    this.textSize = (f.side === "paper" ? pOut : mOut ?? pOut).size; this.textSide = s;
     if (s) work.planes[f.side === "paper" ? `paper/${f.key}` : f.side === "head" ? "ms/head" : `ms/${f.key}`] = ctx.time("planes", () => frameSelections(ctx, s, f.key, f.regions,
       f.objects.filter((o) => o.t === "shape").map((o) => o.printed)));   // (its shapes: answer rules drawn as printed among them)
     const objs = [...f.objects].sort((a, b) => a.y - b.y || a.x - b.x);
     const body = { w: f.w, h: f.h, ...(f.x0 !== undefined ? { x0: f.x0 } : {}), source: f.regions,
-      objects: objs.map((o) => out(o, o.printed.region)), ...(f.spaces ? { spaces: f.spaces } : {}), ...extra };
-    return course.config.originals && s ? { ...body, orig: origOf(f, s) } : body;
-  };
+      objects: objs.map((o) => this.object(o, o.printed.region)), ...(f.spaces ? { spaces: f.spaces } : {}), ...extra };
+    return ctx.course.config.originals && s ? { ...body, orig: this.original(f, s) } : body;
+  }
+
+  /** each re-set side's report in the work file, its objects by their ids */
+  resetReports(): void {
+    const { resets, work } = this.a, ids = this.ids;
+    for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
+      const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
+      (work.reset ??= {})[side] = { rebroken: name(r.rebroken), track: name(r.track), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
+        shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2), deeper: r2(f.deeper) })),
+        ...(r.grid ? { grid: r.grid } : {}) };
+    }
+  }
+}
+
+export function assembleQuestion(ctx: QuestionContext): { question: Json; work: Work } {
+  const spec = ctx.spec(), course = ctx.course, m = /_p(\d+)_q(\d+)$/.exec(spec.id)!, part = Number(m[1]), q = Number(m[2]);
+  const a = assembleSides(ctx), { paper, ms, pieces, scheme, work, pOut, mOut } = a, w = new QuestionWriter(ctx, a);
   const piecesOut: Json = {}, msOut: Json = {};
-  for (const f of pieces) piecesOut[f.key] = frame(f, {}, paper);
-  for (const f of scheme.frames) msOut[f.key] = frame(f, { marks: f.marks }, ms);
+  for (const f of pieces) piecesOut[f.key] = w.frame(f, {}, paper);
+  for (const f of scheme.frames) msOut[f.key] = w.frame(f, { marks: f.marks }, ms);
   for (const [key, first] of paper.same) piecesOut[key] = { same: first };   // (a merged part: the piece holding it)
   if (ms) for (const [key, first] of ms.same) msOut[key] = { same: first };
-  const head = scheme.head ? frame(scheme.head, {}, ms) : null;
+  const head = scheme.head ? w.frame(scheme.head, {}, ms) : null;
   const space = new Map(pieces.map((f) => [f.key, f]));
   const parts = spec.parts.map((p) => {
     const f = space.get(p.label);
     return { label: p.label, ...(p.parent ? { parent: p.parent } : {}), marks: p.marks, ...(f?.space ? { space: f.space } : {}), ...(f?.spaceStyle ? { space_style: f.spaceStyle } : {}) };
   });
   const stem = space.get("stem"), credits = paperIndex(course, spec.paper).credits[spec.id];
-  for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
-    const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
-    (work.reset ??= {})[side] = { rebroken: name(r.rebroken), track: name(r.track), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
-      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2), deeper: r2(f.deeper) })),
-      ...(r.grid ? { grid: r.grid } : {}) };
-  }
+  w.resetReports();
   const question: Json = {
     format: 1, course: course.id, id: spec.id, origin: "official",
-    source: { paper: `${spec.paper}_paper`, ...(hasMs ? { ms: ms!.doc } : {}), section: `p${part}`, q, label: course.sourceLabel(spec.paper, part, q) },
+    source: { paper: `${spec.paper}_paper`, ...(ms ? { ms: ms.doc } : {}), section: `p${part}`, q, label: course.sourceLabel(spec.paper, part, q) },
     type: spec.type, ...(spec.answer ? { answer: spec.answer } : {}), marks: spec.marks, parts,
     ...(!spec.parts.length && stem?.space ? { space: stem.space, ...(stem.spaceStyle ? { space_style: stem.spaceStyle } : {}) } : {}),
     ...(credits?.length ? { credits } : {}),
     style: { ...publicStyle(pOut), ...printedFace(ctx, paper.doc) }, ...(mOut ? { ms_style: publicStyle(mOut) } : {}),
     pieces: piecesOut, ms: msOut, ...(head ? { ms_head: head } : {}),
-    maths, ...(Object.keys(maths).length ? { maths_styles: mathsStyles.map(styleEntry) } : {}),
+    maths: w.maths, ...(Object.keys(w.maths).length ? { maths_styles: a.mathsStyles.map(styleEntry) } : {}),
   };
   return { question, work };
 }

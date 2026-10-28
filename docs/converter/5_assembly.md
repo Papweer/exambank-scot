@@ -47,7 +47,7 @@ Contents:
 
 | File | What it does |
 |---|---|
-| `assemble/question.ts` | `assembleQuestion`: the order of work; corrections and text overrides; ids; the question and work files; figure files and originals as written |
+| `assemble/question.ts` | `assembleQuestion`: the order of work; `assembleSides` (the frames, corrections and text overrides, re-setting, options); `QuestionWriter` (ids, the question and work files, figure files and originals as written) |
 | `assemble/ir.ts` | The frame IR: `FrameIR`, `RegionIR`, the object kinds (`TextIR`, `SlotIR`, `TableIR`, `GroupIR`, `OptionIR`, `ImgIR`, `ShapeIR`), `objectsOf`, `placed` |
 | `assemble/frame.ts` | `buildFrame`: a piece's objects placed region by region; the number edge (`numberEdge`); answer spaces (`answerSpaces`, `spaceStyle`); `textHeight` |
 | `assemble/scheme.ts` | `schemeFrames`: each marking row's frame and max mark, the header row (`headFrame`, `headSections`) |
@@ -71,7 +71,7 @@ Contents:
 
 ## The question writer, step by step
 
-`assembleQuestion(ctx)`:
+`assembleQuestion(ctx)`: steps 1-9 are `assembleSides`, step 10 the `QuestionWriter`.
 
 1. **The sides.** The paper's `Side` and, where the question has scheme pieces or a header, the scheme's
    ([3_structure.md](3_structure.md)). Each side's style is its document's measured typography (`styleOf`: size,
@@ -89,8 +89,8 @@ Contents:
 8. **The scheme:** its label columns widened where the house labels overrun them (`widenLabels`, every scheme), then
    `resetFrames` where its document needs it.
 9. **Options made:** the groups or row keys, from the objects as set (`applyOptions`).
-10. **Writing:** every frame in order, each object given its id in reading order, figure files and originals made by
-    replay as they are written, the formulas' entries (`maths/run.ts` `mathsOf`), the printed planes' selections, the
+10. **Writing** (`QuestionWriter`): every frame in order, each object given its id in reading order, figure files and
+    originals made by replay as they are written, the formulas' entries (`maths/run.ts` `mathsOf`), the printed planes' selections, the
     parts with their answer space, the re-set reports named by id.
 
 ## Frames
