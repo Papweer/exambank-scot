@@ -306,12 +306,13 @@ body.sheet-open { overflow: hidden; }
 .rec[data-r="unmarked"] { background: var(--surface0); color: var(--subtext0); }
 
 /* a sheet's page as an image (app.js sheetPages: Practice's sheets panel, a question's supplementary sheets) */
-.sp-page { position: relative; flex: none; overflow: hidden; border-radius: var(--r-sheet); background: #fff; filter: var(--paper-filter); }
+.sp-page { position: relative; flex: none; overflow: hidden; border-radius: var(--r-sheet); background: #fff; box-shadow: var(--shadow-paper); filter: var(--paper-filter); }   /* (a page's edge as a question's) */
 .sp-page img { position: absolute; display: block; max-width: none; height: auto; }
 .sp-turned { position: absolute; left: 50%; top: 50%; overflow: hidden; }   /* (a page printed turned: upright) */
 .sp-spread { display: flex; flex: none; }                                    /* (a sheet's two pages as one picture) */
 .sp-spread > .sp-page { flex: 1 1 0; min-width: 0; }
-.sp-spread .sp-page { border-radius: 0; }
+.sp-spread { border-radius: var(--r-sheet); box-shadow: var(--shadow-paper); overflow: hidden; }   /* (a spread's edge round both pages) */
+.sp-spread .sp-page { border-radius: 0; box-shadow: none; }
 
 /* looking closer (zoom.js). A question zooms in place: a pinch over it is its own (the page still scrolls); zoomed, a
    drag moves it, and its zoom shows in its corner as Back to its size. A sheet's pages zoom together as a PDF reader's:

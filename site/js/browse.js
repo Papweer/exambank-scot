@@ -354,19 +354,25 @@ const alsoIn = e => { const ls = copiesOf(e).map(longLabel); return ls.length ? 
 function modalHtml() {                                     // a question opened over the results, with previous and next; its
   const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = suppsOf(e.id);   //  sheets beside it
   // (as much height for the question as can be, the maintainer 2026-10-28: its tags one row under its title, the rest
-  //  as +N; Question and Marking scheme at its foot's left and Open in new tab and Add to paper at its right, floating
-  //  over it as it scrolls and under it at its end)
+  //  as +N; Question and Marking scheme at its foot's left and Open in new tab and Add to paper at the window's foot's
+  //  right, floating over what scrolls and under it at its end: with sheets beside it, under them, with their switch)
   const tags = [...unitsOf(e).map(u => unitTag(u)), ...topicsOf(e).map(topicTag), `<span class="tag">${esc(kindName(e.kind))}</span>`, `<span class="tag">${plural(e.marks, "mark")}</span>`,
                 calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : "", recTag(e.id)].filter(Boolean);
   const q = `<div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
-    <div class="b-pv-float">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab", "b-pv-tabs")}
-      <span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("right")}<span class="lbl">Open in new tab</span></a>
-        ${addBtn(e.id, { kind: "primary" })}</span></div>`;
+    <div class="b-pv-float">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab", "b-pv-tabs")}${pvActs(e)}</div>`;
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b>${alsoIn(e) ? `<span class="b-pv-also">${esc(alsoIn(e))}</span>` : ""}
-      ${tagRow(tags, 'data-act="b-tagsall" role="button" tabindex="0"')}</div><span class="b-pv-edit">${editBtns(e, { icons: true })}</span>
+      ${tagRow(tags, 'data-act="b-tagsall" role="button" tabindex="0"')}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     ${partsLine(e)}
-    ${supps.length ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${suppColHtml(supps, B.previewSheet, "b-sheet")}</aside></div>` : q}`;
+    ${supps.length ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${pvSheetsHtml(e)}</aside></div>` : q}`;
+}
+// (where sheets are beside the question, its actions are theirs, at the window's foot's right; one column, the
+//  question's again: browse.css shows the one in place)
+const pvActs = e => `<span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("right")}<span class="lbl">Open in new tab</span></a>${addBtn(e.id, { kind: "primary" })}</span>`;
+function pvSheetsHtml(e) {                                 // the window's sheets: the one chosen, and a switch like the question's where there are several
+  const supps = suppsOf(e.id), s = supps.find(x => x.id === B.previewSheet) || supps[0];
+  return `<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s)}</div>
+    <div class="b-pv-float">${supps.length > 1 ? tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, "b-sheet", "b-pv-tabs") : "<span></span>"}${pvActs(e)}</div>`;
 }
 const pvTags = new ResizeObserver(es => fitTags(es.map(x => x.target)));   // (the window's tags fitted again as its width changes)
 // The question's window takes the keyboard's focus as it opens and keeps it as it steps; closed, the focus goes back to
@@ -467,12 +473,11 @@ function fillDesks(root) {                                 // question and schem
   }
 }
 // a question's Edit: yours, Edit; the bank's, Edit a copy (or, when you have one, Edit your copy and another)
-function editBtns(e, { kind = "", sm = false, icons = false } = {}) {   // (icons: as icons, named on hover: Browse's window)
-  const b = (l, ic, attrs, k = kind) => icons ? iconbtn(ic || "copy", l, attrs) : btn(l, ic, { kind: k, sm, attrs });
-  if (e.local) return b("Edit", "edit", `data-act="edit" data-id="${e.id}"`);
+function editBtns(e, { kind = "", sm = false } = {}) {   // (each with its icon and named on hover: Browse's window shows the icons alone where it is narrow)
+  const b = (l, ic, id, k = kind) => btn(l, ic, { kind: k, sm, attrs: `data-act="edit" data-id="${id}" title="${l}"` });
+  if (e.local) return b("Edit", "edit", e.id);
   const yours = bkCopiesOf(e.id)[0];
-  return yours ? `${b("Edit your copy", "edit", `data-act="edit" data-id="${yours.id}"`)}${b("Edit another copy", "", `data-act="edit" data-id="${e.id}"`, "ghost")}`
-    : b("Edit a copy", "edit", `data-act="edit" data-id="${e.id}"`);
+  return yours ? `${b("Edit your copy", "edit", yours.id)}${b("Edit another copy", "copy", e.id, "ghost")}` : b("Edit a copy", "edit", e.id);
 }
 
 // ---------- a question's own page: the question or its scheme at a zoom, its supplementary sheets beside it, its details,
@@ -712,7 +717,7 @@ document.addEventListener("click", ev => {
       for (const x of row.children) x.hidden = false;
       return Object.assign(t, { textContent: "Less", title: "" });
     }
-    case "b-sheet": B.previewSheet = d.v; $(".b-pv-sheets").innerHTML = suppColHtml(suppsOf(B.preview), d.v, "b-sheet"); return;
+    case "b-sheet": B.previewSheet = d.v; $(".b-pv-sheets").innerHTML = pvSheetsHtml(C.byId[B.preview]); return;
     case "b-star": toggleStar(d.id); if (isOn(FILTER.starred)) return update(); updateFilters(); return updateResults();   // (the pane's Starred with it)
     case "b-page": B.pageNo = +d.v; updateResults(); return $("#b-results")?.scrollIntoView({ block: "start" });
   }
