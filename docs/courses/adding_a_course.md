@@ -35,6 +35,8 @@ Python tools'.
 |---|---|---|---|
 | `papers/<folder>/<year>_paper.pdf`, `<year>_ms.pdf` | A year's question paper and its marking instructions, a folder per series | hand | yes |
 | `papers/<folder>/<year>_supp.pdf` | The year's supplementary sheets (Graphic Communication's colour layouts) | hand | yes |
+| `papers/<folder>/<year>_map.pdf`, `<year>_map_a.pdf`, `<year>_map_b.pdf` | The year's Ordnance Survey map extract, or Items A and B where it has two (Geography): an A4 cover, then the map on one page; read by no tool ([../../](../../)) | hand | yes |
+| `reference/` | The course specification and specimen papers, read by hand for the taxonomy and `exam` | hand | yes |
 | `papers/<folder>/<year>_booklet.pdf` | The year's published answer booklet (AH Mathematics), read for answer spaces | hand | yes |
 | `papers/<file>.pdf` | A course sheet named by `course.json` `sheets` (`relationships_sheet.pdf`, `data_booklet.pdf`) | hand | yes |
 | `reports/<folder>_<year>.pdf` | The course reports (Qualifications Scotland's examiners' reports), named after the paper they report on | hand | yes |
