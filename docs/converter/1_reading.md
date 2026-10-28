@@ -722,12 +722,13 @@ How tables and the scheme frame read them is in [3_structure.md](3_structure.md)
 `docMeasures(doc, names)` (`measures/document.ts`) measures a document once, so no later stage carries a fixed size or
 gap, and keeps the record in `courses/<c>/pipeline/cache/measures.sqlite` (table `measures`, keyed by source). The
 stamp is the raw key, the names' digest, the module stamp of `document.ts` with its imports (the measures, rows, rule
-lines, the vocabulary loader, the page model), `shared/vocabulary.json`'s hash and the course's `course.json` hash. The
+lines, the vocabulary loader, the page model, the index's document view), `shared/vocabulary.json`'s hash and the course's `course.json` hash. The
 record is `core/packed.ts`'s format, magic "MES1". `measureDoc(doc)` measures without the cache; `bodySize(m)` is the
 body size, 11 pt where the document shows none.
 
 `DocMeasures`: `source`, `paper` (a question paper, not a scheme), `profile`, `text`, `furniture` (per page),
-`totals`, `footer` (per page: the footer line).
+`totals`, `footer` (per page: the footer line), `columns` (the index's marks columns and usual "MARKS" header top:
+[2_index.md](2_index.md#the-document-view), measured here so that no worker reads every page's words for them again).
 
 ### Profile
 

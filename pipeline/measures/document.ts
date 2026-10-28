@@ -1,10 +1,10 @@
 // A document's measures (docs/converter/1_reading.md, "Document measures"): its profile, text profile, furniture,
-// totals and footer lines, made in one pass over its pages and kept as one record per document in the course's
+// totals, footer lines and the index's marks columns (index/doc.ts measureColumns), made in one pass over its pages and kept as one record per document in the course's
 // pipeline/cache/measures.sqlite.
 //   docMeasures(doc, names) -> DocMeasures (from the cache when its stamp holds, else measured and cached)
 //   measureDoc(doc) -> DocMeasures (measured); bodySize(measures)
 // The stamp: the raw trace's key, the names' digest, this code and what it imports (the page model, rows, rule lines,
-// the vocabulary), the vocabulary file, sqa-font's metrics and the course's course.json.
+// the vocabulary, the index's document view), the vocabulary file, sqa-font's metrics and the course's course.json.
 
 import path from "node:path";
 import { pack, unpack } from "../core/packed.ts";
@@ -16,6 +16,7 @@ import { rawKey } from "../pdf/raw.ts";
 import { furniture, type FurniturePage, type Total } from "./furniture.ts";
 import { profile, type Profile } from "./profile.ts";
 import { textProfile, type TextProfile } from "./textprofile.ts";
+import { measureColumns, type IxColumns } from "../index/doc.ts";
 
 export interface DocMeasures {
   source: string; paper: boolean;
@@ -23,7 +24,8 @@ export interface DocMeasures {
   text: TextProfile;
   furniture: FurniturePage[];       // per page
   totals: Total[];                  // question totals "(9)" (papers)
-  footer: Float64Array;             // per page: the footer line (common.footer_y)
+  footer: Float64Array;             // per page: the footer line
+  columns: IxColumns;               // the marks columns and usual "MARKS" header the index reads (index/doc.ts, G9)
 }
 
 /** the document's body size (pt), 11 where it shows none */
@@ -36,7 +38,7 @@ const stores = new Map<string, Store>();
 export function measureDoc(doc: DocModel): DocMeasures {
   const prof = profile(doc), fu = furniture(doc, prof);
   return { source: doc.source, paper: doc.course.parse(doc.source).kind === "paper", profile: prof, text: textProfile(doc, prof, fu.pages),
-    furniture: fu.pages, totals: fu.totals, footer: fu.footer };
+    furniture: fu.pages, totals: fu.totals, footer: fu.footer, columns: measureColumns(doc, fu.pages) };
 }
 
 export function docMeasures(doc: DocModel, names: NameTable): DocMeasures {

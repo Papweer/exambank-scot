@@ -192,7 +192,9 @@ above; a loose box (a glyph under 0.8 of the page's text size alone on a line of
 when it touches within `TOUCH` (1 pt): a fractional exponent's numerator, vector arrows, a matrix's top row. It repeats
 from the new top until nothing rises.
 
-**Marks columns (G9).**
+**Marks columns (G9).** Each document's are measured once with its measures (`measureColumns(doc, furniture)`, kept
+in `DocMeasures.columns` and the measures cache), from its words and furniture, with its usual "MARKS" header top:
+every worker meeting the document reads them there instead of reading every page's words again.
 
 | Layout | Column |
 |---|---|
