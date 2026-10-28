@@ -31,7 +31,8 @@ import { Furn } from "../measures/furniture.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
-import { chunks } from "../text/chunks.ts";
+import { chunks, Crossings } from "../text/chunks.ts";
+import { segments } from "../structure/decorations.ts";
 import { tracing, type TraceEvent } from "../core/trace.ts";
 import { QuestionContext, workerEnv } from "../run/context.ts";
 import { runStages, STAGE_ORDER } from "../run/stages.ts";
@@ -108,13 +109,12 @@ function glyphs(id: string): void {
 function rows(id: string): void {
   for (const r of regionsOf(id)) {
     const d = doc(r.doc), pg = d.page(r.page), m = docMeasures(d, names!), ds = pg.drawings;
-    const vrules: Box[] = [], strokes: Box[] = [];
+    const vrules: Box[] = [], segs: number[][] = [];
     for (let i = 0; i < ds.n; i++) {
-      const b: Box = [ds.box[4 * i]!, ds.box[4 * i + 1]!, ds.box[4 * i + 2]!, ds.box[4 * i + 3]!];
-      if (ds.kind[i] === DrawKind.V) vrules.push(b);
-      else if (ds.kind[i] === DrawKind.SHAPE && b[2] - b[0] < 40 && b[3] - b[1] < 40) strokes.push(b);
+      if (ds.kind[i] === DrawKind.V) vrules.push([ds.box[4 * i]!, ds.box[4 * i + 1]!, ds.box[4 * i + 2]!, ds.box[4 * i + 3]!]);
+      segs.push(...segments(pg, i));
     }
-    const ctx = { widest: m.text.widest, space: m.text.space, vrules, strokes, starts: null, options: course.config.options, fonts: d.fonts };
+    const ctx = { widest: m.text.widest, space: m.text.space, vrules, crossings: new Crossings(segs), starts: null, options: course.config.options, fonts: d.fonts };
     console.log(`${r.doc} p${r.page} ${box(r.rect)}`);
     for (const l of linesOf(pg, r.rect)) {
       const parts = chunks(pg, l.ids, ctx).map((ch) => ch.map((k) => pg.glyphs.c[k]).join(""));

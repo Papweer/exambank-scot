@@ -57,7 +57,7 @@ export interface TextCtx {
   run: RunCtx;
   formulas?: readonly LineFormula[];   // the region's formulas (stage 3)
   widest: number; space: number;    // the document's widest word space, its body's (em)
-  vrules: readonly Box[]; strokes: readonly Box[]; crossings?: Crossings;
+  vrules: readonly Box[]; crossings?: Crossings;
   options: string; mcq: boolean;    // the course's option letters; a multiple-choice piece
   fonts: readonly FontInfo[];
   style: Style;
@@ -88,7 +88,7 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
     return median((level.length ? level : Array.from(l).filter((q) => !sp(q))).map(v.y));
   };
   lines.forEach((l, k) => {
-    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, strokes: ctx.strokes, starts, options: ctx.options, fonts: ctx.fonts, crossings: ctx.crossings }, ph);
+    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, starts, options: ctx.options, fonts: ctx.fonts, crossings: ctx.crossings }, ph);
     const base = baseOf(l);
     cs.forEach((c, ci) => {
       const printed = c.filter((q) => !sp(q));

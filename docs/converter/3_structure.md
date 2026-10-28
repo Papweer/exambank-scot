@@ -388,9 +388,8 @@ formulas its runs hold, and its box is its glyphs' box with its formulas'.
 What the text step knows of its region (`TextCtx`): the document's run context (`textContext`: body size, word
 space, the scripts' shares, the special spaces sqa-font has, whether the document is the house face, its kerning,
 its code faces and sizes), the region's formulas, its table cells (the tables step ran first), the column's right
-edge for the page's parity, its drawings and vertical rules, the slanted strokes that cut a line (a structural
-formula's bonds, 3 to 40 pt each way, along a diagonal within `STROKE_TOL` 1.5 pt; never a root sign), and the drawn
-lines that cut a line where they cross it (every drawing's segments but glyph outlines and underlines).
+edge for the page's parity, its drawings and vertical rules, and the drawn lines that cut a line where they cross it
+(every drawing's segments but glyph outlines and underlines: a structural formula's bonds among them).
 
 ### Line records
 

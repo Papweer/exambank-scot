@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Box } from "../../core/geom.ts";
-import { chunks, spaceGaps, type ChunkCtx } from "../../text/chunks.ts";
+import { chunks, Crossings, spaceGaps, type ChunkCtx } from "../../text/chunks.ts";
 import { page, width, word, type Spec } from "./glyphs.ts";
 
 const SZ = 11;
 const ctx = (o: Partial<ChunkCtx> = {}): ChunkCtx =>
-  ({ widest: 0.4, space: null, vrules: [], strokes: [], starts: null, options: "ABCD", fonts: [{ family: "house" }, { family: "code" }], ...o });
+  ({ widest: 0.4, space: null, vrules: [], starts: null, options: "ABCD", fonts: [{ family: "house" }, { family: "code" }], ...o });
 const end = (ws: Spec[]) => ws.at(-1)!.x + ws.at(-1)!.w!;
 const sp = (x: number, o: Partial<Spec> = {}): Spec => ({ c: " ", x, y: 100, sz: SZ, w: width(" ", SZ), ...o });
 
@@ -62,11 +62,12 @@ test("a vertical rule between two glyphs cuts; one off the line or through a gly
   assert.deepEqual(cut([...a, ...b], { vrules: [rule(end(a) - 0.5, 80, 120)] }), ["1234"]);
 });
 
-test("a slanted stroke cuts only a gap of a third of an em or more (Higher Chemistry 2016 Q6)", () => {
-  const ch2 = word("CH", 100), wide = word("CH", end(ch2) + 0.35 * SZ), tight = word("CH", end(ch2) + 0.2 * SZ);
-  const bond = (x0: number, x1: number): Box => [x0, 90, x1, 102];
-  assert.deepEqual(cut([...ch2, ...wide], { strokes: [bond(end(ch2), wide[0]!.x)] }), ["CH", "CH"]);
-  assert.deepEqual(cut([...ch2, ...tight], { strokes: [bond(end(ch2), tight[0]!.x)] }), ["CHCH"]);
+test("a drawn line crossing the letters' height in a gap of a tenth of an em or more cuts (a structural formula's bond); one above them, or in a tighter gap, does not", () => {
+  const ch2 = word("CH", 100), wide = word("CH", end(ch2) + 0.35 * SZ), tight = word("CH", end(ch2) + 0.05 * SZ);
+  const bond = (x0: number, x1: number, y0 = 90, y1 = 102) => new Crossings([[x0 + 0.5, y1, x1 - 0.5, y0]]);   // (rising across the gap)
+  assert.deepEqual(cut([...ch2, ...wide], { crossings: bond(end(ch2), wide[0]!.x) }), ["CH", "CH"]);
+  assert.deepEqual(cut([...ch2, ...wide], { crossings: bond(end(ch2), wide[0]!.x, 80, 88) }), ["CHCH"]);
+  assert.deepEqual(cut([...ch2, ...tight], { crossings: bond(end(ch2) - 0.5, tight[0]!.x + 0.5) }), ["CHCH"]);
 });
 
 test("an option's letter jumping past the line's spaces is its own chunk; an article spaced as its words is not", () => {

@@ -681,9 +681,9 @@ non-space glyphs.
 piece, which the structure stage turns into text runs ([3_structure.md](3_structure.md)). A formula already read
 stands in the line as a placeholder (id −1 − its index in `ph`, character U+FFFC), read as one wide character.
 
-`ChunkCtx`: `widest` and `space` (the document's widest and body word spaces, em), `vrules` (vertical rules), `strokes`
-(slanted strokes: structural formulas' bonds), `crossings` (the region's drawn lines as segments), `starts` (in a
-multiple-choice piece, where its lines start), `options` (the course's option letters), `fonts`.
+`ChunkCtx`: `widest` and `space` (the document's widest and body word spaces, em), `vrules` (vertical rules),
+`crossings` (the region's drawn lines as segments), `starts` (in a multiple-choice piece, where its lines start),
+`options` (the course's option letters), `fonts`.
 
 A gap is measured from one printed glyph's end to the next's start, so a space followed by a tab's jump is one gap.
 The cuts, in order (each traced as `chunks.<name>`):
@@ -696,12 +696,11 @@ The cuts, in order (each traced as `chunks.<name>`):
 | `label` | after a label (`LABEL`: a bullet, I-IV, "(a)", "(iv)", "1."), a jump `TAB` (0.15-4 em) past the body's word space |
 | `option`, `option-start` | an option letter followed by a jump past the line's median space + `OPTION_JUMP` (0.2 em); in a multiple-choice piece, one with no space glyph where the line's words have theirs, or one landing where an option's next line starts |
 | `rule` | a vertical rule whose middle stands between the two glyphs (0.3 pt either way), crossing the line's lower half em |
-| `stroke` | a slanted stroke in a gap of 0.33 em or more |
 | `raised` | a glyph `RAISED` (0.3 em) off the last one's baseline at the same script level (a key's digit in its corner) |
-| `crossing` | a drawn line crossing from `CROSS_TOP` (0.65 em) over the baseline to the baseline between them, in a gap of `CROSS_GAP` (0.1 em) or more (a box's side, a cell's border, a placeholder's diagonal) |
+| `crossing` | a drawn line crossing from `CROSS_TOP` (0.65 em) over the baseline to the baseline between them, in a gap of `CROSS_GAP` (0.1 em) or more (a box's side, a cell's border, a placeholder's diagonal, a structural formula's bond) |
 
 A space in the code face is never a word space (`spaceGaps()`). `Rules.between()` is a binary search over rules
-sorted by their middles; rules and strokes are pre-filtered to the line's band (a graph page has thousands).
+sorted by their middles; rules are pre-filtered to the line's band (a graph page has thousands).
 
 ## Rule lines
 

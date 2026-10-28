@@ -28,7 +28,7 @@ import type { QuestionContext } from "../run/context.ts";
 import { Crossings } from "../text/chunks.ts";
 import { runs, type AnswerRun } from "./answers.ts";
 import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "./claims.ts";
-import { diagonal, segments, underlines } from "./decorations.ts";
+import { segments, underlines } from "./decorations.ts";
 import { figures, GAP, PAD, type FigItem, type FigText } from "./figures.ts";
 import { chooseLetters, optionLetter, TOL } from "./options.ts";
 import { EDGE, membership, type PageMembers } from "./regions.ts";
@@ -244,7 +244,7 @@ function claimTexts(cl: Claiming, text: RegionText): void {
   const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
     .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
   const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)), upright: s.upright.get(r.page),
-    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), strokes: strokes(pg, cl.drawings, outlines), crossings: crossings(pg, cl.drawings, new Set(unders), outlines) };
+    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), crossings: crossings(pg, cl.drawings, new Set(unders), outlines) };
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
   for (const sec of s.side === "paper" ? workingApart(built, ctx.style) : built) {
     const id = s.next++, glyphs = sec.lines.flatMap((l) => l.glyphs);
@@ -373,7 +373,6 @@ export const SIZE_TOL = 0.05;       // pt: a formula's size this close to the te
 export const CELL_PAST = 2;         // pt a text may reach past its cell's side and still be the cell's
 export const THROUGH = 0.5;         // a scheme's upright down this share of a region it does not centre in is its column rule too
 export const FIG_OUT = [2, 3] as const;   // pt a figure's or table's box may reach past its cell's sides (across, down) and still be its
-export const STROKE_TOL = 1.5;      // pt: a slanted stroke's points lie this near its box's diagonal
 export const ROW_PICTURE = 3.0;     // pt: a picture across a scheme row's edge reaching less into it is the next row's
 export const OPTION_LINE = 1.5;     // pt: a text with a line this near an option letter's baseline, right of it, is that option's value
                                     // (a figure's label only where the figure reaches that line)
@@ -382,46 +381,6 @@ export const OPTION_LINE = 1.5;     // pt: a text with a line this near an optio
  *  outline (a formula's root, a drawn sign) and an underline */
 function crossings(pg: PageModel, drawings: readonly number[], unders: ReadonlySet<number>, outlines: ReadonlySet<number>): Crossings {
   return new Crossings(drawings.filter((d) => !outlines.has(d) && !unders.has(d)).flatMap((d) => segments(pg, d)));
-}
-
-/** where a page's level rules start, by 2 pt cell (a root sign's rising stroke meets its vinculum's start), once a page */
-function ruleStarts(pg: PageModel): Map<number, [number, number][]> {
-  let out = STARTS.get(pg);
-  if (out) return out;
-  STARTS.set(pg, (out = new Map()));
-  const ds = pg.drawings;
-  for (let d = 0; d < ds.n; d++) {
-    if (ds.kind[d] !== DrawKind.H) continue;
-    const x = ds.box[4 * d]!, y = ds.box[4 * d + 1]!, k = cellOf(x, y), list = out.get(k);
-    if (list) list.push([x, y]); else out.set(k, [[x, y]]);
-  }
-  return out;
-}
-const STARTS = new WeakMap<PageModel, Map<number, [number, number][]>>();
-const cellOf = (x: number, y: number) => Math.floor(x / 2) * 65536 + Math.floor(y / 2);
-
-/** the slanted strokes that cut a line of text (chunks): a structural formula's bonds, as their boxes; not a root
- *  sign drawn in text (its stroke rises to its bar, the short stroke falling to its foot) */
-function strokes(pg: PageModel, drawings: readonly number[], outlines: ReadonlySet<number>): Box[] {
-  const ds = pg.drawings;
-  const cands: [number, boolean][] = [];
-  for (const d of drawings) {
-    const w = ds.box[4 * d + 2]! - ds.box[4 * d]!, h = ds.box[4 * d + 3]! - ds.box[4 * d + 1]!;
-    if (outlines.has(d) || ds.kind[d] !== DrawKind.SHAPE || h < 3 || h > 40 || w < 1 || w > 40) continue;
-    const up = diagonal(pg, d, STROKE_TOL, true);
-    if (up || diagonal(pg, d, STROKE_TOL, false)) cands.push([d, up]);
-  }
-  if (!cands.length) return [];
-  const box = (d: number): Box => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
-  const starts = ruleStarts(pg), meets = (x: number, y: number) => {
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-      if ((starts.get(cellOf(x + 2 * i, y + 2 * j)) ?? []).some(([a, b]) => Math.abs(a - x) <= 2 && Math.abs(b - y) <= 2)) return true;
-    }
-    return false;
-  };
-  const roots = cands.filter(([d, up]) => up && meets(box(d)[2], box(d)[1])).map(([d]) => box(d));
-  const foot = (r: Box) => roots.some((q) => Math.abs(r[2] - q[0]) <= 1.5 && Math.abs(r[3] - q[3]) <= 1.5 && r[3] - r[1] <= 0.6 * (q[3] - q[1]));
-  return cands.filter(([d, up]) => !(up && roots.some((q) => q[0] === box(d)[0] && q[1] === box(d)[1])) && !(!up && foot(box(d)))).map(([d]) => box(d));
 }
 
 const SPECIAL = { "\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24 }, WIDE = { "\u2002": 1 / 2, "\u2003": 1 };
@@ -440,7 +399,7 @@ export function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: reado
   const style = styleOf(m);
   return { run: { size, space: tp.space, sup: style.sup.size, sub: style.sub.size, spaces: have(SPECIAL), wide: have(WIDE), house: m.profile.body.family === "house", serifBody: m.profile.body.family === "serif",
     docKern: m.profile.body.family === "house" ? null : docKern(tp.kerning),
-    code: m.profile.code, codeSize: m.profile.codeSize, fonts, hasChar }, widest: tp.widest, space: tp.space, vrules: [], strokes: [], options, mcq, fonts, style, dirs };
+    code: m.profile.code, codeSize: m.profile.codeSize, fonts, hasChar }, widest: tp.widest, space: tp.space, vrules: [], options, mcq, fonts, style, dirs };
 }
 
 type MathsCtx = Omit<ReadInput, "pg" | "glyphs" | "drawings">;

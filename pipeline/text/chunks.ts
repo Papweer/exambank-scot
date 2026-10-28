@@ -1,7 +1,7 @@
 // Chunks (docs/converter/1_reading.md, "Chunks"): a line cut where its glyphs leave a gap wider
 // than the document's widest word space (measured from the end of one printed glyph to the start of the next, so a
-// space followed by a tab's jump cuts too; a printed tab always does), where a vertical rule or a slanted stroke stands
-// between them, or where a drawn line crosses the line's letters' height in a gap between two of them (a box's side, a
+// space followed by a tab's jump cuts too; a printed tab always does), where a vertical rule stands between them, or
+// where a drawn line crosses the line's letters' height in a gap between two of them (a box's side, a
 // cell's border, a placeholder's diagonal: AH CS 2019 Q4's seat numbers, each in its seat, were one line set with
 // spaces), or where a glyph stands RAISED em off the last one's baseline at the same level (no script: a key's digit in
 // its corner).
@@ -44,8 +44,7 @@ export interface ChunkCtx {
   widest: number;                   // the document's widest word space (em)
   space: number | null;             // the body's word space (em)
   vrules: readonly Box[];           // vertical rules (only those crossing the line can cut it)
-  strokes: readonly Box[];          // slanted strokes, as their boxes (a structural formula's bonds)
-  crossings?: Crossings;            // the region's drawn lines, as segments (the converter's text; not the tools')
+  crossings?: Crossings;            // the region's drawn lines, as segments (a structural formula's bonds among them)
   starts: readonly number[] | null; // in a multiple-choice piece only: where its lines start
   options: string;                  // the course's option letters
   fonts: readonly { family: Family }[];   // DocModel.fonts: a code face's space is no word space
@@ -147,24 +146,13 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
       if (alike >= 0.6 * gaps.length && most <= Math.min(2 * med! + UNIFORM, PROSE_MAX)) widest = Math.max(widest, most + MISSING);
     }
   }
-  // (2) the rules and strokes crossing the line (a graph page has thousands of strokes)
-  let vrules: Rules | null = null, strokes: Rules | null = null;
+  // (2) the rules crossing the line (a graph page has thousands)
+  let vrules: Rules | null = null;
   if (ctx.vrules.length) {
     let lo = Infinity, hi = -Infinity;
     for (let i = 0; i < n; i++) { const k = ids[i]!; lo = Math.min(lo, v.y(k) - v.size(k) * 0.5); hi = Math.max(hi, v.y(k)); }
     const crossing = ctx.vrules.filter((v) => v[1] <= hi && v[3] >= lo);
     if (crossing.length) vrules = new Rules(crossing);
-  }
-  if (ctx.strokes.length) {
-    let lo = Infinity, hi = -Infinity, big = 0;
-    for (let i = 0; i < n; i++) {
-      if (sp[i]) continue;
-      const k = ids[i]!;
-      lo = Math.min(lo, v.y(k)); hi = Math.max(hi, v.y(k)); big = Math.max(big, v.size(k));
-    }
-    if (lo === Infinity) lo = hi = 0;
-    const crossing = ctx.strokes.filter((v) => v[1] <= hi && v[3] >= lo - 0.5 * big - 1.0);
-    if (crossing.length) strokes = new Rules(crossing);
   }
   // (3) the cuts
   const space = ctx.space, out: number[][] = [];
@@ -222,7 +210,6 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
           // line starts: old 2012 Q24's "D Benzene undergoes …")
       }
       if (!cut && vrules && v.dir(k) === 0 && vrules.between(end, a, v.y(k), sz)) { cut = true; why = "chunks.rule"; }
-      if (!cut && strokes && v.dir(k) === 0 && jump >= 0.33 * sz && strokes.between(end, a, v.y(k), sz)) { cut = true; why = "chunks.stroke"; }
       if (!cut && v.dir(k) === 0) {                   // (a glyph on another baseline at the same level, no script: a key's digit
         let p = cur.length - 1;                       //  in its corner, N5 CS 2014 Q17's "w" and "2")
         while (p > 0 && sp[cur[p]!]) p--;
