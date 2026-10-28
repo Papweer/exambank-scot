@@ -1,10 +1,12 @@
-// ---------- zooming a question or a sheet's page in place (the maintainer, 2026-10-28: tried beside a window, kept alone) ----------
-// A pinch, Ctrl and the wheel or a trackpad's pinch over a question or a page zooms it inside its own box, the page
-// staying still; zoomed, it is dragged about, its zoom in its corner with Back to its size, and a double click or tap
-// zooms in or back. The content keeps its own transform (the sheet's size: scaleBox) and is moved by its CSS translate
-// and scale, which act outside it about its transform-origin: nothing is drawn again, and questions, drawn as text and
+// Looking closer (the maintainer, 2026-10-28): a question zooms in place, a sheet as a PDF reader does, and a view of
+// questions goes full screen.
+// ---------- a question zooms in place (tried beside a window, kept alone) ----------
+// A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it inside its own box, the page staying
+// still; zoomed, it is dragged about, its zoom in its corner with Back to its size, and a double click or tap zooms in
+// or back. The content keeps its own transform (the sheet's size: scaleBox) and is moved by its CSS translate and
+// scale, which act outside it about its transform-origin: nothing is drawn again, and questions, drawn as text and
 // vector figures, stay sharp. A zoom goes with a redraw.
-const ZM_ITEM = ".desk > .sheet, .sp-page";               // (Browse's and Practice's questions and schemes, every sheet's pages)
+const ZM_ITEM = ".desk > .sheet";                         // (Browse's and Practice's questions and schemes)
 const zmBtns = () => `<button class="zm-reset" data-zm="reset" hidden title="Back to its size"></button>`;
 
 // An item's view: its box, the content moved in it (its first child), the zoom k (1 to 6) and the shift t (px) about c,
@@ -37,9 +39,39 @@ const zmPoint = (v, ev) => { const r = v.box.getBoundingClientRect(); return [ev
 const zmViewAt = target => { const box = target.closest?.(ZM_ITEM); return box && zmPlace(box); };
 document.addEventListener("click", ev => {
   if (zmMoved) { zmMoved = false; ev.preventDefault(); ev.stopPropagation(); return; }   // (the end of a drag, not a click)
-  const t = ev.target.closest('[data-zm="reset"]');
-  if (t) { const v = zmPlace(t.parentElement); v.k = 1; zmWrite(v); }
+  const t = ev.target.closest("[data-zm]");
+  if (!t) return;
+  const act = t.dataset.zm;
+  if (act === "reset") { const v = zmPlace(t.parentElement); v.k = 1; zmWrite(v); }
+  else if (act === "docreset") { const r = t.parentElement.getBoundingClientRect(); docAt(t.parentElement, [r.left, r.top], 1); }
+  else if (act === "full") setFull(!fsOn());
 }, true);
+
+// ---------- a sheet zooms as a PDF reader does ----------
+// A pinch, Ctrl and the wheel, a trackpad's pinch or a double click over a sheet's pages (sheetPages' .sp-doc) makes
+// every page larger together, the doc's width its zoom (1 to 5), and its panel scrolls both ways through them, the
+// point under the fingers or the pointer staying where it is; a finger alone scrolls as ever. Its zoom shows at its
+// panel's top right as Back to its size.
+const docOf = target => target.closest?.(".sp-doc");
+function docScroller(doc, axis) {                         // what scrolls it across (its panel) or down (its panel, or the page)
+  for (let el = doc.parentElement; el; el = el.parentElement) {
+    const o = getComputedStyle(el)[axis === "x" ? "overflowX" : "overflowY"];
+    if (/auto|scroll/.test(o) && (axis === "x" || el.scrollHeight > el.clientHeight)) return el;
+  }
+  return document.scrollingElement;
+}
+function docAt(doc, [cx, cy], k) {                         // to k, about a point on the screen
+  k = Math.min(5, Math.max(1, k));
+  const r = k / (doc._k || 1);
+  if (Math.abs(r - 1) < 1e-4) return;
+  const box = doc.getBoundingClientRect(), sx = docScroller(doc, "x"), sy = docScroller(doc, "y");
+  doc._k = k;
+  doc.style.width = k > 1.001 ? `${k * 100}%` : "";
+  sx.scrollLeft += (cx - box.left) * (r - 1);
+  sy.scrollTop += (cy - box.top) * (r - 1);
+  const b = $(":scope > .zm-reset", doc);
+  if (b) { b.hidden = k <= 1.001; b.innerHTML = `${Math.round(k * 100)}%${icon("reset")}`; }
+}
 
 // ---------- gestures: pointers (a touch's pinch and drag, a mouse's drag), the wheel, Safari's gesture events ----------
 // A gesture keeps where it started (the zoom, the shift, the pointers' middle and spread) and works from there; with
@@ -49,8 +81,16 @@ let zmG = null, zmMoved = false;
 const zmMid = ps => { const p = [...ps.values()]; return p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0]; };
 const zmSpread = ps => { const p = [...ps.values()]; return p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; };
 function zmBase(g) { Object.assign(g, { k0: g.v.k, t0: [...g.v.t], m0: zmMid(g.ps), d0: zmSpread(g.ps) }); }
+let docG = null;                                           // a sheet's pinch: its fingers, the zoom and their spread at its start
 document.addEventListener("pointerdown", ev => {
   if (ev.button > 0 || ev.target.closest("button, a, input, select, textarea, label, [contenteditable]")) return;
+  const doc = ev.pointerType === "touch" && docOf(ev.target);
+  if (doc) {
+    if (docG?.doc !== doc) docG = { doc, ps: new Map() };
+    docG.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    Object.assign(docG, { k0: doc._k || 1, d0: zmSpread(docG.ps), m: zmMid(docG.ps) });
+    return;
+  }
   const v = zmG?.v.box.contains(ev.target) ? zmG.v : zmViewAt(ev.target);
   if (!v) return;
   const drags = v.k > 1.001;
@@ -61,6 +101,15 @@ document.addEventListener("pointerdown", ev => {
   zmBase(zmG);
 });
 document.addEventListener("pointermove", ev => {
+  if (docG?.ps.has(ev.pointerId)) {
+    docG.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (docG.ps.size < 2) return;                          // (one finger: the panel's own scroll)
+    const m = zmMid(docG.ps), sx = docScroller(docG.doc, "x"), sy = docScroller(docG.doc, "y");
+    docAt(docG.doc, m, docG.k0 * zmSpread(docG.ps) / docG.d0);
+    sx.scrollLeft -= m[0] - docG.m[0]; sy.scrollTop -= m[1] - docG.m[1];   // (and moved with the fingers)
+    docG.m = m;
+    return;
+  }
   const g = zmG;
   if (!g?.ps.has(ev.pointerId)) return;
   g.ps.set(ev.pointerId, zmPoint(g.v, ev));
@@ -74,6 +123,11 @@ document.addEventListener("pointermove", ev => {
   } else if (v.k > 1.001) { v.t = [g.t0[0] + m[0] - g.m0[0], g.t0[1] + m[1] - g.m0[1]]; zmWrite(v); }
 });
 function zmUp(ev) {
+  if (docG?.ps.delete(ev.pointerId)) {
+    if (!docG.ps.size) docG = null;
+    else Object.assign(docG, { k0: docG.doc._k || 1, d0: zmSpread(docG.ps), m: zmMid(docG.ps) });
+    return;
+  }
   const g = zmG;
   if (!g?.ps.delete(ev.pointerId)) return;
   if (g.ps.size) return zmBase(g);
@@ -83,28 +137,57 @@ function zmUp(ev) {
 document.addEventListener("pointerup", zmUp);
 document.addEventListener("pointercancel", zmUp);
 document.addEventListener("wheel", ev => {                 // Ctrl and the wheel, and a trackpad's pinch (the browser's Ctrl)
-  const v = ev.ctrlKey && zmViewAt(ev.target);
-  if (!v) return;
+  if (!ev.ctrlKey) return;
+  const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);
+  if (!doc && !v) return;
   ev.preventDefault();
-  zmAt(v, zmPoint(v, ev), v.k * Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025));
+  const by = Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025);
+  if (doc) docAt(doc, [ev.clientX, ev.clientY], (doc._k || 1) * by);
+  else zmAt(v, zmPoint(v, ev), v.k * by);
 }, { passive: false });
 let zmSafari = null;                                       // Safari's pinch (a Mac's trackpad; on a touch screen the pointers do it)
 document.addEventListener("gesturestart", ev => {
-  const v = zmViewAt(ev.target);
-  if (!v) return;
+  const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);
+  if (!doc && !v) return;
   ev.preventDefault();                                     // (not the page's zoom)
-  zmSafari = zmG?.ps.size > 1 ? null : { v, k0: v.k };
+  zmSafari = zmG?.ps.size > 1 || docG?.ps.size > 1 ? null : doc ? { doc, k0: doc._k || 1 } : { v, k0: v.k };
 });
 document.addEventListener("gesturechange", ev => {
-  if (!zmViewAt(ev.target)) return;
+  if (!docOf(ev.target) && !zmViewAt(ev.target)) return;
   ev.preventDefault();
-  if (zmSafari) zmAt(zmSafari.v, zmPoint(zmSafari.v, ev), zmSafari.k0 * ev.scale);
+  if (zmSafari?.doc) docAt(zmSafari.doc, [ev.clientX, ev.clientY], zmSafari.k0 * ev.scale);
+  else if (zmSafari) zmAt(zmSafari.v, zmPoint(zmSafari.v, ev), zmSafari.k0 * ev.scale);
 });
 document.addEventListener("gestureend", () => { zmSafari = null; });
 document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size
   if (ev.target.closest("button, a, input")) return;
-  const v = zmViewAt(ev.target);
-  if (!v) return;
+  const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);
+  if (!doc && !v) return;
   getSelection()?.removeAllRanges();
-  if (v.k > 1.001) { v.k = 1; zmWrite(v); } else zmAt(v, zmPoint(v, ev), 2.5);
+  if (doc) docAt(doc, [ev.clientX, ev.clientY], (doc._k || 1) > 1.001 ? 1 : 2);
+  else if (v.k > 1.001) { v.k = 1; zmWrite(v); } else zmAt(v, zmPoint(v, ev), 2.5);
 });
+
+// ---------- full screen ----------
+// One button on a view of questions (Practice's, a question's page, Browse's window) fills the screen with its
+// question and its sheets: the bar, the foot and the page's head go, what moves on and the marking scheme stay. The
+// browser's own full screen where it has one (not an iPhone's: there the page alone). It ends with the button, Esc,
+// the browser's own leaving, a move to another page or the window closing.
+const fsOn = () => document.documentElement.classList.contains("full");
+const fullBtn = () => iconbtn(fsOn() ? "fullx" : "full", fsOn() ? "Leave full screen (Esc)" : "Full screen", 'data-zm="full"', "zm-full");
+function setFull(on) {
+  const root = document.documentElement, api = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (on === fsOn()) return;
+  root.classList.toggle("full", on);
+  if (on) api?.call(root)?.catch?.(() => {});
+  else if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {});
+  for (const b of $$('[data-zm="full"]')) b.outerHTML = fullBtn();
+  measureNav();                                            // (the bar gone: what sticks under it goes to the top)
+  requestAnimationFrame(() => { fit(); if ($("#pr-sheets")) sheetsTop(); });
+}
+for (const type of ["fullscreenchange", "webkitfullscreenchange"])
+  document.addEventListener(type, () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) setFull(false); });
+addEventListener("keydown", ev => {                        // (where the browser has no full screen of its own; before the page's Esc)
+  if (ev.key === "Escape" && fsOn() && !$(".pop-layer") && !$("#layer").innerHTML) { ev.stopImmediatePropagation(); setFull(false); }
+}, true);
+onRoute(() => setFull(false));

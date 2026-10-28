@@ -252,3 +252,10 @@
   .pr-gitem .pr-qbtn { order: -1; min-width: 96px; }
   .pr-hide-s { display: none; }
 }
+
+/* full screen (zoom.js): one at a time the screen's height, its bar Previous, Next, the sheets and the button (the
+   progress, Share and End gone); the marking scheme's button stays in the question's head */
+.full .pr-onepage { height: calc(100dvh - 16px); }
+@container app (max-width: 1023px) { .full .pr-onepage { height: auto; } }   /* (one column: the page scrolls) */
+.full .pr-onebar :is(#pr-progress, [data-act="pr-share"], [data-act="pr-end"]:not(.primary)) { display: none; }
+.full .pr-onebar .pr-onetools { margin-left: auto; }

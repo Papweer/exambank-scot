@@ -981,4 +981,26 @@ else {
   check(Math.abs(tally.total - either.marks) < 1e-9, "the builder's breakdown shares an either/or question's marks among its alternatives (half each of two)", JSON.stringify(tally));
 }
 
+// ---------- a sheet's pages zoom together, as a PDF reader's (zoom.js); full screen: the bar and the page's head gone,
+// Esc leaves it ----------
+await page.goto(`${base}n5-graphic-communication/browse`);
+await until(() => typeof C !== "undefined" && C?.id === "n5-graphic-communication" && document.querySelector("#b-q"));
+const withSheet = await page.evaluate(() => C.entries.find(e => suppsOf(e.id).length)?.id);
+if (!withSheet) check(false, "a question with a supplementary sheet in N5 Graphic Communication");
+else {
+  await visit(["question", withSheet], () => document.querySelector(".q-sheets .sp-doc img") && document.querySelector(".qbar .zm-full"));
+  const dbox = await page.locator(".q-sheets .sp-doc").boundingBox();
+  await page.mouse.move(dbox.x + dbox.width / 2, dbox.y + 60);
+  await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
+  const sheetZoom = await page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [d._k, d.offsetWidth > d.parentElement.clientWidth * 1.5, !$(":scope > .zm-reset", d).hidden]; });
+  check(sheetZoom[0] > 1.5 && sheetZoom[1] && sheetZoom[2], "a sheet's pages zoom together: Ctrl and the wheel widen them all, Back to its size shown", JSON.stringify(sheetZoom));
+  await page.click(".qbar .zm-full");
+  await until(() => document.documentElement.classList.contains("full"));
+  const inFull = await page.evaluate(() => [getComputedStyle($("#navbar")).display, getComputedStyle($(".main > .pagehead")).display, !!$(".q-sheets .sp-doc")]);
+  await page.keyboard.press("Escape");
+  await until(() => !document.documentElement.classList.contains("full"));
+  check(inFull.join() === "none,none,true" && await page.evaluate(() => getComputedStyle($("#navbar")).display !== "none"),
+    "full screen: the bar and the page's head gone, the sheet kept; Esc leaves it", inFull.join());
+}
+
 await finish();

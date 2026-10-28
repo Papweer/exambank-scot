@@ -354,7 +354,7 @@ function modalHtml() {                                     // a question opened 
   const q = `<div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>`;
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b>${alsoIn(e) ? `<span class="b-pv-also">${esc(alsoIn(e))}</span>` : ""}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
-      ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
+      ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : ""}${recTag(e.id)}</div>${partsLine(e)}
     ${supps.length ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${suppColHtml(supps, B.previewSheet, "b-sheet")}</aside></div>` : q}
     <div class="b-pv-actions"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}">${icon("right")}<span class="lbl">Open in new page</span></a>
@@ -366,7 +366,7 @@ let modalShown = null;
 function renderModal() {
   let m = $(".b-modal");
   if (!B.preview || state.page !== "browse") {
-    if (m) { m.remove(); giveFocusBack($(`#b-list [data-act="b-open"][data-id="${CSS.escape(modalShown || "")}"]`)); }
+    if (m) { m.remove(); setFull(false); giveFocusBack($(`#b-list [data-act="b-open"][data-id="${CSS.escape(modalShown || "")}"]`)); }
     return;
   }
   const opening = !m;
@@ -494,7 +494,7 @@ function renderQuestion(main, id) {
   main.innerHTML = `${pagehead(longLabel(e), esc(alsoIn(e)), actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
     <div class="layout side-right${supps.length ? " with-sheets" : ""}">
       <section class="qmain">
-        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}</div>
+        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}${fullBtn()}</div>
         <div class="desk" id="desk"></div>
       </section>
       <aside class="side">${supps.length ? `<section class="panel q-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}

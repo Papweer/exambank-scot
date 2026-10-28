@@ -346,7 +346,7 @@ function renderOne(main) {
     <div class="pr-runbar pr-onebar">${btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` })}
       <div id="pr-progress">${progressHtml()}</div>
       ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"><span class="lbl">Next</span>${icon("right")}</button>`}
-      <div class="pr-onetools">${sheetBtns()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}</div></div>
+      <div class="pr-onetools">${sheetBtns()}${fullBtn()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share" title="Share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}</div></div>
     <div class="pr-one${oneCols()}">
       <section class="panel pr-spanel"><div class="panel-head pr-qhead">${qHeadHtml()}</div>
         <div class="pr-scroll" tabindex="0" role="region" aria-label="The question"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
@@ -455,7 +455,7 @@ function renderPaper(main) {                               // one long page, a s
   const sec = g => `<h2 class="pr-section">${g.title ? `${g.title}${g.k === "mcq" ? " · multiple choice" : ""}` : "Questions"} <span class="dim">${plural(g.items.reduce((s, [it]) => s + itemMarks(it), 0), "mark")}</span></h2>${g.items.map(([it, k]) => qHtml(it, k)).join("")}`;
   main.innerHTML = `${pagehead(R.name === "Your set" ? "Practice paper" : esc(R.name), `${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}`,
       btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share"' }))}
-    <div class="pr-runbar">${sheetBtns()}<span class="grow"></span>
+    <div class="pr-runbar">${sheetBtns()}${fullBtn()}<span class="grow"></span>
       ${btn("Finish and mark", "check", { kind: "primary", attrs: 'data-act="pr-finish"' })}</div>
     ${R.limit ? `<div class="pr-timer" id="pr-timer" role="timer" aria-live="off">${timerHtml()}</div>` : ""}
     <div class="pr-paper">${runSections().map(sec).join("")}
@@ -482,7 +482,7 @@ function renderMarking(main) {
         <div class="pr-gutter" style="--n:${Math.max(...markParts(it).map(p => markSteps(k, p.marks).length))}">${markParts(it).map(p => `<div class="pr-gitem" data-part="${p.label}">${numsHtml(k, p.label, p.marks)}${qbtn(k, p.label, p.label === "q" ? "Question" : label(p.label))}</div>`).join("")}</div></div>
       <div class="pr-mark pr-total" id="pr-total-${k}">${totalHtml(k)}</div></section>`).join("")}`;
   main.innerHTML = `${pagehead("Marking", `${esc(R.name)} · ${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.used ? ` · done in ${minutes(R.used)}` : ""}`)}
-    <div class="pr-runbar">${leftHtml()}<span class="grow"></span>${btn("See the results", "right", { kind: "primary", attrs: 'data-go="practice" data-arg="results"' })}</div>
+    <div class="pr-runbar">${leftHtml()}<span class="grow"></span>${fullBtn()}${btn("See the results", "right", { kind: "primary", attrs: 'data-go="practice" data-arg="results"' })}</div>
     <div class="pr-marking">${markNavHtml()}<div class="pr-mi">${groups.map(g => g.k === "mcq" ? mcTable(g) : schemes(g)).join("")}</div></div>`;
   drawDesks(main);
   spy();

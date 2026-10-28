@@ -185,7 +185,7 @@ and the development pages import them as they are ([rendering.md](rendering.md))
 |---|---|
 | `ui.js` | Helpers (`$`, `esc`, `store`), the icons, buttons and tabs, toasts and dialogs. Also the drawing of questions as the site shows them: `drawQuestion`, `drawScheme`, `fillSlots`, `printed`, `sheet`, `scaleBox`. And Qualifications Scotland's wording (`QS_WORDS`), the line for modified questions (`ADAPTED`) and credits (`creditsOf`). |
 | `app.js` | The course (`loadCourse`, `readCourse`, `C`), loading (`loadQuestion`, `loadEdit`, `loadGlyphs`, `need`, the editor's scripts: `loadEditor`), labels (`shortLabel`, `longLabel`), the exam's sections, the practice record, sheets and thumbnails, share codes (`packIds`, `unpackIds`), routing and `start()`. |
-| `zoom.js` | Zooming a question or a sheet's page in place: its view (`zmPlace`, `zmWrite`, `zmAt`), and the pointers, the wheel and Safari's gestures ([pages.md](pages.md#zoom-zoomjs)). |
+| `zoom.js` | Looking closer: a question zoomed in place (`zmPlace`, `zmWrite`, `zmAt`), a sheet's pages zoomed together (`docAt`), the pointers, the wheel and Safari's gestures, and full screen (`setFull`, `fullBtn`) ([pages.md](pages.md#zoom-and-full-screen-zoomjs)). |
 | `edmaths.js` | MathJax (and MathLive) loaded when first needed, and typesetting: `edTypeset`, and `edTypesetRuns` for a given's formula typed in the builder or the editor ([editor.md](editor.md#formulas)). |
 | `profiles.js` | What a course is beyond its data: `BASE`, `FAMILIES`, `profileOf`, the cover details `CV_FIELDS`, the kinds' names. |
 | `bank.js` | Your own questions and the builder's papers in IndexedDB, and bank files. |

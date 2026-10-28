@@ -70,7 +70,7 @@ The settings menu holds:
   question drawn at its own size (the question page, Practice, Browse's preview) and is kept in this browser
   (`qb-zoom`). A question is never drawn wider than its column (`fit`), so Larger is greyed where no question on the
   page could be drawn larger (`zoomRoom`; on a page without one, a page's width in the main column): on a phone,
-  always. A pinch over a question or a sheet's page zooms it in place ([Zoom](#zoom-zoomjs)); elsewhere it is the
+  always. A pinch over a question or a sheet's page zooms it in place ([Zoom](#zoom-and-full-screen-zoomjs)); elsewhere it is the
   browser's own.
 - **Clear my practice record**, the course's tries and marks forgotten, with Undo (`clearRecord`).
 - **About and privacy**, which opens [About](#about).
@@ -136,27 +136,38 @@ square corners. The two Defaults are what a browser starts with. Only what is ch
 - **Dialogs** (`dialog()`) and **toasts** (`toast()`, with an optional Undo) are in ui.js. Tab stays inside the window
   open (any element with `aria-modal`), from its last control to its first. Leaving the page, Back included, closes
   its windows: those in `#layer` with every page, and the builder's covers and parts windows with the builder.
-- **Zoom** (see below).
+- **Zoom and full screen** (see below).
 - **No bounce.** Nothing bounces past its top or foot, and a box scrolled to its end leaves the page still
   (`overscroll-behavior-y: none`). A panel that scrolls keeps its scrollbar to the straight part of its edge
   (`.panel.scrolls`), and a column of panels (the builder's) keeps it in the gap beside them.
 
-### Zoom (`zoom.js`)
+### Zoom and full screen (`zoom.js`)
 
-Every question and marking scheme drawn on Browse's and Practice's pages, and every page of a sheet (the course's, a
-supplementary sheet), zooms in place. The maintainer tried it beside a window opened from a corner button and kept it
-alone (2026-10-28).
+The maintainer, 2026-10-28: a question zooms in place (tried beside a window opened from a corner button, and kept
+alone), a sheet zooms as a PDF reader does, and a view of questions goes full screen.
 
-- **Zooming.** A pinch, Ctrl and the wheel, or a trackpad's pinch over it zooms it inside its own box, about the
-  fingers or the pointer, from its size to six times it; the page stays still. Zoomed, it is dragged about (by a finger
-  or the mouse), and its zoom shows in its corner as Back to its size. A double click or tap zooms in there, or back.
-  At its size a finger on it still scrolls the page and the mouse selects words; zoomed, a finger on it moves it, not
-  the page. A zoom goes when the item is drawn again (a resize, a change of filters).
-- **How.** The content keeps its own transform (the sheet's size, `scaleBox`) and is moved by its CSS `translate` and
-  `scale`, which act outside it, so nothing is drawn again and questions, drawn as text and vector figures, stay
-  sharp; a sheet's page is its image, as sharp as the image is (150 dpi). Held so the content always covers its box.
-  The browser's own pinch is kept off a question (`touch-action: pan-x pan-y`; Safari's gesture events stopped there),
-  so a page is zoomed by a pinch elsewhere, or the browser's zoom.
+- **A question** (every question and marking scheme drawn on Browse's and Practice's pages) zooms inside its own box: a
+  pinch, Ctrl and the wheel, or a trackpad's pinch over it, about the fingers or the pointer, from its size to six times
+  it; the page stays still. Zoomed, it is dragged about (by a finger or the mouse), and its zoom shows in its corner as
+  Back to its size. A double click or tap zooms in there, or back. At its size a finger on it still scrolls the page and
+  the mouse selects words; zoomed, a finger on it moves it, not the page. A zoom goes when it is drawn again (a resize,
+  a change of filters). The content keeps its own transform (`scaleBox`) and is moved by its CSS `translate` and
+  `scale`, which act outside it, so nothing is drawn again and questions, drawn as text and vector figures, stay sharp.
+- **A sheet** (the course's, a supplementary sheet: `sheetPages`' `.sp-doc`) zooms all its pages together, the doc's
+  width its zoom (one to five times): the same pinch, Ctrl and the wheel, or a double click, and its panel scrolls both
+  ways through the pages, a finger scrolling it as ever; the point under the fingers or the pointer stays where it is.
+  Its zoom shows at the panel's top left as Back to its size, in view as it scrolls. A page is as sharp as its image
+  (150 dpi; the Geography maps, about 400).
+- **The browser's own pinch** is kept off a question and a sheet (`touch-action: pan-x pan-y`; Safari's gesture events
+  stopped there), so the page is zoomed by a pinch elsewhere, or the browser's zoom.
+- **Full screen.** One button on each view of questions (Practice's run bar, one at a time, as a paper and its marking;
+  beside a question's page's Question and Marking scheme; in Browse's window by its close) fills the screen with the
+  question and its sheets: the bar, the phone's tabs, the foot and the page's head go (`.full` on the root), with the
+  browser's own full screen where it has one (not an iPhone's: there the page alone). A question's page keeps its tabs
+  over the question and its sheets beside it, each scrolling on its own; Browse's window takes the whole screen without
+  its tags, edits and foot; Practice keeps Previous, Next, the sheets and the button in its bar (the progress, Share and
+  End go), and the marking scheme's button in the question's head. It ends with the button, Esc, the browser's own
+  leaving, a move to another page, or Browse's window closing.
 
 ## The start page
 
@@ -321,7 +332,7 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   library…) by going back in history, or to Browse when it was opened from its address.
 - **The tabs.** Question and Marking scheme (Answer for multiple choice).
 - **Supplementary sheets** are beside the question, first in the side column, which widens for them; a tab for each
-  where there are several (`suppColHtml`). Each shows its own printed title, and a page zooms ([Zoom](#zoom-zoomjs)).
+  where there are several (`suppColHtml`). Each shows its own printed title, and a page zooms ([Zoom](#zoom-and-full-screen-zoomjs)).
   Below 1100 px they are under the question.
 - **The side panels:**
   - Details: unit, topic, marks, type (where the exam has sections), kind, and routine and challenging for a question
@@ -331,7 +342,7 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
 - **Hidden parts.** Parts off the current course are cut, with Show, as in Browse.
 - **Credits.** The question's credits are under its sheet.
 
-Settings has the question size; the question zooms in place ([Zoom](#zoom-zoomjs)). An unknown id goes to Browse in place of its
+Settings has the question size; the question zooms in place ([Zoom](#zoom-and-full-screen-zoomjs)). An unknown id goes to Browse in place of its
 address, saying the question is not on the site ([overview.md](overview.md#addresses-and-routing)).
 
 ## Practice

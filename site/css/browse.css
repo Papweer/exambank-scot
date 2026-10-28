@@ -215,3 +215,23 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
   .b-pv-q, .b-pv-sheets { overflow: visible; }
   .layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* full screen (zoom.js): a question's page its tabs over the question, its sheets beside it, each scrolling on its own
+   (one column: as the page scrolls); Browse's window the whole screen, its tags, edits and foot gone */
+.full .layout.side-right { height: calc(100dvh - 16px); grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.full .layout.side-right.with-sheets { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 760px); }
+.full .qmain { display: flex; flex-direction: column; min-height: 0; }
+.full .qmain > .desk { flex: 1; min-height: 0; overflow: auto; }
+.full .side { min-height: 0; }
+.full .side > :not(.q-sheets) { display: none; }
+.full .q-sheets { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.full .q-sheets .b-sheets-body { flex: 1; min-height: 0; overflow: auto; }
+@container app (max-width: 1099px) {
+  .full .layout.side-right, .full .layout.side-right.with-sheets { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .full .qmain > .desk { overflow: visible; }
+}
+.full .scrim-layer.b-modal { inset: 0; padding: 0; }
+.full .b-modal-box, .full .b-modal-box.with-sheets { width: 100%; height: 100dvh; max-height: none; border-radius: 0; }
+.full .b-modal-box :is(.b-pv-tags, .b-pv-actions, .b-pv-edit) { display: none; }
+.full .b-modal-box > .desk { flex: 1; min-height: 0; overflow: auto; }
+.full .b-pv-cols { grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 760px); }

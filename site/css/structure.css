@@ -313,10 +313,15 @@ body.sheet-open { overflow: hidden; }
 .sp-spread > .sp-page { flex: 1 1 0; min-width: 0; }
 .sp-spread .sp-page { border-radius: 0; }
 
-/* zooming in place (zoom.js): a pinch over a question or a page is its own (the page still scrolls); zoomed, a drag moves
-   it, and its zoom shows in its corner as Back to its size */
+/* looking closer (zoom.js). A question zooms in place: a pinch over it is its own (the page still scrolls); zoomed, a
+   drag moves it, and its zoom shows in its corner as Back to its size. A sheet's pages zoom together as a PDF reader's:
+   the doc's width its zoom, its panel scrolling both ways, its zoom at the panel's top left (sticky: in view as it
+   scrolls; its room in the doc given back). */
 .desk > .sheet { position: relative; }
-:is(.desk > .sheet, .sp-page) { touch-action: pan-x pan-y; }
+:is(.desk > .sheet, .sp-doc) { touch-action: pan-x pan-y; }
+.sp-doc { display: flex; flex-direction: column; gap: 10px; flex: none; min-width: 100%; }
+.sp-doc > .zm-reset { position: sticky; top: 6px; left: 6px; align-self: flex-start; margin: 6px 0 -46px 6px; }
+:is(.b-sheets-body, .pr-sheets-body) { overflow-x: auto; }
 .zm-on { touch-action: none; cursor: grab; }
 .zm-on:active { cursor: grabbing; }
 .zm-reset { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -326,6 +331,12 @@ body.sheet-open { overflow: hidden; }
 .zm-reset:hover { background: var(--hover-btn, var(--surface0)); }
 .zm-reset svg { width: 16px; height: 16px; }
 @media print { .zm-reset { display: none !important; } }
+
+/* full screen (zoom.js: .full on the root): the bar, the phone's tabs, the foot and a page's head gone, the main's
+   padding small; each page's own in its stylesheet */
+.full :is(.navbar, .bottomnav, .site-foot) { display: none !important; }
+.full .main { padding: 8px; }
+.full .main > .pagehead { display: none; }
 /* a page's words as written for search engines (build.py's write_pages), until the app takes over as it starts: hidden
    where it will (page.html's first script marks the page .js), shown if it has not started in 5 s; in the page's colours */
 .pre { max-width: 760px; margin: 0 auto; padding: 24px var(--gutter); font: 15px/1.55 system-ui, -apple-system, sans-serif; }
