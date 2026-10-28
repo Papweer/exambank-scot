@@ -239,12 +239,12 @@ function claimTexts(cl: Claiming, text: RegionText): void {
   const mask = new Uint8Array(g.n);
   for (const k of cl.glyphs) if (c.owner(ItemKind.GLYPH, r.page, k) === NOBODY) mask[k] = 1;
   const cells = out.flatMap((o) => (o.kind === "table" ? o.grid.cells.map((q) => [o.grid.xs[q.c]!, o.grid.ys[q.r]!, o.grid.xs[q.c + q.cs]!, o.grid.ys[q.r + q.rs]!] as Box) : []));
-  const rules = [...(s.underlines.get(r.page)?.keys() ?? [])].filter((d) => cl.drawings.includes(d)).map((d) => drawn(pg, d));
+  const here = new Set(cl.drawings), unders = [...(s.underlines.get(r.page)?.keys() ?? [])].filter((d) => here.has(d)), rules = unders.map((d) => drawn(pg, d));
   const outlines = outlinesOf(pg);
   const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
     .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
   const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)), upright: s.upright.get(r.page),
-    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), strokes: strokes(pg, cl.drawings, outlines), crossings: crossings(pg, cl.drawings, rules, outlines) };
+    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), strokes: strokes(pg, cl.drawings, outlines), crossings: crossings(pg, cl.drawings, new Set(unders), outlines) };
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
   for (const sec of s.side === "paper" ? workingApart(built, ctx.style) : built) {
     const id = s.next++, glyphs = sec.lines.flatMap((l) => l.glyphs);
@@ -380,10 +380,25 @@ export const OPTION_LINE = 1.5;     // pt: a text with a line this near an optio
 
 /** the region's drawn lines that cut a line of text where they cross it (chunks): every drawing's segments but a glyph's
  *  outline (a formula's root, a drawn sign) and an underline */
-function crossings(pg: PageModel, drawings: readonly number[], rules: readonly Box[], outlines: ReadonlySet<number>): Crossings {
-  const ds = pg.drawings, under = new Set(rules.map((r) => r.join(",")));
-  return new Crossings(drawings.filter((d) => !outlines.has(d) && !under.has([ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!].join(","))).flatMap((d) => segments(pg, d)));
+function crossings(pg: PageModel, drawings: readonly number[], unders: ReadonlySet<number>, outlines: ReadonlySet<number>): Crossings {
+  return new Crossings(drawings.filter((d) => !outlines.has(d) && !unders.has(d)).flatMap((d) => segments(pg, d)));
 }
+
+/** where a page's level rules start, by 2 pt cell (a root sign's rising stroke meets its vinculum's start), once a page */
+function ruleStarts(pg: PageModel): Map<number, [number, number][]> {
+  let out = STARTS.get(pg);
+  if (out) return out;
+  STARTS.set(pg, (out = new Map()));
+  const ds = pg.drawings;
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] !== DrawKind.H) continue;
+    const x = ds.box[4 * d]!, y = ds.box[4 * d + 1]!, k = cellOf(x, y), list = out.get(k);
+    if (list) list.push([x, y]); else out.set(k, [[x, y]]);
+  }
+  return out;
+}
+const STARTS = new WeakMap<PageModel, Map<number, [number, number][]>>();
+const cellOf = (x: number, y: number) => Math.floor(x / 2) * 65536 + Math.floor(y / 2);
 
 /** the slanted strokes that cut a line of text (chunks): a structural formula's bonds, as their boxes; not a root
  *  sign drawn in text (its stroke rises to its bar, the short stroke falling to its foot) */
@@ -398,9 +413,12 @@ function strokes(pg: PageModel, drawings: readonly number[], outlines: ReadonlyS
   }
   if (!cands.length) return [];
   const box = (d: number): Box => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
-  const starts: [number, number][] = [];
-  for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.H) starts.push([ds.box[4 * d]!, ds.box[4 * d + 1]!]);
-  const meets = (x: number, y: number) => starts.some(([a, b]) => Math.abs(a - x) <= 2 && Math.abs(b - y) <= 2);
+  const starts = ruleStarts(pg), meets = (x: number, y: number) => {
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      if ((starts.get(cellOf(x + 2 * i, y + 2 * j)) ?? []).some(([a, b]) => Math.abs(a - x) <= 2 && Math.abs(b - y) <= 2)) return true;
+    }
+    return false;
+  };
   const roots = cands.filter(([d, up]) => up && meets(box(d)[2], box(d)[1])).map(([d]) => box(d));
   const foot = (r: Box) => roots.some((q) => Math.abs(r[2] - q[0]) <= 1.5 && Math.abs(r[3] - q[3]) <= 1.5 && r[3] - r[1] <= 0.6 * (q[3] - q[1]));
   return cands.filter(([d, up]) => !(up && roots.some((q) => q[0] === box(d)[0] && q[1] === box(d)[1])) && !(!up && foot(box(d)))).map(([d]) => box(d));
