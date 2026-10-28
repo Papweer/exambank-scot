@@ -713,7 +713,7 @@ share). Each place's shift is what the vertical style measures.
 - **the printed ink** (`printedInk`): the formula's own glyphs and drawings replayed from its page, `PAD` (0.3 em) round
   its box, so nothing beside it is in the crop; a formula read from a picture takes the picture's ink round its
   characters and bars; `printedInks` makes several, each page run once for them all (the maths check: a side's
-  formulas: AH Mathematics' inks in a quarter of the time a run each took);
+  formulas: AH Mathematics' inks in two fifths of the time a run each took);
 - **the drawn ink** (`drawnInk`): MathJax's paths and rules filled through mupdf (both sides on one rasteriser), clipped
   to their viewports, `sy` applied, `SVG_PAD` (300 units) round its box;
 - both on one baseline row; their columns aligned by dynamic time warping (a column matched to one or more of the other's;
