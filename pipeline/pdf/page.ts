@@ -1,14 +1,14 @@
 // The document and page model every later stage reads (docs/converter/1_reading.md, "The page and document model";
 // docs/converter/overview.md, "How a run is organised"): built from the raw trace on load, never cached. A page is read
 // on first use and kept with its document.
-// Coordinates are rounded to 0.01 pt, ties to even (core/py.ts): the rules compare positions so (a shared baseline is an
+// Coordinates are rounded to 0.01 pt, ties to even (core/geom.ts r2Even): the rules compare positions so (a shared baseline is an
 // equal y).
 //   loadDoc(course, source, names) -> DocModel; doc.page(i) -> PageModel
 //   FontInfo, Glyphs, PageModel, DocModel
 
 import path from "node:path";
 import type { Course, SourceName } from "../core/course.ts";
-import { pyR2 } from "../core/py.ts";
+import { r2Even } from "../core/geom.ts";
 import { FAMILIES, baseName, familyOf, type Family, type Role } from "./faces.ts";
 import type { NameTable } from "./names.ts";
 import { pageDrawings, pagePictures, type Drawings, type PaintOuts, type Pictures } from "./paths.ts";
@@ -111,7 +111,7 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable, fi
         const box = raw.pages[i]!.box;
         const { drawings, paintOuts } = pageDrawings(raw, i), pictures = pagePictures(raw, i), here = outlines.filter(([key]) => key.startsWith(`${i}:`));
         let rows: Rows | undefined, lines: Lines | undefined, rules: RuleLines | undefined;
-        const made: PageModel = { doc: source, index: i, w: pyR2(box[2]! - box[0]!), h: pyR2(box[3]! - box[1]!), drawings, paintOuts,
+        const made: PageModel = { doc: source, index: i, w: r2Even(box[2]! - box[0]!), h: r2Even(box[3]! - box[1]!), drawings, paintOuts,
           pictures, glyphs: here.reduce((g, [, cl]) => withOutlines(g, drawings, pictures, cl, fontOf), readGlyphs(doc, i, names, drawings)),
           rulesRead: here.flatMap(([, cl]) => rulesRead(cl, pictures)),
           rows: () => (rows ??= buildRows(made)),

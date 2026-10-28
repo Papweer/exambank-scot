@@ -11,7 +11,7 @@
 //     (docs/converter/1_reading.md, "Rows and words"), each in its order
 
 import { isAlnum, isDigit, isSpace, split as pySplit } from "../core/chars.ts";
-import { pyRound } from "../core/py.ts";
+import { roundEven } from "../core/geom.ts";
 import { SortedIndex } from "../core/spatial.ts";
 import { TRACING, glyphSubject, trace } from "../core/trace.ts";
 import { median } from "../core/stats.ts";
@@ -345,7 +345,7 @@ export function buildLines(pg: PageModel): Lines {
           if (left && right) {
             if (TRACING) trace("lines.raised-point", [glyphSubject(pg, d)], { up });
             c.set(d, "·");
-            if (levelDir(d)) y[d] = pyRound(base(other), 2);
+            if (levelDir(d)) y[d] = roundEven(base(other), 2);
             other.push(d);
             sortAlong(other);
             sg.splice(sg.indexOf(d), 1);
@@ -369,7 +369,7 @@ export function buildLines(pg: PageModel): Lines {
         if (j === k || moved.has(j) || !other.length || dirOf(other[0]!) !== dirOf(sg[0]!) || other.length < 2 || !sg.every((b) => against(b, other))) continue;
         // (each bracket's y from the baseline with the ones before it in: Python extends from a generator)
         if (TRACING) trace("lines.loose-bracket", sg.map((b) => glyphSubject(pg, b)));
-        for (const b of sg) { if (levelDir(b)) y[b] = pyRound(base(other), 2); other.push(b); }
+        for (const b of sg) { if (levelDir(b)) y[b] = roundEven(base(other), 2); other.push(b); }
         sortAlong(other);
         moved.add(k);
         break;
@@ -394,7 +394,7 @@ export function buildLines(pg: PageModel): Lines {
         let other = homes[0]!;
         for (const h of homes) if (Math.abs(across(op) - base(h)) < Math.abs(across(op) - base(other))) other = h;
         if (TRACING) trace("lines.loose-operator", [glyphSubject(pg, op)]);
-        if (levelDir(op)) y[op] = pyRound(base(other), 2);
+        if (levelDir(op)) y[op] = roundEven(base(other), 2);
         other.push(op);
         sortAlong(other);
         sg.splice(sg.indexOf(op), 1);

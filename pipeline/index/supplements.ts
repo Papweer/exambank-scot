@@ -11,7 +11,7 @@
 // questions naming one.
 
 import type { Box } from "../core/geom.ts";
-import { pyRound } from "../core/py.ts";
+import { roundEven } from "../core/geom.ts";
 import type { FurniturePage } from "../measures/furniture.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { Item } from "../pdf/paths.ts";
@@ -214,7 +214,7 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
       continue;
     }
     heads.forEach((head, i) => {                     // (two sheets printed on one page, each under its heading: AH 2024's 3
-      const at: SheetPage = { page: p, turn: t, head: head.box.map((v) => pyRound(v, 2)) as unknown as Box }, last = sheets[sheets.length - 1];   // and 4)
+      const at: SheetPage = { page: p, turn: t, head: head.box.map((v) => roundEven(v, 2)) as unknown as Box }, last = sheets[sheets.length - 1];   // and 4)
       if (i === 0 && last && (/\(continued\)/i.test(head.text) || head.text === last.title)) { last.pages.push(at); texts[texts.length - 1]!.push(text); return; }
       const num = NUMBER.exec(head.text);
       sheets.push({ n: num ? num[1]! : String(sheets.length + 1), title: head.text, pages: [at], for: refs(head.text).map(([q, parts]) => ({ q, parts })), spread: false, text: "" });

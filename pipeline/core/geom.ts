@@ -7,7 +7,9 @@
 //     i, rect, pad): centreIn for item i of 4n boxes
 //   boxOf(boxes, ids): the box round the items' boxes (4n coordinates: a page model's glyphs, drawings, pictures)
 //   segmentDistance(x, y, s): from a point to the segment [x0, y0, x1, y1]
-//   r2(v): rounded to 0.01 (JavaScript's rounding: stage 2 on; stage 1's readers round as Python does, core/py.ts)
+//   r2(v): rounded to 0.01, halves up (what the stages write); roundEven(x, n), r2Even(x): the exact double rounded to n
+//     decimals, halves to even (what the page model holds, and reading, its measures and the index compare: the
+//     other rounding would move every coordinate on .125 or .625 pt)
 //   NO_CLIP: the window of a page with no clip in force
 
 export type Box = readonly [number, number, number, number];
@@ -45,6 +47,27 @@ export function segmentDistance(x: number, y: number, s: ArrayLike<number>): num
   return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
 }
 export const r2 = (v: number): number => Math.round(v * 100) / 100;
+
+// Number.prototype.toFixed works on the double's exact value but sends ties away from zero; the page model sends them to the
+// even digit. A tie at n decimals is a double whose exact expansion is digit 5 at place n + 1 and zeros after it
+// (0.125, not 2.675, which is 2.67499…): 20 more places show any digit a coordinate's double carries there.
+export function roundEven(x: number, n = 0): number {
+  if (!Number.isFinite(x)) return x;
+  // (away from a tie, the nearest integer to x·10ⁿ is the decimal Python rounds to, and k / 10ⁿ the double nearest it)
+  const scale = 10 ** n, y = x * scale, f = y - Math.floor(y);
+  if (Math.abs(f - 0.5) > 1e-6 && n <= 15) return Math.round(y) / scale;
+  const exact = Math.abs(x).toFixed(n + 20);
+  const point = exact.indexOf(".");
+  const whole = exact.slice(0, point), decimals = exact.slice(point + 1);
+  const tie = decimals[n] === "5" && /^0*$/.test(decimals.slice(n + 1));
+  if (!tie) return Number(x.toFixed(n));
+  const last = n ? decimals[n - 1] : whole[whole.length - 1];
+  if (Number(last) % 2) return Number(x.toFixed(n));                 // (odd: away from zero, as toFixed goes)
+  const down = Number(n ? `${whole}.${decimals.slice(0, n)}` : whole);  // (even: the tie's lower neighbour)
+  return x < 0 ? -down : down;
+}
+
+export const r2Even = (x: number): number => roundEven(x, 2);
 
 export function boxOf(boxes: ArrayLike<number>, ids: Iterable<number>): [number, number, number, number] {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;

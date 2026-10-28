@@ -11,7 +11,7 @@
 import { isSpace, strip } from "../core/chars.ts";
 import { boxOf, midY as mid, type Box } from "../core/geom.ts";
 import type { Course, Series, SourceKind } from "../core/course.ts";
-import { pyRound } from "../core/py.ts";
+import { roundEven } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import type { DocMeasures } from "../measures/document.ts";
 import { Furn, footerLine } from "../measures/furniture.ts";
@@ -269,7 +269,7 @@ function measureEdges(ix: IxDoc): Partial<Record<0 | 1, number>> {
   const ends: [number[], number[]] = [[], []];
   for (let p = 0; p < ix.pages; p++) {
     const ws = wordsOf(ix, p), pg = ix.doc.page(p);
-    for (const w of ws) if (DIGITS.test(strip(w.text)) && w.box[0] > pg.w * 0.75 && alone(w, ws)) ends[(p % 2) as 0 | 1].push(pyRound(w.box[2]));
+    for (const w of ws) if (DIGITS.test(strip(w.text)) && w.box[0] > pg.w * 0.75 && alone(w, ws)) ends[(p % 2) as 0 | 1].push(roundEven(w.box[2]));
   }
   const out: Partial<Record<0 | 1, number>> = {};
   for (const p of [0, 1] as const) if (ends[p].length) out[p] = band(ends[p]);
@@ -284,9 +284,9 @@ function measureCentres(ix: IxDoc, tops: Map<number, number>): Map<number, numbe
     const head = ws.find((w) => w.text === "Marks" && w.box[0] > pg.w * 0.75);   // (anywhere: a column starting part way
     if (head && head.box[1] > pg.h * 0.15) tops.set(p, head.box[1]);
     const under = (w: IxWord) => !!head && w.box[1] > head.box[3] && Math.abs(w.box[0] + w.box[2] - head.box[0] - head.box[2]) / 2 <= HEADED;   //  down,
-    const xs = ws.filter((w) => DIGITS.test(strip(w.text)) && (w.box[0] > pg.w * 0.85 || under(w)) && alone(w, ws)).map((w) => pyRound((w.box[0] + w.box[2]) / 2));
+    const xs = ws.filter((w) => DIGITS.test(strip(w.text)) && (w.box[0] > pg.w * 0.85 || under(w)) && alone(w, ws)).map((w) => roundEven((w.box[0] + w.box[2]) / 2));
     if (xs.length) out.set(p, band(xs));                                    // under the page's figures: old Higher Biology 2012 Q10's
-    else if (head) out.set(p, pyRound((head.box[0] + head.box[2]) / 2));   // (else the column its "Marks" heading tops)
+    else if (head) out.set(p, roundEven((head.box[0] + head.box[2]) / 2));   // (else the column its "Marks" heading tops)
   }
   return out;
 }
@@ -331,7 +331,7 @@ export function divider(page: IxPage): Divider {
   }
   const inside = lines.filter((l) => x0 < l[0] && l[0] < x1), words = page.words.filter((w) => strip(w.text));
   let found: { x: number; spans: [number, number][]; length: number } | null = null;
-  for (const x of [...new Set(inside.map((l) => pyRound(l[0])))].sort((a, b) => a - b)) {
+  for (const x of [...new Set(inside.map((l) => roundEven(l[0])))].sort((a, b) => a - b)) {
     const spans: [number, number][] = [];
     for (const [, y0, y1] of inside.filter((l) => Math.abs(l[0] - x) <= 1).sort((a, b) => a[1] - b[1])) {
       const last = spans[spans.length - 1];

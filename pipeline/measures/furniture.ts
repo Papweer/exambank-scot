@@ -17,7 +17,7 @@
 
 import { isSpace, isUpper, strip } from "../core/chars.ts";
 import { boxOf, centreIn, type Box } from "../core/geom.ts";
-import { pyRound } from "../core/py.ts";
+import { roundEven } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import { compact, matchFixed, matchTitles, vocabulary, type Fixed, type Vocabulary } from "../core/vocabulary.ts";
 import { isBlack, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
@@ -93,7 +93,7 @@ function titled(pg: PageModel, ws: number[][], paper: boolean, v: Vocabulary): b
 function columnKey(pg: PageModel, d: number): number | null {
   const ds = pg.drawings, r = ds.box.subarray(4 * d, 4 * d + 4), x = (r[0]! + r[2]!) / 2;
   if (ds.kind[d] !== DrawKind.V || r[3]! - r[1]! < pg.h / 6 || !(pg.w / 3 <= x && x <= 2 * pg.w / 3) || crossed(pg, d)) return null;
-  return pyRound(x);
+  return roundEven(x);
 }
 
 /** a level rule crosses the upright between its ends (3 pt inside them): a table's or a grid's line, never a column rule */
@@ -108,7 +108,7 @@ function crossed(pg: PageModel, d: number): boolean {
 /** a long upright rule in the side margin by its place across the page (old Higher Chemistry's marks column), else null */
 function marginKey(pg: PageModel, d: number): string | null {
   const ds = pg.drawings, r = ds.box.subarray(4 * d, 4 * d + 4);
-  if (ds.kind[d] === DrawKind.V && r[3]! - r[1]! >= 0.5 * pg.h && (r[2]! < pg.w * BANDS[2] || r[0]! > pg.w * BANDS[3])) return `${pyRound(r[0]!)},${pyRound(r[2]!)}`;
+  if (ds.kind[d] === DrawKind.V && r[3]! - r[1]! >= 0.5 * pg.h && (r[2]! < pg.w * BANDS[2] || r[0]! > pg.w * BANDS[3])) return `${roundEven(r[0]!)},${roundEven(r[2]!)}`;
   return null;
 }
 
@@ -160,7 +160,7 @@ function headsMargin(pg: PageModel, wb: Box): boolean {
   return false;
 }
 
-const drawKey = (pg: PageModel, d: number) => { const b = pg.drawings.box; return `${pyRound(b[4 * d]!)},${pyRound(b[4 * d + 1]!)},${pyRound(b[4 * d + 2]!)},${pyRound(b[4 * d + 3]!)}`; };
+const drawKey = (pg: PageModel, d: number) => { const b = pg.drawings.box; return `${roundEven(b[4 * d]!)},${roundEven(b[4 * d + 1]!)},${roundEven(b[4 * d + 2]!)},${roundEven(b[4 * d + 3]!)}`; };
 const count = <K>(m: Map<K, number>, keys: Iterable<K>) => { for (const k of keys) m.set(k, (m.get(k) ?? 0) + 1); };
 const seenAt = <K>(m: Map<K, number>, k: K | null) => (k === null ? 0 : m.get(k) ?? 0);
 
@@ -240,12 +240,12 @@ function counted(f: DocCtx): Counts {
       if (!strip(text)) continue;
       const box = boxOf(pg.glyphs.box, ids);
       rs.push({ ids, box });
-      rowKeys.add(`${strip(text)}\u0000${pyRound(box[0])}\u0000${pyRound(box[1])}`);   // (whole rows: a segment is repeated
+      rowKeys.add(`${strip(text)}\u0000${roundEven(box[0])}\u0000${roundEven(box[1])}`);   // (whole rows: a segment is repeated
       if (box[1] < BANDS[0] * pg.h) tops.add(compact(text));                           // furniture only when it is all of
       if (!inBands(box, pg)) body.add(compact(text));                                   // its row)
       const ss = segments(pg, ids).map((sids) => {   // (each row's segments, whether a run of column titles, and whether
         const t = strip(textOf(pg, sids)), sbox = boxOf(pg.glyphs.box, sids), words = wordsOf(pg, sids);   // others stand beside it)
-        return { ids: sids, t, c: compact(t), box: sbox, words, key: `${t}\u0000${pyRound(sbox[0])}\u0000${pyRound(sbox[1])}`,
+        return { ids: sids, t, c: compact(t), box: sbox, words, key: `${t}\u0000${roundEven(sbox[0])}\u0000${roundEven(sbox[1])}`,
           titles: titled(pg, words, paper, v), beside: false };
       });
       const beside = ss.filter((x) => x.titles).length >= 2;
@@ -534,7 +534,7 @@ function rulePieces(pg: PageModel, dmark: Uint8Array): void {
   const byLine = new Map<string, number[]>();
   for (let d = 0; d < ds.n; d++) {
     if (ds.kind[d] === DrawKind.SHAPE) continue;
-    const key = `${ds.kind[d]},${pyRound(line(d).at)}`;
+    const key = `${ds.kind[d]},${roundEven(line(d).at)}`;
     (byLine.get(key) ?? byLine.set(key, []).get(key)!).push(d);
   }
   const banded = (d: number) => ds.box[4 * d + 3]! < top || ds.box[4 * d + 1]! > bottom;
@@ -548,7 +548,7 @@ function rulePieces(pg: PageModel, dmark: Uint8Array): void {
   while (todo.length) {
     const kept: number[] = [];
     for (const d of todo) {
-      const r = pyRound(line(d).at);
+      const r = roundEven(line(d).at);
       if ([r - 1, r, r + 1].some((k) => (byLine.get(`${ds.kind[d]},${k}`) ?? []).some((j) => runsOn(d, j)))) dmark[d] = Furn.NONE;
       else kept.push(d);
     }

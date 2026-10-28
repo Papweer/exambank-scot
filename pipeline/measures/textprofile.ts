@@ -17,7 +17,7 @@
 
 import { isAlpha, isSpace } from "../core/chars.ts";
 import { face, metrics } from "../core/site.ts";
-import { pyRound } from "../core/py.ts";
+import { roundEven } from "../core/geom.ts";
 import { median, mode, quantile } from "../core/stats.ts";
 import { isHouse, isTrebuchetMS } from "../pdf/faces.ts";
 import type { DocModel } from "../pdf/page.ts";
@@ -89,7 +89,7 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
         }
       }
       if (Math.abs(bsize - bsz) < 0.2) ends[(p % 2) as Parity].push(Math.max(...base.map((k) => g.a1[k]!)));   // (where the column ends)
-      const x = pyRound(Math.min(...base.map((k) => g.box[4 * k]!))), at = firsts.get(x) ?? firsts.set(x, []).get(x)!;
+      const x = roundEven(Math.min(...base.map((k) => g.box[4 * k]!))), at = firsts.get(x) ?? firsts.set(x, []).get(x)!;
       at.push([bl, Math.max(...base.map((k) => g.size[k]!))]);
     }
     for (const v of firsts.values()) {
@@ -101,23 +101,23 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
       }
     }
   }
-  const space = spaces.length ? pyRound(median(spaces), 4) : 0.28;
+  const space = spaces.length ? roundEven(median(spaces), 4) : 0.28;
   const lf = mode(steps.filter((v) => 1.0 <= v && v <= 1.4), 0.005) || 1.2;
   const ps = mode(paras.map(([st, sz]) => st - lf * sz).filter((v) => v > 1.0), 0.05) || 0.0;
   // (the widest word space: what nearly all prose lines (95%) stretch theirs to, and a little more; at least a tenth
   // of an em over the plain space)
-  const widest = lineGaps.length ? pyRound(Math.min(Math.max(quantile(lineGaps, 0.95) + 0.05, space + 0.1), WIDEST_MAX), 4) : space + 0.3;
-  const med = (v: [number, number][], i: 0 | 1) => (v.length ? pyRound(median(v.map((x) => x[i])), 4) : null);
+  const widest = lineGaps.length ? roundEven(Math.min(Math.max(quantile(lineGaps, 0.95) + 0.05, space + 0.1), WIDEST_MAX), 4) : space + 0.3;
+  const med = (v: [number, number][], i: 0 | 1) => (v.length ? roundEven(median(v.map((x) => x[i])), 4) : null);
   const right: Partial<Record<Parity, number>> = {};
   for (const par of [0, 1] as const) {
     const mk = prof.marks[par], v = ends[par].filter((e) => mk === undefined || e < mk - 2 * bsz);   // (clear of the marks)
-    if (v.length >= 10) right[par] = pyRound(quantile(v, 0.98), 2);   // where nearly every line ends (2% run over)
+    if (v.length >= 10) right[par] = roundEven(quantile(v, 0.98), 2);   // where nearly every line ends (2% run over)
   }
   const kern: Record<string, Record<string, number>> = {};
   pairGaps.forEach((pairs, i) => {
     for (const [pair, gaps] of pairs) {
       const m = median(gaps);
-      if (Math.abs(m) >= KERN_MIN && gaps.filter((x) => Math.abs(x - m) <= KERN_MIN).length >= KERN_AGREE * gaps.length) (kern[names[i]!] ??= {})[pair] = pyRound(m, 4);
+      if (Math.abs(m) >= KERN_MIN && gaps.filter((x) => Math.abs(x - m) <= KERN_MIN).length >= KERN_AGREE * gaps.length) (kern[names[i]!] ??= {})[pair] = roundEven(m, 4);
     }
   });
   return { space, widest, lf, ps, sup: { size: med(sup, 0), up: med(sup, 1) }, sub: { size: med(sub, 0), down: med(sub, 1) }, right, kern, kerning };

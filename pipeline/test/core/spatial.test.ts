@@ -51,6 +51,8 @@ test("orderBy orders as a comparator sort: ties in place, keys a rounding apart 
 
 test("statistics as Python's: median, numpy's quantile, the binned mode", () => {
   assert.equal(median([3, 1, 2, 4]), 2.5);
+  assert.equal(median([3, 1, 2]), 2);
+  assert.throws(() => median([]));
   assert.equal(quantile([1, 2, 3, 4], 0.95), 3.8499999999999996);          // (numpy.quantile's own results)
   assert.equal(quantile([0.1, 0.7, 0.2], 0.98), 0.6799999999999999);
   assert.equal(mode([1.21, 1.2, 1.22, 1.3, 1.31], 0.005), 1.2);   // (bins 242, 240, 244, 260, 262: ties to the smaller)

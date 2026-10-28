@@ -6,7 +6,7 @@
 //   profile(doc) -> Profile
 
 import { isAlpha } from "../core/chars.ts";
-import { pyRound } from "../core/py.ts";
+import { roundEven } from "../core/geom.ts";
 import { clusters as grouped, median } from "../core/stats.ts";
 import { familyOf, type Family } from "../pdf/faces.ts";
 import type { DocModel } from "../pdf/page.ts";
@@ -39,12 +39,12 @@ export function clusterEdge(xs: readonly number[]): number | null {
     while (j < s.length && s[j]! - s[i]! <= 2.0) j++;
     if (j - i > best[1]! - best[0]!) best = [i, j];
   }
-  return pyRound(median(s.slice(best[0], best[1])), 2);
+  return roundEven(median(s.slice(best[0], best[1])), 2);
 }
 
 /** [median, count] of the 2 pt clusters of right edges, left to right */
 function clusters(xs: readonly number[], tol = 2.0): [number, number][] {
-  return grouped(xs, tol).map((c) => [pyRound(median(c), 2), c.length]);
+  return grouped(xs, tol).map((c) => [roundEven(median(c), 2), c.length]);
 }
 
 export function profile(doc: DocModel): Profile {
@@ -94,7 +94,7 @@ export function profile(doc: DocModel): Profile {
       const fam = families.get(f.font)!;
       if (fam === "code") inCode += f.n;
       if (!older.has(fam)) continue;
-      const size = pyRound(f.size, 1), key = `${fam}\u0000${size}`, o = old.get(key);
+      const size = roundEven(f.size, 1), key = `${fam}\u0000${size}`, o = old.get(key);
       if (o) o.n += f.n; else old.set(key, { family: fam, size, n: f.n });
     }
     let top: { family: Family; size: number; n: number } | null = null;

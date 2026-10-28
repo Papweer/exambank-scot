@@ -9,7 +9,7 @@ import { cls, isDigit, isLower, isSpace } from "../core/chars.ts";
 import { transformRect } from "../core/geom.ts";
 import { readJson } from "../core/json.ts";
 import { Grid } from "../core/spatial.ts";
-import { pyRound, pyR2 as r2 } from "../core/py.ts";
+import { r2Even as r2, roundEven } from "../core/geom.ts";
 import { ROOT } from "../core/root.ts";
 import { WHITE, settleBlack } from "./colour.ts";
 import { baseName, familyOf } from "./faces.ts";
@@ -306,7 +306,7 @@ function undouble(glyphs: G[]): G[] {
   const seen = new Map<string, Map<number, G>>(), out: G[] = [];   // (by character, then by cell)
   for (const g of glyphs) {
     if (isSpace(g.c)) { out.push(g); continue; }
-    const ky = pyRound(g.y / DOUBLE), kx = pyRound(g.x / DOUBLE);
+    const ky = roundEven(g.y / DOUBLE), kx = roundEven(g.x / DOUBLE);
     let cells = seen.get(g.c), twin: G | undefined;
     if (!cells) seen.set(g.c, cells = new Map());
     for (const [dy, dx] of NEIGHBOURS) {
@@ -330,13 +330,13 @@ function halos(glyphs: G[]): G[] {
   const cell = (x: number, y: number) => (x + 0x8000) * 0x10000 + (y + 0x8000);   // (4 pt cells: any page's, off it too)
   for (const g of glyphs) {
     if (g.col === WHITE || isSpace(g.c)) continue;
-    const k = cell(pyRound(g.x / 4), pyRound(g.y / 4));
+    const k = cell(roundEven(g.x / 4), roundEven(g.y / 4));
     if (!grid.has(k)) grid.set(k, []);
     grid.get(k)!.push(g);
   }
   const halo = (g: G) => {
     if (g.col !== WHITE || isSpace(g.c)) return false;
-    const kx = pyRound(g.x / 4), ky = pyRound(g.y / 4), low = g.c.toLowerCase();
+    const kx = roundEven(g.x / 4), ky = roundEven(g.y / 4), low = g.c.toLowerCase();
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
       for (const h of grid.get(cell(kx + dx, ky + dy)) ?? []) {
         if (h.c.toLowerCase() === low && Math.abs(h.sz - g.sz) < 0.5 && Math.abs(h.x - g.x) < HALO[0] * g.sz && Math.abs(h.y - g.y) < HALO[1] * g.sz) return true;

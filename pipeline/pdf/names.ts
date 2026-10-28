@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Course, SourceName } from "../core/course.ts";
-import { pyRound } from "../core/py.ts";
+import { roundEven } from "../core/geom.ts";
 import { readJsonOr, writeAtomic } from "../core/json.ts";
 import { pack, unpack } from "../core/packed.ts";
 import { ROOT } from "../core/root.ts";
@@ -59,7 +59,7 @@ export interface NameTable {
 const hex = (key: bigint) => key.toString(16).padStart(16, "0");
 
 export function placeKey(course: string, source: SourceName, page: number, x: number, y: number): string {
-  return `${course}/${source}:${page}:${pyRound(x, 2).toFixed(2)}:${pyRound(y, 2).toFixed(2)}`;
+  return `${course}/${source}:${page}:${roundEven(x, 2).toFixed(2)}:${roundEven(y, 2).toFixed(2)}`;
 }
 
 /** the kind's outline key when the kind has ink, else null */

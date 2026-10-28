@@ -10,7 +10,7 @@ import path from "node:path";
 import type { Course } from "../core/course.ts";
 import type { Box } from "../core/geom.ts";
 import { canonical, readJsonOr } from "../core/json.ts";
-import { pyRound } from "../core/py.ts";
+import { roundEven } from "../core/geom.ts";
 import type { Credit } from "./credits.ts";
 import type { QuestionFacts } from "./facts.ts";
 import type { QuestionParts } from "./parts.ts";
@@ -47,7 +47,7 @@ export interface Readings {
   schemeMarks: ReadonlyMap<string, Record<string, number | null>>;   // each question's Max-mark numbers by row
 }
 
-const r2 = (v: number) => pyRound(v, 2);
+const r2 = (v: number) => roundEven(v, 2);
 const box = (b: Box): Box => [r2(b[0]), r2(b[1]), r2(b[2]), r2(b[3])];
 const regions = (rs: readonly Region[]): Region[] => rs.map((r) => ({ page: r.page, rect: box(r.rect) as Region["rect"] }));
 const lab = (l: { page: number; rect: Box; text: string }): Lab => ({ page: l.page, box: box(l.rect), text: l.text });

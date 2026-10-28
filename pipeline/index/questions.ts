@@ -14,7 +14,7 @@
 import { isSpace, strip } from "../core/chars.ts";
 import { boxOf, centreAt, midY, type Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
-import { pyRound } from "../core/py.ts";
+import { roundEven } from "../core/geom.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import { lookOf, type Family } from "../pdf/faces.ts";
 import { DrawKind } from "../pdf/paths.ts";
@@ -153,7 +153,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { fa
   const xs: [number[], number[]] = [[], []];
   for (const a of anchors) xs[(a.page % 2) as 0 | 1].push(a.box[0]);
   const x: Partial<Record<0 | 1, number>> = {};
-  for (const p of [0, 1] as const) if (xs[p].length) x[p] = pyRound(median(xs[p]), 2);
+  for (const p of [0, 1] as const) if (xs[p].length) x[p] = roundEven(median(xs[p]), 2);
   const twoPages = pageCands.flatMap((c, p) => (c.two ? [p] : [])), gutters = twoPages.filter((p) => !pageCands[p]!.spans);
   return { questions, numbers: style ? { ...style, x } : anchors.length ? { face: anchors[0]!.face, bold: anchors[0]!.bold, x } : null, twoColumn: twoPages, gutters };
 }
@@ -288,8 +288,8 @@ function sections(ix: IxDoc): { page: number; y: number; n: number }[] {
 /** a page's lines of words, top to bottom (rounded to the point) */
 function linesOf(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
   const rows = new Map<number, IxWord[]>();
-  for (const w of [...page.words].filter((w) => strip(w.text)).sort((a, b) => pyRound(a.box[1]) - pyRound(b.box[1]) || a.box[0] - b.box[0])) {
-    const y = pyRound(w.box[1]);
+  for (const w of [...page.words].filter((w) => strip(w.text)).sort((a, b) => roundEven(a.box[1]) - roundEven(b.box[1]) || a.box[0] - b.box[0])) {
+    const y = roundEven(w.box[1]);
     (rows.get(y) ?? rows.set(y, []).get(y)!).push(w);
   }
   return [...rows].sort((a, b) => a[0] - b[0]).map(([y, ws]) => ({ y, text: ws.map((w) => w.text).join(" "), words: ws }));
@@ -302,7 +302,7 @@ function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void {
   const v = vocabulary(ix.course).index, verbs = new Set(v.setupVerbs);
   const partOf = (p: number, y: number) => (anchors.find((a) => a.page > p || (a.page === p && a.y >= y)) ?? anchors[anchors.length - 1])?.part ?? 1;
   for (let p = 0; p < ix.pages; p++) {
-    const ws = [...ix.page(p).words].filter((w) => strip(w.text) && !w.furn).sort((a, b) => pyRound(a.box[1] / 4) - pyRound(b.box[1] / 4) || a.box[0] - b.box[0]);
+    const ws = [...ix.page(p).words].filter((w) => strip(w.text) && !w.furn).sort((a, b) => roundEven(a.box[1] / 4) - roundEven(b.box[1] / 4) || a.box[0] - b.box[0]);
     for (let k = 0; k < ws.length; k++) {
       const w = ws[k]!;
       if (w.text !== v.setupHead) continue;

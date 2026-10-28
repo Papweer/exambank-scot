@@ -396,7 +396,7 @@ Its geometry, as PyMuPDF's text trace computes it, in C floats:
   `x`, `x + box width`, `y`; a turned one by its advance).
 
 Colour is the op's, with near-black settled to 0. Bold and italic are the font's; `slant` the matrix's. Every coordinate, size and direction
-is rounded to 0.01 pt as Python rounds (`core/py.ts` `pyR2`), so a shared baseline is an equal y.
+is rounded to 0.01 pt, halves to even (`core/geom.ts` `r2Even`), so a shared baseline is an equal y.
 
 ## The readings
 
@@ -975,7 +975,7 @@ difference ([overview.md](overview.md), [run_and_tools.md](run_and_tools.md)). H
 - **mupdf stays pinned (1.28.1).** Outline keys, colours and op numbering follow its version: an upgrade changes every
   raw key and can change outline keys, so `glyph_keys.json`'s keys must be mapped to the new ones by the glyphs'
   places and the page models compared before and after.
-- **Python's numbers.** Rounding is ties-to-even (`pyRound`) and the glyph geometry is in C floats; using
+- **The page model's numbers.** Rounding is ties-to-even (`roundEven`) and the glyph geometry is in C floats; using
   `Math.round` or doubles there moves values at rounding boundaries, and every rule comparing equal baselines with them.
 - **Spaces.** A space is kept only where it has no ink; a glyph coded as a space with ink is unnamed and named by the
   table (a decimal point coded U+200B). A zero-width space with no ink stays one.

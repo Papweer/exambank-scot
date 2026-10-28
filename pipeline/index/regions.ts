@@ -16,7 +16,7 @@
 
 import { isSpace } from "../core/chars.ts";
 import { centreIn, type Box } from "../core/geom.ts";
-import { pyR2 as r2 } from "../core/py.ts";
+import { r2Even as r2 } from "../core/geom.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { Furn } from "../measures/furniture.ts";

@@ -11,7 +11,7 @@
 //   lineCap(ds, d, width), asLine(ds, d): a rule drawn as a line shape (its width, colour, dash and ends)
 
 import { intersect as meet, isEmpty as empty, union as join, type Box } from "../core/geom.ts";
-import { pyRound, pyR2 as r2 } from "../core/py.ts";
+import { r2Even as r2, roundEven } from "../core/geom.ts";
 import { UnionFind } from "../core/spatial.ts";
 import { settleBlack, WHITE } from "./colour.ts";
 import { Cmd, Op, Picture, Within, transformPoint, type RawDoc, type RawPage } from "./trace.ts";
@@ -327,7 +327,7 @@ export function meetsBox(ax: number, ay: number, bx: number, by: number, g: Box)
 
 /** an item drawn level or upright: a straight line, or a rectangle thinner than a rule (rounded to 0.01 pt, ties to even) */
 function straight(items: ItemList, i: number): boolean {
-  const b = 8 * i, v = (j: number) => pyRound(items.xy[b + j]!, 2);
+  const b = 8 * i, v = (j: number) => roundEven(items.xy[b + j]!, 2);
   if (items.kind[i] === Item.L) return Math.abs(v(1) - v(3)) < STRAIGHT || Math.abs(v(0) - v(2)) < STRAIGHT;
   return items.kind[i] === Item.RE && (v(3) - v(1) < RULE || v(2) - v(0) < RULE);
 }
