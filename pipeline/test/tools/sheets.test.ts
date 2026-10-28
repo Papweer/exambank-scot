@@ -24,6 +24,21 @@ test("a sheet's text layer: runs in reading order, a fraction's numerator first,
   const doc = mupdf.Document.openDocument(fs.readFileSync(file), "application/pdf"), page = doc.loadPage(1);
   const model = loadDoc(course, "sheet_relationships", buildNames(course), file), got = sheetPage(page, model.page(1), model.dirs, "sheet");
   const t = JSON.parse(new TextDecoder().decode(got.text)) as { format: number; w: number; h: number; runs: { s: string }[] };
-  assert.equal(got.ext, "svg");
   assert.deepEqual(t.runs.slice(0, 8).map((r) => r.s), ["d = vt", "s = vt", "v = u +at", "s = ut +", "1", "2", "at", "2"]);
+});
+
+test("a sheet's photograph keeps the colours the PDF draws: a CMYK JPEG's Adobe inversion is the PDF's to undo, not the picture's (AH Graphic Communication 2026's sheet 1)", () => {
+  const gc = loadCourse("ah-graphic-communication"), doc = mupdf.Document.openDocument(fs.readFileSync(gc.pdf("modern_2026_supp")), "application/pdf"), page = doc.loadPage(2);
+  const N = 16, thumb = (image: mupdf.Image) => {
+    const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, N, N], false), dev = new mupdf.DrawDevice(mupdf.Matrix.identity, pix);
+    pix.clear(255); dev.fillImage(image, [N, 0, 0, N, 0, 0], 1); dev.close();
+    return pix.getPixels();
+  };
+  let printed: Uint8Array | null = null;
+  page.run(new mupdf.Device({ fillImage(image: mupdf.Image) { printed ??= Uint8Array.from(thumb(image)); } }), mupdf.Matrix.identity);
+  const svg = new TextDecoder().decode(sheetSvg(page, "supp").bytes), b64 = /data:image\/jpeg;base64,([^"]*)"/.exec(svg)![1]!;
+  const shown = thumb(new mupdf.Image(Buffer.from(b64.replace(/\s/g, ""), "base64")));
+  let d = 0;
+  for (let i = 0; i < shown.length; i++) d += Math.abs(shown[i]! - printed![i]!);
+  assert.ok(d / shown.length < 12, `mean difference ${(d / shown.length).toFixed(1)}`);   // (negative: over 100)
 });

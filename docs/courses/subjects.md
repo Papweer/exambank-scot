@@ -94,7 +94,7 @@ on screen, the listening and ESOL answer keys, and the permission for passages, 
 | AH Biology | 2016-2026 but 2020 and 2021; Revised AH 2013-15; old AH 2007-15 | current, CfE, Revised, old | A question left out (`left_out`: Section 2's passage question), its sheets split off; old AH's Section C units (Biotechnology, Animal Behaviour, Physiology, Health and Exercise) as parts 3-5, each numbered from 1 (`part_names`), their content off the current course as `OFF` topics | 2020 (lacks a page) |
 | AH Mathematics | 2016-2026 but 2020; old AH 2007-15 | current (two papers), CfE, old | The mathematics family, Paper 1 and Paper 2, answer booklets, printed scheme titles, `originals` | The 2026 course report |
 | N5, Higher, AH Computing Science | N5 2014-2026, Higher 2015-2026 (both but 2020), AH 2016-19 and 2022-26 | by format | The computing family, Database or Web, code in sqa-code, Times code in sqa-serif, ruled answer space, unknown faces drawn | Higher and AH reports before 2022; the 2026 reports; N5's 2016-2019 prose reports not read |
-| N5, Higher, AH Graphic Communication | N5 2014-2026, Higher 2015-2026 (both but 2020), AH 2016, 2018-19, 2021-26 | by format | The technologies family, supplementary sheets as page images (turned pages upright, spreads side by side), CMYK photographs | AH 2017's paper; reports before 2022 |
+| N5, Higher, AH Graphic Communication | N5 2014-2026, Higher 2015-2026 (both but 2020), AH 2016, 2018-19, 2021-26 | by format | The technologies family, supplementary sheets as vector pages (turned pages upright, spreads side by side), CMYK photographs | AH 2017's paper; reports before 2022 |
 | N5, Higher, AH Design and Manufacture | N5 2014-15 and 2017-26, Higher 2015-2026 (both but 2020), AH 2022-26 | by format | Named sections, answer booklets sized from another course's (`answer_space_like`) | N5 2016's paper, AH 2016-2019's papers (only their schemes found) |
 
 Each course goes over the review page before it is published. What is left failing per course is in
@@ -139,7 +139,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
   ("Questions 24 and 25 refer to …") go to the first named, and lines above Question 1 naming it ("For questions 1
   (a) to (f), refer to …") start its region; any other text before Question 1 is lost, and text between questions
   sticks to the question before. What is shared is the course's sheets and a paper's supplementary sheets, shown as
-  page images beside the questions that use them (Graphic Communication's); the model is given a supplementary
+  vector pages beside the questions that use them (Graphic Communication's); the model is given a supplementary
   sheet's words with its question.
 - **To build:**
   - in the format, a paper's materials (source, map, insert), each pieces of objects as printed with an id, and a
@@ -218,7 +218,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
 - **Now:** a figure is a group of its drawing and the text on it, the text set as text: a map would become hundreds
   of text objects. A figure's drawing is an SVG, a PNG at 4 px a point where it would be over 2 MB
   (`pipeline/render/svg.ts`); photographs are drawn down to the site's density, 8/3 px a point
-  (`pipeline/render/pictures.ts`). Supplementary sheets are page images (a JPEG where pictures cover 8% of the page,
+  (`pipeline/render/pictures.ts`). Supplementary sheets are vector pages (each page's own SVG, its pictures JPEGs at most 200 ppi,
   `pipeline/tools/sheets.ts`). Pictures removed from the published papers for copyright (Media's posters 2024-26, Art
   and Design 2023, Photography 2025) leave a question without its subject.
 - **To build:** a picture kept whole as printed (no text taken out), at a resolution to read (maps zoomable, and cut
@@ -252,7 +252,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
   paper); AH Statistics' Statistical Formulae and Tables (17 pages); Higher Applications of Mathematics' pre-released
   data booklet, a new one each year; Engineering Science's data booklets (N4/N5 7 pages, Higher 11, AH 21);
   Electronics' 4-page data sheet; AH Accounting's variance formulae.
-- **Now:** a course's `sheets`, each a PDF in `papers/` or pages of the newest current-layout paper, as page images
+- **Now:** a course's `sheets`, each a PDF in `papers/` or pages of the newest current-layout paper, as vector pages (with a text layer)
   beside Practice and printed after a built paper's cover (`sheets()` in `pipeline/tools/export-site.ts`); a sheet's
   `edition` and `older` note beside a paper sat with an earlier edition.
 - **To build:** sheets by series or year (a paper naming its edition); a paper's own materials (2) for what serves

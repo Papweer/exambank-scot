@@ -574,7 +574,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Shared style**: `shared/mathjax/style.json`, MathType's spacing and sizes for every formula; each document's style
   lies over it. [site/rendering.md](site/rendering.md#mathjax-tuned-to-mathtype-mjtunejs)
 - **Sheets** (course sheets): a course's reference pages (data sheet, relationships sheet, data booklet, formulae
-  list), shown as page images beside Practice and printed in built papers.
+  list), shown as vector pages beside Practice and printed in built papers.
   [site/pages.md](site/pages.md#the-sheets-panel-rendersheets)
 - **Side**: a question's paper side or its marking-scheme side (`ms`).
   [converter/overview.md](converter/overview.md#what-it-does)
@@ -610,7 +610,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   question. [format.md](format.md#files-and-ids)
 - **Steps** (marks): marks printed in parts ("2,2"), kept on a marks slot as `[2, 2]`. [format.md](format.md#slot)
 - **Supplementary sheet, spread**: a separate PDF of colour layouts or drawings that a paper's questions use (Graphic
-  Communication), shown as page images / two of its pages that are one picture across the fold.
+  Communication), shown as vector pages / two of its pages that are one picture across the fold.
   [converter/2_index.md](converter/2_index.md#supplementary-sheets)
 - **`sx`, `sy`**: a text run printed scaled horizontally or vertically (InDesign's scale); on a formula, `sy` draws it
   squashed or stretched. [format.md](format.md#text)

@@ -520,18 +520,21 @@ question kept lists their sources (`also_in`: each `{paper, section, q}`, as its
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, exam_format` (where given), `sample, answers, formulas` (false where the papers set none), and the sheets' ids |
 | `q/<id>.json`, `q/<id>/` | The site's question (canonical JSON), its figure files and originals copied as they are |
 | `glyphs.svg` | Every glyph the course's formulas and typeset relationships draw, once (a course with formulas) |
-| `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each cut above its printed "page" footer, `page-N.svg` (or `.png` at `SHEET_DPI`, 130) and its text layer `page-N.text.json` (the page's `text`); with its `edition`, `older` and `separate` (issued apart: the builder leaves it out until switched on) where given |
-| `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets (the index file's), each page cut above its footer and the copy's stamp, `<n>-<k>.svg` (or an image at `SUPP_DPI`, 150: a JPEG where pictures cover `PHOTO`, 8%, of it, else a PNG) and its text layer `<n>-<k>.text.json` (the page's `text`) |
+| `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each cut above its printed "page" footer, `page-N.svg` and its text layer `page-N.text.json` (the page's `text`); with its `edition`, `older` and `separate` (issued apart: the builder leaves it out until switched on) where given |
+| `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets (the index file's), each page cut above its footer and the copy's stamp, `<n>-<k>.svg` and its text layer `<n>-<k>.text.json` (the page's `text`) |
 
-A sheet's page (the maintainer's choice, 2026-10-28) is MuPDF's SVG of the page's own vectors, as a figure's: its
-glyphs as plain paths, each defined once and `<use>`d where it prints, MuPDF's glyph ids renamed (`font_1_83` to
-`g1_83`), its `data-text` and Inkscape namespace dropped, glyph outlines rounded to a thousandth of an em and the rest
-to a hundredth of a point; its pictures as JPEGs (`JPEG_QUALITY`) at most `PICTURE_PPI` (200) at their printed size,
-one with transparency, or whose JPEG is no smaller, as it is. No font is named anywhere in it (no `<text>`, no
-font-family, no font file; `fontcheck.ts` checks every SVG, and a sheet's for MuPDF's ids too): the glyph shapes are
-there as outlines, as in the page images before. Where the page paints with blend modes, or its SVG compressed is
-over `SVG_OVER` (2) times its image's bytes, the image instead (four pages of photographs: Higher Graphic
-Communication 2022's sheet 2 pages 4-5, 2026's sheet 2 page 5, AH 2023's sheet 5 page 10).
+A sheet's page (the maintainer's choice, 2026-10-28) is MuPDF's SVG of the page's own vectors, as a figure's, every
+page so, photographs and all (the maintainer: no page an image): its glyphs as plain paths, each defined once and
+`<use>`d where it prints, MuPDF's glyph ids renamed (`font_1_83` to `g1_83`), its `data-text` and Inkscape namespace
+dropped, glyph outlines rounded to a thousandth of an em and the rest to a hundredth of a point. Its pictures are
+taken as the page draws them, not from MuPDF's data in the SVG: each picture the page paints (in order, matched to
+the SVG's `<image>` elements by its pixel size) in its colours as the PDF decodes them (a CMYK JPEG's Adobe
+inversion, a Decode array; MuPDF's writer passes a CMYK JPEG through, which read on its own comes out negative: AH
+Graphic Communication 2026's sheet 1), in RGB, without its soft mask (the SVG keeps that apart, a `<mask>`, whose
+own picture is left as written), at most `PICTURE_PPI` (200) at its printed size, a JPEG (`JPEG_QUALITY`); MuPDF's
+own data kept where it is no larger and is a PNG without transparency or a JPEG of 1 or 3 components. No font is
+named anywhere in it (no `<text>`, no font-family, no font file; `fontcheck.ts` checks every SVG, and a sheet's for
+MuPDF's ids too): the glyph shapes are there as outlines, as in the page images before.
 
 A page's text layer, `{format, w, h, runs: [{s, x, y, size, w, a?}]}` in the page's own unturned points (its `w` and
 `h` the cut page's), is for the site to select, copy, find and read aloud: each line of the page model (the

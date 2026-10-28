@@ -1,19 +1,14 @@
 // A sheet's page as the site shows it (docs/converter/5_assembly.md, "The site export"): the page without the paper's
-// footer, as the page's own vectors (MuPDF's SVG, as the figures', the maintainer's choice of 2026-10-28), or as an image
-// rendered by mupdf.js where that SVG is too large.
-//   sheetPage(page, pg, dirs, how) -> { bytes, ext, w, h, text }: the page as the site gets it, its SVG or (blend modes,
-//     or compressed over SVG_OVER times the image) its image, and its text layer's JSON
+// footer, as the page's own vectors (MuPDF's SVG, as the figures', the maintainer's choice of 2026-10-28), every page so.
+//   sheetPage(page, pg, dirs, how) -> { bytes, w, h, text }: the page as the site gets it, its SVG and its text layer's JSON
 //   sheetSvg(page, how) -> { bytes, w, h }: its glyphs as plain paths, each defined once and used where it prints, its
 //     pictures as JPEGs at most PICTURE_PPI; no font named anywhere (no <text>, no font-family, no font file; MuPDF's
-//     glyph ids renamed; fontcheck.ts checks every one)
-//   sheetImage(page, how) -> { bytes, ext, w, h }: w and h the image's size in pt
+//     glyph ids renamed; fontcheck.ts checks every one); w and h the page as cut, in pt
 //   sheetText(pg, dirs, clip) -> { w, h, runs }: its text for the site's text layer (select, copy, find, read aloud): runs
 //     of one line, size and level, characters as the pipeline reads them (its glyph names), in reading order
-// A course's sheet (data sheet, relationships sheet) is line art at SHEET_DPI, cut above its printed "page NN" (the paper
-// numbers its own pages); a supplementary sheet is in colour at SUPP_DPI, cut above its footer and the copy's stamp in
-// its bottom margin (scotpapers.com's), a JPEG where pictures cover PHOTO of it (a render, a photograph), else a PNG.
+// A course's sheet (data sheet, relationships sheet) is cut above its printed "page NN" (the paper numbers its own
+// pages); a supplementary sheet above its footer and the copy's stamp in its bottom margin (scotpapers.com's).
 
-import zlib from "node:zlib";
 import * as mupdf from "mupdf";
 import { isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
@@ -23,30 +18,23 @@ import { wordGap } from "../text/rows.ts";
 import { JPEG_QUALITY } from "../render/pictures.ts";   // (the figures' photographs' quality)
 import { prune, roundPath } from "../render/svg.ts";
 
-export const SHEET_DPI = 130;
-export const PICTURE_PPI = 200;      // a picture in a sheet's SVG: at most this at its printed size (the page images: 150)
-export const SUPP_DPI = 150;         // a supplementary sheet's page: dimensions and small labels read at this
-const PHOTO = 0.08;                  // share of a page its pictures cover from which it is a JPEG
+export const PICTURE_PPI = 200;      // a picture in a sheet's SVG: at most this at its printed size (the page images were 150)
 const FOOT = 0.9;                    // of the page's height: a footer word starts below this
 const ABOVE = 6;                     // pt: the cut above the footer's top
-export const SVG_OVER = 2;           // a page's SVG, compressed, over this many times its image's bytes: the image
 const GUTTER = 6;                    // pt: a gap down a region at least this wide parts its columns (or a table's)
 const SAME_ROW = 2;                  // pt: lines whose baselines lie this close are one row
 const BAND = 0.8;                    // of a region's lines' median height: a gap across it this tall parts it into bands
-export const RENDER = `${SHEET_DPI}/${SUPP_DPI}/${PHOTO}/${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${SVG_OVER}/${GUTTER}/${SAME_ROW}/${BAND}`;   // (the cache key)
-
-export interface SheetImage { bytes: Uint8Array; ext: "png" | "jpg"; w: number; h: number }
+export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}/${SAME_ROW}/${BAND}`;   // (the cache key)
 
 const r2 = (v: number) => Math.round(v * 100) / 100, r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** a page's words (split at spaces within each line), each with the top of its box; and its images' boxes */
-function contents(page: mupdf.Page): { words: { text: string; y0: number }[]; images: Box[] } {
-  const st = page.toStructuredText("preserve-images"), words: { text: string; y0: number }[] = [], images: Box[] = [];
+/** a page's words (split at spaces within each line), each with the top of its box */
+function words(page: mupdf.Page): { text: string; y0: number }[] {
+  const st = page.toStructuredText("preserve-whitespace"), out: { text: string; y0: number }[] = [];
   let text = "", y0 = Infinity;
-  const end = () => { if (text) words.push({ text, y0 }); text = ""; y0 = Infinity; };
+  const end = () => { if (text) out.push({ text, y0 }); text = ""; y0 = Infinity; };
   try {
     st.walk({
-      onImageBlock: (b, _m, image) => { release(image); images.push([b[0], b[1], b[2], b[3]]); },
       onChar: (c, _o, font, _s, q) => {
         release(font);
         if (/\s/.test(c)) { end(); return; }
@@ -55,7 +43,7 @@ function contents(page: mupdf.Page): { words: { text: string; y0: number }[]; im
       endLine: end,
     });
   } finally { release(st); }
-  return { words, images };
+  return out;
 }
 
 /** the page's text, as much of it as the site's sheet test counts (a relationships sheet's cover has little) */
@@ -64,42 +52,20 @@ export function textLength(page: mupdf.Page): number {
   try { return st.asText().trim().length; } finally { release(st); }
 }
 
-function render(page: mupdf.Page, clip: Box, dpi: number, jpeg: boolean): Uint8Array {
-  const k = dpi / 72, w = Math.ceil(clip[2] * k - 0.001), h = Math.ceil(clip[3] * k - 0.001);   // (MuPDF's rounding of a clip)
-  const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, w, h], false);
-  pix.clear(255);
-  pix.setResolution(dpi, dpi);
-  const dev = new mupdf.DrawDevice([k, 0, 0, k, 0, 0], pix);
-  try {
-    page.run(dev, mupdf.Matrix.identity);
-    dev.close();
-    return jpeg ? pix.asJPEG(JPEG_QUALITY) : pix.asPNG();
-  } finally { release(dev, pix); }
-}
-
-/** the part of a sheet's page the site shows: above its footer (and a supplementary sheet's copy stamp); whether its
- *  pictures cover PHOTO of it */
-function shown(page: mupdf.Page, how: "sheet" | "supp"): { clip: Box; photo: boolean } {
-  const [, , pw, ph] = page.getBounds(), { words, images } = contents(page);
-  const foot = words.filter((w) => w.y0 > ph * FOOT && (w.text === "page"
+/** the part of a sheet's page the site shows: above its footer (and a supplementary sheet's copy stamp) */
+function shown(page: mupdf.Page, how: "sheet" | "supp"): Box {
+  const [, , pw, ph] = page.getBounds();
+  const foot = words(page).filter((w) => w.y0 > ph * FOOT && (w.text === "page"
     || (how === "supp" && (w.text.includes("scotpapers") || w.text.startsWith("Looking"))))).map((w) => w.y0);
-  const clip: Box = [0, 0, pw, foot.length ? Math.min(...foot) - ABOVE : ph];
-  const inter = (b: Box) => Math.max(0, Math.min(b[2], clip[2]) - Math.max(b[0], clip[0])) * Math.max(0, Math.min(b[3], clip[3]) - Math.max(b[1], clip[1]));
-  return { clip, photo: how === "supp" && images.reduce((a, b) => a + inter(b), 0) > PHOTO * clip[2] * clip[3] };
-}
-
-/** a sheet's page ("sheet": a course's; "supp": a paper's supplementary sheet) as an image without its footer */
-export function sheetImage(page: mupdf.Page, how: "sheet" | "supp"): SheetImage {
-  const { clip, photo } = shown(page, how);
-  return { bytes: render(page, clip, how === "supp" ? SUPP_DPI : SHEET_DPI, photo), ext: photo ? "jpg" : "png", w: r2(clip[2]), h: r2(clip[3]) };
+  return [0, 0, pw, foot.length ? Math.min(...foot) - ABOVE : ph];
 }
 
 /** a sheet's page as MuPDF's SVG of its vectors, cut above its footer: glyph outlines to a thousandth of an em (their
- *  paths are in ems), the rest to a hundredth of a point; MuPDF's glyph ids ("font_1_83") renamed ("g1_83") and its
- *  Inkscape namespace dropped, so no word of a font is left in it; null where it paints with blend modes (a browser
- *  does not draw MuPDF's as printed: the figures' rule) */
-export function sheetSvg(page: mupdf.Page, how: "sheet" | "supp"): { bytes: Uint8Array; w: number; h: number } | null {
-  const { clip } = shown(page, how), w = r2(clip[2]), h = r2(clip[3]);
+ *  paths are in ems), the rest to a hundredth of a point; MuPDF's glyph ids ("font_1_83") renamed ("g1_83"), its
+ *  data-text and Inkscape namespace dropped, so no word of a font is left in it; its pictures as the page draws them
+ *  (pictures). Every page so, photographs and all (the maintainer: no page an image) */
+export function sheetSvg(page: mupdf.Page, how: "sheet" | "supp"): { bytes: Uint8Array; w: number; h: number } {
+  const clip = shown(page, how), w = r2(clip[2]), h = r2(clip[3]);
   const buf = new mupdf.Buffer(), writer = new mupdf.DocumentWriter(buf, "svg", "text=path"), cut = new mupdf.Path();
   let svg: string;
   try {
@@ -112,37 +78,65 @@ export function sheetSvg(page: mupdf.Page, how: "sheet" | "supp"): { bytes: Uint
     writer.close();
     svg = buf.asString();
   } finally { release(cut, writer, buf); }
-  if (/mix-blend-mode/.test(svg)) return null;
-  svg = pictures(svg).replace(/ xmlns:inkscape="[^"]*"/, "").replace(/ data-text="[^"]*"/g, "").replace(/\bfont_(\d+)_(\d+)\b/g, "g$1_$2")
+  svg = pictures(svg, page).replace(/ xmlns:inkscape="[^"]*"/, "").replace(/ data-text="[^"]*"/g, "").replace(/\bfont_(\d+)_(\d+)\b/g, "g$1_$2")
     .replace(/<path id="(g\d+_\d+)" d="([^"]*)"/g, (_, id: string, d: string) => `<path id="${id}" d="${roundPath(d, 3)}"`)
     .replace(/(<path(?! id="g\d)[^>]*?\sd=")([^"]*)"/g, (_, a: string, d: string) => `${a}${roundPath(d, 2)}"`);
   return { bytes: new TextEncoder().encode(prune(svg)), w, h };
 }
 
-/** the SVG's pictures as JPEGs (JPEG_QUALITY), at most PICTURE_PPI at their printed size (MuPDF's matrix on the group
- *  round each): a photograph or render the PDF holds losslessly, or as a JPEG far finer than the page shows, is most of a
- *  sheet's bytes (Higher GC 2026's sheet 2, 8 MB); one with transparency, or whose JPEG is no smaller, stays as it is */
-function pictures(svg: string): string {
-  return svg.replace(/<image ([^>]*?)xlink:href="data:image\/(png|jpeg);base64,([^"]*)"/g, (all: string, attrs: string, _kind: string, b64: string, at: number) => {
-    const m = /<g transform="matrix\(([^)]*)\)">\s*$/.exec(svg.slice(Math.max(0, at - 200), at));
-    const [a, b] = m ? m[1]!.split(/[\s,]+/).map(Number) : [NaN, NaN], ppi = 72 / Math.hypot(a!, b!);
-    const bytes = Buffer.from(b64.replace(/\s/g, ""), "base64"), image = new mupdf.Image(bytes);
-    let pix: mupdf.Pixmap | null = null, out: mupdf.Pixmap | null = null, dev: mupdf.DrawDevice | null = null;
-    try {
-      if (image.getImageMask()) return all;
-      pix = image.toPixmap();
-      if (pix.getAlpha()) return all;
-      const k = Number.isFinite(ppi) && ppi > PICTURE_PPI ? PICTURE_PPI / ppi : 1;
-      const w = Math.max(1, Math.round(pix.getWidth() * k)), h = Math.max(1, Math.round(pix.getHeight() * k));
-      out = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, w, h], false);
-      out.clear(255);
-      dev = new mupdf.DrawDevice(mupdf.Matrix.identity, out);
-      dev.fillImage(image, [w, 0, 0, h, 0, 0], 1);
-      dev.close();
-      const jpeg = out.asJPEG(JPEG_QUALITY);
-      if (jpeg.length >= bytes.length) return all;
-      return `<image ${attrs}xlink:href="data:image/jpeg;base64,${Buffer.from(jpeg).toString("base64")}"`;
-    } finally { release(dev, out, pix, image); }
+/** each picture the page paints, in order: its colours as the PDF decodes them (a CMYK JPEG's Adobe inversion, a Decode
+ *  array), in RGB, without its soft mask (the SVG keeps that apart, a <mask>), at most PICTURE_PPI at its printed size,
+ *  a JPEG (JPEG_QUALITY); w and h its own pixels, by which the SVG's <image> elements are matched to it */
+interface Picture { w: number; h: number; jpeg: Uint8Array }
+function painted(page: mupdf.Page): Picture[] {
+  const out: Picture[] = [];
+  page.run(new mupdf.Device({
+    fillImage(image: mupdf.Image, ctm: mupdf.Matrix) {
+      const w0 = image.getWidth(), h0 = image.getHeight(), wide = Math.hypot(ctm[0], ctm[1]), ppi = (72 * w0) / Math.max(wide, 1e-6);
+      const k = ppi > PICTURE_PPI ? PICTURE_PPI / ppi : 1, w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
+      let base: mupdf.Pixmap | null = null, rgb: mupdf.Pixmap | null = null, plain: mupdf.Image | null = null, pix: mupdf.Pixmap | null = null, dev: mupdf.DrawDevice | null = null;
+      try {
+        base = image.toPixmap(); rgb = base.convertToColorSpace(mupdf.ColorSpace.DeviceRGB, false); plain = new mupdf.Image(rgb);
+        pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, w, h], false); pix.clear(255);
+        dev = new mupdf.DrawDevice(mupdf.Matrix.identity, pix);
+        dev.fillImage(plain, [w, 0, 0, h, 0, 0], 1);
+        dev.close();
+        out.push({ w: w0, h: h0, jpeg: pix.asJPEG(JPEG_QUALITY) });
+      } finally { release(dev, pix, plain, rgb, base); }
+    },
+  }), mupdf.Matrix.identity);
+  return out;
+}
+
+/** a JPEG's components (4: CMYK, which browsers and MuPDF read apart), from its frame header */
+function jpegComponents(b: Uint8Array): number {
+  for (let i = 2; i + 9 < b.length && b[i] === 0xFF;) {
+    const mk = b[i + 1]!, len = (b[i + 2]! << 8) | b[i + 3]!;
+    if (mk >= 0xC0 && mk <= 0xC2) return b[i + 9]!;
+    i += 2 + len;
+  }
+  return 0;
+}
+
+/** the SVG's pictures as the page draws them (painted): each <image> but a mask's the next picture of its size; MuPDF's
+ *  own data kept where it is no larger and is a PNG without transparency to lose, or a JPEG of 1 or 3 components (a CMYK
+ *  JPEG never: read on its own, its colours come out negative, AH GC 2026's sheet 1); a soft mask's picture (inside a
+ *  <mask>: N5 GC 2023's sheet 2) and one with transparency as MuPDF wrote them */
+function pictures(svg: string, page: mupdf.Page): string {
+  if (!svg.includes("<image ")) return svg;
+  const todo = painted(page), masks = [...svg.matchAll(/<mask\b[\s\S]*?<\/mask>/g)].map((m) => [m.index!, m.index! + m[0].length] as const);
+  return svg.replace(/<image ([^>]*?)xlink:href="data:image\/(png|jpeg);base64,([^"]*)"/g, (all: string, attrs: string, kind: string, b64: string, at: number) => {
+    if (masks.some(([a, b]) => a <= at && at < b)) return all;
+    const w = Number(/\bwidth="(\d+)"/.exec(attrs)?.[1]), h = Number(/\bheight="(\d+)"/.exec(attrs)?.[1]);
+    const i = todo.findIndex((p) => p.w === w && p.h === h);
+    if (i < 0) return all;
+    const pic = todo.splice(i, 1)[0]!, bytes = Buffer.from(b64.replace(/\s/g, ""), "base64");
+    if (kind === "png") {
+      const img = new mupdf.Image(bytes), pix = img.toPixmap();
+      try { if (pix.getAlpha() || img.getImageMask()) return all; } finally { release(pix, img); }
+    }
+    const keep = bytes.length <= pic.jpeg.length && (kind === "png" || [1, 3].includes(jpegComponents(bytes)));
+    return keep ? all : `<image ${attrs}xlink:href="data:image/jpeg;base64,${Buffer.from(pic.jpeg).toString("base64")}"`;
   });
 }
 
@@ -222,11 +216,8 @@ function readingOrder(lines: readonly Line[]): Line[] {
   return rows.flatMap((r) => r.sort((a, b) => a.box[0] - b.box[0]));
 }
 
-/** a sheet's page as the site gets it: its SVG, or its image where the SVG paints with blend modes or, compressed, is
- *  over SVG_OVER times the image's bytes (a page of photographs: Higher GC 2022's sheet 2); its text layer as JSON */
-export function sheetPage(page: mupdf.Page, pg: PageModel, dirs: readonly number[], how: "sheet" | "supp"): { bytes: Uint8Array; ext: "svg" | "png" | "jpg"; w: number; h: number; text: Uint8Array } {
-  const svg = sheetSvg(page, how), img = sheetImage(page, how), { clip } = shown(page, how);
-  const text = new TextEncoder().encode(JSON.stringify({ format: 1, ...sheetText(pg, dirs, clip) }) + "\n");
-  if (svg && zlib.gzipSync(svg.bytes).length <= SVG_OVER * img.bytes.length) return { bytes: svg.bytes, ext: "svg", w: svg.w, h: svg.h, text };
-  return { ...img, text };
+/** a sheet's page as the site gets it: its SVG, and its text layer as JSON */
+export function sheetPage(page: mupdf.Page, pg: PageModel, dirs: readonly number[], how: "sheet" | "supp"): { bytes: Uint8Array; w: number; h: number; text: Uint8Array } {
+  const svg = sheetSvg(page, how), text = new TextEncoder().encode(JSON.stringify({ format: 1, ...sheetText(pg, dirs, shown(page, how)) }) + "\n");
+  return { ...svg, text };
 }

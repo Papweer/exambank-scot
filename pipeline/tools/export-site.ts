@@ -10,7 +10,7 @@
 //   site/data/<c>/q/<id>.json, q/<id>/ the question (tools/sitequestion.ts) and its figure files and originals
 //   site/data/<c>/glyphs.svg           every glyph its formulas draw, once (tools/glyphsheet.ts): a formula's SVG <use>s them
 //   site/data/<c>/res/<id>.json, res/<id>/        the course's sheets (data sheet, relationships sheet), a page each: its
-//                                      SVG (or image, sheets.ts) and its text layer (page-N.text.json, the page's `text`)
+//                                      SVG (sheets.ts) and its text layer (page-N.text.json, the page's `text`)
 //   site/data/<c>/res/<paper>-supp.json, -supp/   a paper's supplementary sheets (Graphic Communication's), each sheet's
 //                                      pages so; an index entry's `supp`, the sheets of its paper it uses
 //   exportSite(courseId) -> its summary line
@@ -186,7 +186,7 @@ function sheets(course: Course, out: Out, cache: Rendered, names: () => NameTabl
           const page = doc.loadPage(no);
           try {
             if (!sheet.pages && textLength(page) < 200) continue;          // (the file's cover)
-            const got = sheetPage(page, model.page(no), model.dirs, "sheet"), at = `res/${sheet.id}/page-${pages.length + 1}`, src = `${at}.${got.ext}`;
+            const got = sheetPage(page, model.page(no), model.dirs, "sheet"), at = `res/${sheet.id}/page-${pages.length + 1}`, src = `${at}.svg`;
             files.push([src, got.bytes], [`${at}.text.json`, got.text]);
             pages.push({ w: got.w, h: got.h, text: `${at}.text.json`, objects: [{ id: "o1", t: "img", src, x: 0, y: 0, w: got.w, h: got.h }] });
           } finally { release(page); }
@@ -219,7 +219,7 @@ function supplements(course: Course, out: Out, cache: Rendered, kept: readonly {
         const sheetsOut = live.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {
           const page = doc.loadPage(pg.page);
           try {
-            const got = sheetPage(page, model.page(pg.page), model.dirs, "supp"), at = `res/${key}-supp/${s.n}-${k + 1}`, src = `${at}.${got.ext}`;
+            const got = sheetPage(page, model.page(pg.page), model.dirs, "supp"), at = `res/${key}-supp/${s.n}-${k + 1}`, src = `${at}.svg`;
             files.push([src, got.bytes], [`${at}.text.json`, got.text]);
             return { src, w: got.w, h: got.h, turn: pg.turn, text: `${at}.text.json`, ...(pg.head ? { head: pg.head } : {}) };
           } finally { release(page); }
