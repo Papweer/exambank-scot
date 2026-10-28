@@ -321,7 +321,7 @@ format, and takes up to 100 rules.
 
 | Field | Value | Why |
 |---|---|---|
-| `name` | `exambank` | The Worker. It shows only in its workers.dev address, `exambank.<account>.workers.dev`. A new name deploys a new Worker; the old one is then deleted in the dashboard. |
+| `name` | `scot` | The Worker. It shows only in its workers.dev address, `<name>.<account's subdomain>.workers.dev`: https://scot.exambank.workers.dev (the maintainer renamed it from `exambank` and the account's subdomain from `sqa-question-bank-tools` in the dashboard, 2026-10-28, for a short address). A new name here deploys a new Worker; a rename is done in the dashboard first, then here. |
 | `assets.directory` | `build` | `site/build/`, for `npx wrangler deploy` or `dev` by hand. `publish.py` passes its own folder instead. |
 | `assets.not_found_handling` | `single-page-application` | The page, with a 200, at every address without a file: the app's addresses. |
 | `workers_dev` | `true` | The workers.dev address serves the site as well as the domain, for networks whose filter blocks exambank.scot (the maintainer, 2026-10-28; off from the domain's switch-on until then). `npx wrangler triggers deploy -c site/wrangler.jsonc` applies a change to it or the routes without a new version. |

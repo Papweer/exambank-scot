@@ -3,7 +3,7 @@
 // deploys site/build as it stands, `npx wrangler rollback -c site/wrangler.jsonc` goes back a version.
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
-  "name": "exambank",                                   // (the Worker: at exambank.<account>.workers.dev)
+  "name": "scot",                                       // (the Worker: at scot.exambank.workers.dev, the account's subdomain exambank)
   "compatibility_date": "2026-10-19",
   "assets": {
     "directory": "build",
