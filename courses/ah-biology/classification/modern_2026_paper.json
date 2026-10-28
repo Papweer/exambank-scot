@@ -5,11 +5,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.protein_structure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 1,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -17,11 +30,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.lab_techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -29,11 +52,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.lab_techniques",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 3,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -41,11 +74,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.protein_structure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -53,11 +96,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.signalling",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -65,11 +118,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.membranes",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 6,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -77,11 +143,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -89,11 +167,26 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.evaluation",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 8,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -101,11 +194,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.field_techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -113,11 +216,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.experimentation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 10,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -125,11 +238,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.sexual_reproduction",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 11,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -137,11 +260,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.sexual_reproduction",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 12,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -149,11 +285,26 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.evaluation",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 13,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -161,11 +312,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.behaviour",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 14,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -173,11 +334,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.parasitism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 15,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -185,11 +356,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.parasitism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 16,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -197,11 +381,26 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.evaluation",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 17,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -209,11 +408,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.numeracy",
+    "skills": [
+     "SKILLS.numeracy",
+     "SKILLS.data"
+    ],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 18,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -221,11 +433,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.parasitism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 19,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 1,
@@ -233,11 +458,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.experimentation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 20,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -281,23 +516,63 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.proteome",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.proteome",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.protein_structure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "CELLS.proteome",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -305,31 +580,89 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.lab_techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.lab_techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "CELLS.lab_techniques",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.iv",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.experimentation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.parasitism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.field_techniques",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -337,23 +670,63 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.signalling",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.signalling",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.signalling",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.signalling",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -361,23 +734,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.cell_division",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "CELLS.cell_division",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.cell_division",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "CELLS.cell_division",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -385,27 +792,77 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "CELLS.protein_structure",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CELLS.signalling",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.evolution",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.evolution",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.field_techniques",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "Carnivory in plants evolved independently at least six times by convergent evolution.",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -413,35 +870,107 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.field_techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.field_techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.field_techniques",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.evaluation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.evaluation",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.experimentation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.principles",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -449,11 +978,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "ORG.evolution",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -461,23 +1003,63 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.sexual_reproduction",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "ORG.sexual_reproduction",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.sexual_reproduction",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "d",
-    "marks": 3
+    "marks": 3,
+    "topic": "ORG.behaviour",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -485,39 +1067,117 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.experimentation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.experimentation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.principles",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.experimentation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.evaluation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "d.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.evaluation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "d.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "INV.evaluation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "INV.experimentation",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -525,23 +1185,65 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.parasitism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.parasitism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "ORG.parasitism",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "ORG.evolution",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -549,22 +1251,56 @@
   "parts": [
    {
     "label": "A.i",
-    "marks": 6
+    "marks": 6,
+    "topic": "CELLS.membranes",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "A.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "CELLS.membranes",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "B.i",
-    "marks": 6
+    "marks": 6,
+    "topic": "CELLS.signalling",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "B.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "CELLS.signalling",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
