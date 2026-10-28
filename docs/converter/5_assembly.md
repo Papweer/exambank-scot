@@ -66,7 +66,7 @@ Contents:
 | `tools/export-site.ts` | `exportSite`: the site's dataset for a course |
 | `tools/sitequestion.ts` | `siteQuestion`, `indexEntry`, `labelsOf`, `commandWords`, `plainText`: a question as the site gets it |
 | `tools/glyphsheet.ts` | `GlyphSheet`: a course's formula glyphs, once |
-| `tools/sheets.ts` | `sheetImage`: a sheet's page as an image |
+| `tools/sheets.ts` | `sheetPage`: a sheet's page as the site gets it, its SVG (`sheetSvg`) or image (`sheetImage`), and its text layer (`sheetText`) |
 | `site/js/core/compact.js`, `rebreak.js`, `layout.js`, `frame.js` | The site's core, which re-setting uses: compaction, re-breaking, line placing ([../site/rendering.md](../site/rendering.md)) |
 
 ## The question writer, step by step
@@ -520,8 +520,28 @@ question kept lists their sources (`also_in`: each `{paper, section, q}`, as its
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, exam_format` (where given), `sample, answers, formulas` (false where the papers set none), and the sheets' ids |
 | `q/<id>.json`, `q/<id>/` | The site's question (canonical JSON), its figure files and originals copied as they are |
 | `glyphs.svg` | Every glyph the course's formulas and typeset relationships draw, once (a course with formulas) |
-| `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each as a PNG at `SHEET_DPI` (130), cut above its printed "page" footer; with its `edition`, `older` and `separate` (issued apart: the builder leaves it out until switched on) where given |
-| `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets (the index file's), each page at `SUPP_DPI` (150), a JPEG where pictures cover `PHOTO` (8%) of it, else a PNG, cut above its footer and the copy's stamp |
+| `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each cut above its printed "page" footer, `page-N.svg` (or `.png` at `SHEET_DPI`, 130) and its text layer `page-N.text.json` (the page's `text`); with its `edition`, `older` and `separate` (issued apart: the builder leaves it out until switched on) where given |
+| `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets (the index file's), each page cut above its footer and the copy's stamp, `<n>-<k>.svg` (or an image at `SUPP_DPI`, 150: a JPEG where pictures cover `PHOTO`, 8%, of it, else a PNG) and its text layer `<n>-<k>.text.json` (the page's `text`) |
+
+A sheet's page (the maintainer's choice, 2026-10-28) is MuPDF's SVG of the page's own vectors, as a figure's: its
+glyphs as plain paths, each defined once and `<use>`d where it prints, MuPDF's glyph ids renamed (`font_1_83` to
+`g1_83`), its `data-text` and Inkscape namespace dropped, glyph outlines rounded to a thousandth of an em and the rest
+to a hundredth of a point; its pictures as JPEGs (`JPEG_QUALITY`) at most `PICTURE_PPI` (200) at their printed size,
+one with transparency, or whose JPEG is no smaller, as it is. No font is named anywhere in it (no `<text>`, no
+font-family, no font file; `fontcheck.ts` checks every SVG, and a sheet's for MuPDF's ids too): the glyph shapes are
+there as outlines, as in the page images before. Where the page paints with blend modes, or its SVG compressed is
+over `SVG_OVER` (2) times its image's bytes, the image instead (four pages of photographs: Higher Graphic
+Communication 2022's sheet 2 pages 4-5, 2026's sheet 2 page 5, AH 2023's sheet 5 page 10).
+
+A page's text layer, `{format, w, h, runs: [{s, x, y, size, w, a?}]}` in the page's own unturned points (its `w` and
+`h` the cut page's), is for the site to select, copy, find and read aloud: each line of the page model (the
+pipeline's characters, named glyphs and all) a run per stretch of one script level and size, a word gap a space;
+`x`, `y` its first glyph's origin on its baseline, `w` its length along its line, `size` its glyphs' size, `a` its turn
+in degrees clockwise where not 0, rounded to 0.1 pt; glyphs stacked one over another top first (a fraction's 1 over
+2). Runs in reading order: a region parted down its height by a gap of `GUTTER` (6 pt) is columns, read in turn, unless
+most lines either side share a baseline (a table, read by rows); else parted across by a paragraph's gap (`BAND`, 0.8
+of its lines' height), bands top to bottom; else rows (baselines within `SAME_ROW`, 2 pt), each left to right. A
+sheet that is a file of its own (a data booklet) is traced as a source would be (`loadDoc` with its file).
 
 - **The section** an index entry is in (`sectionOf`): a calculator paper's `calc` or `noncalc` where the exam names
   them; the series' named section it is printed in (Computing Science's); the section that takes its unit; else its

@@ -6,12 +6,13 @@
 //   loadDoc(course, source, names) -> DocModel; doc.page(i) -> PageModel
 //   FontInfo, Glyphs, PageModel, DocModel
 
+import path from "node:path";
 import type { Course, SourceName } from "../core/course.ts";
 import { pyR2 } from "../core/py.ts";
 import { FAMILIES, baseName, familyOf, type Family, type Role } from "./faces.ts";
 import type { NameTable } from "./names.ts";
 import { pageDrawings, pagePictures, type Drawings, type PaintOuts, type Pictures } from "./paths.ts";
-import { rawDoc } from "./raw.ts";
+import { rawDoc, rawOf } from "./raw.ts";
 import { buildRules, type RuleLines } from "../structure/rulelines.ts";
 import { buildLines, buildRows, type Lines, type Rows } from "../text/rows.ts";
 import { readGlyphs } from "./read.ts";
@@ -90,8 +91,10 @@ export function fontInfo(raw: RawDoc, row: number): FontInfo {
   };
 }
 
-export function loadDoc(course: Course, source: SourceName, names: NameTable): DocModel {
-  const raw = rawDoc(course, source);
+/** a source's document model; with file, a PDF of the course that is no source under that name (a sheet's: the data
+ *  booklet, the relationships sheet), traced into the course's cache as a source is */
+export function loadDoc(course: Course, source: SourceName, names: NameTable, file?: string): DocModel {
+  const raw = file ? rawOf(file, path.join(course.path.cache, "raw"), source) : rawDoc(course, source);
   const fonts = Array.from({ length: raw.fonts.n }, (_, row) => fontInfo(raw, row));
   const outlines = Object.entries(names.outlines?.[source] ?? {}), extra = new Map<string, number>();   // (characters read from
   for (const [, cl] of outlines) for (const ch of cl.chars) if (!extra.has(ch.family)) {               //  outlines, accepted: their

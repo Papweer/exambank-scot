@@ -9,9 +9,10 @@
 //   site/data/<c>/profile.json         the course's series, exam, sample question… (what the site shows of it)
 //   site/data/<c>/q/<id>.json, q/<id>/ the question (tools/sitequestion.ts) and its figure files and originals
 //   site/data/<c>/glyphs.svg           every glyph its formulas draw, once (tools/glyphsheet.ts): a formula's SVG <use>s them
-//   site/data/<c>/res/<id>.json, res/<id>/        the course's sheets (data sheet, relationships sheet) as page images
+//   site/data/<c>/res/<id>.json, res/<id>/        the course's sheets (data sheet, relationships sheet), a page each: its
+//                                      SVG (or image, sheets.ts) and its text layer (page-N.text.json, the page's `text`)
 //   site/data/<c>/res/<paper>-supp.json, -supp/   a paper's supplementary sheets (Graphic Communication's), each sheet's
-//                                      pages as images; an index entry's `supp`, the sheets of its paper it uses
+//                                      pages so; an index entry's `supp`, the sheets of its paper it uses
 //   exportSite(courseId) -> its summary line
 // Every file is written only when its bytes change (unchanged files keep their mtime) and any other file under the
 // course's folder is removed; a page image is rendered again only when its PDF changes (the course's cache/site-res.json).
@@ -33,7 +34,9 @@ import { mathsOf, useStyles } from "../maths/run.ts";
 import type { Run } from "../structure/runs.ts";
 import { release } from "../pdf/mupdf.ts";
 import { GlyphSheet } from "./glyphsheet.ts";
-import { RENDER, sheetImage, textLength } from "./sheets.ts";
+import { RENDER, sheetPage, textLength } from "./sheets.ts";
+import { buildNames, type NameTable } from "../pdf/names.ts";
+import { loadDoc } from "../pdf/page.ts";
 import { commandWords, indexEntry, labelsOf, plainText, siteQuestion, type Booklet, type Entry } from "./sitequestion.ts";
 
 type Json = Record<string, any>;
@@ -169,22 +172,23 @@ function rendered(out: Out, cache: Rendered, rel: string, pdf: string, made: unk
  *  of the newest question paper ("pages"), or every page with text of a file in the course's papers folder ("file": the
  *  relationships sheet from sqa.org.uk, its cover left out), with its edition and the papers sat with an older one
  *  ("edition", "older": Chemistry's data booklet) -> their ids */
-function sheets(course: Course, out: Out, cache: Rendered): string[] {
+function sheets(course: Course, out: Out, cache: Rendered, names: () => NameTable): string[] {
   const done: string[] = [];
   for (const sheet of (course.config.sheets ?? []) as Json[]) {
     const newest = course.newest(), file = sheet.file ? path.join(course.path.papers, sheet.file) : newest ? course.pdf(`${newest}_paper`) : null;
     if (!file || !fs.existsSync(file)) { console.log(`no ${sheet.file ?? "newest paper"} in the course's papers: no ${String(sheet.title).toLowerCase()}`); continue; }
     rendered(out, cache, `res/${sheet.id}.json`, file, sheet, () => {
       const doc = mupdf.Document.openDocument(fs.readFileSync(file), "application/pdf"), files: [string, Uint8Array][] = [], pages: Json[] = [];
+      const model = sheet.file ? loadDoc(course, `sheet_${sheet.id}`, names(), file) : loadDoc(course, `${newest}_paper`, names());   // (its text)
       try {
         const nos = sheet.pages ? (sheet.pages as number[]).map((n) => n - 1) : [...Array(doc.countPages()).keys()];
         for (const no of nos) {
           const page = doc.loadPage(no);
           try {
             if (!sheet.pages && textLength(page) < 200) continue;          // (the file's cover)
-            const img = sheetImage(page, "sheet"), src = `res/${sheet.id}/page-${pages.length + 1}.${img.ext}`;
-            files.push([src, img.bytes]);
-            pages.push({ w: img.w, h: img.h, objects: [{ id: "o1", t: "img", src, x: 0, y: 0, w: img.w, h: img.h }] });
+            const got = sheetPage(page, model.page(no), model.dirs, "sheet"), at = `res/${sheet.id}/page-${pages.length + 1}`, src = `${at}.${got.ext}`;
+            files.push([src, got.bytes], [`${at}.text.json`, got.text]);
+            pages.push({ w: got.w, h: got.h, text: `${at}.text.json`, objects: [{ id: "o1", t: "img", src, x: 0, y: 0, w: got.w, h: got.h }] });
           } finally { release(page); }
         }
       } finally { release(doc); }
@@ -200,7 +204,7 @@ function sheets(course: Course, out: Out, cache: Rendered): string[] {
  *  with its heading, the questions it serves, each page's turn and whether its pages make one picture across the fold ->
  *  {paper: {"part_q" ("_q" for a sheet any part's question q uses): sheet numbers}} for the index (a sheet only a
  *  left-out question uses is none: AH Biology's passage sheets) */
-function supplements(course: Course, out: Out, cache: Rendered, kept: readonly { paper: string; part: number; q: number }[], indexes: Map<string, IndexFile>): Map<string, Map<string, string[]>> {
+function supplements(course: Course, out: Out, cache: Rendered, kept: readonly { paper: string; part: number; q: number }[], indexes: Map<string, IndexFile>, names: () => NameTable): Map<string, Map<string, string[]>> {
   const found = new Map<string, Map<string, string[]>>();
   for (const paper of [...new Set(kept.map((e) => e.paper))].sort()) {
     const key = paper.slice(0, -"_paper".length), ix = indexes.get(key);
@@ -210,13 +214,14 @@ function supplements(course: Course, out: Out, cache: Rendered, kept: readonly {
     const pdf = course.pdf(`${key}_supp`), rel = `res/${key}-supp.json`;
     const json = rendered(out, cache, rel, pdf, live, () => {
       const doc = mupdf.Document.openDocument(fs.readFileSync(pdf), "application/pdf"), files: [string, Uint8Array][] = [];
+      const model = loadDoc(course, `${key}_supp`, names());   // (its text)
       try {
         const sheetsOut = live.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {
           const page = doc.loadPage(pg.page);
           try {
-            const img = sheetImage(page, "supp"), src = `res/${key}-supp/${s.n}-${k + 1}.${img.ext}`;
-            files.push([src, img.bytes]);
-            return { src, w: img.w, h: img.h, turn: pg.turn, ...(pg.head ? { head: pg.head } : {}) };
+            const got = sheetPage(page, model.page(pg.page), model.dirs, "supp"), at = `res/${key}-supp/${s.n}-${k + 1}`, src = `${at}.${got.ext}`;
+            files.push([src, got.bytes], [`${at}.text.json`, got.text]);
+            return { src, w: got.w, h: got.h, turn: pg.turn, text: `${at}.text.json`, ...(pg.head ? { head: pg.head } : {}) };
           } finally { release(page); }
         }) }));
         return { files, json: { format: 1, course: course.id, paper, title: "Supplementary sheets", sheets: sheetsOut } };
@@ -330,7 +335,9 @@ export async function exportSite(courseId: string): Promise<string> {
   }
   if (lost.length) throw new Error(`${lost.length} files the questions draw are not in the development export: ${lost.slice(0, 5).join("; ")}`);
   const cacheFile = path.join(course.path.cache, "site-res.json"), cache = readJsonOr<Rendered>(cacheFile, {});
-  const supp = supplements(course, out, cache, kept, indexes);
+  let nameTable: NameTable | null = null;
+  const names = () => (nameTable ??= buildNames(course));   // (the sheets' text, only when one is made again)
+  const supp = supplements(course, out, cache, kept, indexes, names);
   kept.forEach((e, i) => {                            // (its supplementary sheets, and their words found by search)
     const s = supp.get(e.paper)?.get(`${e.part}_${e.q}`) ?? supp.get(e.paper)?.get(`_${e.q}`);
     if (!s?.length) return;
@@ -344,7 +351,7 @@ export async function exportSite(courseId: string): Promise<string> {
   out.write("taxonomy.json", JSON.stringify({ ...tax, units: { ...tax.units, ...((course.config.unit_names ?? {}) as Json) },
     relationships: await relationships(course, codes, glyphs) }, null, 1) + "\n");
   if (glyphs.size) out.write("glyphs.svg", glyphs.text());   // (after the relationships: their glyphs too)
-  const res = sheets(course, out, cache);
+  const res = sheets(course, out, cache, names);
   out.write("profile.json", JSON.stringify(profile(course, res), null, 1) + "\n");
   writeIfChanged(cacheFile, JSON.stringify(cache) + "\n");
   const removed = out.prune();

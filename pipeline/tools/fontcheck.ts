@@ -4,7 +4,10 @@
 // patterns, a subset tag, MathType's unnamed faces) wherever a font is named:
 //   - a stylesheet's or page's font declarations (font-family, font), a script's font stacks (a string naming a generic
 //     family: serif, sans-serif, monospace, system-ui…);
-//   - SVG anywhere (figure files, formulas, the glyph sheet, the relationships): font-family attributes and properties;
+//   - SVG anywhere (figure files, formulas, the glyph sheet, the relationships, the sheets' pages): font-family attributes
+//     and properties, <text> elements, a font face or font file, a face's name anywhere but in an embedded picture's data;
+//     a sheet's page (res/) MuPDF's glyph ids too ("font_1_83": sheets.ts renames them; the maintainer, 2026-10-28: no
+//     word of a font in them);
 //   - question data: every string but its text runs and LaTeX, which are content (a question about fonts, CSS);
 //   - font files: only the site's own (sqa-*), and no name record of theirs naming one (site/fonts/*.ttf, which the
 //     build's .woff2 are made from).
@@ -72,6 +75,19 @@ function* files(dir: string, top = true): Generator<string> {
   }
 }
 
+/** what an SVG holds of a font beyond a font-family: text elements, a font face or file, a face's name anywhere (an
+ *  embedded picture's data aside); a sheet's page, MuPDF's own glyph ids */
+export function svgFonts(text: string, faces: RegExp, sheet: boolean): string[] {
+  const out: string[] = [], bare = text.replace(/data:[^"')]*/g, "");
+  if (/<text[\s>]/.test(bare)) out.push("a <text> element");
+  if (/@font-face|<font[\s>]|<font-face/.test(bare)) out.push("a font face");
+  if (/\.(?:ttf|otf|woff2?)\b/i.test(bare)) out.push("a font file");
+  const name = faces.exec(bare);
+  if (name) out.push(`the name "${name[0]}"`);
+  if (sheet && /\bfont_\d/.test(bare)) out.push("MuPDF's glyph ids (font_…)");
+  return out;
+}
+
 export function fontcheck(dirs: readonly string[]): string[] {
   const faces = facePattern(), found: string[] = [], rel = (f: string) => path.relative(ROOT, f);
   for (const dir of dirs) for (const f of files(dir)) {
@@ -88,6 +104,7 @@ export function fontcheck(dirs: readonly string[]): string[] {
       continue;
     }
     for (const n of fontNames(text, ext === ".js" ? "js" : ext === ".svg" ? "svg" : "css", faces)) found.push(`${rel(f)}: ${n}`);
+    if (ext === ".svg") for (const n of svgFonts(text, faces, f.split(path.sep).includes("res"))) found.push(`${rel(f)}: ${n}`);
   }
   for (const f of fs.readdirSync(path.join(ROOT, "site", "fonts")).filter((x) => x.endsWith(".ttf")))
     for (const n of ttfNames(fs.readFileSync(path.join(ROOT, "site", "fonts", f)))) if (faces.test(n)) found.push(`site/fonts/${f}: its name record "${n}"`);
