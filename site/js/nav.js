@@ -145,8 +145,23 @@ function cpPill(s, lv, short = false) {                    // a subject: a compa
   const c = state.course, starred = state.starred.has(courseKey(lv, s)), name = esc(`${short ? `${levelOf(lv)[2]} ` : ""}${subjectName(s)}`);   //  the same
   const has = !!courseWithData(lv, s);                     //  pill, its star on its corner, so nothing moves; one without questions
   if (state.cpStarEdit) return `<button class="cp-pill${has ? "" : " cp-later"}" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${name}${icon(starred ? "starfill" : "star", "cp-star")}</button>`;
-  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" ${has ? "" : "disabled"} title="${esc(courseName({ level: lv, subject: s }))}${has ? "" : ": coming soon"}">${name}</button>`;
-}                                                          //  yet: greyed out, not picked)
+  if (!has) return `<button class="cp-pill cp-soon" data-act="cp-soon" aria-disabled="true" aria-label="${esc(courseName({ level: lv, subject: s }))}: coming soon">${name}</button>`;
+  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</button>`;
+}                                                          //  yet: greyed out, not picked, Coming Soon over it: cpSoon)
+// A course still to come: "Coming Soon" over it at once where the mouse points, or for a moment where it is tapped (a
+// touch screen's: the maintainer, 2026-10-28; a title's tooltip comes late, and never on a disabled button or a tap)
+let cpSoonTimer = 0;
+function cpSoon(pill, hold = 0) {
+  clearTimeout(cpSoonTimer);
+  let tip = $("#cp-tip");
+  if (!pill) return tip?.remove();
+  if (!tip) document.body.appendChild(tip = html(`<div id="cp-tip" class="cp-tip" role="tooltip">Coming Soon</div>`).firstChild);
+  const r = pill.getBoundingClientRect(), h = tip.offsetHeight, above = r.top - h - 6 >= 4;   // (over it, or under it at the screen's top)
+  Object.assign(tip.style, { left: `${r.left + r.width / 2}px`, top: `${above ? r.top - h - 6 : r.bottom + 6}px` });
+  if (hold) cpSoonTimer = setTimeout(() => cpSoon(null), hold);
+}
+document.addEventListener("pointerover", ev => { if (ev.pointerType === "mouse") cpSoon(ev.target.closest?.(".cp-soon")); });
+addEventListener("scroll", () => cpSoon(null), { capture: true, passive: true });
 function cpBody(lv) {
   const tree = CATALOGUE.map(([area, groups]) => [area, groups.map(([g, ss]) => [g, ss.filter(s => offered(s, lv))]).filter(([, ss]) => ss.length)]).filter(([, gs]) => gs.length);
   const sub = ([g, ss]) => `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div></div>`;
@@ -188,6 +203,7 @@ document.addEventListener("click", ev => {
   switch (d.act) {
     case "course-menu": return openPop(t, coursePop(), "cp screen-pop");
     case "close-pop": return closePop();
+    case "cp-soon": return cpSoon(t, 1500);
     case "cp-level":
       state.cpLevel = d.v;
       for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));

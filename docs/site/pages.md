@@ -54,8 +54,9 @@ The picker covers the page. On phones it is a sheet rising from the foot. It hol
   row under it, as wide as each other.
 
 The picker lists only the courses the site takes (`CATALOGUE` minus `NOT_TAKEN`, 74 in all; see
-[../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out ("coming soon") and cannot be
-picked. Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the editor goes to
+[../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out and cannot be
+picked; "Coming Soon" shows over it at once where the mouse points, and for a moment where it is tapped (`cpSoon`:
+the maintainer, 2026-10-28). Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the editor goes to
 Browse instead. A first visit (no course named or chosen before) opens a page holding only a Choose a subject button,
 the picker open over it and no course loaded, and the start page's foot (`landing`; the bar's pages and settings
 greyed, its course button Choose a subject; About at `/about`); the course
