@@ -3,6 +3,8 @@
 //   loadCourse(id), allCourses()
 // Naming is the project's (common.py): sources "<folder>_<year>_<paper|ms|supp>", papers "<folder>_<year>",
 // questions "<folder>_<year>_p<part>_q<n>".
+// PIPELINE_OUT=<dir> puts a run's export, reports and snapshots in <dir>/<course> (the determinism test's own copy); its
+// caches stay the course's.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -66,11 +68,11 @@ export class Course {
     if (!fs.existsSync(file)) throw new PipelineError(Code.BAD_INPUT, `no course ${id} (${file})`);
     this.config = readJson<CourseConfig>(file);
     if (!/^[A-Z]{2,}$/.test(this.config.options ?? "")) throw new PipelineError(Code.BAD_INPUT, `${id}'s course.json has no options (its multiple-choice letters, "ABCD" or "ABCDE")`);
-    const pipeline = path.join(this.dir, "pipeline");
+    const own = path.join(this.dir, "pipeline"), pipeline = process.env.PIPELINE_OUT ? path.join(process.env.PIPELINE_OUT, id) : own;
     this.path = {
       dir: this.dir, papers: path.join(this.dir, "papers"), index: path.join(this.dir, "index"),
       classification: path.join(this.dir, "classification"), pipeline,
-      cache: path.join(pipeline, "cache"), export: path.join(pipeline, "export"),
+      cache: path.join(own, "cache"), export: path.join(pipeline, "export"),
       reports: path.join(pipeline, "reports.sqlite"), snapshots: path.join(pipeline, "snapshots"),
     };
   }

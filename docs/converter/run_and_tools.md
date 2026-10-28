@@ -224,6 +224,8 @@ to load, the peak worker and the process's peak memory; `progress.txt` keeps thi
 - `ctx.failedAt` names the node an error came from; `ctx.files` holds what the stages write; `ctx.digest` is the
   export digest once exported.
 - `PIPELINE_FREEZE=1` deep-freezes every node's value, to catch a stage changing another's.
+- `PIPELINE_OUT=<dir>` puts a run's export, reports and snapshots in `<dir>/<course>` instead of the course's
+  `pipeline/` (the determinism test's own copy); its caches stay the course's.
 
 `explain` builds the same context in-process, with the same caches, so it agrees with a run, but where formulas are
 drawn: it does not start MathJax ([explain](#explain)).
@@ -470,7 +472,7 @@ list's ([6_checks.md](6_checks.md#the-review-list)).
 |---|---|
 | `npm run check` | Types, `strict` with `noUncheckedIndexedAccess` |
 | `npm run test:pipeline` | The unit tests, `pipeline/test/<area>/*.test.ts`, one folder per area of the pipeline (`core`, `pdf`, `text`, `measures`, `index`, `structure`, `maths`, `assemble`, `reset`, `render`, `look`, `checks`, `compare`, `run`, `tools`); they run in seconds on synthetic input, small extracts of page models or a PDF in the repository. `pipeline/test/shards.ts` splits the files into six shards (`--test-shard`), each run in one process (`--test-isolation=none`), side by side: a process a file spent most of the suite's CPU loading the same modules and documents again (251 s of CPU against 105 s, 25 s wall against 15). So the tests share a process with others: a test leaves no state behind that another could trip on (no closing of shared connections, no global settings changed). `node --test FILE` runs one file alone |
-| `npm run test:slow` | `pipeline/test/slow/determinism.slow.ts`: every eighth N5 Design and Manufacture question converted with one worker and with four, every export file and report byte for byte the same. It writes that course's export and reports as any convert does |
+| `npm run test:slow` | `pipeline/test/slow/determinism.slow.ts`: every eighth N5 Design and Manufacture question converted with one worker and with four, every export file and report byte for byte the same. Each run writes into a temporary folder (`PIPELINE_OUT`), the course's caches shared |
 | `npm test` | After a site export: the core's layout cases, the site walked, and `fontcheck.ts` |
 
 The run-level tests: `run/context.test.ts` (nodes made once, an error once, own times, the failing node named),
