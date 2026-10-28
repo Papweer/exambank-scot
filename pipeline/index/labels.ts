@@ -18,7 +18,7 @@ export interface Label { y: number; x: number; letter: string | null; roman: str
 export interface Found extends Label { seg: number }
 export interface TreePart { label: string; parent: string | null; seg: number; y: number; box: Box | null; text: string | null; introOnly?: boolean }
 
-const v = vocabulary().labels;
+const v = vocabulary().labels, CONTINUED = new RegExp(`^\\(?${vocabulary().continued}\\)?$`);
 const LETTER = new RegExp(`^\\((${v.letter})\\)$`), CAP = new RegExp(`^\\((${v.capital})\\)$`), SUBCAP = new RegExp(`^\\((${v.subroman})\\)$`);
 const ROMAN = new RegExp(`^\\((${v.roman})\\)$`), BOTH = new RegExp(`^\\((${v.letter})\\)\\((${v.roman})\\)$`);
 const BARE_LETTER = new RegExp(`^${v.letter}$`), BARE_ROMAN = new RegExp(`^(${v.roman})$`);
@@ -85,7 +85,7 @@ export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: Readonly
       && !/^\p{Nd}{1,2}\.?$/u.test(strip(o.text)) && !STRAY.has(strip(o.text)) && !(scheme && TOTALS.test(strip(o.text))))) continue;   // (other text to its left)
     const after = line.filter((o) => o.box[0] >= w.box[2] - 0.5 && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null)
       .sort((a, b) => a.box[0] - b.box[0])[0];       // (the first word after its labels: "(a) (i) (continued)", never a
-    if (after && /^\(?continued\)?$/.test(strip(after.text))) continue;   // sentence's "continued", N5 Biology 2023 Q9 (a)(ii))
+    if (after && CONTINUED.test(strip(after.text))) continue;   // sentence's "continued", N5 Biology 2023 Q9 (a)(ii))
     out.push({ y: w.box[1], x: w.box[0], letter: lab[0], roman: lab[1], box: w.box, text: noSpace(w.text) });
   }
   return out;

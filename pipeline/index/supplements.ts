@@ -16,6 +16,7 @@ import type { FurniturePage } from "../measures/furniture.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { Item } from "../pdf/paths.ts";
 import { Picture } from "../pdf/trace.ts";
+import { vocabulary } from "../core/vocabulary.ts";
 import type { IxDoc } from "./doc.ts";
 import { inMarksColumn, marksColumn } from "./marks.ts";
 import { wordsIn, type Question } from "./questions.ts";
@@ -79,9 +80,9 @@ function turn(doc: DocModel, pg: PageModel, fu: FurniturePage): number {
 }
 
 /** "cover", "blank", "acknowledgements", or null for a sheet's page */
-function kind(pg: PageModel, text: string): string | null {
+function kind(pg: PageModel, text: string, blank: RegExp): string | null {
   if (pg.index === 0 && /X\d{3}\/\d\d\/11/.test(text)) return "cover";
-  if (text.includes("BLANK PAGE") || text.includes("DO NOT WRITE ON THIS PAGE") || (!text.trim() && !pg.pictures.n && !pg.drawings.n)) return "blank";
+  if (blank.test(text) || text.includes("DO NOT WRITE ON THIS PAGE") || (!text.trim() && !pg.pictures.n && !pg.drawings.n)) return "blank";
   if (ACK.test(text.slice(0, 300)) || /^\s*Acknowledge?ment of copyright/i.test(text)) return "acknowledgements";
   return null;
 }
@@ -198,9 +199,9 @@ function readingOrder(ls: { text: string; box: Box }[], t: number): { text: stri
 }
 
 export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], named: ReadonlyMap<string, readonly (string | null)[]>, parts = 1): Sheet[] {
-  const sheets: Sheet[] = [], texts: string[][] = [];
+  const sheets: Sheet[] = [], texts: string[][] = [], blank = new RegExp(vocabulary(supp.course).index.blank);
   for (let p = 0; p < supp.pages; p++) {
-    const pg = supp.page(p), ls = lines(pg), text = ls.map((l) => l.text).join("\n"), k = kind(pg, paintText(pg));
+    const pg = supp.page(p), ls = lines(pg), text = ls.map((l) => l.text).join("\n"), k = kind(pg, paintText(pg), blank);
     if (k === "cover" || k === "blank") continue;
     const t = turn(supp, pg, furniture[p]!), ordered = readingOrder(ls, t), ack = ordered.findIndex((l) => ACK.test(l.text));
     const heads = ordered.filter((l, i) => HEADING.test(l.text) && (k !== "acknowledgements" || i < ack));   // (on an acknowledgements

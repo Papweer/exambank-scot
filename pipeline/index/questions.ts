@@ -179,7 +179,7 @@ function columnRange(ix: IxDoc, p: number, col: 0 | 1, two: boolean, mcq: boolea
   if (!marks.length && mcq) return [24, W - 24];
   if (!marks.length) { const every = headers.flatMap(right).sort((a, b) => a - b); marks = every.length ? [every[every.length >> 1]!] : []; }
   if (!marks.length) return [0, W];
-  const margin = new Set(["MARKS", "DO", "NOT", "WRITE", "IN", "THIS", "MARGIN"]);
+  const margin = new Set(["MARKS", ...vocabulary(ix.course).margin.flatMap((m) => m.toUpperCase().split(" "))]);
   const body = page.words.filter((w) => strip(w.text) && !margin.has(w.text.toUpperCase()) && w.box[0] < W * 0.92 && page.h * 0.06 < w.box[1] && w.box[1] < page.h * 0.92).map((w) => w.box[2]);
   return [24, Math.max(Math.max(...marks) + 1, ...body.map((x) => x + 2))];
 }

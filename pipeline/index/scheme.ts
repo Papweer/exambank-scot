@@ -12,6 +12,7 @@
 import { strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { Furn } from "../measures/furniture.ts";
+import { vocabulary } from "../core/vocabulary.ts";
 import { inkTop, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
 import { alternativesOf } from "./labels.ts";
 import { empty, type Region } from "./questions.ts";
@@ -72,7 +73,7 @@ function sectionHead(ix: IxDoc, after: { page: number; y: number }): { page: num
 
 function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number, part: number, after: { page: number; y: number } | null = null,
   choice: ReadonlySet<number> = new Set()): SchemeQuestion[] {
-  const ends = /\[END|END OF/, wide = (pg: IxPage) => pg.w;   // (each page its own width: old AH Mathematics 2012 MS has a 612 pt cover over 595 pt pages)
+  const v = vocabulary(ix.course).index, ends = new RegExp(v.ends), paperTwo = new RegExp(v.paperTwo), wide = (pg: IxPage) => pg.w;   // (each page its own width: old AH Mathematics 2012 MS has a 612 pt cover over 595 pt pages)
   const anchors: { q: number; page: number; y: number; box: Box }[] = [];
   let expected = firstQ, column: number | null = null, weight: boolean | null = null, lettered = false;
   if (after) after = sectionHead(ix, after) ?? after;   // (a further section's numbers from its heading on: the points of
@@ -132,7 +133,7 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
       if (!(segs.length && empty(ix, p, [0, y0, W, pg.bottom], false))) segs.push({ page: p, rect: [0, y0, W, pg.bottom] });
       p++;
       if (p >= ix.pages) break;
-      if (!nxt && (ends.test(ix.furnitureText(p - 1)) || ends.test(ix.text(p - 1)) || textWords(ix.page(p)).length < 10 || (ix.text(p).includes("Paper 2") && ix.text(p).includes("Marking")))) break;
+      if (!nxt && (ends.test(ix.furnitureText(p - 1)) || ends.test(ix.text(p - 1)) || textWords(ix.page(p)).length < 10 || (paperTwo.test(ix.text(p)) && ix.text(p).includes("Marking")))) break;
       y0 = ix.page(p).top;
     }
     if (segs.length) {                             // (a "Total marks" row closing the question's table ends it above)
@@ -173,7 +174,8 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
     written = writtenRows(ms, 1, last.get(1) ?? 0, start, 1);
     if (two) {
       let cover = -1;
-      for (let p = start + 1; p < ms.pages && cover < 0; p++) if (ms.text(p).includes("Paper 2") && ms.text(p).includes("Marking")) cover = p;
+      const paperTwo = new RegExp(vocabulary(ms.course).index.paperTwo);
+      for (let p = start + 1; p < ms.pages && cover < 0; p++) if (paperTwo.test(ms.text(p)) && ms.text(p).includes("Marking")) cover = p;
       const begin = begins.find((p) => p > cover);
       if (cover >= 0 && begin !== undefined) written = written.concat(writtenRows(ms, 1, last.get(2) ?? 0, begin, 2));
     }
