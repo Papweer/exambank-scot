@@ -312,6 +312,38 @@
    "text": "Write your answers to questions # to #",
    "where": "start",
    "until": "."
+  },
+  {
+   "text": "Both questions in this section should be attempted",
+   "where": "start"
+  },
+  {
+   "text": "Note that each question contains a choice",
+   "where": "start"
+  },
+  {
+   "text": "Note that each section contains a choice",
+   "where": "start"
+  },
+  {
+   "text": "Questions # and # should be attempted on the blank pages",
+   "where": "start",
+   "until": "."
+  },
+  {
+   "text": "Supplementary sheets, if required, may be obtained from the",
+   "where": "start",
+   "until": "."
+  },
+  {
+   "text": "Candidates should attempt questions on one unit",
+   "where": "start",
+   "until": "."
+  },
+  {
+   "text": "Candidates should attempt the questions in one unit",
+   "where": "start",
+   "until": "."
   }
  ],
  "acknowledgements": "^acknowledge?ments?(ofcopyright)?:?$",

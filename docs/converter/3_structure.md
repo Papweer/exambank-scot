@@ -96,7 +96,8 @@ assembly and the checks ([run_and_tools.md](run_and_tools.md#the-question-contex
    each group one piece.
 3. **Membership.** Each item gets its piece.
 4. **Slots.** The number, labels and marks are claimed `SLOT`, each its own object. Where a marks slot's glyphs are
-   furniture totals (a question without parts prints only its total), they are given to the slot.
+   furniture totals (a question without parts prints only its total, and an alternative marked whole its own, as the
+   facts read them: old Higher Biology's Section C essays), they are given to the slot.
 5. **Outside.** Every item no piece holds is claimed `PAGE` / `OUTSIDE`: another question's, or nobody's.
 
 Then `claimRegion` runs for each piece's regions, in order:
@@ -350,7 +351,11 @@ letters too). An underline no text takes stays `PENDING`, and the coverage check
 nobody owns:
 
 - **Answer lines:** horizontal, black (every channel at most `DARK` 0x40), no thicker than `LINE_W` (1 pt), at least
-  `MIN_LINE` (100 pt) long, reaching `EDGE` (0.75 of the page's width). Not a line inside an answer box, framed by a
+  `MIN_LINE` (100 pt) long, reaching `EDGE` (0.75 of the page's width), or, for the structure only, short of it but
+  starting where the text above it starts (within 3 pt, the text within two `STEP`s above) with nothing after it on
+  its row (N5 Biology's one-word lines; never a template's "____;", Higher CS 2019 Q16; the index keeps to lines
+  reaching `EDGE`: what follows a short one can be its part's, N5 Graphic Communication 2025 Q3 (a)(i)'s picture
+  "shown below"). Not a line inside an answer box, framed by a
   drawing or a picture, written on (a glyph's foot within `ON`, 9 pt, above it), labelled (a glyph on its baseline
   within `LABEL`, 150 pt, to its left: a template, "Mantissa ____"), or with an upright at either end (a table's
   rule). Lines with the same ends (within 3 pt) no more than `STEP` (40 pt) apart are one run.

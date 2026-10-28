@@ -74,7 +74,7 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 | `furniture` | A drawing wholly inside a figure's printed box (`INSET`, 1 pt, all round) taken as the page's own furniture (a header's, repeated, a margin's or column rule: `PAGE_FURNITURE`; not a figure's piece hidden under its later fills, unseen in print too), so left out of the figure: the page's furniture runs across a figure, never inside it (a graph's upright taken for a gutter rule). A reason and malformed |
 | `ms_empty` | A scheme side with pieces that shows nothing but its slots: no text glyph, no figure (a row taken by the next question's) |
 | `outside` | Paper side: on a page of the question, text in no question's regions at all (an index error); one failure per row of it |
-| `totals` | Paper side: a printed total (the document's measured totals) within `TOTALS_NEAR` (20 pt) of the question's regions, not inside another question's, differs from the question's marks (1 for multiple choice) |
+| `totals` | Paper side: a printed total (the document's measured totals) within `TOTALS_NEAR` (20 pt) of the question's regions, not inside another question's, differs from the question's marks (1 for multiple choice); a total alone on its line right under another, nothing between in the column, is its section's and not counted ("(4)" over "(20)", old AH Biology's units) |
 
 `outside` is found on every question of the page, as the text belongs to none of them.
 

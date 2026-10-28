@@ -14,3 +14,11 @@ test("ruled lines filling a sketch box's height beside it are its answer area (N
   assert.equal(box.d.size, 20);                       // (the box and its 19 lines, 14-21 pt left of it)
   assert.ok(box.top <= 166 && box.bottom >= 662.5, `${box.top} ${box.bottom}`);
 });
+
+test("a line short of the edge under the text it answers is an answer line for the structure, not the index's (N5 Biology 2024 Q7)", () => {
+  const c = loadCourse("n5-biology"), pg = loadDoc(c, "modern_2024_paper", buildNames(c)).page(22);
+  const all = Array.from({ length: pg.drawings.n }, (_, d) => d), glyphs = Array.from({ length: pg.glyphs.n }, (_, k) => k);
+  const rect: [number, number, number, number] = [24, 450, 534.17, 779.7], ys = (short: boolean) => runs(pg, true, rect, glyphs, all, new Set(), false, short).flatMap((r) => r.ys.map(Math.round));
+  assert.deepEqual(ys(false), [539, 566]);            // ((a)(ii)'s two lines to the edge)
+  assert.deepEqual(ys(true), [490, 539, 566, 615, 683]);   // (and (a)(i)'s, (a)(iii)'s and (b)'s one-word lines)
+});

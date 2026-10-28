@@ -1,9 +1,11 @@
 // Printed answer space (from answers.py; docs/converter/3_structure.md, "Answer space and working notes"; needed by the
 // index's boundary pass, extended in stage 2): ruled lines to write on and empty boxes among a region's drawings, in a
 // course whose papers rule it (course.json "answer_space": "ruled").
-//   runs(page, ruled, rect, glyphs, drawings, taken, labelled?) -> AnswerRun[] in reading order: a run of answer lines
-//     (blank rules reaching the writing area's right edge, one under another), or an empty box as wide (with the ruled
-//     lines beside it, short of the edge); labelled: lines with a label before them too ("RuBP ____", a template)
+//   runs(page, ruled, rect, glyphs, drawings, taken, labelled?, short?) -> AnswerRun[] in reading order: a run of answer
+//     lines (blank rules reaching the writing area's right edge, one under another), or an empty box as wide (with the
+//     ruled lines beside it, short of the edge); labelled: lines with a label before them too ("RuBP ____", a template);
+//     short: lines short of the edge under the text they answer too (the structure's, not the index's: what follows one
+//     can still be its part's, N5 Graphic Communication 2025 Q3 (a)(i)'s picture "shown below")
 //   clearRun(page, run, drawings, near): nothing drawn across or beside its lines (a drawing's long centre line through
 //     its outlines is no answer line), no picture beside them
 
@@ -28,7 +30,8 @@ export interface AnswerRun { k: "lines" | "box"; d: Set<number>; top: number; bo
 const near = (a: number, b: number, tol = 2.0) => Math.abs(a - b) <= tol;
 type R = [number, number, number, number];
 
-export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly number[], drawings: readonly number[], taken: Set<number>, labelled = false): AnswerRun[] {
+export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly number[], drawings: readonly number[], taken: Set<number>, labelled = false,
+  short = false): AnswerRun[] {
   if (!ruled) return [];
   const ds = pg.drawings, g = pg.glyphs, pics = pg.pictures, W = pg.w;
   const r = (d: number): R => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
@@ -83,9 +86,14 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
     for (const d of by) { box.d.add(d); inBox.add(d); }
     box.top = Math.min(box.top, ys[0]!); box.bottom = Math.max(box.bottom, ys[ys.length - 1]!);   // (the area: its lines too)
   }
+  const under = (d: number) => {                       // (a line short of the edge starting where the text above it starts,
+    const [x0, y, x1] = r(d);                           //  within two steps, nothing after it on its row: N5 Biology's
+    return printed.some((k) => { const b = gb(k); return Math.abs(b[0] - x0) <= 3 && y - 2 * STEP <= b[3] && b[3] < y - ON; })   // one-word
+      && !printed.some((k) => { const b = gb(k); return Math.abs(b[3] - y) <= ON && x1 - 2 <= b[0] && b[0] <= x1 + LABEL; });   // lines, never
+  };                                                    // a template's "____;", Higher CS 2019 Q16 (b)
   const lines = hs.filter((d) => {
     const [x0, y, x1] = r(d);
-    if (inBox.has(d) || x1 < EDGE * W || x1 - x0 < MIN_LINE || framed(r(d), new Set([d])) || !(labelled ? unwritten(d) : blank(d))) return false;
+    if (inBox.has(d) || (x1 < EDGE * W && !(short && under(d))) || x1 - x0 < MIN_LINE || framed(r(d), new Set([d])) || !(labelled ? unwritten(d) : blank(d))) return false;
     if (vs.some((v) => (near(r(v)[0], x0, 2.5) || near(r(v)[0], x1, 2.5)) && r(v)[1] - 2.5 <= y && y <= r(v)[3] + 2.5)) return false;   // (a table's rule)
     return true;
   });
