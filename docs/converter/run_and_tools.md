@@ -336,6 +336,10 @@ node pipeline/tools/explain.ts --course C ID rows [--piece K]       each region'
 node pipeline/tools/explain.ts --course C ID claims [--piece K]     every item of the regions by owner and reason,
                                                                      unclaimed ones listed
 node pipeline/tools/explain.ts --course C ID reset                  each re-set text's decision (the reset.* rules)
+node pipeline/tools/explain.ts --course C ID formulas [--piece K]   each formula: its place, size, LaTeX and own settings,
+                                                                     MathJax's setting against the reading (set as read or
+                                                                     otherwise, widths, the glyph furthest off), the maths
+                                                                     check's verdicts on it
 node pipeline/tools/explain.ts --course C ID why SELECTOR           the rule decisions that touched the selection,
                                                                      with what they measured
 node pipeline/tools/explain.ts --course C SOURCE page N [--svg F]   a page's lines; the SVG shows glyphs, drawings,
@@ -349,7 +353,7 @@ arrays, as `glyphs` prints them. `claims`, `reset` and `why` build the run's own
 runs every stage with tracing on and keeps the events touching the selection, so it shows only rules that call
 `trace`. Text levels in lines are marked `^` (up a level) and `_` (down).
 
-**`explain` does not start MathJax.** On a course with formulas its formula runs stay as read (no own settings), the
+**`explain` does not start MathJax** (but for `formulas`, which starts it as a worker does). On a course with formulas its formula runs stay as read (no own settings), the
 layout measures each formula at its printed box instead of its drawn width, and the `maths` stage fails inside it
 ("MathJax not started"). So where formulas are involved its `reset` and `why` can differ from a run's: on old AH
 Mathematics 2013 P1 Q10 the run tracked one text and scaled one table, while `explain … reset` reports no change. Read

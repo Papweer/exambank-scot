@@ -8,12 +8,15 @@
 //   node pipeline/tools/explain.ts --course C index PAPER            a paper's index: questions, parts, marks, rows, problems
 //   node pipeline/tools/explain.ts --course C ID claims [--piece K]   every item of the regions by owner and reason, unclaimed ones
 //   node pipeline/tools/explain.ts --course C ID reset              each re-set text's decision (tracking, scaled, re-broken…)
+//   node pipeline/tools/explain.ts --course C ID formulas [--piece K]   each formula: its place, size and LaTeX, its own
+//                                                                  settings, MathJax's setting against the reading, the maths
+//                                                                  check's verdicts (MathJax started: as a run sets them)
 //   node pipeline/tools/explain.ts --course C ID why SELECTOR       the rule decisions that touched the selection, with their
 //                                                                  measurements (g:<page>:<id> a glyph, d:<page>:<id> a drawing,
 //                                                                  p<page>:x0,y0,x1,y1 an area)
 // A question's ID is its site id (modern_2024_p2_q14); its spec comes from the committed index file (index/spec.ts). claims,
-// reset and why build the run's own question context in-process, with its caches; MathJax is not started, so on a
-// formula course a formula run stays as read and the layout measures it at its printed box (reset and why may differ
+// reset and why build the run's own question context in-process, with its caches; MathJax is not started (but by
+// formulas), so on a formula course a formula run stays as read and the layout measures it at its printed box (reset and why may differ
 // from a run's there: the work file's `reset` holds the run's own).
 
 import fs from "node:fs";
@@ -32,11 +35,11 @@ import { chunks } from "../text/chunks.ts";
 import { tracing, type TraceEvent } from "../core/trace.ts";
 import { QuestionContext, workerEnv } from "../run/context.ts";
 import { runStages, STAGE_ORDER } from "../run/stages.ts";
-import { claimSide } from "../structure/region.ts";
+import { claimedSides, claimSide } from "../structure/region.ts";
 import { ItemKind, NOBODY, PAGE, PENDING, Why } from "../structure/claims.ts";
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, in: { type: "string" }, piece: { type: "string" }, svg: { type: "string" } } });
-const USAGE = "usage: explain.ts --course C ID [glyphs|rows|claims|reset|why SELECTOR] | SOURCE page N [--svg F] | index PAPER";
+const USAGE = "usage: explain.ts --course C ID [glyphs|rows|claims|reset|formulas|why SELECTOR] | SOURCE page N [--svg F] | index PAPER";
 if (!values.course || !positionals.length) { process.stderr.write(USAGE + "\n"); process.exit(2); }
 const course = loadCourse(values.course);
 let names: NameTable | null = null;
@@ -216,6 +219,30 @@ function resetOf(id: string): void {
   for (const e of mine) console.log(`  ${show(e)}`);
 }
 
+/** each formula of a question as a run reads, sets and checks it (MathJax started, as in a worker) */
+async function formulasOf(id: string): Promise<void> {
+  const [{ startMathJax, numberShare }, { formulaRuns, mathsMisses }, { places }, { mathsCheck }, { clearMaths }] = await Promise.all([import("../maths/mathjax.ts"),
+    import("../maths/run.ts"), import("../maths/places.ts"), import("../checks/maths.ts"), import("../../site/js/core/maths.js")]);
+  await startMathJax();
+  mathsMisses();
+  clearMaths();
+  const ctx = new QuestionContext(course, id as never, workerEnv()), failures = mathsCheck(ctx).failures;
+  for (const s of claimedSides(ctx)) for (const r of formulaRuns(ctx, s)) {
+    const f = r.f, key = s.pieces[f.piece]?.key ?? "?", at = `p${f.page} [${f.box.map((v) => v.toFixed(0)).join(",")}]`;
+    if (values.piece && key !== values.piece) continue;
+    console.log(`${s.side} ${key} ${at} ${f.size.toFixed(2)} pt  ${f.tex}`);
+    console.log(`    own ${JSON.stringify(r.own)}${r.sy !== 1 ? `, sy ${r.sy}` : ""}${r.typeset.ok ? "" : `; does not compile: ${r.typeset.error}`}`);
+    if (r.typeset.ok) {
+      const pl = places(f.expect, r.typeset, f.size, r.own.num ?? numberShare(r.style)), em = f.size;
+      const worst = (k: (p: (typeof pl.pairs)[number]) => number) => pl.pairs.reduce<(typeof pl.pairs)[number] | null>((a, b) => (a === null || k(b) > k(a) ? b : a), null);
+      const dx = worst((p) => Math.abs(p.dx)), dy = worst((p) => Math.abs(p.dy ?? 0));
+      console.log(`    ${pl.same ? "set as read" : `set otherwise: ${pl.differs.map((d) => `${d.place || "base"} "${d.printed}" drawn "${d.drawn}"`).join("; ")}`}; width ${f1(pl.width[0])} printed, ${f1(pl.width[1])} drawn`
+        + `${dx ? `; most along "${dx.c}" ${(dx.dx / em).toFixed(2)} em` : ""}${dy?.dy ? `; most up or down "${dy.c}" ${(dy.dy / em).toFixed(2)} em` : ""}`);
+    }
+    for (const x of failures.filter((x) => x.side === s.side && x.text === f.tex && x.message.startsWith(at))) console.log(`    ${x.code}: ${x.message.slice(at.length + 1)}`);
+  }
+}
+
 const [first, second, third] = positionals as [string, string | undefined, string | undefined];
 if (first === "index" && second) index(second);
 else if (second === "page" && third !== undefined) page(first, Number(third));
@@ -223,6 +250,7 @@ else if (second === "glyphs") glyphs(first);
 else if (second === "rows") rows(first);
 else if (second === "claims") claimsOf(first);
 else if (second === "reset") resetOf(first);
+else if (second === "formulas") await formulasOf(first);
 else if (second === "why" && third) why(first, third);
 else if (!second) question(first);
 else { process.stderr.write(USAGE + "\n"); process.exit(2); }
