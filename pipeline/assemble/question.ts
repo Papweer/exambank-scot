@@ -25,7 +25,7 @@ import type { FontInfo } from "../pdf/page.ts";
 import { pictureHook } from "../render/pictures.ts";
 import type { RegionPlanes } from "../render/layers.ts";
 import { originalFile, regionInk } from "../render/originals.ts";
-import { figureFile, PAD, paintsIn, selectionOf } from "../render/svg.ts";
+import { figureFile, PAD, paintsIn, selectionOf, svgFaults } from "../render/svg.ts";
 import { printedLetters, type Finding, type GlyphAt } from "../reset/overlaps.ts";
 import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
 import { widenLabels } from "../reset/labelcols.ts";
@@ -111,6 +111,7 @@ export interface Work {
   planes: Record<string, RegionPlanes[]>;            // (the comparison's printed planes: what each region replays, by frame key)
   face: Partial<Record<"paper" | "ms", { house: boolean; size: number }>>;   // (each side's body: the house face? its printed size)
   corrections?: { stale: { side: "paper" | "ms"; what: string }[] };   // (the question's corrections that match nothing)
+  figures?: { side: "paper" | "ms"; file: string; faults: string[] }[];   // (figure files a browser would draw wrong: svgFaults)
   columns?: Record<string, [number, number][]>;      // (by frame key: the scheme's column boundaries moved, [x, dx], labelcols.ts)
   options?: OptionsReport;                           // (a multiple-choice question's options: groups, row keys, or none found)
 }
@@ -275,6 +276,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     const raw = ctx.doc(s.doc).raw.pages[f.page]!, sel = selectionOf(raw, pg, { ...f, paints });
     const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, f.cluster, hooks), name = `q/${spec.id}/fig-${figs++}.${kind}`;
     ctx.files.push({ path: name, bytes });
+    const faults = kind === "svg" ? svgFaults(new TextDecoder().decode(bytes)) : [];
+    if (faults.length) (work.figures ??= []).push({ side: s.side, file: name, faults });
     return name;
   };
   const out = (o: ObjIR, region: number): Json => {     // (an object as the format writes it, its id in reading order)

@@ -41,7 +41,7 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
 |---|---|---|
 | `spec` | `bad-input` | `pieces`, `msPieces`, `regions` |
 | `claims` | none | per side: `members`, `furniture`, `outside`, `slots`, `conflicts`, `lost` |
-| `export` | `correction` | `bytes`, `pieces`, `objects` |
+| `export` | `correction`, `figure` | `bytes`, `pieces`, `objects` |
 | `coverage` | `lost`, `ink`, `doubled`, `unnamed`, `furniture`, `ms_empty`, `outside`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
 | `layout` | `layout` | `lines`, `condensed`, `bad` |
 | `spacing` | `spacing`, `kerning` | `pairs`, `off` |
@@ -58,7 +58,9 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
   turns these into failures.
 - **`export`** assembles the question and its work file (`assemble/question.ts`) and computes the export digest. A
   `corrections.json` entry or a `text_overrides.json` entry that matches nothing (the paper or its reading changed) is
-  a `correction` failure, "a correction matches nothing (stale)".
+  a `correction` failure, "a correction matches nothing (stale)". A figure file a browser would draw wrong is a `figure`
+  failure (`svgFaults()`, `render/svg.ts`): a reference to an id the file lacks, or a pattern whose tile paints nothing
+  (a hatching lost: old Higher Biology 2007's graphs, old AH Chemistry 2007's diagrams).
 
 ### coverage
 

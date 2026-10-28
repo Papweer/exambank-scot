@@ -9,6 +9,8 @@
 //   figureFile(doc, page, sel, box, hooks?) -> { kind, bytes }
 //   round(svg), roundPath(d, places): its numbers rounded; prune(svg) -> the SVG without empty groups, unused clip
 //   paths and the definitions nothing drawn uses
+//   svgFaults(svg) -> what a browser would draw wrong or not at all: a reference to an id the file lacks, a pattern
+//   tile painted with nothing that something fills with (the export stage's "figure" failures: )
 
 import * as mupdf from "mupdf";
 import type { Box } from "../core/geom.ts";
@@ -180,4 +182,16 @@ export function figureFile(doc: OpenDoc, page: number, sel: Selection, box: Box,
   } finally {
     release(dev); release(pix);
   }
+}
+
+const DRAWS = /<(?:path|image|use|rect|circle|ellipse|line|polyline|polygon|text)\b/;
+export function svgFaults(svg: string): string[] {
+  const ids = new Set([...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!)), out: string[] = [];
+  const refs = [...svg.matchAll(/(?:href="#|url\(#)([^")]+)/g)].map((m) => m[1]!);
+  const missing = [...new Set(refs.filter((r) => !ids.has(r)))];
+  if (missing.length) out.push(`refers to ${missing.slice(0, 3).map((r) => `#${r}`).join(", ")}, which it lacks`);
+  for (const m of svg.matchAll(/<pattern\b[^>]*\sid="([^"]+)"[^>]*>([\s\S]*?)<\/pattern>/g)) {
+    if (!DRAWS.test(m[2]!) && refs.includes(m[1]!)) out.push(`fills with pattern #${m[1]}, whose tile paints nothing`);
+  }
+  return out;
 }
