@@ -242,7 +242,7 @@ function bdRowPreview(row) {
     box.dataset.id = key;
     box.innerHTML = "";
     let s = bdPreviews.get(key);
-    if (!s) { s = sheet(drawQuestion(C.q[id], { marks: false }), { pad: 14 }); scaleBox(s.firstChild, 0.6, s._fit.w, s._fit.h); bdPreviews.set(key, s); }
+    if (!s) { s = sheet(drawQuestion(C.q[id], { marks: false }), { pad: 14, zoom: false }); scaleBox(s.firstChild, 0.6, s._fit.w, s._fit.h); bdPreviews.set(key, s); }
     box.appendChild(s);
   }
   const r = row.getBoundingClientRect(), side = row.closest(".bd-side").getBoundingClientRect();

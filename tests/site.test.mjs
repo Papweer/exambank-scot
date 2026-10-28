@@ -941,6 +941,24 @@ await page.click('.nb-link[data-go="build"]');
 await until(() => state.page === "build" && !document.querySelector(".b-modal"));
 check(true, "with a question open in Browse's window, the bar's Paper builder goes to the builder");
 
+// ---------- zoom (zoom.js): in place, Ctrl and the wheel over a question; in a window from its corner button ----------
+await visit(["question", await page.evaluate(() => C.entries.find(e => e.type === "written").id)], () => document.querySelector(".main .desk > .sheet > .zm-btn"));
+const zbox = await page.locator(".main .desk > .sheet").first().boundingBox();
+await page.mouse.move(zbox.x + zbox.width / 2, zbox.y + 80);
+await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
+await until(() => document.querySelector(".main .desk > .sheet.zm-on"));
+const placed = await page.evaluate(() => [+document.querySelector(".main .desk > .sheet > .sheet-inner").style.scale, visualViewport.scale]);
+await page.click(".main .desk > .sheet > .zm-reset");
+const back = await page.evaluate(() => !document.querySelector(".main .desk > .sheet.zm-on") && !document.querySelector(".main .desk > .sheet > .sheet-inner").style.scale);
+check(placed[0] > 1.5 && placed[1] === 1 && back, "zoom in place: Ctrl and the wheel over a question zoom it in its box, not the page; Back to its size", JSON.stringify(placed));
+await page.click(".main .desk > .sheet > .zm-btn");
+await until(() => document.querySelector(".zm-layer .zm-view > .sheet"));
+const pcts = [await page.textContent(".zm-pct")];
+await page.keyboard.press("+");
+pcts.push(await page.textContent(".zm-pct"));
+await page.keyboard.press("Escape");
+check(pcts.join() === "100%,125%" && !(await page.$(".zm-layer")) && await page.evaluate(() => state.page === "question"), "the zoom window: the question fitted, + zooms in, Esc closes it", pcts.join());
+
 // ---------- an either/or question (e.alternatives): one alternative's marks; in Practice both may be marked, the higher
 // counted and the other greyed (the maintainer, 2026-10-28) ----------
 await page.goto(`${base}higher-biology/practice`);
