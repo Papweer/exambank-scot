@@ -16,3 +16,9 @@ test("membership: a page-sized picture goes to the region holding its centre", (
   const m = membership([page([], [[-20, -20, 620, 520]])], pieces).get(2)!;
   assert.deepEqual([...m.picture], [1]);
 });
+
+test("membership: just past a region's foot, inside the next question's region, is never the nearest region's (AH Mathematics 2026 P1 Q2)", () => {
+  const next = [{ page: 2, rect: [0, 300, 600, 400] }];
+  const m = membership([page([[10, 295, 20, 299], [10, 299, 20, 302.5]])], pieces, next).get(2)!;
+  assert.deepEqual([...m.glyph], [1, -1]);     // (a centre in the region kept; one 0.75 pt past it, in the next question's, not taken)
+});

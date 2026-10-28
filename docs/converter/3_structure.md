@@ -169,7 +169,9 @@ and the keys the writer looks objects up by. They are not the export's ids, whic
 - A centre inside one piece's region is that piece's. A centre inside two (regions printed into each other) is the
   earlier piece's, in the question's order.
 - A centre outside every region but within `EDGE` (1.5 pt) of one goes to the nearest region, ties to the earlier
-  piece. Further out it is no piece's, and step 5 of `claimSide` claims it `OUTSIDE`.
+  piece, unless it lies in another question's region (the spec's `others`: the index's regions abut, so an item just
+  past a question's foot is the next question's, AH Mathematics 2026 P1 Q3's radical bar over its number). Further
+  out it is no piece's, and step 5 of `claimSide` claims it `OUTSIDE`.
 - A drawing or picture larger than its region (graph paper into the margin, a page-sized picture) goes by its centre
   like any other.
 

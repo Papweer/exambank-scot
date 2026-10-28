@@ -25,7 +25,8 @@ export interface QuestionSpec {
   pieces: PieceSpec[];
   msPieces: PieceSpec[];
   head?: SpecRegion;
-}
+  others: { paper: SpecRegion[]; ms: SpecRegion[] };   // the paper's other questions' regions, each side's (membership's edge
+}                                                      // never takes from them)
 
 const files = new Map<string, IndexFile>();
 
@@ -71,12 +72,13 @@ export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {
     for (const [l, rs] of rows) msPieces.push({ key: l, regions: on(msDoc, rs), labels: [] });
     place(msPieces, Object.entries(e.scheme.labs));
   }
-  const answer = e.type === "mcq" ? file.key.find(([n]) => Number(n) === q)?.[1] : undefined;
+  const answer = e.type === "mcq" ? file.key.find(([n]) => Number(n) === q)?.[1] : undefined, rest = file.questions.filter((x) => x !== e);
   return {
     id: `${file.paper}_p${part}_q${q}`, paper: file.paper, type: e.type, marks: e.marks, ...(answer ? { answer } : {}),
     number: { page: e.page, box: e.box },
     parts: (e.parts ?? []).map((p) => ({ label: p.label, ...(p.parent ? { parent: p.parent } : {}), marks: p.marks })),
     pieces, msPieces,
     ...(e.scheme?.head && msDoc ? { head: { doc: msDoc, page: e.scheme.head.page, rect: e.scheme.head.rect } } : {}),
+    others: { paper: rest.flatMap((x) => on(paperDoc, x.regions)), ms: msDoc ? rest.flatMap((x) => (x.scheme ? on(msDoc, x.scheme.regions) : [])) : [] },
   };
 }

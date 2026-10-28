@@ -446,10 +446,10 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   const pages = [...new Set(printed.flatMap((p) => p.regions.map((r) => r.page)))].sort((a, b) => a - b);
   const m = ctx.measures(doc), dm = ctx.doc(doc), models = pages.map((p) => ctx.page(doc, p)), claims = new Claims(models, m.furniture);
   const { pieces, same } = mergePieces(printed, printed.length ? sharedGroups(ctx, doc, printed).groups : []);   // (parts whose content crosses their border: one piece)
-  const members = membership(models, pieces);
+  const others = side === "paper" ? spec.others.paper : spec.others.ms, members = membership(models, pieces, others);
   let next = side === "paper" ? 1 : ctx.node("side:paper", () => claimSide(ctx, "paper")).next;
   const objs: SlotObj[] = [];
-  for (const sl of slots(ctx, side, same.size ? membership(models, printed) : members, printed)) {   // (slots by the parts as printed: each its own part)
+  for (const sl of slots(ctx, side, same.size ? membership(models, printed, others) : members, printed)) {   // (slots by the parts as printed: each its own part)
     const id = next++;
     objs.push({ ...sl, id });
     if (sl.kind === "marks") for (const k of sl.glyphs) if (m.furniture[sl.page]?.glyph[k] === Furn.TOTAL) claims.give(ItemKind.GLYPH, sl.page, k, PAGE, id, Why.SLOT);   // (a
