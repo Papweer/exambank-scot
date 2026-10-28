@@ -89,6 +89,7 @@ function printsIn(ink: Rect, page: RawPage, op: number): boolean {
 /** 5.3-5.4: the page's printed glyphs, named, in walk order */
 function characters(doc: DocModel, p: number, names: NameTable): G[] {
   const raw = doc.raw, page = raw.pages[p]!, ops = page.ops, gl = page.glyphs, out: G[] = [];
+  const places = names.placesOn.has(`${doc.course.id}/${doc.source}:${p}`);   // (glyphs named by place on this page)
   for (let g = 0; g < gl.n; g++) {
     const op = gl.op[g]!, opKind = ops.kind[op]!;
     if ((opKind !== Op.FILL_TEXT && opKind !== Op.STROKE_TEXT) || ops.alpha[op] === 0 || ops.within[op]) continue;
@@ -104,7 +105,7 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
       ink = transformRect([e[0]!, e[1]!, e[2]!, e[3]!], [mat[0], mat[1], mat[2], mat[3], ox, oy]) as Rect;
     }
     if ((u !== 32 || inked) && !(ink ? printsIn(ink, page, op) : flags & GlyphFlag.VISIBLE)) continue;
-    const place = placeKey(doc.course.id, doc.source, p, ox, oy), key = inkedKey(raw, kind);
+    const place = places ? placeKey(doc.course.id, doc.source, p, ox, oy) : "", key = inkedKey(raw, kind);
     const ch = String.fromCodePoint(u);
     let c: string, given: string | null;
     if (text === null) c = given = names.lookup(key, place) ?? "�";

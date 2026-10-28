@@ -54,6 +54,7 @@ export interface NameTable {
   outlines: Accepted;             // those: by source, by cluster
   positions: Readonly<Record<string, unknown>>;   // glyph_keys.json's places, and those a glyph was named at so far
   placed: Set<string>;            //  (one naming no glyph is stale: the index lists it)
+  placesOn: ReadonlySet<string>;  // "<course>/<source>:<page>" of each place: a page with none needs no glyph's place
 }
 
 const hex = (key: bigint) => key.toString(16).padStart(16, "0");
@@ -173,8 +174,9 @@ export function voted(votes: Map<bigint, Map<string, number>>, key: bigint): str
 export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKeys, outlines: Accepted = {}): NameTable {
   const tally = [...votes].map(([k, m]) => [hex(k), [...m].sort()] as const).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   const placed = new Set<string>(), at = (place: string) => { const c = keys.positions[place]?.c; if (c !== undefined) placed.add(place); return c; };
+  const placesOn = new Set(Object.keys(keys.positions).map((k) => k.slice(0, k.lastIndexOf(":", k.lastIndexOf(":") - 1))));
   return {
-    votes, outlines, positions: keys.positions, placed,
+    votes, outlines, positions: keys.positions, placed, placesOn,
     digest: sha256(JSON.stringify([...(Object.keys(outlines).length ? [tally, keys, outlines] : [tally, keys]), fileStamp(DATA.vocabulary)])),   // (and the
                                     // face table the text layer's names are read through)
     rename: (key, place, text) => at(place) ?? (key === null ? null : keys.keys[hex(key)]?.c ?? recased(votes, key, text)) ?? text,
