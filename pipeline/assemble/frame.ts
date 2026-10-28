@@ -165,6 +165,17 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     if (rno && s.side === "ms" && Math.abs(ruledFoot - bottom) < 1 && placed.some((q) => (q.ir.t === "table" || q.ir.t === "shape") && Math.abs(q.y - fy) < 1)) dy = r2(bottom);
     regions.push({ doc: s.doc, page: r.page, rect: [r2(rect[0]), r2(rect[1]), r2(rect[2]), r2(rect[3])], dy, at: [r2(fx), r2(fy)] });
     if (s.side === "paper") {                         // (the answer space it leaves, and its spaces inside the piece)
+      // (a mark printed beside a part's answer lines, the old layout's on its last line: the part's mark at the foot of
+      //  the text above them, as the current layout prints it, so the lines are its answer space, old Higher Biology
+      //  2014 Q10 (b))
+      const runs = s.objects.filter((o): o is Extract<Obj, { kind: "space" }> => o.kind === "space" && o.piece === piece && s.regionOf.get(o.id) === rno).map((o) => o.run);
+      for (const q of placed) {
+        if (q.o.kind !== "slot" || q.o.slot !== "marks") continue;
+        const cy = q.y + q.h / 2, run = runs.find((u) => u.top - q.h <= cy && cy <= u.bottom + q.h && q.x >= u.x1 - 2);
+        if (!run) continue;
+        const above = placed.filter((o) => o !== q && !(o.o.kind === "slot" && o.o.slot === "marks") && o.y + o.h <= run.top + 1).map((o) => o.y + o.h);
+        if (above.length) q.y = Math.max(...above) - q.h;
+      }
       const lowest = placed.length ? Math.max(...placed.map((q) => q.y + q.h)) : rect[1], text = (o: TextObj) => o.section.paras.map((pp) => pp.runs.map((x) => x.s ?? "").join("")).join(" ").trim();
       const marks: { run: AnswerRun | null; top: number; bottom: number; note: number | null }[] = [];
       for (const o of s.objects) if (o.piece === piece && s.regionOf.get(o.id) === rno) {
