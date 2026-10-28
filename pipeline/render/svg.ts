@@ -157,20 +157,22 @@ function usedDefs(svg: string): string {
 
 export function figureFile(doc: OpenDoc, page: number, sel: Selection, box: Box, hooks?: ReplayHooks): { kind: "svg" | "png"; bytes: Uint8Array } {
   const b = [box[0] - PAD, box[1] - PAD, box[2] + PAD, box[3] + PAD], w = b[2]! - b[0]!, h = b[3]! - b[1]!;
-  const ctm = mupdf.Matrix.translate(-b[0]!, -b[1]!), buf = new mupdf.Buffer(), writer = new mupdf.DocumentWriter(buf, "svg", "text=path");
-  let blends = false;
-  try {
-    const dev = writer.beginPage([0, 0, w, h]);
-    replay(doc, page, sel, dev, ctm, hooks);
-    writer.endPage();
-    writer.close();
-    const svg = prune(round(buf.asString()));
-    blends = blended(doc.raw.pages[page]!, sel);     // (blend modes: a PNG, drawn on white, as printed on the page; a browser
+  const ctm = mupdf.Matrix.translate(-b[0]!, -b[1]!);
+  const blends = blended(doc.raw.pages[page]!, sel);   // (blend modes: a PNG, drawn on white, as printed on the page; a browser
                                                       //  isolates each clipped group of MuPDF's SVG, so a screen inside one
                                                       //  blended with nothing: N5 D&M 2022 Q9's parasol came out dark)
-    if (!blends && svg.length <= SVG_MAX) return { kind: "svg", bytes: new TextEncoder().encode(svg) };
-  } finally {
-    release(writer); release(buf);
+  if (!blends) {                                     // (no SVG written for a figure that is a PNG anyway)
+    const buf = new mupdf.Buffer(), writer = new mupdf.DocumentWriter(buf, "svg", "text=path");
+    try {
+      const dev = writer.beginPage([0, 0, w, h]);
+      replay(doc, page, sel, dev, ctm, hooks);
+      writer.endPage();
+      writer.close();
+      const svg = prune(round(buf.asString()));
+      if (svg.length <= SVG_MAX) return { kind: "svg", bytes: new TextEncoder().encode(svg) };
+    } finally {
+      release(writer); release(buf);
+    }
   }
   const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, Math.ceil(w * RASTER), Math.ceil(h * RASTER)], true);
   if (blends) pix.clear(255); else pix.clear();
