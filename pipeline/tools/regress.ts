@@ -8,7 +8,7 @@
 // (its export JSON, its work file and its figure files' digests), "reports" (each stage's ok, failures and counts),
 // "compare" (the comparison's report, without the checker's stamp), "todo" (its review list entry) and "times" (its
 // own ms per node). diff compares numbers within --tol, everything else exactly, and prints each item's first differing
-// paths; times count only when over twice as long and 5 s more. Without OTHER it compares with the current results of
+// paths; a question's times are told apart, a node over twice as long and 5 s more (they never fail a diff). Without OTHER it compares with the current results of
 // the kinds NAME holds: the page model and measures made now, the export and reports database on disk. summary counts,
 // per course, the comparison's failures by check, the stages failing and the sides malformed or cleared, in each.
 
@@ -231,12 +231,12 @@ if (import.meta.main) {
     } else if (command === "diff") {
       if (!name) throw new Error("diff NAME [OTHER]");
       const a = new Snapshot(file(name)), b = other ? new Snapshot(file(other)) : current(course, a, buildNames(course));
-      const found = diffSnapshots(a, b, tol, shown);
-      report[c] = found;
+      const all = diffSnapshots(a, b, tol, shown), found = all.filter((d) => d.kind !== "times"), slower = all.length - found.length;
+      report[c] = all;
       bad += found.length;
       const byKind = new Map<string, number>();
       for (const d of found) byKind.set(d.kind, (byKind.get(d.kind) ?? 0) + 1);
-      console.log(`${c}: ${found.length} items differ${found.length ? ` (${[...byKind].map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}`);
+      console.log(`${c}: ${found.length} items differ${found.length ? ` (${[...byKind].map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}${slower ? `; ${slower} questions slower (a node twice as long and ${SLOWER} s more: a cache made again shows so)` : ""}`);
       for (const d of found.slice(0, 40)) console.log(`  ${d.kind} ${d.key}: ${d.how}${d.paths ? ` ${d.count} at ${d.paths.join(", ")}` : ""}`);
     } else if (command === "summary") {
       if (!name) throw new Error("summary NAME [OTHER]");

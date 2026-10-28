@@ -369,7 +369,8 @@ takes `--pages` (each page's glyphs, drawings and pictures, a row each: `page`, 
 `compare` (the comparison's report, without the checker's stamp, which any change to the comparison's code moves),
 `todo` (its review list entry) and `times` (its own time per node). `diff` compares numbers within `--tol` and
 everything else exactly, and lists each item new, gone or differing with its first `--shown` differing paths (40 items
-a course); times count only when twice as long and 5 s more. Without `OTHER` it compares with the current results of
+a course); a question whose node took twice as long and 5 s more is counted apart as slower (a cache made again shows
+so), never a difference. Without `OTHER` it compares with the current results of
 what the snapshot holds: the page models and measures made now, or the export and reports database on disk. It exits 1
 when anything differs; `--json` writes every difference. `summary` counts each run's comparison failures by check, its
 questions failing each stage, and its sides, malformed sides and cleared sides, a line per course with the changes
