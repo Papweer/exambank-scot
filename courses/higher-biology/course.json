@@ -4,13 +4,18 @@
  "level": "Higher",
  "subject": "Biology",
  "family": "sciences",
+ "answer_space": "ruled",
  "series": [
   {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 2, "mcq": 25, "label": "Higher {year} Paper {part} Q{q}",
    "name": "Higher (2019 on)", "short": "H 2019–"},
   {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 2, "mcq": 20, "label": "Higher (CfE) {year} Section {part} Q{q}",
-   "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "part_name": "Section"}
+   "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "part_name": "Section"},
+  {"id": "revised", "folder": "revised_higher", "layout": "old", "parts": 3, "mcq": 30, "label": "Revised Higher {year} Section {part} Q{q}",
+   "name": "Revised Higher (2012–15)", "short": "Revised H", "tag": "Revised", "long": "Revised Higher"},
+  {"id": "old", "folder": "old_higher", "layout": "old", "parts": 3, "mcq": 30, "label": "Higher (old) {year} Section {part} Q{q}",
+   "name": "Old Higher (2007–15)", "short": "Old H", "tag": "Old", "long": "Old Higher"}
  ],
- "share_codes": ["modern"],
+ "share_codes": ["modern", "old_higher", "revised_higher"],
  "options": "ABCD",
  "units_short": {"DNA": "DNA & the genome", "MET": "Metabolism & survival", "SUS": "Sustainability", "SKILLS": "Skills", "OFF": "Old course topics"},
  "exam": {"mcq": {"marks": 20, "minutes": 32}, "written": {"marks": 80, "minutes": 118}},

@@ -57,7 +57,8 @@ Cross-cutting: tested beside a content topic (the question paper's scientific in
 - `SKILLS.numeracy` — Processing information (averages, percentages, percentage change, ratios, rates, cardiac output and stroke volume from data, BMI from a given formula, scaling; arithmetic on the question's data)
 
 ### OFF — Old course topics
-Not on the current course: content the CfE Higher course (the 2015–2018 papers) had and the current course dropped.
+Not on the current course: content the CfE Higher course (the 2015–2018 papers), the revised Higher (2012–2015) and the
+old Higher (2007–2015) had and the current course dropped.
 - `OFF.other` — Topics not on the current course (the question's note says what: a key area's detail the current specification does not name)
 
 Still on the current course, though they may look unusual: cancer cells and tumours, PCR, alternative splicing,
