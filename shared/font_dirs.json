@@ -1,0 +1,6 @@
+{
+ "about": "Where the installed copies of the papers' fonts are looked for, in order, the first holding a file winning (~: the user's home): Arch's and Debian's packages of the Windows core fonts, the liberation and gsfonts folders, the user's own. Read by the run (pipeline/core/fonts.ts: the reference fonts shared/vocabulary.json names) and the font tools (tools/fonts.py). Kept out of vocabulary.json, which stamps the caches: where a font is found changes no output (its hash is checked).",
+ "dirs": ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/win11fonts-auto", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
+  "/usr/share/fonts/msttcore", "/usr/share/fonts/liberation", "/usr/share/fonts/truetype/liberation", "/usr/share/fonts/gsfonts",
+  "~/.local/share/fonts", "~/.fonts"]
+}

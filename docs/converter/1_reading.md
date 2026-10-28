@@ -62,7 +62,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `pdf/outlines.ts` | shapes as 24 × 24 bitmaps, references, `outlineClusters()`, `readCluster()`, `smallPictures()`, `readPicture()` |
 | `pdf/outlinereads.ts` | outline characters for review: `documentOutlines()`, `acceptedOutlines()`, `withOutlines()`, `rulesRead()`, `readSurely()`, `acceptUnseen()` |
 | `core/chars.ts` | character classes with Python's meaning, from `shared/chars.json`: `cls()`, `isAlpha()`, `isSpace()`, `strip()`, `split()`, the maths alphanumerics |
-| `core/fonts.ts` | the installed fonts the run compares against, checked at start-up: `referenceFonts()`, `checkFonts()`, `FONT_DIRS` |
+| `core/fonts.ts` | the installed fonts the run compares against, checked at start-up: `referenceFonts()`, `checkFonts()` |
 | `core/spatial.ts` | `Grid`, `SortedIndex`, `UnionFind`, `grow()`, `orderBy()` |
 | `core/vocabulary.ts` | `shared/vocabulary.json` typed and compiled: `vocabulary(course)`, `compact()`, `matchTitles()` |
 | `core/corrections.ts` | `corrections.json` entries pinned to glyphs: `ofQuestion()`, `pinned()`, `trackedGlyphs()` |
@@ -246,9 +246,10 @@ part of its figure ([furniture](#furniture)).
 Outline characters are matched against installed copies of the papers' fonts, never against anything from the PDFs.
 `vocabulary.json` `references.files` names each file with the first 16 hex digits of its sha256 (`times.ttf`,
 `timesi.ttf`, `timesbd.ttf`, `timesbi.ttf`, `symbol.ttf`, `trebuc.ttf`, `trebucit.ttf`, `mtextra.ttf`).
-`referenceFonts()` (`core/fonts.ts`) looks for each in `FONT_DIRS` (`/usr/share/fonts/wps-fonts`,
-`/usr/share/fonts/win11fonts-auto`, `/usr/share/fonts/TTF`, `/usr/share/fonts/truetype/msttcorefonts`,
-`/usr/share/fonts/msttcore`, `~/.local/share/fonts`, `~/.fonts`, the first holding it winning) and stops with a
+`referenceFonts()` (`core/fonts.ts`) looks for each in `shared/font_dirs.json`'s folders (`/usr/share/fonts/wps-fonts`,
+`/usr/share/fonts/win11fonts-auto`, `/usr/share/fonts/TTF`, the msttcore, liberation and gsfonts folders,
+`~/.local/share/fonts`, `~/.fonts`, the first holding it winning; the font tools, `tools/fonts.py`, look in the same
+list) and stops with a
 `FONTS` error naming every file missing or of another version. `cli.ts` checks before `convert`, `census` and
 `compare` of a course with formulas, and before `serve` (`fontsFor()`), so the output never silently depends on a
 machine's fonts. Only the outline readings open them (Times New Roman's four cuts, Symbol, MT Extra); the two

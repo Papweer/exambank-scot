@@ -3,12 +3,12 @@ without its subset tag, and a glyph's key by its shape.
 
 - A glyph is keyed by its shape (glyph_key): two subsets of one font give it the same key.
 """
-import hashlib, os, re
+import hashlib, json, os, re
 
-# where the installed copies of the papers' fonts are looked for (Trebuchet MS, Symbol, Times, Arial, Wingdings…)
-SYSTEM_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
-               "/usr/share/fonts/msttcore", "/usr/share/fonts/liberation", "/usr/share/fonts/truetype/liberation",
-               "/usr/share/fonts/gsfonts", os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
+# where the installed copies of the papers' fonts are looked for (Trebuchet MS, Symbol, Times, Arial, Wingdings…): the
+# run's folders, in order (shared/font_dirs.json)
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared", "font_dirs.json"), encoding="utf-8") as f:
+    SYSTEM_DIRS = [os.path.expanduser(d) for d in json.load(f)["dirs"]]
 
 
 def installed(file_name):
