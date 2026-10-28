@@ -147,7 +147,10 @@ for a pair whose occurrences agree: `KERN_AGREE` (three in four) within `KERN_MI
 printed only once is kept when kerned `KERN_ONE` (0.01 em) or more: the pairs printed once are the font's, while the
 papers' other spacing shows as a pair printed otherwise elsewhere ("1-" tight once against many times unkerned),
 which the median rejects. Pairs with a space are not read: Trebuchet 2010 kerns none. A pair reaches every character
-drawn with the same glyph (O and Ο share one).
+drawn with the same glyph (O and Ο share one). A document's style printed unkerned gives no gaps (`unkerned()`: of its
+occurrences of the pairs the papers kern `STRONG`, 0.04 em, or more, `DOC_PAIRS` (10) at least and kerned `DOC_PLAIN`
+(30%) or fewer, the converter's `docKern()` thresholds): Word sets Trebuchet unkerned unless told to, and N5 Geography
+2025's scheme prints "Award" plain 73 times against the question papers' nine "Aw" kerned 0.03 em.
 
 **Vertical metrics** are the layout's, `ASCENT` 1923 and `DESCENT` −455 (of 2048), the same for typo, hhea and win,
 so a baseline sits at the same place in every browser.
@@ -175,6 +178,7 @@ has no width (`site/js/core/layout.js`).
 | Family | Variant | What it is | In styles |
 |---|---|---|---|
 | sqa-font | "×︀", "−︀" | Trebuchet 2010's, on its widths, 0.025 em narrower; the plain × and − are Symbol's design, which the papers print far more often | ×: Regular; −: all but BoldItalic |
+| sqa-font | "•︀" | Symbol's bullet, which History's schemes print (2,630 times, against 712 Trebuchet 2010 bullets in every course's papers): the plain • stays Trebuchet 2010's (`SYMBOL_VARIANTS`); the converter gives a bullet printed in Symbol the selector | Regular, Bold, Italic |
 | sqa-font | "·︀" | A raised full stop, which the papers print for a decimal point now and then: the middle dot on a full stop's advance | all |
 | sqa-font | "°︀" | A house paper's degree sign: Trebuchet MS's ring scaled to the larger size and lower place Trebuchet 2010 prints it (`DEGREE`); the plain ° is Trebuchet MS's, for the schemes' Trebuchet MS | all |
 | sqa-serif | "=︀", "+︀", "×︀", "/︀", "±︀" | The heavier signs the 2012-2015 schemes' Times New Roman prints (a later design than the 1998 one traced: set lower, at the maths axis, with thicker strokes; its slash wider; its ± on the baseline): bars, a cross and a slanted bar drawn to the measures in `HEAVY_SIGNS` (`heavy_signs`), no outline of the print's read | ±: Regular and Italic; the others all |

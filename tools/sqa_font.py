@@ -30,7 +30,7 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
   neighbours).
 A sign printed at two widths has a variant (TWO_WIDTHS, the character and VARIANT, a variation sequence in the cmap's
 format 14: its own glyph, uniXXXX.v, kerned with nothing): × and − Trebuchet 2010's record where Symbol's design is the
-plain one, the middle dot on a full stop's advance (a raised full stop), and ° Trebuchet MS's ring at the larger size
+plain one, the bullet Symbol's where Trebuchet 2010's is (SYMBOL_VARIANTS: History's schemes print it in Symbol), the middle dot on a full stop's advance (a raised full stop), and ° Trebuchet MS's ring at the larger size
 and lower place Trebuchet 2010 prints it (DEGREE); its source "2010".
 Every style has the same characters (a character only some styles' sources have is derived or made in the others,
 or the build stops naming it). The made glyphs' widths are Trebuchet 2010's where the papers print the character in
@@ -151,7 +151,12 @@ HEAVY_SIGNS = {"Regular": {"=": [(0.03, 0.12, 0.535, 0.185), (0.03, 0.32, 0.535,
                         "×": {"box": (0.035, 0.0, 0.535, 0.5), "stroke": 0.088}, "/": {"slash": (-0.024, -0.019, 0.302, 0.691), "stroke": 0.097}}}
 TWO_WIDTHS = "×−"       # (printed in Symbol 1,457 and 3,631 times, in Trebuchet 2010 305 and 171: Symbol's the plain ones,
                         #  2010's the variants; a raised full stop is the middle dot's, on a full stop's advance)
+SYMBOL_VARIANTS = "•"   # signs printed at two widths whose Trebuchet 2010 record stays the plain one where Symbol prints
+                        # them more, Symbol's the variant: the bullet, the house papers' in Trebuchet 2010 (712 times, every
+                        # course), History's schemes' in Symbol (2,630)
 KERN_MIN = 5            # thousandths of an em: smaller offsets are rounding, not kerning
+STRONG = 40             # thousandths of an em: a pair kerned this much tells a document printed unkerned (unkerned())
+DOC_PAIRS, DOC_PLAIN = 10, 0.3   # (unkerned(): the converter's docKern() thresholds)
 KERN_AGREE = 0.75       # share of a pair's occurrences within KERN_MIN of its median (A’: 6 of 8 at −0.09 em, 2 at −0.08)
 KERN_ONE = 10           # thousandths of an em: a pair printed once is the font's kerning when kerned this much (the
                         # papers' hand kerning is of pairs printed unkerned elsewhere, 1- and 12, which the median
@@ -323,10 +328,13 @@ def sources():
 
 def gather(pdfs):
     """every PDF's harvest together: ({style: {code: Counter of advances}}, {style: {pair: [gap]}}, {style:
-    [space]}, {"2010" | "symbol" | "symbol_keys": Counter})"""
+    [space]}, {"2010" | "symbol" | "symbol_keys": Counter}); a style of a PDF printed unkerned (unkerned()) gives no
+    gaps"""
     widths, gaps, spaces, printed = defaultdict(lambda: defaultdict(Counter)), defaultdict(lambda: defaultdict(list)), defaultdict(list), defaultdict(Counter)
+    harvests = []
     for n, pdf in enumerate(pdfs, 1):
         h = harvest(pdf)
+        harvests.append(h)
         for style, chars in h["widths"].items():
             for u, c in chars.items():
                 widths[style][u].update(c)
@@ -339,7 +347,29 @@ def gather(pdfs):
             printed[k].update(c)
         if n % 100 == 0:
             print(f"  {n}/{len(pdfs)} PDFs read", file=sys.stderr)
+    for style in list(gaps):
+        strong = {p: v * 1000 / UPEM for p, v in kerning(gaps[style], UPEM).items() if abs(v) * 1000 / UPEM >= STRONG}
+        plain = [h for h in harvests if unkerned(h["gaps"].get(style, {}), strong)]
+        for h in plain:
+            for p, v in h["gaps"][style].items():
+                for x in v:
+                    gaps[style][p].remove(x)
     return widths, gaps, spaces, printed
+
+
+def unkerned(pairs, strong):
+    """a document's style printed unkerned (Word sets Trebuchet unkerned unless told to: N5 Geography's schemes, 73
+    "Aw" of "Award" plain against the question papers' 9 kerned): of its occurrences of the pairs the papers kern
+    STRONG or more (strong: their kerning, thousandths of an em), DOC_PAIRS at least, kerned DOC_PLAIN or fewer (the
+    converter's docKern(), pipeline/structure/runs.ts)"""
+    kerned = plain = 0
+    for p, k in strong.items():
+        for x in pairs.get(p, ()):
+            if abs(x - k) <= KERN_MIN:
+                kerned += 1
+            elif abs(x) <= KERN_MIN:
+                plain += 1
+    return kerned + plain >= DOC_PAIRS and kerned <= DOC_PLAIN * (kerned + plain)
 
 
 def symbol_keys():
@@ -559,6 +589,9 @@ def choose(style, widths, printed, sym, extras):
     for c, rec in sym.items():
         if ord(c) > 0x7F and ord(c) not in PIECES and not c.isspace():
             if printed["symbol"][ord(c)] > printed["2010"][ord(c)] or source.get(c) != "2010":
+                if c in SYMBOL_VARIANTS and source.get(c) == "2010":
+                    variants[c] = rec                 # (Symbol's the variant, 2010's kept plain)
+                    continue
                 if c in TWO_WIDTHS and source.get(c) == "2010":
                     variants[c] = recs[c]
                 recs[c], source[c] = rec, "symbol"
@@ -796,7 +829,7 @@ def build(out_dir, pdfs=None):
         if "°" in recs:                               # (a house paper's degree sign: DEGREE)
             variants["°"] = degree(traced("trebuchet", "Regular")["°"], recs["°"]["adv"])
         for c in variants:
-            source[c + VARIANT] = "2010"
+            source[c + VARIANT] = "symbol" if c in SYMBOL_VARIANTS else "2010"
         chosen[style] = (recs, source, kerned, variants)
     everywhere = set.intersection(*(set(recs) for recs, _, _, _ in chosen.values()))
     for style, (recs, _, _, _) in chosen.items():
