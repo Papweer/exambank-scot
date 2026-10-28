@@ -66,8 +66,18 @@ const moved = (p, axisOf, at, by) => mapPath(p, (n, axis, s) => (axis === axisOf
 // an arrow drawn len em long: its points right of its middle moved on
 const lengthened = ([h, d, w, opts], len) => [h, d, len, { ...opts, p: moved(opts.p, "x", w * 500, (len - w) * 1000) }];
 
-// a radical's sign `add` em taller: its points above its middle moved up
-const taller = ([h, d, w, opts], add) => [h + add, d, w, { ...opts, p: moved(opts.p, "y", (h - d) * 500, add * 1000) }];
+// a radical's sign `add` em taller: its long stroke's points above its middle moved up, those right of its foot (the
+// sign's lowest point); the check left of it stays where the font draws it, never dragged up into a wedge (Termes's
+// size 6 has its check over its middle: AH Physics 2017 P1 Q9)
+const taller = ([h, d, w, opts], add) => {
+  let x = 0, foot = { x: 0, y: Infinity };
+  mapPath(opts.p, (n, axis, s) => { if (axis === "x") x = n; else if (n < foot.y) foot = { x, y: n }; return s; });
+  const middle = (h - d) * 500;
+  return [h + add, d, w, { ...opts, p: mapPath(opts.p, (n, axis, s) => {
+    if (axis === "x") { x = n; return s; }
+    return n > middle && x > foot.x ? String(Math.round(n + add * 1000)) : s;
+  }) }];
+};
 
 // a glyph on an advance of w em, its ink centred on it
 const advanced = ([h, d, w0, opts], w) => [h, d, w, { ...opts, p: mapPath(opts.p, (n, axis, s) => (axis === "x" ? String(Math.round(n + (w - w0) * 500)) : s)) }];
