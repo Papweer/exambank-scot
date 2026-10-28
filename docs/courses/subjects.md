@@ -24,8 +24,8 @@ Contents:
   Woodworking (no exam from 2025-26), AH Art and Design (both), Drama, Music Technology and Physical Education.
 - The site leaves out what can only be practised whole. 52 of the 127 courses go; 75 stay, and the course picker
   lists those 75 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions yet greyed out.
-- Sixteen courses are in the bank: Physics and Chemistry at all three levels, AH Mathematics, and Computing Science,
-  Graphic Communication and Design and Manufacture at all three levels.
+- Twenty courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology, AH
+  Mathematics, and Computing Science, Graphic Communication and Design and Manufacture at all three levels.
 - The site fits numbered questions with lettered parts, each part marked point by point, with a course's sheets
   beside them. Beyond that it handles: Section 1 multiple choice then Section 2; Paper 1 without a calculator and
   Paper 2 with one; named sections a candidate chooses between; answer booklets; supplementary sheets shown as
@@ -87,6 +87,9 @@ on screen, the listening and ESOL answer keys, and the permission for passages, 
 | N5 Chemistry | 2014-2026 but 2021 | current, first | Challenging labels from the item statistics | |
 | Higher Chemistry | 2015-2026 but 2021; old Higher 2007-15; Revised Higher 2012-15 | current, CfE, Revised, old | Equations as text, the data booklet's edition noted beside older papers | The data booklet's 2008 and 2014 editions; reports before 2022 |
 | AH Chemistry | 2016-2026 but 2021; old AH 2007-15; Revised AH 2013-15 | current, CfE, Revised, old | Challenging labels from the item statistics | The older data booklet editions; reports before 2022 |
+| N5 Biology | 2014-2026 but 2020 and 2021 | current (2018 on), first (2014-17) | Labels by Sonnet 5.5 (classification.md, Decisions) | 2020's paper (lacks a page); 2021's resource paper |
+| Higher Biology, Higher Human Biology | 2015-2026 but 2021 (Human Biology: and 2020) | current (2019 on), CfE (2015-18) | Either/or extended responses (`alternatives`) | Old and Revised Higher, held out; Human Biology 2020 (lacks a page) |
+| AH Biology | 2016-2026 but 2020 and 2021; Revised AH 2013-15 | current, CfE, Revised | A question left out (`left_out`: Section 2's passage question), its sheets split off | 2020 (lacks a page); old AH 2007-15 (Section C's units) |
 | AH Mathematics | 2016-2026 but 2020; old AH 2007-15 | current (two papers), CfE, old | The mathematics family, Paper 1 and Paper 2, answer booklets, printed scheme titles, `originals` | The 2026 course report |
 | N5, Higher, AH Computing Science | N5 2014-2026, Higher 2015-2026 (both but 2020), AH 2016-19 and 2022-26 | by format | The computing family, Database or Web, code in sqa-code, Times code in sqa-serif, ruled answer space, unknown faces drawn | Higher and AH reports before 2022; the 2026 reports; N5's 2016-2019 prose reports not read |
 | N5, Higher, AH Graphic Communication | N5 2014-2026, Higher 2015-2026 (both but 2020), AH 2016, 2018-19, 2021-26 | by format | The technologies family, supplementary sheets as page images (turned pages upright, spreads side by side), CMYK photographs | AH 2017's paper; reports before 2022 |
@@ -324,8 +327,8 @@ the bank" marks the courses already in ([above](#the-courses-in-the-bank)).
 |---|---|---|---|
 | Physics | N5: Section 1 twenty multiple choice (A-E) + Section 2 90 marks, 2 h. Higher: 20 + 110, 2 h 30. AH: 130 marks, 2 h 30 | *sheets*, *criteria* | In the bank |
 | Chemistry | N5: 20 + 60, 2 h. Higher: 20 + 80, 2 h 30. AH: 25 + 75, 2 h 30. A-D | *notation*, *sheets* | In the bank |
-| Biology | N5: 20 + 60. Higher: one paper, 20 + 80. AH: 20 + 65. A-D | *choice*, *criteria* | Higher's and AH's extended responses either/or, marked by capped point lists. Left out: AH's question on its supplementary sheet |
-| Human Biology | Higher only, as Higher Biology | as Biology | |
+| Biology | N5: 20 + 60. Higher: one paper, 20 + 80. AH: 20 + 65. A-D | *choice*, *criteria* | In the bank. Higher's and AH's extended responses either/or, marked by capped point lists. Left out: AH's question on its supplementary sheet |
+| Human Biology | Higher only, as Higher Biology | as Biology | In the bank |
 | Environmental Science | N5: 90 marks, 2 h 15. Higher: Paper 2, 80. Left out: the case study (N5's Section 2, Higher's Paper 1) | *choice*, *colour* | No multiple choice. One either/or extended response |
 | Mathematics | N5: Paper 1 (no calculator) 40 + Paper 2 50. Higher: 55 + 65. AH: 35 + 80 | *papers*, *criteria*, *notation*, *writing* | AH in the bank. Formulae list on page 2. A mark a bullet, generic and illustrative schemes. Higher and AH answer in a separate booklet |
 | Applications of Mathematics | N5: Paper 1 (no calculator) 35 + Paper 2 55. Higher: one paper, 65. Left out: Higher's spreadsheet and R questions | *papers*, *sheets* | Higher: a pre-released data booklet each year |
