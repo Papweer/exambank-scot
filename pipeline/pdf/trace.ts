@@ -378,7 +378,7 @@ class PageTrace {
         try { this.pushClip(transformRect(UNIT, ctm)); this.op(Op.CLIP_IMAGE_MASK, ctm); } finally { release(image); }
       }, undefined),
       popClip: guard(() => { this.popClip(); this.op(Op.POP_CLIP); }, undefined),
-      beginMask: guard((area, luminosity, cs) => {
+      beginMask: guard((_area, luminosity, cs) => {
         try {
           this.op(Op.BEGIN_MASK, ZERO6, -1, 1, [luminosity ? 1 : 0, 0, 0, 0]);
           this.clips.push(this.current);               // (the mask is a clip: popClip ends it, after its content)
@@ -386,14 +386,14 @@ class PageTrace {
         } finally { release(cs); }
       }, undefined),
       endMask: guard(() => { this.masks = Math.max(0, this.masks - 1); this.op(Op.END_MASK); }, undefined),
-      beginGroup: guard((area, cs, isolated, knockout, blend, alpha) => {
+      beginGroup: guard((_area, cs, isolated, knockout, blend, alpha) => {
         try {
           this.op(Op.BEGIN_GROUP, ZERO6, -1, alpha, [isolated ? 1 : 0, knockout ? 1 : 0, mupdf.Device.BLEND_MODES.indexOf(blend), alpha]);
           this.alphas.push(this.alphas[this.alphas.length - 1]! * alpha);
         } finally { release(cs); }
       }, undefined),
       endGroup: guard(() => { if (this.alphas.length > 1) this.alphas.pop(); this.op(Op.END_GROUP); }, undefined),
-      beginTile: guard((area, view, xstep, ystep, ctm) => {
+      beginTile: guard((area, _view, xstep, ystep, ctm) => {
         this.picture(this.op(Op.BEGIN_TILE, ctm, -1, 1, [xstep, ystep, 0, 0]), Picture.TILE, transformRect(area, ctm));
         this.tiles++;
         return 0;                                      // (0: MuPDF runs the cell's content, once, in pattern space)
@@ -474,7 +474,7 @@ function measuredShare(font: mupdf.Font, gid: number): number {
     dev.close();
     const st = list.toStructuredText(STEXT);
     try {
-      st.walk({ onChar(c, origin, f, size, quad) { if (Number.isNaN(share) && size > 0) share = ascShare(origin, quad) ?? NaN; release(f); } });
+      st.walk({ onChar(_c, origin, f, size, quad) { if (Number.isNaN(share) && size > 0) share = ascShare(origin, quad) ?? NaN; release(f); } });
     } finally {
       release(st);
     }

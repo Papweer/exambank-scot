@@ -214,8 +214,9 @@ commit it on its own, never with code.
 
 - **Language.** TypeScript run by Node's type stripping (`tsconfig.json`: `erasableSyntaxOnly`, so no `enum`,
   `namespace`, parameter properties or decorators; `import type` for types; `.ts` in import paths; `strict` with
-  `noUncheckedIndexedAccess` and `noUnusedLocals`). Constant sets are `as const` objects with a union type. `npm run
-  check` type-checks, and fails on an unused import or local.
+  `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters`). Constant sets are `as const` objects with a
+  union type. `npm run check` type-checks, and fails on an unused import, local or parameter (one a callback must take
+  is named with a leading `_`).
 - **Units.** Coordinates are PDF points (pt), origin at the page's top left, y down; boxes `[x0, y0, x1, y1]`; `em`
   is a glyph's or formula's size; rasters are at `SCALE` 3 px/pt in the comparison. Output coordinates are rounded to
   0.01 pt (`r2`). Pages are numbered from 0.
