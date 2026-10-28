@@ -31,8 +31,9 @@ const KIND_NAMES = { recall: "Recall", formula: "Use a relationship", graph: "Gr
 const BASE = {
   // A question's id reads <folder>_<year>_p<part>_q<question> (the converter's). The course's versions (series), newest
   // first: told by the id's folder and the years given (from, to); tag, a short word before the year in a question's
-  // label ("Old 2010 Q4"; none: "2026 P1 Q20"), long its longer form; a two-part series' parts are its part_name's
-  // ("Paper" when none: "2026 P1 Q20"; "Section": "CfE 2018 S2 Q3")
+  // label ("Old 2010 Q4"; none: "2026 P1 Q20"), long its longer form; a series' parts (two or more) are its part_name's
+  // ("Paper" when none: "2026 P1 Q20"; "Section": "CfE 2018 S2 Q3"), by number or by part_names, one name each (old AH
+  // Biology's "C Biotechnology": "Old AH 2012 SC Biotechnology Q1", "Section C Biotechnology")
   series: [],
   share_codes: null,                                       // the folders as a share link packs them (null: the series' order)
   options: "ABCDE",                                        // a multiple-choice question's letters
