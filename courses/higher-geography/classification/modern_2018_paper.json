@@ -118,12 +118,15 @@
     "marks": 4,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 6,
@@ -174,12 +177,15 @@
     "marks": 5,
     "topic": "GLO.development",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    },
    {
     "label": "b",

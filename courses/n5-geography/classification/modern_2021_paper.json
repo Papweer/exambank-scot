@@ -398,12 +398,15 @@
     "marks": 6,
     "topic": "GLO.natural_regions",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 15,
@@ -434,12 +437,15 @@
     "marks": 6,
     "topic": "GLO.hazards",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 16,
@@ -506,12 +512,15 @@
     "marks": 6,
     "topic": "GLO.tourism",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 18,

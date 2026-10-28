@@ -216,12 +216,15 @@
     "marks": 6,
     "topic": "HUM.urban",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 8,

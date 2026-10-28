@@ -189,12 +189,15 @@
     "marks": 5,
     "topic": "PHY.land_use",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 7,
@@ -288,12 +291,15 @@
     "marks": 5,
     "topic": "HUM.urban",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 10,
@@ -418,12 +424,15 @@
     "marks": 6,
     "topic": "GLO.hazards",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 14,
@@ -490,12 +499,15 @@
     "marks": 6,
     "topic": "GLO.tourism",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 16,

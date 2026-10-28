@@ -160,12 +160,15 @@
     "marks": 6,
     "topic": "HUM.population",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 7,
@@ -204,12 +207,15 @@
     "marks": 10,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 9,
@@ -226,12 +232,15 @@
     "marks": 12,
     "topic": "HUM.rural",
     "skills": [],
-    "kind": "process",
+    "kind": "case_study",
     "relationships": [],
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "kind"
+    ]
    }
   ],
   "q": 10,
