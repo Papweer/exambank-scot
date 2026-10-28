@@ -69,10 +69,10 @@ classified by hand in the classification file; a number that would need a batch 
 | File | What it does |
 |---|---|
 | `index/run.ts` | `indexPaper(course, paper, names)`: one paper's index and facts; `treeChanges()`: the gate |
-| `index/doc.ts` | `ixDoc(doc, measures)`: the document view (words, content area, row rules, marks columns); `inkTop()`, `rowRuleAbove()`, `divider()`, `alone()` |
-| `index/questions.ts` | `findQuestions(ix)`: numbers, regions, set-up lines, sections, text; `empty()`, `wordsIn()` |
+| `index/doc.ts` | `ixDoc(doc, measures)`: the document view (words, content area, row rules, marks columns); `inkTop()`, `rowRuleAbove()`, `divider()`, `alone()`, `wordsIn()` |
+| `index/questions.ts` | `findQuestions(ix)`: numbers, regions, set-up lines, sections, text; `empty()` |
 | `index/scheme.ts` | `readScheme(ms, questions)`: the key and each written question's scheme area |
-| `index/labels.ts` | `classifyLabel()`, `labelsIn()`, the label filters, `buildTree()` |
+| `index/labels.ts` | `classifyLabel()`, `labelsIn()`, the label filters, `buildTree()`; `LETTERS`, `ROMANS` |
 | `index/parts.ts` | `readParts()`: a question's tree, its parts' regions, its scheme rows |
 | `index/regions.ts` | `settlePaper()`, `settleSchemes()`, `settleRows()`, `settleHead()`, `reach()`: the regions as converted |
 | `index/schemegrid.ts` | `schemeGrid(pg, words)`: a scheme page's column rules and borders; `titledColumn()`: a column by its printed title (the Max mark column, a column left out); the assembly's too |
