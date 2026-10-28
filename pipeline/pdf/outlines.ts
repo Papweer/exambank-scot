@@ -484,7 +484,7 @@ export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number,
 }
 
 /** a speck of ink between two digits of its line, on one baseline, each within POINT_GAP of their size of it: a decimal
- *  point printed as a picture (old AH Chemistry 2010-11 MS's, each point a bitmap), "·" its foot over the baseline (by
+ *  point printed as a picture (old AH Chemistry 2011 MS's, each point a bitmap), "·" its foot over the baseline (by
  *  RAISED of their size), else "." */
 function point(pg: PageModel, pic: number, ink: Box): { cl: Cluster; found: Found[] } | null {
   const ws = pageWords(pg), cy = (ink[1] + ink[3]) / 2;

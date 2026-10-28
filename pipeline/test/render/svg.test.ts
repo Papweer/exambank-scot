@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
 import { claimSide, type FigureObj } from "../../structure/region.ts";
-import { figureFile, prune, round, roundPath, selectionOf } from "../../render/svg.ts";
+import { figureFile, prune, round, roundPath, selectionOf, svgFaults } from "../../render/svg.ts";
 
 test("svg: path numbers rounded keep their separators (a point or a sign parted them: rounded, a space must)", () => {
   assert.equal(roundPath("M12.004-0.004L3.001.5C1.23456 2.34567 .1 .2 3 4", 2), "M12 0L3 0.5C1.23 2.35 0.1 0.2 3 4");
@@ -45,4 +45,7 @@ test("svg: a figure's tiling pattern carries its cell, so the pattern is not wri
   const svg = new TextDecoder().decode(figureFile(ctx.pdf(s.doc), tiled.page, sel, tiled.cluster).bytes);
   const tiles = [...svg.matchAll(/<g id="pattern_tile_\d+">([\s\S]*?)<\/g>/g)].map((m) => m[1]!.trim().length);
   assert.ok(tiles.length > 0 && tiles.every((n) => n > 0), JSON.stringify(tiles));
-});
+  const pg = ctx.page(s.doc, tiled.page), bare = selectionOf(raw, pg, { ...tiled, pictures: tiled.pictures.filter((i) => pg.pictures.kind[i] !== 3) });
+  const other = new TextDecoder().decode(figureFile(ctx.pdf(s.doc), tiled.page, bare, tiled.cluster).bytes);   // (the same figure
+  assert.ok(!other.includes("<pattern") && svgFaults(other).length === 0);                                      //  without its tiles:
+});                                                                                                            //  none written, empty)

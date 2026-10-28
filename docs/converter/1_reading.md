@@ -520,7 +520,7 @@ under it, or longer than 0.65 em, is a rule `RULE` ("─": its formula's fractio
 centred over and under is ÷; else it joins the one shape over or under it about as wide (≤, ≥, ±). Three round solid
 dots in a row, alike and evenly apart, are "…". A picture whose ink is a speck (under 0.5 em wide and 0.3 em tall) is
 no characters, unless it stands between two digits of its line on one baseline, each within `POINT_GAP` (0.5 em): a
-decimal point printed as a picture (old AH Chemistry 2010-11's schemes), "·" with its foot `RAISED` (0.15 em) over the
+decimal point printed as a picture (old AH Chemistry 2011's scheme, 12 points), "·" with its foot `RAISED` (0.15 em) over the
 baseline, else ".". A bitmap is often scaled past the text beside it, so its em and
 baseline are fitted (`fitScale()`, `FIT`: shapes alike their references by 0.9 or more propose a scale between 0.6
 and 2.5 times the text size; the best beats the line's by 0.2 a shape). A picture is listed when half its shapes or
@@ -594,10 +594,13 @@ pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages 
 - **Selection**: per op 0 skip, 1 whole, 2 partial; a partial text op's glyph rows (`glyphs`) and a partial path op's
   commands (`cmds`). A partial text op is rebuilt with only its chosen glyphs; a partial path with only its chosen
   commands, a chosen command after one left out starting with a move to where that one ended.
-- **Always forwarded**: clips, groups, masks, tiles and layers, so every target's state stays balanced (MuPDF's SVG
+- **Always forwarded**: clips, groups, masks and layers, so every target's state stays balanced (MuPDF's SVG
   writer opens a clip or group only around what is drawn in it); and a soft mask's definition whole to every target,
-  since it paints the mask and no selection holds it (without it a masked gradient draws as nothing: N5 GC 2023 Q2). A tile goes on with id 0 and the filter returns 0, so
-  its cell is always sent and the op numbering stays the trace's.
+  since it paints the mask and no selection holds it (without it a masked gradient draws as nothing: N5 GC 2023 Q2).
+- **Tiles**: a tile goes on to a target whose selection holds it, with id 0 (the filter returns 0, so its cell is
+  always sent and the op numbering stays the trace's); to any other it is left out whole, cell and fill, nested tiles
+  with it. Forwarded always, a page's tiles went into each of its figures as fills of empty patterns, 36 files
+  referring to tiles they lack (old Higher Biology 2007's graphs, old AH Chemistry 2007's diagrams).
 - **Hooks**: `image(img, m)` replaces an image as it is forwarded (null: the image itself); `textColour` forwards text
   in one colour.
 - **Several targets in one pass**: `replayMany` gives each op to every job whose selection holds it.

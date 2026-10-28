@@ -5,9 +5,10 @@
 //   openDoc(pdf, raw) -> OpenDoc
 //   replay(doc, page, sel, target, ctm?, hooks?); replayMany(doc, page, jobs)
 //   Selection: per op 0 skip, 1 whole, 2 partial; a partial text op's glyph rows, a partial path op's commands
-// Clips, groups, masks, tiles and layers always go on, so every target's state stays balanced (MuPDF's SVG writer
-// opens a clip or group only around what is drawn in it), and a soft mask's definition whole with them. A tile goes on
-// with id 0, so its cell is always sent.
+// Clips, groups, masks and layers always go on, so every target's state stays balanced (MuPDF's SVG writer opens a
+// clip or group only around what is drawn in it), and a soft mask's definition whole with them. A tile goes on where
+// the selection holds it (a tile picture: its cell whole), with id 0, so its cell is always sent; one it does not hold
+// is left out whole, with the fill MuPDF paints with it.
 
 import fs from "node:fs";
 import * as mupdf from "mupdf";
@@ -78,7 +79,10 @@ function partialPath(page: RawPage, op: number, keep: Uint8Array): mupdf.Path {
 export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matrix = mupdf.Matrix.identity): void {
   const page = doc.raw.pages[p]!, ops = page.ops;
   let i = 0, drift: string | null = null;
-  const all = (f: (d: mupdf.Device) => void) => { for (const j of jobs) f(j.target); };
+  // (a tile its selection does not hold is left out whole for that job, its cell and the fill MuPDF paints with it: the
+  //  page's other figures' hatching, written into every figure on the page as fills of empty patterns)
+  const skip = new Map<Job, number>(), live = () => (skip.size ? jobs.filter((j) => !skip.has(j)) : jobs);
+  const all = (f: (d: mupdf.Device) => void) => { for (const j of live()) f(j.target); };
   /** the next op: it must be what the trace saw there */
   const next = (kind: number): number => {
     const op = i++;
@@ -88,7 +92,7 @@ export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matr
   // (a soft mask's definition goes on to every target, whole: it paints the mask, not the page, and the content it
   //  masks is drawn as it printed only with it; no selection holds it, being no page item: N5 GC 2023 Q2's gradients)
   const masked = (op: number) => (ops.within[op]! & Within.MASK) !== 0;
-  const chosen = (op: number) => (masked(op) ? jobs : jobs.filter((j) => j.sel.ops[op]));
+  const chosen = (op: number) => (masked(op) ? live() : live().filter((j) => j.sel.ops[op]));
   const whole = (j: Job, op: number) => j.sel.ops[op] === 1 || masked(op);
   const guard = <A extends unknown[], R>(fn: (...a: A) => R, fallback: R) => (...a: A): R => {
     try { return fn(...a); } catch (e) { drift ??= String(e); return fallback; }
@@ -150,8 +154,25 @@ export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matr
     endMask: guard(() => { next(Op.END_MASK); all((t) => t.endMask()); }, undefined),
     beginGroup: guard((area, cs, iso, ko, bm, a) => { try { next(Op.BEGIN_GROUP); all((t) => t.beginGroup(area, cs, iso, ko, bm, a)); } finally { release(cs); } }, undefined),
     endGroup: guard(() => { next(Op.END_GROUP); all((t) => t.endGroup()); }, undefined),
-    beginTile: guard((area, view, xs, ys, m) => { next(Op.BEGIN_TILE); all((t) => t.beginTile(area, view, xs, ys, m, 0, 0)); return 0; }, 0),
-    endTile: guard(() => { next(Op.END_TILE); all((t) => t.endTile()); }, undefined),
+    beginTile: guard((area, view, xs, ys, m) => {
+      const op = next(Op.BEGIN_TILE);
+      for (const j of jobs) {
+        const depth = skip.get(j);
+        if (depth !== undefined) skip.set(j, depth + 1);
+        else if (!j.sel.ops[op] && !masked(op)) skip.set(j, 1);
+        else j.target.beginTile(area, view, xs, ys, m, 0, 0);
+      }
+      return 0;
+    }, 0),
+    endTile: guard(() => {
+      next(Op.END_TILE);
+      for (const j of jobs) {
+        const depth = skip.get(j);
+        if (depth === undefined) j.target.endTile();
+        else if (depth > 1) skip.set(j, depth - 1);
+        else skip.delete(j);
+      }
+    }, undefined),
     beginLayer: guard((name) => { next(Op.BEGIN_LAYER); all((t) => t.beginLayer(name)); }, undefined),
     endLayer: guard(() => { next(Op.END_LAYER); all((t) => t.endLayer()); }, undefined),
   });

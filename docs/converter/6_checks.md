@@ -60,7 +60,8 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
   `corrections.json` entry or a `text_overrides.json` entry that matches nothing (the paper or its reading changed) is
   a `correction` failure, "a correction matches nothing (stale)". A figure file a browser would draw wrong is a `figure`
   failure (`svgFaults()`, `render/svg.ts`): a reference to an id the file lacks, or a pattern whose tile paints nothing
-  (a hatching lost: old Higher Biology 2007's graphs, old AH Chemistry 2007's diagrams).
+  (a hatching drawn as nothing; : its first finds, 36 files, were the page's other figures' tiles, which
+  the replay no longer writes into a figure).
 
 ### coverage
 
