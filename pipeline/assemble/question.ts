@@ -99,6 +99,14 @@ const printedFace = (ctx: QuestionContext, doc: SourceName): { face?: "serif" } 
 
 type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
   : T[K] extends Finding[] ? { piece: string; ids: string[]; what: string[]; at: number[]; deeper: number }[] : T[K] };
+
+/** a number slot's printed form where words stand with its number ("Question 3": "Question #", the social subjects'
+ *  headings), which the site fills with the number shown; a number printed alone ("3.") has none */
+function numForm(o: { k: string; fill?: { s?: string } }): { form?: string } {
+  const m = o.k === "num" ? /^(\D*?)\s*(\p{Nd}{1,2})(\D*)$/u.exec((o.fill?.s ?? "").trim()) : null;
+  return m && /\p{L}/u.test(m[1]! + m[3]!) ? { form: `${m[1]!.trim()} #${m[3]!}` } : {};
+}
+
 export interface Work {
   objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;
     fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true;
@@ -262,7 +270,7 @@ function assembleSides(ctx: QuestionContext): Assembled {
   const { fills, stale } = applyCorrections(ctx, sided, letters), lost = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
   if (stale.length || lost.length) work.corrections = { stale: [...stale.map((c) => ({ side: c.doc === paper.doc ? "paper" as const : "ms" as const, what: `${c.doc} p${c.page} "${c.text}"` })),
     ...lost.map((what) => ({ side: "paper" as const, what }))] };
-  const plans = spec.type === "mcq" ? pieces.map((f) => [f, planOptions(f, course.config.options)] as const) : [];   // (what each
+  const plans = spec.type === "mcq" ? pieces.map((f) => [f, planOptions(f, course.options)] as const) : [];   // (what each
                                                     // option holds, as printed: assemble/options.ts)
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
@@ -335,7 +343,7 @@ class QuestionWriter {
         }
         return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs, p.kern), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
         ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
-      case "slot": return { ...base, k: o.k, ...(o.k !== "num" && o.k !== "key" ? { part: o.part ?? null } : {}), ...(o.key ? { key: o.key } : {}), ...(o.steps ? { steps: o.steps } : {}) };
+      case "slot": return { ...base, k: o.k, ...(o.k !== "num" && o.k !== "key" ? { part: o.part ?? null } : {}), ...(o.key ? { key: o.key } : {}), ...(o.steps ? { steps: o.steps } : {}), ...numForm(o) };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
         rules: o.rules, stroke: o.stroke, ...(o.rowkeys ? { rowkeys: o.rowkeys } : {}) };
       case "group": if (o.role === "option") return { ...base, role: "option", key: o.key, w: r2(o.w), h: r2(o.h),
@@ -366,7 +374,7 @@ class QuestionWriter {
     });
     for (const [o] of objectsOf(f.objects)) if (o.t === "slot" && this.ids.has(o)) {
       const at = this.a.absAt.get(o) ?? [o.x, o.y];   // (its printed place in the frame, a cell's slot too)
-      objects.push({ id: this.ids.get(o), t: "slot", k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}), x: r2(at[0]!), y: r2(at[1]!) });
+      objects.push({ id: this.ids.get(o), t: "slot", k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}), ...numForm(o), x: r2(at[0]!), y: r2(at[1]!) });
     }
     const x0 = Math.min(f.x0 ?? 0, ...objects.map((o) => Number(o.x)));
     return { h: this.a.printedH.get(f) ?? f.h, ...(x0 < -0.1 ? { x0: r2(x0) } : {}), objects };

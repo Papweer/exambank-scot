@@ -117,6 +117,7 @@ line). A file of another `format` reads as none.
                 "rows": {"a": [{"page": 8, "rect": [0, 80.42, 595.32, 269.18]}], …},
                 "labs": {"a": {"page": 8, "box": [78.36, 85.63, 92.25, 96.67], "text": "(a)"}, …}}}
   ],
+  "choices": [{"part": 1, "k": 1, "of": [[1], [2]]}],
   "supplements": [],
   "credits": {}
 }
@@ -127,9 +128,10 @@ line). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where the course has none |
 | `numbers` | the question numbers' style (`face`: the family's look as text, "sans" or "serif", else the family; `bold`) and their column's x per page parity ("0" even pages, "1" odd), the median of the numbers' left edges. A record only: assembly takes each question's number edge from its own number (`assemble/frame.ts` `numberEdge()`) |
 | `key` | the multiple-choice key, `[number, letter]` pairs by number |
-| `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, else null) |
+| `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, numbered on through the papers, else null), `title` (a "Question n" heading's title after its dash or colon, "Climate change"; G13) |
 | `stem`, `parts[]` | a question with parts: the stem's regions and each part's `label` (joined by ".": "c.i", "b.ii.A"), `parent`, `regions`, `lab` (its printed label: page, box, text) and `marks` (the facts', null for a part marked with others or printing none). Stem and parts partition the question's area. |
 | `scheme` | a written question with a scheme: its area `regions`, `head` (the header row printed over its first row, where there is one), `rows` (one entry a marked row, keyed by label; none where the question is marked whole) and `labs` (each row's printed label); a part's marks are its `parts` entry's (the facts', [Marks and facts](#marks-and-facts)) |
+| `choices[]` | the choices the paper gives (G14, only where it gives some): `k` of the groups `of` (each a list of question numbers of `part`) are answered; the totals check and the export's exam check leave the rest's marks out (`unanswered()`, `facts.ts`) |
 | `supplements[]` | the sheets ([below](#supplementary-sheets)) |
 | `credits` | `{question id: [{text, parts?, what?}]}` ([below](#credits)) |
 
@@ -152,6 +154,8 @@ The code's comments tag the index's general rules; each is a rule about how the 
 | G10 | each page's content area: under its furniture, above its footer | `buildPage()` |
 | G11 | two-column pages: the divider and its bands | `divider()`, `twoColumn()` |
 | G12 | a line's ink top: what its first line reaches up to | `inkTop()` |
+| G13 | a "Question n" heading as a question's number | `heading()` |
+| G14 | the choices a paper gives, for the totals | `sections()`, `choices()` |
 | Rule A | a region on a continuation page starts under the page's furniture (G10's top) | `regionsFor()`, `writtenRows()` |
 | Rule B | a boundary never cuts an item; B4: a drawing or picture printed past its region widens it | `clear()`, `regions.ts`, `reach()` |
 
@@ -197,7 +201,7 @@ every worker meeting the document reads them there instead of reading every page
 
 | Layout | Column |
 |---|---|
-| Current (`layout: "current"`) | `marksEdges()`: per page parity, the right edge most lone 1-2 digit words past 0.75 W share (each rounded edge votes for itself and the point either side) |
+| Current (`layout: "current"`) | `marksEdges()`: per page parity, the right edge lone 1-2 digit words past 0.75 W share on most pages, then the most of them (each rounded edge votes for itself and the point either side): a column runs through the paper, and a graph's axis numbers on one page (N5 Geography 2024 Q8's fourteen) never outnumber it |
 | Old | `marksCentres()`: per page, the centre most lone 1-2 digit words past 0.85 W, or under its "Marks" heading in its column (within `HEADED`, 6 pt, of its middle), share; else the centre of its "Marks" heading (past 0.75 W, anywhere on the page). `marksTops()`: a heading part way down (below 15%) tops its column: nothing over it there is a mark (old Higher Biology 2007 Q6, 2012 Q10: a column starting under the page's graphs) |
 | Schemes | `maxColumns()`: per page, the "Max mark" column ("Max" over "mark" within 20 pt, or beside it within 12 pt; old Higher Physics' "Inner Margin"), 6 pt either side of the title; a page without one takes the page before's where a mark ("2", "(6)", "1,1") stands alone in it, else has none (old Higher Biology's extended-response pages print theirs at the page's edge, Section B's column running through their text) |
 
@@ -219,12 +223,24 @@ to its left on its line (in the right column, nothing within 5 pt of a bold numb
 follow within 45 pt, or nothing within 100 pt (not in the right column), or the number is bold. A `question`
 override puts a candidate at its place instead.
 
+**Headings (G13).** The social subjects head each question "Question 3" on its own line (Geography, History). The
+vocabulary's `questionWord` ("Question", any case: N5 Geography 2014 prints "QUESTION 10") at a line's start in the
+number zone, followed within 12 pt by one or two digits (a colon glued, "1:", or a stray "Q", "Q18": N5 Geography
+2018), is a number when nothing follows on its line, or a title after a dash or colon ("Question 12 — Climate change",
+"Question 1: Lithosphere"), kept as the question's `title`; never a line saying "(continued)", a contents line ending
+in a page reference ("page 14", "(Page 20)", "page 16–17"), an acknowledgement's "Question 9 Tom Young
+Wildlife/shutterstock.com" (text after the number with no dash or colon), the column's "MARKS" header set on the
+heading's line (N5 Geography 2023), or any line of a cover (a page printing the paper's "Total marks —", whose list of
+options would number Paper 2 again). The number's box is the heading's two words; the converter's number slot keeps
+the printed form ([../format.md](../format.md#slot), `form`).
+
 **Two-column pages.** `twoColumn()`: a page of an old-layout series with multiple choice where some candidate in the
 right column (past 0.42 W) is a multiple-choice number and no candidate is past them. Elsewhere only the left zone
 counts (a table's "4." at 0.55 W is no question).
 
 **Style (G2) and sequence.** The paper's first three consecutive numbers in one face (`lookOf(family)`, else the
-family: the house face and Trebuchet's other cuts are one) set the style; with none, the first number's face. A number
+family: the house face and Trebuchet's other cuts are one) and of one kind (headings or numbers) set the style, and a
+number of the other kind is never one (a "1." of a list on a paper numbered by headings); with none, the first number's face. A number
 in another face is accepted only when it is the expected one and a part label follows it on its line; one in another
 weight only when it is the expected one (N5 Physics 2014 prints "2." regular, the rest bold; a list's regular "4."
 inside AH Biology 2019 Q2 is no question 4). Accepted numbers run from the expected one to
@@ -279,7 +295,16 @@ so is never one. And a line above a part's question 1 matching `ahead` ("For que
 supplementary sheet … question 1") starts that question's region.
 
 **Sections.** Where the series has `sections`, "SECTION n" headings (`section`: `^SECTION (\d)\b`) after the cover, in
-order, give each question the latest at or above it (at least 1).
+order, give each question the latest at or above it (at least 1). A cover (a page printing "Total marks —") is
+passed over, and after a later one the numbering may start at 1 again: Higher Geography's Paper 2 has its own
+Sections 1 and 2, numbered on as the paper's third and fourth (`sections` in `course.json` names them all). Each
+heading keeps the lines under it on its page before the next question or heading, its rubric.
+
+**Choices (G14).** Where a candidate answers some of the questions, the totals read the choice: "EITHER Question a OR
+Question b" anywhere in the paper (but its covers), each pair once, is `k` 1 of `[[a], [b]]`; a section's rubric
+"Attempt (any) TWO …" (ONE to FOUR, never "… parts") is that many of the section's questions not in a pair (N5
+Geography's six global issues, any two). The index file keeps them (`choices`). Nothing on the site models a choice:
+a learner picks by filtering (the maintainer, 2026-10-28).
 
 **Text.** Each region's words outside furniture in order, regions joined by " | ".
 
@@ -296,7 +321,8 @@ start on the page after it); from the key's first page in a one-part series (the
 Without multiple choice: the first page whose opening fifteen words match "Instructions for each question" or "Sample
 answer and mark allocation", else after the last page opening "General Marking Principles", else page 0; a two-part
 series without multiple choice starts its Paper 2 rows at the first such heading after the page printing "Paper 2" and
-"Marking". Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
+"Marking", else at the first such heading after the page following one printing the first paper's END phrase (Higher
+Geography's Paper 2 scheme cover names the paper, "Global Issues and Geographical Skills"). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
 rows after the part before's last question, which ends there, and after its own "Section" heading at a line's start
 where one follows ("Section C: Animal Behaviour"; the numbered points of the essay before it are no questions); a
 sliver of 3 pt or less left of the last question on the next section's page is dropped.
@@ -499,7 +525,9 @@ caps are the part's numbers (`schemeNumbers()`).
   first number or when it prints none; a single paper mark is a first sub-part's when the scheme prints there its
   parent's total, all its sub-parts' paper marks together (Higher Biology 2023 Q15's alternative A (i) and (ii), one
   "9"); in the old layout, a parent the paper marks only at its last sub-part (none above, none on its own lines) is
-  marked whole when the scheme's marks over its sub-parts sum to it (old Human Biology 2013 Q3 (a)); otherwise the
+  marked whole when the scheme's marks over its sub-parts sum to it (old Human Biology 2013 Q3 (a)), in either layout,
+and the question itself is, where every marked part is so joined (Higher Geography 2026 Q10, "(a) describe …, and (b)
+comment …" with 10 at (b), its scheme's row "(a) and (b)"); otherwise the
   part's marks are null and a problem is listed. "q" with no mark
   printed takes the question's printed total. A part with neither is marked with another and left out. A `marks`
   override wins.
@@ -511,8 +539,10 @@ caps are the part's numbers (`schemeNumbers()`).
   Biology prints them in Section C only); a question's alternatives print one each, each its marks. An alternative
   with no marks of its own takes the total printed in its own region (revised AH Biology 2013 Q11). Each part's sum must equal what the paper prints:
   its cover's "Total marks — N" (plus what the cover leaves out where a candidate attempts either of two: a section
-  whose heading says "attempt EITHER", the second of "Attempt EITHER Section 2 OR Section 3"; both are read, `either()`),
-  else its sections' "SECTION n — N marks", else the series' `marks`.
+  whose heading says "attempt EITHER" without naming questions, the second of "Attempt EITHER Section 2 OR Section 3";
+  both are read, `either()`), else its sections' "SECTION n — N marks", else the series' `marks`; the questions a
+  choice leaves unanswered (G14: of each choice's groups, all but the `k` with most marks) are left out of the sum, and
+  a choice whose groups differ in marks is a problem.
 
 `readFacts()` returns the facts and the problems; the file's `marks` fields come from them.
 
@@ -556,8 +586,9 @@ pages of the paper and its sheets:
   glyphs stand more than `GAP` (20 pt) apart (a credit beside its reference); control characters dropped, unbreakable
   hyphens made hyphens, a stray backtick standing alone dropped; the footer's furniture and the right margin's left out.
 - **Entries**: from the heading on, a line starting left of 0.2 W with a reference ("Question 17", "Q3 (a)", "Section 2
-  Question 4", "Supplementary sheet 2 for use with question 1") starts an entry; its text after a tab, dash or colon is
-  the credit; other lines run on. "SECTION n" lines head the section's credits. The setter's note ("SQA has made every
+  Question 4", "Supplementary sheet 2 for use with question 1", a diagram by its name, "Diagram Q4B", Geography's,
+  whose name is what the credit credits) starts an entry; its text after a tab, dash or colon is the credit; other
+  lines run on. "SECTION n" lines head the section's credits. The setter's note ("SQA has made every
   effort … Please contact …") is left out to the end of its address.
 - **Credits**: an entry's lines are one credit where a line wrapped (the next line's first word would not have
   fitted) or ends in a hyphen, comma, colon, semicolon or dash; any other line ends a credit (a photograph a line); a
@@ -567,7 +598,8 @@ pages of the paper and its sheets:
   the one in the section the acknowledgements page closes (the section of the last question before the page: AH
   Biology 2016's booklet ends with Section 2's credits); a tie left is a problem, the last taken. Parts named ("(a)", "(b) and (c)")
   must be the question's; a credit for a picture (shutterstock, image, photo, logo…) on a question printing no picture
-  (`pictured()`: an image over 20 pt wide, a coloured fill, or a path of 12+ curves) is a problem.
+  (`pictured()`: an image over 20 pt wide, a coloured fill, a path of 12+ curves, or 24 curves over the region's
+  drawings together, an icon drawn as many small grey paths: N5 Geography 2026 Q11's tractor) is a problem.
 - `credit_overrides.json` moves a credit the paper numbers wrongly: `{"modern_2021_paper": {"Q14 (a)": {"to": "Q13",
   "why": "…"}}}`, the key as the page names it; an entry without its why stops the index, one that moves no credit is a
   problem it lists.

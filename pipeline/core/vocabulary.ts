@@ -27,6 +27,7 @@ export interface VocabularyFile {
   index: {                                        // the index's phrases: regular expressions on a
     cover: string; paperTwo: string; paperTwoWith: string; blank: string;   // page's or a line's words
     ends: string; pageEnds: string; section: string; setupHead: string; setupVerbs: string[]; ahead: string;
+    questionWord: string;                         // a heading's word before its number, "Question 3" (questions.ts, G13)
     alternatives: string;                         // a question answered by one of its alternatives, "Attempt either A or B"
     grid: string;                                 // an answer grid's page of instructions, its sample question
   };                                              // (docs/converter/2_index.md, "Questions")

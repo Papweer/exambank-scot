@@ -268,12 +268,21 @@ export function alone(w: IxWord, words: readonly IxWord[]): boolean {
   return !words.some((o) => o !== w && Math.abs(mid(o.box) - mid(w.box)) < h / 2 && w.box[0] - 1.5 * h < o.box[2] && o.box[2] <= w.box[0] + 0.5);
 }
 
-/** the most common value of bins one either side of each (counted over x - 1, x, x + 1; ties: first seen) */
-function band(xs: number[]): number {
-  const counts = new Map<number, number>();
-  for (const x of xs) for (const e of [x - 1, x, x + 1]) counts.set(e, (counts.get(e) ?? 0) + 1);
-  let best = 0, most = -1;
-  for (const [e, n] of counts) if (n > most) { best = e; most = n; }
+/** the most common value of bins one either side of each (counted over x - 1, x, x + 1; ties: first seen); with pages
+ *  (each value's page), the bin on most pages first */
+function band(xs: number[], pages?: number[]): number {
+  const counts = new Map<number, number>(), on = new Map<number, Set<number>>();
+  xs.forEach((x, i) => {
+    for (const e of [x - 1, x, x + 1]) {
+      counts.set(e, (counts.get(e) ?? 0) + 1);
+      if (pages) (on.get(e) ?? on.set(e, new Set()).get(e)!).add(pages[i]!);
+    }
+  });
+  let best = 0, most = -1, spread = -1;
+  for (const [e, n] of counts) {
+    const k = on.get(e)?.size ?? 0;
+    if (k > spread || (k === spread && n > most)) { best = e; most = n; spread = k; }
+  }
   return best;
 }
 
@@ -287,14 +296,17 @@ export function measureColumns(doc: DocModel, furniture: readonly FurniturePage[
     usual: heads.length ? heads[heads.length >> 1]! : null };   // (the document's usual "MARKS" header top: for a page without one)
 }
 
+/** the current layout's marks column's right edge per page parity: the band of right edges on most pages, then of
+ *  most numbers (a column runs through the paper: a graph's axis numbers right of three quarters of one page, N5
+ *  Geography 2024 Q8's fourteen, never outnumber it) */
 function measureEdges(doc: DocModel, words: (p: number) => IxWord[]): Partial<Record<0 | 1, number>> {
-  const ends: [number[], number[]] = [[], []];
+  const ends: [number[], number[]] = [[], []], on: [number[], number[]] = [[], []];
   for (let p = 0; p < doc.pages; p++) {
     const ws = words(p), pg = doc.page(p);
-    for (const w of ws) if (DIGITS.test(strip(w.text)) && w.box[0] > pg.w * 0.75 && alone(w, ws)) ends[(p % 2) as 0 | 1].push(roundEven(w.box[2]));
+    for (const w of ws) if (DIGITS.test(strip(w.text)) && w.box[0] > pg.w * 0.75 && alone(w, ws)) { ends[(p % 2) as 0 | 1].push(roundEven(w.box[2])); on[(p % 2) as 0 | 1].push(p); }
   }
   const out: Partial<Record<0 | 1, number>> = {};
-  for (const p of [0, 1] as const) if (ends[p].length) out[p] = band(ends[p]);
+  for (const p of [0, 1] as const) if (ends[p].length) out[p] = band(ends[p], on[p]);
   return out;
 }
 

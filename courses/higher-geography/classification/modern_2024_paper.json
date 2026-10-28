@@ -1,0 +1,222 @@
+[
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10
+   }
+  ],
+  "q": 1,
+  "type": "written"
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6
+   }
+  ],
+  "q": 2,
+  "type": "written"
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10
+   }
+  ],
+  "q": 3,
+  "type": "written"
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8
+   }
+  ],
+  "q": 4,
+  "type": "written"
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8
+   }
+  ],
+  "q": 5,
+  "type": "written"
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8
+   }
+  ],
+  "q": 6,
+  "type": "written"
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6
+   }
+  ],
+  "q": 7,
+  "type": "written"
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8
+   }
+  ],
+  "q": 8,
+  "type": "written"
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6
+   }
+  ],
+  "q": 9,
+  "type": "written"
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10
+   }
+  ],
+  "q": 10,
+  "type": "written"
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8
+   }
+  ],
+  "q": 11,
+  "type": "written"
+ },
+ {
+  "marks": 12,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 12
+   }
+  ],
+  "q": 12,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8
+   },
+   {
+    "label": "b",
+    "marks": 12
+   }
+  ],
+  "q": 1,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8
+   },
+   {
+    "label": "b",
+    "marks": 12
+   }
+  ],
+  "q": 2,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 12
+   },
+   {
+    "label": "b",
+    "marks": 8
+   }
+  ],
+  "q": 3,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 8
+   },
+   {
+    "label": "b",
+    "marks": 12
+   }
+  ],
+  "q": 4,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 5,
+  "type": "written"
+ }
+]

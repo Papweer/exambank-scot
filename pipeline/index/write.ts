@@ -14,7 +14,7 @@ import { roundEven } from "../core/geom.ts";
 import type { Credit } from "./credits.ts";
 import type { QuestionFacts } from "./facts.ts";
 import type { QuestionParts } from "./parts.ts";
-import type { Question, Region } from "./questions.ts";
+import type { Choice, Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
 import type { Sheet } from "./supplements.ts";
 
@@ -25,6 +25,7 @@ export interface IndexPart { label: string; parent: string | null; regions: Regi
 export interface IndexScheme { regions: Region[]; head?: Region; rows: Record<string, Region[]>; labs: Record<string, Lab> }
 export interface IndexQuestion {
   part: number; q: number; type: "mcq" | "written"; marks: number; page: number; box: Box; regions: Region[]; text: string; section: number | null;
+  title?: string;                   // its heading's title ("Question 12 — Climate change")
   stem?: Region[]; parts?: IndexPart[]; scheme?: IndexScheme;
   sheets_missing?: string[];        // supplementary sheets its words name that its paper lacks ("?": an unnumbered one)
 }
@@ -34,6 +35,7 @@ export interface IndexFile {
   numbers: { style: { face: string; bold: boolean }; x: Partial<Record<"0" | "1", number>> } | null;
   key: [string, string][];
   questions: IndexQuestion[];
+  choices?: Choice[];               // the choices the paper gives: k of the groups answered (questions.ts, G14)
   supplements: Sheet[];
   credits: Record<string, Credit[]>;
 }
@@ -41,7 +43,7 @@ export interface IndexFile {
 export interface Readings {
   paper: string; ms: string | null; supp: string | null;
   numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null;
-  questions: Question[]; key: [number, string][]; schemes: SchemeQuestion[];
+  questions: Question[]; choices?: Choice[]; key: [number, string][]; schemes: SchemeQuestion[];
   parts: ReadonlyMap<string, QuestionParts>; facts: QuestionFacts[]; sheets: Sheet[]; credits: Record<string, Credit[]>;
   missing?: ReadonlyMap<string, string[]>;   // each question's sheets named and not found (by "part_q")
 }
@@ -57,7 +59,7 @@ export function indexFile(x: Readings): IndexFile {
     const k = `${e.part}_${e.q}`, f = factsOf.get(k), p = x.parts.get(k), s = schemeOf.get(k);
     const marked = new Map((f?.parts ?? []).map((m) => [m.label, m.marks]));
     const out: IndexQuestion = { part: e.part, q: e.q, type: f?.type ?? "written", marks: f?.marks ?? 0, page: e.page, box: box(e.box), regions: regions(e.regions),
-      text: e.text, section: e.section };
+      text: e.text, section: e.section, ...(e.title ? { title: e.title } : {}) };
     if (p && p.parts.length) {
       out.stem = regions(p.stem);
       out.parts = p.parts.map((t) => ({ label: t.label, parent: t.parent, regions: regions(t.regions), lab: t.lab ? lab(t.lab) : null, marks: marked.get(t.label) ?? null }));
@@ -78,16 +80,17 @@ export function indexFile(x: Readings): IndexFile {
   return {
     format: FORMAT, paper: x.paper, sources: { paper: `${x.paper}_paper`, ms: x.ms, supp: x.supp },
     numbers: x.numbers ? { style: { face: x.numbers.face, bold: x.numbers.bold }, x: xs } : null,
-    key: x.key.map(([n, a]) => [String(n), a]), questions, supplements: sheets, credits: x.credits,
+    key: x.key.map(([n, a]) => [String(n), a]), questions, ...(x.choices?.length ? { choices: x.choices } : {}), supplements: sheets, credits: x.credits,
   };
 }
 
 // keys in the format's order, by the key a record stands under (records keyed by data, rows, labs and credits, stay
 // sorted)
 const ORDER: Record<string, readonly string[]> = {
-  "": ["format", "paper", "sources", "numbers", "key", "questions", "supplements", "credits"],
+  "": ["format", "paper", "sources", "numbers", "key", "questions", "choices", "supplements", "credits"],
   sources: ["paper", "ms", "supp"], numbers: ["style", "x"], style: ["face", "bold"],
-  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "stem", "parts", "scheme"],
+  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "stem", "parts", "scheme"],
+  choices: ["part", "k", "of"],
   regions: ["page", "rect"], stem: ["page", "rect"], head: ["page", "rect"], parts: ["label", "parent", "regions", "lab", "marks"],
   lab: ["page", "box", "text"], scheme: ["regions", "head", "rows", "labs"],
   supplements: ["n", "title", "pages", "for", "spread", "text"], pages: ["page", "turn", "head"], for: ["q", "parts"],

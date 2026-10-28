@@ -37,7 +37,8 @@ export function creditOverrides(course: Course): CreditOverrides {
 
 const ACK = /acknowledge?ment/i;
 const HEADING = /^acknowledge?ments?(ofcopyright)?:?$/i;      // (matched without spaces)
-const REF = /^(?:(supplementary\s+sheets?)\s+(?:\d+[a-z]?\s+)?for\s+use\s+with\s+)?(?:(?:section|paper)\s+(\d)\s+)?(?:questions?\s*|q\s*)(\d{1,2})(?![\d.,])[ ]*(.*)$/i;
+const REF = /^(?:(supplementary\s+sheets?)\s+(?:\d+[a-z]?\s+)?for\s+use\s+with\s+)?(?:(?:section|paper)\s+(\d)\s+)?(?:(diagram|figure|map|table|graph|photograph)\s+(?=q\s*\d))?(?:questions?\s*|q\s*)(\d{1,2})((?<=[Qq]\s*\d{1,2})[A-Z](?![a-z]))?(?![\d.,])[ ]*(.*)$/i;   // (a
+                                                  // diagram by its name, "Diagram Q4B": Geography's)
 const LEAD = /^((?:\s*(?:\([a-z]{1,4}\)|and\b|to\b|,))*)\s*(.*)$/;   // the parts a reference names, then the rest
 const SEP = /^(.*?)\s*(?:\t|(?:^|\s)[–—-]\s|[–—]\s?|:\s|\s-$)\s*(.*)$/;   // between a reference and its credit
 const FURNITURE = /^(\*X\d+\*|\[?BLANK PAGE\]?|DO NOT WRITE ON THIS PAGE|Looking for more resources\?.*|page\s+\S+|\[[A-Z]\d+\/\d+\/\d+\]|\[(Turn over|END OF .*)\]?)$/i;
@@ -117,10 +118,11 @@ function entries(pg: PageModel): Entry[] {
     if (sec) { under = Number(sec[1]); continue; }    // (a heading over the section's credits: H D&M 2019)
     const m = x0 < W * 0.2 ? REF.exec(text) : null;
     if (m) {
-      const [, sheet, section, q, rest] = m;
+      const [, sheet, section, kind, q, letter, rest] = m;
       const sep = SEP.exec(rest!);
       let ref = sep ? sep[1]! : rest!, credit = sep ? sep[2]! : "";
       if (!sep && LEAD.exec(rest!)![2]!.length > 30) { ref = ""; credit = rest!; }   // (no reference words: the credit, on its line)
+      if (kind) ref = [`${kind} Q${q}${letter ?? ""}`, ref.trim()].filter(Boolean).join(" ");   // (the diagram named: what it credits)
       out.push({ q: Number(q), section: section ? Number(section) : under, sheet: !!sheet, ref: ref.trim(), lines: [] });
       if (credit.trim()) out[out.length - 1]!.lines.push([credit.replace(/\t/g, " ").trim(), x1 - credit.length * (x1 - x0) / text.length, x1]);
     } else if (out.length) out[out.length - 1]!.lines.push([flat, x0, x1]);
@@ -171,18 +173,22 @@ function namedBy(hits: Question[], lines: Piece[], paper: string, problems: stri
 
 /** the question prints a picture on its regions: an image (a photograph, a scan), or vector art (a coloured fill, or a
  *  path of many curves: a stock icon), never plain lines and grey */
+const ICON_CURVES = 24;             // curves a region's drawings draw together, a picture drawn as vectors
 function pictured(doc: DocModel, e: Question): boolean {
   const meets = (r: Box, b: ArrayLike<number>, i: number) => Math.min(r[2], b[4 * i + 2]!) > Math.max(r[0], b[4 * i]!) && Math.min(r[3], b[4 * i + 3]!) > Math.max(r[1], b[4 * i + 1]!);
   for (const s of e.regions) {
     const pg = doc.page(s.page), pics = pg.pictures, ds = pg.drawings;
     for (let i = 0; i < pics.n; i++) if (pics.kind[i]! <= Picture.IMAGE_MASK && pics.full[4 * i + 2]! - pics.full[4 * i]! > 20 && meets(s.rect, pics.full, i)) return true;
-    for (let d = 0; d < ds.n; d++) {
+    let all = 0;                                    // (curves over the region's drawings: an icon drawn as many small grey
+    for (let d = 0; d < ds.n; d++) {                //  paths, N5 Geography 2026 Q11's tractor)
       if (!meets(s.rect, ds.box, d)) continue;
       const f = ds.fill[d]!, ch = [f >> 16 & 255, f >> 8 & 255, f & 255];
       let curves = 0;
       for (let k = ds.items.start[d]!; k < ds.items.start[d + 1]!; k++) if (ds.items.kind[k] === Item.C) curves++;
       if ((f !== -1 && Math.max(...ch) - Math.min(...ch) > 0.2 * 255) || curves >= 12) return true;
+      all += curves;
     }
+    if (all >= ICON_CURVES) return true;
   }
   return false;
 }

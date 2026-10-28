@@ -29,7 +29,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const sources = new Set(course.sources()), at = (src: string) => { const d = loadDoc(course, src, names); return { doc: d, ix: ixDoc(d, docMeasures(d, names)) }; };
   const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
   const ms = msSrc ? at(msSrc) : null, supp = suppSrc ? loadDoc(course, suppSrc, names) : null;
-  const { questions, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [] };
+  const { questions, choices, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [] };
   const overrides = readOverrides(p.ix), parts = new Map<string, QuestionParts>();
   const areas = ms ? settleSchemes(ms.ix, scheme.written) : new Map<string, Region[]>(), heads = new Map<string, Region | null>();
   for (const q of questions) {
@@ -52,11 +52,11 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   }
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
   const fixes = marksFixes(indexOverrides(course));
-  const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes);
+  const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes, choices);
   const named = mentioned(p.ix, questions), sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course));
-  const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets,
+  const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets,
     credits: credits.credits, missing });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
   for (const d of [p.doc, ms?.doc, supp]) {

@@ -194,10 +194,11 @@ function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // l
     const k = o.t === "group" && o.key ? o.key : key;
     if (o.t === "slot") {
       let run = null, x = o.x;
-      if (o.k === "num") {
-        run = { s: `${num}.`, b: 1 };
+      if (o.k === "num") {                     // (its printed form where words stand with it: "Question 3", form "Question #")
+        const shown = n => (n === "" ? "" : o.form ? o.form.replace("#", n) : `${n}.`);
+        run = { s: shown(num), b: 1 };
         const was = q.source?.q;
-        if (num !== "" && was != null && String(was) !== String(num)) x += CORE.layout.width([{ ...run, s: `${was}.` }], st) - CORE.layout.width([run], st);
+        if (num !== "" && was != null && String(was) !== String(num)) x += CORE.layout.width([{ ...run, s: shown(was) }], st) - CORE.layout.width([run], st);
       }
       else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})` };
       else if (o.k === "marks" && marks && own(o.part) != null) {

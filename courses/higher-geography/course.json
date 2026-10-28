@@ -1,0 +1,21 @@
+{
+ "id": "higher-geography",
+ "name": "Higher Geography",
+ "level": "Higher",
+ "subject": "Geography",
+ "family": "geography",
+ "formulas": false,
+ "answers": "booklet",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 2, "mcq": 0, "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)", "short": "H 2019–", "sections": ["physical", "human", "global", "skills"]},
+  {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
+   "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "sections": ["physical", "human", "global", "skills"]}
+ ],
+ "share_codes": ["modern", "old_higher"],
+ "exam": {"physical": {"name": "Physical environments", "short": "Physical", "marks": 50, "minutes": 55},
+          "human": {"name": "Human environments", "short": "Human", "marks": 50, "minutes": 55},
+          "global": {"name": "Global issues", "short": "Global issues", "marks": 40, "minutes": 47},
+          "skills": {"name": "Application of geographical skills", "short": "Skills", "marks": 20, "minutes": 23}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+}

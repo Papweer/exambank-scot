@@ -7,7 +7,8 @@
 // scheme's number column (its first number's face and weight) to the next question's: from the row rule within 16 pt
 // above its number (G5), else its line's ink top, to the next one's top; a header row of titles just above the next
 // number is the next question's head. It stops at the END phrases, a near-empty page, or the Paper 2 cover; a
-// closing "Total marks" row ends it above.
+// closing "Total marks" row ends it above. A scheme of two written papers starts the second's rows at its own
+// heading after its cover: a page naming "Paper 2", else the page after the first's END phrase.
 
 import { strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
@@ -44,7 +45,7 @@ function pageKey(pg: IxPage, n: number, options: string): Map<number, string> {
 }
 
 function mcqKey(ix: IxDoc, n: number): { key: Map<number, string>; on: number[] } {
-  const options = ix.course.config.options, keys = Array.from({ length: ix.pages }, (_, p) => pageKey(ix.page(p), n, options));
+  const options = ix.course.options, keys = Array.from({ length: ix.pages }, (_, p) => pageKey(ix.page(p), n, options));
   if (!keys.length) return { key: new Map(), on: [] };
   let best = 0;
   keys.forEach((k, i) => { if (k.size > keys[best]!.size) best = i; });
@@ -176,6 +177,9 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       let cover = -1;
       const paperTwo = new RegExp(vocabulary(ms.course).index.paperTwo);
       for (let p = start + 1; p < ms.pages && cover < 0; p++) if (paperTwo.test(ms.text(p)) && ms.text(p).includes("Marking")) cover = p;
+      const ends = new RegExp(vocabulary(ms.course).index.ends);   // (else the page after the first paper's END phrase: a
+      for (let p = start + 1; p < ms.pages && cover < 0; p++) if (ends.test(ms.text(p - 1))) cover = p;   // cover naming the paper,
+                                                    // "Global Issues and Geographical Skills", Higher Geography)
       const begin = begins.find((p) => p > cover);
       if (cover >= 0 && begin !== undefined) written = written.concat(writtenRows(ms, 1, last.get(2) ?? 0, begin, 2));
     }

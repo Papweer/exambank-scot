@@ -33,7 +33,8 @@ export interface Series {
 export interface CourseConfig {
   id: string; name: string; level: string; subject: string; family: string;
   series: Series[];
-  options: string;                        // the multiple-choice letters, "ABCD" or "ABCDE": required, the one source
+  options?: string;                       // the multiple-choice letters, "ABCD" or "ABCDE": required where a series has
+                                          // multiple choice, the one source (Course.options)
   formulas?: boolean;                     // false: the papers set no formulas
   unknown_faces?: string;                 // "drawn": text in an unknown face is its figure's
   code_faces?: string[];                  // the families an older series prints code in
@@ -67,7 +68,7 @@ export class Course {
     const file = path.join(this.dir, "course.json");
     if (!fs.existsSync(file)) throw new PipelineError(Code.BAD_INPUT, `no course ${id} (${file})`);
     this.config = readJson<CourseConfig>(file);
-    if (!/^[A-Z]{2,}$/.test(this.config.options ?? "")) throw new PipelineError(Code.BAD_INPUT, `${id}'s course.json has no options (its multiple-choice letters, "ABCD" or "ABCDE")`);
+    if (this.config.series.some((s) => s.mcq > 0) && !/^[A-Z]{2,}$/.test(this.config.options ?? "")) throw new PipelineError(Code.BAD_INPUT, `${id}'s course.json has no options (its multiple-choice letters, "ABCD" or "ABCDE")`);
     const own = path.join(this.dir, "pipeline"), pipeline = process.env.PIPELINE_OUT ? path.join(process.env.PIPELINE_OUT, id) : own;
     this.path = {
       dir: this.dir, papers: path.join(this.dir, "papers"), index: path.join(this.dir, "index"),
@@ -75,6 +76,11 @@ export class Course {
       cache: path.join(own, "cache"), export: path.join(pipeline, "export"),
       reports: path.join(pipeline, "reports.sqlite"), snapshots: path.join(pipeline, "snapshots"),
     };
+  }
+
+  /** the multiple-choice letters ("" for a course with none: Geography, History) */
+  get options(): string {
+    return this.config.options ?? "";
   }
 
   parse(source: SourceName): ParsedSource {

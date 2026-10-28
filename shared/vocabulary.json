@@ -383,6 +383,7 @@
   "ends": "\\[END|END OF",
   "pageEnds": "Total marks\\s*[—–-]|BLANK PAGE|ADDITIONAL SPACE|Additional space|Acknowledgement",
   "section": "^SECTION (\\d)\\b",
+  "questionWord": "Question",
   "setupHead": "Questions",
   "setupVerbs": ["refer", "relate"],
   "ahead": "^(?:For\\s+questions?\\s+1\\b|Refer\\s+to\\s+(?:the\\s+)?supplementary\\s+sheets?\\b.*\\bquestions?\\s+1\\b)",

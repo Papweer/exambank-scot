@@ -8,7 +8,7 @@ import type { IxDoc } from "./doc.ts";
 import { marksColumn, paperMarks, paperNumbers, schemeNumbers } from "./marks.ts";
 import { isAlternative } from "./labels.ts";
 import type { QuestionParts } from "./parts.ts";
-import type { Question, Region } from "./questions.ts";
+import type { Choice, Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
 
 export interface PartFacts { label: string; marks: number | null }
@@ -19,13 +19,25 @@ export type Fixes = Record<string, Record<string, Record<string, number | null>>
 function either(text: string): number {
   let own = 0;
   const seen = new Map<string, number>();
-  for (const m of text.matchAll(/SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*(?:Candidates should )?attempt EITHER/gi)) seen.set(m[1]!, Number(m[2]));
+  for (const m of text.matchAll(/SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*(?:Candidates should )?attempt EITHER(?!\s+question)/gi)) seen.set(m[1]!, Number(m[2]));   // (an
+                                                    // EITHER naming questions is a choice the totals read: G14, questions.ts)
   for (const n of seen.values()) own += n;
   const marks = new Map<string, number>();
   for (const m of text.matchAll(/SECTION (\d)\s*[—–-]\s*(?:[^—–]{1,80}?[—–-]\s*)?(\d+)\s*marks/g)) marks.set(m[1]!, Number(m[2]));
   const pairs = new Set<string>();
   for (const m of text.matchAll(/Attempt EITHER Section (\d) OR Section (\d)/gi)) pairs.add(`${m[1]}|${m[2]}`);
   return own + [...pairs].reduce((s, p) => s + (marks.get(p.split("|")[1]!) ?? 0), 0);
+}
+
+/** the marks of the questions a candidate leaves unanswered by the paper's choices (G14): of each choice's groups, all
+ *  but the k with most marks; marks(q) a question's of the choice's part */
+export function unanswered(choices: readonly Choice[], marks: (part: number, q: number) => number): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const c of choices) {
+    const each = c.of.map((g) => g.reduce((s, q) => s + marks(c.part, q), 0)).sort((a, b) => b - a);
+    out.set(c.part, (out.get(c.part) ?? 0) + each.slice(c.k).reduce((s, n) => s + n, 0));
+  }
+  return out;
 }
 
 /** each alternative's marks, by its letter (a question answered by one of them: labels.ts isAlternative) */
@@ -73,7 +85,7 @@ function schemeTotals(ms: IxDoc, regions: Region[]): number[] {
   return m ? m[1]!.split(/\s*,\s*/).map(Number) : [];
 }
 
-export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], schemes: SchemeQuestion[], parts: Map<string, QuestionParts>, fixes: Fixes):
+export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], schemes: SchemeQuestion[], parts: Map<string, QuestionParts>, fixes: Fixes, choices: readonly Choice[] = []):
   { facts: QuestionFacts[]; problems: string[] } {
   const paper = ix.doc.source, modern = ix.series.layout === "current", column = marksColumn(ix), problems: string[] = [];
   const scheme = (q: Question) => schemes.find((s) => s.part === q.part && s.q === q.q)?.regions ?? [];
@@ -116,15 +128,17 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     marked = [...marked.filter((m) => fixing[m] !== null), ...Object.keys(fixing).filter((m) => !marked.includes(m) && fixing[m] !== null)];
     marked.sort((a, b) => (labels.includes(a) ? labels.indexOf(a) : -1) - (labels.includes(b) ? labels.indexOf(b) : -1));
     const parentOf = new Map(indexed.map((p) => [p.label, p.parent]));
-    // the old layout's parent marked whole where the paper prints its mark at its last sub-part only, and the scheme's
-    // marks over the sub-parts sum to it (old Human Biology 2013 Q3 (a): "2" under (ii), the scheme's 2 at (i); its
-    // revised paper's Q14 (a), the scheme's 1 and 1)
-    for (const up of new Set(modern ? [] : marked.map((m) => parentOf.get(m)))) {
-      const kids = marked.filter((m) => parentOf.get(m) === up);
-      if (!up || marked.includes(up) || kids.length < 2 || paperNumbers(ix, regions.get(up) ?? [], column).length) continue;
+    // a parent marked whole where the paper prints its mark at its last sub-part only, and the scheme's marks over the
+    // sub-parts sum to it (old Human Biology 2013 Q3 (a): "2" under (ii), the scheme's 2 at (i); its revised paper's Q14
+    // (a), the scheme's 1 and 1; Higher Geography 2026 Q10's "(a) describe …, and (b) comment …" with 10 at (b), its
+    // scheme's row "(a) and (b)"): the question itself where every marked part is joined so
+    for (const up of new Set(marked.map((m) => parentOf.get(m) ?? null))) {
+      const kids = marked.filter((m) => (parentOf.get(m) ?? null) === up), whole = up ?? "q";
+      if (marked.includes(whole) || kids.length < 2 || (up === null && kids.length !== marked.length)) continue;
+      if (paperNumbers(ix, up === null ? entry?.stem ?? [] : regions.get(up) ?? [], column).length) continue;
       const papers = kids.map((k) => paperNumbers(ix, own(k), column)), mark = papers[papers.length - 1]!;
       if (mark.length !== 1 || papers.slice(0, -1).some((n) => n.length) || !ms || sum(kids.flatMap((k) => schemeNumbers(ms, rows.get(k) ?? []))) !== mark[0]) continue;
-      marked = marked.flatMap((m) => (m === kids[0] ? [up] : kids.includes(m) ? [] : [m]));
+      marked = marked.flatMap((m) => (m === kids[0] ? [whole] : kids.includes(m) ? [] : [m]));
     }
     /** a parent's sub-parts' paper marks summed (what a scheme printing the parent's total at its first sub-row
      *  prints there), else null */
@@ -165,8 +179,13 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     const each = alts.size > 1 && totals !== null && totals.length === alts.size && totals.every((t) => t === f.marks);   // (a total under each alternative)
     if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks) && !each) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
   }
+  const left = unanswered(choices, (part, q) => out.find((f) => f.part === part && f.q === q)?.marks ?? 0);
+  for (const c of choices) {                       // (a choice's groups alike: each the same marks)
+    const each = new Set(c.of.map((g) => g.reduce((s, q) => s + (out.find((f) => f.part === c.part && f.q === q)?.marks ?? 0), 0)));
+    if (each.size > 1) problems.push(`${paper} part ${c.part}: a choice of ${c.k} of ${c.of.map((g) => g.join("-")).join(", ")} has groups of ${[...each].join(", ")} marks`);
+  }
   for (const [part, total] of printedTotals(ix, [...new Set(questions.map((q) => q.part))].sort((a, b) => a - b))) {
-    const got = sum(out.filter((f) => f.part === part).map((f) => f.marks));
+    const got = sum(out.filter((f) => f.part === part).map((f) => f.marks)) - (left.get(part) ?? 0);
     if (got !== total) problems.push(`${paper} part ${part}: ${got} marks read, the paper prints ${total}`);
   }
   return { facts: out, problems };

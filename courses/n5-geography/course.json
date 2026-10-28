@@ -1,0 +1,20 @@
+{
+ "id": "n5-geography",
+ "name": "National 5 Geography",
+ "level": "National 5",
+ "subject": "Geography",
+ "family": "geography",
+ "formulas": false,
+ "answers": "booklet",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)", "short": "N5 2018–", "sections": ["physical", "human", "global"]},
+  {"id": "first", "folder": "modern", "to": 2017, "layout": "current", "parts": 1, "mcq": 0, "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)", "short": "N5 2014–17", "sections": ["physical", "human", "global"]}
+ ],
+ "share_codes": ["modern"],
+ "exam": {"physical": {"name": "Physical environments", "short": "Physical", "marks": 30, "minutes": 52},
+          "human": {"name": "Human environments", "short": "Human", "marks": 30, "minutes": 53},
+          "global": {"name": "Global issues", "short": "Global issues", "marks": 20, "minutes": 35}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+}

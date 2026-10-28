@@ -154,7 +154,7 @@ The course's fields:
 | `family` | The subject family: `sciences`, `mathematics`, `computing` or `technologies` | the kinds file, the command words, the site's profile |
 | `series` | The course's versions, newest first (below) | everything |
 | `share_codes` | The folders in the order share links pack them | the site (`codePrefixes`) |
-| `options` | The multiple-choice letters as the papers print them, `"ABCD"` or `"ABCDE"`: required, with no default anywhere (a course without it does not load) | the index, the structure, the site |
+| `options` | The multiple-choice letters as the papers print them, `"ABCD"` or `"ABCDE"`: required where a series has multiple choice (`mcq` over 0), with no default anywhere (such a course without it does not load); left out where none has (Geography, History) | the index, the structure, the site |
 | `exam` | A full exam as the current format sets it (below) | the export (`sectionOf`), Practice, the builder |
 | `exam_format` | The year whose exam format `exam` follows where that is later than the newest paper (2027 for the six sciences: one sitting, fewer marks); without it, the export checks each section's marks against the newest paper's (`examMismatches`) | the export |
 | `sample` | Section 1's sample question for a built paper's instructions: `q`, `options`, `answer`, `changed` (the answer changed to, as the instructions show it) | `booklet.js` |
@@ -396,7 +396,8 @@ Where a subject unlike those in the bank would break it first:
   as formulas unless the course names Times as a code face. MathType's anonymous subsets are told apart only by their
   glyphs. A face the face table does not name is a display face.
 - **Labels** (`shared/vocabulary.json` `labels`): parts (a)-(h), sub-parts (i)-(viii), items (A)-(F) and (I)-(IV);
-  questions numbered "1." or "1," at the start of a line.
+  questions numbered "1." or "1," at the start of a line, or headed "Question 1" on a line of their own (G13: the
+  social subjects').
 - **Page layout:** question numbers in the left sixth of the page (left of 0.16 of its width, or 0.45-0.58 in a
   two-column page's right column); the current layout's marks standing alone right of three quarters of the page's
   width (its "MARKS" header in the page's top tenth); the old layout's marks right of 0.85 of it; Paper 2 found by a
