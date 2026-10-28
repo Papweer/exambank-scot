@@ -21,6 +21,7 @@ export interface Series {
   layout: "current" | "old"; parts: number; mcq: number;
   label: string; name: string; short: string;
   tag?: string; long?: string; part_name?: string; halves?: boolean;
+  part_names?: string[];                        // each part's name in its label, for {part} (old AH Biology's "C Biotechnology")
   calculator?: boolean | boolean[];
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
   left_out?: { q: [number, number][]; why: string };   // its questions the site leaves out, [part, q] (subjects.md)
@@ -146,7 +147,8 @@ export class Course {
 
   sourceLabel(paper: PaperKey, part: number, q: number): string {
     const year = /_(\d{4})$/.exec(paper)?.[1] ?? "";
-    return this.series(paper).label.replaceAll("{year}", year).replaceAll("{part}", String(part)).replaceAll("{q}", String(q));
+    const s = this.series(paper);
+    return s.label.replaceAll("{year}", year).replaceAll("{part}", s.part_names?.[part - 1] ?? String(part)).replaceAll("{q}", String(q));
   }
 
   /** identical questions merged: dropped id -> the id kept (classification/identical.json, stage 0's data) */

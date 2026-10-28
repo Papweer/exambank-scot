@@ -346,7 +346,7 @@ letters too). An underline no text takes stays `PENDING`, and the coverage check
 ## Answer space and working notes
 
 **Answer runs** (`answers.ts` `runs`) are found only in a course whose papers rule their answer space
-(`"answer_space": "ruled"`: Computing Science, Graphic Communication and N5 Design and Manufacture), among drawings
+(`"answer_space": "ruled"`: Computing Science, Graphic Communication, N5 Design and Manufacture and Biology), among drawings
 nobody owns:
 
 - **Answer lines:** horizontal, black (every channel at most `DARK` 0x40), no thicker than `LINE_W` (1 pt), at least

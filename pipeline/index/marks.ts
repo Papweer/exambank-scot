@@ -13,7 +13,7 @@ import { midY as mid, type Box } from "../core/geom.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { BAR_MAX } from "../maths/rules.ts";
-import type { IxDoc, IxWord } from "./doc.ts";
+import type { IxDoc, IxPage, IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
 
 export type MarksColumn = { kind: "edges"; edges: Partial<Record<0 | 1, number>> } | { kind: "centres"; centres: Map<number, number> };
@@ -25,10 +25,11 @@ const CAP_CLEAR = 12;               // pt: a cap stands alone on its line, no wo
 /** a number set against another group of digits on its line (a thousands group "11 600", a quarter em apart): part of
  *  a larger number, never a mark (MuPDF read such a number as one word where its space is a no-break one) */
 function grouped(words: readonly IxWord[], w: IxWord): boolean {
-  const gap = 0.3 * (w.box[3] - w.box[1]);
+  const h = w.box[3] - w.box[1], gap = 0.3 * h;
   return words.some((o) => o !== w && Math.abs(mid(o.box) - mid(w.box)) < 2 && /\p{Nd}/u.test(o.text)
-    && ((0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] <= gap && /^\p{Nd}/u.test(o.text)) || (0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] <= gap && /\p{Nd}$/u.test(o.text))));
-}
+    && ((0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] <= gap && /^\p{Nd}/u.test(o.text)) || (0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] <= gap && /\p{Nd}$/u.test(o.text))
+      || (0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] <= 0.6 * h && /\p{Nd},$/u.test(o.text))));   // (a list's, "5, 3": old AH
+}                                                   // Biology 2013 MS's family tree in the Max mark column)
 
 /** a number stacked over or under another word of its line: a fraction's numerator or denominator ("−8/3" set in
  *  the notes running across a scheme's "Max mark" column) */
@@ -86,8 +87,10 @@ export function paperNumbers(ix: IxDoc, regions: readonly Region[], column: Mark
 export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksColumn, total = false): MarkWord[] {
   const out: MarkWord[] = [], seen = new Set<string>();
   for (const r of regions) {
-    const page = ix.page(r.page), [, y0, , y1] = r.rect;        // (a total at a page's foot: its top in the region)
-    const ws = page.words.filter((w) => strip(w.text) && y0 <= (total ? w.box[1] : mid(w.box)) && (total ? w.box[1] : mid(w.box)) <= y1 + (total ? 10 : 0));
+    const page = ix.page(r.page), [, y0, , y1] = r.rect, foot = total && y1 >= page.bottom - 1;   // (a total at a page's
+    const ws = page.words.filter((w) => strip(w.text) && y0 <= mid(w.box) && (foot ? w.box[1] <= y1 + 10 : mid(w.box) <= y1));   // foot:
+                                                    // its top in the region, or under a region ending there; never the next
+                                                    // question's on its first line, old AH Biology 2010 Q3's "(5)")
     const text = ws.map((w) => w.text).join(" ");
     if (seen.has(text)) continue;
     seen.add(text);
@@ -99,10 +102,22 @@ export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksC
     for (const w of ws) {
       const t = strip(w.text), m = (total ? TOTAL : MARKS).exec(t);
       if (!m || !inColumn(w.box) || ws.some((o) => o.text === "Total" && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w)) continue;   // (not "Total marks 7")
+      if (total && underTotal(page, w)) continue;   // (a section's total, printed right under its last question's)
       out.push({ word: w, page: r.page, value: total ? Number(m[1]) : t.split(",").reduce((s, n) => s + Number(n), 0) });
     }
   }
   return out;
+}
+
+/** a total alone on its line, printed on the next line under another with nothing between: its section's ("(4)" over
+ *  "(20)", old AH Biology 2007-11's Section C units; never a question's on its first line under the last one's, 2008 Q3) */
+function underTotal(page: IxPage, w: IxWord): boolean {
+  const h = w.box[3] - w.box[1];
+  if (page.words.some((o) => o !== w && strip(o.text) && Math.abs(mid(o.box) - mid(w.box)) < h / 2)) return false;
+  const over = page.words.filter((o) => TOTAL.test(strip(o.text)) && o.box[3] <= w.box[1] + 1 && w.box[1] - o.box[3] < 1.5 * h
+    && Math.abs((o.box[0] + o.box[2]) / 2 - (w.box[0] + w.box[2]) / 2) < 8);
+  return over.some((o) => !page.words.some((x) => x !== o && x !== w && strip(x.text) && x.box[2] > Math.min(o.box[0], w.box[0]) - 20
+    && o.box[3] - 0.5 < mid(x.box) && mid(x.box) < w.box[1] + 0.5));   // (in the column: "[End of Biotechnology questions" beside)
 }
 
 export function schemeNumbers(ms: IxDoc, regions: readonly Region[]): number[] {

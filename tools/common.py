@@ -104,8 +104,11 @@ def calculator(paper, part):
 
 
 def source_label(paper, part, q):
-    """where a question is from, as people say it: 'Higher 2024 Paper 2 Q3'"""
-    return series(paper)["label"].format(year=year_of(paper), part=part, q=q)
+    """where a question is from, as people say it: 'Higher 2024 Paper 2 Q3' (a part named in the series' "part_names":
+    'AH (old) 2012 Section C Biotechnology Q1')"""
+    s = series(paper)
+    names = s.get("part_names")
+    return s["label"].format(year=year_of(paper), part=names[part - 1] if names else part, q=q)
 
 
 def question_id(paper, part, q):

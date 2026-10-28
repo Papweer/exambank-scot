@@ -198,7 +198,7 @@ from the new top until nothing rises.
 |---|---|
 | Current (`layout: "current"`) | `marksEdges()`: per page parity, the right edge most lone 1-2 digit words past 0.75 W share (each rounded edge votes for itself and the point either side) |
 | Old | `marksCentres()`: per page, the centre most lone 1-2 digit words past 0.85 W share; else the centre of its "Marks" heading (past 0.75 W, top 15%) |
-| Schemes | `maxColumns()`: per page, the "Max mark" column ("Max" over "mark" within 20 pt, or beside it within 12 pt; old Higher Physics' "Inner Margin"), 6 pt either side of the title; a page without one takes the page before's |
+| Schemes | `maxColumns()`: per page, the "Max mark" column ("Max" over "mark" within 20 pt, or beside it within 12 pt; old Higher Physics' "Inner Margin"), 6 pt either side of the title; a page without one takes the page before's where a mark ("2", "(6)", "1,1") stands alone in it, else has none (old Higher Biology's extended-response pages print theirs at the page's edge, Section B's column running through their text) |
 
 A number is lone (`alone()`) when no word on its line ends within 1.5 of its heights before it.
 
@@ -233,8 +233,10 @@ two-column pages).
 **Paper 2 (G3).** A series with `parts: 2` starts its Paper 2, numbering from 1 again, at a page (the fifth or later)
 whose text holds the vocabulary's `paperTwo` and `paperTwoWith` ("Paper 2", "Total marks") once Paper 1's `mcq`
 questions are seen (one question, for a series without multiple choice), or at a restart at "1." on a later page than
-the last number once half of `mcq` are seen. A series with `parts: 3` starts its third part at the next restart at
-"1." on a later page, once two of the second part's questions are seen (old and Revised Higher Biology's Section C). `mcq` is the series' count from `course.json`; `course.isMcq()` says a
+the last number once half of `mcq` are seen. A series with `parts: 3` or more starts each further part at the next
+restart at "1." on a later page, once two of the part before's questions are seen (old and Revised Higher Biology's
+Section C; old AH Biology's `parts: 5`, Section C's three units each numbered from 1). A number placed by hand
+(`index_overrides.json` `question`) stands where it is placed, never taken for a step inside the question before. `mcq` is the series' count from `course.json`; `course.isMcq()` says a
 series with `parts: 2` and `mcq` over 0 has a Paper 1 all multiple choice, otherwise the first `mcq` numbers are.
 
 **Covers.** Before the first number, a page whose text matches `cover` ("Read carefully") is skipped: an old cover
@@ -293,12 +295,15 @@ start on the page after it); from the key's first page in a one-part series (the
 Without multiple choice: the first page whose opening fifteen words match "Instructions for each question" or "Sample
 answer and mark allocation", else after the last page opening "General Marking Principles", else page 0; a two-part
 series without multiple choice starts its Paper 2 rows at the first such heading after the page printing "Paper 2" and
-"Marking". A third part (`parts: 3`, old Higher Biology's Section C) starts its rows after the second's last question,
-which ends there.
+"Marking". Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
+rows after the part before's last question, which ends there, and after its own "Section" heading at a line's start
+where one follows ("Section C: Animal Behaviour"; the numbered points of the essay before it are no questions); a
+sliver of 3 pt or less left of the last question on the next section's page is dropped.
 
 **Written areas** (`writtenRows()`): numbers (one or two digits, with or without a stop, alone or before "(", or with an
-alternative's letter, "1A") in the left 16% of the page, nothing to their left on their line, from the expected one to 2 past it (never past the paper's
-last question of that part). The first number found sets the column (later ones at most 15 pt right of it, unless under
+alternative's letter, "1A" or "1b") in the left 16% of the page, nothing to their left on their line, from the expected one to 2 past it (never past the paper's
+last question of that part). Once a section heads a question by its alternative's letter ("1A"), a later question whose
+paper names alternatives is found only so ("2A"), never by a point's "2." in the same column (old Human Biology 2013). The first number found sets the column (later ones at most 15 pt right of it, unless under
 the page's "Question" title) and the weight (a number of the other weight is taken only when it is the expected one and
 "(a)" follows within 30 pt, or it is the first row under a "Question" title). A question's area runs from its number
 to the next question's:
@@ -329,7 +334,7 @@ way), "(a" and ")" printed apart joined (AH Chemistry 2014's "(a )"), each read 
 | "(a)(ii)" | a letter and its roman at one place |
 | "(A)" … "(F)", "(I)" … "(IV)" | a sub-item (`capital`) and a sub-sub-item (`subroman`) |
 | bare "a", "ii" (schemes only) | where the scheme's labels stand: left of 0.13 W (letters) or 0.17 W (romans), or under the "Question" title |
-| bare "A", "B" ("A.") in a question whose text says "Attempt either A or B" (`alternatives`, `alternativesOf()`), or a scheme's "1A" | an alternative, read as a top-level letter ("A", "A.i"): on the paper where its letters stand, on the scheme where its labels do |
+| bare "A", "B" ("A.") in a question whose text says "Attempt either A or B" (`alternatives`, `alternativesOf()`), or a scheme's "1A" or "1b" | an alternative, read as a top-level letter ("A", "A.i"): on the paper where its letters stand, on the scheme where its labels do (with its number, also where the scheme's numbers stand) |
 
 A question's alternatives are answered one of the two: its marks are one alternative's (`isAlternative()`: a part whose
 top-level label is a capital, which no other part has; [Marks and facts](#marks-and-facts)). A scheme lettering the
@@ -377,7 +382,8 @@ which would make it the row above's foot as well: AH GC 2025 Q3 (a)(ii)'s "Stage
    - **After a space** (`afterSpaces()`, courses with `answer_space: "ruled"`): what prints after a part's last ruled or
      boxed answer space (`structure/answers.ts` `runs()`, clear of other drawings, with the region's ruled tables'
      rules taken first as structure takes them: an empty cell is no answer box, Higher CS 2023 Q5) belongs to the next
-     part, unless a mark or more answer space follows.
+     part, unless a mark or more answer space follows (a line with a label before it counts: Higher Biology 2015 Q6
+     (a)(ii)'s "RuBP ____").
 4. **The scheme's rows**: labels read in the question's settled scheme area (`labelsIn(…, true)`), each row starting at
    the row rule within `SNAP` (18 pt) above its label that crosses the label's column (+0.5), else over its line's ink.
    A rule over the line of labels before is that row's, not this one's (one-line rows with no rule between them:
@@ -463,9 +469,11 @@ with regions and no column found, a word crossing the cut, a title printed on no
 **On the paper** (`paperMarks(ix, regions, column)`): words whose middle is in the regions, a number or steps
 ("2,2", summed) in the marks column (`inMarksColumn()`: the right edge within 2.5 pt of the parity's edge, or the centre
 within 4.5 pt of the page's old-layout centre), with no "Total" on its line and not set against another digit group
-within 0.3 of its height ("11 600"). A region whose words repeat an earlier one's word for word is counted once. With
-`total`, the old layout's question totals "(9)": their top in the region (or 10 pt under it), past 0.85 W or at the
-page's centre.
+within 0.3 of its height ("11 600") or following a list's "5," (old AH Biology 2013 MS's family tree). A region whose
+words repeat an earlier one's word for word is counted once. With `total`, the old layout's question totals "(9)": their
+middle in the region (in a region ending at the page's foot, their top in it or 10 pt under it; never the next
+question's on its first line), past 0.85 W or at the page's centre; not a total alone on its line printed on the next
+line under another with nothing between in the column, its section's ("(4)" over "(20)", old AH Biology's units).
 
 **In the scheme** (`schemeMarks(ms, regions)`): 1-2 digit words centred in the page's "Max mark" column, their middle in
 the regions, and none of: set against another digit group; stacked over or under another word of its line (a fraction's
@@ -488,11 +496,14 @@ caps are the part's numbers (`schemeNumbers()`).
   empty Max mark cell; the totals below check it); several paper marks are summed when the sum equals the scheme's sum, or, in the old layout, its
   first number or when it prints none; a single paper mark is a first sub-part's when the scheme prints there its
   parent's total, all its sub-parts' paper marks together (Higher Biology 2023 Q15's alternative A (i) and (ii), one
-  "9"); otherwise the part's marks are null and a problem is listed. "q" with no mark
+  "9"); in the old layout, a parent the paper marks only at its last sub-part (none above, none on its own lines) is
+  marked whole when the scheme's marks over its sub-parts sum to it (old Human Biology 2013 Q3 (a)); otherwise the
+  part's marks are null and a problem is listed. "q" with no mark
   printed takes the question's printed total. A part with neither is marked with another and left out. A `marks`
   override wins.
 - **The question's marks**: its parts' sum, or, where its parts are alternatives ("A", "B": [Part labels](#part-labels)),
-  one alternative's (`answered()`); alternatives of different marks are a problem.
+  one alternative's (`answered()`); alternatives of different marks are a problem, and so is a written question of no
+  marks.
 - **Totals**: in the old layout, the totals printed under each question must equal its marks (old AH Mathematics,
   printing none, from the scheme's "(7)" or "(3,4)" under its number), in each part that prints any (old Higher
   Biology prints them in Section C only); a question's alternatives print one each, each its marks. An alternative

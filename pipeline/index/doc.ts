@@ -244,7 +244,7 @@ export function inkTop(ix: IxDoc, page: IxPage, top: number, x0: number, x1: num
 
 // ── marks columns (G9, from facts.py's measures)
 
-const DIGITS = /^\p{Nd}{1,2}$/u;
+const DIGITS = /^\p{Nd}{1,2}$/u, MARK = /^\(?\p{Nd}{1,2}(?:,\p{Nd}{1,2})*\)?$/u;
 
 /** a number standing apart on its row: no word ends within one and a half of its heights before it */
 export function alone(w: IxWord, words: readonly IxWord[]): boolean {
@@ -289,6 +289,7 @@ function measureMaxColumns(ix: IxDoc): ([number, number] | null)[] {
   let last: [number, number] | null = null;
   for (let p = 0; p < ix.pages; p++) {
     const ws = wordsOf(ix, p);
+    let headed = false;
     // "Max" over "mark", or "Max Mark" on one line; old Higher Physics' "Inner Margin" (its marks by part, "Outer
     // Margin" the question's total)
     for (const w of ws) {
@@ -296,9 +297,13 @@ function measureMaxColumns(ix: IxDoc): ([number, number] | null)[] {
       if (!under) continue;
       const mark = ws.find((o) => o.text.toLowerCase() === under && ((0 < o.box[1] - w.box[1] && o.box[1] - w.box[1] < 20
         && Math.abs(o.box[0] + o.box[2] - w.box[0] - w.box[2]) < 30) || (Math.abs(o.box[1] - w.box[1]) < 3 && 0 < o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12)));
-      if (mark) { last = [Math.min(w.box[0], mark.box[0]) - 6, Math.max(w.box[2], mark.box[2]) + 6]; break; }
+      if (mark) { last = [Math.min(w.box[0], mark.box[0]) - 6, Math.max(w.box[2], mark.box[2]) + 6]; headed = true; break; }
     }
-    out.push(last);
+    // (a page without the heading has the last one's column where a mark stands alone in it: old Higher Biology's
+    //  extended-response pages print theirs at the page's edge, and Section B's column runs through their text, "…and
+    //  3 on citric acid cycle")
+    const col = last;
+    out.push(headed || (col && ws.some((w) => MARK.test(strip(w.text)) && col[0] <= (w.box[0] + w.box[2]) / 2 && (w.box[0] + w.box[2]) / 2 <= col[1] && alone(w, ws))) ? col : null);
   }
   return out;
 }

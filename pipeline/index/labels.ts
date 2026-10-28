@@ -49,8 +49,10 @@ export function classifyLabel(token: string, x: number, W: number, scheme: boole
   const under = column !== null && column[0] - 6 <= x && x <= column[1] + 2;
   if (scheme && (x < W * 0.13 || under) && BARE_LETTER.test(t)) return [t, null];
   if (scheme && (x < W * 0.17 || under) && BARE_ROMAN.test(t)) return [null, t];
-  const alt = t.replace(/\.$/, "").replace(scheme ? /^\p{Nd}{1,2}(?=[A-Z]$)/u : /^$/, "");   // (an alternative: a letter, bare, "A" or
-                                                    // "A.", or a scheme's "1A" with its question's number: old Higher Biology)
+  // (an alternative: a letter, bare, "A" or "A.", or a scheme's "1A" with its question's number, "1b" too: old Higher
+  // Biology, old Human Biology 2007)
+  const bare = t.replace(/\.$/, ""), numbered = scheme ? /^\p{Nd}{1,2}([A-Za-z])$/u.exec(bare) : null;
+  const alt = numbered ? numbered[1]!.toUpperCase() : bare;
   if (alts?.has(alt) && (!scheme || x < W * 0.13 || under)) return [alt, null];
   return null;
 }
@@ -72,7 +74,8 @@ export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: Readonly
   const out: Label[] = [];
   for (const w of words) {
     const lab = classifyLabel(w.text, w.box[0], W, scheme, column, alts);
-    if (lab && numbers.length && !w.text.startsWith("(") && Math.abs(w.box[0] - Math.min(...numbers)) < 5) continue;   // (where the numbers stand)
+    if (lab && numbers.length && !w.text.startsWith("(") && !/^\p{Nd}/u.test(w.text) && Math.abs(w.box[0] - Math.min(...numbers)) < 5) continue;   // (where the
+                                                    // numbers stand, but an alternative with its number, "1A": old Human Biology 2013 MS)
     if (!lab || (w.box[0] > W * (scheme ? 0.23 : 0.24) && !(lab[1] && isUpper(lab[1]) && w.box[0] < W * 0.3))) continue;
     if (/^[a-hj-uwyz]$/.test(strip(w.text)) && words.some((o) => 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 4 && Math.abs(midY(o.box) - midY(w.box)) < 6
       && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null)) continue;   // (a bare letter set close to what follows: a formula's)

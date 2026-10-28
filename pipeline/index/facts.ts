@@ -116,6 +116,16 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     marked = [...marked.filter((m) => fixing[m] !== null), ...Object.keys(fixing).filter((m) => !marked.includes(m) && fixing[m] !== null)];
     marked.sort((a, b) => (labels.includes(a) ? labels.indexOf(a) : -1) - (labels.includes(b) ? labels.indexOf(b) : -1));
     const parentOf = new Map(indexed.map((p) => [p.label, p.parent]));
+    // the old layout's parent marked whole where the paper prints its mark at its last sub-part only, and the scheme's
+    // marks over the sub-parts sum to it (old Human Biology 2013 Q3 (a): "2" under (ii), the scheme's 2 at (i); its
+    // revised paper's Q14 (a), the scheme's 1 and 1)
+    for (const up of new Set(modern ? [] : marked.map((m) => parentOf.get(m)))) {
+      const kids = marked.filter((m) => parentOf.get(m) === up);
+      if (!up || marked.includes(up) || kids.length < 2 || paperNumbers(ix, regions.get(up) ?? [], column).length) continue;
+      const papers = kids.map((k) => paperNumbers(ix, own(k), column)), mark = papers[papers.length - 1]!;
+      if (mark.length !== 1 || papers.slice(0, -1).some((n) => n.length) || !ms || sum(kids.flatMap((k) => schemeNumbers(ms, rows.get(k) ?? []))) !== mark[0]) continue;
+      marked = marked.flatMap((m) => (m === kids[0] ? [up] : kids.includes(m) ? [] : [m]));
+    }
     /** a parent's sub-parts' paper marks summed (what a scheme printing the parent's total at its first sub-row
      *  prints there), else null */
     const shared = (up: string): number | null => {
@@ -150,7 +160,8 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     const f: QuestionFacts = { part: e.part, q: e.q, type: "written", marks: answered(result), parts: result };
     const alts = alternativeMarks(result);
     if (alts.size > 1 && new Set(alts.values()).size > 1) problems.push(`${paper} ${key}: its alternatives are of ${[...alts].map(([a, n]) => `${a} ${n}`).join(", ")} marks`);
-    out.push(f);
+    if (!f.marks) problems.push(`${paper} ${key}: no marks read`);   // (old AH Biology 2012 Q3's essay, its "(5)" missed, was
+    out.push(f);                                    //  written as a question of none)
     const each = alts.size > 1 && totals !== null && totals.length === alts.size && totals.every((t) => t === f.marks);   // (a total under each alternative)
     if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks) && !each) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
   }

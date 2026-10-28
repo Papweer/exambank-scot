@@ -117,7 +117,8 @@ function marginBelow(pg: PageModel, d: number, seenMargin: Map<string, number>):
   if (ds.kind[d] !== DrawKind.V || r[3]! < BANDS[1] * pg.h - MARGIN_FOOT || !(r[2]! < pg.w * BANDS[2] || r[0]! > pg.w * BANDS[3])) return false;
   for (const [k, n] of seenMargin) {
     const [x0, x1] = k.split(",").map(Number);
-    if (n >= REPEATS && Math.abs(x0! - r[0]!) <= MARGIN_X && Math.abs(x1! - r[2]!) <= MARGIN_X) return true;
+    if (n >= REPEATS && Math.abs(x0! - r[0]!) <= MARGIN_X + 0.5 && Math.abs(x1! - r[2]!) <= MARGIN_X + 0.5) return true;   // (a
+                                                    // place's key rounds to whole points: old Human Biology 2007 P26's margin, 1 pt right of the rest)
   }
   return false;
 }

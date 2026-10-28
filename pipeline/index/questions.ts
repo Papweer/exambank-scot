@@ -26,7 +26,7 @@ export interface Region { page: number; rect: [number, number, number, number] }
 export interface Question {
   part: number; q: number; page: number; box: Box; regions: Region[]; text: string; section: number | null;
 }
-interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean }
+interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean; hand?: boolean }
 interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two: boolean; zone: number; wide: boolean }
 
 const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u, DIGITS = /^\p{Nd}{1,2}$/u;
@@ -89,7 +89,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { fa
     for (const [q, op, x, y] of overrides) {
       if (op !== p) continue;
       for (let i = cands.length - 1; i >= 0; i--) if (cands[i]!.q === q) cands.splice(i, 1);
-      cands.push({ q, x, y, box: [x - 2, y - 2, x + (q > 9 ? 16 : 11), y + 11], face: "", bold: false, label: false });
+      cands.push({ q, x, y, box: [x - 2, y - 2, x + (q > 9 ? 16 : 11), y + 11], face: "", bold: false, label: false, hand: true });
     }
     const two = twoColumn(ix, page, cands);        // (the right column's zone only on a two-column page: a table's
     pageCands.push({ cands: two ? cands : cands.filter((c) => c.x < page.w * 0.16), two, spans: two ? divider(page).spans : null });   // "4." elsewhere)
@@ -118,7 +118,8 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { fa
         if (restarts && c.q === 1 && expected > (part === 1 ? restartAfter : 2) && part < ix.series.parts && anchors.length && p > anchors[anchors.length - 1]!.page) { part++; expected = 1; }   // (a third section
                                                     // numbered from 1 again: old Higher Biology's Section C)
         const last = anchors[anchors.length - 1];
-        if (last && last.part === part && !(c.col || c.two || last.col || last.two) && c.x - last.x > INDENT) continue;
+        if (last && last.part === part && !(c.col || c.two || last.col || last.two || c.hand) && c.x - last.x > INDENT) continue;   // (one
+                                                    // placed by hand stands where it is: old Human Biology 2013's page set 20 pt right)
         if (style && c.face && c.face !== style.face && !(c.q === expected && c.label)) continue;   // (the face: a paper's
                                                     // weight varies, N5 Physics 2014's "2." printed regular)
         if (style && c.face && c.bold !== style.bold && c.q !== expected) continue;   // (the weight only for the number

@@ -1,9 +1,9 @@
 // Printed answer space (from answers.py; docs/converter/3_structure.md, "Answer space and working notes"; needed by the
 // index's boundary pass, extended in stage 2): ruled lines to write on and empty boxes among a region's drawings, in a
 // course whose papers rule it (course.json "answer_space": "ruled").
-//   runs(page, ruled, rect, glyphs, drawings, taken) -> AnswerRun[] in reading order: a run of answer lines (blank
-//     rules reaching the writing area's right edge, one under another), or an empty box as wide (with the ruled lines
-//     beside it, short of the edge)
+//   runs(page, ruled, rect, glyphs, drawings, taken, labelled?) -> AnswerRun[] in reading order: a run of answer lines
+//     (blank rules reaching the writing area's right edge, one under another), or an empty box as wide (with the ruled
+//     lines beside it, short of the edge); labelled: lines with a label before them too ("RuBP ____", a template)
 //   clearRun(page, run, drawings, near): nothing drawn across or beside its lines (a drawing's long centre line through
 //     its outlines is no answer line), no picture beside them
 
@@ -28,7 +28,7 @@ export interface AnswerRun { k: "lines" | "box"; d: Set<number>; top: number; bo
 const near = (a: number, b: number, tol = 2.0) => Math.abs(a - b) <= tol;
 type R = [number, number, number, number];
 
-export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly number[], drawings: readonly number[], taken: Set<number>): AnswerRun[] {
+export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly number[], drawings: readonly number[], taken: Set<number>, labelled = false): AnswerRun[] {
   if (!ruled) return [];
   const ds = pg.drawings, g = pg.glyphs, pics = pg.pictures, W = pg.w;
   const r = (d: number): R => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
@@ -46,10 +46,13 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
     const within = (b: R) => x0 + 1 < (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 < x1 - 1 && y0 + 1 < (b[1] + b[3]) / 2 && (b[1] + b[3]) / 2 < y1 - 1;
     return !printed.some((k) => within(gb(k))) && !drawings.some((k) => !own.has(k) && within(r(k)));
   };
-  const blank = (d: number) => {                       // (nothing written on it, no label before it)
+  const unwritten = (d: number) => {                   // (nothing written on it)
     const [x0, y, x1] = r(d);
-    return !printed.some((k) => { const b = gb(k); return x0 - 1 <= (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 <= x1 + 1 && y - ON <= b[3] && b[3] <= y + 2; })
-      && !printed.some((k) => { const b = gb(k); return Math.abs(b[3] - y) <= ON && x0 - LABEL <= b[2] && b[2] <= x0 + 2; });
+    return !printed.some((k) => { const b = gb(k); return x0 - 1 <= (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 <= x1 + 1 && y - ON <= b[3] && b[3] <= y + 2; });
+  };
+  const blank = (d: number) => {                       // (nothing written on it, no label before it)
+    const [x0, y] = r(d);
+    return unwritten(d) && !printed.some((k) => { const b = gb(k); return Math.abs(b[3] - y) <= ON && x0 - LABEL <= b[2] && b[2] <= x0 + 2; });
   };
   // boxes: a stroked rectangle, or four rules, two of the lines as wide one over the other, joined at both ends
   const boxes: AnswerRun[] = [];
@@ -82,7 +85,7 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
   }
   const lines = hs.filter((d) => {
     const [x0, y, x1] = r(d);
-    if (inBox.has(d) || x1 < EDGE * W || x1 - x0 < MIN_LINE || framed(r(d), new Set([d])) || !blank(d)) return false;
+    if (inBox.has(d) || x1 < EDGE * W || x1 - x0 < MIN_LINE || framed(r(d), new Set([d])) || !(labelled ? unwritten(d) : blank(d))) return false;
     if (vs.some((v) => (near(r(v)[0], x0, 2.5) || near(r(v)[0], x1, 2.5)) && r(v)[1] - 2.5 <= y && y <= r(v)[3] + 2.5)) return false;   // (a table's rule)
     return true;
   });

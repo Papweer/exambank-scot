@@ -175,13 +175,14 @@ A series' fields:
 | `id` | The series' name ("current", "cfe", "old"); Browse's "Course version" filter |
 | `folder`, `from`, `to` | Its papers' folder and years (either end open). Two series can share a folder by years |
 | `layout` | `"current"` (the question and answer booklet with its MARKS column) or `"old"` (marks in a margin, each question's total under it) |
-| `parts` | 2 when the numbering starts again in part 2 (Paper 2 or Section 2), 3 when it starts again in a third (old Higher Biology's Section C), else 1 |
+| `parts` | 2 when the numbering starts again in part 2 (Paper 2 or Section 2), 3 or more when it starts again in each further one (old Higher Biology's Section C; old AH Biology's 5: Sections A and B and Section C's three units), else 1 |
 | `mcq` | With `parts: 2`, more than 0 makes all of part 1 multiple choice (0: two written papers, AH Mathematics); with `parts: 1`, the first `mcq` questions are multiple choice (`Course.isMcq`) |
 | `label` | Where a question is from, `{year}`, `{part}`, `{q}` filled in ("Higher 2024 Paper 2 Q3"): the site's and the model's |
 | `name` | Its name in Browse's filter and in the model's instructions |
 | `short` | A short name (read by nothing) |
 | `tag`, `long` | A word before the year in a question's short and long labels ("Old 2010 Q4", "Old Higher 2010") |
 | `part_name` | What its parts are called ("Section": "CfE 2018 S2 Q3"; default "Paper") |
+| `part_names` | Each part's name in its label in place of its number (old AH Biology: `["A", "B", "C Biotechnology", …]`, "AH (old) 2012 Section C Biotechnology Q1") |
 | `halves` | Its schemes give half marks: self-marking steps in halves |
 | `calculator` | A calculator allowed: one value, or one per part (`[false, true]`); absent, allowed |
 | `scheme_columns` | `{"leave_out": [titles]}`: its schemes' printed columns left out, by their titles (a first or last column: old Higher Physics' "Outer Margin", each question's total); the index fails a title it does not find ([../converter/2_index.md](../converter/2_index.md#a-schemes-columns)) |
@@ -203,7 +204,7 @@ A new subject family also needs its kinds of task (`shared/classification/kinds/
 words' and kinds' names, its booklets).
 
 Check: every PDF's folder and year falls in exactly one series; `exam` from the course specification, not the last
-paper (`exam_format` where it is a later year's: else export-site refuses an exam the newest paper's marks do not match); the papers' multiple-choice letters as `options`.
+paper (`exam_format` where it is a later year's: else export-site refuses an exam the newest paper's marks do not match); the papers' multiple-choice letters as `options`; `answer_space: "ruled"` where the papers rule lines or boxes to write in (Biology does, Chemistry and Physics do not: a course copied from one that does not leaves every answer line a figure of its own).
 
 Pitfalls:
 

@@ -158,7 +158,8 @@ function headed(ix: IxDoc, tree: PartR[], segs: Region[], column: MarksColumn): 
  *  part's (a ruled course): not where more answer space or a mark follows, nor into the part's own sub-part */
 function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
   const ruled = ix.course.config.answer_space === "ruled";
-  const contents = (p: number, rect: Region["rect"], pad: number) => {   // (pad: drawings from this far above the top)
+  const contents = (p: number, rect: Region["rect"], pad: number, labelled = false) => {   // (pad: drawings from this far above
+                                                      // the top; labelled: lines with a label before them count)
     const pg = ix.doc.page(p), g = pg.glyphs, ds = pg.drawings, [, y0, , y1] = rect;
     const glyphs: number[] = [], drawings: number[] = [];
     for (let k = 0; k < g.n; k++) { const cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (y0 <= cy && cy <= y1) glyphs.push(k); }
@@ -168,7 +169,7 @@ function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
     // Higher CS 2023 Q5's fetch-execute table)
     const inRect = new Set(free), words = glyphs.filter((k) => !isSpace(g.c[k]!)).map((k) => boxOf(g.box, [k]));
     const tables = new Set(grids(pg, rect as Box, (d) => inRect.has(d), (d) => inRect.has(d), words, false).flatMap((t) => t.drawings));
-    return { pg, glyphs, drawings, free, spaces: runs(pg, ruled, rect, glyphs, drawings, tables).filter((f) => clearRun(pg, f, free)) };
+    return { pg, glyphs, drawings, free, spaces: runs(pg, ruled, rect, glyphs, drawings, tables, labelled).filter((f) => clearRun(pg, f, free)) };
   };
   tree.slice(0, -1).forEach((p, k) => {
     const nxt = tree.slice(k + 1).find((t) => !t.introOnly);
@@ -182,14 +183,15 @@ function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
     const inked: Region[] = [];
     let more = false;
     for (const q of rest) {
-      const { pg, spaces } = contents(q.page, q.rect, 0), fu = ix.measures.furniture[q.page]!, [, y0, , y1] = q.rect;
+      const { pg, spaces } = contents(q.page, q.rect, 0, true), fu = ix.measures.furniture[q.page]!, [, y0, , y1] = q.rect;
       const within = (b: ArrayLike<number>, i: number) => { const cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return y0 <= cy && cy <= y1; };
       let ink = false;
       for (let k2 = 0; k2 < pg.glyphs.n && !ink; k2++) ink = !isSpace(pg.glyphs.c[k2]!) && !fu.glyph[k2] && within(pg.glyphs.box, k2);
       for (let d = 0; d < pg.drawings.n && !ink; d++) ink = !fu.drawing[d] && within(pg.drawings.box, d);
       for (let i = 0; i < pg.pictures.n && !ink; i++) ink = within(pg.pictures.box, i);
       if (ink) inked.push(q);
-      more ||= spaces.length > 0;
+      more ||= spaces.length > 0;                     // (lines with a label before them are the part's space too:
+                                                      //  Higher Biology 2015 Q6 (a)(ii)'s "RuBP ____" after its lines)
     }
     if (!inked.length || more) return;
     p.regions = [...p.regions.slice(0, ri), { page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], foot + 1] }];

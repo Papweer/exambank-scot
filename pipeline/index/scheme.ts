@@ -13,6 +13,7 @@ import { strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { Furn } from "../measures/furniture.ts";
 import { inkTop, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
+import { alternativesOf } from "./labels.ts";
 import { empty, type Region } from "./questions.ts";
 
 export interface SchemeQuestion {
@@ -58,30 +59,48 @@ function mcqKey(ix: IxDoc, n: number): { key: Map<number, string>; on: number[] 
 /** the first fifteen words of a page, in reading order */
 const opening = (pg: IxPage) => textWords(pg).sort((a, b) => Math.round(a.box[1] / 4) - Math.round(b.box[1] / 4) || a.box[0] - b.box[0]).slice(0, 15).map((w) => w.text).join(" ");
 
-function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number, part: number, after: { page: number; y: number } | null = null): SchemeQuestion[] {
+/** the first section heading ("Section C", "Section C: Animal Behaviour") at a line's start after a place, or null */
+function sectionHead(ix: IxDoc, after: { page: number; y: number }): { page: number; y: number } | null {
+  for (let p = after.page; p < ix.pages; p++) {
+    const pg = ix.page(p), ws = textWords(pg);
+    const heads = ws.filter((w) => /^section$/i.test(w.text) && w.box[0] < pg.w * 0.16 && (p > after.page || w.box[1] > after.y)
+      && !ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0])).sort((a, b) => a.box[1] - b.box[1]);
+    if (heads.length) return { page: p, y: heads[0]!.box[1] };
+  }
+  return null;
+}
+
+function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number, part: number, after: { page: number; y: number } | null = null,
+  choice: ReadonlySet<number> = new Set()): SchemeQuestion[] {
   const ends = /\[END|END OF/, wide = (pg: IxPage) => pg.w;   // (each page its own width: old AH Mathematics 2012 MS has a 612 pt cover over 595 pt pages)
   const anchors: { q: number; page: number; y: number; box: Box }[] = [];
-  let expected = firstQ, column: number | null = null, weight: boolean | null = null;
+  let expected = firstQ, column: number | null = null, weight: boolean | null = null, lettered = false;
+  if (after) after = sectionHead(ix, after) ?? after;   // (a further section's numbers from its heading on: the points of
+                                                    // the essay before it, "2." at x 122 of an 842 pt page, are none, old AH Biology)
   for (let p = startPage; p < ix.pages; p++) {
     const pg = ix.page(p), ws = textWords(pg), W = wide(pg);
     const head = ws.filter((w) => w.text === "Question" && w.box[0] < W * 0.16);
     const under = (x: number) => head.some((h) => h.box[0] - 2 <= x && x <= h.box[2]);
-    const found: { y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean }[] = [];
+    const found: { y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean }[] = [];
     for (const w of ws) {
       const m = NUM.exec(strip(w.text));
       if (!m || w.box[0] > W * 0.16) continue;
       if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0])) continue;
       const parted = ws.some((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 30 && o.text.startsWith("(a)"));
-      found.push({ y: w.box[1], n: Number(m[1]), x: w.box[0], box: w.box, parted, bold: w.bold });
+      found.push({ y: w.box[1], n: Number(m[1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: /[A-Z]$/.test(m[0]) });
     }
     found.sort((a, b) => a.y - b.y || a.n - b.n || a.x - b.x);
     for (const f of found) {
-      if (after && p === after.page && f.y <= after.y) continue;   // (a third section's: after the second's last)
+      if (after && (p < after.page || (p === after.page && f.y <= after.y))) continue;   // (a further section's: after the one
+                                                    // before's last, or its own heading on a later page)
       if (column !== null && f.x - column > 15 && !under(f.x)) continue;   // (never right of the first one's column)
       if (!(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) continue;
       const firstRow = head.some((h) => 0 < f.y - h.box[3] && f.y - h.box[3] < 40) && !head.some((h) => ws.some((o) => h.box[3] < o.box[1] && o.box[1] < f.y - 1 && o.box[0] < W * 0.16));
       if (weight !== null && f.bold !== weight && !((f.parted || firstRow) && f.n === expected)) continue;
+      if (lettered && choice.has(f.n) && !f.letter) continue;   // (a section heading its choices "1A": the next one's "2A", never a
+                                                    // point's "2." in the same column, old Human Biology 2013 MS's Section C)
       anchors.push({ q: f.n, page: p, y: f.y, box: f.box });
+      lettered ||= f.letter;
       expected = f.n + 1;
       column ??= f.x;
       weight ??= f.bold;
@@ -128,22 +147,24 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   return out;
 }
 
-export function readScheme(ms: IxDoc, questions: { part: number; q: number }[]): { key: [number, string][]; written: SchemeQuestion[] } {
+export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string }[]): { key: [number, string][]; written: SchemeQuestion[] } {
   const n = ms.series.mcq, two = ms.series.parts >= 2, last = new Map<number, number>();
   for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
+  const choice = (part: number) => new Set(questions.filter((q) => q.part === part && q.text && alternativesOf(ms.course, q.text)).map((q) => q.q));
   const { key, on } = n ? mcqKey(ms, n) : { key: new Map<number, string>(), on: [] };
   let written: SchemeQuestion[];
   if (n) {
     const start = two ? on[on.length - 1]! + 1 : on[0]!;
     written = writtenRows(ms, two ? 1 : n + 1, last.get(two ? 2 : 1) ?? 0, start, two ? 2 : 1);
-    const b = written[written.length - 1];
-    if (ms.series.parts === 3 && b) {                 // (Section C numbered from 1 again after Section B's last: old
-      const c = writtenRows(ms, 1, last.get(3) ?? 0, b.page, 3, { page: b.page, y: b.y }), cut = c[0]?.regions[0];   // Higher
-      if (cut) {                                      //  Biology; Section B's last question ends where it starts)
-        b.regions = b.regions.filter((r) => r.page < cut.page || (r.page === cut.page && r.rect[1] < cut.rect[1]))
-          .map((r) => (r.page === cut.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], cut.rect[1])] } : r));
-        written = written.concat(c);
-      }
+    for (let part = 3; part <= ms.series.parts; part++) {   // (each further section numbered from 1 again after the one
+      const b = written[written.length - 1];         //  before's last: old Higher Biology's Section C, old AH Biology's
+      if (!b) break;                                 //  three units; that last question ends where it starts)
+      const c = writtenRows(ms, 1, last.get(part) ?? 0, b.page, part, { page: b.page, y: b.y }, choice(part)), cut = c[0]?.regions[0];
+      if (!cut) break;
+      b.regions = b.regions.filter((r) => r.page < cut.page || (r.page === cut.page && r.rect[1] < cut.rect[1]))
+        .map((r) => (r.page === cut.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], cut.rect[1])] as Region["rect"] } : r))
+        .filter((r, i) => i === 0 || r.rect[3] - r.rect[1] > 3);   // (no sliver over the next section's heading)
+      written = written.concat(c);
     }
   } else {
     const begins: number[] = [], principles: number[] = [];
