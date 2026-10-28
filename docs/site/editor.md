@@ -574,7 +574,7 @@ The editor's scripts are plain scripts in the site's shared scope, bundled apart
 | Command | What it runs |
 |---|---|
 | `npm test` | Among the site's pages (`tests/site.test.mjs`), a brief walk of the editor: a copy edited and saved. |
-| `npm run test:editor` | `tests/editor.test.mjs`: the whole editor in Higher Physics, a few minutes. Firefox by default; `BROWSER=chromium` for Chromium (neo has only Chromium). `ONLY=picking,tables` runs some sections. |
+| `npm run test:editor` | `tests/editor.test.mjs`: the whole editor in Higher Physics, a few minutes. Firefox by default; `BROWSER=chromium` for Chromium (the run machines, trinity and neo, have only Playwright's Chromium). `ONLY=picking,tables` runs some sections. |
 
 `editor.test.mjs`'s sections: `picking` (clicks, a click again, Shift, a rectangle, Pick several, moving with snapping,
 resizing, grouping, the menu), `touch`, `adding`, `typing` (the typing aids, the compact bar), `formulas` (MathLive,
