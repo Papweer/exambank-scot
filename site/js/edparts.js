@@ -355,7 +355,7 @@ function ptMark() {                                          // the part worked 
 function ptSideHtml() {
   const q = ED.q;
   if (!PT.open && ($("#app")?.clientWidth || innerWidth) >= 900) return `<button class="ed-rail" data-pt="side" title="Show the parts">${icon("right")}<span>Parts</span></button>`;   // (folded away; a narrow screen's drawer is never)
-  const marked = (q.parts || []).filter(p => p.marks != null), total = marked.length ? marked.reduce((a, p) => a + p.marks, 0) : q.marks || 0;   // (no parts: its own)
+  const marked = (q.parts || []).filter(p => p.marks != null), total = marked.length ? partsMarks(q, marked) : q.marks || 0;   // (no parts: its own; either/or: one alternative's)
   const head = `<div class="ed-ohead"><span class="ed-otitle">Parts</span>${ptMcq() ? "" : `<span class="ed-ototal">${plural(total, "mark")}</span>`}<span class="grow"></span>
     <span class="ed-ohelp" title="Point at a row for its tools. Drag a row: up or down for its place, left or right for its level. Keys on a row: Alt+↑ ↓ move it, Alt+← → change its level. Right click for its menu.">${icon("help")}</span>${iconbtn("left", "Fold the sidebar away", 'data-pt="side"', "ed-ofoldside")}${iconbtn("x", "Close", 'data-ed="drawer" data-v=""', "ed-oclose")}</div>`;
   const qrow = `<div class="ed-orow ed-oq" role="treeitem" aria-level="1" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">Question</span><span class="ed-omarks">${ptMcq() ? "1" : ""}</span></div>`;

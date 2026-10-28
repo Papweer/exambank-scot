@@ -941,4 +941,31 @@ await page.click('.nb-link[data-go="build"]');
 await until(() => state.page === "build" && !document.querySelector(".b-modal"));
 check(true, "with a question open in Browse's window, the bar's Paper builder goes to the builder");
 
+// ---------- an either/or question (e.alternatives): one alternative's marks; in Practice both may be marked, the higher
+// counted and the other greyed (the maintainer, 2026-10-28) ----------
+await page.goto(`${base}higher-biology/practice`);
+await until(() => typeof C !== "undefined" && C?.id === "higher-biology" && document.querySelector(".pr-sum"));
+const either = await page.evaluate(() => {
+  const e = C.entries.find(x => x.alternatives && x.type === "written");
+  if (!e) return null;
+  startRun([e], { mode: "one" });
+  return { id: e.id, marks: e.marks, whole: partsMarks(e, e.parts), alts: e.alternatives.map(a => e.parts.filter(p => altOf(e, p.label) === a && p.marks != null).map(p => [p.label, p.marks])) };
+});
+if (!either) check(false, "an either/or question in Higher Biology to try");
+else {
+  check(either.whole === either.marks && await page.evaluate(() => itemMarks(PR.run.items[0])) === either.marks, "an either/or question's parts are worth one alternative's marks", JSON.stringify(either));
+  await until(() => document.querySelector('.pr-qhead [data-act="pr-reveal"]'));
+  await page.click('.pr-qhead [data-act="pr-reveal"]');
+  await until(() => document.querySelector(".pr-marks-panel .pr-nums"));
+  const offs = () => page.evaluate(() => [...document.querySelectorAll(".pr-marks-panel .pr-nums")].filter(n => n.dataset.off === "true").map(n => n.dataset.part).join());
+  const [[[a1]], second] = either.alts, low = second.reduce((s, [, m]) => s + m, 0) > 1 ? 1 : 0;
+  await page.click(`.pr-nums[data-part="${a1}"] .pr-num[data-v="${low}"]`);
+  const once = await offs();
+  for (const [l, m] of second) await page.click(`.pr-nums[data-part="${l}"] .pr-num[data-v="${m}"]`);
+  const both = await offs(), score = await page.evaluate(() => [prScore(PR.run.items[0]), prOf(PR.run.items[0])]);
+  const but = k => either.alts.filter((_, i) => i !== k).flat().map(([l]) => l).join();   // (every alternative's parts but one's)
+  check(once === but(0) && both === but(1) && score.join() === `${either.marks},${either.marks}`,
+    "marking one alternative greys the other's bars; marking both counts the higher, the lower greyed", JSON.stringify({ once, both, score }));
+}
+
 await finish();

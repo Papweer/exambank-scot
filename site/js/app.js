@@ -122,6 +122,15 @@ const hardOf = p => p.challenging ? "yes" : "no";
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);
 const markedParts = e => { const ps = leafParts(e); return ps.length ? ps : [e]; };   // (an index entry: the question if one part)
 const marksOf = ids => ids.reduce((s, id) => s + C.byId[id].marks, 0);
+// An either/or question ("Attempt either A or B": e.alternatives, ["A", "B"], its parts labelled "A", "A.i") is answered
+// in one alternative: its marks are one alternative's, never both (the maintainer, 2026-10-28)
+const altOf = (e, label) => e.alternatives?.find(a => label === a || label.startsWith(`${a}.`)) || null;
+function partsMarks(e, parts) {                            // what some of a question's parts are worth: of its alternatives, the larger
+  const by = {};
+  for (const p of parts) if (p.marks != null) { const a = altOf(e, p.label) || ""; by[a] = (by[a] || 0) + p.marks; }
+  const { "": rest = 0, ...alts } = by;
+  return rest + Math.max(0, ...Object.values(alts));
+}
 // A search matches text as the papers print it: a middle dot as a point, a minus or a dash as a hyphen, no
 // spaces round a sign ("m s − 1" is "m s-1"), and a phrase in quotes one word
 const searchNorm = s => s.toLowerCase().replace(/·/g, ".").replace(/[−–]/g, "-").replace(/\s*([-+=×÷/^<>])\s*/g, "$1");

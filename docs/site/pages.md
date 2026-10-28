@@ -364,6 +364,11 @@ The site's own steppers are used; number boxes show no browser arrows.
 - **Marks** are entered part by part, as one joined bar of numbers filled from the left up to the mark, coloured by it
   (`numsHtml`), with Full marks in one go. A scheme with half marks (the old and Revised schemes: a series'
   `halves`) goes in halves (0, ½, 1, 1½…).
+- **An either/or question** ("Attempt either A or B": its `alternatives`, Biology's extended responses) is worth one
+  alternative's marks, never both (`partsMarks`, app.js: Browse's parts kept, the builder's, Practice's and the editor's
+  totals). Every alternative has its bars, and the question takes the higher's marks (`prAlt`, `prCounted`): once one
+  is marked the others' bars grey, and once more than one is marked the lower's do, still there to mark. Full marks
+  fills the alternative counted, or the first. The maintainer, 2026-10-28.
 - **The bar at the top**, which stays in view, is the page's top: it has no heading of its own, so the question has
   as much of the screen's height as it can (an iPad's under its browser's bars). It holds Previous, the progress bar,
   "Question 1 of 10 · 0 marked" (the set's name as its tooltip) and Next, then the course's sheets, the question's
@@ -447,7 +452,8 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
 - **At the left: the contents** (`bdContents`, `bdRow`). Each question takes two lines: its number, where it is from,
   its marks and its topic, with the unit's colour. A question whose words name a question or a page by its number, as
   printed, has a note on its row to check them against this paper (`bdRefs`). The marks breakdown sits under it (`bdBalance`): by unit and topic as
-  a bar and a list, by kind, and routine or non-routine, each part's own.
+  a bar and a list, by kind, and routine or non-routine, each part's own: what the paper covers, so both choices of a
+  choice section and every alternative of an either/or question count in full, while the paper's total takes one.
 - **In the middle: the pages** as they will print. They open as wide as fits, never past the printed size. After the
   last page is a dashed Add questions. Their grey canvas reaches the screen's foot, as the side panels do, so a paper
   with few pages or none never scrolls (the builder has no site foot: its paper carries Qualifications Scotland's

@@ -104,7 +104,7 @@ function bdSpaceInk(style, h, dx = 0) {
 const bdLeaves = id => leafParts(C.byId[id]);
 const bdKeeps = (id, label) => { const k = BD.keep.get(id); return !k || k.some(l => l === label || l.startsWith(`${label}.`)); };   // (a parent: any part under it)
 const bdTopic = id => { const k = BD.keep.get(id); return (k && bdLeaves(id).find(p => k.includes(p.label))?.topic) || C.byId[id].topics[0]; };   // (its first part kept's)
-const bdMarks = id => { const k = BD.keep.get(id); return k ? bdLeaves(id).filter(p => k.includes(p.label)).reduce((s, p) => s + p.marks, 0) : C.byId[id].marks; };
+const bdMarks = id => { const k = BD.keep.get(id); return k ? partsMarks(C.byId[id], bdLeaves(id).filter(p => k.includes(p.label))) : C.byId[id].marks; };
 const bdMarksOf = ids => ids.reduce((s, id) => s + bdMarks(id), 0);
 const bdMissing = (id, p) => (p.depends_on || []).filter(d => !bdKeeps(id, d));     // the parts it uses that are left out
 function bdLabels(id) {                                    // relabelled in order, (a), (b)… at each level, when parts are left out

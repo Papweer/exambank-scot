@@ -537,7 +537,7 @@ function partsShown(e, match, onCourse = false) {
   for (const l of [...keep]) for (let up = byLabel[l]?.parent; up; up = byLabel[up]?.parent) keep.add(up);
   return leaves.every(p => keep.has(p.label)) ? null : [...keep];
 }
-const keptMarks = (e, keep) => keep ? e.parts.filter(p => p.marks != null && keep.includes(p.label)).reduce((s, p) => s + p.marks, 0) : e.marks;
+const keptMarks = (e, keep) => keep ? partsMarks(e, e.parts.filter(p => keep.includes(p.label))) : e.marks;
 // what a cut line says: the parts left out, and why (off the course, or the filters); a part whose marked parts are all
 // left out is named by itself ("Part (a)", not "Parts (a)(i) to (a)(iii)")
 function partsCut(e) {

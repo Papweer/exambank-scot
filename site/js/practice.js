@@ -102,7 +102,7 @@ function matchText(m) {
 
 // ---------- a set being done ----------
 const itemLeaves = it => C.byId[it.id].parts.filter(p => p.marks != null && (!it.parts || it.parts.includes(p.label)));
-const itemMarks = it => it.parts ? itemLeaves(it).reduce((s, p) => s + p.marks, 0) : C.byId[it.id].marks;
+const itemMarks = it => it.parts ? partsMarks(C.byId[it.id], itemLeaves(it)) : C.byId[it.id].marks;
 const runMarks = () => PR.run.items.reduce((s, it) => s + itemMarks(it), 0);
 function mainTopic(it) {                                   // the topic carrying most of what is shown
   const by = {};
@@ -131,6 +131,23 @@ function prSource(src) {
 // Marks are entered part by part (a question without parts as one, "q"); a question's mark is its marked parts', out
 // of what those parts are worth
 const markParts = it => { const ls = itemLeaves(it); return ls.length ? ls : [{ label: "q", marks: itemMarks(it), topic: null }]; };
+// An either/or question's alternatives (e.alternatives) may both be marked: it takes the higher's marks, the other's bars
+// greyed (once one is marked, the other; once both, the lower: the maintainer, 2026-10-28)
+function prAlt(it) {                                       // the alternative counted: the higher marked (none marked: null)
+  const e = C.byId[it.id], m = PR.run.pgot[it.id] || {};
+  let best = null, top = -1;
+  for (const a of e.alternatives || []) {
+    const marked = markParts(it).filter(p => altOf(e, p.label) === a && m[p.label] != null), got = marked.reduce((s, p) => s + m[p.label], 0);
+    if (marked.length && got > top) [best, top] = [a, got];
+  }
+  return best;
+}
+function prCounted(it) {                                   // the parts whose marks count: an either/or's in the alternative counted
+  const e = C.byId[it.id], ps = markParts(it);             //  (none marked yet: the first shown)
+  const a = e.alternatives && (prAlt(it) || e.alternatives.find(x => ps.some(p => altOf(e, p.label) === x)));
+  return a ? ps.filter(p => [null, a].includes(altOf(e, p.label))) : ps;
+}
+const prOpen = it => prCounted(it).filter(p => PR.run.pgot[it.id]?.[p.label] == null).length;   // (its parts that count, not marked)
 function prScore(it) {                                     // a question's mark, or undefined (not marked)
   const R = PR.run, e = C.byId[it.id];
   if (e.type === "mcq") {
@@ -138,11 +155,11 @@ function prScore(it) {                                     // a question's mark,
     if (R.mode === "paper" && R.items.some(x => R.mcOk[x.id])) return R.mcOk[it.id] ? 1 : 0;   // (ticked when marking: unticked ones are wrong)
     return undefined;
   }
-  const m = R.pgot[it.id] || {}, marked = markParts(it).filter(p => m[p.label] != null);
+  const m = R.pgot[it.id] || {}, marked = prCounted(it).filter(p => m[p.label] != null);
   return marked.length ? marked.reduce((s, p) => s + m[p.label], 0) : undefined;
 }
 function prOf(it) {                                        // what the marked parts are worth (all of it when none is marked)
-  const m = PR.run.pgot[it.id] || {}, marked = C.byId[it.id].type === "written" ? markParts(it).filter(p => m[p.label] != null) : [];
+  const m = PR.run.pgot[it.id] || {}, marked = C.byId[it.id].type === "written" ? prCounted(it).filter(p => m[p.label] != null) : [];
   return marked.length ? marked.reduce((s, p) => s + p.marks, 0) : itemMarks(it);
 }
 const noteScore = it => { const got = prScore(it); noteTry(it.id, got ?? null, got == null ? itemMarks(it) : prOf(it)); };
@@ -353,7 +370,7 @@ const PR_STEP = { current: "this one", full: "full marks", part: "some marks", z
 function markState(it) {                                   // full, part, zero or none; partial: some of its parts not marked
   const got = prScore(it);
   if (got == null) return { s: "none", partial: false };
-  return { s: got >= prOf(it) ? "full" : got > 0 ? "part" : "zero", partial: C.byId[it.id].type === "written" && markParts(it).some(p => PR.run.pgot[it.id]?.[p.label] == null) };
+  return { s: got >= prOf(it) ? "full" : got > 0 ? "part" : "zero", partial: C.byId[it.id].type === "written" && prOpen(it) > 0 };
 }
 function stepOf(it, k) {
   const R = PR.run, m = markState(it);
@@ -390,12 +407,13 @@ function answerHtml() {                                    // the answer column'
 // its scheme gives half marks (0, ½, 1, 1½…)
 const markSteps = (i, marks) => { const h = halves(C.byId[PR.run.items[i].id]) ? 2 : 1; return Array.from({ length: marks * h + 1 }, (_, k) => k / h); };
 function numsHtml(i, part, marks) {
-  const got = PR.run.pgot[PR.run.items[i].id]?.[part], tone = got == null ? "none" : got >= marks ? "ok" : got > 0 ? "warn" : "bad", steps = markSteps(i, marks);
-  return `<div class="pr-nums${steps.length > marks + 1 ? " halves" : ""}" data-i="${i}" data-part="${part}" data-tone="${tone}" role="group" aria-label="Your mark for ${part === "q" ? "the question" : label(part)}">${steps.map(k =>
+  const it = PR.run.items[i], got = PR.run.pgot[it.id]?.[part], tone = got == null ? "none" : got >= marks ? "ok" : got > 0 ? "warn" : "bad", steps = markSteps(i, marks);
+  const alt = altOf(C.byId[it.id], part), off = !!alt && !!prAlt(it) && alt !== prAlt(it);   // (an either/or's alternative not counted)
+  return `<div class="pr-nums${steps.length > marks + 1 ? " halves" : ""}" data-i="${i}" data-part="${part}" data-tone="${tone}"${off ? ` data-off="true" title="Not counted: the question takes the alternative with more marks"` : ""} role="group" aria-label="Your mark for ${part === "q" ? "the question" : label(part)}${off ? " (not counted)" : ""}">${steps.map(k =>
     `<button class="pr-num" data-act="pr-pmark" data-i="${i}" data-part="${part}" data-v="${k}" data-fill="${got != null && k <= got}" aria-pressed="${got === k}" aria-label="${markStr(k)} mark${k === 1 ? "" : "s"}"${got === k ? ' title="Press again to clear"' : ""}>${markStr(k)}</button>`).join("")}</div>`;
 }
 function totalHtml(i) {
-  const it = PR.run.items[i], got = prScore(it), open = markParts(it).filter(p => PR.run.pgot[it.id]?.[p.label] == null).length;
+  const it = PR.run.items[i], got = prScore(it), open = prOpen(it);
   return `<span class="pr-mark-label">Total</span> ${got == null ? `<span class="dim">– / ${itemMarks(it)}</span>` : `<b>${markStr(got)}</b> <span class="dim">/ ${itemMarks(it)}${open ? ` · ${plural(open, "part")} not marked` : ""}</span>`}`;
 }
 function partsMarkHtml(i) {                                // one at a time: each part's mark, in a panel under the scheme
@@ -407,8 +425,10 @@ function setPartMark(i, part, v) {
   const R = PR.run, it = R.items[i], m = R.pgot[it.id] ||= {};
   if (m[part] === v) delete m[part]; else m[part] = v;
   noteScore(it);
-  const nums = $(`.pr-nums[data-i="${i}"][data-part="${part}"]`), p = markParts(it).find(x => x.label === part);
-  if (nums && p) nums.outerHTML = numsHtml(i, part, p.marks);
+  for (const p of markParts(it)) {                         // (each: an either/or's other alternative greys or comes back)
+    const nums = $(`.pr-nums[data-i="${i}"][data-part="${p.label}"]`);
+    if (nums) nums.outerHTML = numsHtml(i, p.label, p.marks);
+  }
   const total = $(`#pr-total-${i}`), prog = $("#pr-progress");
   if (total) total.innerHTML = totalHtml(i);
   if (prog) prog.innerHTML = progressHtml();
@@ -506,7 +526,7 @@ addEventListener("scroll", () => { if (!spying && state.page === "practice" && s
 function leftHtml() {                                      // how many parts (and multiple-choice questions) have no mark yet
   const R = PR.run;
   let n = 0;
-  for (const it of R.items) n += C.byId[it.id].type === "mcq" ? (prScore(it) == null ? 1 : 0) : markParts(it).filter(p => R.pgot[it.id]?.[p.label] == null).length;
+  for (const it of R.items) n += C.byId[it.id].type === "mcq" ? (prScore(it) == null ? 1 : 0) : prOpen(it);
   return `<span class="pr-left" data-done="${!n}">${n ? `${plural(n, "part")} not marked yet` : `${icon("check")}All marked`}</span>`;
 }
 const updateLeft = () => { for (const el of $$(".pr-left")) el.outerHTML = leftHtml(); updateNav(); };
@@ -537,14 +557,14 @@ function renderResults(main) {
   for (const r of marked) {
     if (r.e.type === "mcq") { bits.push({ r, part: null, topic: r.topic, got: r.got, of: 1 }); continue; }
     const m = R.pgot[r.it.id] || {};
-    for (const p of markParts(r.it)) if (m[p.label] != null) bits.push({ r, part: p.label, topic: p.topic || r.topic, got: m[p.label], of: p.marks });
+    for (const p of prCounted(r.it)) if (m[p.label] != null) bits.push({ r, part: p.label, topic: p.topic || r.topic, got: m[p.label], of: p.marks });
   }
   const lostTopics = list => [...new Set(list.filter(x => x.got < x.of).map(x => x.topic))].join(" ");
   const head = pagehead("Results", `${esc(R.name)} · ${plural(rows.length, "question")}${R.used ? ` · done in ${minutes(R.used)}${R.limit ? ` (of ${minutes(R.limit)})` : ""}` : ""}`,
     `${R.mode === "paper" ? btn("Back to the marking", "left", { kind: "ghost", attrs: 'data-go="practice" data-arg="mark"' }) : btn("Back to the questions", "left", { kind: "ghost", attrs: 'data-act="pr-reopen"' })}
      ${btn("Do them again", "shuffle", { attrs: 'data-act="pr-again"' })}${btn("New set", "plus", { kind: "primary", attrs: 'data-act="pr-new"' })}`);
   const list = `<section class="panel"><div class="panel-head"><h2 class="panel-title">Each question</h2></div><div class="panel-body flush"><table class="dtable pr-qtable"><tbody>${rows.map(r => {
-    const open = r.got == null ? 0 : markParts(r.it).filter(p => R.pgot[r.it.id]?.[p.label] == null).length, tops = lostTopics(bits.filter(x => x.r === r));
+    const open = r.got == null ? 0 : prOpen(r.it), tops = lostTopics(bits.filter(x => x.r === r));
     return `<tr><td class="num">${r.i + 1}</td><td><a href="${addressOf("question", r.e.id)}" data-go="question" data-arg="${r.e.id}">${esc(shortLabel(r.e))}</a>${r.it.parts ? ` <span class="dim">${itemLeaves(r.it).map(p => label(p.label)).join(" ")}</span>` : ""}</td>
       <td class="pr-hide-s">${unitTag(r.e.unit)}</td><td class="pr-hide-s">${esc(shortTopic(r.topic))}</td><td class="num"><span class="pr-score" data-s="${r.got == null || open > 0 ? "none" : r.got >= r.of ? "full" : "lost"}">${r.got == null ? "Not marked" : `${markStr(r.got)} / ${open > 0 ? itemMarks(r.it) : r.of}`}</span>${r.e.type === "written" && open > 0 ? `<span class="dim"> · ${plural(open, "part")} not marked</span>` : ""}</td>
       <td class="pr-tact">${tops ? btn("Similar", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${tops}"` }) : ""}</td></tr>`;
@@ -707,9 +727,9 @@ document.addEventListener("click", ev => {
       return setOneCols();
     }
     case "pr-pmark": return setPartMark(+d.i, d.part, +d.v);
-    case "pr-full": {                                      // (every part its full marks)
+    case "pr-full": {                                      // (every part that counts its full marks: an either/or's one alternative)
       const it = R.items[+d.i], m = R.pgot[it.id] ||= {};
-      for (const p of markParts(it)) m[p.label] = p.marks;
+      for (const p of prCounted(it)) m[p.label] = p.marks;
       noteScore(it);
       $(".pr-marks-panel .panel-body").innerHTML = partsMarkHtml(+d.i);
       $("#pr-progress").innerHTML = progressHtml();

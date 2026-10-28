@@ -249,7 +249,8 @@ function bdRowPreview(row) {
   Object.assign(box.style, { left: `${side.right + 12}px`, top: `${Math.max(8, Math.min(r.top - 12, innerHeight - box.offsetHeight - 8))}px` });
 }
 
-// ---------- the marks breakdown: by unit and topic, by kind, routine or non-routine (each part's own) ----------
+// ---------- the marks breakdown: by unit and topic, by kind, routine or non-routine (each part's own; an either/or
+// question's alternatives each in full, as both choices of a choice section are: what the paper covers) ----------
 function bdTally() {
   const units = {}, kinds = {}, demand = { routine: 0, non: 0 };
   let total = 0;
@@ -337,7 +338,7 @@ function bdLayout() {
 const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], BD.L, BD.title, cvSaved()]);
 const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], L: structuredClone(BD.L), cover: cvSaved() });
 const bdPaperList = () => bdPapers ||= [];
-const bdSnapMarks = sn => sn.basket.reduce((t, id) => { const kept = new Map(sn.keep).get(id); return t + (kept ? bdLeaves(id).filter(p => kept.includes(p.label)).reduce((u, p) => u + p.marks, 0) : C.byId[id]?.marks || 0); }, 0);
+const bdSnapMarks = sn => sn.basket.reduce((t, id) => { const kept = new Map(sn.keep).get(id); return t + (kept ? partsMarks(C.byId[id], bdLeaves(id).filter(p => kept.includes(p.label))) : C.byId[id]?.marks || 0); }, 0);
 const bdWhen = dayWord;
 const bdDirty = () => bdSig() !== BD.savedSig;            // (changes not saved)
 const bdAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : m < 1440 ? `at ${new Date(t).toTimeString().slice(0, 5)}` : `on ${bdWhen(t)}`; };

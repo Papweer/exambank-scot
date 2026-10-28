@@ -106,6 +106,7 @@
 .pr-nums[data-tone="ok"] { --mark-c: var(--ok); --mark-on: var(--base); }
 .pr-nums[data-tone="warn"] { --mark-c: var(--warn); --mark-on: var(--base); }
 .pr-nums[data-tone="bad"] { --mark-c: var(--bad); --mark-on: var(--base); }
+.pr-nums[data-off="true"] { opacity: .5; filter: grayscale(1); }   /* (an either/or's alternative not counted: still there to mark) */
 .pr-num { flex: 1 1 auto; min-width: 22px; width: calc(var(--ctl-sm) + 4px); height: var(--ctl-sm); margin-left: -1px; padding: 0 4px; border: 1px solid var(--surface0); border-radius: 0;
           background: var(--base); color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .12s, border-color .12s; }
 .pr-num:first-child { margin-left: 0; border-radius: var(--r-btn) 0 0 var(--r-btn); }
