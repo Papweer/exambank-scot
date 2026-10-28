@@ -42,7 +42,7 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
 | `spec` | `bad-input` | `pieces`, `msPieces`, `regions` |
 | `claims` | none | per side: `members`, `furniture`, `outside`, `slots`, `conflicts`, `lost` |
 | `export` | `correction`, `figure` | `bytes`, `pieces`, `objects` |
-| `coverage` | `lost`, `ink`, `doubled`, `unnamed`, `furniture`, `ms_empty`, `outside`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
+| `coverage` | `lost`, `ink`, `doubled`, `unnamed`, `furniture`, `ms_empty`, `outside`, `border`, `totals` | per side: `furniture`, `slot`, `glyph`, `drawing`, `picture`; `totals` |
 | `layout` | `layout` | `lines`, `condensed`, `bad` |
 | `spacing` | `spacing`, `kerning` | `pairs`, `off` |
 | `structure` | `cell`, `slots`, `options`, `marks`, `parts`, `sheets` | `far`, `long` |
@@ -76,6 +76,7 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 | `furniture` | A drawing wholly inside a figure's printed box (`INSET`, 1 pt, all round) taken as the page's own furniture (a header's, repeated, a margin's or column rule: `PAGE_FURNITURE`; not a figure's piece hidden under its later fills, unseen in print too), so left out of the figure: the page's furniture runs across a figure, never inside it (a graph's upright taken for a gutter rule). A reason and malformed |
 | `ms_empty` | A scheme side with pieces that shows nothing but its slots: no text glyph, no figure (a row taken by the next question's) |
 | `outside` | Paper side: on a page of the question, text in no question's regions at all (an index error); one failure per row of it |
+| `border` | Paper side: two of the question's pieces whose regions meet across a printed upright that is not furniture (`UPRIGHT`, 1.5 pt wide at most, running `CROSSED`, 3 pt, past the border either way): a ruled table or a figure cut between two parts. A reason and malformed |
 | `totals` | Paper side: a printed total (the document's measured totals) within `TOTALS_NEAR` (20 pt) of the question's regions, not inside another question's, differs from the question's marks (1 for multiple choice); a total alone on its line right under another, nothing between in the column, is its section's and not counted ("(4)" over "(20)", old AH Biology's units) |
 
 `outside` is found on every question of the page, as the text belongs to none of them.
@@ -373,6 +374,11 @@ drawn", "a line drawn here is not printed". Only what lies outside the left-out 
 side's ink explains it, a left-out box's too: a box's edge running along a rule cuts it where it is printed and where
 it is drawn a pixel apart differently (old AH Chemistry 2015 P2 Q1's orbital boxes, their arrows' texts grown over
 their cells' rules).
+
+A line drawn at another weight fails too: what of one side's lines is left after eroding `RULE_THICK` (0.6 pt) from
+either side (a rule of some 1.5 pt or more), within `LINE_TOL` of the other side's line, where eroding that line by
+`RULE_THIN` (0.3 pt) leaves nothing (some 0.7 pt or less), in a piece of `LINE_PIECE`: "a line printed thick is drawn
+thin", "a line drawn thick is printed thin" (a ruled table's thick borders all drawn thin: ).
 
 ### Collisions
 

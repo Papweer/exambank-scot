@@ -10,7 +10,8 @@
 //   resampled picture's soft edges cross the threshold a pixel or two apart).
 // - lines: the frame's rules, shapes and underlines (the graphics plane but pictures and answer space, which the site
 //   rules its own way, and on a re-set frame its texts, whose underlines go where they are re-set) against the
-//   print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE pt² or more. On a
+//   print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE pt² or more, or
+//   drawn there at another weight (thick against thin: RULE_THICK, RULE_THIN). On a
 //   re-set frame a table's or shape's printed lines are taken where it stands (moved with the text re-set above it).
 // - collisions: a text or slot drawn over a line or drawing (drawn lines grown by a pixel, below LINE_INK or a
 //   hairline's lighter grey, as connected pieces) that its print does not touch: CROSS em² of its ink over one piece
@@ -73,6 +74,9 @@ const MARKS_ROOM = 8;               // pt: the site's room past a frame for its 
 const SHEET_PAD = 22;               // pt: the site's sheet's margin round that (ui.js sheet()), past which it clips
 const MOVED = 1.0;                  // pt: a re-set frame's table or shape placed this far from its print moved with the re-set
 const COLUMN_BAND = 1.5;            // pt either side of a moved column boundary: its rule's ink, moved with it
+export const RULE_THICK = 0.6, RULE_THIN = 0.3;   // pt eroded from either side: a rule left by RULE_THICK (some 1.5 pt or
+                                    // more) beside one RULE_THIN wipes out (some 0.7 pt or less) is drawn at the wrong weight
+                                    // (a ruled table's thick borders all drawn thin: )
 const FORMULA_BACK = 1.5;           // em: in a frame printed in another face, the text this near before a formula places it along
 
 /** the distance (px) back from x to a plane's nearest ink in rows y0..y1, up to `back`; null where there is none */
@@ -463,8 +467,13 @@ function checkLines(c: Checking): void {
       rep.lines.n++;
       const head = P().head, above = head ? mask(crop(head, [0, 0, W, H]), LINES_INK) : null;   // (a rule its region starts under:
       const missing = andNot(mp, dilate(drawn, tol)), extra = andNot(md, dilate(above ? or(printed, above) : printed, tol)), was = rep.lines.bad.length;   //  it explains a rule drawn on its top)
-      for (const [m, what] of [[missing, "printed here is not drawn"], [extra, "drawn here is not printed"]] as const)
-        for (const b of blobs(m, Math.ceil(LINE_PIECE * S * S))) rep.lines.bad.push({ id: "", box: box2([b.box[0] / S + x0, b.box[1] / S, b.box[2] / S + x0, b.box[3] / S]), why: `a line ${what} (${b.area} px)` });
+      // (a rule printed thick and drawn thin, or the other way: what survives eroding by RULE_THICK on one side, near
+      //  the other's line, which eroding by RULE_THIN wipes out)
+      const thick = Math.round(RULE_THICK * S), thin = Math.round(RULE_THIN * S), hp = erode(mp, thick), hd = erode(md, thick);
+      const fat = (heavy: Mask, other: Mask) => andNot(and(heavy, dilate(other, tol)), dilate(erode(other, thin), tol));
+      const pThick = count(hp) ? fat(hp, drawn) : null, dThick = count(hd) ? fat(hd, printed) : null;
+      for (const [m, what] of [[missing, "printed here is not drawn"], [extra, "drawn here is not printed"], [pThick, "printed thick is drawn thin"], [dThick, "drawn thick is printed thin"]] as const)
+        if (m) for (const b of blobs(m, Math.ceil(LINE_PIECE * S * S))) rep.lines.bad.push({ id: "", box: box2([b.box[0] / S + x0, b.box[1] / S, b.box[2] / S + x0, b.box[3] / S]), why: `a line ${what} (${b.area} px)` });
       f.onLines?.({ key: f.key, printed: mp, drawn: md, unexplained: or(missing, extra), failed: rep.lines.bad.length > was });
     }
   }

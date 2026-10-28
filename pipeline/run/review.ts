@@ -188,7 +188,7 @@ function checkReasons(out: Reasons, side: "paper" | "ms", reports: ReadonlyMap<s
   if (items) why.push(`coverage: ${plural(items, "item")}`);
   const lost = cov.filter((f) => f.code === "lost" || f.code === "doubled").length;
   if (lost) malformed.push(`coverage: ${plural(lost, "item")} lost or doubled`);
-  for (const f of cov.filter((x) => x.code === "furniture")) { why.push(`coverage: ${f.message}`); malformed.push(`coverage: ${f.message}`); }
+  for (const f of cov.filter((x) => x.code === "furniture" || x.code === "border")) { why.push(`coverage: ${f.message}`); malformed.push(`coverage: ${f.message}`); }
   const ink = cov.filter((f) => f.code === "ink");    // (printed and lost before anything read it: content gone)
   if (ink.length) {
     why.push(`coverage: ${plural(ink.length, "piece")} of printed ink the reading lost`);

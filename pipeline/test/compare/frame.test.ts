@@ -126,3 +126,12 @@ test("frame: a rule printed and drawn a pixel apart either side of a re-set text
   const r = checkFrame(input({ text: letters(white()), graphics: upright(276) }, { sameFace: false, printed: () => ({ text: letters(white()), lines: upright(274) }) }));
   assert.deepEqual(r.lines.bad.map((b) => b.why), []);   // (the text's blank reaches 275 px: the printed rule in it, the drawn one past it)
 });
+
+test("frame: a rule printed thick and drawn thin fails by its weight; drawn a pixel lighter it passes", () => {
+  const rule = (px: number): Plane => { const p = white(); for (let x = 20 * S; x < 80 * S; x++) for (let k = 0; k < px; k++) p.data[(25 * S + k) * p.w + x] = 0; return p; };
+  const run = (drawn: number, printed: number) => checkFrame(input({ text: letters(white()), graphics: rule(drawn) }, { printed: () => ({ text: letters(white()), lines: rule(printed) }) })).lines.bad.map((b) => b.why);
+  assert.ok(run(2, 6).some((w) => /printed thick is drawn thin/.test(w)));   // (2 pt printed, 0.67 drawn:  borders)
+  assert.ok(run(6, 2).some((w) => /drawn thick is printed thin/.test(w)));
+  assert.deepEqual(run(5, 6), []);
+  assert.deepEqual(run(2, 2), []);
+});

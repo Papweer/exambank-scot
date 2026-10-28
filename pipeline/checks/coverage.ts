@@ -1,13 +1,14 @@
 // Coverage (docs/converter/6_checks.md, "coverage"): every item in the question's regions accounted for, from the
 // ledger.
-//   coverage(ctx) -> { failures, counts }
+//   coverage(ctx) -> { failures, counts }; borders(ctx) -> its border failures alone
 // Per side: lost (an item of a piece that no step claimed, or an underline no text took), ink (ink its regions print
 // that the page model lost before any step saw it: checks/ink.ts), doubled (the ledger's
 // conflicts: bugs by construction), unnamed (a glyph set as text whose character is U+FFFD; a figure draws one as
 // printed), furniture (a drawing wholly
 // inside a figure's box taken as the page's own furniture, a header's, repeated, a margin's or column rule: a graph's
 // upright). On the paper: outside (text
-// on the question's pages in no question's regions at all: an index error, rows of it), totals (the question's printed
+// on the question's pages in no question's regions at all: an index error, rows of it), border (two pieces' regions
+// meeting across a printed upright that is not furniture: a ruled table or a figure cut in two), totals (the question's printed
 // totals near its regions, not inside another question's, against its marks). A scheme with pieces showing nothing
 // but its slots (no text, no figure) is empty (Higher CS 2023 Q1's row taken by Q2's).
 // Counts: each side's furniture, slot glyphs, glyphs, drawings and pictures accounted for.
@@ -24,6 +25,7 @@ import { inkFailures } from "./ink.ts";
 
 export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
 const INSET = 1;                    // pt: a drawing this far inside a figure's box all round lies inside it
+export const UPRIGHT = 1.5, CROSSED = 3;   // pt: an upright at most UPRIGHT wide, running CROSSED past a border either way, is cut by it
 const PAGE_FURNITURE: ReadonlySet<number> = new Set([Furn.REPEATED, Furn.HEADER, Furn.COLUMN_RULE, Furn.MARGIN]);   // (the page's
                                     // own: not a figure's piece hidden under its later fills, Furn.HIDDEN, unseen in print too)
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -85,6 +87,7 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
     }
     for (const [y, t] of rows) failures.push({ code: "outside", side: "paper", message: `page ${page} at y ${y}: "${t.slice(0, 60)}" in no question` });
   }
+  failures.push(...borders(ctx));
   const others = file.questions.filter((q) => q !== mine).flatMap((q) => q.regions);
   // (a total alone on its line right under another, nothing between in the column, is its section's: "(4)" over
   //  "(20)", old AH Biology's units; the index's paperMarks reads it so too)
@@ -104,4 +107,22 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
   if (printed.some((v) => v !== marks)) failures.push({ code: "totals", side: "paper", message: `printed totals ${printed.join(", ")} against the question's ${marks} marks` });
   counts.totals = printed.length;
   return { failures, counts };
+}
+
+/** the paper's borders between two pieces through a printed upright that is not furniture, a ruled table's or a
+ *  figure's: the index cut the part there */
+export function borders(ctx: QuestionContext): StageFailure[] {
+  const spec = ctx.spec(), doc = `${spec.paper}_paper` as const, m = ctx.measures(doc), out: StageFailure[] = [];
+  const regs = spec.pieces.flatMap((p, i) => p.regions.map((r) => ({ i, r })));
+  for (const a of regs) for (const b of regs) {
+    if (b.i <= a.i || a.r.page !== b.r.page || Math.abs(a.r.rect[3] - b.r.rect[1]) > 1) continue;
+    const y = (a.r.rect[3] + b.r.rect[1]) / 2, x0 = Math.max(a.r.rect[0], b.r.rect[0]), x1 = Math.min(a.r.rect[2], b.r.rect[2]);
+    const ds = ctx.page(doc, a.r.page).drawings, why = m.furniture[a.r.page]!.drawing, cut: number[] = [];
+    for (let d = 0; d < ds.n; d++) {
+      const bx = ds.box.subarray(4 * d, 4 * d + 4);
+      if (why[d] === Furn.NONE && bx[2]! - bx[0]! <= UPRIGHT && bx[0]! > x0 && bx[2]! < x1 && bx[1]! < y - CROSSED && bx[3]! > y + CROSSED) cut.push(d);
+    }
+    if (cut.length) out.push({ code: "border", side: "paper", message: `${spec.pieces[a.i]!.key} and ${spec.pieces[b.i]!.key} part on page ${a.r.page} at y ${y.toFixed(1)}, through ${plural(cut.length, "printed upright")} (${cut.slice(0, 6).join(", ")})` });
+  }
+  return out;
 }
