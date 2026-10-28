@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { at, blobs, count, crop, dilate, mask, place, shift, type Mask, type Plane, rectMask } from "../../look/ink.ts";
+import { and, andNot, at, blobs, count, crop, dilate, mask, or, place, shift, type Mask, type Plane, rectMask } from "../../look/ink.ts";
 
 /** a plane from rows of "#" (ink) and "." */
 const plane = (rows: string[]): Plane => {
@@ -94,4 +94,27 @@ test("ink: a rectangle mask is the rectangle cut to the mask, nothing for one be
   assert.equal(count(rectMask(20, 10, 2.5, 1, 3, 2)), 4 * 2);    // (partial pixels in: x 2-5, y 1-2)
   assert.equal(count(rectMask(20, 10, -8, 0.5, 3, 4)), 0);       // (left of the mask: once a fill's negative end filled it all)
   assert.equal(count(rectMask(20, 10, -2, -2, 4, 4)), 2 * 2);    // (its corner in it)
+});
+
+test("place: as placing every offset's masks would, on masks of odd widths, ink at the edges and offsets past them", () => {
+  let seed = 7;
+  const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 2 ** 32);
+  const made = (w: number, h: number, share: number): Mask => mask({ w, h, data: Uint8Array.from({ length: w * h }, () => (rnd() < share ? 0 : 255)) });
+  const slow = (a: Mask, b: Mask, o: { dx: number; dy: number; tol: number }) => {   // (the masks made for each offset)
+    const da = dilate(a, o.tol), db = dilate(b, o.tol), offs: [number, number][] = [];
+    for (let dy = -o.dy; dy <= o.dy; dy++) for (let dx = -o.dx; dx <= o.dx; dx++) offs.push([dx, dy]);
+    offs.sort((p, q) => p[0] * p[0] + p[1] * p[1] - (q[0] * q[0] + q[1] * q[1]) || p[1] - q[1] || p[0] - q[0]);
+    let best: { dx: number; dy: number; cost: number; un: Mask } | null = null;
+    for (const [dx, dy] of offs) {
+      const ua = andNot(a, shift(db, dx, dy)), ub = andNot(shift(b, dx, dy), da), cost = count(ua) + count(ub);
+      if (!best || cost < best.cost) best = { dx, dy, cost, un: or(ua, ub) };
+      if (!cost) break;
+    }
+    return best!;
+  };
+  for (const [w, h] of [[31, 9], [32, 12], [45, 20], [70, 7]] as const) for (const tol of [0, 1, 2]) {
+    const a = made(w, h, 0.2), b = or(and(shift(a, 2, -1), made(w, h, 0.9)), made(w, h, 0.05));
+    const fast = place(a, b, { dx: 4, dy: 2, tol }), ref = slow(a, b, { dx: 4, dy: 2, tol });
+    assert.deepEqual([fast.dx, fast.dy, fast.cost, [...fast.unexplained.bits]], [ref.dx, ref.dy, ref.cost, [...ref.un.bits]], `${w}×${h} tol ${tol}`);
+  }
 });

@@ -73,13 +73,15 @@ export function rectMask(w: number, h: number, x: number, y: number, rw: number,
 /** its first h rows (h at most its height) */
 export const rows = (m: Mask, h: number): Mask => (h >= m.h ? m : { w: m.w, h, stride: m.stride, bits: m.bits.slice(0, h * m.stride) });
 
+/** a word's set bits */
+const bits = (v: number): number => {
+  v -= (v >>> 1) & 0x55555555; v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
+  return Math.imul((v + (v >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
+};
+
 export function count(m: Mask): number {
   let n = 0;
-  for (let i = 0; i < m.bits.length; i++) {
-    let v = m.bits[i]!;
-    v -= (v >>> 1) & 0x55555555; v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
-    n += Math.imul((v + (v >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
-  }
+  for (let i = 0; i < m.bits.length; i++) n += bits(m.bits[i]!);
   return n;
 }
 
@@ -150,17 +152,36 @@ export const andNot = (a: Mask, b: Mask) => combine(a, b, (x, y) => x & ~y);
 
 export interface Placed { dx: number; dy: number; cost: number; ink: number; unexplained: Mask; onlyA: Mask; onlyB: Mask }   // (onlyB: b's, moved)
 
+/** the ink b moved by (dx, dy) leaves unexplained, counted a row at a time in two scratch rows (no mask made): a's
+ *  pixels outside db moved, and b's moved outside da */
+function unexplainedAt(a: Mask, b: Mask, da: Mask, db: Mask, dx: number, dy: number, row: Uint32Array, moved: Uint32Array): number {
+  const s = a.stride, last = a.w & 31 ? (1 << (a.w & 31)) - 1 : -1;
+  let n = 0;
+  for (let y = 0; y < a.h; y++) {
+    const at = y * s, from = y - dy;
+    if (from < 0 || from >= a.h) { for (let i = 0; i < s; i++) n += bits(a.bits[at + i]!); continue; }
+    shiftRow(db.bits, from * s, s, dx, row, 0, false);
+    shiftRow(b.bits, from * s, s, dx, moved, 0, false);
+    moved[s - 1]! &= last;                            // (b's bits moved past the width: none of its ink)
+    for (let i = 0; i < s; i++) n += bits(a.bits[at + i]! & ~row[i]!) + bits(moved[i]! & ~da.bits[at + i]!);
+  }
+  return n;
+}
+
 export function place(a: Mask, b: Mask, search: { dx: number; dy: number; tol: number }): Placed {
+  if (a.w !== b.w || a.h !== b.h) throw new Error(`masks of different sizes: ${a.w}×${a.h} and ${b.w}×${b.h}`);
   const da = dilate(a, search.tol), db = dilate(b, search.tol), ink = count(a) + count(b), offsets: [number, number][] = [];
   for (let dy = -search.dy; dy <= search.dy; dy++) for (let dx = -search.dx; dx <= search.dx; dx++) offsets.push([dx, dy]);
   offsets.sort((p, q) => p[0] * p[0] + p[1] * p[1] - (q[0] * q[0] + q[1] * q[1]) || p[1] - q[1] || p[0] - q[0]);
-  let best: Placed | null = null;
+  const row = new Uint32Array(a.stride), moved = new Uint32Array(a.stride);
+  let best: [number, number, number] | null = null;   // (dx, dy, cost: the earliest of the least)
   for (const [dx, dy] of offsets) {
-    const ua = andNot(a, shift(db, dx, dy)), ub = andNot(shift(b, dx, dy), da), cost = count(ua) + count(ub);
-    if (!best || cost < best.cost) best = { dx, dy, cost, ink, unexplained: or(ua, ub), onlyA: ua, onlyB: ub };
+    const cost = unexplainedAt(a, b, da, db, dx, dy, row, moved);
+    if (!best || cost < best[2]) best = [dx, dy, cost];
     if (!cost) break;
   }
-  return best!;
+  const [dx, dy, cost] = best!, ua = andNot(a, shift(db, dx, dy)), ub = andNot(shift(b, dx, dy), da);
+  return { dx, dy, cost, ink, unexplained: or(ua, ub), onlyA: ua, onlyB: ub };
 }
 
 /** each pixel's 8-connected piece of ink (its root's index, -1 none), by two-pass union-find */
