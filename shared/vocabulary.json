@@ -311,7 +311,9 @@
   "section": "^SECTION (\\d)\\b",
   "setupHead": "Questions",
   "setupVerbs": ["refer", "relate"],
-  "ahead": "^(?:For\\s+questions?\\s+1\\b|Refer\\s+to\\s+(?:the\\s+)?supplementary\\s+sheets?\\b.*\\bquestions?\\s+1\\b)"
+  "ahead": "^(?:For\\s+questions?\\s+1\\b|Refer\\s+to\\s+(?:the\\s+)?supplementary\\s+sheets?\\b.*\\bquestions?\\s+1\\b)",
+  "alternatives": "\\b(?:Attempt|Answer)\\s+either\\s+([A-Z])\\s+or\\s+([A-Z])\\b",
+  "grid": "\\bSample [Qq]uestion\\b[\\s\\S]*\\bThe correct answer is\\b"
  },
  "references": {
   "about": "Installed copies of the papers' fonts the run compares against (docs/converter/1_reading.md, \"Installed fonts the run checks\"; the user's revision of 2026-10-23): characters drawn as outlines, MathType's unnamed faces. Each file by name with its sha256 (16 hex digits), the version the run's output is made with; pipeline/core/fonts.ts looks for them in the system font folders at start-up and stops when one is missing or another version.",

@@ -12,7 +12,7 @@ import { grids } from "../structure/tables.ts";
 import { boxOf, type Box } from "../core/geom.ts";
 import { lookOf } from "../pdf/faces.ts";
 import { boxTop, inkTop, rowRuleAbove, type IxDoc } from "./doc.ts";
-import { buildTree, calloutsDropped, classifyLabel, dropStrayRomans, figureLettersDropped, labelsIn, LETTER_X, ninthLetter, ranged, readingOrder,
+import { alternativesOf, buildTree, calloutsDropped, classifyLabel, dropStrayRomans, figureLettersDropped, labelsIn, LETTER_X, ninthLetter, ranged, readingOrder,
   reprinted, stacked, wordsInRect, type Found, type TreePart } from "./labels.ts";
 import { marksColumn, paperNumbers, type MarksColumn } from "./marks.ts";
 import type { Question, Region } from "./questions.ts";
@@ -228,10 +228,10 @@ function subRowCuts(ms: IxDoc, regions: Region[], letters: string[]): Region[][]
 
 export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: SchemeQuestion | null, overrides: LabelFixes): QuestionParts {
   const paper = ix.doc.source.replace(/_paper$/, ""), key = `${q.part}_${q.q}`, fix = overrides[paper]?.[key] ?? { inject: [], ms_inject: [] };
-  const column = ix.series.layout === "current" ? marksColumn(ix) : null, segs = q.regions;
+  const column = ix.series.layout === "current" ? marksColumn(ix) : null, segs = q.regions, alts = alternativesOf(ix.course, q.text);
   let found: Found[] = [];
   segs.forEach((s, si) => {
-    for (const l of readingOrder(injected(ix, labelsIn(ix.page(s.page), s.rect), s.page, fix.inject ?? []))) {
+    for (const l of readingOrder(injected(ix, labelsIn(ix.page(s.page), s.rect, false, alts), s.page, fix.inject ?? []))) {
       const pg = ix.page(s.page), top = boxTop(ix, pg, l.y, l.x, SNAP);   // (a label in a box of its own: from the box's top)
       found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, pg, l.y, s.rect[0], s.rect[2]) - 2, top === null ? Infinity : top - 0.5) });
     }
@@ -251,13 +251,22 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
     const msSegs = scheme.regions;
     let msFound: Found[] = [];
     msSegs.forEach((s, si) => {
-      for (const l of readingOrder(injected(ms, labelsIn(ms.page(s.page), s.rect, true), s.page, fix.ms_inject ?? []))) {
-        const r = rowRuleAbove(ms.page(s.page), l.y - 3, SNAP, l.x);   // (else over its line's ink, G12: a fraction's numerator)
+      let before: [number, number] | null = null, line: [number, number] | null = null;   // (the labels' line before, its top
+      for (const l of readingOrder(injected(ms, labelsIn(ms.page(s.page), s.rect, true, alts), s.page, fix.ms_inject ?? []))) {   // and foot:
+        const foot = l.box ? l.box[3] : l.y;           // a rule over its top is that row's, never this one's: one-line rows,
+        if (line === null || l.y - line[0] >= 4) { before = line; line = [l.y, foot]; } else line[1] = Math.max(line[1], foot);
+        let r = rowRuleAbove(ms.page(s.page), l.y - 3, SNAP, l.x);   // Higher Human Biology 2019 Q9 (a)-(d); a label set
+        if (r !== null && before !== null && r < before[0] && before[1] <= l.y) r = null;   // lower on its line keeps it, N5
+                                                    // Physics 2017 Q7's "(E)"; else over its line's ink, G12: a fraction's numerator)
         msFound.push({ ...l, seg: si, y: r !== null ? r + 0.5 : Math.min(l.y - 3, inkTop(ms, ms.page(s.page), l.y, s.rect[0], s.rect[2]) - 2) });
       }
     });
     msFound = ninthLetter(ranged(reprinted(msFound), (si) => wordsInRect(ms.page(msSegs[si]!.page), msSegs[si]!.rect)));
     const letters = new Set(tree.map((p) => p.label.split(".")[0]!));   // (a letter naming no part is no label)
+    if (alts) msFound = msFound.map((f) => {          // (a scheme lettering the alternatives (a) and (b): Higher Human Biology 2015)
+      const named = f.letter && !letters.has(f.letter) ? [...alts].sort()[f.letter.charCodeAt(0) - 97] : undefined;
+      return named && letters.has(named) ? { ...f, letter: named } : f;
+    });
     msFound = msFound.filter((f) => !f.letter || letters.has(f.letter) || f.roman).map((f) => (!f.letter || letters.has(f.letter) ? f : { ...f, letter: null }));
     msFound = stacked(dropStrayRomans(msFound));
     const msResult = split(msSegs, msFound);

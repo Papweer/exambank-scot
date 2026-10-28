@@ -23,6 +23,7 @@ export interface Series {
   tag?: string; long?: string; part_name?: string; halves?: boolean;
   calculator?: boolean | boolean[];
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
+  left_out?: { q: [number, number][]; why: string };   // its questions the site leaves out, [part, q] (subjects.md)
   [key: string]: unknown;
 }
 
@@ -157,18 +158,24 @@ export class Course {
     return this.merges;
   }
 
+  /** a question its series leaves out (course.json left_out: one practised only with a passage, AH Biology's Section 2
+   *  question 1): indexed, its marks in the paper's totals, never converted, classified or exported */
+  leftOut(paper: PaperKey, part: number, q: number): boolean {
+    return (this.series(paper).left_out?.q ?? []).some(([p, n]) => p === part && n === q);
+  }
+
   kept(id: QuestionId): QuestionId {
     return this.merged().get(id) ?? id;
   }
 
-  /** every question the index lists, merged ones left out, sorted */
+  /** every question the index lists, merged and left-out ones left out, sorted */
   ids(): QuestionId[] {
     if (!this.idList) {
       const out: QuestionId[] = [];
       for (const paper of this.papers()) {
         for (const { part, q } of this.indexQuestions(paper)) {
           const id = this.questionId(paper, part, q);
-          if (!this.merged().has(id)) out.push(id);
+          if (!this.merged().has(id) && !this.leftOut(paper, part, q)) out.push(id);
         }
       }
       this.idList = out.sort();

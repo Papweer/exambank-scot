@@ -71,7 +71,7 @@ class Out {
 
 /** every question of the course's classification files with its paper and id, ordered as the site lists them (the
  *  newest series' first, newest year first), identical copies merged into the one kept (identical.json): those kept,
- *  each with its copies' sources (also_in) */
+ *  each with its copies' sources (also_in); questions their series leaves out (course.json left_out) out */
 function catalogue(course: Course): Entry[] {
   const rank = new Map(course.config.series.map((s, i) => [s.id, i])), year = (p: string) => Number(/_(\d{4})_paper$/.exec(p)![1]);
   const all: Entry[] = [];
@@ -89,7 +89,7 @@ function catalogue(course: Course): Entry[] {
     if (into && byId.has(into)) byId.get(into)!.also_in.push({ paper: e.paper, section: `p${e.part}`, q: e.q });   // (as the export's
                                                                                                                  //  source, assemble/question.ts)
   }
-  return ordered.filter((e) => !merged.has(e.id));
+  return ordered.filter((e) => !merged.has(e.id) && !course.leftOut(e.paper.slice(0, -"_paper".length), e.part, e.q));
 }
 
 /** each kept question's credits (its paper's index file), an identical copy's with them once */

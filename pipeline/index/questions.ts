@@ -79,7 +79,7 @@ function twoColumn(ix: IxDoc, page: IxPage, cands: Candidate[]): boolean {
 }
 
 export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
-  const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");
+  const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), grid = new RegExp(v.grid), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");
   const overrides = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_paper$/, ""));   // (numbers placed by hand)
   const restarts = ix.series.parts === 2, mcq = ix.series.mcq;
   const coverAfter = mcq ? mcq : 1, restartAfter = mcq ? mcq / 2 : 1;   // (G3: Paper 2 once Paper 1's questions are seen)
@@ -101,6 +101,8 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { fa
       const txt = ix.text(p), page = ix.page(p), { cands, two, spans } = pageCands[p]!;
       if (restarts && txt.includes(v.paperTwo) && p > 3 && expected > coverAfter && part === 1 && txt.includes(v.paperTwoWith)) { part = 2; expected = 1; }
       if (!anchors.length && cover.test(txt)) continue;   // (an old cover numbers its instructions too)
+      if (grid.test(txt)) continue;                    // (so does an answer grid's page of instructions, wherever it is
+                                                    //  bound: AH Biology 2017's booklet after Section 1)
       const placed = cands.map((c) => {
         const col: 0 | 1 = two && c.x > page.w * 0.42 ? 1 : 0;
         let isTwo = two, zone = 0, wide = false;
@@ -118,6 +120,8 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { fa
         if (last && last.part === part && !(c.col || c.two || last.col || last.two) && c.x - last.x > INDENT) continue;
         if (style && c.face && c.face !== style.face && !(c.q === expected && c.label)) continue;   // (the face: a paper's
                                                     // weight varies, N5 Physics 2014's "2." printed regular)
+        if (style && c.face && c.bold !== style.bold && c.q !== expected) continue;   // (the weight only for the number
+                                                    // expected: a list's regular "4." inside AH Biology 2019 Q2 is none)
         if (expected <= c.q && c.q <= expected + 3) { anchors.push({ ...c, part }); expected = c.q + 1; }
       }
     }

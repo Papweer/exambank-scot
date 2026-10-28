@@ -148,12 +148,20 @@ function joined(lines: Piece[], right: number): string[] {
 }
 
 /** the question a number names in a paper numbering its sections apart, the section not said (old Higher Chemistry's
- *  "Question 8"): the one whose words the credit shares most, else the last */
-function namedBy(hits: Question[], lines: Piece[], paper: string, problems: string[]): Question {
+ *  "Question 8"): the one whose words the credit shares most; of those alike, the one printing a picture for a credit
+ *  of a picture, then the one in the section the acknowledgements page closes (its last question before the page: AH
+ *  Biology 2016's booklet ends with Section 2's credits); else the last */
+function namedBy(hits: Question[], lines: Piece[], paper: string, problems: string[], prints: (e: Question) => boolean | null,
+  closes: number | null): Question {
   const skip = new Set(["image", "images", "taken", "reproduced", "permission", "shutterstock"]);
   const words = (t: string) => new Set([...t.toLowerCase().matchAll(/[a-z]{5,}/g)].map((m) => m[0]).filter((w) => !skip.has(w)));
   const said = words(lines.map(([t]) => t).join(" "));
   const score = hits.map((e) => [...words(e.text)].filter((w) => said.has(w)).length), best = Math.max(...score);
+  let tied = hits.filter((_, i) => score[i] === best);
+  const pictured = tied.filter((e) => prints(e) === true);
+  if (pictured.length && tied.some((e) => prints(e) === false)) tied = pictured;
+  if (tied.length > 1 && closes !== null && tied.some((e) => e.part === closes)) tied = tied.filter((e) => e.part === closes);
+  if (tied.length === 1) return tied[0]!;
   if (score.filter((s) => s === best).length > 1) {
     problems.push(`${paper}: Q${hits[0]!.q} could be any of parts [${hits.map((e) => e.part).join(", ")}]: the last taken`);
     return hits[hits.length - 1]!;
@@ -197,7 +205,9 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
         if (said in fixes) { const m = /^Q(\d+)\s*(.*)$/s.exec(fixes[said]!.to)!; q = Number(m[1]); ref = m[2]!; used.add(said); }
         const hits = questions.filter((e) => e.q === q && (f.section === null || sections === 1 || e.part === f.section));
         if (!hits.length) { problems.push(`${name}: no question ${q} (section ${f.section})`); continue; }
-        const e = hits.length === 1 ? hits[0]! : namedBy(hits, f.lines, name, problems);
+        const picture = joined(f.lines, right).some((t) => PICTURE.test(t)) || null;   // (a picture's credit: its question prints one)
+        const closes = doc === paper ? questions.filter((x) => x.page <= p).sort((a, b) => a.page - b.page).at(-1)?.part ?? null : null;
+        const e = hits.length === 1 ? hits[0]! : namedBy(hits, f.lines, name, problems, (x) => (picture && doc === paper ? pictured(doc, x) : null), closes);
         const [, lead, rest] = LEAD.exec(ref)!;
         const onSheet = f.sheet || doc !== paper;     // (the sheets' own page: their pictures')
         const what = [onSheet ? "Supplementary sheet" : "", rest!.replace(/^[ –—\-:]+|[ –—\-:]+$/g, "")].filter(Boolean).join(" ");

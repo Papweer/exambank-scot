@@ -1,13 +1,16 @@
 // Part labels (docs/converter/2_index.md, "Part labels"; from parts.py's label rules): tokens in a region that start a
 // line in the label column, the rules that drop a figure's letters, callouts and stray romans, the ninth letter, a
 // scheme's reprinted, ranged and stacked labels, and the tree they make.
-//   classifyLabel(text, x, W, scheme, column) -> [letter, roman] | null ("(a)", "(ii)", "(a)(ii)", "(A)", "(I)"; a
-//     scheme's bare "a" and "ii" in its label columns); a capital comes back as [null, "A"]
-//   labelsIn(page, rect, scheme) -> Label[]; readingOrder; buildTree(found) -> TreePart[]
+//   classifyLabel(text, x, W, scheme, column, alts) -> [letter, roman] | null ("(a)", "(ii)", "(a)(ii)", "(A)", "(I)"; a
+//     scheme's bare "a" and "ii" in its label columns; a question's alternatives, bare "A" and "B", as letters); a
+//     capital comes back as [null, "A"]
+//   labelsIn(page, rect, scheme, alts) -> Label[]; readingOrder; buildTree(found) -> TreePart[]
+//   alternativesOf(course, text) -> the letters of "Attempt either A or B", or null; isAlternative(label)
 
 import { isLower, isUpper, strip } from "../core/chars.ts";
 import { midY, type Box } from "../core/geom.ts";
 import { vocabulary } from "../core/vocabulary.ts";
+import type { Course } from "../core/course.ts";
 import type { IxPage, IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
 
@@ -25,7 +28,17 @@ const TOTALS = /^\(?\p{Nd}{1,2}(?:,\s*\p{Nd}{1,2})*,?\)?$/u;     // a question's
 export const LETTER_X = 4.0;        // pt: a label within this of the letters' column stands as a letter does
 const noSpace = (t: string) => t.replace(/\s+/g, "");
 
-export function classifyLabel(token: string, x: number, W: number, scheme: boolean, column: [number, number] | null = null): [string | null, string | null] | null {
+/** the letters a question's text names as its alternatives ("Attempt either A or B": a candidate answers one), or null */
+export function alternativesOf(course: Course, text: string): ReadonlySet<string> | null {
+  const m = new RegExp(vocabulary(course).index.alternatives).exec(text);
+  return m ? new Set([m[1]!, m[2]!]) : null;
+}
+
+/** a part of a question's alternatives: its top-level label a capital ("A", "B.ii"), which no other part has */
+export const isAlternative = (label: string): boolean => /^[A-Z]$/.test(label.split(".")[0]!);
+
+export function classifyLabel(token: string, x: number, W: number, scheme: boolean, column: [number, number] | null = null,
+  alts: ReadonlySet<string> | null = null): [string | null, string | null] | null {
   let t = noSpace(token).replaceAll("\u000b", "(").replaceAll("\u000c", ")");   // (control codes for the brackets)
   if (scheme && /^I(i{1,2}|v)$/.test(t)) t = t.toLowerCase();                       // ("Ii" for ii: old AH 2010's)
   let m = BOTH.exec(t);
@@ -36,6 +49,7 @@ export function classifyLabel(token: string, x: number, W: number, scheme: boole
   const under = column !== null && column[0] - 6 <= x && x <= column[1] + 2;
   if (scheme && (x < W * 0.13 || under) && BARE_LETTER.test(t)) return [t, null];
   if (scheme && (x < W * 0.17 || under) && BARE_ROMAN.test(t)) return [null, t];
+  if (alts?.has(t) && (!scheme || x < W * 0.13 || under)) return [t, null];   // (an alternative: a letter, bare)
   return null;
 }
 
@@ -50,20 +64,22 @@ export function wordsInRect(page: IxPage, rect: Box, pad = 2): IxWord[] {
   return page.words.filter((w) => rect[0] - pad <= w.box[0] && w.box[2] <= rect[2] + pad && rect[1] - pad <= w.box[1] && w.box[3] <= rect[3] + pad);
 }
 
-export function labelsIn(page: IxPage, rect: Box, scheme = false): Label[] {
+export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: ReadonlySet<string> | null = null): Label[] {
   const W = page.w, words = closed(wordsInRect(page, rect)), column = scheme ? questionColumn(page) : null;
   const numbers = scheme ? page.words.filter((w) => /^\p{Nd}{1,2}\.$/u.test(w.text) && w.box[0] < W * 0.16).map((w) => w.box[0]) : [];
   const out: Label[] = [];
   for (const w of words) {
-    const lab = classifyLabel(w.text, w.box[0], W, scheme, column);
+    const lab = classifyLabel(w.text, w.box[0], W, scheme, column, alts);
     if (lab && numbers.length && !w.text.startsWith("(") && Math.abs(w.box[0] - Math.min(...numbers)) < 5) continue;   // (where the numbers stand)
     if (!lab || (w.box[0] > W * (scheme ? 0.23 : 0.24) && !(lab[1] && isUpper(lab[1]) && w.box[0] < W * 0.3))) continue;
     if (/^[a-hj-uwyz]$/.test(strip(w.text)) && words.some((o) => 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 4 && Math.abs(midY(o.box) - midY(w.box)) < 6
-      && classifyLabel(o.text, o.box[0], W, scheme, column) === null)) continue;   // (a bare letter set close to what follows: a formula's)
+      && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null)) continue;   // (a bare letter set close to what follows: a formula's)
     const cy = midY(w.box), line = words.filter((o) => o.box[1] - 2 < cy && cy < o.box[3] + 2);
-    if (line.some((o) => o.box[2] <= w.box[0] + 1 && strip(o.text) && classifyLabel(o.text, o.box[0], W, scheme, column) === null
+    if (line.some((o) => o.box[2] <= w.box[0] + 1 && strip(o.text) && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null
       && !/^\p{Nd}{1,2}\.?$/u.test(strip(o.text)) && !STRAY.has(strip(o.text)) && !(scheme && TOTALS.test(strip(o.text))))) continue;   // (other text to its left)
-    if (line.some((o) => o.text.includes("continued"))) continue;
+    const after = line.filter((o) => o.box[0] >= w.box[2] - 0.5 && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null)
+      .sort((a, b) => a.box[0] - b.box[0])[0];       // (the first word after its labels: "(a) (i) (continued)", never a
+    if (after && /^\(?continued\)?$/.test(strip(after.text))) continue;   // sentence's "continued", N5 Biology 2023 Q9 (a)(ii))
     out.push({ y: w.box[1], x: w.box[0], letter: lab[0], roman: lab[1], box: w.box, text: noSpace(w.text) });
   }
   return out;

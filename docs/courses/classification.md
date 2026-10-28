@@ -58,7 +58,9 @@ without it they stop with a usage line.
 
 A marked part is what the scheme gives marks to. A multiple-choice question, or a written question not split into
 parts, is one part labelled `q` (`units()` in `tools/classify.py`); labelled items with no marks of their own leave
-the question as `q` too. A part marked with another has no entry.
+the question as `q` too. A part marked with another has no entry. A question a candidate answers one of two ways
+("Attempt either A or B") has its alternatives' parts ("A", "B.ii"), each labelled; its marks are one alternative's
+(`alternatives()` in `tools/common.py`).
 
 A question's labels follow from its parts' (`labelsOf` in `pipeline/tools/sitequestion.ts`): its topics are its parts'
 topics and skills, its unit the content unit with most marks (`SKILLS` only when it has no other), its kind the kind
@@ -131,8 +133,8 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   cannot be answered. A course without `SKILLS` topics is not asked for skills, one without relationships for
   relationships. Per part: the labels, `depends_on`, `given`, `routine` with `sure` and `why`, `challenging` with
   `challenging_sure` and `challenging_why`; per question `on_course` (yes, partial, no) and `course_note`.
-- **The model** is `claude-opus-5-5` (`CLASSIFY_MODEL` in the environment names another; `cost()` counts at its
-  batch prices), effort `high`, up to 32,000 output tokens.
+- **The model** is `claude-opus-5-5` (`CLASSIFY_MODEL` in the environment names another, `claude-sonnet-5-5`; `cost()`
+  counts each run at its model's batch prices, `PRICES`), effort `high`, up to 32,000 output tokens.
 - **The cache.** The instructions are cached for an hour. A batch's requests run side by side, so one ordinary request
   first writes them to the cache. A batch queued past the hour would write them again per request, so while `run` or
   `collect` waits it sends the batch's first request again every 45 minutes, cut at 16 output tokens (`keeper`): a
@@ -203,7 +205,7 @@ All free. `classify.py report`:
 - every relationship code has its LaTeX or words in `relationships.json`, and every entry there is a code;
 - each paper's file holds the index's questions in its order, each of the type its series gives
   (`is_mcq`), its parts the index's in its order (a multiple-choice question has none), their marks adding up to the
-  question's;
+  question's (each alternative's, for a question's alternatives);
 - every code one the course has, `depends_on` earlier parts only, no `given` without a part it depends on,
   `on_course` yes, partial or no;
 - every question the site keeps labelled;

@@ -106,6 +106,13 @@ Pitfalls:
 - Supplementary sheets go in `<year>_supp.pdf`, split off the paper where they are bound into it. Published answer
   booklets are kept as `<year>_booklet.pdf` (`tools/answer_space.py` reads each part's space from them).
 - Before about 2007 most papers are scans without text, which the pipeline cannot read.
+- A mirror's merged file can lack pages: jabchem.org.uk's drop blank pages, but also, now and then, a page of questions
+  (AH Biology 2016 and 2018 pages 18-19, Higher Human Biology 2019 page 25, the 2020 papers never sat) and reorder a
+  scheme's (N5 Biology 2025's lacked page 6). Read every paper's printed page numbers for gaps and check each gap against
+  the index's totals; take a whole copy from another source (the SQA's last five years, scotpapers.com), keeping the
+  item statistics a merged scheme carries at its end.
+- scotpapers.com's merged papers bind the answer booklet's pages in (the cover, the answer grid's instructions); its
+  older schemes and supplementary sheets can be scans without text.
 - A missing year is listed in [../known_issues.md](../known_issues.md) ("Sources"), not waited for.
 
 ## 2. course.json
@@ -178,6 +185,7 @@ A series' fields:
 | `halves` | Its schemes give half marks: self-marking steps in halves |
 | `calculator` | A calculator allowed: one value, or one per part (`[false, true]`); absent, allowed |
 | `scheme_columns` | `{"leave_out": [titles]}`: its schemes' printed columns left out, by their titles (a first or last column: old Higher Physics' "Outer Margin", each question's total); the index fails a title it does not find ([../converter/2_index.md](../converter/2_index.md#a-schemes-columns)) |
+| `left_out` | `{"q": [[part, q], …], "why": …}`: its questions the site leaves out, each paper's (AH Biology's Section 2 question 1, answered from its supplementary sheet's passage): indexed and counted in the paper's totals, never converted, classified or exported (`Course.leftOut`, `left_out()` in `tools/common.py`) |
 | `marks` | The paper's total where the paper prints none, for the facts' check |
 | `sections` | The exam sections its papers print as "SECTION n" headings, in order (`["core", "database", "web"]`) |
 
@@ -235,6 +243,9 @@ Pitfalls:
 
 - The index's layout rules (where Paper 2 starts, the MARKS column, two-column multiple choice, label ranges) were
   tuned on the courses already in: expect to adjust them on another subject's first papers, as general rules.
+- A question a candidate answers one of two ways ("Attempt either A or B", Biology's extended responses) has parts "A"
+  and "B" (and "A.i"…), its marks one alternative's; its scheme prints the alternative's total once or a cap under each
+  point's 1 ([../converter/2_index.md](../converter/2_index.md#marks-and-facts)).
 - A rule changed for the new course runs on every course: `cli.ts index --all-courses --check` must show no change
   but improvements (`--check` writes nothing and fails on any change).
 - Part labels key the paid classification. A paper whose part trees or marked labels differ from the committed

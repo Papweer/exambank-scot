@@ -224,8 +224,9 @@ counts (a table's "4." at 0.55 W is no question).
 
 **Style (G2) and sequence.** The paper's first three consecutive numbers in one face (`lookOf(family)`, else the
 family: the house face and Trebuchet's other cuts are one) set the style; with none, the first number's face. A number
-in another face is accepted only when it is the expected one and a part label follows it on its line. Weight is not
-compared on papers (N5 Physics 2014 prints "2." regular, the rest bold). Accepted numbers run from the expected one to
+in another face is accepted only when it is the expected one and a part label follows it on its line; one in another
+weight only when it is the expected one (N5 Physics 2014 prints "2." regular, the rest bold; a list's regular "4."
+inside AH Biology 2019 Q2 is no question 4). Accepted numbers run from the expected one to
 3 past it. A number more than `INDENT` (12 pt) right of the last one is a numbered step inside a question (not on
 two-column pages).
 
@@ -236,7 +237,9 @@ the last number once half of `mcq` are seen. `mcq` is the series' count from `co
 series with `parts: 2` and `mcq` over 0 has a Paper 1 all multiple choice, otherwise the first `mcq` numbers are.
 
 **Covers.** Before the first number, a page whose text matches `cover` ("Read carefully") is skipped: an old cover
-numbers its instructions too.
+numbers its instructions too. So is an answer grid's page of instructions wherever it is bound (`grid`: its "Sample
+Question" and "The correct answer is"), whose numbered instructions would read as questions 1-3 (scotpapers' AH
+Biology 2016-2019, the answer booklet bound after Section 1).
 
 **Regions.** Each question runs from its number to the next question's number, page by page:
 - **The top** on its first page is the ink top (G12) of its number's line. On a continuation page it is the content
@@ -312,7 +315,7 @@ The areas and their rows are settled afterwards ([below](#settling-the-regions))
 
 ## Part labels
 
-`labelsIn(page, rect, scheme)` (`index/labels.ts`) finds the label tokens of a region: words in the rect (2 pt either
+`labelsIn(page, rect, scheme, alts)` (`index/labels.ts`) finds the label tokens of a region: words in the rect (2 pt either
 way), "(a" and ")" printed apart joined (AH Chemistry 2014's "(a )"), each read by `classifyLabel()`:
 
 | Form | Reads as |
@@ -322,12 +325,18 @@ way), "(a" and ")" printed apart joined (AH Chemistry 2014's "(a )"), each read 
 | "(a)(ii)" | a letter and its roman at one place |
 | "(A)" … "(F)", "(I)" … "(IV)" | a sub-item (`capital`) and a sub-sub-item (`subroman`) |
 | bare "a", "ii" (schemes only) | where the scheme's labels stand: left of 0.13 W (letters) or 0.17 W (romans), or under the "Question" title |
+| bare "A", "B" in a question whose text says "Attempt either A or B" (`alternatives`, `alternativesOf()`) | an alternative, read as a top-level letter ("A", "A.i"): on the paper where its letters stand, on the scheme where its labels do |
+
+A question's alternatives are answered one of the two: its marks are one alternative's (`isAlternative()`: a part whose
+top-level label is a capital, which no other part has; [Marks and facts](#marks-and-facts)). A scheme lettering the
+alternatives "(a)" and "(b)" where the paper prints "A" and "B" names them in order (Higher Human Biology 2015 Q14).
 
 Control codes printed for the brackets (U+000B, U+000C) are brackets; a scheme's "Ii" is "ii". A token is dropped when:
 it stands right of 0.24 W (0.23 W on a scheme; a capital may stand to 0.3 W); it is bare and stands where the scheme's
 numbers stand (within 5 pt); it is a bare single letter (not i, v or x) set within 4 pt of a word that is no label (a
 formula's: AH Mathematics' "c = −28"); other text stands to its left on its line (a number, a stray backtick or quote,
-or a scheme's "(3,4)" totals aside); its line says "continued".
+or a scheme's "(3,4)" totals aside); the first word after it and any labels beside it is "(continued)" (a sentence's
+"continued" is no marker: N5 Biology 2023 Q9 (a)(ii)).
 
 Then, in order (`readParts()`):
 
@@ -367,6 +376,9 @@ which would make it the row above's foot as well: AH GC 2025 Q3 (a)(ii)'s "Stage
      part, unless a mark or more answer space follows.
 4. **The scheme's rows**: labels read in the question's settled scheme area (`labelsIn(…, true)`), each row starting at
    the row rule within `SNAP` (18 pt) above its label that crosses the label's column (+0.5), else over its line's ink.
+   A rule over the line of labels before is that row's, not this one's (one-line rows with no rule between them:
+   Higher Human Biology 2019 Q9 (a)-(d)), unless that line reaches down to this label (a label set lower on its line,
+   N5 Physics 2017 Q7's "(E)").
    Then:
    - `reprinted`: a scheme that reprints the question before its answers (bracketed labels, then their bare twins:
      old AH Mathematics 2013) keeps the answers' labels;
@@ -455,7 +467,9 @@ page's centre.
 the regions, and none of: set against another digit group; stacked over or under another word of its line (a fraction's
 part); beside "×" or "÷" within half its height (a product's term: old Higher Chemistry 2013 Q3); with a fraction's bar
 just over or under it (no thicker than `BAR_MAX`, 1.5 pt; spanning its middle; no longer than 6 of its heights; its ends
-free of vertical rules within 1.5 pt).
+free of vertical rules within 1.5 pt). Where the column prints a cap under its points' marks ("(Max 4)" under a 1 for
+each point, Higher Biology 2016; alone on its line, never guidance's "ie max 4 out of 6" crossing the column), the
+caps are the part's numbers (`schemeNumbers()`).
 
 **The facts** (`readFacts()`), per question:
 - **Multiple choice**: one part "q", 1 mark.
@@ -468,9 +482,13 @@ free of vertical rules within 1.5 pt).
   sub-part printing none takes its unmarked parent's) and in the scheme (its row's, or the area's for "q"). A single
   paper mark is the part's when it equals the scheme's first number or their sum, or when the scheme prints none (an
   empty Max mark cell; the totals below check it); several paper marks are summed when the sum equals the scheme's sum, or, in the old layout, its
-  first number or when it prints none; otherwise the part's marks are null and a problem is listed. "q" with no mark
+  first number or when it prints none; a single paper mark is a first sub-part's when the scheme prints there its
+  parent's total, all its sub-parts' paper marks together (Higher Biology 2023 Q15's alternative A (i) and (ii), one
+  "9"); otherwise the part's marks are null and a problem is listed. "q" with no mark
   printed takes the question's printed total. A part with neither is marked with another and left out. A `marks`
   override wins.
+- **The question's marks**: its parts' sum, or, where its parts are alternatives ("A", "B": [Part labels](#part-labels)),
+  one alternative's (`answered()`); alternatives of different marks are a problem.
 - **Totals**: in the old layout, the totals printed under each question must equal its marks (old AH Mathematics,
   printing none, from the scheme's "(7)" or "(3,4)" under its number). Each part's sum must equal what the paper prints:
   its cover's "Total marks — N" (plus what the cover leaves out where a candidate attempts either of two: a section
@@ -524,7 +542,9 @@ pages of the paper and its sheets:
   fitted) or ends in a hyphen, comma, colon, semicolon or dash; any other line ends a credit (a photograph a line); a
   line after a stock library's name ("/shutterstock.com") starts a new one; a broken address joins without a space.
 - **Which question**: by number and section; in a paper numbering its sections apart with the section not said, the
-  question whose words the credit shares most (a tie is a problem, the last taken). Parts named ("(a)", "(b) and (c)")
+  question whose words the credit shares most; of those alike, the one printing a picture for a picture's credit, then
+  the one in the section the acknowledgements page closes (the section of the last question before the page: AH
+  Biology 2016's booklet ends with Section 2's credits); a tie left is a problem, the last taken. Parts named ("(a)", "(b) and (c)")
   must be the question's; a credit for a picture (shutterstock, image, photo, logo…) on a question printing no picture
   (`pictured()`: an image over 20 pt wide, a coloured fill, or a path of 12+ curves) is a problem.
 - `credit_overrides.json` moves a credit the paper numbers wrongly: `{"modern_2021_paper": {"Q14 (a)": {"to": "Q13",

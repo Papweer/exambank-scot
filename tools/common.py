@@ -173,7 +173,8 @@ def catalogue():
     classification files (classification/<paper>.json) with its id, source paper, type and marks, the parts its index
     file prints (label, parent, and marks from the classification file: None for a part marked by its parts), the
     supplementary sheets it uses (supp) and its identical copies' sources (also_in), the newest series' first, newest
-    year first; a copy merged into another (classification/identical.json) left out"""
+    year first; a copy merged into another (classification/identical.json), and a question its series leaves out
+    (course.json left_out), left out"""
     rank = {s["id"]: i for i, s in enumerate(SERIES)}
     entries = []
     for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
@@ -196,7 +197,22 @@ def catalogue():
     for e in ordered:
         if merged.get(e["id"]) in by_id:
             by_id[merged[e["id"]]]["also_in"].append(source_label(e["source"]["paper"], e["part"], e["q"]))
-    return [e for e in ordered if e["id"] not in merged]
+    return [e for e in ordered if e["id"] not in merged and not left_out(e["source"]["paper"], e["part"], e["q"])]
+
+
+def alternatives(parts):
+    """each alternative's marks by its letter where a question's parts are alternatives, a candidate answering one
+    ("Attempt either A or B": top-level labels in capitals, pipeline/index/labels.ts isAlternative), else {}"""
+    out = {}
+    if parts and all(re.match(r"^[A-Z](\.|$)", p["label"]) for p in parts):
+        for p in parts:
+            out[p["label"][0]] = out.get(p["label"][0], 0) + (p["marks"] or 0)
+    return out if len(out) > 1 else {}
+
+
+def left_out(paper, part, q):
+    """a question its series leaves out (course.json left_out, pipeline/core/course.ts leftOut)"""
+    return [part, q] in series(paper).get("left_out", {}).get("q", [])
 
 
 def load_json(path, default=None):

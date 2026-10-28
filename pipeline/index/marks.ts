@@ -6,7 +6,7 @@
 //     regions' marks column, each its word and value; a region repeating an earlier one word for word counted once
 //   paperNumbers(...) -> their values
 //   schemeMarks(ms, regions) -> the "Max mark" column's numbers in a scheme's regions, each its word; schemeNumbers'
-//     their values
+//     their values, or the caps the column prints under them ("(Max 4)")
 
 import { strip } from "../core/chars.ts";
 import { midY as mid, type Box } from "../core/geom.ts";
@@ -19,6 +19,8 @@ import type { Region } from "./questions.ts";
 export type MarksColumn = { kind: "edges"; edges: Partial<Record<0 | 1, number>> } | { kind: "centres"; centres: Map<number, number> };
 
 const MARKS = /^\p{Nd}{1,2}(?:,\p{Nd}{1,2})*$/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u, DIGITS = /^\p{Nd}{1,2}$/u;
+const CAP = /^\(?max(?:imum)?$/i, CAPPED = /^(\p{Nd}{1,2})\)?$/u;   // a cap, "(Max 4)", in two words
+const CAP_CLEAR = 12;               // pt: a cap stands alone on its line, no word this near (never guidance's "ie max 4 out of 6")
 
 /** a number set against another group of digits on its line (a thousands group "11 600", a quarter em apart): part of
  *  a larger number, never a mark (MuPDF read such a number as one word where its space is a no-break one) */
@@ -104,7 +106,25 @@ export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksC
 }
 
 export function schemeNumbers(ms: IxDoc, regions: readonly Region[]): number[] {
-  return schemeMarks(ms, regions).map((m) => m.value);
+  const caps = schemeCaps(ms, regions);
+  return caps.length ? caps : schemeMarks(ms, regions).map((m) => m.value);
+}
+
+/** the caps a "Max mark" column prints under its points' marks, "(Max 4)" under a 1 for each point (Higher Biology
+ *  2016), each alone on its line: what the part is worth */
+function schemeCaps(ms: IxDoc, regions: readonly Region[]): number[] {
+  const cols = ms.maxColumns(), out: number[] = [];
+  for (const r of regions) {
+    const col = cols[r.page], [, y0, , y1] = r.rect, words = ms.page(r.page).words;
+    if (!col) continue;
+    for (const w of words) {
+      if (!CAP.test(strip(w.text)) || !(y0 <= mid(w.box) && mid(w.box) <= y1)) continue;
+      const n = words.find((o) => 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 8 && Math.abs(mid(o.box) - mid(w.box)) < 2 && CAPPED.test(strip(o.text)));
+      const alone = n && !words.some((o) => o !== w && o !== n && Math.abs(mid(o.box) - mid(w.box)) < 2 && o.box[0] < n.box[2] + CAP_CLEAR && o.box[2] > w.box[0] - CAP_CLEAR);
+      if (n && alone && col[0] <= (w.box[0] + n.box[2]) / 2 && (w.box[0] + n.box[2]) / 2 <= col[1]) out.push(Number(CAPPED.exec(strip(n.text))![1]));
+    }
+  }
+  return out;
 }
 
 export function schemeMarks(ms: IxDoc, regions: readonly Region[]): MarkWord[] {

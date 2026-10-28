@@ -6,6 +6,7 @@
 
 import type { IxDoc } from "./doc.ts";
 import { marksColumn, paperNumbers, schemeNumbers } from "./marks.ts";
+import { isAlternative } from "./labels.ts";
 import type { QuestionParts } from "./parts.ts";
 import type { Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
@@ -25,6 +26,19 @@ function either(text: string): number {
   const pairs = new Set<string>();
   for (const m of text.matchAll(/Attempt EITHER Section (\d) OR Section (\d)/gi)) pairs.add(`${m[1]}|${m[2]}`);
   return own + [...pairs].reduce((s, p) => s + (marks.get(p.split("|")[1]!) ?? 0), 0);
+}
+
+/** each alternative's marks, by its letter (a question answered by one of them: labels.ts isAlternative) */
+function alternativeMarks(parts: PartFacts[]): Map<string, number> {
+  const out = new Map<string, number>();
+  if (parts.every((p) => isAlternative(p.label))) for (const p of parts) { const a = p.label.split(".")[0]!; out.set(a, (out.get(a) ?? 0) + (p.marks ?? 0)); }
+  return out;
+}
+
+/** a question's marks: its parts' sum, or one alternative's where a candidate answers one */
+function answered(parts: PartFacts[]): number {
+  const alts = alternativeMarks(parts);
+  return alts.size > 1 ? Math.max(...alts.values()) : parts.reduce((s, p) => s + (p.marks ?? 0), 0);
 }
 
 /** the marks the paper prints for each part: its covers in order, else its sections' headings, else the series' own */
@@ -100,6 +114,14 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     marked = [...marked.filter((m) => fixing[m] !== null), ...Object.keys(fixing).filter((m) => !marked.includes(m) && fixing[m] !== null)];
     marked.sort((a, b) => (labels.includes(a) ? labels.indexOf(a) : -1) - (labels.includes(b) ? labels.indexOf(b) : -1));
     const parentOf = new Map(indexed.map((p) => [p.label, p.parent]));
+    /** a parent's sub-parts' paper marks summed (what a scheme printing the parent's total at its first sub-row
+     *  prints there), else null */
+    const shared = (up: string): number | null => {
+      const kids = marked.filter((m) => parentOf.get(m) === up);
+      if (kids.length < 2) return null;
+      const each = kids.map((m) => paperNumbers(ix, own(m), column));
+      return each.every((n) => n.length === 1) ? sum(each.map((n) => n[0]!)) : null;
+    };
     const result: PartFacts[] = [];
     for (const label of marked) {
       const fixed = Object.hasOwn(fixing, label) ? fixing[label]! : undefined;
@@ -114,10 +136,14 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       else if (onPaper.length === 1 && ((inScheme.length && (onPaper[0] === inScheme[0] || onPaper[0] === sum(inScheme))) || !inScheme.length)) marks = onPaper[0]!;
       else if (onPaper.length > 1 && !modern && (!inScheme.length || sum(onPaper) === sum(inScheme) || sum(onPaper) === inScheme[0])) marks = sum(onPaper);
       else if (onPaper.length > 1 && inScheme.length && sum(onPaper) === sum(inScheme)) marks = sum(onPaper);
+      else if (onPaper.length === 1 && inScheme.length === 1 && up && shared(up) === inScheme[0]) marks = onPaper[0]!;   // (the parent's
+                                                    // total at its first sub-row: Higher Biology 2023 Q15 A (i) and (ii))
       else { problems.push(`${paper} ${key} ${label}: paper [${onPaper.join(", ")}], scheme [${inScheme.join(", ")}]`); marks = null; }
       result.push({ label, marks });
     }
-    const f: QuestionFacts = { part: e.part, q: e.q, type: "written", marks: sum(result.map((p) => p.marks ?? 0)), parts: result };
+    const f: QuestionFacts = { part: e.part, q: e.q, type: "written", marks: answered(result), parts: result };
+    const alts = alternativeMarks(result);
+    if (alts.size > 1 && new Set(alts.values()).size > 1) problems.push(`${paper} ${key}: its alternatives are of ${[...alts].map(([a, n]) => `${a} ${n}`).join(", ")} marks`);
     out.push(f);
     if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks)) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
   }

@@ -32,7 +32,8 @@ file (the fields listed in the question's or part's "fixed"). A multiple-choice 
 into parts, is one part labelled "q". The questions are the pipeline's development export (courses/<course>/pipeline/export/q/:
 run `node pipeline/run/cli.ts convert` first), listed as the site lists them (common.catalogue: the classification files,
 the index files' parts and supplementary sheets, the identical copies merged).
-The model is Opus 5.5 (CLASSIFY_MODEL in the environment names another; cost() counts at Opus 5.5's prices). What the
+The model is Opus 5.5 (CLASSIFY_MODEL in the environment names another; cost() counts at each run's model's prices,
+PRICES). What the
 course reports say parts were intended to be (courses/<course>/reports/intended.json) checks the answers, and is never
 shown to the model.
 
@@ -53,6 +54,7 @@ from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, series,
 import taxonomy
 
 MODEL = os.environ.get("CLASSIFY_MODEL", "claude-opus-5-5")
+PRICES = {"claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10)}   # $ a million tokens, standard input and output
 EFFORT = "high"                                        # (medium hardly reasoned; xhigh was no better, 2026-10-17)
 STORE = os.path.join(CLASSIFICATION_DIR, "runs.json")
 SHARED = os.path.join(ROOT, "shared", "classification")
@@ -397,8 +399,9 @@ def keeper(req):
     instructions per request ($4.92 of $5.69)"""
     def keep():
         u = batches.http(batches.API, {**req["params"], "max_tokens": 16})["usage"]
-        dollars = (u.get("input_tokens", 0) * 4 + u.get("cache_creation_input_tokens", 0) * 8
-                   + u.get("cache_read_input_tokens", 0) * 0.4 + u.get("output_tokens", 0) * 20) / 1e6
+        inp, out = PRICES[MODEL]
+        dollars = (u.get("input_tokens", 0) * inp + u.get("cache_creation_input_tokens", 0) * inp * 2
+                   + u.get("cache_read_input_tokens", 0) * 0.2 + u.get("output_tokens", 0) * out) / 1e6
         print(f"  cache kept warm ({time.strftime('%H:%M')}): {u.get('cache_read_input_tokens', 0)} read, "
               f"{u.get('cache_creation_input_tokens', 0)} written, ${dollars:.4f}", flush=True)
     return keep
@@ -452,17 +455,19 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
     run_.update({"usage": usage, "answers": dict(sorted(got.items()))})
     st["parts"] = dict(sorted({**st["parts"], **got}.items()))
     save_json(STORE, st)
-    print(f"{len(got)} parts answered; usage {usage} (~${cost(usage):.2f} at batch prices)")
+    print(f"{len(got)} parts answered; usage {usage} (~${cost(usage, run_.get('model', MODEL)):.2f} at batch prices)")
     for p in problems:
         print("  " + p)
     if again:                                             # (asking again costs: only for what a run left unanswered)
         print(f"answered in part, to ask again: python tools/classify.py run --force {' '.join(sorted(again))}")
 
 
-def cost(usage):
-    """dollars at Opus 5.5's batch prices (half the standard $4 in, $20 out per million tokens)"""
-    return (usage.get("input_tokens", 0) * 2 + usage.get("cache_creation_input_tokens", 0) * 4    # (1-hour cache writes)
-            + usage.get("cache_read_input_tokens", 0) * 0.1 + usage.get("output_tokens", 0) * 10) / 1e6
+def cost(usage, model=MODEL):
+    """dollars at the model's batch prices: half its standard input and output prices (PRICES), 1-hour cache writes at
+    twice the batch input price, cache reads half of $0.20 a million tokens"""
+    inp, out = PRICES[model]
+    return (usage.get("input_tokens", 0) * inp / 2 + usage.get("cache_creation_input_tokens", 0) * inp
+            + usage.get("cache_read_input_tokens", 0) * 0.1 + usage.get("output_tokens", 0) * out / 2) / 1e6
 
 
 # ---------- the classification files ----------
@@ -791,7 +796,7 @@ def compare(args):
         print(f"  {run_name(r)}: non-routine marks {sh}; your labels {sum(1 for k in yours if (mine[k]['status'] == 'routine') == ans[k]['routine'])}"
               f"/{len(yours)}; reports' statements {sum(1 for k in said if ans[k]['routine'] == STATED[k])}/{len(said)}; "
               f"challenging as the reports {sum(1 for k in rep_ if reported_hard(found[k]) == ans[k]['challenging'])}/{len(rep_)}; "
-              f"unsure {sum(1 for k, v in ans.items() if ':' in k and not v['sure'])}; ~${cost(r.get('usage', {})):.2f} "
+              f"unsure {sum(1 for k, v in ans.items() if ':' in k and not v['sure'])}; ~${cost(r.get('usage', {}), r.get('model', MODEL)):.2f} "
               f"(output {r.get('usage', {}).get('output_tokens', 0)} tokens)")
     print()
     mark = lambda v: ("routine" if v["routine"] else "NON-ROUTINE") + ("" if v["sure"] else " (unsure)")

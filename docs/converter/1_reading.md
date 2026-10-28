@@ -881,7 +881,7 @@ compiles its patterns (Python's `\d` becomes any decimal digit). No course adds 
 | `fixed` | furniture phrases on a row's compact text (spaces dropped, lower case): `#` a number, `@` a letter, a dash any dash; `where` `start`, `whole` or `anywhere`; `until` the terminator a phrase runs on to | furniture |
 | `acknowledgements`, `footer`, `sectionHeading`, `headingEnd`, `workingNote` | regular expressions; `footer` on a word's text, the others on compact text | furniture, the footer line |
 | `choice`, `continued` | "OR", "continued" | furniture |
-| `index` | the index's phrases: `cover`, `paperTwo`, `paperTwoWith`, `blank`, `ends`, `pageEnds`, `section`, `setupHead`, `setupVerbs`, `ahead` | [2_index.md](2_index.md) |
+| `index` | the index's phrases: `cover`, `paperTwo`, `paperTwoWith`, `blank`, `ends`, `pageEnds`, `section`, `setupHead`, `setupVerbs`, `ahead`, `alternatives`, `grid` | [2_index.md](2_index.md) |
 | `references` | the installed fonts the run compares against, with their hashes | `core/fonts.ts` |
 | `commands` | the site's command words by subject family | the site export ([5_assembly.md](5_assembly.md)) |
 
