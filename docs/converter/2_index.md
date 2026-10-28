@@ -115,8 +115,7 @@ line). A file of another `format` reads as none.
      "scheme": {"regions": [{"page": 8, "rect": [0, 80.02, 595.32, 808.35]}],
                 "head": {"page": 8, "rect": [42.6, 44.88, 553.44, 79.92]},
                 "rows": {"a": [{"page": 8, "rect": [0, 80.42, 595.32, 269.18]}], …},
-                "labs": {"a": {"page": 8, "box": [78.36, 85.63, 92.25, 96.67], "text": "(a)"}, …},
-                "marks": {"a": 2, "b": 3, "c": 1}}}
+                "labs": {"a": {"page": 8, "box": [78.36, 85.63, 92.25, 96.67], "text": "(a)"}, …}}}
   ],
   "supplements": [],
   "credits": {}
@@ -130,7 +129,7 @@ line). A file of another `format` reads as none.
 | `key` | the multiple-choice key, `[number, letter]` pairs by number |
 | `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, else null) |
 | `stem`, `parts[]` | a question with parts: the stem's regions and each part's `label` (joined by ".": "c.i", "b.ii.A"), `parent`, `regions`, `lab` (its printed label: page, box, text) and `marks` (the facts', null for a part marked with others or printing none). Stem and parts partition the question's area. |
-| `scheme` | a written question with a scheme: its area `regions`, `head` (the header row printed over its first row, where there is one), `rows` (one entry a marked row, keyed by label; none where the question is marked whole), `labs` (each row's printed label) and `marks` (the "Max mark" numbers summed by row, or `{"q": n}`; null where none prints) |
+| `scheme` | a written question with a scheme: its area `regions`, `head` (the header row printed over its first row, where there is one), `rows` (one entry a marked row, keyed by label; none where the question is marked whole) and `labs` (each row's printed label); a part's marks are its `parts` entry's (the facts', [Marks and facts](#marks-and-facts)) |
 | `supplements[]` | the sheets ([below](#supplementary-sheets)) |
 | `credits` | `{question id: [{text, parts?, what?}]}` ([below](#credits)) |
 

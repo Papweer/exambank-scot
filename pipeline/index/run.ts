@@ -18,7 +18,6 @@ import { creditOverrides, readCredits } from "./credits.ts";
 import { ixDoc } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
 import { indexOverrides, marksFixes } from "./overrides.ts";
-import { schemeNumbers } from "./marks.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
 import { settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
@@ -57,13 +56,8 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const named = mentioned(p.ix, questions), sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course));
-  const schemeMarks = new Map<string, Record<string, number | null>>(), sum = (ns: number[]) => ns.length ? ns.reduce((a, b) => a + b, 0) : null;
-  if (ms) for (const s of written) {
-    const k = `${s.part}_${s.q}`, rows = [...(parts.get(k)?.ms ?? [])].filter(([, rs]) => rs.length);
-    schemeMarks.set(k, rows.length ? Object.fromEntries(rows.map(([l, rs]) => [l, sum(schemeNumbers(ms.ix, rs))])) : { q: sum(schemeNumbers(ms.ix, s.regions)) });
-  }
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets,
-    credits: credits.credits, schemeMarks, missing });
+    credits: credits.credits, missing });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
   for (const d of [p.doc, ms?.doc, supp]) {
     if (!d) continue;

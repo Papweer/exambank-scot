@@ -22,7 +22,7 @@ export const FORMAT = 1;
 
 export interface Lab { page: number; box: Box; text: string }
 export interface IndexPart { label: string; parent: string | null; regions: Region[]; lab: Lab | null; marks: number | null }
-export interface IndexScheme { regions: Region[]; head?: Region; rows: Record<string, Region[]>; labs: Record<string, Lab>; marks: Record<string, number | null> }
+export interface IndexScheme { regions: Region[]; head?: Region; rows: Record<string, Region[]>; labs: Record<string, Lab> }
 export interface IndexQuestion {
   part: number; q: number; type: "mcq" | "written"; marks: number; page: number; box: Box; regions: Region[]; text: string; section: number | null;
   stem?: Region[]; parts?: IndexPart[]; scheme?: IndexScheme;
@@ -44,7 +44,6 @@ export interface Readings {
   questions: Question[]; key: [number, string][]; schemes: SchemeQuestion[];
   parts: ReadonlyMap<string, QuestionParts>; facts: QuestionFacts[]; sheets: Sheet[]; credits: Record<string, Credit[]>;
   missing?: ReadonlyMap<string, string[]>;   // each question's sheets named and not found (by "part_q")
-  schemeMarks: ReadonlyMap<string, Record<string, number | null>>;   // each question's Max-mark numbers by row
 }
 
 const r2 = (v: number) => roundEven(v, 2);
@@ -64,11 +63,10 @@ export function indexFile(x: Readings): IndexFile {
       out.parts = p.parts.map((t) => ({ label: t.label, parent: t.parent, regions: regions(t.regions), lab: t.lab ? lab(t.lab) : null, marks: marked.get(t.label) ?? null }));
     }
     if (s) {
-      const rows: Record<string, Region[]> = {}, labs: Record<string, Lab> = {}, marks: Record<string, number | null> = {};
+      const rows: Record<string, Region[]> = {}, labs: Record<string, Lab> = {};
       if (p) for (const [l, rs] of p.ms) if (rs.length) rows[l] = regions(rs);
       if (p) for (const [l, at] of p.msLab) labs[l] = lab(at);
-      Object.assign(marks, x.schemeMarks.get(k) ?? {});
-      out.scheme = { regions: regions(s.regions), ...(s.head ? { head: regions([s.head])[0]! } : {}), rows, labs, marks };
+      out.scheme = { regions: regions(s.regions), ...(s.head ? { head: regions([s.head])[0]! } : {}), rows, labs };
     }
     const missing = x.missing?.get(`${e.part}_${e.q}`);
     if (missing?.length) out.sheets_missing = missing;
@@ -84,14 +82,14 @@ export function indexFile(x: Readings): IndexFile {
   };
 }
 
-// keys in the format's order, by the key a record stands under (records keyed by data, rows, labs, marks and credits,
-// stay sorted)
+// keys in the format's order, by the key a record stands under (records keyed by data, rows, labs and credits, stay
+// sorted)
 const ORDER: Record<string, readonly string[]> = {
   "": ["format", "paper", "sources", "numbers", "key", "questions", "supplements", "credits"],
   sources: ["paper", "ms", "supp"], numbers: ["style", "x"], style: ["face", "bold"],
   questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "stem", "parts", "scheme"],
   regions: ["page", "rect"], stem: ["page", "rect"], head: ["page", "rect"], parts: ["label", "parent", "regions", "lab", "marks"],
-  lab: ["page", "box", "text"], scheme: ["regions", "head", "rows", "labs", "marks"],
+  lab: ["page", "box", "text"], scheme: ["regions", "head", "rows", "labs"],
   supplements: ["n", "title", "pages", "for", "spread", "text"], pages: ["page", "turn", "head"], for: ["q", "parts"],
 };
 const IN_RECORD: Record<string, readonly string[]> = { rows: ORDER.regions!, labs: ORDER.lab!, credits: ["text", "parts", "what"] };
