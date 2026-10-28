@@ -514,8 +514,7 @@ caps are the part's numbers (`schemeNumbers()`).
   whose heading says "attempt EITHER", the second of "Attempt EITHER Section 2 OR Section 3"; both are read, `either()`),
   else its sections' "SECTION n — N marks", else the series' `marks`.
 
-`readFacts()` returns the facts and the problems; the file's `marks` fields come from them, and its `scheme.marks` from
-the scheme's numbers by row.
+`readFacts()` returns the facts and the problems; the file's `marks` fields come from them.
 
 ## Supplementary sheets
 
