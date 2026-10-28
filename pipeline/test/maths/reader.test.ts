@@ -313,3 +313,10 @@ test("a bracket the formula did not open is cut from its end, never back past it
     { c: "−", x: 462.28, y: 94.6, w: 3.81, sz: 6.94, f: SYM }, { c: "1", x: 466.42, y: 94.6, w: 3.64, sz: 6.94 }, { c: ")", x: 470.26, w: 3.99, sz: 12, f: UP }];
   assert.ok(texts(gs, [], 12).every((t) => !t.endsWith("1)")));   // (and it ends: the next formula starting again at its ")" never did)
 });
+
+test("a tall brace's label at the text's size, beside it, is none of its scripts (AH Biology 2019 Q4 (b)'s \"both required / for channel / opening\")", async () => {
+  await (await import("../../maths/mathjax.ts")).startMathJax();   // (a lone brace is sized by MathJax's)
+  const brace: G = { c: "}", x: 390.7, y: 447.9, sz: 19.43, sy: 1.67, f: UP, box: [390.7, 430.7, 398.3, 459.2] };
+  const label = [...word("both required", 400.8, { y: 434.7, b: true }), ...word("for channel", 400.8, { y: 447.9, b: true }), ...word("opening", 400.8, { y: 461.1, b: true })];
+  assert.deepEqual(texts([...word("ATP binding", 300, { y: 438.7 }), ...word("phosphorylation", 302.2, { y: 456.7 }), brace, ...label]), ["}"]);
+});

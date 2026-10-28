@@ -366,7 +366,9 @@ each drawn character on the line whose glyphs share its baseline. Then:
 
 - `reattached`: a line of scripts alone (the page attached them elsewhere: a numerator over them, a label's row in
   the next column) joins the nearest base by the script relation of the text stage (`text/rows.ts` `SUP`, `SUB`,
-  `NEAR`); a tall bracket's scripts may reach its top and foot.
+  `NEAR`); a tall bracket's scripts may reach its top and foot, and are smaller than the glyphs of its line, never
+  than its own glyph (a bracket is tall to span lines, not set larger: the label at the text's size beside a brace,
+  AH Biology 2019 Q4 (b)'s "both required / for channel / opening", is none of its scripts).
 - `operatorsJoined`: a big operator alone on a line joins the line whose items start within `OP_NEAR` (0.5 em) after
   it, on a baseline its height spans.
 - `bridged`: lines on one baseline (within `SAME_BASE`, 0.1 em: MathType sets its object a little off the text's)

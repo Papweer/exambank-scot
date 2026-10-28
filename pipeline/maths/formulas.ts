@@ -220,6 +220,12 @@ function operatorsJoined(lines: Item[][]): Item[][] {
  *  the page joined them to text on their baseline in the next column (2026 scheme Q9's "E₂ − E₁", its ₂ and ₁ on the
  *  "(ii)" label's row): a line of glyphs at level 0 is taken only while it is all at a script's size */
 function reattached(lines: Item[][]): Item[][] {
+  /** a tall bracket's size as a base: its line's glyphs', never more (it is tall to span lines, not set larger: the label
+   *  beside a brace, at the text's size, is none of its scripts, AH Biology 2019 Q4 (b)) */
+  const among = (m: readonly Item[], t: Item) => {
+    const sizes = m.filter((h) => !isCon(h) && !sp(h) && lvOf(h) === 0).map((h) => h.size);
+    return sizes.length ? Math.min(t.size, median(sizes)) : t.size;
+  };
   const out = lines.map((l) => [...l]);
   for (const l of out) {
     const printed = l.filter((t) => !sp(t));
@@ -230,7 +236,7 @@ function reattached(lines: Item[][]): Item[][] {
     for (const m of out) {
       if (m === l) continue;
       for (const t of m) {
-        if (sp(t) || lvOf(t) !== 0 || sz > SCRIPT_SIZE * t.size || (!isCon(t) && !isAlnum(t.c))) continue;
+        if (sp(t) || lvOf(t) !== 0 || sz > SCRIPT_SIZE * (isCon(t) && FENCES.includes(t.node.k) ? among(m, t) : t.size) || (!isCon(t) && !isAlnum(t.c))) continue;
         const under = m.some((h) => lvOf(h) > 0 && !sp(h) && Math.min(along(h)[1], a1) - Math.max(along(h)[0], a0) > 0);   // (under a raised
         const deep = under ? STACKED_SUB : SUB[1];   //  script of that line: a prescript stack's lower half, set deeper, ⁰₋₁e)
         const tall = isCon(t) && FENCES.includes(t.node.k);   // (a tall bracket's scripts at its top and foot: an evaluation's "0"
