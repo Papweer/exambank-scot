@@ -473,8 +473,9 @@ How the site carries the wording and the credits, and takes something down:
   2021 edition (January 2026's is a reprint) and Practice notes the earlier one beside papers up to 2020.
 - **Notation:** chemical structures and diagrams as drawings from the papers; chemical equations as printed, text in
   the question's face, edited as text.
-- **Labels:** mathematics a family of its own; the formulas filter for Chemistry's data booklet relationships and
-  Mathematics' formulae list, none for Biology.
+- **Labels:** mathematics a family of its own; Geography and History each a family of their own (their kinds and
+  command words differ; the booklet's profile code is shared: the maintainer, 2026-10-28); the formulas filter for
+  Chemistry's data booklet relationships and Mathematics' formulae list, none for Biology.
 - **Paid runs:** the classification only ([classification.md](classification.md#decisions)).
 - **Review:** each course on the review page before it is published, not holding up the next course.
 - **The course picker:** courses the site will take are shown greyed out; courses it leaves out, or without an exam,
@@ -484,6 +485,9 @@ How the site carries the wording and the credits, and takes something down:
   third parties' material stays as the papers publish it (Geography's OS maps too: the maintainer, 2026-10-28); the site
   prints Qualifications Scotland's wording wherever its questions appear, gives a contact address, and can hide a
   question or its picture quickly if an owner asks.
+- **Sources** (History's, and any later subject's printed before or among its questions) are shown in a panel beside
+  the questions that name them, as the paper's materials, not inside the question (the maintainer, 2026-10-28;
+  ``).
 - **Choices of whole questions** (Geography's "EITHER Question 1 OR Question 2" and "any TWO" of six global issues)
   are not modelled: a learner picks by filtering Browse and Practice by topic, as Computing Science's Database or
   Web is picked. A paper-builder option for optional questions may come later, low priority (the maintainer,
