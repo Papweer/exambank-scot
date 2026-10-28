@@ -2,6 +2,7 @@
 // style and furniture, each page's content area (G10), row rules (G5), the marks columns (G9), a two-column page's
 // divider and bands (G11), and line ink tops (G12). Built once per document, pages on first use.
 //   ixDoc(doc, measures) -> IxDoc; ix.page(p) -> IxPage
+//   wordsIn(page, rect, {all?, pad?}): the words in a rect (furniture left out unless all)
 //   inkTop(ix, page, top, x0, x1): the top of the ink a line reaches up to, from its own top (G12)
 //   rowRuleAbove(page, y, reach, x?): the lowest row rule within reach above y (and 1 pt below), crossing x if given,
 //     its bottom edge
@@ -75,12 +76,12 @@ export function ixDoc(doc: DocModel, measures: DocMeasures): IxDoc {
     },
     text(p) {
       let t = texts.get(p);
-      if (t === undefined) { t = wordsOf(ix, p).map((w) => w.text).join(" "); texts.set(p, t); }
+      if (t === undefined) { t = readWords(ix, p).map((w) => w.text).join(" "); texts.set(p, t); }
       return t;
     },
     furnitureText(p) {
       let t = furnTexts.get(p);
-      if (t === undefined) { t = wordsOf(ix, p).filter((w) => w.furn).map((w) => w.text).join(" ").toUpperCase(); furnTexts.set(p, t); }
+      if (t === undefined) { t = readWords(ix, p).filter((w) => w.furn).map((w) => w.text).join(" ").toUpperCase(); furnTexts.set(p, t); }
       return t;
     },
     marksEdges: () => (edges ??= measureEdges(ix)),
@@ -90,11 +91,19 @@ export function ixDoc(doc: DocModel, measures: DocMeasures): IxDoc {
   };
   const usualHeader = () => {                   // (the document's usual "MARKS" header top: for a page without one)
     if (usual !== undefined) return usual;
-    const tops = Array.from({ length: doc.pages }, (_, p) => marksHeader(ix, wordsOf(ix, p), doc.page(p))?.box[1]).filter((y) => y !== undefined).sort((a, b) => a - b);
+    const tops = Array.from({ length: doc.pages }, (_, p) => marksHeader(ix, readWords(ix, p), doc.page(p))?.box[1]).filter((y) => y !== undefined).sort((a, b) => a - b);
     return (usual = tops.length ? tops[tops.length >> 1]! : null);
   };
   docs.set(doc, ix);
   return ix;
+}
+
+/** the words whose box lies inside rect, pad pt either way (2), in row order: furniture and blank words left out, or
+ *  with all kept (the label reader's: a label among the furniture is read there, as the index first read it) */
+export function wordsIn(page: IxPage, rect: Box, opts: { all?: boolean; pad?: number } = {}): IxWord[] {
+  const pad = opts.pad ?? 2;
+  return page.words.filter((w) => (opts.all || (!w.furn && strip(w.text))) && rect[0] - pad <= w.box[0] && w.box[2] <= rect[2] + pad
+    && rect[1] - pad <= w.box[1] && w.box[3] <= rect[3] + pad);
 }
 
 const pageWords = new WeakMap<PageModel, IxWord[]>();
@@ -102,7 +111,7 @@ const pageWords = new WeakMap<PageModel, IxWord[]>();
 /** a page's words: its lines' glyphs (a raised decimal point on its digits' baseline, scripts with their base) split
  *  at spaces, at gaps over WORD_GAP em and at a glyph stacked on the one before, as their lines read them; each with
  *  its style and furniture reason */
-function wordsOf(ix: IxDoc, p: number): IxWord[] {
+function readWords(ix: IxDoc, p: number): IxWord[] {
   const pg = ix.doc.page(p), have = pageWords.get(pg);
   if (have) return have;
   const g = pg.glyphs, lines = pg.lines(), furn = ix.measures.furniture[p]!.glyph, out: IxWord[] = [];
@@ -140,7 +149,7 @@ function marksHeader(ix: IxDoc, words: IxWord[], pg: PageModel): IxWord | null {
 const MARGIN_SIDE = 0.7;            // of the width: furniture right of this is the margin column's, beside the content
 
 function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
-  const pg = ix.doc.page(p), words = wordsOf(ix, p), fu = ix.measures.furniture[p]!, head = marksHeader(ix, words, pg);
+  const pg = ix.doc.page(p), words = readWords(ix, p), fu = ix.measures.furniture[p]!, head = marksHeader(ix, words, pg);
   // the content area's top: under the furniture printed above the page's first line of content (a running heading,
   // "(continued)", a scheme's header band), else at its "MARKS" header, else the document's usual one, else 3%
   // (the first content: a word, drawing or picture outside furniture; only furniture in the page's top 30% counts:
@@ -268,7 +277,7 @@ function band(xs: number[]): number {
 function measureEdges(ix: IxDoc): Partial<Record<0 | 1, number>> {
   const ends: [number[], number[]] = [[], []];
   for (let p = 0; p < ix.pages; p++) {
-    const ws = wordsOf(ix, p), pg = ix.doc.page(p);
+    const ws = readWords(ix, p), pg = ix.doc.page(p);
     for (const w of ws) if (DIGITS.test(strip(w.text)) && w.box[0] > pg.w * 0.75 && alone(w, ws)) ends[(p % 2) as 0 | 1].push(roundEven(w.box[2]));
   }
   const out: Partial<Record<0 | 1, number>> = {};
@@ -280,7 +289,7 @@ const HEADED = 6;                   // pt: a mark this near its "Marks" heading'
 function measureCentres(ix: IxDoc, tops: Map<number, number>): Map<number, number> {
   const out = new Map<number, number>();
   for (let p = 0; p < ix.pages; p++) {
-    const ws = wordsOf(ix, p), pg = ix.doc.page(p);
+    const ws = readWords(ix, p), pg = ix.doc.page(p);
     const head = ws.find((w) => w.text === "Marks" && w.box[0] > pg.w * 0.75);   // (anywhere: a column starting part way
     if (head && head.box[1] > pg.h * 0.15) tops.set(p, head.box[1]);
     const under = (w: IxWord) => !!head && w.box[1] > head.box[3] && Math.abs(w.box[0] + w.box[2] - head.box[0] - head.box[2]) / 2 <= HEADED;   //  down,
@@ -295,7 +304,7 @@ function measureMaxColumns(ix: IxDoc): ([number, number] | null)[] {
   const out: ([number, number] | null)[] = [];
   let last: [number, number] | null = null;
   for (let p = 0; p < ix.pages; p++) {
-    const ws = wordsOf(ix, p);
+    const ws = readWords(ix, p);
     let headed = false;
     // "Max" over "mark", or "Max Mark" on one line; old Higher Physics' "Inner Margin" (its marks by part, "Outer
     // Margin" the question's total)

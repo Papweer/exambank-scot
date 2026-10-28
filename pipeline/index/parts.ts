@@ -11,9 +11,9 @@ import { clearRun, runs } from "../structure/answers.ts";
 import { grids } from "../structure/tables.ts";
 import { boxOf, type Box } from "../core/geom.ts";
 import { lookOf } from "../pdf/faces.ts";
-import { boxTop, inkTop, rowRuleAbove, type IxDoc } from "./doc.ts";
+import { boxTop, inkTop, rowRuleAbove, wordsIn, type IxDoc } from "./doc.ts";
 import { alternativesOf, buildTree, calloutsDropped, classifyLabel, dropStrayRomans, figureLettersDropped, labelsIn, LETTER_X, ninthLetter, ranged, readingOrder,
-  reprinted, stacked, wordsInRect, type Found, type TreePart } from "./labels.ts";
+  reprinted, stacked, type Found, type TreePart } from "./labels.ts";
 import { marksColumn, paperNumbers, type MarksColumn } from "./marks.ts";
 import type { Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
@@ -105,7 +105,7 @@ function leadIns(ix: IxDoc, tree: PartR[], segs: Region[], column: MarksColumn):
     const labelPage = segs[p.seg]!.page, labelFace = faceAt(ix, labelPage, p.box);
     let cut: [number, number] | null = null, own = false;
     for (let ri = 0; ri < p.regions.length && !cut; ri++) {
-      const r = p.regions[ri]!, ws = wordsInRect(ix.page(r.page), r.rect).filter((w) => strip(w.text)).sort((a, b) => (a.box[1] + a.box[3]) - (b.box[1] + b.box[3]));
+      const r = p.regions[ri]!, ws = wordsIn(ix.page(r.page), r.rect, { all: true }).filter((w) => strip(w.text)).sort((a, b) => (a.box[1] + a.box[3]) - (b.box[1] + b.box[3]));
       const rows: { m: number; ws: typeof ws }[] = [];
       for (const w of ws) { const m = (w.box[1] + w.box[3]) / 2, last = rows[rows.length - 1]; if (last && Math.abs(m - last.m) < 3) last.ws.push(w); else rows.push({ m, ws: [w] }); }
       for (let li = 0; li < rows.length; li++) {
@@ -140,7 +140,7 @@ function headed(ix: IxDoc, tree: PartR[], segs: Region[], column: MarksColumn): 
     if (!nxt.box || parents.has(nxt.label) || !p.regions.length || paperNumbers(ix, nxt.regions, column).length) continue;
     const page = segs[nxt.seg]!.page, [lx, ly] = nxt.box, r = p.regions[p.regions.length - 1]!;
     if (r.page !== page) continue;
-    const ws = wordsInRect(ix.page(page), r.rect).filter((w) => strip(w.text) && w.box[3] <= ly + 1);
+    const ws = wordsIn(ix.page(page), r.rect, { all: true }).filter((w) => strip(w.text) && w.box[3] <= ly + 1);
     if (!ws.length) continue;
     const mid = Math.max(...ws.map((w) => (w.box[1] + w.box[3]) / 2)), row = ws.filter((w) => Math.abs((w.box[1] + w.box[3]) / 2 - mid) < 3).sort((a, b) => a.box[0] - b.box[0]);
     const y = Math.min(...row.map((w) => w.box[1])) - 2;
@@ -212,7 +212,7 @@ function faceAt(ix: IxDoc, page: number, box: Box): string | null {
 function subRowCuts(ms: IxDoc, regions: Region[], letters: string[]): Region[][] | null {
   const found: { ri: number; y: number; x: number; t: string }[] = [];
   regions.forEach((reg, ri) => {
-    for (const w of wordsInRect(ms.page(reg.page), reg.rect)) {
+    for (const w of wordsIn(ms.page(reg.page), reg.rect, { all: true })) {
       const t = w.text.replace(/\s+/g, "").replace(/^\(+|\)+$/g, "").replace(/\.$/, "");
       if (letters.includes(t) && w.text.replace(/\s+/g, "").length <= 3) found.push({ ri, y: w.box[1], x: w.box[0], t });
     }
@@ -263,7 +263,7 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
         msFound.push({ ...l, seg: si, y: r !== null ? r + 0.5 : Math.min(l.y - 3, inkTop(ms, ms.page(s.page), l.y, s.rect[0], s.rect[2]) - 2) });
       }
     });
-    msFound = ninthLetter(ranged(reprinted(msFound), (si) => wordsInRect(ms.page(msSegs[si]!.page), msSegs[si]!.rect)));
+    msFound = ninthLetter(ranged(reprinted(msFound), (si) => wordsIn(ms.page(msSegs[si]!.page), msSegs[si]!.rect, { all: true })));
     const letters = new Set(tree.map((p) => p.label.split(".")[0]!));   // (a letter naming no part is no label)
     if (alts) msFound = msFound.map((f) => {          // (a scheme lettering the alternatives (a) and (b): Higher Human Biology 2015)
       const named = f.letter && !letters.has(f.letter) ? [...alts].sort()[f.letter.charCodeAt(0) - 97] : undefined;
@@ -275,7 +275,7 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
     if (msResult) {
       for (const p of msResult.tree) {
         if (p.introOnly) continue;
-        rows.set(p.label, p.regions.filter((r, i) => i === 0 || r.rect[3] - r.rect[1] >= 20 || wordsInRect(ms.page(r.page), r.rect).some((w) => strip(w.text))));
+        rows.set(p.label, p.regions.filter((r, i) => i === 0 || r.rect[3] - r.rect[1] >= 20 || wordsIn(ms.page(r.page), r.rect, { all: true }).some((w) => strip(w.text))));
         if (p.box) msLab.set(p.label, { page: msSegs[p.seg]!.page, rect: p.box, text: p.text! });
       }
       for (const p of msResult.tree) if (p.introOnly && p.box) msLab.set(p.label, { page: msSegs[p.seg]!.page, rect: p.box, text: p.text! });

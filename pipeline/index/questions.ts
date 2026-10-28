@@ -18,7 +18,7 @@ import { roundEven } from "../core/geom.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import { lookOf, type Family } from "../pdf/faces.ts";
 import { DrawKind } from "../pdf/paths.ts";
-import { divider, inkTop, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
+import { divider, inkTop, wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { reach } from "./regions.ts";
 
@@ -158,10 +158,6 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { fa
   return { questions, numbers: style ? { ...style, x } : anchors.length ? { face: anchors[0]!.face, bold: anchors[0]!.bold, x } : null, twoColumn: twoPages, gutters };
 }
 
-/** words inside a rect (2 pt either way), furniture left out, in row order */
-export function wordsIn(page: IxPage, rect: Box, pad = 2): IxWord[] {
-  return page.words.filter((w) => !w.furn && strip(w.text) && rect[0] - pad <= w.box[0] && w.box[2] <= rect[2] + pad && rect[1] - pad <= w.box[1] && w.box[3] <= rect[3] + pad);
-}
 
 const marksHeaders = new WeakMap<IxDoc, [number, number][][]>();   // (per page: its MARKS headers' left and right edges)
 /** (x0, x1) of a question's region on a page */

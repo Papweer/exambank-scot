@@ -17,9 +17,10 @@ import type { DocModel, PageModel } from "../pdf/page.ts";
 import { Item } from "../pdf/paths.ts";
 import { Picture } from "../pdf/trace.ts";
 import { vocabulary } from "../core/vocabulary.ts";
-import type { IxDoc } from "./doc.ts";
+import { wordsIn, type IxDoc } from "./doc.ts";
+import { LETTERS, ROMANS } from "./labels.ts";
 import { inMarksColumn, marksColumn } from "./marks.ts";
-import { wordsIn, type Question } from "./questions.ts";
+import type { Question } from "./questions.ts";
 
 export interface SheetPage { page: number; turn: number; head?: Box }
 export interface SheetFor { part?: number; q: number; parts: string[] }   // (part: in a paper of more than one part, the
@@ -31,7 +32,6 @@ const ACK = /acknowledge?ments?\b/i;
 const NUMBER = /^\s*supplementary\s+sheets?\s+(\d+[a-z]?)\b/i;
 const FOR = /for\s+use\s+with\s+questions?\s+(.+)$/i;
 export const SPACES = /[  -​ ]/g;
-const LETTERS = "abcdefgh", ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];
 export const EDGE = 0.015;          // of the page's width: ink in this strip at a page's inner edge runs on across the fold
 export const CROSSING = 5;          // drawings across a page's inner edge, and across the next page's, that make a spread
 export const OVER = 5.0;            // pt: how far an item runs both sides of the edge to cross it
@@ -193,7 +193,7 @@ export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<string
 }
 
 /** a turned page's lines in the order it reads upright (text running up the page: its bottom first) */
-function readingOrder(ls: { text: string; box: Box }[], t: number): { text: string; box: Box }[] {
+function uprightOrder(ls: { text: string; box: Box }[], t: number): { text: string; box: Box }[] {
   const key = (b: Box) => t === 90 ? [b[0], -b[3]] : t === 270 ? [-b[2], b[1]] : t === 180 ? [-b[3], -b[2]] : [b[1], b[0]];
   return [...ls].sort((a, b) => { const ka = key(a.box), kb = key(b.box); return ka[0]! - kb[0]! || ka[1]! - kb[1]!; });
 }
@@ -203,7 +203,7 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
   for (let p = 0; p < supp.pages; p++) {
     const pg = supp.page(p), ls = lines(pg), text = ls.map((l) => l.text).join("\n"), k = kind(pg, paintText(pg), blank);
     if (k === "cover" || k === "blank") continue;
-    const t = turn(supp, pg, furniture[p]!), ordered = readingOrder(ls, t), ack = ordered.findIndex((l) => ACK.test(l.text));
+    const t = turn(supp, pg, furniture[p]!), ordered = uprightOrder(ls, t), ack = ordered.findIndex((l) => ACK.test(l.text));
     const heads = ordered.filter((l, i) => HEADING.test(l.text) && (k !== "acknowledgements" || i < ack));   // (on an acknowledgements
     if (k === "acknowledgements" && !heads.length) continue;   // page, a heading read before its title: the sheet printed over its
                                                                // acknowledgements, AH GC 2021's sheet 4; after it, a credit line

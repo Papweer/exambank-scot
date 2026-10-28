@@ -11,7 +11,7 @@ import { isLower, isUpper, strip } from "../core/chars.ts";
 import { midY, type Box } from "../core/geom.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import type { Course } from "../core/course.ts";
-import type { IxPage, IxWord } from "./doc.ts";
+import { wordsIn, type IxPage, type IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
 
 export interface Label { y: number; x: number; letter: string | null; roman: string | null; box: Box | null; text: string | null }
@@ -22,7 +22,8 @@ const v = vocabulary().labels, CONTINUED = new RegExp(`^\\(?${vocabulary().conti
 const LETTER = new RegExp(`^\\((${v.letter})\\)$`), CAP = new RegExp(`^\\((${v.capital})\\)$`), SUBCAP = new RegExp(`^\\((${v.subroman})\\)$`);
 const ROMAN = new RegExp(`^\\((${v.roman})\\)$`), BOTH = new RegExp(`^\\((${v.letter})\\)\\((${v.roman})\\)$`);
 const BARE_LETTER = new RegExp(`^${v.letter}$`), BARE_ROMAN = new RegExp(`^(${v.roman})$`);
-export const ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];
+export const LETTERS = ["a", "b", "c", "d", "e", "f", "g", "h"];   // (the vocabulary's letter and roman, as lists: a
+export const ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];   //  range's members, a label's kind)
 const STRAY = new Set(["`", "'", "‘", "’", "´"]);   // stray marks a scheme's question column can hold
 const TOTALS = /^\(?\p{Nd}{1,2}(?:,\s*\p{Nd}{1,2})*,?\)?$/u;     // a question's marks as an old scheme prints them
 export const LETTER_X = 4.0;        // pt: a label within this of the letters' column stands as a letter does
@@ -63,13 +64,9 @@ export function questionColumn(page: IxPage): [number, number] | null {
   return h ? [h.box[0], h.box[2]] : null;
 }
 
-/** words whose box lies inside rect, 2 pt either way (common.words_in), furniture included as Python read it */
-export function wordsInRect(page: IxPage, rect: Box, pad = 2): IxWord[] {
-  return page.words.filter((w) => rect[0] - pad <= w.box[0] && w.box[2] <= rect[2] + pad && rect[1] - pad <= w.box[1] && w.box[3] <= rect[3] + pad);
-}
 
 export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: ReadonlySet<string> | null = null): Label[] {
-  const W = page.w, words = closed(wordsInRect(page, rect)), column = scheme ? questionColumn(page) : null;
+  const W = page.w, words = closed(wordsIn(page, rect, { all: true })), column = scheme ? questionColumn(page) : null;
   const numbers = scheme ? page.words.filter((w) => /^\p{Nd}{1,2}\.$/u.test(w.text) && w.box[0] < W * 0.16).map((w) => w.box[0]) : [];
   const out: Label[] = [], upright = words.filter((w) => w.level).length > words.length / 2;   // (a turned word no label where the
   for (const w of words) {                                                                       //  text is upright: a graph's axis

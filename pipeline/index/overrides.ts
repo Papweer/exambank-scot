@@ -14,7 +14,11 @@ import path from "node:path";
 import type { Course } from "../core/course.ts";
 import { Code, PipelineError } from "../core/errors.ts";
 import { readJsonOr } from "../core/json.ts";
+import { vocabulary } from "../core/vocabulary.ts";
 import type { Fixes } from "./facts.ts";
+import { LETTERS, ROMANS } from "./labels.ts";
+
+const CAPITAL = new RegExp(`^${vocabulary().labels.capital}$`);
 
 export type Override =
   | { kind: "label"; side: "paper" | "scheme"; page: number; at: [number, number]; label: string; as?: "letter" | "roman"; why: string }
@@ -23,7 +27,6 @@ export type Override =
 export type IndexOverrides = Record<string, Record<string, Override[]>>;
 export type Inject = [number, number, number, string | null, string | null];   // page, y, x, letter, roman
 
-const ROMAN = /^(?:i|ii|iii|iv|v|vi|vii|viii|ix|x)$/;
 const memo = new Map<string, IndexOverrides>();
 
 export function indexOverrides(course: Course): IndexOverrides {
@@ -47,7 +50,7 @@ function parts(label: string, as?: "letter" | "roman"): [string | null, string |
   if (as) return as === "letter" ? [label, null] : [null, label];
   const [a, b] = label.split(".") as [string, string | undefined];
   if (b !== undefined) return [a, b];
-  return /^[a-h]$/.test(a) ? [a, null] : ROMAN.test(a) || /^[A-D]$/.test(a) ? [null, a] : [a, null];
+  return LETTERS.includes(a) ? [a, null] : ROMANS.includes(a) || CAPITAL.test(a) ? [null, a] : [a, null];
 }
 
 export function labelsAt(ov: IndexOverrides, paper: string, key: string, side: "paper" | "scheme"): Inject[] {
