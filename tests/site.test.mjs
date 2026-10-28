@@ -1002,6 +1002,11 @@ else {
   check(pv.one && /^\+\d+$/.test(pv.n) && pv.opened && pv.float === "sticky" && pv.parts && pv.corner, "Browse's window: its tags one row with +N, which opens them out; its tabs floating at the question's foot, its actions at the window's", JSON.stringify(pv));
   await page.evaluate(() => { B.preview = null; renderModal(); });
   await visit(["question", withSheet], () => document.querySelector(".q-sheets .sp-doc img") && document.querySelector(".qbar .zm-full"));
+  // (a sheet's text layer: its words over the page, unseen, selected and copied as printed: app.js fillText)
+  await until(() => document.querySelector(".q-sheets .sp-text.on > span"));
+  const layered = await page.evaluate(() => { const l = $(".q-sheets .sp-text"), r = document.createRange(); r.selectNodeContents(l); getSelection().removeAllRanges(); getSelection().addRange(r);
+    const t = getSelection().toString(); getSelection().removeAllRanges(); return [t, getComputedStyle($(":scope > span", l)).color]; });
+  check(/Supplementary sheet \d/i.test(layered[0]) && layered[1] === "rgba(0, 0, 0, 0)", "a sheet's text layer: its words over the page, unseen, copied as printed", JSON.stringify(layered[0].slice(0, 80)));
   const dbox = await page.locator(".q-sheets .sp-doc").boundingBox();
   await page.mouse.move(dbox.x + dbox.width / 2, dbox.y + 60);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");

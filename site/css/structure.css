@@ -307,7 +307,14 @@ body.sheet-open { overflow: hidden; }
 
 /* a sheet's page as an image (app.js sheetPages: Practice's sheets panel, a question's supplementary sheets) */
 .sp-page { position: relative; flex: none; overflow: hidden; border-radius: var(--r-sheet); background: #fff; box-shadow: var(--shadow-paper); filter: var(--paper-filter); }   /* (a page's edge as a question's) */
-.sp-page img { position: absolute; display: block; max-width: none; height: auto; }
+.sp-page .sp-img { position: absolute; }                                     /* (the page, moved and scaled to its crop: its picture and its text) */
+.sp-img > img { display: block; width: 100%; max-width: none; height: auto; user-select: none; -webkit-user-drag: none; }
+/* a page's text layer (app.js fillText): each run at its baseline, its size a share of the page's width, stretched to
+   its printed width; unseen but selected, copied, found and read */
+.sp-text { position: absolute; inset: 0; container-type: inline-size; overflow: hidden; white-space: pre; font-size: 1px; line-height: 1px; color: transparent; }   /* (its spaces and line breaks kept, unseen) */
+.sp-text > span { position: absolute; transform-origin: 0 0; transform: rotate(var(--a, 0deg)) translateY(-.86em) scaleX(var(--k, 1));
+  font-family: "sqa-font", sans-serif; line-height: 1; white-space: pre; color: transparent; cursor: text; }
+.sp-text > span::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: transparent; }
 .sp-turned { position: absolute; left: 50%; top: 50%; overflow: hidden; }   /* (a page printed turned: upright) */
 .sp-spread { display: flex; flex: none; }                                    /* (a sheet's two pages as one picture) */
 .sp-spread > .sp-page { flex: 1 1 0; min-width: 0; }

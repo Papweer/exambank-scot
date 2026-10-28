@@ -68,7 +68,7 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 | `data/<course>/q/<id>.<v>.json` | A question in full, with its drawings: `{q, figs: {src: drawing}}`. One file a question, so a page fetches only the questions it draws. | `write_questions` |
 | `data/<course>/q/<id>.edit.<v>.json` | Only for a question shown as printed: what only the editor needs, `{maths, figs}`. | `write_questions`, `printed` |
 | `data/<course>/glyphs.svg` | The course's glyph sheet: every glyph its formulas draw, once. | `build_course` (copied from the dataset) |
-| `data/<course>/res/*` | The pages of the course's sheets (`<sheet>-<n>.png`) and of its supplementary sheets (`<paper>-supp-…`). | `write_sheets`, `write_supps` |
+| `data/<course>/res/*` | The pages of the course's sheets (`<sheet>-<n>.svg`) and of its supplementary sheets (`<paper>-supp-…`): each the PDF page's own vectors as the export writes them (a few photograph pages kept as pictures), and its text layer (`….text.json`). | `write_sheets`, `write_supps`, `copy_text` |
 | `mathjax/`, `mathlive/`, `qrcode/`, `pdf-lib/` | MathJax 4 (TeX in, SVG out, the Termes font, no menu or speech) with `mathjax/glyphs.json`, MathLive with its fonts, qrcode-generator, and pdf-lib with @pdf-lib/fontkit (Download PDF). Copied from `node_modules/` (`MATHJAX`, `MATHLIVE`, `QRCODE`, `PDFLIB`). | `copy_scripts`, `write_app` |
 
 What the build does on the way:
@@ -90,8 +90,10 @@ What the build does on the way:
   from its runs.
 - **Drawings.** An SVG drawing goes in as its text. A PNG goes in as a data URI (`drawing()`). The converter decides
   which format each figure takes.
-- **Sheets.** Each sheet page is copied, and given a crop: the box of what is printed (`ink_box`, grey below 200) plus a
-  2.5 % margin. All pages of a sheet share one width, so they show at one size in Practice's panel. A supplementary
+- **Sheets.** Each sheet page is copied with its text layer, and given a crop: the box of what is printed (`ink_box`:
+  MuPDF draws the page, SVG or picture alike, at a pixel a point; grey below 200) plus a 2.5 % margin. The boxes are
+  kept by each page's contents in `cache/site/ink.json` (`save_inks`), since drawing every page took ten seconds a
+  build. All pages of a sheet share one width, so they show at one size in Practice's panel. A supplementary
   sheet's two-page spread keeps its edge at the fold. Its printed heading is recorded as `head`, so the builder can
   print its own heading over it.
 - **Hidden things.** Anything listed in `site/hidden.json` is left out or replaced ([Taking something

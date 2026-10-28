@@ -156,8 +156,14 @@ alone), a sheet zooms as a PDF reader does, and a view of questions goes full sc
 - **A sheet** (the course's, a supplementary sheet: `sheetPages`' `.sp-doc`) zooms all its pages together, the doc's
   width its zoom (one to five times): the same pinch, Ctrl and the wheel, or a double click, and its panel scrolls both
   ways through the pages, a finger scrolling it as ever; the point under the fingers or the pointer stays where it is.
-  Its zoom shows at the panel's top left as Back to its size, in view as it scrolls. A page is as sharp as its image
-  (150 dpi; the Geography maps, about 400).
+  Its zoom shows at the panel's top left as Back to its size, in view as it scrolls. A page is the PDF page's own
+  vectors (the export's SVG: sharp at any zoom; a few photograph pages kept as pictures).
+- **A sheet's text** (the maintainer, 2026-10-28): over each page, its words, unseen (`fillText`: the export's runs of
+  text, each at its baseline, its size a share of the page's width so it grows with the zoom, stretched to its printed
+  width; a space between runs, nothing where they touch, as a superscript does, a line break between lines), so they
+  are selected, copied, found by the browser's Find and read aloud. A sheet's layers fill once one of its pages is near
+  the screen, all of them at once. A double click on its words chooses a word, not the zoom. Nothing of the papers'
+  fonts: the pages' letters are unnamed shapes, the layer only their words.
 - **The browser's own pinch** is kept off a question and a sheet (`touch-action: pan-x pan-y`; Safari's gesture events
   stopped there), so the page is zoomed by a pinch elsewhere, or the browser's zoom.
 - **Full screen.** One button on each view of questions (Practice's run bar, one at a time, as a paper and its marking;

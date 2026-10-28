@@ -285,19 +285,46 @@ def write_questions(data, index, out, gone=()):
     return files, edits, sum(sizes), max(sizes, default=0), sum(edit_sizes)
 
 
+INK = {"path": ROOT / "cache" / "site" / "ink.json", "boxes": None, "new": False}   # (ink_box's, by a page's contents)
+
+
 def ink_box(path):
-    """Where a page image has anything printed: (x0, y0, x1, y1) in pixels, and its size (the whole page if blank)."""
-    pix = pymupdf.Pixmap(str(path))
-    gray = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.Pixmap(pix, 0) if pix.alpha else pix)
+    """Where a page has anything printed: (x0, y0, x1, y1) in pixels of it drawn grey on white at a pixel a point (MuPDF
+    opens an SVG page and a picture alike: the export's vector pages and those kept as pictures), and that drawing's
+    size (the whole page if blank). Remembered by the page's contents (drawing every page took ten seconds a build)."""
+    if INK["boxes"] is None:
+        INK["boxes"] = json.loads(INK["path"].read_text()) if INK["path"].exists() else {}
+    key = hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
+    if key in INK["boxes"]:
+        return INK["boxes"][key]
+    with pymupdf.open(path) as doc:
+        gray = doc[0].get_pixmap(colorspace=pymupdf.csGRAY, alpha=False)
     ink = np.frombuffer(gray.samples, np.uint8).reshape(gray.height, gray.stride)[:, :gray.width] < 200
     rows, cols = np.flatnonzero(ink.any(1)), np.flatnonzero(ink.any(0))
     box = (cols[0], rows[0], cols[-1] + 1, rows[-1] + 1) if len(rows) else (0, 0, gray.width, gray.height)
-    return [int(v) for v in box], (gray.width, gray.height)
+    INK["boxes"][key], INK["new"] = [[int(v) for v in box], [gray.width, gray.height]], True
+    return INK["boxes"][key]
+
+
+def save_inks():
+    """ink_box's measures kept for the next build, where any are new"""
+    if INK["new"]:
+        INK["path"].parent.mkdir(parents=True, exist_ok=True)
+        INK["path"].write_text(json.dumps(INK["boxes"]))
+
+
+def copy_text(course, data, page, stem, out):
+    """A sheet page's text layer (the export's res/…text.json: its runs of text, where on the page and how big, for the
+    site to lay over the page invisibly: app.js sheetText) copied beside it: its address, or None where it has none"""
+    if not page.get("text"):
+        return None
+    shutil.copyfile(data / page["text"], out / f"{stem}.text.json")
+    return f"data/{course}/res/{stem}.text.json?v={version((out / f'{stem}.text.json').read_bytes())}"
 
 
 def write_sheets(course, data, order, out):
     """The course's sheets (each res/<sheet>.json: its title and pages, a page an image), in the order a paper prints
-    them, their pages copied beside the paper files: [{id, title, pages: [{src: url?v=, crop, aspect}]}]. A page's crop
+    them, their pages copied beside the paper files: [{id, title, pages: [{src: url?v=, text, crop, aspect}]}]. A page's crop
     is the part of it Practice's sheets panel shows, as fractions of the page (x0, y0, x1, y1), and aspect that part's
     width over its height: what is printed with a little margin round it, as wide across every page of a sheet (its
     pages at one size) and as tall as each page's own."""
@@ -312,21 +339,21 @@ def write_sheets(course, data, order, out):
             src = next(o["src"] for o in page["objects"] if o.get("t") == "img")
             name = f"{m['id']}-{n}{Path(src).suffix}"
             shutil.copyfile(data / src, out / name)
-            pages.append((f"data/{course}/res/{name}?v={version((out / name).read_bytes())}", *ink_box(out / name)))
-        x0, x1 = min(b[0] for _, b, _ in pages), max(b[2] for _, b, _ in pages)
+            pages.append((f"data/{course}/res/{name}?v={version((out / name).read_bytes())}", *ink_box(out / name), copy_text(course, data, page, f"{m['id']}-{n}", out)))
+        x0, x1 = min(b[0] for _, b, _, _ in pages), max(b[2] for _, b, _, _ in pages)
         crops = []
-        for url, (_, y0, _, y1), (w, h) in pages:
+        for url, (_, y0, _, y1), (w, h), text in pages:
             pad = round(w * 0.025)                        # (the margin kept round what is printed)
             box = [max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)]
             crops.append({"src": url, "crop": [round(box[0] / w, 4), round(box[1] / h, 4), round(box[2] / w, 4), round(box[3] / h, 4)],
-                          "aspect": round((box[2] - box[0]) / (box[3] - box[1]), 4)})
+                          "aspect": round((box[2] - box[0]) / (box[3] - box[1]), 4), **({"text": text} if text else {})})
         sheets.append({"id": m["id"], "title": m["title"], "pages": crops, **{k: m[k] for k in ("edition", "older") if k in m}, **({"separate": True} if apart else {})})
     return sheets
 
 
 def write_supps(course, data, out):
     """Each paper's supplementary sheets (res/<paper>-supp.json, pipeline/tools/export-site.ts), their pages copied beside the
-    course's sheets: {paper: [{n, title, for, spread, pages: [{src: url?v=, crop, aspect, turn, head}]}]}. A page's crop
+    course's sheets: {paper: [{n, title, for, spread, pages: [{src: url?v=, text, crop, aspect, turn, head}]}]}. A page's crop
     is what is printed with a little margin round it, as fractions of the page (a page of a spread keeps its edge at the
     fold, so its picture meets the other page's); head, where its printed heading is (fractions of the page: the
     builder prints its own over it, the paper's numbers being its own)."""
@@ -350,7 +377,8 @@ def write_supps(course, data, out):
                 top, foot = min(c[0][1] for c in crops), max(c[0][3] for c in crops)    # to the foot: they meet)
                 crops = [([c[0][0], top, c[0][2], foot], *c[1:]) for c in crops]
             for pg, (crop, w, h, name) in zip(s["pages"], crops):
-                pages.append({"src": f"data/{course}/res/{name}?v={version((out / name).read_bytes())}",
+                text = copy_text(course, data, pg, Path(name).stem, out)
+                pages.append({"src": f"data/{course}/res/{name}?v={version((out / name).read_bytes())}", **({"text": text} if text else {}),
                               "crop": [round(v, 4) for v in crop],
                               "aspect": round((crop[2] - crop[0]) * w / ((crop[3] - crop[1]) * h), 4), "turn": pg["turn"],
                               **({"head": [round(pg["head"][0] / pg["w"], 4), round(pg["head"][1] / pg["h"], 4),
@@ -669,6 +697,7 @@ def main(out=OUT):
         shutil.rmtree(old) if old.is_dir() else old.unlink()
     built = [build_course(c, out) for c in json.loads((SITE / "data" / "courses.json").read_text())
              if (SITE / "data" / c["id"] / "index.json").exists()]
+    save_inks()
     courses = [meta for meta, _ in built]
     copy_scripts(out)
     v_js, v_css, preload = write_app(courses, out)

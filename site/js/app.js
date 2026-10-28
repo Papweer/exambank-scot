@@ -226,8 +226,34 @@ const suppShort = (s, years = false) => `${years ? `${s.paper.match(/\d{4}/)?.[0
 // from build.py), the image moved and scaled inside a box of the crop's shape.
 // A page printed turned (a landscape drawing on a portrait page: its turn, the degrees clockwise to read it) is shown
 // upright, its box the crop's shape turned. The pages zoom together, as a PDF reader's do (zoom.js: .sp-doc, its width
-// the zoom, Back to its size at its top right).
-const sheetImg = (s, { src, crop: [x0, y0, x1, y1] }, k) => `<img src="${src}" alt="${esc(s.title)}, page ${k + 1}" loading="lazy" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%">`;
+// the zoom, Back to its size at its top right). Over each page, its text where it has a layer (sheetText).
+const sheetImg = (s, { src, text, crop: [x0, y0, x1, y1] }, k) => `<div class="sp-img" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%">
+  <img src="${src}" alt="${text ? "" : `${esc(s.title)}, page ${k + 1}`}" loading="lazy">${text ? `<div class="sp-text" data-text="${text}"></div>` : ""}</div>`;
+// A page's text layer (the maintainer, 2026-10-28): the export's runs of text (each a line's stretch in one size: its
+// words, where its baseline starts, its size and printed width, its turn), laid over the page invisibly so that they
+// are selected, copied, found by the browser's Find and read aloud, each at its size (a share of the page's width:
+// the layer's own, cqw, so a zoomed sheet's grows with it) and stretched to its printed width. A sheet's layers are
+// filled once one of its pages is near the screen, all of them at once (Find sees every page); nothing of the
+// papers' fonts, only their words (drawn in sqa-font, unseen).
+const textFiles = new Map();
+const textObs = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) for (const l of $$(".sp-text:not(.on)", en.target.closest(".sp-doc") || en.target)) fillText(l); }, { rootMargin: "800px" });
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) for (const l of n.matches(".sp-text") ? [n] : n.querySelectorAll(".sp-text")) textObs.observe(l); })
+  .observe(document.body, { childList: true, subtree: true });
+async function fillText(layer) {
+  layer.classList.add("on");
+  textObs.unobserve(layer);
+  const url = layer.dataset.text;
+  if (!textFiles.has(url)) textFiles.set(url, fetch(url).then(r => r.ok ? r.json() : null).catch(() => null));
+  const t = await textFiles.get(url);
+  if (!t || !layer.isConnected) return;
+  const pc = (v, of) => `${+(100 * v / of).toFixed(3)}%`;
+  const sep = (r, was) => Math.abs(r.y - was.y) >= Math.max(r.size, was.size) * .7 ? "<br>"            // (another line)
+    : r.x - was.x - was.w < Math.min(r.size, was.size) * .15 || /\s$/.test(was.s) || /^\s/.test(r.s) ? "" : " ";   // (touching, a script's: nothing)
+  layer.innerHTML = t.runs.map((r, i) => `${i ? sep(r, t.runs[i - 1]) : ""}<span style="left:${pc(r.x, t.w)};top:${pc(r.y, t.h)};font-size:${+(100 * r.size / t.w).toFixed(3)}cqw${r.a ? `;--a:${r.a}deg` : ""}">${esc(r.s)}</span>`).join("");
+  // (between runs what a copy holds between them: a space, nothing where they touch, a line break where the next is lower)
+  const spans = [...layer.querySelectorAll(":scope > span")], W = layer.clientWidth, widths = spans.map(x => x.offsetWidth);   // (all written, then all measured, then all set)
+  spans.forEach((x, i) => { if (widths[i]) x.style.setProperty("--k", +(t.runs[i].w / t.w * W / widths[i]).toFixed(4)); });
+}
 const sheetPage = s => (pg, k) => {
   const { aspect, turn } = pg, img = sheetImg(s, pg, k);
   const inner = turn ? `<div class="sp-turned" style="width: ${100 * aspect}%; aspect-ratio: ${aspect}; transform: translate(-50%, -50%) rotate(${turn}deg)">${img}</div>` : img;
