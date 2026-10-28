@@ -122,7 +122,7 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
   const sh0 = new Shapes(pg, drawings);
   const struck = cancels(glyphs, sh0);                     // (and a struck one)
   glyphs = glyphs.map((g) => (struck.has(g) ? { ...g, cancel: struck.get(g)! } : g));
-  const rest = drawings.filter((d) => ![...struck.values()].includes(d));   // (a cancel's stroke is no slash)
+  const strokes = new Set(struck.values()), rest = drawings.filter((d) => !strokes.has(d));   // (a cancel's stroke is no slash)
   const sh = new Shapes(pg, rest);
   const horiz = glyphs.filter((g) => g.dir === 0 && !isSpace(g.c));
   const drawn = drawnCharacters(horiz, sh, input.ss);
