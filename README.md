@@ -98,7 +98,7 @@ npm run test:slow                                 # determinism: N5 D&M sampled 
 npm test                                          # the core's layout cases, the website walked, the fonts check
 npm run test:editor                               # the whole question editor (ONLY=tables,details for some sections)
 .venv/bin/python -m pytest tools/tests            # sqa-font, sqa-code and sqa-serif as built
-node pipeline/tools/regress.ts save NAME --course C --pages --measures   # before a reading change; `diff NAME --course C` after
+node pipeline/tools/regress.ts save NAME --course C --questions         # before a change (--pages --measures for reading); `diff NAME --course C` after
 ```
 
 The browser tests need a build (`site/build.py`) and run in Firefox by default; `BROWSER=chromium` runs them in

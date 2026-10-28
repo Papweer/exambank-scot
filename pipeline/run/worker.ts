@@ -99,8 +99,8 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     const { tracing } = await import("../core/trace.ts");
     const traced = task.census ? tracing(() => runStages(ctx, task.stages ?? STAGE_ORDER), { census: true }) : null;
     const reports = traced ? traced.value : runStages(ctx, task.stages ?? STAGE_ORDER);
-    at("review");
-    return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes], files: ctx.files, digest: ctx.digest, todo: reviewOf(ctx, reports),
+    const todo = ctx.time("review", () => reviewOf(ctx, reports));
+    return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes], files: ctx.files, digest: ctx.digest, todo,
       ...(traced ? { census: [...traced.census].map(([rule, c]) => [rule, c.events, c.subjects]) } : {}) };
   },
   async style(task, at) {                           // (a document's equation style, before its questions: maths/styles.ts)

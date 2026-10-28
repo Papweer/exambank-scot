@@ -209,6 +209,10 @@ to load, the peak worker and the process's peak memory; `progress.txt` keeps thi
 - `ctx.node(name, make)` makes a value once however many stages ask, and records its own time (its children's and its
   documents' loading taken out) in `ctx.times`, which become the `time` table's rows. A node that throws is not made
   again: every later stage asking for it gets the same error, its node in `ctx.failedAt`.
+- `ctx.time(name, work)` times work as a node is timed, every call, adding up: each stage (`stage:<name>`), the
+  review entry (`review`), and the question writer's figure files (`figures`), originals (`originals`), re-setting
+  (`reset`) and the comparison's selections (`planes`). A question's own times thus split into what each part took,
+  and `--sample`'s costliest tenth and the scheduler count all of it.
 - `ctx.doc(source)`, `ctx.page(source, i)`, `ctx.ruled(source, i)` (with rule lines), `ctx.measures(source)`,
   `ctx.ix(source)` (the index's view), `ctx.pdf(source)` (the PDF open for replay) come from the worker's documents
   (`workerEnv`), and their time is charged to the document (`ctx.docTimes`, the `doc_time` table).
@@ -224,11 +228,12 @@ drawn: it does not start MathJax ([explain](#explain)).
 ## Caches and stamps
 
 Every cache is keyed by a **stamp** of what made it (`core/stamp.ts`): `fileStamp(path)` (sha256 of the file,
-remembered by path, modification time and size), `moduleStamp(entry)` (sha256 over a module and every module it
-imports by a relative path, `import()` included: a change to any of them changes it) and `stamp(...parts)`. A record
-whose stamp differs is made again and replaces the old one. `core/store.ts`'s `Store` keeps a SQLite table of
-records, each with its own stamp, so two checkouts or sessions with different code replace single records rather than
-emptying each other's caches.
+remembered by path, modification time and size), `moduleStamp(entry)` (sha256 over the code of a module and every
+module it imports by a relative path, `import()` included: a change to the code of any of them changes it; its
+comments, blank lines and spacing do not, as `codeOf` takes them out, keeping strings, template literals and regular
+expressions whole) and `stamp(...parts)`. A record whose stamp differs is made again and replaces the old one.
+`core/store.ts`'s `Store` keeps a SQLite table of records, each with its own stamp, so two checkouts or sessions with
+different code replace single records rather than emptying each other's caches.
 
 | Cache (under `courses/<c>/pipeline/cache/`) | What | Stamp | Code |
 |---|---|---|---|
@@ -272,7 +277,7 @@ on the comparison. The **side digest** of the review list is a digest of what on
 |---|---|---|
 | `run` | `id` | `started`, `ended`, `args`, `code` (the exit code), `done`, `total` |
 | `report` | `qid`, `stage` | `ok`, `failures` (JSON: `[{code, message, side?, piece?, ids?, text?, box?, at?, entry?}]`), `counts` (JSON: what the stage measured), `digest` (the export digest), `run` |
-| `time` | `qid`, `node` | `ms` (own time), `run`; a question's rows are replaced by its latest run |
+| `time` | `qid`, `node` | `ms` (own time: a node's, a stage's `stage:<name>`, the writer's parts; [the question context](#the-question-context)), `run`; a question's rows are replaced by its latest run |
 | `doc_time` | `source`, `node` (`load`) | `ms`: the slowest load of the document in its last run |
 | `compare` | `qid` | `body` (the comparison's report, JSON), `digest` (the compare key), `checker`, `run` |
 | `todo` | `qid` | `body` (the review list entry, JSON), `run` |
@@ -300,7 +305,7 @@ is still in the WAL file.
 | Tool | Command | What it does |
 |---|---|---|
 | explain | `node pipeline/tools/explain.ts --course C …` | What the pipeline read of a question or page and which rules decided it |
-| regress | `node pipeline/tools/regress.ts save\|diff\|list …` | Snapshots of page models and measures, and the differences by value |
+| regress | `node pipeline/tools/regress.ts save\|diff\|summary\|list …` | Snapshots of page models and measures, or of a run's results, and the differences by value |
 | census | `node pipeline/run/cli.ts census --course C` | Rules deciding something in few questions |
 | verdicts | `node pipeline/tools/verdicts.ts --course C \| --all-courses [--shown 5]` | Each verdict's state against what its side shows now |
 | development server | `node pipeline/run/cli.ts serve` | The review page and its APIs |
@@ -351,22 +356,27 @@ the run's own decisions in the work file's `reset` there; the formula reader's r
 ### regress
 
 ```
-node pipeline/tools/regress.ts save NAME (--course C | --all-courses) [--pages] [--measures] [--sources A,B]
+node pipeline/tools/regress.ts save NAME (--course C | --all-courses) [--pages] [--measures] [--questions] [--sources A,B]
 node pipeline/tools/regress.ts diff NAME [OTHER] (--course C | --all-courses) [--tol 0.01] [--json FILE] [--shown 6]
+node pipeline/tools/regress.ts summary NAME [OTHER] (--course C | --all-courses)
 node pipeline/tools/regress.ts list (--course C | --all-courses)
 ```
 
 A snapshot is `pipeline/snapshots/<name>.sqlite`: items by kind and key, canonical JSON compressed with zstd. `save`
 takes `--pages` (each page's glyphs, drawings and pictures, a row each: `page`, `<source>:<page>`) and/or `--measures`
-(each document's measures). `diff` compares numbers within `--tol` and everything else exactly, and lists each item
-new, gone or differing with its first `--shown` differing paths (40 items a course); without `OTHER` it compares with
-the current results of what the snapshot holds. It exits 1 when anything differs; `--json` writes every difference.
-It is the check for a change to reading or measuring. A question's results are compared through the reports database
-instead ([overview.md](overview.md#checking-a-change)).
+(each document's measures), or `--questions`: a run's results as they are on disk, per question id its `question`
+(the export JSON, its work file and its figure files' digests), `reports` (each stage's ok, failures and counts),
+`compare` (the comparison's report, without the checker's stamp, which any change to the comparison's code moves),
+`todo` (its review list entry) and `times` (its own time per node). `diff` compares numbers within `--tol` and
+everything else exactly, and lists each item new, gone or differing with its first `--shown` differing paths (40 items
+a course); times count only when twice as long and 5 s more. Without `OTHER` it compares with the current results of
+what the snapshot holds: the page models and measures made now, or the export and reports database on disk. It exits 1
+when anything differs; `--json` writes every difference. `summary` counts each run's comparison failures by check, its
+questions failing each stage, and its sides, malformed sides and cleared sides, a line per course with the changes
+marked (`words 5 -> 3`).
 
-A course may also hold `py-final.sqlite`, an earlier converter's last results per question (reports, question, work
-file, digests, times, comparison). Nothing reads it, and `diff` can compare it only with another snapshot of the same
-kinds, which `save` does not make.
+It is the check of every change: `--pages --measures` before a change to reading or measuring, `--questions` before
+any other, then the touched questions or a sample converted and compared, and `diff` ([overview.md](overview.md#checking-a-change)).
 
 ### The census
 
@@ -462,7 +472,8 @@ that threw is on both sides, as a reason and malformed; a clean side's reasons),
 (every task run, a spinning task timed out, a failure and a dying worker recorded, with its own worker
 `run/worker.fixture.ts`), `run/reports.test.ts` (reports per question and stage, `--failed`, costs),
 `tools/serve.test.ts` (a verdict recorded with its side's digest, only as JSON, the file written whole),
-`tools/regress.test.ts` (differences within the tolerance; new, gone, differing and slower items),
+`tools/regress.test.ts` (differences within the tolerance; new, gone, differing and slower items; a run's results read
+from its export and reports, a figure file changed found),
 `core/store.test.ts` and `core/stamp.test.ts` (per-record stamps; a module's stamp follows its imports).
 
 Run `npm run check` and `npm run test:pipeline` on every change; the slow test and whole courses only when a change

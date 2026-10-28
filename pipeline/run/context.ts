@@ -4,7 +4,8 @@
 // documents' loading taken out), and a document's loading is charged to the document, so the slow lists show questions,
 // not whichever came first.
 //   new QuestionContext(course, id, env, at?): at(node) is told each node as it starts (the watchdog's "where")
-//   ctx.node(name, make) -> make()'s value, once (or its error, thrown again); ctx.doc(source); ctx.page(source, i),
+//   ctx.node(name, make) -> make()'s value, once (or its error, thrown again); ctx.time(name, work): work timed as a
+//   node, every call (a stage, the writer's figure files); ctx.doc(source); ctx.page(source, i),
 //   ctx.ruled(source, i) (with its rule lines); ctx.measures(source); ctx.ix(source), ctx.ixPage(source, i) (the index's view: words, columns);
 //   ctx.docWork(source, work): lazy document work charged to the document; ctx.names(); ctx.spec()
 //   ctx.times: own ms per node; ctx.docTimes: ms per document loaded; ctx.failedAt: the node an error came from
@@ -119,24 +120,32 @@ export class QuestionContext {
   node<T>(name: string, make: () => T): T {
     if (this.memo.has(name)) return this.memo.get(name) as T;
     if (this.errors.has(name)) { this.failedAt ??= name; throw this.errors.get(name); }   // (never made twice: a throw
-    this.at?.(name);                                                                       //  partway left its files once)
-    const t0 = performance.now();
-    this.open.push(0);
-    let value: T;
+    let value: T;                                                                          //  partway left its files once)
     try {
-      value = make();
+      value = this.time(name, make);
     } catch (e) {
       this.failedAt ??= name;
       this.errors.set(name, e);
       throw e;
+    }
+    if (FREEZE) deepFreeze(value);
+    this.memo.set(name, value);
+    return value;
+  }
+
+  /** work timed as a node is (its own time under name, added up over calls; its children's taken out) but neither kept
+   *  nor its error recorded: a stage, a writer's figure files */
+  time<T>(name: string, work: () => T): T {
+    this.at?.(name);
+    const t0 = performance.now();
+    this.open.push(0);
+    try {
+      return work();
     } finally {
       const total = performance.now() - t0, children = this.open.pop()!;
       this.times.set(name, (this.times.get(name) ?? 0) + total - children);
       if (this.open.length) this.open[this.open.length - 1]! += total;
     }
-    if (FREEZE) deepFreeze(value);
-    this.memo.set(name, value);
-    return value;
   }
 
   /** time a document took (ms, its own) charged to it, and the elapsed time taken out of the asking node's own */

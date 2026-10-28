@@ -169,29 +169,20 @@ and pitfalls of each step.
 A change to the converter is checked on the questions it touches, and a few it should not change, before and after.
 A whole course is run once the touched questions are right; every course once a block of work is done.
 
-1. **Before:** keep the course's reports.
-
-   ```
-   sqlite3 -readonly courses/C/pipeline/reports.sqlite ".backup /tmp/before.sqlite"
-   ```
-
-   For a change to reading or measuring, snapshot the page models and measures too:
-   `node pipeline/tools/regress.ts save NAME --course C --pages --measures [--sources A,B]`.
+1. **Before:** snapshot the course's results:
+   `node pipeline/tools/regress.ts save NAME --course C --questions` (each question's export, figure files, reports,
+   comparison and review entry). For a change to reading or measuring, snapshot the page models and measures too:
+   `node pipeline/tools/regress.ts save NAME-pages --course C --pages --measures [--sources A,B]`.
 2. **The change**, then `npm run check` (types) and `npm run test:pipeline` (unit tests, seconds).
 3. **After:** convert and compare the touched questions:
    `node pipeline/run/cli.ts convert --course C ID…`, then `node pipeline/run/cli.ts compare --course C ID…`.
    `--failed [stage]` converts again what failed last time; `--sample` (every tenth question and the costliest tenth)
    is a first quick look across a course.
-4. **Compare** the reports question by question:
-
-   ```
-   sqlite3 -readonly courses/C/pipeline/reports.sqlite "ATTACH '/tmp/before.sqlite' AS b;
-     SELECT a.qid, a.stage, o.ok, a.ok FROM report a JOIN b.report o ON o.qid = a.qid AND o.stage = a.stage
-     WHERE a.failures <> o.failures;
-     SELECT a.qid FROM compare a JOIN b.compare o USING (qid) WHERE a.body <> o.body;"
-   ```
-
-   and, for a reading change, `node pipeline/tools/regress.ts diff NAME --course C` (numbers within 0.01).
+4. **Compare** question by question: `node pipeline/tools/regress.ts diff NAME --course C` lists every question whose
+   export, reports, comparison or review entry changed, with the paths that differ, and `regress.ts summary NAME
+   --course C` the counts that moved (the comparison's failures by check, failing stages, malformed and cleared
+   sides); for a reading change, `regress.ts diff NAME-pages --course C` too (numbers within 0.01). A change meant to
+   change no output must show no difference.
 5. **Look** at what changed: the review page shows each question as printed beside as converted, with every flag
    marked where it was found; `node pipeline/tools/explain.ts --course C ID [glyphs | rows | claims | reset | why
    SELECTOR]` says what the pipeline read and which rules decided it; `pipeline/tools/comparesheet.ts` and

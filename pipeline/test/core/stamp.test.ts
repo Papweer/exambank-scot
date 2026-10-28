@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { clearStamps, fileStamp, moduleStamp } from "../../core/stamp.ts";
+import { clearStamps, codeOf, fileStamp, moduleStamp } from "../../core/stamp.ts";
 
 test("a module's stamp follows its imports and nothing else", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stamp-"));
@@ -32,5 +32,25 @@ test("a file's stamp changes with its content", () => {
   const a = fileStamp(f);
   fs.writeFileSync(f, "two!");
   assert.notEqual(fileStamp(f), a);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test("a module's code: comments and blank lines out, strings, templates and regular expressions whole", () => {
+  assert.equal(codeOf("const a = 1; // one\n\n\n/** b */\nconst b = a / 2;   /* half */\n"), "const a = 1;\nconst b = a / 2;");
+  assert.equal(codeOf('const u = "http://x/*y*/"; // z'), 'const u = "http://x/*y*/";');
+  assert.equal(codeOf("const t = `a // ${b /* c */ + `d ${e}`} /* f */`;"), "const t = `a // ${b + `d ${e}`} /* f */`;");
+  assert.equal(codeOf("const r = /a\\/\\/[/]*/g.test(s); // r"), "const r = /a\\/\\/[/]*/g.test(s);");
+  assert.equal(codeOf("return /x\\//.exec(y) ?? z / w; // q"), "return /x\\//.exec(y) ?? z / w;");
+  assert.equal(codeOf("f(a)/2 // half\n+ g({ k: 1 }.k)"), "f(a)/2\n+ g({ k: 1 }.k)");
+  assert.equal(codeOf("a/* gap */b"), "a b");
+});
+
+test("a module's stamp ignores its comments and spacing, never its code", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stamp-"));
+  const w = (t: string) => { fs.writeFileSync(path.join(dir, "a.ts"), t); clearStamps(); return moduleStamp(path.join(dir, "a.ts")); };
+  const first = w("export const a = 1;\n");
+  assert.equal(w("// what a is\nexport const a = 1;   // (one)\n\n"), first);
+  assert.notEqual(w("export const a = 2;\n"), first);
+  assert.notEqual(w('export const a = "1 // 2";\n'), w('export const a = "1 // 3";\n'));
   fs.rmSync(dir, { recursive: true });
 });

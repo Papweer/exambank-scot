@@ -506,7 +506,8 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [site/pages.md](site/pages.md#recipes)
 - **Region**: a page and a rectangle on it; a piece is a list of regions.
   [converter/3_structure.md](converter/3_structure.md#inputs-and-outputs)
-- **regress**: `pipeline/tools/regress.ts`: snapshots of page models and measures, and their differences by value.
+- **regress**: `pipeline/tools/regress.ts`: snapshots of page models and measures or of a run's results, and their
+  differences by value.
   [converter/run_and_tools.md](converter/run_and_tools.md#regress)
 - **Relabel parts**: the builder's setting that letters the kept parts again, (a), (b)…, when some are left out.
   [site/pages.md](site/pages.md#the-layout-settings-bdlayout)
@@ -586,7 +587,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   index and the classification. [converter/5_assembly.md](converter/5_assembly.md#the-site-export)
 - **Slot**: an object marking where the paper's chrome goes (`num` the question's number, `label`, `marks`, `key` an
   option letter), filled when drawn so built papers renumber and relabel. [format.md](format.md#slot)
-- **Snapshot**: a `regress` file of page models and measures, compared by value.
+- **Snapshot**: a `regress` file of page models and measures, or of a run's results, compared by value.
   [converter/run_and_tools.md](converter/run_and_tools.md#regress)
 - **Soft break, forced break** (`lb`, `br`): where a printed line wrapped / a line break by force.
   [format.md](format.md#text)

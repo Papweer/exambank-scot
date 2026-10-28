@@ -21,7 +21,6 @@ import { frameSelections } from "../compare/original.ts";
 import { readIndex } from "../index/write.ts";
 import { FAMILIES } from "../pdf/faces.ts";
 import { faceCode, heldAlong } from "../text/design.ts";
-import type { FontInfo } from "../pdf/page.ts";
 import { pictureHook } from "../render/pictures.ts";
 import type { RegionPlanes } from "../render/layers.ts";
 import { originalFile, regionInk } from "../render/originals.ts";
@@ -254,14 +253,14 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   if (needed(ctx.measures(paper.doc))) {
     const t = target(ctx, paper.doc, pstyle);       // (an old paper's label columns onto the newest paper's grid first)
     const grid = ctx.measures(paper.doc).profile.body.family === "text-serif" ? gridMove(pieces, courseGrid(ctx), spec.type === "mcq") : null;
-    resets.paper = { ...resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper), held, grid?.moved), ...(grid ? { grid: grid.shift } : {}) };
+    resets.paper = { ...ctx.time("reset", () => resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper), held, grid?.moved)), ...(grid ? { grid: grid.shift } : {}) };
     pOut = t.style;
   }
   if (ms && mstyle) {
     const reset = needed(ctx.measures(ms.doc)), t = reset ? target(ctx, ms.doc, mstyle) : null;
     for (const [f, moves] of widenLabels(msFrames, t?.style ?? mstyle, `${q}.`)) if (moves.length) (work.columns ??= {})[f.side === "head" ? "ms/head" : `ms/${f.key}`] = moves;   // (the
                                     // labels as the site sets them, their columns widened where they overran)
-    if (t) { resets.ms = resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms), held); mOut = t.style; }
+    if (t) { resets.ms = ctx.time("reset", () => resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms), held)); mOut = t.style; }
   }
   for (const [f, plan] of plans) {                     // (the options made groups of the objects as set)
     applyOptions(f, plan, pOut);
@@ -305,7 +304,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
         children: o.children.map((c) => out(c, c.printed.region)) };   // (an option run on over a page: each member its own region)
         return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => {
         if (c.t !== "img") return out(c, region);
-        const img = { ...c, src: figureSrc(o.figure) };
+        const img = { ...c, src: ctx.time("figures", () => figureSrc(o.figure)) };
         atOf.set(img, atOf.get(c)!);
         const written = out(img, region);
         if (figureOf.get(o.figure)?.f.pictures.length) work.objects[written.id as string]!.raster = true;   // (a picture in it: resampled where drawn, its edges soft)
@@ -321,7 +320,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     f.regions.forEach((r, k) => {
       const ink = piece >= 0 ? regionInk(ctx, s, piece, r, f.side === "head", asText) : null;
       if (!ink) return;
-      const { kind, bytes } = originalFile(ctx, s, ink, r.page), src = `q/${spec.id}/orig-${tag}-${f.side === "head" ? "row" : f.key}-${k}.${kind}`;
+      const { kind, bytes } = ctx.time("originals", () => originalFile(ctx, s, ink, r.page)), src = `q/${spec.id}/orig-${tag}-${f.side === "head" ? "row" : f.key}-${k}.${kind}`;
       ctx.files.push({ path: src, bytes });
       objects.push({ t: "img", src, x: r2(ink.box[0] - PAD - r.at[0]), y: r2(ink.box[1] - PAD - r.at[1] + r.dy), w: r2(ink.box[2] - ink.box[0] + 2 * PAD), h: r2(ink.box[3] - ink.box[1] + 2 * PAD) });
     });
@@ -334,11 +333,11 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   };
   const frame = (f: FrameIR, extra: Json = {}, s: Side | null = null): Json => {
     textSize = (f.side === "paper" ? pOut : mOut ?? pOut).size; textSide = s;
-    if (s) work.planes[f.side === "paper" ? `paper/${f.key}` : f.side === "head" ? "ms/head" : `ms/${f.key}`] = frameSelections(ctx, s, f.key, f.regions,
-      f.objects.filter((o) => o.t === "shape").map((o) => o.printed));   // (its shapes: answer rules drawn as printed among them)
-    const objs = f.objects.map((o, k) => [o, k] as const).sort(([a], [b]) => a.y - b.y || a.x - b.x);
+    if (s) work.planes[f.side === "paper" ? `paper/${f.key}` : f.side === "head" ? "ms/head" : `ms/${f.key}`] = ctx.time("planes", () => frameSelections(ctx, s, f.key, f.regions,
+      f.objects.filter((o) => o.t === "shape").map((o) => o.printed)));   // (its shapes: answer rules drawn as printed among them)
+    const objs = [...f.objects].sort((a, b) => a.y - b.y || a.x - b.x);
     const body = { w: f.w, h: f.h, ...(f.x0 !== undefined ? { x0: f.x0 } : {}), source: f.regions,
-      objects: objs.map(([o]) => out(o, o.printed.region)), ...(f.spaces ? { spaces: f.spaces } : {}), ...extra };
+      objects: objs.map((o) => out(o, o.printed.region)), ...(f.spaces ? { spaces: f.spaces } : {}), ...extra };
     return course.config.originals && s ? { ...body, orig: origOf(f, s) } : body;
   };
   const piecesOut: Json = {}, msOut: Json = {};

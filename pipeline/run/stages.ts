@@ -88,7 +88,7 @@ export function runStages(ctx: QuestionContext, names: readonly string[]): Repor
     if (!run) throw new PipelineError(Code.BAD_INPUT, `no stage ${stage}`);
     ctx.failedAt = null;
     try {
-      const { failures, counts } = run(ctx);
+      const { failures, counts } = ctx.time(`stage:${stage}`, () => run(ctx));   // (its own time: its children's apart)
       return { stage, ok: failures.length === 0, failures, counts };
     } catch (e) {
       const code = e instanceof PipelineError ? e.code : Code.THROWN;

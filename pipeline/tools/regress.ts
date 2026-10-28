@@ -1,14 +1,16 @@
 // regress (docs/converter/run_and_tools.md, "regress"): snapshots of results and the differences between two by value.
-//   node pipeline/tools/regress.ts save NAME (--course C | --all-courses) [--pages] [--measures] [--sources A,B]
+//   node pipeline/tools/regress.ts save NAME (--course C | --all-courses) [--pages] [--measures] [--questions] [--sources A,B]
 //   node pipeline/tools/regress.ts diff NAME [OTHER] (--course C | --all-courses) [--tol 0.01] [--json FILE] [--shown 6]
+//   node pipeline/tools/regress.ts summary NAME [OTHER] (--course C | --all-courses)
 //   node pipeline/tools/regress.ts list (--course C | --all-courses)
 // A snapshot is courses/<course>/pipeline/snapshots/<name>.sqlite: items (kind, key, canonical JSON, zstd). The page
-// model gives "page" (<source>:<page>) and "measures" (<source>); py-final, Python's last run imported before the
-// cut-over removed it, holds per question its stage reports ("report.<stage>"), its question ("q") and working keys
-// ("work"), its sides' digests ("digest"), its figure files' digests
-// ("figures"), its times ("times") and its comparison ("compare"). diff compares numbers within --tol, everything else
-// exactly, and prints each item's first differing paths; times count only when over twice as long and 5 s more.
-// Without OTHER it compares with the current results of the kinds NAME holds (pages and measures).
+// model gives "page" (<source>:<page>) and "measures" (<source>); a run's results, per question id, give "question"
+// (its export JSON, its work file and its figure files' digests), "reports" (each stage's ok, failures and counts),
+// "compare" (the comparison's report, without the checker's stamp), "todo" (its review list entry) and "times" (its
+// own ms per node). diff compares numbers within --tol, everything else exactly, and prints each item's first differing
+// paths; times count only when over twice as long and 5 s more. Without OTHER it compares with the current results of
+// the kinds NAME holds: the page model and measures made now, the export and reports database on disk. summary counts,
+// per course, the comparison's failures by check, the stages failing and the sides malformed or cleared, in each.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -16,7 +18,8 @@ import zlib from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
 import { allCourses, loadCourse, type Course } from "../core/course.ts";
-import { canonical, writeAtomic } from "../core/json.ts";
+import { canonical, readJson, writeAtomic } from "../core/json.ts";
+import { sha256 } from "../core/stamp.ts";
 import { measureDoc } from "../measures/document.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
@@ -81,6 +84,53 @@ function saveCurrent(course: Course, snap: Snapshot, kinds: Set<string>, sources
   return n;
 }
 
+const RESULTS = ["question", "reports", "compare", "todo", "times"] as const;
+
+/** a course's run results on disk, per question: its export (the question, its work file, its figure files' digests)
+ *  and its rows in the reports database */
+export function runResults(course: Pick<Course, "path">): { get(kind: string, key: string): unknown; keys(): [string, string][] } {
+  const dir = path.join(course.path.export, "q"), items = new Map<string, unknown>();
+  const ids = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".work.json")).map((f) => f.slice(0, -5)).sort() : [];
+  for (const id of ids) {
+    const figs = path.join(dir, id), figures: Record<string, string> = {};
+    if (fs.existsSync(figs)) for (const f of fs.readdirSync(figs).sort()) figures[f] = sha256(fs.readFileSync(path.join(figs, f))).slice(0, 16);
+    const work = path.join(dir, `${id}.work.json`);
+    items.set(`question\u0000${id}`, { q: readJson(path.join(dir, `${id}.json`)), work: fs.existsSync(work) ? readJson(work) : null, figures });
+  }
+  if (fs.existsSync(course.path.reports)) {
+    const db = new DatabaseSync(course.path.reports, { readOnly: true }), json = (v: unknown) => JSON.parse(String(v));
+    const add = (kind: string, id: string, f: (v: Record<string, unknown>) => void) => {
+      const k = `${kind}\u0000${id}`, v = (items.get(k) ?? {}) as Record<string, unknown>;
+      f(v);
+      items.set(k, v);
+    };
+    for (const r of db.prepare("SELECT qid, stage, ok, failures, counts FROM report").all()) add("reports", String(r.qid), (v) => { v[String(r.stage)] = { ok: r.ok === 1, failures: json(r.failures), counts: json(r.counts) }; });
+    for (const r of db.prepare("SELECT qid, body FROM compare").all()) { const { checker: _, ...body } = json(r.body) as Record<string, unknown>; items.set(`compare\u0000${r.qid}`, body); }
+    for (const r of db.prepare("SELECT qid, body FROM todo").all()) items.set(`todo\u0000${r.qid}`, json(r.body));
+    for (const r of db.prepare("SELECT qid, node, ms FROM time").all()) add("times", String(r.qid), (v) => { v[String(r.node)] = Number(r.ms); });
+    db.close();
+  }
+  const keys = [...items.keys()].map((k) => k.split("\u0000") as [string, string]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+  return { keys: () => keys, get: (kind, key) => (items.has(`${kind}\u0000${key}`) ? plain(items.get(`${kind}\u0000${key}`)) : undefined) };
+}
+
+/** a run's counts: the comparison's failures by check, each stage's failing questions, sides malformed and cleared */
+export function summary(r: { get(kind: string, key: string): unknown; keys(): [string, string][] }): Map<string, number> {
+  const out = new Map<string, number>(), add = (k: string, n = 1) => out.set(k, (out.get(k) ?? 0) + n);
+  for (const [kind, key] of r.keys()) {
+    const v = r.get(kind, key) as Record<string, unknown>;
+    if (kind === "compare") for (const checks of Object.values((v.frames ?? {}) as Record<string, Record<string, { bad?: unknown[] }>>))
+      for (const [check, c] of Object.entries(checks)) add(check, c.bad?.length ?? 0);
+    if (kind === "reports") for (const [stage, rep] of Object.entries(v as Record<string, { ok: boolean }>)) if (!rep.ok) add(`fail-${stage}`);
+    if (kind === "todo") for (const side of Object.values((v.todo ?? {}) as Record<string, { why: string[]; malformed?: string[] }>)) {
+      add("sides");
+      if (side.malformed?.length) add("malformed");
+      if (!side.why.length) add("clean");
+    }
+  }
+  return out;
+}
+
 /** the paths where two values differ (numbers within tol), at most `limit` of them, and how many there are */
 export function differences(a: unknown, b: unknown, tol: number, limit = SHOWN): { paths: string[]; count: number } {
   const paths: string[] = [];
@@ -131,8 +181,14 @@ export function diffSnapshots(a: Snapshot, b: { get(kind: string, key: string): 
 /** the current results of what a snapshot holds, made when asked for (pages and measures); a page the document no
  *  longer has is gone */
 function current(course: Course, snap: Snapshot, names: NameTable): { get(kind: string, key: string): unknown; keys(): [string, string][] } {
-  const unknown = snap.kinds().filter((k) => k !== "page" && k !== "measures");
+  const kinds = snap.kinds(), unknown = kinds.filter((k) => k !== "page" && k !== "measures" && !(RESULTS as readonly string[]).includes(k));
   if (unknown.length) throw new Error(`no current results for ${unknown.join(", ")}: name the other snapshot`);
+  if (kinds.some((k) => (RESULTS as readonly string[]).includes(k))) {
+    if (kinds.some((k) => k === "page" || k === "measures")) throw new Error("a snapshot of both pages and results: diff it with another snapshot");
+    const now = runResults(course), held = new Set(kinds);
+    const keys = now.keys().filter(([kind]) => held.has(kind));
+    return { keys: () => keys, get: (kind, key) => (held.has(kind) ? now.get(kind, key) : undefined) };
+  }
   const docs = new Map<string, DocModel>(), doc = (src: string) => docs.get(src) ?? docs.set(src, loadDoc(course, src, names)).get(src)!;
   const keys = snap.keys().filter(([kind, key]) => kind === "measures" || Number(key.slice(key.lastIndexOf(":") + 1)) < doc(key.slice(0, key.lastIndexOf(":"))).pages);
   return {
@@ -150,11 +206,11 @@ function current(course: Course, snap: Snapshot, names: NameTable): { get(kind: 
 
 if (import.meta.main) {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, "all-courses": { type: "boolean" },
-    pages: { type: "boolean" }, measures: { type: "boolean" }, sources: { type: "string" }, tol: { type: "string" }, json: { type: "string" },
+    pages: { type: "boolean" }, measures: { type: "boolean" }, questions: { type: "boolean" }, sources: { type: "string" }, tol: { type: "string" }, json: { type: "string" },
     shown: { type: "string" } } });
   const [command, name, other] = positionals;
   const courses = values["all-courses"] ? allCourses() : values.course ? [values.course] : [];
-  if (!command || !courses.length) throw new Error("usage: regress.ts save|diff|list [NAME [OTHER]] (--course C | --all-courses)");
+  if (!command || !courses.length) throw new Error("usage: regress.ts save|diff|summary|list [NAME [OTHER]] (--course C | --all-courses)");
   const tol = Number(values.tol ?? 0.01), shown = Number(values.shown ?? SHOWN), report: Record<string, ItemDiff[]> = {};
   let bad = 0;
   for (const c of courses) {
@@ -162,9 +218,14 @@ if (import.meta.main) {
     if (command === "save") {
       if (!name) throw new Error("save NAME");
       const kinds = new Set([...(values.pages ? ["page"] : []), ...(values.measures ? ["measures"] : [])]);
-      if (!kinds.size) throw new Error("save: --pages and/or --measures");
+      if (!kinds.size && !values.questions) throw new Error("save: --pages, --measures or --questions");
+      if (kinds.size && values.questions) throw new Error("save: the page model (--pages, --measures) or a run's results (--questions), not both");
       const snap = new Snapshot(file(name), true);
-      const n = saveCurrent(course, snap, kinds, values.sources ? values.sources.split(",") : null, buildNames(course));
+      let n = 0;
+      if (values.questions) {
+        const now = runResults(course);
+        snap.transaction(() => { for (const [kind, key] of now.keys()) { snap.put(kind, key, now.get(kind, key)); n++; } });
+      } else n = saveCurrent(course, snap, kinds, values.sources ? values.sources.split(",") : null, buildNames(course));
       snap.meta("origin", "pipeline"); snap.meta("made", new Date().toISOString()); snap.close();
       console.log(`${c}: ${n} items saved in ${name}`);
     } else if (command === "diff") {
@@ -177,6 +238,11 @@ if (import.meta.main) {
       for (const d of found) byKind.set(d.kind, (byKind.get(d.kind) ?? 0) + 1);
       console.log(`${c}: ${found.length} items differ${found.length ? ` (${[...byKind].map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}`);
       for (const d of found.slice(0, 40)) console.log(`  ${d.kind} ${d.key}: ${d.how}${d.paths ? ` ${d.count} at ${d.paths.join(", ")}` : ""}`);
+    } else if (command === "summary") {
+      if (!name) throw new Error("summary NAME [OTHER]");
+      const a = new Snapshot(file(name)), b = other ? new Snapshot(file(other)) : current(course, a, buildNames(course));
+      const x = summary(a), y = summary(b), checks = [...new Set([...x.keys(), ...y.keys()])].sort();
+      console.log(`${c}: ${checks.map((k) => (x.get(k) ?? 0) === (y.get(k) ?? 0) ? `${k} ${x.get(k) ?? 0}` : `${k} ${x.get(k) ?? 0} -> ${y.get(k) ?? 0}`).join(" · ")}`);
     } else if (command === "list") {
       const dir = course.path.snapshots, names = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".sqlite")) : [];
       for (const f of names.sort()) {

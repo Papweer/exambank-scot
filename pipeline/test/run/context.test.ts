@@ -30,6 +30,15 @@ test("context: nodes made once, own time without children or document loading, t
   assert.deepEqual([tries, ctx.failedAt], [1, "worse"]);
 });
 
+test("context: timed work adds up its own time over calls, its nodes' apart, and is made every call", () => {
+  const ctx = new QuestionContext(loadCourse("n5-design-and-manufacture"), "modern_2024_p1_q1", fakeEnv(0));
+  let runs = 0;
+  for (let k = 0; k < 2; k++) ctx.time("stage:x", () => { runs++; spin(10); return ctx.node("made", () => (spin(30), 1)); });
+  const own = Object.fromEntries(ctx.times);
+  assert.equal(runs, 2);
+  assert.ok(own["stage:x"]! >= 20 && own["stage:x"]! < 40 && own.made! >= 30, JSON.stringify(own));   // (twice 10, not the node's 30)
+});
+
 test("stages: the spec stage on a real question; an unknown node's error becomes the stage's failure", () => {
   const course = loadCourse("n5-design-and-manufacture"), id = course.ids()[0]!;
   const env: WorkerEnv = { names: () => { throw new Error("not used"); }, doc: () => ({ doc: { pages: 99 } as never, ms: 0 }), measures: () => { throw new Error("not used"); }, open: () => { throw new Error("not used"); } };
