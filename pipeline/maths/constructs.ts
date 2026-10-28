@@ -120,7 +120,6 @@ const WORD_GAP: [number, number] = [0.15, 2.0];   // em: a gap along a line betw
 export class Builder {
   readonly ctx: BuildCtx;
   pool: Item[];                     // what is not yet in a construct, in the region's order (constructs at the end)
-  private live: Set<Item>;          // (the pool's members, to test)
   private marks: Set<MG>;
   private big: number;              // the region's largest glyph size
   private signs: Set<number>;       // the drawings of its roots drawn as line art (Word's): never a bar's joint (old AH Physics
@@ -129,18 +128,16 @@ export class Builder {
   constructor(glyphs: readonly MG[], ctx: BuildCtx) {
     this.ctx = ctx;
     this.pool = glyphs.filter((g) => g.dir === 0 && !isSpace(g.c));
-    this.live = new Set(this.pool);
     this.marks = marks(this.pool as MG[], ctx.ss);
     this.big = Math.max(0, ...this.pool.map((t) => t.size));
     this.signs = new Set(ctx.bars.flatMap((b) => b.sign?.drawings ?? []));
   }
 
-  private alive(t: Item) { return this.live.has(t); }
+  private alive(t: Item) { return this.pool.includes(t); }
   private take(items: readonly Item[], con: Con) {
-    for (const t of items) this.live.delete(t);
-    this.pool = this.pool.filter((t) => this.live.has(t));
+    const gone = new Set(items);
+    this.pool = this.pool.filter((t) => !gone.has(t));
     this.pool.push(con);
-    this.live.add(con);
   }
 
   build(): Con[] {
@@ -302,12 +299,12 @@ export class Builder {
   private raised(part: Item[], bar: Bar): Item[] {
     const others = this.ctx.bars.filter((e) => e !== bar);
     const hangs = (g: Item) => others.some((e) => overSpan(g, e.x0, e.x1) && Math.abs(g.box[1] - e.y) <= 0.3 * g.size);
-    const out = [...part], has = new Set(out);
+    const out = [...part];
     for (let grown = true; grown;) {
       grown = false;
       for (const g of this.pool) {
-        if (has.has(g) || hangs(g)) continue;
-        if (out.some((h) => g.size < this.share() * h.size && h.y - 0.9 * h.size <= g.y && g.y < h.y - 0.2 * h.size && startsAfter(g, h))) { out.push(g); has.add(g); grown = true; }
+        if (out.includes(g) || hangs(g)) continue;
+        if (out.some((h) => g.size < this.share() * h.size && h.y - 0.9 * h.size <= g.y && g.y < h.y - 0.2 * h.size && startsAfter(g, h))) { out.push(g); grown = true; }
       }
     }
     return out;
@@ -317,16 +314,16 @@ export class Builder {
    *  small glyphs just after the part, on its side of the bar, not set against a glyph of their own (N5 2022 scheme Q6's
    *  "1/R_T" over "1/R_T") */
   private withScripts(part: Item[], bar: number, side: number): Item[] {
-    const out = [...part], has = new Set(out);
+    const out = [...part];
     for (let grown = true; grown;) {
       grown = false;
       const hi = Math.max(...out.map((g) => g.box[2])), big = Math.max(...out.map((g) => g.size));
       const top = Math.min(...out.map((g) => g.box[1])), bottom = Math.max(...out.map((g) => g.box[3]));
       for (const g of this.pool) {
-        if (has.has(g) || g.size >= this.share() * big || !(hi - 0.2 * big <= g.box[0] && g.box[0] <= hi + 0.3 * big)) continue;
+        if (out.includes(g) || g.size >= this.share() * big || !(hi - 0.2 * big <= g.box[0] && g.box[0] <= hi + 0.3 * big)) continue;
         const cy = centreY(g);
         if (top - 0.5 * big <= cy && cy <= bottom + 0.3 * big && (side < 0 ? cy < bar : cy > bar)
-            && !this.pool.some((h) => g.size < this.share() * h.size && h.box[1] <= cy && cy <= h.box[3] && startsAfter(g, h) && !has.has(h))) { out.push(g); has.add(g); grown = true; }
+            && !this.pool.some((h) => g.size < this.share() * h.size && h.box[1] <= cy && cy <= h.box[3] && startsAfter(g, h) && !out.includes(h))) { out.push(g); grown = true; }
       }
     }
     return out;
