@@ -313,33 +313,19 @@ body.sheet-open { overflow: hidden; }
 .sp-spread > .sp-page { flex: 1 1 0; min-width: 0; }
 .sp-spread .sp-page { border-radius: 0; }
 
-/* zooming (zoom.js): a pinch over a question or a page is its own (the page still scrolls), zoomed a drag moves it; its
-   corner button opens the window, shown when pointed at (on a touch screen, always), with its zoom and Back to its size
-   beside it once zoomed in place */
+/* zooming in place (zoom.js): a pinch over a question or a page is its own (the page still scrolls); zoomed, a drag moves
+   it, and its zoom shows in its corner as Back to its size */
 .desk > .sheet { position: relative; }
 :is(.desk > .sheet, .sp-page) { touch-action: pan-x pan-y; }
 .zm-on { touch-action: none; cursor: grab; }
 .zm-on:active { cursor: grabbing; }
-:is(.zm-btn, .zm-reset) { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; height: 30px;
-  min-width: 30px; padding: 0 6px; border: 1px solid var(--surface1); border-radius: var(--r-btn); background: var(--base); color: var(--text);
-  font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; box-shadow: var(--shadow-pop); cursor: pointer; justify-content: center; }
-.zm-reset { right: 42px; }
+.zm-reset { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 30px; padding: 0 8px; border: 1px solid var(--surface1); border-radius: var(--r-btn); background: var(--base); color: var(--text);
+  font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; box-shadow: var(--shadow-pop); cursor: pointer; }
 .zm-reset[hidden] { display: none; }
-.zm-btn { opacity: 0; transition: opacity .12s; }
-:is(.desk > .sheet, .sp-page):is(:hover, .zm-on) > .zm-btn, .zm-btn:focus-visible { opacity: 1; }
-@media (hover: none) { .zm-btn { opacity: .9; } }
-:is(.zm-btn, .zm-reset):hover { background: var(--hover-btn, var(--surface0)); }
-:is(.zm-btn, .zm-reset) svg { width: 16px; height: 16px; }
-.zm-layer { position: fixed; inset: 0; z-index: 97; display: flex; flex-direction: column; background: var(--mantle); color: var(--text);
-  font: var(--fs)/1.45 var(--font); -webkit-font-smoothing: antialiased; }   /* (on the body, not in .app: its font given) */
-.zm-bar { display: flex; align-items: center; gap: 6px; padding: 8px max(12px, env(safe-area-inset-left, 0px)); background: var(--base);
-  border-bottom: 1px solid var(--surface1); }
-.zm-pct { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
-.zm-hint { font-size: 13px; }
-@container app (max-width: 700px) { .zm-hint { display: none; } }
-.zm-view { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab; outline: none; }
-.zm-view:active { cursor: grabbing; }
-@media print { :is(.zm-btn, .zm-reset) { display: none !important; } }
+.zm-reset:hover { background: var(--hover-btn, var(--surface0)); }
+.zm-reset svg { width: 16px; height: 16px; }
+@media print { .zm-reset { display: none !important; } }
 /* a page's words as written for search engines (build.py's write_pages), until the app takes over as it starts: hidden
    where it will (page.html's first script marks the page .js), shown if it has not started in 5 s; in the page's colours */
 .pre { max-width: 760px; margin: 0 auto; padding: 24px var(--gutter); font: 15px/1.55 system-ui, -apple-system, sans-serif; }

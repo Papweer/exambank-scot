@@ -70,7 +70,7 @@ The settings menu holds:
   question drawn at its own size (the question page, Practice, Browse's preview) and is kept in this browser
   (`qb-zoom`). A question is never drawn wider than its column (`fit`), so Larger is greyed where no question on the
   page could be drawn larger (`zoomRoom`; on a page without one, a page's width in the main column): on a phone,
-  always. A pinch over a question or a sheet's page zooms it alone ([Zoom](#zoom-zoomjs)); elsewhere it is the
+  always. A pinch over a question or a sheet's page zooms it in place ([Zoom](#zoom-zoomjs)); elsewhere it is the
   browser's own.
 - **Clear my practice record**, the course's tries and marks forgotten, with Undo (`clearRecord`).
 - **About and privacy**, which opens [About](#about).
@@ -144,22 +144,19 @@ square corners. The two Defaults are what a browser starts with. Only what is ch
 ### Zoom (`zoom.js`)
 
 Every question and marking scheme drawn on Browse's and Practice's pages, and every page of a sheet (the course's, a
-supplementary sheet), zooms on its own. The maintainer, 2026-10-28: both ways, to try.
+supplementary sheet), zooms in place. The maintainer tried it beside a window opened from a corner button and kept it
+alone (2026-10-28).
 
-- **In place.** A pinch, Ctrl and the wheel, or a trackpad's pinch over it zooms it inside its own box, about the
+- **Zooming.** A pinch, Ctrl and the wheel, or a trackpad's pinch over it zooms it inside its own box, about the
   fingers or the pointer, from its size to six times it; the page stays still. Zoomed, it is dragged about (by a finger
-  or the mouse), and its zoom shows in its corner with Back to its size. A double click or tap zooms in there, or back.
+  or the mouse), and its zoom shows in its corner as Back to its size. A double click or tap zooms in there, or back.
   At its size a finger on it still scrolls the page and the mouse selects words; zoomed, a finger on it moves it, not
-  the page. A zoom in place goes when the item is drawn again (a resize, a change of filters).
-- **In a window.** Its corner button (shown when pointed at; on a touch screen, always) opens a copy over everything,
-  fitted to the screen, with − + and Fit, its zoom (100 % is fitted), the keys − + 0 and the arrows, Esc or ✕ to close.
-  The pinch, Ctrl and the wheel zoom it, the wheel alone and a drag move it, and a double click zooms in or back to
-  fit. It replaces a supplementary sheet's page opening full size in a new tab.
+  the page. A zoom goes when the item is drawn again (a resize, a change of filters).
 - **How.** The content keeps its own transform (the sheet's size, `scaleBox`) and is moved by its CSS `translate` and
   `scale`, which act outside it, so nothing is drawn again and questions, drawn as text and vector figures, stay
-  sharp; a sheet's page is its image, as sharp as the image is (150 dpi). Held so the content always covers its box,
-  or is centred when smaller. The browser's own pinch is kept off a question (`touch-action: pan-x pan-y`; Safari's
-  gesture events stopped there), so a page is zoomed by a pinch elsewhere, or the browser's zoom.
+  sharp; a sheet's page is its image, as sharp as the image is (150 dpi). Held so the content always covers its box.
+  The browser's own pinch is kept off a question (`touch-action: pan-x pan-y`; Safari's gesture events stopped there),
+  so a page is zoomed by a pinch elsewhere, or the browser's zoom.
 
 ## The start page
 
@@ -334,7 +331,7 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
 - **Hidden parts.** Parts off the current course are cut, with Show, as in Browse.
 - **Credits.** The question's credits are under its sheet.
 
-Settings has the question size; the question zooms in place or in a window ([Zoom](#zoom-zoomjs)). An unknown id goes to Browse in place of its
+Settings has the question size; the question zooms in place ([Zoom](#zoom-zoomjs)). An unknown id goes to Browse in place of its
 address, saying the question is not on the site ([overview.md](overview.md#addresses-and-routing)).
 
 ## Practice

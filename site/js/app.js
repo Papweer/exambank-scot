@@ -225,13 +225,13 @@ const suppShort = (s, years = false) => `${years ? `${s.paper.match(/\d{4}/)?.[0
 // A sheet's pages as images (Practice's panel, a question's page): each page with most of its margin cut away (its crop,
 // from build.py), the image moved and scaled inside a box of the crop's shape.
 // A page printed turned (a landscape drawing on a portrait page: its turn, the degrees clockwise to read it) is shown
-// upright, its box the crop's shape turned. Each page zooms (zoom.js), in place or in a window from its corner button.
+// upright, its box the crop's shape turned. Each page zooms in place (zoom.js).
 const sheetImg = (s, { src, crop: [x0, y0, x1, y1] }, k) => `<img src="${src}" alt="${esc(s.title)}, page ${k + 1}" loading="lazy" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%">`;
 const sheetPage = s => (pg, k) => {
   const { aspect, turn } = pg, img = sheetImg(s, pg, k);
   const inner = turn ? `<div class="sp-turned" style="width: ${100 * aspect}%; aspect-ratio: ${aspect}; transform: translate(-50%, -50%) rotate(${turn}deg)">${img}</div>` : img;
   const flex = s.spread && !turn ? `; flex: ${aspect} 1 0` : "";   // (a spread's pages one height, their widths by aspect)
-  return `<div class="sp-page" style="aspect-ratio: ${turn ? 1 / aspect : aspect}${flex}">${inner}${zmBtns("page")}</div>`;
+  return `<div class="sp-page" style="aspect-ratio: ${turn ? 1 / aspect : aspect}${flex}">${inner}${zmBtns()}</div>`;
 };
 // a sheet's pages: one after another; a spread's side by side (unturned: its picture runs across the fold), as printed
 const sheetPages = s => s.spread && !s.pages.some(p => p.turn) ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("");
