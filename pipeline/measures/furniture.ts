@@ -9,9 +9,9 @@
 // document's body nor Trebuchet MS, which sqa-font draws: Computing Science's mock pages in Calibri or Arial, a
 // logo in Arial Black, a poster in Helvetica Neue; Trebuchet's Black, a weight sqa-font has not: its mock-ups'
 // prices, buttons and logos; text its clip cuts, a list box's last item half shown), the vocabulary's fixed phrases
-// (with the lines they run on to), a section's heading with the bold instructions under it, a paper's rule between its two columns, text and
-// drawings repeated at the same place on three or more pages, hidden text (white on no fill; under a later opaque
-// picture or paint-out), and the totals. The first reason that fits a row wins, in furniture.py's order; a later
+// (with the lines they run on to), a section's heading with the bold instructions under it, a paper's rule between
+// its two columns, text and drawings repeated at the same place on three or more pages (never a scheme's table under
+// its header), hidden text (white on no fill; under a later opaque picture or paint-out), and the totals. The first reason that fits a row wins, in furniture.py's order; a later
 // pass's reason replaces an earlier one, as Python's dict did.
 
 import { isSpace, isUpper, strip } from "../core/chars.ts";
@@ -49,6 +49,7 @@ export const JOIN = 2.0;            // pt: two pieces of a rule this close end t
 export const MARGIN_X = 1.0;        // pt: a margin rule this near another page's place is at it (507.15 against 507.65)
 export const MARGIN_FOOT = 15.0;    // pt above the bottom band a margin rule reaches (its column's foot, 763 against 758)
 const QUESTION_START = /^\p{Nd}{1,2}\.\s/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u;
+const NUMBERED = /^\p{Nd}{1,2}(?:[.,]|[A-Za-z](?![A-Za-z]))/u;   // a row its question's number heads ("1.", "1A")
 
 export function footerLine(pg: PageModel, v: Vocabulary, turn = true): number {
   const rows = pg.rows(), ws: { box: Box; text: string }[] = [];
@@ -168,7 +169,8 @@ const stem = (name: string): string => name.toLowerCase().replace(/[-,].*$/, "")
 
 interface Seg { ids: number[]; t: string; c: string; box: Box; words: number[][]; key: string; titles: boolean; beside: boolean }
 interface PageInfo { rows: Row[]; segs: Seg[]; draw: string[]; margin: (string | null)[]; column: (number | null)[] }
-type Band = [number, number, number, number];   // (a header band: top, bottom, left, right)
+type Band = [number, number, number, number, number];   // (a header band: top, bottom, left, right, and its foot: the rule
+                                                         //  under its titles, or their shading's or their own foot)
 
 /** what the reasons ask of the document: its kind, vocabulary and faces */
 interface DocCtx {
@@ -206,7 +208,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       if (bands.some(([y0, y1]) => y0 <= b[1] && b[3] <= y1)) for (const k of row) mark[k] = Furn.HEADER;
     }
     const content = page.rows.filter((r) => r.ids.some((k) => !mark[k] && !isSpace(g.c[k]!))).map((r) => r.box);
-    drawingsOf(pg, dmark, bands, paper, f.columns, page, n.seenDraw, n.seenMargin, n.seenColumn, content);
+    drawingsOf(pg, dmark, bands, paper, f.columns, page, n.seenDraw, n.seenMargin, n.seenColumn, content, footer[p]!);
     for (const row of continued) continuedRules(pg, dmark, row);
     pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flatMap(([y0, y1]) => [y0, y1])) });
   }
@@ -295,12 +297,17 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
     else if (v.anyFixed.test(c) && (fixed = v.fixedPatterns.find((f) => f.re.test(c))?.entry)) {
       why = Furn.FIXED;
       runsOn = fixed.until && !t.endsWith(fixed.until) ? { until: fixed.until, bottom: b[3] } : null;
+      if (prev && v.re.sectionHeading.test(prev.c) && b[1] - prev.bottom < 3 * sz) c = prev.c;   // (among a section's
+                                                // instructions: the bold rows under it are still theirs, old Biology's "All
+                                                // questions in this section should be attempted." over "Answers should be…")
     } else if (runsOn && b[1] - runsOn.bottom < 2 * sz) {
       why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …")
       runsOn = t.endsWith(runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };
     } else if (paper && v.re.headingEnd.test(c)) why = Furn.FIXED;   // (a section heading's second line)
-    else if (prev && v.re.sectionHeading.test(prev.c) && allBold(pg, row) && b[1] - prev.bottom < 3 * sz && !titles) {
-      why = Furn.FIXED;                        // a section's instructions, bold under its heading
+    else if (prev && v.re.sectionHeading.test(prev.c) && allBold(pg, row) && b[1] - prev.bottom < 3 * sz && !titles
+      && !NUMBERED.test(t.trimStart())) {
+      why = Furn.FIXED;                        // a section's instructions, bold under its heading (never its first question's
+                                               // row: old Higher Biology schemes' Section C under its heading, "1A")
       c = prev.c;
     } else if ((c.endsWith("]") || c.endsWith(")") || c.endsWith(").")) && prev && (prev.why === Furn.FIXED || prev.why === Furn.FOOTER)
         && "[(".includes(prev.c.slice(0, 1)) && !/[\])]$/.test(prev.c.replace(/\.+$/, "")) && b[1] - prev.bottom < 2 * sz) {
@@ -447,13 +454,13 @@ function headerBands(rows: Box[], shades: Box[], texts: Box[], pieces: Box[], jo
       }
     }
     if (top !== null) lo = Math.min(lo, top - frame);
-    if (under !== null) hi = Math.max(hi, under[1] + RULE_EDGE);   // (to its top edge: the rule under a header is its
+    if (under !== null) { hi = Math.max(hi, under[1] + RULE_EDGE); foot = under[1]; }   // (to its top edge: the rule under a header is its
     const reach = hi + join;                                       // first row's top border too)
     for (const s of byTop) {
       if (lo - join <= s[1] && s[1] <= hi && hi < s[3] && s[3] <= reach && Math.min(s[2] - s[0], s[3] - s[1]) > 2 * frame
         && s[0] < right && s[2] > left && !texts.some((t) => centreIn(t, s))) { lo = Math.min(lo, s[1] - frame); hi = s[3] + frame; grow(s); }
     }
-    return [lo, hi, x0 - frame, x1 + frame] as Band;   // (a frame's border beside its shading too)
+    return [lo, hi, x0 - frame, x1 + frame, foot] as Band;   // (a frame's border beside its shading too)
   });
 }
 
@@ -466,10 +473,14 @@ const BAR = 1.5, SHORT = 2;           // pt; times a line's height
  *  (N5 Physics 2015 scheme Q9's v̄, its bar 2 pt into the band): a bar BAR pt thick at most, SHORT of the line's
  *  height long (a table's column rules down the band are its own); and a band's drawing reaches across the header,
  *  its titles, shading and rules: a table's top rule printed beside the margin's titles, in the band's 8 pt under
- *  them, is the table's (Higher CS 2019 Q6's Dishes) */
+ *  them, is the table's (Higher CS 2019 Q6's Dishes). A scheme's header heads its table: what lies under the header's
+ *  foot, within its width and above the footer, is the table's, never repeated furniture (pages starting with rows
+ *  alike repeat their rules in the top band: AH Biology 2020 MS's one-line first rows, ending at 99 pt) */
 function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], paper: boolean, columns: boolean, page: PageInfo, seenDraw: Map<string, number>,
-  seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[]): void {
+  seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[], footer: number): void {
   const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!, below = new Set<number>();
+  const heads = paper ? [] : bands.filter((b) => b[0] < pg.h * BANDS[0]);
+  const tables = (d: number) => heads.some(([, , x0, x1, foot]) => box(d, 1) >= foot - RULE_EDGE && x0 <= box(d, 0) && box(d, 2) <= x1 && box(d, 3) <= footer);
   const inContent = (d: number) => {
     const cx = (box(d, 0) + box(d, 2)) / 2, cy = (box(d, 1) + box(d, 3)) / 2, w = box(d, 2) - box(d, 0), h = box(d, 3) - box(d, 1);
     return h <= BAR && content.some((r) => w <= SHORT * (r[3] - r[1]) && r[0] - 1 <= box(d, 0) && box(d, 2) <= r[2] + 1 && r[0] <= cx && cx <= r[2] && r[1] <= cy && cy <= r[3]);
@@ -477,7 +488,7 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], pa
   for (let d = 0; d < ds.n; d++) {
     if (bands.some(([y0, y1, x0, x1]) => y0 <= box(d, 1) && box(d, 3) <= y1 && box(d, 0) <= x1 && x0 <= box(d, 2)) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }
     const x = (box(d, 0) + box(d, 2)) / 2, mk = paper ? page.margin[d]! : null;
-    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg)) dmark[d] = Furn.REPEATED;
+    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg) && !tables(d)) dmark[d] = Furn.REPEATED;
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)
     else if (paper && marginBelow(pg, d, seenMargin)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one that starts part way down a page)
     else if (columns && ds.kind[d] === DrawKind.V && box(d, 2) - box(d, 0) <= RULE && pg.w / 3 <= x && x <= 2 * pg.w / 3

@@ -795,7 +795,9 @@ exact halves are common on a 0.01 grid).
 6. a fixed phrase; with `until`, the rows below (each within 2 em of the last) are fixed until one ends in the
    terminator;
 7. a section heading's end (papers: `headingEnd`, "—20 marks");
-8. bold rows within 3 em under a section heading (not titles);
+8. bold rows within 3 em under a section heading (not titles, nor a row its question's number heads, "1." or "1A":
+   old Higher Biology schemes' Section C under its heading); a fixed phrase among them keeps the rows under it theirs
+   (old Biology's "All questions in this section should be attempted." over "Answers should be given on…");
 9. a row ending "]", ")" or ")." within 2 em under a fixed phrase or footer that opened a bracket without closing it;
 10. repeated: a row seen at its place on `REPEATS` (3) pages or more, in a band; or a running heading in the top band,
     seen 3+ times, 6 characters or more. Neither when the body prints it too: once for a sentence of `SENTENCE` (6)
@@ -840,7 +842,9 @@ Then:
   under it where they run under the titles, a point either side (but a bar no thicker than 1.5 pt and no longer than
   twice a content line's height, centred in that line: an overbar 2 pt into the band) → header; a table's top rule
   printed beside the margin's titles, in the band's 8 pt under them, is the table's (Higher CS 2019 Q6); repeated in the bands → repeated (but a rule's
-  pieces: Rule pieces below); a paper's repeated
+  pieces: Rule pieces below; and on a scheme, what lies under a top header's foot (the rule under its titles, else
+  their shading's or their own foot), within its width and above the footer line: the table the header heads, whose
+  rules repeat where pages start with rows alike, AH Biology 2020 MS's one-line first rows ending at 99 pt); a paper's repeated
   margin rule → repeated, and an upright at such a rule's place (`MARGIN_X`, 1 pt, plus the half point the place's key
   rounds away: old Human Biology 2007's page printed 1 pt right of the rest) that starts part way down and runs
   to the bottom band (`MARGIN_FOOT`, 15 pt above it), the margin column of a page whose top is printed across the full

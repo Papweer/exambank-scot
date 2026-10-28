@@ -128,3 +128,21 @@ test("a drawing is hidden only when one later cover holds it whole, its stroke t
   const ahp = loadCourse("ah-physics"), doc = loadDoc(ahp, "old_ah_2010_paper", buildNames(ahp)), fu = furniture(doc, profile(doc)).pages[19]!;
   assert.equal(fu.drawing[1], Furn.NONE);
 });
+
+test("a scheme's first row under its header, alike on three pages, is its table's, the header its own (AH Biology 2020 MS, page 5)", () => {
+  const ah = loadCourse("ah-biology"), doc = loadDoc(ah, "modern_2020_ms", buildNames(ah)), fu = furniture(doc, profile(doc)), pg = doc.page(4);
+  const ds = pg.drawings, at = (b: number[]) => Array.from({ length: ds.n }, (_, d) => d).find((d) => b.every((v, j) => Math.abs(ds.box[4 * d + j]! - v) < 0.1))!;
+  assert.equal(fu.pages[4]!.drawing[at([42.6, 81.9, 43.1, 98.9])], Furn.NONE);    // ((a)(i)'s left border, as on pages 13 and 14)
+  assert.equal(fu.pages[4]!.drawing[at([128.2, 98.9, 320.5, 99.4])], Furn.NONE);  // (its foot)
+  assert.equal(fu.pages[4]!.drawing[at([43.1, 43.1, 127.6, 77.0])], Furn.HEADER); // (the header's shading)
+});
+
+test("the heading over an essay's answer space is a fixed phrase (AH Biology 2018 P, page 43)", () => {
+  const ah = loadCourse("ah-biology"), doc = loadDoc(ah, "modern_2018_paper", buildNames(ah)), fu = furniture(doc, profile(doc)), pg = doc.page(42);
+  assert.ok(byReason(pg, fu.pages[42]!.glyph).get(Furn.FIXED)?.includes("SPACEFORANSWERFORQUESTION11"));
+});
+
+test("a fixed phrase among a section's instructions keeps the bold rows under it theirs (old Human Biology 2008 P, page 3)", () => {
+  const hb = loadCourse("higher-human-biology"), doc = loadDoc(hb, "old_higher_2008_paper", buildNames(hb)), fu = furniture(doc, profile(doc));
+  assert.ok(byReason(doc.page(2), fu.pages[2]!.glyph).get(Furn.FIXED)?.includes("Allquestionsinthissectionshouldbeattempted.Answersshouldbegivenontheseparateanswersheetprovided."));
+});

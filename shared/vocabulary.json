@@ -280,6 +280,14 @@
    "where": "start"
   },
   {
+   "text": "ADDITIONAL SPACE FOR ANSWER to question #",
+   "where": "whole"
+  },
+  {
+   "text": "SPACE FOR ANSWER FOR QUESTION #",
+   "where": "whole"
+  },
+  {
    "text": "[Additional",
    "where": "start"
   },
@@ -329,6 +337,20 @@
    "text": "Questions # and # should be attempted on the blank pages",
    "where": "start",
    "until": "."
+  },
+  {
+   "text": "All questions in this section should be attempted",
+   "where": "start",
+   "until": "."
+  },
+  {
+   "text": "Note that this section contains a choice",
+   "where": "start",
+   "until": "."
+  },
+  {
+   "text": "[Question # continues on",
+   "where": "start"
   },
   {
    "text": "Supplementary sheets, if required, may be obtained from the",
