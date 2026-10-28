@@ -38,6 +38,7 @@ import { allCourses, loadCourse } from "../core/course.ts";
 import { Code, PipelineError } from "../core/errors.ts";
 import { Pool } from "./pool.ts";
 import { Progress } from "./progress.ts";
+import type { Reports } from "./reports.ts";
 import type { Task } from "./worker.ts";
 
 const USAGE = `usage: node pipeline/run/cli.ts trace [--course C]… | --all-courses [sources…] [--workers N] [--force] [--verbose]
@@ -181,21 +182,12 @@ function sample(ids: readonly string[], costs: ReadonlyMap<string, number>): str
   return ids.filter((id) => pick.has(id));
 }
 
-async function convert(values: Values, names: string[]): Promise<number> {
+/** the questions a convert takes (named, --failed, --testset, --sample or every one), as tasks, and each course's
+ *  reports open */
+async function questionTasks(values: Values, names: readonly string[], stages: string[], failedStage: string | undefined): Promise<{ tasks: Task[]; dbs: Map<string, Reports> }> {
   const { Reports } = await import("./reports.ts");
-  const { STAGES, STAGE_ORDER } = await import("./stages.ts");
   const { questionSpec } = await import("../index/spec.ts");
-  const { writeQuestion } = await import("./files.ts");
-  type Done = { reports: import("./stages.ts").Report[]; times: [string, number][]; docTimes: [string, number][]; files: { path: string; text?: string; bytes?: Uint8Array }[];
-    digest: string | null; todo: unknown; census?: [string, number, number][] };
-  const { writeIfChanged } = await import("../core/json.ts");
-  const failedStage = values.failed && names[0] && names[0] in STAGES ? names.shift() : undefined;
-  const stages = values.stages ? values.stages.split(",") : [...STAGE_ORDER];
-  for (const s of stages) if (!(s in STAGES)) throw new UsageError(`no stage ${s} (the stages: ${Object.keys(STAGES).join(", ")})`);
-  if (names.length && (values.failed || values.sample || values.testset)) throw new UsageError("name questions or choose them (--failed, --sample, --testset), not both");
-  const limit = values.limit === undefined ? undefined : Number(values.limit);
-  if (limit !== undefined && !(limit > 0)) throw new UsageError(`--limit takes seconds, not ${values.limit}`);
-  const tasks: Task[] = [], dbs = new Map<string, InstanceType<typeof Reports>>(), wanted = new Set(names), found = new Set<string>();
+  const tasks: Task[] = [], dbs = new Map<string, Reports>(), wanted = new Set(names), found = new Set<string>();
   for (const c of courses(values)) {
     const course = loadCourse(c), db = new Reports(course.path.reports), all = course.ids(), costs = db.costs();
     let ids = all;
@@ -212,23 +204,55 @@ async function convert(values: Values, names: string[]): Promise<number> {
       tasks.push({ kind: "question", course: c, key: id, docs, cost, stages, ...(values.census ? { census: true } : {}) });
     }
   }
-  for (const id of wanted) if (!found.has(id)) throw new UsageError(`no question ${id} in ${[...courses(values)].join(", ")}`);
-  if (!tasks.length) { process.stderr.write("convert: nothing to do\n"); return 0; }
-  const pool = new Pool({ workers: workers(values), ...(limit ? { limits: { question: limit } } : {}) });
-  const styles = new Map<string, Task>();             // (each formula document's equation style first, once: its questions
-  for (const t of tasks) {                            //  find it in the course's cache; a style that fails is measured there)
+  for (const id of wanted) if (!found.has(id)) { for (const db of dbs.values()) db.close(); throw new UsageError(`no question ${id} in ${[...courses(values)].join(", ")}`); }
+  return { tasks, dbs };
+}
+
+/** each formula document's equation style, once, before its questions: they find it in the course's cache (a style
+ *  that fails is measured there) */
+async function equationStyles(pool: Pool, tasks: readonly Task[]): Promise<void> {
+  const styles = new Map<string, Task>();
+  for (const t of tasks) {
     if (loadCourse(t.course).config.formulas !== false)
       for (const d of t.docs) if (!styles.has(d)) styles.set(d, { kind: "style", course: t.course, key: t.key, docs: [d], cost: 1 });
   }
-  if (styles.size) {
-    const t0 = performance.now(), failed: string[] = [];
-    await pool.run([...styles.values()], (r) => { if (!r.ok) failed.push(`${r.course}/${r.key} (${r.error?.message})`); });
-    process.stderr.write(`convert: ${styles.size} documents' equation styles in ${((performance.now() - t0) / 1000).toFixed(0)} s${failed.length ? `; failed: ${failed.join(", ")}` : ""}\n`);
+  if (!styles.size) return;
+  const t0 = performance.now(), failed: string[] = [];
+  await pool.run([...styles.values()], (r) => { if (!r.ok) failed.push(`${r.course}/${r.key} (${r.error?.message})`); });
+  process.stderr.write(`convert: ${styles.size} documents' equation styles in ${((performance.now() - t0) / 1000).toFixed(0)} s${failed.length ? `; failed: ${failed.join(", ")}` : ""}\n`);
+}
+
+type Census = Map<string, Map<string, { questions: string[]; events: number; subjects: number }>>;   // course -> rule -> its tally
+
+/** the census by course: census.json, and the rules firing in FEW questions or fewer listed (hand fixes in disguise) */
+async function writeCensus(census: Census): Promise<void> {
+  const { writeIfChanged } = await import("../core/json.ts");
+  for (const [c, m] of census) {
+    const rows = [...m].map(([rule, x]) => ({ rule, questions: x.questions.length, events: x.events, subjects: x.subjects, ...(x.questions.length <= FEW ? { which: x.questions.sort() } : {}) }))
+      .sort((a, b) => a.questions - b.questions || (a.rule < b.rule ? -1 : 1));
+    writeIfChanged(path.join(loadCourse(c).path.pipeline, "census.json"), JSON.stringify(rows, null, 1) + "\n");
+    process.stdout.write(`census ${c}: ${rows.length} rules; firing in ${FEW} questions or fewer: ${rows.filter((r) => r.questions <= FEW).map((r) => `${r.rule} (${r.which!.join(", ")})`).join("; ") || "none"}\n`);
   }
+}
+
+async function convert(values: Values, names: string[]): Promise<number> {
+  const { STAGES, STAGE_ORDER } = await import("./stages.ts");
+  const { writeQuestion } = await import("./files.ts");
+  type Done = { reports: import("./stages.ts").Report[]; times: [string, number][]; docTimes: [string, number][]; files: { path: string; text?: string; bytes?: Uint8Array }[];
+    digest: string | null; todo: unknown; census?: [string, number, number][] };
+  const failedStage = values.failed && names[0] && names[0] in STAGES ? names.shift() : undefined;
+  const stages = values.stages ? values.stages.split(",") : [...STAGE_ORDER];
+  for (const s of stages) if (!(s in STAGES)) throw new UsageError(`no stage ${s} (the stages: ${Object.keys(STAGES).join(", ")})`);
+  if (names.length && (values.failed || values.sample || values.testset)) throw new UsageError("name questions or choose them (--failed, --sample, --testset), not both");
+  const limit = values.limit === undefined ? undefined : Number(values.limit);
+  if (limit !== undefined && !(limit > 0)) throw new UsageError(`--limit takes seconds, not ${values.limit}`);
+  const { tasks, dbs } = await questionTasks(values, names, stages, failedStage);
+  if (!tasks.length) { process.stderr.write("convert: nothing to do\n"); return 0; }
+  const pool = new Pool({ workers: workers(values), ...(limit ? { limits: { question: limit } } : {}) });
+  await equationStyles(pool, tasks);
   const progress = new Progress("convert", tasks.length, Math.min(pool.size, tasks.length), pool.reason, values.verbose,
     [...dbs.keys()].map((c) => path.join(loadCourse(c).path.pipeline, "progress.txt")));
-  const runs = new Map<string, { run: number; done: number }>(), args = process.argv.slice(2).join(" ");
-  const census = new Map<string, Map<string, { questions: string[]; events: number; subjects: number }>>();
+  const runs = new Map<string, { run: number; done: number }>(), args = process.argv.slice(2).join(" "), census: Census = new Map();
   for (const [c, db] of dbs) runs.set(c, { run: db.begin(args, tasks.filter((t) => t.course === c).length), done: 0 });
   let code = 1;
   try {
@@ -242,8 +266,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
         return;
       }
       const d = r.detail as Done;
-      const exp = loadCourse(r.course).path.export;
-      writeQuestion(exp, r.key, d.files);
+      writeQuestion(loadCourse(r.course).path.export, r.key, d.files);
       db.write(at.run, r.key, d.reports, d.times, d.digest);
       if (d.census) {                                 // (each rule: the questions it decided something in, its events, subjects)
         const m = census.get(r.course) ?? census.set(r.course, new Map()).get(r.course)!;
@@ -260,12 +283,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
     await pool.close();
     for (const [c, db] of dbs) { const at = runs.get(c)!; db.end(at.run, code, at.done); db.close(); }
   }
-  for (const [c, m] of census) {                      // (the census: rules firing in few questions are hand fixes in disguise)
-    const rows = [...m].map(([rule, x]) => ({ rule, questions: x.questions.length, events: x.events, subjects: x.subjects, ...(x.questions.length <= FEW ? { which: x.questions.sort() } : {}) }))
-      .sort((a, b) => a.questions - b.questions || (a.rule < b.rule ? -1 : 1));
-    writeIfChanged(path.join(loadCourse(c).path.pipeline, "census.json"), JSON.stringify(rows, null, 1) + "\n");
-    process.stdout.write(`census ${c}: ${rows.length} rules; firing in ${FEW} questions or fewer: ${rows.filter((r) => r.questions <= FEW).map((r) => `${r.rule} (${r.which!.join(", ")})`).join("; ") || "none"}\n`);
-  }
+  await writeCensus(census);
   return code;
 }
 
@@ -293,16 +311,16 @@ const COMPARE_MB = 600, PAGE_MB = 550, COMPARE_MAX = 6;   // a compare worker's 
                                     // Higher GC, its figures the heaviest); the pool is what the free memory holds once the
                                     // pages are reserved, at most COMPARE_MAX (nine courses in one call at 1,200 MB a worker
                                     // and 9 pages ran the machine out of memory)
-async function compare(values: Values, names: string[]): Promise<number> {
+/** a course's questions to compare: its export folder and captures, the ids, each one's export digest and its key (its
+ *  export and its work file: the selections it replays) */
+interface Stale { c: string; course: ReturnType<typeof loadCourse>; dir: string; captures: string; ids: string[]; digests: Map<string, string | null>; keys: Map<string, string> }
+
+/** each course's questions stale for the comparison (their export, work file or the checker changed since they were
+ *  compared; --force: all; --sample: those the last convert --sample converted), its reports open; the named ones found */
+async function staleQuestions(values: Values, names: readonly string[], stampNow: string): Promise<{ todo: Stale[]; dbs: Map<string, Reports>; found: Set<string> }> {
   const { Reports, compareKey } = await import("./reports.ts");
-  const { Pieces, BROWSERS, PAGES, drawer } = await import("../compare/browser.ts");
-  const { checker } = await import("../compare/report.ts");
-  const { Feed } = await import("./pool.ts");
-  const { writeIfChanged } = await import("../core/json.ts");
-  const pieces = await Pieces.open(), stampNow = checker(pieces.version()), drawStamp = drawer(pieces.version()), dbs = new Map<string, InstanceType<typeof Reports>>();
-  const t0 = performance.now(), todo: { c: string; course: ReturnType<typeof loadCourse>; dir: string; captures: string; ids: string[]; digests: Map<string, string | null>; keys: Map<string, string> }[] = [];
-  const found = new Set<string>();
-  for (const c of courses(values)) {                  // (what is stale: each course's questions drawn and compared since)
+  const todo: Stale[] = [], dbs = new Map<string, Reports>(), found = new Set<string>();
+  for (const c of courses(values)) {
     const course = loadCourse(c), db = new Reports(course.path.reports), dir = path.join(course.path.export, "q"), { export: digests, compared } = db.digests();
     const exported = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".work.json")).map((f) => f.slice(0, -5)).sort() : [];
     for (const id of exported) if (names.includes(id)) found.add(id);
@@ -316,6 +334,16 @@ async function compare(values: Values, names: string[]): Promise<number> {
     fs.mkdirSync(captures, { recursive: true });
     todo.push({ c, course, dir, captures, ids, digests, keys });
   }
+  return { todo, dbs, found };
+}
+
+async function compare(values: Values, names: string[]): Promise<number> {
+  const { Pieces, BROWSERS, PAGES, drawer } = await import("../compare/browser.ts");
+  const { checker } = await import("../compare/report.ts");
+  const { Feed } = await import("./pool.ts");
+  const { writeIfChanged } = await import("../core/json.ts");
+  const pieces = await Pieces.open(), stampNow = checker(pieces.version()), drawStamp = drawer(pieces.version()), t0 = performance.now();
+  const { todo, dbs, found } = await staleQuestions(values, names, stampNow);
   const unknown = names.filter((id) => !found.has(id));
   if (unknown.length) { await pieces.close(); for (const db of dbs.values()) db.close(); throw new UsageError(`no exported question ${unknown.join(", ")}`); }
   if (!todo.length) { await pieces.close(); process.stderr.write("compare: nothing stale\n"); return 0; }

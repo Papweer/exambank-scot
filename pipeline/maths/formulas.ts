@@ -449,15 +449,28 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
     else break;
   }
   while (last > i && ".,;:".includes(ch(ln[last]!)) && (last + 1 === ln.length || sp(ln[last + 1]!))) last--;   // (a sentence's stop)
-  const reaches = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= (widest + (SIGNS_SPACED.has(ch(a)) || SIGNS_SPACED.has(ch(b)) ? OPERATOR_ROOM : 0)) * Math.max(a.size, b.size);
   while (i > 0 && text.length && text[text.length - 1] === ln[i - 1] && (inNumber(ln[i - 1]!, ln[i]!) || (!markWeight(ln[i - 1]!, ln.slice(i, last + 1)) && (baseOf(ln[i - 1]!, ln[i]!) || prescript(ln, i) || stackedOn(ln[i - 1]!, ln[i]!)
       || ((kinds[i - 1] === "between" || kinds[i - 1] === "name") && !sp(ln[i - 1]!) && !".,;:".includes(ch(ln[i - 1]!)) && (touch(ln[i - 1]!, ln[i]!)
-        || ((isCon(ln[i]!) ? formulaFace(ln[i - 1]!) : formulaFace(ln[i]!)) && reaches(ln[i - 1]!, ln[i]!)))))))) {   // (before a construct,
+        || ((isCon(ln[i]!) ? formulaFace(ln[i - 1]!) : formulaFace(ln[i]!)) && reachesAcross(ln[i - 1]!, ln[i]!, widest)))))))) {   // (before a construct,
                                                       //  a MathType sign: "γ = [fraction]"; never a text face's "=" before Word's)
     i--; text.pop();                                  // (never start inside a number, nor after the base of a script, nor
   }                                                   //  after a sign or bracket set against it: "−9.8", "(2×")
   const n = functionBefore(ln, i, text);
   if (n) { text.splice(text.length - n, n); i -= n; }   // (a function name set against it: "sinθ")
+  const b = bracketed(ln, kinds, start, i, last, text, widest);
+  ({ i, last } = b);
+  while (last + 1 < ln.length && inNumber(ln[last]!, ln[last + 1]!)) last++;   // (nor end inside a number)
+  return { i, last, end: b.end };
+}
+
+/** b set within a word space of a, more by a sign MathJax spaces */
+const reachesAcross = (a: Item, b: Item, widest: number) =>
+  along(b)[0] - along(a)[1] <= (widest + (SIGNS_SPACED.has(ch(a)) || SIGNS_SPACED.has(ch(b)) ? OPERATOR_ROOM : 0)) * Math.max(a.size, b.size);
+
+/** a formula's span (ln[i..last], grown from its seed at start) with its brackets settled: those it opens closed, one it
+ *  cannot close left to the text, the one it closes taken from before it, one it did not open dropped from its end, the
+ *  text's brackets round the whole of it left out (end: the closing one) */
+function bracketed(ln: readonly Item[], kinds: readonly Kind[], start: number, i: number, last: number, text: Item[], widest: number): { i: number; last: number; end: Item | null } {
   const open = [0];                                  // (the brackets opened before each item, less those closed: a range's depth)
   for (const t of ln) open.push(open[open.length - 1]! + (ch(t) === "(" ? 1 : ch(t) === ")" ? -1 : 0));
   const depthOf = (a: number, b: number) => open[b + 1]! - open[a]!;
@@ -479,7 +492,7 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
     if (cut >= i) last = cut;
   }
   depth = depthOf(i, last);
-  while (depth < 0 && i > 0 && text.length && text[text.length - 1] === ln[i - 1] && ch(ln[i - 1]!) === "(" && reaches(ln[i - 1]!, ln[i]!)) {
+  while (depth < 0 && i > 0 && text.length && text[text.length - 1] === ln[i - 1] && ch(ln[i - 1]!) === "(" && reachesAcross(ln[i - 1]!, ln[i]!, widest)) {
     i--; text.pop(); depth++;                         // (the bracket it closes, set before it: "(y₂ − y₁)/(x₂ − x₁)")
   }
   while (depth < 0 && last > start && ch(ln[last]!) === ")") {   // (a bracket it did not open, at its end: the text's,
@@ -493,7 +506,6 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
     for (let m = i; m < last; m++) if (depthOf(i, m) <= 0) { inside = false; break; }
     if (inside) { text.push(ln[i]!); i++; last--; end = ln[last + 1]!; }   // (the text's brackets round a whole formula: "(s–t)")
   }
-  while (last + 1 < ln.length && inNumber(ln[last]!, ln[last + 1]!)) last++;   // (nor end inside a number)
   return { i, last, end };
 }
 
