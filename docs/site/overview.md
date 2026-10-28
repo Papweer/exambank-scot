@@ -324,7 +324,7 @@ format, and takes up to 100 rules.
 | `name` | `exambank` | The Worker. It shows only in its workers.dev address, `exambank.<account>.workers.dev`. A new name deploys a new Worker; the old one is then deleted in the dashboard. |
 | `assets.directory` | `build` | `site/build/`, for `npx wrangler deploy` or `dev` by hand. `publish.py` passes its own folder instead. |
 | `assets.not_found_handling` | `single-page-application` | The page, with a 200, at every address without a file: the app's addresses. |
-| `workers_dev` | `false` | One address, the domain's (workers.dev served the site until the domain was on). |
+| `workers_dev` | `true` | The workers.dev address serves the site as well as the domain, for networks whose filter blocks exambank.scot (the maintainer, 2026-10-28; off from the domain's switch-on until then). `npx wrangler triggers deploy -c site/wrangler.jsonc` applies a change to it or the routes without a new version. |
 | `routes` | `exambank.scot`, `custom_domain: true` | The domain, its zone active in the same account. |
 
 | Command | What it does |
@@ -373,7 +373,8 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    - A new domain cannot move to another registrar for 60 days.
 5. **The domain on the site.** Uncomment the `routes` line in `site/wrangler.jsonc`, set `workers_dev` to false, and
    publish again. Workers makes the domain's DNS record and certificate. Done 2026-10-27: exambank.scot serves the site,
-   still noindex (the maintainer: not launched yet), and workers.dev answers 404. www.exambank.scot (an A record to
+   still noindex (the maintainer: not launched yet). workers.dev answered 404 until 2026-10-28, when it was turned on
+   again (`workers_dev`). www.exambank.scot (an A record to
    192.0.2.1, proxied) redirects with a 301 to the same path on exambank.scot, http to https first; DNSSEC is on and
    validates (the DS record at the registry). For `www.`, add a Redirect Rule from the
    dashboard's "Redirect from WWW to root" template, with the proxied `www` record it asks for. A second domain goes in
