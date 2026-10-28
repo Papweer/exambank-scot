@@ -7,12 +7,15 @@
 //   ofQuestion(course, id) -> the question's corrections
 //   pinned(pg, c) -> the glyphs a correction names (its text along one line from its first glyph's origin), or null
 //   trackedGlyphs(course, id, doc, page, pg) -> the glyphs of a page the question's track corrections set, with their tracking
+//   uprightGlyphs(course, id, doc, page, pg) -> the glyphs of a page the question's upright corrections set upright
 // An entry names its question, document, page, printed text and the first glyph's origin (within PIN pt): it matches
 // those glyphs and nothing else, so it cannot reach another paper or course; one that matches nothing is a failure
 // of its question's export (stale: the paper or the reading changed). What it does:
 //   show: the text to read in place of the printed one (a misprint: N5 GC 2024 Q4's scheme labels (c)(iv) "(vi)");
 //   track: a word printed closer than sqa-font sets it, which set so runs into a line or a drawing (N5 GC 2016 Q4's
-//     "122", its dimension line), given that tracking (thousandths of an em, a run of its own).
+//     "122", its dimension line), given that tracking (thousandths of an em, a run of its own);
+//   upright: a glyph read turned that prints upright, set upright where its ink prints (AH Biology 2016 Q9's "2"s and
+//     "D", a vertical-writing font's turned forms turned back by their matrix: ).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -23,7 +26,7 @@ import type { PageModel } from "../pdf/page.ts";
 
 export interface Correction {
   q: string; doc: string; page: number; text: string; at: [number, number];
-  show?: string; track?: number;
+  show?: string; track?: number; upright?: true;
   why: string;
 }
 export const PIN = 1.0;             // pt: the first glyph's origin within this of the entry's
@@ -60,5 +63,11 @@ export function pinned(pg: PageModel, c: Correction): number[] | null {
 export function trackedGlyphs(course: Course, id: string, doc: string, page: number, pg: PageModel): Map<number, number> {
   const out = new Map<number, number>();
   for (const c of ofQuestion(course, id)) if (c.track !== undefined && c.doc === doc && c.page === page) for (const k of pinned(pg, c) ?? []) out.set(k, c.track);
+  return out;
+}
+
+export function uprightGlyphs(course: Course, id: string, doc: string, page: number, pg: PageModel): Set<number> {
+  const out = new Set<number>();
+  for (const c of ofQuestion(course, id)) if (c.upright && c.doc === doc && c.page === page) for (const k of pinned(pg, c) ?? []) out.add(k);
   return out;
 }

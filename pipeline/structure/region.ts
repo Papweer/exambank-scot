@@ -17,6 +17,7 @@ import type { SourceName } from "../core/course.ts";
 import { boxOf, meets as near, r2, union, type Box } from "../core/geom.ts";
 import { hasChar, metrics } from "../core/site.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
+import { uprightGlyphs } from "../core/corrections.ts";
 import type { PieceSpec, SpecRegion } from "../index/spec.ts";
 import { bodySize, type DocMeasures } from "../measures/document.ts";
 import { Furn } from "../measures/furniture.ts";
@@ -77,6 +78,7 @@ export interface Side {
   right: Partial<Record<0 | 1, number>>;   // the text column's edge per page parity (the text profile's)
   drawnText: Map<number, Set<number>>;      // per page: glyphs in a face the site has nothing like (furniture's
                                             // drawn text): a paper's figure draws them
+  upright: Map<number, Set<number>>;        // per page: glyphs read turned a hand correction sets upright (corrections.json)
   ruled: boolean;                   // the course's papers rule their answer space
   formulas: SideFormula[];          // its formulas, in reading order (stage 3)
   next: number;                     // the next object id
@@ -240,7 +242,7 @@ function claimTexts(cl: Claiming, text: RegionText): void {
   const outlines = outlinesOf(pg);
   const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
     .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
-  const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)),
+  const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)), upright: s.upright.get(r.page),
     vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), strokes: strokes(pg, cl.drawings, outlines), crossings: crossings(pg, cl.drawings, rules, outlines) };
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
   for (const sec of s.side === "paper" ? workingApart(built, ctx.style) : built) {
@@ -465,7 +467,8 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
     notes.set(p, new Set(Array.from(fu[p]?.glyph ?? [], (w, k) => (w === Furn.WORKING_NOTE ? k : -1)).filter((k) => k >= 0)));
     drawnText.set(p, new Set(Array.from(fu[p]?.glyph ?? [], (w, k) => (w === Furn.DRAWN_TEXT ? k : -1)).filter((k) => k >= 0)));
   }
-  const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, right: m.text.right,
+  const upright = new Map(pages.map((p) => [p, uprightGlyphs(ctx.course, ctx.id, doc, p, ctx.page(doc, p))]));
+  const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, upright, right: m.text.right,
     ruled: ctx.course.config.answer_space === "ruled", formulas: [], next };
   const text = textContext(m, dm.fonts, dm.dirs, ctx.course.config.options, side === "paper" && spec.type === "mcq");
   const maths = ctx.course.config.formulas === false ? null : { ...mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[]), style: documentStyle(ctx, doc) };

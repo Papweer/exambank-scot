@@ -71,7 +71,7 @@ the scheme's header row.
 | `courses/<c>/index/<paper>.json` | The index, one file per paper, committed (made by `cli.ts index`) | every per-question stage |
 | `courses/<c>/index_overrides.json`, `credit_overrides.json` | Hand fixes of the index (a label at a place, a part's marks, a question's number), each with its reason; a credit the paper numbers wrongly | the index |
 | `courses/<c>/outlines.json` | Characters printed as outlines or pictures, as accepted on the review page's Outlines tab | reading |
-| `courses/<c>/corrections.json` | One-off hand changes of one paper (`show`, `track`), pinned to their glyphs | assembly, the checks |
+| `courses/<c>/corrections.json` | One-off hand changes of one paper (`show`, `track`, `upright`), pinned to their glyphs | assembly, the checks |
 | `courses/<c>/text_overrides.json` | Words a printed paper lost, put back by hand | assembly |
 | `courses/<c>/classification/` | The labels (`<paper>_paper.json`), the identical questions merged (`identical.json`) | the index (facts), the run (`identical.json`), the site export |
 | `courses/<c>/taxonomy.md`, `relationships.json`, `answer_space.json` | The course's vocabulary, its relationships as printed, a booklet course's answer spaces | the site export |

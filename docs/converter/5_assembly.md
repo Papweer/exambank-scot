@@ -237,9 +237,11 @@ parts is shown, and the editor edits it under its first part ([../site/rendering
 Both are applied to the frames as printed, before re-setting.
 
 - **`courses/<c>/corrections.json`** (`core/corrections.ts`): one-off hand changes of one paper, `{"corrections":
-  [{q, doc, page, text, at, show?, track?, why}]}`. Each entry is pinned to its glyphs: the text along one line from
+  [{q, doc, page, text, at, show?, track?, upright?, why}]}`. Each entry is pinned to its glyphs: the text along one line from
   the glyph at `at` (within `PIN`, 1 pt). `show` replaces the printed characters letter for letter (in a text) or what
-  a slot shows (a misprinted label). `track` gives the pinned word a tracking of its own, as a run of its own (a word
+  a slot shows (a misprinted label). `upright` sets a pinned glyph read turned upright where its ink prints, when the
+  text step places it (`structure/sections.ts`: AH Biology 2016 Q9's "2"s and "D", a vertical-writing font's turned
+  forms turned back by their matrix). `track` gives the pinned word a tracking of its own, as a run of its own (a word
   printed so tight that sqa-font's spacing runs it into a line). An entry that matches nothing is stale and fails the
   question's `export` stage.
 - **`courses/<c>/text_overrides.json`**: words a printed paper lost, put back by hand, `{id: [{piece, after, runs,
@@ -248,7 +250,8 @@ Both are applied to the frames as printed, before re-setting.
   (`compact.js`). An entry found 0 or 2+ times is stale and fails the stage.
 
 Only a one-off with no good general handling goes into either: never a pattern of the papers, never a converter
-weakness, and spacing only where leaving it makes something visibly wrong. No course has either file at present.
+weakness, and spacing only where leaving it makes something visibly wrong. AH Biology has a `corrections.json` (2016
+Q9's upright glyphs); no course has a `text_overrides.json` at present.
 
 ## Multiple-choice options
 
