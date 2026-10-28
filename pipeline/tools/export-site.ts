@@ -26,6 +26,7 @@ import { loadCourse, type Course } from "../core/course.ts";
 import { canonical, readJson, readJsonOr, writeIfChanged } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
+import { unanswered } from "../index/facts.ts";
 import { readIndex, type IndexFile } from "../index/write.ts";
 import { Reports } from "../run/reports.ts";
 import type { Credit } from "../index/credits.ts";
@@ -127,18 +128,25 @@ function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: 
 }
 
 /** the exam's sections that disagree with the newest paper of the current series: each section's marks the paper's
- *  marks filed under it as the site files them (sectionOf), an alternative ("or") section its own. An exam set to a
+ *  marks filed under it as the site files them (sectionOf), an alternative ("or") section its own, the questions its
+ *  choices leave unanswered left out (the index file's choices: Geography's "any TWO", History's "ONE part"). An exam set to a
  *  later year's format (course.json exam_format: the 2027 sciences, one sitting with fewer marks) has no paper yet */
 function examMismatches(course: Course, indexes: Map<string, IndexFile>): string[] {
   const exam = (course.config.exam ?? {}) as Record<string, { marks?: number }>, current = course.config.series[0]!.id;
   const newest = course.papers().filter((p) => course.series(`${p}_paper`).id === current).sort().at(-1);
   const format = course.config.exam_format as number | undefined;
   if (!newest || !Object.keys(exam).length || (format !== undefined && format > Number(/\d{4}/.exec(newest)![0]))) return [];
-  const sums: Record<string, number> = {}, paper = `${newest}_paper`;
+  const sums: Record<string, number> = {}, paper = `${newest}_paper`, of = new Map<string, string>(), marks = new Map<string, number>();
   for (const e of readJson<Entry[]>(path.join(course.path.classification, `${paper}.json`))) {
+    if (course.leftOut(newest, e.part, e.q)) continue;   // (a question the site leaves out: History's essays)
     const printed = indexes.get(newest)?.questions.find((x) => x.part === e.part && x.q === e.q)?.section ?? null;
     const sec = sectionOf(course, { ...e, paper }, labelsOf(e).unit, printed);
     sums[sec] = (sums[sec] ?? 0) + (e.marks ?? 0);
+    of.set(`${e.part}_${e.q}`, sec); marks.set(`${e.part}_${e.q}`, e.marks ?? 0);
+  }
+  for (const sec of Object.keys(sums)) {           // (the paper's choices, each within its section: the questions a candidate
+    const mine = (indexes.get(newest)?.choices ?? []).filter((c) => c.of.flat().every((q) => of.get(`${c.part}_${q}`) === sec));   // leaves
+    sums[sec]! -= [...unanswered(mine, (part, q) => marks.get(`${part}_${q}`) ?? 0).values()].reduce((a, b) => a + b, 0);   //  unanswered)
   }
   return Object.keys({ ...exam, ...sums }).filter((k) => exam[k]?.marks !== sums[k]).map((k) => `${k}: exam ${exam[k]?.marks ?? "none"}, ${newest} ${sums[k] ?? 0}`);
 }

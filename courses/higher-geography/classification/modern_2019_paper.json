@@ -5,11 +5,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "PHY.lithosphere",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -17,11 +27,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "PHY.lithosphere",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -29,11 +49,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "PHY.atmosphere",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -41,11 +71,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "PHY.hydrosphere",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -53,11 +95,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "PHY.hydrosphere",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -65,11 +117,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "PHY.biosphere",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -77,11 +139,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 9
+    "marks": 9,
+    "topic": "HUM.population",
+    "skills": [],
+    "kind": "evaluation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -89,11 +161,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "HUM.population",
+    "skills": [],
+    "kind": "evaluation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -101,11 +183,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "HUM.rural",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -113,11 +205,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "HUM.rural",
+    "skills": [],
+    "kind": "evaluation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -125,11 +227,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "HUM.urban",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -137,11 +249,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 7
+    "marks": 7,
+    "topic": "HUM.urban",
+    "skills": [],
+    "kind": "evaluation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -149,15 +271,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 10
+    "marks": 10,
+    "topic": "GLO.river_basin",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 10
+    "marks": 10,
+    "topic": "GLO.river_basin",
+    "skills": [],
+    "kind": "evaluation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -165,15 +307,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 6
+    "marks": 6,
+    "topic": "GLO.development",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 14
+    "marks": 14,
+    "topic": "GLO.development",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -181,15 +341,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 8
+    "marks": 8,
+    "topic": "GLO.climate",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 12
+    "marks": 12,
+    "topic": "GLO.climate",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -197,15 +375,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 10
+    "marks": 10,
+    "topic": "GLO.energy",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 10
+    "marks": 10,
+    "topic": "GLO.energy",
+    "skills": [],
+    "kind": "evaluation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 20,
@@ -213,10 +411,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 20
+    "marks": 20,
+    "topic": "SKILLS.map",
+    "skills": [],
+    "kind": "map",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

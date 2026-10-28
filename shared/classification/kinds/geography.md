@@ -15,8 +15,10 @@ of its marks. Where a part fits two, the first of these wins: map, evaluation, s
   "in detail"), give reasons for differences or changes it shows, match its items, use its figures; not a diagram
   printed only as a prompt for a part answered from the candidate's own knowledge
 - `case-study` — knowledge of a named area, city, country, river basin, rainforest or project the candidate has
-  studied ("for a named area you have studied", "referring to a named city"): what happens there, the strategies
-  used, their impacts, the land-use conflicts, the problems and their solutions
+  studied ("for a named area you have studied", "referring to a named city", "for a named example", "for a developing
+  country you have studied"): what happens there, the strategies used, their impacts, the land-use conflicts, the
+  problems and their solutions. A part whose question asks for a named case the candidate studied is case-study even
+  when it asks them to explain (the marks reward the case's specific detail, the schemes' "named example" mark)
 - `process` — explain from the course's knowledge how something forms or works, or why it happens: a landform's
   formation (a corrie, an oxbow lake, a cave), the weather of an air mass or a front, the hydrological cycle, the
   causes or effects of a physical or human process (population change, urban change, rural change, a hazard), with no
