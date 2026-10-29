@@ -354,7 +354,9 @@ answer and mark allocation", else after the last page opening "General Marking P
 series without multiple choice starts its Paper 2 rows at the first such heading after the page printing "Paper 2" and
 "Marking", else at the first such heading after the page following one printing the first paper's END phrase (Higher
 Geography's Paper 2 scheme cover names the paper, "Global Issues and Geographical Skills"). A question's number may be
-a heading's, "Question 6" (AH History's schemes repeat the question after it: G13). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
+a heading's, "Question 6" (AH History's schemes repeat the question after it: G13). A series of three parts or more
+without multiple choice starts each further part's rows on the first page whose running head names another part
+("Section 1, Context B", "Section 2, Part A": N5 History 2014's twenty contexts, each numbered from 1). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
 rows after the part before's last question, which ends there, and after its own "Section" heading at a line's start
 where one follows ("Section C: Animal Behaviour"; the numbered points of the essay before it are no questions); a
 sliver of 3 pt or less left of the last question on the next section's page is dropped.

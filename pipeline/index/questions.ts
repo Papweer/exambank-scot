@@ -353,20 +353,21 @@ function sections(ix: IxDoc): SectionStart[] {
   return out;
 }
 
-/** G15: the paper's section and part headings (a question's context recorded only in a paper with part headings:
+/** G15: the paper's section and part headings, in any case ("SEcTion 1 — ScoTTiSh": Higher History 2015's small capitals
+ *  as its text maps them; a question's context recorded only in a paper with part headings:
  *  History's contexts; a science's "SECTION 1 — Answer grid" titles nothing) ("SECTION 1 — SCOTTISH CONTEXTS — 29 marks", "Part A — The Wars of
  *  Independence, 1286–1328", "PART B ― HISTORICAL SOURCES ― 40 marks"), each with its title (its marks left off) and
  *  its rubric (the lines under it before the next question or heading); never a cover's or a contents page's (a line
  *  ending in a page reference); a running head repeating the last is no new one */
 interface Heading { kind: "section" | "part"; page: number; y: number; key: string; title: string; rubric: string }
-const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/u, PART_HEAD = /^PART\s+([A-Z])\s*[—–―-]\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
+const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^PART\s+([A-Z])\s*[—–―-]\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
 function headings(ix: IxDoc): Heading[] {
   const out: Heading[] = [];
   for (let p = 1; p < ix.pages; p++) {
     if (COVER_TOTAL.test(ix.text(p)) || contents(ix, p)) continue;
     const lines = linesOf(ix.page(p)), W = ix.page(p).w;
     lines.forEach((line, i) => {
-      const own = line.words.filter((w) => w.furn === Furn.NONE || w.furn === Furn.FIXED);   // (not the margin's "DO NOT WRITE IN
+      const own = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER);   // (not the margin's "DO NOT WRITE IN
       const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), sm = SECTION_HEAD.exec(text), pm = sm ? null : PART_HEAD.exec(text);   // THIS MARGIN", "MARKS")
       if ((!sm && !pm) || PAGE_REF.test(text) || /continued\)?$/i.test(text) || line.words[0]!.box[0] > W * 0.45) return;
       const kind = sm ? "section" : "part", key = sm ? sm[1]! : pm![1]!.toUpperCase(), title = (sm ? sm[2]! : pm![2]!).replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
@@ -455,7 +456,8 @@ const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
  *  heading's "Attempt TWO questions" over its questions, "Attempt ONE part" over the parts of its section (or of the
  *  paper, printed under no section), "Attempt ONE Section" (the cover's too) over the paper's sections */
 function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads: Heading[]): Choice[] {
-  const out: Choice[] = [], seen = new Set<string>(), paired = new Set<string>();
+  const out: Choice[] = [], seen = new Set<string>(), paired = new Set<string>(), scopes = new Set<string>();   // (scopes: what a
+                                                    // rule has read, "n2" a section, "p1" a paper)
   const text = Array.from({ length: ix.pages }, (_, p) => (COVER_TOTAL.test(ix.text(p)) ? "" : ix.text(p)));
   const partAt = (p: number) => (questions.find((q) => q.page >= p) ?? questions[questions.length - 1])?.part ?? 1;
   text.forEach((t, p) => {
@@ -467,12 +469,13 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
     }
   });
   starts.forEach((s) => {
-    const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\b(?!\s+parts?\b)/i.exec(s.rubric);
+    const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\b(?!\s+parts?\b)(?!\s+questions?\s+from\b)/i.exec(s.rubric);   // (not History's
+                                                    // "one question from the Part you have chosen": its own rule, below)
     if (!m) return;
     const qs = questions.filter((q) => q.section === s.n && !paired.has(`${q.part}|${q.q}`));
     const k = COUNTS[m[1]!.toUpperCase()]!;
-    if (qs.length > k) out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) });
-  });
+    if (qs.length > k) { out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) }); scopes.add(`n${s.n}`); }   // (its section
+  });                                                                                                          //  read: no other rule's)
   // (G15) each question's heading above it, of a kind, by its place in the heads list
   const at = (q: Question, kind: Heading["kind"]) => heads.filter((h) => h.kind === kind && (h.page < q.page || (h.page === q.page && h.y <= q.box[1]))).at(-1);
   const groupsBy = (qs: Question[], kind: Heading["kind"]) => {
@@ -480,7 +483,6 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
     for (const q of qs) (g.get(at(q, kind)) ?? g.set(at(q, kind), []).get(at(q, kind))!).push(q.q);
     return [...g].filter(([h]) => h).map(([, ns]) => ns);
   };
-  const scopes = new Set<string>();
   heads.forEach((h, i) => {
     const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\s+questions?\b/i.exec(h.rubric);
     if (h.kind !== "part" || !m) return;
@@ -503,7 +505,8 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
       const inSection = (q: Question) => (key === "paper" ? true : at(q, "section")?.key === key.slice(1));
       const qs = questions.filter((q) => inSection(q) && (cover || q.part === partAt(p)));
       const of = groupsBy(qs, "part");
-      if (of.length > 1) out.push({ part: qs[0]!.part, k: 1, of });
+      if (of.length > 1 && new Set(qs.map((q) => q.part)).size === 1) out.push({ part: qs[0]!.part, k: 1, of });   // (within one
+                                                    // of the series' parts: N5 History 2014-17 numbers each context afresh)
     });
   }
   for (let p = 0; p < ix.pages; p++) {           // "Attempt one question from the Part you have chosen": one part of its

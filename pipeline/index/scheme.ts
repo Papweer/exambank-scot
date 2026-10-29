@@ -182,7 +182,22 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
     const start = begins.length ? begins[0]! : principles.length ? principles[principles.length - 1]! + 1 : 0;
     first = start;
     written = writtenRows(ms, 1, last.get(1) ?? 0, start, 1);
-    if (two) {
+    if (ms.series.parts >= 3) {                     // (each further part numbered from 1 again from the page its own
+      const PART_HEAD = /Section\s+(\p{Nd}+),\s*(?:Context|Part)\s+([A-Z])\b/u;   //  running head names: "Section 1, Context B",
+      const headOf = (p: number) => { const m = PART_HEAD.exec(ms.text(p)); return m ? `${m[1]}${m[2]}` : null; };   // N5 History 2014-17)
+      for (let part = 2; part <= ms.series.parts; part++) {
+        const b = written[written.length - 1];
+        if (!b) break;
+        const was = headOf(b.page);
+        let from = -1;
+        for (let p = b.page + 1; p < ms.pages && from < 0; p++) { const h = headOf(p); if (h && h !== was) from = p; }
+        if (from < 0) break;
+        const c = writtenRows(ms, 1, last.get(part) ?? 0, from, part), cut = c[0]?.regions[0];
+        if (!cut) break;
+        b.regions = b.regions.filter((r) => r.page < cut.page || (r.page === cut.page && r.rect[1] < cut.rect[1]));
+        written = written.concat(c);
+      }
+    } else if (two) {
       let cover = -1;
       const paperTwo = new RegExp(vocabulary(ms.course).index.paperTwo);
       for (let p = start + 1; p < ms.pages && cover < 0; p++) if (paperTwo.test(ms.text(p)) && ms.text(p).includes("Marking")) cover = p;

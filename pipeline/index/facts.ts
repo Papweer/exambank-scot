@@ -42,7 +42,7 @@ export function unanswered(choices: readonly Choice[], marks: (part: number, q: 
     return each.reduce((s, g, i) => s + (i < c.k ? g.all - g.answered : g.all), 0);
   };
   const answeredIn = (part: number, g: readonly number[]): number => {
-    const inner = choices.filter((c) => c.part === part && within(c, g));
+    const inner = choices.filter((c) => c.part === part && within(c, g) && c.of.flat().length < g.length);   // (strictly inside)
     const top = inner.filter((c) => !inner.some((o) => o !== c && within(c, o.of.flat()) && !within(o, c.of.flat())));
     return all(part, g) - top.reduce((s, c) => s + lost(c), 0);
   };

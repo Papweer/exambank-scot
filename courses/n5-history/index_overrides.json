@@ -1,0 +1,28 @@
+{
+ "modern_2014": {
+  "20_2": [
+   {
+    "kind": "marks",
+    "part": "q",
+    "marks": 6,
+    "why": "the scheme's Max mark column for Section 3 Context J prints 5, 6 and 4 against questions 2-4, out of step: the paper prints 6, 4 and 5, as the scheme's own text does (\"up to a maximum of 6\", \"of 4\", \"of 5\")"
+   }
+  ],
+  "20_3": [
+   {
+    "kind": "marks",
+    "part": "q",
+    "marks": 4,
+    "why": "the scheme's Max mark column for Section 3 Context J prints 5, 6 and 4 against questions 2-4, out of step: the paper prints 6, 4 and 5, as the scheme's own text does (\"up to a maximum of 6\", \"of 4\", \"of 5\")"
+   }
+  ],
+  "20_4": [
+   {
+    "kind": "marks",
+    "part": "q",
+    "marks": 5,
+    "why": "the scheme's Max mark column for Section 3 Context J prints 5, 6 and 4 against questions 2-4, out of step: the paper prints 6, 4 and 5, as the scheme's own text does (\"up to a maximum of 6\", \"of 4\", \"of 5\")"
+   }
+  ]
+ }
+}
