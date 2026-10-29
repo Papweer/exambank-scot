@@ -1156,6 +1156,14 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"
   });
   check(!lead.q.includes("hydrogen atoms") && /Part \(b\)\(i\) not on the current course.*\(b\) ?\(ii\) ?Phenylethanal/.test(lead.q) && /\(b\) ?\(ii\)/.test(lead.ms),
     "a part left out whose line holds its lead-in's label: cut, the label on the next part's line, as in the scheme", JSON.stringify(lead));
+  // (a label in a scheme table's column of its own goes in that column of the next row drawn, not over its label: 2022
+  // P2 Q5 with (b)(i) and (ii) left out)
+  const col = await page.evaluate(async () => {
+    const id = "modern_2022_p2_q5", e = C.byId[id]; await need([id]);
+    const keep = withLeadIns(e, leafParts(e).map(p => p.label).filter(l => l !== "b.i" && l !== "b.ii")), s = drawScheme(C.q[id], keep, { cut: partsCut(e) });
+    return [...s.el.querySelector('[data-piece="b.iii"]').querySelectorAll(".cell")].map(c => [parseFloat(c.style.left), c.textContent.trim()]).filter(([, t]) => /^\((b|iii)\)$/.test(t));
+  });
+  check(col.length === 2 && col[0][1] === "(b)" && col[1][1] === "(iii)" && col[0][0] < col[1][0], "a carried label goes in its own column of the row", JSON.stringify(col));
 }
 
 await finish();

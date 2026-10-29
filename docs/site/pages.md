@@ -334,7 +334,8 @@ maintainer's decision, 2026-10-26):
   way, and a Show on either tab shows the part on both (`drawScheme`'s `cut`, `shown`). A label printed
   in a part left out goes on the first part drawn under it, on that part's label's line ("(b)" with "(ii)" where "(b)
   (i)" shared a line), as does the question's number where its first part is left out: in the question as in its
-  scheme, and in a built paper and its marking instructions (`carrySlots`, ui.js). Before 2026-10-29 the question drew
+  scheme, and in a built paper and its marking instructions (`carrySlots`, ui.js). One printed in a scheme table's
+  column of its own goes in that column of the row ("(b)" before "(iii)", not over it). Before 2026-10-29 the question drew
   such a part whole for its lead-in's label, so a part cut from the scheme still showed (the maintainer's bug list).
 - **A kept part that builds on a hidden one** has the hidden part's result stated before it (its `given`, drawn by
   `drawQuestion` with `givenFrame`: a text of the paper's broken at its width, in its face (`style.face`, old AH

@@ -455,27 +455,32 @@ function drawRows(q, keep, { cut = null, shown = [] }) {
 }
 // A label printed in a frame left out ("(b)" of "(b) (i) How many …", (b)(ii) kept), or the question's number, goes on
 // the first frame drawn under it, on that frame's own label's line, as the scheme's rows always did (a question's
-// pieces, its scheme's rows; the builder's too): the frames, those given a slot copied. keys: the frames in order;
-// isDrawn(key); keep: the parts kept, lead-ins among them
+// pieces, its scheme's rows; the builder's too): the frames, those given a slot copied. One printed in a table's column
+// of its own goes in that column of the label's row ("(b)" before "(iii)", not over it: the maintainer's bug list,
+// 2026-10-29). keys: the frames in order; isDrawn(key); keep: the parts kept, lead-ins among them
 function carrySlots(frames, keys, isDrawn, keep) {
   const out = { ...frames }, drawn = keys.filter(isDrawn);
-  for (const k of keys.filter(k => !isDrawn(k))) for (const [, , s] of schemeSlots(frames[k]?.objects)) {
+  for (const k of keys.filter(k => !isDrawn(k))) for (const [, , s, cell] of schemeSlots(frames[k]?.objects)) {
     if (s.k !== "num" && !(s.k === "label" && keep.includes(s.part))) continue;   // (a label of a part kept, the number)
     const at = keys.indexOf(k), mine = t => t.k === "label" && (s.k === "num" || !!t.part?.startsWith(`${s.part}.`));
     const to = drawn.find(d => keys.indexOf(d) > at && schemeSlots(out[d].objects).some(([, , t]) => mine(t)));
     if (!to || schemeSlots(out[to].objects).some(([, , t]) => t.k === s.k && t.part === s.part)) continue;
     out[to] = structuredClone(out[to]);
-    const [list, i, own] = schemeSlots(out[to].objects).find(([, , t]) => mine(t));
-    const { id, ...slot } = s;                             // (a copy drawn, not the slot itself; before that label, read
-    list.splice(i, 0, { ...slot, y: own.y });            //  in order: "(b) (ii)")
+    const [list, i, own, ownCell, table] = schemeSlots(out[to].objects).find(([, , t]) => mine(t));
+    const { id, ...slot } = s, copy = { ...slot, y: own.y };   // (a copy drawn, not the slot itself)
+    if (cell && ownCell && cell.c !== ownCell.c && cell.c < table.cols.length) {   // (its column, in the label's row)
+      let into = table.cells.find(x => x.r === ownCell.r && x.c === cell.c);
+      if (!into) table.cells.splice(table.cells.indexOf(ownCell), 0, into = { r: ownCell.r, c: cell.c, children: [] });
+      (into.children ||= []).push(copy);
+    } else list.splice(i, 0, copy);                        // (before that label, read in order: "(b) (ii)")
   }
   return out;
 }
-function schemeSlots(objs, out = []) {                      // a frame's slots, as [the list holding it, its index, the slot]
-  (objs || []).forEach((o, i) => {
-    if (o.t === "slot") out.push([objs, i, o]);
-    schemeSlots(o.children, out);
-    for (const c of o.cells || []) schemeSlots(c.children, out);
+function schemeSlots(objs, out = [], cell = null, table = null) {   // a frame's slots, as [the list holding it, its index,
+  (objs || []).forEach((o, i) => {                                   //  the slot, the table cell holding it and its table]
+    if (o.t === "slot") out.push([objs, i, o, cell, table]);
+    schemeSlots(o.children, out, cell, table);
+    for (const c of o.cells || []) schemeSlots(c.children, out, c, o);
   });
   return out;
 }
