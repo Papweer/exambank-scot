@@ -49,9 +49,9 @@ document.addEventListener("click", ev => {
 
 // ---------- a sheet zooms as a PDF reader does ----------
 // A pinch, Ctrl and the wheel, a trackpad's pinch or a double click over a sheet's pages (sheetPages' .sp-doc) makes
-// every page larger together, the doc's width its zoom (1 to 5), and its panel scrolls both ways through them, the
-// point under the fingers or the pointer staying where it is; a finger alone scrolls as ever. Its zoom shows at its
-// panel's top right as Back to its size. Zoomed, a supplementary sheet or a map (.sp-drag) is dragged about by the
+// every page larger together, the doc's width its zoom (1 to 5, a map further: docMax), and its panel scrolls both
+// ways through them, the point under the fingers or the pointer staying where it is; a finger alone scrolls as ever.
+// Its zoom shows at its panel's top right as Back to its size. Zoomed, a supplementary sheet or a map (.sp-drag) is dragged about by the
 // mouse too, as a question is (the maintainer, 2026-10-29); the course's sheets keep the mouse for their words.
 const docOf = target => target.closest?.(".sp-doc");
 function docScroller(doc, axis) {                         // what scrolls it across (its panel) or down (its panel, or the page)
@@ -61,8 +61,11 @@ function docScroller(doc, axis) {                         // what scrolls it acr
   }
   return document.scrollingElement;
 }
+// how far a sheet zooms: five times, or a large picture (a map: 4,600-7,400 px) until one of its pixels is two CSS
+// pixels across (the maintainer, 2026-10-29: past 500%), 17 to 27 times in a column 540 px wide
+const docMax = doc => Math.max(5, 2 * (+doc.dataset.px || 0) / (doc.offsetWidth / (doc._k || 1)));
 function docAt(doc, [cx, cy], k) {                         // to k, about a point on the screen
-  k = Math.min(5, Math.max(1, k));
+  k = Math.min(docMax(doc), Math.max(1, k));
   const r = k / (doc._k || 1);
   if (Math.abs(r - 1) < 1e-4) return;
   const box = doc.getBoundingClientRect(), sx = docScroller(doc, "x"), sy = docScroller(doc, "y");

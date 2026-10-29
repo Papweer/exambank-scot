@@ -155,7 +155,8 @@ alone), a sheet zooms as a PDF reader does, and a view of questions goes full sc
   a change of filters). The content keeps its own transform (`scaleBox`) and is moved by its CSS `translate` and
   `scale`, which act outside it, so nothing is drawn again and questions, drawn as text and vector figures, stay sharp.
 - **A sheet** (the course's, a supplementary sheet: `sheetPages`' `.sp-doc`) zooms all its pages together, the doc's
-  width its zoom (one to five times): the same pinch, Ctrl and the wheel, or a double click, and its panel scrolls both
+  width its zoom (one to five times; a large picture, a map, until one of its pixels is two CSS pixels across, 17 to
+  27 times in a column 540 px wide: `docMax`, the page's `px`; the maintainer, 2026-10-29): the same pinch, Ctrl and the wheel, or a double click, and its panel scrolls both
   ways through the pages, a finger scrolling it as ever; the point under the fingers or the pointer stays where it is.
   Its zoom shows at the panel's top left as Back to its size, in view as it scrolls. A page is the PDF page's own
   vectors (the export's SVG: sharp at any zoom; a few photograph pages kept as pictures). Zoomed, a supplementary

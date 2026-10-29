@@ -98,7 +98,8 @@ What the build does on the way:
   sheet's two-page spread keeps its edge at the fold. Its printed heading is recorded as `head`, so the builder can
   print its own heading over it. A page that is a picture of more than a MiB (Geography's maps) also gets a copy
   2,048 px across, `<page>-view.jpg`, which the site shows until the page is zoomed past it (`view_copy`, kept in
-  `cache/site/views/` by the picture's contents); a map's record carries its printed size (`size`, pt) and `map`.
+  `cache/site/views/` by the picture's contents) and its pixels across as shown (`px`, read from the picture's header:
+  how far it zooms); a map's record carries its printed size (`size`, pt) and `map`.
 - **Hidden things.** Anything listed in `site/hidden.json` is left out or replaced ([Taking something
   down](#taking-something-down)).
 - **The site's facts.** `SITE` holds `name` (`NAME`, "ExamBank Scot"), `contact` (`CONTACT`, contact@exambank.scot),

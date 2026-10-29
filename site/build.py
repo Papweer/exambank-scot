@@ -45,6 +45,7 @@ import html
 import json
 import re
 import shutil
+import struct
 from pathlib import Path
 
 import numpy as np
@@ -346,6 +347,22 @@ def view_copy(path, out, stem):
     return f"{stem}-view.jpg"
 
 
+def picture_px(path):
+    """A JPEG's or PNG's size in pixels, from its header (MuPDF gives a picture's size in points at its stated
+    resolution, and decoding a map to count them takes most of a second)."""
+    b = Path(path).read_bytes()
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return struct.unpack(">II", b[16:24])
+    i = 2
+    while i + 9 < len(b):                                 # (each segment's marker and length, to a frame's header)
+        marker, size = b[i + 1], struct.unpack(">H", b[i + 2:i + 4])[0]
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            h, w = struct.unpack(">HH", b[i + 5:i + 9])
+            return w, h
+        i += 2 + size
+    raise ValueError(f"{path}: no size in its header")
+
+
 def write_sheets(course, data, order, out):
     """The course's sheets (each res/<sheet>.json: its title and pages, a page an image), in the order a paper prints
     them, their pages copied beside the paper files: [{id, title, pages: [{src: url?v=, text, crop, aspect}]}]. A page's crop
@@ -405,7 +422,10 @@ def write_supps(course, data, out):
             for pg, (crop, w, h, name) in zip(s["pages"], crops):
                 text, view = copy_text(course, data, pg, Path(name).stem, out), view_copy(out / name, out, Path(name).stem)
                 url = lambda n: f"data/{course}/res/{n}?v={version((out / n).read_bytes())}"
-                pages.append({"src": url(view or name), **({"full": url(name)} if view else {}), **({"text": text} if text else {}),
+                if view:                                  # (a large picture's pixels across the page as shown: how far
+                    pw, ph = picture_px(out / name)       #  it zooms, zoom.js docMax)
+                    across = round((crop[3] - crop[1]) * ph if (pg["turn"] or 0) % 180 else (crop[2] - crop[0]) * pw)
+                pages.append({"src": url(view or name), **({"full": url(name), "px": across} if view else {}), **({"text": text} if text else {}),
                               "crop": [round(v, 4) for v in crop],
                               "aspect": round((crop[2] - crop[0]) * w / ((crop[3] - crop[1]) * h), 4), "turn": pg["turn"],
                               **({"head": [round(pg["head"][0] / pg["w"], 4), round(pg["head"][1] / pg["h"], 4),

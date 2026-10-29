@@ -307,8 +307,9 @@ const sheetPage = s => (pg, k) => {
 };
 // a sheet's pages: one after another; a spread's side by side (unturned: its picture runs across the fold), as printed.
 // A supplementary sheet's (a map's) are dragged about once zoomed (sp-drag, zoom.js); the course's keep the mouse for
-// their words
-const sheetPages = s => s.key ? `<div class="desk src-desk" data-src="${s.id}"></div>` : `<div class="sp-doc${s.id?.startsWith("supp:") ? " sp-drag" : ""}"><button class="zm-reset" data-zm="docreset" hidden title="Back to its size"></button>${
+// their words. A large picture's pixels across (px) let it zoom further (zoom.js docMax)
+const sheetPages = s => s.key ? `<div class="desk src-desk" data-src="${s.id}"></div>` : `<div class="sp-doc${s.id?.startsWith("supp:") ? " sp-drag" : ""}"${
+  s.pages.some(p => p.px) ? ` data-px="${Math.max(...s.pages.map(p => p.px || 0))}"` : ""}><button class="zm-reset" data-zm="docreset" hidden title="Back to its size"></button>${
   s.spread && !s.pages.some(p => p.turn) ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}</div>`;
 
 // ---------- questions on the pages: the answer key, sheets at the zoom chosen, thumbnails ----------

@@ -1050,6 +1050,10 @@ else {
   check(wholeMark, "a question marked as a whole prints its mark beside its printed parts (its slot under \"q\")", geo.whole);
   await visit(["question", geo.map], () => document.querySelector(".q-sheets .sp-doc img")?.naturalWidth);
   const small = await page.evaluate(() => { const img = $(".q-sheets .sp-doc img"); return [img.currentSrc.includes("-view.jpg"), img.naturalWidth]; });
+  // (a map zooms past five times, until one of its pixels is two CSS pixels across: the maintainer, 2026-10-29)
+  const far = await page.evaluate(() => { const d = $(".q-sheets .sp-doc"), r = d.getBoundingClientRect(), want = 2 * d.dataset.px / d.offsetWidth;
+    docAt(d, [r.left, r.top], 100); const k = d._k; docAt(d, [r.left, r.top], 1); return { k, want }; });
+  check(far.k > 5 && Math.abs(far.k - far.want) < 0.01, "a map zooms past five times, to its pixels twice over", JSON.stringify(far));
   await page.evaluate(() => { $(".q-sheets .sp-doc").style.width = "600%"; });
   await until(() => !$(".q-sheets .sp-doc img").currentSrc.includes("-view.jpg"));
   const big = await page.evaluate(() => $(".q-sheets .sp-doc img").naturalWidth);
