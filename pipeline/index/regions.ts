@@ -4,6 +4,7 @@
 //   settleSchemes(ms, written) -> each written question's scheme area, boundaries between questions on one page kept
 //     to the table's rules; settleRows(ms, area, parts) -> parts with the scheme rows settled
 //   settleHead(ms, first) -> the header row over the question's first scheme row (a frame of its own), or null
+//   clearHeads(ms, lists, heads): scheme regions end where another question's head begins on their page
 // The paper side: a band of the question's area no part's region covers goes to the piece running on from the page
 // before (a figure reaching up into it, or a drawing of the region under it crossing up into it: that region's); on
 // its first page, a band holding words above the first part goes to that part (old AH Mathematics 2011 Q4's matrix
@@ -267,6 +268,24 @@ export function settleRows(ms: IxDoc, area: readonly Region[], parts: QuestionPa
   for (const p of pieces) p.regions = p.regions.filter((r, i) => r.rect[3] - r.rect[1] > 0.5 && (i === 0 || !empty(ms, r.page, r.rect, false)));   // (a
                                                     // continuation given up, or holding only furniture and rules: G4)
   return { ...parts, ms: new Map(pieces.map((p) => [p.key, p.regions])) };
+}
+
+/** each list's scheme regions (a question's area, its rows) end where another question's head begins inside them: the
+ *  header band printed over the next question's table at a page's top is never the row before running on (Higher
+ *  History 2026 Q2's last region was page 5's band over Q3, drawn as a stray grey band at the foot of its row); a
+ *  region left holding only furniture and rules is dropped, never a list's first */
+export function clearHeads(ms: IxDoc, lists: Region[][], heads: readonly Region[]): void {
+  for (const rs of lists) {
+    for (let i = rs.length - 1; i >= 0; i--) {
+      let r = rs[i]!;
+      for (const h of heads) {
+        if (h.page !== r.page || h.rect[1] <= r.rect[1] + 0.5 || h.rect[1] >= r.rect[3] - 0.5) continue;   // (a head starting inside it)
+        r = { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], h.rect[1]] };
+      }
+      if (i > 0 && (r.rect[3] - r.rect[1] <= 0.5 || empty(ms, r.page, r.rect, false))) rs.splice(i, 1);
+      else rs[i] = r;
+    }
+  }
 }
 
 /** the header row printed over a question's first scheme row: the header drawings nearest above it (clustered one

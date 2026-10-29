@@ -12,7 +12,7 @@
 
 import { strip } from "../core/chars.ts";
 import { wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
-import type { Question, Region } from "./questions.ts";
+import { empty, type Question, type Region } from "./questions.ts";
 
 export interface Principle { n: string; title: string; regions: Region[] }
 
@@ -49,7 +49,9 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
   { types: Principle[]; used: Map<string, string[]> } {
   const types: Principle[] = [];
   let open: Principle | null = null, general: Principle | null = null, top = 0;
-  const close = (p: number, y: number) => { if (open && y > top + 1) open.regions.push({ page: p, rect: [0, top, ms.page(p).w, y] }); };
+  const close = (p: number, y: number) => {          // (a block's region holding only furniture, the strip between a page's
+    if (open && y > top + 1 && !empty(ms, p, [0, top, ms.page(p).w, y], false)) open.regions.push({ page: p, rect: [0, top, ms.page(p).w, y] });
+  };                                                 //  top and the next type's heading, is none)
   outer: for (let p = 0; p <= start.page && p < ms.pages; p++) {
     const page = ms.page(p);
     top = open ? page.top : 0;

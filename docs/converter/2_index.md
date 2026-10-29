@@ -527,6 +527,12 @@ header is marked, a shaded band with no words in it is one where it ends within 
 every landscape page's table (furniture REPEATED, not HEADER, having no titles; under a section's heading, lower and a
 little wider, no furniture at all). This is the file's `scheme.head`.
 
+**No row runs on into the next question's head** (`clearHeads()`, once every head is settled): a question's scheme
+regions, its area's and its rows', end where another question's head begins inside them, and one left holding only
+furniture and rules (G4) is dropped, never a list's first. Higher History 2026 Q2's last region was page 5's grey band
+over Q3's table, drawn as a stray band at the foot of its row and printed alone on a page of a built paper; the old
+Biology papers' last questions had a 14 pt strip of the next question's header row.
+
 ### A scheme's columns
 
 A series may leave a printed column of its schemes out, named by its title in `course.json`
@@ -656,7 +662,8 @@ the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)
 four words at most before "question", or a name in quotes), its block to the next type's heading, to a general
 section's heading ("General marking advice", AH History 2016-18), or to where the questions' instructions begin: their
 heading's line ("Marking instructions for each question", the line itself, not a sentence naming them), else the first
-question's number (scheme.ts' `start`). The index file keeps them (`principles: [{n, title, regions}]`, n the printed letter or the order's),
+question's number (scheme.ts' `start`); a block's region holding only furniture (the strip between a page's top and the
+next type's heading) is none. The index file keeps them (`principles: [{n, title, regions}]`, n the printed letter or the order's),
 and each question the types its parts open with (`principles`: the type whose title's first two words open a sentence
 of the part's text earliest, or follow a lead-in's comma: "For a named area you have studied, explain …"). The spec
 makes each a scheme piece of the question, `principle:A`, converted as the scheme is; the site draws it after the

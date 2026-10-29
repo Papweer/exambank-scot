@@ -22,7 +22,7 @@ import { readPrinciples } from "./principles.ts";
 import { indexOverrides, marksFixes } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
-import { settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
+import { clearHeads, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
 import { readScheme } from "./scheme.ts";
 import { mentioned, missingSheets, readSupplements } from "./supplements.ts";
 import { indexFile, readIndex, type IndexFile } from "./write.ts";
@@ -45,6 +45,8 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
     parts.set(k, got);
   }
+  const settled = [...heads.values()].filter((h): h is Region => !!h);   // (no row runs on into the next question's head)
+  if (ms && settled.length) clearHeads(ms.ix, [...areas.values(), ...[...parts.values()].flatMap((g) => [...g.ms.values()])], settled);
   const leave = msSrc ? course.series(msSrc).scheme_columns?.leave_out ?? [] : [], columnProblems: string[] = [];
   if (ms && leave.length) {                          // (the scheme's columns left out: every region ends at the column)
     const { kept, problems } = leftOut(ms.ix, leave), regions = [...areas.values(), ...scheme.written.map((w) => w.regions)].flat();
