@@ -143,7 +143,11 @@ and `note` objects of [3_structure.md](3_structure.md#answer-space-and-working-n
 
 - **The part's own space** (`space`, on the part in the question file): the blank under the region's lowest object
   to the region's foot, summed over its regions. Under a ruled run with nothing after it in the piece, the space runs
-  to `TAIL` (24.85 pt) below its last line, and that run gives the part's `space_style`.
+  to `TAIL` (24.85 pt) below its last line, and that run gives the part's `space_style`. On a ruled paper (course.json
+  `"answer_space": "ruled"`), a blank with no lines or box in it that is shorter than `BLANK_MIN` (two answer lines,
+  54.7 pt) is no space: the part is answered inline, in its own table, code or boxes, and the blank is only the gap
+  before the next part (the maintainer, 2026-10-29: "any small answer space that is too small to be a real one, that
+  has no lines"; N5 Computing Science's "complete" parts had 7-45 pt). A larger blank stays: a drawing area.
 - **Spaces inside the piece** (`spaces`): a run, or the blank under a working note, with more of the part after it. It
   starts a lead below the content above it (a body size, or half the gap where that is less; none under a note
   printed as a text of its own) and runs to the content below. Where the part's text goes on only in a later region,

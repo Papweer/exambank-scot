@@ -24,6 +24,9 @@ import type { AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
 export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (the papers' measures)
+export const BLANK_MIN = 2 * PITCH; // pt: on a ruled paper, a part's blank with no lines or box in it, shorter than two
+                                    // answer lines, is the gap before the next part, not answer space (an answer written
+                                    // into the part's own table, code or boxes: N5 CS's "complete" parts, 7-45 pt)
 
 /** a paper question's x origin, its number's edge: where a one-digit number starts beside its own, its number's right
  *  edge less the paper's one-digit width (numbers end in line, "10." a digit left of "4.": 222 of the 251 parts that
@@ -208,6 +211,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     }
   });
   const left = Math.min(0, ...objects.map((o) => o.x));
+  if (s.side === "paper" && s.ruled && !ruled && space < BLANK_MIN) space = 0;   // (a blank too small to write in, unruled)
   return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), objects,
     ...(s.side === "paper" ? { space: r2(space) } : {}), ...(ruled ? { spaceStyle: ruled } : {}), ...(spaces.length ? { spaces } : {}) };
 }

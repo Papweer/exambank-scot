@@ -31,3 +31,11 @@ test("frames: a frame is as wide as any of its regions' content, not its first's
   const widest = Math.max(...f.objects.map((o) => o.x + ("w" in o && typeof o.w === "number" ? o.w : 0)));
   assert.ok(f.regions.length > 1 && f.w >= widest - 0.01, `${f.w} < ${widest}`);
 });
+
+test("frames: on a ruled paper a blank too small to write in, with no lines, is no space; one answer line stays (N5 CS 2022 P1 Q10)", () => {
+  const ctx = new QuestionContext(loadCourse("n5-computing-science"), "modern_2022_p1_q10", env), s = claimSide(ctx, "paper"), st = styleOf(ctx.measures(s.doc));
+  const frame = (key: string) => buildFrame(ctx, s, s.pieces.findIndex((p) => p.key === key), st);
+  assert.equal(frame("d").space, 0);                                  // (its stem's 7 pt gap before (d)(i))
+  const line = frame("b.i");                                           // ("State …": one ruled line under it)
+  assert.ok(line.spaceStyle?.k === "lines" && line.space! > 30, `${line.space}`);
+});
