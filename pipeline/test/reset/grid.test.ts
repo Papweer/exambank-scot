@@ -56,6 +56,13 @@ test("grid: what stands inside a figure moves as the figure does, held at the fr
                                                                  //  6 pt inside it as printed, not 15.37 through its side)
 });
 
+test("grid: a label moves with its level, though a figure's box takes it in (old Higher Geography 2011 P2 Q5 (a))", () => {
+  const a = slot("label", 21.41, 0, "a"), aText = text(51.03, 112), boxed: ObjIR = { t: "img", id: 0, printed, x: 22.1, y: 0, w: 466.38, h: 91.51, src: "f.svg" };
+  const b = slot("label", 21.41, 0, "b"), bText = text(51.03, 0);
+  gridMove([frame([a, boxed, aText]), frame([b, bText])], { part: 52.3 }, false);
+  assert.deepEqual([a.x, boxed.x, aText.x, b.x], [22.68, 22.1, 52.3, 22.68]);   // (the figure held at the edge: 0)
+});
+
 test("grid: a text a tall formula lifts over the number's line is still beside it, the line's start (old AH Mathematics 2013 P1 Q8)", () => {
   const num = { ...slot("num", 0, 0), h: 12 }, lifted = { ...text(21.1, -4.3), h: 21 }, tail = text(207.9, 0);
   assert.deepEqual(starts([frame([num, lifted, tail])], false), { num: [21.1] });

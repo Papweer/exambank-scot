@@ -112,10 +112,12 @@ export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): 
       ds.set(o, d);                                                                    //  past it, it is cut; a text re-breaks)
     }
     const holders = [...ds.keys()].filter((o) => o.t === "group" || o.t === "table" || o.t === "img").sort((a, b) => a.w * a.h - b.w * b.h);
-    const by = new Map([...ds.keys()].map((o) => [o, holders.find((h) => h !== o && inside(o, h))]));   // (as printed, before
-    for (const [o, d] of ds) {                        // any moves: what stands inside a figure or table moves as it does, old
-      const h = by.get(o), dd = h ? ds.get(h)! : d;  // Higher Geography's framed newspaper extracts, the frame held at the
-      o.x = r2(o.x + dd);                             // edge, the extract had run through its side)
+    const by = new Map([...ds.keys()].map((o) => [o, o.t === "slot" ? undefined : holders.find((h) => h !== o && inside(o, h))]));
+    for (const [o, d] of ds) {                        // (as printed, before any moves: what stands inside a figure or table
+      const h = by.get(o), dd = h ? ds.get(h)! : d;  // moves as it does, old Higher Geography's framed newspaper extracts,
+      o.x = r2(o.x + dd);                             // the frame held at the edge, the extract had run through its side; a
+                                                      // label with its level, though a figure's box takes it in: 2011 P2 Q5
+                                                      // (a)'s, its figure's box "Study Table Q5A." and the extract's frame)
       if (dd) moved.set(o, dd);
     }
   }
