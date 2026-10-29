@@ -52,7 +52,7 @@ Contents:
    [site/overview.md](site/overview.md#qualifications-scotlands-wording-and-credits).
 3. Taking a question or picture down when its owner asks:
    [site/overview.md](site/overview.md#taking-something-down).
-4. What is still wrong: [known_issues.md](known_issues.md) and the pre-launch review in
+4. What is still wrong: [known_issues.md](known_issues.md), and every open item of the review and the plans in
    [../](../).
 
 ## The files

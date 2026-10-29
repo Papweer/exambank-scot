@@ -173,7 +173,7 @@ alone), a sheet zooms as a PDF reader does, and a view of questions goes full sc
 - **A large picture** (Geography's Ordnance Survey maps: 6,000-7,400 px, 5-8 MB each) is drawn from a copy 2,048 px
   across (`view_copy` in build.py: 0.6-0.8 MB), and the picture itself is fetched and swapped in only once the page is
   drawn wider than the copy's pixels, zoomed or full screen (`fullCheck`, a ResizeObserver on each such page): a map's
-  weight only for those who look closer (, 3.2 item 3).
+  weight only for those who look closer (the maintainer's decision, docs/courses/subjects.md#decisions).
 - **A sheet's text** (the maintainer, 2026-10-28): over each page, its words, unseen (`fillText`: the export's runs of
   text, each at its baseline and printed size, laid out once at the page's own size and scaled to the page by a
   transform as it zooms (`textFit`: laid out again at each step, the data booklet's 4,109 words held a zoom to a few
@@ -673,8 +673,8 @@ paper.
   drawn afresh for it). Under them, a paper's maps (Geography's Ordnance Survey maps, `bdMaps`), each with its printed
   size and the questions using it, and a PDF button: the map a PDF of its own, one page at its printed size (about
   60 × 40 cm), the site's picture of it over the whole page (`pdfMap`; never the paper's own PDF page, whose cover
-  carries the papers' fonts), never printed with the A4 documents (the maintainer's decision 4,
-  ). Print draws the ticked documents into the print view (`bdPrintView`) and calls the browser's
+  carries the papers' fonts), never printed with the A4 documents (the maintainer's decision,
+  docs/courses/subjects.md#decisions). Print draws the ticked documents into the print view (`bdPrintView`) and calls the browser's
   print once their pictures and fonts are in (`bdPrint`):
   - each page on its own A4 sheet, scaled from pt to CSS px (`.pv-sheet`, `@page { size: A4; margin: 0 }`), the app
     hidden in print media;

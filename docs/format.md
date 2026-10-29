@@ -409,10 +409,9 @@ data ([site/rendering.md](site/rendering.md#marking-schemes-drawn-as-printed-sch
 - **Marking principles**: a social subject's scheme prints, before its questions, its general marking principles and
   what each type of question is marked for. They are not the question's frames but kept once for each course
   revision, in `principles.json` (below), the question linking to them by `principles`.
-- The old schemes' labels are set in the house form ("8.", "(c)", "(i)"). Their outer-margin question totals are to be
-  left out with their column (the user's decision), but the frames still hold that column and its totals
-  ([site/rendering.md](site/rendering.md#known-problems); the plan:
-  [../](../)).
+- The old schemes' labels are set in the house form ("8.", "(c)", "(i)"). Their outer-margin question totals are left
+  out with their column (the user's decision; `scheme_columns`,
+  [converter/2_index.md](converter/2_index.md#a-schemes-columns)).
 
 ## The development export
 

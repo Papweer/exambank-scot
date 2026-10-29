@@ -1,5 +1,5 @@
-// A scheme's marking principles by question type (docs/converter/2_index.md, "Marking principles"; 
-// 3.3 item 3, need 5 of subjects.md): the social subjects' schemes set out, before their questions, what each type of
+// A scheme's marking principles by question type (docs/converter/2_index.md, "Marking principles"; docs/courses/subjects.md,
+// need 5): the social subjects' schemes set out, before their questions, what each type of
 // question is marked for ("A  Questions that ask candidates to Describe . . . (4–6 marks)", "D  For questions that ask
 // candidates to Explain the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)"), and every
 // row of the scheme depends on them. Each type's block runs from its heading to the next type's, or to where the

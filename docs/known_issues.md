@@ -2,7 +2,7 @@
 
 What is known to be wrong or missing and is left for later: classes of problem, not single questions. Each question's
 own flags are on the review page ([converter/6_checks.md](converter/6_checks.md#the-review-page)). The pre-launch
-review's open findings, with their evidence and fixes, are in [../](../) (fixed ones are
+review's, the plans' and the proposals' open items are in [../](../) (fixed ones are
 removed). The maintainer's own list of site bugs is `docs/bugs-and-issues.md`. Remove an entry when it is fixed.
 
 Contents:
@@ -62,8 +62,6 @@ options in a table among carbon atoms' C.
   off a line (layout flags on its 17 questions); N5 Geography 2018 Q6's circled numbers are outlines (accept them on the
   Outlines tab); a few figures' text in other faces is drawn (`unknown_faces`).
 - Higher Geography 2017 Q12's "10" is printed off the marks column (a marks override; its slot is not found).
-- N5 History 2021-26's schemes: the nested factor table's title rows and shading are taken as header furniture (70
-  questions; plan-history.md, Open).
 - History's Symbol bullets draw as Trebuchet 2010's (sqa-font holds Symbol's as a variant the converter does not give).
 
 **Characters the site's fonts lack** (a sweep of every run against its face, 2026-10-26; Download PDF names them):
@@ -90,20 +88,15 @@ The index's layout rules (where Paper 2 starts, the MARKS column, two-column mul
 scheme's hard-coded headings) are tuned on the courses already in, and a new subject's first papers will need general
 changes to them ([converter/2_index.md](converter/2_index.md#pitfalls)).
 
-Geography and History (2026-10-28/29): old Higher Geography 2008-15 (its margin labels and prose schemes), Higher
-History 2015-16 (headings in small capitals the sections reader misses), old Higher History 2013-14 and old AH History
-2014 are not indexed; their series are out of `course.json` ([../](../#status),
-[../](../#status)).
-
 ## Classification
 
 - Years without a part-by-part report or item statistics (2020, 2026 for some courses, most old papers) keep the
   model's challenging labels, which look too few against the reported years.
 - Computing Science and the technologies have few non-routine marks. Whether their share should follow the reports'
   higher-tariff marks instead is open; it would be a relabelling by hand, not a run.
-- Geography and History have no item statistics; Geography's and Higher History's challenging labels come from the
-  part-by-part reports, N5's and AH History's from the model alone (their reports comment by question type, not read
-  by hand into `reports/prose.json` yet). Geography's `case_study` kind was missing from the run's choices: its
+- Geography has no item statistics: its challenging labels come from the part-by-part reports. History has no
+  routine or challenging labels (the maintainer, 2026-10-29: [courses/subjects.md](courses/subjects.md#decisions)).
+  Geography's `case_study` kind was missing from the run's choices: its
   named-case parts were relabelled by rule and marked `fixed` (66 parts).
 - `classify.py merge`, `report`, `compare` and `challenging` still read `"routine"` and `"challenging"` keys of
   `review.json` that nothing writes.
@@ -115,10 +108,10 @@ Details: [courses/classification.md](courses/classification.md#limits).
 - **Missing papers**: N5 Design and Manufacture 2016 (its Wayback Machine captures are cut short), AH Graphic
   Communication 2017, AH Design and Manufacture 2016-2019 (only their schemes were found). The 2020 papers of N5
   Biology, Higher Human Biology and AH Biology (never sat) each lack a page in the only copy found, so are not on the
-  site ([../](../)). The old Higher series of Biology and Human
-  Biology are held out and old AH Biology is not added. Geography: old Higher's 2007 paper, its
-  OS maps but 2011's and 2012's, its reports before 2015; History: old Higher's 2007 and 2015 papers, old AH's before
-  2012 (each plan's section 1).
+  site ([../](../#course-data)). Geography: old Higher's 2007 paper, its OS maps
+  but 2011's and 2012's (its 11 questions naming another year's map left out, `unmapped`), its reports before 2015;
+  History: old Higher's 2007 and 2015 papers and its Paper 2 schemes before 2013, old AH's papers before 2012 and its
+  schemes of 2012, 2013 and 2015 (2015's archived cut off at 1 MiB), so old Higher is 2013-14 and old AH 2014.
 - **Geography and History's 2026 reports** are not published yet (AH History's 2026 neither).
 - **Course reports (Biology)**: none before 2022, as for the chemistry courses; the 2022-2023 ones are scotpapers.com's
   copies.

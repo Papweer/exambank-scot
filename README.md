@@ -56,7 +56,7 @@ site/                 the website: js/ (the app; core/ the rendering core the co
                       publish.py and wrangler.jsonc (Cloudflare Workers), hide.py and hidden.json
 tests/                the website's and the editor's browser tests, the core's layout cases (layout_golden.json)
 docs/                 how it all works (docs/README.md)
-                the pre-launch review's findings
+                what remains of the pre-launch review and the plans
 cache/                made again, not in git: the pipeline's shared caches, the font builder's harvests and sources
 ```
 

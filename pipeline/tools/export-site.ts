@@ -258,7 +258,7 @@ function supplements(course: Course, out: Out, cache: Rendered, kept: readonly {
 }
 
 export const MAP_PPI = 250;          // an Ordnance Survey map's picture: spot heights and six-figure work need more than a sheet's
-                                     // 200 ( 3.2); a 1,710 pt map 5,940 px wide
+                                     // 200 (docs/courses/subjects.md, need 7); a 1,710 pt map 5,940 px wide
 
 /** a map PDF's page as a JPEG at MAP_PPI, its picture in full (no footer to cut, no text: it is a picture) */
 function mapImage(file: string, page: number): { bytes: Uint8Array; w: number; h: number } {

@@ -496,7 +496,9 @@ How the site carries the wording and the credits, and takes something down:
 - **The sciences and mathematics first,** the least that is new.
 - **How far back:** the older papers too, from 2007 where the PDFs have text (old and Revised Higher, old AH), and
   2020's unused and 2021's resource papers; the model labels each question on the course or off it. Intermediate 2
-  and Standard Grade stay out.
+  and Standard Grade stay out. A paper copied as pictures of pages (scotpapers' N5 History 2014-18, Higher 2015) is
+  replaced by the SQA's own text file, found on the Wayback Machine when the course is added ("that is important":
+  the maintainer, 2026-10-28). The papers' PDFs are committed with the course.
 - **The 2027 format is the target** for subjects whose exams change in 2027: built papers and Practice's full exam
   follow it (the 2025 National 5 booklets); subjects without a 2027 change keep their own exam's format.
 - **Chemistry's data booklet:** a question shows its paper's own edition, with a notice where that edition is an
@@ -505,7 +507,10 @@ How the site carries the wording and the credits, and takes something down:
 - **Notation:** chemical structures and diagrams as drawings from the papers; chemical equations as printed, text in
   the question's face, edited as text.
 - **Labels:** mathematics a family of its own; Geography and History each a family of their own (their kinds and
-  command words differ; the booklet's profile code is shared: the maintainer, 2026-10-28); the formulas filter for
+  command words differ; the booklet's profile code is shared: the maintainer, 2026-10-28; N5 Modern Studies could
+  share History's, its source questions being like History's); a question's kind is the model's (one more field in
+  its answer, not a rule from its opening words), its unit by rule where the paper prints the context it belongs to
+  (History's part headings: the maintainer, 2026-10-28); the formulas filter for
   Chemistry's data booklet relationships and Mathematics' formulae list, none for Biology. No routine or challenging
   labels in History: every question is a set type answered the same way, its difficulty the candidate's knowledge of
   their topic (the maintainer, 2026-10-29: `unlabelled` in its `course.json`, the filters hidden).
@@ -520,9 +525,13 @@ How the site carries the wording and the credits, and takes something down:
   question or its picture quickly if an owner asks.
 - **Sources** (History's, and any later subject's printed before or among its questions) are shown in a panel beside
   the questions that name them, as the paper's materials, not inside the question. A source is converted text, as a
-  question's content is, not a picture of its box (the maintainer, 2026-10-28; ``).
+  question's content is, not a picture of its box, so it themes, searches and edits (the maintainer, 2026-10-28).
+  Supplementary sheets stay page images: Graphic Communication's are mostly picture.
+- **Geography's OS maps:** on the site one large image, shown much as a supplementary sheet is (a better zoom would be
+  good); beside a built paper a separate PDF at the map's printed size, never printed with the A4 documents (the
+  maintainer, 2026-10-28).
 - **Choices of whole questions** (Geography's "EITHER Question 1 OR Question 2" and "any TWO" of six global issues)
   are not modelled: a learner picks by filtering Browse and Practice by topic, as Computing Science's Database or
-  Web is picked. A paper-builder option for optional questions may come later, low priority (the maintainer,
-  2026-10-28).
+  Web is picked. A paper-builder option for optional questions may come later, low priority. A learner's chosen
+  options are not remembered (the maintainer, 2026-10-28).
 - **Later:** answers typed on screen (not needed for the sciences and mathematics, whose answers stay on paper).
