@@ -214,6 +214,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       if (ds.fill[d] !== -1 && ds.fill[d] !== 0xFFFFFF) shades.push(r);
       if (r[3] - r[1] <= THIN) pieces.push(r);
     }
+    if (!paper) underHeads(pg, mark, headerRows, shades, page.rows.map((r) => r.box), pieces);
     const bands = headerBands(headerRows.map((r) => boxOf(g.box, r)), shades, page.rows.map((r) => r.box), pieces);
     for (const row of later) {                     // (a title's second line, in a header band)
       const b = boxOf(g.box, row);
@@ -420,6 +421,22 @@ function hidden(doc: DocModel, pg: PageModel, mark: Uint8Array, dmark: Uint8Arra
     const half = ds.stroke[d]! >= 0 ? ds.width[d]! / 2 : 0, b = ds.box.subarray(4 * d, 4 * d + 4);   // (whole under one cover, its
     if (!dmark[d] && cv.holds([b[0]! - half, b[1]! - half, b[2]! + half, b[3]! + half], ds.seq[d]!)) dmark[d] = Furn.HIDDEN;   //  stroke too: ends
   }                                                                                                                           //  under two show between)
+}
+
+/** a scheme's rows repeated at a page's top that stand under its marking table's header, within its width, are the
+ *  table's (never furniture, as its drawings there are not: drawingsOf's `tables`): a table nested in a cell reprints
+ *  its own titles on every page the cell runs on (N5 History's "Possible factors | Key points of knowledge …", 70
+ *  questions: its title row and shading had gone with the page's header). The header's bands are its titles' alone here */
+function underHeads(pg: PageModel, mark: Uint8Array, headerRows: number[][], shades: Box[], texts: Box[], pieces: Box[]): void {
+  const g = pg.glyphs, titled = headerRows.filter((r) => mark[r[0]!] === Furn.HEADER);
+  const heads = headerBands(titled.map((r) => boxOf(g.box, r)), shades, texts, pieces).filter((b) => b[0] < pg.h * BANDS[0]);
+  if (!heads.length) return;
+  for (let i = headerRows.length - 1; i >= 0; i--) {
+    const row = headerRows[i]!, b = boxOf(g.box, row);
+    if (mark[row[0]!] !== Furn.REPEATED || !heads.some(([, , x0, x1, foot]) => b[1] >= foot - RULE_EDGE && x0 <= b[0] && b[2] <= x1)) continue;
+    for (const k of row) mark[k] = Furn.NONE;
+    headerRows.splice(i, 1);
+  }
 }
 
 const THIN = 1.5, LONG = 20;       // pt: a rule's piece at most this thick; a header's rule at least this long
