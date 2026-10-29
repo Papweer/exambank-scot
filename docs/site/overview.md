@@ -95,7 +95,9 @@ What the build does on the way:
   kept by each page's contents in `cache/site/ink.json` (`save_inks`), since drawing every page took ten seconds a
   build. All pages of a sheet share one width, so they show at one size in Practice's panel. A supplementary
   sheet's two-page spread keeps its edge at the fold. Its printed heading is recorded as `head`, so the builder can
-  print its own heading over it.
+  print its own heading over it. A page that is a picture of more than a MiB (Geography's maps) also gets a copy
+  2,048 px across, `<page>-view.jpg`, which the site shows until the page is zoomed past it (`view_copy`, kept in
+  `cache/site/views/` by the picture's contents); a map's record carries its printed size (`size`, pt) and `map`.
 - **Hidden things.** Anything listed in `site/hidden.json` is left out or replaced ([Taking something
   down](#taking-something-down)).
 - **The site's facts.** `SITE` holds `name` (`NAME`, "ExamBank Scot"), `contact` (`CONTACT`, contact@exambank.scot),
@@ -234,9 +236,9 @@ over the one below:
    `family`, `series`, `share_codes`, `options` (the multiple-choice letters), `units_short`, `exam` (its sections, with
    marks and minutes, `name`/`short` for named sections, and `or` for a choice between two), `sample` (Section 1's sample
    question), `answers` (`"booklet"` when answers go in a separate answer booklet), and `sheets`.
-2. **Its family's** (`FAMILIES`: `technologies`, `computing`, `mathematics`): the command words, the kinds' names, and
-   the booklets as page recipes. A family answered in the paper by some courses and in an answer booklet by others
-   holds the second kind as `bookletAnswers`, which `answers: "booklet"` picks.
+2. **Its family's** (`FAMILIES`: `technologies`, `computing`, `mathematics`, `geography`, `history`): the command
+   words, the kinds' names, and the booklets as page recipes. A family answered in the paper by some courses and in an
+   answer booklet by others holds the second kind as `bookletAnswers`, which `answers: "booklet"` picks.
 3. **`BASE`**, what the SQA sciences share: their command words, the booklets after the 2025 National 5 papers,
    the covers' paragraphs, the notice, and the end markers.
 

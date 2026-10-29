@@ -535,11 +535,26 @@ function bdPrintWindow() {
       `<span class="count">${plural(n, "page")}</span>`); };
   $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-printclose" data-scrim="1"><div class="dialog bd-printwin" role="dialog" aria-modal="true" aria-labelledby="bd-print-t">
     <h2 class="dialog-title" id="bd-print-t">Print</h2>
-    <div class="bd-printlist">${docs.map(row).join("")}</div>
+    <div class="bd-printlist">${docs.map(row).join("")}</div>${bdMapsHtml()}
     <div class="bd-field"><h3 class="fgroup-title">Download as</h3>${tabs([["each", "A PDF for each"], ["one", "One PDF"]], BD.pdfFiles, "bd-pdffiles", "choice full")}</div>
     <p class="hint">Print on A4 at its actual size (100%), without the browser's headers and footers.</p>
     <div class="dialog-actions">${btn("Cancel", "", { attrs: 'data-act="bd-printclose"' })}<span class="grow"></span>${btn(BD.pdfJob ? "Making the PDF…" : "Download PDF", "download", { attrs: `data-act="bd-pdfgo" ${BD.pdfJob ? "disabled" : ""}` })}${btn("Print", "print", { kind: "primary", attrs: BD.pdfFiles === "each"
       ? 'data-act="bd-printmenu" aria-haspopup="true"' : 'data-act="bd-printgo"' })}</div></div></div>`;   // (a PDF for each: a menu of the documents, each its own print job)
+}
+// The paper's maps (Geography's Ordnance Survey maps), each a PDF of its own at its printed size (the maintainer's
+// decision, ): listed under the documents, never printed with them on A4
+const bdMaps = () => bdSupps().filter(x => x.s.map);
+function bdMapsHtml() {
+  const maps = bdMaps(), cm = pt => Math.round(pt / 72 * 2.54);
+  return maps.length ? `<div class="bd-field"><h3 class="fgroup-title">${maps.length > 1 ? "Maps, a PDF each" : "Map, a PDF of its own"}</h3>${maps.map((x, k) => {
+    const [w, h] = x.s.pages[0].size;
+    return `<div class="bd-maprow"><span><b>${esc(x.s.title)}</b><small>${cm(w)} × ${cm(h)} cm, as printed · for question${x.nums.length > 1 ? "s" : ""} ${x.nums.join(", ")}</small></span>${btn("PDF", "download", { sm: true, attrs: `data-act="bd-mappdf" data-v="${k}" title="Download the map as a PDF"` })}</div>`;
+  }).join("")}</div>` : "";
+}
+async function bdMapPdf(x) {
+  const name = `${BD.title} – ${x.s.title}.pdf`;
+  try { pdfSave(name, await pdfMap(x.s, name)); toast(`Downloaded “${name}”`); }
+  catch (err) { console.error(err); toast("The PDF could not be made"); }
 }
 const bdPrintName = d => { const n = d.name[0].toLowerCase() + d.name.slice(1); return n.startsWith("the ") ? n : `the ${n}`; };   // ("the marking scheme")
 function bdPrintView(docs, raw = false) {                  // (off screen: only print shows it; raw: a point a pixel, for the PDF)
@@ -1045,6 +1060,7 @@ document.addEventListener("click", ev => {
     case "bd-printone": closePop(); return bdPrint([d.key]);  // (one document, the window open for the next: the maintainer's bug list)
     case "bd-pdffiles": BD.pdfFiles = d.v; return bdPrintWindow();
     case "bd-pdfgo": return bdDownloadPdf();
+    case "bd-mappdf": return bdMaps()[+d.v] && bdMapPdf(bdMaps()[+d.v]);
     case "bd-more": return openPop(t, `<div class="pop-list">${bdItem('data-act="pr-paper"', "Practise this paper", "practice")}${bdItem('data-act="bd-dup"', "Save a copy", "copy")}</div>`);
     case "bd-save": return bdSave();
     case "bd-share": return bdShareWindow();

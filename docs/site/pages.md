@@ -159,6 +159,10 @@ alone), a sheet zooms as a PDF reader does, and a view of questions goes full sc
   ways through the pages, a finger scrolling it as ever; the point under the fingers or the pointer stays where it is.
   Its zoom shows at the panel's top left as Back to its size, in view as it scrolls. A page is the PDF page's own
   vectors (the export's SVG: sharp at any zoom; a few photograph pages kept as pictures).
+- **A large picture** (Geography's Ordnance Survey maps: 6,000-7,400 px, 5-8 MB each) is drawn from a copy 2,048 px
+  across (`view_copy` in build.py: 0.6-0.8 MB), and the picture itself is fetched and swapped in only once the page is
+  drawn wider than the copy's pixels, zoomed or full screen (`fullCheck`, a ResizeObserver on each such page): a map's
+  weight only for those who look closer (, 3.2 item 3).
 - **A sheet's text** (the maintainer, 2026-10-28): over each page, its words, unseen (`fillText`: the export's runs of
   text, each at its baseline, its size a share of the page's width so it grows with the zoom, stretched to its printed
   width; a space between runs, nothing where they touch, as a superscript does, a line break between lines), so they
@@ -604,7 +608,11 @@ paper.
 
 - **Print…** opens a window listing the paper's documents (each booklet, the answer booklets, the marking
   instructions) with their page counts, ticked, and any page that still runs past its foot (`bdPrintWindow`, `bdDocs`,
-  drawn afresh for it). Print draws the ticked documents into the print view (`bdPrintView`) and calls the browser's
+  drawn afresh for it). Under them, a paper's maps (Geography's Ordnance Survey maps, `bdMaps`), each with its printed
+  size and the questions using it, and a PDF button: the map a PDF of its own, one page at its printed size (about
+  60 × 40 cm), the site's picture of it over the whole page (`pdfMap`; never the paper's own PDF page, whose cover
+  carries the papers' fonts), never printed with the A4 documents (the maintainer's decision 4,
+  ). Print draws the ticked documents into the print view (`bdPrintView`) and calls the browser's
   print once their pictures and fonts are in (`bdPrint`):
   - each page on its own A4 sheet, scaled from pt to CSS px (`.pv-sheet`, `@page { size: A4; margin: 0 }`), the app
     hidden in print media;
@@ -665,13 +673,13 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 | `sheets` | The course's sheets that are on, page images. A sheet the SQA issues as a booklet of its own (course.json `separate`: Chemistry's data booklets) is off until switched on, and the cover names it ("Reference may be made to the Data booklet"). |
 | `section:<k>` | A section's heading ("SECTION 1 — 25 marks / Attempt ALL questions", or "Total marks — N marks" for one section) and its questions. |
 | `sections` | Every section of the course's, in order. |
-| `spaces[:<k>]` | A separate answer booklet's spaces: each kept part's, under its number in the QUESTION NUMBER margin ("3.(a)"). |
+| `spaces[:<k>]` | A separate answer booklet's spaces: each kept part's, under its number in the QUESTION NUMBER margin ("3.(a)"); a question marked as a whole (no part with marks of its own), one space under "3.". |
 | `mcqHow`, `grid`, `gridBack` | Section 1's instructions with the sample question and bubble bands, the answer grid with its pink rows (27 a page, `BD_GRID_ROWS`, carried on with the numbering continued), and a blank back where the grid's pages are odd in number. Only with multiple choice and answer space. |
 | `startEven` | A "[Turn over for SECTION 2" page, so the written section starts on a left-hand page. |
 | `end:<key>` | The end marker ("[END OF QUESTION PAPER]"…). |
 | `extra` | Additional space pages (Extra answer pages), only with answer space. With none, a booklet's cover names it without "Answer grid" (its recipe's `plain` name, `bdNameOf`). |
 | `marker` | The marker's grid (a separate answer booklet). |
-| `supps` | The supplementary sheets the paper's questions use, each with its printed heading covered by the paper's own ("Supplementary sheet 2 for use with questions 3 and 5"). |
+| `supps` | The supplementary sheets the paper's questions use, each with its printed heading covered by the paper's own ("Supplementary sheet 2 for use with questions 3 and 5"). A map is never one of them: it is a PDF of its own (Print…). |
 | `pad` | Blank pages ("[BLANK PAGE] / DO NOT WRITE ON THIS PAGE") to a multiple of 4 pages, then the booklet's acknowledgements of copyright. |
 
 | Family (`profiles.js`) | Booklets |
@@ -681,6 +689,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 | `technologies.bookletAnswers` (H and AH Design and Manufacture: `answers: "booklet"`) | A question paper without space, and an answer booklet of spaces, additional space and the marker's grid. |
 | `computing` | One question and answer booklet, numbered throughout: Section 1, then Database and Web. |
 | `mathematics` | Paper 1 (non-calculator) and Paper 2, or one question paper. Each has its own answer booklet, shown in place of the papers by the builder's Answer booklet button. |
+| `geography`, `history` (`SOCIAL_BOOKLET`) | A question paper without space, numbered throughout, each section headed with its name as printed ("SECTION 1 — PHYSICAL ENVIRONMENTS — 30 marks / Attempt ALL questions": the choices a paper gives are not modelled), and an answer booklet of spaces, additional space and the marker's grid, as Design and Manufacture's. Each family has its own command words and kinds' names (the converter's). |
 
 Each family also gives the page geometry (`booklet.page`): where a question's number sits and the text's top, foot and
 right edge, for question pages and answer pages. `BASE`'s, measured from the 2025 National 5 booklets: a question's

@@ -226,9 +226,23 @@ const suppShort = (s, years = false) => `${years ? `${s.paper.match(/\d{4}/)?.[0
 // from build.py), the image moved and scaled inside a box of the crop's shape.
 // A page printed turned (a landscape drawing on a portrait page: its turn, the degrees clockwise to read it) is shown
 // upright, its box the crop's shape turned. The pages zoom together, as a PDF reader's do (zoom.js: .sp-doc, its width
-// the zoom, Back to its size at its top right). Over each page, its text where it has a layer (sheetText).
-const sheetImg = (s, { src, text, crop: [x0, y0, x1, y1] }, k) => `<div class="sp-img" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%">
-  <img src="${src}" alt="${text ? "" : `${esc(s.title)}, page ${k + 1}`}" loading="lazy">${text ? `<div class="sp-text" data-text="${text}"></div>` : ""}</div>`;
+// the zoom, Back to its size at its top right). Over each page, its text where it has a layer (sheetText). A page that
+// is a large picture (an Ordnance Survey map) is drawn from a smaller copy until it is drawn larger (fullCheck).
+const sheetImg = (s, { src, full, text, crop: [x0, y0, x1, y1] }, k) => `<div class="sp-img" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%">
+  <img src="${src}"${full ? ` data-full="${full}"` : ""} alt="${text ? "" : `${esc(s.title)}, page ${k + 1}`}" loading="lazy">${text ? `<div class="sp-text" data-text="${text}"></div>` : ""}</div>`;
+// A large picture's copy gives way to the picture once it is drawn wider than the copy's pixels (zoomed in, full
+// screen), the picture swapped in when it has loaded: a map's 5-8 MB only for those who look closer
+const fullObs = new ResizeObserver(es => { for (const en of es) fullCheck(en.target); });
+document.addEventListener("load", ev => { if (ev.target.dataset?.full) fullCheck(ev.target); }, true);
+function fullCheck(img) {
+  const url = img.dataset.full;
+  if (!url || !img.naturalWidth || img.clientWidth * devicePixelRatio <= img.naturalWidth * 1.1) return;
+  delete img.dataset.full;
+  fullObs.unobserve(img);
+  const big = new Image();
+  big.onload = () => { img.src = url; };
+  big.src = url;
+}
 // A page's text layer (the maintainer, 2026-10-28): the export's runs of text (each a line's stretch in one size: its
 // words, where its baseline starts, its size and printed width, its turn), laid over the page invisibly so that they
 // are selected, copied, found by the browser's Find and read aloud, each at its size (a share of the page's width:
@@ -237,8 +251,10 @@ const sheetImg = (s, { src, text, crop: [x0, y0, x1, y1] }, k) => `<div class="s
 // papers' fonts, only their words (drawn in sqa-font, unseen).
 const textFiles = new Map();
 const textObs = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) for (const l of $$(".sp-text:not(.on)", en.target.closest(".sp-doc") || en.target)) fillText(l); }, { rootMargin: "800px" });
-new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) for (const l of n.matches(".sp-text") ? [n] : n.querySelectorAll(".sp-text")) textObs.observe(l); })
-  .observe(document.body, { childList: true, subtree: true });
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) {
+  for (const l of n.matches(".sp-text") ? [n] : n.querySelectorAll(".sp-text")) textObs.observe(l);
+  for (const img of n.querySelectorAll("img[data-full]")) fullObs.observe(img);
+} }).observe(document.body, { childList: true, subtree: true });
 async function fillText(layer) {
   layer.classList.add("on");
   textObs.unobserve(layer);

@@ -322,6 +322,27 @@ def copy_text(course, data, page, stem, out):
     return f"data/{course}/res/{stem}.text.json?v={version((out / f'{stem}.text.json').read_bytes())}"
 
 
+VIEW = {"bytes": 2**20, "px": 2048, "dir": ROOT / "cache" / "site" / "views"}   # (view_copy's)
+
+
+def view_copy(path, out, stem):
+    """A page that is a picture of more than a MiB (an Ordnance Survey map: 7,000 px, 5-8 MB): a copy of it 2,048 px
+    across beside it (<stem>-view.jpg), which the site shows until the page is drawn larger than that (app.js
+    fullCheck), and that copy's file name; None for any other page. Kept by the picture's contents (a map takes a
+    second to draw small)."""
+    if Path(path).suffix not in (".jpg", ".png") or Path(path).stat().st_size <= VIEW["bytes"]:
+        return None
+    cached = VIEW["dir"] / f"{hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]}.jpg"
+    if not cached.exists():
+        with pymupdf.open(path) as doc:
+            s = VIEW["px"] / doc[0].rect.width
+            pix = doc[0].get_pixmap(matrix=pymupdf.Matrix(s, s), colorspace=pymupdf.csRGB, alpha=False)
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_bytes(pix.tobytes("jpg", jpg_quality=80))
+    shutil.copyfile(cached, out / f"{stem}-view.jpg")
+    return f"{stem}-view.jpg"
+
+
 def write_sheets(course, data, order, out):
     """The course's sheets (each res/<sheet>.json: its title and pages, a page an image), in the order a paper prints
     them, their pages copied beside the paper files: [{id, title, pages: [{src: url?v=, text, crop, aspect}]}]. A page's crop
@@ -352,11 +373,13 @@ def write_sheets(course, data, order, out):
 
 
 def write_supps(course, data, out):
-    """Each paper's supplementary sheets (res/<paper>-supp.json, pipeline/tools/export-site.ts), their pages copied beside the
-    course's sheets: {paper: [{n, title, for, spread, pages: [{src: url?v=, text, crop, aspect, turn, head}]}]}. A page's crop
-    is what is printed with a little margin round it, as fractions of the page (a page of a spread keeps its edge at the
-    fold, so its picture meets the other page's); head, where its printed heading is (fractions of the page: the
-    builder prints its own over it, the paper's numbers being its own)."""
+    """Each paper's supplementary sheets (res/<paper>-supp.json, pipeline/tools/export-site.ts), their pages copied
+    beside the course's sheets: {paper: [{n, title, for, spread, map, pages: [{src: url?v=, full, text, crop, aspect,
+    turn, head, size}]}]}. A page's crop is what is printed with a little margin round it, as fractions of the page (a
+    page of a spread keeps its edge at the fold, so its picture meets the other page's); head, where its printed
+    heading is (fractions of the page: the builder prints its own over it, the paper's numbers being its own). A page
+    that is a large picture is shown from a smaller copy (src; full, the picture: view_copy); a map's (Geography's
+    Ordnance Survey maps) has its printed size in pt, for the builder's PDF of it."""
     out.mkdir(parents=True, exist_ok=True)
     found = {}
     for path in sorted((data / "res").glob("*-supp.json")):
@@ -377,13 +400,15 @@ def write_supps(course, data, out):
                 top, foot = min(c[0][1] for c in crops), max(c[0][3] for c in crops)    # to the foot: they meet)
                 crops = [([c[0][0], top, c[0][2], foot], *c[1:]) for c in crops]
             for pg, (crop, w, h, name) in zip(s["pages"], crops):
-                text = copy_text(course, data, pg, Path(name).stem, out)
-                pages.append({"src": f"data/{course}/res/{name}?v={version((out / name).read_bytes())}", **({"text": text} if text else {}),
+                text, view = copy_text(course, data, pg, Path(name).stem, out), view_copy(out / name, out, Path(name).stem)
+                url = lambda n: f"data/{course}/res/{n}?v={version((out / n).read_bytes())}"
+                pages.append({"src": url(view or name), **({"full": url(name)} if view else {}), **({"text": text} if text else {}),
                               "crop": [round(v, 4) for v in crop],
                               "aspect": round((crop[2] - crop[0]) * w / ((crop[3] - crop[1]) * h), 4), "turn": pg["turn"],
                               **({"head": [round(pg["head"][0] / pg["w"], 4), round(pg["head"][1] / pg["h"], 4),
-                                           round(pg["head"][2] / pg["w"], 4), round(pg["head"][3] / pg["h"], 4)]} if pg.get("head") else {})})
-            sheets.append({**{k: s[k] for k in ("n", "title", "for", "spread")}, "pages": pages})
+                                           round(pg["head"][2] / pg["w"], 4), round(pg["head"][3] / pg["h"], 4)]} if pg.get("head") else {}),
+                              **({"size": [pg["w"], pg["h"]]} if s.get("map") else {})})
+            sheets.append({**{k: s[k] for k in ("n", "title", "for", "spread")}, **({"map": True} if s.get("map") else {}), "pages": pages})
         found[m["paper"]] = sheets
     return found
 

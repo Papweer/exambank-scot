@@ -38,6 +38,20 @@ async function pdfOf(docs, title, step) {
   return { bytes: await doc.save(), missing: [...P.missing] };
 }
 
+// A map (Geography's Ordnance Survey maps) as a PDF of its own: each page at its printed size, the site's picture of
+// it over the whole page (never the paper's own PDF page, whose cover carries the papers' fonts: docs/fonts.md)
+async function pdfMap(s, title) {
+  const L = await pdfLoad(), doc = await L.PDFDocument.create();
+  doc.setTitle(title);
+  doc.setCreator(SITE.name);
+  for (const pg of s.pages) {
+    const url = pg.full || pg.src, [w, h] = pg.size, bytes = await (await fetch(url)).arrayBuffer();
+    const img = await (/\.png(\?|$)/.test(url) ? doc.embedPng(bytes) : doc.embedJpg(bytes));
+    doc.addPage([w, h]).drawImage(img, { x: 0, y: 0, width: w, height: h });
+  }
+  return doc.save();
+}
+
 // ---------- a page ----------
 async function pdfPage(P, el) {
   const page = P.doc.addPage([PAGE.w, PAGE.h]), box = el.getBoundingClientRect();

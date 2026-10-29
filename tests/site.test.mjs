@@ -1028,4 +1028,37 @@ else {
     "full screen: the bar and the page's head gone, the sheet kept; Esc leaves it", inFull.join());
 }
 
+// ---------- Geography (the social subjects' profile): a question marked as a whole printing its mark beside its
+// printed parts; the map drawn from its smaller copy until zoomed past it; the builder's question paper and answer
+// booklet, and the map a PDF of its own at its printed size ----------
+await page.goto(`${base}higher-geography/browse`);
+await until(() => typeof C !== "undefined" && C?.id === "higher-geography" && document.querySelector("#b-q"));
+const geo = await page.evaluate(() => ({ map: C.entries.find(e => suppsOf(e.id).some(s => s.map))?.id, alone: C.entries.find(e => !e.parts.length && e.type === "written")?.id,
+                                          whole: C.entries.find(e => e.parts.length && !leafParts(e).length)?.id }));
+if (!geo.map || !geo.alone || !geo.whole) check(false, "Higher Geography: a question with a map, one without parts and one marked as a whole", JSON.stringify(geo));
+else {
+  const wholeMark = await page.evaluate(async id => { await need([id]); const q = C.q[id];
+    return Object.values(q.pieces).some(p => JSON.stringify(fillSlots(q, p, 1)).includes(`"_fill":{"s":"${q.marks}"`)); }, geo.whole);
+  check(wholeMark, "a question marked as a whole prints its mark beside its printed parts (its slot under \"q\")", geo.whole);
+  await visit(["question", geo.map], () => document.querySelector(".q-sheets .sp-doc img")?.naturalWidth);
+  const small = await page.evaluate(() => { const img = $(".q-sheets .sp-doc img"); return [img.currentSrc.includes("-view.jpg"), img.naturalWidth]; });
+  await page.evaluate(() => { $(".q-sheets .sp-doc").style.width = "600%"; });
+  await until(() => !$(".q-sheets .sp-doc img").currentSrc.includes("-view.jpg"));
+  const big = await page.evaluate(() => $(".q-sheets .sp-doc img").naturalWidth);
+  check(small[0] && big > small[1] * 2, "a map is drawn from its smaller copy, the picture swapped in once zoomed past it", JSON.stringify([small, big]));
+  await page.evaluate(ids => { state.basket = ids; }, [geo.map, geo.alone]);
+  await visit(["build"], () => document.querySelector(".bd-page[data-kind='questions']"));
+  const books = await page.evaluate(id => bdDocs().filter(d => d.book).map(d => [d.book.def.key, d.book.pages.filter(pg => pg.kind === "questions").length,
+    d.book.pages.some(pg => (pg.blocks || []).some(b => b.item === id && b.part === "q" && b.h > 0))]), geo.alone);
+  check(JSON.stringify(books.map(b => b[0])) === '["paper","answers"]' && books.every(b => b[1] > 0) && books[1][2],
+    "Geography's builder: a question paper and an answer booklet, a question without parts given its space", JSON.stringify(books));
+  await page.click('[data-act="bd-printwin"]');
+  const [map] = await Promise.all([page.waitForEvent("download", { timeout: 60000 }), page.click('[data-act="bd-mappdf"][data-v="0"]')]);
+  const mupdf = await import("mupdf"), mdoc = mupdf.Document.openDocument(fs.readFileSync(await map.path()), "application/pdf");
+  const [, , mw, mh] = mdoc.loadPage(0).getBounds(), size = await page.evaluate(() => bdMaps()[0].s.pages[0].size);
+  check(mdoc.countPages() === 1 && Math.abs(mw - size[0]) < 1 && Math.abs(mh - size[1]) < 1, "a built paper's map: a PDF of its own at its printed size", JSON.stringify([mw, mh, size]));
+  await page.click('.dialog-actions [data-act="bd-printclose"]');
+  await page.evaluate(() => { state.basket = []; });
+}
+
 await finish();
