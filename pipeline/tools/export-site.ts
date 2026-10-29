@@ -145,7 +145,8 @@ function examMismatches(course: Course, indexes: Map<string, IndexFile>): string
     of.set(`${e.part}_${e.q}`, sec); marks.set(`${e.part}_${e.q}`, e.marks ?? 0);
   }
   for (const sec of Object.keys(sums)) {           // (the paper's choices, each within its section: the questions a candidate
-    const mine = (indexes.get(newest)?.choices ?? []).filter((c) => c.of.flat().every((q) => of.get(`${c.part}_${q}`) === sec));   // leaves
+    const mine = (indexes.get(newest)?.choices ?? []).map((c) => ({ ...c, of: c.of.map((g) => g.filter((q) => of.has(`${c.part}_${q}`))).filter((g) => g.length) }))   // leaves
+      .filter((c) => c.of.length > c.k && c.of.flat().every((q) => of.get(`${c.part}_${q}`) === sec));   // (its kept questions: AH's fields' sources)
     sums[sec]! -= [...unanswered(mine, (part, q) => marks.get(`${part}_${q}`) ?? 0).values()].reduce((a, b) => a + b, 0);   //  unanswered)
   }
   return Object.keys({ ...exam, ...sums }).filter((k) => exam[k]?.marks !== sums[k]).map((k) => `${k}: exam ${exam[k]?.marks ?? "none"}, ${newest} ${sums[k] ?? 0}`);

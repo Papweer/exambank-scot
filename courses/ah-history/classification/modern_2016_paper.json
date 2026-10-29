@@ -65,11 +65,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "NORTH.iron_age",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -77,11 +87,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "NORTH.post_roman",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 16,
@@ -89,11 +109,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "NORTH.beliefs",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -161,11 +191,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "INDEP.edward",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 14,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -173,11 +213,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "INDEP.resistance",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 15,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 16,
@@ -185,11 +235,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "INDEP.kingship",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 16,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -257,11 +317,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "OFF.renaissance",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 22,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -269,11 +339,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "OFF.renaissance",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 23,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The whole question is on Italy: the Renaissance (humanists' interests), a field set only until 2019 and no longer in the current course."
  },
  {
   "marks": 12,
@@ -281,11 +361,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "OFF.renaissance",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 24,
-  "type": "written"
+  "type": "written",
+  "on_course": "no",
+  "course_note": "The whole question is on Italy: the Renaissance, a field set only until 2019 and no longer in the current course (OFF.renaissance)."
  },
  {
   "marks": 25,
@@ -353,11 +443,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "ENLIGHT.highlands",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 30,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 16,
@@ -365,11 +465,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "ENLIGHT.highlands",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 31,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -377,11 +487,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "ENLIGHT.enlightenment",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 32,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -449,11 +569,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "DIVIDED.coming",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 38,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -461,11 +591,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "DIVIDED.war",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 39,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 16,
@@ -473,11 +613,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "DIVIDED.war",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 40,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -545,11 +695,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "JAPAN.mid_century",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 46,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -557,11 +717,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "JAPAN.mid_century",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 47,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Set in the 2016–19 CfE course; the Japan field is still on the current course, so the question fits it, but the paper's course version is an earlier one."
  },
  {
   "marks": 12,
@@ -569,11 +739,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "JAPAN.power",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 48,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -641,11 +821,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "GERMANY.creation",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 54,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -653,11 +843,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "GERMANY.collapse",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 55,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 16,
@@ -665,11 +865,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "GERMANY.transformation",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 56,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -737,11 +947,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "AFRICA.politics",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 62,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -749,11 +969,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "AFRICA.nationalist",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 63,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 16,
@@ -761,11 +991,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "AFRICA.pressures",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 64,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -833,11 +1073,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "RUSSIA.rise",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 70,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 16,
@@ -845,11 +1095,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "RUSSIA.lenin",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 71,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -857,11 +1117,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "RUSSIA.authority",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 72,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -929,11 +1199,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "SPAIN.republic",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 78,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 16,
@@ -941,11 +1221,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "SPAIN.war",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 79,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -953,11 +1243,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "SPAIN.war",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 80,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 25,
@@ -1025,11 +1325,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "BRITAIN.war",
+    "skills": [],
+    "kind": "interpretations",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 86,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -1037,11 +1347,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "BRITAIN.war",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 87,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -1049,10 +1369,20 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "BRITAIN.postwar",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 88,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
