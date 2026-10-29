@@ -15,7 +15,8 @@
   {"id": "first", "folder": "modern", "from": 2015, "to": 2017, "layout": "current", "parts": 1, "mcq": 0, "label": "N5 {year} Q{q}",
    "name": "N5 (2015–17)", "short": "N5 2015–17", "sections": ["scottish", "british", "european"]},
   {"id": "first2014", "folder": "modern", "to": 2014, "layout": "current", "parts": 20, "mcq": 0, "label": "N5 {year} Part {part} Q{q}",
-   "name": "N5 (2014)", "short": "N5 2014", "part_name": "Part", "part_names": ["1A", "1B", "1C", "1D", "1E", "2A", "2B", "2C", "2D", "2E", "3A", "3B", "3C", "3D", "3E", "3F", "3G", "3H", "3I", "3J"], "sections": ["scottish", "british", "european"]}
+   "name": "N5 (2014)", "short": "N5 2014", "part_name": "Part", "part_names": ["1A", "1B", "1C", "1D", "1E", "2A", "2B", "2C", "2D", "2E", "3A", "3B", "3C", "3D", "3E", "3F", "3G", "3H", "3I", "3J"], "sections": ["scottish", "british", "european"],
+   "principles": "first"}
  ],
  "share_codes": ["modern"],
  "exam": {"scottish": {"name": "Scottish contexts", "short": "Scottish", "marks": 29, "minutes": 51},

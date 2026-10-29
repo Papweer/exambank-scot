@@ -28,6 +28,8 @@ export interface Series {
                                                 // not the paper's (old AH History 2014: each field's Part 1 then its
                                                 // Part 2; the paper prints every field's Part 1 first)
   calculator?: boolean | boolean[];
+  principles?: string;                          // the series whose marking principles its papers share, where not its own
+                                                // (N5 History 2014's are 2015-17's: tools/export-site.ts' principles.json)
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
   left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; why: string };   // its questions the site
                                                 // leaves out, [part, q], every question of parts (old Higher History's

@@ -107,6 +107,7 @@ Contents:
 | `style`, `ms_style` | The measured typography of the paper and of its scheme (below) |
 | `pieces` | The question's frames, by key ([A piece](#a-piece)): `stem`, each part's label, and `source:A`, `source:B` … for the sources a History question names (converted as its content is, printed apart from it, shown in the panel beside the question: the maintainer's decision), a source a part names carrying `part` |
 | `ms`, `ms_head` | The scheme's frames, by key, and its header row ([Marking schemes](#marking-schemes)); `ms` is `{}` for multiple choice |
+| `principles` | Where its scheme marks by type of question (the social subjects): `{set, types}`, its course revision's set of marking principles in the course's `principles.json` and the keys of its types there (`["explain", "discuss"]`; the set's general principles go with every question of it) ([Marking schemes](#marking-schemes)) |
 | `maths` | Every formula typeset (below) |
 | `maths_styles` | Where it has formulas: each document's equation style (below) |
 | `created`, `modified`, `derived_from` | Yours only ([the bank format](#what-the-browser-keeps-the-bank-format)) |
@@ -405,6 +406,9 @@ data ([site/rendering.md](site/rendering.md#marking-schemes-drawn-as-printed-sch
 - **`ms_head`**: the header row printed over the question's first frame (its titles, shading and rules), a frame of its
   own; absent where the scheme prints none.
 - Multiple choice has no marking rows; its `answer` is its marking.
+- **Marking principles**: a social subject's scheme prints, before its questions, its general marking principles and
+  what each type of question is marked for. They are not the question's frames but kept once for each course
+  revision, in `principles.json` (below), the question linking to them by `principles`.
 - The old schemes' labels are set in the house form ("8.", "(c)", "(i)"). Their outer-margin question totals are to be
   left out with their column (the user's decision), but the frames still hold that column and its totals
   ([site/rendering.md](site/rendering.md#known-problems); the plan:
@@ -434,6 +438,7 @@ when its PDF changes (the course's `cache/site-res.json`). Questions, keys and i
 | `site/data/<course>/search.json` | `{id: its words}` for free-text search: its text runs and formulas' characters, and the words of the supplementary sheets it uses (variation selectors removed, so "90°" is found as typed) |
 | `site/data/<course>/taxonomy.json` | `units` (with `course.json`'s `unit_names` over them), `topics`, `kinds` (the family's kinds of task), `formulas` (the relationships by group, from `taxonomy.md`), `relationships` (each `{svg}`, typeset as the relationships sheet prints it from `relationships.json`, or `{text}`) |
 | `site/data/<course>/profile.json` | What the site shows of the course: `course.json`'s `family`, `series`, `share_codes`, `options`, `units_short`, `exam`, `exam_format` (the later year whose format `exam` follows: 2027 in the six sciences), `sample`, `answers`, `formulas` (`false`: the papers set no formulas, so a given's `$…$` is text: the computing and technologies courses) where it has them, and `sheets` (the sheets' ids) ([courses/adding_a_course.md](courses/adding_a_course.md)) |
+| `site/data/<course>/principles.json` | A course marking by type of question: its marking principles, `{sets: [{id, papers, ms_style, general, types}]}`, a set per course revision: `id` the series' (or the series its `course.json` `principles` names: N5 History 2014's are 2015-17's), `papers` its papers, oldest first, `general` its general principles and `types` each type's (`key` its name as a slug, `"evaluate-the-usefulness"`, the newest paper's in printed order first), each a piece ([A piece](#a-piece)) with its `title` (the general principles' heading as printed, a type's name: "Evaluate the usefulness") and `from` (its paper: the newest printing it); `ms_style` the scheme style its pieces were converted in, each piece's own where their papers' differ. No formula in them. |
 | `site/data/<course>/glyphs.svg` | Every glyph its formulas draw, once, by id (a course with formulas) |
 | `site/data/<course>/q/<id>.json` | The full question, with its classification and given its credits |
 | `site/data/<course>/q/<id>/` | Its figure files (and originals) |

@@ -40,7 +40,7 @@ import { RENDER, sheetPage, textLength } from "./sheets.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { commandWords, indexEntry, labelsOf, plainText, siteQuestion, type Booklet, type Entry } from "./sitequestion.ts";
-import { GENERAL_N } from "../index/principles.ts";
+import { GENERAL_N, typesUsed } from "../index/principles.ts";
 
 type Json = Record<string, any>;
 export const SITE_DATA = path.join(ROOT, "site", "data");
@@ -357,6 +357,70 @@ function sources(q: Json, out: string[] = []): string[] {
   return out;
 }
 
+/** a course's marking principle sets (docs/converter/5_assembly.md, "The site export"): one per course revision, its
+ *  series' (or the series course.json's `principles` names: N5 History 2014's are 2015-17's), each principle keyed by
+ *  "general" or its type's site title as a slug ("evaluate-the-usefulness"); each set's types from its papers' index
+ *  files, the newest paper's first in its printed order */
+interface Marking { setOf: (paper: string) => string; keyOf: (t: { n: string; title: string }) => string; types: Map<string, { n: string; title: string }[]>;
+  papers: Map<string, string[]>; indexes: ReadonlyMap<string, IndexFile>; unprinted: Map<string, Map<string, string[]>> }
+function principleSets(course: Course, indexes: ReadonlyMap<string, IndexFile>): Marking {
+  const setOf = (paper: string) => { const s = course.series(`${paper}_paper`); return (s.principles as string | undefined) ?? s.id; };
+  const keyOf = (t: { n: string; title: string }) => (t.n === GENERAL_N ? GENERAL_N : typeTitle(t.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
+  const types = new Map<string, { n: string; title: string }[]>(), papers = new Map<string, string[]>();
+  for (const [p, f] of [...indexes].sort((a, b) => yearOf(b[0]) - yearOf(a[0]))) {   // (newest first)
+    (papers.get(setOf(p)) ?? papers.set(setOf(p), []).get(setOf(p))!).unshift(p);
+    for (const t of f.principles ?? []) {
+      if (t.n === GENERAL_N) continue;
+      const l = types.get(setOf(p)) ?? types.set(setOf(p), []).get(setOf(p))!, k = keyOf(t);
+      if (!l.some((x) => x.n === k)) l.push({ n: k, title: t.title });
+    }
+  }
+  return { setOf, keyOf, types, papers, indexes, unprinted: new Map() };
+}
+const yearOf = (paper: string) => Number(/(\d{4})$/.exec(paper)?.[1] ?? 0);
+
+/** a question's marking principles as a link to its set: {set, types}, its scheme's principle pieces taken out and kept
+ *  for the set where its paper is the newest to print them; a paper printing no types (AH History 2022) linked to the
+ *  set's types as the index links a paper's own (index/principles.ts' typesUsed: the command its text opens with, else
+ *  the stem of a type's title no question opens with) */
+function linkPrinciples(q: Json, paper: string, m: Marking, harvest: Map<string, Map<string, Kept>>): void {
+  const set = m.setOf(paper), file = m.indexes.get(paper), own = (file?.principles ?? []), mine: string[] = [];
+  if (!m.types.has(set)) return;                     // (a set printing no types: none)
+  const kept = harvest.get(set) ?? harvest.set(set, new Map()).get(set)!;
+  for (const t of own) {
+    const piece = q.ms?.[`principle:${t.n}`];
+    if (!piece) continue;
+    const k = m.keyOf(t), had = kept.get(k);
+    if (JSON.stringify(piece).includes('"tex":')) throw new Error(`${q.id}: ${t.n}'s marking principles hold a formula (principles.json has no maths)`);
+    piece.title = t.n === GENERAL_N ? t.title : typeTitle(t.title);   // (the type its principles are for; the general principles'
+    if (!had || yearOf(paper) > had.year) kept.set(k, { year: yearOf(paper), paper, piece, style: q.ms_style });   //  heading as printed)
+    if (k !== GENERAL_N) mine.push(k);
+    delete q.ms[`principle:${t.n}`];
+  }
+  if (!own.some((t) => t.n !== GENERAL_N)) {         // (its paper prints none of the set's types)
+    const linked = m.unprinted.get(paper) ?? m.unprinted.set(paper, typesUsed((file?.questions ?? [])
+      .map((y) => ({ k: `${paper}_p${y.part}_q${y.q}`, parts: [], text: y.text ?? "" })), m.types.get(set)!)).get(paper)!;
+    mine.push(...(linked.get(q.id) ?? []));
+  }
+  q.principles = { set, types: mine };
+}
+
+/** principles.json's sets: each its papers, its general principles' piece and its types' (the newest paper's to print
+ *  each), with the paper each came from, and the scheme style they were converted in (`ms_style`: the set's where its
+ *  pieces' papers share one, else each piece's own) */
+interface Kept { year: number; paper: string; piece: Json; style: Json }
+function principlesFile(m: Marking, harvest: ReadonlyMap<string, ReadonlyMap<string, Kept>>): Json[] {
+  return [...harvest].filter(([, keys]) => keys.size).map(([id, keys]) => {
+    const styles = new Set([...keys.values()].map((k) => JSON.stringify(k.style))), one = styles.size === 1;
+    const entry = (k: Kept) => ({ ...k.piece, from: k.paper, ...(one ? {} : { ms_style: k.style }) });
+    return {
+      id, papers: m.papers.get(id) ?? [], ...(one ? { ms_style: [...keys.values()][0]!.style } : {}),
+      ...(keys.has(GENERAL_N) ? { general: entry(keys.get(GENERAL_N)!) } : {}),
+      types: (m.types.get(id) ?? []).filter((t) => keys.has(t.n)).map((t) => ({ key: t.n, ...entry(keys.get(t.n)!) })),
+    };
+  });
+}
+
 export async function exportSite(courseId: string): Promise<string> {
   const course = loadCourse(courseId), out = new Out(path.join(SITE_DATA, courseId)), exp = course.path.export;
   const kept = catalogue(course), missing = kept.filter((e) => !fs.existsSync(path.join(exp, "q", `${e.id}.json`)));
@@ -369,6 +433,7 @@ export async function exportSite(courseId: string): Promise<string> {
   const credited = credits(course, indexes), { ask, order } = commandWords(course.config.family);
   const booklet = course.config.answers === "booklet" ? readJson<Booklet>(path.join(course.dir, "answer_space.json")) : null;
   const index: Json[] = [], search: Json = {}, glyphs = new GlyphSheet(), lost: string[] = [];
+  const marking = principleSets(course, indexes), harvest = new Map<string, Map<string, Kept>>();
   let figures = 0;
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
@@ -376,9 +441,8 @@ export async function exportSite(courseId: string): Promise<string> {
     const q = siteQuestion(e, labels, dev, ask, order, booklet, course.config.formulas !== false, lettered);
     for (const x of indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((y) => y.part === e.part && y.q === e.q)?.sources ?? [])
       if (x.part && q.pieces[`source:${x.n}`]) q.pieces[`source:${x.n}`].part = x.part;   // (the part naming it: the site places it there)
-    for (const t of indexes.get(e.paper.slice(0, -"_paper".length))?.principles ?? [])
-      if (q.ms?.[`principle:${t.n}`]) q.ms[`principle:${t.n}`].title = t.n === GENERAL_N ? t.title : typeTitle(t.title);   // (the type its
-                                                    // principles are for; the general principles' heading as printed)
+    linkPrinciples(q, e.paper.slice(0, -"_paper".length), marking, harvest);   // (its marking principles: its course
+                                                    // revision's set, kept once in principles.json)
     await givenMaths(q);
     const cs = credited.get(e.id);
     if (cs?.length) q.credits = cs; else delete q.credits;
@@ -404,6 +468,8 @@ export async function exportSite(courseId: string): Promise<string> {
     const sheets = indexes.get(e.paper.slice(0, -"_paper".length))?.supplements ?? [];
     search[e.id] = [search[e.id], ...sheets.filter((x) => s.includes(x.n)).map((x) => sheetWords(x.text))].filter(Boolean).join(" ");
   });
+  const sets = principlesFile(marking, harvest);
+  if (sets.length) out.write("principles.json", JSON.stringify({ sets }, null, 1) + "\n");
   out.write("index.json", canonical(index) + "\n");
   out.write("search.json", canonical(search) + "\n");
   const tax = taxonomy(course), codes = new Set(Object.values(tax.formulas).flat());

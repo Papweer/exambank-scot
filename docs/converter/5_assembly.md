@@ -551,6 +551,14 @@ question kept lists their sources (`also_in`: each `{paper, section, q}`, as its
 - **A booklet course** (`course.json` `"answers": "booklet"`): each part's space is the booklet's
   (`answer_space.json`: the published booklet's, else its marks at `per_mark`, at most a page's writing area, 690 pt),
   with no `space_style`; a question that is one part takes its own (`q`).
+- **Marking principles** (`principleSets`, `linkPrinciples`): a scheme marking by type of question converts its
+  general principles and its types' into each question as `principle:general`, `principle:A` … pieces; the export takes
+  them out and keeps them once in `principles.json`, a set per course revision (the series', or the one its
+  `course.json` `principles` names: N5 History 2014's are 2015-17's), each principle keyed `general` or by its type's
+  site title as a slug (`typeTitle`), the newest paper's piece kept (within a revision only the wording changes, the
+  maintainer's decision of 2026-10-29), and the question gets `principles: {set, types}`. A paper printing no types
+  (AH History 2022) links its questions to its set's types by the index's rules (`typesUsed`). A piece holding a
+  formula stops the export (the file has no `maths`).
 - `credits`: its index file's credits and its identical copies', each once.
 - `maths`: each formula's SVG drawing its glyphs from the course's glyph sheet.
 
@@ -561,6 +569,7 @@ question kept lists their sources (`also_in`: each `{paper, section, q}`, as its
 | `search.json` | `{id: its words}` (`plainText`: text runs and formulas as words and signs, `texWords`: a fraction a/b, a side bracketed unless one word so `\dfrac{dy}{dx}` is dy/dx, a root √, a power ^, a command its character, no environment name or alignment mark; stem and parts in order, a sign's second width left out so "90°" is found as typed), with its supplementary sheets' words (without the copy's stamp and the page footer) |
 | `taxonomy.json` | `units` (with `course.json` `unit_names`), `topics`, `kinds` (the family's, `shared/classification/kinds/<family>.md`), `formulas` (relationship codes by group), `relationships` (each typeset by MathJax as its sheet prints it, `relationships.json`, else its text) |
 | `profile.json` | `course.json`'s `family, series, share_codes, options, units_short, exam, exam_format` (where given), `sample, answers, formulas` (false where the papers set none), and the sheets' ids |
+| `principles.json` | A course marking by type of question: `{sets: [{id, papers, ms_style, general, types: [{key, …}]}]}`, each piece with its `title` and `from` (the paper it was taken from); `ms_style` the set's, else each piece's ([../format.md](../format.md#the-sites-dataset)) |
 | `q/<id>.json`, `q/<id>/` | The site's question (canonical JSON), its figure files and originals copied as they are |
 | `glyphs.svg` | Every glyph the course's formulas and typeset relationships draw, once (a course with formulas) |
 | `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each cut above its printed "page" footer, `page-N.svg` and its text layer `page-N.text.json` (the page's `text`); with its `edition`, `older` and `separate` (issued apart: the builder leaves it out until switched on) where given |

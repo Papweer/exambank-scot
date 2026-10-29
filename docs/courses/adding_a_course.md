@@ -194,6 +194,7 @@ A series' fields:
 | `marks` | The paper's total where the paper prints none, for the facts' check |
 | `paper_numbers` | The printed paper each of its parts is, where they differ (`[2]`: Higher History's part 1 is its Paper 2, Paper 1 being essays): the course reports' "Question paper 2" comments go to part 1, Paper 1's to none (`tools/reports.py`) |
 | `sections` | The exam sections its papers print as "SECTION n" headings, in order (`["core", "database", "web"]`) |
+| `principles` | The series whose marking principles its papers share, where its own papers' are the same set (N5 History 2014's series `first2014`, `"first"`: 2015-17's): one set in the site's `principles.json` ([../converter/5_assembly.md](../converter/5_assembly.md#the-site-export)) |
 
 `exam` has one of three shapes, which the site recognises by their keys (`courseSections()` in `site/js/app.js`):
 

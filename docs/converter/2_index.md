@@ -664,22 +664,32 @@ section's heading ("General marking advice", AH History 2016-18), or to where th
 heading's line ("Marking instructions for each question", the line itself, not a sentence naming them), else the first
 question's number (scheme.ts' `start`); a block's region holding only furniture (the strip between a page's top and the
 next type's heading) is none. The index file keeps them (`principles: [{n, title, regions}]`, n the printed letter or the order's),
-and each question the types its parts open with (`principles`: the type whose title's first two words open a sentence
-of the part's text earliest, or follow a lead-in's comma: "For a named area you have studied, explain …"). The spec
-makes each a scheme piece of the question, `principle:A`, converted as the scheme is; the site draws it after the
-question's rows. A type no question opens with (its heading names it otherwise: AH History's "Interpretation of
+and each question the types its parts open with (`principles`, `typesUsed`: the type whose title's first two words, or
+an alternative's its heading lists, "To what extent or How important or How successful", open a sentence of the part's
+text earliest, follow a lead-in's comma, "For a named area you have studied, explain …", or stand capitalised after no
+letter, as after Geography's "Question 6" or a mark read before its line, "8 Explain"; a question none of whose parts
+opens with one takes its whole text's, its stem's "… from the sources, discuss: (a) …; and (b) …"). The spec
+makes each a scheme piece of the question, `principle:A`, converted as the scheme is; the site export keeps each
+type once for the course revision (`principles.json`) and links the question to it. A type no question opens with (its heading names it otherwise: AH History's "Interpretation of
 two-sources questions" against "How much do Sources … reveal about differing interpretations") goes to the questions
 linked to none whose text holds its title's longest word's stem, of six letters or more ("interpret"; 2016-19's
-"two-source": "source"). AH History 2022 prints no source-handling principles. Not read in a series with multiple
-choice.
+"two-source": "source"). AH History 2022 prints no source-handling principles: the site export links its questions
+to its revision's set's types by the same rules (`typesUsed`). Not read in a series with
+multiple choice.
 
 **The general principles.** A scheme that marks by type prints its general principles first ("General marking
 principles for Higher History", (a)-(h)): their block runs from that heading, before any type's, to the first type's
-heading, the types' own heading ("Marking principles for each question type") or its page's foot (AH History's essays'
-mark-range grids follow on the pages after). It is one more principle, `n`
-`general` (`GENERAL_N`), listed first and taken by every question, so each has a `principle:general` scheme piece; the
-site export keeps its printed heading as its title, and the builder prints it once, at the front (the website session's
-request, 2026-10-29). A scheme with no types gets none.
+heading, the types' own heading ("Marking principles for each question type"), another section's ("Marking principles:
+25 mark essay questions", AH History from 2021, on the same page) or its page's foot (AH History's essays' mark-range
+grids follow on the pages after). It is one more principle, `n` `general` (`GENERAL_N`), listed first and taken by
+every question, so each has a `principle:general` scheme piece; the site export keeps its printed heading as its title
+and keeps it once for the course revision, in `principles.json` ([5_assembly.md](5_assembly.md#the-site-export)), and
+the builder prints it once, at the front (the website session's request, 2026-10-29). A scheme with no types gets none.
+
+**Types named in bold.** A scheme with the types' heading but no type ASK or NAMED reads (Higher Geography 2015-18:
+"Explain", "Analyse", "Evaluate", "Account for", "Discuss", "To what extent", each alone on its line) is read again: a
+line under that heading of `BOLD_WORDS` (4) words at most, every word bold, not ending in a stop, names a type. Only as
+a second pass: History's types hold bold sub-headings of their own ("Historical context").
 
 ## Credits
 
