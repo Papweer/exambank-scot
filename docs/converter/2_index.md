@@ -334,8 +334,9 @@ number or a part's label, a heading, a fixed rubric ("Attempt ALL of the followi
 …]") or an "OR" line, on over a page's foot to the next page's content. Every block is cut out of every question's
 regions (N5's sources sit between the question before and the one naming them; Higher's and AH's four come together
 before a part's questions), and goes to the question whose words name it ("How fully does Source D …", "Sources B and
-C"), in its section and part: the question's `sources`, converted as pieces of their own (`source:A`: index/spec.ts).
-A paper with no source labels has none.
+C"), in its section and part: the question's `sources`, converted as pieces of their own (`source:A`: index/spec.ts),
+each with the part naming it where one of its parts does (`part`: N5 2022-23's "(b) How fully does Source E …"; the
+export puts it on the piece). A paper with no source labels has none.
 
 **Text.** Each region's words outside furniture in order, regions joined by " | ".
 

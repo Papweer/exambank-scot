@@ -29,7 +29,7 @@ export interface IndexQuestion {
   part: number; q: number; type: "mcq" | "written"; marks: number; page: number; box: Box; regions: Region[]; text: string; section: number | null;
   title?: string;                   // its heading's title ("Question 12 — Climate change")
   context?: { section?: string; part?: string };   // the section's and part's titles it is printed under (G15)
-  sources?: { n: string; regions: Region[] }[];     // the sources it names, each its block's regions (G16)
+  sources?: { n: string; regions: Region[]; part?: string }[];   // the sources it names: its block's regions, the part naming it (G16)
   principles?: string[];            // the scheme's marking principles by type its parts take (principles.ts)
   alternatives?: boolean;           // its lettered parts are alternatives, one answered ("29(a) OR 29(b)": G14)
   stem?: Region[]; parts?: IndexPart[]; scheme?: IndexScheme;
@@ -69,7 +69,7 @@ export function indexFile(x: Readings): IndexFile {
     const marked = new Map((f?.parts ?? []).map((m) => [m.label, m.marks]));
     const out: IndexQuestion = { part: e.part, q: e.q, type: f?.type ?? "written", marks: f?.marks ?? 0, page: e.page, box: box(e.box), regions: regions(e.regions),
       text: e.text, section: e.section, ...(e.title ? { title: e.title } : {}), ...(e.context ? { context: e.context } : {}),
-      ...(e.sources?.length ? { sources: e.sources.map((x) => ({ n: x.n, regions: regions(x.regions) })) } : {}),
+      ...(e.sources?.length ? { sources: e.sources.map((x) => ({ n: x.n, regions: regions(x.regions), ...(x.part ? { part: x.part } : {}) })) } : {}),
       ...(e.principles?.length ? { principles: e.principles } : {}), ...(e.alternatives ? { alternatives: true } : {}) };
     if (p && p.parts.length) {
       out.stem = regions(p.stem);
@@ -101,7 +101,7 @@ export function indexFile(x: Readings): IndexFile {
 // sorted)
 const ORDER: Record<string, readonly string[]> = {
   "": ["format", "paper", "sources", "numbers", "key", "questions", "choices", "supplements", "maps", "principles", "credits"],
-  sources: ["paper", "ms", "supp", "n", "regions"], numbers: ["style", "x"], style: ["face", "bold"],
+  sources: ["paper", "ms", "supp", "n", "regions", "part"], numbers: ["style", "x"], style: ["face", "bold"],
   questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "context", "sources", "principles", "alternatives", "stem", "parts", "scheme"],
   context: ["section", "part"],
   choices: ["part", "k", "of"], maps: ["n", "title", "file", "page", "for"], principles: ["n", "title", "regions"],

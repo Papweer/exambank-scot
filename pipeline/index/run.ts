@@ -15,7 +15,7 @@ import type { NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { cutRegions, leftOut } from "./columns.ts";
 import { creditOverrides, readCredits } from "./credits.ts";
-import { ixDoc } from "./doc.ts";
+import { ixDoc, wordsIn } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
 import { readMaps } from "./maps.ts";
 import { readPrinciples } from "./principles.ts";
@@ -58,6 +58,11 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const named = mentioned(p.ix, questions), sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course));
+  for (const q of questions) for (const src of q.sources ?? []) {   // (the part naming a source, where one does: N5 History
+    const named = new RegExp(`\\bSources?\\s+(?:[A-Z]\\s*(?:,|and|&)\\s*)*${src.n}\\b`);   //  2022-23's (b) names Source E)
+    const part = parts.get(`${q.part}_${q.q}`)?.parts.find((x) => named.test(x.regions.map((r) => wordsIn(p.ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ")));
+    if (part && (parts.get(`${q.part}_${q.q}`)?.parts.length ?? 0) > 1) src.part = part.label;
+  }
   const maps = readMaps(course, paper, questions);
   const principles = ms && !course.series(paper).mcq ? readPrinciples(ms.ix, scheme.start, questions, new Map([...parts].map(([k, v]) => [k, v.parts])), p.ix) : null;
   for (const q of questions) { const u = principles?.used.get(`${q.part}_${q.q}`); if (u) q.principles = u; }

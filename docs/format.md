@@ -105,7 +105,7 @@ Contents:
 | `space`, `space_style` | A written question that is one part: its answer space (pt) and how the paper rules it, as a part's; in a course answered in a booklet, also one whose printed parts are marked together (its classification's one part "q": Higher Geography's "(a) …, and (b) …") |
 | `credits` | Where its paper printed any: the acknowledgements of others' material in it, `[{text, parts?, what?}]`: `text` the credit ("Rob Byron/shutterstock.com"), `parts` the parts it names (none: the whole question), `what` the rest of its reference ("Fig 4A", "Supplementary sheet"). The site shows a part's only where the part is drawn; a copy keeps them. |
 | `style`, `ms_style` | The measured typography of the paper and of its scheme (below) |
-| `pieces` | The question's frames, by key ([A piece](#a-piece)): `stem`, each part's label, and `source:A`, `source:B` … for the sources a History question names (converted as its content is, printed apart from it: the maintainer's decision is a panel beside the question, the site drawing them after its parts until then) |
+| `pieces` | The question's frames, by key ([A piece](#a-piece)): `stem`, each part's label, and `source:A`, `source:B` … for the sources a History question names (converted as its content is, printed apart from it, shown in the panel beside the question: the maintainer's decision), a source a part names carrying `part` |
 | `ms`, `ms_head` | The scheme's frames, by key, and its header row ([Marking schemes](#marking-schemes)); `ms` is `{}` for multiple choice |
 | `maths` | Every formula typeset (below) |
 | `maths_styles` | Where it has formulas: each document's equation style (below) |

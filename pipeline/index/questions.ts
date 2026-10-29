@@ -35,7 +35,8 @@ export interface Question {
   title?: string;                                  // a heading's title ("Climate change": G13)
   context?: { section?: string; part?: string };   // the titles of the section and part headings it is printed under
                                                     // (History's "The Wars of Independence, 1286–1328": G15)
-  sources?: { n: string; regions: Region[] }[];     // the sources it names, each its block's regions (G16)
+  sources?: { n: string; regions: Region[]; part?: string }[];   // the sources it names, each its block's regions and the part
+                                                    // naming it where a part does (G16)
   principles?: string[];                            // the scheme's marking principles its parts' types take (principles.ts)
   alternatives?: boolean;                           // its lettered parts are alternatives, one answered (G14: LETTERED)
 }

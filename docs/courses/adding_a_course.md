@@ -215,7 +215,10 @@ Pitfalls:
 - `level` and `subject` must match the course picker's names exactly (`CATALOGUE` in `site/js/nav.js`), or the
   course's data is never found.
 - A family with no `commands` entry gets the sciences' command words silently, and one with no `FAMILIES` profile gets
-  the sciences' (`BASE`); a family with no kinds file stops the classification tools.
+  the sciences' (`BASE`); a family with no kinds file stops the classification tools. A kind's code is lower-case
+  letters and underscores: `case-study` never reached the model's choices (Geography, 2026-10-28), and nothing warned.
+- A year whose layout the index cannot read yet can be left out of `course.json`'s series: `Course.papers()` takes only
+  the years a series takes (N5 History 2014-17 for a while, old Higher Geography).
 - Share links pack a question as three characters only for at most 16 folders, years 2000-2031, parts 1 and 2 and
   question numbers up to 63; any other id goes in the long `~id` form (`codeOf` in `site/js/app.js`).
 - `answers: "booklet"` makes the export read `answer_space.json`: run `tools/answer_space.py` before `export-site`.
@@ -303,6 +306,11 @@ Pitfalls:
   and lost pair), then `tools/mathjax_glyphs.py` and the tests ([../fonts.md](../fonts.md#after-a-rebuild)).
 - A new subject brings what the pipeline takes for granted ([below](#what-the-pipeline-takes-for-granted-about-a-paper)):
   read its first full run with that list in mind.
+- A scheme set in Word in the house face prints unkerned: as a font source it would cost sqa-font its kerning pairs
+  (N5 Geography 2025's 73 "Award" unkerned against nine kerned "Aw"), and its lines sit off the layout. The font build
+  and the converter decide such a document once (`unkerned()`, `houseKern`).
+- A long column title wraps its middle words onto a line of their own ("General Marking / Instructions for this type
+  / of question"): the titles take a long title's middle words (N5 Geography 2016).
 - A multiple-choice question whose options are not found fails the structure check. Letters set where the reader
   does not look for them (inside a table among chemical symbols, labelling a graph's curves) need a general rule.
 - `corrections.json` is for one-offs only: never a pattern of the papers (a tracked paragraph, a raised full stop, a

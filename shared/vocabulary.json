@@ -319,6 +319,11 @@
    "until": "appropriate."
   },
   {
+   "text": "Attempt questions",
+   "where": "start",
+   "until": "appropriate."
+  },
+  {
    "text": "Study the sources below and attempt the following",
    "where": "start",
    "until": "questions."

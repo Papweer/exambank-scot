@@ -39,6 +39,9 @@ def load():
 def kinds():
     """the subject family's kinds of task (shared/classification/kinds/<family>.md): (codes, the file's text)"""
     text = open(os.path.join(SHARED_DIR, "classification", "kinds", CONFIG["family"] + ".md")).read()
+    bad = [c for c in re.findall(r"^- `([^`]+)`", text, re.M) if not re.fullmatch(r"[a-z_]+", c)]
+    if bad:                                              # (a code the answers cannot carry: Geography's "case-study")
+        raise SystemExit(f"kinds/{CONFIG['family']}.md: codes are lower-case letters and underscores, not {', '.join(bad)}")
     return re.findall(r"^- `([a-z_]+)`", text, re.M), text.split("\n", 1)[1].strip()
 
 
