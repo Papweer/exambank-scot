@@ -1078,6 +1078,20 @@ else {
   check(order[0] === "source" && order.indexOf("stem") > order.lastIndexOf("source"), "a built paper prints a question's sources above it", order.join());
   await page.evaluate(() => { state.basket = []; });
 }
+// (a scheme's marking principles for its type of question folded into a line over it, Show drawing them there: the
+// maintainer, 2026-10-29)
+const ruled = await page.evaluate(() => C.entries.find(e => e.sources?.length)?.id);
+await visit(["question", ruled], () => document.querySelector("#desk .qdraw"));
+await page.evaluate(() => $$("[role=tab]").find(b => /scheme/i.test(b.textContent))?.click());
+await until(() => document.querySelector(".scheme-sheet [data-act=q-principles]"));
+const drawnRows = () => page.evaluate(() => $$(".scheme-sheet [data-piece]").map(p => p.dataset.piece));
+const shut = await drawnRows();
+await page.click(".scheme-sheet [data-act=q-principles]");
+await until(() => document.querySelector(".scheme-sheet [data-piece^='principle:']"));
+const opened = await drawnRows();
+check(!shut.some(k => k.startsWith("principle:")) && opened[0].startsWith("principle:") && opened.filter(k => !k.startsWith("principle:")).join() === shut.join(),
+  "a scheme's marking principles are folded over it, Show drawing them above its rows", JSON.stringify({ shut, opened }));
+await page.click(".scheme-sheet [data-act=q-principles]");
 // (History's parts carry neither routine nor challenging, its profile's unlabelled: the maintainer, 2026-10-29)
 check(await page.evaluate(() => !FILTERS.some(f => f.id === "hard" || f.id === "demand") && !/Routine/.test(bdBalance())),
   "History has no routine or difficulty filter, nor a routine group in a paper's breakdown");

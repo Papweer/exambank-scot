@@ -395,15 +395,44 @@ function answeredInto(desk, q, answer, opts = {}) {
 // A question's marking scheme as printed: {el, w, note}. keep, cut and shown as drawQuestion's: the rows of the parts
 // kept, a line naming the rows left out with Show, and one over rows shown anyway with Hide. A label
 // printed in a row left out, or the question's number, goes on the first row drawn under it, on that row's label's line
-// ("(b)" with "(ii)", where "(b) (i)" shared a row).
-function drawScheme(q, keep = null, { cut = null, shown = [] } = {}) {
+// ("(b)" with "(ii)", where "(b) (i)" shared a row). The marking principles for its type of question (a social
+// subject's `principle:A` pieces, printed before the scheme's questions) are folded into a like line over it, with
+// Show (the maintainer, 2026-10-29), and drawn under that line once shown.
+const isPrinciple = k => k.startsWith("principle:");
+const principlesShown = new Set();                         // (the questions whose principles are shown, for this visit)
+function drawScheme(q, keep = null, opts = {}) {
   q = printed(q);
   addMaths(q.maths);
+  const d = drawRows(q, keep, opts), ms = q.ms || {}, keys = CORE.scheme.schemeRows(q, isPrinciple);
+  if (!d || !keys.length) return d;
+  const open = principlesShown.has(q.id), titles = keys.map(k => ms[k].title);
+  const words = `Marking principles for ${titles.every(Boolean) ? `${titles.map(t => `“${t}”`).join(" and ")} questions` : keys.length > 1 ? "these types of question" : "this type of question"}`;
+  const bar = html(`<div class="q-cut${open ? " q-shown" : ""}"><span>${esc(words)}</span><button type="button" class="q-cut-show" data-act="q-principles" data-id="${esc(q.id)}" aria-expanded="${open}">${open ? "Hide" : "Show"}</button></div>`).firstChild;
+  const rules = open ? keys.map(k => { const r = renderScheme(q, { fill: true, header: false, num: "", keep: j => j === k }); return [r, schemeLeft([ms[k]]), parseFloat(r.style.width)]; }) : [];
+  const parts = [...rules, [d.el, d.left, d.w]];          // (each principle, then the scheme, a gap under each)
+  const left = Math.min(...parts.map(([, l]) => l)), w = Math.max(...parts.map(([, l, pw]) => pw + l - left)), el = document.createElement("div");
+  Object.assign(bar.style, { width: `${Math.ceil(w)}px`, height: `${CUT_H}px`, margin: "0 0 6px" });
+  for (const [p, l] of parts) Object.assign(p.style, { marginLeft: `${l - left}px`, ...(p !== d.el && { marginBottom: "12px" }) });
+  el.append(bar, ...parts.map(([p]) => p));
+  el.style.width = `${w}px`;
+  return { el, w, note: d.note };
+}
+// the frames' origin (a frame printing left of its rule reaches further left), as renderScheme lines them up
+const schemeLeft = frames => Math.min(0, ...frames.filter(Boolean).map(f => f.x0 || 0));
+document.addEventListener("click", ev => {
+  const t = ev.target.closest('[data-act="q-principles"]');
+  if (!t) return;
+  principlesShown[principlesShown.has(t.dataset.id) ? "delete" : "add"](t.dataset.id);
+  redraw();
+});
+// the scheme's rows, without its principles: {el, w, note, left}, left the origin of el's frames
+function drawRows(q, keep, { cut = null, shown = [] }) {
+  const S = CORE.scheme, ms = q.ms || {}, isRow = k => !isPrinciple(k), note = isAdapted(q) ? "ms" : null;
   if (!keep) {
-    const el = renderScheme(q, { fill: true });
-    return el ? { el, w: parseFloat(el.style.width), note: isAdapted(q) ? "ms" : null } : null;
+    const el = renderScheme(q, { fill: true, keep: isRow });
+    return el && { el, w: parseFloat(el.style.width), note, left: schemeLeft([q.ms_head, ...S.schemeRows(q, isRow).map(k => ms[k])]) };
   }
-  const S = CORE.scheme, ms = q.ms || {}, all = S.schemeRows(q), kept = new Set(S.schemeRows(q, k => k === "q" || keep.includes(k)));
+  const all = S.schemeRows(q, isRow), kept = new Set(S.schemeRows(q, k => k === "q" || keep.includes(k)));
   if (!kept.size) return null;
   const partsOf = k => Object.keys(ms).filter(j => (ms[j]?.same ?? j) === k);   // (a row's parts: its own and those printed in it)
   const runs = [];                                         // (rows in order, in runs: left out, shown anyway, or kept)
@@ -437,7 +466,7 @@ function drawScheme(q, keep = null, { cut = null, shown = [] } = {}) {
     el.appendChild(s);
   }
   el.style.width = `${w}px`;
-  return { el, w, note: isAdapted(q) ? "ms" : null };
+  return { el, w, note, left };
 }
 function schemeSlots(objs, out = []) {                      // a frame's slots, as [the list holding it, its index, the slot]
   (objs || []).forEach((o, i) => {

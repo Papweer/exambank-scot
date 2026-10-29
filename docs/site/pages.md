@@ -337,6 +337,14 @@ maintainer's decision, 2026-10-26):
 
 Practice and the builder show the same parts.
 
+**Marking principles.** A social subject's scheme prints, before its questions, what each type of question is marked
+for ("Questions that ask candidates to Explain … (4–6 marks)"); the converter gives each question the principles of
+the types its parts take (`principle:A` scheme pieces). Wherever a scheme is shown (its tab in Browse's window and on
+the question's page, Practice's) they are folded into a like dashed line over it, "Marking principles for this type
+of question" (or "these types", for two), with Show; Show draws them there, each under a gap, and Hide folds them
+again (`drawScheme`, `principlesShown`, for the visit: the maintainer, 2026-10-29). A built paper's marking
+instructions leave them out for now.
+
 Decisions:
 
 - **Few main filters.** They were kept few on purpose, and these filters were dropped: used before, place in the paper,
