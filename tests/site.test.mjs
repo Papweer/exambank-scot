@@ -1249,7 +1249,7 @@ if (await page.evaluate(() => ["n5-history", "higher-history"].every(c => SITE.c
       Object.assign(state, { basket: ids }); BD.keep.clear();
       const pages = bdSchemePages(), heads = pages.map(p => [...p.querySelectorAll(".bd-mshead")].map(h => h.textContent));
       const qs = pages.findIndex(p => /Marking instructions for each question/.test(p.textContent));
-      return { heads: heads.flat(), rulesFirst: /General marking principles/.test(heads[1]?.[0] || "") && qs > 1,
+      return { heads: heads.flat(), rulesFirst: /General marking principles/.test(pages[1]?.textContent || "") && qs > 1,   // (the general principles' own heading)
                rulesInRows: pages.slice(qs).some(p => p.querySelector('.bd-msblock[data-item] [data-piece^="principle:"]')),
                turned: pages.slice(qs).map(p => p.classList.contains("bd-land")), over: pages.some(p => p.dataset.over != null) };
     }, c);

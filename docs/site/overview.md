@@ -68,6 +68,7 @@ requests. (Restart it after this changes: a running one keeps its own code.)
 | `data/<course>/q/<id>.<v>.json` | A question in full, with its drawings: `{q, figs: {src: drawing}}`. One file a question, so a page fetches only the questions it draws. | `write_questions` |
 | `data/<course>/q/<id>.edit.<v>.json` | Only for a question shown as printed: what only the editor needs, `{maths, figs}`. | `write_questions`, `printed` |
 | `data/<course>/glyphs.svg` | The course's glyph sheet: every glyph its formulas draw, once. | `build_course` (copied from the dataset) |
+| `data/<course>/principles.json` | The social subjects' marking principles: a set for each course revision, its general principles and its types (docs/format.md). | `build_course` (copied from the dataset) |
 | `data/<course>/res/*` | The pages of the course's sheets (`<sheet>-<n>.svg`) and of its supplementary sheets (`<paper>-supp-…`): each the PDF page's own vectors as the export writes them (a few photograph pages kept as pictures), and its text layer (`….text.json`). | `write_sheets`, `write_supps`, `copy_text` |
 | `mathjax/`, `mathlive/`, `qrcode/`, `pdf-lib/` | MathJax 4 (TeX in, SVG out, the Termes font, no menu or speech) with `mathjax/glyphs.json`, MathLive with its fonts, qrcode-generator, and pdf-lib with @pdf-lib/fontkit (Download PDF). Copied from `node_modules/` (`MATHJAX`, `MATHLIVE`, `QRCODE`, `PDFLIB`). | `copy_scripts`, `write_app` |
 
@@ -276,6 +277,7 @@ question's search text holds its sheets' words, so Browse's search finds a word 
 | `data/<course>/course.json` | When the course is chosen. Each course is kept once loaded (`courses`). | `readCourse` |
 | `data/<course>/q/<id>.<v>.json` | As pages need questions: a question at a time, those a page draws (a thumbnail as it comes into view). Its SVG drawings become object URLs (`figUrls`, `pointAt`). | `loadQuestion`, `need` |
 | `data/<course>/glyphs.svg` | With the course's first question, or the first relationship shown (Browse's filter, a question's page, the editor). It is put in the page (`CORE.maths.useGlyphs`) before any formula is drawn, since formulas and relationships `<use>` its glyphs. | `loadGlyphs`, `relHtml` |
+| `data/<course>/principles.json` | With the course's first question, so a scheme drawn has its question's principles at hand. | `loadPrinciples`, `rulesOf` |
 | `data/<course>/q/<id>.edit.<v>.json` | When the editor first opens the question, or a copy of it (a course shown as printed). | `loadEdit` |
 | `data/<course>/res/*` | When a sheet is shown. The images load lazily. | `sheetPages` |
 | `edit.js` | The first time the editor is opened (its page, Edit, New question). | `loadEditor` |

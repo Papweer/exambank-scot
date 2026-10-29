@@ -390,21 +390,30 @@ function answeredInto(desk, q, answer, opts = {}) {
 // A question's marking scheme as printed: {el, w, note}. keep, cut and shown as drawQuestion's: the rows of the parts
 // kept, a line naming the rows left out with Show, and one over rows shown anyway with Hide. A label
 // printed in a row left out, or the question's number, goes on the first row drawn under it, on that row's label's line
-// ("(b)" with "(ii)", where "(b) (i)" shared a row). The marking principles for its type of question (a social
-// subject's `principle:A` pieces, printed before the scheme's questions) are folded into a like line over it, with
-// Show (the maintainer, 2026-10-29), and drawn under that line once shown.
-const isPrinciple = k => k.startsWith("principle:");
-const isTypePrinciple = k => isPrinciple(k) && k !== "principle:general";   // (the general ones left out until reworked: the maintainer, 2026-10-29)
+// ("(b)" with "(ii)", where "(b) (i)" shared a row). The marking principles for its types of question (a social
+// subject's, its set's: rulesOf) are folded into a like line over it, with Show (the maintainer, 2026-10-29), and drawn
+// under that line once shown.
+// A question's marking principles (its course revision's set: principles.json, app.js loadPrinciples): {set, general,
+// types}, each {key ("principle:…"), piece (a frame as a scheme's), style (its scheme style)}; null where its course
+// prints none. Drawn as a scheme's rows are (ruleEl)
+function rulesOf(q) {
+  const P = q.principles, set = P && C.rules?.[P.set];
+  if (!set) return null;
+  const rule = (key, piece) => ({ key: `principle:${key}`, piece, style: piece.ms_style ?? set.ms_style });
+  return { set, general: set.general ? rule("general", set.general) : null,
+           types: (P.types || []).map(k => set.types.find(t => t.key === k)).filter(Boolean).map(t => rule(t.key, t)) };
+}
+const ruleEl = (r, piece = r.piece) => renderScheme({ ms: { [r.key]: piece }, ms_style: r.style, maths: {} }, { fill: true, header: false, num: "", keep: k => k === r.key });
 const principlesShown = new Set();                         // (the questions whose principles are shown, for this visit)
 function drawScheme(q, keep = null, opts = {}) {
   q = printed(q);
   addMaths(q.maths);
-  const d = drawRows(q, keep, opts), ms = q.ms || {}, keys = CORE.scheme.schemeRows(q, isTypePrinciple);
-  if (!d || !keys.length) return d;
-  const open = principlesShown.has(q.id), titles = keys.map(k => ms[k].title);
-  const words = `Marking principles for ${titles.every(Boolean) ? `${titles.map(t => `“${t}”`).join(" and ")} questions` : keys.length > 1 ? "these types of question" : "this type of question"}`;
+  const d = drawRows(q, keep, opts), types = rulesOf(q)?.types || [];   // (its types': the general ones are the builder's)
+  if (!d || !types.length) return d;
+  const open = principlesShown.has(q.id), titles = types.map(r => r.piece.title);
+  const words = `Marking principles for ${titles.every(Boolean) ? `${titles.map(t => `“${t}”`).join(" and ")} questions` : types.length > 1 ? "these types of question" : "this type of question"}`;
   const bar = html(`<div class="q-cut${open ? " q-shown" : ""}"><span>${esc(words)}</span><button type="button" class="q-cut-show" data-act="q-principles" data-id="${esc(q.id)}" aria-expanded="${open}">${open ? "Hide" : "Show"}</button></div>`).firstChild;
-  const rules = open ? keys.map(k => { const r = renderScheme(q, { fill: true, header: false, num: "", keep: j => j === k }); return [r, schemeLeft([ms[k]]), parseFloat(r.style.width)]; }) : [];
+  const rules = open ? types.map(r => { const el = ruleEl(r); return [el, schemeLeft([r.piece]), parseFloat(el.style.width)]; }) : [];
   const parts = [...rules, [d.el, d.left, d.w]];          // (each principle, then the scheme, a gap under each)
   const left = Math.min(...parts.map(([, l]) => l)), w = Math.max(...parts.map(([, l, pw]) => pw + l - left)), el = document.createElement("div");
   Object.assign(bar.style, { width: `${Math.ceil(w)}px`, height: `${CUT_H}px`, margin: "0 0 6px" });
@@ -421,14 +430,14 @@ document.addEventListener("click", ev => {
   principlesShown[principlesShown.has(t.dataset.id) ? "delete" : "add"](t.dataset.id);
   redraw();
 });
-// the scheme's rows, without its principles: {el, w, note, left}, left the origin of el's frames
+// the scheme's rows: {el, w, note, left}, left the origin of el's frames
 function drawRows(q, keep, { cut = null, shown = [] }) {
-  const S = CORE.scheme, ms = q.ms || {}, isRow = k => !isPrinciple(k), note = isAdapted(q) ? "ms" : null;
+  const S = CORE.scheme, ms = q.ms || {}, note = isAdapted(q) ? "ms" : null;
   if (!keep) {
-    const el = renderScheme(q, { fill: true, keep: isRow });
-    return el && { el, w: parseFloat(el.style.width), note, left: schemeLeft([q.ms_head, ...S.schemeRows(q, isRow).map(k => ms[k])]) };
+    const el = renderScheme(q, { fill: true });
+    return el && { el, w: parseFloat(el.style.width), note, left: schemeLeft([q.ms_head, ...S.schemeRows(q).map(k => ms[k])]) };
   }
-  const all = S.schemeRows(q, isRow), kept = new Set(S.schemeRows(q, k => k === "q" || keep.includes(k)));
+  const all = S.schemeRows(q), kept = new Set(S.schemeRows(q, k => k === "q" || keep.includes(k)));
   if (!kept.size) return null;
   const partsOf = k => Object.keys(ms).filter(j => (ms[j]?.same ?? j) === k);   // (a row's parts: its own and those printed in it)
   const runs = [];                                         // (rows in order, in runs: left out, shown anyway, or kept)

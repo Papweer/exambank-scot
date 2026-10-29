@@ -534,31 +534,35 @@ function bdScheme(id, { header = true, rows = null, num = true, ms = null } = {}
   addMaths(q.maths);
   return renderScheme(q, { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id), keep: rows ? k => rows.includes(k) : k => bdRowKept(id, k) });
 }
-// a question's rows kept: its parts' (its marking principles, a social subject's, printed once at the front: bdRules)
-const bdRowKept = (id, k) => !isPrinciple(k) && (k === "q" || bdKeeps(id, k));
+const bdRowKept = (id, k) => k === "q" || bdKeeps(id, k);    // (a question's rows kept: its parts')
 // a question's scheme frames, a label or the number printed in a row left out on the first row kept under it (carrySlots)
 function bdMsFrames(id) {
-  const ms = printed(C.q[id]).ms, all = CORE.scheme.schemeRows(C.q[id], k => !isPrinciple(k));
+  const ms = printed(C.q[id]).ms, all = CORE.scheme.schemeRows(C.q[id]);
   return BD.keep.has(id) ? carrySlots(ms, all, k => bdRowKept(id, k), withLeadIns(C.byId[id], BD.keep.get(id))) : ms;
 }
 function bdSchemeRows(id) {                                // its rows in order, each with its frame and height (to split it between pages)
   const ms = bdMsFrames(id);
   return CORE.scheme.schemeRows(C.q[id], k => bdRowKept(id, k)).map(k => bdMsRow(id, k, ms[k]));
 }
-// The marking principles of the paper's types of question (a social subject's principle:A pieces), each once, in the
-// papers' order (by letter), the first question's of each type: [id, key]. The general principles (principle:general)
-// are left out until they come one set to a paper, which the questions name (the maintainer, 2026-10-29)
+// The marking principles the paper's questions take (a social subject's: rulesOf), as their papers print them: for each
+// set its questions use (a course revision's), in the paper's order, its general principles (their printed heading
+// their own), then the types its questions take, in the set's printed order, each once: [rule]
 function bdRules() {
-  const by = new Map();
-  for (const id of paperItems().all) for (const k of CORE.scheme.schemeRows(C.q[id], isTypePrinciple)) {
-    const name = C.q[id].ms[k].title || k;
-    if (!by.has(name)) by.set(name, [id, k]);
+  const sets = new Map();
+  for (const id of paperItems().all) {
+    const R = rulesOf(C.q[id]);
+    if (!R) continue;
+    const s = sets.get(R.set.id) || sets.set(R.set.id, { R, used: new Set() }).get(R.set.id);
+    for (const r of R.types) s.used.add(r.key);
   }
-  return [...by.values()].sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
+  return [...sets.values()].flatMap(({ R, used }) => [...(R.general ? [R.general] : []),
+    ...R.set.types.map(t => ({ key: `principle:${t.key}`, piece: t, style: t.ms_style ?? R.set.ms_style })).filter(r => used.has(r.key))]);
 }
+// a rule's frame (or the part of it a page holds) as a block: its height drawn
+const bdRuleRow = (r, frame = r.piece, cut = false) => ({ frame, cut, h: parseFloat(ruleEl(r, frame)?.style.height || 0) });
 // a scheme printed across pages turned (Higher History's: its rows' source pages wider than an upright one): its pages
 // in the marking instructions turned too (bdSchemePages)
-const bdWide = id => CORE.scheme.schemeRows(C.q[id], k => !isPrinciple(k)).some(k => (C.q[id].ms[k].source?.[0]?.rect?.[2] || 0) > PAGE.w + 1);
+const bdWide = id => CORE.scheme.schemeRows(C.q[id]).some(k => (C.q[id].ms[k].source?.[0]?.rect?.[2] || 0) > PAGE.w + 1);
 const bdMsRow = (id, k, frame, cut = false) => ({ k, frame, cut, h: parseFloat(bdScheme(id, { header: false, rows: [k], ...cut && { ms: { [k]: frame } } })?.style.height || 0) });
 const BD_MCH = 22.2, BD_MCR = 23.1;                         // Section 1's answers table: its header and its rows, pt (the SQA's)
 function bdMcTable(ids) {                                  // Section 1's answers in one table, as the marking instructions give them
@@ -606,17 +610,17 @@ function bdSchemePages() {
   const rules = bdRules();
   if (rules.length) {
     newPage();
-    heading(`General marking principles for ${C.name}`, 14);
-    for (const [id, k] of rules) {
-      const q = printed(C.q[id]), rows = [bdMsRow(id, k, q.ms[k])], x = q.ms[k].source?.[0]?.at?.[0] ?? 0;
+    if (rules[0].key !== "principle:general") heading(`General marking principles for ${C.name}`, 14);   // (the general ones print their own)
+    for (const rule of rules) {
+      const rows = [bdRuleRow(rule)], x = rule.piece.source?.[0]?.at?.[0] ?? 0;
       while (rows.length) {
         const r = rows[0];
         if (y + r.h > page.g.bottom + 0.5) {
-          const cut = bdCutsOf(r.frame, q, q.ms_style).filter(c => y + c <= page.g.bottom).at(-1);
-          if (cut != null) { rows.splice(0, 1, ...bdCutAt(r.frame, cut).map(f => bdMsRow(id, k, f, true))); continue; }
+          const cut = bdCutsOf(r.frame, {}, rule.style).filter(c => y + c <= page.g.bottom).at(-1);
+          if (cut != null) { rows.splice(0, 1, ...bdCutAt(r.frame, cut).map(f => bdRuleRow(rule, f, true))); continue; }
           if (y > BD_MSTOP + 0.5) { newPage(); continue; }
         }
-        const el = bdScheme(id, { header: false, rows: [k], num: false, ms: r.cut ? { [k]: r.frame } : null });
+        const el = ruleEl(rule, r.frame);
         put(el, bdShrunk({ el, h: r.h }, page.g.bottom - y).h, x, null, false, 10, true);
         rows.shift();
       }

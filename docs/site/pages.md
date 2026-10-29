@@ -353,13 +353,15 @@ maintainer's decision, 2026-10-26):
 
 Practice and the builder show the same parts.
 
-**Marking principles.** A social subject's scheme prints, before its questions, what each type of question is marked
-for ("Questions that ask candidates to Explain … (4–6 marks)"); the converter gives each question the principles of
-the types its parts take (`principle:A` scheme pieces). Wherever a scheme is shown (its tab in Browse's window and on
-the question's page, Practice's) they are folded into a like dashed line over it, "Marking principles for this type
-of question" (or "these types", for two), with Show; Show draws them there, each under a gap, and Hide folds them
-again (`drawScheme`, `principlesShown`, for the visit: the maintainer, 2026-10-29). A built paper's marking
-instructions leave them out for now.
+**Marking principles.** A social subject's scheme prints, before its questions, its general principles and what each
+type of question is marked for ("Questions that ask candidates to Explain … (4–6 marks)"). The course's
+`principles.json` holds them once for each course revision (a set: its general principles and its types, each a frame
+as a scheme's row, from the newest paper printing it), and each question names its set and the types its parts take
+(`q.principles`); the file comes with the course's first question (`loadPrinciples`), and `rulesOf` finds a question's.
+Wherever a scheme is shown (its tab in Browse's window and on the question's page, Practice's) its types are folded
+into a like dashed line over it, "Marking principles for “Explain” questions" (or "this type of question" where the
+data names none), with Show; Show draws them there, each under a gap, and Hide folds them again (`drawScheme`,
+`principlesShown`, for the visit: the maintainer, 2026-10-29). The general principles are the builder's alone.
 
 Decisions:
 
@@ -835,11 +837,11 @@ These follow the SQA's 2025 National 5 instructions:
 - **No heading is left alone** at a page's foot: it goes on to the next page with what follows it (`onward`). A page
   holding only headings keeps what follows, cut at its first page line where it is taller than the room.
 - **Page numbers** count the cover. The wording and the modified-questions line go above the last page's number.
-- **Marking principles** (a social subject's, by type of question: `principle:A` pieces) are printed once, before the
-  questions' instructions, under "General marking principles for National 5 History" as the papers print them: one of
-  each type the paper's questions take, the first question's, by letter, each at its printed place across the page and
-  cut where its paper's page broke (`bdRules`). A question's rows leave them out (`bdRowKept`). The general
-  principles (a) to (h) before them are not read yet.
+- **Marking principles** (a social subject's: `rulesOf`) are printed once, before the questions' instructions, as the
+  papers print them: for each set the paper's questions take (a course revision's, in the paper's order) its general
+  principles under their own printed heading ("General marking principles for National 5 History"), then each type its
+  questions take, in the set's printed order, each at its printed place across the page and cut where its paper's page
+  broke (`bdRules`, `bdRuleRow`, drawn in its own scheme style: `ruleEl`).
 - **Headings as the course's papers print them** (the maintainer's bug list, 2026-10-29). History's (`HISTORY_MS` in
   profiles.js) name a section ("Section 1 — Scottish Contexts": `msSection`) and head each part's questions with its
   unit, lettered in the paper's order ("PART A — The Wars of Independence, 1286–1328"; Advanced Higher's fields as its

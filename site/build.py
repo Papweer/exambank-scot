@@ -22,6 +22,8 @@ site/publish.py):
                                            frame's original (docs/format.md, "Originals")
     build/data/<course>/glyphs.svg         its formulas' glyph sheet (pipeline/tools/glyphsheet.ts): the page holds it
                                            before drawing one of its formulas, which <use> its glyphs
+    build/data/<course>/principles.json    its marking principles, a set a course revision (the social subjects'):
+                                           fetched with its first question
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets, and of its papers'
                                            supplementary sheets (<paper>-supp-<sheet>-<n>.png|jpg)
     build/mathjax/, build/mathlive/        MathJax 4 (TeX in, SVG out, the Termes font) and MathLive, from node_modules:
@@ -474,6 +476,9 @@ def build_course(course, out):
     glyphs = (data / "glyphs.svg").read_bytes() if (data / "glyphs.svg").exists() else None
     if glyphs:                                            # (the glyphs its formulas draw: export-site's sheet)
         (out / "glyphs.svg").write_bytes(glyphs)
+    rules = (data / "principles.json").read_bytes() if (data / "principles.json").exists() else None
+    if rules:                                             # (its marking principles, a set a course revision: fetched with
+        (out / "principles.json").write_bytes(rules)      #  its first question, app.js loadPrinciples)
     body = {
         "id": cid,
         "profile": profile,
@@ -488,6 +493,7 @@ def build_course(course, out):
         "files": files,
         **({"edits": edits} if edits else {}),
         **({"glyphs": version(glyphs)} if glyphs else {}),
+        **({"principles": version(rules)} if rules else {}),
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
     (out / f"course.{version(text)}.json").write_bytes(text)

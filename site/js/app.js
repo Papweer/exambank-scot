@@ -48,7 +48,7 @@ async function readCourse(meta) {
   const entries = data.index, years = entries.flatMap(e => [e, ...copiesOf(e)]).map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
                    tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, files: data.files,
-                   edits: data.edits || {}, editLoads: new Map(), glyphs: data.glyphs || null, glyphLoad: null,
+                   edits: data.edits || {}, editLoads: new Map(), glyphs: data.glyphs || null, glyphLoad: null, principles: data.principles || null, principlesLoad: null, rules: null,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (the unit off the current course, OFF, and one no question on the
   // course has a topic of, a grey: as the filter tests)
@@ -176,6 +176,10 @@ function pointAt(q, urls) {                                 // each of a questio
   };
   point(q.pieces); point(q.ms); point(q.ms_head);
 }
+// a course's marking principles (the social subjects': principles.json, a set a course revision, each question naming its
+// set and its types, q.principles), fetched once with its first question -> course.rules {set id: set}
+const loadPrinciples = course => course.principles ? (course.principlesLoad ||= fetch(`data/${course.id}/principles.json?v=${course.principles}`)
+  .then(r => jsonOf(r, "principles")).then(d => { course.rules = Object.fromEntries(d.sets.map(s => [s.id, s])); })) : null;
 const loadGlyphs = course => course.glyphs ? (course.glyphLoad ||= fetch(`data/${course.id}/glyphs.svg?v=${course.glyphs}`)
   .then(r => { if (!r.ok) throw new Error(`glyphs: ${r.status}`); return r.text(); })     // (the course's glyph sheet: in the
   .then(text => CORE.maths.useGlyphs(course.id, text))                                      //  page before its formulas are drawn)
@@ -191,7 +195,7 @@ function jsonOf(r, what) {
 }
 function loadQuestion(id) {
   const course = C, v = course.files[id];
-  if (!course.loads.has(id)) course.loads.set(id, Promise.all([fetch(`data/${course.id}/q/${id}.${v}.json?v=${v}`).then(r => jsonOf(r, id)), loadGlyphs(course)])
+  if (!course.loads.has(id)) course.loads.set(id, Promise.all([fetch(`data/${course.id}/q/${id}.${v}.json?v=${v}`).then(r => jsonOf(r, id)), loadGlyphs(course), loadPrinciples(course)])
     .then(([{ q, figs }]) => { pointAt(q, figUrls(figs)); course.q[id] = q; })
     .catch(err => { course.loads.delete(id); throw err; }));
   return course.loads.get(id);
