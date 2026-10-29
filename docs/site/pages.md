@@ -170,8 +170,10 @@ alone), a sheet zooms as a PDF reader does, and a view of questions goes full sc
   drawn wider than the copy's pixels, zoomed or full screen (`fullCheck`, a ResizeObserver on each such page): a map's
   weight only for those who look closer (, 3.2 item 3).
 - **A sheet's text** (the maintainer, 2026-10-28): over each page, its words, unseen (`fillText`: the export's runs of
-  text, each at its baseline, its size a share of the page's width so it grows with the zoom, stretched to its printed
-  width; a space between runs, nothing where they touch, as a superscript does, a line break between lines), so they
+  text, each at its baseline and printed size, laid out once at the page's own size and scaled to the page by a
+  transform as it zooms (`textFit`: laid out again at each step, the data booklet's 4,109 words held a zoom to a few
+  frames a second; and a page out of view is not laid out or drawn as it zooms, `content-visibility: auto`), stretched
+  to its printed width; a space between runs, nothing where they touch, as a superscript does, a line break between lines), so they
   are selected, copied, found by the browser's Find and read aloud. A sheet's layers fill once one of its pages is near
   the screen, all of them at once. A double click on its words chooses a word, not the zoom. Nothing of the papers'
   fonts: the pages' letters are unnamed shapes, the layer only their words.

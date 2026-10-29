@@ -284,6 +284,10 @@ function fillSource(desk) {
     srcObs.observe(desk);
   }, () => { desk.innerHTML = `<p class="hint">Could not load this source.</p>`; });
 }
+// A page's words are laid out once at the page's own size (a point a pixel) and scaled to its width by a transform as
+// that changes (textFit): a zoom step moves 17 boxes, not the data booklet's 4,109 words laid out again (at 2 frames a
+// second: the maintainer, 2026-10-29)
+const textFit = new ResizeObserver(es => { for (const { target: l, contentRect: r } of es) if (l.firstChild) l.firstChild.style.transform = `scale(${r.width / l._tw})`; });
 async function fillText(layer) {
   layer.classList.add("on");
   textObs.unobserve(layer);
@@ -291,13 +295,15 @@ async function fillText(layer) {
   if (!textFiles.has(url)) textFiles.set(url, fetch(url).then(r => r.ok ? r.json() : null).catch(() => null));
   const t = await textFiles.get(url);
   if (!t || !layer.isConnected) return;
-  const pc = (v, of) => `${+(100 * v / of).toFixed(3)}%`;
+  const px = v => `${+v.toFixed(2)}px`;
   const sep = (r, was) => Math.abs(r.y - was.y) >= Math.max(r.size, was.size) * .7 ? "<br>"            // (another line)
     : r.x - was.x - was.w < Math.min(r.size, was.size) * .15 || /\s$/.test(was.s) || /^\s/.test(r.s) ? "" : " ";   // (touching, a script's: nothing)
-  layer.innerHTML = t.runs.map((r, i) => `${i ? sep(r, t.runs[i - 1]) : ""}<span style="left:${pc(r.x, t.w)};top:${pc(r.y, t.h)};font-size:${+(100 * r.size / t.w).toFixed(3)}cqw${r.a ? `;--a:${r.a}deg` : ""}">${esc(r.s)}</span>`).join("");
+  layer._tw = t.w;
+  layer.innerHTML = `<div class="sp-words" style="width:${px(t.w)};height:${px(t.h)}">${t.runs.map((r, i) => `${i ? sep(r, t.runs[i - 1]) : ""}<span style="left:${px(r.x)};top:${px(r.y)};font-size:${px(r.size)}${r.a ? `;--a:${r.a}deg` : ""}">${esc(r.s)}</span>`).join("")}</div>`;
   // (between runs what a copy holds between them: a space, nothing where they touch, a line break where the next is lower)
-  const spans = [...layer.querySelectorAll(":scope > span")], W = layer.clientWidth, widths = spans.map(x => x.offsetWidth);   // (all written, then all measured, then all set)
-  spans.forEach((x, i) => { if (widths[i]) x.style.setProperty("--k", +(t.runs[i].w / t.w * W / widths[i]).toFixed(4)); });
+  const spans = [...layer.firstChild.querySelectorAll(":scope > span")], widths = spans.map(x => x.offsetWidth);   // (all written, then all measured, then all set)
+  spans.forEach((x, i) => { if (widths[i]) x.style.setProperty("--k", +(t.runs[i].w / widths[i]).toFixed(4)); });
+  textFit.observe(layer);
 }
 const sheetPage = s => (pg, k) => {
   const { aspect, turn } = pg, img = sheetImg(s, pg, k);

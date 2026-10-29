@@ -1025,15 +1025,18 @@ else {
   await page.evaluate(() => { B.preview = null; renderModal(); });
   await visit(["question", withSheet], () => document.querySelector(".q-sheets .sp-doc img") && document.querySelector(".qbar .zm-full"));
   // (a sheet's text layer: its words over the page, unseen, selected and copied as printed: app.js fillText)
-  await until(() => document.querySelector(".q-sheets .sp-text.on > span"));
+  await until(() => document.querySelector(".q-sheets .sp-text.on .sp-words > span"));
   const layered = await page.evaluate(() => { const l = $(".q-sheets .sp-text"), r = document.createRange(); r.selectNodeContents(l); getSelection().removeAllRanges(); getSelection().addRange(r);
-    const t = getSelection().toString(); getSelection().removeAllRanges(); return [t, getComputedStyle($(":scope > span", l)).color]; });
+    const t = getSelection().toString(); getSelection().removeAllRanges(); return [t, getComputedStyle($(".sp-words > span", l)).color]; });
   check(/Supplementary sheet \d/i.test(layered[0]) && layered[1] === "rgba(0, 0, 0, 0)", "a sheet's text layer: its words over the page, unseen, copied as printed", JSON.stringify(layered[0].slice(0, 80)));
   const dbox = await page.locator(".q-sheets .sp-doc").boundingBox();
   await page.mouse.move(dbox.x + dbox.width / 2, dbox.y + 60);
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
   const sheetZoom = await page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [d._k, d.offsetWidth > d.parentElement.clientWidth * 1.5, !$(":scope > .zm-reset", d).hidden]; });
   check(sheetZoom[0] > 1.5 && sheetZoom[1] && sheetZoom[2], "a sheet's pages zoom together: Ctrl and the wheel widen them all, Back to its size shown", JSON.stringify(sheetZoom));
+  await page.waitForTimeout(100);                          // (textFit: after the layout)
+  const wordsFit = await page.evaluate(() => { const l = $(".q-sheets .sp-text.on"), w = l.firstChild; return [+w.style.transform.match(/scale\(([\d.]+)\)/)?.[1], l.clientWidth / parseFloat(w.style.width)]; });
+  check(Math.abs(wordsFit[0] - wordsFit[1]) < 0.01, "a zoomed sheet's words scaled to the page by a transform, not laid out again", JSON.stringify(wordsFit));
   // (zoomed, a supplementary sheet is dragged by the mouse, its words not selected: the maintainer, 2026-10-29)
   const panAt = () => page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [docScroller(d, "x").scrollLeft, docScroller(d, "y").scrollTop, String(getSelection()).length]; });
   const before = await panAt();

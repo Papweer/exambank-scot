@@ -195,7 +195,7 @@ document.addEventListener("gesturechange", ev => {
 document.addEventListener("gestureend", () => { zmSafari = null; });
 document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (a sheet's
   const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);       //  words: the browser's, choosing one, but where
-  if (ev.target.closest("button, a, input") || (ev.target.closest(".sp-text > span") && !docPans(doc))) return;   //  a drag moves it)
+  if (ev.target.closest("button, a, input") || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;   //  a drag moves it)
   if (!doc && !v) return;
   getSelection()?.removeAllRanges();
   if (doc) docAt(doc, [ev.clientX, ev.clientY], (doc._k || 1) > 1.001 ? 1 : 2);
