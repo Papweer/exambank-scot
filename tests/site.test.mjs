@@ -1144,4 +1144,18 @@ else {
   await page.evaluate(id => { BD.keep.delete(id); state.basket = []; }, partSrc.id);
 }
 
+// ---------- a part left out whose printed line holds its lead-in's label ("(b) (i) How many …", (b)(i) off the course,
+// Higher Chemistry Old 2013 P2 Q7): the line cut, "(b)" on (ii)'s line, as the scheme does (the maintainer's bug list,
+// 2026-10-29: (b)(i) was shown, its scheme row cut) ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"))) {
+  const lead = await page.evaluate(async () => {
+    await loadCourse("higher-chemistry"); const id = "old_higher_2013_p2_q7", e = C.byId[id]; await need([id]);
+    const keep = browseKeep(e), d = drawQuestion(C.q[id], { keep, cut: partsCut(e) }), s = drawScheme(C.q[id], keep, { cut: partsCut(e) });
+    const text = el => el.textContent.replace(/\s+/g, " ");
+    return { keep, q: text(d.el), ms: text(s.el) };
+  });
+  check(!lead.q.includes("hydrogen atoms") && /Part \(b\)\(i\) not on the current course.*\(b\) ?\(ii\) ?Phenylethanal/.test(lead.q) && /\(b\) ?\(ii\)/.test(lead.ms),
+    "a part left out whose line holds its lead-in's label: cut, the label on the next part's line, as in the scheme", JSON.stringify(lead));
+}
+
 await finish();

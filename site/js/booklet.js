@@ -218,7 +218,9 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const srcs = kept.filter(([k]) => k.startsWith("source:")), rest = kept.filter(([k]) => !k.startsWith("source:"));
     const pieces = [...srcs.filter(([, p]) => !rest.some(([k]) => k === p.part)),          // (its sources above it, one a part
                     ...rest.flatMap(r => [...srcs.filter(([, p]) => p.part === r[0]), r])];   //  names above that part)
-    const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
+    const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), on = new Set(rest.map(([k]) => k));
+    const frames = BD.keep.has(id) ? carrySlots(q.pieces, orderedPieces(q).map(([k]) => k).filter(k => !k.startsWith("source:")), k => on.has(k),
+                                                withLeadIns(C.byId[id], BD.keep.get(id))) : q.pieces;   // (a label or the number printed in a part left out)
     const units = [];
     let cur = [];
     pieces.forEach(([key, piece], k) => {
@@ -234,7 +236,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       }
       const x0 = Math.min(0, piece.x0 || 0), spaced = isWritten && L.space && book.def.answers;
       const inner = j => spaced ? Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace()) : 0;
-      const slices = bdSlices(fillSlots(q, piece, nums[id], { labels }), j => inner(j) > 0);
+      const slices = bdSlices(fillSlots(q, frames[key] || piece, nums[id], { labels }), j => inner(j) > 0);
       const draw = (part, src) => {                        // (src: where the question is from, over its first block)
         const el = renderPiece(part, q.style, { fill: true });
         Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0 - left}px` });
@@ -527,13 +529,18 @@ function bdPage(pg, k, last, book) {
 
 // ---------- the marking instructions: a question's rows as kept, numbered and labelled as in the paper ----------
 function bdScheme(id, { header = true, rows = null, num = true, ms = null } = {}) {   // (ms: rows drawn from part of their frame)
-  const q = { ...printed(C.q[id]), ...ms && { ms: { ...printed(C.q[id]).ms, ...ms } } };
+  const q = { ...printed(C.q[id]), ms: { ...bdMsFrames(id), ...ms } };
   addMaths(q.maths);
   return renderScheme(q, { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id),
                                        keep: k => (k === "q" || bdKeeps(id, k)) && (!rows || rows.includes(k)) });
 }
+// a question's scheme frames, a label or the number printed in a row left out on the first row kept under it (carrySlots)
+function bdMsFrames(id) {
+  const ms = printed(C.q[id]).ms, all = CORE.scheme.schemeRows(C.q[id]);
+  return BD.keep.has(id) ? carrySlots(ms, all, k => k === "q" || bdKeeps(id, k), withLeadIns(C.byId[id], BD.keep.get(id))) : ms;
+}
 function bdSchemeRows(id) {                                // its rows in order, each with its frame and height (to split it between pages)
-  const ms = printed(C.q[id]).ms;
+  const ms = bdMsFrames(id);
   return CORE.scheme.schemeRows(C.q[id], k => k === "q" || bdKeeps(id, k)).map(k => bdMsRow(id, k, ms[k]));
 }
 const bdMsRow = (id, k, frame, cut = false) => ({ k, frame, cut, h: parseFloat(bdScheme(id, { header: false, rows: [k], ...cut && { ms: { [k]: frame } } })?.style.height || 0) });

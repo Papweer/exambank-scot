@@ -311,16 +311,11 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     if (cut && out.length) line(out, cut(out), "q-show", "Show");
     out = [];
   };
-  const keys = pieces.map(([k]) => k), up = l => l.includes(".") ? l.slice(0, l.lastIndexOf(".")) : null;
-  const carries = key => {                                 // (a piece printing the label of a part kept that has no piece of its
-    for (let p = up(key); p; p = up(p)) {                  //  own, "(a)" in "(a) (i) Calculate:": the first piece under it)
-      if (keys.includes(p)) return false;
-      if (kept.has(p) && keys.find(k => k.startsWith(`${p}.`)) === key) return true;
-    }
-    return false;
-  };
-  pieces.forEach(([key, piece], i) => {
-    if (kept && key !== "stem" && !kept.has(key) && !carries(key)) { out.push(key); return; }
+  const keys = pieces.map(([k]) => k), isDrawn = k => !kept || k === "stem" || kept.has(k);
+  const frames = kept ? carrySlots(q.pieces, keys, isDrawn, keep) : q.pieces;   // ("(b)" of "(b) (i) …" left out: on (ii)'s line)
+  pieces.forEach(([key], i) => {
+    const piece = frames[key];
+    if (!isDrawn(key)) { out.push(key); return; }
     cutLine();
     if (cut && shown.includes(key) && !back?.includes(key)) {   // (a run of parts shown anyway: one line over them all)
       back = [];
@@ -440,17 +435,7 @@ function drawRows(q, keep, { cut = null, shown = [] }) {
     const as = !kept.has(k) ? "out" : partsOf(k).some(j => shown.includes(j)) ? "anyway" : "in";
     if (runs.at(-1)?.as === as) runs.at(-1).rows.push(k); else runs.push({ as, rows: [k] });
   }
-  const frames = { ...ms }, drawn = all.filter(k => kept.has(k));
-  for (const k of all.filter(k => !kept.has(k))) for (const [, , s] of schemeSlots(ms[k].objects)) {
-    if (s.k !== "num" && !(s.k === "label" && keep.includes(s.part))) continue;   // (a label of a part kept, the number)
-    const at = all.indexOf(k), mine = t => t.k === "label" && (s.k === "num" || !!t.part?.startsWith(`${s.part}.`));
-    const to = drawn.find(d => all.indexOf(d) > at && schemeSlots(frames[d].objects).some(([, , t]) => mine(t)));
-    if (!to || schemeSlots(frames[to].objects).some(([, , t]) => t.k === s.k && t.part === s.part)) continue;
-    frames[to] = structuredClone(frames[to]);
-    const [list, , own] = schemeSlots(frames[to].objects).find(([, , t]) => mine(t));
-    const { id, ...slot } = s;                             // (a copy drawn, not the slot itself)
-    list.push({ ...slot, y: own.y });
-  }
+  const frames = carrySlots(ms, all, k => kept.has(k), keep);
   const r = { ...q, ms: frames }, el = document.createElement("div"), segs = [];
   let first = true;
   for (const run of runs) {
@@ -467,6 +452,24 @@ function drawRows(q, keep, { cut = null, shown = [] }) {
   }
   el.style.width = `${w}px`;
   return { el, w, note, left };
+}
+// A label printed in a frame left out ("(b)" of "(b) (i) How many …", (b)(ii) kept), or the question's number, goes on
+// the first frame drawn under it, on that frame's own label's line, as the scheme's rows always did (a question's
+// pieces, its scheme's rows; the builder's too): the frames, those given a slot copied. keys: the frames in order;
+// isDrawn(key); keep: the parts kept, lead-ins among them
+function carrySlots(frames, keys, isDrawn, keep) {
+  const out = { ...frames }, drawn = keys.filter(isDrawn);
+  for (const k of keys.filter(k => !isDrawn(k))) for (const [, , s] of schemeSlots(frames[k]?.objects)) {
+    if (s.k !== "num" && !(s.k === "label" && keep.includes(s.part))) continue;   // (a label of a part kept, the number)
+    const at = keys.indexOf(k), mine = t => t.k === "label" && (s.k === "num" || !!t.part?.startsWith(`${s.part}.`));
+    const to = drawn.find(d => keys.indexOf(d) > at && schemeSlots(out[d].objects).some(([, , t]) => mine(t)));
+    if (!to || schemeSlots(out[to].objects).some(([, , t]) => t.k === s.k && t.part === s.part)) continue;
+    out[to] = structuredClone(out[to]);
+    const [list, i, own] = schemeSlots(out[to].objects).find(([, , t]) => mine(t));
+    const { id, ...slot } = s;                             // (a copy drawn, not the slot itself; before that label, read
+    list.splice(i, 0, { ...slot, y: own.y });            //  in order: "(b) (ii)")
+  }
+  return out;
 }
 function schemeSlots(objs, out = []) {                      // a frame's slots, as [the list holding it, its index, the slot]
   (objs || []).forEach((o, i) => {

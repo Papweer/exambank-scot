@@ -332,8 +332,10 @@ maintainer's decision, 2026-10-26):
   ("Part (a) hidden by your filters", "… not on the current course"). Show draws them; Hide, on a like line over them,
   cuts them again (`revealed`, for the visit). The marking scheme (its tab, and Practice's) cuts their rows the same
   way, and a Show on either tab shows the part on both (`drawScheme`'s `cut`, `shown`). A label printed
-  in a row left out goes on the first row drawn under it, on that row's label's line ("(b)" with "(ii)" where "(b) (i)"
-  shared a row), as does the question's number where its first row is left out.
+  in a part left out goes on the first part drawn under it, on that part's label's line ("(b)" with "(ii)" where "(b)
+  (i)" shared a line), as does the question's number where its first part is left out: in the question as in its
+  scheme, and in a built paper and its marking instructions (`carrySlots`, ui.js). Before 2026-10-29 the question drew
+  such a part whole for its lead-in's label, so a part cut from the scheme still showed (the maintainer's bug list).
 - **A kept part that builds on a hidden one** has the hidden part's result stated before it (its `given`, drawn by
   `drawQuestion` with `givenFrame`: a text of the paper's broken at its width, in its face (`style.face`, old AH
   Mathematics' serif), its formulas drawn from the question's `maths`, its lines spaced for them). A part that another needs stays only where its result cannot be stated.
