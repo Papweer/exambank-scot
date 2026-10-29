@@ -186,6 +186,7 @@ A series' fields:
 | `tag`, `long` | A word before the year in a question's short and long labels ("Old 2010 Q4", "Old Higher 2010") |
 | `part_name` | What its parts are called ("Section": "CfE 2018 S2 Q3"; default "Paper") |
 | `part_names` | Each part's name in its label in place of its number (old AH Biology: `["A", "B", "C Biotechnology", …]`, "AH (old) 2012 Section C Biotechnology Q1") |
+| `scheme_parts` | The order the scheme prints the parts in, part 1 first, where it is not the paper's (old AH History 2014: `[1, 12, 2, 13, …]`, each field's Part 1 then its Part 2, the paper every field's Part 1 first) |
 | `halves` | Its schemes give half marks: self-marking steps in halves |
 | `calculator` | A calculator allowed: one value, or one per part (`[false, true]`); absent, allowed |
 | `scheme_columns` | `{"leave_out": [titles]}`: its schemes' printed columns left out, by their titles (a first or last column: old Higher Physics' "Outer Margin", each question's total); the index fails a title it does not find ([../converter/2_index.md](../converter/2_index.md#a-schemes-columns)) |

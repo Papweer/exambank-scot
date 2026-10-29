@@ -24,6 +24,9 @@ export interface Series {
   label: string; name: string; short: string;
   tag?: string; long?: string; part_name?: string; halves?: boolean;
   part_names?: string[];                        // each part's name in its label, for {part} (old AH Biology's "C Biotechnology")
+  scheme_parts?: number[];                      // the order its scheme prints the parts in, part 1 first, where it is
+                                                // not the paper's (old AH History 2014: each field's Part 1 then its
+                                                // Part 2; the paper prints every field's Part 1 first)
   calculator?: boolean | boolean[];
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
   left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; why: string };   // its questions the site

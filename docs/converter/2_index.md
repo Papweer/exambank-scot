@@ -329,13 +329,15 @@ answered). "[Now attempt either question 29(a) OR 29(b)]" makes the question's l
 one alternative's (`LETTERED`; N5 History 2022-23's modified papers); alternatives of different marks are a problem.
 
 **Sources (G16).** A source's block starts at its label at a line's start, left of 0.13 W ("Source A", "Source B is
-from …", "Source A from Michael Brown, …"), or a lead-in naming it ("Sources A and B are about …", "Source C describes
+from …", "Source A from Michael Brown, …", old AH's "SOURCE A"), or a lead-in naming it ("Sources A and B are about …", "Source C describes
 …": the first named's; a question's own lines are indented past its number), and runs to the next block, a question's
 number or a part's label, a heading, a fixed rubric ("Attempt ALL of the following questions", "[Now attempt either
 …]") or an "OR" line, on over a page's foot to the next page's content. Every block is cut out of every question's
 regions (N5's sources sit between the question before and the one naming them; Higher's and AH's four come together
 before a part's questions), and goes to the question whose words name it ("How fully does Source D …", "Sources B and
-C"), in its section and part: the question's `sources`, converted as pieces of their own (`source:A`: index/spec.ts),
+C"), in its section and part, and in the numbering's part of the next question after the block (or of the paper's
+last: N5 2022's Source D after its Q95's number), the question's own (old AH History 2014's eleven fields, each with
+Sources A-D under no heading the index reads): the question's `sources`, converted as pieces of their own (`source:A`: index/spec.ts),
 each with the part naming it where one of its parts does (`part`: N5 2022-23's "(b) How fully does Source E …"; the
 export puts it on the piece). A paper with no source labels has none.
 
@@ -364,7 +366,9 @@ without multiple choice starts each further part's rows on the first page whose 
 ("Section 1, Context B", "Section 2, Part A": N5 History 2014's twenty contexts, each numbered from 1) or whose
 heading does ("SPECIAL TOPIC 2": old Higher History's five, each numbered from 1, after Paper 1's essays); the part
 before's last question ends over that line, or over the part's first row where the line is lower (it once ran on to
-the page's foot, under the next part's first rows). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
+the page's foot, under the next part's first rows). A scheme naming no part (old AH History 2014) starts each further
+part at its restart at 1 after the part before's last question, in the order `scheme_parts` gives where the scheme
+prints the parts otherwise than the paper (each field's Part 1 then its Part 2; the paper every Part 1 first). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
 rows after the part before's last question, which ends there, and after its own "Section" heading at a line's start
 where one follows ("Section C: Animal Behaviour"; the numbered points of the essay before it are no questions); a
 sliver of 3 pt or less left of the last question on the next section's page is dropped.

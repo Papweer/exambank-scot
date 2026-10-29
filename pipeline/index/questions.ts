@@ -393,15 +393,18 @@ function headings(ix: IxDoc): Heading[] {
  *  "[Now attempt either …]") or "OR" line, on over a page's foot to the next page's content. Each block is cut out of
  *  every question's regions and goes to the question naming it ("How fully does Source D …", "Sources B and C"), in
  *  its section and part (G15). Returns whether the paper has any. */
-const SOURCE_START = /^Sources?\s+([A-Z])\b/;   // (its label or a lead-in at the line's start: "Source C describes …")
+const SOURCE_START = /^(?:Sources?|SOURCES?)\s+([A-Z])\b/;   // (its label or a lead-in at the line's start: "Source C
+                                                    // describes …"; old AH History's "SOURCE A")
 const SOURCE_NAMED = /\bSources?\s+([A-Z](?:\s*(?:,|and|&)\s*[A-Z])*)\b/g;
 const SOURCE_STOP = /^(?:Attempt\s+ALL\b|Attempt\s+the\s+following\b|Study\s+the\s+sources\b|\[Now\s+(?:attempt|go)\b|OR$)/i;
 function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolean {
   type Block = { letter: string; scope: string; regions: Region[] };
-  const blocks: Block[] = [], scopeAt = (p: number, y: number) => {
-    const before = heads.filter((h) => h.page < p || (h.page === p && h.y <= y));
-    return `${before.filter((h) => h.kind === "section").at(-1)?.key ?? ""}/${before.filter((h) => h.kind === "part").at(-1)?.key ?? ""}`;
-  };
+  const blocks: Block[] = [], scopeAt = (p: number, y: number, part = (questions.find((q) => q.page > p || (q.page === p && q.box[1] > y)) ?? questions.at(-1))?.part ?? 0) => {
+    const before = heads.filter((h) => h.page < p || (h.page === p && h.y <= y));   // (its headings', and its numbering's: the
+    return `${before.filter((h) => h.kind === "section").at(-1)?.key ?? ""}/${before.filter((h) => h.kind === "part").at(-1)?.key ?? ""}#${part}`;
+  };                                                // part of the next question, or the last one's, old AH History
+                                                    // 2014's eleven fields each its Sources A-D, under no heading the
+                                                    // index reads; N5 2022's Source D after its last number, in Q95)
   let open: Block | null = null;
   for (let p = 1; p < ix.pages; p++) {
     if (COVER_TOTAL.test(ix.text(p))) { open = null; continue; }
@@ -444,7 +447,7 @@ function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolea
     q.regions = q.regions.filter((r) => !empty(ix, r.page, r.rect));
   }
   for (const q of questions) {
-    const scope = scopeAt(q.page, q.box[1]), named = new Set<string>();
+    const scope = scopeAt(q.page, q.box[1], q.part), named = new Set<string>();
     for (const m of q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ").matchAll(SOURCE_NAMED))
       for (const l of m[1]!.split(/\s*(?:,|and|&)\s*/)) named.add(l.trim());
     const mine = blocks.filter((b) => b.scope === scope && named.has(b.letter) && b.regions.length);

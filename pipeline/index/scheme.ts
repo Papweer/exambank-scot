@@ -223,16 +223,30 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
         }
         return null;
       };
-      for (let part = 2; part <= ms.series.parts; part++) {
+      const order = ms.series.scheme_parts ?? Array.from({ length: ms.series.parts }, (_, i) => i + 1);   // (the scheme's
+                                                    // order of the parts, its first part 1: old AH History 2014's each field's
+                                                    // Part 1 then its Part 2, its paper's every Part 1 first)
+      const headed = Array.from({ length: ms.pages }, (_, p) => p).some((p) => headOf(p) !== null);
+      for (const part of order.slice(1)) {
         const b = written[written.length - 1];
         if (!b) break;
-        const was = headOf(b.page);
-        let from = -1;
-        for (let p = b.page + 1; p < ms.pages && from < 0; p++) { const h = headOf(p); if (h && h !== was) from = p; }
-        if (from < 0) break;
-        const c = writtenRows(ms, 1, last.get(part) ?? 0, from, part), cut = c[0]?.regions[0];
-        if (!cut) break;
-        const at = headY(from), stop = at !== null && (from < cut.page || at < cut.rect[1]) ? { page: from, y: at - 2 } : { page: cut.page, y: cut.rect[1] };
+        let c: SchemeQuestion[], stop: { page: number; y: number };
+        if (headed) {
+          const was = headOf(b.page);
+          let from = -1;
+          for (let p = b.page + 1; p < ms.pages && from < 0; p++) { const h = headOf(p); if (h && h !== was) from = p; }
+          if (from < 0) break;
+          c = writtenRows(ms, 1, last.get(part) ?? 0, from, part);
+          const cut = c[0]?.regions[0];
+          if (!cut) break;
+          const at = headY(from);
+          stop = at !== null && (from < cut.page || at < cut.rect[1]) ? { page: from, y: at - 2 } : { page: cut.page, y: cut.rect[1] };
+        } else {                                     // (a scheme naming no part: each numbered from 1 again after the one
+          c = writtenRows(ms, 1, last.get(part) ?? 0, b.page, part, { page: b.page, y: b.y });   // before's last, old AH History 2014)
+          const cut = c[0]?.regions[0];
+          if (!cut) break;
+          stop = { page: cut.page, y: cut.rect[1] };
+        }
         b.regions = b.regions.filter((r) => r.page < stop.page || (r.page === stop.page && r.rect[1] < stop.y))   // (the part
           .map((r) => (r.page === stop.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], stop.y)] as Region["rect"] } : r))
           .filter((r, i) => i === 0 || r.rect[3] - r.rect[1] > 3);   // before ends over this one's heading, old Higher History's
