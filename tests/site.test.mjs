@@ -966,9 +966,13 @@ await page.mouse.move(zbox.x + zbox.width / 2, zbox.y + 80);
 await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
 await until(() => document.querySelector(".main .desk > .sheet.zm-on"));
 const placed = await page.evaluate(() => [+document.querySelector(".main .desk > .sheet > .sheet-inner").style.scale, visualViewport.scale]);
+// (its box widened into the room beside it, to its desk's: the maintainer, 2026-10-29)
+const widened = await page.evaluate(() => { const s = $(".main .desk > .sheet"), z = s.firstElementChild._z, room = roomOf(s.parentElement);
+  return { w: s.offsetWidth, want: Math.min(room, Math.ceil(s.firstElementChild.offsetWidth * z * s._zm.k)), was: Math.round(s.firstElementChild.offsetWidth * z) }; });
 await page.click(".main .desk > .sheet > .zm-reset");
-const back = await page.evaluate(() => !document.querySelector(".main .desk > .sheet.zm-on") && !document.querySelector(".main .desk > .sheet > .sheet-inner").style.scale);
+const back = await page.evaluate(() => !document.querySelector(".main .desk > .sheet.zm-on") && !document.querySelector(".main .desk > .sheet > .sheet-inner").style.scale && !$(".main .desk > .sheet").style.width);
 check(placed[0] > 1.5 && placed[1] === 1 && back, "zoom in place: Ctrl and the wheel over a question zoom it in its box, not the page; Back to its size", JSON.stringify(placed));
+check(widened.w > widened.was && Math.abs(widened.w - widened.want) <= 1, "a zoomed question's box widens into the room beside it, to its desk's width", JSON.stringify(widened));
 
 // ---------- an either/or question (e.alternatives): one alternative's marks; in Practice both may be marked, the higher
 // counted and the other greyed (the maintainer, 2026-10-28) ----------

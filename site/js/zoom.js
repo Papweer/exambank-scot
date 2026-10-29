@@ -3,14 +3,17 @@
 // ---------- a question zooms in place (tried beside a window, kept alone) ----------
 // A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it inside its own box, the page staying
 // still; zoomed, it is dragged about, its zoom in its corner with Back to its size, and a double click or tap zooms in
-// or back. The content keeps its own transform (the sheet's size: scaleBox) and is moved by its CSS translate and
-// scale, which act outside it about its transform-origin: nothing is drawn again, and questions, drawn as text and
-// vector figures, stay sharp. A zoom goes with a redraw.
+// or back. The box grows wider with the zoom into the room beside it, to its container's width (Practice's one column,
+// a question's page: the maintainer, 2026-10-29), the point under the pointer or the fingers staying where it is. The
+// content keeps its own transform (the sheet's size: scaleBox) and is moved by its CSS translate and scale, which act
+// outside it about its transform-origin: nothing is drawn again, and questions, drawn as text and vector figures, stay
+// sharp. A zoom goes with a redraw.
 const ZM_ITEM = ".desk > .sheet";                         // (Browse's and Practice's questions and schemes)
 const zmBtns = () => `<button class="zm-reset" data-zm="reset" hidden title="Back to its size"></button>`;
 
 // An item's view: its box, the content moved in it (its first child), the zoom k (1 to 6) and the shift t (px) about c,
-// the content's transform-origin in the box
+// the content's transform-origin in the box. Points are the screen's (the box moves as it widens), the box's own only
+// within a step
 function zmPlace(box) {
   const v = box._zm ||= { box, content: box.firstElementChild, k: 1, t: [0, 0] };
   const [ox, oy] = getComputedStyle(v.content).transformOrigin.split(" ").map(parseFloat);
@@ -18,24 +21,33 @@ function zmPlace(box) {
   return v;
 }
 const zmClamp = k => Math.min(6, Math.max(1, k));
-function zmWrite(v) {                                      // the shift held so the content covers the box
-  const size = [v.box.clientWidth, v.box.clientHeight];
+const zmSize = v => {                                      // the content's place and size in the box at its size, unzoomed
+  const z = v.content._z || 1;
+  return [[v.content.offsetLeft, v.content.offsetTop], [v.content.offsetWidth * z, v.content.offsetHeight * z]];
+};
+function zmWiden(v) {                                      // the box as wide as the zoomed content, to its container's (max-width)
   v.k = zmClamp(v.k);
-  v.t = [0, 1].map(i => { const S = size[i], c = v.c[i]; return Math.min(-c * (1 - v.k), Math.max(S - c - v.k * (S - c), v.t[i])); });
+  v.box.style.width = v.k > 1.001 ? `${Math.ceil(zmSize(v)[1][0] * v.k)}px` : "";
+}
+function zmWrite(v) {                                      // the shift held so the content covers the box
+  zmWiden(v);
+  const box = [v.box.clientWidth, v.box.clientHeight], [lo, size] = zmSize(v);
+  v.t = [0, 1].map(i => { const c = v.c[i]; return Math.min(-c - v.k * (lo[i] - c), Math.max(box[i] - c - v.k * (lo[i] + size[i] - c), v.t[i])); });
   const on = v.k > 1.001;
   Object.assign(v.content.style, { translate: on ? `${v.t[0]}px ${v.t[1]}px` : "", scale: on ? String(v.k) : "" });
   v.box.classList.toggle("zm-on", on);
   const r = $(":scope > .zm-reset", v.box);
   if (r) { r.hidden = !on; r.innerHTML = `${Math.round(v.k * 100)}%${icon("reset")}`; }
 }
-function zmAt(v, [fx, fy], k) {                            // zoomed to k about a point of the box, which stays where it is
-  k = zmClamp(k);
-  const r = k / v.k;
-  v.t = [fx - v.c[0] - r * (fx - v.c[0] - v.t[0]), fy - v.c[1] - r * (fy - v.c[1] - v.t[1])];
-  v.k = k;
+const zmInBox = (v, [x, y]) => { const r = v.box.getBoundingClientRect(); return [x - r.left - v.box.clientLeft, y - r.top - v.box.clientTop]; };
+const zmUnder = (v, at) => zmInBox(v, at).map((f, i) => v.c[i] + (f - v.c[i] - v.t[i]) / v.k);   // (the content's point there, unzoomed)
+function zmTo(v, k, p, at) {                               // zoomed to k, the content's point p at a point of the screen
+  v.k = zmClamp(k);
+  zmWiden(v);                                              // (the box widened first: where it now is)
+  v.t = zmInBox(v, at).map((f, i) => f - v.c[i] - v.k * (p[i] - v.c[i]));
   zmWrite(v);
 }
-const zmPoint = (v, ev) => { const r = v.box.getBoundingClientRect(); return [ev.clientX - r.left - v.box.clientLeft, ev.clientY - r.top - v.box.clientTop]; };
+const zmAt = (v, at, k) => zmTo(v, k, zmUnder(v, at), at);   // zoomed to k about a point of the screen, which stays where it is
 const zmViewAt = target => { const box = target.closest?.(ZM_ITEM); return box && zmPlace(box); };
 document.addEventListener("click", ev => {
   if (zmMoved) { zmMoved = false; ev.preventDefault(); ev.stopPropagation(); return; }   // (the end of a drag, not a click)
@@ -85,7 +97,7 @@ function docAt(doc, [cx, cy], k) {                         // to k, about a poin
 let zmG = null, zmMoved = false;
 const zmMid = ps => { const p = [...ps.values()]; return p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0]; };
 const zmSpread = ps => { const p = [...ps.values()]; return p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; };
-function zmBase(g) { Object.assign(g, { k0: g.v.k, t0: [...g.v.t], m0: zmMid(g.ps), d0: zmSpread(g.ps) }); }
+function zmBase(g) { Object.assign(g, { k0: g.v.k, t0: [...g.v.t], m0: zmMid(g.ps), d0: zmSpread(g.ps), p: zmUnder(g.v, zmMid(g.ps)) }); }
 let docG = null;                                           // a sheet's pinch: its fingers, the zoom and their spread at its start
 let docPan = null;                                         // a zoomed sheet dragged by the mouse: its pointer, where it was and began
 const docPans = doc => !!doc?.classList.contains("sp-drag") && doc._k > 1.001;
@@ -110,7 +122,7 @@ document.addEventListener("pointerdown", ev => {
   const drags = v.k > 1.001;
   if (ev.pointerType === "mouse" && !drags) return;        // (words to select)
   if (!zmG || zmG.v !== v) zmG = { v, ps: new Map(), moved: false };
-  zmG.ps.set(ev.pointerId, zmPoint(v, ev));
+  zmG.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
   if (drags || zmG.ps.size > 1) { v.box.setPointerCapture?.(ev.pointerId); if (ev.pointerType === "mouse") ev.preventDefault(); }
   zmBase(zmG);
 });
@@ -133,15 +145,11 @@ document.addEventListener("pointermove", ev => {
   }
   const g = zmG;
   if (!g?.ps.has(ev.pointerId)) return;
-  g.ps.set(ev.pointerId, zmPoint(g.v, ev));
+  g.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
   const v = g.v, m = zmMid(g.ps);
   if (Math.hypot(m[0] - g.m0[0], m[1] - g.m0[1]) > 4 || g.ps.size > 1) g.moved = true;
-  if (g.ps.size > 1) {                                     // a pinch: the point under the fingers' middle stays under it
-    const k = zmClamp(g.k0 * zmSpread(g.ps) / g.d0), r = k / g.k0;
-    v.t = [0, 1].map(i => m[i] - v.c[i] - r * (g.m0[i] - v.c[i] - g.t0[i]));
-    v.k = k;
-    zmWrite(v);
-  } else if (v.k > 1.001) { v.t = [g.t0[0] + m[0] - g.m0[0], g.t0[1] + m[1] - g.m0[1]]; zmWrite(v); }
+  if (g.ps.size > 1) zmTo(v, g.k0 * zmSpread(g.ps) / g.d0, g.p, m);   // a pinch: the point under the fingers' middle stays under it
+  else if (v.k > 1.001) { v.t = [g.t0[0] + m[0] - g.m0[0], g.t0[1] + m[1] - g.m0[1]]; zmWrite(v); }
 });
 function zmUp(ev) {
   if (docPan?.id === ev.pointerId) {
@@ -169,7 +177,7 @@ document.addEventListener("wheel", ev => {                 // Ctrl and the wheel
   ev.preventDefault();
   const by = Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025);
   if (doc) docAt(doc, [ev.clientX, ev.clientY], (doc._k || 1) * by);
-  else zmAt(v, zmPoint(v, ev), v.k * by);
+  else zmAt(v, [ev.clientX, ev.clientY], v.k * by);
 }, { passive: false });
 let zmSafari = null;                                       // Safari's pinch (a Mac's trackpad; on a touch screen the pointers do it)
 document.addEventListener("gesturestart", ev => {
@@ -182,7 +190,7 @@ document.addEventListener("gesturechange", ev => {
   if (!docOf(ev.target) && !zmViewAt(ev.target)) return;
   ev.preventDefault();
   if (zmSafari?.doc) docAt(zmSafari.doc, [ev.clientX, ev.clientY], zmSafari.k0 * ev.scale);
-  else if (zmSafari) zmAt(zmSafari.v, zmPoint(zmSafari.v, ev), zmSafari.k0 * ev.scale);
+  else if (zmSafari) zmAt(zmSafari.v, [ev.clientX, ev.clientY], zmSafari.k0 * ev.scale);
 });
 document.addEventListener("gestureend", () => { zmSafari = null; });
 document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (a sheet's
@@ -191,7 +199,7 @@ document.addEventListener("dblclick", ev => {               // in, about the poi
   if (!doc && !v) return;
   getSelection()?.removeAllRanges();
   if (doc) docAt(doc, [ev.clientX, ev.clientY], (doc._k || 1) > 1.001 ? 1 : 2);
-  else if (v.k > 1.001) { v.k = 1; zmWrite(v); } else zmAt(v, zmPoint(v, ev), 2.5);
+  else if (v.k > 1.001) { v.k = 1; zmWrite(v); } else zmAt(v, [ev.clientX, ev.clientY], 2.5);
 });
 
 // ---------- full screen ----------

@@ -149,8 +149,10 @@ alone), a sheet zooms as a PDF reader does, and a view of questions goes full sc
 
 - **A question** (every question and marking scheme drawn on Browse's and Practice's pages) zooms inside its own box: a
   pinch, Ctrl and the wheel, or a trackpad's pinch over it, about the fingers or the pointer, from its size to six times
-  it; the page stays still. Zoomed, it is dragged about (by a finger or the mouse), and its zoom shows in its corner as
-  Back to its size. A double click or tap zooms in there, or back. At its size a finger on it still scrolls the page and
+  it; the page stays still. Its box grows wider with the zoom into the room beside it, to its container's width
+  (Practice's one column, a question's page: the maintainer, 2026-10-29), centred while it grows, as a PDF reader's
+  page is, then about the pointer. Zoomed, it is dragged about (by a finger or the mouse), and its zoom shows in its
+  corner as Back to its size. A double click or tap zooms in there, or back. At its size a finger on it still scrolls the page and
   the mouse selects words; zoomed, a finger on it moves it, not the page. A zoom goes when it is drawn again (a resize,
   a change of filters). The content keeps its own transform (`scaleBox`) and is moved by its CSS `translate` and
   `scale`, which act outside it, so nothing is drawn again and questions, drawn as text and vector figures, stay sharp.
