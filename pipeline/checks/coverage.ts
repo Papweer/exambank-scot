@@ -105,7 +105,10 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
     return (mine?.regions ?? []).some((r) => r.page === t.page && inside(cx, cy, r.rect, TOTALS_NEAR)) && !others.some((r) => r.page === t.page && inside(cx, cy, r.rect))
       && !sectionTotal(t);
   }).map((t) => t.value);
-  if (printed.some((v) => v !== marks)) failures.push({ code: "totals", side: "paper", message: `printed totals ${printed.join(", ")} against the question's ${marks} marks` });
+  const partTotal = mine && !file.questions.some((q) => q.part === mine.part && q.q > mine.q)   // (its part's total under its last
+    ? file.questions.filter((q) => q.part === mine.part).reduce((t, q) => t + q.marks, 0) : null;   // question: old Higher
+                                                    // History's "(30)" closing each Special Topic; the index's facts read it so too)
+  if (printed.some((v) => v !== marks && v !== partTotal)) failures.push({ code: "totals", side: "paper", message: `printed totals ${printed.join(", ")} against the question's ${marks} marks` });
   counts.totals = printed.length;
   return { failures, counts };
 }

@@ -78,7 +78,7 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 | `ms_empty` | A scheme side with pieces that shows nothing but its slots: no text glyph, no figure (a row taken by the next question's) |
 | `outside` | Paper side: on a page of the question, text in no question's regions at all (an index error); one failure per row of it |
 | `border` | Paper side: two of the question's pieces whose regions meet across a printed upright that is not furniture (`UPRIGHT`, 1.5 pt wide at most, running `CROSSED`, 3 pt, past the border either way): a ruled table or a figure cut between two parts. A reason and malformed |
-| `totals` | Paper side: a printed total (the document's measured totals) within `TOTALS_NEAR` (20 pt) of the question's regions, not inside another question's, differs from the question's marks (1 for multiple choice); a total alone on its line right under another, nothing between in the column, is its section's and not counted ("(4)" over "(20)", old AH Biology's units) |
+| `totals` | Paper side: a printed total (the document's measured totals) within `TOTALS_NEAR` (20 pt) of the question's regions, not inside another question's, differs from the question's marks (1 for multiple choice); a total alone on its line right under another, nothing between in the column, is its section's and not counted ("(4)" over "(20)", old AH Biology's units), and so is one under a part's last question equal to its part's sum (old Higher History's "(30)" closing each Special Topic) |
 
 `outside` is found on every question of the page, as the text belongs to none of them.
 

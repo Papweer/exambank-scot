@@ -363,7 +363,7 @@ function sections(ix: IxDoc): SectionStart[] {
  *  its rubric (the lines under it before the next question or heading); never a cover's or a contents page's (a line
  *  ending in a page reference); a running head repeating the last is no new one */
 interface Heading { kind: "section" | "part"; page: number; y: number; key: string; title: string; rubric: string }
-const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^PART\s+([A-Z])\s*[—–―-]\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
+const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
 function headings(ix: IxDoc): Heading[] {
   const out: Heading[] = [];
   for (let p = 1; p < ix.pages; p++) {
@@ -373,7 +373,7 @@ function headings(ix: IxDoc): Heading[] {
       const own = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER);   // (not the margin's "DO NOT WRITE IN
       const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), sm = SECTION_HEAD.exec(text), pm = sm ? null : PART_HEAD.exec(text);   // THIS MARGIN", "MARKS")
       if ((!sm && !pm) || PAGE_REF.test(text) || /continued\)?$/i.test(text) || line.words[0]!.box[0] > W * 0.45) return;
-      const kind = sm ? "section" : "part", key = sm ? sm[1]! : pm![1]!.toUpperCase(), title = (sm ? sm[2]! : pm![2]!).replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
+      const kind = sm ? "section" : "part", key = sm ? sm[1]! : (pm![1] ?? pm![2]!).toUpperCase(), title = (sm ? sm[2]! : pm![3]!).replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
       if (!/\p{L}{2}/u.test(title)) return;         // (a science's "SECTION 1 — 20 marks": no title)
       const last = out.filter((h) => h.kind === kind).at(-1);
       if (last && last.key === key && (kind === "section" || (last.title === title && !out.slice(out.indexOf(last) + 1).some((h) => h.kind === "section")))) return;   // (a

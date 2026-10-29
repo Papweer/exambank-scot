@@ -26,9 +26,11 @@ export interface Series {
   part_names?: string[];                        // each part's name in its label, for {part} (old AH Biology's "C Biotechnology")
   calculator?: boolean | boolean[];
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
-  left_out?: { q: [number, number][]; headings?: string[]; why: string };   // its questions the site leaves out, [part, q],
-                                                // or those printed under a heading whose title says one of headings
-                                                // (History's essays, "HISTORICAL ISSUES": the index's context; subjects.md)
+  left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; why: string };   // its questions the site
+                                                // leaves out, [part, q], every question of parts (old Higher History's
+                                                // Paper 1, essays, bound with Paper 2), or those printed under a heading
+                                                // whose title says one of headings (History's essays, "HISTORICAL
+                                                // ISSUES": the index's context; subjects.md)
   [key: string]: unknown;
 }
 
@@ -176,7 +178,7 @@ export class Course {
    *  question 1): indexed, its marks in the paper's totals, never converted, classified or exported */
   leftOut(paper: PaperKey, part: number, q: number): boolean {
     const lo = this.series(paper).left_out;
-    if ((lo?.q ?? []).some(([p, n]) => p === part && n === q)) return true;
+    if ((lo?.q ?? []).some(([p, n]) => p === part && n === q) || (lo?.parts ?? []).includes(part)) return true;
     if (!lo?.headings?.length) return false;
     const e = this.indexQuestions(paper).find((x) => x.part === part && x.q === q), titles = [e?.context?.section, e?.context?.part].filter(Boolean).map((t) => t!.toUpperCase());
     return lo.headings.some((h) => titles.some((t) => t.includes(h.toUpperCase())));

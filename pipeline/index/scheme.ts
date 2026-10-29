@@ -212,8 +212,17 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
     written = writtenRows(ms, 1, last.get(1) ?? 0, start, 1);
     first = begins.length || !written.length ? { page: start, y: Infinity } : { page: written[0]!.page, y: written[0]!.y };
     if (ms.series.parts >= 3) {                     // (each further part numbered from 1 again from the page its own
-      const PART_HEAD = /Section\s+(\p{Nd}+),\s*(?:Context|Part)\s+([A-Z])\b/u;   //  running head names: "Section 1, Context B",
-      const headOf = (p: number) => { const m = PART_HEAD.exec(ms.text(p)); return m ? `${m[1]}${m[2]}` : null; };   // N5 History 2014-17)
+      const PART_HEAD = /Section\s+(\p{Nd}+),\s*(?:Context|Part)\s+([A-Z])\b|SPECIAL TOPIC\s+(\p{Nd}{1,2})\b/u;   //  running head or
+      const headOf = (p: number) => { const m = PART_HEAD.exec(ms.text(p)); return m ? m[3] ?? `${m[1]}${m[2]}` : null; };   // heading names:
+                                                    // "Section 1, Context B", N5 History 2014-17; "SPECIAL TOPIC 2", old Higher History)
+      const headY = (p: number): number | null => {   // (the top of the line naming the part)
+        const ws = textWords(ms.page(p));
+        for (const w of ws) {
+          const line = ws.filter((o) => sameLine(o.box, w.box)).sort((a, b) => a.box[0] - b.box[0]);
+          if (PART_HEAD.test(line.map((o) => o.text).join(" "))) return Math.min(...line.map((o) => o.box[1]));
+        }
+        return null;
+      };
       for (let part = 2; part <= ms.series.parts; part++) {
         const b = written[written.length - 1];
         if (!b) break;
@@ -223,8 +232,11 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
         if (from < 0) break;
         const c = writtenRows(ms, 1, last.get(part) ?? 0, from, part), cut = c[0]?.regions[0];
         if (!cut) break;
-        b.regions = b.regions.filter((r) => r.page < cut.page || (r.page === cut.page && r.rect[1] < cut.rect[1]));
-        written = written.concat(c);
+        const at = headY(from), stop = at !== null && (from < cut.page || at < cut.rect[1]) ? { page: from, y: at - 2 } : { page: cut.page, y: cut.rect[1] };
+        b.regions = b.regions.filter((r) => r.page < stop.page || (r.page === stop.page && r.rect[1] < stop.y))   // (the part
+          .map((r) => (r.page === stop.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], stop.y)] as Region["rect"] } : r))
+          .filter((r, i) => i === 0 || r.rect[3] - r.rect[1] > 3);   // before ends over this one's heading, old Higher History's
+        written = written.concat(c);                 // "SPECIAL TOPIC 2" printed under Special Topic 1's last question)
       }
     } else if (two) {
       let cover = -1;

@@ -305,7 +305,8 @@ Sections 1 and 2, numbered on as the paper's third and fourth (`sections` in `co
 heading keeps the lines under it on its page before the next question or heading, its rubric.
 
 **Headings and contexts (G15).** "SECTION 1 — SCOTTISH CONTEXTS — 29 marks" and "Part A — The Wars of Independence,
-1286–1328" / "PART B ― HISTORICAL SOURCES ― 40 marks" lines at the left half (never on a cover, a contents page listing
+1286–1328" / "PART B ― HISTORICAL SOURCES ― 40 marks" / "SPECIAL TOPIC 1: THE WARS OF INDEPENDENCE, 1286–1328" (old
+Higher History's, a part's) lines at the left half (never on a cover, a contents page listing
 the paper's sections, a line ending in a page reference, a "(continued)" running head), each with its title (its marks
 and the margin's and header's words left off) and its rubric (the lines under it before the next question or
 heading); a running head repeating the last heading's number is the same heading (AH History's "1249−1334" against
@@ -360,7 +361,10 @@ a heading's, "Question 6" (AH History's schemes repeat the question after it: G1
 (as many as the part has, if fewer) has no question by a number alone (AH History 2016-18 MS number their general
 principles "1." to "6." before them, the first question's heading not on a page's opening words). A series of three parts or more
 without multiple choice starts each further part's rows on the first page whose running head names another part
-("Section 1, Context B", "Section 2, Part A": N5 History 2014's twenty contexts, each numbered from 1). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
+("Section 1, Context B", "Section 2, Part A": N5 History 2014's twenty contexts, each numbered from 1) or whose
+heading does ("SPECIAL TOPIC 2": old Higher History's five, each numbered from 1, after Paper 1's essays); the part
+before's last question ends over that line, or over the part's first row where the line is lower (it once ran on to
+the page's foot, under the next part's first rows). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
 rows after the part before's last question, which ends there, and after its own "Section" heading at a line's start
 where one follows ("Section C: Animal Behaviour"; the numbered points of the essay before it are no questions); a
 sliver of 3 pt or less left of the last question on the next section's page is dropped.
@@ -570,14 +574,17 @@ caps are the part's numbers (`schemeNumbers()`).
 and the question itself is, where every marked part is so joined (Higher Geography 2026 Q10, "(a) describe …, and (b)
 comment …" with 10 at (b), its scheme's row "(a) and (b)"); otherwise the
   part's marks are null and a problem is listed. "q" with no mark
-  printed takes the question's printed total. A part with neither is marked with another and left out. A `marks`
-  override wins.
+  printed takes the question's printed total, else what its part's rubric says each question is worth ("Answer ONE
+  question. Each question is worth 20 marks.": old Higher History's Paper 1 essays, the rubric's line before it in its
+  own part, `worthEach()`). A part with neither is marked with another and left out. A `marks` override wins.
 - **The question's marks**: its parts' sum, or, where its parts are alternatives ("A", "B": [Part labels](#part-labels)),
   one alternative's (`answered()`); alternatives of different marks are a problem, and so is a written question of no
   marks.
 - **Totals**: in the old layout, the totals printed under each question must equal its marks (old AH Mathematics,
   printing none, from the scheme's "(7)" or "(3,4)" under its number), in each part that prints any (old Higher
-  Biology prints them in Section C only); a question's alternatives print one each, each its marks. An alternative
+  Biology prints them in Section C only); a question's alternatives print one each, each its marks; a part's last
+  question may print its part's sum instead (old Higher History's "(30)" closing each Special Topic, whose questions
+  print none: the coverage check reads it so too). An alternative
   with no marks of its own takes the total printed in its own region (revised AH Biology 2013 Q11). Each part's sum must equal what the paper prints:
   its cover's "Total marks — N" (plus what the cover leaves out where a candidate attempts either of two: a section
   whose heading says "attempt EITHER" without naming questions, the second of "Attempt EITHER Section 2 OR Section 3";

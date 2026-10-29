@@ -215,10 +215,10 @@ def alternatives(parts, lettered=False):
 
 
 def left_out(paper, part, q):
-    """a question its series leaves out (course.json left_out, pipeline/core/course.ts leftOut): by number, or printed
-    under a heading whose title says one of its headings (the index's context: History's essays)"""
+    """a question its series leaves out (course.json left_out, pipeline/core/course.ts leftOut): by number, by part, or
+    printed under a heading whose title says one of its headings (the index's context: History's essays)"""
     lo = series(paper).get("left_out", {})
-    if [part, q] in lo.get("q", []):
+    if [part, q] in lo.get("q", []) or part in lo.get("parts", []):
         return True
     if not lo.get("headings"):
         return False

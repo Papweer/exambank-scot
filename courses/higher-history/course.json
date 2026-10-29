@@ -14,8 +14,13 @@
    "name": "Higher (2019 on)", "short": "H 2019–", "paper_numbers": [2]},
   {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
    "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "sections": ["scottish", "british", "european"],
-   "left_out": {"q": [], "headings": ["BRITISH", "EUROPEAN AND WORLD"], "why": "Sections 2 and 3 are essays, one question answered whole (subjects.md)"}}
+   "left_out": {"q": [], "headings": ["BRITISH", "EUROPEAN AND WORLD"], "why": "Sections 2 and 3 are essays, one question answered whole (subjects.md)"}},
+  {"id": "old", "folder": "old_higher", "layout": "old", "parts": 6, "mcq": 0, "label": "Higher (old) {year} Special Topic {part} Q{q}",
+   "name": "Old Higher (2013–14)", "short": "Old H 2013–14", "tag": "Old", "long": "Old Higher", "part_name": "Special Topic",
+   "part_names": ["Paper 1", "1", "2", "3", "4", "5"],
+   "left_out": {"q": [], "parts": [1], "why": "Paper 1 is essays, one question answered whole (subjects.md); Paper 2's five Special Topics are each numbered from 1"}}
  ],
- "share_codes": ["modern"],
+ "share_codes": ["modern", "old_higher"],
+ "vocabulary": {"fixed": [{"text": "SPECIAL TOPIC #:", "where": "start"}]},
  "exam": {"scottish": {"name": "Scottish history", "short": "Scottish", "marks": 36, "minutes": 90}}
 }

@@ -87,6 +87,24 @@ function printedTotals(ix: IxDoc, parts: number[]): Map<number, number> {
   return out;
 }
 
+/** what a rubric says each question is worth ("Answer ONE question. Each question is worth 20 marks.": old Higher
+ *  History's Paper 1, old AH History's Part 1 essays, whose numbers print none), for each question of the part it is
+ *  printed in, under it: "part_q" -> marks */
+function worthEach(ix: IxDoc, questions: readonly Question[]): Map<string, number> {
+  const said: { page: number; y: number; marks: number }[] = [], out = new Map<string, number>();
+  for (let p = 0; p < ix.pages; p++) for (const w of ix.page(p).words) if (/^Each$/.test(w.text)) {
+    const line = ix.page(p).words.filter((o) => Math.abs((o.box[1] + o.box[3]) / 2 - (w.box[1] + w.box[3]) / 2) < 3 && o.box[0] >= w.box[0]).sort((a, b) => a.box[0] - b.box[0]).map((o) => o.text).join(" ");
+    const m = /^Each question is worth (\p{Nd}{1,2}) marks\b/u.exec(line);
+    if (m) said.push({ page: p, y: w.box[1], marks: Number(m[1]) });
+  }
+  for (const q of questions) {
+    const before = said.filter((s) => s.page < q.page || (s.page === q.page && s.y < q.box[1])).at(-1);
+    const after = before && questions.find((o) => o.page > before.page || (o.page === before.page && o.box[1] > before.y));
+    if (before && after?.part === q.part) out.set(`${q.part}_${q.q}`, before.marks);   // (its own part's rubric only)
+  }
+  return out;
+}
+
 /** an old AH Mathematics scheme's question total under its number, "(7)", or by part, "(3,4)" */
 function schemeTotals(ms: IxDoc, regions: Region[]): number[] {
   const r = regions[0];
@@ -108,7 +126,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
   const sum = (xs: number[]) => xs.reduce((s, n) => s + n, 0);
   const totalled = new Set(questions.filter((q) => !modern && paperNumbers(ix, q.regions, column, true).length).map((q) => q.part));   // (the
                                                     // sections printing totals under their questions: old Higher Biology's C, not its B)
-  const out: QuestionFacts[] = [];
+  const worth = worthEach(ix, questions), out: QuestionFacts[] = [];
   for (const e of questions) {
     if (ix.course.isMcq(paper.replace(/_paper$/, ""), e.part, e.q)) { out.push({ part: e.part, q: e.q, type: "mcq", marks: 1, parts: [{ label: "q", marks: 1 }] }); continue; }
     const key = `${e.part}_${e.q}`, entry = parts.get(key), indexed = entry?.parts ?? [], labels = indexed.map((p) => p.label);
@@ -172,6 +190,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       if (!onPaper.length && up && !marked.includes(up) && indexed.find((p) => p.parent === up)?.label === label) onPaper = paperNumbers(ix, regions.get(up) ?? [], column);
       const inScheme = ms ? schemeNumbers(ms, label === "q" ? scheme(e) : rows.get(label) ?? []) : [];
       if (label === "q" && !onPaper.length && totals) onPaper = totals;
+      if (label === "q" && !onPaper.length && worth.has(key)) onPaper = [worth.get(key)!];   // (its rubric's, "Each question is worth 20 marks")
       if (!modern && !onPaper.length && isAlternative(label) && !label.includes(".")) {   // (an alternative marked whole: the total
         const rs = own(label);                       //  printed in its own region, never the next one's just under it,
         onPaper = paperMarks(ix, rs, column, true).filter((m) => rs.some((r) => r.page === m.page && m.word.box[1] <= r.rect[3])).map((m) => m.value);
@@ -196,7 +215,10 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     if (!f.marks) problems.push(`${paper} ${key}: no marks read`);   // (old AH Biology 2012 Q3's essay, its "(5)" missed, was
     out.push(f);                                    //  written as a question of none)
     const each = alts.size > 1 && totals !== null && totals.length === alts.size && totals.every((t) => t === f.marks);   // (a total under each alternative)
-    if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks) && !each) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
+    const ofPart = totals?.length === 1 && !questions.some((q) => q.part === e.part && q.q > e.q)   // (its part's total, under
+      && totals[0] === sum(out.filter((x) => x.part === e.part).map((x) => x.marks));                //  its last question: old
+                                                    // Higher History's "(30)" closing each Special Topic, its questions printing none)
+    if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks) && !each && !ofPart) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
   }
   const left = unanswered(choices, (part, q) => out.find((f) => f.part === part && f.q === q)?.marks ?? 0);
   for (const c of choices) {                       // (a choice's groups alike: each the same marks, its own choices applied)
