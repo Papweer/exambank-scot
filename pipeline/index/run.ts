@@ -31,7 +31,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const sources = new Set(course.sources()), at = (src: string) => { const d = loadDoc(course, src, names); return { doc: d, ix: ixDoc(d, docMeasures(d, names)) }; };
   const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
   const ms = msSrc ? at(msSrc) : null, supp = suppSrc ? loadDoc(course, suppSrc, names) : null;
-  const { questions, choices, lettered, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [], start: 0 };
+  const { questions, choices, lettered, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [], start: { page: 0, y: Infinity } };
   const overrides = readOverrides(p.ix), parts = new Map<string, QuestionParts>();
   const areas = ms ? settleSchemes(ms.ix, scheme.written) : new Map<string, Region[]>(), heads = new Map<string, Region | null>();
   for (const q of questions) {

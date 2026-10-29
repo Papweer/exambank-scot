@@ -17,6 +17,7 @@ import { Furn } from "../measures/furniture.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import { inkTop, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
 import { alternativesOf } from "./labels.ts";
+import { indexOverrides, questionsAt } from "./overrides.ts";
 import { empty, type Region } from "./questions.ts";
 
 export interface SchemeQuestion {
@@ -25,7 +26,7 @@ export interface SchemeQuestion {
 }
 
 const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|[A-Z]$)/u;   // ("1A": a question's number with its alternative's letter, old Higher Biology)
-const EACH = /Instructions for each question|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;
+const EACH = /Instructions? for each question|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;
 const TABLE_HEADER = new Set(["Question", "Sample", "Answers", "Answer"]);
 const sameLine = (a: Box, b: Box) => Math.abs((a[1] + a[3]) / 2 - (b[1] + b[3]) / 2) < 5;
 const textWords = (pg: IxPage) => pg.words.filter((w) => strip(w.text));
@@ -80,25 +81,33 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   let expected = firstQ, column: number | null = null, weight: boolean | null = null, lettered = false;
   if (after) after = sectionHead(ix, after) ?? after;   // (a further section's numbers from its heading on: the points of
                                                     // the essay before it, "2." at x 122 of an 842 pt page, are none, old AH Biology)
-  type Found = { page: number; y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean; under: boolean; firstRow: boolean };
-  const all: Found[] = [];
+  type Found = { page: number; y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean; heading: boolean; hand?: boolean;
+    under: boolean; firstRow: boolean };
+  const all: Found[] = [], glued = new RegExp(`^${v.questionWord}(\\p{Nd}{1,2})\\.?$`, "iu");   // ("Question79", AH History 2016 MS)
+  const hand = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_ms$/, ""), "scheme", part);   // (misprinted headings)
   for (let p = startPage; p < ix.pages; p++) {
     const pg = ix.page(p), ws = textWords(pg), W = wide(pg);
-    const numberAfter = (w: { box: Box }) => ws.find((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12 && /^\p{Nd}{1,2}$/u.test(strip(o.text)));
+    const numberAfter = (w: { box: Box }) => ws.find((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12 && /^\p{Nd}{1,2}\.?$/u.test(strip(o.text)));
     const head = ws.filter((w) => w.text === "Question" && w.box[0] < W * 0.16 && !numberAfter(w));   // (a title, not a heading's word)
     const found: Omit<Found, "under" | "firstRow">[] = [];
     for (const w of ws) {
-      const after = w.box[0] <= W * 0.16 && strip(w.text).toLowerCase() === v.questionWord.toLowerCase() ? numberAfter(w) : undefined;
-      if (after) {                                 // (G13: a "Question 6" heading, AH History's, the question repeated after it)
-        found.push({ page: p, y: w.box[1], n: Number(strip(after.text)), x: w.box[0], box: [w.box[0], Math.min(w.box[1], after.box[1]), after.box[2], Math.max(w.box[3], after.box[3])],
-          parted: false, bold: w.bold, letter: false });
+      if (w.box[0] > W * 0.16) continue;
+      const after = strip(w.text).toLowerCase() === v.questionWord.toLowerCase() ? numberAfter(w) : undefined, g = glued.exec(strip(w.text));
+      if (after || g) {                            // (G13: a "Question 6" heading, AH History's, the question repeated after it)
+        found.push({ page: p, y: w.box[1], n: Number(g ? g[1] : strip(after!.text).replace(".", "")), x: w.box[0],
+          box: after ? [w.box[0], Math.min(w.box[1], after.box[1]), after.box[2], Math.max(w.box[3], after.box[3])] : w.box, parted: false, bold: w.bold, letter: false, heading: true });
         continue;
       }
       const m = NUM.exec(strip(w.text));
-      if (!m || w.box[0] > W * 0.16) continue;
+      if (!m) continue;
       if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0])) continue;
       const parted = ws.some((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 30 && o.text.startsWith("(a)"));
-      found.push({ page: p, y: w.box[1], n: Number(m[1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: /[A-Z]$/.test(m[0]) });
+      found.push({ page: p, y: w.box[1], n: Number(m[1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: /[A-Z]$/.test(m[0]), heading: false });
+    }
+    for (const [q, op, x, y] of hand) {            // (the number printed at the place replaced)
+      if (op !== p) continue;
+      const i = found.findIndex((f) => Math.abs(f.y - y) <= 4 && Math.abs(f.x - x) <= 8), was = i >= 0 ? found.splice(i, 1)[0]! : null;
+      found.push({ ...(was ?? { page: p, y, x, box: [x - 2, y - 2, x + (q > 9 ? 16 : 11), y + 11] as Box, parted: false, bold: false, letter: false, heading: false }), n: q, hand: true });
     }
     found.sort((a, b) => a.y - b.y || a.n - b.n || a.x - b.x);
     for (const f of found) all.push({ ...f, under: head.some((h) => h.box[0] - 2 <= f.x && f.x <= h.box[2]),
@@ -119,9 +128,13 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
     }
     return false;
   };
+  // (a scheme heading its questions, "Question 1" to "Question 3" or more, numbers none by a number alone: AH History
+  // 2016-18 MS's general principles "1." to "6." before them)
+  const headed = new Set(all.filter((f) => f.heading && firstQ <= f.n && f.n <= lastQ).map((f) => f.n)).size >= Math.min(3, lastQ - firstQ + 1);
   all.forEach((f, i) => {
     if (!fits(f) || !(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) return;
-    if (weight !== null && f.bold !== weight && !(f.n === expected && (f.parted || f.firstRow || !own(i)))) return;
+    if (headed && !f.heading && !f.hand) return;
+    if (weight !== null && f.bold !== weight && !f.hand && !(f.n === expected && (f.parted || f.firstRow || !own(i)))) return;
     if (lettered && choice.has(f.n) && !f.letter) return;   // (a section heading its choices "1A": the next one's "2A", never a
                                                     // point's "2." in the same column, old Human Biology 2013 MS's Section C)
     anchors.push({ q: f.n, page: f.page, y: f.y, box: f.box });
@@ -171,12 +184,14 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   return out;
 }
 
-export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string }[]): { key: [number, string][]; written: SchemeQuestion[]; start: number } {
+/** start: where the questions' instructions begin, their heading's page ("Marking instructions for each question"),
+ *  else the first question's number (the principles before it: principles.ts) */
+export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string }[]): { key: [number, string][]; written: SchemeQuestion[]; start: { page: number; y: number } } {
   const n = ms.series.mcq, two = ms.series.parts >= 2, last = new Map<number, number>();
   for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
   const choice = (part: number) => new Set(questions.filter((q) => q.part === part && q.text && alternativesOf(ms.course, q.text)).map((q) => q.q));
   const { key, on } = n ? mcqKey(ms, n) : { key: new Map<number, string>(), on: [] };
-  let written: SchemeQuestion[], first = 0;
+  let written: SchemeQuestion[], first = { page: 0, y: Infinity };
   if (n) {
     const start = two ? on[on.length - 1]! + 1 : on[0]!;
     written = writtenRows(ms, two ? 1 : n + 1, last.get(two ? 2 : 1) ?? 0, start, two ? 2 : 1);
@@ -194,8 +209,8 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
     const begins: number[] = [], principles: number[] = [];
     for (let p = 0; p < ms.pages; p++) { const t = opening(ms.page(p)); if (EACH.test(t)) begins.push(p); if (PRINCIPLES.test(t)) principles.push(p); }
     const start = begins.length ? begins[0]! : principles.length ? principles[principles.length - 1]! + 1 : 0;
-    first = start;
     written = writtenRows(ms, 1, last.get(1) ?? 0, start, 1);
+    first = begins.length || !written.length ? { page: start, y: Infinity } : { page: written[0]!.page, y: written[0]!.y };
     if (ms.series.parts >= 3) {                     // (each further part numbered from 1 again from the page its own
       const PART_HEAD = /Section\s+(\p{Nd}+),\s*(?:Context|Part)\s+([A-Z])\b/u;   //  running head names: "Section 1, Context B",
       const headOf = (p: number) => { const m = PART_HEAD.exec(ms.text(p)); return m ? `${m[1]}${m[2]}` : null; };   // N5 History 2014-17)

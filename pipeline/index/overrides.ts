@@ -5,10 +5,11 @@
 //       a label at a place, snapped to the words printed there (4 pt across, 8 to the left, 14 to the right); a label
 //       whose letter and roman are both given ("b.i") is two labels at one place; as: "letter" for a ninth part's "i"
 //     {kind: "marks", part: "a" | "q", marks: number | null, why}: a part's marks, or null for a part marked with another
-//     {kind: "question", page, at: [y, x], why}: a question's number at a place
+//     {kind: "question", side?: "paper" | "scheme", page, at: [y, x], why}: a question's number at a place (on the
+//       paper, else in the scheme: a misprinted heading's)
 //   indexOverrides(course) -> IndexOverrides (a missing why is an error)
 //   labelsAt(ov, paper, key, side) -> the label injections for readParts; marksFixes(ov) -> the facts' fixes;
-//   questionsAt(ov, paper) -> the question numbers placed by hand
+//   questionsAt(ov, paper, side, part?) -> the question numbers placed by hand
 
 import path from "node:path";
 import type { Course } from "../core/course.ts";
@@ -23,7 +24,7 @@ const CAPITAL = new RegExp(`^${vocabulary().labels.capital}$`);
 export type Override =
   | { kind: "label"; side: "paper" | "scheme"; page: number; at: [number, number]; label: string; as?: "letter" | "roman"; why: string }
   | { kind: "marks"; part: string; marks: number | null; why: string }
-  | { kind: "question"; page: number; at: [number, number]; why: string };
+  | { kind: "question"; side?: "paper" | "scheme"; page: number; at: [number, number]; why: string };
 export type IndexOverrides = Record<string, Record<string, Override[]>>;
 export type Inject = [number, number, number, string | null, string | null];   // page, y, x, letter, roman
 
@@ -67,6 +68,7 @@ export function marksFixes(ov: IndexOverrides): Fixes {
   return out;
 }
 
-export function questionsAt(ov: IndexOverrides, paper: string): [number, number, number, number][] {
-  return Object.entries(ov[paper] ?? {}).flatMap(([key, list]) => list.flatMap((o) => (o.kind === "question" ? [[Number(key.split("_")[1]), o.page, o.at[1], o.at[0]] as [number, number, number, number]] : [])));
+export function questionsAt(ov: IndexOverrides, paper: string, side: "paper" | "scheme" = "paper", part?: number): [number, number, number, number][] {
+  return Object.entries(ov[paper] ?? {}).filter(([key]) => part === undefined || Number(key.split("_")[0]) === part)
+    .flatMap(([key, list]) => list.flatMap((o) => (o.kind === "question" && (o.side ?? "paper") === side ? [[Number(key.split("_")[1]), o.page, o.at[1], o.at[0]] as [number, number, number, number]] : [])));
 }

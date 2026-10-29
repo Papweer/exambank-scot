@@ -350,12 +350,15 @@ the key is incomplete and they hold five or more; pairs sorted by number.
 
 **Where written rows begin.** After the key's last page in a two-part series with multiple choice (the written answers
 start on the page after it); from the key's first page in a one-part series (the written numbers follow the key's).
-Without multiple choice: the first page whose opening fifteen words match "Instructions for each question" or "Sample
-answer and mark allocation", else after the last page opening "General Marking Principles", else page 0; a two-part
+Without multiple choice: the first page whose opening fifteen words match "Instruction(s) for each question" (AH
+History 2016 MS: "Detailed Marking Instruction for each question") or "Sample answer and mark allocation", else after the last page opening "General Marking Principles", else page 0; a two-part
 series without multiple choice starts its Paper 2 rows at the first such heading after the page printing "Paper 2" and
 "Marking", else at the first such heading after the page following one printing the first paper's END phrase (Higher
 Geography's Paper 2 scheme cover names the paper, "Global Issues and Geographical Skills"). A question's number may be
-a heading's, "Question 6" (AH History's schemes repeat the question after it: G13). A series of three parts or more
+a heading's, "Question 6" (AH History's schemes repeat the question after it: G13), its number with a stop ("Question
+16.", AH History 2026) or joined to the word ("Question79", 2016); a scheme heading three of its questions or more so
+(as many as the part has, if fewer) has no question by a number alone (AH History 2016-18 MS number their general
+principles "1." to "6." before them, the first question's heading not on a page's opening words). A series of three parts or more
 without multiple choice starts each further part's rows on the first page whose running head names another part
 ("Section 1, Context B", "Section 2, Part A": N5 History 2014's twenty contexts, each numbered from 1). Each further part (`parts: 3` or more: old Higher Biology's Section C, old AH Biology's three units) starts its
 rows after the part before's last question, which ends there, and after its own "Section" heading at a line's start
@@ -631,16 +634,19 @@ one of the paper's sheets ([5_assembly.md](5_assembly.md)).
 `readPrinciples(ms, start, questions, parts, ix)` (`index/principles.ts`) reads the social subjects' marking principles by
 question type, printed before the schemes' questions (need 5 of `subjects.md`, *criteria*): a type's heading at the
 left ("A  Questions that ask candidates to Describe . . . (4–6 marks)", "D  For questions that ask candidates to Explain
-the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)": four words at most before
-"question"), its block to the next type's heading or to where the questions' instructions begin ("Marking instructions
-for each question"). The index file keeps them (`principles: [{n, title, regions}]`, n the printed letter or the order's),
+the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)", "The “how fully” question (12 marks)":
+four words at most before "question", or a name in quotes), its block to the next type's heading, to a general
+section's heading ("General marking advice", AH History 2016-18), or to where the questions' instructions begin: their
+heading's line ("Marking instructions for each question", the line itself, not a sentence naming them), else the first
+question's number (scheme.ts' `start`). The index file keeps them (`principles: [{n, title, regions}]`, n the printed letter or the order's),
 and each question the types its parts open with (`principles`: the type whose title's first two words open a sentence
 of the part's text earliest, or follow a lead-in's comma: "For a named area you have studied, explain …"). The spec
 makes each a scheme piece of the question, `principle:A`, converted as the scheme is; the site draws it after the
 question's rows. A type no question opens with (its heading names it otherwise: AH History's "Interpretation of
 two-sources questions" against "How much do Sources … reveal about differing interpretations") goes to the questions
-linked to none whose text holds its title's longest word's stem ("interpret"). AH History 2016-19 and 2022 print their
-principles in a form none of these headings reads (none linked). Not read in a series with multiple choice.
+linked to none whose text holds its title's longest word's stem, of six letters or more ("interpret"; 2016-19's
+"two-source": "source"). AH History 2022 prints no source-handling principles. Not read in a series with multiple
+choice.
 
 ## Credits
 
@@ -688,7 +694,7 @@ entry with its `why` (an entry without one, or of another kind, is a `BAD_INPUT`
 |---|---|---|
 | `label` | `side` (`paper` or `scheme`), `page`, `at` [y, x], `label` ("a", "ii", "a.ii", "A"), `as?` ("letter" for a ninth part's "i") | a label at a place, in place of any read within 4 pt and 8 pt of it; its box from the short words printed there (4 pt in height, 8 pt left to 14 pt right), none where nothing prints |
 | `marks` | `part` (a label or "q"), `marks` (a number, or null: marked with another) | the part's marks, over the reading; the question's stem marks then no longer make it whole |
-| `question` | `page`, `at` [y, x] | a question's number at a place (its candidate replaced) |
+| `question` | `side?` (`paper`, the default, or `scheme`), `page`, `at` [y, x] | a question's number at a place (its candidate replaced; in the scheme, the number printed there, taken whatever its weight or kind: AH History 2016 MS heads question 8 "Question 7") |
 
 Entries are for misprints and layouts no general rule reads: a scheme's misprinted labels, bare item letters, marks a
 scheme's column does not print. A new override is a last resort after a general rule has been tried on every course.

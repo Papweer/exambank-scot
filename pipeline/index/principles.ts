@@ -4,7 +4,8 @@
 // candidates to Explain the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)"), and every
 // row of the scheme depends on them. Each type's block runs from its heading to the next type's, or to where the
 // questions' instructions begin; a question uses the types its parts' commands open with.
-//   readPrinciples(ms, start, questions) -> { types: Principle[], used: Map<"part_q", string[]> }
+//   readPrinciples(ms, start, questions) -> { types: Principle[], used: Map<"part_q", string[]> }: from the scheme's
+//   first page to its questions' start (scheme.ts: their heading, else the first question's number)
 
 import { strip } from "../core/chars.ts";
 import { wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
@@ -13,8 +14,11 @@ import type { Question, Region } from "./questions.ts";
 export interface Principle { n: string; title: string; regions: Region[] }
 
 const ASK = /^(?:([A-H])\s+)?(?:For\s+)?questions\s+that\s+ask(?:\s+candidates\s+to)?\s+(.+)$/i;
-const NAMED = /^[‘'"]?([A-Z][^.\s]*(?:\s+[^.\s]+){0,3}?)(?:\s*(?:\.\s*){3})?[’'"]?\s+questions?(?:\s*\(\d+\s*marks?\))?$/;   // (four words at most)
-const STOP = /Marking instructions for each question|Detailed marking instructions for each question/i;
+const NAMED = /^(?:The\s+)?(?:[‘'"“]([^’'"”]+)[’'"”]|([A-Z][^.\s]*(?:\s+[^.\s]+){0,3}?)(?:\s*(?:\.\s*){3})?)\s+questions?(?:\s*\(\d+\s*marks?\))?$/;   // (four
+                                    // words at most, or a name in quotes: "‘How fully . . .’ question", "The “how fully” question")
+const STOP = /^(?:Detailed\s+)?marking instructions? for each question$/i;   // (the heading's line: a sentence naming them is none)
+const GENERAL = /^General marking (?:advice|principles|instructions)\b/i;   // (AH History 2016-18's "General marking advice"
+                                    // after the types; a type's own bold lines, "Eg", "Historical context", end none)
 const LEFT = 0.2;                   // of the width: a type's heading starts left of this
 
 /** a type's title from its heading's words: up to its dots, marks or comma ("Explain the reasons", "How fully does a
@@ -34,21 +38,24 @@ function lines(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
   return out.map((l) => l.sort((a, b) => a.box[0] - b.box[0])).map((l) => ({ y: Math.min(...l.map((w) => w.box[1])), text: l.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), words: l }));
 }
 
-export function readPrinciples(ms: IxDoc, start: number, questions: readonly Question[], parts: ReadonlyMap<string, { label: string; regions: Region[] }[]>, ix: IxDoc):
+export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, questions: readonly Question[], parts: ReadonlyMap<string, { label: string; regions: Region[] }[]>, ix: IxDoc):
   { types: Principle[]; used: Map<string, string[]> } {
   const types: Principle[] = [];
   let open: Principle | null = null, top = 0;
   const close = (p: number, y: number) => { if (open && y > top + 1) open.regions.push({ page: p, rect: [0, top, ms.page(p).w, y] }); };
-  outer: for (let p = 0; p <= start && p < ms.pages; p++) {
+  outer: for (let p = 0; p <= start.page && p < ms.pages; p++) {
     const page = ms.page(p);
     top = open ? page.top : 0;
     for (const l of lines(page)) {
       if (l.y < page.top - 1 || l.y >= page.bottom) continue;
-      if (STOP.test(l.text) && l.words[0]!.box[0] < page.w * 0.5) { close(p, l.y - 2); open = null; break outer; }
+      if ((STOP.test(l.text) && l.words[0]!.box[0] < page.w * 0.5) || (p === start.page && l.y >= start.y - 1)) { close(p, l.y - 2); open = null; break outer; }
       if (l.words[0]!.box[0] >= page.w * LEFT) continue;
       const a = ASK.exec(l.text), n = a ? null : l.words.length <= 9 ? NAMED.exec(l.text) : null;
-      if (!a && !n) continue;
-      const title = titleOf(a ? a[2]! : n![1]!);
+      if (!a && !n) {
+        if (open && GENERAL.test(l.text)) { close(p, l.y - 2); open = null; }   // (a general section ends the type before it)
+        continue;
+      }
+      const title = titleOf(a ? a[2]! : n![1] ?? n![2]!);
       if (!title || /^(?:other|these|all|the)\b/i.test(title)) continue;
       close(p, l.y - 2);
       open = { n: a?.[1] ?? String.fromCharCode(65 + types.length), title, regions: [] };
@@ -76,12 +83,12 @@ export function readPrinciples(ms: IxDoc, start: number, questions: readonly Que
     if (found.size) used.set(`${q.part}_${q.q}`, [...found].sort());
   }
   // a type no question opens with (its heading names it otherwise: AH History's "Interpretation of two-sources
-  // questions" for "How much do Sources … reveal about differing interpretations") goes to the questions of none whose
-  // text holds its title's longest word's stem ("interpret")
+  // questions", 2016's "The “two-source” question", for "How much do Sources … reveal about differing interpretations")
+  // goes to the questions of none whose text holds its title's longest word's stem ("interpret", "source")
   const taken = new Set([...used.values()].flat());
   for (const t of types) {
     if (taken.has(t.n)) continue;
-    const word = t.title.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 7).sort((a, b) => b.length - a.length)[0];
+    const word = t.title.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 6).sort((a, b) => b.length - a.length)[0];
     if (!word) continue;
     const stem = new RegExp(`\\b${word.slice(0, Math.max(6, word.length - 5))}`);
     for (const q of questions) {
