@@ -1,7 +1,7 @@
 // The old papers' grid move (docs/converter/5_assembly.md, "An old paper's grid move"): an old paper (its body the old
 // papers' serif) starts the text after each label level a little apart from where the newest paper does; re-set, each
 // level's text column moves onto the course's newest paper's grid: a label with its level's text, everything else with
-// the column it starts in, the question's number (and a heading's title beside it: "Question 3:  Population Geography",
+// the column it starts in (before every column, the number's: old Higher Geography's body under its heading), the question's number (and a heading's title beside it: "Question 3:  Population Geography",
 // old Higher Geography's, no text column of the grid's) and the marks where they are (its number's edge the frame's origin;
 // marks at its right edge). The grid is the newest paper's own: each level's median start (the first text after its
 // labels, from the question number's edge), its multiple-choice stems a level of their own.
@@ -90,8 +90,8 @@ export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): 
     .map(([lv, xs]) => ({ lv, x: median(xs) })).sort((a, b) => a.x - b.x);
   if (!cols.length) return { shift: {}, moved };
   const shift = Object.fromEntries(cols.map((c) => [c.lv, r2(grid[c.lv]! - c.x)])) as Grid;
-  const columnOf = (x: number) => {                   // (the last column starting at or before it)
-    let d = shift[cols[0]!.lv]!;
+  const columnOf = (x: number) => {                   // (the last column starting at or before it; before every column,
+    let d = 0;                                         //  the number's own, which stays: a heading's body under it)
     for (const c of cols) if (x >= c.x - EDGE) d = shift[c.lv]!;
     return d;
   };

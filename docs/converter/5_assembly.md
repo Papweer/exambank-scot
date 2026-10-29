@@ -306,8 +306,9 @@ level a little apart from where the newest paper does. Each level's text column 
   median x, from the number's edge, of the text next on each label's line in the newest paper. It is kept in
   `courses/<c>/pipeline/cache/grid.json`, stamped by `grid.ts` and the newest paper's PDF.
 - **The move** (`gridMove`): each level's shift is the grid's start less the question's own (its median start). A label moves with its
-  level's text; every other object with the last column starting at or before it (within `EDGE`, 1 pt); the number
-  and the marks stay, and so does a heading's title on its number's line ("Question 3:  Population Geography", old
+  level's text; every other object with the last column starting at or before it (within `EDGE`, 1 pt), one starting
+  before every column with the number (old Higher Geography's body under its heading, at the number's edge: it had
+  moved with its parts' column, 28.35 pt, the maintainer's review, 2026-10-29); the number and the marks stay, and so does a heading's title on its number's line ("Question 3:  Population Geography", old
   Higher Geography's: at the newest paper's 56.89 pt it would run into "Question 3:", 63 pt wide). A heading's title is
   no text column: the grid takes no `num` start from it (Higher Geography's newest paper's "Question 4 — Energy"). A figure or table moves right at most to the frame's edge (past it, it would be cut); a text
   re-breaks instead. The re-set takes the move off each text's room to its column's edge.

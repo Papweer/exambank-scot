@@ -32,11 +32,12 @@ test("grid: a figure or table moves to the frame's right edge at most (past it, 
   assert.deepEqual([stem.x, wide.x], [27.6, 32]);   // (the frame 480 wide)
 });
 
-test("grid: a heading's title stays beside its number and is no column (old Higher Geography's \"Question 3:  Population Geography\")", () => {
+test("grid: a heading's title stays beside its number and is no column, its body under it with the number (old Higher Geography's \"Question 3:  Population Geography\")", () => {
   const num: SlotIR = { ...slot("num", 0, 0), fill: { s: "Question 3:", b: 1 } }, title = text(71.5, 0.5), body = text(0, 28);
   const a = slot("label", 0, 70, "a"), aText = text(18, 70);
   const frames = [frame([num, title, body]), frame([a, aText])];
   assert.deepEqual(starts(frames, false), { part: [18] });
   gridMove(frames, { num: 56.89, part: 51.03 }, false);
-  assert.deepEqual([num.x, title.x, a.x, aText.x], [0, 71.5, 33.03, 51.03]);
+  assert.deepEqual([num.x, title.x, body.x, a.x, aText.x], [0, 71.5, 0, 33.03, 51.03]);   // (the body under the heading at the
+                                                                                          //  number's edge, in no column: stays)
 });
