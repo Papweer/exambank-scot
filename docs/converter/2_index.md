@@ -282,6 +282,12 @@ Biology 2016-2019, the answer booklet bound after Section 1).
   marks —" of a cover, "BLANK PAGE", "ADDITIONAL SPACE", "Acknowledgement"), or the page has fewer than 8 words; it
   never runs onto the page the next part's first question starts on (that page's heading and instructions are the
   next part's: old Higher Biology's Section C).
+- **Sections.** A question ends at the next section's heading (`sections()`) where that comes before the next
+  question: what a section prints before its first question, its rubric or its list of questions with their pages, is
+  no question's (Higher Geography 2015-18's and N5 Geography's Section 3 page, "Attempt TWO questions" over "Question 7
+  River Basin Management Page 9 …"; N5 History 2015-17's "Answer the following questions using recalled knowledge …"
+  under each section's heading). It had been the last question's before the section, drawn under it (the maintainer's
+  review, 2026-10-29).
 - **Empty regions (G4).** A continuation region holding no glyph, drawing or picture outside furniture is dropped,
   however tall; one with content is kept, however short.
 - **Widened.** On a two-column page a region at the outer edge reaches out to glyphs printed up to 30 pt past it

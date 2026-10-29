@@ -18,6 +18,7 @@ import { bodySize } from "../measures/document.ts";
 import type { PieceSpec } from "../index/spec.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { PageModel } from "../pdf/page.ts";
+import { textOf, wordsOf } from "../text/rows.ts";
 import type { PageMembers } from "./regions.ts";
 
 export const SCRIPT_MAX = 0.8;      // of the body's size: a digit smaller is a script, never a mark (N5 2014 Q3's "A₂?")
@@ -110,7 +111,9 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
   const spec = ctx.spec(), out: Slot[] = [];
   if (side === "paper") {
     const doc = `${spec.paper}_paper`, pg = ctx.page(doc, spec.number.page), ids = glyphsIn(pg, spec.number.box);
-    if (ids.length) out.push({ kind: "num", part: null, page: spec.number.page, box: boxOf(pg.glyphs.box, ids), glyphs: ids, text: text(pg, ids) });
+    if (ids.length) out.push({ kind: "num", part: null, page: spec.number.page, box: boxOf(pg.glyphs.box, ids), glyphs: ids,
+      text: wordsOf(pg, ids).map((w) => textOf(pg, w)).join(" ") });   // (its words a space apart: a heading's "Question 1", its
+                                                    //  gap no space character)
     out.push(...labels(ctx, doc, spec.pieces));
     if (spec.type === "mcq") return out;              // (multiple choice prints no marks)
     const ix = ctx.ix(doc), column = ctx.docWork(doc, () => marksColumn(ix)), body = bodySize(ctx.measures(doc));

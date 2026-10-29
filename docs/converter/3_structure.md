@@ -98,7 +98,12 @@ assembly and the checks ([run_and_tools.md](run_and_tools.md#the-question-contex
 4. **Slots.** The number, labels and marks are claimed `SLOT`, each its own object. Where a marks slot's glyphs are
    furniture totals (a question without parts prints only its total, and an alternative marked whole its own, as the
    facts read them: old Higher Biology's Section C essays), they are given to the slot, and so are a slot's glyphs in
-   a face drawn as a figure's (`DRAWN_TEXT`: old Higher Geography's Helvetica "Question 2" and marks). A marks slot takes the part
+   a face drawn as a figure's (`DRAWN_TEXT`: old Higher Geography's Helvetica "Question 2" and marks). A heading's
+   title in such a face, the drawn text on its number's line after it (old Higher Geography's "Question 3:  Population
+   Geography"), is given to nobody and read as text beside its number (`headingTitle`), as the newer papers' headings
+   are: a heading is no figure (it had been drawn as one, the number in it as well as in its slot: the maintainer's
+   review, 2026-10-29). A paper's number slot's text is its words a space apart (a heading's "Question 1": the PDF
+   prints the gap, no space character). A marks slot takes the part
    it is printed in (or the marked part above or under it); in a question whose printed parts are marked together
    (none marked: the facts' "q", Higher Geography's "(a) …, and (b) …"), the question's, part "q".
 5. **Outside.** Every item no piece holds is claimed `PAGE` / `OUTSIDE`: another question's, or nobody's.
@@ -578,8 +583,8 @@ clusters them and finds their labels.
   row's top or bottom gives the row its part inside the row, where that is more than `ROW_PICTURE` (3 pt) tall: each
   row draws its own part;
 - on a paper, the drawn-text glyphs (the furniture's `DRAWN_TEXT`: on a course with `"unknown_faces": "drawn"`, text
-  in a face the site has nothing like, Trebuchet's Black, text its clip cuts by half or more). They stay furniture in
-  the ledger, and the figure's file draws them.
+  in a face the site has nothing like, Trebuchet's Black, text its clip cuts by half or more) still the page's: not a
+  slot's (a heading's number) or a heading's title. They stay furniture in the ledger, and the figure's file draws them.
 
 **Clusters.** Members within `GAP` (8 pt) of each other are one cluster (union-find over a grid of `GAP` cells, so a
 page of 100,000 drawings takes a moment). Clusters whose boxes then come within `GAP` merge, until none do.

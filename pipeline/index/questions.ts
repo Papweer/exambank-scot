@@ -11,7 +11,8 @@
 // set in the style (face, weight, heading or not) the paper's first three consecutive numbers share (G2); a number 12 pt right of
 // the last is an indented step. Paper 2 starts at its cover or a restart at 1 (G3). A region runs from its number's
 // ink top (G12) to the next question's, or page by page to the content area's foot, from each continuation page's
-// content top (G10); a continuation region with nothing printed but furniture is no region (G4); an item the boundary
+// content top (G10), or to the next section's heading before that (what a section prints before its first question, its
+// rubric or its list of questions, is no question's: Higher Geography 2015-18's Section 3 page); a continuation region with nothing printed but furniture is no region (G4); an item the boundary
 // would cut goes to the region holding its centre. Lines setting up several questions go to the first (G8). A
 // paper's sections start at their "SECTION n" headings, numbered afresh after a later paper's cover (Higher
 // Geography's Paper 2); the choices a section's rubric gives ("Attempt EITHER Question 1 OR Question 2", "Attempt any
@@ -186,8 +187,9 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   for (const a of anchors) (zones.get(a.page) ?? zones.set(a.page, new Set()).get(a.page)!).add(a.zone);
   const starts = sections(ix);
   const questions: Question[] = anchors.map((a, i) => {
-    const nxt = anchors[i + 1] ?? null;
-    return { part: a.part, q: a.q, page: a.page, box: a.box, regions: regionsFor(ix, pageCands, zones, a, nxt, ends, pageEnds),
+    const nxt = anchors[i + 1] ?? null, cut = starts.find((s) => (s.page > a.page || (s.page === a.page && s.y > a.box[3]))
+      && (!nxt || s.page < nxt.page || (s.page === nxt.page && s.y < nxt.box[1]))) ?? null;   // (the next section's heading before the next question)
+    return { part: a.part, q: a.q, page: a.page, box: a.box, regions: regionsFor(ix, pageCands, zones, a, nxt, ends, pageEnds, cut),
       text: "", section: starts.length ? Math.max(1, ...starts.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null,
       ...(a.title ? { title: a.title } : {}) };
   });
@@ -281,7 +283,7 @@ function clear(ix: IxDoc, p: number, x0: number, x1: number, y: number): number 
 }
 
 function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[], zones: Map<number, Set<number>>,
-  a: Anchor, nxt: Anchor | null, ends: RegExp, pageEnds: RegExp): Region[] {
+  a: Anchor, nxt: Anchor | null, ends: RegExp, pageEnds: RegExp, cut: { page: number; y: number } | null): Region[] {
   const v = vocabulary(ix.course).index, mcq = ix.course.isMcq(ix.doc.source.replace(/_paper$/, ""), a.part, a.q);
   const segs: Region[] = [];
   let p = a.page, col: 0 | 1 = a.col, y0: number | null = null, zone = a.zone;
@@ -296,6 +298,10 @@ function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: boolean; sp
     const [x0, x1] = columnRange(ix, p, col, two, mcq);
     if (y0 === null) y0 = startY(ix, page, a, x0, x1);
     const later = two && !!nxt && nxt.page === p && nxt.zone > zone;   // (the next starts lower down, in columns or across)
+    if (cut?.page === p) {                          // (the next section's heading ends it)
+      add({ page: p, rect: [x0, y0, x1, cutTurn(page, x0, x1, y0, Math.min(clear(ix, p, x0, x1, cut.y), page.bottom))] });
+      break;
+    }
     if (nxt && nxt.page === p && (!two || nxt.col === col) && !later) {
       const y1 = clear(ix, p, x0, x1, startY(ix, page, nxt, x0, x1));
       add({ page: p, rect: [x0, y0, x1, cutTurn(page, x0, x1, y0, Math.min(y1, page.bottom))] });
