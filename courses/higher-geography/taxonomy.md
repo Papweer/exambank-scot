@@ -37,6 +37,13 @@ marks, 1 hour 50) and Paper 2 (Global Issues and Geographical Skills, 60 marks, 
 marks, and the skills question, 20). The 2021-2023 Paper 2s were modified (40 marks: one issue). The 2015-2018 papers
 (one paper of 60 marks, 2 hours 15: Physical 15, Human 15, Global issues 20 as two of five, Application of
 geographical skills 10) were set for the first CfE Higher, whose issues included "Trade, aid and geopolitics" (`OFF`).
+The old Higher's papers (2008-2015: Paper 1, Physical and Human Environments, its Section A's four questions and one
+of two in each of Sections B and C; Paper 2, Environmental Interactions, two of six) take today's topics where the
+content is today's: Lithosphere, Hydrosphere, Biosphere and Atmosphere `PHY`; Population `HUM.population`; Urban, and
+Paper 2's Urban Change and its Management, `HUM.urban`; Paper 2's Rural Land Resources (landscapes, their land uses,
+conflicts and their management) and Rural Land Degradation `HUM.rural`; River Basin Management `GLO.river_basin`;
+Development and Health `GLO.development`. Its Industrial Geography, its Rural Geography's farming systems and Paper 2's
+European Regional Inequalities are no longer on the course (`OFF`).
 
 ### PHY — Physical environments
 - `PHY.atmosphere` — Atmosphere (the global heat budget; redistribution of energy by atmospheric and oceanic circulation; the Intertropical Convergence Zone: its cause, characteristics and impact)
@@ -62,6 +69,9 @@ geographical skills 10) were set for the first CfE Higher, whose issues included
 
 ### OFF — Old course topics
 - `OFF.trade` — Trade, aid and geopolitics (the first CfE Higher's global issue, 2015-2018: world trade patterns, aid and geopolitics)
+- `OFF.industry` — Industrial geography (the old Higher's, 2008-2015: an industrial area's location factors, its decline and regeneration, the changing industrial landscape)
+- `OFF.farming` — Farming systems (the old Higher's rural geography, 2008-2015: shifting cultivation, intensive peasant farming, commercial arable and extensive farming, their changes and impact)
+- `OFF.european` — European regional inequalities (the old Higher's Paper 2 issue, 2008-2015: core and periphery, the causes of regional disparities, EU and national policies to reduce them)
 
 ## Routine or non-routine — in Higher Geography
 The bank's rule in `fields.md`: whatever a kind of question needs every time it is set is routine, and a learnt answer
