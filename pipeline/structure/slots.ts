@@ -10,7 +10,7 @@
 // (a mark set on a parent's line); one in a stem goes to the next part when that prints none. A mark printed by steps
 // ("2,2"), or one of several for one part, keeps its numbers (steps).
 
-import { boxOf, centreAt, type Box } from "../core/geom.ts";
+import { boxOf, centreAt, union, type Box } from "../core/geom.ts";
 import { isSpace } from "../core/chars.ts";
 import { marksColumn, paperMarks, schemeMarks, type MarkWord } from "../index/marks.ts";
 import { isAlternative } from "../index/labels.ts";
@@ -23,6 +23,8 @@ import type { PageMembers } from "./regions.ts";
 export const SCRIPT_MAX = 0.8;      // of the body's size: a digit smaller is a script, never a mark (N5 2014 Q3's "A₂?")
 const PAD = 0.5;                    // pt round an index box
 const NUM = /^(\p{Nd}{1,2})[.,]?$/u;
+const QUESTION = /^Question$/i, JOINED = /^Question(\p{Nd}{1,2})[.:]?$/iu;   // (a scheme's "Question 6" heading as its number,
+                                    // AH History's; "Question79" joined, 2016)
 export const LINE = 0.5;            // of the body's size: words whose middles are closer are on one line (a scheme row's first)
 const TOKEN = /\((?:[a-z]|i{1,3}|iv|v|vi{1,3}|ix|x|[A-Z])\)/g;   // one part's label in a label printed for several
 
@@ -140,18 +142,19 @@ export function slots(ctx: QuestionContext, side: "paper" | "ms", members: Map<n
     const mid = (w: { box: Box }) => (w.box[1] + w.box[3]) / 2;   // on it: a row's, and each page's reprint of it)
     const words = ctx.ixPage(doc, r.page).words.filter((w) => w.text.trim() && !w.furn && mid(w) >= r.rect[1] - 1 && mid(w) <= r.rect[3] && w.box[0] >= r.rect[0] - 1);
     const top = Math.min(...words.map(mid)), line = words.filter((w) => Math.abs(mid(w) - top) < same).sort((a, b) => a.box[0] - b.box[0]);
-    const w = line[0], m = w && NUM.exec(w.text.trim());
-    if (!w || !m || Number(m[1]) !== q) continue;
-    const ids = [...w.ids].filter((k) => k >= 0), at = `${r.page}:${ids[0]}`;
+    const w = line[0], t = w?.text.trim() ?? "", m = NUM.exec(t) ?? JOINED.exec(t), lead = !m && QUESTION.test(t) && line[1] ? NUM.exec(line[1].text.trim()) : null;
+    const num = line.slice(0, lead ? 2 : 1);           // (its words: the number, or "Question" and its number)
+    if (!w || Number((m ?? lead)?.[1]) !== q) continue;
+    const ids = num.flatMap((x) => [...x.ids]).filter((k) => k >= 0), at = `${r.page}:${ids[0]}`;
     const above = p.key.includes(".") ? p.key.split(".").slice(0, -1) : [];   // (its ancestors' letters reprinted after it, in
     above.forEach((label, i) => {                                             //  order: old schemes' "6 c iii", the parent
-      const x = line[i + 1], t = x?.text.trim().replace(/^\(|\)?\.?$/g, "");    //  as a label of its own, drawn "(c)")
-      if (x && t === label && line.slice(1, i + 1).every((y, j) => y.text.trim().replace(/^\(|\)?\.?$/g, "") === above[j]))
+      const x = line[i + num.length], t = x?.text.trim().replace(/^\(|\)?\.?$/g, "");    //  as a label of its own, drawn "(c)")
+      if (x && t === label && line.slice(num.length, i + num.length).every((y, j) => y.text.trim().replace(/^\(|\)?\.?$/g, "") === above[j]))
         parents.push({ kind: "label", part: above.slice(0, i + 1).join("."), page: r.page, box: [...x.box] as Box, glyphs: [...x.ids].filter((k) => k >= 0), text: x.text.trim() });
     });
     if (seen.has(at)) continue;
     seen.add(at);
-    out.push({ kind: "num", part: null, page: r.page, box: [...w.box] as Box, glyphs: ids, text: w.text.trim() });
+    out.push({ kind: "num", part: null, page: r.page, box: num.reduce((b, x) => union(b, x.box), [...w.box] as Box), glyphs: ids, text: num.map((x) => x.text.trim()).join(" ") });
   }
   const labelled = labels(ctx, doc, spec.msPieces), taken = new Set(labelled.map((l) => `${l.page}:${l.glyphs[0]}`));
   out.push(...labelled, ...parents.filter((l) => l.glyphs.length && !taken.has(`${l.page}:${l.glyphs[0]}`) && (taken.add(`${l.page}:${l.glyphs[0]}`), true)));

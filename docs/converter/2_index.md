@@ -522,7 +522,10 @@ converted (rules A and B):
 
 **The head** (`settleHead()`): the header drawings (furniture HEADER) nearest above the question's first row (ending
 within `HEAD_GAP`, 3 pt, of its top), clustered one under another within `HEAD_JOIN` (4 pt), grown to the rules and
-shading they overlap; null where the scheme prints none (old AH Mathematics). This is the file's `scheme.head`.
+shading they overlap; null where the scheme prints none (old AH Mathematics, AH History's prose schemes). Where no
+header is marked, a shaded band with no words in it is one where it ends within `HEAD_GAP` of the first row's top: Higher History's grey band over
+every landscape page's table (furniture REPEATED, not HEADER, having no titles; under a section's heading, lower and a
+little wider, no furniture at all). This is the file's `scheme.head`.
 
 ### A scheme's columns
 
@@ -662,6 +665,14 @@ two-sources questions" against "How much do Sources … reveal about differing i
 linked to none whose text holds its title's longest word's stem, of six letters or more ("interpret"; 2016-19's
 "two-source": "source"). AH History 2022 prints no source-handling principles. Not read in a series with multiple
 choice.
+
+**The general principles.** A scheme that marks by type prints its general principles first ("General marking
+principles for Higher History", (a)-(h)): their block runs from that heading, before any type's, to the first type's
+heading, the types' own heading ("Marking principles for each question type") or its page's foot (AH History's essays'
+mark-range grids follow on the pages after). It is one more principle, `n`
+`general` (`GENERAL_N`), listed first and taken by every question, so each has a `principle:general` scheme piece; the
+site export keeps its printed heading as its title, and the builder prints it once, at the front (the website session's
+request, 2026-10-29). A scheme with no types gets none.
 
 ## Credits
 

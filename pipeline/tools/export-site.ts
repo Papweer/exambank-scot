@@ -40,6 +40,7 @@ import { RENDER, sheetPage, textLength } from "./sheets.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
 import { commandWords, indexEntry, labelsOf, plainText, siteQuestion, type Booklet, type Entry } from "./sitequestion.ts";
+import { GENERAL_N } from "../index/principles.ts";
 
 type Json = Record<string, any>;
 export const SITE_DATA = path.join(ROOT, "site", "data");
@@ -376,7 +377,8 @@ export async function exportSite(courseId: string): Promise<string> {
     for (const x of indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((y) => y.part === e.part && y.q === e.q)?.sources ?? [])
       if (x.part && q.pieces[`source:${x.n}`]) q.pieces[`source:${x.n}`].part = x.part;   // (the part naming it: the site places it there)
     for (const t of indexes.get(e.paper.slice(0, -"_paper".length))?.principles ?? [])
-      if (q.ms?.[`principle:${t.n}`]) q.ms[`principle:${t.n}`].title = typeTitle(t.title);   // (the type its principles are for)
+      if (q.ms?.[`principle:${t.n}`]) q.ms[`principle:${t.n}`].title = t.n === GENERAL_N ? t.title : typeTitle(t.title);   // (the type its
+                                                    // principles are for; the general principles' heading as printed)
     await givenMaths(q);
     const cs = credited.get(e.id);
     if (cs?.length) q.credits = cs; else delete q.credits;

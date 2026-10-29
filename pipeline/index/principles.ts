@@ -3,7 +3,10 @@
 // question is marked for ("A  Questions that ask candidates to Describe . . . (4–6 marks)", "D  For questions that ask
 // candidates to Explain the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)"), and every
 // row of the scheme depends on them. Each type's block runs from its heading to the next type's, or to where the
-// questions' instructions begin; a question uses the types its parts' commands open with.
+// questions' instructions begin; a question uses the types its parts' commands open with. A scheme marking by type
+// prints its general principles before the types ("General marking principles for Higher History", (a)-(h)): their
+// block, from that heading to the first type's (or a heading introducing the types, or its page's foot), is one more,
+// "general", which every question takes (the builder prints it once, at the front).
 //   readPrinciples(ms, start, questions) -> { types: Principle[], used: Map<"part_q", string[]> }: from the scheme's
 //   first page to its questions' start (scheme.ts: their heading, else the first question's number)
 
@@ -19,6 +22,9 @@ const NAMED = /^(?:The\s+)?(?:[‘'"“]([^’'"”]+)[’'"”]|([A-Z][^.\s]*(?
 const STOP = /^(?:Detailed\s+)?marking instructions? for each question$/i;   // (the heading's line: a sentence naming them is none)
 const GENERAL = /^General marking (?:advice|principles|instructions)\b/i;   // (AH History 2016-18's "General marking advice"
                                     // after the types; a type's own bold lines, "Eg", "Historical context", end none)
+const TYPES = /^Marking (?:principles|instructions) for each (?:question )?type\b/i;   // (the types' own heading: ends the
+                                    // general principles)
+export const GENERAL_N = "general";
 const LEFT = 0.2;                   // of the width: a type's heading starts left of this
 
 /** a type's title from its heading's words: up to its marks or comma, a placeholder's dots dropped ("Explain the
@@ -42,7 +48,7 @@ function lines(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
 export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, questions: readonly Question[], parts: ReadonlyMap<string, { label: string; regions: Region[] }[]>, ix: IxDoc):
   { types: Principle[]; used: Map<string, string[]> } {
   const types: Principle[] = [];
-  let open: Principle | null = null, top = 0;
+  let open: Principle | null = null, general: Principle | null = null, top = 0;
   const close = (p: number, y: number) => { if (open && y > top + 1) open.regions.push({ page: p, rect: [0, top, ms.page(p).w, y] }); };
   outer: for (let p = 0; p <= start.page && p < ms.pages; p++) {
     const page = ms.page(p);
@@ -53,8 +59,9 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
       if (l.words[0]!.box[0] >= page.w * LEFT) continue;
       const a = ASK.exec(l.text), n = a ? null : l.words.length <= 9 ? NAMED.exec(l.text) : null;
       if (!a && !n) {
-        if (open && GENERAL.test(l.text)) { close(p, l.y - 2); open = null; }   // (a general section ends the type before it)
-        continue;
+        if (GENERAL.test(l.text) && !types.length && !general) { open = general = { n: GENERAL_N, title: l.text, regions: [] }; top = l.y - 2; }
+        else if (open && (GENERAL.test(l.text) || (open === general && TYPES.test(l.text)))) { close(p, l.y - 2); open = null; }   // (a general
+        continue;                                    //  section after the types ends the type before it)
       }
       const title = titleOf(a ? a[2]! : n![1] ?? n![2]!);
       if (!title || /^(?:other|these|all|the)\b/i.test(title)) continue;
@@ -64,10 +71,15 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
       top = l.y - 2;
     }
     close(p, page.bottom);
-  }
+    if (open === general) open = null;               // (the general principles end with their page: AH History's essays'
+  }                                                  //  mark-range grids follow on the pages after)
   const used = new Map<string, string[]>();
   if (!types.length) return { types, used };
-  const keys = types.map((t) => [t.n, keyOf(t.title)] as const);
+  if (general?.regions.length) {                     // (every question takes the general principles)
+    types.unshift(general);
+    for (const q of questions) used.set(`${q.part}_${q.q}`, [GENERAL_N]);
+  }
+  const keys = types.filter((t) => t !== general).map((t) => [t.n, keyOf(t.title)] as const);
   for (const q of questions) {
     const own = parts.get(`${q.part}_${q.q}`), texts = own?.length ? own.map((x) => x.regions) : [q.regions];
     const found = new Set<string>();
@@ -81,21 +93,21 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
       }
       if (best) found.add(best[1]);
     }
-    if (found.size) used.set(`${q.part}_${q.q}`, [...found].sort());
+    if (found.size) used.set(`${q.part}_${q.q}`, [...(used.get(`${q.part}_${q.q}`) ?? []), ...[...found].sort()]);
   }
   // a type no question opens with (its heading names it otherwise: AH History's "Interpretation of two-sources
   // questions", 2016's "The “two-source” question", for "How much do Sources … reveal about differing interpretations")
   // goes to the questions of none whose text holds its title's longest word's stem ("interpret", "source")
-  const taken = new Set([...used.values()].flat());
+  const taken = new Set([...used.values()].flat()), own = (k: string) => (used.get(k) ?? []).some((n) => n !== GENERAL_N);
   for (const t of types) {
-    if (taken.has(t.n)) continue;
+    if (t === general || taken.has(t.n)) continue;
     const word = t.title.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 6).sort((a, b) => b.length - a.length)[0];
     if (!word) continue;
     const stem = new RegExp(`\\b${word.slice(0, Math.max(6, word.length - 5))}`);
     for (const q of questions) {
       const k = `${q.part}_${q.q}`;
-      if (used.has(k)) continue;
-      if (stem.test(q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ").toLowerCase())) used.set(k, [t.n]);
+      if (own(k)) continue;
+      if (stem.test(q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ").toLowerCase())) used.set(k, [...(used.get(k) ?? []), t.n]);
     }
   }
   return { types, used };

@@ -15,7 +15,7 @@
 // own line); a page's repeated table header is no part of a row run on.
 
 import { isSpace } from "../core/chars.ts";
-import { centreIn, type Box } from "../core/geom.ts";
+import { centreAt, centreIn, type Box } from "../core/geom.ts";
 import { r2Even as r2 } from "../core/geom.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
@@ -271,12 +271,18 @@ export function settleRows(ms: IxDoc, area: readonly Region[], parts: QuestionPa
 
 /** the header row printed over a question's first scheme row: the header drawings nearest above it (clustered one
  *  under another within HEAD_JOIN), grown to the rules and shading they overlap (a cell's shading reaches past its
- *  titles' rows), or null (a scheme printing none: old AH Mathematics) */
+ *  titles' rows), or null (a scheme printing none: old AH Mathematics). Where no header is marked, a shaded band with no
+ *  words in it is one where it ends within HEAD_GAP of the first row's top: Higher History's grey band over each page's table (its
+ *  furniture repeated, not header, having no titles; where a section's heading pushes it down, no furniture at all) */
 export function settleHead(ms: IxDoc, first: Region | undefined): Region | null {
   if (!first) return null;
   const pg = ms.doc.page(first.page), fu = ms.measures.furniture[first.page]!.drawing, ds = pg.drawings, top = first.rect[1];
-  const marked = Array.from({ length: ds.n }, (_, d) => d).filter((d) => fu[d] === Furn.HEADER && ds.box[4 * d + 1]! < top + HEAD_GAP)
-    .map((d) => boxAt(ds.box, d)).sort((a, b) => a[1] - b[1]);
+  const shaded = (d: number) => ds.kind[d] === DrawKind.SHAPE && ds.fill[d] !== -1 && ds.fill[d] !== 0xFFFFFF;
+  const g = pg.glyphs, empty = (d: number) => { for (let k = 0; k < g.n; k++) if (g.c[k]!.trim() && centreAt(g.box, k, boxAt(ds.box, d))) return false; return true; };
+  const titleless = (d: number) => (fu[d] === Furn.REPEATED || fu[d] === Furn.NONE) && shaded(d) && Math.abs(ds.box[4 * d + 3]! - top) <= HEAD_GAP && empty(d);
+  const all = Array.from({ length: ds.n }, (_, d) => d).filter((d) => ds.box[4 * d + 1]! < top + HEAD_GAP), headers = all.filter((d) => fu[d] === Furn.HEADER);
+  const marked = (headers.length ? headers : all.filter(titleless)).map((d) => boxAt(ds.box, d)).sort((a, b) => a[1] - b[1]);   // (a band with no
+                                                    // words only where no header is marked: a header's own shaded cell is its)
   if (!marked.length) return null;
   const bands: R[] = [];
   for (const r of marked) {

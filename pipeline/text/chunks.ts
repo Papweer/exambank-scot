@@ -52,9 +52,11 @@ export const END_REACH = 0.45;      // em: a stroke ending this close to a word'
 export const SPACED = 0.04;         // em past the body's word space: atoms printed apart to stand over their bonds (0.31 em and
                                     // wider, the body's space 0.261 in the old papers); a label's words a word space apart stay
                                     // one ("200 µF", "foil A", "Period of" at 0.13-0.26 em)
-export const PATTERN = 3;           // drawings: this many ending at a word in a chain, each within an em of the next, running
-                                    // the same way, are a pattern (a hatch, a row of ticks under a label: old Higher Biology
-                                    // 2011 Q6's "Spider plant", 4 pt apart), not its bonds (a double bond's two lines are)
+export const PATTERN = 3;           // strokes (path items, a drawing's or several): this many ending at a word in a chain, each
+                                    // within an em of the next, running the same way, are a pattern (a hatch, a grid or a row
+                                    // of ticks over a label: old Higher Biology 2011 Q6's "Spider plant", 4 pt apart; 2007
+                                    // Q24's "Carbohydrate" under a grid drawn as three paths of four lines), not its bonds
+                                    // (a double bond's two lines are; a bar's corners are one stroke)
 export const RAISED = 0.3;          // em: a glyph this far off the last one's baseline, at its level, starts a chunk of its own
 export const CODE_SLACK = 0.1;      // em: a code face's jump this much wider than its printed spaces is still those spaces
 
@@ -138,15 +140,15 @@ function bonded(ends: Ends, a: ArrayLike<number>, b: ArrayLike<number>, reach: n
   return [...own].some((i) => [...eb.keys()].some((j) => !own.has(j) && (ends.get(i)[4] !== ends.get(j)[4] || !parallel(ends.get(i), ends.get(j)))));
 }
 
-/** of the stroke ends at a word or label, those of no pattern: PATTERN drawings or more ending in a chain, each within
- *  an em of the next, running the same way, are a hatch's or a row of ticks', not bonds */
+/** of the stroke ends at a word or label, those of no pattern: PATTERN strokes or more ending in a chain, each within
+ *  an em of the next, running the same way, are a hatch's, a grid's or a row of ticks', not bonds */
 export function unpatternedEnds<E extends ArrayLike<number>>(at: readonly E[], em: number): E[] {
   const group = at.map((_, i) => i), root = (i: number): number => (group[i] === i ? i : (group[i] = root(group[i]!)));
   for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++)
     if (parallel(at[i]!, at[j]!) && Math.hypot(at[j]![0]! - at[i]![0]!, at[j]![1]! - at[i]![1]!) <= em) group[root(j)] = root(i);
-  const drawings = new Map<number, Set<number>>();
-  at.forEach((e, i) => { const r = root(i); (drawings.get(r) ?? drawings.set(r, new Set()).get(r)!).add(e[4]!); });
-  return at.filter((_, i) => drawings.get(root(i))!.size < PATTERN);
+  const strokes = new Map<number, Set<string>>();   // (each chain's strokes: its ends' drawings and items)
+  at.forEach((e, i) => { const r = root(i); (strokes.get(r) ?? strokes.set(r, new Set()).get(r)!).add(`${e[4]}:${e[5]}`); });
+  return at.filter((_, i) => strokes.get(root(i))!.size < PATTERN);
 }
 const parallel = (e: ArrayLike<number>, f: ArrayLike<number>) => e[2]! * f[2]! + e[3]! * f[3]! > 0.99;   // (within 8°)
 
