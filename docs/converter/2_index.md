@@ -665,7 +665,8 @@ one of the paper's sheets ([5_assembly.md](5_assembly.md)). A question naming a 
 question type, printed before the schemes' questions (need 5 of `subjects.md`, *criteria*): a type's heading at the
 left ("A  Questions that ask candidates to Describe . . . (4–6 marks)", "D  For questions that ask candidates to Explain
 the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)", "The “how fully” question (12 marks)":
-four words at most before "question", or a name in quotes), its block to the next type's heading, to a general
+four words at most before "question" or an old scheme's "items", "Source Evaluation items", or a name in quotes), its
+block to the next type's heading, to a general
 section's heading ("General marking advice", AH History 2016-18), or to where the questions' instructions begin: their
 heading's line ("Marking instructions for each question", the line itself, not a sentence naming them), else the first
 question's number (scheme.ts' `start`); a block's region holding only furniture (the strip between a page's top and the
@@ -673,7 +674,9 @@ next type's heading) is none. The index file keeps them (`principles: [{n, title
 and each question the types its parts open with (`principles`, `typesUsed`: the type whose title's first two words, or
 an alternative's its heading lists, "To what extent or How important or How successful", open a sentence of the part's
 text earliest, follow a lead-in's comma, "For a named area you have studied, explain …", or stand capitalised after no
-letter, as after Geography's "Question 6" or a mark read before its line, "8 Explain"; a question none of whose parts
+letter, as after Geography's "Question 6" or a mark read before its line, "8 Explain"; a type named by its kind takes
+its command too, from a line of its first `ASK_LINES` (3) under its heading ending with its marks, "How useful is Source A
+as evidence of… 5 marks", a slash's words each, "How fully/far": "how fully", "how far"; a question none of whose parts
 opens with one takes its whole text's, its stem's "… from the sources, discuss: (a) …; and (b) …"). The spec
 makes each a scheme piece of the question, `principle:A`, converted as the scheme is; the site export keeps each
 type once for the course revision (`principles.json`) and links the question to it. A type no question opens with (its heading names it otherwise: AH History's "Interpretation of
@@ -681,10 +684,14 @@ two-sources questions" against "How much do Sources … reveal about differing i
 linked to none whose text holds its title's longest word's stem, of six letters or more ("interpret"; 2016-19's
 "two-source": "source"). AH History 2022 prints no source-handling principles: the site export links its questions
 to its revision's set's types by the same rules (`typesUsed`). Not read in a series with
-multiple choice.
+multiple choice. Where the scheme's start finds no type and its first questions are its series' left out
+(`left_out` parts or questions: old Higher History's Paper 1 essays before Paper 2), they are read between the last
+left-out question's scheme and the first kept one's.
 
 **The general principles.** A scheme that marks by type prints its general principles first ("General marking
-principles for Higher History", (a)-(h)): their block runs from that heading, before any type's, to the first type's
+principles for Higher History", (a)-(h); an old scheme's "Part One: General Marking Principles for …", its "GENERAL
+MARKING ADVICE: …" after them one block; a heading, its first letter a capital, never a sentence's "general marking
+principles and …" wrapped): their block runs from that heading, before any type's, to the first type's
 heading, the types' own heading ("Marking principles for each question type"), another section's ("Marking principles:
 25 mark essay questions", AH History from 2021, on the same page) or its page's foot (AH History's essays' mark-range
 grids follow on the pages after). It is one more principle, `n` `general` (`GENERAL_N`), listed first and taken by

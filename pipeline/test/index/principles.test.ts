@@ -36,3 +36,13 @@ test("a type no question opens with goes to the questions of none whose text hol
   ], types);
   assert.deepEqual(Object.fromEntries(got), { 6: ["B"], 7: ["A"] });
 });
+
+test("a type named by its kind takes the command printed under its heading, a slash's words each (old Higher History's \"Contextualisation items\")", () => {
+  const types = [{ n: "A", title: "Source Evaluation or How useful is Source A as evidence of…" }, { n: "C", title: "Contextualisation or How fully/far does Source D explain/illustrate/show…" }];
+  const got = typesUsed([
+    q("1", "1. How useful is Source A as evidence of the treatment of Scotland by Edward I?"),
+    q("3", "3. How far does Source D illustrate the role of Robert Bruce?"),
+    q("4", "4. How fully does Source D explain the Scottish victory?"),
+  ], types);
+  assert.deepEqual(Object.fromEntries(got), { 1: ["A"], 3: ["C"], 4: ["C"] });
+});

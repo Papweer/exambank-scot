@@ -9,8 +9,9 @@
 // foot), is one more, "general", which every question takes (the builder prints it once, at the front). A scheme with a
 // types heading whose types no ASK or NAMED heading names (Higher Geography 2015-18's "Explain", "Analyse") is read
 // again, a bold line of BOLD_WORDS words at most under that heading naming a type.
-//   readPrinciples(ms, start, questions) -> { types: Principle[], used: Map<"part_q", string[]> }: from the scheme's
-//   first page to its questions' start (scheme.ts: their heading, else the first question's number)
+//   readPrinciples(ms, start, questions, parts, ix, after?) -> { types: Principle[], used: Map<"part_q", string[]> }:
+//   from the scheme's first page to its questions' start (scheme.ts: their heading, else the first question's number);
+//   where that finds none, `after`: between the left-out questions' schemes and the first kept one's (index/run.ts)
 //   typesUsed(questions, types) -> Map<question, string[]>: the types each question takes (the site export links a
 //   paper printing none to its course revision's: tools/export-site.ts)
 
@@ -21,11 +22,18 @@ import { empty, type Question, type Region } from "./questions.ts";
 export interface Principle { n: string; title: string; regions: Region[] }
 
 const ASK = /^(?:([A-H])\s+)?(?:For\s+)?questions\s+that\s+ask(?:\s+candidates\s+to)?\s+(.+)$/i;
-const NAMED = /^(?:The\s+)?(?:[‘'"“]([^’'"”]+)[’'"”]|([A-Z][^.\s]*(?:\s+[^.\s]+){0,3}?)(?:\s*(?:\.\s*){3})?)\s+questions?(?:\s*\(\d+\s*marks?\))?$/;   // (four
-                                    // words at most, or a name in quotes: "‘How fully . . .’ question", "The “how fully” question")
+const NAMED = /^(?:The\s+)?(?:[‘'"“]([^’'"”]+)[’'"”]|([A-Z][^.\s]*(?:\s+[^.\s]+){0,3}?)(?:\s*(?:\.\s*){3})?)\s+(?:questions?|items?)(?:\s*\(\d+\s*marks?\))?$/;   // (four
+                                    // words at most, or a name in quotes: "‘How fully . . .’ question", "The “how fully” question";
+                                    // an old scheme's "Source Evaluation items")
+const MARKED = /\s*\d+\s*marks?$/i;   // (a line ending with its marks: a type's command under its heading)
 const STOP = /^(?:Detailed\s+)?marking instructions? for each question$/i;   // (the heading's line: a sentence naming them is none)
-const GENERAL = /^General marking (?:advice|principles|instructions)\b/i;   // (AH History 2016-18's "General marking advice"
-                                    // after the types; a type's own bold lines, "Eg", "Historical context", end none)
+const GENERAL = /^(?:Part\s+\p{L}+:\s+)?General\s+marking\s+(?:advice|principles|instructions)\b/iu;   // (AH History 2016-18's
+                                    // "General marking advice" after the types; old Higher History's "Part One: General
+                                    // Marking Principles for …" then "GENERAL MARKING ADVICE: …" before them, one block; a
+                                    // type's own bold lines, "Eg", "Historical context", end none; a heading, its first
+                                    // letter a capital: never a sentence's "general marking principles and …" wrapped)
+const heading = (t: string) => GENERAL.test(t) && /^\p{Lu}/u.test(t);
+const ASK_LINES = 3;                // lines under a type's heading its command may print on, its marks at its end
 const TYPES = /^Marking (?:principles|instructions) for each (?:question )?type\b/i;   // (the types' own heading: ends the
                                     // general principles; under it, a scheme naming none of its types as ASK or NAMED does
                                     // names them in bold lines of a few words: Higher Geography 2015-18's "Explain")
@@ -43,8 +51,10 @@ const titleOf = (t: string) => t.replace(/\s*(?:\.\s*){2,}/g, " ").replace(/\s*\
 /** the words a part's command opens with that name a type: its title's first two words, "explain" alone where the
  *  title is one word; each alternative it lists its own ("To what extent or How important or How successful": N5
  *  History from 2019) */
-const keysOf = (title: string) => title.split(/\s+or\s+(?=\p{Lu})/u)
-  .map((t) => t.toLowerCase().replace(/^(?:candidates\s+to\s+)/, "").split(/\s+/).slice(0, 2).join(" "));
+const keysOf = (title: string) => title.split(/\s+or\s+(?=\p{Lu})/u).flatMap((t) => {
+  const [a = "", b = ""] = t.toLowerCase().replace(/^(?:candidates\s+to\s+)/, "").split(/\s+/);
+  return b.split("/").map((w) => `${a} ${w}`.trim());   // ("How fully/far does Source D …": "how fully", "how far")
+});
 
 function lines(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
   const ws = page.words.filter((w) => strip(w.text)).sort((a, b) => (a.box[1] + a.box[3]) / 2 - (b.box[1] + b.box[3]) / 2 || a.box[0] - b.box[0]), out: IxWord[][] = [];
@@ -94,31 +104,37 @@ export function typesUsed(questions: readonly { k: string; parts: readonly strin
   return used;
 }
 
-export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, questions: readonly Question[], parts: ReadonlyMap<string, { label: string; regions: Region[] }[]>, ix: IxDoc):
-  { types: Principle[]; used: Map<string, string[]> } {
+export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, questions: readonly Question[], parts: ReadonlyMap<string, { label: string; regions: Region[] }[]>, ix: IxDoc,
+  after?: { from: { page: number; y: number }; to: { page: number; y: number } }): { types: Principle[]; used: Map<string, string[]> } {
   let types: Principle[] = [], typesAt: { p: number; y: number } | null = null;
-  let open: Principle | null = null, general: Principle | null = null, top = 0;
+  let open: Principle | null = null, general: Principle | null = null, top = 0, ask: Principle | null = null, below = 0;
+  const asks = new Map<string, string>();            // (a type's command as its heading's next line prints it, "How useful
+                                                     //  is Source A as evidence of… 5 marks": old Higher History's "Source
+                                                     //  Evaluation items")
   const close = (p: number, y: number) => {          // (a block's region holding only furniture, the strip between a page's
     if (open && y > top + 1 && !empty(ms, p, [0, top, ms.page(p).w, y], false)) open.regions.push({ page: p, rect: [0, top, ms.page(p).w, y] });
   };                                                 //  top and the next type's heading, is none)
   /** a bold line of a few words under the types' heading, no stop at its end: a type named that way (the bold pass) */
   const boldHead = (p: number, l: { y: number; text: string; words: IxWord[] }) => typesAt !== null && (p > typesAt.p || l.y > typesAt.y)
     && l.words.length <= BOLD_WORDS && l.words.every((w) => w.bold) && !/[.:;,]$/.test(l.text) ? l.text : null;
-  for (const bold of [false, true]) {
-    if (bold && (types.length || !typesAt)) break;
-    types = []; open = general = null; top = 0;
-    outer: for (let p = 0; p <= start.page && p < ms.pages; p++) {
+  const windows = [{ from: { page: 0, y: -Infinity }, to: start }, ...(after ? [after] : [])];   // (the principles before the
+  for (const { from, to } of windows) for (const bold of [false, true]) {   // questions; where none, before the first one kept,
+    if (types.length || (bold && !typesAt)) break;                         // after the schemes left out: old Higher History's
+    types = []; open = general = ask = null; top = 0; asks.clear();        // Paper 2, after Paper 1's essays)
+    outer: for (let p = from.page; p <= to.page && p < ms.pages; p++) {
       const page = ms.page(p);
       top = open ? page.top : 0;
       for (const l of lines(page)) {
-        if (l.y < page.top - 1 || l.y >= page.bottom) continue;
-        if ((STOP.test(l.text) && l.words[0]!.box[0] < page.w * 0.5) || (p === start.page && l.y >= start.y - 1)) { close(p, l.y - 2); open = null; break outer; }
+        if (l.y < page.top - 1 || l.y >= page.bottom || (p === from.page && l.y < from.y)) continue;
+        if ((STOP.test(l.text) && l.words[0]!.box[0] < page.w * 0.5) || (p === to.page && l.y >= to.y - 1)) { close(p, l.y - 2); open = null; break outer; }
+        if (ask && MARKED.test(l.text)) { asks.set(ask.n, l.text.replace(MARKED, "")); ask = null; }
+        else if (ask && ++below >= ASK_LINES) ask = null;
         if (l.words[0]!.box[0] >= page.w * LEFT) continue;
         const a = bold ? null : ASK.exec(l.text), n = bold || a ? null : l.words.length <= 9 ? NAMED.exec(l.text) : null, b = bold ? boldHead(p, l) : null;
         if (!a && !n && !b) {
           if (TYPES.test(l.text)) typesAt ??= { p, y: l.y };
-          if (GENERAL.test(l.text) && !types.length && !general) { open = general = { n: GENERAL_N, title: l.text, regions: [] }; top = l.y - 2; }
-          else if (open && (GENERAL.test(l.text) || (open === general && (TYPES.test(l.text) || OTHER.test(l.text))))) { close(p, l.y - 2); open = null; }   // (a
+          if (heading(l.text) && !types.length && !general) { open = general = { n: GENERAL_N, title: l.text, regions: [] }; top = l.y - 2; }
+          else if (open && ((heading(l.text) && open !== general) || (open === general && (TYPES.test(l.text) || OTHER.test(l.text))))) { close(p, l.y - 2); open = null; }   // (a
           continue;                                    //  general section after the types ends the type before it)
         }
         const title = b ?? titleOf(a ? a[2]! : n![1] ?? n![2]!);
@@ -126,6 +142,7 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
         close(p, l.y - 2);
         open = { n: a?.[1] ?? String.fromCharCode(65 + types.length), title, regions: [] };
         types.push(open);
+        ask = open; below = 0;
         top = l.y - 2;
       }
       close(p, page.bottom);
@@ -140,7 +157,7 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
   }
   const text = (rs: readonly Region[]) => rs.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ");
   const linked = typesUsed(questions.map((q) => ({ k: `${q.part}_${q.q}`, parts: (parts.get(`${q.part}_${q.q}`) ?? []).map((x) => text(x.regions)), text: text(q.regions) })),
-    types.filter((t) => t !== general));
+    types.filter((t) => t !== general).map((t) => ({ n: t.n, title: [t.title, asks.get(t.n)].filter(Boolean).join(" or ") })));
   for (const [k, ns] of linked) used.set(k, [...(used.get(k) ?? []), ...ns]);
   return { types, used };
 }
