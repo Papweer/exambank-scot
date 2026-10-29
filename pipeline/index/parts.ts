@@ -234,8 +234,11 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
   let found: Found[] = [];
   segs.forEach((s, si) => {
     for (const l of readingOrder(injected(ix, labelsIn(ix.page(s.page), s.rect, false, alts), s.page, fix.inject ?? []))) {
-      const pg = ix.page(s.page), top = boxTop(ix, pg, l.y, l.x, SNAP);   // (a label in a box of its own: from the box's top)
-      found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, pg, l.y, s.rect[0], s.rect[2]) - 2, top === null ? Infinity : top - 0.5) });
+      // (a label in a box of its own, or its line's first words in one beside it, from the box's top: Higher Geography
+      //  2026 P2 Q2's framed report beside "(b)", its top rule over the label's line)
+      const pg = ix.page(s.page), next = l.box ? wordsIn(pg, [l.box[2] + 0.5, l.box[1], s.rect[2], l.box[3]]).sort((a, b) => a.box[0] - b.box[0])[0] : undefined;
+      const tops = [boxTop(ix, pg, l.y, l.x, SNAP), next ? boxTop(ix, pg, l.y, (next.box[0] + next.box[2]) / 2, SNAP) : null].filter((t): t is number => t !== null);
+      found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, pg, l.y, s.rect[0], s.rect[2]) - 2, ...tops.map((t) => t - 0.5)) });
     }
   });
   found = itemsDropped(ix, ninthLetter(calloutsDropped(figureLettersDropped(found, segs))), segs, column);
