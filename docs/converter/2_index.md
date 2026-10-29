@@ -634,8 +634,10 @@ for each question"). The index file keeps them (`principles: [{n, title, regions
 and each question the types its parts open with (`principles`: the type whose title's first two words open a sentence
 of the part's text earliest, or follow a lead-in's comma: "For a named area you have studied, explain …"). The spec
 makes each a scheme piece of the question, `principle:A`, converted as the scheme is; the site draws it after the
-question's rows. A type whose heading names it otherwise than its questions open (AH History's "Interpretation of
-two-sources questions" against "How much do Sources …") links to none. Not read in a series with multiple choice.
+question's rows. A type no question opens with (its heading names it otherwise: AH History's "Interpretation of
+two-sources questions" against "How much do Sources … reveal about differing interpretations") goes to the questions
+linked to none whose text holds its title's longest word's stem ("interpret"). AH History 2016-19 and 2022 print their
+principles in a form none of these headings reads (none linked). Not read in a series with multiple choice.
 
 ## Credits
 

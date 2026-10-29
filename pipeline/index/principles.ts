@@ -75,5 +75,20 @@ export function readPrinciples(ms: IxDoc, start: number, questions: readonly Que
     }
     if (found.size) used.set(`${q.part}_${q.q}`, [...found].sort());
   }
+  // a type no question opens with (its heading names it otherwise: AH History's "Interpretation of two-sources
+  // questions" for "How much do Sources … reveal about differing interpretations") goes to the questions of none whose
+  // text holds its title's longest word's stem ("interpret")
+  const taken = new Set([...used.values()].flat());
+  for (const t of types) {
+    if (taken.has(t.n)) continue;
+    const word = t.title.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 7).sort((a, b) => b.length - a.length)[0];
+    if (!word) continue;
+    const stem = new RegExp(`\\b${word.slice(0, Math.max(6, word.length - 5))}`);
+    for (const q of questions) {
+      const k = `${q.part}_${q.q}`;
+      if (used.has(k)) continue;
+      if (stem.test(q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ").toLowerCase())) used.set(k, [t.n]);
+    }
+  }
   return { types, used };
 }

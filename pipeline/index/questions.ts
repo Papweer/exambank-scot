@@ -332,12 +332,13 @@ function endsPaper(ix: IxDoc, p: number, ends: RegExp, pageEnds: RegExp): boolea
 /** a contents page listing the paper's sections: three or more of its lines end in a page reference ("pages 04–05": N5
  *  History's parts) and it prints more than one "SECTION n" (a section's own contents page, N5 Geography's Section 3
  *  listing its six issues under its heading, opens the section) */
-const contents = (ix: IxDoc, p: number) => { const ls = linesOf(ix.page(p)); return ls.filter((l) => PAGE_REF.test(l.text.trim())).length >= 3 && ls.filter((l) => /^SECTION\s+\p{Nd}/u.test(l.text.trim())).length > 1; };
+const contents = (ix: IxDoc, p: number) => { const ls = linesOf(ix.page(p)); return ls.filter((l) => PAGE_REF.test(l.text.trim())).length >= 3 && ls.filter((l) => /^SECTION\s+\p{Nd}/iu.test(l.text.trim())).length > 1; };
 
 interface SectionStart { page: number; y: number; n: number; rubric: string }
 function sections(ix: IxDoc): SectionStart[] {
   if (!ix.series.sections) return [];
-  const re = new RegExp(vocabulary(ix.course).index.section), out: SectionStart[] = [];
+  const re = new RegExp(vocabulary(ix.course).index.section, "i"), out: SectionStart[] = [];   // (any case: Higher History 2015's
+                                                    // small capitals, "SEcTion 1", as its text maps them)
   let printed = 0, afresh = false;
   for (let p = 1; p < ix.pages; p++) {
     if (COVER_TOTAL.test(ix.text(p))) { afresh = out.length > 0; continue; }
@@ -498,7 +499,7 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
     const cover = p === 0 || COVER_TOTAL.test(ix.text(p)), lines = linesOf(ix.page(p));   // section named on the line above it
     lines.forEach((line, i) => {                  //  or printed before it, else the paper's
       if (!/^Attempt\s+ONE\s+part\b/i.test(line.text.trim())) return;
-      const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/u.exec(l.text.trim())).find(Boolean)?.[1];
+      const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/iu.exec(l.text.trim())).find(Boolean)?.[1];
       const sec = named ? null : cover ? undefined : heads.filter((h) => h.kind === "section" && (h.page < p || (h.page === p && h.y <= line.y))).at(-1);
       if (!named && !sec && heads.some((h) => h.kind === "section")) return;   // (a cover's line above its sections' list: the
       const key = named ? `n${named}` : sec ? `n${sec.key}` : "paper";            //  sections' own rubrics say, Higher 2015)
@@ -515,7 +516,7 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
     const lines = linesOf(ix.page(p));            //  section, one question of the part (Higher 2015-18's essay sections)
     lines.forEach((line, i) => {
       if (!/^Attempt\s+ONE\s+question\s+from\s+the\s+Part\s+you\s+have\s+chosen/i.test(line.text.trim())) return;
-      const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/u.exec(l.text.trim())).find(Boolean)?.[1];
+      const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/iu.exec(l.text.trim())).find(Boolean)?.[1];
       if (!named || scopes.has(`n${named}`)) return;
       scopes.add(`n${named}`);
       const qs = questions.filter((q) => at(q, "section")?.key === named), of = groupsBy(qs, "part");

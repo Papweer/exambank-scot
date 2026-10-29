@@ -11,8 +11,8 @@
  "series": [
   {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher {year} Q{q}",
    "name": "Higher (2019 on)", "short": "H 2019–", "paper_numbers": [2]},
-  {"id": "cfe", "folder": "modern", "from": 2017, "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
-   "name": "Higher CfE (2017–18)", "short": "CfE H 2017–18", "tag": "CfE", "sections": ["scottish", "british", "european"],
+  {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
+   "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "sections": ["scottish", "british", "european"],
    "left_out": {"q": [], "headings": ["BRITISH", "EUROPEAN AND WORLD"], "why": "Sections 2 and 3 are essays, one question answered whole (subjects.md)"}}
  ],
  "share_codes": ["modern"],
