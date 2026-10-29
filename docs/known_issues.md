@@ -36,8 +36,9 @@ These classes are left alone on purpose and stay flagged for a person:
 
 - labels and texts in another face placed a few points off their marks (hand-lettered notes on ruled lines, a map's
   "north");
-- fractions set as text over a line; a re-set structure's atoms about a point off their bonds (the house letters are
-  narrower than Imprint MT's: each atom stays where its bonds end, [converter/5_assembly.md](converter/5_assembly.md#labels-at-their-strokes));
+- fractions set as text over a line; a re-set structure's vertical bonds stay as printed, so an atom with level bonds
+  too can sit a fraction of a point off a vertical bond's middle (atoms stay where their bonds end and level bonds
+  follow them: [converter/5_assembly.md](converter/5_assembly.md#labels-at-their-strokes));
 - formulas drawn taller than their cells (AH Physics 2025 Q16's scheme);
 - split fractions whose parts are separate texts;
 - a printed fraction missing its denominator (old AH Physics 2011 Q7);

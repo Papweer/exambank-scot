@@ -22,8 +22,8 @@ export interface Obstacle { owner: ObjIR; box: Box; seg?: readonly [number, numb
 /** a segment's box */
 export const segBox = (s: ArrayLike<number>): Box => [Math.min(s[0]!, s[2]!), Math.min(s[1]!, s[3]!), Math.max(s[0]!, s[2]!), Math.max(s[1]!, s[3]!)];
 /** an object's ink on its page: a figure's strokes as segments and pictures as boxes, a table's rules as segments; a
- *  figure's stroke ends ([x, y]: strokes.ts) */
-export type Ink = (object: number) => { segs: number[][]; boxes: Box[]; ends?: number[][] };
+ *  figure's stroke ends (structure/decorations.ts' strokeEnds) and which of them are free (loose: strokes.ts) */
+export type Ink = (object: number) => { segs: number[][]; boxes: Box[]; ends?: number[][]; loose?: (e: readonly number[]) => boolean };
 
 export function regionObstacles(frame: FrameIR, region: number, ink: Ink): Obstacle[] {
   const out: Obstacle[] = [];

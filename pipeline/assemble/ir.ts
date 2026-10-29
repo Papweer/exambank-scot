@@ -23,7 +23,8 @@ export interface SlotIR extends Base { t: "slot"; k: "num" | "label" | "marks" |
 export interface CellIR { r: number; c: number; rs?: number; cs?: number; children: ObjIR[] }
 export interface TableIR extends Base { t: "table"; cols: number[]; rows: number[]; cells: CellIR[]; rules: { h: number[][]; v: number[][] }; stroke: number;
   rowkeys?: string[] }              // (the option each row is: a "which row is correct?" table)
-export interface GroupIR extends Base { t: "group"; role: "figure"; children: ObjIR[]; far?: boolean; long?: boolean; figure: number }
+export interface GroupIR extends Base { t: "group"; role: "figure"; children: ObjIR[]; far?: boolean; long?: boolean; figure: number;
+  bends?: number[][] }              // (its bonds' ends moved with their re-set atoms: [x0, y0, x1, y1], page coordinates; reset/strokes.ts)
 export interface OptionIR extends Base { t: "group"; role: "option"; key: string; children: ObjIR[] }   // (a multiple-choice option: assemble/options.ts)
 export interface ImgIR extends Base { t: "img"; src: string }
 export interface ShapeIR extends Base { t: "shape"; k: "line" | "rect"; stroke?: number; color?: string; fill?: string; dash?: 1; cap?: "butt" | "round" }

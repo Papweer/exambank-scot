@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DrawKind, Item } from "../../pdf/paths.ts";
-import { strokeEnds, underlines } from "../../structure/decorations.ts";
+import { loose, strokeEnds, underlines } from "../../structure/decorations.ts";
 
 /** a line of 11 pt glyphs on baseline y from x (6 pt each), and horizontal rules [x0, x1, y] */
 function page(text: string, x: number, y: number, rules: [number, number, number][], extra: [number, number, number, number][] = []) {
@@ -25,14 +25,18 @@ test("decorations: a rule just under a word underlines it; one running far past 
   assert.equal(underlines(wire, ids(4), [0], [0, 1]).size, 0);
 });
 
-test("strokeEnds: a line's two ends running inward, a closed path none, a polyline's joints none, a bar's corners; a box's none", () => {
+test("strokeEnds: a line's two ends running inward, a closed path none, a polyline's joints none, a bar's corners; a box's none; loose: no other stroke at the end", () => {
   /** one drawing of the items given, each [kind, its 8 numbers] */
   const drawing = (items: [number, number[]][]) => ({ drawings: { n: 1, items: { start: Int32Array.from([0, items.length]), kind: Uint8Array.from(items.map(([k]) => k)),
     xy: Float64Array.from(items.flatMap(([, p]) => [...p, ...Array(8 - p.length).fill(0)])) } } }) as never;
   const ends = (items: [number, number[]][]) => strokeEnds(drawing(items), 0).map((e) => e.map((v) => Math.round(v * 100) / 100));
-  assert.deepEqual(ends([[Item.L, [0, 0, 10, 0]]]), [[0, 0, 1, 0, 0], [10, 0, -1, 0, 0]]);
-  assert.deepEqual(ends([[Item.L, [0, 0, 10, 0]], [Item.L, [10, 0, 10, 10]]]), [[0, 0, 1, 0, 0], [10, 10, 0, -1, 0]]);
+  assert.deepEqual(ends([[Item.L, [0, 0, 10, 0]]]), [[0, 0, 1, 0, 0, 0, 1, 10], [10, 0, -1, 0, 0, 0, 1, 10]]);   // (x, y, the way it
+  assert.deepEqual(ends([[Item.L, [0, 0, 10, 0]], [Item.L, [10, 0, 10, 10]]]), [[0, 0, 1, 0, 0, 0, 1, 10], [10, 10, 0, -1, 0, 1, 1, 10]]);   //  runs, drawing,
+                                                                                                                                      //  item, straight, length)
   assert.deepEqual(ends([[Item.L, [0, 0, 10, 0]], [Item.L, [10, 0, 10, 10]], [Item.L, [10, 10, 0, 0]]]), []);
   assert.equal(ends([[Item.RE, [0, 0, 0.8, 12]]]).length, 4);
   assert.deepEqual(ends([[Item.RE, [0, 0, 20, 12]]]), []);
+  const arrow = drawing([[Item.L, [0, 0, 10, 0]], [Item.L, [10, -2, 10, 2]]]);   // (a shaft whose end meets its head's base)
+  const [start, finish] = strokeEnds(arrow, 0);
+  assert.ok(loose(arrow, [0], start!) && !loose(arrow, [0], finish!));
 });

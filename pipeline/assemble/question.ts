@@ -15,7 +15,7 @@ import { compact } from "../../site/js/core/compact.js";
 import { isSelector } from "../core/chars.ts";
 import { readJsonOr } from "../core/json.ts";
 import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts";
-import { r2 } from "../core/geom.ts";
+import { r2, type Box } from "../core/geom.ts";
 import { metrics } from "../core/site.ts";
 import { frameSelections } from "../compare/original.ts";
 import { paperIndex } from "../index/spec.ts";
@@ -32,7 +32,7 @@ import { courseGrid, gridMove } from "../reset/grid.ts";
 import type { Ink } from "../reset/rooms.ts";
 import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
-import { segments, strokeEnds } from "../structure/decorations.ts";
+import { loose, segments, strokeEnds } from "../structure/decorations.ts";
 import { claimSide, styleOf, type FigureObj, type Side } from "../structure/region.ts";
 import { mathsOf, useStyles, type MathsEntry } from "../maths/run.ts";
 import { documentStyle, styleEntry } from "../maths/styles.ts";
@@ -132,7 +132,7 @@ function sideInk(ctx: QuestionContext, s: Side, figureOf: ReadonlyMap<number, { 
     if (!f) return { segs: [], boxes: [] };
     const pg = ctx.page(s.doc, f.page), pb = pg.pictures.box;
     return { segs: f.drawings.flatMap((d) => segments(pg, d)), boxes: f.pictures.map((i) => [pb[4 * i]!, pb[4 * i + 1]!, pb[4 * i + 2]!, pb[4 * i + 3]!] as const),
-      ends: f.drawings.flatMap((d) => strokeEnds(pg, d)) };
+      ends: f.drawings.flatMap((d) => strokeEnds(pg, d)), loose: (e) => loose(pg, f.drawings, e) };
   };
 }
 
@@ -316,15 +316,19 @@ class QuestionWriter {
     this.textSize = a.pOut.size;
   }
 
-  /** a figure's file, made by replay (the white painted inside its box drawn by it) */
-  private figure(fig: number): string {
+  /** a figure's file, made by replay (the white painted inside its box drawn by it; its bonds' ends moved with their re-set
+   *  atoms, bends, its box grown to hold them): its name and how far its box grew each way [left, top, right, bottom] */
+  private figure(fig: number, bends?: number[][]): { name: string; grew: number[] } {
     const ctx = this.ctx, { s, f } = this.a.figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);
     const raw = ctx.doc(s.doc).raw.pages[f.page]!, sel = selectionOf(raw, pg, { ...f, paints });
-    const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, f.cluster, this.hooks), name = `q/${ctx.spec().id}/fig-${this.figs++}.${kind}`;
+    const to = (bends ?? []).map((b) => [b[2]!, b[3]!]);
+    const box: Box = [Math.min(f.cluster[0], ...to.map((p) => p[0]!)), Math.min(f.cluster[1], ...to.map((p) => p[1]!)),
+      Math.max(f.cluster[2], ...to.map((p) => p[0]!)), Math.max(f.cluster[3], ...to.map((p) => p[1]!))];
+    const { kind, bytes } = figureFile(ctx.pdf(s.doc), f.page, sel, box, bends ? { ...this.hooks, points: bends } : this.hooks), name = `q/${ctx.spec().id}/fig-${this.figs++}.${kind}`;
     ctx.files.push({ path: name, bytes });
     const faults = kind === "svg" ? svgFaults(new TextDecoder().decode(bytes)) : [];
     if (faults.length) (this.a.work.figures ??= []).push({ side: s.side, file: name, faults });
-    return name;
+    return { name, grew: [f.cluster[0] - box[0], f.cluster[1] - box[1], box[2] - f.cluster[2], box[3] - f.cluster[3]].map(r2) };
   }
 
   /** an object as the format writes it, its id in reading order */
@@ -353,7 +357,8 @@ class QuestionWriter {
         children: o.children.map((c) => this.object(c, c.printed.region)) };   // (an option run on over a page: each member its own region)
         return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => {
         if (c.t !== "img") return this.object(c, region);
-        const img = { ...c, src: this.ctx.time("figures", () => this.figure(o.figure)) };
+        const { name, grew: [l, t, r, b] } = this.ctx.time("figures", () => this.figure(o.figure, o.bends));
+        const img = { ...c, src: name, x: r2(c.x - l!), y: r2(c.y - t!), w: r2(c.w + l! + r!), h: r2(c.h + t! + b!) };   // (grown with a bond's end)
         atOf.set(img, atOf.get(c)!);
         const written = this.object(img, region);
         if (figureOf.get(o.figure)?.f.pictures.length) work.objects[written.id as string]!.raster = true;   // (a picture in it: resampled where drawn, its edges soft)

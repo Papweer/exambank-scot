@@ -8,7 +8,9 @@
 // Clips, groups, masks and layers always go on, so every target's state stays balanced (MuPDF's SVG writer opens a
 // clip or group only around what is drawn in it), and a soft mask's definition whole with them. A tile goes on where
 // the selection holds it (a tile picture: its cell whole), with id 0, so its cell is always sent; one it does not hold
-// is left out whole, with the fill MuPDF paints with it.
+// is left out whole, with the fill MuPDF paints with it. A job's hooks may move points of the paths it sends (`points`:
+// a re-set structure's bond ends, reset/strokes.ts): each path point drawn within MOVED_TOL of one's old place (page
+// coordinates) is drawn at its new place.
 
 import fs from "node:fs";
 import * as mupdf from "mupdf";
@@ -24,7 +26,9 @@ export interface Selection {
 export interface ReplayHooks {
   image?: (img: mupdf.Image, m: mupdf.Matrix) => mupdf.Image | null;   // a replacement sent on instead (null: the image itself); m: as drawn
   textColour?: [mupdf.ColorSpace, number[]];          // text sent on in this colour
-}
+  points?: readonly (readonly number[])[];             // [x0, y0, x1, y1] page coordinates: a path point at (x0, y0) drawn
+}                                                      // at (x1, y1)
+const MOVED_TOL = 0.02;                                // pt
 export interface Job { sel: Selection; target: mupdf.Device; hooks?: ReplayHooks }
 
 export interface OpenDoc {
@@ -76,6 +80,25 @@ function partialPath(page: RawPage, op: number, keep: Uint8Array): mupdf.Path {
   return out;
 }
 
+const apply = (t: mupdf.Matrix, x: number, y: number): [number, number] => [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]];
+
+/** the path with each point drawn (m: to device space) within MOVED_TOL of a move's old place drawn at its new place
+ *  (moves in device space), or null where none is */
+function movedPath(pa: mupdf.Path, m: mupdf.Matrix, moves: readonly number[][]): mupdf.Path | null {
+  const inv = mupdf.Matrix.invert(m), out = new mupdf.Path();
+  let changed = false;
+  const at = (x: number, y: number): [number, number] => {
+    const [dx, dy] = apply(m, x, y);
+    for (const v of moves) if (Math.abs(dx - v[0]!) <= MOVED_TOL && Math.abs(dy - v[1]!) <= MOVED_TOL) { changed = true; return apply(inv, v[2]!, v[3]!); }
+    return [x, y];
+  };
+  pa.walk({ moveTo: (x, y) => out.moveTo(...at(x, y)), lineTo: (x, y) => out.lineTo(...at(x, y)),
+    curveTo: (x1, y1, x2, y2, x3, y3) => out.curveTo(x1, y1, x2, y2, ...at(x3, y3)), closePath: () => out.closePath() });
+  if (changed) return out;
+  release(out);
+  return null;
+}
+
 export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matrix = mupdf.Matrix.identity): void {
   const page = doc.raw.pages[p]!, ops = page.ops;
   let i = 0, drift: string | null = null;
@@ -107,22 +130,24 @@ export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matr
       release(part);
     }
   };
-  const path = (op: number, pa: mupdf.Path, send: (j: Job, pa: mupdf.Path) => void) => {
+  const moves = new Map<Job, number[][]>();          // (each job's moved points in device space)
+  for (const j of jobs) if (j.hooks?.points?.length) moves.set(j, j.hooks.points.map(([x0, y0, x1, y1]) => [...apply(ctm, x0!, y0!), ...apply(ctm, x1!, y1!)]));
+  const path = (op: number, pa: mupdf.Path, m: mupdf.Matrix, send: (j: Job, pa: mupdf.Path) => void) => {
     for (const j of chosen(op)) {
-      if (whole(j, op)) { send(j, pa); continue; }
-      const part = partialPath(page, op, j.sel.cmds ?? new Uint8Array(0));
-      send(j, part);
-      release(part);
+      const part = whole(j, op) ? null : partialPath(page, op, j.sel.cmds ?? new Uint8Array(0)), mv = moves.get(j);
+      const moved = mv ? movedPath(part ?? pa, m, mv) : null;
+      send(j, moved ?? part ?? pa);
+      release(moved, part);
     }
   };
   const colour = (j: Job, cs: mupdf.ColorSpace, c: number[]): [mupdf.ColorSpace, mupdf.Color] =>
     (j.hooks?.textColour ?? [cs, c]) as [mupdf.ColorSpace, mupdf.Color];
   const dev = new mupdf.Device({
     fillPath: guard((pa, eo, m, cs, c, a) => {
-      try { path(next(Op.FILL_PATH), pa, (j, x) => j.target.fillPath(x, eo, m, cs, c as mupdf.Color, a)); } finally { release(pa, cs); }
+      try { path(next(Op.FILL_PATH), pa, m, (j, x) => j.target.fillPath(x, eo, m, cs, c as mupdf.Color, a)); } finally { release(pa, cs); }
     }, undefined),
     strokePath: guard((pa, st, m, cs, c, a) => {
-      try { path(next(Op.STROKE_PATH), pa, (j, x) => j.target.strokePath(x, st, m, cs, c as mupdf.Color, a)); } finally { release(pa, st, cs); }
+      try { path(next(Op.STROKE_PATH), pa, m, (j, x) => j.target.strokePath(x, st, m, cs, c as mupdf.Color, a)); } finally { release(pa, st, cs); }
     }, undefined),
     clipPath: guard((pa, eo, m) => { try { next(Op.CLIP_PATH); all((t) => t.clipPath(pa, eo, m)); } finally { release(pa); } }, undefined),
     clipStrokePath: guard((pa, st, m) => { try { next(Op.CLIP_STROKE_PATH); all((t) => t.clipStrokePath(pa, st, m)); } finally { release(pa, st); } }, undefined),

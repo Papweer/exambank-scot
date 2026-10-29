@@ -372,8 +372,10 @@ Each stroke end (`Ink`'s `ends`, `strokeEnds()`) at one of the label's letters a
 pattern's, `unpatternedEnds`: a label over a hatch) is kept at the same place across that letter: a bond from the left
 at the letter's left edge, one from the right at its right edge, one from above or below where it meets it. The label
 moves along its line by the mean of those moves, so an atom with bonds on both sides keeps its middle, and a bond
-meeting a carbon inside "CH₃CH₂CHCH₃" keeps that carbon over it. Only one-line labels whose letters pair with their
-glyphs, traced as `reset.strokes` with the move.
+meeting a carbon inside "CH₃CH₂CHCH₃" keeps that carbon over it. A label meets the strokes of every figure in its
+region, a neighbouring figure's too (revised Higher Chemistry 2015 Q14's "HOOC−CH₂−COOH": each dash a figure of its
+own, "CH₂" the label of one). Only one-line labels whose letters pair with their glyphs, traced as `reset.strokes`
+with the move.
 
 Left at its printed left, a re-set atom narrower than its print stood off the bond on its right and left of the
 bonds above and below it: Imprint MT's H is 8.7 pt wide at 10 pt, the house face's 6.6 (revised Higher Chemistry 2015
@@ -382,6 +384,15 @@ less: the house letters are narrower, and the bonds are a picture. Atoms printed
 first (the chunks' `bonded` cut, [1_reading.md](1_reading.md#chunks)). The move is along the line only: a stroke
 touching a letter's top in print can dip into the house face's taller capitals (old Higher Biology 2010 Q2's arrow
 at "NADP").
+
+**The bonds follow their atoms** (`bendsOf`): a narrower atom centred between two bonds can meet neither, so each end
+the label used moves along its own line by what the label's move left between that end's letter and its print, and
+keeps its printed gap to the letter. Only a straight stroke's end (a line's, a bar's corners) running within 60° of
+level, free (`loose`: no other stroke of the figure within `JOIN` of it, so an arrow's shaft stays on its head),
+moved at most `END_REACH` em and shortened by at most half its length; a bond from above or below stays as printed (the
+atom moves only along its line). An end two labels reach follows the nearer. The moves are its own figure's `bends`
+(page coordinates), drawn by the figure file's replay ([Writers](#writers-figure-files-pictures-originals-printed-planes));
+the overlap check still measures the strokes as printed.
 
 ### Overlaps
 
@@ -470,6 +481,10 @@ never page items, and without them the pattern is written empty (AH CS 2026 Q4's
 - A PNG at `RASTER` (4 px/pt) instead where the SVG is over `SVG_MAX` (2 MB), or where something the figure paints
   lies in a group with a blend mode: a browser isolates each clipped group of MuPDF's SVG, so a blend would mix with
   nothing (N5 D&M 2022 Q9's parasol). A blended figure's PNG is drawn on white, as printed.
+- A re-set figure's bends (its bonds' ends moved with their atoms: [Labels at their strokes](#labels-at-their-strokes))
+  go to the replay as its `points` hook: each path point drawn at a bend's old place is drawn at its new one. The file's
+  box, and its picture in the question, grow to hold them (a dash between two atoms, a figure of its own, lengthened
+  past its 1 pt pad had been cut off).
 - Files are named `q/<id>/fig-<n>.svg` (or `.png`), in the order written. A figure holding a picture is marked
   `raster` in the work file.
 
@@ -608,7 +623,7 @@ how far over it was) and `reset.scaled` (a group's size).
 | `pipeline/test/reset/grid.test.ts` | Levels, the move, a second column's number, figures to the edge at most |
 | `pipeline/test/reset/labelcols.test.ts` | A label column widened into the answer column's room; moved left first; nothing where the labels fit |
 | `pipeline/test/reset/overlaps.test.ts` | An overlap inside a cell found; letters paired with glyphs, a ligature's two with its one |
-| `pipeline/test/reset/strokes.test.ts` | An atom keeps the edge a bond meets, its middle between two bonds or under one; a carbon inside a formula over its bond |
+| `pipeline/test/reset/strokes.test.ts` | An atom keeps the edge a bond meets, its middle between two bonds or under one; a carbon inside a formula over its bond; its level bonds' ends follow it, a bond from above, a curve and an arrow's shaft stay |
 | `pipeline/test/render/svg.test.ts`, `pictures.test.ts`, `originals.test.ts`, `layers.test.ts` | Rounding keeps separators; a figure's file holds its own drawings; pruning; pictures drawn down; originals without slot glyphs; planes in frame coordinates |
 | `pipeline/test/tools/sitequestion.test.ts`, `glyphsheet.test.ts` | Command words, labels, givens, booklet spaces, search words; glyphs by content |
 | `tests/core.test.mjs` (`npm test`) | `compact.js` and `rebreak.js`, and the core's golden layout cases |
@@ -655,9 +670,11 @@ how far over it was) and `reset.scaled` (a group's size).
 - **Each re-set text stays on its printed first baseline** (2026-10-25): kept by its top, an old paper's sentence sat
   above the formula-led text after it on its line.
 - **A re-set structure's atoms stay on their bonds** (the maintainer, 2026-10-29, option 1 of three): its letters in the
-  house face where its bonds end at them. Not chosen: moving the bonds' ends to the re-set atoms (the converter would
-  edit drawings), or drawing the structure's letters as printed in its picture (Imprint MT in a house-face question,
-  and no editing).
+  house face where its bonds end at them. Not chosen: drawing the structure's letters as printed in its picture
+  (Imprint MT in a house-face question, and no editing).
+- **The bonds follow their atoms** (the maintainer, 2026-10-29): centred between two bonds, a narrower atom left a
+  point's gap at each; their ends move with it, the only place the converter changes a printed drawing. Not chosen:
+  stretching the atoms to their printed width (letters a third too wide).
 - **Trebuchet MS schemes stay re-set.** Treating them as the house face was tried (2026-10-24): no gain, and they
   would lose the re-set's overlap check.
 - **Old schemes' labels in the house form** ("8.", "(c)"), their narrow label columns widened into the answer

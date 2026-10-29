@@ -10,7 +10,7 @@
 // printed, a formula at MathType's size as on the modern papers); each line's limit from its
 // rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
 // one size; each text on its printed first baseline (its top moving with its first line's height), a figure's label
-// where its strokes end at it (strokes.ts); what lies under a
+// where its strokes end at it and its bonds' ends after it (strokes.ts: the figure's bends); what lies under a
 // text that grew moves down (compact.js), slots and marks riding the line they printed
 // level with, and what was set with a line's end (a space or two after it) along with that end; and last, what now runs
 // into something it stood apart from in print (overlaps.ts).
@@ -28,13 +28,13 @@ import type { QuestionContext } from "../run/context.ts";
 import { styleOf } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
-import { objectsOf, placed, type FrameIR, type ObjIR, type PrintedLine, type TextIR } from "../assemble/ir.ts";
+import { objectsOf, placed, type FrameIR, type GroupIR, type ObjIR, type PrintedLine, type TextIR } from "../assemble/ir.ts";
 import { textHeight } from "../assemble/frame.ts";
 import { fitGroup, fitText, lines, over, ownStyle, type Fitting } from "./fit.ts";
 import { trace, TRACING } from "../core/trace.ts";
 import { drawnAt, limit, nextBeside, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
 import { overlaps, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
-import { atStrokes } from "./strokes.ts";
+import { atStrokes, bendsOf } from "./strokes.ts";
 import { r2 } from "../core/geom.ts";
 import type { Grid } from "./grid.ts";
 import { KEEPS } from "../text/design.ts";
@@ -207,13 +207,31 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       const d = base0.get(t)! - firstBase(t, style);  //  its line: what shares its printed line stays level with it)
       if (Math.abs(d) >= BASE_MOVE) t.y = r2(t.y + d);
     }
-    for (const [t, holder] of texts) {                // (a figure's label where its strokes end at it: strokes.ts)
-      if (holder?.t !== "group" || holder.role !== "figure") continue;
-      const d = atStrokes(t, letters.get(t) ?? null, glyph, ink(holder.id).ends ?? [], style);
-      if (Math.abs(d) < BASE_MOVE) continue;
-      t.x = r2(t.x + d);
-      if (TRACING) trace("reset.strokes", subjectOf(frame, t), { move: r2(d) });
+    // (a figure's label where the strokes of its region's figures end at it, a neighbouring figure's too: revised Higher
+    //  Chemistry 2015 Q14's "HOOC−CH₂−COOH", each dash a figure of its own; and those bond ends after it, each end by
+    //  the label nearest it, into its own figure's bends: strokes.ts)
+    const owner = new Map<readonly number[], GroupIR>(), inRegion = new Map<number, (readonly number[])[]>(), looseIn = new Map<GroupIR, (e: readonly number[]) => boolean>();
+    for (const [g] of objectsOf(frame.objects)) {
+      if (g.t !== "group" || g.role !== "figure") continue;
+      const fig = ink(g.id), list = inRegion.get(g.printed.region) ?? inRegion.set(g.printed.region, []).get(g.printed.region)!;
+      looseIn.set(g, fig.loose ?? (() => false));
+      for (const e of fig.ends ?? []) { owner.set(e, g); list.push(e); }
     }
+    const bends = new Map<GroupIR, Map<readonly number[], { b: number[]; dist: number }>>();
+    for (const [t, holder] of texts) {
+      if (holder?.t !== "group" || holder.role !== "figure") continue;
+      const { move, ends } = atStrokes(t, letters.get(t) ?? null, glyph, inRegion.get(holder.printed.region) ?? [], style);
+      const moved = Math.abs(move) < BASE_MOVE ? 0 : move;
+      if (moved) {
+        t.x = r2(t.x + moved);
+        if (TRACING) trace("reset.strokes", subjectOf(frame, t), { move: r2(moved) });
+      }
+      for (const { u, b } of bendsOf(ends, moved, (e) => looseIn.get(owner.get(e)!)!(e), ownStyle(t, style).size)) {
+        const g = owner.get(u.e)!, mine = bends.get(g) ?? bends.set(g, new Map()).get(g)!, had = mine.get(u.e);
+        if (!had || u.dist < had.dist) mine.set(u.e, { b, dist: u.dist });
+      }
+    }
+    for (const [g, m] of bends) g.bends = [...m.values()].map(({ b }) => b.map(r2));
     const anchors = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>();
     const lists = (objs: readonly ObjIR[]): void => {
       anchorsOf(objs, tops, anchors);

@@ -595,6 +595,9 @@ pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages 
 - **Selection**: per op 0 skip, 1 whole, 2 partial; a partial text op's glyph rows (`glyphs`) and a partial path op's
   commands (`cmds`). A partial text op is rebuilt with only its chosen glyphs; a partial path with only its chosen
   commands, a chosen command after one left out starting with a move to where that one ended.
+- **Moved points** (`hooks.points`, [x0, y0, x1, y1] in page coordinates): a path a job is sent is rebuilt with each
+  point drawn within `MOVED_TOL` (0.02 pt) of an old place drawn at its new one (a re-set structure's bond ends,
+  [5_assembly.md](5_assembly.md#labels-at-their-strokes)).
 - **Always forwarded**: clips, groups, masks and layers, so every target's state stays balanced (MuPDF's SVG
   writer opens a clip or group only around what is drawn in it); and a soft mask's definition whole to every target,
   since it paints the mask and no selection holds it (without it a masked gradient draws as nothing: N5 GC 2023 Q2).

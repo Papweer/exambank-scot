@@ -24,6 +24,16 @@ test("svg: a figure's file by replay holds its own drawings and drawn text, its 
   assert.ok(paths.length > 0 && !/\.\d{3,}/.test(paths), "path numbers to 2 places");
 });
 
+test("svg: a figure's moved point (a bond's end following its re-set atom) is drawn at its new place; a move matching no point changes nothing", () => {
+  const course = loadCourse("n5-design-and-manufacture"), ctx = new QuestionContext(course, "modern_2024_p1_q3", workerEnv()), s = claimSide(ctx, "paper");
+  const f = s.objects.find((o): o is FigureObj => o.kind === "figure")!, raw = ctx.doc(s.doc).raw.pages[f.page]!, pg = ctx.page(s.doc, f.page);
+  const sel = selectionOf(raw, pg, f), it = pg.drawings.items, text = (points?: number[][]) => new TextDecoder().decode(figureFile(ctx.pdf(s.doc), f.page, sel, f.cluster, points ? { points } : undefined).bytes);
+  const j = it.start[f.drawings[0]!]!, x = it.xy[8 * j]!, y = it.xy[8 * j + 1]!;   // (its first path's start: the hand-drawn table's curves)
+  const plain = text();
+  assert.equal(text([[x + 50, y + 50, x, y]]), plain);
+  assert.notEqual(text([[x, y, x + 3, y]]), plain);
+});
+
 test("prune: groups holding nothing and clip paths nothing uses go; what paints stays", () => {
   const svg = `<svg><defs><clipPath id="a"><path d="M0 0H1"/></clipPath><clipPath id="b"><path d="M0 0H2"/></clipPath></defs>`
     + `<g clip-path="url(#a)"><g style="mix-blend-mode:screen"></g></g><g clip-path="url(#b)"><path d="M1 1H5"/></g></svg>`;
