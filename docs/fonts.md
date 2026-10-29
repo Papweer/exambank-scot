@@ -87,7 +87,7 @@ The Core fonts' files go in `cache/font_sources/corefonts/trebuc/`, `…/courie/
 `trebuc32.exe`, `courie32.exe` and `times32.exe` from the Core fonts for the Web (SourceForge's corefonts project),
 unpacked with `cabextract -d <folder> <file>.exe`. The others are the installed copies, looked for in
 `fonts.SYSTEM_DIRS` (`tools/fonts.py`). A symbol-encoded font's characters are read through its code table
-(`tools/symbols.py`, and `MTEXTRA_MORE`). Each family is traced for every character its source has in `KEEP`'s
+(`tools/symbols.py`, from `shared/symbols.json`, the converter's own tables too, and `MTEXTRA_MORE`). Each family is traced for every character its source has in `KEEP`'s
 blocks: Latin, Greek, punctuation, letterlike and number forms, arrows, maths, shapes and dingbats, ligatures; no
 Cyrillic, Armenian, Hebrew or Arabic.
 
