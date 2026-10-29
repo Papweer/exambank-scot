@@ -67,6 +67,53 @@ const operand = (words: readonly IxWord[], w: IxWord) => {
     || (0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] <= gap && /[×÷]$/u.test(o.text))));
 };
 
+/** a number in a ruled table's row: a horizontal rule just over it, across it and reaching TABLE_REACH pt left of it,
+ *  and one just under it or the table's column rule beside it, left of it and across its middle (a table running out
+ *  into the marks column, old Higher Geography 2008 Paper 2 Q5's employment percentages, its last column where the old
+ *  layout's marks stand, its last row ruled under by none) */
+function tabled(pg: PageModel, w: IxWord): boolean {
+  const ds = pg.drawings, h = w.box[3] - w.box[1], b = (d: number, j: number) => ds.box[4 * d + j]!;
+  let over = false, under = false, beside = false;
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] === DrawKind.V && b(d, 0) < w.box[0] && w.box[0] - b(d, 0) < TABLE_REACH && b(d, 1) < mid(w.box) && mid(w.box) < b(d, 3)) beside = true;
+    if (ds.kind[d] !== DrawKind.H || b(d, 0) > w.box[0] - TABLE_REACH || b(d, 2) < w.box[2]) continue;
+    const y = (b(d, 1) + b(d, 3)) / 2;
+    if (y <= w.box[1] && w.box[1] - y <= 2 * h) over = true;
+    if (y >= w.box[3] && y - w.box[3] <= 2 * h) under = true;
+  }
+  return over && (under || beside);
+}
+const TABLE_REACH = 100;            // pt
+const ALIGNED = 1;                  // pt: an old layout's mark set flush right with another of its column
+
+/** a number of a graph's scale: one of four or more numbers set one under another (their left or right edges or
+ *  middles within AXIS_ALIGN pt), evenly spaced (within AXIS_ALIGN pt, or, five or more, within AXIS_EVEN of a step:
+ *  a drawn graph's labels) and stepping by one amount, not 0 ("250, 200, … 0" up a climate graph's right axis in the
+ *  old layout's marks column, old Higher Geography 2008 Paper 2 Q2, on a page with no "Marks" heading; never four
+ *  questions' marks one under another, AH Mathematics 2025 Q1-4's 4, 3, 2, 1) */
+function scaled(words: readonly IxWord[], w: IxWord): boolean {
+  const num = (o: IxWord) => /^\p{Nd}+$/u.test(strip(o.text));
+  for (const at of [(o: IxWord) => o.box[0], (o: IxWord) => o.box[2], (o: IxWord) => (o.box[0] + o.box[2]) / 2]) {
+    const col = words.filter((o) => num(o) && Math.abs(at(o) - at(w)) <= AXIS_ALIGN).sort((a, b) => a.box[1] - b.box[1]), i = col.indexOf(w);
+    if (col.length < 4) continue;
+    const gap = (k: number) => col[k + 1]!.box[1] - col[k]!.box[1], value = (k: number) => Number(strip(col[k]!.text));
+    for (const [even, least] of [[(k: number) => Math.abs(gap(k) - gap(k - 1)) <= AXIS_ALIGN, 4], [(k: number) => Math.abs(gap(k) - gap(k - 1)) <= AXIS_EVEN * gap(k - 1), 5]] as const) {
+      const same = (k: number) => k >= 1 && k + 1 < col.length && even(k) && value(k + 1) - value(k) === value(k) - value(k - 1) && value(k) !== value(k - 1);
+      for (let k = Math.max(1, i - 1); k <= i + 1; k++) {   // (an even run through it: k the middle of three, the run
+        if (!same(k)) continue;                     //  k-1 … k+1 grown both ways)
+        let a = k, z = k;
+        while (same(a - 1)) a--;
+        while (same(z + 1)) z++;
+        if (z - a + 3 >= least) return true;
+      }
+    }
+  }
+  return false;
+}
+const AXIS_ALIGN = 1.5;             // pt
+const AXIS_EVEN = 0.25;             // of a step: a drawn graph's labels as evenly spaced as this (old Higher Geography 2008
+                                    // Paper 2 Q2's 14, 14, 13, 16, 15 pt)
+
 export function marksColumn(ix: IxDoc): MarksColumn {
   return ix.series.layout === "current" ? { kind: "edges", edges: ix.marksEdges() } : { kind: "centres", centres: ix.marksCentres(), tops: ix.marksTops() };
 }
@@ -102,7 +149,9 @@ export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksC
     } else inColumn = (b) => inMarksColumn(r.page, b, column);
     for (const w of ws) {
       const t = strip(w.text), m = (total ? TOTAL : MARKS).exec(t);
-      if (!m || !inColumn(w.box) || ws.some((o) => o.text === "Total" && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w)) continue;   // (not "Total marks 7")
+      const lined = !total && column.kind === "centres" && page.words.some((o) => o !== w && MARKS.test(strip(o.text)) && inMarksColumn(r.page, o.box, column) && Math.abs(o.box[2] - w.box[2]) <= ALIGNED);   // (right-aligned
+                                                    // with a mark of the column: a single digit under two, old Higher Geography 2008 Paper 2 Q6's "8")
+      if (!m || !(inColumn(w.box) || lined) || ws.some((o) => o.text === "Total" && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w) || tabled(page.model, w) || scaled(page.words, w)) continue;   // (not "Total marks 7")
       if (total && underTotal(page, w)) continue;   // (a section's total, printed right under its last question's)
       out.push({ word: w, page: r.page, value: total ? Number(m[1]) : t.split(",").reduce((s, n) => s + Number(n), 0) });
     }

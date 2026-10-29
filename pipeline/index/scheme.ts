@@ -87,14 +87,14 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   const hand = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_ms$/, ""), "scheme", part);   // (misprinted headings)
   for (let p = startPage; p < ix.pages; p++) {
     const pg = ix.page(p), ws = textWords(pg), W = wide(pg);
-    const numberAfter = (w: { box: Box }) => ws.find((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12 && /^\p{Nd}{1,2}\.?$/u.test(strip(o.text)));
+    const numberAfter = (w: { box: Box }) => ws.find((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12 && /^\p{Nd}{1,2}[.:]?$/u.test(strip(o.text)));   // ("Question 1: Atmosphere", old Higher Geography)
     const head = ws.filter((w) => w.text === "Question" && w.box[0] < W * 0.16 && !numberAfter(w));   // (a title, not a heading's word)
     const found: Omit<Found, "under" | "firstRow">[] = [];
     for (const w of ws) {
       if (w.box[0] > W * 0.16) continue;
       const after = strip(w.text).toLowerCase() === v.questionWord.toLowerCase() ? numberAfter(w) : undefined, g = glued.exec(strip(w.text));
       if (after || g) {                            // (G13: a "Question 6" heading, AH History's, the question repeated after it)
-        found.push({ page: p, y: w.box[1], n: Number(g ? g[1] : strip(after!.text).replace(".", "")), x: w.box[0],
+        found.push({ page: p, y: w.box[1], n: Number(g ? g[1] : strip(after!.text).replace(/[.:]$/, "")), x: w.box[0],
           box: after ? [w.box[0], Math.min(w.box[1], after.box[1]), after.box[2], Math.max(w.box[3], after.box[3])] : w.box, parted: false, bold: w.bold, letter: false, heading: true });
         continue;
       }
@@ -259,7 +259,8 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       const ends = new RegExp(vocabulary(ms.course).index.ends);   // (else the page after the first paper's END phrase: a
       for (let p = start + 1; p < ms.pages && cover < 0; p++) if (ends.test(ms.text(p - 1))) cover = p;   // cover naming the paper,
                                                     // "Global Issues and Geographical Skills", Higher Geography)
-      const begin = begins.find((p) => p > cover);
+      const begin = begins.find((p) => p > cover) ?? (cover >= 0 ? cover + 1 : undefined);   // (its rows after its cover where no
+                                                    // heading opens them: old Higher Geography 2008-12)
       if (cover >= 0 && begin !== undefined) written = written.concat(writtenRows(ms, 1, last.get(2) ?? 0, begin, 2));
     }
   }

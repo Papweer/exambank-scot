@@ -17,7 +17,7 @@ import { cutRegions, leftOut } from "./columns.ts";
 import { creditOverrides, readCredits } from "./credits.ts";
 import { ixDoc, wordsIn } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
-import { readMaps } from "./maps.ts";
+import { readMaps, unmapped } from "./maps.ts";
 import { readPrinciples } from "./principles.ts";
 import { indexOverrides, marksFixes } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
@@ -68,7 +68,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   for (const q of questions) { const u = principles?.used.get(`${q.part}_${q.q}`); if (u) q.principles = u; }
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps,
     principles: principles?.types,
-    credits: credits.credits, missing });
+    credits: credits.credits, missing, unmapped: unmapped(course, paper, questions) });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
   for (const d of [p.doc, ms?.doc, supp]) {
     if (!d) continue;

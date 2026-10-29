@@ -34,6 +34,7 @@ export interface IndexQuestion {
   alternatives?: boolean;           // its lettered parts are alternatives, one answered ("29(a) OR 29(b)": G14)
   stem?: Region[]; parts?: IndexPart[]; scheme?: IndexScheme;
   sheets_missing?: string[];        // supplementary sheets its words name that its paper lacks ("?": an unnumbered one)
+  unmapped?: true;                  // it names a map extract its paper has no file of: left out (maps.ts)
 }
 export interface IndexFile {
   format: number; paper: string;
@@ -55,6 +56,7 @@ export interface Readings {
   parts: ReadonlyMap<string, QuestionParts>; facts: QuestionFacts[]; sheets: Sheet[]; maps?: MapSheet[]; principles?: Principle[];
   credits: Record<string, Credit[]>;
   missing?: ReadonlyMap<string, string[]>;   // each question's sheets named and not found (by "part_q")
+  unmapped?: ReadonlySet<string>;   // the questions naming a map extract the paper has no file of ("part_q")
 }
 
 const r2 = (v: number) => roundEven(v, 2);
@@ -83,6 +85,7 @@ export function indexFile(x: Readings): IndexFile {
     }
     const missing = x.missing?.get(`${e.part}_${e.q}`);
     if (missing?.length) out.sheets_missing = missing;
+    if (x.unmapped?.has(`${e.part}_${e.q}`)) out.unmapped = true;
     return out;
   });
   const sheets = x.sheets.map((s) => ({ ...s, pages: s.pages.map((p) => ({ ...p, ...(p.head ? { head: box(p.head) } : {}) })) }));
@@ -102,7 +105,7 @@ export function indexFile(x: Readings): IndexFile {
 const ORDER: Record<string, readonly string[]> = {
   "": ["format", "paper", "sources", "numbers", "key", "questions", "choices", "supplements", "maps", "principles", "credits"],
   sources: ["paper", "ms", "supp", "n", "regions", "part"], numbers: ["style", "x"], style: ["face", "bold"],
-  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "context", "sources", "principles", "alternatives", "stem", "parts", "scheme"],
+  questions: ["part", "q", "type", "marks", "page", "box", "regions", "text", "section", "title", "context", "sources", "principles", "alternatives", "stem", "parts", "scheme", "sheets_missing", "unmapped"],
   context: ["section", "part"],
   choices: ["part", "k", "of"], maps: ["n", "title", "file", "page", "for"], principles: ["n", "title", "regions"],
   regions: ["page", "rect"], stem: ["page", "rect"], head: ["page", "rect"], parts: ["label", "parent", "regions", "lab", "marks"],

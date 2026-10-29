@@ -639,7 +639,10 @@ index records each, `{n, title, file, page, for}` in the index file's `maps` ("M
 (Item A)", its file, its largest page, the cover being A4), and the questions using it. A question uses a map when its
 words name one ("Ordnance Survey map", "OS map", "map extract", "map evidence", "grid reference"): the map its "Item A"
 names, else the paper's one map, else its section's (Item A the first section's). The export renders each map used as
-one of the paper's sheets ([5_assembly.md](5_assembly.md)).
+one of the paper's sheets ([5_assembly.md](5_assembly.md)). A question naming a map extract ("OS Map Extract number
+1659/Exp–OL15: Swanage (separate item)") in a paper with no map file is `unmapped` in the index file
+(`unmapped()`): left out (`Course.leftOut`), as no learner can answer it (old Higher Geography's maps but 2011's and
+2012's are not kept: 11 questions of 2008-10 and 2013-15).
 
 ## Marking principles
 

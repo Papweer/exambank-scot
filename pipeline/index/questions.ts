@@ -88,16 +88,18 @@ function candidates(page: IxPage, headWord: string, cover: boolean): Candidate[]
 }
 
 /** G13: a "Question n" heading's number, box and title, or null (a continuation, a contents line, an acknowledgement's
- *  "Question 9 Tom Young Wildlife/shutterstock.com": text after the number with no dash or colon) */
+ *  "Question 9 Tom Young Wildlife/shutterstock.com": text after the number with no dash or colon, and not wholly in
+ *  brackets, old Higher Geography 2008-11's "Question 1 (Rural Land Resources)") */
 function heading(w: IxWord, line: IxWord[]): Pick<Candidate, "q" | "x" | "y" | "box" | "title"> | null {
   const after = line.filter((v) => v.box[0] >= w.box[2] - 0.5 && v.text.toUpperCase() !== "MARKS").sort((a, b) => a.box[0] - b.box[0]), num = after[0];   // (the
                                                     // column's "MARKS" header on its line: N5 2023 Q9)
   const m = num ? HEAD_NUM.exec(strip(num.text)) : null;
   if (!num || !m || num.box[0] - w.box[2] > 12) return null;
   const rest = after.slice(1).map((v) => v.text).join(" ").replace(/\s+/g, " ").trim(), colon = strip(num.text).endsWith(":");
-  if (/continued/i.test(rest) || PAGE_REF.test(rest) || (rest && !colon && !DASH_START.test(rest))) return null;
+  const bracketed = /^\((.+)\)$/.exec(rest);
+  if (/continued/i.test(rest) || PAGE_REF.test(rest) || (rest && !colon && !DASH_START.test(rest) && !bracketed)) return null;
   const box: Box = [w.box[0], Math.min(w.box[1], num.box[1]), num.box[2], Math.max(w.box[3], num.box[3])];
-  const title = rest.replace(DASH_START, "").trim();
+  const title = bracketed ? bracketed[1]!.trim() : rest.replace(DASH_START, "").trim();
   return { q: Number(m[1]), x: w.box[0], y: box[1], box, ...(title ? { title } : {}) };
 }
 

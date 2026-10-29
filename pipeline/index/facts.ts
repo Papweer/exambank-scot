@@ -162,6 +162,20 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
     marked = [...marked.filter((m) => fixing[m] !== null), ...Object.keys(fixing).filter((m) => !marked.includes(m) && fixing[m] !== null)];
     marked.sort((a, b) => (labels.includes(a) ? labels.indexOf(a) : -1) - (labels.includes(b) ? labels.indexOf(b) : -1));
     const parentOf = new Map(indexed.map((p) => [p.label, p.parent]));
+    // a parent whose scheme row prints a mark its sub-parts' rows do not, the paper printing it: at its last sub-part
+    // only, the parent marked whole (old Higher Geography 2013 Paper 2 Q2 (d): "20" after (d)(ii), the scheme's 20 at
+    // (d)); at its first sub-part, whose row prints none, that sub-part's, the parent's row with it (2013 Q4 (c): "12"
+    // at (c)(i), the scheme's 12 on (c)'s line over its "(i)")
+    for (const up of [...marked]) {
+      const kids = marked.filter((m) => parentOf.get(m) === up), mine = ms ? schemeNumbers(ms, rows.get(up) ?? []) : [];
+      if (!kids.length || mine.length !== 1 || paperNumbers(ix, regions.get(up) ?? [], column).length) continue;
+      const papers = kids.map((k) => paperNumbers(ix, own(k), column)), schemes = kids.map((k) => schemeNumbers(ms!, rows.get(k) ?? []));
+      if (schemes.every((n) => !n.length) && papers.slice(0, -1).every((n) => !n.length) && papers.at(-1)!.join() === String(mine[0])) marked = marked.filter((m) => !kids.includes(m));
+      else if (!schemes[0]!.length && papers[0]!.join() === String(mine[0])) {
+        rows.set(kids[0]!, [...rows.get(up)!, ...rows.get(kids[0]!) ?? []]);
+        marked = marked.filter((m) => m !== up);
+      }
+    }
     // a parent marked whole where the paper prints its mark at its last sub-part only, and the scheme's marks over the
     // sub-parts sum to it (old Human Biology 2013 Q3 (a): "2" under (ii), the scheme's 2 at (i); its revised paper's Q14
     // (a), the scheme's 1 and 1; Higher Geography 2026 Q10's "(a) describe …, and (b) comment …" with 10 at (b), its

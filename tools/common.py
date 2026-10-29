@@ -220,9 +220,11 @@ def left_out(paper, part, q):
     lo = series(paper).get("left_out", {})
     if [part, q] in lo.get("q", []) or part in lo.get("parts", []):
         return True
+    e = next((x for x in load_paper_index(_key(paper))["questions"] if x["part"] == part and x["q"] == q), {})
+    if e.get("unmapped"):                      # (it names a map extract its paper has no file of: pipeline/index/maps.ts)
+        return True
     if not lo.get("headings"):
         return False
-    e = next((x for x in load_paper_index(_key(paper))["questions"] if x["part"] == part and x["q"] == q), {})
     titles = [t.upper() for t in (e.get("context", {}).get("section"), e.get("context", {}).get("part")) if t]
     return any(h.upper() in t for h in lo["headings"] for t in titles)
 

@@ -4,6 +4,7 @@
 // Higher's the map page alone). The index records each map and the questions that use it; the export renders it as one
 // of the paper's sheets (pipeline/tools/export-site.ts).
 //   readMaps(course, paper, questions) -> MapSheet[]
+//   unmapped(course, paper, questions) -> the questions naming a map extract the paper has no file of
 // A question uses a map when its words name one ("Study the Ordnance Survey map extract (Item A)", "the OS map extract",
 // "Using map evidence", "Choose from grid references"): the map its item letter names, else the paper's one map, else
 // the map of its section (Item A the first section's, B the second's).
@@ -24,6 +25,7 @@ export interface MapSheet {
 }
 
 const FILE = /^(\d{4})_map(?:_([a-z]))?\.pdf$/;
+const EXTRACT = /\bmap\s+extract\b/i;             // (a question naming the map printed apart: "OS Map Extract number 1659/…")
 const USES = /\b(?:Ordnance\s+Survey|OS)\s+map\b|\bmap\s+extract\b|\bmap\s+evidence\b|\bgrid\s+references?\b/i;
 const ITEM = /\bItem\s+([A-Z])\b/;
 
@@ -55,6 +57,12 @@ function mapPage(file: string): number {
   let best = 0;
   sizes.forEach(([w, h], i) => { if (w * h > sizes[best]![0] * sizes[best]![1]) best = i; });
   return best;
+}
+
+/** the questions ("part_q") naming a map extract their paper has no file of (old Higher Geography's, its maps but 2011's
+ *  and 2012's not kept: subjects.md): left out, as no learner can answer them (Course.leftOut) */
+export function unmapped(course: Course, paper: string, questions: readonly Question[]): Set<string> {
+  return new Set(mapFiles(course, paper).length ? [] : questions.filter((q) => EXTRACT.test(q.text)).map((q) => `${q.part}_${q.q}`));
 }
 
 export function readMaps(course: Course, paper: string, questions: readonly Question[]): MapSheet[] {
