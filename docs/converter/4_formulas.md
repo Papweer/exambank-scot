@@ -40,7 +40,12 @@ For each piece region of a question, after its tables:
 1. `claimFormulas` (`structure/region.ts`) gives the glyphs and drawings nobody has claimed to `readFormulas`
    (`maths/formulas.ts`), which reads level glyphs only: a turned line stays text, its scripts read on its own
    baseline, and keeps its turn (a formula is set level: AH Physics revised 2014 Q4's turned axis label "L/L_sun",
-   made a formula, lay flat 354 pt left of the question).
+   made a formula, lay flat 354 pt left of the question). A bracket set with its x axis reversed, not turned (its ink
+   over its baseline: the document's directions, `dirs`), is read as its mirror, level, its box across its ink's
+   height (a mirrored glyph's box is one em, its matrix's y stretch not in it): old Higher Biology 2009 Q15's and 2010
+   Q1's choices of words close their brace with a mirrored "{" (`MIRRORED`, `core/chars.ts`, which the text step
+   takes too), each now a `\left\{\begin{aligned} … \right\}` choice, not its words' letters set as each other's
+   scripts.
 2. The reader finds characters drawn as shapes, accents and struck-through glyphs (`drawn.ts`) and the candidate bars
    (`rules.ts`), builds the two-dimensional constructs bottom-up (fractions, roots, tall brackets, matrices, big
    operators, arrows, vectors: `constructs.ts`, `axis.ts`, `rows.ts`), lays out what is left in lines, and cuts each

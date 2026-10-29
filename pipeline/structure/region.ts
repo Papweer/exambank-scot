@@ -413,8 +413,8 @@ export function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: reado
 type MathsCtx = Omit<ReadInput, "pg" | "glyphs" | "drawings">;
 
 /** what the formula reader needs of its document: its body face, size, widest word space and script share */
-export function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[]): MathsCtx {
-  return { fonts, body: m.profile.body.family, codeFaces, size: bodySize(m), widest: m.text.widest, ss: m.text.sup.size ?? 0.67, number: NUMBER, hasChar };
+export function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[], dirs?: readonly number[]): MathsCtx {
+  return { fonts, body: m.profile.body.family, codeFaces, size: bodySize(m), widest: m.text.widest, ss: m.text.sup.size ?? 0.67, number: NUMBER, hasChar, ...(dirs ? { dirs } : {}) };
 }
 
 /** the question's sides, claimed: its paper, and its scheme where it prints one (pieces, or a head; withHead false:
@@ -475,7 +475,7 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, upright, right: m.text.right,
     ruled: ctx.course.config.answer_space === "ruled", formulas: [], next };
   const text = textContext(m, dm.fonts, dm.dirs, ctx.course.options, side === "paper" && spec.type === "mcq");
-  const maths = ctx.course.config.formulas === false ? null : { ...mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[]), style: documentStyle(ctx, doc) };
+  const maths = ctx.course.config.formulas === false ? null : { ...mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[], dm.dirs), style: documentStyle(ctx, doc) };
   pieces.forEach((p, k) => p.regions.forEach((r, rno) => {
     for (const o of claimRegion(s, ctx.ruled(doc, r.page), k, rno, r, text, maths)) { s.objects.push(o); s.regionOf.set(o.id, rno); }
   }));

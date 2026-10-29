@@ -81,6 +81,8 @@ export const isSelector = (c: string): boolean => c.length === 1 && c >= "\ufe00
 /** a circled number or capital, ① to ⑳, Ⓐ to Ⓩ: printed as a character in a drawn ring, set in sqa-font's own (another
  *  size by design: the checks leave a text holding one alone) */
 export const CIRCLED = /[\u2460-\u2473\u24B6-\u24CF]/;
+/** a bracket set with its x axis reversed reads as its mirror (old Higher Biology's "}" printed as a mirrored "{") */
+export const MIRRORED: Readonly<Record<string, string>> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<" };
 
 export const isMathAlphanumeric = (c: string): boolean => { const o = c.codePointAt(0) ?? 0; return o >= 0x1d400 && o <= 0x1d7ff; };
 

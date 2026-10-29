@@ -92,7 +92,7 @@ export function documentStyle(ctx: QuestionContext, doc: SourceName): Style {
 /** the document's style from its formulas: each place kind's median shift moving its parameters, ROUNDS times */
 function measured(ctx: QuestionContext, doc: SourceName): Style {
   let style: Style = STYLE;
-  const m = ctx.measures(doc), dm = ctx.doc(doc), maths = mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as never);
+  const m = ctx.measures(doc), dm = ctx.doc(doc), maths = mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as never, dm.dirs);
   const found: { f: ReturnType<typeof readFormulas>["formulas"][number]; page: number }[] = [];
   for (let p = 0; p < dm.pages; p++) {
     const pg = ctx.page(doc, p), fu = m.furniture[p], g: number[] = [], d: number[] = [];

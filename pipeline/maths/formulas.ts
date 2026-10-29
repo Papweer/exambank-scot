@@ -10,7 +10,7 @@
 // along its line over formula glyphs and what lies between them (MathType's spacing, a typed space of its own), then
 // back left over what is set against it, and closes the brackets it opened (a bracket it cannot close is the text's).
 
-import { isAlnum, isAlpha, isDigit, isLower, isSpace, isUpper } from "../core/chars.ts";
+import { isAlnum, isAlpha, isDigit, isLower, isSpace, isUpper, MIRRORED } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
@@ -55,6 +55,7 @@ export interface ReadInput {
   widest: number;                   // the document's widest word space (em)
   ss: number;                       // its script share
   number: number;                   // the house digits' share of the maths size (glyphs.json)
+  dirs?: readonly number[];         // the document's glyph directions (DocModel.dirs): a mirrored bracket is read as its mirror
   hasChar(c: string): boolean;      // sqa-font has it (one it lacks, in Symbol, is maths)
 }
 
@@ -106,11 +107,23 @@ function latinTwins(gs: MG[]): MG[] {
   });
 }
 
+/** a bracket set with its x axis reversed, not turned (its ink over its baseline): old Higher Biology 2009 Q15's and
+ *  2010 Q1's choices of words close their brace with a mirrored "{", stretched as the opening one is */
+function mirrored(pg: PageModel, k: number, dirs: readonly number[] | undefined): boolean {
+  const g = pg.glyphs, d = g.dir[k]!;
+  return !!d && !!dirs && dirs[2 * d]! < -0.99 && Math.abs(dirs[2 * d + 1]!) < 0.01 && MIRRORED[g.c[k]!] !== undefined
+    && (g.ink[4 * k + 1]! + g.ink[4 * k + 3]!) / 2 < g.y[k]!;
+}
+/** a mirrored bracket as its mirror, level: its box across its ink's height (its stretch: the box of a mirrored glyph is
+ *  one em, as its matrix's y scale is not in it) */
+const level = (m: MG): MG => ({ ...m, c: MIRRORED[m.c]!, dir: 0, x: m.box[0], a0: m.box[0], a1: m.box[2], box: [m.box[0], m.ink[1], m.box[2], m.ink[3]] });
+
 export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn: MG[]; cons: Con[] } {
   const { pg, fonts, body, codeFaces } = input;
-  let glyphs = latinTwins(input.glyphs.filter((k) => pg.glyphs.dir[k] === 0).map((k) => glyphOf(pg, k, fonts, body, codeFaces)));   // (level
-                                                           //  glyphs only: a turned label stays text and keeps its turn, its
-                                                           //  scripts read on its own baseline; a formula is set level)
+  let glyphs = latinTwins(input.glyphs.filter((k) => pg.glyphs.dir[k] === 0 || mirrored(pg, k, input.dirs))
+    .map((k) => { const m = glyphOf(pg, k, fonts, body, codeFaces); return m.dir ? level(m) : m; }));   // (level glyphs only, a mirrored
+                                                           //  bracket as its mirror: a turned label stays text and keeps its turn,
+                                                           //  its scripts read on its own baseline; a formula is set level)
   glyphs = accents(glyphs);                                // (an accented glyph is maths: kinds)
   const read = new Set<number>();                          // (the drawings a glyph was read from are that glyph: never a root's
   for (const k of input.glyphs) {                          //  sign, a slash, a bar; 2019 AH Q1's outlined 5 read as a √; but a

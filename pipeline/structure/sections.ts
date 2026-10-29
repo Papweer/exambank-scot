@@ -17,7 +17,7 @@
 // joins no other line, nor any line it, and a line beside one starts a section (an option's value). Each paragraph
 // then gets its tracking and its kerning (runs.ts).
 
-import { isSpace } from "../core/chars.ts";
+import { isSpace, MIRRORED } from "../core/chars.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
@@ -43,7 +43,6 @@ export interface Rec {
 export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja"; kern?: 0; _mixed?: Kerning }   // (kern 0: printed
                                     // unkerned; _mixed: an InDesign paragraph printed partly kerned, kept kerned, the spacing
                                     // check's flag)
-const MIRRORED: Readonly<Record<string, string>> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<" };
 export const WORKING = /(?:^|\.\s+)space for working\.?\s*$/i;  // a note the space under it is answer space
 export const WORKING_ALONE = /^\s*space for working\.?\s*$/i;     // (that note a text of its own)
 export interface Section {
