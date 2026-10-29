@@ -202,22 +202,23 @@ function applyCorrections(ctx: QuestionContext, sided: readonly [Side, FrameIR[]
   return { fills, stale };
 }
 
-/** words a printed paper lost, put back by hand (the course's text_overrides.json: {question id: [{piece ("stem", "a.i",
- *  "ms.<key>" for a marking row), after (the words a run ends with, once in the piece), runs (text runs and line breaks
- *  put in after it), why}]}; nothing of them is in the PDF, so no rule can read them: HP 2019 P2 Q3's scheme cell cut
- *  off at its foot), before re-setting; the frame grows under the text (compact.js) -> those whose words are not found
- *  once (stale) */
+/** words a printed paper lost or misprinted, put right by hand (the course's text_overrides.json: {question id: [{piece
+ *  ("stem", "a.i", "ms.<key>" for a marking row), after (the words a run ends with, once in the piece) or was (a run's
+ *  whole text, once in the piece), runs (text runs and line breaks put in after it, or in its place), why}]}; nothing
+ *  of them is in the PDF, so no rule can read them: HP 2019 P2 Q3's scheme cell cut off at its foot, AH History 2016
+ *  Q8's scheme headed with question 7's number and words), before re-setting; the frame grows under the text
+ *  (compact.js) -> those whose words are not found once (stale) */
 function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFrames: readonly FrameIR[], pstyle: Style, mstyle: Style | null): string[] {
   const stale: string[] = [];
-  const fixes = readJsonOr<Record<string, { piece: string; after: string; runs: Run[] }[]>>(path.join(ctx.course.dir, "text_overrides.json"), {})[ctx.spec().id] ?? [];
+  const fixes = readJsonOr<Record<string, { piece: string; after?: string; was?: string; runs: Run[] }[]>>(path.join(ctx.course.dir, "text_overrides.json"), {})[ctx.spec().id] ?? [];
   for (const fix of fixes) {
     const ms = fix.piece.startsWith("ms."), key = ms ? fix.piece.slice(3) : fix.piece, style = ms ? mstyle : pstyle;
     const frame = (ms ? msFrames : pieces).find((f) => f.key === key && f.side !== "head");
-    const spots: [TextIR, Run[], number][] = [];
-    if (frame && style) for (const [o] of objectsOf(frame.objects)) if (o.t === "text") for (const p of o.paras) p.runs.forEach((r, k) => { if (r.s?.endsWith(fix.after)) spots.push([o, p.runs, k]); });
-    if (spots.length !== 1) { stale.push(`text_overrides.json ${fix.piece} "${fix.after}" found ${spots.length} times`); continue; }
+    const spots: [TextIR, Run[], number][] = [], put = fix.was === undefined;   // (put in after the run, or in its place)
+    if (frame && style) for (const [o] of objectsOf(frame.objects)) if (o.t === "text") for (const p of o.paras) p.runs.forEach((r, k) => { if (put ? r.s?.endsWith(fix.after!) : r.s === fix.was) spots.push([o, p.runs, k]); });
+    if (spots.length !== 1) { stale.push(`text_overrides.json ${fix.piece} "${fix.was ?? fix.after}" found ${spots.length} times`); continue; }
     const [t, runs, k] = spots[0]!, was: [number, number] = [t.y, t.y + textHeight(t, style!)];
-    runs.splice(k + 1, 0, ...fix.runs.map((r) => ({ ...r })));
+    runs.splice(put ? k + 1 : k, put ? 0 : 1, ...fix.runs.map((r) => ({ ...r })));
     const h = textHeight(t, style!);
     compact(frame!, { height: (o) => (o === t ? h : undefined), was: (o) => (o === t ? was : undefined) });
     t.h = r2(h);

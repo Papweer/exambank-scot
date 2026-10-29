@@ -525,7 +525,7 @@ A paper holding only bank questions also goes as a link (`/<course>/build#p-…`
 - **One format everywhere**: the bank's questions, yours and copies share it, so a copy renders exactly as the bank's.
 - **The converter's output goes to the site as extracted.** Hand changes to a question's content are kept to two
   files per course: its corrections (a visible problem's one-off value, such as a word's tracking) and
-  `text_overrides.json` (words a PDF itself lost) ([converter/5_assembly.md](converter/5_assembly.md)).
+  `text_overrides.json` (words a PDF itself lost or misprinted) ([converter/5_assembly.md](converter/5_assembly.md)).
 - **Every per-item setting is editable** in the editor, except the text fine-tuning (`track`, `kern: 0`), which is
   hidden data kept through edits. A per-item setting the editor cannot show is left out of the format
   ([site/editor.md](site/editor.md#decisions)).

@@ -604,7 +604,7 @@ A flag goes away for good by a change at its cause, then `convert` and `compare`
 |---|---|
 | A converter rule that misreads or misplaces (a pattern of the papers, an editor's habit, a face) | The converter, by a general rule ([overview.md](overview.md#goals-and-limits)) |
 | A misprint, or a one-off of one paper that, set the site's way, runs into a line or a drawing | `courses/<c>/corrections.json`, an entry pinned to the glyphs it names: `show` the text to read in place of the printed (a scheme's misprinted label), `track` the word's own tracking (the spacing finding's `entry` gives what to pin) ([5_assembly.md](5_assembly.md#corrections-and-text-overrides)) |
-| Words a printed paper lost (a cell cut off at its foot) | `courses/<c>/text_overrides.json`, the runs put back after a word of the piece ([5_assembly.md](5_assembly.md#corrections-and-text-overrides)) |
+| Words a printed paper lost (a cell cut off at its foot), or a misprinted run (a heading with another question's words) | `courses/<c>/text_overrides.json`, the runs put back after a word of the piece, or in the misprinted run's place ([5_assembly.md](5_assembly.md#corrections-and-text-overrides)) |
 | Characters printed as outlines or pictures | The Outlines tab (`outlines.json`) |
 | A part label, marks or question number the index cannot read | `courses/<c>/index_overrides.json` ([2_index.md](2_index.md)) |
 | A wrong label | The paper's classification file ([../courses/classification.md](../courses/classification.md)) |

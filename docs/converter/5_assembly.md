@@ -244,14 +244,17 @@ Both are applied to the frames as printed, before re-setting.
   forms turned back by their matrix). `track` gives the pinned word a tracking of its own, as a run of its own (a word
   printed so tight that sqa-font's spacing runs it into a line). An entry that matches nothing is stale and fails the
   question's `export` stage.
-- **`courses/<c>/text_overrides.json`**: words a printed paper lost, put back by hand, `{id: [{piece, after, runs,
-  why}]}`. `piece` is a paper piece's key or `ms.<key>` for a marking row; the runs (text runs and breaks) go in after
-  the run ending with `after`, which must be found exactly once in that piece. The text grows and its frame with it
-  (`compact.js`). An entry found 0 or 2+ times is stale and fails the stage.
+- **`courses/<c>/text_overrides.json`**: words a printed paper lost or misprinted, put right by hand, `{id: [{piece,
+  after | was, runs, why}]}`. `piece` is a paper piece's key or `ms.<key>` for a marking row; the runs (text runs and
+  breaks) go in after the run ending with `after`, or in place of the run whose whole text is `was` (a misprint longer
+  or shorter than its correction, which `show` cannot give letter for letter), and that run must be found exactly once
+  in the piece. The text grows and its frame with it (`compact.js`). An entry found 0 or 2+ times is stale and fails
+  the stage.
 
 Only a one-off with no good general handling goes into either: never a pattern of the papers, never a converter
 weakness, and spacing only where leaving it makes something visibly wrong. AH Biology has a `corrections.json` (2016
-Q9's upright glyphs); no course has a `text_overrides.json` at present.
+Q9's upright glyphs); AH History has a `text_overrides.json` (2016 Q8's scheme headed with question 7's number and
+words).
 
 ## Multiple-choice options
 

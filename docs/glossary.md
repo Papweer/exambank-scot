@@ -627,7 +627,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Test set** (`testset.json`): a course's list of hard questions for `convert --testset`.
   [converter/run_and_tools.md](converter/run_and_tools.md#the-command-line)
 - **Text override**: a `text_overrides.json` entry putting back words a printed paper lost, after a named run of a
-  piece. [converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides)
+  piece, or putting right a misprinted run in its place. [converter/5_assembly.md](converter/5_assembly.md#corrections-and-text-overrides)
 - **Text profile**: a document's word space, widest space, line step, paragraph step, script share and offset, right
   edge and kerning. [converter/1_reading.md](converter/1_reading.md#text-profile)
 - **Theme menu**: the site's palette menu: light, dark or the device's, the colour schemes and the site's font.
