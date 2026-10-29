@@ -332,6 +332,17 @@ function notExported(course: Course, kept: readonly Entry[]): string[] {
 }
 
 /** every file a site question draws (its figures and originals: each object's src under q/<id>/) */
+/** a marking principle's type as the site names it (its scheme piece's title, "Marking principles for “Explain the
+ *  reasons why” questions"): its heading as printed, to its first ellipsis and before what every question of the type
+ *  fills in ("of a given source as evidence of", "does a given source"), its letter ("D Extended response") and a
+ *  "Marking principles:" or "Marking the" lead left off, a capital first: "Evaluate the usefulness", "How fully", "To
+ *  what extent", "Source-handling" */
+export function typeTitle(printed: string): string {
+  const t = printed.split(/\s*(?:…|\.{3})/u)[0]!.replace(/^Marking(?:\s+principles:)?\s+(?:the\s+)?/i, "").replace(/^[A-H]\s+(?=\p{Lu})/u, "")
+    .replace(/\s+(?:(?:of|does|about)\s+)?(?:a|two)\s+given\b.*$/i, "").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 function sources(q: Json, out: string[] = []): string[] {
   for (const [k, v] of Object.entries(q)) {
     if (k === "src" && typeof v === "string" && v.startsWith("q/")) out.push(v);
@@ -359,6 +370,8 @@ export async function exportSite(courseId: string): Promise<string> {
     const q = siteQuestion(e, labels, dev, ask, order, booklet, course.config.formulas !== false, lettered);
     for (const x of indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((y) => y.part === e.part && y.q === e.q)?.sources ?? [])
       if (x.part && q.pieces[`source:${x.n}`]) q.pieces[`source:${x.n}`].part = x.part;   // (the part naming it: the site places it there)
+    for (const t of indexes.get(e.paper.slice(0, -"_paper".length))?.principles ?? [])
+      if (q.ms?.[`principle:${t.n}`]) q.ms[`principle:${t.n}`].title = typeTitle(t.title);   // (the type its principles are for)
     await givenMaths(q);
     const cs = credited.get(e.id);
     if (cs?.length) q.credits = cs; else delete q.credits;
