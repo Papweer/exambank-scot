@@ -333,14 +333,19 @@ function notExported(course: Course, kept: readonly Entry[]): string[] {
 
 /** every file a site question draws (its figures and originals: each object's src under q/<id>/) */
 /** a marking principle's type as the site names it (its scheme piece's title, "Marking principles for “Explain the
- *  reasons why” questions"): its heading as printed, to its first ellipsis and before what every question of the type
+ *  reasons why” questions"): its heading as printed, to its first ellipsis or listed alternative ("To what extent . . .
+ *  or How important . . ."), and before what every question of the type
  *  fills in ("of a given source as evidence of", "does a given source"), its letter ("D Extended response") and a
- *  "Marking principles:" or "Marking the" lead left off, a capital first: "Evaluate the usefulness", "How fully", "To
- *  what extent", "Source-handling" */
+ *  "Marking principles:" or "Marking the" lead left off, a trailing "of" or "about" the question completes, a misprint's
+ *  "two-sources" two sources, a capital first and none after: "Evaluate the usefulness", "How fully", "To what extent",
+ *  "Source-handling", "How much do sources reveal about differing interpretations" */
 export function typeTitle(printed: string): string {
-  const t = printed.split(/\s*(?:…|\.{3})/u)[0]!.replace(/^Marking(?:\s+principles:)?\s+(?:the\s+)?/i, "").replace(/^[A-H]\s+(?=\p{Lu})/u, "")
-    .replace(/\s+(?:(?:of|does|about)\s+)?(?:a|two)\s+given\b.*$/i, "").trim();
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  const t = printed.split(/\s*(?:…|\.{3})|\s+or\s+(?=\p{Lu})/u)[0]!.replace(/^Marking(?:\s+principles:)?\s+(?:the\s+)?/i, "").replace(/^[A-H]\s+(?=\p{Lu})/u, "")
+    .replace(/\s+(?:(?:of|does|about)\s+)?(?:a|two)\s+given\b.*$/i, "").replace(/\s+(?:of|about|as|in|to)$/i, "")   // (a phrase the
+    .replace(/\b(two|three|four)-(\p{L}+s)\b/giu, "$1 $2").trim();   // question fills in after it; "two-sources", two sources)
+  const words = t.split(" ").map((w, i) => (i > 0 && /^\p{Lu}\p{Ll}+$/u.test(w) ? w.toLowerCase() : w));   // ("Sources" mid-name)
+  const s = words.join(" ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function sources(q: Json, out: string[] = []): string[] {

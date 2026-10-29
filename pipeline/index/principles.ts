@@ -21,9 +21,10 @@ const GENERAL = /^General marking (?:advice|principles|instructions)\b/i;   // (
                                     // after the types; a type's own bold lines, "Eg", "Historical context", end none)
 const LEFT = 0.2;                   // of the width: a type's heading starts left of this
 
-/** a type's title from its heading's words: up to its dots, marks or comma ("Explain the reasons", "How fully does a
- *  given source explain") */
-const titleOf = (t: string) => t.replace(/\s*(?:\.\s*){2,}.*$/, "").replace(/\s*\(\d.*$/, "").replace(/,.*$/, "").replace(/[‘’'"]/g, "").trim();
+/** a type's title from its heading's words: up to its marks or comma, a placeholder's dots dropped ("Explain the
+ *  reasons", "How fully does a given source explain", Higher History's "How much do Sources . . . reveal about
+ *  differing interpretations of") */
+const titleOf = (t: string) => t.replace(/\s*(?:\.\s*){2,}/g, " ").replace(/\s*\(\d.*$/, "").replace(/,.*$/, "").replace(/[‘’'"]/g, "").trim();
 
 /** the words a part's command opens with that name a type: its title's first two words, "explain" alone where the
  *  title is one word */
