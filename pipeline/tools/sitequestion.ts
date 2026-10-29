@@ -128,7 +128,7 @@ function bookletSpace(b: Booklet, id: string, label: string, marks: number | und
 /** the site's question: the export's with its source label, classification and parts' metadata (a marked part's command
  *  words its own, else its nearest ancestor's: the stem's last) */
 export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Json | undefined) => string[], order: readonly string[],
-  booklet: Booklet | null, formulas = true): Json {
+  booklet: Booklet | null, formulas = true, lettered = false): Json {
   const own = new Map(Object.entries(q.pieces as Json).map(([key, piece]) => [key, ask(piece)]));
   const parent = new Map((q.parts as Json[]).map((p) => [p.label as string, (p.parent as string | undefined) ?? "stem"]));
   const asked = (label: string | undefined): string[] => {
@@ -136,7 +136,8 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
     return (label && own.get(label)) || [];
   };
   const marked = new Map(e.parts.map((p) => [p.label, p]));
-  const alts = e.parts.length && e.parts.every((p) => isAlternative(p.label)) ? [...new Set(e.parts.map((p) => p.label.split(".")[0]!))] : [];
+  const alts = e.parts.length && (lettered || e.parts.every((p) => isAlternative(p.label))) ? [...new Set(e.parts.map((p) => p.label.split(".")[0]!))] : [];   // (lettered:
+                                                    // the index's "(a) OR (b)" alternatives, N5 History 2022-23)
   if (alts.length > 1) q.alternatives = alts;     // (a candidate answers one: the question's marks are one's, docs/format.md)
   q.parts = (q.parts as Json[]).map((p) => {
     const m = marked.get(p.label), space = booklet ? bookletSpace(booklet, e.id, p.label, m?.marks) : p.space;

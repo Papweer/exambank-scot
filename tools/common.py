@@ -203,11 +203,12 @@ def catalogue():
     return [e for e in ordered if e["id"] not in merged and not left_out(e["source"]["paper"], e["part"], e["q"])]
 
 
-def alternatives(parts):
+def alternatives(parts, lettered=False):
     """each alternative's marks by its letter where a question's parts are alternatives, a candidate answering one
-    ("Attempt either A or B": top-level labels in capitals, pipeline/index/labels.ts isAlternative), else {}"""
+    ("Attempt either A or B": top-level labels in capitals, pipeline/index/labels.ts isAlternative; or, lettered, its
+    "(a) OR (b)" parts: the index's alternatives, N5 History 2022-23), else {}"""
     out = {}
-    if parts and all(re.match(r"^[A-Z](\.|$)", p["label"]) for p in parts):
+    if parts and (lettered or all(re.match(r"^[A-Z](\.|$)", p["label"]) for p in parts)):
         for p in parts:
             out[p["label"][0]] = out.get(p["label"][0], 0) + (p["marks"] or 0)
     return out if len(out) > 1 else {}

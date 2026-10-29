@@ -4,7 +4,7 @@
 """
 import glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import CLASSIFICATION_DIR, load_index, load_parts_index, is_mcq, catalogue, question_id, alternatives
+from common import CLASSIFICATION_DIR, load_index, load_parts_index, is_mcq, catalogue, question_id, alternatives, load_paper_index
 import taxonomy
 
 problems = []
@@ -43,7 +43,8 @@ def main():
                     problem(f"{at}: a multiple-choice question with parts")
                 if mine != [p["label"] for p in indexed if p["label"] in mine]:
                     problem(f"{at}: parts {mine} are not the parts index's, in its order")
-            alts = alternatives(e["parts"])                         # (alternatives: each one's marks are the question's)
+            lettered = any(x["part"] == e["part"] and x["q"] == e["q"] and x.get("alternatives") for x in load_paper_index(paper[:-len("_paper")])["questions"])
+            alts = alternatives(e["parts"], lettered)               # (alternatives: each one's marks are the question's)
             if alts and set(alts.values()) != {e["marks"]}:
                 problem(f"{at}: alternatives of {alts} marks, the question has {e['marks']}")
             elif not alts and sum(p["marks"] for p in e["parts"]) != e["marks"]:     # (a part marked with another: none of its own)

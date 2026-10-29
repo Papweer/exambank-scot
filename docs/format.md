@@ -99,7 +99,7 @@ Contents:
 | `type` | `mcq` or `written` |
 | `answer` | A multiple-choice question's right letter: its whole marking |
 | `marks` | The question's marks; a question with `alternatives`, one alternative's |
-| `alternatives` | A question a candidate answers one way of several ("Attempt either A or B"): its alternatives' top-level labels, `["A", "B"]`, each of whose parts add up to `marks`; absent elsewhere |
+| `alternatives` | A question a candidate answers one way of several ("Attempt either A or B"; N5 History 2022-23's "[Now attempt either question 29(a) OR 29(b)]"): its alternatives' top-level labels, `["A", "B"]` or `["a", "b"]`, each of whose parts add up to `marks`; absent elsewhere |
 | `meta` | Its classification as the site uses it (below) |
 | `parts` | Its parts in printed order (below); empty for multiple choice and for a written question that is one part |
 | `space`, `space_style` | A written question that is one part: its answer space (pt) and how the paper rules it, as a part's; in a course answered in a booklet, also one whose printed parts are marked together (its classification's one part "q": Higher Geography's "(a) …, and (b) …") |

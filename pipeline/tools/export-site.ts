@@ -355,7 +355,8 @@ export async function exportSite(courseId: string): Promise<string> {
   let figures = 0;
   for (const e of kept) {
     const dev = readJson<Json>(path.join(exp, "q", `${e.id}.json`)), labels = labelsOf(e);
-    const q = siteQuestion(e, labels, dev, ask, order, booklet, course.config.formulas !== false);
+    const lettered = !!indexes.get(e.paper.slice(0, -"_paper".length))?.questions.find((x) => x.part === e.part && x.q === e.q)?.alternatives;
+    const q = siteQuestion(e, labels, dev, ask, order, booklet, course.config.formulas !== false, lettered);
     await givenMaths(q);
     const cs = credited.get(e.id);
     if (cs?.length) q.credits = cs; else delete q.credits;

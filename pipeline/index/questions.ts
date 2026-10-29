@@ -37,6 +37,7 @@ export interface Question {
                                                     // (History's "The Wars of Independence, 1286–1328": G15)
   sources?: { n: string; regions: Region[] }[];     // the sources it names, each its block's regions (G16)
   principles?: string[];                            // the scheme's marking principles its parts' types take (principles.ts)
+  alternatives?: boolean;                           // its lettered parts are alternatives, one answered (G14: LETTERED)
 }
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
@@ -208,7 +209,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   const lettered = new Set<string>();
   for (let p = 0; p < ix.pages; p++) for (const m of ix.text(p).matchAll(LETTERED)) {
     const q = questions.find((x) => x.q === Number(m[1]) && x.page >= p - 1);
-    if (q) lettered.add(`${q.part}_${q.q}`);
+    if (q) { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; }
   }
   return { questions, choices: choices(ix, questions, starts, heads), lettered, numbers: lead ? { face: lead.face, bold: lead.bold, x } : null, twoColumn: twoPages, gutters };
 }
