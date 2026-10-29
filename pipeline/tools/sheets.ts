@@ -17,7 +17,7 @@ import type { PageModel } from "../pdf/page.ts";
 import { wordGap } from "../text/rows.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import { JPEG_QUALITY } from "../render/pictures.ts";   // (the figures' photographs' quality)
-import { prune, roundPath } from "../render/svg.ts";
+import { prune, roundPath, slim } from "../render/svg.ts";
 
 export const PICTURE_PPI = 200;      // a picture in a sheet's SVG: at most this at its printed size (the page images were 150)
 const FOOT = 0.9;                    // of the page's height: a footer word starts below this
@@ -92,7 +92,7 @@ export function sheetSvg(page: mupdf.Page, how: "sheet" | "supp"): { bytes: Uint
   svg = pictures(svg, page).replace(/ xmlns:inkscape="[^"]*"/, "").replace(/ data-text="[^"]*"/g, "").replace(/\bfont_(\d+)_(\d+)\b/g, "g$1_$2")
     .replace(/<path id="(g\d+_\d+)" d="([^"]*)"/g, (_, id: string, d: string) => `<path id="${id}" d="${roundPath(d, 3)}"`)
     .replace(/(<path(?! id="g\d)[^>]*?\sd=")([^"]*)"/g, (_, a: string, d: string) => `${a}${roundPath(d, 2)}"`);
-  return { bytes: new TextEncoder().encode(prune(svg)), w, h };
+  return { bytes: new TextEncoder().encode(prune(slim(svg))), w, h };
 }
 
 /** each picture the page paints, in order: its colours as the PDF decodes them (a CMYK JPEG's Adobe inversion, a Decode

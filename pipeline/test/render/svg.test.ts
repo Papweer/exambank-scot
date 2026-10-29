@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
 import { claimSide, type FigureObj } from "../../structure/region.ts";
-import { figureFile, prune, round, roundPath, selectionOf, svgFaults } from "../../render/svg.ts";
+import { figureFile, prune, round, roundPath, selectionOf, slim, svgFaults } from "../../render/svg.ts";
 
 test("svg: path numbers rounded keep their separators (a point or a sign parted them: rounded, a space must)", () => {
   assert.equal(roundPath("M12.004-0.004L3.001.5C1.23456 2.34567 .1 .2 3 4", 2), "M12 0L3 0.5C1.23 2.35 0.1 0.2 3 4");
@@ -32,6 +32,14 @@ test("svg: a figure's moved point (a bond's end following its re-set atom) is dr
   const plain = text();
   assert.equal(text([[x + 50, y + 50, x, y]]), plain);
   assert.notEqual(text([[x, y, x + 3, y]]), plain);
+});
+
+test("slim: stroke attributes at their default go, a miter limit with a round join, the unused namespace, a clip path twice one", () => {
+  const svg = `<svg xmlns="x" xmlns:inkscape="i"><defs><clipPath id="a"><path d="M0 0H1"/></clipPath><clipPath id="b"><path d="M0 0H1"/></clipPath></defs>`
+    + `<path stroke-linejoin="miter" stroke-linecap="butt" stroke-miterlimit="4" d="M1 1H5"/><path stroke-linejoin="round" stroke-miterlimit="10" d="M2 2H5"/>`
+    + `<path stroke-linejoin="miter" stroke-miterlimit="10" transform="matrix(1,0,0,-1,0,9)" d="M3 3H5" clip-path="url(#b)"/></svg>`;
+  assert.equal(slim(svg), `<svg xmlns="x"><defs><clipPath id="a"><path d="M0 0H1"/></clipPath></defs><path d="M1 1H5"/>`
+    + `<path stroke-linejoin="round" d="M2 2H5"/><path stroke-miterlimit="10" transform="matrix(1,0,0,-1,0,9)" d="M3 3H5" clip-path="url(#a)"/></svg>`);
 });
 
 test("prune: groups holding nothing and clip paths nothing uses go; what paints stays", () => {

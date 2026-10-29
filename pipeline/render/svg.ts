@@ -7,8 +7,8 @@
 //   a tile picture's cell whole
 //   paintsIn(pg, box) -> the paint-outs whose middle is inside a box (the white a figure paints over its ink, drawn by it)
 //   figureFile(doc, page, sel, box, hooks?) -> { kind, bytes }
-//   round(svg), roundPath(d, places): its numbers rounded; prune(svg) -> the SVG without empty groups, unused clip
-//   paths and the definitions nothing drawn uses
+//   round(svg), roundPath(d, places): its numbers rounded; slim(svg): without default attributes or a clip path twice;
+//   prune(svg) -> the SVG without empty groups, unused clip paths and the definitions nothing drawn uses
 //   svgFaults(svg) -> what a browser would draw wrong or not at all: a reference to an id the file lacks, a pattern
 //   tile painted with nothing that something fills with (the export stage's "figure" failures: )
 
@@ -110,6 +110,26 @@ export function round(svg: string): string {
     .replace(/(\s(?:x|y|width|height)=")(-?\d*\.\d+)"/g, (_, a: string, v: string) => `${a}${fmt(Number(v), 2)}"`);
 }
 
+/** an SVG without what draws nothing: the stroke attributes at their default (miter joins, butt caps, a
+ *  miter limit of 4; a limit where the join is no miter), the Inkscape namespace nothing uses, and a clip path drawn
+ *  twice one. A tenth of the figures' raw bytes (what a browser parses), hardly any of what is sent compressed; MuPDF's
+ *  y-flips (matrix(1,0,0,-1,…)) stay: baked into the paths' data they took 5% more raw off but compressed 2-3% worse */
+export function slim(svg: string): string {
+  if (!svg.includes("inkscape:")) svg = svg.replace(/\sxmlns:inkscape="[^"]*"/, "");
+  svg = svg.replace(/<path\b[^>]*>/g, (tag) => {
+    const t = tag.replace(/\sstroke-linejoin="miter"|\sstroke-linecap="butt"|\sstroke-miterlimit="4"/g, "");
+    return /\sstroke-linejoin="(?:round|bevel)"/.test(t) ? t.replace(/\sstroke-miterlimit="[^"]*"/, "") : t;
+  });
+  const first = new Map<string, string>(), same = new Map<string, string>();
+  svg = svg.replace(/<clipPath id="([^"]+)"([^>]*)>([\s\S]*?)<\/clipPath>\s*/g, (all, id: string, attrs: string, body: string) => {
+    const key = attrs + body, was = first.get(key);
+    if (was === undefined || /\sid="/.test(body)) { first.set(key, id); return all; }   // (a body naming an id of its own: kept)
+    same.set(id, was);
+    return "";
+  });
+  return same.size ? svg.replace(/url\(#([^)]+)\)/g, (all, id: string) => (same.has(id) ? `url(#${same.get(id)})` : all)) : svg;
+}
+
 /** an SVG without the groups that hold nothing and the clip paths nothing uses (a figure's selection replays the
  *  groups round what it paints: N5 D&M 2022 Q9's answer lines carried the parasol's, 73 KB a line), nor the
  *  definitions nothing drawn uses */
@@ -168,7 +188,7 @@ export function figureFile(doc: OpenDoc, page: number, sel: Selection, box: Box,
       replay(doc, page, sel, dev, ctm, hooks);
       writer.endPage();
       writer.close();
-      const svg = prune(round(buf.asString()));
+      const svg = prune(slim(round(buf.asString())));
       if (svg.length <= SVG_MAX) return { kind: "svg", bytes: new TextEncoder().encode(svg) };
     } finally {
       release(writer); release(buf);

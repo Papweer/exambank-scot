@@ -60,7 +60,7 @@ Contents:
 | `reset/strokes.ts` | `atStrokes`: a figure's label kept where its strokes end at it |
 | `reset/grid.ts` | `courseGrid`, `gridMove`: an old paper's label columns onto the newest paper's grid |
 | `reset/labelcols.ts` | `widenLabels`: an old scheme's label columns widened for the house labels |
-| `render/svg.ts` | `selectionOf`, `figureFile`, `paintsIn`, `round`, `prune`: figure files by replay |
+| `render/svg.ts` | `selectionOf`, `figureFile`, `paintsIn`, `round`, `slim`, `prune`: figure files by replay |
 | `render/pictures.ts` | `pictureHook`: pictures drawn down to the site's density, CMYK converted |
 | `render/originals.ts` | `regionInk`, `originalFile`: a frame's original, for a course shown as printed |
 | `render/layers.ts` | `planeSelections`, `framePlanes`, `framesPlanes`: the comparison's printed planes ([6_checks.md](6_checks.md)), several frames' from one run of each page |
@@ -486,7 +486,11 @@ never page items, and without them the pattern is written empty (AH CS 2026 Q4's
   cluster box with `PAD` (1 pt) round it. Numbers are rounded token by token (path data to 2 places, matrices to 4
   significant digits, positions and sizes to 2: `round`, `roundPath`), and empty groups, unused clip paths and every
   definition nothing drawn uses, directly or through another kept one, are pruned (`prune`: a page's soft masks go to
-  every figure on it whole, N5 Biology 2024 Q7's 3,000 masks 1.5 MB in each of its eight figures, drawn in none).
+  every figure on it whole, N5 Biology 2024 Q7's 3,000 masks 1.5 MB in each of its eight figures, drawn in none),
+  after what draws nothing goes (`slim`: stroke attributes at their default, a miter limit on a join that is no miter,
+  the Inkscape namespace, a clip path written twice; a tenth of the raw bytes, which a browser parses, and under 1% of
+  what is sent compressed; 600 figures drawn alike by rsvg before and after). MuPDF's y-flips stay: baked into the
+  paths' data they took another 5% raw off but made the compressed files 2-3% larger.
 - A PNG at `RASTER` (4 px/pt) instead where the SVG is over `SVG_MAX` (2 MB), or where something the figure paints
   lies in a group with a blend mode: a browser isolates each clipped group of MuPDF's SVG, so a blend would mix with
   nothing (N5 D&M 2022 Q9's parasol). A blended figure's PNG is drawn on white, as printed.
