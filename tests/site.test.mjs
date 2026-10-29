@@ -1078,6 +1078,9 @@ else {
   check(order[0] === "source" && order.indexOf("stem") > order.lastIndexOf("source"), "a built paper prints a question's sources above it", order.join());
   await page.evaluate(() => { state.basket = []; });
 }
+// (History's parts carry neither routine nor challenging, its profile's unlabelled: the maintainer, 2026-10-29)
+check(await page.evaluate(() => !FILTERS.some(f => f.id === "hard" || f.id === "demand") && !/Routine/.test(bdBalance())),
+  "History has no routine or difficulty filter, nor a routine group in a paper's breakdown");
 // (a source a part names, N5 2022-23's alternatives' "Source E" with (b), above that part; with the part left out, gone)
 await page.goto(`${base}n5-history/build`);
 await until(() => typeof C !== "undefined" && C?.id === "n5-history");

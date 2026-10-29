@@ -1,10 +1,10 @@
 // The question's details (docs/site/editor.md, "The question's details"): over the question, a line saying what it has
 // (its marks, unit, summary, what is left to do), opening a window over the editor with its own details (its summary,
 // for its card and search; a multiple-choice question's answer and labels) and every part's in a table (marks, topic, kind,
-// routine or not, challenging; a row's ⌄ for the relationships used, the skills and what it depends on); and a part's,
-// in the right panel when the part is picked (its name on the page, its row in the sidebar). The fields are the bank's
-// classification's (shared/classification/fields.md); a multiple-choice question is one marked part. The question's
-// own topics, unit, kind, relationships, marks and demand follow from its parts'. What a question still lacks
+// routine or not, challenging, where the course has them: labelled; a row's ⌄ for the relationships used, the skills
+// and what it depends on); and a part's, in the right panel when the part is picked (its name on the page, its row in
+// the sidebar). The fields are the bank's classification's (shared/classification/fields.md); a multiple-choice question
+// is one marked part. The question's own topics, unit, kind, relationships, marks and demand follow from its parts'. What a question still lacks
 // (dtWarnings, bank.js: marks, a part's marking, an answer) is listed there, said on saving, and badged on its card
 // in My questions. The parts themselves (added, moved, removed): edparts.js.
 
@@ -95,8 +95,8 @@ function dtFieldsHtml(key) {                                // a marked part's f
     ${fld("Topic", dtSelect("topic", key, dtTopicOpts(dtGet(q, key, "topic")), `Topic of ${dtWhose(key)}`))}
     ${Object.keys(C.tax.topics).some(t => t.startsWith("SKILLS.")) ? fld("Skills it also tests", dtSkillsHtml(key)) : ""}
     ${fld("Kind", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Kind of ${dtWhose(key)}`))}
-    ${fld("Routine or non-routine", `<div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${key}" data-v="${v}" aria-checked="${dtDemand(q, key) === v}">${l}</button>`).join("")}</div>`)}
-    ${dtChallengingHtml(key)}
+    ${labelled("routine") ? fld("Routine or non-routine", `<div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${key}" data-v="${v}" aria-checked="${dtDemand(q, key) === v}">${l}</button>`).join("")}</div>`) : ""}
+    ${labelled("challenging") ? dtChallengingHtml(key) : ""}
     ${Object.keys(C.tax.formulas || {}).length ? fld(C.profile.rels.used, dtRelsTags(key)) : ""}
     ${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
 }
@@ -132,19 +132,20 @@ function dtCardHtml() {                                   // the window's: the q
 }
 function dtEveryHtml() {                                    // every part's details in one table, a row's ⌄ for the rest
   const q = ED.q, rels = Object.keys(C.tax.formulas || {}).length, skills = Object.keys(C.tax.topics).some(dtIsSkill);
+  const demand = labelled("routine"), hard = labelled("challenging"), span = 4 + demand + hard, free = (demand ? 0 : 20) + (hard ? 0 : 6);   // (a label's column given to topic and kind)
   const rows = (q.parts || []).map(p => {
     const k = p.label, name = `<th><button class="ed-cname" data-pt="pick" data-k="${k}"><b>${esc(label(k))}</b></button></th>`;
-    if (q.parts.some(c => c.parent === k)) return `<tr class="lead" data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td colspan="6" class="dim">lead-in · ${plural(q.parts.filter(x => x.label.startsWith(`${k}.`) && x.marks != null).reduce((a, x) => a + x.marks, 0), "mark")}</td></tr>`;
-    const more = DT.more === k ? `<tr class="dt-more"><td></td><td colspan="6"><div class="dt-mgrid">${rels ? `<div class="ed-fld"><span>${esc(C.profile.rels.used)}</span>${dtRelsTags(k)}</div>` : ""}
+    if (q.parts.some(c => c.parent === k)) return `<tr class="lead" data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td colspan="${span}" class="dim">lead-in · ${plural(q.parts.filter(x => x.label.startsWith(`${k}.`) && x.marks != null).reduce((a, x) => a + x.marks, 0), "mark")}</td></tr>`;
+    const more = DT.more === k ? `<tr class="dt-more"><td></td><td colspan="${span}"><div class="dt-mgrid">${rels ? `<div class="ed-fld"><span>${esc(C.profile.rels.used)}</span>${dtRelsTags(k)}</div>` : ""}
       <div class="ed-fld"><span>Depends on</span>${dtDepsHtml(k)}</div>${skills ? `<div class="ed-fld"><span>Skills it also tests</span>${dtSkillsHtml(k)}</div>` : ""}</div></td></tr>` : "";
     return `<tr data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td>${dtMarksHtml(k)}</td><td>${dtSelect("topic", k, dtTopicOpts(dtGet(q, k, "topic")), `Topic of ${label(k)}`)}</td>
       <td>${dtSelect("kind", k, dtKindOpts(dtGet(q, k, "kind")), `Kind of ${label(k)}`)}</td>
-      <td><div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${k}" data-v="${v}" aria-checked="${dtDemand(q, k) === v}">${l}</button>`).join("")}</div></td>
-      <td><input type="checkbox" data-dt="challenging" data-k="${k}" ${dtGet(q, k, "challenging") ? "checked" : ""} aria-label="${label(k)} challenging" title="Fewer than half of candidates get it right"></td>
+      ${demand ? `<td><div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${k}" data-v="${v}" aria-checked="${dtDemand(q, k) === v}">${l}</button>`).join("")}</div></td>` : ""}
+      ${hard ? `<td><input type="checkbox" data-dt="challenging" data-k="${k}" ${dtGet(q, k, "challenging") ? "checked" : ""} aria-label="${label(k)} challenging" title="Fewer than half of candidates get it right"></td>` : ""}
       <td>${iconbtn(DT.more === k ? "up" : "down", `${label(k)}: ${rels ? "relationships, " : ""}what it depends on`, `data-dt-act="more" data-k="${k}"`)}</td></tr>${more}`;
   }).join("");
-  return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: 23%"><col style="width: 20%"><col style="width: 20%"><col style="width: 6%"><col style="width: 5%"></colgroup>
-    <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Kind</th><th>Routine</th><th title="Fewer than half of candidates get it right">Challenging</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: ${23 + free / 2}%"><col style="width: ${20 + free / 2}%">${demand ? '<col style="width: 20%">' : ""}${hard ? '<col style="width: 6%">' : ""}<col style="width: 5%"></colgroup>
+    <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Kind</th>${demand ? "<th>Routine</th>" : ""}${hard ? '<th title="Fewer than half of candidates get it right">Challenging</th>' : ""}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 // The details' window over the editor, not opened in place over the question (where it pushed the question down: the
 // maintainer, 2026-10-26), wide enough for every part's table; drawn again with the panels (edPanels), closed by its ✕,

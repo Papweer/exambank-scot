@@ -119,6 +119,10 @@ const calcNote = e => calcCourse() ? ` · ${sectionName(e)}` : "";   // (said be
 const sectioned = () => courseSections().length > 1;           // (an exam of one section prints no "SECTION 1")
 const demandOf = p => p.routine === false ? "non" : "routine";
 const hardOf = p => p.challenging ? "yes" : "no";
+// whether the course's parts carry a label ("routine", "challenging"): not where its profile names it unlabelled (History:
+// every question a set type answered the same way, its difficulty each candidate's knowledge of their topic), its
+// filters, fields and breakdown then left out
+const labelled = k => !C.profile.unlabelled?.includes(k);
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);
 const markedParts = e => { const ps = leafParts(e); return ps.length ? ps : [e]; };   // (an index entry: the question if one part)
 const marksOf = ids => ids.reduce((s, id) => s + C.byId[id].marks, 0);

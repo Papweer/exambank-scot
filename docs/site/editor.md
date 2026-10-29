@@ -473,14 +473,16 @@ what is picked on the page:
   Show the original, and Reset the whole question once anything changed (back to the bank's question, a change Undo
   takes back).
 - **Every part** in a table: marks (a stepper), topic, kind, routine or not, challenging, and a row's ⌄ for the
-  relationships used, the skills and the earlier parts it uses.
+  relationships used, the skills and the earlier parts it uses. A course without routine or challenging labels (its
+  profile's `unlabelled`: History) has no column for them, topic and kind taking their width.
 
 A part picked (its name on the page, its row in the sidebar) shows its details in the right panel: marks, topic and
 skills, kind, routine or not, challenging, relationships, the parts it uses and what a paper prints for them when they
 are left out (`given`, typed the typing aids' way, "$…$" a formula where the course has formulas, and drawn under its
 field as it prints: `dtGivens`, ui.js's `givenFrame`; a formula typed in it is typeset by `edTypesetMissing` and kept
 with the copy, `bkFormulaKeys`). A lead-in's lists its sub-parts. A course
-without skills topics or relationships (Computing Science) shows neither. The fields are the classification's
+without skills topics or relationships (Computing Science) shows neither, and one without routine or challenging labels
+(History) neither of those. The fields are the classification's
 ([../courses/classification.md](../courses/classification.md)).
 
 **Derived labels** (`dtDerive`): the question's marks are its marked parts' sum (a multiple-choice question's 1); its

@@ -1,5 +1,6 @@
 // Browse: finding questions to practise or to put in a paper, and a question's own page. The filters are in a sidebar,
-// the main ones there (unit and topic as a tree, type, routine or not, difficulty, kind: chips with counts) under All
+// the main ones there (unit and topic as a tree, type, routine or not, difficulty, kind: chips with counts; the labels a
+// course has: labelled) under All
 // filters, a window with every filter (marks and years as a bar with two handles) in fixed columns by group and the
 // relationships (typeset as printed) along the bottom by unit; the search box above the results; the results as cards
 // (or a table), each with the whole question shrunk as its picture; a question opening over the results; Add on each
@@ -21,13 +22,13 @@ function browseFilters() {
     ...(courseSections().length > 1 ? [{ id: "type", name: sectionHead(true), group: "question", main: true,
       opts: namedSections() ? courseSections().map(([k]) => [k, shortOfSection(k)]) : courseSections(), get: sectionOf }] : []),
     { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => markedParts(e).map(p => p.kind || e.kind) },   // (by part, as drawn: )
-    { id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
+    ...(labelled("challenging") ? [{ id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
       opts: [["yes", "Challenging", "Fewer than half of candidates usually get it right"], ["no", "Normal", "Most candidates usually get it right"]],
-      info: "How candidates do on a part. Challenging: fewer than half usually get it right. Normal: most do." },
-    { id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
+      info: "How candidates do on a part. Challenging: fewer than half usually get it right. Normal: most do." }] : []),
+    ...(labelled("routine") ? [{ id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
       opts: [["routine", DEMAND_NAMES.routine, "The question leads you through each step."],
              ["non", DEMAND_NAMES.non, "Questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together."]],
-      info: "Non-routine questions ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together." },
+      info: "Non-routine questions ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together." }] : []),
     { id: "marks", name: "Marks", group: "question", ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
     { id: "year", name: "Years", group: "source", ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: e => [e, ...copiesOf(e)].map(year) },   // (a copy's years too)
     ...(hasRels ? [{ id: "rel", name: C.profile.rels.used, group: "content", ctl: "rels", get: e => e.formulas }] : []),
@@ -503,8 +504,8 @@ function renderQuestion(main, id) {
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
       ${oneSection() ? "" : `<div><dt>${sectionHead()}</dt><dd>${sectionName(e)}</dd></div>`}
       <div><dt>Kind</dt><dd>${esc(kindName(e.kind))}</dd></div>
-      ${parts.length ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>
-      <div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
+      ${parts.length || !labelled("routine") ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>`}
+      ${parts.length || !labelled("challenging") ? "" : `<div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;

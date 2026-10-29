@@ -275,8 +275,8 @@ function bdBalance() {
     <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(`<i class="dot"></i>${esc(unitShort(u))}`, units[u].marks)}</summary>
       ${Object.entries(units[u].topics).sort((a, b) => b[1] - a[1]).map(([t, n]) => row(esc(shortTopic(t)), n, "bd-brow sub")).join("")}</details>`).join("")}</div>
     <h3 class="fgroup-title">Kind</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
-    <h3 class="fgroup-title">Routine or non-routine</h3>
-    <div class="bd-bgroup">${row("Routine", demand.routine)}${row("Non-routine", demand.non)}</div>`;
+    ${labelled("routine") ? `<h3 class="fgroup-title">Routine or non-routine</h3>
+    <div class="bd-bgroup">${row("Routine", demand.routine)}${row("Non-routine", demand.non)}</div>` : ""}`;
 }
 
 // ---------- adding questions: Browse, with a bar at its top back to the paper ----------

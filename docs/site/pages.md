@@ -232,8 +232,8 @@ are (`counts`).
 |---|---|---|---|
 | Unit and topic | A tree: a unit's box picks all its topics, its name opens or closes them. A unit counts the questions picking it lists (any of its topics among theirs), and a unit no question on the course has a topic of is grey. The unit off the current course (`OFF`, "Old course topics", always grey) filters as any: it counts 0 until one of its topics is chosen, its topics what choosing them lists (`offChosen`) | What it covers | Always (sidebar) |
 | Question type / Section / Calculator (`sectionHead`) | Chips | The question | The exam has more than one section (sidebar) |
-| Difficulty (Challenging, Normal) | Chips, with an info tip | The question | Always (sidebar) |
-| Routine or non-routine | Chips, with an info tip | The question | Always (sidebar) |
+| Difficulty (Challenging, Normal) | Chips, with an info tip | The question | The course labels challenging parts (sidebar) |
+| Routine or non-routine | Chips, with an info tip | The question | The course labels routine parts (sidebar) |
 | Kind of question | Chips | The question | Always (last in the sidebar) |
 | Marks | A bar with two handles | The question | Always |
 | Years | A bar with two handles, plus quick chips: the current course version, the two newest, all years. A question printed in several papers is found by each one's year (`copiesOf`) | Where it comes from | Always |
@@ -256,6 +256,10 @@ The page shows the filters in three places:
 
 Routine, challenging, kind, topic and relationships belong to a part, so they find a question by its parts. While such
 a part filter is on, each result lists its marked parts with the matching ones marked (`partsLine`).
+
+A course whose profile names a label `unlabelled` (History's: routine and challenging, every question a set type
+answered the same way, its difficulty each candidate's knowledge of their topic) has no filter for it, no line for it in
+a question's details, no group for it in the builder's breakdown and no field for it in the editor (`labelled`, app.js).
 
 ### Results
 
@@ -357,7 +361,7 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   Below 1100 px they are under the question.
 - **The side panels:**
   - Details: unit, topic, marks, type (where the exam has sections), kind, and routine and challenging for a question
-    without parts;
+    without parts (where the course has them);
   - Parts: each part's label, topic, non-routine and challenging tags, and marks, with the total;
   - the relationships it uses, typeset as Browse's filter shows them.
 - **Hidden parts.** Parts off the current course are cut, with Show, as in Browse.
@@ -522,7 +526,7 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
 - **At the left: the contents** (`bdContents`, `bdRow`). Each question takes two lines: its number, where it is from,
   its marks and its topic, with the unit's colour. A question whose words name a question or a page by its number, as
   printed, has a note on its row to check them against this paper (`bdRefs`). The marks breakdown sits under it (`bdBalance`): by unit and topic as
-  a bar and a list, by kind, and routine or non-routine, each part's own: what the paper covers, so both choices of a
+  a bar and a list, by kind, and routine or non-routine (where the course has it), each part's own: what the paper covers, so both choices of a
   choice section count in full while the paper's total takes one. An either/or question's alternatives share its marks
   equally (half each of two, each half over its own parts' topics and kinds: the maintainer, 2026-10-28), so the
   breakdown adds up to its marks; a share shows as ½, or to a tenth.

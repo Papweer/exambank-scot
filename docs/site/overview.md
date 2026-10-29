@@ -236,7 +236,8 @@ over the one below:
 1. **The course's own** (`profile.json` in the dataset, written by `export-site` from `courses/<c>/course.json`):
    `family`, `series`, `share_codes`, `options` (the multiple-choice letters), `units_short`, `exam` (its sections, with
    marks and minutes, `name`/`short` for named sections, and `or` for a choice between two), `sample` (Section 1's sample
-   question), `answers` (`"booklet"` when answers go in a separate answer booklet), and `sheets`.
+   question), `answers` (`"booklet"` when answers go in a separate answer booklet), `unlabelled` (the part labels the
+   course has not: History's `["routine", "challenging"]`, their filters and fields left out, `labelled`), and `sheets`.
 2. **Its family's** (`FAMILIES`: `technologies`, `computing`, `mathematics`, `geography`, `history`): the command
    words, the kinds' names, and the booklets as page recipes. A family answered in the paper by some courses and in an
    answer booklet by others holds the second kind as `bookletAnswers`, which `answers: "booklet"` picks.
