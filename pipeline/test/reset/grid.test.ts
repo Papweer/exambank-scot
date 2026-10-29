@@ -55,3 +55,8 @@ test("grid: what stands inside a figure moves as the figure does, held at the fr
   assert.deepEqual([stem.x, boxed.x, quote.x], [30, 30, 36]);   // (the frame held at the edge, moved 10 of 15.37: the quote with it,
                                                                  //  6 pt inside it as printed, not 15.37 through its side)
 });
+
+test("grid: a text a tall formula lifts over the number's line is still beside it, the line's start (old AH Mathematics 2013 P1 Q8)", () => {
+  const num = { ...slot("num", 0, 0), h: 12 }, lifted = { ...text(21.1, -4.3), h: 21 }, tail = text(207.9, 0);
+  assert.deepEqual(starts([frame([num, lifted, tail])], false), { num: [21.1] });
+});

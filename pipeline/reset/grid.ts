@@ -41,8 +41,11 @@ export function levelOf(s: SlotIR, mcq: boolean): Level | null {
 const slotsOf = (f: FrameIR) => f.objects.filter((o): o is SlotIR => o.t === "slot");
 /** a heading's number ("Question 3:", words with it) */
 const heading = (s: SlotIR) => s.k === "num" && /\p{L}/u.test(s.fill.s ?? "");
-/** what stands on the slot's line right of it */
-const beside = (f: FrameIR, s: SlotIR) => f.objects.filter((o) => (o.t === "text" || o.t === "slot") && Math.abs(o.y - s.y) < LINE && o.x > s.x);
+/** what stands on the slot's line right of it: its top near the slot's, or its box across the slot's line (a text a
+ *  tall formula lifts: old AH Mathematics 2012 and 2013 P1 Q8's "∫ x² cos 3x dx", its top 4.3 pt over the number's, had
+ *  left the line's tail, 207.9 pt in, its number's column) */
+const beside = (f: FrameIR, s: SlotIR) => f.objects.filter((o) => (o.t === "text" || o.t === "slot") && o.x > s.x
+  && (Math.abs(o.y - s.y) < LINE || (o.t === "text" && o.y < s.y && o.y + o.h > s.y + s.h)));
 
 export function starts(frames: readonly FrameIR[], mcq: boolean): Partial<Record<Level, number[]>> {
   const out: Partial<Record<Level, number[]>> = {};
