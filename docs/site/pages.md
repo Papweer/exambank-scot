@@ -840,9 +840,11 @@ These follow the SQA's 2025 National 5 instructions:
 - **Headings as the course's papers print them** (the maintainer's bug list, 2026-10-29). History's (`HISTORY_MS` in
   profiles.js) name a section ("Section 1 — Scottish Contexts": `msSection`) and head each part's questions with its
   unit, lettered in the paper's order ("PART A — The Wars of Independence, 1286–1328"; Advanced Higher's fields as its
-  sections, "Section 2 — Scotland: independence and kingship, 1249–1334": `msPart`). Other courses keep "Section 1".
+  sections, "Section 2 — Scotland: independence and kingship, 1249–1334": `msPart`). Geography's (`GEOGRAPHY_MS`):
+  Higher's sections named ("Section 1 — Physical Environments"), National 5's one table under no section's heading, its
+  questions joining across sections. Other courses keep "Section 1".
 - **Pages turned.** A question whose scheme was printed across pages turned (its rows' source pages wider than an
-  upright page: Higher History's) goes on pages turned (`bdWide`, `BD_MSGL`, `.bd-land`), as do the headings over it;
+  upright page: Higher History's, both Geographies') goes on pages turned (`bdWide`, `BD_MSGL`, `.bd-land`), as do the headings over it;
   the builder fits them across, print puts them on A4 turned (`@page land`) and the PDF writes them so (`pdfPage`).
 
 ## Covers and the cover editor

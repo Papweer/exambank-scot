@@ -644,13 +644,14 @@ function bdSchemePages() {
       // maintainer's bug list, 2026-10-29), its parts lettered in the paper's order
       if (!units.includes(u)) units.push(u);
       const part = F.msPart && u !== C.byId[g.ids[qi - 1]]?.unit ? F.msPart(units.indexOf(u), C.tax.units[u] || u) : null;
-      const heads = (qi === 0 && sectioned() ? 14 + 12 : 0) + (part ? 14 + 12 : 0);
+      const sec = qi === 0 && sectioned() ? (F.msSection ? F.msSection(g) : bdSecName(g)) : "";   // (none where the papers name none)
+      const heads = (sec ? 14 + 12 : 0) + (part ? 14 + 12 : 0);
       // where the last ended when the whole of it fits there (the maintainer, 2026-10-27), its rows joining the question's
       // above as one table (as Computing Science's print), else on a new page under its section's heading and its header
       const after = page.items.at(-1), follows = (qi > 0 || gi > 0) && !!after?.item && !heads;
       const tall = rows.reduce((s, r) => s + r.h, 0), whole = follows ? tall - after.gap : heads + head + tall;
       if ((qi > 0 || gi > 0) && y + whole > page.g.bottom) newPage(!!page.land);
-      if (qi === 0 && sectioned()) heading(F.msSection ? F.msSection(g) : bdSecName(g), 12);
+      if (sec) heading(sec, 12);
       if (part) heading(part, 12);
       let first = true, joined = follows && page.items.at(-1) === after;
       if (joined) { y -= after.gap; after.gap = 0; }

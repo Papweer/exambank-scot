@@ -1248,5 +1248,25 @@ if (await page.evaluate(() => ["n5-history", "higher-history"].every(c => SITE.c
   }
   await page.evaluate(() => { state.basket = []; });
 }
+// (and Geography's: National 5's one table under no section's heading, Higher's sections named; both on pages turned)
+if (await page.evaluate(() => ["n5-geography", "higher-geography"].every(c => SITE.courses.some(x => x.id === c)))) {
+  for (const c of ["n5-geography", "higher-geography"]) {
+    const mi = await page.evaluate(async c => {
+      await loadCourse(c);
+      const bySec = {};
+      for (const e of C.entries.filter(e => /^modern_2024/.test(e.id))) bySec[sectionOf(e)] ||= e.id;
+      const ids = Object.values(bySec);
+      await need(ids);
+      Object.assign(state, { basket: ids }); BD.keep.clear();
+      const pages = bdSchemePages(), qs = pages.findIndex(p => /Marking instructions for each question/.test(p.textContent));
+      return { n: ids.length, heads: pages.flatMap(p => [...p.querySelectorAll(".bd-mshead")].map(h => h.textContent)), rulesFirst: qs > 1,
+               turned: pages.slice(qs).every(p => p.classList.contains("bd-land")), over: pages.some(p => p.dataset.over != null) };
+    }, c);
+    const sections = mi.heads.filter(h => /^Section \d/.test(h));
+    check(mi.rulesFirst && mi.turned && !mi.over && (c === "n5-geography" ? !sections.length : sections[0] === "Section 1 — Physical Environments" && sections.length === mi.n),
+      `${c}: its marking instructions as its papers': ${c === "n5-geography" ? "no section headings" : "its sections named"}, on pages turned`, JSON.stringify(mi));
+  }
+  await page.evaluate(() => { state.basket = []; });
+}
 
 await finish();

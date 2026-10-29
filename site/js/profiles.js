@@ -181,13 +181,16 @@ const SOCIAL_PAPER = { key: "paper", name: "Question paper", answers: false, tab
                        pages: ["cover", "sections", "end:paper", "pad"] };
 const SOCIAL_ANSWERS = { key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
                          pages: ["cover", "spaces", "extra", "marker", "pad"] };
-// History's marking instructions as its papers print them: a section's name ("Section 1 — Scottish Contexts") and each
-// part's heading over its questions ("PART A — The Wars of Independence, 1286–1328"; Advanced Higher's fields its
-// sections, "Section 2 — Scotland: independence and kingship, 1249–1334"), lettered in the paper's order (booklet.js
-// bdSchemePages; the maintainer's bug list, 2026-10-29)
+// The social subjects' marking instructions as their papers print them (booklet.js bdSchemePages; the maintainer's bug
+// list, 2026-10-29): a section's name ("Section 1 — Scottish Contexts", Higher Geography's "Section 1 — Physical
+// Environments"; National 5 Geography's one table under no section's heading: ""), and History's each part's heading
+// over its questions ("PART A — The Wars of Independence, 1286–1328"; Advanced Higher's fields its sections, "Section 2
+// — Scotland: independence and kingship, 1249–1334"), lettered in the paper's order
 const titled = s => s.replace(/\b[a-z]/g, (c, i) => i && /^(and|of|the|to)\b/.test(s.slice(i)) ? c : c.toUpperCase());
+const msNamed = g => `Section ${g.n} — ${titled(nameOfSection(g.k))}`;
+const GEOGRAPHY_MS = { msSection: g => C.levelId === "n5" ? "" : msNamed(g) };
 const HISTORY_MS = {
-  msSection: g => `Section ${g.n} — ${titled(nameOfSection(g.k))}`,
+  msSection: msNamed,
   msPart: (i, name) => C.levelId === "ah" ? `Section ${i + 1} — ${name}` : `PART ${String.fromCharCode(65 + i)} — ${name}`,
 };
 const SOCIAL_BOOKLET = {
@@ -357,7 +360,7 @@ const FAMILIES = {
                ["discuss", "Discuss, evaluate or comment"], ["analyse", "Analyse"], ["suggest", "Suggest"],
                ["state", "Give, state or identify"]],
     kinds: { map: "Map work", evaluation: "Evaluation", source: "Use a source", case_study: "Case study", process: "Explain a process" },
-    booklet: SOCIAL_BOOKLET,
+    booklet: { ...SOCIAL_BOOKLET, ...GEOGRAPHY_MS },
   },
   history: {
     commands: [["describe", "Describe"], ["explain", "Explain the reasons"], ["judgement", "To what extent / How important"],
