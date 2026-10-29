@@ -1,0 +1,836 @@
+[
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "WARS.succession",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 9,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 9,
+    "topic": "WARS.balliol",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "WARS.wallace",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "REFORM.reformation",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The 5-mark Compare question in Paper 2 belongs to the 2014–2018 Higher; the current course (from 2019) no longer examines it and uses Explain, How fully, How much do Sources reveal and Evaluate usefulness questions instead. The Reformation content itself is on the course."
+ },
+ {
+  "marks": 9,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 9,
+    "topic": "REFORM.mary",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "REFORM.kirk",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "UNION.relations",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "no",
+  "course_note": "This is a 5-mark compare question from the 2017 Higher CfE paper. The current course (examined from 2019) has no compare question in Paper 2, which uses the 8-mark explain, 10-mark how-fully, 10-mark interpretations and 8-mark usefulness questions. The Darien content is still on the course."
+ },
+ {
+  "marks": 9,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 9,
+    "topic": "UNION.arguments",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "UNION.passing",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "MIGR.migration",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 9,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 9,
+    "topic": "MIGR.immigrants",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 11,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "MIGR.emigrants",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 12,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "GWAR.front",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 13,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 9,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 9,
+    "topic": "GWAR.society",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 14,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "GWAR.economy",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 15,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 16,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 17,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 18,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 19,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 20,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 21,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 22,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 23,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 24,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 25,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 26,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 27,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 28,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 29,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 30,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 31,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 32,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 33,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 34,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 35,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 36,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 37,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 38,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 39,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 40,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 41,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 42,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 43,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 44,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 45,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 46,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 47,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 48,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 49,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 50,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 51,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 52,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 53,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 54,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 55,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 56,
+  "type": "written"
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 20
+   }
+  ],
+  "q": 57,
+  "type": "written"
+ }
+]

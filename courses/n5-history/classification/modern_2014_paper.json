@@ -1,0 +1,1652 @@
+[
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "WARS.succession",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "WARS.wallace",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "WARS.bruce",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "WARS.bruce",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "no",
+  "course_note": "The 2014 paper was set for the earlier National 5 course, and its \"How fully\" source question is no longer in the current paper. The context and its content on Bruce after Bannockburn are still on the course."
+ },
+ {
+  "marks": 5,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "MARY.early",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "MARY.reformation",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "no",
+  "course_note": "This is a 2014 Standard Grade-era N5 paper question; the 5-mark 'How fully' source question is not in the current course (from 2018), where 'How fully' questions are 5 marks only in the Scottish and British sections' sources, but this paper's format and marking differ. The content (growth of Protestantism, Reformation) is still on the course."
+ },
+ {
+  "marks": 5,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "MARY.reign",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "MARY.reign",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 3,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "UNION.relations",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 3,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "UNION.arguments",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 3,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "UNION.arguments",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The 'How fully does Source B explain' question (5 marks, source plus recall) is an old-course type; the current course examines it as a 5-mark 'How fully does Source…' question, but the content (arguments for Union) is on the course."
+ },
+ {
+  "marks": 5,
+  "part": 3,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "UNION.impact",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 4,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "MIGR.immigrants",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 4,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "MIGR.emigration",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 4,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "MIGR.abroad",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The 'How fully does Source A describe' format (5 marks, source plus recall) is from the older 2014 course. From 2018 the current paper's sourced questions are usefulness, compare and similar types, so the question type is no longer set. The migration content itself is still on the course."
+ },
+ {
+  "marks": 5,
+  "part": 4,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "MIGR.immigrants",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 5,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "GWAR.front",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 5,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "GWAR.economy",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The 2014 paper was set for the earlier National 5 course (Era of the Great War 1910–1928); the question's topic, women in munitions factories, is still in the current course, but the 5-mark usefulness format differs from the current 80-mark paper."
+ },
+ {
+  "marks": 5,
+  "part": 5,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "GWAR.society",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "This is a 2014 paper from the older Intermediate-style course; the 'How fully' 5-mark source question is not in the current course, though the conscientious objectors content (GWAR.society) is still taught."
+ },
+ {
+  "marks": 5,
+  "part": 5,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "GWAR.economy",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 6,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "MEDI.normans",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "no",
+  "course_note": "This is the 2014 National 5 paper with an 8-mark 'To what extent' question; the current course (from 2018) uses a 9-mark judgement question. The Battle of Hastings content (MEDI.normans) is still taught, so the content is on the course but the format is not."
+ },
+ {
+  "marks": 6,
+  "part": 6,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "MEDI.henry",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 6,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "MEDI.decline",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 7,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "THREE.political",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The 2014 paper was set for the old National 5 specification, with an 8-mark 'To what extent' question; the content (James VI and I and Parliament, 1603-1625) is still on the current course as THREE.political, but the 8-mark format is replaced by 9 marks."
+ },
+ {
+  "marks": 6,
+  "part": 7,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "THREE.charles",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 7,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "THREE.cromwell",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 8,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "SLAVE.abolition",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 8,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "SLAVE.abolition",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 8,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "SLAVE.caribbean",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 9,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "CHANGE.health",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 9,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "CHANGE.industry",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "This is an 8-mark 'To what extent' question from the 2014 course. The current course sets the judgement question for 9 marks, but the content (coal mining, CHANGE.industry) is still on the course, so the question is largely valid."
+ },
+ {
+  "marks": 6,
+  "part": 9,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "CHANGE.transport",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 10,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "MODERN.divided",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 10,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "MODERN.liberal",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 10,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "MODERN.wartime",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 11,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "CRUS.knights",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 11,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "CRUS.first",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 11,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "CRUS.first",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 11,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "CRUS.third",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 12,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "AMER.tension",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 12,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "AMER.independence",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 12,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "AMER.victory",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 12,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "AMER.war",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 13,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "USA.civilwar",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 13,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "USA.civilwar",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 13,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "USA.westward",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "no",
+  "course_note": "The 2014 paper was set for the old Intermediate/National 5 course with a 6-mark 'How fully' question; the current course (from 2018) no longer sets this question type in this form, though the USA 1850–1880 content on westward expansion is still taught."
+ },
+ {
+  "marks": 4,
+  "part": 13,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "USA.plains",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 14,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "NAZI.weimar",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 14,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "NAZI.weimar",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 14,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "NAZI.rise",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 14,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "NAZI.policies",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 15,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "RUSS.imperial",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 15,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "RUSS.first_revolution",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 15,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "RUSS.february",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "This is a 2014 paper set for the older course: its 6-mark 'How fully' source question was dropped when the course was revised for 2018. The Russian Revolution context is still on the course."
+ },
+ {
+  "marks": 4,
+  "part": 15,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "RUSS.february",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 16,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "ITALY.foreign",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 16,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "ITALY.policies",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 16,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "ITALY.policies",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The 2014 paper was set for the older Intermediate-style National 5 (Standard Grade/Revised) course; the 6-mark 'How fully' source question is not in the current course (from 2018 the source questions are different, with 'How fully' not a 6-mark question)."
+ },
+ {
+  "marks": 4,
+  "part": 16,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "ITALY.opposition",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 17,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "CIVIL.immigration",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 17,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "CIVIL.campaigns",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 17,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "CIVIL.campaigns",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The question is a 2014 Intermediate-style 'How fully' source question (Source C with recall). The 2014 course had source-based questions; the current course (from 2018) tests the 'How fully' type in a similar form, so it is only partly comparable, though the content (civil rights campaigns) is still on the course."
+ },
+ {
+  "marks": 5,
+  "part": 17,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "CIVIL.ghettos",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 18,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "APPEASE.treaties",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "A 5-mark 'Describe' question was set in the 2014 N5 paper; the current course asks 'Describe' in the same way, and Versailles terms remain in APPEASE.treaties, so the content is still on the course."
+ },
+ {
+  "marks": 6,
+  "part": 18,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "APPEASE.treaties",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "no",
+  "course_note": "The 2014 paper was set for the old Standard Grade-style National 5 (Curriculum for Excellence, pre-2018) format; the 6-mark 'How fully' source question no longer appears in the current 80-mark paper, though the League of Nations content is still on the course as part of Paris peace treaties and League, to 1933."
+ },
+ {
+  "marks": 5,
+  "part": 18,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "APPEASE.appeasement",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 18,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "APPEASE.nazi",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 19,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "WORLD.expansion",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 19,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "WORLD.occupied",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 19,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "WORLD.occupied",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The 2014 paper was set for the earlier National 5 course. The 'How fully' question is not in the current 2018+ papers, which use other source question types. The content, the French Resistance in occupied Europe, is still on the current course."
+ },
+ {
+  "marks": 5,
+  "part": 19,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "WORLD.victories",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "no",
+  "course_note": "2014 paper from the older National 5 course (2014 to 2017), not the current course examined from 2018; the content, an explain question on the Russian capture of Berlin in 1945, is still taught in WORLD.victories, so the only difference is the paper's age."
+ },
+ {
+  "marks": 5,
+  "part": 20,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "COLD.emergence",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The 2014 paper was set for the earlier National 5 course; the Cold War context (1945–1989) is still on the current course. The question is a standard 'explain the reasons why' on the emergence of the Cold War, which the current course still has."
+ },
+ {
+  "marks": 6,
+  "part": 20,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "COLD.vietnam",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "This 2014 paper was set for the old Standard Grade-style National 5 structure; the 6-mark 'How fully' source question (with Source A and recall) is not in the current course, which uses a 5-mark how-fully question. The Vietnam content itself is still on the course."
+ },
+ {
+  "marks": 4,
+  "part": 20,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "COLD.flashpoints",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 20,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "COLD.flashpoints",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "The 2014 paper was set for the earlier National 5 specification; this question is a 5-mark describe question, while the current course has 4-mark describe questions. The content (Cuban Missile Crisis impact) is still on the current course under flashpoints."
+ }
+]
