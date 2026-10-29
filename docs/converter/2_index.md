@@ -367,7 +367,10 @@ alternative's letter, "1A" or "1b") in the left 16% of the page, nothing to thei
 last question of that part). Once a section heads a question by its alternative's letter ("1A"), a later question whose
 paper names alternatives is found only so ("2A"), never by a point's "2." in the same column (old Human Biology 2013). The first number found sets the column (later ones at most 15 pt right of it, unless under
 the page's "Question" title) and the weight (a number of the other weight is taken only when it is the expected one and
-"(a)" follows within 30 pt, or it is the first row under a "Question" title). A question's area runs from its number
+"(a)" follows within 30 pt, it is the first row under a "Question" title, or no number of the first one's weight with
+its number comes before that weight's next question, one or two past it: Higher History 2015-16 MS set "3.", "6.",
+"12." regular among bold numbers, AH Mathematics 2016 MS's regular points "1." to "4." under each bold question are
+none). A question's area runs from its number
 to the next question's:
 - **The top** is the row rule within 16 pt above its number that crosses the number's column (G5: an answer table's
   top rule in another column is no row's border, Higher CS 2019 MS Q6), else its number's ink top (G12) across the

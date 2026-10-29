@@ -80,16 +80,17 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   let expected = firstQ, column: number | null = null, weight: boolean | null = null, lettered = false;
   if (after) after = sectionHead(ix, after) ?? after;   // (a further section's numbers from its heading on: the points of
                                                     // the essay before it, "2." at x 122 of an 842 pt page, are none, old AH Biology)
+  type Found = { page: number; y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean; under: boolean; firstRow: boolean };
+  const all: Found[] = [];
   for (let p = startPage; p < ix.pages; p++) {
     const pg = ix.page(p), ws = textWords(pg), W = wide(pg);
     const numberAfter = (w: { box: Box }) => ws.find((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12 && /^\p{Nd}{1,2}$/u.test(strip(o.text)));
     const head = ws.filter((w) => w.text === "Question" && w.box[0] < W * 0.16 && !numberAfter(w));   // (a title, not a heading's word)
-    const under = (x: number) => head.some((h) => h.box[0] - 2 <= x && x <= h.box[2]);
-    const found: { y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean }[] = [];
+    const found: Omit<Found, "under" | "firstRow">[] = [];
     for (const w of ws) {
       const after = w.box[0] <= W * 0.16 && strip(w.text).toLowerCase() === v.questionWord.toLowerCase() ? numberAfter(w) : undefined;
       if (after) {                                 // (G13: a "Question 6" heading, AH History's, the question repeated after it)
-        found.push({ y: w.box[1], n: Number(strip(after.text)), x: w.box[0], box: [w.box[0], Math.min(w.box[1], after.box[1]), after.box[2], Math.max(w.box[3], after.box[3])],
+        found.push({ page: p, y: w.box[1], n: Number(strip(after.text)), x: w.box[0], box: [w.box[0], Math.min(w.box[1], after.box[1]), after.box[2], Math.max(w.box[3], after.box[3])],
           parted: false, bold: w.bold, letter: false });
         continue;
       }
@@ -97,25 +98,38 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
       if (!m || w.box[0] > W * 0.16) continue;
       if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0])) continue;
       const parted = ws.some((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 30 && o.text.startsWith("(a)"));
-      found.push({ y: w.box[1], n: Number(m[1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: /[A-Z]$/.test(m[0]) });
+      found.push({ page: p, y: w.box[1], n: Number(m[1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: /[A-Z]$/.test(m[0]) });
     }
     found.sort((a, b) => a.y - b.y || a.n - b.n || a.x - b.x);
-    for (const f of found) {
-      if (after && (p < after.page || (p === after.page && f.y <= after.y))) continue;   // (a further section's: after the one
-                                                    // before's last, or its own heading on a later page)
-      if (column !== null && f.x - column > 15 && !under(f.x)) continue;   // (never right of the first one's column)
-      if (!(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) continue;
-      const firstRow = head.some((h) => 0 < f.y - h.box[3] && f.y - h.box[3] < 40) && !head.some((h) => ws.some((o) => h.box[3] < o.box[1] && o.box[1] < f.y - 1 && o.box[0] < W * 0.16));
-      if (weight !== null && f.bold !== weight && !((f.parted || firstRow) && f.n === expected)) continue;
-      if (lettered && choice.has(f.n) && !f.letter) continue;   // (a section heading its choices "1A": the next one's "2A", never a
-                                                    // point's "2." in the same column, old Human Biology 2013 MS's Section C)
-      anchors.push({ q: f.n, page: p, y: f.y, box: f.box });
-      lettered ||= f.letter;
-      expected = f.n + 1;
-      column ??= f.x;
-      weight ??= f.bold;
-    }
+    for (const f of found) all.push({ ...f, under: head.some((h) => h.box[0] - 2 <= f.x && f.x <= h.box[2]),
+      firstRow: head.some((h) => 0 < f.y - h.box[3] && f.y - h.box[3] < 40) && !head.some((h) => ws.some((o) => h.box[3] < o.box[1] && o.box[1] < f.y - 1 && o.box[0] < W * 0.16)) });
   }
+  const fits = (f: Found) => !(after && (f.page < after.page || (f.page === after.page && f.y <= after.y)))   // (a further
+    && !(column !== null && f.x - column > 15 && !f.under);   // section's: after the one before's last, or its own heading on
+                                                    // a later page; never right of the first one's column)
+  // (one of the other weight is the expected question when none of the questions' weight with its number comes before
+  // that weight's next question, one or two past it: Higher History 2015-16 MS set "3.", "6.", "12." regular among bold
+  // numbers; AH Mathematics 2016 MS's points "1." to "4.", regular under each bold question, are none)
+  const own = (i: number) => {
+    const n = all[i]!.n;
+    for (const g of all.slice(i + 1)) {
+      if (g.bold !== weight || !fits(g)) continue;
+      if (g.n === n) return true;
+      if (g.n > n && g.n <= Math.min(n + 2, lastQ)) return false;
+    }
+    return false;
+  };
+  all.forEach((f, i) => {
+    if (!fits(f) || !(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) return;
+    if (weight !== null && f.bold !== weight && !(f.n === expected && (f.parted || f.firstRow || !own(i)))) return;
+    if (lettered && choice.has(f.n) && !f.letter) return;   // (a section heading its choices "1A": the next one's "2A", never a
+                                                    // point's "2." in the same column, old Human Biology 2013 MS's Section C)
+    anchors.push({ q: f.n, page: f.page, y: f.y, box: f.box });
+    lettered ||= f.letter;
+    expected = f.n + 1;
+    column ??= f.x;
+    weight ??= f.bold;
+  });
   const out: SchemeQuestion[] = [], heads = new Map<number, Region>();   // (a question's header row, above its number)
   anchors.forEach((a, i) => {
     const nxt = anchors[i + 1] ?? null, segs: Region[] = [];
