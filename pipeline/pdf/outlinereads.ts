@@ -4,6 +4,7 @@
 // and listed on the review page (its Outlines tab) beside their print for the user to accept, correct or leave; what is
 // accepted is kept in courses/<course>/outlines.json, and the page model takes it as glyphs (page.ts), each on the
 // drawings or the picture it was read from, so its formula is read as any other and the picture is no figure.
+//   references(doc) -> what its characters are read against (and a typed one placed by, accept)
 //   documentOutlines(doc, names) -> ReadCluster[]: its pages' clusters, each character's reading (kept by the trace's
 //     key, this code, the names' digest, the vocabulary and the project's fonts: the references are the document's own
 //     glyphs, the project's fonts and the installed copies, whose hashes the vocabulary pins; a picture drawn alone,
@@ -16,6 +17,7 @@
 //   OUTLINE_FONTS: the faces they are set in, a document's fonts after its own (page.ts)
 //   withOutlines(glyphs, drawings, pictures, cluster, font) -> the page's glyphs with an accepted cluster's characters
 //     after them, each on its drawings (outline: its first; parts: all of them) or its picture (pics), which its claim takes
+//   atPlace(cluster, drawings, pictures) -> its characters still on the drawings or picture it names (else skipped)
 //   rulesRead(cluster) -> its bars (RULE) read from a picture, each with the picture: its formula's (maths/rules.ts)
 //   readSurely(pg, cluster) -> read whole and surely: each character well read, in a line of printed text at its size
 //   acceptUnseen(course, sure, rejected, when) -> the clusters read surely, pictures and outline characters alike,
@@ -30,7 +32,7 @@ import { referenceFonts } from "../core/fonts.ts";
 import { readJsonOr, writeAtomic } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
 import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
-import { docReferences, fontReferences, outlineClusters, PX, readCluster, readPicture, RULE, smallPictures, type Bitmap, type Cluster, type Found, type Reference } from "./outlines.ts";
+import { docReferences, fontReferences, outlineClusters, PX, readCluster, readPicture, RULE, smallPictures, type Bitmap, type Cluster, type Found, type Reference, type Shape } from "./outlines.ts";
 import { cls } from "../core/chars.ts";
 import { release } from "./mupdf.ts";
 import type { NameTable } from "./names.ts";
@@ -43,8 +45,8 @@ export interface ReadChar { c: string | null; rival: string | null; score: numbe
                                     // base: by its reference's shape, a script's its own; else its cluster's)
 export interface ReadCluster { page: number; box: Box; em: number; baseline: number; picture?: number; chars: ReadChar[] }   // (picture:
                                     // the page's picture its characters are read from, theirs then no drawings)
-export interface AcceptedChar { c: string; family: string; box: Box; drawings: number[]; size?: number; base?: number }   // (size, base: its
-                                    // own where its reading gave them: a script's)
+export interface AcceptedChar { c: string; family: string; box: Box; drawings: number[]; size: number; base: number }   // (size, base: its
+                                    // reading's, or a typed one's by its references (accept): a script's its own)
 export interface AcceptedCluster { em: number; baseline: number; picture?: number; chars: AcceptedChar[]; when?: string; auto?: true }   // (auto:
                                     // accepted as read, not yet reviewed)
 export type Accepted = Record<string, Record<string, AcceptedCluster>>;   // source -> outlineKey -> what the user accepted
@@ -71,6 +73,12 @@ function projectReferences(): Reference[] {
     ...PROJECT_FONTS.flatMap((f) => fontReferences(path.join(fontsDir, `${f}.ttf`), f))]);
 }
 
+/** what a document's outline characters are read against: its own printed glyphs, then the project's and installed
+ *  fonts (accept places a typed character by them too) */
+export function references(doc: DocModel): Reference[] {
+  return [...docReferences(doc), ...projectReferences()];
+}
+
 export function documentOutlines(doc: DocModel, names: NameTable): ReadCluster[] {
   const course = doc.course, file = path.join(course.path.cache, "outlines", `${doc.source}.json`);
   const now = stamp(rawKey(course.pdf(doc.source)), CODE, names.digest, fileStamp(DATA.vocabulary),   // (the glyphs as named; the
@@ -80,24 +88,9 @@ export function documentOutlines(doc: DocModel, names: NameTable): ReadCluster[]
   if (kept?.stamp === now) return kept.clusters;
   const out: ReadCluster[] = [];
   const entry = (cl: Cluster, found: Found[]): ReadCluster => {
-    const chars = found.map((f) => {
-      const sh = f.ref?.shape, size = sh && sh.height > 0 ? (f.box[3] - f.box[1]) / sh.height : cl.em;
-      return { c: f.c, rival: f.rival, score: Math.round(f.score * 100) / 100, family: f.ref?.family ?? null, box: r1box(f.box), drawings: f.drawings,
-        size: r1(f.c && sh ? size : cl.em), base: r1(f.c && sh ? f.box[3] + sh.bottom * size : cl.baseline) };
-    });
-    if (cl.picture !== undefined) {                   // (a bitmap's shapes say their size and baseline roughly: those near
-      for (const ch of chars) if (ch.c && Math.abs(ch.size / cl.em - 1) <= SNAP.size) {   //  the cluster's are its)
-        ch.size = cl.em;
-        if (Math.abs(ch.base - cl.baseline) <= SNAP.base * cl.em) ch.base = cl.baseline;
-      }
-      for (const ch of chars) {                       // (a sign or stop: its size and baseline its nearest letter's or digit's
-        if (!ch.c || !SMALL_SIGN.test(ch.c)) continue; //  at its height, its own shape too small to say them)
-        const mid = (ch.box[1] + ch.box[3]) / 2, gap = (o: ReadChar) => Math.max(0, o.box[0] - ch.box[2], ch.box[0] - o.box[2]) + 0.1 * Math.abs((o.box[1] + o.box[3]) / 2 - mid);
-        const alnum = chars.filter((o) => o.c && /^[\p{L}\p{N}]$/u.test(o.c)), level = alnum.filter((o) => o.box[1] <= mid && mid <= o.box[3]);
-        const near = (level.length ? level : alnum).sort((a, b) => gap(a) - gap(b))[0];
-        if (near) { ch.size = near.size; ch.base = near.base; }
-      }
-    }
+    const chars = found.map((f) => ({ c: f.c, rival: f.rival, score: Math.round(f.score * 100) / 100, family: f.ref?.family ?? null, box: r1box(f.box),
+      drawings: f.drawings, ...placed(f.box, f.c && f.ref ? [f.ref.shape] : [], cl) }));
+    if (cl.picture !== undefined) settle(chars, cl);
     return { page: cl.page, box: r1box(cl.box), em: r1(cl.em), baseline: r1(cl.baseline), ...(cl.picture !== undefined ? { picture: cl.picture } : {}), chars };
   };
   let all: Reference[] | null = null, open: OpenDoc | null = null;
@@ -105,7 +98,7 @@ export function documentOutlines(doc: DocModel, names: NameTable): ReadCluster[]
     for (let p = 0; p < doc.pages; p++) {
       const pg = doc.page(p), clusters = outlineClusters(pg), small = smallPictures(pg);
       if (!clusters.length && !small.pics.length) continue;
-      all ??= [...docReferences(doc), ...projectReferences()];
+      all ??= references(doc);
       for (const cl of clusters) out.push(entry(cl, readCluster(pg, cl, all)));
       for (const pic of small.pics) {
         open ??= openDoc(course.pdf(doc.source), doc.raw);
@@ -143,14 +136,52 @@ export function acceptedOutlines(course: Course): Accepted {
   return readJsonOr<Accepted>(acceptedFile(course), {});
 }
 
-/** a cluster's reading accepted with the characters the user gave (one per shape, "" a shape that is none) */
-export function accept(cl: ReadCluster, chars: readonly string[]): AcceptedCluster {
-  return { em: cl.em, baseline: cl.baseline, ...(cl.picture !== undefined ? { picture: cl.picture } : {}), chars: cl.chars.flatMap((r, i) => {
+/** a cluster's reading accepted with the characters the user gave (one per shape, "" a shape that is none, two where a
+ *  shape is two printed touching: "ln"); one typed over its reading sits where its references' ink puts it at its
+ *  shape (placed: a script, a fraction's numerator keep their own place), as a character read does */
+export function accept(cl: ReadCluster, chars: readonly string[], refs: () => readonly Reference[] = projectReferences): AcceptedCluster {
+  let byChar: Map<string, Reference[]> | null = null;
+  const shapes = (c: string, family: string): Shape[] => [...c].flatMap((ch) => {   // (the face it is set in: its ink there is
+    if (!byChar) { byChar = new Map(); for (const r of refs()) (byChar.get(r.c) ?? byChar.set(r.c, []).get(r.c)!).push(r); }   //  the print's)
+    const all = byChar.get(ch) ?? [], ref = all.find((r) => r.family === (REF_FAMILY[family] ?? family)) ?? all[0];
+    return ref ? [ref.shape] : [];
+  });
+  const out = cl.chars.flatMap((r, i) => {
     const c = (chars[i] ?? r.c ?? "").trim();
     if (!c) return [];
-    const own = r.c === c;
-    return [{ c, family: outlineFamily(c, r), box: r.box, drawings: r.drawings, ...(own ? { size: r.size, base: r.base } : {}) }];
-  }) };
+    const family = outlineFamily(c, r), at = r.c === c ? { size: r.size, base: r.base } : placed(r.box, c === RULE ? [] : shapes(c, family), cl);
+    return [{ c, family, box: r.box, drawings: r.drawings, ...at }];
+  });
+  if (cl.picture !== undefined) settle(out, cl);
+  return { em: cl.em, baseline: cl.baseline, ...(cl.picture !== undefined ? { picture: cl.picture } : {}), chars: out };
+}
+
+const REF_FAMILY: Readonly<Record<string, string>> = { "house": "sqa-font-Regular", "house-italic": "sqa-font-Italic", "text-serif": "serif",
+  "text-serif-italic": "serif-italic" };   // (an outline face's references: the installed or project font it is drawn like)
+
+/** a character's size and baseline by its references' ink at its shape's box (two characters: their inks together),
+ *  so a script or a fraction's numerator keeps its own; with none, its cluster's */
+function placed(box: Box, shapes: readonly Shape[], cl: { em: number; baseline: number }): { size: number; base: number } {
+  const lo = Math.min(...shapes.map((s) => s.bottom)), hi = Math.max(...shapes.map((s) => s.bottom + s.height));
+  if (!shapes.length || !(hi > lo)) return { size: r1(cl.em), base: r1(cl.baseline) };
+  const size = (box[3] - box[1]) / (hi - lo);
+  return { size: r1(size), base: r1(box[3] + lo * size) };
+}
+
+/** a bitmap's characters settled: their shapes say their size and baseline roughly, so those near the cluster's are
+ *  its; a sign or stop takes its nearest letter's or digit's at its height, its own shape too small to say them */
+function settle(chars: { c: string | null; box: Box; size: number; base: number }[], cl: { em: number; baseline: number }): void {
+  for (const ch of chars) if (ch.c && Math.abs(ch.size / cl.em - 1) <= SNAP.size) {
+    ch.size = cl.em;
+    if (Math.abs(ch.base - cl.baseline) <= SNAP.base * cl.em) ch.base = cl.baseline;
+  }
+  for (const ch of chars) {
+    if (!ch.c || !SMALL_SIGN.test(ch.c)) continue;
+    const mid = (ch.box[1] + ch.box[3]) / 2, gap = (o: { box: Box }) => Math.max(0, o.box[0] - ch.box[2], ch.box[0] - o.box[2]) + 0.1 * Math.abs((o.box[1] + o.box[3]) / 2 - mid);
+    const alnum = chars.filter((o) => o.c && /^[\p{L}\p{N}]{1,2}$/u.test(o.c)), level = alnum.filter((o) => o.box[1] <= mid && mid <= o.box[3]);
+    const near = (level.length ? level : alnum).sort((a, b) => gap(a) - gap(b))[0];
+    if (near) { ch.size = near.size; ch.base = near.base; }
+  }
 }
 
 const LONE_CIRCLE = /^[Oo0°○]$/;   // read as one of these alone: most often a diagram's ball
@@ -209,8 +240,10 @@ export function outlineFamily(c: string, reading: ReadChar | null): string {
   if (fam.startsWith("sqa-font")) return /italic/i.test(fam) ? "house-italic" : "house";   // (read in the house face: in it)
   if (fam.startsWith("text-serif")) return /italic/i.test(fam) ? "text-serif-italic" : "text-serif";   // (read as the paper's own
                                     //  text, an old paper's Times: in its face, text; old AH Chemistry 2015's ½ coefficients)
-  if (LATIN_GREEK.test(c)) return /italic/i.test(fam) || !fam ? "serif-italic" : "serif";   // (a letter: MathType's italic, unless read upright)
-  if (DIGIT.test(c)) return "serif";
+  const lead = [...c].find((ch) => LATIN_GREEK.test(ch) || DIGIT.test(ch)) ?? c;   // (two typed for one shape, "ln", "99", "0°":
+                                                                                  //  by their letter or digit)
+  if (LATIN_GREEK.test(lead)) return /italic/i.test(fam) || !fam ? "serif-italic" : "serif";   // (a letter: MathType's italic, unless read upright)
+  if (DIGIT.test(lead)) return "serif";
   return DOUBLE_STRUCK.includes(c) || fam === "maths-extra" ? "maths-extra" : "symbol";      // (a sign: a formula's, never text)
 }
 const DOUBLE_STRUCK = "ℝℤℚℕℂ";
@@ -250,7 +283,7 @@ export function withOutlines(g: Glyphs, drawings: Drawings, pictures: Pictures, 
   };
   add.forEach((ch, j) => {
     const k = g.n + j, b = ch.box, info = OUTLINE_FONTS[ch.family] ?? OUTLINE_FONTS.symbol!;
-    const size = ch.size ?? cl.em, y = ch.base ?? cl.baseline;
+    const size = ch.size, y = ch.base;
     out.c.push(ch.c);
     out.font[k] = fontOf(ch.family); out.size[k] = size; out.sy[k] = 1; out.bold[k] = info.bold ? 1 : 0; out.italic[k] = info.italic ? 1 : 0;
     out.color[k] = 0; out.dir[k] = 0; out.x[k] = b[0] - BEARING * size; out.y[k] = y;
@@ -266,6 +299,18 @@ export function withOutlines(g: Glyphs, drawings: Drawings, pictures: Pictures, 
   });
   return out;
 }
+
+/** an accepted cluster still where it was read: each character's box within its picture's, or its drawings', by
+ *  AT_PLACE (a reading change that adds or drops an earlier drawing or picture moves the items its indices name: those
+ *  would be taken as text, the real outline left a figure) */
+export function atPlace(cl: AcceptedCluster, drawings: Drawings, pictures: Pictures): boolean {
+  const within = (b: Box, o: Box) => b[0] >= o[0] - AT_PLACE && b[1] >= o[1] - AT_PLACE && b[2] <= o[2] + AT_PLACE && b[3] <= o[3] + AT_PLACE;
+  const boxOf = (a: Float64Array, k: number): Box => [a[4 * k]!, a[4 * k + 1]!, a[4 * k + 2]!, a[4 * k + 3]!];
+  if (cl.picture !== undefined) return cl.picture < pictures.n && cl.chars.every((ch) => within(ch.box, boxOf(pictures.box, cl.picture!)));
+  return cl.chars.every((ch) => ch.drawings.length > 0 && ch.drawings.every((d) => d < drawings.n) && within(ch.box, ch.drawings.map((d) => boxOf(drawings.box, d))
+    .reduce((u, b): Box => [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])])));
+}
+export const AT_PLACE = 1.5;   // pt
 
 export interface RuleRead { box: Box; pic: number }
 export function rulesRead(cl: AcceptedCluster, pictures: Pictures): RuleRead[] {

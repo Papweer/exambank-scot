@@ -16,7 +16,7 @@ import { rawDoc, rawOf } from "./raw.ts";
 import { buildRules, type RuleLines } from "../structure/rulelines.ts";
 import { buildLines, buildRows, type Lines, type Rows } from "../text/rows.ts";
 import { readGlyphs } from "./read.ts";
-import { OUTLINE_FONTS, rulesRead, withOutlines, type RuleRead } from "./outlinereads.ts";
+import { atPlace, OUTLINE_FONTS, rulesRead, withOutlines, type RuleRead } from "./outlinereads.ts";
 import type { Encoding } from "./symbols.ts";
 import { FontFlag, type RawDoc } from "./trace.ts";
 
@@ -109,7 +109,7 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable, fi
       let pg = pages.get(i);
       if (!pg) {
         const box = raw.pages[i]!.box;
-        const { drawings, paintOuts } = pageDrawings(raw, i), pictures = pagePictures(raw, i), here = outlines.filter(([key]) => key.startsWith(`${i}:`));
+        const { drawings, paintOuts } = pageDrawings(raw, i), pictures = pagePictures(raw, i), here = outlines.filter(([key, cl]) => key.startsWith(`${i}:`) && atPlace(cl, drawings, pictures));
         let rows: Rows | undefined, lines: Lines | undefined, rules: RuleLines | undefined;
         const made: PageModel = { doc: source, index: i, w: r2Even(box[2]! - box[0]!), h: r2Even(box[3]! - box[1]!), drawings, paintOuts,
           pictures, glyphs: here.reduce((g, [, cl]) => withOutlines(g, drawings, pictures, cl, fontOf), readGlyphs(doc, i, names, drawings)),

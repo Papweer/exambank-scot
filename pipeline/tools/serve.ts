@@ -43,7 +43,8 @@ import { sideDigest } from "../run/review.ts";
 import { loadCourse, type Course, type SourceName } from "../core/course.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
-import { accept, acceptedOutlines, documentOutlines, outlineKey, writeAccepted, type ReadCluster } from "../pdf/outlinereads.ts";
+import { accept, acceptedOutlines, documentOutlines, outlineKey, references, writeAccepted, type AcceptedCluster, type ReadCluster } from "../pdf/outlinereads.ts";
+import type { Reference } from "../pdf/outlines.ts";
 import { printedExtents } from "../compare/original.ts";
 import { planes } from "../compare/planes.ts";
 import type { DrawMeta, FrameMeta } from "../compare/browser.ts";
@@ -258,9 +259,9 @@ export function diffPng(c: string, id: string, side: "paper" | "ms"): { png: Buf
   return { png: stacked(got.blocks), scale: S };
 }
 
-const courses = new Map<string, { course: Course; names: NameTable; reads: Map<string, ReadCluster[]> }>();
+const courses = new Map<string, { course: Course; names: NameTable; reads: Map<string, ReadCluster[]>; refs: Map<string, Reference[]> }>();
 /** a course's outline readings, by source (each read once a server, its disk cache after) */
-function outlineReads(c: string): { course: Course; reads: Map<string, ReadCluster[]> } {
+function outlineReads(c: string): { course: Course; names: NameTable; reads: Map<string, ReadCluster[]>; refs: Map<string, Reference[]> } {
   let k = courses.get(c);
   if (!k) {
     const course = loadCourse(c), names = buildNames(course), reads = new Map<string, ReadCluster[]>();
@@ -268,7 +269,7 @@ function outlineReads(c: string): { course: Course; reads: Map<string, ReadClust
       const found = documentOutlines(loadDoc(course, src, names), names);
       if (found.length) reads.set(src, found);
     }
-    courses.set(c, (k = { course, names, reads }));
+    courses.set(c, (k = { course, names, reads, refs: new Map() }));
   }
   return k;
 }
@@ -277,22 +278,29 @@ export function outlineList(c: string, file = path.join(courseDir(c), "review.js
   const { course, reads } = outlineReads(c), accepted = acceptedOutlines(course);
   const rejected = ((readJson(file) as { outlines?: Record<string, Verdict> } | null)?.outlines) ?? {};
   return [...reads].map(([source, cls]) => ({ source, clusters: cls.map((cl) => {
-    const key = outlineKey(cl.page, cl.box);
+    const key = outlineKey(cl.page, cl.box), had = accepted[source]?.[key];
     return { key, page: cl.page, box: cl.box, em: cl.em, ...(cl.picture !== undefined ? { picture: cl.picture } : {}), chars: cl.chars.map((r) => ({ c: r.c, rival: r.rival, score: r.score, box: r.box })),
-      accepted: accepted[source]?.[key] ?? null, rejected: rejected[`${source}:${key}`] ?? null };
+      accepted: had && readAs(had, cl) ? had : null, rejected: rejected[`${source}:${key}`] ?? null };
   }) }));
+}
+
+/** an acceptance still on the shapes read at its place: its picture, and each character on a shape's box and drawings
+ *  (the reading changed under it: listed again to judge, as the page model skips it where its items moved, atPlace) */
+function readAs(a: AcceptedCluster, cl: ReadCluster): boolean {
+  return a.picture === cl.picture && a.chars.every((ch) => cl.chars.some((r) => r.drawings.join() === ch.drawings.join() && r.box.every((v, i) => Math.abs(v - ch.box[i]!) < 0.05)));
 }
 
 export function recordOutline(c: string, file: string, body: unknown): void {
   const b = body as { source?: unknown; key?: unknown; chars?: unknown; reject?: unknown };
-  const source = String(b.source ?? ""), key = String(b.key ?? ""), { course, reads } = outlineReads(c);
+  const source = String(b.source ?? ""), key = String(b.key ?? ""), { course, names, reads, refs } = outlineReads(c);
   const cl = reads.get(source)?.find((x) => outlineKey(x.page, x.box) === key);
   if (!cl) throw new Error("no such cluster");
   const accepted = acceptedOutlines(course), reject = b.reject === undefined ? null : String(b.reject).slice(0, 500);
   if (b.chars === null || reject !== null) delete accepted[source]?.[key];
   else {
     if (!Array.isArray(b.chars) || b.chars.length !== cl.chars.length || !b.chars.every((x) => typeof x === "string" && [...x].length <= 2)) throw new Error("one character a shape");
-    (accepted[source] ??= {})[key] = { ...accept(cl, b.chars as string[]), when: stamp() };
+    const docRefs = () => refs.get(source) ?? refs.set(source, references(loadDoc(course, source, names))).get(source)!;   // (a typed character
+    (accepted[source] ??= {})[key] = { ...accept(cl, b.chars as string[], docRefs), when: stamp() };                       //  placed by them)
   }
   writeAccepted(course, accepted);
   const data = (readJson(file) as { outlines?: Record<string, Verdict> } | null) ?? {}, entries = (data.outlines ??= {});   // (a rejection:

@@ -415,7 +415,7 @@ since the page draws slots as printed); and these APIs:
 | `GET /api/original/<course>/<id>/<paper\|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>]` | The side's original as PNG at 2 px/pt: each frame's regions rendered by MuPDF, grown to everything they printed, stacked as the page stacks the converted frames; a place outlined in red, its top in the `X-Mark-Y` header |
 | `GET /api/original/<course>/<id>/<paper\|ms>?diff` | The original and the converted side over each other, frame by frame, at the comparison's capture scale (3 px/pt, the `X-Scale` header): each frame's original grown to the rows its capture drew (its column's width across, the marks drawn past its width with them), each pixel by how dark each is: dark in both, red in the original only, blue in the converted only. The capture is the comparison's (`pipeline/cache/captures/<id>`), used only where its compare key is the export's and work file's now on disk; else 404 |
 | `POST /api/review/<course>` | A verdict: JSON `{key: "<id>:<paper\|ms\|labels>", status: "ok" \| "wrong" \| "", note}` into `courses/<course>/review.json` |
-| `GET /api/outlines/<course>` | The course's characters printed as outlines or pictures, as read, with what was accepted or rejected |
+| `GET /api/outlines/<course>` | The course's characters printed as outlines or pictures, as read, with what was accepted or rejected (an acceptance no longer on the shapes read at its place: none) |
 | `GET /api/outline-image/<course>/<source>/<page>?box=x0,y0,x1,y1` | That part of the page as PNG, 6 px/pt |
 | `POST /api/outlines/<course>` | JSON `{source, key, chars \| null, reject?}`: a reading accepted into `courses/<course>/outlines.json`, or rejected with its reason into `review.json` under `outlines` |
 

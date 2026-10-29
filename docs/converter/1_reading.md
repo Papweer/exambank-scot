@@ -60,7 +60,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `pdf/page.ts` | `loadDoc()`, `DocModel`, `PageModel`, `Glyphs`, `FontInfo`, `fontInfo()` |
 | `pdf/replay.ts` | `openDoc()`, `replay()`, `replayMany()`: chosen ops of a page sent to any device |
 | `pdf/outlines.ts` | shapes as 24 × 24 bitmaps, references, `outlineClusters()`, `readCluster()`, `smallPictures()`, `readPicture()` |
-| `pdf/outlinereads.ts` | outline characters for review: `documentOutlines()`, `acceptedOutlines()`, `withOutlines()`, `rulesRead()`, `readSurely()`, `acceptUnseen()` |
+| `pdf/outlinereads.ts` | outline characters for review: `references()`, `documentOutlines()`, `acceptedOutlines()`, `accept()`, `atPlace()`, `withOutlines()`, `rulesRead()`, `readSurely()`, `acceptUnseen()` |
 | `core/chars.ts` | character classes with Python's meaning, from `shared/chars.json`: `cls()`, `isAlpha()`, `isSpace()`, `strip()`, `split()`, the maths alphanumerics |
 | `core/fonts.ts` | the installed fonts the run compares against, checked at start-up: `referenceFonts()`, `checkFonts()` |
 | `core/spatial.ts` | `Grid`, `SortedIndex`, `UnionFind`, `grow()`, `orderBy()` |
@@ -529,9 +529,15 @@ more are read (`PICTURE_READ`) and it is not a bar alone or a lone shape with no
 
 **For review.** `documentOutlines(doc)` keeps each document's clusters and readings in
 `courses/<c>/pipeline/cache/outlines/<source>.json`, under a stamp of the raw key and `outlinereads.ts`'s code. The
-review server shows them; what the maintainer accepts (with the characters given, one a shape) is written to
-`courses/<c>/outlines.json` (`writeAccepted()`): `{source: {"<page>:<x0>,<y0>,<x1>,<y1>": {em, baseline, picture?,
-chars: [{c, family, box, drawings, size?, base?}], when?, auto?}}}`. `node pipeline/tools/acceptreadings.ts COURSE…`
+review server shows them; what the maintainer accepts (with the characters given, one a shape, or two where a shape is
+two printed touching: "ln", "99") is written to `courses/<c>/outlines.json` (`writeAccepted()`): `{source:
+{"<page>:<x0>,<y0>,<x1>,<y1>": {em, baseline, picture?, chars: [{c, family, box, drawings, size, base}], when?,
+auto?}}}`. A character kept as read keeps its reading's size and baseline; one typed over its reading (`accept()`) is
+placed as a read one is, by its references' ink at its shape (`references(doc)`: the document's own glyphs first, in
+the face it is set in; two typed, their inks together), so a typed script or numerator keeps its place, and a
+picture's are settled as a read picture's are (near the cluster's size, its; a sign or stop by its nearest letter or
+digit). An acceptance no longer on the shapes read at its place (the reader changed under it) is listed again to
+judge. `node pipeline/tools/acceptreadings.ts COURSE…`
 accepts unreviewed the clusters read surely (`readSurely()`), pictures and outline characters (marked `auto`), but any
 cluster the maintainer has accepted or rejected (`review.json` `outlines`); an auto acceptance follows its reading when
 run again, and goes when it is no longer read surely. Read surely: whole, each character at a score of 0.9 or more (the
@@ -543,8 +549,11 @@ any line of text is a figure's: the figure draws it as printed whatever it reads
 the Outlines tab.
 
 **In the page model.** `loadDoc()` adds each accepted cluster's characters after the page's own glyphs
-(`withOutlines()`), in the face `outlineFamily()` gives (a letter MathType's italic unless read upright, a digit
-upright, a sign Symbol's, ℝℤℚℕℂ MT Extra's, a character read in sqa-font the house face): each glyph is on its
+(`withOutlines()`), but a cluster no longer at its place (`atPlace()`: a character's box outside its picture's, or its
+drawings', by `AT_PLACE`, 1.5 pt: a reading change that adds or drops an earlier drawing or picture moves the items
+its indices name), in the face `outlineFamily()` gives (a letter MathType's italic unless read upright, a digit
+upright, a sign Symbol's, ℝℤℚℕℂ MT Extra's, a character read in sqa-font the house face; two typed by their letter or
+digit): each glyph is on its
 drawings (`outline`, and `parts` for several) or on its picture (`pics`), its box one em tall on its baseline and as
 wide as its ink plus a `BEARING` (0.05 em) either side, as a font's. Accepted rules are the page's `rulesRead`, a bar
 for the formula whose glyphs came from that picture.

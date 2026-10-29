@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Course } from "../../core/course.ts";
-import { accept, acceptedOutlines, acceptUnseen, BEARING, outlineFamily, readSurely, withOutlines, type ReadCluster } from "../../pdf/outlinereads.ts";
+import { accept, acceptedOutlines, acceptUnseen, atPlace, BEARING, outlineFamily, readSurely, withOutlines, type ReadCluster } from "../../pdf/outlinereads.ts";
+import type { Reference } from "../../pdf/outlines.ts";
 import type { Drawings, Pictures } from "../../pdf/paths.ts";
 import { page } from "../text/glyphs.ts";
 
@@ -14,22 +15,46 @@ const cluster: ReadCluster = { page: 6, box: [475, 284, 501, 292], em: 11, basel
   { c: "ℝ", rival: null, score: 0.9, family: "maths-extra", box: [492, 284, 501, 292.2], drawings: [32, 33], size: 11, base: 292.2 },
 ] };
 
+const ref = (c: string, bottom: number, height: number): Reference => ({ c, family: "serif", shape: { bits: new Uint8Array(0), aspect: 1, bottom, height }, d: "" });
+
 test("outlines: the user's characters taken, a shape left empty is none; each set in its face by what it is", () => {
-  const a = accept(cluster, ["k", "∈", ""]);
+  const a = accept(cluster, ["k", "∈", ""], () => [ref("∈", 0, 0.5)]);
   assert.deepEqual(a.chars.map((c) => [c.c, c.family, c.drawings]), [["k", "serif-italic", [30]], ["∈", "symbol", [31]]]);
   assert.equal(a.chars[0]!.size, 11.9);              // (its reading's own size: the one the user kept)
-  assert.equal(a.chars[1]!.size, undefined);         // (typed: its cluster's)
-  assert.deepEqual(["x", "2", "+", "ℝ"].map((c) => outlineFamily(c, null)), ["serif-italic", "serif", "symbol", "maths-extra"]);
+  assert.deepEqual([a.chars[1]!.size, a.chars[1]!.base], [10.8, 292.2]);   // (typed: by its reference's ink at its shape)
+  assert.deepEqual([accept(cluster, ["k", "∈", ""], () => []).chars[1]!.size], [11]);   // (no reference: its cluster's)
+  assert.deepEqual(["x", "2", "+", "ℝ", "ln", "99", "−4"].map((c) => outlineFamily(c, null)), ["serif-italic", "serif", "symbol", "maths-extra", "serif-italic", "serif", "serif"]);
   assert.equal(outlineFamily("x", { ...cluster.chars[0]!, c: "x", family: "serif" }), "serif");   // (read upright: upright)
   assert.equal(outlineFamily("2", { ...cluster.chars[0]!, c: "2", family: "text-serif" }), "text-serif");   // (read as an old paper's own
                                                                                                               //  text: in its face)
   assert.equal(outlineFamily("4", { ...cluster.chars[0]!, c: "4", family: "sqa-font-Regular" }), "house");   // (read in the house face: in it)
 });
 
+test("outlines: a character typed over a script keeps the script's place, two touching take their inks together", () => {
+  const raised: ReadCluster = { ...cluster, chars: [cluster.chars[0]!, { ...cluster.chars[1]!, box: [481, 280, 484.5, 285] }] };
+  const a = accept(raised, ["k", "2"], () => [ref("2", 0, 0.7)]);
+  assert.deepEqual([a.chars[1]!.size, a.chars[1]!.base], [7.1, 285]);   // (2ᵏ's k: not the line's 11 on its baseline 292.2)
+  const ln = accept({ ...cluster, chars: [{ ...cluster.chars[1]!, box: [470, 283.6, 480, 292.2] }] }, ["ln"], () => [ref("l", 0, 0.72), ref("n", 0, 0.46)]);
+  assert.deepEqual([ln.chars[0]!.c, ln.chars[0]!.size, ln.chars[0]!.base], ["ln", 11.9, 292.2]);   // (the l's height for both)
+});
+
+test("outlines: an accepted cluster applies only where its drawings or picture still lie at its characters", () => {
+  const a = accept(cluster, ["k", "∈", "ℝ"], () => []), box = new Float64Array(4 * 40);
+  const put = (k: number, b: number[]) => box.set(b, 4 * k);
+  put(30, [475, 283.5, 481, 292.5]); put(31, [484, 286.5, 490, 292.5]); put(32, [492, 284, 497, 292.2]); put(33, [496, 284, 501, 292.2]);
+  const drawings = { n: 40, box } as unknown as Drawings, none = { n: 0 } as unknown as Pictures;
+  assert.equal(atPlace(a, drawings, none), true);
+  put(31, [200, 100, 206, 106]);                     // (an earlier drawing dropped: index 31 now another's)
+  assert.equal(atPlace(a, drawings, none), false);
+  const pic = accept({ ...cluster, picture: 1, chars: cluster.chars.map((r) => ({ ...r, drawings: [] })) }, ["k", "∈", "ℝ"], () => []);
+  const pictures = (b: number[]) => ({ n: 2, box: Float64Array.from([0, 0, 10, 10, ...b]) }) as unknown as Pictures;
+  assert.deepEqual([atPlace(pic, drawings, pictures([474, 283, 502, 293])), atPlace(pic, drawings, pictures([0, 0, 30, 30]))], [true, false]);
+});
+
 test("outlines: an accepted cluster's characters are glyphs after the page's own, each on all its drawings", () => {
   const pg = page([{ c: "x", x: 444, y: 292, sz: 12 }]), seq = new Int32Array(40).map((_, i) => 100 + i);
   const fonts: string[] = [];
-  const g = withOutlines(pg.glyphs, { seq } as unknown as Drawings, { n: 0 } as unknown as Pictures, accept(cluster, ["k", "∈", "ℝ"]), (f) => { fonts.push(f); return 7; });
+  const g = withOutlines(pg.glyphs, { seq } as unknown as Drawings, { n: 0 } as unknown as Pictures, accept(cluster, ["k", "∈", "ℝ"], () => []), (f) => { fonts.push(f); return 7; });
   assert.equal(g.n, 4);
   assert.deepEqual(g.c, ["x", "k", "∈", "ℝ"]);
   assert.deepEqual([g.outline[1], g.outline[3]], [30, 32]);
@@ -43,7 +68,7 @@ test("outlines: an accepted cluster's characters are glyphs after the page's own
 
 test("outlines: a picture's characters are glyphs on the picture, which their claim takes, no drawing", () => {
   const pg = page([{ c: "x", x: 444, y: 292, sz: 12 }]), pictured: ReadCluster = { ...cluster, picture: 2, chars: cluster.chars.map((r) => ({ ...r, drawings: [] })) };
-  const a = accept(pictured, ["k", "", "ℤ"]);
+  const a = accept(pictured, ["k", "", "ℤ"], () => []);
   assert.equal(a.picture, 2);
   const g = withOutlines(pg.glyphs, { seq: new Int32Array(0) } as unknown as Drawings, { n: 3, seq: Int32Array.from([5, 6, 77]) } as unknown as Pictures, a, () => 7);
   assert.deepEqual(g.c, ["x", "k", "ℤ"]);
