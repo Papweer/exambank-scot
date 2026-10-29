@@ -1031,7 +1031,23 @@ else {
   check(/Supplementary sheet \d/i.test(layered[0]) && layered[1] === "rgba(0, 0, 0, 0)", "a sheet's text layer: its words over the page, unseen, copied as printed", JSON.stringify(layered[0].slice(0, 80)));
   const dbox = await page.locator(".q-sheets .sp-doc").boundingBox();
   await page.mouse.move(dbox.x + dbox.width / 2, dbox.y + 60);
+  // (while it goes on, only stretched: its width and zoom as they were, a transform; made once it rests, the point under
+  // the pointer where it was: the maintainer, 2026-10-29)
+  const live = await page.evaluate(() => {
+    const d = $(".q-sheets .sp-doc"), img = $(".sp-page img", d), was = [d.offsetWidth, d._k || 1], at = img.getBoundingClientRect(), box = d.getBoundingClientRect();
+    const f = [box.left + 40, box.top + 30], u = [(f[0] - at.left) / at.width, (f[1] - at.top) / at.height];   // (a point on the page: its picture runs past its edge, cropped)
+    docLive(d, f, 1.6); docLive(d, f, 2);
+    const during = [d.offsetWidth === was[0] && (d._k || 1) === was[1], /scale\(/.test(d.style.transform)];
+    docSettle(d);
+    const r = img.getBoundingClientRect(), moved = Math.hypot(r.left + u[0] * r.width - f[0], r.top + u[1] * r.height - f[1]);
+    const made = [+d._k.toFixed(3), d.style.width, d.style.transform];
+    docAt(d, f, 1);
+    return { during, made, moved: +moved.toFixed(1) };
+  });
+  check(live.during.every(Boolean) && live.made[0] === 2 && live.made[1] === "200%" && !live.made[2] && live.moved < 1.5,
+    "a sheet stretched while zooming, its zoom made once it rests, the point under the pointer kept", JSON.stringify(live));
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
+  await until(() => !document.querySelector(".q-sheets .sp-doc")._live);
   const sheetZoom = await page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [d._k, d.offsetWidth > d.parentElement.clientWidth * 1.5, !$(":scope > .zm-reset", d).hidden]; });
   check(sheetZoom[0] > 1.5 && sheetZoom[1] && sheetZoom[2], "a sheet's pages zoom together: Ctrl and the wheel widen them all, Back to its size shown", JSON.stringify(sheetZoom));
   await page.waitForTimeout(100);                          // (textFit: after the layout)

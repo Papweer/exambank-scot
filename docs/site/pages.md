@@ -160,7 +160,10 @@ alone), a sheet zooms as a PDF reader does, and a view of questions goes full sc
   width its zoom (one to five times; a large picture, a map, until one of its pixels is two CSS pixels across, 17 to
   27 times in a column 540 px wide: `docMax`, the page's `px`; the maintainer, 2026-10-29): the same pinch, Ctrl and the wheel, or a double click, and its panel scrolls both
   ways through the pages, a finger scrolling it as ever; the point under the fingers or the pointer stays where it is.
-  Its zoom shows at the panel's top left as Back to its size, in view as it scrolls. A page is the PDF page's own
+  Its zoom shows at the panel's top left as Back to its size, in view as it scrolls. As a PDF reader does, while a
+  pinch or the wheel goes on the doc is only stretched (`docLive`: a transform, its pages drawn once and scaled, blurred
+  a moment), and the zoom is made once it rests, 200 ms after the wheel's last step or as a finger lifts (`docSettle`:
+  its width, its pages in view drawn sharp, its words fitted, the view where it was; the maintainer, 2026-10-29). A page is the PDF page's own
   vectors (the export's SVG: sharp at any zoom; a few photograph pages kept as pictures). Zoomed, a supplementary
   sheet or a map (`.sp-drag`) is dragged about by the mouse too, as a question is, its words then not selected (and a
   double click on them zooms back); the course's sheets (data sheet, relationships sheet, data booklet) keep the mouse

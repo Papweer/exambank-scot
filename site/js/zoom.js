@@ -63,8 +63,12 @@ document.addEventListener("click", ev => {
 // A pinch, Ctrl and the wheel, a trackpad's pinch or a double click over a sheet's pages (sheetPages' .sp-doc) makes
 // every page larger together, the doc's width its zoom (1 to 5, a map further: docMax), and its panel scrolls both
 // ways through them, the point under the fingers or the pointer staying where it is; a finger alone scrolls as ever.
-// Its zoom shows at its panel's top right as Back to its size. Zoomed, a supplementary sheet or a map (.sp-drag) is dragged about by the
-// mouse too, as a question is (the maintainer, 2026-10-29); the course's sheets keep the mouse for their words.
+// Its zoom shows at its panel's top right as Back to its size. Zoomed, a supplementary sheet or a map (.sp-drag) is
+// dragged about by the mouse too, as a question is (the maintainer, 2026-10-29); the course's sheets keep the mouse for
+// their words. While a pinch or the wheel goes on, the doc is only stretched (docLive: a transform, its pages drawn
+// once and scaled, blurred a moment, as a PDF reader's), and the zoom is made once it rests (docSettle: the width, its
+// pages in view drawn sharp, its words fitted), 200 ms after the last step or as the fingers lift (the maintainer,
+// 2026-10-29).
 const docOf = target => target.closest?.(".sp-doc");
 function docScroller(doc, axis) {                         // what scrolls it across (its panel) or down (its panel, or the page)
   for (let el = doc.parentElement; el; el = el.parentElement) {
@@ -76,18 +80,45 @@ function docScroller(doc, axis) {                         // what scrolls it acr
 // how far a sheet zooms: five times, or a large picture (a map: 4,600-7,400 px) until one of its pixels is two CSS
 // pixels across (the maintainer, 2026-10-29: past 500%), 17 to 27 times in a column 540 px wide
 const docMax = doc => Math.max(5, 2 * (+doc.dataset.px || 0) / (doc.offsetWidth / (doc._k || 1)));
-function docAt(doc, [cx, cy], k) {                         // to k, about a point on the screen
-  k = Math.min(docMax(doc), Math.max(1, k));
-  const r = k / (doc._k || 1);
-  if (Math.abs(r - 1) < 1e-4) return;
-  const box = doc.getBoundingClientRect(), sx = docScroller(doc, "x"), sy = docScroller(doc, "y");
+function docSize(doc, k) {                                 // its width its zoom k, and its Back to its size
   doc._k = k;
   doc.style.width = k > 1.001 ? `${k * 100}%` : "";
   doc.classList.toggle("sp-zoomed", k > 1.001);
-  sx.scrollLeft += (cx - box.left) * (r - 1);
-  sy.scrollTop += (cy - box.top) * (r - 1);
   const b = $(":scope > .zm-reset", doc);
   if (b) { b.hidden = k <= 1.001; b.innerHTML = `${Math.round(k * 100)}%${icon("reset")}`; }
+}
+function docAt(doc, [cx, cy], k) {                         // to k at once, about a point on the screen
+  docSettle(doc);
+  k = Math.min(docMax(doc), Math.max(1, k));
+  const r = k / (doc._k || 1);
+  if (Math.abs(r - 1) < 1e-4) return;
+  const box = doc.getBoundingClientRect();
+  docSize(doc, k);
+  docScroller(doc, "x").scrollLeft += (cx - box.left) * (r - 1);   // (what scrolls it found at its new size)
+  docScroller(doc, "y").scrollTop += (cy - box.top) * (r - 1);
+}
+const docLiveK = doc => (doc._k || 1) * (doc._live?.s || 1);   // (its zoom as shown, stretched or made)
+function docLive(doc, [fx, fy], k, [dx, dy] = [0, 0]) {    // stretched to k about a point on the screen, moved by dx, dy
+  const kc = doc._k || 1, live = doc._live ||= { s: 1, t: [0, 0] }, r = doc.getBoundingClientRect();
+  const s = Math.min(docMax(doc), Math.max(1, k)) / kc;   // (its top left at r's: where it lay, moved by t)
+  live.t = [[fx, r.left, dx], [fy, r.top, dy]].map(([f, edge, d], i) => f + d - (edge - live.t[i]) - s * (f - edge) / live.s);
+  live.s = s;
+  doc.classList.add("sp-live");
+  doc.style.transform = `translate(${live.t[0]}px, ${live.t[1]}px) scale(${s})`;
+  clearTimeout(doc._rest);
+  doc._rest = setTimeout(() => docSettle(doc), 200);
+}
+function docSettle(doc) {                                  // the zoom stretched made: the same view, drawn sharp
+  const live = doc._live;
+  if (!live) return;
+  clearTimeout(doc._rest);
+  doc._live = null;
+  doc.classList.remove("sp-live");
+  doc.style.transform = "";
+  if (!doc.isConnected) return;                            // (drawn again meanwhile)
+  docSize(doc, (doc._k || 1) * live.s);
+  docScroller(doc, "x").scrollLeft -= live.t[0];           // (where it lay moved as it was stretched)
+  docScroller(doc, "y").scrollTop -= live.t[1];
 }
 
 // ---------- gestures: pointers (a touch's pinch and drag, a mouse's drag), the wheel, Safari's gesture events ----------
@@ -104,6 +135,7 @@ const docPans = doc => !!doc?.classList.contains("sp-drag") && doc._k > 1.001;
 document.addEventListener("pointerdown", ev => {
   if (ev.button > 0 || ev.target.closest("button, a, input, select, textarea, label, [contenteditable]")) return;
   const pan = ev.pointerType !== "touch" && docOf(ev.target);
+  if (pan) docSettle(pan);                                 // (a zoom still stretched made first)
   if (docPans(pan)) {                                      // (its words not selected: the drag is the sheet's)
     docPan = { doc: pan, id: ev.pointerId, at: [ev.clientX, ev.clientY], from: [ev.clientX, ev.clientY], moved: false };
     pan.setPointerCapture?.(ev.pointerId);
@@ -114,7 +146,7 @@ document.addEventListener("pointerdown", ev => {
   if (doc) {
     if (docG?.doc !== doc) docG = { doc, ps: new Map() };
     docG.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    Object.assign(docG, { k0: doc._k || 1, d0: zmSpread(docG.ps), m: zmMid(docG.ps) });
+    Object.assign(docG, { k0: docLiveK(doc), d0: zmSpread(docG.ps), m: zmMid(docG.ps) });
     return;
   }
   const v = zmG?.v.box.contains(ev.target) ? zmG.v : zmViewAt(ev.target);
@@ -137,9 +169,8 @@ document.addEventListener("pointermove", ev => {
   if (docG?.ps.has(ev.pointerId)) {
     docG.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
     if (docG.ps.size < 2) return;                          // (one finger: the panel's own scroll)
-    const m = zmMid(docG.ps), sx = docScroller(docG.doc, "x"), sy = docScroller(docG.doc, "y");
-    docAt(docG.doc, m, docG.k0 * zmSpread(docG.ps) / docG.d0);
-    sx.scrollLeft -= m[0] - docG.m[0]; sy.scrollTop -= m[1] - docG.m[1];   // (and moved with the fingers)
+    const m = zmMid(docG.ps);                              // (the point under the fingers' middle moved with them)
+    docLive(docG.doc, docG.m, docG.k0 * zmSpread(docG.ps) / docG.d0, [m[0] - docG.m[0], m[1] - docG.m[1]]);
     docG.m = m;
     return;
   }
@@ -158,6 +189,7 @@ function zmUp(ev) {
     return;
   }
   if (docG?.ps.delete(ev.pointerId)) {
+    docSettle(docG.doc);                                   // (a finger up: the zoom made)
     if (!docG.ps.size) docG = null;
     else Object.assign(docG, { k0: docG.doc._k || 1, d0: zmSpread(docG.ps), m: zmMid(docG.ps) });
     return;
@@ -176,7 +208,7 @@ document.addEventListener("wheel", ev => {                 // Ctrl and the wheel
   if (!doc && !v) return;
   ev.preventDefault();
   const by = Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025);
-  if (doc) docAt(doc, [ev.clientX, ev.clientY], (doc._k || 1) * by);
+  if (doc) docLive(doc, [ev.clientX, ev.clientY], docLiveK(doc) * by);
   else zmAt(v, [ev.clientX, ev.clientY], v.k * by);
 }, { passive: false });
 let zmSafari = null;                                       // Safari's pinch (a Mac's trackpad; on a touch screen the pointers do it)
@@ -184,21 +216,21 @@ document.addEventListener("gesturestart", ev => {
   const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);
   if (!doc && !v) return;
   ev.preventDefault();                                     // (not the page's zoom)
-  zmSafari = zmG?.ps.size > 1 || docG?.ps.size > 1 ? null : doc ? { doc, k0: doc._k || 1 } : { v, k0: v.k };
+  zmSafari = zmG?.ps.size > 1 || docG?.ps.size > 1 ? null : doc ? { doc, k0: docLiveK(doc) } : { v, k0: v.k };
 });
 document.addEventListener("gesturechange", ev => {
   if (!docOf(ev.target) && !zmViewAt(ev.target)) return;
   ev.preventDefault();
-  if (zmSafari?.doc) docAt(zmSafari.doc, [ev.clientX, ev.clientY], zmSafari.k0 * ev.scale);
+  if (zmSafari?.doc) docLive(zmSafari.doc, [ev.clientX, ev.clientY], zmSafari.k0 * ev.scale);
   else if (zmSafari) zmAt(zmSafari.v, [ev.clientX, ev.clientY], zmSafari.k0 * ev.scale);
 });
-document.addEventListener("gestureend", () => { zmSafari = null; });
+document.addEventListener("gestureend", () => { if (zmSafari?.doc) docSettle(zmSafari.doc); zmSafari = null; });
 document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (a sheet's
   const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);       //  words: the browser's, choosing one, but where
   if (ev.target.closest("button, a, input") || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;   //  a drag moves it)
   if (!doc && !v) return;
   getSelection()?.removeAllRanges();
-  if (doc) docAt(doc, [ev.clientX, ev.clientY], (doc._k || 1) > 1.001 ? 1 : 2);
+  if (doc) docAt(doc, [ev.clientX, ev.clientY], docLiveK(doc) > 1.001 ? 1 : 2);
   else if (v.k > 1.001) { v.k = 1; zmWrite(v); } else zmAt(v, [ev.clientX, ev.clientY], 2.5);
 });
 
