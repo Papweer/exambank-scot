@@ -146,7 +146,7 @@ const zmSpread = ps => { const p = [...ps.values()]; return p.length > 1 ? Math.
 function zmBase(g) { Object.assign(g, { k0: g.v.k, t0: [...g.v.t], m0: zmMid(g.ps), d0: zmSpread(g.ps), p: zmUnder(g.v, zmMid(g.ps)) }); }
 let docG = null;                                           // a sheet's pinch: its fingers, the zoom and their spread at its start
 let docPan = null;                                         // a zoomed sheet dragged by the mouse: its pointer, where it was and began
-const docPans = doc => !!doc?.classList.contains("sp-drag") && doc._k > 1.001;
+const docPans = doc => !!doc && doc.classList.contains("sp-drag") && doc._k > 1.001;   // (doc: an element, or false for a finger)
 document.addEventListener("pointerdown", ev => {
   if (ev.button > 0 || ev.target.closest("button, a, input, select, textarea, label, [contenteditable]")) return;
   const pan = ev.pointerType !== "touch" && docOf(ev.target);
