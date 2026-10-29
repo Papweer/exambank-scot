@@ -52,7 +52,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `pdf/colour.ts` | `Colours.rgb(cs, color)`: each distinct colour converted once; `settleBlack()`, `NEAR_BLACK`, `WHITE` |
 | `pdf/glyphkeys.ts` | `glyphKinds()`: each distinct glyph's outline, ink box and outline key; `inkBox()`, `outlineKey()` |
 | `pdf/faces.ts` | the families and what each is for: `FAMILIES`, `familyOf()`, `baseName()`, `lookOf()`, `TIMES`, `isHouse()`, `isTrebuchetMS()`, `isTimesNewRoman()`, `isCourierNew()`, `isBlack()` |
-| `pdf/symbols.ts` | encodings: `fontChar()`, `symbolChar()`, `dingbatChar()`, `blankCode()`, `isUnnamed()`; bracket pieces, `TWINS`, `BINARY`, `RELATIONS` |
+| `pdf/symbols.ts` | encodings (their tables `shared/symbols.json`'s, which `tools/symbols.py` reads too): `fontChar()`, `symbolChar()`, `dingbatChar()`, `blankCode()`, `isUnnamed()`; bracket pieces, `TWINS`, `BINARY`, `RELATIONS` |
 | `pdf/names.ts` | glyph names by vote and by hand: `buildNames()`, `NameTable`, `textName()`, `voteSummary()`, `courseVotes()`, `placeKey()`, `AGREE` |
 | `pdf/read.ts` | `readGlyphs()`: each printed glyph named and placed, then the readings (`READINGS`, `CHAIN`) |
 | `pdf/paths.ts` | `pageDrawings()`, `pagePictures()`: drawings, paint-outs and pictures; `lineCap()`, `asLine()` |
@@ -74,7 +74,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `measures/furniture.ts` | `furniture(doc, profile)`, `footerLine()`, `Furn` |
 | `measures/document.ts` | `docMeasures(doc, names)` (cached), `measureDoc(doc)`, `bodySize()` |
 
-Data the stage reads: `shared/vocabulary.json`, `shared/glyph_keys.json`, `shared/chars.json`, `shared/font_sources/*.pdf`
+Data the stage reads: `shared/vocabulary.json`, `shared/symbols.json` (imported by `pdf/symbols.ts`: its module stamp covers it), `shared/glyph_keys.json`, `shared/chars.json`, `shared/font_sources/*.pdf`
 (voters), `site/fonts/metrics.json` (sqa-font's advances and kerning), `site/fonts/*.ttf` (references),
 `courses/<c>/course.json`, `courses/<c>/outlines.json`, and the installed fonts named in `vocabulary.json`'s `references`.
 
@@ -922,7 +922,8 @@ phrases; the face table (`pdf/faces.ts`) and the label patterns (`index/labels.t
 | `fixed` | furniture phrases on a row's compact text (spaces dropped, lower case): `#` a number, `@` a letter, a dash any dash; `where` `start`, `whole` or `anywhere`; `until` the terminator a phrase runs on to | furniture |
 | `acknowledgements`, `footer`, `sectionHeading`, `headingEnd`, `workingNote` | regular expressions; `footer` on a word's text, the others on compact text | furniture, the footer line |
 | `choice`, `continued` | "OR", "continued" | furniture |
-| `index` | the index's phrases: `cover`, `paperTwo`, `paperTwoWith`, `blank`, `ends`, `pageEnds`, `section`, `setupHead`, `setupVerbs`, `ahead`, `alternatives`, `grid` | [2_index.md](2_index.md) |
+| `index` | the index's phrases: `cover`, `paperTwo`, `paperTwoWith`, `blank`, `ends`, `pageEnds`, `section`, `setupHead`, `setupVerbs`, `ahead`, `alternatives`, `grid`; the Max mark column's title `maxMark` (compact, with old Higher Physics' `innerMargin`), Paper 2's scheme cover word `schemeCover` | [2_index.md](2_index.md) |
+| `stamp` | the copy's stamp in a page's margin (scotpapers.com's): its `start` words, the `site` it names, its `end` word | the credits' furniture, a sheet's shown part and its search words, the classification's sheet words (`tools/common.py`) |
 | `references` | the installed fonts the run compares against, with their hashes | `core/fonts.ts` |
 | `commands` | the site's command words by subject family | the site export ([5_assembly.md](5_assembly.md)) |
 

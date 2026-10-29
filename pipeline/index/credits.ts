@@ -11,6 +11,7 @@
 
 import path from "node:path";
 import { isSpace } from "../core/chars.ts";
+import { escaped, vocabulary } from "../core/vocabulary.ts";
 import type { Course } from "../core/course.ts";
 import { Code, PipelineError } from "../core/errors.ts";
 import { readJsonOr } from "../core/json.ts";
@@ -41,7 +42,7 @@ const REF = /^(?:(supplementary\s+sheets?)\s+(?:\d+[a-z]?\s+)?for\s+use\s+with\s
                                                   // diagram by its name, "Diagram Q4B": Geography's)
 const LEAD = /^((?:\s*(?:\([a-z]{1,4}\)|and\b|to\b|,))*)\s*(.*)$/;   // the parts a reference names, then the rest
 const SEP = /^(.*?)\s*(?:\t|(?:^|\s)[–—-]\s|[–—]\s?|:\s|\s-$)\s*(.*)$/;   // between a reference and its credit
-const FURNITURE = /^(\*X\d+\*|\[?BLANK PAGE\]?|DO NOT WRITE ON THIS PAGE|Looking for more resources\?.*|page\s+\S+|\[[A-Z]\d+\/\d+\/\d+\]|\[(Turn over|END OF .*)\]?)$/i;
+const FURNITURE = new RegExp(`^(\\*X\\d+\\*|\\[?BLANK PAGE\\]?|DO NOT WRITE ON THIS PAGE|${escaped(vocabulary().stamp.start)}.*|page\\s+\\S+|\\[[A-Z]\\d+\\/\\d+\\/\\d+\\]|\\[(Turn over|END OF .*)\\]?)$`, "i");   // (the copy's stamp the vocabulary's)
 const EFFORT = /^(SQA|Qualifications Scotland) has made every effort/i;   // the setter's note, to its address
 const ADDRESS = /(\.uk|\.scot)\.?$/;
 const URL = /^(?:https?:\/\/|www\.)/;

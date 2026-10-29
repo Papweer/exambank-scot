@@ -233,6 +233,14 @@ def load_json(path, default=None):
     return json.load(open(path)) if os.path.exists(path) else default
 
 
+@lru_cache(maxsize=None)
+def stamp_pattern():
+    """the copy's stamp in a page's margin (shared/vocabulary.json "stamp": scotpapers.com's), from its first words to
+    its last or the text's end"""
+    st = load_json(os.path.join(SHARED_DIR, "vocabulary.json"))["stamp"]
+    return re.compile(re.escape(st["start"]) + r".*?(?:" + re.escape(st["end"]) + r"|$)")
+
+
 def save_json(path, data, indent=1):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as fh:

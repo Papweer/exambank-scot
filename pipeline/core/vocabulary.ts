@@ -3,7 +3,7 @@
 //   vocabulary(course?) -> Vocabulary (a course's additions reach what reads vocabulary(course): furniture, the index's
 //     phrases, the footer line; the face table, pdf/faces.ts, and the label patterns, index/labels.ts, are the shared
 //     file's)
-//   compact(text): spaces dropped, lower case
+//   compact(text): spaces dropped, lower case; escaped(text): as a regular expression's literal
 //   matchFixed(v, compact) -> the fixed phrase a row's compact text matches, or null
 //   matchTitles(v, words) -> the words split wholly into titles, a title's first or last words counting as its line (a
 //     long title's middle words too)
@@ -31,7 +31,12 @@ export interface VocabularyFile {
     questionWord: string;                         // a heading's word before its number, "Question 3" (questions.ts, G13)
     alternatives: string;                         // a question answered by one of its alternatives, "Attempt either A or B"
     grid: string;                                 // an answer grid's page of instructions, its sample question
+    maxMark: string; innerMargin: string;         // a scheme's Max mark column's title, compact (index/doc.ts, schemegrid.ts);
+                                                  // old Higher Physics' "Inner margin", its marks by part (doc.ts)
+    schemeCover: string;                          // a word of Paper 2's scheme cover, beside paperTwo (scheme.ts)
   };                                              // (docs/converter/2_index.md, "Questions")
+  stamp: { start: string; site: string; end: string };   // the copy's stamp in a page's margin (scotpapers.com's): its
+                                                  // first words, the site it names, its last word
   commands: {                                     // the site's command words by subject family (tools/sitequestion.ts)
     after: string[];
     families: Record<string, { verbs: [string, string][]; after?: string[] }>;
@@ -56,10 +61,13 @@ export function compact(text: string): string {
   return out.toLowerCase();
 }
 
+/** text as a regular expression's literal */
+export const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+
 /** a phrase's compact text as a pattern: # a number, @ a letter, a dash any dash */
 function phrase(entry: Fixed): RegExp {
   const body = [...compact(entry.text)].map((c) => c === "#" ? "\\d+" : c === "@" ? "[a-z]" : "—–―-".includes(c) ? "[—–―-]"
-    : c.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("");
+    : escaped(c)).join("");
   return new RegExp(entry.where === "start" ? `^${body}` : entry.where === "whole" ? `^${body}$` : body);
 }
 

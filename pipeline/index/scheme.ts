@@ -169,7 +169,7 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
       if (!(segs.length && empty(ix, p, [0, y0, W, pg.bottom], false))) segs.push({ page: p, rect: [0, y0, W, pg.bottom] });
       p++;
       if (p >= ix.pages) break;
-      if (!nxt && (ends.test(ix.furnitureText(p - 1)) || ends.test(ix.text(p - 1)) || textWords(ix.page(p)).length < 10 || (paperTwo.test(ix.text(p)) && ix.text(p).includes("Marking")))) break;
+      if (!nxt && (ends.test(ix.furnitureText(p - 1)) || ends.test(ix.text(p - 1)) || textWords(ix.page(p)).length < 10 || (paperTwo.test(ix.text(p)) && ix.text(p).includes(v.schemeCover)))) break;
       y0 = ix.page(p).top;
     }
     if (segs.length) {                             // (a "Total marks" row closing the question's table ends it above)
@@ -254,9 +254,9 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       }
     } else if (two) {
       let cover = -1;
-      const paperTwo = new RegExp(vocabulary(ms.course).index.paperTwo);
-      for (let p = start + 1; p < ms.pages && cover < 0; p++) if (paperTwo.test(ms.text(p)) && ms.text(p).includes("Marking")) cover = p;
-      const ends = new RegExp(vocabulary(ms.course).index.ends);   // (else the page after the first paper's END phrase: a
+      const v = vocabulary(ms.course).index, paperTwo = new RegExp(v.paperTwo);
+      for (let p = start + 1; p < ms.pages && cover < 0; p++) if (paperTwo.test(ms.text(p)) && ms.text(p).includes(v.schemeCover)) cover = p;
+      const ends = new RegExp(v.ends);   // (else the page after the first paper's END phrase: a
       for (let p = start + 1; p < ms.pages && cover < 0; p++) if (ends.test(ms.text(p - 1))) cover = p;   // cover naming the paper,
                                                     // "Global Issues and Geographical Skills", Higher Geography)
       const begin = begins.find((p) => p > cover) ?? (cover >= 0 ? cover + 1 : undefined);   // (its rows after its cover where no

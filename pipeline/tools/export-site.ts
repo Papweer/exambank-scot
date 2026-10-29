@@ -26,6 +26,7 @@ import { loadCourse, type Course } from "../core/course.ts";
 import { canonical, readJson, readJsonOr, writeIfChanged } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
 import { fileStamp, moduleStamp, sha256, stamp } from "../core/stamp.ts";
+import { escaped, vocabulary } from "../core/vocabulary.ts";
 import { unanswered } from "../index/facts.ts";
 import { readIndex, type IndexFile } from "../index/write.ts";
 import { Reports } from "../run/reports.ts";
@@ -78,7 +79,7 @@ class Out {
 /** every question of the course's classification files with its paper and id, ordered as the site lists them (the
  *  newest series' first, newest year first), identical copies merged into the one kept (identical.json): those kept,
  *  each with its copies' sources (also_in); questions their series leaves out (course.json left_out) out */
-function catalogue(course: Course): Entry[] {
+export function catalogue(course: Course): Entry[] {
   const rank = new Map(course.config.series.map((s, i) => [s.id, i])), year = (p: string) => Number(/_(\d{4})_paper$/.exec(p)![1]);
   const all: Entry[] = [];
   for (const f of fs.readdirSync(course.path.classification).filter((f) => f.endsWith("_paper.json")).sort()) {
@@ -155,7 +156,8 @@ function examMismatches(course: Course, indexes: Map<string, IndexFile>): string
 
 /** a supplementary sheet's words for search: its index text without the copy's stamp in its margin (scotpapers.com's
  *  "Looking for more resources? …") or its page footer */
-const sheetWords = (text: string) => text.replace(/Looking for more resources\?.*?(?:Archive|$)/g, "").replace(/\b[Pp]age \d+\s*$/, "").replace(/\s+/g, " ").trim();
+const STAMP = new RegExp(`${escaped(vocabulary().stamp.start)}.*?(?:${escaped(vocabulary().stamp.end)}|$)`, "g");
+const sheetWords = (text: string) => text.replace(STAMP, "").replace(/\b[Pp]age \d+\s*$/, "").replace(/\s+/g, " ").trim();
 
 /** page images, rendered again only when their PDF, the rendering (sheets.ts) or what their JSON is made from changes, or
  *  a file is not as rendered: {json path: {key, files: {path: sha256}, json}} */
@@ -273,7 +275,7 @@ function mapImage(file: string, page: number): { bytes: Uint8Array; w: number; h
 
 /** the course's vocabulary from its taxonomy.md (its "### CODE — Name" units under "## Topics", "- `UNIT.topic` — Name"
  *  topics, the "## Relationships" section's codes by group) and its subject family's kinds of task */
-function taxonomy(course: Course): { units: Record<string, string>; topics: Record<string, string>; kinds: string[]; formulas: Record<string, string[]> } {
+export function taxonomy(course: Course): { units: Record<string, string>; topics: Record<string, string>; kinds: string[]; formulas: Record<string, string[]> } {
   const units: Record<string, string> = {}, topics: Record<string, string> = {}, formulas: Record<string, string[]> = {};
   let section: string | null = null, group: string | null = null;
   const codes = (s: string) => [...s.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);

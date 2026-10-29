@@ -18,7 +18,7 @@ import { roundEven } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import type { DocMeasures } from "../measures/document.ts";
 import { Furn, footerLine, type FurniturePage } from "../measures/furniture.ts";
-import { vocabulary } from "../core/vocabulary.ts";
+import { compact, vocabulary } from "../core/vocabulary.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
@@ -326,15 +326,16 @@ function measureCentres(doc: DocModel, words: (p: number) => IxWord[], tops: Map
 }
 
 function measureMaxColumns(doc: DocModel, words: (p: number) => IxWord[]): ([number, number] | null)[] {
-  const out: ([number, number] | null)[] = [];
+  const out: ([number, number] | null)[] = [], v = vocabulary(doc.course), titled = [new RegExp(v.index.maxMark), new RegExp(v.index.innerMargin)];
+  const unders = new Map(v.titles.filter((t) => t.length === 2 && titled.some((re) => re.test(compact(t.join(""))))).map((t) => [t[0]!, t[1]!.toLowerCase()]));
   let last: [number, number] | null = null;
   for (let p = 0; p < doc.pages; p++) {
     const ws = words(p);
     let headed = false;
     // "Max" over "mark", or "Max Mark" on one line; old Higher Physics' "Inner Margin" (its marks by part, "Outer
-    // Margin" the question's total)
+    // Margin" the question's total): the two-word titles the vocabulary's column patterns take
     for (const w of ws) {
-      const under = w.text === "Max" ? "mark" : w.text === "Inner" ? "margin" : "";
+      const under = unders.get(w.text);
       if (!under) continue;
       const mark = ws.find((o) => o.text.toLowerCase() === under && ((0 < o.box[1] - w.box[1] && o.box[1] - w.box[1] < 20
         && Math.abs(o.box[0] + o.box[2] - w.box[0] - w.box[2]) < 30) || (Math.abs(o.box[1] - w.box[1]) < 3 && 0 < o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12)));

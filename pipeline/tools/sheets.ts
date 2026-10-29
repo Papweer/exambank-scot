@@ -15,6 +15,7 @@ import type { Box } from "../core/geom.ts";
 import { release } from "../pdf/mupdf.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { wordGap } from "../text/rows.ts";
+import { vocabulary } from "../core/vocabulary.ts";
 import { JPEG_QUALITY } from "../render/pictures.ts";   // (the figures' photographs' quality)
 import { prune, roundPath } from "../render/svg.ts";
 
@@ -24,6 +25,8 @@ const ABOVE = 6;                     // pt: the cut above the footer's top
 const GUTTER = 6;                    // pt: a gap down a region at least this wide parts its columns (or a table's)
 const SAME_ROW = 2;                  // pt: lines whose baselines lie this close are one row
 const BAND = 0.8;                    // of a region's lines' median height: a gap across it this tall parts it into bands
+const STAMP = { site: vocabulary().stamp.site, first: vocabulary().stamp.start.split(" ")[0]! };   // (a supplementary sheet's copy
+                                     // stamp: a word naming its site, or its first word)
 export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}/${SAME_ROW}/${BAND}`;   // (the cache key)
 
 const r2 = (v: number) => Math.round(v * 100) / 100, r1 = (v: number) => Math.round(v * 10) / 10;
@@ -58,7 +61,7 @@ export function textLength(page: mupdf.Page): number {
 function shown(page: mupdf.Page, how: "sheet" | "supp"): Box {
   const [, , pw, ph] = page.getBounds(), ws = words(page);
   const foot = ws.filter((w) => w.y0 > ph * FOOT && (w.text === "page"
-    || (how === "supp" && (w.text.includes("scotpapers") || w.text.startsWith("Looking")))));
+    || (how === "supp" && (w.text.includes(STAMP.site) || w.text === STAMP.first))));
   const top = foot.length ? Math.min(...foot.map((w) => w.y0)) : ph;
   let cut = foot.length ? top - ABOVE : ph;
   for (let moved = true; moved;) {
