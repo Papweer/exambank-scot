@@ -43,6 +43,8 @@ when it depends on none, and when what it needs is the candidate's own graph or 
 ## On the course
 Whether the question fits the current course specification: `yes`; `partial` when some of its parts test content the
 current course no longer has; `no` when none of it does. The note says which parts, and what content (empty for `yes`).
+It is judged by content alone: a question set in an older paper's format, or as a type of question the current papers
+no longer set (an older series' source comparison), is on the course when what it tests is; its kind says its type.
 
 ## Routine or non-routine
 The level of demand of the task a part sets, as the SQA designs its papers: a routine part is one a candidate working
