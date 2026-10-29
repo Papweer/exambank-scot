@@ -114,6 +114,13 @@ test("a prose line keeps its spaces mostly alike, a sentence end a little wider;
   assert.equal(cut(numbers).length, 6);
 });
 
+test("the jumps after a line's opening labels are no word spaces: a justified line's double space after a stop stays (Higher History 2015's \"(h)  (i) For credit …\")", () => {
+  const line = spaced(["(h)", "(i)", "For", "credit", "to", "be", "given,", "asked.", "Where", "candidates"], [1.4, 1.1, 0.42, 0.42, 0.42, 0.42, 0.42, 0.75, 0.42]);
+  const pg = page(line), ln = pg.lines();
+  assert.equal(spaceGaps(pg, ln.order.subarray(0, ln.start[1]), ctx().fonts).length, 7);   // (the two labels' jumps left out)
+  assert.ok(!cut(line).includes("Where candidates"));
+});
+
 test("a code face's space is no word space", () => {
   const ws = word("a", 100), b = word("b", end(ws) + 0.6 * SZ);
   for (const [font, gaps] of [[0, 1], [1, 0]] as const) {
