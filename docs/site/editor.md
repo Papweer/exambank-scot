@@ -451,7 +451,17 @@ marked as the page scrolls (`ptSpy`). Add a part at the end is the last row.
   label the (i)'s piece prints. A lead-in left with nothing under it and no piece of its own goes.
 - **A new part** has a piece (a text at its level's indent, its marks slot), a marking row (an empty row of the
   scheme's grid, `ptNewRow`), `space: 150` and no marks yet, which is one of the things to finish.
-- **A written question keeps one part** at least.
+- **A question of no parts** (the maintainer, 2026-10-29) is its text alone, its marks, marking row (`ms.q`), answer
+  space and details its own, as the bank's whole questions are. Deleting its last part makes one (the part's content
+  goes; the question keeps its text, gets a marks slot and an empty marking row, and its marks are to give), and so
+  does **Make it the question itself** in a lone part's menu (`PT_OPS.whole`, `ptToWhole`): the part's text goes under
+  the question's at its indent, its label gone, its marks, marking, space and details the question's. A part added to
+  a question of none takes them over (`ptToParts`). Its marks are set in its details (the window, and the panel when
+  the Question row is picked: `dtWholeHtml`); what it lacks is its marks and its marking (`dtWarnings`).
+- **The question's text is optional where it has parts.** Left empty when typing in it ends, or on Save, it is folded
+  away (`ptFoldStem`), its number put on its first part's line, "1. (a) …", as Higher Computing Science 2026's Q1
+  prints; a dashed "Question text" line over the parts adds it again, its number with it, and types in it
+  (`ptAddStem`). A new question still starts typed in its text; left untouched but for that, it is not kept.
 
 After any change the rows slide to their new places, the part changed flashes (its sheet on the page too) and each row
 whose label changed says for a moment what it was ("was (ii)"): `ptSettle`.

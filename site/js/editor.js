@@ -379,6 +379,10 @@ function edCanvas(box) {
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
   if (placing) places(order.at(-1) || null, null);
+  if (!q.pieces.stem && q.type !== "mcq" && order.length && !ED.showOrig) {   // (no text of its own: a line to add one, ptAddStem)
+    const h = `<button class="ed-addstem" data-pt="stem" style="width: ${Math.round(qW * s)}px" title="The question's own text, over its parts; left empty, it is not printed">${icon("plus")}<span>Question text</span><small>none: ${esc(label(order[0]))} starts the question</small></button>`;
+    blocks.unshift({ id: "addstem", sig: [h], make: () => html(h).firstChild });
+  }
   for (const b of blocks) b.sig = JSON.stringify(b.sig);
   const all = JSON.stringify([note?.outerHTML ?? "", s, left, qW, ED.showOrig, q.type, q.marks, q.source ?? null, q.style, q.ms_style ?? null,
                               q.ms_head ?? null, (q.parts || []).map(({ meta, ...p }) => p), printedSteps(q)]);
@@ -1366,6 +1370,7 @@ function edPanelHtml(kind) {
   const cur = ptCur();
   if (ED.sels.length) return `${cur && cur !== "q" ? `<button class="ed-inpart" data-pt="pick" data-k="${cur}">${icon("sliders")}<span>In ${esc(label(cur))}: its details</span>${icon("right")}</button>` : ""}${edPropsHtml()}`;
   if (ED.part && ED.part !== "q" && ED.q.parts?.some(p => p.label === ED.part)) return dtPartHtml(ED.part);
+  if (ED.part === "q" && ptWhole(ED.q)) return dtWholeHtml();   // (a question of no parts, picked: its own details)
   return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it${ptMcq() ? "" : ", or a part in the sidebar for its details"}.</p></div>`;
 }
 let edPanelsBusy = false, edPanelsAgain = false;

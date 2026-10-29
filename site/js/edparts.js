@@ -159,7 +159,7 @@ function ptApply(q, roots) {
     if (o.t === "slot" && o.part) o.part = o.part === "+" ? null : map.get(o.part) ?? null;
     retarget(edKids(o));
   } };
-  for (const [k, pc] of Object.entries(pieces)) { retarget(pc.objects); for (const o of pc.objects || []) if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; }
+  for (const [k, pc] of Object.entries(pieces)) { retarget(pc.objects); if (k !== "stem") for (const o of pc.objects || []) if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; }   // (the text's: the question's own)
   for (const [k, row] of Object.entries(ms)) { retarget(row.objects); const own = list => { for (const o of list) { if (o.t === "slot" && o.k === "marks" && o.part == null) o.part = k; own(edKids(o) || []); } }; own(row.objects); }
   q.pieces = pieces; q.ms = ms;
   const order = q.parts.map(p => p.label), lead = new Set(q.parts.filter(p => order.some(l => l.startsWith(`${p.label}.`))).map(p => p.label));
@@ -213,14 +213,17 @@ function ptOp(fn, { say = null, pick = true, from = null } = {}) {
   if (ET) txEnd({ quiet: true });
   ED.sels = []; ED.inside = null; ED.tbSel = null;
   const before = ptSnapshot();
-  let res = null, refused = null;
+  let res = null, refused = null, said = null;
   edChange(q => {
-    const roots = ptTree(q), r = fn(q, roots);
+    const whole = ptWhole(q), roots = ptTree(q), r = fn(q, roots);
     if (typeof r === "string") { refused = r; return; }
+    if (whole && roots.length) ptToParts(q, roots);          // (a part added to a question of none: its marking the part's)
     ptApply(q, roots);
     res = r?.p ? r.p.label : null;
+    said = r?.whole || null;
   });
   if (refused) return toast(refused);
+  if (said) toast(said, edUndoThis());
   if (pick && res) { ED.part = res; ptShow(res); }
   if (say && res) toast(say(res), edUndoThis());
   edPanels(); edRefreshChrome();
@@ -231,6 +234,7 @@ function ptSplit(q, n) {                                     // a marked part ge
   return { p: { label: "+lead", marks: null, meta: {} }, kids: [{ p: n.p, kids: [] }] };
 }
 const PT_OPS = {
+  whole: key => (q, roots) => roots.length === 1 && !roots[0].kids.length && roots[0].p.label === key ? ptToWhole(q, roots, roots[0].p) : "Only a question's one part can be the question itself",
   addEnd: () => (q, roots) => { const p = ptFresh(q), n = { p, kids: [] }; roots.push(n); return n; },
   addAfter: key => (q, roots) => { const at = ptFind(roots, key), p = ptFresh(q), n = { p, kids: [] }; at.list.splice(at.list.indexOf(at.n) + 1, 0, n); return n; },
   addBefore: key => (q, roots) => { const at = ptFind(roots, key), p = ptFresh(q), n = { p, kids: [] }; at.list.splice(at.list.indexOf(at.n), 0, n); return n; },
@@ -293,7 +297,7 @@ const PT_OPS = {
     const leaves = [];
     const walk = list => list.forEach(n => n.kids.length ? walk(n.kids) : leaves.push(n));
     walk(roots);
-    if (leaves.every(n => n === at.n || ptFind(at.n.kids, n.p.label))) return "A written question keeps one part at least";
+    if (leaves.every(n => n === at.n || ptFind(at.n.kids, n.p.label))) return ptToWhole(q, roots, null);   // (its last: a question of no parts)
     const i = at.list.indexOf(at.n);
     at.list.splice(i, 1);
     let gone = false;
@@ -351,6 +355,83 @@ function ptMark() {                                          // the part worked 
   if (bar) ptActs(bar, true);
 }
 
+// ---------- a question's text and a question of no parts (the maintainer, 2026-10-29) ----------
+// A written question's text is optional where it has parts: with none, its number prints on its first part's line,
+// "1. (a) …", as Higher Computing Science 2026's Q1; the editor shows a line to add it (edCanvas: data-pt="stem"), and
+// one left empty is folded away on saving (ptFoldStem). A question of no parts is its text alone, its marks, marking,
+// space and details its own (as the bank's whole questions): made from its one part (Make it the question itself:
+// PT_OPS.whole) or by deleting its last part; a part added to it takes its marking over (ptToParts).
+const ptWhole = q => q.type !== "mcq" && !(q.parts || []).length;
+const ptNumIn = list => { for (const o of list || []) if (o.t === "slot" && o.k === "num") return [list, o]; return null; };
+function ptAddStem() {                                       // a text for the question, its number moved to it; typed in at once
+  if (!ED.q || ED.q.pieces.stem || ptMcq()) return;
+  let id = null;
+  edChange(q => {
+    let n = edMaxId(q);
+    const first = orderedPieces(q).find(([k]) => !k.startsWith("source:"))?.[1], found = first && ptNumIn(first.objects), x = ptLabelX(ptGrid(q), "a");
+    const num = found ? found[1] : { id: `o${++n}`, t: "slot", k: "num", x: 3.39, y: 0 };
+    if (found) found[0].splice(found[0].indexOf(num), 1);
+    id = `o${++n}`;
+    q.pieces = { stem: { w: first?.w ?? 457.9, h: 13.29, objects: [{ ...num, y: 0 }, { id, t: "text", x, y: 0, w: Math.round(((first?.w ?? 457.9) - x - 30) * 100) / 100, paras: [{ runs: [] }] }] }, ...q.pieces };
+  });
+  edPanels(); edRefreshChrome();
+  txBegin({ fk: "q:stem", id }, null);
+}
+function ptFoldStem(q) {                                     // a question's text left empty, where it has parts: folded away, its
+  const stem = q.pieces?.stem;                               //  number on its first part's line -> whether it was
+  if (!stem || ptWhole(q) || q.type === "mcq") return false;
+  if (!(stem.objects || []).every(o => (o.t === "slot" && o.k === "num") || (o.t === "text" && !txHasText(o)))) return false;
+  const num = ptNumIn(stem.objects)?.[1], first = orderedPieces(q).find(([k]) => k !== "stem" && !k.startsWith("source:"))?.[1];
+  if (!first) return false;
+  if (num) { const lbl = first.objects.find(o => o.t === "slot" && o.k === "label"); first.objects.unshift({ ...num, y: lbl ? lbl.y : 0 }); }
+  delete q.pieces.stem;
+  return true;
+}
+// The question of no parts made from its parts (part: the one made the question itself, its text under the question's,
+// its label gone; else the last deleted, its content with it): a text made where it has none, its marks slot, and its
+// marking row, kept from that part or made
+function ptToWhole(q, roots, part) {
+  let n = edMaxId(q);
+  const next = () => `o${++n}`, pc = part && q.pieces[part.label], row = part && q.ms?.[part.label];
+  const keep = list => list.filter(o => !(o.t === "slot" && o.k === "label")).map(o => o.t === "table" ? { ...o, cells: o.cells.map(c => ({ ...c, children: keep(c.children || []) })) } : o);
+  let stem = q.pieces.stem;
+  if (pc) {                                                  // (its text under the question's, a piece's gap between them, at
+    const own = pc.objects.filter(o => o.t === "text").sort((a, b) => a.x - b.x)[0], lbl = pc.objects.find(o => o.t === "slot" && o.k === "label");   //  its indent)
+    const to = stem?.objects.filter(o => o.t === "text").sort((a, b) => a.x - b.x)[0]?.x ?? lbl?.x ?? own?.x ?? 0, dx = own ? to - own.x : 0;
+    const objs = keep(pc.objects || []).map(o => o.t === "slot" && (o.k === "marks" || o.k === "num") ? o
+      : { ...o, x: Math.round((o.x + dx) * 100) / 100, ...(o.t === "text" ? { w: Math.round((o.w - dx) * 100) / 100 } : {}) });
+    if (stem) { const dy = stem.h + 9; stem.objects.push(...objs.map(o => ({ ...o, y: Math.round((o.y + dy) * 100) / 100 }))); stem.h = dy + pc.h; stem.w = Math.max(stem.w, pc.w); }
+    else q.pieces.stem = stem = { ...pc, objects: objs };
+  } else if (!stem) {                                        // (no text left: one made, the number kept)
+    const old = Object.values(q.pieces).map(p => ptNumIn(p.objects)?.[1]).find(Boolean), w = Object.values(q.pieces)[0]?.w ?? 457.9, x = ptLabelX(ptGrid(q), "a");
+    q.pieces.stem = stem = { w, h: 13.29, objects: [{ ...(old || { t: "slot", k: "num", x: 3.39 }), id: next(), y: 0 }, { id: next(), t: "text", x, y: 0, w: Math.round((w - x - 30) * 100) / 100, paras: [{ runs: [] }] }] };
+  }
+  if (!stem.objects.some(o => o.t === "slot" && o.k === "marks")) stem.objects.push({ id: next(), t: "slot", k: "marks", part: null, x: stem.w, y: Math.max(0, stem.h - 13.29) });
+  const rest = row ? { ...row, objects: keep(row.objects) } : ptNewRow(q, next);
+  if (!ptNumIn(rest.objects) && !(rest.objects.find(o => o.t === "table")?.cells || []).some(c => ptNumIn(c.children))) {   // (the number in its row)
+    const at = ptGrid(q).num, tbl = rest.objects.find(o => o.t === "table"), cell = at?.c != null && tbl?.cells.find(c => c.r === 0 && c.c === at.c);
+    if (cell) (cell.children ||= []).push({ id: next(), t: "slot", k: "num", x: at.x, y: at.y });
+  }
+  (q.ms ||= {}).q = rest;
+  q.marks = part?.marks || 0;
+  q.space = part?.space ?? (roots.flatMap(function leaves(r) { return r.kids.length ? r.kids.flatMap(leaves) : [r.p]; })[0]?.space ?? 150);
+  const m = q.meta ||= {}, pm = part?.meta || {};             // (its details the question's: its topic and skills, kind, …)
+  m.topics = [pm.topic, ...(pm.skills || [])].filter(Boolean);
+  for (const f of ["kind", "formulas", "routine", "challenging"]) if (pm[f] != null) m[f] = pm[f]; else if (part) delete m[f];
+  roots.length = 0;
+  return { whole: part ? `${label(part.label)} is the question itself now: no parts` : "The last part deleted: the question has no parts now, its text the whole question" };
+}
+function ptToParts(q, roots) {                               // the first part of a question of none: its marks, marking, space and details
+  const p = roots.flatMap(function leaves(r) { return r.kids.length ? r.kids.flatMap(leaves) : [r]; })[0]?.p, m = q.meta || {};
+  if (!p) return;
+  if (q.ms?.q) { p._ms = q.ms.q; delete q.ms.q; }
+  p.marks = q.marks || null;
+  if (q.space != null) { p.space = q.space; delete q.space; }
+  p.meta = { topic: (m.topics || []).find(t => !dtIsSkill(t)) ?? null, skills: (m.topics || []).filter(dtIsSkill), ...Object.fromEntries(["kind", "formulas", "routine", "challenging"].filter(f => m[f] != null).map(f => [f, m[f]])) };
+  const stem = q.pieces.stem;                                // (the question's marks now its part's)
+  if (stem) stem.objects = stem.objects.filter(o => !(o.t === "slot" && o.k === "marks"));
+}
+
 // ---------- the sidebar: the outline ----------
 function ptSideHtml() {
   const q = ED.q;
@@ -358,7 +439,7 @@ function ptSideHtml() {
   const marked = (q.parts || []).filter(p => p.marks != null), total = marked.length ? partsMarks(q, marked) : q.marks || 0;   // (no parts: its own; either/or: one alternative's)
   const head = `<div class="ed-ohead"><span class="ed-otitle">Parts</span>${ptMcq() ? "" : `<span class="ed-ototal">${plural(total, "mark")}</span>`}<span class="grow"></span>
     <span class="ed-ohelp" title="Point at a row for its tools. Drag a row: up or down for its place, left or right for its level. Keys on a row: Alt+↑ ↓ move it, Alt+← → change its level. Right click for its menu.">${icon("help")}</span>${iconbtn("left", "Fold the sidebar away", 'data-pt="side"', "ed-ofoldside")}${iconbtn("x", "Close", 'data-ed="drawer" data-v=""', "ed-oclose")}</div>`;
-  const qrow = `<div class="ed-orow ed-oq" role="treeitem" aria-level="1" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">Question</span><span class="ed-omarks">${ptMcq() ? "1" : ""}</span></div>`;
+  const qrow = `<div class="ed-orow ed-oq" role="treeitem" aria-level="1" data-stem="1" aria-selected="${ptCur() === "q"}" tabindex="0"><span class="ed-olbl">Question</span><span class="ed-omarks">${ptMcq() ? "1" : ptWhole(q) ? q.marks || "–" : ""}</span></div>`;
   if (ptMcq()) return `${head}<div class="ed-orows" role="tree" aria-label="Parts">${qrow}</div>`;
   const cur = ptCur(), parts = q.parts || [], hidden = k => [...PT.folded].some(f => k.startsWith(`${f}.`));
   const kids = new Map();
@@ -400,7 +481,7 @@ function ptRowMenu(key) {                                    // a row's menu (�
   const item = (op, d, ic, l, { danger = false } = {}) => { const r = op ? ptWould(op) : true; return bdItem(`data-pt="op" data-op="${d}" data-k="${key}"`, r && r !== true ? `${l} → ${label(r)}` : l, ic, { ok: !!r, danger }); };
   return `<div class="pop-list">${item(PT_OPS.addAfter(key), "after", "plus", `Add a part after ${label(key)}`)}${ptDepth(key) < PT_MAX ? item(PT_OPS.addSub(key), "sub", "subadd", `Add a sub-part of ${label(key)}`) : ""}
     <div class="pop-sep">${item(PT_OPS.move(key, -1), "up", "up", "Move up")}${item(PT_OPS.move(key, 1), "down", "down", "Move down")}${item(PT_OPS.indent(key), "indent", "right", "In a level")}${item(PT_OPS.outdent(key), "outdent", "left", "Out a level")}</div>
-    <div class="pop-sep">${item(PT_OPS.duplicate(key), "duplicate", "dup", "Duplicate")}${item(null, "remove", "trash", `Delete ${label(key)}${ptLead(key) ? " and its sub-parts" : ""}`, { danger: true })}</div></div>`;
+    <div class="pop-sep">${item(PT_OPS.duplicate(key), "duplicate", "dup", "Duplicate")}${(ED.q.parts || []).length === 1 ? bdItem(`data-pt="op" data-op="whole" data-k="${key}"`, "Make it the question itself", "group") : ""}${item(null, "remove", "trash", `Delete ${label(key)}${ptLead(key) ? " and its sub-parts" : ""}`, { danger: true })}</div></div>`;
 }
 
 // ---------- where a new part can go: at each place between two parts, a part at each level that place is at (after
@@ -499,7 +580,7 @@ function ptPick(key) {                                       // a part picked (i
   if (key === "q") { DT.top = true; return edPanels(); }   // (the question's: its details' window)
   ptShow(key);
 }
-const PT_OPNAMES = { end: () => PT_OPS.addEnd(), after: k => PT_OPS.addAfter(k), before: k => PT_OPS.addBefore(k), sub: k => PT_OPS.addSub(k), up: k => PT_OPS.move(k, -1), down: k => PT_OPS.move(k, 1),
+const PT_OPNAMES = { whole: k => PT_OPS.whole(k), end: () => PT_OPS.addEnd(), after: k => PT_OPS.addAfter(k), before: k => PT_OPS.addBefore(k), sub: k => PT_OPS.addSub(k), up: k => PT_OPS.move(k, -1), down: k => PT_OPS.move(k, 1),
   indent: k => PT_OPS.indent(k), outdent: k => PT_OPS.outdent(k), duplicate: k => PT_OPS.duplicate(k), remove: k => PT_OPS.remove(k) };
 const ptAdded = l => `${label(l)} added: type what it asks`;
 const PT_SAY = { end: ptAdded, after: ptAdded, before: ptAdded, sub: ptAdded, up: l => `Moved: it is ${label(l)} now`, down: l => `Moved: it is ${label(l)} now`,
@@ -536,6 +617,7 @@ document.addEventListener("click", ev => {
     case "rowmenu": return edPop(t, ptRowMenu(d.k), "dt-popw");
     case "fold": PT.folded.has(d.k) ? PT.folded.delete(d.k) : PT.folded.add(d.k); return edPanels();
     case "side": PT.open = !PT.open; store.set("ed-parts", PT.open); return render();
+    case "stem": return ptAddStem();
   }
 }, true);
 document.addEventListener("pointerover", ev => {

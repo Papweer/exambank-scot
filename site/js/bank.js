@@ -152,6 +152,11 @@ const dtHolds = list => list.some(o => o.t === "text" || o.t === "img" || o.t ==
 function dtWarnings(q = ED.q) {
   const out = [];
   if (q.type === "mcq") { if (!q.answer) out.push({ key: "q", text: "No right answer is chosen" }); return out; }
+  if (!(q.parts || []).length) {                            // (a question of no parts: its own marks and marking)
+    if (!q.marks) out.push({ key: "q", text: "The question has no marks" });
+    if (!q.ms?.q || !dtHolds(q.ms.q.objects || [])) out.push({ key: "q", text: "The question's marking is empty" });
+    return out;
+  }
   for (const p of dtLeaves(q)) {
     if (!p.marks) out.push({ key: p.label, text: `${label(p.label)} has no marks` });
     const own = q.ms?.[p.label], ms = own?.same ? q.ms[own.same] : own;   // (a part marked in another's row: that row)

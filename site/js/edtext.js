@@ -300,6 +300,7 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   }
   if (!keepSel) ED.sels = [];
   else if (cell) { ED.sels = [cell.ref]; ED.tbSel = { ...cell.ref, ...cell.at }; }   // (a table's cell: back to the cell picked)
+  if (ref.fk === "q:stem" && ptFoldStem(structuredClone(ED.q))) { edChange(q => ptFoldStem(q)); ED.sels = []; }   // (the question's text left empty: folded away)
   edRefresh();
 }
 const txHasText = o => o.paras?.some(p => p.runs.some(r => ("s" in r && r.s.trim()) || "tex" in r));

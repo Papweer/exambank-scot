@@ -446,6 +446,11 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 }
 .ed-orow[aria-selected="true"] > .ed-oacts { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--lv) 11%, var(--mantle)) 10px); }
 .ed-orow[aria-selected="true"]:hover > .ed-oacts { background: linear-gradient(to right, transparent, var(--surface0) 10px); }
+.ed-addstem { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 30px; padding: 0 12px; border: 1px dashed var(--surface1); border-radius: 6px;
+               background: none; color: var(--subtext0); font: inherit; font-size: 13px; cursor: text; }   /* (a question with no text of its own: a line to add it, ptAddStem) */
+.ed-addstem:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }
+.ed-addstem .icon { width: 15px; height: 15px; }
+.ed-addstem small { color: var(--overlay1); font-size: 12px; }
 .ed-oaddrow { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; margin-top: 4px; padding: 0 10px; border: 1px dashed var(--surface1); border-radius: 6px;
               background: none; color: var(--subtext0); font: inherit; font-size: .9em; cursor: pointer; }
 .ed-oaddrow:hover { border-color: var(--overlay1); color: var(--text); background: var(--surface0); }

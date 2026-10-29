@@ -1238,10 +1238,48 @@ async function redraw() {
   await ctx.close();
 }
 
+// a question's text optional where it has parts, and a question of no parts (the maintainer, 2026-10-29)
+async function questionText() {
+  const { ctx, page } = await fresh();
+  await page.evaluate(() => go("library"));
+  await page.waitForSelector('.ph-actions [data-act="new-question"]');
+  await page.click('.ph-actions [data-act="new-question"]');
+  await page.click('.app [role="dialog"] .dialog-actions button:nth-child(2)');
+  await page.waitForFunction(() => ED.isNew && ET?.ref?.fk === "q:stem", null, { timeout: 30000 });
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".ed-addstem");
+  const folded = await page.evaluate(() => ({ stem: !!ED.q.pieces.stem, num: ED.q.pieces.a.objects.some(o => o.t === "slot" && o.k === "num") }));
+  check(!folded.stem && folded.num, "question text: left empty, folded away, its number on (a)'s line", JSON.stringify(folded));
+  await page.click(".ed-addstem");
+  await page.waitForFunction(() => ET?.ref?.fk === "q:stem");
+  await page.keyboard.type("A ball is thrown upwards.");
+  await page.keyboard.press("Escape");
+  check(await page.evaluate(() => !!ED.q.pieces.stem && !$(".ed-addstem") && ED.q.pieces.stem.objects.some(o => o.t === "slot" && o.k === "num")), "question text: added again, its number with it");
+  await page.evaluate(() => ptDo("remove", "a"));
+  const whole = await page.evaluate(() => ({ parts: ED.q.parts.length, row: !!ED.q.ms.q, marksSlot: ED.q.pieces.stem.objects.some(o => o.t === "slot" && o.k === "marks"), warn: dtWarnings().map(w => w.text) }));
+  check(whole.parts === 0 && whole.row && whole.marksSlot && whole.warn.includes("The question has no marks"), "no parts: its last part deleted, the question is its text, with its own marks and marking", JSON.stringify(whole));
+  await page.evaluate(() => ptPick("q"));
+  for (let i = 0; i < 2; i++) await page.click('.dt-win [data-dt-act="marks"][data-k="q"][data-d="1"]');
+  check(await page.evaluate(() => ED.q.marks === 2 && ED.q.ms.q.marks === "2"), "no parts: its own marks set in its details");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => ptDo("end"));
+  await page.keyboard.type("Calculate its speed.");
+  await page.keyboard.press("Escape");
+  const parted = await page.evaluate(() => ({ parts: ED.q.parts.map(p => `${p.label}:${p.marks}`).join(), q: !!ED.q.ms.q, a: !!ED.q.ms.a, stemMarks: ED.q.pieces.stem.objects.some(o => o.t === "slot" && o.k === "marks") }));
+  check(parted.parts === "a:2" && !parted.q && parted.a && !parted.stemMarks, "no parts: a part added takes the question's marks and marking", JSON.stringify(parted));
+  await page.evaluate(() => ptDo("whole", "a"));
+  const merged = await page.evaluate(() => { const ts = ED.q.pieces.stem.objects.filter(o => o.t === "text"); return { parts: ED.q.parts.length, marks: ED.q.marks, x: ts.map(o => o.x) }; });
+  check(merged.parts === 0 && merged.marks === 2 && merged.x.length === 2 && Math.abs(merged.x[0] - merged.x[1]) < 0.5, "no parts: its one part made the question itself, its text under the question's, at its indent", JSON.stringify(merged));
+  await page.click('[data-ed="save"]');
+  await page.waitForFunction(() => C.byId[ED.id]?.local && C.byId[ED.id].marks === 2);
+  check(await page.evaluate(() => C.byId[ED.id].parts.length === 0), "no parts: saved as a question of no parts");
+  await ctx.close();
+}
+
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder]]) {
+for (const [name, f] of [["picking", picking], ["markingroom", markingRoom], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies], ["storage", storage], ["fixes", fixes], ["rulewidths", ruleWidths], ["redraw", redraw], ["hidden", hidden], ["bartools", barTools], ["arrows", arrows], ["mathjax", mathjaxOrder], ["questiontext", questionText]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

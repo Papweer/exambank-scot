@@ -183,10 +183,12 @@ onRoute(to => {                                             // (leaving the page
   edViewport(false);
   edCanvasObs.disconnect();
   if (!ED.q) return;
+  const asMade = () => { const s = { ...JSON.parse(ED.saved), type: ED.q.type }; ptFoldStem(s); return bkSnapOf(s) === edSnap(); };   // (its text left empty
+  const untouched = edMadeNow === ED.id && (!edDirty() || asMade()) && !BK.recs.get(ED.id)?.versions.length;                       //  and folded away: as made)
   if (ET) txEnd({ quiet: true });
   if (FX) txFxEnd(true);
   edPopClose();
-  if (edMadeNow === ED.id && !edDirty() && !BK.recs.get(ED.id)?.versions.length) {   // (New question left as it was made: not kept)
+  if (untouched) {                                         // (New question left as it was made: not kept)
     bkDelete([ED.id]);
     Object.assign(ED, { id: null, q: null, back: null, sels: [], inside: null });
   }
@@ -235,6 +237,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   if (ED.saving || !ED.q) return;
   const field = document.activeElement;                     // (a panel's field typed in and not yet let go: kept first)
   if (field?.matches?.("input, textarea, select") && field.closest(".ea, .dt-win, .ed-poplayer")) field.dispatchEvent(new Event("change", { bubbles: true }));
+  if (ptFoldStem(structuredClone(ED.q))) edChange(q => ptFoldStem(q));   // (its text left empty: folded away, as printed)
   const was = ED.id, first = !C.byId[was].local, from = ED.from, snap = edSnap();
   ED.saving = true;
   clearTimeout(edDraftTimer);
