@@ -51,7 +51,7 @@ import argparse, glob, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import batches
 from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, series, question_id, load_json, save_json, load_supplements, \
-    catalogue, load_question, load_paper_index
+    catalogue, load_question, load_paper_index, stamp_pattern
 import taxonomy
 
 MODEL = os.environ.get("CLASSIFY_MODEL", "claude-sonnet-5-5")
@@ -306,7 +306,7 @@ def supp_text(e):
     for sh in sheets:
         if sh["n"] in e.get("supp", []):
             words = " ".join(re.sub(r"\s+", " ", doc[p["page"]].get_text()) for p in sh["pages"])
-            words = re.sub(r"Looking for more resources\?.*?(Archive|$)", "", words).strip()
+            words = stamp_pattern().sub("", words).strip()
             out.append(f"[{sh['title']}: {words[:SUPP_TEXT]}{'…' if len(words) > SUPP_TEXT else ''}]")
     return out
 
@@ -403,14 +403,19 @@ def labelled():
     return out
 
 
+def to_ask(entries, st, done, force=False):
+    """(the questions a run asks of those chosen, the batches the chosen wait in): never one in a batch submitted and
+    not collected yet (never twice); unless forced, none labelled (done) or with every part answered (st's parts)"""
+    pending = {q for r in st["runs"] if not r.get("answers") for q in r.get("questions", [])}
+    todo = [e for e in entries if e["id"] not in pending and (force or (e["id"] not in done and
+            any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e))))]
+    ids = {e["id"] for e in entries}
+    return todo, [r["batch"] for r in st["runs"] if not r.get("answers") and set(r.get("questions", [])) & ids]
+
+
 def run(args):
     index = catalogue()
-    st = store()
-    pending = {q for r in st["runs"] if not r.get("answers") for q in r.get("questions", [])}   # (a batch submitted, not
-    done = labelled()                                                                         #  collected: never twice)
-    todo = [e for e in chosen(args, index) if e["id"] not in pending and (args.force or (e["id"] not in done and
-            any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e))))]
-    waiting = [r["batch"] for r in st["runs"] if not r.get("answers") and set(r.get("questions", [])) & {e["id"] for e in chosen(args, index)}]
+    todo, waiting = to_ask(chosen(args, index), store(), labelled(), args.force)
     if waiting:
         print(f"left out, in a batch not collected yet: {', '.join(f'python tools/classify.py collect {b}' for b in waiting)}")
     reqs = [request(e["id"], question_text(e, load_question(e["id"])), args.effort)

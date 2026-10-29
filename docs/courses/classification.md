@@ -222,6 +222,14 @@ All free. `classify.py report`:
   index text's are not reliable enough: lines glue numbers, graph labels change order): a new merge is checked by eye
   against the printed pages, as the 371 were in the review (44 were not copies, 2026-10-26).
 
+`.venv/bin/python -m pytest tools/tests` (`test_classification.py`, with the fonts' tests): which questions a run asks
+(`to_ask`: never one waiting in a batch not collected, never one answered unless forced), what `merge` keeps (a
+maintainer's fixed fields, none of the labels the course leaves out) and `challenging --apply` sets, the reports' bands
+and the item statistics as read, all on fixture files; and the catalogue and taxonomy as `tools/common.py` and
+`tools/taxonomy.py` build them, against the site export's (`pipeline/tools/export-site.ts`, `tools/tests/site_lists.ts`)
+for a few courses: the classification runs before the export, so each language keeps its own, and the test keeps them
+one. No test reaches the Batch API.
+
 ## Review and fixes by hand
 
 The review page's **Labels** side ([../converter/6_checks.md](../converter/6_checks.md#the-review-page)) shows a
