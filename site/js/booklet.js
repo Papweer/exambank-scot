@@ -546,10 +546,11 @@ function bdSchemeRows(id) {                                // its rows in order,
   return CORE.scheme.schemeRows(C.q[id], k => bdRowKept(id, k)).map(k => bdMsRow(id, k, ms[k]));
 }
 // The marking principles of the paper's types of question (a social subject's principle:A pieces), each once, in the
-// papers' order (by letter), the first question's of each type: [id, key]
+// papers' order (by letter), the first question's of each type: [id, key]. The general principles (principle:general)
+// are left out until they come one set to a paper, which the questions name (the maintainer, 2026-10-29)
 function bdRules() {
   const by = new Map();
-  for (const id of paperItems().all) for (const k of CORE.scheme.schemeRows(C.q[id], isPrinciple)) {
+  for (const id of paperItems().all) for (const k of CORE.scheme.schemeRows(C.q[id], isTypePrinciple)) {
     const name = C.q[id].ms[k].title || k;
     if (!by.has(name)) by.set(name, [id, k]);
   }

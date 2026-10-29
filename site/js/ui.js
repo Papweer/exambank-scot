@@ -394,11 +394,12 @@ function answeredInto(desk, q, answer, opts = {}) {
 // subject's `principle:A` pieces, printed before the scheme's questions) are folded into a like line over it, with
 // Show (the maintainer, 2026-10-29), and drawn under that line once shown.
 const isPrinciple = k => k.startsWith("principle:");
+const isTypePrinciple = k => isPrinciple(k) && k !== "principle:general";   // (the general ones left out until reworked: the maintainer, 2026-10-29)
 const principlesShown = new Set();                         // (the questions whose principles are shown, for this visit)
 function drawScheme(q, keep = null, opts = {}) {
   q = printed(q);
   addMaths(q.maths);
-  const d = drawRows(q, keep, opts), ms = q.ms || {}, keys = CORE.scheme.schemeRows(q, isPrinciple);
+  const d = drawRows(q, keep, opts), ms = q.ms || {}, keys = CORE.scheme.schemeRows(q, isTypePrinciple);
   if (!d || !keys.length) return d;
   const open = principlesShown.has(q.id), titles = keys.map(k => ms[k].title);
   const words = `Marking principles for ${titles.every(Boolean) ? `${titles.map(t => `“${t}”`).join(" and ")} questions` : keys.length > 1 ? "these types of question" : "this type of question"}`;
