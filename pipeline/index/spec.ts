@@ -6,7 +6,8 @@
 //   specOf(file, part, q) -> QuestionSpec
 // The paper side's pieces are its stem (when it has regions) and each part that has regions, keyed by label; a
 // question without parts is one piece, "stem". The scheme side has a piece per scheme row, "q" for a question marked
-// whole; a multiple-choice question has its key's letter and no scheme pieces. A part's label goes with its own piece,
+// whole, and one per marking principle its parts' types take ("principle:A": the social subjects'); a multiple-choice
+// question has its key's letter and no scheme pieces. A part's label goes with its own piece,
 // or, a part with none (a parent printed on its first child's line, "(a) (i) …"; a scheme row's "(a)(i)"), with the
 // piece it is printed in.
 
@@ -79,6 +80,10 @@ export function specOf(file: IndexFile, part: number, q: number): QuestionSpec {
     rows.sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
     for (const [l, rs] of rows) msPieces.push({ key: l, regions: on(msDoc, rs), labels: [] });
     place(msPieces, Object.entries(e.scheme.labs));
+    for (const n of e.principles ?? []) {            // (the scheme's marking principles for its parts' types: principles.ts)
+      const t = file.principles?.find((x) => x.n === n);
+      if (t?.regions.length) msPieces.push({ key: `principle:${n}`, regions: on(msDoc, t.regions), labels: [] });
+    }
   }
   const answer = e.type === "mcq" ? file.key.find(([n]) => Number(n) === q)?.[1] : undefined, rest = file.questions.filter((x) => x !== e);
   return {

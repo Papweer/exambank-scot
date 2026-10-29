@@ -27,7 +27,7 @@ beside these in `classify.py challenging`.
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE, COURSE_DIR, CONFIG, source_label, question_id, save_json, catalogue
+from common import COURSE, COURSE_DIR, CONFIG, source_label, question_id, save_json, catalogue, series
 
 REPORTS = os.path.join(COURSE_DIR, "reports")
 OUT = os.path.join(COURSE_DIR, "course_reports.json")
@@ -263,6 +263,11 @@ def entries(paper, index, kept):
                                                           # AH Chemistry's "Section 2 (extended-response)",
             which = next((g for g in m.groups() if g), "1")   # AH's one paper: "Question paper"; AH Mathematics 2022's
                                                               # "Paper 1 (non-calculator)")
+            numbers = series(paper + "_paper").get("paper_numbers")   # (the printed paper each part is: Higher History's
+            if numbers:                                               #  part 1 its Paper 2, its Paper 1's essays none)
+                which = str(numbers.index(int(which)) + 1) if int(which) in numbers else None
+                if which is None:
+                    continue
             for q in _listed_well(chunk):                 # N5 2019's "Questions 2, 5, … were answered particularly well"
                 qid = question_id(paper + "_paper", int(which), q)
                 qid = qid if qid in index else kept.get(source_label(paper + "_paper", int(which), q), qid)

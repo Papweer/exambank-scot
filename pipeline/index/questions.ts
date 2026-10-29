@@ -36,6 +36,7 @@ export interface Question {
   context?: { section?: string; part?: string };   // the titles of the section and part headings it is printed under
                                                     // (History's "The Wars of Independence, 1286–1328": G15)
   sources?: { n: string; regions: Region[] }[];     // the sources it names, each its block's regions (G16)
+  principles?: string[];                            // the scheme's marking principles its parts' types take (principles.ts)
 }
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
@@ -516,6 +517,17 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
       if (of.length > 1) out.push({ part: qs[0]!.part, k: 1, of });
       for (const g of of) if (g.length > 1) out.push({ part: qs[0]!.part, k: 1, of: g.map((n) => [n]) });
     });
+  }
+  if (!ix.series.sections) for (let p = 0; p < ix.pages; p++) {   // ("Answer any two questions" on a paper of no sections:
+    for (const line of linesOf(ix.page(p))) {                        //  old Higher Geography's Paper 2, its cover's) over the
+      const m = /^(?:Attempt|Answer)\s+any\s+(ONE|TWO|THREE|FOUR)\s+questions?\.?$/i.exec(line.text.trim());   // questions of the
+      if (!m) continue;                                              // paper the page opens
+      const part = (questions.find((q) => q.page >= p) ?? questions[questions.length - 1])?.part, key = `p${part}`;
+      if (part === undefined || scopes.has(key)) continue;
+      scopes.add(key);
+      const qs = questions.filter((q) => q.part === part && !paired.has(`${q.part}|${q.q}`)), k = COUNTS[m[1]!.toUpperCase()]!;
+      if (qs.length > k) out.push({ part, k, of: qs.map((q) => [q.q]) });
+    }
   }
   if (ix.text(0).match(/\bAttempt\s+ONE\s+Section\b/i) || text.some((t) => /\bAttempt\s+ONE\s+Section\b/i.test(t))) {
     const of = groupsBy(questions, "section");

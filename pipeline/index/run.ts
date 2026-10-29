@@ -18,6 +18,7 @@ import { creditOverrides, readCredits } from "./credits.ts";
 import { ixDoc } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
 import { readMaps } from "./maps.ts";
+import { readPrinciples } from "./principles.ts";
 import { indexOverrides, marksFixes } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, type Region } from "./questions.ts";
@@ -30,7 +31,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const sources = new Set(course.sources()), at = (src: string) => { const d = loadDoc(course, src, names); return { doc: d, ix: ixDoc(d, docMeasures(d, names)) }; };
   const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
   const ms = msSrc ? at(msSrc) : null, supp = suppSrc ? loadDoc(course, suppSrc, names) : null;
-  const { questions, choices, lettered, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [] };
+  const { questions, choices, lettered, numbers } = findQuestions(p.ix), scheme = ms ? readScheme(ms.ix, questions) : { key: [], written: [], start: 0 };
   const overrides = readOverrides(p.ix), parts = new Map<string, QuestionParts>();
   const areas = ms ? settleSchemes(ms.ix, scheme.written) : new Map<string, Region[]>(), heads = new Map<string, Region | null>();
   for (const q of questions) {
@@ -58,7 +59,10 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const missing = missingSheets(named, sheets);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course));
   const maps = readMaps(course, paper, questions);
+  const principles = ms && !course.series(paper).mcq ? readPrinciples(ms.ix, scheme.start, questions, new Map([...parts].map(([k, v]) => [k, v.parts])), p.ix) : null;
+  for (const q of questions) { const u = principles?.used.get(`${q.part}_${q.q}`); if (u) q.principles = u; }
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps,
+    principles: principles?.types,
     credits: credits.credits, missing });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
   for (const d of [p.doc, ms?.doc, supp]) {

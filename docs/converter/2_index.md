@@ -134,6 +134,7 @@ line). A file of another `format` reads as none.
 | `choices[]` | the choices the paper gives (G14, only where it gives some): `k` of the groups `of` (each a list of question numbers of `part`) are answered; the totals check and the export's exam check leave the rest's marks out (`unanswered()`, `facts.ts`) |
 | `supplements[]` | the sheets ([below](#supplementary-sheets)) |
 | `maps[]` | a Geography paper's Ordnance Survey maps and the questions using them ([below](#maps)), only where it has some |
+| `principles[]` | the scheme's marking principles by question type, each `{n, title, regions}` ([below](#marking-principles)); a question's `principles` the types it takes |
 | `credits` | `{question id: [{text, parts?, what?}]}` ([below](#credits)) |
 
 Parts whose printed content crosses their border are not merged here: the index keeps every part's own regions, and
@@ -618,6 +619,20 @@ index records each, `{n, title, file, page, for}` in the index file's `maps` ("M
 words name one ("Ordnance Survey map", "OS map", "map extract", "map evidence", "grid reference"): the map its "Item A"
 names, else the paper's one map, else its section's (Item A the first section's). The export renders each map used as
 one of the paper's sheets ([5_assembly.md](5_assembly.md)).
+
+## Marking principles
+
+`readPrinciples(ms, start, questions, parts, ix)` (`index/principles.ts`) reads the social subjects' marking principles by
+question type, printed before the schemes' questions (need 5 of `subjects.md`, *criteria*): a type's heading at the
+left ("A  Questions that ask candidates to Describe . . . (4–6 marks)", "D  For questions that ask candidates to Explain
+the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)": four words at most before
+"question"), its block to the next type's heading or to where the questions' instructions begin ("Marking instructions
+for each question"). The index file keeps them (`principles: [{n, title, regions}]`, n the printed letter or the order's),
+and each question the types its parts open with (`principles`: the type whose title's first two words open a sentence
+of the part's text earliest, or follow a lead-in's comma: "For a named area you have studied, explain …"). The spec
+makes each a scheme piece of the question, `principle:A`, converted as the scheme is; the site draws it after the
+question's rows. A type whose heading names it otherwise than its questions open (AH History's "Interpretation of
+two-sources questions" against "How much do Sources …") links to none. Not read in a series with multiple choice.
 
 ## Credits
 

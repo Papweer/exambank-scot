@@ -146,7 +146,8 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
         routine: m?.routine ?? null, challenging: m?.challenging ?? null, commands: m?.marks ? asked(p.label) : [] },
       ...(m?.depends_on?.length ? { depends_on: m.depends_on } : {}), ...(m?.given ? { given: givenRuns(m.given, formulas) } : {}) };
   });
-  if (booklet && !q.parts.length && q.type === "written") {      // (a question that is one part: its own space in the booklet)
+  const whole = e.parts.length === 1 && e.parts[0]!.label === "q";   // (marked as one, its printed parts together: Higher
+  if (booklet && (!q.parts.length || whole) && q.type === "written") {   //  Geography's "(a) …, and (b) …"; or one part: its own space)
     delete q.space; delete q.space_style;
     const space = bookletSpace(booklet, e.id, "q", e.marks);
     if (space !== undefined) q.space = space;

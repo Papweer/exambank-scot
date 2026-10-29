@@ -15,5 +15,6 @@
  "share_codes": ["modern"],
  "exam": {"scottish": {"name": "Scottish contexts", "short": "Scottish", "marks": 29, "minutes": 51},
           "british": {"name": "British contexts", "short": "British", "marks": 25, "minutes": 44},
-          "european": {"name": "European and world contexts", "short": "European and world", "marks": 26, "minutes": 45}}
+          "european": {"name": "European and world contexts", "short": "European and world", "marks": 26, "minutes": 45}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
 }

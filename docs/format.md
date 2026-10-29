@@ -102,7 +102,7 @@ Contents:
 | `alternatives` | A question a candidate answers one way of several ("Attempt either A or B"): its alternatives' top-level labels, `["A", "B"]`, each of whose parts add up to `marks`; absent elsewhere |
 | `meta` | Its classification as the site uses it (below) |
 | `parts` | Its parts in printed order (below); empty for multiple choice and for a written question that is one part |
-| `space`, `space_style` | A written question that is one part: its answer space (pt) and how the paper rules it, as a part's |
+| `space`, `space_style` | A written question that is one part: its answer space (pt) and how the paper rules it, as a part's; in a course answered in a booklet, also one whose printed parts are marked together (its classification's one part "q": Higher Geography's "(a) …, and (b) …") |
 | `credits` | Where its paper printed any: the acknowledgements of others' material in it, `[{text, parts?, what?}]`: `text` the credit ("Rob Byron/shutterstock.com"), `parts` the parts it names (none: the whole question), `what` the rest of its reference ("Fig 4A", "Supplementary sheet"). The site shows a part's only where the part is drawn; a copy keeps them. |
 | `style`, `ms_style` | The measured typography of the paper and of its scheme (below) |
 | `pieces` | The question's frames, by key ([A piece](#a-piece)): `stem`, each part's label, and `source:A`, `source:B` … for the sources a History question names (converted as its content is, printed apart from it: the maintainer's decision is a panel beside the question, the site drawing them after its parts until then) |

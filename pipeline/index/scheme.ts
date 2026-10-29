@@ -157,12 +157,12 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   return out;
 }
 
-export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string }[]): { key: [number, string][]; written: SchemeQuestion[] } {
+export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string }[]): { key: [number, string][]; written: SchemeQuestion[]; start: number } {
   const n = ms.series.mcq, two = ms.series.parts >= 2, last = new Map<number, number>();
   for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
   const choice = (part: number) => new Set(questions.filter((q) => q.part === part && q.text && alternativesOf(ms.course, q.text)).map((q) => q.q));
   const { key, on } = n ? mcqKey(ms, n) : { key: new Map<number, string>(), on: [] };
-  let written: SchemeQuestion[];
+  let written: SchemeQuestion[], first = 0;
   if (n) {
     const start = two ? on[on.length - 1]! + 1 : on[0]!;
     written = writtenRows(ms, two ? 1 : n + 1, last.get(two ? 2 : 1) ?? 0, start, two ? 2 : 1);
@@ -180,6 +180,7 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
     const begins: number[] = [], principles: number[] = [];
     for (let p = 0; p < ms.pages; p++) { const t = opening(ms.page(p)); if (EACH.test(t)) begins.push(p); if (PRINCIPLES.test(t)) principles.push(p); }
     const start = begins.length ? begins[0]! : principles.length ? principles[principles.length - 1]! + 1 : 0;
+    first = start;
     written = writtenRows(ms, 1, last.get(1) ?? 0, start, 1);
     if (two) {
       let cover = -1;
@@ -192,6 +193,6 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       if (cover >= 0 && begin !== undefined) written = written.concat(writtenRows(ms, 1, last.get(2) ?? 0, begin, 2));
     }
   }
-  return { key: [...key].sort((a, b) => a[0] - b[0]), written };
+  return { key: [...key].sort((a, b) => a[0] - b[0]), written, start: first };
 }
 

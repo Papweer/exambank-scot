@@ -17,5 +17,6 @@
    "left_out": {"q": [], "headings": ["HISTORICAL ISSUES"], "why": "Part A of each section is essays, one question answered whole (subjects.md)"}}
  ],
  "share_codes": ["modern"],
- "exam": {"sources": {"name": "Historical sources", "short": "Sources", "marks": 40, "minutes": 80}}
+ "exam": {"sources": {"name": "Historical sources", "short": "Sources", "marks": 40, "minutes": 80}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
 }

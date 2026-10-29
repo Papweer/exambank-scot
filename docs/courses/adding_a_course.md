@@ -190,6 +190,7 @@ A series' fields:
 | `scheme_columns` | `{"leave_out": [titles]}`: its schemes' printed columns left out, by their titles (a first or last column: old Higher Physics' "Outer Margin", each question's total); the index fails a title it does not find ([../converter/2_index.md](../converter/2_index.md#a-schemes-columns)) |
 | `left_out` | `{"q": [[part, q], …], "headings"?: [titles], "why": …}`: its questions the site leaves out, each paper's (AH Biology's Section 2 question 1, answered from its supplementary sheet's passage), or those printed under a section or part heading whose title says one of `headings` (the index's `context`: AH History's "HISTORICAL ISSUES", its essays): indexed and counted in the paper's totals, never converted, classified or exported (`Course.leftOut`, `left_out()` in `tools/common.py`) |
 | `marks` | The paper's total where the paper prints none, for the facts' check |
+| `paper_numbers` | The printed paper each of its parts is, where they differ (`[2]`: Higher History's part 1 is its Paper 2, Paper 1 being essays): the course reports' "Question paper 2" comments go to part 1, Paper 1's to none (`tools/reports.py`) |
 | `sections` | The exam sections its papers print as "SECTION n" headings, in order (`["core", "database", "web"]`) |
 
 `exam` has one of three shapes, which the site recognises by their keys (`courseSections()` in `site/js/app.js`):
