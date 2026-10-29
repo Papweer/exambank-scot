@@ -1,11 +1,11 @@
 // What the app knows of a course beyond its questions: its profile, the course's own facts (its data's profile.json,
 // from courses/<course>/course.json: its series, the share codes' order, its multiple-choice letters, its units' short
 // names, the exam's sections, Section 1's sample question, its sheets, where answers are written) over its subject
-// family's (FAMILIES: the technologies, computing, Mathematics; a family answered in the paper by some courses and in
-// an answer booklet by others has the second's booklets as bookletAnswers) over BASE, what every course of the SQA sciences shares: the command words, the
-// kinds' names and how the booklets print. BASE's booklets follow the SQA's 2025 National 5 booklets (the 2027 single
-// sitting: a question paper, and a question and answer booklet holding the answer grid and Section 2), measured from
-// shared/booklet_reference/ (pt, on A4).
+// family's (FAMILIES: the technologies, computing, Mathematics, Geography, History; a family answered in the paper by
+// some courses and in an answer booklet by others has the second's booklets as bookletAnswers) over BASE, what every
+// course of the SQA sciences shares: the command words, the kinds' names and how the booklets print. BASE's booklets
+// follow the SQA's 2025 National 5 booklets (the 2027 single sitting: a question paper, and a question and answer
+// booklet holding the answer grid and Section 2), measured from shared/booklet_reference/ (pt, on A4).
 
 // The details a candidate can be asked to fill in on a cover: a label and its box's width, or boxes for digits. Their
 // order is where one goes when it is added among a booklet's own: the school, the candidate's name, the class's, then
@@ -171,6 +171,43 @@ const techSections = c => sectioned() ? Object.keys(c.marks).map((k, i) => `<b>S
 const TECH_SUPPS = { key: "supps", only: "supps", name: "Supplementary sheets", answers: false, tab: "Supplementary sheets",
                      title: "The supplementary sheets' cover", pages: ["cover", "supps", "pad"] };
 const TECH_INK = ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."];
+// The social subjects (Geography and History, their papers from 2014): a question paper, its sections named as printed
+// ("SECTION 1 — PHYSICAL ENVIRONMENTS — 30 marks"), its questions numbered on through them, answered in an answer
+// booklet (each question's space under its number, as Higher Design and Manufacture's); the choices a paper gives
+// (EITHER Question 1 OR Question 2, any TWO of six) are not modelled: a built paper's sections are attempted in full.
+// Each family's commands and kinds are its own (pipeline/tools/sitequestion.ts, shared/classification/kinds/)
+const socialSections = c => Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1} — ${nameOfSection(k).toUpperCase()} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>");
+const SOCIAL_PAPER = { key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
+                       pages: ["cover", "sections", "end:paper", "pad"] };
+const SOCIAL_ANSWERS = { key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
+                         pages: ["cover", "spaces", "extra", "marker", "pad"] };
+const SOCIAL_BOOKLET = {
+  single: true, numbering: "throughout",
+  two: [SOCIAL_PAPER], one: [SOCIAL_PAPER], answerBooks: { two: [SOCIAL_ANSWERS], one: [SOCIAL_ANSWERS] },
+  end: { paper: "[END OF QUESTION PAPER]" },
+  extra: "ADDITIONAL SPACE FOR ANSWERS",
+  page: {
+    questions: { x: 67, top: 54, bottom: 778, right: 538 },
+    answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
+  },
+  cover: {
+    paper: [
+      ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
+      ["sections", "The sections", c => sectioned() ? socialSections(c) : "Attempt ALL questions."],
+      ["write", "Where to write", c => c.space ? "Write your answers clearly in the answer booklet provided. In the answer booklet you must clearly identify the question number you are attempting."
+                                               : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
+      TECH_INK,
+      ["leave", "Handing in", c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`],
+    ],
+    answers: [
+      ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+      ["write", "Where to write", () => "Write your answers clearly in this answer booklet. You must clearly identify the question number you are attempting."],
+      ["extra", "Additional space", c => c.extra ? "Additional space for answers is provided at the end of this booklet." : ""],
+      TECH_INK,
+      ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
+    ],
+  },
+};
 const FAMILIES = {
   technologies: {
     commands: [["state", "State, name or identify"], ["outline", "Outline"], ["describe", "Describe"], ["explain", "Explain or justify"],
@@ -304,6 +341,22 @@ const FAMILIES = {
       cover: { paper1: mathsPaper(["noncalc"]), paper2: mathsPaper(["calc"]), paper: mathsPaper(["noncalc", "calc"]),
                answers1: mathsAnswers(["noncalc"]), answers2: mathsAnswers(["calc"]), answers: mathsAnswers(["noncalc", "calc"]) },
     },
+  },
+  geography: {
+    commands: [["describe", "Describe"], ["explain", "Explain, give reasons or account for"], ["match", "Match"],
+               ["evidence", "Give map evidence"], ["advantages", "Advantages and disadvantages"],
+               ["discuss", "Discuss, evaluate or comment"], ["analyse", "Analyse"], ["suggest", "Suggest"],
+               ["state", "Give, state or identify"]],
+    kinds: { map: "Map work", evaluation: "Evaluation", source: "Use a source", case_study: "Case study", process: "Explain a process" },
+    booklet: SOCIAL_BOOKLET,
+  },
+  history: {
+    commands: [["describe", "Describe"], ["explain", "Explain the reasons"], ["judgement", "To what extent / How important"],
+               ["usefulness", "Evaluate the usefulness"], ["compare", "Compare the views"], ["fully", "How fully"],
+               ["interpretations", "How much do sources reveal"]],
+    kinds: { describe: "Describe", explain: "Explain", judgement: "Short essay (judgement)", usefulness: "Usefulness of a source",
+             compare: "Compare sources", how_fully: "How fully", interpretations: "Interpretations" },
+    booklet: SOCIAL_BOOKLET,
   },
 };
 
