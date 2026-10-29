@@ -313,7 +313,10 @@ level a little apart from where the newest paper does. Each level's text column 
   column, 28.35 pt: the maintainer's review, 2026-10-29); the number and the marks stay, and so does a heading's title on its number's line ("Question 3:  Population Geography", old
   Higher Geography's: at the newest paper's 56.89 pt it would run into "Question 3:", 63 pt wide). A heading's title is
   no text column: the grid takes no `num` start from it (Higher Geography's newest paper's "Question 4 — Energy"). A figure or table moves right at most to the frame's edge (past it, it would be cut); a text
-  re-breaks instead. The re-set takes the move off each text's room to its column's edge.
+  re-breaks instead. Whatever stands inside a figure's or table's box as printed (within `HELD`, 1 pt) moves as that
+  does: old Higher Geography's framed newspaper extracts, the frame held at the edge, had their justified text moved
+  its column's full 15-24 pt through the frame's right side. The re-set takes the move off each text's room to its
+  column's edge.
 
 ### Rooms
 

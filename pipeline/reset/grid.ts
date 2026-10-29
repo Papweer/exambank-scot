@@ -2,7 +2,7 @@
 // papers' serif) starts the text after each label level a little apart from where the newest paper does; re-set, each
 // level's text column moves onto the course's newest paper's grid: a label with its level's text, everything else with
 // the column it starts in (before every column the first, but at the number's edge the number's: old Higher Geography's
-// body text), the question's number (and a heading's title beside it: "Question 3:  Population Geography",
+// body text; what stands inside a figure or table as that does: a framed extract with its frame), the question's number (and a heading's title beside it: "Question 3:  Population Geography",
 // old Higher Geography's, no text column of the grid's) and the marks where they are (its number's edge the frame's origin;
 // marks at its right edge). The grid is the newest paper's own: each level's median start (the first text after its
 // labels, from the question number's edge), its multiple-choice stems a level of their own.
@@ -98,7 +98,7 @@ export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): 
     return d;
   };
   for (const f of frames) {
-    const titles = new Set(slotsOf(f).filter(heading).flatMap((s) => beside(f, s)));
+    const titles = new Set(slotsOf(f).filter(heading).flatMap((s) => beside(f, s))), ds = new Map<ObjIR, number>();
     for (const o of f.objects) {
       if ((o.t === "slot" && o.k !== "label") || titles.has(o)) continue;   // (the number at its edge, a heading's title beside
                                                                             //  it, marks at the frame's right edge)
@@ -106,9 +106,17 @@ export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): 
       if (lv && shift[lv] === undefined && o.t === "slot") continue;
       let d = lv ? shift[lv]! : columnOf(o.x);
       if (o.t !== "text" && d > 0) d = Math.max(0, Math.min(d, f.w - (o.x + o.w)));   // (a figure or table to the edge at most:
-      o.x = r2(o.x + d);                                                               //  past it, it is cut; a text re-breaks)
-      if (d) moved.set(o, d);
+      ds.set(o, d);                                                                    //  past it, it is cut; a text re-breaks)
+    }
+    const holders = [...ds.keys()].filter((o) => o.t === "group" || o.t === "table" || o.t === "img").sort((a, b) => a.w * a.h - b.w * b.h);
+    const by = new Map([...ds.keys()].map((o) => [o, holders.find((h) => h !== o && inside(o, h))]));   // (as printed, before
+    for (const [o, d] of ds) {                        // any moves: what stands inside a figure or table moves as it does, old
+      const h = by.get(o), dd = h ? ds.get(h)! : d;  // Higher Geography's framed newspaper extracts, the frame held at the
+      o.x = r2(o.x + dd);                             // edge, the extract had run through its side)
+      if (dd) moved.set(o, dd);
     }
   }
   return { shift, moved };
 }
+const inside = (o: ObjIR, h: ObjIR) => o.x >= h.x - HELD && o.x + o.w <= h.x + h.w + HELD && o.y >= h.y - HELD && o.y + o.h <= h.y + h.h + HELD;
+const HELD = 1;                   // pt: an object this far past a figure's or table's box is still inside it

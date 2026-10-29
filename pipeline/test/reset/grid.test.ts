@@ -47,3 +47,11 @@ test("grid: a heading's title stays beside its number and is no column, its body
   assert.deepEqual([num.x, title.x, body.x, a.x, aText.x], [0, 71.5, 0, 33.03, 51.03]);   // (the body under the heading at the
                                                                                           //  number's edge, in no column: stays)
 });
+
+test("grid: what stands inside a figure moves as the figure does, held at the frame's edge (old Higher Geography's framed newspaper extract)", () => {
+  const num = slot("num", 0, 0), stem = text(14.63, 0), boxed: ObjIR = { t: "img", id: 0, printed, x: 20, y: 30, w: 450, h: 60, src: "f.svg" };
+  const quote = { ...text(26, 36), w: 430 };
+  gridMove([frame([num, stem, boxed, quote])], { mcq: 30 }, true);
+  assert.deepEqual([stem.x, boxed.x, quote.x], [30, 30, 36]);   // (the frame held at the edge, moved 10 of 15.37: the quote with it,
+                                                                 //  6 pt inside it as printed, not 15.37 through its side)
+});
