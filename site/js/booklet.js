@@ -243,7 +243,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         if (note) { const n = draw(note, false); cur.push({ el: n, h: Math.ceil(n.frameHeight), item: id, part: key }); }
         if (!last) cur.push({ el: null, h: inner(j), item: id, part: `${key}@${j + 1}`, style: space, dx: -left });
       });
-      const whole = key === "stem" && !(C.byId[id].parts || []).length && C.byId[id].type === "written";   // (one part: the question's own)
+      const whole = k === pieces.length - 1 && !bdLeaves(id).length && C.byId[id].type === "written";   // (one part, the question's own: after its last piece)
       if (meta?.marks == null && !whole) return;
       const label = whole ? "q" : key;
       if (spaced) cur.push({ el: null, h: Math.min(bdSpaceOf(id, label), bdMaxSpace()), item: id, part: label, style: bdExamSpace(id, label).style, dx: -left });
@@ -300,11 +300,12 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${named} — ${plural(marks, "mark")}` : `Total marks — ${plural(marks, "mark")}`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
     g.ids.forEach(id => place(id, isWritten));
   };
-  // An answer booklet's spaces: each marked part kept, under its number in the margin ("3.(a)"), as tall as set
+  // An answer booklet's spaces: each marked part kept, under its number in the margin ("3.(a)"; a question marked as a
+  // whole, "3."), as tall as set
   const spaces = g => {
     if (!g) return;
     for (const id of g.ids) {
-      const leaves = bdLeaves(id).filter(p => bdKeeps(id, p.label));
+      const leaves = bdLeaves(id).length ? bdLeaves(id).filter(p => bdKeeps(id, p.label)) : C.byId[id].type === "written" ? [{ label: "q" }] : [];
       leaves.forEach((p, k) => {
         const h = Math.min(bdSpaceOf(id, p.label), bdMaxSpace());
         if (!page || (y + h > G.bottom && y > G.top)) newPage(true, { spaces: true });

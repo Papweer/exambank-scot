@@ -183,11 +183,11 @@ function printed(q) {
 const hasOriginal = q => !!q && q !== printed(q);
 // The paper's own marks go into the slots: the number, part labels, marks and option letters. A number other than the
 // printed one keeps the printed one's right edge, as the papers set them (a wider one reaching further left, never into
-// the text after it). A mark is its part's (a question without parts: the question's), shown by the steps its slots
-// print ("2,2") while they add up to it.
+// the text after it). A mark is its part's (a question without parts, or one marked as a whole, its slot under "q":
+// the question's), shown by the steps its slots print ("2,2") while they add up to it.
 function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // labels: the parts relabelled (the builder)
   const partMarks = Object.fromEntries((q.parts || []).map(p => [p.label, p.marks]));
-  const own = part => part != null ? partMarks[part] : q.parts?.length ? null : q.marks;
+  const own = part => part === "q" ? q.marks : part != null ? partMarks[part] : q.parts?.length ? null : q.marks;
   let steps = null;
   const st = q.style || {};
   const walk = (objs, key) => objs.map(o => {
