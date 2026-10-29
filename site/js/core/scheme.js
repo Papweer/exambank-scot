@@ -33,7 +33,10 @@ export function filled(frame, marks, labels, state, parts = null) {
   const walk = objs => objs.map(o => {
     if (o.t === "slot") {
       let run = null;
-      if (o.k === "num" && state.num) { run = { s: state.num, b: 1 }; state.num = ""; }
+      if (o.k === "num" && state.num) {        // (its printed form where words stand with it, as the paper's: "Question 14")
+        run = { s: o.form ? o.form.replace("#", state.num.replace(/\.$/, "")) : state.num, b: 1 };
+        state.num = "";
+      }
       else if (o.k === "label" && o.part) run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})` };
       else if (o.k === "marks") {
         const m = marks != null && marks !== "" ? marks : o.part ? parts?.[o.part] : null;

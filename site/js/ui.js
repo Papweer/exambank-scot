@@ -215,6 +215,12 @@ function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // l
   });
   return { ...piece, objects: walk(piece.objects, null) };
 }
+// the room past a filled frame's column its marks take: 8 pt, a digit's; a wider mark its own (History's "12", "20")
+function marksRoom(piece, style) {
+  let room = 8;
+  for (const o of piece.objects || []) if (o.t === "slot" && o.k === "marks" && o._fill) room = Math.max(room, o.x + CORE.layout.width([o._fill], style) - piece.w);
+  return room;
+}
 // each part's marks as its slots print them by steps or paragraphs ("2,2"; old AH Mathematics 2009 Q12's "1,1", "2",
 // "1,1" beside its three paragraphs), summed: NaN where one of its slots prints a plain mark
 function printedSteps(q) {
@@ -332,7 +338,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     }
     drawn.push(key);
     const closed = closeSpaces(piece);                     // (the answer space inside it closed, as its own is)
-    const p = renderPiece(fillSlots(q, closed, num, { marks }), q.style, { fill: true });
+    const fills = fillSlots(q, closed, num, { marks }), p = renderPiece(fills, q.style, { fill: true });
     if (answer) for (const [x, y, bw, bh] of answerBoxes(closed.objects, answer, q.style)) {
       const box = document.createElement("div");
       box.className = "answer-box";
@@ -344,7 +350,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px`,
                              marginLeft: `${x0 - left}px`, marginBottom: `${gap}px` });
     el.appendChild(p);
-    w = Math.max(w, piece.w - left + 8);                 // (the marks reach a little past the column)
+    w = Math.max(w, piece.w - left + marksRoom(fills, q.style));   // (the marks reach a little past the column)
     h += Math.ceil(p.frameHeight) + gap;
   });
   cutLine();

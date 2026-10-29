@@ -69,8 +69,8 @@ const FORMULA_PAD = 0.3;            // em round a drawn formula's box (its glyph
 const FORMULA_POS = 1.0;            // pt: a formula drawn this far from where printed is off its place
 const ROW = 1.0;                    // pt: a re-set frame's lines and formulas printed on one line, their baselines this close
 const EDGE_TOL = 1.0;               // pt: an object or line drawn further past the frame's edge (and its marks' room) runs off it
-const MARKS_ROOM = 8;               // pt: the site's room past a frame for its marks slots (ui.js drawQuestion: "the marks reach a
-                                    // little past the column")
+const MARKS_ROOM = 8;               // pt: the site's room past a frame for its marks slots, a wider mark's own width (ui.js
+                                    // marksRoom: "the marks reach a little past the column")
 const SHEET_PAD = 22;               // pt: the site's sheet's margin round that (ui.js sheet()), past which it clips
 const MOVED = 1.0;                  // pt: a re-set frame's table or shape placed this far from its print moved with the re-set
 const COLUMN_BAND = 1.5;            // pt either side of a moved column boundary: its rule's ink, moved with it
@@ -596,15 +596,17 @@ function checkSlots(c: Checking): void {
 
 /** what is drawn past the frame's edge and its marks' room (the site's sheet clips at its margin, SHEET_PAD past that:
  *  what lies further is lost, malformed, though the capture draws it whole: ) */
-const pastEdge = (d: number) => `${r2(d)} pt past the frame's edge${clipped(d) ? ", past the sheet's margin: the site cuts it" : ""}`;
-const clipped = (d: number) => d > MARKS_ROOM + SHEET_PAD;
+const pastEdge = (d: number, room: number) => `${r2(d)} pt past the frame's edge${clipped(d, room) ? ", past the sheet's margin: the site cuts it" : ""}`;
+const clipped = (d: number, room: number) => d > room + SHEET_PAD;
 
 /** the overrun */
 function checkOverrun(c: Checking): void {
   const { f, A, D, px, P, rep, all } = c;
+  let room = MARKS_ROOM;                              // (the marks' room: a wider mark's own, History's "12")
+  for (const [o] of all) if (o.t === "slot" && o.k === "marks" && o.id && f.objects[o.id]) room = Math.max(room, f.objects[o.id]![2] - f.frame.w);
   for (const [o] of all) {                            // (an object drawn past the frame's edge; a text's lines below)
     const b = o.id && o.t !== "text" ? f.objects[o.id] : undefined;
-    if (b && b[2] > f.frame.w + MARKS_ROOM + EDGE_TOL) rep.overrun.bad.push({ id: o.id!, box: box2([f.frame.w, b[1], b[2], b[3]]), why: `drawn ${pastEdge(b[2] - f.frame.w)}`, ...(clipped(b[2] - f.frame.w) ? { malformed: true as const } : {}) });
+    if (b && b[2] > f.frame.w + room + EDGE_TOL) rep.overrun.bad.push({ id: o.id!, box: box2([f.frame.w, b[1], b[2], b[3]]), why: `drawn ${pastEdge(b[2] - f.frame.w, room)}`, ...(clipped(b[2] - f.frame.w, room) ? { malformed: true as const } : {}) });
   }
   // overrun: a line past its text's width that meets something, or past the frame's edge
   for (const [o, ox, oy] of all) {
@@ -613,8 +615,8 @@ function checkOverrun(c: Checking): void {
     const own = f.objects[o.id];
     for (const line of layout.place(o as Section, f.style)) {
       const end = line.x + line.width, sz = layout.lineSize(line.runs.map((r) => r.run), f.style);
-      if (ox + end > f.frame.w + MARKS_ROOM + EDGE_TOL) {
-        rep.overrun.bad.push({ id: o.id, box: box2([f.frame.w, oy + line.baseline - A * sz, ox + end, oy + line.baseline + D * sz]), why: `a line runs ${pastEdge(ox + end - f.frame.w)}`, ...(clipped(ox + end - f.frame.w) ? { malformed: true as const } : {}) });
+      if (ox + end > f.frame.w + room + EDGE_TOL) {
+        rep.overrun.bad.push({ id: o.id, box: box2([f.frame.w, oy + line.baseline - A * sz, ox + end, oy + line.baseline + D * sz]), why: `a line runs ${pastEdge(ox + end - f.frame.w, room)}`, ...(clipped(ox + end - f.frame.w, room) ? { malformed: true as const } : {}) });
         continue;
       }
       if (end <= (o.w ?? 0) + DRIFT) continue;

@@ -417,7 +417,8 @@ number slot showing nothing is skipped: the number shows once, in the first fram
 Each text that is not turned and has no aligned paragraph: a line the layout model draws past the text's width by
 more than `DRIFT` (2.25 pt) fails where the part past it meets another object's drawn box (not one holding the text)
 or printed ink in the lines plane. And any line or object drawn more than `EDGE_TOL` (1 pt) past the frame's edge and
-the room the site leaves its marks there (`MARKS_ROOM`, 8 pt: a marks slot sits at the frame's edge) fails: the
+the room the site leaves its marks there (`MARKS_ROOM`, 8 pt, a digit's: a marks slot sits at the frame's edge; a
+wider mark's own width, History's "12", as ui.js's `marksRoom` leaves it) fails: the
 capture draws a frame unclipped, but the site's sheet clips `SHEET_PAD` (22 pt) past that, so what runs further is
 lost ("… past the sheet's margin: the site cuts it", malformed; : N5 Chemistry 2020 Q10's words cut off
 had been cleared).

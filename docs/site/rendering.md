@@ -347,7 +347,8 @@ columns, titles and lines are data, so a new subject needs no renderer code.
   least `x0`), stacked by their drawn heights, on white. Each frame's element carries `data-piece` (the review page
   marks by it). `opts.header` (default on) draws `ms_head`.
 - `filled(frame, marks, labels, state, style, parts)` fills the slots: the number in the first number slot only, in
-  bold, as `opts.num` gives it (default the paper's own, "4."; "" for none: a scheme repeats it on a continuation page);
+  bold, as `opts.num` gives it (default the paper's own, "4."; "" for none: a scheme repeats it on a continuation page),
+  in the slot's printed `form` where it has one ("Question 14", as the paper's number);
   each label "(x)" from its part (or the built paper's relabelling, `opts.labels`); the max mark in bold from the frame's
   `marks`, or, in a frame with none (a merged one), each marks slot its own part's. The comparison fills the frames the
   same way (`schemeFills`, `pipeline/compare/frame.ts`).
