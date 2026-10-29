@@ -11,7 +11,7 @@
 
 // ---------- the setup ----------
 const PR = {
-  src: null,                                               // questions sent here: {from, ids, name, match, onCourse}; null: the filters below
+  src: null,                                               // questions sent here: {from, ids, name, match, onCourse, parts}; null: the filters below
   sel: {}, units: new Set(), relQ: "", more: false,   // the filters' choices (Browse's filters: browse.js), All filters open
   opts: false,                                             // More options open (the order)
   count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: newSeed(),   // count: a number, "0" (all) or "custom" (so many of each section)
@@ -90,10 +90,13 @@ function prChosen() {                                      // the setup's questi
 }
 // what the parts shown must match ({topics, kinds, rels}: lists, each optional), from the setup or what sent the questions
 const prMatch = () => PR.src ? PR.src.match || null : filterMatch(PR);
-// whether parts off the current course are left out: as the setup's filters say, or as Browse's did for a set it sent; a
-// paper is practised as it was made
-const prOnCourse = () => PR.src ? PR.src.onCourse ?? PR.src.from !== "paper" : filterOnCourse(PR);
-const shownMarks = (e, match) => keptMarks(e, partsShown(e, match, prOnCourse()));   // (the parts shown: partsShown, browse.js)
+// whether parts off the current course are left out: as the setup's filters say, or as Browse's did for a set it sent
+const prOnCourse = () => PR.src ? PR.src.onCourse ?? true : filterOnCourse(PR);
+// a question's parts shown (partsShown, browse.js); a paper is practised as it was made, with the parts it keeps
+// (BD.keep: what Browse's filters or the course left out when it was added, or the parts chosen; the maintainer's bug
+// list, 2026-10-29: an off-course part left out of the paper was practised)
+const prParts = (e, match) => PR.src?.parts ? (PR.src.parts[e.id] ? withLeadIns(e, PR.src.parts[e.id]) : null) : partsShown(e, match, prOnCourse());
+const shownMarks = (e, match) => keptMarks(e, prParts(e, match));
 function matchText(m) {
   const bits = [m.topics?.length && m.topics.map(shortTopic).join(", "), m.kinds?.length && m.kinds.map(k => kindName(k).toLowerCase()).join(", "),
                 m.rels?.length && `using ${m.rels.map(relText).join(", ")}`, m.demand?.length && m.demand.map(d => DEMAND_NAMES[d].toLowerCase()).join(" or "),
@@ -110,10 +113,10 @@ function mainTopic(it) {                                   // the topic carrying
   for (const p of itemLeaves(it)) if (p.topic) by[p.topic] = (by[p.topic] || 0) + p.marks;
   return Object.entries(by).sort((a, b) => b[1] - a[1])[0]?.[0] || C.byId[it.id].topics[0];
 }
-function startRun(list, { match = null, onCourse = prOnCourse(), mode = PR.mode, timer = PR.timer, name = "Your set" } = {}) {
-  const items = (mode === "paper" ? bySection(list) : list).filter(e => C.byId[e.id]).map(e => ({ id: e.id, parts: partsShown(e, match, onCourse) }));
+function startRun(list, { match = null, parts = e => prParts(e, match), mode = PR.mode, timer = PR.timer, name = "Your set" } = {}) {
+  const items = (mode === "paper" ? bySection(list) : list).filter(e => C.byId[e.id]).map(e => ({ id: e.id, parts: parts(e) }));
   if (!items.length) return toast("No questions to practise");
-  PR.run = { items, match, onCourse, mode, timer: mode === "paper" ? timer : "off", name, i: 0,
+  PR.run = { items, match, mode, timer: mode === "paper" ? timer : "off", name, i: 0,
              chosen: {}, done: {}, hid: {}, pgot: {}, mcOk: {}, seen: new Set(), start: Date.now(), paused: 0, pausedAt: null, finished: false, used: 0 };
   const R = PR.run;
   R.limit = Math.round(items.reduce((s, it) => s + itemMarks(it) * pace(sectionOf(C.byId[it.id])), 0) * PR_FACTOR[R.timer]);
@@ -680,7 +683,7 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-act]");
   if (!t || t.disabled) return;
   const d = t.dataset, R = PR.run;
-  if (d.act === "pr-paper") return practiseFrom({ from: "paper", ids: paperItems().all, name: "Your paper" });
+  if (d.act === "pr-paper") return practiseFrom({ from: "paper", ids: paperItems().all, name: "Your paper", parts: Object.fromEntries(BD.keep) });
   if (state.page !== "practice") return;
   switch (d.act) {
     case "pr-count": PR.count = d.v; return redraw();
@@ -753,7 +756,8 @@ document.addEventListener("click", ev => {
     case "pr-showq": return showQ(+d.i, d.part);
     case "pr-jump": return $(`#mi-${d.i}`)?.scrollIntoView({ behavior: smooth(), block: "start" });
     case "pr-showq-close": if (d.scrim && ev.target !== t) return; return closeQ();
-    case "pr-again": return startRun(R.items.map(it => C.byId[it.id]), { match: R.match, onCourse: R.onCourse, mode: R.mode, timer: R.timer, name: R.name });
+    case "pr-again": { const was = new Map(R.items.map(it => [it.id, it.parts]));   // (the same parts again)
+      return startRun(R.items.map(it => C.byId[it.id]), { match: R.match, parts: e => was.get(e.id), mode: R.mode, timer: R.timer, name: R.name }); }
     case "pr-new": PR.src = null; return go("practice");
     case "pr-similar": {
       const topics = d.topics.split(" "), ids = similarTo(topics);

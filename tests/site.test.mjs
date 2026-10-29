@@ -484,6 +484,17 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-physics"))) {
   await until(() => document.querySelectorAll(".bd-book .bd-page").length > 0);
   check(await page.$$eval(".bd-section", els => els.length > 0 && els.every(e => /Total marks/.test(e.textContent) && !/SECTION/.test(e.textContent))),
         "its papers print their total, no SECTION 1");
+  // (a paper is practised as it was made: a part it left out, off the course when it was added from Browse, is not
+  // practised: the maintainer's bug list, 2026-10-29)
+  const made = await page.evaluate(() => {
+    const e = C.entries.find(x => x.in_spec === "partial" && browseKeep(x)), b = document.createElement("button");
+    state.basket = [e.id]; BD.keep.clear(); go("browse"); toggleBasket(e.id); toggleBasket(e.id);   // (added from Browse)
+    b.dataset.act = "pr-paper"; document.body.appendChild(b); b.click(); b.remove();
+    return { kept: BD.keep.get(e.id), practised: prParts(e, null), shown: browseKeep(e) };
+  });
+  check(made.kept?.length && JSON.stringify(made.practised?.slice().sort()) === JSON.stringify(made.shown.slice().sort()),
+        "a paper is practised with the parts it keeps, an off-course part it left out not practised", JSON.stringify(made));
+  await page.evaluate(() => { state.basket = []; BD.keep.clear(); PR.src = null; });
 }
 
 // ---------- pagination (National 5 Physics): a question taller than a page broken between its parts, each space whole

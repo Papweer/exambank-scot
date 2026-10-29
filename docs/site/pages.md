@@ -393,7 +393,9 @@ address.
 - **Two columns, centred.** At the left is What: the filters (`PR_MAIN`: unit and topic, type, your practice,
   starred), with All filters (Browse's window, holding Practice's own choices). Questions
   sent from Browse (Practise these), the paper (Practise this paper), the results (Similar) or a shared link take the
-  place of the filters, with Back and "Choose with filters instead". At the right is How.
+  place of the filters, with Back and "Choose with filters instead". At the right is How. A paper is practised as it
+  was made, with the parts it keeps (`BD.keep`: those Browse left out when they were added, or the parts chosen;
+  `prParts`).
 - **Mode**, as two cards: One at a time, or As a paper.
 - **How many:** 5, 10 (the default), 20, All N, or Custom. Custom sets each section's questions or marks; written marks
   go in fives. It starts at about 40% of each section's marks in the exam, or ten multiple-choice and four written
