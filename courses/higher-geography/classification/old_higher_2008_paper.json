@@ -21,11 +21,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 16
+    "marks": 16,
+    "topic": "PHY.biosphere",
+    "skills": [],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 18,
@@ -33,15 +43,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 10
+    "marks": 10,
+    "topic": "HUM.population",
+    "skills": [],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 8
+    "marks": 8,
+    "topic": "HUM.population",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 18,
@@ -49,15 +77,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 8
+    "marks": 8,
+    "topic": "HUM.urban",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 10
+    "marks": 10,
+    "topic": "HUM.urban",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (a) on a developed-world city's site and situation and its growth is not in the current course, which covers recent urban change, housing and transport. Part (b) on traffic management is still on the course."
  },
  {
   "marks": 14,
@@ -65,11 +111,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 14
+    "marks": 14,
+    "topic": "GLO.climate",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 14,
@@ -77,15 +133,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 6
+    "marks": 6,
+    "topic": "PHY.hydrosphere",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 8
+    "marks": 8,
+    "topic": "PHY.hydrosphere",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 14,
@@ -93,15 +169,33 @@
   "parts": [
    {
     "label": "i",
-    "marks": 6
+    "marks": 6,
+    "topic": "OFF.farming",
+    "skills": [],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "ii",
-    "marks": 8
+    "marks": 8,
+    "topic": "OFF.farming",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "no",
+  "course_note": "Both parts test the old Higher's Rural Geography farming systems (intensive peasant farming, commercial arable, shifting cultivation), which the current course no longer has."
  },
  {
   "marks": 14,
@@ -109,15 +203,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 6
+    "marks": 6,
+    "topic": "OFF.industry",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 8
+    "marks": 8,
+    "topic": "OFF.industry",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "no",
+  "course_note": "Both parts test Industrial Geography (old industrial landscape, location factors for new industry in the EU), which is no longer on the current Higher course."
  },
  {
   "marks": 50,
@@ -125,23 +237,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 20
+    "marks": 20,
+    "topic": "PHY.lithosphere",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 8
+    "marks": 8,
+    "topic": "HUM.rural",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 14
+    "marks": 14,
+    "topic": "HUM.rural",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 8
+    "marks": 8,
+    "topic": "HUM.rural",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Upland limestone landscapes and their land uses/conflicts (all parts) are not in the current course, which covers glaciated and coastal landscapes; limestone features and conservation strategies are old Higher content."
  },
  {
   "marks": 50,
@@ -149,23 +295,59 @@
   "parts": [
    {
     "label": "a",
-    "marks": 16
+    "marks": 16,
+    "topic": "HUM.rural",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 8
+    "marks": 8,
+    "topic": "HUM.rural",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 10
+    "marks": 10,
+    "topic": "HUM.rural",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 16
+    "marks": 16,
+    "topic": "HUM.rural",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 50,
@@ -173,23 +355,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 10
+    "marks": 10,
+    "topic": "GLO.river_basin",
+    "skills": [],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 10
+    "marks": 10,
+    "topic": "GLO.river_basin",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 24
+    "marks": 24,
+    "topic": "GLO.river_basin",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 6
+    "marks": 6,
+    "topic": "GLO.river_basin",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 50,
@@ -197,19 +413,45 @@
   "parts": [
    {
     "label": "a.ii",
-    "marks": 14
+    "marks": 14,
+    "topic": "HUM.urban",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 18
+    "marks": 18,
+    "topic": "HUM.urban",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.iii",
-    "marks": 18
+    "marks": 18,
+    "topic": "HUM.urban",
+    "skills": [],
+    "kind": "evaluation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (c), on EMDC inner-city housing change, industrial decline and out-of-town shopping, is old Higher Urban content and largely beyond the current urban course; (a) and (b) are on the course."
  },
  {
   "marks": 50,
@@ -217,23 +459,59 @@
   "parts": [
    {
     "label": "a",
-    "marks": 10
+    "marks": 10,
+    "topic": "OFF.european",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 12
+    "marks": 12,
+    "topic": "OFF.european",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "source",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 14
+    "marks": 14,
+    "topic": "OFF.european",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 14
+    "marks": 14,
+    "topic": "OFF.european",
+    "skills": [],
+    "kind": "evaluation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "no",
+  "course_note": "All parts test European regional inequalities (core and periphery, UK regional inequalities, EU and national regional policy), the old Higher's Paper 2 issue, which the current course no longer has."
  },
  {
   "marks": 50,
@@ -241,26 +519,68 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 8
+    "marks": 8,
+    "topic": "GLO.development",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 12
+    "marks": 12,
+    "topic": "GLO.development",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.iii",
-    "marks": 10
+    "marks": 10,
+    "topic": "GLO.development",
+    "skills": [],
+    "kind": "case_study",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 8
+    "marks": 8,
+    "topic": "GLO.development",
+    "skills": [],
+    "kind": "process",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 12
+    "marks": 12,
+    "topic": "GLO.development",
+    "skills": [],
+    "kind": "evaluation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
