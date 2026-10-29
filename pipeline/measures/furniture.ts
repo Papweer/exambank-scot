@@ -159,6 +159,18 @@ function continuedRules(pg: PageModel, dmark: Uint8Array, row: Box): void {
   }
 }
 
+/** an upright in the side band starting just under the page's margin heading ("DO NOT WRITE IN THIS MARGIN"), within
+ *  its width by two of its words' height either side: that column's rule, on a page that draws its margin column off the other
+ *  pages' places (old Higher Biology 2012 P23 and old Human Biology 2009 P26, 1.7 pt; old Human Biology 2007 P19's
+ *  column 4.6 pt wider: their rules had crossed the parts' borders) */
+function underMargin(pg: PageModel, d: number, head: MarginHead | null): boolean {
+  const ds = pg.drawings, r = ds.box.subarray(4 * d, 4 * d + 4);
+  if (!head || ds.kind[d] !== DrawKind.V || r[0]! <= pg.w * BANDS[3]) return false;
+  const { box: b, line } = head;
+  return r[1]! >= b[3] - line && r[1]! <= b[3] + 2 * line && r[0]! >= b[0] - 2 * line && r[2]! <= b[2] + 2 * line;
+}
+interface MarginHead { box: Box; line: number }   // (a page's margin heading: its words' box, a word's height)
+
 /** "MARKS" just left of the top of a side-band upright: the title of a margin column that starts part way down */
 function headsMargin(pg: PageModel, wb: Box): boolean {
   const ds = pg.drawings, h = wb[3] - wb[1];
@@ -203,7 +215,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
   const n = counted(f), pages: FurniturePage[] = [], found: { page: number; ids: number[]; value: number }[] = [], footer = new Float64Array(doc.pages);
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, ds = pg.drawings, page = n.info[p]!, dmark = new Uint8Array(ds.n);
-    const { mark, headerRows, later, continued } = glyphReasons(f, n, p, (footer[p] = footerLine(pg, v)), found);
+    const { mark, headerRows, later, continued, marginHead } = glyphReasons(f, n, p, (footer[p] = footerLine(pg, v)), found);
     hidden(doc, pg, mark, dmark);
     if (paper && f.drawn) drawnFaces(f, pg, mark);
     if (paper) for (let k = 0; k < g.n; k++) if (!mark[k] && g.c[k] === "\uFFFD") mark[k] = Furn.DRAWN_TEXT;   // (a glyph no name reads:
@@ -221,7 +233,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       if (bands.some(([y0, y1]) => y0 <= b[1] && b[3] <= y1)) for (const k of row) mark[k] = Furn.HEADER;
     }
     const content = page.rows.filter((r) => r.ids.some((k) => !mark[k] && !isSpace(g.c[k]!))).map((r) => r.box);
-    drawingsOf(pg, dmark, bands, paper, f.columns, page, n.seenDraw, n.seenMargin, n.seenColumn, content, footer[p]!);
+    drawingsOf(pg, dmark, bands, paper, f.columns, page, n.seenDraw, n.seenMargin, n.seenColumn, content, footer[p]!, marginHead);
     for (const row of continued) continuedRules(pg, dmark, row);
     pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flatMap(([y0, y1]) => [y0, y1])) });
   }
@@ -286,7 +298,8 @@ function counted(f: DocCtx): Counts {
  *  grows from, the title lines it may take, and the "(continued)" rows whose rules go with them; totals onto found */
 function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page: number; ids: number[]; value: number }[]) {
   const { doc, v, paper, labelish } = f, pg = doc.page(p), g = pg.glyphs, page = n.info[p]!, mark = new Uint8Array(g.n);
-  const headerRows: number[][] = [], later: number[][] = [], continued: Box[] = [];   // (continued: a scheme's "(continued)" rows)
+  const headerRows: number[][] = [], later: number[][] = [], continued: Box[] = [], heads: Box[] = [];   // (continued: a scheme's
+                                    // "(continued)" rows; heads: the words of a paper's margin heading, "DO NOT WRITE IN THIS MARGIN")
   const set = (ids: readonly number[], why: FurnReason) => { for (const k of ids) mark[k] = why; };
   const inBody = (words: number, c: string) => (n.seenBody.get(c) ?? 0) >= (words >= SENTENCE ? 1 : REPEATS);   // (content
                                     // repeated at pages' tops: printed in the body too)
@@ -371,7 +384,15 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
       }
     }
   }
-  return { mark, headerRows, later, continued };
+  // (the margin column's heading, "DO NOT WRITE IN THIS MARGIN", whatever reason its row took, and a "Marks" heading the
+  //  column beside it: their words, for its rules, underMargin)
+  if (paper) for (const { words: ws } of page.segs) for (const w of ws) {
+    const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
+    if (g.dir[w[0]!] === 0 && ((isUpper(wt) && f.margin.has(low) && wb[0] > pg.w * BANDS[3]) || (low === "marks" && headsMargin(pg, wb)))) heads.push(wb);
+  }
+  const marginHead = heads.length ? { box: heads.reduce((u, b): Box => [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])]),
+    line: Math.max(...heads.map((b) => b[3] - b[1])) } : null;   // (its words' box, and a word's height)
+  return { mark, headerRows, later, continued, marginHead };
 }
 
 /** text in a face the site has nothing like (course.json's unknown_faces "drawn"): its figure's (Trebuchet MS:
@@ -506,7 +527,7 @@ const BAR = 1.5, SHORT = 2;           // pt; times a line's height
  *  foot, within its width and above the footer, is the table's, never repeated furniture (pages starting with rows
  *  alike repeat their rules in the top band: AH Biology 2020 MS's one-line first rows, ending at 99 pt) */
 function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], paper: boolean, columns: boolean, page: PageInfo, seenDraw: Map<string, number>,
-  seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[], footer: number): void {
+  seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[], footer: number, marginHead: MarginHead | null = null): void {
   const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!, below = new Set<number>();
   const heads = paper ? [] : bands.filter((b) => b[0] < pg.h * BANDS[0]);
   const tables = (d: number) => heads.some(([, , x0, x1, foot]) => box(d, 1) >= foot - RULE_EDGE && x0 <= box(d, 0) && box(d, 2) <= x1 && box(d, 3) <= footer);
@@ -520,6 +541,8 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], pa
     if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg) && !tables(d)) dmark[d] = Furn.REPEATED;
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)
     else if (paper && marginBelow(pg, d, seenMargin)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one that starts part way down a page)
+    else if (paper && underMargin(pg, d, marginHead)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one under the page's margin
+                                                  //  heading, where other pages' are not: drawn a point or more off them)
     else if (columns && ds.kind[d] === DrawKind.V && box(d, 2) - box(d, 0) <= RULE && pg.w / 3 <= x && x <= 2 * pg.w / 3
       && (box(d, 3) - box(d, 1) >= 0.5 * pg.h || seenAt(seenColumn, page.column[d]!) >= REPEATS) && !crossed(pg, d)) {
       dmark[d] = Furn.COLUMN_RULE;               // the rule between a page's two columns, however short where it stands

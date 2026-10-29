@@ -880,7 +880,11 @@ Then:
   margin rule → repeated, and an upright at such a rule's place (`MARGIN_X`, 1 pt, plus the half point the place's key
   rounds away: old Human Biology 2007's page printed 1 pt right of the rest) that starts part way down and runs
   to the bottom band (`MARGIN_FOOT`, 15 pt above it), the margin column of a page whose top is printed across the full
-  width (Higher CS 2017 P13's code listing) → repeated; on a paper of an old series (the current layout prints no two
+  width (Higher CS 2017 P13's code listing) → repeated; an upright in the side band starting just under the page's own
+  margin heading ("DO NOT WRITE IN THIS MARGIN", with a "Marks" heading the column beside it), within its width by two
+  of its words' height either side (`underMargin`), that column's rule however far off the other pages' places → repeated
+  (old Higher Biology 2012 P23 and old Human Biology 2009 P26, 1.7 pt off; old Human Biology 2007 P19's column 4.6 pt
+  wider); on a paper of an old series (the current layout prints no two
   columns), a thin upright (`RULE`, 2.5 pt across at most) in the middle third that no level rule crosses, half the page
   tall or at a place other pages have one → column rule (never a table's frame, a board's lines or a graph's grid),
   and the rule across the page (60% of the width) its ends meet within 3 pt → column rule; a short level rule between
