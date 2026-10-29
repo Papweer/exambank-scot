@@ -901,6 +901,17 @@ Then:
   line by line, its pieces beside a scheme's first row under every page's header, old AH Physics 2010 MS), never a
   header's connector over a long rule (AH Chemistry's schemes). One pass, so a piece under the header is given back
   once the body's pieces it runs on from are.
+- **A table's sides** (`tableSides()`, a scheme page no header heads): a repeated piece touching a drawing kept as
+  content (within `RULE_EDGE`) is content, repeated until nothing changes: a table whose own first row prints at the top
+  of every page, its titles content, its outer sides and corners at one place page after page while its column rules
+  move (AH History's "Point identified in the Source": 68 schemes' header rows had lost their sides), or whose top or
+  bottom rule repeats (N5 Chemistry 2014 MS). Never an empty row's: what repeats round a level rule (`LONG`, 20 pt, at
+  least) with no content between it and the next level rule under it, across the page (not a column's cell empty on a
+  continuation page), that rule running its width (its pieces at most `JOIN` apart: not a cell's padding over a table
+  inset in it, Higher History 2024 MS's sources table), down to that rule (which, the table's top, is
+  given back), is a header's row printed again without its titles (Higher History 2015 and 2017 MS's grey strip atop
+  each continuation page, its rules repeated or not: its foot split where the page's columns fall), the page's. Under a header the table is
+  the header's already, and a header's connector over a long rule stays its own.
 
 ### The footer line
 

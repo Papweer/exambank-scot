@@ -65,6 +65,42 @@ test("a band reaches across its header's shading and rules: the frame's uprights
   assert.equal(fu.pages[4]!.drawing[right], Furn.HEADER);
 });
 
+test("a table's own first row printed atop every scheme page keeps its sides, though they repeat (AH History 2017 MS, page 72)", () => {
+  const ahh = loadCourse("ah-history"), doc = loadDoc(ahh, "modern_2017_ms", buildNames(ahh)), fu = furniture(doc, profile(doc)), pg = doc.page(71);
+  const sides: number[] = [];
+  for (let d = 0; d < pg.drawings.n; d++) {
+    const x = pg.drawings.box[4 * d]!, y = pg.drawings.box[4 * d + 1]!;
+    if ((Math.abs(x - 60.98) < 0.05 || Math.abs(x - 542.76) < 0.05) && y < 96) sides.push(d);
+  }
+  assert.equal(sides.length, 8);
+  for (const d of sides) assert.equal(fu.pages[71]!.drawing[d], Furn.NONE);
+});
+
+test("an empty row repeated atop every scheme page, a header's without its titles, stays the page's, its foot the table's top (Higher History 2015 MS, pages 8, 9 and 39)", () => {
+  const hh = loadCourse("higher-history"), doc = loadDoc(hh, "modern_2015_ms", buildNames(hh)), fu = furniture(doc, profile(doc));
+  for (const [p, top, foot] of [[7, 74, 88.46], [38, 74, 88.46], [8, 49, 62.88]] as const) {   // (page 39's foot split at its
+    const pg = doc.page(p), box = (d: number, j: number) => pg.drawings.box[4 * d + j]!, mark = fu.pages[p]!.drawing;   //  own column,
+    const strip: number[] = [], under: number[] = [];                                         //  83.9 pt; page 9's strip higher)
+    for (let d = 0; d < pg.drawings.n; d++) {
+      if (box(d, 1) > top && box(d, 3) <= foot + 0.01) strip.push(d);
+      else if (Math.abs(box(d, 1) - foot) < 0.01 && box(d, 3) < foot + 1) under.push(d);
+    }
+    assert.ok(strip.length >= 5 && under.length >= 3, `${p}: ${strip.length}, ${under.length}`);
+    for (const d of strip) if (mark[d] !== Furn.NONE) assert.equal(mark[d], Furn.REPEATED);
+    assert.equal(mark[strip.find((d) => pg.drawings.kind[d] === 2)!], Furn.REPEATED);   // (its grey)
+    for (const d of under) assert.equal(mark[d], Furn.NONE, `${p}: d${d}`);           // (its foot: the table's top)
+  }
+});
+
+test("a cell's padding over a table inset in it is no empty row: the outer table's top keeps its pieces (Higher History 2024 MS, page 6)", () => {
+  const hh = loadCourse("higher-history"), doc = loadDoc(hh, "modern_2024_ms", buildNames(hh)), fu = furniture(doc, profile(doc)), pg = doc.page(5);
+  const box = (d: number, j: number) => pg.drawings.box[4 * d + j]!, mark = fu.pages[5]!.drawing, foot: number[] = [];
+  for (let d = 0; d < pg.drawings.n; d++) if (Math.abs(box(d, 1) - 50.16) < 0.01 && box(d, 3) < 55) foot.push(d);
+  assert.ok(foot.length >= 3);
+  for (const d of foot) assert.equal(mark[d], Furn.NONE, `d${d}`);
+  for (let d = 0; d < pg.drawings.n; d++) if (box(d, 1) >= 35.8 && box(d, 3) <= 50.16) assert.equal(mark[d], Furn.REPEATED, `d${d}`);   // (the grey strip over it)
+});
+
 test("a margin column that starts part way down a page, under a full-width code listing, is furniture with its title (Higher CS 2017 P, page 14)", () => {
   const hcs = loadCourse("higher-computing-science"), doc = loadDoc(hcs, "modern_2017_paper", buildNames(hcs)), fu = furniture(doc, profile(doc)), pg = doc.page(13);
   const uprights: number[] = [];

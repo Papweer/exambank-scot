@@ -567,6 +567,57 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], pa
     }
   }
   rulePieces(pg, dmark);
+  if (!paper && !heads.length) tableSides(pg, dmark, content);
+}
+
+/** on a scheme page no header heads, the repeated pieces touching a drawing kept as content (within RULE_EDGE) are its
+ *  table's, given back until nothing changes: a table whose own first row prints at the top of every page, its titles
+ *  content, its outer sides and corners at one place page after page while its column rules move (AH History's "Point
+ *  identified in the Source", 68 schemes' header rows without their sides), or whose top or bottom rule repeats (N5
+ *  Chemistry 2014 MS). Never an empty row's: what repeats round a level rule (LONG at least) with no content between it
+ *  and the next level rule under it, across the page, that rule running its width, down to that rule (the table's
+ *  top, given back), is a header's
+ *  row printed again without its titles (Higher History 2015 MS's grey strip atop each page, its rules repeated or not:
+ *  its foot split where the page's columns fall, its top higher on page 9), the page's. Under a header the table is the
+ *  header's (tables() in drawingsOf); there a header's connector over a long rule stays its own (rulePieces) */
+function tableSides(pg: PageModel, dmark: Uint8Array, content: readonly Box[]): void {
+  const ds = pg.drawings, b = (d: number, j: number) => ds.box[4 * d + j]!;
+  const touch = (d: number, e: number) => b(d, 0) <= b(e, 2) + RULE_EDGE && b(e, 0) <= b(d, 2) + RULE_EDGE
+    && b(d, 1) <= b(e, 3) + RULE_EDGE && b(e, 1) <= b(d, 3) + RULE_EDGE;
+  const level: number[] = [];
+  for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.H && b(d, 2) - b(d, 0) >= LONG) level.push(d);
+  const empty: Box[] = [];                        // (an empty row's box: its rules and what stands round them)
+  for (const u of level) {
+    let y1 = Infinity;                            // (the next level rule under it, across it: repeated or not, its pieces
+    for (const v of level) {                      //  split where the page's columns fall)
+      if (b(v, 1) <= b(u, 3) - RULE_EDGE || Math.min(b(u, 2), b(v, 2)) - Math.max(b(u, 0), b(v, 0)) < LONG) continue;
+      y1 = Math.min(y1, b(v, 1));
+    }
+    const x0 = b(u, 0), x1 = b(u, 2), y0 = b(u, 3);
+    if (y1 === Infinity || content.some((r) => r[1] < y1 && y0 < r[3])) continue;   // (nothing beside it either: not a
+                                                                                     //  column's cell empty on a page)
+    const foot: number[] = [];                    // (the rule under it across its width, its pieces at most JOIN apart:
+    for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.H && Math.abs(b(d, 1) - y1) <= RULE_EDGE) foot.push(d);   //  a
+    foot.sort((p, q) => b(p, 0) - b(q, 0));       //  row, not a cell's padding over a table inset in it: Higher History
+    let reach = x0;                               //  2024 MS's sources table)
+    for (const d of foot) if (b(d, 0) <= reach + JOIN) reach = Math.max(reach, b(d, 2));
+    if (reach < x1 - JOIN) continue;
+    empty.push([x0 - JOIN, b(u, 1) - JOIN, x1 + JOIN, y1 + RULE_EDGE]);   // (down to its foot: the rule under it the
+  }                                                                        //  table's top, Higher History 2017 MS's)
+  const held = (d: number) => empty.some((r) => r[0] <= b(d, 0) && b(d, 2) <= r[2] && r[1] <= b(d, 1) && b(d, 3) <= r[3]);
+  let todo: number[] = [];
+  for (let d = 0; d < ds.n; d++) if (dmark[d] === Furn.REPEATED && !held(d)) todo.push(d);
+  while (todo.length) {
+    const kept: number[] = [];
+    for (const d of todo) {
+      let on = false;
+      for (let e = 0; e < ds.n && !on; e++) on = e !== d && dmark[e] === Furn.NONE && touch(d, e);
+      if (on) dmark[d] = Furn.NONE;
+      else kept.push(d);
+    }
+    if (kept.length === todo.length) break;
+    todo = kept;
+  }
 }
 
 /** repeated pieces of a rule that runs on past them are the rule's, given back to the content: a piece another of its
