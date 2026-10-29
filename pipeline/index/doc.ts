@@ -215,7 +215,8 @@ const inkGrids = new WeakMap<IxPage, { grid: Grid; boxes: Float64Array; loose: U
 
 /** the page's ink a line's top can rise into: glyph boxes outside furniture (never the margin note, a header row of
  *  titles: revised AH Chemistry 2015's scheme), and drawings outside it no larger than TALL either way (a fraction bar,
- *  a root's tick, an outline character), as one grid */
+ *  a root's tick, an outline character), and larger drawn shapes, never rules, which count only across the line (a
+ *  drawing beside a number rising over its line), as one grid */
 function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; loose: Uint8Array; n: number } {
   let have = inkGrids.get(page);
   if (have) return have;
@@ -235,6 +236,9 @@ function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; loos
     if (fu.drawing[d]) continue;
     const w = ds.box[4 * d + 2]! - ds.box[4 * d]!, h = ds.box[4 * d + 3]! - ds.box[4 * d + 1]!;
     if (w <= TALL && h <= TALL) { boxes.push(...ds.box.subarray(4 * d, 4 * d + 4)); loose.push(ds.kind[d] === DrawKind.SHAPE ? 1 : 0); }
+    else if (ds.kind[d] === DrawKind.SHAPE) { boxes.push(...ds.box.subarray(4 * d, 4 * d + 4)); loose.push(0); }   // (a larger shape only
+                                    // across the line, within REACH: a drawing beside a question's number rising over it, old AH
+                                    // Biology 2009 Q21's Hydra, its label "mouth" over the number's line)
   }
   const b = Float64Array.from(boxes);
   have = { grid: new Grid(b), boxes: b, loose: Uint8Array.from(loose), n: b.length / 4 };
