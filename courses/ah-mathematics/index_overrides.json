@@ -20,7 +20,7 @@
     "kind": "marks",
     "part": "d.ii",
     "marks": 2,
-    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+    "why": "the scheme's Max mark column gives none, and the paper prints (d)(ii)'s 2 on its second line, below the fraction in its first: no mark is read at the part (checked by the question's total)"
    }
   ]
  },
@@ -30,7 +30,7 @@
     "kind": "marks",
     "part": "q",
     "marks": 6,
-    "why": "the scheme's Max mark column gives no mark for it: the paper's, checked by its total"
+    "why": "three unlabelled steps print a mark each (2, 1, 3) and the scheme's Max mark column gives none: the question is one part of 6 (checked by the paper's total)"
    }
   ]
  }
