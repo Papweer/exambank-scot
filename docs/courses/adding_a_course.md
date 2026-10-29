@@ -312,6 +312,12 @@ Pitfalls:
   and lost pair), then `tools/mathjax_glyphs.py` and the tests ([../fonts.md](../fonts.md#after-a-rebuild)).
 - A new subject brings what the pipeline takes for granted ([below](#what-the-pipeline-takes-for-granted-about-a-paper)):
   read its first full run with that list in mind.
+- The stage reports pass what only the comparison sees: compare the new course in its first full run, not after its
+  review. History's and Geography's first comparison (2026-10-29, after their export) found three defects across whole
+  courses: schemes showing "14." where "Question 14" is printed (322 AH History questions), two-digit marks past the
+  sheet's room for a digit (357 overruns), and scheme tables' sides lost on continuation pages (68 schemes).
+- A course's first convert runs on cold caches: convert it alone, or convert it twice and diff the two. Once, cold
+  caches written while other courses converted beside them made a few questions come out otherwise.
 - A scheme set in Word in the house face prints unkerned: as a font source it would cost sqa-font its kerning pairs
   (N5 Geography 2025's 73 "Award" unkerned against nine kerned "Aw"), and its lines sit off the layout. The font build
   and the converter decide such a document once (`unkerned()`, `houseKern`).

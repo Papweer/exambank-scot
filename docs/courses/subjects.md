@@ -24,15 +24,18 @@ Contents:
   Woodworking (no exam from 2025-26), AH Art and Design (both), Drama, Music Technology and Physical Education.
 - The site leaves out what can only be practised whole. 53 of the 127 courses go; 74 stay, and the course picker
   lists those 74 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions yet greyed out.
-- Twenty courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology, AH
-  Mathematics, and Computing Science, Graphic Communication and Design and Manufacture at all three levels.
+- Twenty-five courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology, AH
+  Mathematics, Computing Science, Graphic Communication and Design and Manufacture at all three levels, N5 and Higher
+  Geography, and History at all three levels.
 - The site fits numbered questions with lettered parts, each part marked point by point, with a course's sheets
   beside them. Beyond that it handles: Section 1 multiple choice then Section 2; Paper 1 without a calculator and
   Paper 2 with one; named sections a candidate chooses between; answer booklets; supplementary sheets shown as
-  printed; code; chemical equations as text; a course shown as printed.
-- The other courses need some of: sources, maps and scenarios shown beside their question; choices of parts and
-  topic options; marking principles; colour pictures at a resolution to read; notation the site cannot set
-  (financial statements); their own subject families.
+  printed; code; chemical equations as text; a course shown as printed; History's sources in a panel beside the
+  questions naming them; "Question n" headings; choices of whole questions read for the totals; marking principles
+  by type of question; Geography's OS maps as a paper's sheets.
+- The other courses need some of: materials beyond History's labelled text sources (spreads of sources, charts and
+  articles, a scenario several parts share); choice rules and a learner's options; colour pictures kept whole at a
+  resolution to read; notation the site cannot set (financial statements); their own subject families.
 
 ## What the site leaves out
 
@@ -96,8 +99,8 @@ on screen, the listening and ESOL answer keys, and the permission for passages, 
 | N5, Higher, AH Computing Science | N5 2014-2026, Higher 2015-2026 (both but 2020), AH 2016-19 and 2022-26 | by format | The computing family, Database or Web, code in sqa-code, Times code in sqa-serif, ruled answer space, unknown faces drawn | Higher and AH reports before 2022; the 2026 reports; N5's 2016-2019 prose reports not read |
 | N5, Higher, AH Graphic Communication | N5 2014-2026, Higher 2015-2026 (both but 2020), AH 2016, 2018-19, 2021-26 | by format | The technologies family, supplementary sheets as vector pages (turned pages upright, spreads side by side), CMYK photographs | AH 2017's paper; reports before 2022 |
 | N5, Higher, AH Design and Manufacture | N5 2014-15 and 2017-26, Higher 2015-2026 (both but 2020), AH 2022-26 | by format | Named sections, answer booklets sized from another course's (`answer_space_like`) | N5 2016's paper, AH 2016-2019's papers (only their schemes found) |
-| N5, Higher Geography | N5 2014-2026, Higher 2015-2026 (both but 2020) | N5 current (2018 on), first (2014-17); Higher current (two papers, 2019 on), CfE (2015-18) | The geography family; "Question n" headings (index G13); choices read for the totals (G14), not modelled; the Ordnance Survey maps as the papers' sheets (5-8 MB JPEGs); prose schemes; parts marked together ("q") | Old Higher 2008-15 (its labels and schemes not read yet: ); the 2026 reports; repeats not compared |
-| N5, Higher, AH History | N5 2018-2026, Higher 2019-2026 (Paper 2), AH 2016-2026 (Part B) | N5 current; Higher current (`paper_numbers`); AH current, CfE | The history family; contexts as units by rule (G15); sources found and given to the questions naming them, converted as `source:` pieces (G16); essays left out by heading (`left_out.headings`); N5 2022-23's "(a) OR (b)" | N5 2014-17 and Higher 2015-18 (their series wait: ); old Higher 2013-14, old AH 2014; the sources panel (the website's); N5's and AH's prose reports not read |
+| N5, Higher Geography | N5 2014-2026, Higher 2015-2026 (both but 2020); old Higher 2008-15 | N5 current (2018 on), first (2014-17); Higher current (two papers, 2019 on), CfE (2015-18), old (two papers) | The geography family; "Question n" headings (index G13), old Higher's "Question 1 (Rural Land Resources)"; choices read for the totals (G14), not modelled; the Ordnance Survey maps as the papers' sheets (5-8 MB JPEGs); prose schemes; marking principles by type (`principles.json`); parts marked together ("q"); old Higher's questions filed by unit (`exam`'s `units`) | Old Higher's 11 questions naming a map extract the bank has no file of (2008-10, 2013-15: `unmapped`); the 2026 reports; repeats not compared (`identical.json`) |
+| N5, Higher, AH History | N5 2014-2026; Higher 2015-2026 (Paper 2 2019 on, CfE 2015-18's Section 1), old Higher 2013-14 (Paper 2); AH 2016-2026 (Part B), old AH 2014 (each field's Part 2) | N5 current, first (2015-17), 2014's (its 20 contexts each numbered from 1, `parts: 20`); Higher current (`paper_numbers`), CfE, old (`parts: 6`, its Special Topics); AH current, CfE, old (`parts: 22`, `scheme_parts`) | The history family; contexts as units by rule (G15); sources found and given to the questions naming them, converted as `source:` pieces (G16) and shown in a panel beside them; essays left out by heading or part (`left_out.headings`, `left_out.parts`); N5 2022-23's "(a) OR (b)"; marking principles by type (`principles.json`); no routine or challenging labels (Decisions) | Old Higher before 2013, old AH before 2014; the course reports (no labels taken from them) |
 
 Each course goes over the review page before it is published. What is left failing per course is in
 [../known_issues.md](../known_issues.md).
@@ -137,21 +140,27 @@ Each need: the courses that have it, what the site does now, and what to build. 
   colour insert used by many questions, with photographs, graphs and charts keyed to it; Economics' charts, tables
   and short articles; Sociology's research scenario; Care's case studies; PE's scenario with its graph or table;
   Higher Administration and IT's messages and forms.
-- **Now:** a question is everything from its number to the next number. Lines setting up several questions
-  ("Questions 24 and 25 refer to …") go to the first named, and lines above Question 1 naming it ("For questions 1
-  (a) to (f), refer to …") start its region; any other text before Question 1 is lost, and text between questions
-  sticks to the question before. What is shared is the course's sheets and a paper's supplementary sheets, shown as
-  vector pages beside the questions that use them (Graphic Communication's); the model is given a supplementary
-  sheet's words with its question.
+- **Now:** a question is everything from its number to the next number or section heading. Lines setting up several
+  questions ("Questions 24 and 25 refer to …") go to the first named, and lines above Question 1 naming it ("For
+  questions 1 (a) to (f), refer to …") start its region; text between questions sticks to the question before.
+  History's sources are found apart (G16: each source's block from its label or lead-in, "Source A", to the next
+  block, number, label, heading or rubric, on over a page's foot), cut out of every question's regions and given to the
+  question naming them (a part naming one, to the part), converted as its `source:A` … pieces
+  ([../format.md](../format.md#a-question)): every source in the History papers is named by exactly one question.
+  The site shows them in a panel beside the question, a tab a source; the builder prints them above it; the model is
+  given them with the question. Geography's OS map is a paper's sheet (7). What else is shared is the course's sheets
+  and a paper's supplementary sheets, shown as vector pages beside the questions that use them (Graphic
+  Communication's); the model is given a supplementary sheet's words with its question. Any other text before
+  Question 1 is lost.
 - **To build:**
-  - in the format, a paper's materials (source, map, insert), each pieces of objects as printed with an id, and a
-    question or part naming the materials it uses;
-  - in the converter, the question finder keeping what lies outside questions (sources before their questions,
-    section headings and choice instructions, a paper's inserts) as materials and section data; several files a
-    paper;
-  - on the site, a question's sources beside it where the screen is wide and switched between on a phone, and the
-    builder printing them as the exam does (before the question, on the facing page, as an insert);
-  - in the classification, the model given the sources with the question.
+  - sources beyond History's labelled text, untried: Modern Studies' three to a question across a spread, Economics'
+    charts, tables and short articles, Classical Studies' pictures of sites and artefacts, a scenario or case study
+    several questions or parts share (Sociology, Care, PE), Higher Administration and IT's messages and forms;
+  - in the format, a paper's materials with an id where one serves several questions (none does in History), and a
+    question or part naming the materials it uses; several files a paper;
+  - in the converter, the question finder keeping section headings and choice instructions as section data;
+  - the builder printing a material as the exam does where it is not above its question (on the facing page, as an
+    insert).
 
 ### 3. Choices: *choice*
 
@@ -162,14 +171,18 @@ Each need: the courses that have it, what the site does now, and what to build. 
   of six; Higher two of four: picked by filtering, see [Decisions](#decisions)); Classical Studies (Higher five of
   seven; AH one section of four); Art and Design (image questions of five in each section).
 - **Now:** a choice of whole sections (Computing Science's Database or Web), and a question's alternatives ("Attempt
-  either A or B", Biology's extended responses): parts "A" and "B", the question's marks one alternative's, named in
-  the site's question as `alternatives` ([../converter/2_index.md](../converter/2_index.md#part-labels)); how the
-  site shows and counts them is not decided. Questions take their section from
-  the "SECTION n" heading they are printed under, or from their unit on a paper that prints none (`exam`'s `units`);
-  Browse and a question's details name the sections, Practice offers a full exam with either choice, and the builder
-  prints "Attempt EITHER Section 2 OR Section 3" and counts one of them in its total and time. The facts count both
-  in the paper's total (`either()` in `pipeline/index/facts.ts`). Otherwise every question is to be attempted, a
-  question's parts' marks must add up to its own (`tools/check.py`), and a bold "OR" line is page furniture.
+  either A or B", Biology's extended responses; N5 History 2022-23's "(a) OR (b)"): parts "A" and "B", the question's
+  marks one alternative's, named in the site's question as `alternatives`
+  ([../converter/2_index.md](../converter/2_index.md#part-labels)); the site counts one alternative's marks,
+  self-marking takes the higher, and the builder's breakdown splits the alternatives evenly. Choices of whole
+  questions ("EITHER Question 1 OR Question 2", "Attempt any TWO", nested ones: AH History's two essays of five in
+  each field) are read for the paper's totals (G14, `unanswered()` in `pipeline/index/facts.ts`) but not modelled: a
+  learner picks by filtering (Decisions). History's contexts are its units by rule (G15), so a learner filters by the
+  parts they study. Questions take their section from the "SECTION n" heading they are printed under, or from their
+  unit on a paper that prints none (`exam`'s `units`); Browse and a question's details name the sections, Practice
+  offers a full exam with either choice, and the builder prints "Attempt EITHER Section 2 OR Section 3" and counts one
+  of them in its total and time. Otherwise every question is to be attempted, a question's parts' marks must add up to
+  its own (`tools/check.py`), and a bold "OR" line is page furniture.
 - **To build:** choice rules in the papers' data (one of a group, either/or parts, any n of m); a question's option
   as a label; the learner's options in a course (their History parts, their RMPS religion), kept in the browser and
   narrowing Browse, Practice and the builder; the builder printing the rubric and totalling a paper by its rules.
@@ -182,7 +195,9 @@ Each need: the courses that have it, what the site does now, and what to build. 
   space it had in the exam. A course answered in a separate booklet (`"answers": "booklet"`) gets an answer booklet
   per paper, each part's space read from the SQA's published booklets or sized from its marks
   (`tools/answer_space.py`, `answer_space_like` where none is published); its question papers print no space.
-- **To build:** the same for the other courses answered in a booklet (most social subjects, Higher Mathematics,
+  Geography and History are answered so (the booklet `SOCIAL_BOOKLET` in `site/js/profiles.js`, spaces sized from N5
+  Design and Manufacture's).
+- **To build:** the same for the other courses answered in a booklet (the other social subjects, Higher Mathematics,
   Health and Food Technology), with lined pages where their booklets have lines.
 
 ### 5. Marking by criteria: *criteria*
@@ -193,10 +208,16 @@ Each need: the courses that have it, what the site does now, and what to build. 
   principles per command word; Dance's level descriptors; PE's and Photography's example lists.
 - **Now:** every scheme is drawn as printed, with its own columns and titles
   ([../site/rendering.md](../site/rendering.md)); a marked part has a whole-number max mark (or halves, `halves`);
-  self-marking is a bar from 0 to the max. The general marking principles before the questions are skipped: the
-  scheme's rows start after them (`pipeline/index/scheme.ts`).
-- **To build:** a paper's or course's marking principles as pieces of their own, named by the questions they apply to,
-  shown beside the question while marking and printed once with the marking instructions.
+  self-marking is a bar from 0 to the max. A scheme that marks by type of question (Geography's, History's) has its
+  general principles and each type's principles read (`pipeline/index/principles.ts`), kept once per course revision
+  in `principles.json`, each question linked to its set and types (`principles`,
+  [../format.md](../format.md#marking-schemes)); the site folds them into a line over the scheme, and the builder
+  prints the general principles once. A question's types are found by its command words: N5 Geography links 193 of
+  200 questions, Higher 151 of its current 162 (their commands mid-sentence); old Higher Geography 2014-15 print
+  general principles but no types (not read) and AH History 2022 prints none. Other courses' general principles
+  before the questions are skipped: the scheme's rows start after them (`pipeline/index/scheme.ts`).
+- **To build:** the other social subjects' types by their command words, and a type named mid-sentence; Economics'
+  identify, explain and develop codes, Dance's level descriptors, Accounting's follow-through marks.
 
 ### 6. Answers the site could check: *answers*
 
@@ -221,11 +242,13 @@ Each need: the courses that have it, what the site does now, and what to build. 
   of text objects. A figure's drawing is an SVG, a PNG at 4 px a point where it would be over 2 MB
   (`pipeline/render/svg.ts`); photographs are drawn down to the site's density, 8/3 px a point
   (`pipeline/render/pictures.ts`). Supplementary sheets are vector pages (each page's own SVG, its pictures JPEGs at most 200 ppi,
-  `pipeline/tools/sheets.ts`). Pictures removed from the published papers for copyright (Media's posters 2024-26, Art
-  and Design 2023, Photography 2025) leave a question without its subject.
-- **To build:** a picture kept whole as printed (no text taken out), at a resolution to read (maps zoomable, and cut
-  to the host's 25 MiB a file), in colour; the builder printing a colour insert; a question whose picture was removed
-  kept out.
+  `pipeline/tools/sheets.ts`). Geography's OS maps are a paper's sheets: rendered whole once a paper as a JPEG of 250
+  ppi (`MAP_PPI`), a 2,048 px view copy swapped for it when zoomed or full screen, and each map printed as a PDF at
+  its printed size beside a built paper. Pictures removed from the published papers for copyright (Media's posters
+  2024-26, Art and Design 2023, Photography 2025) leave a question without its subject.
+- **To build:** a picture in a question kept whole as printed (no text taken out), at a resolution to read, in colour
+  (Art and Design, Photography, Media's poster); the builder printing a colour insert; a question whose picture was
+  removed kept out.
 
 ### 8. Notation: *notation*
 
@@ -285,16 +308,18 @@ Each need: the courses that have it, what the site does now, and what to build. 
 
 - **Topics:** units and topics from the course specification, and for the social subjects their options (History's
   parts, RMPS's religions and issues).
-- **Now:** four families have their kinds (`shared/classification/kinds/`), command words (`shared/vocabulary.json`
-  `commands`) and profiles (`site/js/profiles.js`): sciences, mathematics, computing, technologies. The command words
-  are English verbs and short lead-ins. Relationships are optional: a course without them is asked for none, and
+- **Now:** six families have their kinds (`shared/classification/kinds/`), command words (`shared/vocabulary.json`
+  `commands`) and profiles (`site/js/profiles.js`): sciences, mathematics, computing, technologies, geography,
+  history. The command words are English verbs, short lead-ins and History's phrases ("Evaluate the usefulness of",
+  "How fully"). Relationships are optional: a course without them is asked for none, and
   Browse and the editor's details leave them out. A taxonomy group's name takes letters, spaces, apostrophes, "&" and
   hyphens, no digits (`tools/taxonomy.py`). The reports' reader expects "Question paper 1 / 2", N5's "Section 1 / 2"
-  and headings naming parts ("Question 2(a)(i)", `tools/reports.py`). The model gets a question as text, a picture
-  as "[picture]" ([classification.md](classification.md#the-model-pass)).
-- **To build:** families for the social subjects, business and the expressive arts, each with its kinds, command
-  words (phrases: "Evaluate the usefulness of", "How fully") and booklets; the model given sources and marking
-  principles; the reports' reader per subject where their headings differ.
+  and headings naming parts ("Question 2(a)(i)", `tools/reports.py`); prose reports are not read (N5 Computing
+  Science's 2016-19). The model gets a question as text, a picture as "[picture]", a History question's context, its
+  unit and the sources it names ([classification.md](classification.md#the-model-pass)).
+- **To build:** families for the other social subjects, business and the expressive arts, each with its kinds,
+  command words and booklets; the model given marking principles; the reports' reader per subject where their
+  headings differ, or labels without the reports (as History, Decisions).
 
 ### 12. Many courses: *picker*
 
@@ -393,15 +418,17 @@ Every paper here is answered in a separate answer booklet, except N5 Philosophy'
 
 What each step opens up (a recommendation; the next subject is the maintainer's choice):
 
-1. **The sciences and mathematics that are left,** the least that is new: Biology and Human Biology (either/or
-   parts, the first choices of parts); N5 and Higher Mathematics and Applications of Mathematics (the mathematics
-   family and answer booklets as AH's); AH Statistics (its tables); Mathematics of Mechanics; Environmental Science.
-2. **Groundwork for the rest:** the papers and their sections as data (1); the question finder keeping what lies
-   outside questions (2, 3); subject families for the social subjects, business and the arts (11).
-3. **The social subjects and business:** sources beside their questions, the learner's options, answer booklets,
-   marking principles. History and Geography have the most candidates.
-4. **Pictures and drawings:** Geography's maps, Art and Design, Photography (colour, resolution, permission);
-   Engineering Science and Electronics; Accounting's statements.
+1. **The sciences and mathematics that are left,** the least that is new (Biology and Human Biology in the bank
+   2026-10-28): N5 and Higher Mathematics and Applications of Mathematics (the mathematics family and answer booklets
+   as AH's; `originals` likely, 8); AH Statistics (its tables); Mathematics of Mechanics; Environmental Science.
+2. **Groundwork for the rest:** the papers and their sections as data (1); materials beyond History's sources and
+   choice rules (2, 3); subject families for the other social subjects, business and the arts (11).
+3. **The social subjects and business:** History and Geography in the bank (2026-10-29), their groundwork shared:
+   sources in a panel, answer booklets, marking principles by type, choices read for the totals. Nearest: N5 Modern
+   Studies (sources, one part of two in each section, principles by type) and N5 RMPS (one part in each section,
+   principles by type); then Economics, Classical Studies, Sociology, Psychology, Business Management.
+4. **Pictures and drawings:** Art and Design, Photography (colour, resolution, permission); Engineering Science and
+   Electronics; Accounting's statements.
 
 ## Where the papers are
 
@@ -479,7 +506,9 @@ How the site carries the wording and the credits, and takes something down:
   the question's face, edited as text.
 - **Labels:** mathematics a family of its own; Geography and History each a family of their own (their kinds and
   command words differ; the booklet's profile code is shared: the maintainer, 2026-10-28); the formulas filter for
-  Chemistry's data booklet relationships and Mathematics' formulae list, none for Biology.
+  Chemistry's data booklet relationships and Mathematics' formulae list, none for Biology. No routine or challenging
+  labels in History: every question is a set type answered the same way, its difficulty the candidate's knowledge of
+  their topic (the maintainer, 2026-10-29: `unlabelled` in its `course.json`, the filters hidden).
 - **Paid runs:** the classification only ([classification.md](classification.md#decisions)).
 - **Review:** each course on the review page before it is published, not holding up the next course.
 - **The course picker:** courses the site will take are shown greyed out; courses it leaves out, or without an exam,
