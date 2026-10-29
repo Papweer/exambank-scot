@@ -230,13 +230,21 @@ const suppById = sid => { const [, paper, n] = sid.split(":"), s = (C.supps[pape
 // A question's sources (History's: the extracts and documents it names, which the paper prints together before a
 // part's questions or above the one naming them; its pieces "source:A" …, the index's letters), shown beside it as
 // its sheets are, each drawn as printed (drawSource; the maintainer, 2026-10-28: "a sources panel"): [{n, title, key,
-// q, id ("src:<question>:<letter>"), paper}]
-const sourcesOf = id => (C.byId[id]?.sources || []).map(n => ({ n, title: `Source ${n}`, key: `source:${n}`, q: id, id: `src:${id}:${n}`, paper: C.byId[id].source?.paper }));
-const sourceById = sid => { const [, id, n] = sid.split(":"); return sourcesOf(id).find(s => s.n === n) || null; };
+// keys (its pieces), q, id ("src:<question>:<letters>"), paper}]. Sources together no taller than a printed page's
+// text (SRC_STACK, the index's sources_h: History's two to four short extracts) are one, "Sources B and C", shown one
+// after another, each under its own printed name (the maintainer's bug list, 2026-10-29)
+const SRC_STACK = 700;
+const sourcesOf = id => {
+  const e = C.byId[id], ns = e?.sources || [], paper = e?.source?.paper;
+  if (ns.length > 1 && e.sources_h <= SRC_STACK)
+    return [{ n: ns.join(""), title: `Sources ${ns.slice(0, -1).join(", ")} and ${ns.at(-1)}`, key: "sources", keys: ns.map(n => `source:${n}`), q: id, id: `src:${id}:${ns.join("")}`, paper }];
+  return ns.map(n => ({ n, title: `Source ${n}`, key: `source:${n}`, keys: [`source:${n}`], q: id, id: `src:${id}:${n}`, paper }));
+};
+const sourceById = sid => sourcesOf(sid.split(":")[1]).find(s => s.id === sid) || null;
 const sidesOf = id => [...sourcesOf(id), ...suppsOf(id)];      // (what is beside a question: its sources, its sheets)
 const isSide = id => /^(supp|src):/.test(id || "");
 // what they are called together: "Sources", "Supplementary sheet", "Sources and sheets"
-const sidesName = list => { const src = list.filter(s => s.key).length, n = list.length - src;
+const sidesName = list => { const src = list.filter(s => s.key).reduce((a, s) => a + s.keys.length, 0), n = list.filter(s => !s.key).length;
   return src && n ? "Sources and sheets" : src ? (src > 1 ? "Sources" : "Source") : n > 1 ? "Supplementary sheets" : "Supplementary sheet"; };
 // a sheet's name where space is short: "Sheet 1", "Map A", "Source B" (its paper's year where several papers' are listed)
 const suppShort = (s, years = false) => `${years ? `${s.paper?.match(/\d{4}/)?.[0]} · ` : ""}${s.key ? s.title : /^\d*$/.test(s.n || "") ? `Sheet${s.n ? ` ${s.n}` : ""}` : s.n}`;
@@ -282,8 +290,9 @@ function fillSource(desk) {
   const s = sourceById(desk.dataset.src);
   if (!s || desk.firstChild) return;
   need([s.q]).then(() => {
-    if (!desk.isConnected || desk.firstChild || !C.q[s.q]?.pieces?.[s.key]) return;
-    sheetInto(desk, drawSource(C.q[s.q], s.key), { pad: 16 });
+    const q = C.q[s.q], keys = s.keys.filter(k => q?.pieces?.[k]);
+    if (!desk.isConnected || desk.firstChild || !keys.length) return;
+    for (const k of keys) sheetInto(desk, drawSource(q, k), { pad: 16 });   // (one after another: SRC_STACK)
     fit(desk);
     srcObs.observe(desk);
   }, () => { desk.innerHTML = `<p class="hint">Could not load this source.</p>`; });

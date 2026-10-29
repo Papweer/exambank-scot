@@ -514,7 +514,10 @@ the question naming them (`source:B`; at Higher and AH each source is named by o
 
 - **Beside the question.** Wherever a question's supplementary sheets go (Browse's window, the question's page,
   Practice's panel), its sources go first, a tab each (`sidesOf`: `sourcesOf`, then `suppsOf`; the index entry's
-  `sources`, the letters, from build.py). A question's drawing leaves them out (`drawQuestion`).
+  `sources`, the letters, from build.py). Sources together no taller than a printed page's text (the index's
+  `sources_h` at most `SRC_STACK`, 700 pt: every History question's two to four, 226 to 516 pt) are one tab, "Sources
+  B and C", shown one after another, each under its own printed name (the maintainer's bug list, 2026-10-29). A
+  question's drawing leaves them out (`drawQuestion`).
 - **Drawn as printed.** A source is drawn as a question is, its piece alone on a sheet (`drawSource`), at the
   questions' size within the column, and zooms in place as a question does (`fillSource`, as its desk is added).
 - **In a built paper** each question's sources print above it, as N5's papers print them (`place` in `bdBooklets`):

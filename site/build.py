@@ -101,7 +101,7 @@ UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
 HASHED = ["app.js", "edit.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
-              "formulas", "commands", "answer", "parts", "alternatives", "supp", "sources"]
+              "formulas", "commands", "answer", "parts", "alternatives", "supp", "sources", "sources_h"]
 
 
 def bundle_core():
@@ -273,7 +273,8 @@ def write_questions(data, index, out, gone=()):
         q, srcs, edited, maths = json.loads(raw), set(), set(), None
         e["v"] = version(raw)
         if letters := sorted(k[7:] for k in q.get("pieces", {}) if k.startswith("source:")):
-            e["sources"] = letters
+            e["sources"] = letters                       # (and how tall they are together, pt: short ones shown one after
+            e["sources_h"] = round(sum(q["pieces"][f"source:{n}"].get("h", 0) for n in letters))   #  another, app.js)
         if any("orig" in f for f in frames_of(q)):
             srcs, edited, maths = printed(q, gone)
         else:
