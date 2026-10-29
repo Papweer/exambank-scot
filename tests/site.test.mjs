@@ -1078,5 +1078,30 @@ else {
   check(order[0] === "source" && order.indexOf("stem") > order.lastIndexOf("source"), "a built paper prints a question's sources above it", order.join());
   await page.evaluate(() => { state.basket = []; });
 }
+// (a source a part names, N5 2022-23's alternatives' "Source E" with (b), above that part; with the part left out, gone)
+await page.goto(`${base}n5-history/build`);
+await until(() => typeof C !== "undefined" && C?.id === "n5-history");
+const partSrc = await page.evaluate(async () => {
+  for (const e of C.entries.filter(e => e.alternatives && e.sources?.length > 1)) {
+    await need([e.id]);
+    const owned = Object.entries(C.q[e.id].pieces).filter(([k, p]) => k.startsWith("source:") && p.part);
+    if (owned.length) return { id: e.id, owned: owned.map(([k, p]) => [k, p.part]) };
+  }
+  return null;
+});
+if (!partSrc) check(false, "N5 History: an either/or question whose sources name their parts");
+else {
+  const blocks = () => page.evaluate(id => bdDocs()[0].book.pages.flatMap(pg => pg.blocks || []).filter(b => b.item === id).map(b => b.part).filter((k, i, a) => a.indexOf(k) === i), partSrc.id);
+  await page.evaluate(id => { state.basket = [id]; BD.keep.delete(id); render(); }, partSrc.id);
+  await until(() => document.querySelector(".bd-page[data-kind='questions']"));
+  const whole = await blocks();
+  const [src, part] = partSrc.owned.at(-1), other = partSrc.owned.find(([, p]) => p !== part)?.[1];
+  await page.evaluate(([id, keep]) => { BD.keep.set(id, [keep]); render(); }, [partSrc.id, other]);
+  await until(() => document.querySelector(".bd-page[data-kind='questions']"));
+  const kept = await blocks();
+  check(whole.indexOf(src) === whole.indexOf(part) - 1 && whole.indexOf(src) > 0 && !kept.includes(src) && !kept.includes(part),
+    "a source a part names prints above that part, and goes with it", JSON.stringify({ whole, kept, src, part }));
+  await page.evaluate(id => { BD.keep.delete(id); state.basket = []; }, partSrc.id);
+}
 
 await finish();

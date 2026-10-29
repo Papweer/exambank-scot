@@ -203,18 +203,21 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     y += h;
   };
   // A question in units: each part with its answer space, with what comes before the part (its sources, History's, above
-  // it as N5's papers print them; the stem, a part's lead-in, the stated result of a part left out). A question that
-  // fits on a page is never split: when it does not fit in what is left, it starts the next page; a longer one breaks
-  // between units, and a unit no page holds between its pieces, a part kept with its space where a page holds them. A
-  // space is never cut: it moves to the next page. A frame taller than a page is cut where its paper's page broke
-  // (bdCutsOf). Parts left out are not drawn. A question paper whose answers go in an answer booklet has no space.
+  // it as N5's papers print them, one a part names above the part; the stem, a part's lead-in, the stated result of a
+  // part left out). A question that fits on a page is never split: when it does not fit in what is left, it starts the
+  // next page; a longer one breaks between units, and a unit no page holds between its pieces, a part kept with its
+  // space where a page holds them. A space is never cut: it moves to the next page. A frame taller than a page is cut
+  // where its paper's page broke (bdCutsOf). Parts left out are not drawn. A question paper whose answers go in an
+  // answer booklet has no space.
   const place = (id, isWritten) => {
     const q = printed(C.q[id]), labels = bdLabels(id);
     book.ids.push(id);
     addMaths(q.maths);
-    const kept = orderedPieces(q).filter(([key]) => key === "stem" || key.startsWith("source:") || bdKeeps(id, key)
-      || Object.entries(q.pieces).some(([k, p]) => p.same === key && bdKeeps(id, k)));   // (a frame printing a part kept)
-    const pieces = [...kept.filter(([k]) => k.startsWith("source:")), ...kept.filter(([k]) => !k.startsWith("source:"))];   // (its sources above it)
+    const kept = orderedPieces(q).filter(([key, p]) => key === "stem" || (key.startsWith("source:") ? !p.part || bdKeeps(id, p.part) : bdKeeps(id, key))
+      || Object.entries(q.pieces).some(([k, p]) => p.same === key && bdKeeps(id, k)));   // (a frame printing a part kept; a source its part's)
+    const srcs = kept.filter(([k]) => k.startsWith("source:")), rest = kept.filter(([k]) => !k.startsWith("source:"));
+    const pieces = [...srcs.filter(([, p]) => !rest.some(([k]) => k === p.part)),          // (its sources above it, one a part
+                    ...rest.flatMap(r => [...srcs.filter(([, p]) => p.part === r[0]), r])];   //  names above that part)
     const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
     const units = [];
     let cur = [];
