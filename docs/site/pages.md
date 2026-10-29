@@ -486,9 +486,7 @@ the question naming them (`source:B`; at Higher and AH each source is named by o
 - **Drawn as printed.** A source is drawn as a question is, its piece alone on a sheet (`drawSource`), at the
   questions' size within the column, and zooms in place as a question does (`fillSource`, as its desk is added).
 - **In a built paper** each question's sources print above it, as N5's papers print them (`place` in `bdBooklets`):
-  Higher's and AH's papers print a part's four sources before its questions, but a built paper mixes parts. A source a
-  part names (its piece's `part`: N5 2022-23's alternatives, Source E with (b)) prints above that part, and goes with
-  it when the part is left out.
+  Higher's and AH's papers print a part's four sources before its questions, but a built paper mixes parts.
 - **The editor** draws them after the parts, as any piece it does not know (`orderedPieces`); not looked at yet.
 - **Older editions.** Over a sheet the question was sat with an older edition of, a tinted note with an info icon says
   so (`sheetNote`, the sheet's `older`).
