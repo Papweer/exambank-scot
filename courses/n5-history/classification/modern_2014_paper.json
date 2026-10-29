@@ -11,9 +11,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -33,9 +31,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -55,9 +51,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -77,9 +71,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 4,
@@ -99,9 +91,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -121,9 +111,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -143,9 +131,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -165,9 +151,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -187,9 +171,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -209,9 +191,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -231,9 +211,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -253,9 +231,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -275,9 +251,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -297,9 +271,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -319,9 +291,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -341,9 +311,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 4,
@@ -363,9 +331,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -385,9 +351,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -407,9 +371,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -429,9 +391,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -451,9 +411,7 @@
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 1,
@@ -473,9 +431,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -495,9 +451,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -517,9 +471,7 @@
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 1,
@@ -539,9 +491,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -561,9 +511,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -583,9 +531,7 @@
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 1,
@@ -605,9 +551,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -627,9 +571,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -649,9 +591,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 1,
@@ -671,9 +611,7 @@
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -693,9 +631,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -715,9 +651,7 @@
     "kind": "judgement",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 1,
@@ -737,9 +671,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -759,9 +691,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -781,9 +711,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -803,9 +731,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -825,9 +751,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -847,9 +771,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -869,9 +791,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -891,9 +811,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -913,9 +831,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -935,9 +851,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -957,9 +871,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -979,9 +891,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -1001,9 +911,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -1023,9 +931,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -1045,9 +951,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -1067,9 +971,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -1089,9 +991,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -1111,9 +1011,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -1133,9 +1031,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -1155,9 +1051,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -1177,9 +1071,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -1199,9 +1091,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -1221,9 +1111,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -1243,9 +1131,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -1265,9 +1151,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -1287,9 +1171,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -1309,9 +1191,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -1331,9 +1211,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -1353,9 +1231,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -1375,9 +1251,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -1397,9 +1271,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -1419,9 +1291,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -1441,9 +1311,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -1463,9 +1331,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -1485,9 +1351,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -1507,9 +1371,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 2,
@@ -1529,9 +1391,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -1551,9 +1411,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,
@@ -1573,9 +1431,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -1595,9 +1451,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -1617,9 +1471,7 @@
     "kind": "compare",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 3,
@@ -1639,9 +1491,7 @@
     "kind": "describe",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 4,

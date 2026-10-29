@@ -1,9 +1,10 @@
 # Advanced Higher History: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-history family's (`shared/classification/kinds/history.md`); `docs/courses/classification.md` says how a course is
-classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
+The course's own vocabulary for the classification: its topics (routine and challenging are not labelled in History:
+`unlabelled` in its course.json). The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the history family's
+(`shared/classification/kinds/history.md`); `docs/courses/classification.md` says how a course is classified. The course
+has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 The units are the course's fields of study (the paper's "SECTION 1 — Northern Britain …", a candidate answering one),
@@ -80,20 +81,3 @@ skills are always empty: the skills a question tests (evaluating a source, compa
 - `BRITAIN.postwar` — Britain in the post-war world
 ### OFF — Old course topics
 - `OFF.renaissance` — Italy: the Renaissance (the field set until 2019)
-
-## Routine or non-routine — in Advanced Higher History
-The bank's rule in `fields.md`: whatever a kind of question needs every time it is set is routine, and a learnt answer
-is routine however demanding it is to learn. History's question types are fixed (the kinds), each with its marking
-principles, and practised every year: a describe or explain question answered from recalled knowledge, a source's
-usefulness evaluated by its origin, purpose, content and omissions, two sources compared, a source's account judged
-for how fully it explains, are routine however many marks they carry. Non-routine (`false`) where the marks need the
-candidate's own historiographical judgement: the interpretations question's wider debate, its historians named and set
-against each other, and each question's overall judgement where its marks are for it.
-A report's word on a part's demand is read for what it says: a type it says most candidates handled well is routine;
-one only the best candidates managed, year after year, is non-routine.
-
-## Challenging — in Advanced Higher History
-The schemes print no item statistics, and the course reports comment by question type. A part is challenging (`true`)
-where the reports say its type was answered poorly in its year ("many candidates struggled", "few candidates were able
-to", "a significant number of candidates did not"), or its own question if they name it; otherwise `false`. A type the
-reports call weakly answered year after year (the interpretations question's historiography) is challenging in a year with no report.

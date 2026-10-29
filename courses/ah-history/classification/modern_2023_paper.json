@@ -71,9 +71,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 6,
@@ -93,9 +91,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 7,
@@ -115,9 +111,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 8,
@@ -197,9 +191,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 14,
@@ -219,9 +211,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 15,
@@ -241,9 +231,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 16,
@@ -323,9 +311,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 22,
@@ -345,9 +331,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 23,
@@ -367,9 +351,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 24,
@@ -449,9 +431,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 30,
@@ -471,9 +451,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 31,
@@ -493,9 +471,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 32,
@@ -575,9 +551,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 38,
@@ -597,9 +571,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 39,
@@ -619,9 +591,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 40,
@@ -701,9 +671,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 46,
@@ -723,9 +691,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 47,
@@ -745,9 +711,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 48,
@@ -827,9 +791,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 54,
@@ -849,9 +811,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 55,
@@ -871,9 +831,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 56,
@@ -953,9 +911,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 62,
@@ -975,9 +931,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 63,
@@ -997,9 +951,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 64,
@@ -1079,9 +1031,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 70,
@@ -1101,9 +1051,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 71,
@@ -1123,9 +1071,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 72,
@@ -1205,9 +1151,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 78,
@@ -1227,9 +1171,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 79,
@@ -1249,9 +1191,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 80,

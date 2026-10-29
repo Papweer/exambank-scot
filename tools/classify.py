@@ -1,7 +1,8 @@
 """The classification's model pass: a model reads each question with its marking instructions and gives every judged
 field (docs/courses/classification.md): for each marked part its topic and skills, kind, relationships, the parts it
-depends on and what is given when they are left out, routine or not, challenging or not; for the question whether it is
-on the course. The definitions it is given: shared/classification/fields.md (every course), the subject family's kinds
+depends on and what is given when they are left out, routine or not, challenging or not (each unless the course leaves
+it out: course.json "unlabelled", History's both); for the question whether it is on the course. The definitions it
+is given: shared/classification/fields.md (every course), the subject family's kinds
 (shared/classification/kinds/<family>.md, the family in the course's course.json) and the course's own vocabulary
 (courses/<course>/taxonomy.md: Topics, Relationships, Routine, Challenging; the relationships as the sheet prints them
 from relationships.json). Paid: within the maintainer's budget, through the Batch API, never repeated.
@@ -88,9 +89,17 @@ def vocabulary():
     return sorted(taxonomy.load()["topics"]), taxonomy.kinds()[0], sorted(taxonomy.formula_codes())
 
 
+# the labels the course leaves out (course.json "unlabelled": History's routine and challenging), each with its sure
+# and why: not asked for, not merged, not reported
+UNLABELLED = set(CONFIG.get("unlabelled", []))
+DROPPED = {f for g in UNLABELLED for f in {"routine": ("routine", "sure", "why"),
+                                           "challenging": ("challenging", "challenging_sure", "challenging_why")}[g]}
+
+
 def schema():
     """the answer's form; a course without skills topics or relationships (Computing Science has no relationships
-    sheet) is asked for neither, and its answers take them empty (collect)"""
+    sheet) is asked for neither, and its answers take them empty (collect); one leaving routine or challenging out is
+    not asked for them"""
     topics, kind_codes, codes = vocabulary()
     skills = [t for t in topics if t.startswith("SKILLS.")]
     part = {"label": {"type": "string"}, "topic": {"type": "string", "enum": topics},
@@ -100,14 +109,15 @@ def schema():
             "depends_on": {"type": "array", "items": {"type": "string"}}, "given": {"type": "string"},
             "routine": {"type": "boolean"}, "sure": {"type": "boolean"}, "why": {"type": "string"},
             "challenging": {"type": "boolean"}, "challenging_sure": {"type": "boolean"}, "challenging_why": {"type": "string"}}
+    part = {k: v for k, v in part.items() if k not in DROPPED}
     return {"type": "object", "additionalProperties": False, "required": ["on_course", "course_note", "parts"],
             "properties": {"on_course": {"type": "string", "enum": ["yes", "partial", "no"]}, "course_note": {"type": "string"},
                            "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False,
                                                                 "required": list(part), "properties": part}}}}
 
 
-PART_FIELDS = ["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "sure", "why",
-               "challenging", "challenging_sure", "challenging_why"]
+PART_FIELDS = [f for f in ["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "sure", "why",
+                            "challenging", "challenging_sure", "challenging_why"] if f not in DROPPED]
 
 
 def system():
@@ -131,10 +141,22 @@ The relationships as the course's relationships sheet prints them:
         + ("relationships: the codes the part uses (none: an empty list);" if codes else "")
     if not codes:                                        # (the fields' section on relationships, which it has none of)
         fields = re.sub(r"\n## Relationships\n.*?(?=\n## )", "", fields, flags=re.S)
+    for g, h in (("routine", "Routine or non-routine"), ("challenging", "Challenging")):
+        if g in UNLABELLED:                              # (and those on the labels it leaves out)
+            fields = re.sub(r"\n## " + h + r"\n.*?(?=\n## |\Z)", "", fields, flags=re.S)
+    if UNLABELLED >= {"routine", "challenging"}:
+        fields = fields.replace(" Routine and challenging stay the parts' own: the site finds a question by its parts and "
+                                "shows which match.", "").replace(" what routine and challenging look like in it,", "")
+    asks = " and ".join(f"whether it is {g}" for g in ("routine", "challenging") if g not in UNLABELLED)
+    labels = "".join(f"{h} in {name}:\n\n{section(vocab, h)}\n\n" for g, h in (("routine", "Routine or non-routine"),
+                     ("challenging", "Challenging")) if g not in UNLABELLED)
+    judge = "".join(t for g, t in (("both", JUDGE_BOTH), ("routine", JUDGE_ROUTINE), ("challenging", JUDGE_CHALLENGING))
+                    if (not UNLABELLED if g == "both" else g not in UNLABELLED))
+    answers = [t for g, t in (("routine", ANSWER_ROUTINE), ("challenging", ANSWER_CHALLENGING)) if g not in UNLABELLED]
     return f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
 bank that teachers use to build papers and pupils use to practise: for each marked part its topic and skills, its kind, \
-{"the relationships it needs, " if codes else ""}the earlier parts it depends on and what is given when they are left out, whether it is \
-routine and whether it is challenging; for the whole question whether it is on the current course. Teachers filter \
+{"the relationships it needs, " if codes else ""}the earlier parts it depends on and what is given when they are left out{", " + asks if asks else ""}; \
+for the whole question whether it is on the current course. Teachers filter \
 by these to choose questions and balance a paper, so judge each as an experienced {name} teacher and marker who knows \
 the course, its past papers and the SQA's course reports would.
 
@@ -152,15 +174,7 @@ Topics:
 
 {section(vocab, "Topics")}
 
-{rels}Routine or non-routine in {name}:
-
-{section(vocab, "Routine or non-routine")}
-
-Challenging in {name}:
-
-{section(vocab, "Challenging")}
-
-THE QUESTION
+{rels}{labels}THE QUESTION
 
 You are given one question as its paper prints it, in plain text: the stem, then each part with its label and \
 marks; formulas are LaTeX between $ signs, a diagram is shown by its labels in [brackets], a table row by row, and \
@@ -174,17 +188,7 @@ How to judge:
 - A part depends on an earlier one when it needs that part's result (a "show that" part's value included) or asks \
 about that part's working; its given states what it needs as the paper would, with the value from the marking \
 instructions' answer to that part.
-- Each label is decided on its own definition: routine and challenging are separate.
-- Routine: ask whether a candidate working at grade C, who has learnt the course and practised its papers, would be \
-expected to do all of it as asked (routine), or whether some step needs what marks out a grade A candidate: a step \
-or insight particular to this question that it does not lead to, effects to combine, reasoning to build rather than \
-recall, an unfamiliar situation (non-routine). Whatever this kind of question needs every time it is set is routine, \
-pointed out or not, however often candidates miss it. A familiar topic does not make a part routine either: look for \
-a step beyond what the kind of question always needs. A long calculation the question leads the candidate through is \
-routine. Only when the definitions leave a part borderline, decide by how candidates do on that kind of task.
-- Challenging: find the part's kind of task in the course's lists; it is challenging when it is one of the \
-challenging kinds or its marks turn on one of the traps named, otherwise not.
-- Judge each marked part given what the parts before it have set up.
+{judge}- Judge each marked part given what the parts before it have set up.
 - On the course: judge the whole question against the current course (the topics' off-the-course codes, and what is \
 still on the course).
 
@@ -192,12 +196,27 @@ Answer with on_course (yes, partial or no) and course_note (which parts and what
 for yes), and one entry for every part listed under "Parts to label", using exactly those labels:
 - {answer}
 - depends_on: the labels of the earlier parts it needs (none: an empty list); given: the sentence \
-stating those results (empty when it depends on none);
-- routine: true or false; sure: false when an experienced teacher could reasonably call it either way, otherwise \
+stating those results (empty when it depends on none){";" + chr(10) + (";" + chr(10)).join(answers) if answers else ""}."""
+
+
+# (system's lines on the labels, each left out with its label)
+JUDGE_BOTH = "- Each label is decided on its own definition: routine and challenging are separate.\n"
+JUDGE_ROUTINE = """- Routine: ask whether a candidate working at grade C, who has learnt the course and practised its papers, would be \
+expected to do all of it as asked (routine), or whether some step needs what marks out a grade A candidate: a step \
+or insight particular to this question that it does not lead to, effects to combine, reasoning to build rather than \
+recall, an unfamiliar situation (non-routine). Whatever this kind of question needs every time it is set is routine, \
+pointed out or not, however often candidates miss it. A familiar topic does not make a part routine either: look for \
+a step beyond what the kind of question always needs. A long calculation the question leads the candidate through is \
+routine. Only when the definitions leave a part borderline, decide by how candidates do on that kind of task.
+"""
+JUDGE_CHALLENGING = """- Challenging: find the part's kind of task in the course's lists; it is challenging when it is one of the \
+challenging kinds or its marks turn on one of the traps named, otherwise not.
+"""
+ANSWER_ROUTINE = """- routine: true or false; sure: false when an experienced teacher could reasonably call it either way, otherwise \
 true; why: one plain sentence of at most 25 words naming what makes it routine or non-routine here (the situation, \
-the method, the reasoning), not a summary of the topic;
-- challenging: true or false; challenging_sure: false when the definitions leave it borderline, otherwise true; \
-challenging_why: one plain sentence of at most 25 words naming the kind of task or the trap that decides it."""
+the method, the reasoning), not a summary of the topic"""
+ANSWER_CHALLENGING = """- challenging: true or false; challenging_sure: false when the definitions leave it borderline, otherwise true; \
+challenging_why: one plain sentence of at most 25 words naming the kind of task or the trap that decides it"""
 
 
 # ---------- the question as plain text ----------
@@ -496,7 +515,7 @@ def cost(usage, model=MODEL):
 
 # ---------- the classification files ----------
 
-LABELS =["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "challenging"]
+LABELS = [f for f in ["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "challenging"] if f not in DROPPED]
 
 
 def merge():
@@ -519,6 +538,12 @@ def merge():
                 e.update({k: v for k, v in answers[qid].items() if k not in e.get("fixed", [])})
             for p in e["parts"]:
                 key = f"{qid}:{p['label']}"
+                for f in DROPPED:                   # (a label the course leaves out, as answered before it did)
+                    p.pop(f, None)
+                if DROPPED & set(p.get("fixed", [])):
+                    p["fixed"] = [f for f in p["fixed"] if f not in DROPPED]
+                    if not p["fixed"]:
+                        del p["fixed"]
                 if key in answers:
                     p.update({f: answers[key][f] for f in LABELS if f not in p.get("fixed", [])})
                 for f, v in verdicts.items():
@@ -555,6 +580,8 @@ def reports_say():
 
 def challenging(args):
     """the merged challenging labels against the reports (reports_say), set or listed (module docstring)"""
+    if "challenging" in UNLABELLED:
+        sys.exit(f"{COURSE} leaves challenging out (course.json \"unlabelled\")")
     found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
     said, mine = reports_say(), load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("challenging", {})
     stats = item_stats()
@@ -710,7 +737,8 @@ def checks(answers, index, label=""):
 
 def report(args):
     index = catalogue()
-    st = store()["parts"]
+    st = {k: {f: v for f, v in a.items() if f not in DROPPED} for k, a in store()["parts"].items()}   # (labels the
+                                                    # course leaves out, as answered before it did, unreported)
     papers = args.papers or sorted({e["source"]["paper"] for e in index if any(f"{e['id']}:{l}" in st for l, _ in units(e))})
     for paper in papers:
         es = [e for e in index if e["source"]["paper"] == paper]
@@ -718,12 +746,16 @@ def report(args):
         if not done:
             continue
         total = sum(m for _, _, m in done)
-        non = sum(m for e, l, m in done if not st[f"{e['id']}:{l}"]["routine"])
         whole = len(done) == sum(len(units(e)) for e in es)
-        unsure = sum(1 for e, l, _ in done if not st[e["id"] + ":" + l]["sure"])
-        hard = sum(1 for e, l, _ in done if st[e["id"] + ":" + l].get("challenging"))
-        print(f"{paper}: {len(done)} parts{'' if whole else ' (not the whole paper)'}, {non}/{total} marks non-routine "
-              f"({non / total:.0%}); {unsure} unsure; {hard}/{len(done)} parts challenging ({hard / len(done):.0%})")
+        shown = []
+        if "routine" not in UNLABELLED:
+            non = sum(m for e, l, m in done if not st[f"{e['id']}:{l}"]["routine"])
+            unsure = sum(1 for e, l, _ in done if not st[e["id"] + ":" + l]["sure"])
+            shown.append(f"{non}/{total} marks non-routine ({non / total:.0%}); {unsure} unsure")
+        if "challenging" not in UNLABELLED:
+            hard = sum(1 for e, l, _ in done if st[e["id"] + ":" + l].get("challenging"))
+            shown.append(f"{hard}/{len(done)} parts challenging ({hard / len(done):.0%})")
+        print(f"{paper}: {len(done)} parts{'' if whole else ' (not the whole paper)'}" + (", " + "; ".join(shown) if shown else ""))
     review = load_json(os.path.join(COURSE_DIR, "review.json"), {})
     wrong = sorted((k[:-len(":labels")], v.get("note", "")) for k, v in review.get("question", {}).items()
                    if k.endswith(":labels") and v["status"] == "wrong")
@@ -731,20 +763,21 @@ def report(args):
         print(f"\nlabels judged wrong on the review page ({len(wrong)}; fix them in the classification files):")
         for qid, note in wrong:
             print(f"  {qid}: {note}")
-    verdicts = review.get("routine", {})
-    mine = [(k, v["status"] == "routine", st[k]) for k, v in sorted(verdicts.items()) if k in st]
-    print(f"\nthe maintainer's labels: {sum(1 for _, v, a in mine if a['routine'] == v)}/{len(mine)} agree")
-    for k, v, a in mine:
-        if a["routine"] != v:
-            print(f"  {k}: yours {'routine' if v else 'non-routine'}; answer {'routine' if a['routine'] else 'non-routine'}"
-                  f"{'' if a['sure'] else ' (unsure)'}: {a['why']}")
-    said = [(k, v, st[k]) for k, v in STATED.items() if k in st]
-    agree = sum(1 for _, v, a in said if a["routine"] == v)
-    print(f"\nthe course reports' statements: {agree}/{len(said)} agree")
-    for k, v, a in said:
-        if a["routine"] != v:
-            print(f"  {k}: report says {'routine' if v else 'non-routine'}; answer {'routine' if a['routine'] else 'non-routine'}"
-                  f"{'' if a['sure'] else ' (unsure)'}: {a['why']}")
+    if "routine" not in UNLABELLED:
+        verdicts = review.get("routine", {})
+        mine = [(k, v["status"] == "routine", st[k]) for k, v in sorted(verdicts.items()) if k in st]
+        print(f"\nthe maintainer's labels: {sum(1 for _, v, a in mine if a['routine'] == v)}/{len(mine)} agree")
+        for k, v, a in mine:
+            if a["routine"] != v:
+                print(f"  {k}: yours {'routine' if v else 'non-routine'}; answer {'routine' if a['routine'] else 'non-routine'}"
+                      f"{'' if a['sure'] else ' (unsure)'}: {a['why']}")
+        said = [(k, v, st[k]) for k, v in STATED.items() if k in st]
+        agree = sum(1 for _, v, a in said if a["routine"] == v)
+        print(f"\nthe course reports' statements: {agree}/{len(said)} agree")
+        for k, v, a in said:
+            if a["routine"] != v:
+                print(f"  {k}: report says {'routine' if v else 'non-routine'}; answer {'routine' if a['routine'] else 'non-routine'}"
+                      f"{'' if a['sure'] else ' (unsure)'}: {a['why']}")
     found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
     pairs = [(k, reported_hard(found[k]), a) for k, a in st.items() if k in found and "challenging" in a]
     if pairs:
@@ -798,6 +831,8 @@ def run_name(r):
 def compare(args):
     """two runs' answers side by side: how often they agree, each one's paper shares, the course reports' statements
     and cost, then every part they label differently with both reasons"""
+    if "routine" in UNLABELLED:
+        sys.exit(f"{COURSE} leaves routine out (course.json \"unlabelled\"): nothing to compare")
     index = catalogue()
     runs = {r["batch"]: r for r in store()["runs"] if r.get("answers")}
     a, b = [runs[x] for x in args.batches] if args.batches else list(runs.values())[-2:]

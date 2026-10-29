@@ -4,6 +4,7 @@
  "level": "Higher",
  "subject": "History",
  "family": "history",
+ "unlabelled": ["routine", "challenging"],
  "formulas": false,
  "unknown_faces": "drawn",
  "answers": "booklet",
@@ -16,6 +17,5 @@
    "left_out": {"q": [], "headings": ["BRITISH", "EUROPEAN AND WORLD"], "why": "Sections 2 and 3 are essays, one question answered whole (subjects.md)"}}
  ],
  "share_codes": ["modern"],
- "exam": {"scottish": {"name": "Scottish history", "short": "Scottish", "marks": 36, "minutes": 90}},
- "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+ "exam": {"scottish": {"name": "Scottish history", "short": "Scottish", "marks": 36, "minutes": 90}}
 }

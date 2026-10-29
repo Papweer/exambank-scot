@@ -51,6 +51,10 @@ without it they stop with a usage line.
 | `depends_on`, `given` | part | the model | `fields.md` | Practice, the builder |
 | `routine` | part | the model | `fields.md` and the course's Routine | Browse, Practice, the builder |
 | `challenging` | part | the model, then the statistics and the reports | `fields.md` and the course's Challenging | Browse, Practice |
+
+A course may leave routine and challenging out (`unlabelled` in its `course.json`, History's both): the model is not
+asked for them, `merge` drops them from the classification files (and from `fixed`), `report` says nothing of them,
+`compare` and `challenging` refuse, and the site, told by the course's profile, does not offer them.
 | `on_course`, `course_note` | question | the model | `fields.md` and the course's Topics | Browse ("Current course") |
 | unit, topics, kind, relationships | question | from its parts' (`labelsOf`) | `fields.md` | Browse |
 
@@ -279,6 +283,10 @@ hour writes the instructions again with every request, which can be most of a ru
   default).
 - **Challenging from the statistics first, then the reports' words.** Where both speak of a part they agree on 92-98%
   of parts. Where the reports' reader misreads a comment, decide comment by comment.
+- **History has neither routine nor challenging** (the maintainer, 2026-10-29). Every question is one of a few set
+  types (Describe, Explain, How fully, a source's usefulness, Compare, To what extent), answered the same way each time,
+  so routine says nothing; how hard one is turns on each candidate's knowledge of their topic, and no statistics give
+  it by question. The type and the marks say what a teacher needs. The model's earlier labels stay in `runs.json`.
 - **Routine follows Dynamic Maths' idea** (its question bank's routine and non-routine filter). A mathematics course
   aims its non-routine share at Dynamic Maths', compared by parts, not whole questions; other subjects need not match.
 - **Reports give facts only:** their prose is never copied, and Qualifications Scotland is credited.

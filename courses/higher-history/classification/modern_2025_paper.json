@@ -11,9 +11,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 1,
@@ -33,9 +31,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 2,
@@ -55,9 +51,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 3,
@@ -77,12 +71,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    }
   ],
   "q": 4,
@@ -102,9 +91,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 5,
@@ -124,9 +111,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 6,
@@ -146,9 +131,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 7,
@@ -168,9 +151,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 8,
@@ -190,9 +171,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 9,
@@ -212,9 +191,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 10,
@@ -234,9 +211,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 11,
@@ -256,12 +231,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    }
   ],
   "q": 12,
@@ -281,9 +251,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 13,
@@ -303,9 +271,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 14,
@@ -325,9 +291,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 15,
@@ -347,12 +311,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    }
   ],
   "q": 16,
@@ -372,9 +331,7 @@
     "kind": "explain",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
+    "given": ""
    }
   ],
   "q": 17,
@@ -394,9 +351,7 @@
     "kind": "how_fully",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 18,
@@ -416,9 +371,7 @@
     "kind": "interpretations",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": false,
-    "challenging": true
+    "given": ""
    }
   ],
   "q": 19,
@@ -438,12 +391,7 @@
     "kind": "usefulness",
     "relationships": [],
     "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": true,
-    "fixed": [
-     "challenging"
-    ]
+    "given": ""
    }
   ],
   "q": 20,
