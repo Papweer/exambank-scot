@@ -700,7 +700,10 @@ The cuts, in order (each traced as `chunks.<name>`):
 | `raised` | a glyph `RAISED` (0.3 em) off the last one's baseline at the same script level (a key's digit in its corner) |
 | `crossing` | a drawn line crossing from `CROSS_TOP` (0.65 em) over the baseline to the baseline between them, in a gap of `CROSS_GAP` (0.1 em) or more (a box's side, a cell's border, a placeholder's diagonal, a structural formula's bond) |
 
-A space in the code face is never a word space (`spaceGaps()`). `Rules.between()` is a binary search over rules
+A space in the code face is never a word space (`spaceGaps()`), nor is a tab's jump or the jump after the line's
+opening label (a bullet, "(a)", "1."): counted, a tab after "Article 3:" (old AH History 2014, 1.03 em) failed a
+justified line of 0.45 em spaces, whose double space after a stop was then cut and its halves collided re-set. (The
+change of 2026-10-29 reached only the questions converted since: the next full run of every course checks it.) `Rules.between()` is a binary search over rules
 sorted by their middles; rules are pre-filtered to the line's band (a graph page has thousands).
 
 ## Rule lines

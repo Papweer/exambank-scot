@@ -7,7 +7,8 @@
 // its corner).
 //   chunks(page, ids, ctx, ph?) -> each chunk's glyph ids (ids: one line's, in its order; no trailing spaces); a
 //   formula in the line an id −1 − its index in ph, read as one wide character (itemView)
-//   spaceGaps(page, ids, fonts, ph?) -> the gaps (em) across the line's word spaces
+//   spaceGaps(page, ids, fonts, ph?) -> the gaps (em) across the line's word spaces (not a tab's jump, nor the jump
+//   after the line's opening label)
 //   isProse(page, ids): twelve printed glyphs or more, three in five letters
 //   new Rules(boxes).between(x0, x1, base, size): a rule's middle between x0 and x1 on a line, crossing its lower half em
 //   new Crossings(segments).between(x0, x1, base, size): a segment crossing the line from CROSS_TOP to its baseline
@@ -107,12 +108,16 @@ export function itemView(pg: PageModel, ph: readonly Placeholder[] = []) {
 
 export function spaceGaps(pg: PageModel, ids: ArrayLike<number>, fonts: readonly { family: Family }[], ph: readonly Placeholder[] = []): number[] {
   const g = pg.glyphs, v = itemView(pg, ph), out: number[] = [];
-  let prev: number | null = null, spaced = false;
+  // (a tab's jump, or the jump after the line's opening label, is no word space: old AH History 2014's "Article 3:⇥The
+  // Reich colours …", its jump counted, failed the justified test and its "golden.  The" was cut)
+  let prev: number | null = null, spaced = false, tab = false, first = "", words = 0;
   for (let i = 0; i < ids.length; i++) {
     const k = ids[i]!;
-    if (isSpace(v.ch(k))) { spaced = prev !== null && fonts[g.font[k]!]!.family !== "code"; continue; }
-    if (spaced && prev !== null && v.lv(prev) === 0 && v.lv(k) === 0) out.push((v.a0(k) - v.a1(prev)) / v.size(k));
-    prev = k; spaced = false;
+    if (isSpace(v.ch(k))) { spaced = prev !== null && fonts[g.font[k]!]!.family !== "code"; tab ||= v.ch(k) === "\t"; continue; }
+    if (spaced) words++;
+    if (spaced && !tab && !(words === 1 && LABEL.test(first)) && prev !== null && v.lv(prev) === 0 && v.lv(k) === 0) out.push((v.a0(k) - v.a1(prev)) / v.size(k));
+    if (words === 0) first += v.ch(k);
+    prev = k; spaced = false; tab = false;
   }
   return out;
 }
