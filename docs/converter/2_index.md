@@ -306,7 +306,8 @@ heading keeps the lines under it on its page before the next question or heading
 
 **Headings and contexts (G15).** "SECTION 1 — SCOTTISH CONTEXTS — 29 marks" and "Part A — The Wars of Independence,
 1286–1328" / "PART B ― HISTORICAL SOURCES ― 40 marks" / "SPECIAL TOPIC 1: THE WARS OF INDEPENDENCE, 1286–1328" (old
-Higher History's, a part's) lines at the left half (never on a cover, a contents page listing
+Higher History's, a part's) / "(1)  Northern Britain from the Romans to AD 1000" over "Part 2" (old AH History's field,
+a section's, and its part) lines at the left half or centred (never on a cover, a contents page listing
 the paper's sections, a line ending in a page reference, a "(continued)" running head), each with its title (its marks
 and the margin's and header's words left off) and its rubric (the lines under it before the next question or
 heading); a running head repeating the last heading's number is the same heading (AH History's "1249−1334" against

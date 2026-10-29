@@ -364,6 +364,15 @@ function sections(ix: IxDoc): SectionStart[] {
  *  ending in a page reference); a running head repeating the last is no new one */
 interface Heading { kind: "section" | "part"; page: number; y: number; key: string; title: string; rubric: string }
 const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
+const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, PART_N = /^Part\s+(\p{Nd})$/u;
+/** a line's heading: "SECTION 1 — …", "PART B — …", "SPECIAL TOPIC 2: …" (old Higher History's, a part), old AH
+ *  History's "(1)  Northern Britain from the Romans to AD 1000" (a section, its field) and "Part 2" (a part) */
+function headingOf(text: string): { kind: "section" | "part"; key: string; title: string } | null {
+  let m = SECTION_HEAD.exec(text) ?? FIELD_HEAD.exec(text);
+  if (m) return { kind: "section", key: m[1]!, title: m[2]! };
+  if ((m = PART_N.exec(text))) return { kind: "part", key: m[1]!, title: text };
+  return (m = PART_HEAD.exec(text)) ? { kind: "part", key: (m[1] ?? m[2]!).toUpperCase(), title: m[3]! } : null;
+}
 function headings(ix: IxDoc): Heading[] {
   const out: Heading[] = [];
   for (let p = 1; p < ix.pages; p++) {
@@ -371,15 +380,16 @@ function headings(ix: IxDoc): Heading[] {
     const lines = linesOf(ix.page(p)), W = ix.page(p).w;
     lines.forEach((line, i) => {
       const own = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER);   // (not the margin's "DO NOT WRITE IN
-      const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), sm = SECTION_HEAD.exec(text), pm = sm ? null : PART_HEAD.exec(text);   // THIS MARGIN", "MARKS")
-      if ((!sm && !pm) || PAGE_REF.test(text) || /continued\)?$/i.test(text) || line.words[0]!.box[0] > W * 0.45) return;
-      const kind = sm ? "section" : "part", key = sm ? sm[1]! : (pm![1] ?? pm![2]!).toUpperCase(), title = (sm ? sm[2]! : pm![3]!).replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
+      const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), h = headingOf(text);   // THIS MARGIN", "MARKS")
+      const x0 = line.words[0]!.box[0], centred = Math.abs((x0 + line.words.at(-1)!.box[2]) / 2 - W / 2) < W * 0.05;   // (left, or
+      if (!h || PAGE_REF.test(text) || /continued\)?$/i.test(text) || (x0 > W * 0.45 && !centred)) return;   // centred: old AH's "Part 2")
+      const { kind, key } = h, title = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
       if (!/\p{L}{2}/u.test(title)) return;         // (a science's "SECTION 1 — 20 marks": no title)
       const last = out.filter((h) => h.kind === kind).at(-1);
       if (last && last.key === key && (kind === "section" || (last.title === title && !out.slice(out.indexOf(last) + 1).some((h) => h.kind === "section")))) return;   // (a
                                                     // running head, its dash set otherwise: AH History's "1249−1334")
       const under: string[] = [];
-      for (const l of lines.slice(i + 1, i + 5)) { const t = l.text.trim(); if (SECTION_HEAD.test(t) || PART_HEAD.test(t) || NUM.test(strip(l.words[0]!.text))) break; under.push(t); }
+      for (const l of lines.slice(i + 1, i + 5)) { const t = l.text.trim(); if (headingOf(t) || NUM.test(strip(l.words[0]!.text))) break; under.push(t); }
       out.push({ kind, page: p, y: line.y, key, title, rubric: under.join(" ") });
     });
   }
@@ -414,7 +424,7 @@ function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolea
     for (const line of lines) {
       const t = line.text.trim(), first = line.words[0]!, left = first.box[0] < W * 0.13;
       const start = left ? SOURCE_START.exec(t) : null;
-      const stop = !start && ((left && (NUM.test(strip(first.text)) || SECTION_HEAD.test(t) || PART_HEAD.test(t))) || SOURCE_STOP.test(t)
+      const stop = !start && ((left && (NUM.test(strip(first.text)) || headingOf(t) !== null)) || SOURCE_STOP.test(t)
         || LABEL_START.test(strip(first.text)));   // (a part's label: N5 2022's "(b) How fully does Source E …")
       if (start) {
         const letter = start[1]!;
