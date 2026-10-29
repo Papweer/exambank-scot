@@ -26,6 +26,12 @@ test("grid: each level's text column moves onto the grid, labels with it, the re
   assert.deepEqual([num.x, stem.x, a.x, aText.x, ai.x, aiText.x, under.x, marks.x], [0, 25.9, 25.9, 48.6, 52.8, 77.8, 80.9, 450]);
 });
 
+test("grid: before every column, the first column's move (old Higher Physics 2007 Q11's options 1.5 pt left of the stem's text), but at the number's edge none", () => {
+  const num = slot("num", 0, 0), stem = text(14.63, 0), options = text(13.12, 40), fig = text(3.9, 80), atEdge = text(0.6, 120);
+  gridMove([frame([num, stem, options, fig, atEdge])], { mcq: 21.37 }, true);
+  assert.deepEqual([stem.x, options.x, fig.x, atEdge.x], [21.37, 19.86, 10.64, 0.6]);
+});
+
 test("grid: a figure or table moves to the frame's right edge at most (past it, it would be cut); a text re-breaks", () => {
   const num = slot("num", 0, 0), stem = text(19.8, 0), wide: ObjIR = { t: "table", id: 0, printed, x: 30, y: 20, w: 448, h: 50, cols: [448], rows: [50], cells: [], rules: { h: [], v: [] }, stroke: 0.5 };
   gridMove([frame([num, stem, wide])], { mcq: 27.6 }, true);
