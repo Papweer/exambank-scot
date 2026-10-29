@@ -1019,6 +1019,14 @@ else {
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
   const sheetZoom = await page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [d._k, d.offsetWidth > d.parentElement.clientWidth * 1.5, !$(":scope > .zm-reset", d).hidden]; });
   check(sheetZoom[0] > 1.5 && sheetZoom[1] && sheetZoom[2], "a sheet's pages zoom together: Ctrl and the wheel widen them all, Back to its size shown", JSON.stringify(sheetZoom));
+  // (zoomed, a supplementary sheet is dragged by the mouse, its words not selected: the maintainer, 2026-10-29)
+  const panAt = () => page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [docScroller(d, "x").scrollLeft, docScroller(d, "y").scrollTop, String(getSelection()).length]; });
+  const before = await panAt();
+  await page.mouse.move(dbox.x + dbox.width / 2, dbox.y + 120); await page.mouse.down();
+  await page.mouse.move(dbox.x + dbox.width / 2 - 90, dbox.y + 60, { steps: 6 }); await page.mouse.up();
+  const after = await panAt();
+  check(after[0] > before[0] + 40 && after[1] > before[1] + 20 && !after[2] && await page.evaluate(() => $(".q-sheets .sp-doc").classList.contains("sp-drag")),
+    "a zoomed supplementary sheet is dragged about by the mouse, its words not selected", JSON.stringify({ before, after }));
   await page.click(".qbar .zm-full");
   await until(() => document.documentElement.classList.contains("full"));
   const inFull = await page.evaluate(() => [getComputedStyle($("#navbar")).display, getComputedStyle($(".main > .pagehead")).display, !!$(".q-sheets .sp-doc")]);

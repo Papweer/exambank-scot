@@ -158,7 +158,10 @@ alone), a sheet zooms as a PDF reader does, and a view of questions goes full sc
   width its zoom (one to five times): the same pinch, Ctrl and the wheel, or a double click, and its panel scrolls both
   ways through the pages, a finger scrolling it as ever; the point under the fingers or the pointer stays where it is.
   Its zoom shows at the panel's top left as Back to its size, in view as it scrolls. A page is the PDF page's own
-  vectors (the export's SVG: sharp at any zoom; a few photograph pages kept as pictures).
+  vectors (the export's SVG: sharp at any zoom; a few photograph pages kept as pictures). Zoomed, a supplementary
+  sheet or a map (`.sp-drag`) is dragged about by the mouse too, as a question is, its words then not selected (and a
+  double click on them zooms back); the course's sheets (data sheet, relationships sheet, data booklet) keep the mouse
+  for their words, as a PDF reader does (the maintainer, 2026-10-29).
 - **A large picture** (Geography's Ordnance Survey maps: 6,000-7,400 px, 5-8 MB each) is drawn from a copy 2,048 px
   across (`view_copy` in build.py: 0.6-0.8 MB), and the picture itself is fetched and swapped in only once the page is
   drawn wider than the copy's pixels, zoomed or full screen (`fullCheck`, a ResizeObserver on each such page): a map's
