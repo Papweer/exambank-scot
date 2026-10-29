@@ -280,8 +280,9 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
       newPage(isWritten);
       putBlock({ ...b, el: c, frame: rest, h: Math.ceil(c.frameHeight) + (b.gap || 0), first: false });
     };
-    if (BD.breaks.has(id) && placed()) breakPage(isWritten);
-    else whole(units.flatMap(u => u.blocks));
+    const brk = units.findIndex(u => u.brk), head = brk < 0 ? units : units.slice(0, brk + 1);   // (kept whole to a new page
+    if (BD.breaks.has(id) && placed()) breakPage(isWritten);                                      //  chosen after a part)
+    else whole(head.flatMap(u => u.blocks));
     units.forEach((u, i) => {
       whole(u.blocks);
       if (fits(u.blocks)) u.blocks.forEach(putBlock);

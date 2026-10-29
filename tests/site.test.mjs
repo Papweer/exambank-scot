@@ -1193,4 +1193,36 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"
   check(col.length === 2 && col[0][1] === "(b)" && col[1][1] === "(iii)" && col[0][0] < col[1][0], "a carried label goes in its own column of the row", JSON.stringify(col));
 }
 
+// ---------- the builder: a space dragged past the room under its question goes to its page's foot, the parts after it
+// to the next page, the question staying (the maintainer's bug list, 2026-10-29); New page shown pressed while on ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"))) {
+  const grow = await page.evaluate(async () => {
+    await loadCourse("higher-chemistry");
+    const e = C.entries.find(x => x.type === "written" && x.in_spec === "yes" && leafParts(x).length >= 3 && x.marks <= 8);
+    state.basket = [e.id]; BD.keep.clear(); BD.space.clear(); BD.pbreaks.clear(); BD.breaks.clear(); go("build");
+    return e.id;
+  });
+  await until(id => document.querySelector(`.bd-space[data-item="${id}"]`), grow);
+  const key = await page.evaluate(id => { const k = `${id}|${leafParts(C.byId[id])[0].label}`; BD.sp = k; bdTools(); return k; }, grow);
+  await until(() => document.querySelector(".bd-stools:not([hidden]) .bd-shandle"));
+  const before = await page.evaluate(k => ({ under: bdUnder(k), room: bdSpaceRoom(k), z: BD.z, page: $$(".bd-page").indexOf(bdSpaceEl(k).parentElement) }), key);
+  await page.evaluate(() => { const h = $(".bd-stools .bd-shandle"); scrollBy(0, h.getBoundingClientRect().top - 120); });   // (the handle near the top: room to drag)
+  await page.waitForTimeout(100);
+  const hb = await page.locator(".bd-stools .bd-shandle").boundingBox();
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down();
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2 + (before.under + 60) * before.z, { steps: 8 }); await page.mouse.up();
+  await until(() => !document.body.classList.contains("bd-resizing"));
+  await page.waitForTimeout(300);
+  const after = await page.evaluate(([k, id]) => {
+    const pages = $$(".bd-page"), next = leafParts(C.byId[id])[1].label, of = el => pages.indexOf(el.closest(".bd-page"));
+    return { brk: BD.pbreaks.has(k), space: of(bdSpaceEl(k)), first: of($(`.bd-block[data-item="${id}"][data-first]`)), next: of($(`.bd-space[data-item="${id}"][data-part="${next}"]`)) };
+  }, [key, grow]);
+  check(before.room > before.under && after.brk && after.space === before.page && after.first === before.page && after.next === before.page + 1,
+    "a space dragged past the room under its question: the parts after it on the next page, the question staying", JSON.stringify({ before, after }));
+  const pressed = await page.evaluate(id => { const b = () => (BD.hov = id, bdTools(), $('.bd-qtools [data-act="bd-break"]').getAttribute("aria-pressed"));
+    const off = b(); BD.breaks.add(id); render(); const on = b(); BD.breaks.delete(id); BD.hov = null; render(); return [off, on]; }, grow);   // (a click draws the page again)
+  check(pressed.join() === "false,true", "the question's New page tool is pressed while it starts a new page", pressed.join());
+  await page.evaluate(() => { state.basket = []; BD.space.clear(); BD.pbreaks.clear(); });
+}
+
 await finish();

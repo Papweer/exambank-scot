@@ -155,10 +155,10 @@ function bdPaint() {
 }
 
 // ---------- a question's actions (its ⋯ in the contents, its tools on the page) ----------
-// [act, label, icon, allowed, danger, a short word]; Open goes to the question's page (its back link returns)
+// [act, label, icon, allowed, danger, a short word, on (a toggle's)]; Open goes to the question's page (its back link returns)
 function bdActs(id) {
   return [["bd-parts", "Choose parts", "select", C.byId[id].type === "written" && bdLeaves(id).length > 1, false, "Parts"],
-          ["bd-break", BD.breaks.has(id) ? "Remove the page break" : "Start on a new page", "pagebreak", true, false, "New page"],
+          ["bd-break", BD.breaks.has(id) ? "Remove the page break" : "Start on a new page", "pagebreak", true, false, "New page", BD.breaks.has(id)],
           ["open", "Open the question", "eye", true, false, "Open"], ["edit", C.byId[id].local ? "Edit" : "Edit a copy", "edit", true, false, "Edit"],
           ["bd-remove", "Remove from the paper", "trash", true, true, "Remove"]];
 }
@@ -635,17 +635,24 @@ function bdQuestionAt(ev) {                                // the question at th
   for (const b of $$(".bd-block[data-item]", page)) { const t = parseFloat(b.style.top); if (y >= t - 6 && y < t + parseFloat(b.style.height)) return b.dataset.item; }
   return null;
 }
-const bdToolsHtml = id => `<span class="bd-qlabel" title="${esc(shortLabel(C.byId[id]))}">Q${bdNumbers()[id]}</span>${bdActs(id).map(([act, l, ic, ok, danger, word]) =>
-  `<button class="btn sm ghost${danger ? " danger" : ""}" ${bdActAttrs(id, act)} title="${l}" ${ok ? "" : "disabled"}>${icon(ic)}<span class="lbl">${word}</span></button>`).join("")}`;
+const bdToolsHtml = id => `<span class="bd-qlabel" title="${esc(shortLabel(C.byId[id]))}">Q${bdNumbers()[id]}</span>${bdActs(id).map(([act, l, ic, ok, danger, word, on]) =>
+  `<button class="btn sm ghost${danger ? " danger" : ""}" ${bdActAttrs(id, act)} title="${l}" ${ok ? "" : "disabled"}${on == null ? "" : ` aria-pressed="${on}"`}>${icon(ic)}<span class="lbl">${word}</span></button>`).join("")}`;
 const bdSpaceEl = key => { const [id, part] = key.split("|"); return $(`.bd-space[data-item="${id}"][data-part="${part}"]`); };
-// how much more a space can take: down to the foot of its page, below the rest of its question there (more needs the
-// question on a new page)
+// how much more a space can take: down to the foot of its page, the parts after it then going to the next page
+// (bdOverflows: the maintainer's bug list, 2026-10-29); a working space inside a part only down to the rest of its
+// question there (a part is not split)
+const bdUnder = key => {                                   // the room under its question's blocks on its page
+  const el = bdSpaceEl(key), id = el.dataset.item;
+  return +el.parentElement.dataset.bottom - Math.max(...$$(`.bd-block[data-item="${id}"]`, el.parentElement).map(b => parseFloat(b.style.top) + parseFloat(b.style.height)));
+};
 function bdSpaceRoom(key) {
   const el = bdSpaceEl(key);
   if (!el) return 0;
-  const id = el.dataset.item, bottom = Math.max(...$$(`.bd-block[data-item="${id}"]`, el.parentElement).map(b => parseFloat(b.style.top) + parseFloat(b.style.height)));
-  return Math.max(0, +el.parentElement.dataset.bottom - bottom);
+  return Math.max(0, key.includes("@") ? bdUnder(key) : +el.parentElement.dataset.bottom - parseFloat(el.style.top) - parseFloat(el.style.height));
 }
+// a space grown past the room under its question (under: bdUnder before it grew): a new page after its part, so the
+// parts after it go to the next page and the question stays (place in booklet.js keeps it whole only to that break)
+const bdOverflows = (key, grow, under) => { if (!key.includes("@") && grow > under + 0.5) BD.pbreaks.add(key); };
 function bdSpaceHtml(key) {
   const [id, part] = key.split("|"), el = bdSpaceEl(key), pt = el ? parseFloat(el.style.height) : bdSpaceOf(id, part), room = bdSpaceRoom(key);
   const first = $(`.bd-block[data-item="${id}"][data-first]`), page = el?.parentElement;
@@ -728,7 +735,7 @@ document.addEventListener("pointerdown", ev => {
   if (!el) return;
   const top = parseFloat(el.style.top), h0 = parseFloat(el.style.height);
   const style = bdExamSpace(...h.dataset.key.split("|")).style;
-  bdSpaceDrag = { key: h.dataset.key, el, handle: h, pid: ev.pointerId, y: ev.clientY, h0, pt: h0, on: false, max: h0 + bdSpaceRoom(h.dataset.key),
+  bdSpaceDrag = { key: h.dataset.key, el, handle: h, pid: ev.pointerId, y: ev.clientY, h0, pt: h0, on: false, max: h0 + bdSpaceRoom(h.dataset.key), under: bdUnder(h.dataset.key),
                   style, dx: +el.dataset.dx || 0, snap: style?.k === "lines" ? style.pitch : BD_SNAP,
                   after: $$(".bd-block, .bd-brkmark", el.parentElement).filter(b => b !== el && parseFloat(b.style.top) >= top + (h0 ? 0.5 : 0)) };
   h.setPointerCapture(ev.pointerId);
@@ -761,7 +768,7 @@ function bdSpaceDone(ev, commit) {
   if (!d.on) return;                                       // (a click: nothing changed)
   document.body.classList.remove("bd-resizing");
   BD.noClick = true;                                       // (the click that ends the drag lands nowhere)
-  if (commit && d.pt !== d.h0) bdKeepSpace(d.key, d.pt);
+  if (commit && d.pt !== d.h0) { bdOverflows(d.key, d.pt - d.h0, d.under); bdKeepSpace(d.key, d.pt); }
   requestAnimationFrame(() => bdRedrawAt(d.key));
 }
 document.addEventListener("pointerup", ev => bdSpaceDone(ev, true));
@@ -1088,7 +1095,9 @@ document.addEventListener("click", ev => {
     case "bd-break": if (BD.breaks.has(d.id)) BD.breaks.delete(d.id); else BD.breaks.add(d.id); return redraw();
     case "bd-remove": return bdRemove(d.id);
     case "bd-sp": { const el = bdSpaceEl(d.key), h = el ? parseFloat(el.style.height) : 0, unit = bdUnit(d.key);   // (a ruled space: a line of its own)
-      bdSetSpace(d.key, +d.d > 0 ? h + Math.min(unit, bdSpaceRoom(d.key)) : h - unit); return bdSpacesAgain(t); }
+      const grow = +d.d > 0 ? Math.min(unit, bdSpaceRoom(d.key)) : -unit;
+      if (el) bdOverflows(d.key, grow, bdUnder(d.key));
+      bdSetSpace(d.key, h + grow); return bdSpacesAgain(t); }
     case "bd-spreset": BD.space.delete(d.key); bdRedrawAt(d.key); return bdSpacesAgain(t);
     case "bd-pbreak": if (BD.pbreaks.has(d.key)) BD.pbreaks.delete(d.key); else BD.pbreaks.add(d.key); return bdRedrawAt(d.key);
     case "bd-addq": state.adding = true; return go("browse");

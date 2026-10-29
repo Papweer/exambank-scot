@@ -598,13 +598,16 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
 ### Working on the pages (`bdTools`, `bdSpaceHtml`)
 
 - **A question's tools.** Pointing at a question (its margins too) outlines it dashed and shows a bar of its tools just
-  above it, icons with words. The bar holds Q and its number, then the same actions as the ⋯. A click picks the
-  question.
+  above it, icons with words. The bar holds Q and its number, then the same actions as the ⋯, New page shown pressed
+  while the question starts a new page (the maintainer's bug list, 2026-10-29). A click picks the question.
 - **Answer spaces.** The space under a part shows dashed, in the builder only. Pointed at or tapped, it shows:
   - a handle on its bottom edge, dragged by half lines (`BD_SNAP`, 10.5 pt);
   - − and + buttons, which change a ruled space by its lines (the paper's pitch) and any other by 21 pt (`BD_LINE`);
   - its size in lines, a way back to the exam's size, and a new page after the part.
-- **Space limits.** A space grows only to the foot of its page. More needs the question on a new page. A space dragged
+- **Space limits.** A space grows to the foot of its page. Grown past the room under its question there, a new page
+  after its part is set, so the parts after it go to the next page and the question stays (`bdOverflows`; the
+  maintainer's bug list, 2026-10-29); a working space inside a part grows only to the rest of its question. More than
+  the page needs the question on a new page. A space dragged
   to nothing stays as a dashed line, to be pulled open again, so a part the exam gave no space can have some. A page
   break set by hand shows as a dashed line.
 - **Spaces inside a piece.** The exam's working space inside a part (`a@1`) is a space of its own. The piece is drawn in
@@ -784,7 +787,8 @@ pt ending at 499 pt on an answer page.
   and old Higher Physics 2010 Q10 (99.7%). A marking row's first printed page under the marking instructions'
   headings (its question first in a paper) may be drawn smaller still, as the row is cut only where its page broke.
 - **Breaks set by hand.** "Start on a new page" (`BD.breaks`) and a new page after a part (`BD.pbreaks`) are
-  followed.
+  followed. A question with a new page after a part is kept whole only up to that part: what comes after it is on the
+  next page anyway.
 - **Numbers.** Each question's number is the paper's. A number other than the printed one keeps the printed one's right
   edge (`fillSlots`). Labels are relabelled when parts are left out and Relabel parts is on.
 - **Page furniture:**
