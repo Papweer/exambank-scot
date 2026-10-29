@@ -616,10 +616,10 @@
    "history": {"verbs": [
     ["describe", "describe"],
     ["explain", "explain"],
-    ["judgement", "to what extent|how (?:important|successful|far|valid|significant|effective)|how much (?!do sources)"],
-    ["usefulness", "evaluate the usefulness"],
-    ["compare", "compare"],
-    ["fully", "how fully"],
+    ["judgement", "to what extent(?! do sources)|how (?:important|successful|far(?! does source)|valid|significant|effective)|how much (?!do sources)"],
+    ["usefulness", "evaluate the usefulness|how useful is source"],
+    ["compare", "compare|to what extent do sources"],
+    ["fully", "how fully|how far does source"],
     ["interpretations", "how much do sources"]
    ]}
   }

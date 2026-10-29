@@ -9,12 +9,15 @@ part; a question's kind is the one with most of its marks. Read the question's o
   relevant, accurate reason
 - `judgement` — "To what extent …", "How important …", "How successful …", "How far …", "How valid is this view?": a
   short essay of recalled knowledge, factors set out and weighed against each other to a supported conclusion
-  (National 5's 9-mark question; Advanced Higher's essays)
-- `usefulness` — "Evaluate the usefulness of Source A as evidence of …": the source's origin and purpose (author, type,
-  timing, purpose), its content and what it omits, weighed with recalled knowledge
-- `compare` — "Compare the views of Sources B and C about …": the sources' views compared overall and in detail
-  (National 5)
-- `how_fully` — "How fully does Source D explain / describe …": the points the source gives, set against the recalled
-  points it leaves out, to a judgement
+  (National 5's 9-mark question; Advanced Higher's essays); never a question about a source, which is one of the kinds
+  below whatever its opening words
+- `usefulness` — "Evaluate the usefulness of Source A as evidence of …" (old Higher's "How useful is Source D as
+  evidence of …"): the source's origin and purpose (author, type, timing, purpose), its content and what it omits,
+  weighed with recalled knowledge
+- `compare` — "Compare the views of Sources B and C about …" (old Higher's "To what extent do Sources B and C agree
+  about …"): the sources' views compared overall and in detail (National 5, old Higher)
+- `how_fully` — "How fully does Source D explain / describe …" (old Higher's "How far does Source A explain /
+  illustrate / show …" too): the points the source gives, set against the recalled points it leaves out, to a
+  judgement
 - `interpretations` — "How much do Sources B and C reveal about differing interpretations of …": each source's
   interpretation (its historian's view) identified and set in the wider debate with recalled knowledge
