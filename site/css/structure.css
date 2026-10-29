@@ -334,9 +334,9 @@ body.sheet-open { overflow: hidden; }
 .sp-doc { display: flex; flex-direction: column; gap: 10px; flex: none; min-width: 100%; }
 .sp-doc { transform-origin: 0 0; }
 .sp-doc.sp-live { will-change: transform; }             /* (stretched while a zoom goes on: drawn once, scaled; zoom.js docLive) */
-.sp-doc.sp-live > .zm-reset { visibility: hidden; }     /* (not stretched with it) */
-.sp-doc > .zm-reset { position: sticky; top: 6px; left: 6px; align-self: flex-start; margin: 6px 0 -46px 6px; }
-:is(.b-sheets-body, .pr-sheets-body) { overflow-x: auto; }
+.sp-frame { display: flex; flex-direction: column; min-width: 0; }   /* (a sheet's pages, and its zoom over them: app.js sheetPages) */
+.sp-frame > .zm-reset { position: sticky; top: 6px; left: 6px; align-self: flex-start; margin: 6px 0 -36px 6px; }   /* (in view as its panel or the page scrolls) */
+.sp-scroll { overflow: auto hidden; padding: 10px; margin: -10px; }   /* (across: its pages' edges' room inside it) */
 .src-desk { padding: 0; background: none; border-radius: 0; }   /* (a source, drawn as a question is: app.js fillSource) */
 .zm-on, .sp-drag.sp-zoomed { cursor: grab; }
 .zm-on { touch-action: none; }

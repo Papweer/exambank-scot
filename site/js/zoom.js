@@ -3,8 +3,9 @@
 // ---------- a question zooms in place (tried beside a window, kept alone) ----------
 // A pinch, Ctrl and the wheel or a trackpad's pinch over a question zooms it inside its own box, the page staying
 // still; zoomed, it is dragged about, its zoom in its corner with Back to its size, and a double click or tap zooms in
-// or back. The box grows wider with the zoom into the room beside it, to its container's width (Practice's one column,
-// a question's page: the maintainer, 2026-10-29), the point under the pointer or the fingers staying where it is. The
+// or back. The box grows with the zoom into the room beside it, to its container's width (Practice's one column, a
+// question's page), and a short question's into the room under it in view, to the foot of what scrolls it (the
+// maintainer, 2026-10-29), the point under the pointer or the fingers staying where it is. The
 // content keeps its own transform (the sheet's size: scaleBox) and is moved by its CSS translate and scale, which act
 // outside it about its transform-origin: nothing is drawn again, and questions, drawn as text and vector figures, stay
 // sharp. A zoom goes with a redraw.
@@ -25,9 +26,17 @@ const zmSize = v => {                                      // the content's plac
   const z = v.content._z || 1;
   return [[v.content.offsetLeft, v.content.offsetTop], [v.content.offsetWidth * z, v.content.offsetHeight * z]];
 };
-function zmWiden(v) {                                      // the box as wide as the zoomed content, to its container's (max-width)
-  v.k = zmClamp(v.k);
-  v.box.style.width = v.k > 1.001 ? `${Math.ceil(zmSize(v)[1][0] * v.k)}px` : "";
+function zmWiden(v) {                                      // the box as large as the zoomed content, to its container's width
+  v.k = zmClamp(v.k);                                      // (max-width) and the room under it (zmRoomUnder), never less
+  const on = v.k > 1.001, [, [w, h]] = zmSize(v);
+  v.box.style.width = on ? `${Math.ceil(w * v.k)}px` : "";
+  v.box.style.height = on ? `${Math.max(h, Math.min(zmRoomUnder(v.box), Math.ceil(h * v.k)))}px` : "";
+}
+function zmRoomUnder(box) {                                // from its top to the foot of what scrolls it as seen, less its desk's padding
+  let el = box.parentElement;
+  while (el && el !== document.body && !/auto|scroll/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
+  const foot = el && el !== document.body && el !== document.documentElement ? el.getBoundingClientRect().top + el.clientTop + el.clientHeight : innerHeight;
+  return Math.floor(foot - box.getBoundingClientRect().top - parseFloat(getComputedStyle(box.parentElement).paddingBottom));
 }
 function zmWrite(v) {                                      // the shift held so the content covers the box
   zmWiden(v);
@@ -55,7 +64,7 @@ document.addEventListener("click", ev => {
   if (!t) return;
   const act = t.dataset.zm;
   if (act === "reset") { const v = zmPlace(t.parentElement); v.k = 1; zmWrite(v); }
-  else if (act === "docreset") { const r = t.parentElement.getBoundingClientRect(); docAt(t.parentElement, [r.left, r.top], 1); }
+  else if (act === "docreset") { const doc = $(".sp-doc", t.parentElement), r = doc.getBoundingClientRect(); docAt(doc, [r.left, r.top], 1); }
   else if (act === "full") setFull(!fsOn());
 }, true);
 
@@ -84,9 +93,13 @@ function docSize(doc, k) {                                 // its width its zoom
   doc._k = k;
   doc.style.width = k > 1.001 ? `${k * 100}%` : "";
   doc.classList.toggle("sp-zoomed", k > 1.001);
-  const b = $(":scope > .zm-reset", doc);
-  if (b) { b.hidden = k <= 1.001; b.innerHTML = `${Math.round(k * 100)}%${icon("reset")}`; }
+  docShow(doc, k);
 }
+const docShow = (doc, k) => {                              // its zoom shown (outside it: sheetPages' frame), Back to its size
+  const b = doc.closest(".sp-frame")?.querySelector(":scope > .zm-reset");
+  if (b) { b.hidden = k <= 1.001; b.innerHTML = docLabel(k); }
+};
+const docLabel = k => `${Math.round(k * 100)}%${icon("reset")}`;
 function docAt(doc, [cx, cy], k) {                         // to k at once, about a point on the screen
   docSettle(doc);
   k = Math.min(docMax(doc), Math.max(1, k));
@@ -105,6 +118,8 @@ function docLive(doc, [fx, fy], k, [dx, dy] = [0, 0]) {    // stretched to k abo
   live.s = s;
   doc.classList.add("sp-live");
   doc.style.transform = `translate(${live.t[0]}px, ${live.t[1]}px) scale(${s})`;
+  doc.parentElement.style.minHeight = `${Math.ceil(live.t[1] + s * doc.offsetHeight)}px`;   // (what scrolls it across as tall as the
+  docShow(doc, kc * s);                                    //  stretch reaches, not cut under it; its zoom shown as it goes)
   clearTimeout(doc._rest);
   doc._rest = setTimeout(() => docSettle(doc), 200);
 }
@@ -114,7 +129,7 @@ function docSettle(doc) {                                  // the zoom stretched
   clearTimeout(doc._rest);
   doc._live = null;
   doc.classList.remove("sp-live");
-  doc.style.transform = "";
+  doc.style.transform = doc.parentElement.style.minHeight = "";
   if (!doc.isConnected) return;                            // (drawn again meanwhile)
   docSize(doc, (doc._k || 1) * live.s);
   docScroller(doc, "x").scrollLeft -= live.t[0];           // (where it lay moved as it was stretched)

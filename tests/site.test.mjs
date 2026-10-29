@@ -967,12 +967,14 @@ await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page
 await until(() => document.querySelector(".main .desk > .sheet.zm-on"));
 const placed = await page.evaluate(() => [+document.querySelector(".main .desk > .sheet > .sheet-inner").style.scale, visualViewport.scale]);
 // (its box widened into the room beside it, to its desk's: the maintainer, 2026-10-29)
-const widened = await page.evaluate(() => { const s = $(".main .desk > .sheet"), z = s.firstElementChild._z, room = roomOf(s.parentElement);
-  return { w: s.offsetWidth, want: Math.min(room, Math.ceil(s.firstElementChild.offsetWidth * z * s._zm.k)), was: Math.round(s.firstElementChild.offsetWidth * z) }; });
+const widened = await page.evaluate(() => { const s = $(".main .desk > .sheet"), z = s.firstElementChild._z, room = roomOf(s.parentElement), h = s.firstElementChild.offsetHeight * z;
+  return { w: s.offsetWidth, want: Math.min(room, Math.ceil(s.firstElementChild.offsetWidth * z * s._zm.k)), was: Math.round(s.firstElementChild.offsetWidth * z),
+           down: s.offsetHeight > h + 1 || h >= zmRoomUnder(s) };   // (a short question: taller, into the room under it)
+});
 await page.click(".main .desk > .sheet > .zm-reset");
 const back = await page.evaluate(() => !document.querySelector(".main .desk > .sheet.zm-on") && !document.querySelector(".main .desk > .sheet > .sheet-inner").style.scale && !$(".main .desk > .sheet").style.width);
 check(placed[0] > 1.5 && placed[1] === 1 && back, "zoom in place: Ctrl and the wheel over a question zoom it in its box, not the page; Back to its size", JSON.stringify(placed));
-check(widened.w > widened.was && Math.abs(widened.w - widened.want) <= 1, "a zoomed question's box widens into the room beside it, to its desk's width", JSON.stringify(widened));
+check(widened.w > widened.was && Math.abs(widened.w - widened.want) <= 1 && widened.down, "a zoomed question's box grows into the room beside it, to its desk's width, and under it", JSON.stringify(widened));
 
 // ---------- an either/or question (e.alternatives): one alternative's marks; in Practice both may be marked, the higher
 // counted and the other greyed (the maintainer, 2026-10-28) ----------
@@ -1037,7 +1039,9 @@ else {
     const d = $(".q-sheets .sp-doc"), img = $(".sp-page img", d), was = [d.offsetWidth, d._k || 1], at = img.getBoundingClientRect(), box = d.getBoundingClientRect();
     const f = [box.left + 40, box.top + 30], u = [(f[0] - at.left) / at.width, (f[1] - at.top) / at.height];   // (a point on the page: its picture runs past its edge, cropped)
     docLive(d, f, 1.6); docLive(d, f, 2);
-    const during = [d.offsetWidth === was[0] && (d._k || 1) === was[1], /scale\(/.test(d.style.transform)];
+    const zb = d.closest(".sp-frame").querySelector(":scope > .zm-reset"), zr = zb.getBoundingClientRect(), fr = d.closest(".sp-frame").getBoundingClientRect();
+    const shown = !zb.hidden && /200%/.test(zb.textContent) && !d.contains(zb) && Math.abs(zr.width - zb.offsetWidth) < 0.5 && zr.left - fr.left < 10;   // (its zoom shown as it goes, outside the pages, at its size)
+    const during = [d.offsetWidth === was[0] && (d._k || 1) === was[1], /scale\(/.test(d.style.transform), shown];
     docSettle(d);
     const r = img.getBoundingClientRect(), moved = Math.hypot(r.left + u[0] * r.width - f[0], r.top + u[1] * r.height - f[1]);
     const made = [+d._k.toFixed(3), d.style.width, d.style.transform];
@@ -1048,7 +1052,7 @@ else {
     "a sheet stretched while zooming, its zoom made once it rests, the point under the pointer kept", JSON.stringify(live));
   await page.keyboard.down("Control"); await page.mouse.wheel(0, -300); await page.keyboard.up("Control");
   await until(() => !document.querySelector(".q-sheets .sp-doc")._live);
-  const sheetZoom = await page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [d._k, d.offsetWidth > d.parentElement.clientWidth * 1.5, !$(":scope > .zm-reset", d).hidden]; });
+  const sheetZoom = await page.evaluate(() => { const d = $(".q-sheets .sp-doc"); return [d._k, d.offsetWidth > d.parentElement.clientWidth * 1.5, !d.closest(".sp-frame").querySelector(":scope > .zm-reset").hidden]; });
   check(sheetZoom[0] > 1.5 && sheetZoom[1] && sheetZoom[2], "a sheet's pages zoom together: Ctrl and the wheel widen them all, Back to its size shown", JSON.stringify(sheetZoom));
   await page.waitForTimeout(100);                          // (textFit: after the layout)
   const wordsFit = await page.evaluate(() => { const l = $(".q-sheets .sp-text.on"), w = l.firstChild; return [+w.style.transform.match(/scale\(([\d.]+)\)/)?.[1], l.clientWidth / parseFloat(w.style.width)]; });
