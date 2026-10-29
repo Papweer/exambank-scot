@@ -194,7 +194,8 @@ bottom edge.
 **Ink tops (G12).** `inkTop(ix, page, top, x0, x1)` climbs from a line's top through the page's ink over [x0, x1]: glyph
 boxes joined with their ink (a tall bracket's ink reaches past its em box), never furniture's (the margin note, a header
 row of titles); drawings outside furniture no larger than `TALL` (20 pt) either way (a fraction bar, a root's tick, an
-outline character). A box counts when it overlaps the top by more than half a point, starting within `REACH` (30 pt)
+outline character), and larger drawn shapes, never rules, across the line only (a drawing beside a number rising over
+its line: old AH Biology 2009 Q21's Hydra and its label "mouth"; old AH Mathematics 2012 MS Q7 (a)'s graph). A box counts when it overlaps the top by more than half a point, starting within `REACH` (30 pt)
 above; a loose box (a glyph under 0.8 of the page's text size alone on a line of such glyphs, or a drawn shape) counts
 when it touches within `TOUCH` (1 pt): a fractional exponent's numerator, vector arrows, a matrix's top row. It repeats
 from the new top until nothing rises.
