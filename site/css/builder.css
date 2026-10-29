@@ -81,7 +81,8 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-book { display: flex; flex-direction: column; align-items: safe center; gap: 10px; scroll-margin-top: calc(var(--sticky-top) + 14px); }
 .bd-booklabel { font-size: 1em; font-weight: 600; }
 .bd-booklabel span { color: var(--subtext0); font-weight: 500; }
-.bd-sheets { display: flex; flex-direction: column; gap: 18px; }
+.bd-sheets { display: flex; flex-direction: column; gap: 18px; touch-action: pan-x pan-y; }   /* (a pinch the pages' zoom, not the browser's: bdZoomAt) */
+.bd-sheets > .bd-page { content-visibility: auto; }       /* (a page out of view not drawn again as the pages zoom: a frame a step) */
 .bd-addslot { align-self: safe center; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: min(100%, var(--bd-w, 100%));
               min-height: 140px; margin-top: -12px; border: 2px dashed var(--surface2); border-radius: var(--r-panel); background: none; color: var(--subtext0); font-weight: 600; cursor: pointer; }
 .bd-addslot:hover { border-color: var(--accent); color: var(--accent); }

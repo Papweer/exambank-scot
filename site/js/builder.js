@@ -138,6 +138,50 @@ function bdFit() {
 }
 const bdObs = new ResizeObserver(() => bdFit());
 
+// The pages zoomed as a question or a sheet is (zoom.js; the maintainer's bug list, 2026-10-29): Ctrl and the wheel or
+// a trackpad's pinch over them, a pinch on a touch screen (a finger alone scrolls), Safari's gesture; 30 % to 300 %,
+// the point under the pointer or the fingers' middle kept where it is (moved with them)
+const BD_ZMIN = 0.3, BD_ZMAX = 3;
+function bdZoomAt(sheets, [cx, cy], zoom, [dx, dy] = [0, 0]) {
+  const r0 = sheets.getBoundingClientRect(), z0 = BD.z, p = [(cx - r0.left) / z0, (cy - r0.top) / z0];
+  BD.zoom = Math.min(BD_ZMAX, Math.max(BD_ZMIN, zoom));
+  bdFit();
+  const r1 = sheets.getBoundingClientRect();
+  docScroller(sheets, "x").scrollLeft += r1.left + p[0] * BD.z - cx - dx;
+  docScroller(sheets, "y").scrollTop += r1.top + p[1] * BD.z - cy - dy;
+}
+const bdSheetsAt = t => state.page === "build" && t.closest?.(".bd-sheets");
+document.addEventListener("wheel", ev => {
+  const s = ev.ctrlKey && bdSheetsAt(ev.target);
+  if (!s) return;
+  ev.preventDefault();                                     // (not the browser's zoom of the page)
+  bdZoomAt(s, [ev.clientX, ev.clientY], BD.z / PRINT * Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * 0.0025));
+}, { passive: false });
+let bdPinch = null, bdGesture = null;                      // (the fingers on the pages: where each is; Safari's gesture: its start)
+document.addEventListener("pointerdown", ev => {
+  const s = ev.pointerType === "touch" && bdSheetsAt(ev.target);
+  if (!s) return;
+  if (bdPinch?.s !== s) bdPinch = { s, ps: new Map() };
+  bdPinch.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), m: zmMid(bdPinch.ps) });
+});
+document.addEventListener("pointermove", ev => {
+  if (!bdPinch?.ps.has(ev.pointerId)) return;
+  bdPinch.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  if (bdPinch.ps.size < 2) return;                         // (one finger: the page's own scroll)
+  const m = zmMid(bdPinch.ps);
+  bdZoomAt(bdPinch.s, bdPinch.m, bdPinch.z0 * zmSpread(bdPinch.ps) / bdPinch.d0, [m[0] - bdPinch.m[0], m[1] - bdPinch.m[1]]);
+  Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), m });
+});
+for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, ev => {
+  if (!bdPinch?.ps.delete(ev.pointerId)) return;
+  if (!bdPinch.ps.size) bdPinch = null;
+  else Object.assign(bdPinch, { z0: BD.z / PRINT, d0: zmSpread(bdPinch.ps), m: zmMid(bdPinch.ps) });
+});
+document.addEventListener("gesturestart", ev => { const s = bdSheetsAt(ev.target); if (s) { ev.preventDefault(); bdGesture = { s, z0: BD.z / PRINT }; } });
+document.addEventListener("gesturechange", ev => { if (bdGesture) { ev.preventDefault(); bdZoomAt(bdGesture.s, [ev.clientX, ev.clientY], bdGesture.z0 * ev.scale); } });
+document.addEventListener("gestureend", () => { bdGesture = null; });
+
 // the picked question outlined on each page it is on, and the one under the pointer more lightly
 function bdPaint() {
   for (const box of $$(".bd-pick, .bd-hov")) box.remove();

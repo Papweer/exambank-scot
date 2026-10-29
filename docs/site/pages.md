@@ -574,7 +574,10 @@ editor is not part of it. The page has no heading: the paper's title and subtitl
     window use the same names;
   - one page (the default) or two pages across, in pairs 1–2, 3–4… (a two-column grid: `.bd-sheets[data-view="spread"]`;
     kept in `qb-bdview`). Switching fits the pages to the width again;
-  - zoom (50 % to 150 %, or click the value to fit);
+  - zoom (50 % to 150 %, or click the value to fit), and as a question or a sheet zooms: Ctrl and the wheel or a
+    trackpad's pinch over the pages, a pinch on a touch screen, Safari's gesture, 30 % to 300 %, the point under the
+    pointer or the fingers kept where it is (`bdZoomAt`; the maintainer's bug list, 2026-10-29); a page out of view is
+    not drawn again as they zoom (`content-visibility: auto`: a frame a step);
   - Answer booklet, for a course answered in separate booklets;
   - Marking scheme.
 - **Narrower screens.** Below 1280 px the paper's panel and the layout settings open from Paper in the tools. Below

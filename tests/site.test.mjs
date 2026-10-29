@@ -1222,6 +1222,17 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"
   const pressed = await page.evaluate(id => { const b = () => (BD.hov = id, bdTools(), $('.bd-qtools [data-act="bd-break"]').getAttribute("aria-pressed"));
     const off = b(); BD.breaks.add(id); render(); const on = b(); BD.breaks.delete(id); BD.hov = null; render(); return [off, on]; }, grow);   // (a click draws the page again)
   check(pressed.join() === "false,true", "the question's New page tool is pressed while it starts a new page", pressed.join());
+  // (the pages zoomed as a question is: Ctrl and the wheel over them, the point under the pointer kept)
+  await page.evaluate(() => { BD.zoom = null; bdFit(); const s = $(".bd-sheets"); scrollBy(0, s.getBoundingClientRect().top - 150); });
+  const sb = await page.locator(".bd-sheets").first().boundingBox(), at = [sb.x + sb.width * 0.4, 300];
+  const pt = () => page.evaluate(([x, y]) => { const r = $(".bd-sheets").getBoundingClientRect(); return [(x - r.left) / BD.z, (y - r.top) / BD.z, BD.z / PRINT]; }, at);
+  const z0 = await pt();
+  await page.mouse.move(...at);
+  await page.keyboard.down("Control"); await page.mouse.wheel(0, -200); await page.keyboard.up("Control");
+  await page.waitForTimeout(100);
+  const z1 = await pt();
+  check(z1[2] > z0[2] * 1.3 && Math.abs(z1[0] - z0[0]) < 1 && Math.abs(z1[1] - z0[1]) < 1, "the builder's pages zoom with Ctrl and the wheel, about the pointer", JSON.stringify({ z0, z1 }));
+  await page.evaluate(() => { BD.zoom = null; bdFit(); });
   await page.evaluate(() => { state.basket = []; BD.space.clear(); BD.pbreaks.clear(); });
 }
 
