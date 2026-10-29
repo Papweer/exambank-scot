@@ -97,7 +97,8 @@ assembly and the checks ([run_and_tools.md](run_and_tools.md#the-question-contex
 3. **Membership.** Each item gets its piece.
 4. **Slots.** The number, labels and marks are claimed `SLOT`, each its own object. Where a marks slot's glyphs are
    furniture totals (a question without parts prints only its total, and an alternative marked whole its own, as the
-   facts read them: old Higher Biology's Section C essays), they are given to the slot. A marks slot takes the part
+   facts read them: old Higher Biology's Section C essays), they are given to the slot, and so are a slot's glyphs in
+   a face drawn as a figure's (`DRAWN_TEXT`: old Higher Geography's Helvetica "Question 2" and marks). A marks slot takes the part
    it is printed in (or the marked part above or under it); in a question whose printed parts are marked together
    (none marked: the facts' "q", Higher Geography's "(a) …, and (b) …"), the question's, part "q".
 5. **Outside.** Every item no piece holds is claimed `PAGE` / `OUTSIDE`: another question's, or nobody's.

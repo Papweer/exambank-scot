@@ -437,8 +437,10 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   for (const sl of slots(ctx, side, same.size ? membership(models, printed, others) : members, printed)) {   // (slots by the parts as printed: each its own part)
     const id = next++;
     objs.push({ ...sl, id });
-    if (sl.kind === "marks") for (const k of sl.glyphs) if (m.furniture[sl.page]?.glyph[k] === Furn.TOTAL) claims.give(ItemKind.GLYPH, sl.page, k, PAGE, id, Why.SLOT);   // (a
-                                                      //  question without parts prints only its total: its marks, the slot's)
+    for (const k of sl.glyphs) {                      // (a question without parts prints only its total: its marks, the
+      const f = m.furniture[sl.page]?.glyph[k];        //  slot's; a slot's text in a face drawn as a figure's, its own:
+      if ((sl.kind === "marks" && f === Furn.TOTAL) || f === Furn.DRAWN_TEXT) claims.give(ItemKind.GLYPH, sl.page, k, PAGE, id, Why.SLOT);
+    }                                                 //  old Higher Geography's Helvetica "Question 2" and marks)
     claims.claimAll(ItemKind.GLYPH, sl.page, sl.glyphs, id, Why.SLOT);
     if (TRACING) trace(`slots.${sl.kind}`, sl.glyphs.map((k) => glyphSubject(ctx.page(doc, sl.page), k)));
   }

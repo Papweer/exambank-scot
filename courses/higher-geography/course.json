@@ -18,6 +18,7 @@
  "units_short": {"PHY": "Physical", "HUM": "Human", "GLO": "Global issues", "SKILLS": "Skills", "OFF": "Old course"},
  "answer_space_like": "n5-design-and-manufacture",
  "share_codes": ["modern", "old_higher"],
+ "vocabulary": {"fixed": [{"text": "SECTION @:", "where": "start"}]},
  "exam": {"physical": {"name": "Physical environments", "short": "Physical", "marks": 50, "minutes": 55},
           "human": {"name": "Human environments", "short": "Human", "marks": 50, "minutes": 55},
           "global": {"name": "Global issues", "short": "Global issues", "marks": 40, "minutes": 47},
