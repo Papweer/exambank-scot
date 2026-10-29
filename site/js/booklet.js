@@ -529,21 +529,35 @@ function bdPage(pg, k, last, book) {
 }
 
 // ---------- the marking instructions: a question's rows as kept, numbered and labelled as in the paper ----------
-function bdScheme(id, { header = true, rows = null, num = true, ms = null } = {}) {   // (ms: rows drawn from part of their frame)
-  const q = { ...printed(C.q[id]), ms: { ...bdMsFrames(id), ...ms } };
+function bdScheme(id, { header = true, rows = null, num = true, ms = null } = {}) {   // (ms: rows drawn from part of their frame;
+  const q = { ...printed(C.q[id]), ms: { ...bdMsFrames(id), ...ms } };                //  rows: those drawn, a principle among them)
   addMaths(q.maths);
-  return renderScheme(q, { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id),
-                                       keep: k => (k === "q" || bdKeeps(id, k)) && (!rows || rows.includes(k)) });
+  return renderScheme(q, { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id), keep: rows ? k => rows.includes(k) : k => bdRowKept(id, k) });
 }
+// a question's rows kept: its parts' (its marking principles, a social subject's, printed once at the front: bdRules)
+const bdRowKept = (id, k) => !isPrinciple(k) && (k === "q" || bdKeeps(id, k));
 // a question's scheme frames, a label or the number printed in a row left out on the first row kept under it (carrySlots)
 function bdMsFrames(id) {
-  const ms = printed(C.q[id]).ms, all = CORE.scheme.schemeRows(C.q[id]);
-  return BD.keep.has(id) ? carrySlots(ms, all, k => k === "q" || bdKeeps(id, k), withLeadIns(C.byId[id], BD.keep.get(id))) : ms;
+  const ms = printed(C.q[id]).ms, all = CORE.scheme.schemeRows(C.q[id], k => !isPrinciple(k));
+  return BD.keep.has(id) ? carrySlots(ms, all, k => bdRowKept(id, k), withLeadIns(C.byId[id], BD.keep.get(id))) : ms;
 }
 function bdSchemeRows(id) {                                // its rows in order, each with its frame and height (to split it between pages)
   const ms = bdMsFrames(id);
-  return CORE.scheme.schemeRows(C.q[id], k => k === "q" || bdKeeps(id, k)).map(k => bdMsRow(id, k, ms[k]));
+  return CORE.scheme.schemeRows(C.q[id], k => bdRowKept(id, k)).map(k => bdMsRow(id, k, ms[k]));
 }
+// The marking principles of the paper's types of question (a social subject's principle:A pieces), each once, in the
+// papers' order (by letter), the first question's of each type: [id, key]
+function bdRules() {
+  const by = new Map();
+  for (const id of paperItems().all) for (const k of CORE.scheme.schemeRows(C.q[id], isPrinciple)) {
+    const name = C.q[id].ms[k].title || k;
+    if (!by.has(name)) by.set(name, [id, k]);
+  }
+  return [...by.values()].sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
+}
+// a scheme printed across pages turned (Higher History's: its rows' source pages wider than an upright one): its pages
+// in the marking instructions turned too (bdSchemePages)
+const bdWide = id => CORE.scheme.schemeRows(C.q[id], k => !isPrinciple(k)).some(k => (C.q[id].ms[k].source?.[0]?.rect?.[2] || 0) > PAGE.w + 1);
 const bdMsRow = (id, k, frame, cut = false) => ({ k, frame, cut, h: parseFloat(bdScheme(id, { header: false, rows: [k], ...cut && { ms: { [k]: frame } } })?.style.height || 0) });
 const BD_MCH = 22.2, BD_MCR = 23.1;                         // Section 1's answers table: its header and its rows, pt (the SQA's)
 function bdMcTable(ids) {                                  // Section 1's answers in one table, as the marking instructions give them
@@ -559,32 +573,60 @@ function bdMcTable(ids) {                                  // Section 1's answer
 // (bdCutsOf). A heading is never left at a page's foot: it goes on with what follows it.
 const BD_MSX = { head: 42.6, mcq: 43.9, scheme: 40.2 }, BD_MSTOP = 42.6, BD_MSBOTTOM = PAGE.h - 60;   // where they sit, pt
 const BD_MSG = { top: BD_MSTOP, bottom: BD_MSBOTTOM };     // (a page's text, as a booklet page's g: one opened for a tall row, bdTall)
+const BD_MSGL = { top: BD_MSTOP, bottom: PAGE.w - 60, land: true };   // (a page turned: its foot as an upright one's)
 function bdSchemePages() {
   const { groups } = paperItems(), F = bdFormat(), pages = [{ cover: true, items: [] }];
   let page = null, y = 0;
-  const newPage = () => { page = { items: [], g: BD_MSG }; pages.push(page); y = BD_MSTOP; };
+  const newPage = (land = false) => { page = { items: [], g: land ? BD_MSGL : BD_MSG, land }; pages.push(page); y = BD_MSTOP; };
+  const turn = land => {                                   // (a page turned for a scheme printed across one, or back: a new
+    if (!!page.land === land) return;                      //  page, or this one where it holds only headings)
+    if (page.items.some(it => !it.head)) newPage(land); else Object.assign(page, { land, g: land ? BD_MSGL : BD_MSG });
+  };
   const tallen = need => {                                 // (this page opened for a printed page taller than it: its
     page.g = bdTall(BD_MSG, need);                         //  headings moved up with its top)
     for (const it of page.items) it.y -= page.g.lift;
     y -= page.g.lift;
   };
   const put = (el, h, x, item = null, first = false, gap = 10, here = false) => {   // (here: placed already, room or not)
-    if (!page || (!here && y + h > page.g.bottom && y > BD_MSTOP)) newPage();
+    if (!page || (!here && y + h > page.g.bottom && y > BD_MSTOP)) newPage(!!page?.land);
     page.items.push({ el, x, y, h, item, first, gap });
     y += h + gap;
   };
   const onward = () => {                                   // the next page, with the headings this one would end with (none
     const heads = page.items.splice(page.items.findLastIndex(it => !it.head) + 1);   //  moved off a page of headings only)
     if (!page.items.length) { page.items = heads; return false; }
-    newPage();
+    newPage(!!page.land);
     for (const it of heads) { page.items.push({ ...it, y }); y += it.h + it.gap; }
     return true;
   };
-  const heading = (text, gap) => { put(html(`<div class="bd-mshead">${text}</div>`).firstChild, 14, BD_MSX.head, null, false, gap); page.items.at(-1).head = true; };
-  newPage();
+  const heading = (text, gap) => { put(html(`<div class="bd-mshead">${esc(text)}</div>`).firstChild, 14, BD_MSX.head, null, false, gap); page.items.at(-1).head = true; };
+  // the principles of the paper's types of question once, first, as the papers print them before the questions' (each
+  // at its printed place across the page; one taller than a page cut where its paper's page broke)
+  const rules = bdRules();
+  if (rules.length) {
+    newPage();
+    heading(`General marking principles for ${C.name}`, 14);
+    for (const [id, k] of rules) {
+      const q = printed(C.q[id]), rows = [bdMsRow(id, k, q.ms[k])], x = q.ms[k].source?.[0]?.at?.[0] ?? 0;
+      while (rows.length) {
+        const r = rows[0];
+        if (y + r.h > page.g.bottom + 0.5) {
+          const cut = bdCutsOf(r.frame, q, q.ms_style).filter(c => y + c <= page.g.bottom).at(-1);
+          if (cut != null) { rows.splice(0, 1, ...bdCutAt(r.frame, cut).map(f => bdMsRow(id, k, f, true))); continue; }
+          if (y > BD_MSTOP + 0.5) { newPage(); continue; }
+        }
+        const el = bdScheme(id, { header: false, rows: [k], num: false, ms: r.cut ? { [k]: r.frame } : null });
+        put(el, bdShrunk({ el, h: r.h }, page.g.bottom - y).h, x, null, false, 10, true);
+        rows.shift();
+      }
+    }
+  }
+  newPage();                                               // (the questions' on a page of their own)
   heading("Marking instructions for each question", 14);
   groups.forEach((g, gi) => {
+    const units = [];                                      // (the section's parts so far: History's, each under its heading)
     if (g.k === "mcq") {
+      turn(false);
       heading(bdSecName(g), 13);
       for (let k = 0; k < g.ids.length;) {
         const n = Math.min(g.ids.length - k, Math.floor((page.g.bottom - y - BD_MCH) / BD_MCR));
@@ -595,14 +637,21 @@ function bdSchemePages() {
       return;
     }
     g.ids.forEach((id, qi) => {
-      const q = printed(C.q[id]), rows = bdSchemeRows(id);
+      const q = printed(C.q[id]), rows = bdSchemeRows(id), u = C.byId[id].unit;
+      turn(bdWide(id));
       const head = rows.length ? parseFloat(bdScheme(id, { rows: [rows[0].k] })?.style.height || 0) - rows[0].h : 0;   // (its header row as drawn)
+      // a part's heading over the first of its questions where the course prints them (History's PART A — …: the
+      // maintainer's bug list, 2026-10-29), its parts lettered in the paper's order
+      if (!units.includes(u)) units.push(u);
+      const part = F.msPart && u !== C.byId[g.ids[qi - 1]]?.unit ? F.msPart(units.indexOf(u), C.tax.units[u] || u) : null;
+      const heads = (qi === 0 && sectioned() ? 14 + 12 : 0) + (part ? 14 + 12 : 0);
       // where the last ended when the whole of it fits there (the maintainer, 2026-10-27), its rows joining the question's
       // above as one table (as Computing Science's print), else on a new page under its section's heading and its header
-      const after = page.items.at(-1), follows = (qi > 0 || gi > 0) && !!after?.item && !(qi === 0 && sectioned());
-      const tall = rows.reduce((s, r) => s + r.h, 0), whole = follows ? tall - after.gap : (qi === 0 && sectioned() ? 14 + 12 : 0) + head + tall;
-      if ((qi > 0 || gi > 0) && y + whole > page.g.bottom) newPage();
-      if (qi === 0 && sectioned()) heading(bdSecName(g), 12);
+      const after = page.items.at(-1), follows = (qi > 0 || gi > 0) && !!after?.item && !heads;
+      const tall = rows.reduce((s, r) => s + r.h, 0), whole = follows ? tall - after.gap : heads + head + tall;
+      if ((qi > 0 || gi > 0) && y + whole > page.g.bottom) newPage(!!page.land);
+      if (qi === 0 && sectioned()) heading(F.msSection ? F.msSection(g) : bdSecName(g), 12);
+      if (part) heading(part, 12);
       let first = true, joined = follows && page.items.at(-1) === after;
       if (joined) { y -= after.gap; after.gap = 0; }
       while (rows.length) {
@@ -627,7 +676,7 @@ function bdSchemePages() {
   const last = pages.length - 1;
   return pages.map((pg, k) => {
     const a4 = document.createElement("div");
-    a4.className = "bd-page bd-mspage";
+    a4.className = `bd-page bd-mspage${pg.land ? " bd-land" : ""}`;
     if (pg.g) a4.dataset.bottom = pg.g.bottom;
     if (pg.cover) a4.innerHTML = `<div class="bd-mscover"><i class="bd-msrule"></i><div class="cv-badge" data-lv="${C.levelId}">${C.letter}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
         <div class="bd-mslines">${F.msCover({ title: BD.title, course: C.name }).map(l => `<b>${esc(l)}</b>`).join("")}</div><div class="bd-msnote">${F.msNote.map(p => `<p>${esc(p)}</p>`).join("")}</div></div>`;

@@ -181,6 +181,15 @@ const SOCIAL_PAPER = { key: "paper", name: "Question paper", answers: false, tab
                        pages: ["cover", "sections", "end:paper", "pad"] };
 const SOCIAL_ANSWERS = { key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
                          pages: ["cover", "spaces", "extra", "marker", "pad"] };
+// History's marking instructions as its papers print them: a section's name ("Section 1 — Scottish Contexts") and each
+// part's heading over its questions ("PART A — The Wars of Independence, 1286–1328"; Advanced Higher's fields its
+// sections, "Section 2 — Scotland: independence and kingship, 1249–1334"), lettered in the paper's order (booklet.js
+// bdSchemePages; the maintainer's bug list, 2026-10-29)
+const titled = s => s.replace(/\b[a-z]/g, (c, i) => i && /^(and|of|the|to)\b/.test(s.slice(i)) ? c : c.toUpperCase());
+const HISTORY_MS = {
+  msSection: g => `Section ${g.n} — ${titled(nameOfSection(g.k))}`,
+  msPart: (i, name) => C.levelId === "ah" ? `Section ${i + 1} — ${name}` : `PART ${String.fromCharCode(65 + i)} — ${name}`,
+};
 const SOCIAL_BOOKLET = {
   single: true, numbering: "throughout",
   two: [SOCIAL_PAPER], one: [SOCIAL_PAPER], answerBooks: { two: [SOCIAL_ANSWERS], one: [SOCIAL_ANSWERS] },
@@ -356,7 +365,7 @@ const FAMILIES = {
                ["interpretations", "How much do sources reveal"]],
     kinds: { describe: "Describe", explain: "Explain", judgement: "Short essay (judgement)", usefulness: "Usefulness of a source",
              compare: "Compare sources", how_fully: "How fully", interpretations: "Interpretations" },
-    booklet: SOCIAL_BOOKLET,
+    booklet: { ...SOCIAL_BOOKLET, ...HISTORY_MS },
   },
 };
 

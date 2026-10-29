@@ -161,6 +161,8 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 /* ---------- the marking instructions, in place of the pages ---------- */
 .btn.bd-msbtn[aria-pressed="true"] { background: var(--surface1); color: var(--text); }
 .bd-mspage .bd-msblock { position: absolute; }
+.bd-page.bd-land { width: 841.89px; height: 595.28px; }   /* (a marking instructions' page turned: Higher History's schemes) */
+.bd-land .bd-pnum { top: 564.39px; }                       /* (as far from the foot as an upright page's) */
 /* the marking instructions as the SQA prints them (pt) */
 .bd-mshead { font-size: 11px; font-weight: bold; line-height: 14px; }
 .bd-mstable { background: #fff; color: #000; font-size: 11px; line-height: 1; }
@@ -333,6 +335,8 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
    marks a page on screen only is left out. ---------- */
 #printview { position: fixed; left: -10000px; top: 0; }
 .pv-sheet { width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
+.pv-sheet:has(> .bd-land) { width: 297mm; height: 210mm; page: land; }   /* (a page turned printed on one turned) */
+@page land { size: A4 landscape; margin: 0; }
 .pv-sheet > .bd-page { transform: scale(calc(4 / 3)); transform-origin: 0 0; box-shadow: none; filter: none; }
 #printview.pv-raw .pv-sheet { width: auto; height: auto; }   /* (for the PDF, pdf.js: a point a pixel) */
 #printview.pv-raw .pv-sheet > .bd-page { transform: none; }

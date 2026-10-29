@@ -54,7 +54,8 @@ async function pdfMap(s, title) {
 
 // ---------- a page ----------
 async function pdfPage(P, el) {
-  const page = P.doc.addPage([PAGE.w, PAGE.h]), box = el.getBoundingClientRect();
+  const [pw, ph] = el.classList.contains("bd-land") ? [PAGE.h, PAGE.w] : [PAGE.w, PAGE.h];   // (a page turned: across)
+  const page = P.doc.addPage([pw, ph]), box = el.getBoundingClientRect();
   const W = { P, page, ops: [], x0: box.left, y0: box.top, keys: new Map() };
   for (const e of el.querySelectorAll("*")) {             // (each transform off its element, kept: measured as laid out)
     if (e.namespaceURI === SVG_NS) continue;
@@ -64,7 +65,7 @@ async function pdfPage(P, el) {
     e._pdfT = { m: new DOMMatrix(cs.transform), ox, oy };
     e.style.transform = "none";
   }
-  W.ops.push(P.L.concatTransformationMatrix(1, 0, 0, -1, 0, PAGE.h));   // (y down)
+  W.ops.push(P.L.concatTransformationMatrix(1, 0, 0, -1, 0, ph));   // (y down)
   W.above = [];
   await pdfWalk(W, el, true);                              // (painted as CSS stacks them: what is lifted, z-index over 0 (the
   for (const [, e] of W.above.sort((a, b) => a[0] - b[0])) {   //  core's text, slots and rules over a figure), after the rest,

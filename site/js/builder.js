@@ -127,7 +127,8 @@ const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [
 function bdFit() {
   const scroll = $(".bd-scroll");
   if (!scroll) return;
-  const natural = BD.view === "spread" ? 2 * PAGE.w + 18 : PAGE.w, cs = getComputedStyle(scroll);
+  const across = $(".bd-sheets .bd-land") ? PAGE.h : PAGE.w;   // (a page turned among them: as wide as it)
+  const natural = BD.view === "spread" ? 2 * across + 18 : across, cs = getComputedStyle(scroll);
   const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   BD.z = BD.zoom == null ? Math.max(0.2, Math.min(PRINT, (room - 8) / natural)) : BD.zoom * PRINT;
   scroll.style.setProperty("--bd-w", `${natural * BD.z}px`);   // (the pages' width: Add questions after them as wide)

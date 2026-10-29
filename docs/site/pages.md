@@ -832,8 +832,18 @@ These follow the SQA's 2025 National 5 instructions:
 - **No heading is left alone** at a page's foot: it goes on to the next page with what follows it (`onward`). A page
   holding only headings keeps what follows, cut at its first page line where it is taller than the room.
 - **Page numbers** count the cover. The wording and the modified-questions line go above the last page's number.
-
-The general marking principles are not reproduced.
+- **Marking principles** (a social subject's, by type of question: `principle:A` pieces) are printed once, before the
+  questions' instructions, under "General marking principles for National 5 History" as the papers print them: one of
+  each type the paper's questions take, the first question's, by letter, each at its printed place across the page and
+  cut where its paper's page broke (`bdRules`). A question's rows leave them out (`bdRowKept`). The general
+  principles (a) to (h) before them are not read yet.
+- **Headings as the course's papers print them** (the maintainer's bug list, 2026-10-29). History's (`HISTORY_MS` in
+  profiles.js) name a section ("Section 1 — Scottish Contexts": `msSection`) and head each part's questions with its
+  unit, lettered in the paper's order ("PART A — The Wars of Independence, 1286–1328"; Advanced Higher's fields as its
+  sections, "Section 2 — Scotland: independence and kingship, 1249–1334": `msPart`). Other courses keep "Section 1".
+- **Pages turned.** A question whose scheme was printed across pages turned (its rows' source pages wider than an
+  upright page: Higher History's) goes on pages turned (`bdWide`, `BD_MSGL`, `.bd-land`), as do the headings over it;
+  the builder fits them across, print puts them on A4 turned (`@page land`) and the PDF writes them so (`pdfPage`).
 
 ## Covers and the cover editor
 

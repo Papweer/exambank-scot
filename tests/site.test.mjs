@@ -1225,4 +1225,28 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-chemistry"
   await page.evaluate(() => { state.basket = []; BD.space.clear(); BD.pbreaks.clear(); });
 }
 
+// ---------- History's marking instructions as its papers print them (the maintainer's bug list, 2026-10-29): the
+// principles of its types once, first; a section's name and each part's heading; Higher's schemes on pages turned ----------
+if (await page.evaluate(() => ["n5-history", "higher-history"].every(c => SITE.courses.some(x => x.id === c)))) {
+  for (const c of ["n5-history", "higher-history"]) {
+    const mi = await page.evaluate(async c => {
+      await loadCourse(c);
+      const byU = {};
+      for (const e of C.entries.filter(e => /^modern_2024_p1/.test(e.id))) byU[e.unit] ||= e.id;
+      const ids = Object.values(byU).slice(0, 2);
+      await need(ids);
+      Object.assign(state, { basket: ids }); BD.keep.clear();
+      const pages = bdSchemePages(), heads = pages.map(p => [...p.querySelectorAll(".bd-mshead")].map(h => h.textContent));
+      const qs = pages.findIndex(p => /Marking instructions for each question/.test(p.textContent));
+      return { heads: heads.flat(), rulesFirst: /General marking principles/.test(heads[1]?.[0] || "") && qs > 1,
+               rulesInRows: pages.slice(qs).some(p => p.querySelector('.bd-msblock[data-item] [data-piece^="principle:"]')),
+               turned: pages.slice(qs).map(p => p.classList.contains("bd-land")), over: pages.some(p => p.dataset.over != null) };
+    }, c);
+    const parts = mi.heads.filter(h => /^PART [AB] — /.test(h)).length, section = mi.heads.some(h => /^Section 1 — Scottish Contexts$/.test(h));
+    check(mi.rulesFirst && !mi.rulesInRows && parts === 2 && (c === "n5-history" ? section && !mi.turned.some(Boolean) : mi.turned.every(Boolean)) && !mi.over,
+      `${c}: its marking instructions as its papers': the principles once, first; its section and parts headed; ${c === "n5-history" ? "upright" : "on pages turned"}`, JSON.stringify(mi));
+  }
+  await page.evaluate(() => { state.basket = []; });
+}
+
 await finish();
