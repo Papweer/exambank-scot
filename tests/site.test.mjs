@@ -1061,4 +1061,22 @@ else {
   await page.evaluate(() => { state.basket = []; });
 }
 
+// ---------- History's sources (the maintainer, 2026-10-28: "a sources panel"): beside the question naming them, a
+// tab each, left out of its drawing; in a built paper, above it ----------
+await page.goto(`${base}higher-history/browse`);
+await until(() => typeof C !== "undefined" && C?.id === "higher-history" && document.querySelector("#b-q"));
+const named = await page.evaluate(() => C.entries.find(e => e.sources?.length > 1)?.id);
+if (!named) check(false, "Higher History: a question naming two sources");
+else {
+  await visit(["question", named], () => document.querySelector(".q-sheets .src-desk .sheet") && document.querySelector("#desk .qdraw"));
+  const side = await page.evaluate(id => ({ tabs: $$(".q-sheets [data-act=q-sheet]").map(b => b.textContent).join(), drawn: $("#desk .qdraw").children.length,
+    own: Object.keys(C.q[id].pieces).filter(k => !k.startsWith("source:")).length, want: C.byId[id].sources.map(n => `Source ${n}`).join() }), named);
+  check(side.tabs === side.want && side.drawn === side.own, "a question's sources beside it, a tab each, not in its drawing", JSON.stringify(side));
+  await page.evaluate(id => { state.basket = [id]; }, named);
+  await visit(["build"], () => document.querySelector(".bd-page[data-kind='questions']"));
+  const order = await page.evaluate(id => bdDocs()[0].book.pages.flatMap(pg => pg.blocks || []).filter(b => b.item === id).map(b => b.part.split(":")[0]), named);
+  check(order[0] === "source" && order.indexOf("stem") > order.lastIndexOf("source"), "a built paper prints a question's sources above it", order.join());
+  await page.evaluate(() => { state.basket = []; });
+}
+
 await finish();

@@ -121,7 +121,8 @@ function bkEntry(q) {                                       // an index entry, a
            source: q.source || { paper: `local_${created.getFullYear()}`, section: "", q: 1, label: "" }, type: q.type, marks: q.marks || 0,
            section: q.section ?? C?.byId[q.derived_from?.id]?.section ?? null,
            unit: m.unit ?? null, topics: m.topics || [], kind: m.kind ?? null, routine: m.routine ?? null, challenging: m.challenging ?? null,
-           in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], answer: q.answer ?? null, parts };
+           in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], answer: q.answer ?? null, parts,
+           sources: Object.keys(q.pieces || {}).filter(k => k.startsWith("source:")).map(k => k.slice(7)).sort() };
 }
 function bkSync(id, listed = true) {                        // one of yours on the course's pages again (or gone from them)
   if (!C) return;

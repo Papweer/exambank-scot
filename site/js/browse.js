@@ -352,7 +352,7 @@ function suppColHtml(supps, cur, act) {
 // the papers a kept question was also printed in, under its title (Browse's window, the question's page: )
 const alsoIn = e => { const ls = copiesOf(e).map(longLabel); return ls.length ? `Also in ${ls.join(", ")}` : ""; };
 function modalHtml() {                                     // a question opened over the results, with previous and next; its
-  const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = suppsOf(e.id);   //  sheets beside it
+  const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = sidesOf(e.id);   //  sheets beside it
   // (as much height for the question as can be, the maintainer 2026-10-28: its tags one row under its title, the rest
   //  as +N; Question and Marking scheme at its foot's left and Open in new tab and Add to paper at the window's foot's
   //  right, floating over what scrolls and under it at its end: with sheets beside it, under them, with their switch)
@@ -364,13 +364,13 @@ function modalHtml() {                                     // a question opened 
       ${tagRow(tags, 'data-act="b-tagsall" role="button" tabindex="0"')}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     ${partsLine(e)}
-    ${supps.length ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${pvSheetsHtml(e)}</aside></div>` : q}`;
+    ${supps.length ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : q}`;
 }
 // (where sheets are beside the question, its actions are theirs, at the window's foot's right; one column, the
 //  question's again: browse.css shows the one in place)
 const pvActs = e => `<span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("right")}<span class="lbl">Open in new tab</span></a>${addBtn(e.id, { kind: "primary" })}</span>`;
 function pvSheetsHtml(e) {                                 // the window's sheets: the one chosen, and a switch like the question's where there are several
-  const supps = suppsOf(e.id), s = supps.find(x => x.id === B.previewSheet) || supps[0];
+  const supps = sidesOf(e.id), s = supps.find(x => x.id === B.previewSheet) || supps[0];
   return `<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s)}</div>
     <div class="b-pv-float">${supps.length > 1 ? tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, "b-sheet", "b-pv-tabs") : "<span></span>"}${pvActs(e)}</div>`;
 }
@@ -387,7 +387,7 @@ function renderModal() {
   const opening = !m;
   if (!m) { m = html(`<div class="scrim-layer b-modal" data-act="b-close-scrim"><div class="dialog b-modal-box" role="dialog" aria-modal="true" aria-label="The question"></div></div>`).firstChild; $("#app").appendChild(m); }
   const box = $(".b-modal-box", m);
-  box.classList.toggle("with-sheets", suppsOf(B.preview).length > 0);   // (wider: the sheets beside the question)
+  box.classList.toggle("with-sheets", sidesOf(B.preview).length > 0);   // (wider: the sheets beside the question)
   keepingFocus(box, () => { box.innerHTML = modalHtml(); });
   pvTags.disconnect();
   pvTags.observe($(".b-pv-head .b-tagrow", box));        // (fitted as it is first seen)
@@ -487,12 +487,12 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest('[data-act="q-sheet"]');
   if (!t || state.page !== "question") return;
   qSheet = t.dataset.v;
-  $(".q-sheets").innerHTML = suppColHtml(suppsOf(state.arg), qSheet, "q-sheet");
+  $(".q-sheets").innerHTML = suppColHtml(sidesOf(state.arg), qSheet, "q-sheet");
 });
 function renderQuestion(main, id) {
   const e = C.byId[id], q = C.q[id];
   if (!e) return redirect("browse", NOT_HERE);
-  const parts = leafParts(q), supps = suppsOf(id), tab = state.tab === "scheme" ? "scheme" : "question";
+  const parts = leafParts(q), supps = sidesOf(id), tab = state.tab === "scheme" ? "scheme" : "question";
   const list = state.back === "Browse" ? results() : [], at = list.findIndex(x => x.id === id);   // (opened from Browse: its results' previous and next)
   const step = (d, name) => { const x = list[at + d]; return x ? `<a class="iconbtn" href="${addressOf("question", x.id)}" data-go="question" data-arg="${x.id}" aria-label="${name}" title="${name}">${icon(d < 0 ? "left" : "right")}</a>`
     : `<button class="iconbtn" disabled aria-label="${name}">${icon(d < 0 ? "left" : "right")}</button>`; };
@@ -514,7 +514,7 @@ function renderQuestion(main, id) {
         <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}${fullBtn()}</div>
         <div class="desk" id="desk"></div>
       </section>
-      <aside class="side">${supps.length ? `<section class="panel q-sheets" aria-label="Supplementary ${supps.length > 1 ? "sheets" : "sheet"}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
+      <aside class="side">${supps.length ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
         ${panel("Details", details)}
         ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
         ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag b-rel" aria-label="${esc(relText(f))}">${relHtml(f)}</span>`).join("")}</div>`) : ""}

@@ -296,6 +296,8 @@ a part filter is on, each result lists its marked parts with the matching ones m
     right, the window's foot's right (the maintainer, 2026-10-28). Below 1100 px the sheet is under the question, the
     window scrolls as one, and the actions float with the question's switch. A sheet's page has a question's edge (its
     faint outline and shadow, `--shadow-paper`; a spread's round both pages).
+  - a question's sources (History's) in the same column, before any sheets, a tab each ("Source B", "Source C"):
+    see [Sources](#sources).
 - **Add.** Each result has its own Add only while adding to a paper (`state.adding`, from the builder's Add questions).
   Then a bar at the top leads back to the paper (`bdAddingBar`). Otherwise Add is only in the question opened, so a
   student browsing to practise is not pointed at the builder.
@@ -469,6 +471,23 @@ open in a side panel under the run bar, which keeps its width; the panel's top f
   sheet's, checked 2026-10-26), so the panel does not repeat it.
 - **Supplementary sheets.** One at a time, a question's supplementary sheet opens by itself (`suppFollow`). Once closed
   by hand it stays closed for the set.
+- **Sources** (History's) are tabs of the same panel, before the sheets ("Source B"), opening with their question as a
+  supplementary sheet does; the bar's button is called by what it opens (Sources, Supplementary sheet: `sidesName`).
+
+### Sources
+
+History's sources (the extracts and documents a question names: "How much do Sources B and C reveal …") are pieces of
+the question naming them (`source:B`; at Higher and AH each source is named by one question). The maintainer,
+2026-10-28: "a sources panel", beside the question, not inside it.
+
+- **Beside the question.** Wherever a question's supplementary sheets go (Browse's window, the question's page,
+  Practice's panel), its sources go first, a tab each (`sidesOf`: `sourcesOf`, then `suppsOf`; the index entry's
+  `sources`, the letters, from build.py). A question's drawing leaves them out (`drawQuestion`).
+- **Drawn as printed.** A source is drawn as a question is, its piece alone on a sheet (`drawSource`), at the
+  questions' size within the column, and zooms in place as a question does (`fillSource`, as its desk is added).
+- **In a built paper** each question's sources print above it, as N5's papers print them (`place` in `bdBooklets`):
+  Higher's and AH's papers print a part's four sources before its questions, but a built paper mixes parts.
+- **The editor** draws them after the parts, as any piece it does not know (`orderedPieces`); not looked at yet.
 - **Older editions.** Over a sheet the question was sat with an older edition of, a tinted note with an info icon says
   so (`sheetNote`, the sheet's `older`).
 
@@ -699,7 +718,7 @@ pt ending at 499 pt on an answer page.
 ### Placing the questions (`place` in `bdBooklets`)
 
 - **Units.** A question is laid out in units. Each unit is a part with its answer space, plus what comes before the part
-  (the stem, a lead-in, a stated result).
+  (its sources, above it; the stem, a lead-in, a stated result).
 - **Whole questions stay whole** (the user, 2026-10-26: the SQA's way). A question that fits on a page is never split:
   when it does not fit in what is left, it moves whole to the next page. A longer one breaks between units, a unit
   that fits a page moving whole to the next one.

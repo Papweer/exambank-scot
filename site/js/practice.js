@@ -50,14 +50,15 @@ const PR_TIMERS = [["off", "No timer"], ["reduced", "Less time (−20%)"], ["exa
 const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };
 const pace = section => { const x = C.profile.exam?.[section]; return x ? x.minutes * 60 / x.marks : 0; };   // s a mark, as in the course's exam (none: no such section)
 const bySection = list => courseSections().flatMap(([k]) => list.filter(e => sectionOf(e) === k));   // (Section 1, then 2; Paper 1, then 2)
-const sheetOf = id => id?.startsWith("supp:") ? suppById(id) : C.sheets.find(s => s.id === id);
-// the supplementary sheets of the questions on the screen: the one shown (one at a time), or the set's (as a paper)
+const sheetOf = id => id?.startsWith("supp:") ? suppById(id) : id?.startsWith("src:") ? sourceById(id) : C.sheets.find(s => s.id === id);
+// the sources and supplementary sheets of the questions on the screen: the one shown (one at a time), or the set's
+// (as a paper)
 function ctxSupps() {
   const R = PR.run;
   if (!R || state.arg !== "do") return [];
   const ids = R.mode === "one" ? [R.items[R.i]?.id] : R.items.map(it => it.id);
   const seen = new Set();
-  return ids.filter(Boolean).flatMap(suppsOf).filter(s => !seen.has(s.id) && seen.add(s.id));
+  return ids.filter(Boolean).flatMap(sidesOf).filter(s => !seen.has(s.id) && seen.add(s.id));
 }
 
 const prShuffled = (list, seed) => [...list].sort((a, b) => hashOf(`${seed}|${a.id}`) - hashOf(`${seed}|${b.id}`));
@@ -259,14 +260,14 @@ function renderPractice(main) {
   renderSheets();
 }
 const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}" title="${esc(s.title)}"` })).join("")
-  + (ctxSupps().length ? btn(ctxSupps().length > 1 ? "Supplementary sheets" : "Supplementary sheet", "book",   // (a question's own; the titles: where only
-      { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${ctxSupps()[0].id}" data-supp="" aria-pressed="${!!PR.sheet?.startsWith("supp:")}" title="${ctxSupps().length > 1 ? "Supplementary sheets" : "Supplementary sheet"}"` }) : "");   //  the icons show)
-// One at a time, a question's supplementary sheet opens with it (the panel closed by hand stays closed for the set), and
+  + (ctxSupps().length ? btn(sidesName(ctxSupps()), "book",   // (a question's own; the titles: where only the icons show)
+      { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${ctxSupps()[0].id}" data-supp="" aria-pressed="${isSide(PR.sheet)}" title="${sidesName(ctxSupps())}"` }) : "");
+// One at a time, a question's source or supplementary sheet opens with it (the panel closed by hand stays closed for the set), and
 // one of the question before closes
 function suppFollow() {
   const R = PR.run, mine = ctxSupps();
   if (!R || R.mode !== "one" || state.arg !== "do") return;
-  if (PR.sheet?.startsWith("supp:") && !mine.some(s => s.id === PR.sheet)) PR.sheet = null;
+  if (isSide(PR.sheet) && !mine.some(s => s.id === PR.sheet)) PR.sheet = null;
   if (mine.length && !PR.sheet && !R.suppClosed) PR.sheet = mine[0].id;
 }
 
@@ -632,7 +633,7 @@ function sheetNote(s) {
 function setSheet(id) {
   PR.sheet = id;
   renderSheets();
-  for (const b of $$("[data-act=pr-sheet]")) b.setAttribute("aria-pressed", String(b.dataset.supp != null ? !!PR.sheet?.startsWith("supp:") : PR.sheet === b.dataset.v));
+  for (const b of $$("[data-act=pr-sheet]")) b.setAttribute("aria-pressed", String(b.dataset.supp != null ? isSide(PR.sheet) : PR.sheet === b.dataset.v));
 }
 
 // ---------- sharing: the questions as share codes (app.js), what the parts match as a character per topic, kind,
@@ -760,10 +761,10 @@ document.addEventListener("click", ev => {
       return practiseFrom({ from: "similar", ids, name: `Similar questions: ${topics.map(shortTopic).join(", ")}`, match: { topics } });
     }
     case "pr-sheet":
-      if (d.supp != null && PR.sheet?.startsWith("supp:")) { if (PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (the questions' sheets: shut, or the first)
+      if (d.supp != null && isSide(PR.sheet)) { if (PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (the questions' sheets: shut, or the first)
       return setSheet(PR.sheet === d.v ? null : d.v);
     case "pr-sheet-tab": return setSheet(d.v);
-    case "pr-sheet-close": if (PR.sheet?.startsWith("supp:") && PR.run) PR.run.suppClosed = true; return setSheet(null);
+    case "pr-sheet-close": if (isSide(PR.sheet) && PR.run) PR.run.suppClosed = true; return setSheet(null);
   }
 });
 document.addEventListener("change", ev => {

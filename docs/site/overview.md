@@ -82,7 +82,8 @@ What the build does on the way:
   maker load their own files without `?v=`, so they are checked again on each visit.
 - **The index.** Each course's index entries keep only `INDEX_KEYS`. Each entry's parts lose `space` and `commands`,
   which only the full question needs. Each entry gets `v`, the hash of its question file: a copy in someone's bank
-  compares it to see whether the bank's question has changed.
+  compares it to see whether the bank's question has changed. A question with sources (History's pieces `source:A`
+  …) gets their letters, `sources`, so the panel beside it is laid out before the question loads.
 - **Originals.** A question whose frames carry `orig` (a course with `"originals": true` in course.json, at present AH
   Mathematics) has its drawings split by `printed()`. The originals' drawings go in the question's file. The converted
   frames' drawings and formulas go in its edit file (`<id>.edit.<v>.json`), which only the editor fetches. The formulas move
@@ -260,9 +261,10 @@ course's `level` and `subject` in course.json must match the picker's names exac
 (`courseWithData`). `site/data/courses.json` lists the courses with data by level, then by subject.
 
 Supplementary sheets (Graphic Communication's colour layouts and renders) are page images.
-`suppsOf(id)` gives a question's sheets (its index entry's `supp`). `sheetPages(s)` draws a sheet: a page printed
-turned is set upright, a spread is shown side by side, and each page links to its full-size image. A question's search
-text holds its sheets' words, so Browse's search finds a word printed on a sheet.
+`suppsOf(id)` gives a question's sheets (its index entry's `supp`); `sidesOf(id)`, its sources (`sourcesOf`) and then
+its sheets, what is shown beside it. `sheetPages(s)` draws a sheet (a source: a desk `fillSource` draws it on): a page
+printed turned is set upright, a spread is shown side by side, and each page links to its full-size image. A
+question's search text holds its sheets' words, so Browse's search finds a word printed on a sheet.
 
 ## How data loads
 

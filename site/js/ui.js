@@ -296,7 +296,7 @@ function givenFrame(runs, style, w, x = GIVEN_X) {
 function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, keep = null, cut = null, shown = [] } = {}) {   // (a question of your own made new: no paper, number 1)
   q = printed(q);
   addMaths(q.maths);
-  const pieces = orderedPieces(q), kept = keep && framesKept(q.pieces, keep), metas = C.byId[q.id]?.parts || q.parts || [];
+  const pieces = orderedPieces(q).filter(([k]) => !k.startsWith("source:")), kept = keep && framesKept(q.pieces, keep), metas = C.byId[q.id]?.parts || q.parts || [];   // (its sources beside it: drawSource)
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), colW = Math.max(...pieces.map(([, p]) => p.w));
   const el = document.createElement("div");
   el.className = "qdraw";
@@ -355,6 +355,17 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
   cutLine();
   el.style.width = `${w}px`;
   return { el, w, h, answered, note: isAdapted(q) ? "q" : null, credits: creditsOf(q, drawn) };
+}
+// a question's source ("source:B": History's) drawn alone, as the panel beside the question shows it
+function drawSource(q, key) {
+  q = printed(q);
+  addMaths(q.maths);
+  const piece = q.pieces[key], x0 = Math.min(0, piece.x0 || 0), el = document.createElement("div"), p = renderPiece(piece, q.style, { fill: true });
+  el.className = "qdraw";
+  Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px` });
+  el.appendChild(p);
+  el.style.width = `${piece.w - x0}px`;
+  return { el, w: piece.w - x0, h: Math.ceil(p.frameHeight), credits: (q.credits || []).filter(c => c.parts?.includes(key)) };   // (the question's own under it)
 }
 // parts shown anyway (a cut's Show, until its Hide), over what the filters keep: question id -> their labels, for this
 // visit; shownAnyway, those of them the filters would leave out (drawQuestion's shown)

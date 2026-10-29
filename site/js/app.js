@@ -219,8 +219,19 @@ const suppsOf = id => {
   return all ? all.filter(s => e.supp.includes(s.n)).map(s => ({ ...s, id: `supp:${e.source.paper}:${s.n}`, paper: e.source.paper })) : [];
 };
 const suppById = sid => { const [, paper, n] = sid.split(":"), s = (C.supps[paper] || []).find(x => x.n === n); return s && { ...s, id: sid, paper }; };
-// a sheet's name where space is short: "Sheet 1" (its paper's year where sheets of several papers are listed)
-const suppShort = (s, years = false) => `${years ? `${s.paper.match(/\d{4}/)?.[0]} · ` : ""}Sheet${s.n ? ` ${s.n}` : ""}`;
+// A question's sources (History's: the extracts and documents it names, which the paper prints together before a
+// part's questions or above the one naming them; its pieces "source:A" …, the index's letters), shown beside it as
+// its sheets are, each drawn as printed (drawSource; the maintainer, 2026-10-28: "a sources panel"): [{n, title, key,
+// q, id ("src:<question>:<letter>"), paper}]
+const sourcesOf = id => (C.byId[id]?.sources || []).map(n => ({ n, title: `Source ${n}`, key: `source:${n}`, q: id, id: `src:${id}:${n}`, paper: C.byId[id].source?.paper }));
+const sourceById = sid => { const [, id, n] = sid.split(":"); return sourcesOf(id).find(s => s.n === n) || null; };
+const sidesOf = id => [...sourcesOf(id), ...suppsOf(id)];      // (what is beside a question: its sources, its sheets)
+const isSide = id => /^(supp|src):/.test(id || "");
+// what they are called together: "Sources", "Supplementary sheet", "Sources and sheets"
+const sidesName = list => { const src = list.filter(s => s.key).length, n = list.length - src;
+  return src && n ? "Sources and sheets" : src ? (src > 1 ? "Sources" : "Source") : n > 1 ? "Supplementary sheets" : "Supplementary sheet"; };
+// a sheet's name where space is short: "Sheet 1", "Map A", "Source B" (its paper's year where several papers' are listed)
+const suppShort = (s, years = false) => `${years ? `${s.paper?.match(/\d{4}/)?.[0]} · ` : ""}${s.key ? s.title : /^\d*$/.test(s.n || "") ? `Sheet${s.n ? ` ${s.n}` : ""}` : s.n}`;
 
 // A sheet's pages as images (Practice's panel, a question's page): each page with most of its margin cut away (its crop,
 // from build.py), the image moved and scaled inside a box of the crop's shape.
@@ -254,7 +265,21 @@ const textObs = new IntersectionObserver(es => { for (const en of es) if (en.isI
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) {
   for (const l of n.matches(".sp-text") ? [n] : n.querySelectorAll(".sp-text")) textObs.observe(l);
   for (const img of n.querySelectorAll("img[data-full]")) fullObs.observe(img);
+  for (const d of n.matches(".src-desk") ? [n] : n.querySelectorAll(".src-desk")) fillSource(d);
 } }).observe(document.body, { childList: true, subtree: true });
+// a source's desk (sheetPages') drawn once its question is in, at the questions' zoom within its width, fitted again
+// as that changes
+const srcObs = new ResizeObserver(es => { for (const { target: d, contentRect: r } of es) if (Math.abs(r.width - (d._w ?? -9)) > 1) { d._w = r.width; fit(d); } });
+function fillSource(desk) {
+  const s = sourceById(desk.dataset.src);
+  if (!s || desk.firstChild) return;
+  need([s.q]).then(() => {
+    if (!desk.isConnected || desk.firstChild || !C.q[s.q]?.pieces?.[s.key]) return;
+    sheetInto(desk, drawSource(C.q[s.q], s.key), { pad: 16 });
+    fit(desk);
+    srcObs.observe(desk);
+  }, () => { desk.innerHTML = `<p class="hint">Could not load this source.</p>`; });
+}
 async function fillText(layer) {
   layer.classList.add("on");
   textObs.unobserve(layer);
@@ -277,7 +302,7 @@ const sheetPage = s => (pg, k) => {
   return `<div class="sp-page" style="aspect-ratio: ${turn ? 1 / aspect : aspect}${flex}">${inner}</div>`;
 };
 // a sheet's pages: one after another; a spread's side by side (unturned: its picture runs across the fold), as printed
-const sheetPages = s => `<div class="sp-doc"><button class="zm-reset" data-zm="docreset" hidden title="Back to its size"></button>${
+const sheetPages = s => s.key ? `<div class="desk src-desk" data-src="${s.id}"></div>` : `<div class="sp-doc"><button class="zm-reset" data-zm="docreset" hidden title="Back to its size"></button>${
   s.spread && !s.pages.some(p => p.turn) ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("")}</div>`;
 
 // ---------- questions on the pages: the answer key, sheets at the zoom chosen, thumbnails ----------

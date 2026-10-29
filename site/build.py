@@ -98,7 +98,7 @@ UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
 HASHED = ["app.js", "edit.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
-              "formulas", "commands", "answer", "parts", "alternatives", "supp"]
+              "formulas", "commands", "answer", "parts", "alternatives", "supp", "sources"]
 
 
 def bundle_core():
@@ -257,7 +257,8 @@ def write_questions(data, index, out, gone=()):
     """One file per question, so a page fetches only the questions it draws: the question in full and
     its drawings ({q, figs: {src: drawing}}, a picture in gone removed); a question shown as printed (printed()) with
     its originals' drawings, what only the editor draws in an edit file of its own ({maths, figs}). Each index entry
-    gets its question's version (v): a copy of it in someone's bank knows from it when the bank's question has changed.
+    gets its question's version (v): a copy of it in someone's bank knows from it when the bank's question has changed,
+    and the letters of its sources (History's: its pieces "source:A" …), for the panel beside it before it loads.
     Returns ({id: file's version}, {id: edit file's version}, the files' total size, the largest's, the edit files'
     total)."""
     out.mkdir(parents=True)
@@ -268,6 +269,8 @@ def write_questions(data, index, out, gone=()):
         raw = (data / "q" / f"{qid}.json").read_bytes()
         q, srcs, edited, maths = json.loads(raw), set(), set(), None
         e["v"] = version(raw)
+        if letters := sorted(k[7:] for k in q.get("pieces", {}) if k.startswith("source:")):
+            e["sources"] = letters
         if any("orig" in f for f in frames_of(q)):
             srcs, edited, maths = printed(q, gone)
         else:
