@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DrawKind, Item } from "../../pdf/paths.ts";
-import { underlines } from "../../structure/decorations.ts";
+import { strokeEnds, underlines } from "../../structure/decorations.ts";
 
 /** a line of 11 pt glyphs on baseline y from x (6 pt each), and horizontal rules [x0, x1, y] */
 function page(text: string, x: number, y: number, rules: [number, number, number][], extra: [number, number, number, number][] = []) {
@@ -23,4 +23,16 @@ test("decorations: a rule just under a word underlines it; one running far past 
   assert.equal(underlines(long, ids(6), [0], [0]).size, 0);
   const wire = page("12 V", 100, 200, [[100, 124, 201.5]], [[124, 201.5, 124, 260]]);   // (a wire under a label: its line runs on)
   assert.equal(underlines(wire, ids(4), [0], [0, 1]).size, 0);
+});
+
+test("strokeEnds: a line's two ends running inward, a closed path none, a polyline's joints none, a bar's corners; a box's none", () => {
+  /** one drawing of the items given, each [kind, its 8 numbers] */
+  const drawing = (items: [number, number[]][]) => ({ drawings: { n: 1, items: { start: Int32Array.from([0, items.length]), kind: Uint8Array.from(items.map(([k]) => k)),
+    xy: Float64Array.from(items.flatMap(([, p]) => [...p, ...Array(8 - p.length).fill(0)])) } } }) as never;
+  const ends = (items: [number, number[]][]) => strokeEnds(drawing(items), 0).map((e) => e.map((v) => Math.round(v * 100) / 100));
+  assert.deepEqual(ends([[Item.L, [0, 0, 10, 0]]]), [[0, 0, 1, 0, 0], [10, 0, -1, 0, 0]]);
+  assert.deepEqual(ends([[Item.L, [0, 0, 10, 0]], [Item.L, [10, 0, 10, 10]]]), [[0, 0, 1, 0, 0], [10, 10, 0, -1, 0]]);
+  assert.deepEqual(ends([[Item.L, [0, 0, 10, 0]], [Item.L, [10, 0, 10, 10]], [Item.L, [10, 10, 0, 0]]]), []);
+  assert.equal(ends([[Item.RE, [0, 0, 0.8, 12]]]).length, 4);
+  assert.deepEqual(ends([[Item.RE, [0, 0, 20, 12]]]), []);
 });

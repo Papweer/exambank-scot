@@ -32,7 +32,7 @@ import { courseGrid, gridMove } from "../reset/grid.ts";
 import type { Ink } from "../reset/rooms.ts";
 import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
-import { segments } from "../structure/decorations.ts";
+import { segments, strokeEnds } from "../structure/decorations.ts";
 import { claimSide, styleOf, type FigureObj, type Side } from "../structure/region.ts";
 import { mathsOf, useStyles, type MathsEntry } from "../maths/run.ts";
 import { documentStyle, styleEntry } from "../maths/styles.ts";
@@ -131,7 +131,8 @@ function sideInk(ctx: QuestionContext, s: Side, figureOf: ReadonlyMap<number, { 
     const f = figureOf.get(id)?.f;
     if (!f) return { segs: [], boxes: [] };
     const pg = ctx.page(s.doc, f.page), pb = pg.pictures.box;
-    return { segs: f.drawings.flatMap((d) => segments(pg, d)), boxes: f.pictures.map((i) => [pb[4 * i]!, pb[4 * i + 1]!, pb[4 * i + 2]!, pb[4 * i + 3]!] as const) };
+    return { segs: f.drawings.flatMap((d) => segments(pg, d)), boxes: f.pictures.map((i) => [pb[4 * i]!, pb[4 * i + 1]!, pb[4 * i + 2]!, pb[4 * i + 3]!] as const),
+      ends: f.drawings.flatMap((d) => strokeEnds(pg, d)) };
   };
 }
 

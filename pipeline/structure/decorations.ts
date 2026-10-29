@@ -8,8 +8,9 @@
 // arrowhead (a small shape filled with ink) holding it, makes it a wire's, an arrow's shaft, a leader or a graph's
 // line (a thin rule within 1.5 pt of its height is no other: an underline drawn in pieces, stepping under a
 // subscript).
-//   segments(pg, d): a drawing's path as straight segments; onLine(pg, x, y, e, tol): the point lies on drawing e's line;
-//   diagonal(pg, d, tol, rising): every point of a drawing lies along its box's rising (or falling) diagonal
+//   segments(pg, d): a drawing's path as straight segments; strokeEnds(pg, d): where its strokes end; onLine(pg, x, y, e,
+//   tol): the point lies on drawing e's line; diagonal(pg, d, tol, rising): every point of a drawing lies along its box's
+//   rising (or falling) diagonal
 
 import { isSpace } from "../core/chars.ts";
 import { segmentDistance } from "../core/geom.ts";
@@ -20,6 +21,8 @@ import { HEAD } from "./tables.ts";
 export const UNDER: readonly [number, number] = [0.3, 0.35];   // pt and em under the baseline
 export const UNDER_MIN = 2.0;       // pt long at least (a dot is no underline)
 export const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it
+export const BAR = 1.5;             // pt: a rectangle this thin at most is a stroke (a bond drawn as a filled bar, 0.85 pt in
+                                    // revised Higher Chemistry 2015 Q8), its corners its ends
 
 /** a drawing's path as straight segments; a curve by its control polygon */
 export function segments(pg: PageModel, d: number): number[][] {
@@ -35,6 +38,54 @@ export function segments(pg: PageModel, d: number): number[][] {
   }
   return out;
 }
+
+/** where a drawing's strokes end, each [x, y, dx, dy, d], (dx, dy) the way the stroke runs from there (a unit vector):
+ *  each open subpath's start and finish (a line's two ends, a curve's along its tangent, never its control points; no
+ *  joint between its pieces, and none on a closed one: a terminal's circle), a bar's corners (a rectangle or quad BAR
+ *  thick at most, along its length: a bond drawn as a bar; a box's corners are no ends) */
+export function strokeEnds(pg: PageModel, d: number): number[][] {
+  const it = pg.drawings.items, out: number[][] = [];
+  const way = (x: number, y: number, ...to: number[]): number[] | null => {   // (towards the first point given that is not it)
+    for (let i = 0; i < to.length; i += 2) {
+      const dx = to[i]! - x, dy = to[i + 1]! - y, n = Math.hypot(dx, dy);
+      if (n > 1e-6) return [x, y, dx / n, dy / n, d];
+    }
+    return null;
+  };
+  const corners = (q: number[][]) => {                // (corners in order round the shape)
+    const side = (i: number) => Math.hypot(q[(i + 1) % 4]![0]! - q[i]![0]!, q[(i + 1) % 4]![1]! - q[i]![1]!);
+    if (Math.min(side(0), side(1)) > BAR) return;
+    for (let i = 0; i < 4; i++) {
+      const c = q[i]!, a = q[(i + 3) % 4]!, b = q[(i + 1) % 4]!;
+      const far = Math.hypot(a[0]! - c[0]!, a[1]! - c[1]!) > Math.hypot(b[0]! - c[0]!, b[1]! - c[1]!) ? a : b;
+      const e = way(c[0]!, c[1]!, far[0]!, far[1]!);
+      if (e) out.push(e);
+    }
+  };
+  let first: number[] | null = null, last: number[] | null = null;   // (the open subpath's start and finish)
+  const close = () => {
+    if (first && last && Math.hypot(first[0]! - last[0]!, first[1]! - last[1]!) > JOINED) out.push(first, last);
+    first = last = null;
+  };
+  for (let j = it.start[d]!; j < it.start[d + 1]!; j++) {
+    const p = it.xy.subarray(8 * j, 8 * j + 8), k = it.kind[j];
+    if (k === Item.RE || k === Item.QU) {
+      close();
+      if (k === Item.RE) corners([[p[0]!, p[1]!], [p[2]!, p[1]!], [p[2]!, p[3]!], [p[0]!, p[3]!]]);
+      else corners([[p[0]!, p[1]!], [p[2]!, p[3]!], [p[6]!, p[7]!], [p[4]!, p[5]!]]);   // (ul, ur, lr, ll)
+      continue;
+    }
+    const line = k === Item.L, bx = line ? p[2]! : p[6]!, by = line ? p[3]! : p[7]!;
+    if (!last || Math.hypot(p[0]! - last[0]!, p[1]! - last[1]!) > JOINED) {
+      close();
+      first = line ? way(p[0]!, p[1]!, p[2]!, p[3]!) : way(p[0]!, p[1]!, p[2]!, p[3]!, p[4]!, p[5]!, p[6]!, p[7]!);
+    }
+    last = (line ? way(bx, by, p[0]!, p[1]!) : way(bx, by, p[4]!, p[5]!, p[2]!, p[3]!, p[0]!, p[1]!)) ?? last;
+  }
+  close();
+  return out;
+}
+const JOINED = 0.01;                // pt: a piece starting this close to the last one's end continues its subpath
 
 /** drawing e's box grown by tol holds the point */
 const nearBox = (pg: PageModel, x: number, y: number, e: number, tol: number) => {

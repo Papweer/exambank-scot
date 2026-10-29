@@ -9,7 +9,8 @@
 // glyphs); every size scaled (code, Times and formulas keep their printed size: sqa-code and sqa-serif are set as
 // printed, a formula at MathType's size as on the modern papers); each line's limit from its
 // rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
-// one size; each text on its printed first baseline (its top moving with its first line's height); what lies under a
+// one size; each text on its printed first baseline (its top moving with its first line's height), a figure's label
+// where its strokes end at it (strokes.ts); what lies under a
 // text that grew moves down (compact.js), slots and marks riding the line they printed
 // level with, and what was set with a line's end (a space or two after it) along with that end; and last, what now runs
 // into something it stood apart from in print (overlaps.ts).
@@ -33,6 +34,7 @@ import { fitGroup, fitText, lines, over, ownStyle, type Fitting } from "./fit.ts
 import { trace, TRACING } from "../core/trace.ts";
 import { drawnAt, limit, nextBeside, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
 import { overlaps, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
+import { atStrokes } from "./strokes.ts";
 import { r2 } from "../core/geom.ts";
 import type { Grid } from "./grid.ts";
 import { KEEPS } from "../text/design.ts";
@@ -204,6 +206,13 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       if (t.rot !== undefined) continue;              //  its sizes, a formula's kept or the text's scaled, moves its top, not
       const d = base0.get(t)! - firstBase(t, style);  //  its line: what shares its printed line stays level with it)
       if (Math.abs(d) >= BASE_MOVE) t.y = r2(t.y + d);
+    }
+    for (const [t, holder] of texts) {                // (a figure's label where its strokes end at it: strokes.ts)
+      if (holder?.t !== "group" || holder.role !== "figure") continue;
+      const d = atStrokes(t, letters.get(t) ?? null, glyph, ink(holder.id).ends ?? [], style);
+      if (Math.abs(d) < BASE_MOVE) continue;
+      t.x = r2(t.x + d);
+      if (TRACING) trace("reset.strokes", subjectOf(frame, t), { move: r2(d) });
     }
     const anchors = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>();
     const lists = (objs: readonly ObjIR[]): void => {

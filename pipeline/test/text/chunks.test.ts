@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Box } from "../../core/geom.ts";
-import { chunks, Crossings, spaceGaps, type ChunkCtx } from "../../text/chunks.ts";
+import { chunks, Crossings, Ends, spaceGaps, type ChunkCtx } from "../../text/chunks.ts";
 import { page, width, word, type Spec } from "./glyphs.ts";
 
 const SZ = 11;
@@ -68,6 +68,26 @@ test("a drawn line crossing the letters' height in a gap of a tenth of an em or 
   assert.deepEqual(cut([...ch2, ...wide], { crossings: bond(end(ch2), wide[0]!.x) }), ["CH", "CH"]);
   assert.deepEqual(cut([...ch2, ...wide], { crossings: bond(end(ch2), wide[0]!.x, 80, 88) }), ["CHCH"]);
   assert.deepEqual(cut([...ch2, ...tight], { crossings: bond(end(ch2) - 0.5, tight[0]!.x + 0.5) }), ["CHCH"]);
+});
+
+test("two words strokes each end at cut (a structure's atoms spaced over their bonds); one met, none, a stroke running along them, or a word space do not", () => {
+  const oh = word("OH", 100), h = word("H", end(oh) + 0.35 * SZ), line = [...oh, sp(end(oh)), ...h];
+  const over = (ws: Spec[], d: number) => [(ws[0]!.x + end(ws)) / 2, 100 - 0.75 * SZ - 1, 0, -1, d];   // (a bond's end 1 pt over the
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: new Ends([over(oh, 1), over(h, 2)]) }), ["OH", "H"]);    //  word, up from it)
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: new Ends([over(oh, 1), over(h, 1)]) }), ["OH H"]);       // (one drawing's lines: a grid's)
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: new Ends([over(h, 2)]) }), ["OH H"]);
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: new Ends([over(oh, 1), [end(h) + 0.6 * SZ, 95, 1, 0, 2]]) }), ["OH H"]);
+  assert.deepEqual(cut(line, { widest: 0.6 }), ["OH H"]);
+  const near = word("H", end(oh) + 0.26 * SZ), phrase = [...oh, sp(end(oh)), ...near];   // (a word space apart: "200 µF")
+  assert.deepEqual(cut(phrase, { widest: 0.6, space: 0.26, ends: new Ends([over(oh, 1), over(near, 2)]) }), ["OH H"]);
+  const arrow = [[oh[0]!.x - 1, 100 - 0.75 * SZ - 1, 1, 0], [end(h) + 1, 100 - 0.75 * SZ - 1, -1, 0]];   // (an arrow over both, its ends
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: new Ends(arrow) }), ["OH H"]);                        //  past them: "(step 1)")
+  const leader = [(end(oh) + h[0]!.x) / 2, 100 + 0.25 * SZ + 0.5, 0, 1];   // (one leader's end under the gap: "moveable piston")
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: new Ends([leader]) }), ["OH H"]);
+  const of = word("of", 100), at = word("at", end(of) + 0.35 * SZ), words = [...of, sp(end(of)), ...at];   // (a line of words: small
+  assert.deepEqual(cut(words, { widest: 0.6, space: 0.26, ends: new Ends([over(of, 1), over(at, 2)]) }), ["of at"]);   //  letters)
+  const hatch = Array.from({ length: 7 }, (_, k) => [oh[0]!.x + 4 * k, 100 + 0.25 * SZ + 0.5, 0, 1, k]);   // (a hatch under them, its
+  assert.deepEqual(cut(line, { widest: 0.6, space: 0.26, ends: new Ends(hatch) }), ["OH H"]);                              //  lines 4 pt apart: "Spider plant")
 });
 
 test("an option's letter jumping past the line's spaces is its own chunk; an article spaced as its words is not", () => {

@@ -683,8 +683,11 @@ piece, which the structure stage turns into text runs ([3_structure.md](3_struct
 stands in the line as a placeholder (id −1 − its index in `ph`, character U+FFFC), read as one wide character.
 
 `ChunkCtx`: `widest` and `space` (the document's widest and body word spaces, em), `vrules` (vertical rules),
-`crossings` (the region's drawn lines as segments), `starts` (in a multiple-choice piece, where its lines start),
-`options` (the course's option letters), `fonts`.
+`crossings` (the region's drawn lines as segments), `ends` (where the region's strokes no structure step has taken yet
+end, and the way each runs from there: a figure's, to come; `strokeEnds()`, each open subpath's start and finish, a
+curve's along its tangent, no joint between its pieces and none on a closed path such as a terminal's circle; a bar's
+corners along its length), `starts` (in a
+multiple-choice piece, where its lines start), `options` (the course's option letters), `fonts`.
 
 A gap is measured from one printed glyph's end to the next's start, so a space followed by a tab's jump is one gap.
 The cuts, in order (each traced as `chunks.<name>`):
@@ -699,6 +702,7 @@ The cuts, in order (each traced as `chunks.<name>`):
 | `rule` | a vertical rule whose middle stands between the two glyphs (0.3 pt either way), crossing the line's lower half em |
 | `raised` | a glyph `RAISED` (0.3 em) off the last one's baseline at the same script level (a key's digit in its corner) |
 | `crossing` | a drawn line crossing from `CROSS_TOP` (0.65 em) over the baseline to the baseline between them, in a gap of `CROSS_GAP` (0.1 em) or more (a box's side, a cell's border, a placeholder's diagonal, a structural formula's bond) |
+| `bonded` | a gap wider than the body's word space by `SPACED` (0.04 em: atoms printed apart to stand over their bonds, 0.31 em and wider where the old papers' space is 0.261; a label's words a word space apart, "200 µF", "foil A", "Period of" at 0.13-0.26 em, stay one) between two words a stroke each ends at (`endsAt`: its end within `END_REACH`, 0.45 em, of the word's glyph boxes (99% of Higher Chemistry's re-set atoms' bonds stop within it, 94% within 0.25 em), and the stroke running away from it, 2 × `END_REACH` along it at least `END_REACH` further off: an arrow under "(step 1)" or a circle round a letter runs along them; a word: its glyphs back to a space or a gap of `CROSS_GAP`), each end the nearer word's (one leader's end under the gap of "moveable piston" is not two), none of a pattern's (`unpatternedEnds`: `PATTERN`, 3, drawings or more ending in a chain, each within an em of the next, running the same way, judged across both words: a hatch or a row of ticks under "Spider plant" or "25 °C"; a double bond's two lines are no pattern), and the two not one drawing's running the same way (a graticule's two lines under "1 div"); never in a line of words (its letters mostly small: a paragraph's line over a water bath's hatch, "Period of" between its arrows; a structure's atoms are capitals, and a row of formulas, "HOOC−CH₂−COOH  HOCH₂−CH₂−CH₂OH", is no prose however long). A rectangle's corners are ends only for a bar (`BAR`, 1.5 pt thick at most: a bond drawn filled), never a box's. A structure's atoms printed on one line ("CH₃ H", "OH H", "CH₂ COOH" over or between their bonds, a word space apart) were one text, and re-set narrower its second atom slid 3-8 pt off its bond (revised Higher Chemistry 2015 Q8 and Q14, old 2008 Q16); each is a label of its own, placed where its bonds end ([5_assembly.md](5_assembly.md#labels-at-their-strokes)). A bond stops 0.4-1.25 pt beside its atom at 10 pt, 3 pt over it in old 2008 Q16 |
 
 A space in the code face is never a word space (`spaceGaps()`), nor is a tab's jump or the jump after the line's
 opening label (a bullet, "(a)", "1."): counted, a tab after "Article 3:" (old AH History 2014, 1.03 em) failed a

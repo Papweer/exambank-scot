@@ -3,8 +3,9 @@
 // space followed by a tab's jump cuts too; a printed tab always does), where a vertical rule stands between them, or
 // where a drawn line crosses the line's letters' height in a gap between two of them (a box's side, a
 // cell's border, a placeholder's diagonal: AH CS 2019 Q4's seat numbers, each in its seat, were one line set with
-// spaces), or where a glyph stands RAISED em off the last one's baseline at the same level (no script: a key's digit in
-// its corner).
+// spaces), or between two words a drawn stroke each ends at (a structure's atoms printed on one line, "CH₃ H" over their
+// bonds: set as one text, the second slid off its bond when re-set narrower), or where a glyph stands RAISED em off the
+// last one's baseline at the same level (no script: a key's digit in its corner).
 //   chunks(page, ids, ctx, ph?) -> each chunk's glyph ids (ids: one line's, in its order; no trailing spaces); a
 //   formula in the line an id −1 − its index in ph, read as one wide character (itemView)
 //   spaceGaps(page, ids, fonts, ph?) -> the gaps (em) across the line's word spaces (not a tab's jump, nor the jump
@@ -13,6 +14,11 @@
 //   new Rules(boxes).between(x0, x1, base, size): a rule's middle between x0 and x1 on a line, crossing its lower half em
 //   new Crossings(segments).between(x0, x1, base, size): a segment crossing the line from CROSS_TOP to its baseline
 //     with its x there between x0 and x1
+//   endsAt(end, box, reach) -> how far a stroke's end [x, y, dx, dy] lies from the box, where it is within reach and the
+//     stroke runs away from the box (2 reach along it, reach further off at least); else null
+//   new Ends(ends).at(box, reach): the strokes ending at the box (endsAt), each [its index, how far]
+//   unpatternedEnds(ends, em) -> of the ends at a word or label, those of no pattern (PATTERN drawings within an em
+//     running the same way)
 // A justified line keeps its spaces: three or more alike (within UNIFORM, at most UNIFORM_MAX em), or a prose line's
 // spaces mostly alike (at most PROSE_MAX em). After a label ("•", "I", "(a)", "1.") a jump TAB em past a word space
 // cuts; so does an option's letter jumping past the line's spaces, and in a multiple-choice piece (ctx.starts) a jump
@@ -37,7 +43,18 @@ export const OPTION_JUMP = 0.2;     // em past the line's median space: an optio
 export const TAB: [number, number] = [0.15, 4.0];   // em more than a word space after a label: a tab's jump
 export const LABEL = /^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\p{Nd}{1,2}[.)])$/u;   // (Python's \d: any digit)
 export const CROSS_TOP = 0.65;      // em over the baseline: a line crossing from there to the baseline divides the letters
-export const CROSS_GAP = 0.1;       // em: the room between two letters a crossing line needs (a box's side, not a glyph's edge)
+export const CROSS_GAP = 0.1;       // em: the room between two letters a crossing line needs (a box's side, not a glyph's edge),
+                                    // and between two words two strokes end at
+export const END_REACH = 0.45;      // em: a stroke ending this close to a word's box, and running away from it, ends at it (a
+                                    // structure's bond: 94% of Higher Chemistry's re-set atoms' nearest within 0.25 em, 99%
+                                    // within 0.45, old 2008 Q16's over its atoms 0.3; an arrow under a label, a circle round
+                                    // a letter run along them)
+export const SPACED = 0.04;         // em past the body's word space: atoms printed apart to stand over their bonds (0.31 em and
+                                    // wider, the body's space 0.261 in the old papers); a label's words a word space apart stay
+                                    // one ("200 µF", "foil A", "Period of" at 0.13-0.26 em)
+export const PATTERN = 3;           // drawings: this many ending at a word in a chain, each within an em of the next, running
+                                    // the same way, are a pattern (a hatch, a row of ticks under a label: old Higher Biology
+                                    // 2011 Q6's "Spider plant", 4 pt apart), not its bonds (a double bond's two lines are)
 export const RAISED = 0.3;          // em: a glyph this far off the last one's baseline, at its level, starts a chunk of its own
 export const CODE_SLACK = 0.1;      // em: a code face's jump this much wider than its printed spaces is still those spaces
 
@@ -46,6 +63,7 @@ export interface ChunkCtx {
   space: number | null;             // the body's word space (em)
   vrules: readonly Box[];           // vertical rules (only those crossing the line can cut it)
   crossings?: Crossings;            // the region's drawn lines, as segments (a structural formula's bonds among them)
+  ends?: Ends;                      // where the region's strokes no structure step has taken end (a figure's, to come)
   starts: readonly number[] | null; // in a multiple-choice piece only: where its lines start
   options: string;                  // the course's option letters
   fonts: readonly { family: Family }[];   // DocModel.fonts: a code face's space is no word space
@@ -88,6 +106,49 @@ export class Crossings {
     });
   }
 }
+
+const distance = (x: number, y: number, b: ArrayLike<number>) => Math.hypot(Math.max(b[0]! - x, 0, x - b[2]!), Math.max(b[1]! - y, 0, y - b[3]!));
+export function endsAt(e: ArrayLike<number>, b: ArrayLike<number>, reach: number): number | null {
+  const d = distance(e[0]!, e[1]!, b);
+  return d <= reach && distance(e[0]! + 2 * reach * e[2]!, e[1]! + 2 * reach * e[3]!, b) - d >= reach ? d : null;
+}
+
+/** strokes' ends [x, y, dx, dy, drawing] by x (structure/decorations.ts' strokeEnds), for the test of one ending at a
+ *  word (a structure's bond at its atom) */
+export class Ends {
+  private e: (readonly number[])[];
+  constructor(ends: readonly (readonly number[])[]) { this.e = [...ends].sort((a, b) => a[0]! - b[0]!); }
+  get(i: number): readonly number[] { return this.e[i]!; }
+  at(b: ArrayLike<number>, reach: number): [number, number][] {
+    const e = this.e, from = b[0]! - reach, to = b[2]! + reach, out: [number, number][] = [];
+    let lo = 0, hi = e.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (e[m]![0]! < from) lo = m + 1; else hi = m; }
+    for (let i = lo; i < e.length && e[i]![0]! <= to; i++) { const d = endsAt(e[i]!, b, reach); if (d !== null) out.push([i, d]); }
+    return out;
+  }
+}
+
+/** a stroke ends at each of two words, each end the nearer word's (one leader's end under the gap between two words is
+ *  not two: old Higher Physics 2013 Q24's "moveable piston"), a pattern's ends none, and the two not one drawing's
+ *  running the same way (a graticule's two lines under "1 div", old Higher Physics 2014 Q27) */
+function bonded(ends: Ends, a: ArrayLike<number>, b: ArrayLike<number>, reach: number): boolean {
+  const ea = ends.at(a, reach), eb0 = ends.at(b, reach);   // (a pattern judged across both: a hatch under the gap too)
+  const keep = new Set(unpatternedEnds([...new Set([...ea, ...eb0].map(([i]) => ends.get(i)))], reach / END_REACH));
+  const eb = new Map(eb0.filter(([i]) => keep.has(ends.get(i)))), own = new Set(ea.filter(([i, d]) => keep.has(ends.get(i)) && !(eb.get(i)! <= d)).map(([i]) => i));
+  return [...own].some((i) => [...eb.keys()].some((j) => !own.has(j) && (ends.get(i)[4] !== ends.get(j)[4] || !parallel(ends.get(i), ends.get(j)))));
+}
+
+/** of the stroke ends at a word or label, those of no pattern: PATTERN drawings or more ending in a chain, each within
+ *  an em of the next, running the same way, are a hatch's or a row of ticks', not bonds */
+export function unpatternedEnds<E extends ArrayLike<number>>(at: readonly E[], em: number): E[] {
+  const group = at.map((_, i) => i), root = (i: number): number => (group[i] === i ? i : (group[i] = root(group[i]!)));
+  for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++)
+    if (parallel(at[i]!, at[j]!) && Math.hypot(at[j]![0]! - at[i]![0]!, at[j]![1]! - at[i]![1]!) <= em) group[root(j)] = root(i);
+  const drawings = new Map<number, Set<number>>();
+  at.forEach((e, i) => { const r = root(i); (drawings.get(r) ?? drawings.set(r, new Set()).get(r)!).add(e[4]!); });
+  return at.filter((_, i) => drawings.get(root(i))!.size < PATTERN);
+}
+const parallel = (e: ArrayLike<number>, f: ArrayLike<number>) => e[2]! * f[2]! + e[3]! * f[3]! > 0.99;   // (within 8°)
 
 /** a formula in a line of text (docs/converter/4_formulas.md): an item of the line, its id −1 − its index among the
  *  line's placeholders, set as one wide character */
@@ -183,6 +244,26 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
     const q = p >= 0 ? ids[cur[p]!]! : -1;
     return q >= 0 && room > 0 && code(q) && code(k) && v.a0(k) - v.a1(q) <= room + CODE_SLACK * v.size(k);
   };
+  let wordy: boolean | null = null;              // (a line of words, its letters mostly small, is never cut between bonded words:
+  const words = () => {                          //  a paragraph over a hatch, "Period of" between its arrows; a structure's atoms
+    if (wordy === null) {                        //  are capitals, a row of formulas long as it may be)
+      let small = 0, all = 0;
+      for (let i = 0; i < n; i++) { const c = ch(ids[i]!); if (isAlpha(c)) { all++; if (c !== c.toUpperCase()) small++; } }
+      wordy = small > all / 2;
+    }
+    return wordy;
+  };
+  // (the box of the word ending at index j, back to a space or a gap of CROSS_GAP em; or starting at j, on to one)
+  const wordBox = (j: number, step: 1 | -1, stop: number): number[] => {
+    while (j !== stop && sp[j]) j += step;
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let prev = -1; j !== stop && !sp[j]; prev = j, j += step) {
+      const k = ids[j]!;
+      if (prev >= 0) { const p = ids[prev]!; if ((step > 0 ? v.a0(k) - v.a1(p) : v.a0(p) - v.a1(k)) >= CROSS_GAP * v.size(k)) break; }
+      for (let q = 0; q < 4; q++) b[q] = q < 2 ? Math.min(b[q]!, v.box(k, q)) : Math.max(b[q]!, v.box(k, q));
+    }
+    return b;
+  };
   const close = () => {
     while (cur.length && sp[cur[cur.length - 1]!]) cur.pop();
     if (cur.length) out.push(cur.map((i) => ids[i]!));
@@ -226,6 +307,9 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
         while (p > 0 && sp[cur[p]!]) p--;
         const q = ids[cur[p]!]!;
         if (ctx.crossings.between(end, a, v.y(k), sz) || ctx.crossings.between(end, a, v.y(q), v.size(q))) { cut = true; why = "chunks.crossing"; }
+      }
+      if (!cut && ctx.ends && space !== null && !words() && jump > (space + SPACED) * sz && bonded(ctx.ends, wordBox(i - 1, -1, cur[0]! - 1), wordBox(i, 1, n), END_REACH * sz)) {
+        cut = true; why = "chunks.bonded";            // (two words strokes end at: atoms on their bonds)
       }
       if (cut) {
         if (TRACING) trace(why, [k >= 0 ? glyphSubject(pg, k) : `${pg.doc}/${pg.index}/formula`], { jump: jump / sz, widest });

@@ -25,10 +25,10 @@ import { Furn } from "../measures/furniture.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
-import { Crossings } from "../text/chunks.ts";
+import { Crossings, Ends } from "../text/chunks.ts";
 import { runs, type AnswerRun } from "./answers.ts";
 import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "./claims.ts";
-import { segments, underlines } from "./decorations.ts";
+import { segments, strokeEnds, underlines } from "./decorations.ts";
 import { figures, GAP, PAD, type FigItem, type FigText } from "./figures.ts";
 import { chooseLetters, optionLetter, TOL } from "./options.ts";
 import { EDGE, membership, type PageMembers } from "./regions.ts";
@@ -244,7 +244,8 @@ function claimTexts(cl: Claiming, text: RegionText): void {
   const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
     .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
   const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)), upright: s.upright.get(r.page),
-    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), crossings: crossings(pg, cl.drawings, new Set(unders), outlines) };
+    vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), crossings: crossings(pg, cl.drawings, new Set(unders), outlines),
+    ends: new Ends(unclaimed(cl, ItemKind.DRAWING, cl.drawings).filter((d) => !outlines.has(d)).flatMap((d) => strokeEnds(pg, d))) };   // (a figure's, to come)
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
   for (const sec of s.side === "paper" ? workingApart(built, ctx.style) : built) {
     const id = s.next++, glyphs = sec.lines.flatMap((l) => l.glyphs);

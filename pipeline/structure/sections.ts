@@ -22,7 +22,7 @@ import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
-import { chunks, itemView, LABEL, Rules, spaceGaps, TAB, type Crossings } from "../text/chunks.ts";
+import { chunks, itemView, LABEL, Rules, spaceGaps, TAB, type Crossings, type Ends } from "../text/chunks.ts";
 import { APART, BASELINE, regionText } from "../text/rows.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
 import { asPrinted, kerning, lifted, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
@@ -57,7 +57,7 @@ export interface TextCtx {
   run: RunCtx;
   formulas?: readonly LineFormula[];   // the region's formulas (stage 3)
   widest: number; space: number;    // the document's widest word space, its body's (em)
-  vrules: readonly Box[]; crossings?: Crossings;
+  vrules: readonly Box[]; crossings?: Crossings; ends?: Ends;
   options: string; mcq: boolean;    // the course's option letters; a multiple-choice piece
   fonts: readonly FontInfo[];
   style: Style;
@@ -88,7 +88,7 @@ export function lineRecords(pg: PageModel, mask: Uint8Array, ctx: TextCtx): Rec[
     return median((level.length ? level : Array.from(l).filter((q) => !sp(q))).map(v.y));
   };
   lines.forEach((l, k) => {
-    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, starts, options: ctx.options, fonts: ctx.fonts, crossings: ctx.crossings }, ph);
+    const cs = chunks(pg, l, { widest: ctx.widest, space: ctx.space, vrules: ctx.vrules, starts, options: ctx.options, fonts: ctx.fonts, crossings: ctx.crossings, ends: ctx.ends }, ph);
     const base = baseOf(l);
     cs.forEach((c, ci) => {
       const printed = c.filter((q) => !sp(q));

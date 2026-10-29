@@ -57,6 +57,7 @@ Contents:
 | `reset/rooms.ts` | `regionObstacles`, `limit`: how far a re-set line may run |
 | `reset/fit.ts` | `fitText`, `fitGroup`: the fit, in its agreed order |
 | `reset/overlaps.ts` | `overlaps`, `printedLetters`: what re-setting made run into something |
+| `reset/strokes.ts` | `atStrokes`: a figure's label kept where its strokes end at it |
 | `reset/grid.ts` | `courseGrid`, `gridMove`: an old paper's label columns onto the newest paper's grid |
 | `reset/labelcols.ts` | `widenLabels`: an old scheme's label columns widened for the house labels |
 | `render/svg.ts` | `selectionOf`, `figureFile`, `paintsIn`, `round`, `prune`: figure files by replay |
@@ -362,6 +363,26 @@ A text's `w` afterwards holds its lines and never crosses its narrowest room: it
   group with its content; a figure is rigid; a drawn shape keeps what is inside it inside; an answer space moves
   with what is above it.
 
+### Labels at their strokes
+
+A figure's label that its strokes end at keeps where they meet it (`atStrokes`, `reset/strokes.ts`), after the
+baselines and before compaction: a structure's atom on its bonds, a scale's number at its tick, a label at its leader.
+Each stroke end (`Ink`'s `ends`, `strokeEnds()`) at one of the label's letters as printed (`endsAt`: within
+`END_REACH`, 0.45 em, and running away from it, [1_reading.md](1_reading.md#chunks); the nearest such letter; none of a
+pattern's, `unpatternedEnds`: a label over a hatch) is kept at the same place across that letter: a bond from the left
+at the letter's left edge, one from the right at its right edge, one from above or below where it meets it. The label
+moves along its line by the mean of those moves, so an atom with bonds on both sides keeps its middle, and a bond
+meeting a carbon inside "CH₃CH₂CHCH₃" keeps that carbon over it. Only one-line labels whose letters pair with their
+glyphs, traced as `reset.strokes` with the move.
+
+Left at its printed left, a re-set atom narrower than its print stood off the bond on its right and left of the
+bonds above and below it: Imprint MT's H is 8.7 pt wide at 10 pt, the house face's 6.6 (revised Higher Chemistry 2015
+Q8, 2014 Q10's formulas in a table). An atom between two bonds now has about a point to each side where print had
+less: the house letters are narrower, and the bonds are a picture. Atoms printed on one line are labels of their own
+first (the chunks' `bonded` cut, [1_reading.md](1_reading.md#chunks)). The move is along the line only: a stroke
+touching a letter's top in print can dip into the house face's taller capitals (old Higher Biology 2010 Q2's arrow
+at "NADP").
+
 ### Overlaps
 
 `overlaps(frame, before, letters, glyph, ink, style)` (`reset/overlaps.ts`), on every level of a frame (its objects,
@@ -587,6 +608,7 @@ how far over it was) and `reset.scaled` (a group's size).
 | `pipeline/test/reset/grid.test.ts` | Levels, the move, a second column's number, figures to the edge at most |
 | `pipeline/test/reset/labelcols.test.ts` | A label column widened into the answer column's room; moved left first; nothing where the labels fit |
 | `pipeline/test/reset/overlaps.test.ts` | An overlap inside a cell found; letters paired with glyphs, a ligature's two with its one |
+| `pipeline/test/reset/strokes.test.ts` | An atom keeps the edge a bond meets, its middle between two bonds or under one; a carbon inside a formula over its bond |
 | `pipeline/test/render/svg.test.ts`, `pictures.test.ts`, `originals.test.ts`, `layers.test.ts` | Rounding keeps separators; a figure's file holds its own drawings; pruning; pictures drawn down; originals without slot glyphs; planes in frame coordinates |
 | `pipeline/test/tools/sitequestion.test.ts`, `glyphsheet.test.ts` | Command words, labels, givens, booklet spaces, search words; glyphs by content |
 | `tests/core.test.mjs` (`npm test`) | `compact.js` and `rebreak.js`, and the core's golden layout cases |
@@ -632,6 +654,10 @@ how far over it was) and `reset.scaled` (a group's size).
   papers; set at the body's scale they came out smaller than the text beside them.
 - **Each re-set text stays on its printed first baseline** (2026-10-25): kept by its top, an old paper's sentence sat
   above the formula-led text after it on its line.
+- **A re-set structure's atoms stay on their bonds** (the maintainer, 2026-10-29, option 1 of three): its letters in the
+  house face where its bonds end at them. Not chosen: moving the bonds' ends to the re-set atoms (the converter would
+  edit drawings), or drawing the structure's letters as printed in its picture (Imprint MT in a house-face question,
+  and no editing).
 - **Trebuchet MS schemes stay re-set.** Treating them as the house face was tried (2026-10-24): no gain, and they
   would lose the re-set's overlap check.
 - **Old schemes' labels in the house form** ("8.", "(c)"), their narrow label columns widened into the answer
