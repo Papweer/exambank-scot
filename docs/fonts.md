@@ -261,5 +261,8 @@ The converter gives a scheme's Times sign its variant where its ink starts as lo
   sqa-serif. Re-set documents (an old paper's serif, the Trebuchet MS schemes) are set in sqa-font on purpose.
 - **An unknown face is a drawing.** Text in a face the site has nothing like is drawn into its figure; a face many
   papers use could be added as a font, but only a design old enough to trace (not Calibri).
+- **Old Higher Mathematics 2010 and 2011's tick is drawn as Wingdings'.** Those schemes print 322 ticks in a font with
+  no name left in the PDF, on a 1 em advance, and none of the installed fonts has that shape, so it cannot be traced.
+  They are the right character, set about 0.19 em higher than printed (2 to 3 pt), which harms nothing.
 - **The site holds nothing of the originals;** the repository may refer to them by name, and installed copies may be
   used by the tools and the run, each listed with its hash.
