@@ -161,7 +161,19 @@ export class Builder {
 
   // ── bars: a root drawn as line art, an overline, a fraction, or a √ glyph with its vinculum ──
 
+  /** a rule in a colour the glyphs over and under it mostly are not: an examiner's, on the working, no part of it (old Higher
+   *  Mathematics 2011 MS's red underline, read as an overline of the line under it, thin and black; a red ✗ beside it) */
+  private examiner(bar: Bar): boolean {
+    const ds = this.ctx.sh.pg.drawings, d = bar.drawings[0];
+    if (d === undefined) return false;
+    const c = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!, r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+    if (Math.max(r, g, b) - Math.min(r, g, b) < COLOURED) return false;
+    const around = this.pool.filter((t) => !isCon(t) && t.box[0] < bar.x1 && t.box[2] > bar.x0 && Math.abs(t.y - bar.y) <= 2 * t.size);
+    return 2 * around.filter((t) => !isCon(t) && t.color === c).length < around.length;
+  }
+
   private onBar(bar: Bar): Con | null {
+    if (this.examiner(bar)) return null;
     if (bar.sign) return this.drawnRoot(bar);
     const surd = this.drawnSurdRoot(bar);
     if (surd) return surd;
@@ -169,7 +181,7 @@ export class Builder {
     if (!parts) return null;
     const { below, before, under, overIt } = parts, sh = this.ctx.sh;
     if (under.length && !overIt.length && !before.length && !runsOn(bar, sh) && !headed(bar, sh))   // (an arrow over a label is
-      return this.finish({ k: "over", bar: [...bar.drawings], body: this.row(under) }, under, [...bar.drawings], null);   //  no overline:
+      return this.onBody(this.finish({ k: "over", bar: [...bar.drawings], body: this.row(under) }, under, [...bar.drawings], null), under);   //  no overline:
                                                       //  Higher Chemistry 2015 Q3's "steam out")
     const frac = this.fraction(bar, parts);
     if (frac) return frac;
@@ -560,7 +572,16 @@ export class Builder {
 
   private vector(run: MG[], under: MG[]): Con | null {
     if (![...run, ...under].every((g) => this.alive(g))) return null;
-    return this.finish({ k: "vec", mark: run, body: this.row(under) }, [...run, ...under], [], null);
+    return this.onBody(this.finish({ k: "vec", mark: run, body: this.row(under) }, [...run, ...under], [], null), under);
+  }
+
+  /** a construct over a body stands on the body's baseline, its mark only over it (the middle of arrow and letters is no
+   *  row's axis: old Higher Mathematics 2009 MS's AC, 5 pt up, its arrow through the fraction over it, its line's p − q read
+   *  as a script) */
+  private onBody(con: Con, body: readonly Item[]): Con {
+    con.y = median(body.map((t) => t.y));
+    con.line = body.find((t) => t.line >= 0)?.line ?? con.line;
+    return con;
   }
 
   // ── making ──
@@ -576,6 +597,7 @@ export class Builder {
 }
 
 export const MATRIX_ROW = 0.5;      // em: baselines further apart than this are a matrix's rows
+const COLOURED = 0x40;              // of 255: channels this far apart are a colour, not black or grey
 export const COLUMN_GAP = 0.45;     // em: a gap this wide down every row of a matrix parts its columns
 
 function delim(st: MG[]): Delim {

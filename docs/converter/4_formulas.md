@@ -183,7 +183,7 @@ brackets, radical signs, big operators, arrows and their labels, a case fraction
 - **Latin twins** (`latinTwins`): a Greek capital that looks Latin (Symbol's N in "Np"), within `TWIN_GAP` (0.1 em) of a
   Latin letter on its line at about its size, is the Latin letter.
 - **Accents** (`accents`): MathType sets an accent (˙ ^ ~ → and the extender ⎯) as a glyph of its own in MT Extra or
-  one of its anonymous fonts. One centred over a glyph's width and less than an em above its baseline is folded into
+  one of its anonymous fonts; ˆ and ˜ count in any face, no text printing them (AH Statistics' p̂, Times). One centred over a glyph's width and less than an em above its baseline is folded into
   that glyph (`acc`). An extender ⎯ in any face, alone (no head or extender beside it) and as wide as the one letter
   under it (within 0.3 em each end), is that letter's bar (`\bar`). An arrow over several glyphs is a vector, built
   later. Word sets a Unicode combining mark instead (U+0305 or U+0304 a bar, U+0307 a dot, U+0302 a hat, U+0303 a
@@ -220,8 +220,10 @@ from it.
 `bars` lists every candidate bar of the region once: each solid, level rule chain (dashed rules are a diagram's) no
 thicker than `BAR_MAX` (1.5 pt) and 2 to 250 pt long (`BAR_LENGTH`), a rule drawn in steps counting as one; the
 vinculum of each root drawn as line art, with its sign; level lines a root's strokes hold besides (one path can hold
-the tick and a fraction's bar); and the bars read from a picture whose characters were read. What a bar is, the
-`Builder` decides (below), with three tests from here:
+the tick and a fraction's bar); and the bars read from a picture whose characters were read. A rule in a colour
+(channels `COLOURED`, 0x40, apart) most glyphs over and under it are not is an examiner's and nothing here
+(`examiner`: old Higher Mathematics 2011 MS's red underlines). What a bar is, the `Builder` decides (below), with
+three tests from here:
 
 - `headed`: an arrowhead holds an end (a small filled shape within `AT_HEAD`, 1.5 pt, at least twice the bar's
   thickness tall, under `HEAD` 8 pt, no narrower than `HEAD_ASPECT` 0.6 of its height): the bar is an arrow's shaft.
@@ -335,7 +337,8 @@ no label is an ordinary glyph.
 
 **Vectors** (`overArrows`, `vector`): MathType's head and extenders end to end, in any face (an unnamed subset's too), over glyphs less than 1.2 em under them;
 or one arrow in another face as wide as two or three italic maths-face letters under it (within 0.3 em each end: a
-maths face by its family, so the old schemes' Times counts).
+maths face by its family, so the old schemes' Times counts). A vector, like an overline, stands on its body's baseline,
+its mark only over it (`onBody`): the middle of arrow and letters is no axis a row can be found from.
 
 **Homes** (`axis.ts` `homeOf`): a construct is centred on its axis, and the text beside it stands on a baseline under
 that axis. Its row is the one beside it (within the widest word space and half an em) whose baseline lies `HOME` (−0.1

@@ -24,12 +24,13 @@ export const LEVEL = 0.6;           // pt: a stroke whose ends differ this littl
 export const BAR_LENGTH: readonly [number, number] = [2.0, 250.0];   // pt: a bar is this long at least, at most
 export const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer
 export const CANCEL_OFF = 0.2;      // em: and passes this close to its middle
-export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "~": "\\tilde", "→": "\\vec", "⎯": "\\bar",
+export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "ˆ": "\\hat", "~": "\\tilde", "˜": "\\tilde", "→": "\\vec", "⎯": "\\bar",
   "\u0305": "\\bar", "\u0304": "\\bar", "\u0307": "\\dot", "\u0302": "\\hat", "\u0303": "\\tilde", "\u20D7": "\\vec" };   // MathType's
                                     // accents (MT Extra's "nosp" glyphs): set over a glyph, not beside it; an extender alone
                                     // over one letter, as wide as it, its bar (old AH Maths 2012 scheme Q3's w̄); and
                                     // Unicode's combining marks (Word's v̄: U+0305 after the v, on its baseline)
 const COMBINING = /^\p{Mn}$/u;
+const SPACING = "ˆ˜";                // accents in any face, over the letter: no text prints them (AH Statistics' p̂, Times over Trebuchet's lines)
 export const OVER_HEADS: Readonly<Record<string, string>> = { "→": "\\overrightarrow", "←": "\\overleftarrow", "↔": "\\overleftrightarrow" };
 export const EXTENDER = "⎯";        // an arrow's extender
 const ARROWS = "→←⟶⟵↔";             // heads an extender runs on from
@@ -283,7 +284,7 @@ export function accents(glyphs: readonly MG[]): MG[] {
       continue;
     }
     const bar = a.c === EXTENDER;                     // (an extender in any face, no arrow's: touching no head nor extender)
-    if (!(a.c in ACCENTS) || (!bar && !mathtypeFace(a)) || long.has(a)) continue;
+    if (!(a.c in ACCENTS) || (!bar && !mathtypeFace(a) && !SPACING.includes(a.c)) || long.has(a)) continue;
     if (bar && glyphs.some((e) => e !== a && (e.c === EXTENDER || ARROWS.includes(e.c)) && near(a, e))) continue;
     const cx = (a.box[0] + a.box[2]) / 2;
     const under = glyphs.filter((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] <= cx && cx <= g.box[2] && 0 < g.y - a.y && g.y - a.y < g.size);

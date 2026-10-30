@@ -314,7 +314,10 @@ class Printer {
   private scripts(a: Atom, at: string): string {
     let out = "";
     if (a.sub) out += `_{${this.chars(a.sub, join(at, "sub"))}}`;
-    if (a.sup) out += `^{${this.chars(a.sup, join(at, "sup"))}}`;
+    if (a.sup) {                                      // (a degree sign printed small and raised is raised already: no ^{^{\\circ}})
+      const sup = this.chars(a.sup, join(at, "sup"));
+      out += sup === SYMBOL_TEX["°"] ? sup : `^{${sup}}`;
+    }
     return out;
   }
 

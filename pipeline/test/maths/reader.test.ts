@@ -396,3 +396,24 @@ test("a tall brace's label at the text's size, beside it, is none of its scripts
   const label = [...word("both required", 400.8, { y: 434.7, b: true }), ...word("for channel", 400.8, { y: 447.9, b: true }), ...word("opening", 400.8, { y: 461.1, b: true })];
   assert.deepEqual(texts([...word("ATP binding", 300, { y: 438.7 }), ...word("phosphorylation", 302.2, { y: 456.7 }), brace, ...label]), ["}"]);
 });
+
+test("a vector stands on its letters' baseline, its arrow over them: its line reads on (old Higher Mathematics 2009 MS Q7's p − q ≡ AC)", () => {
+  const line = [{ c: "p", x: 331, y: 386, f: IT, w: 5 }, { c: "−", x: 338, y: 386, f: SYM, w: 5.5 }, { c: "q", x: 346, y: 386, f: IT, w: 5 }, { c: "≡", x: 353.7, y: 386, f: SYM, w: 5.5 },
+    { c: "A", x: 362.9, y: 386, f: IT, w: 6.1 }, { c: "C", x: 368.9, y: 386, f: IT, w: 6.7 }];
+  const arrow = [{ c: "⎯", x: 362.1, y: 375.9, f: MTX, w: 4.1 }, { c: "⎯", x: 365.7, y: 375.9, f: MTX, w: 4.1 }, { c: "⎯", x: 369.4, y: 375.9, f: MTX, w: 4.1 }, { c: "→", x: 371.6, y: 375.9, f: MTX, w: 4.1 }];
+  const found = read([...line, ...arrow], [], 10);
+  assert.equal(found.length, 1, found.map((f) => f.tex).join(" | "));
+  assert.ok(found[0]!.tex.endsWith("\\overrightarrow{AC}") && Math.abs(found[0]!.baseline - 386) < 0.5, `${found[0]!.tex} ${found[0]!.baseline}`);
+});
+
+test("a rule in a colour its glyphs are not is an examiner's, no overline of the line under it (old Higher Mathematics 2011 MS's red underlines)", () => {
+  const gs = [{ c: "−", x: 100, y: 120, f: SYM, w: 5.5 }, { c: "p", x: 106, y: 120, f: IT, w: 5 }, { c: "<", x: 113, y: 120, f: SYM, w: 5.5 }, ...word("133", 120, { y: 120, f: UP, w: 5 })];
+  assert.ok(!texs(gs, [{ ...bar(100, 136, 110), stroke: 0xff0000 }]).some((t) => t?.includes("overline")));
+  assert.ok(texs(gs, [bar(100, 136, 110)]).some((t) => t?.includes("overline")));   // (black, as they are: an overline)
+});
+
+test("a spacing hat in any face is an accent over its letter (AH Statistics' p̂, Times)", () => {
+  const hat: G = { c: "ˆ", x: 358.2, y: 110.4, sz: 12.4, f: UP, w: 4.1, ink: [358.6, 102.3, 362, 104.2] };
+  const [tex] = texs([hat, { c: "p", x: 357.2, y: 110.9, sz: 12.4, f: IT, w: 6.2 }, { c: "−", x: 365, y: 110.9, sz: 12.4, f: SYM, w: 6 }, { c: "p", x: 373, y: 110.9, sz: 12.4, f: IT, w: 6.2 }], [], 12.4);
+  assert.ok(tex?.includes("\\hat{p}") && !tex.includes("ˆ"), String(tex));
+});
