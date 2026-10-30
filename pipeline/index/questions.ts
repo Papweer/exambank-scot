@@ -622,14 +622,16 @@ function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void {
       if (!first || first.regions[0]!.page !== p || first.regions[0]!.rect[1] < y) continue;
       const [x0, top, x1] = first.regions[0]!.rect;
       if (!(x0 - 2 <= x && x <= x1)) continue;
-      const across = !!anchors.find((a) => a.part === part && a.q === first.q)?.two
+      const at = anchors.find((a) => a.part === part && a.q === first.q), across = !!at?.two
         && linesOf(ix.page(p)).some((l) => y - 2 <= l.y && l.y < top && overGutter(l.words, divider(ix.page(p)).x));   // (revised Higher Biology 2013 Q8 and Q9's two graphs)
+      const foot = across && at.zone < top ? at.zone - 2 : top;   // (above the band's top: the rule its divider hangs from is the page's,
+                                                    // not the block's, revised Higher Biology 2012 Q6 and Q7's)
       for (const q of questions) {                 // (the question before ends above them; a region of it starting at
         if (q === first) continue;                 //  them, a column's top, is none: old AH Chemistry 2010 Q19)
         q.regions = q.regions.map((s): Region => (s.page === p && (across || (s.rect[0] - 2 <= x && x <= s.rect[2])) && s.rect[1] < y + 2 && y < s.rect[3] ? { page: s.page, rect: [s.rect[0], s.rect[1], s.rect[2], y - 4] } : s))
           .filter((s) => s.rect[3] - s.rect[1] > 6);
       }
-      const block = (): Region => ({ page: p, rect: across ? [0, y - 4, ix.page(p).w, top] : [x0, y - 4, x1, top] });
+      const block = (): Region => ({ page: p, rect: across ? [0, y - 4, ix.page(p).w, foot] : [x0, y - 4, x1, top] });
       if (across) first.regions.unshift(block()); else first.regions[0]!.rect[1] = y - 4;
       for (const n of nums.slice(1)) { const q = qs.get(n); if (q) q.regions = [block(), ...q.regions]; }
     }

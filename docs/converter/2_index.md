@@ -310,8 +310,8 @@ within its column, goes with that question, whose region then starts 4 pt above 
 take a region from there to the first one's number line as their first; the question before ends 4 pt above the line
 (its regions under 6 pt dropped). On a two-column page a block with a line running over the gutter (`overGutter()`: a word
 across the divider, or two a word space apart either side) is printed across the page: from the line to the first one's
-number line it is the page's whole width, a first region of each question named, and the first one's column goes on
-under it (revised Higher Biology 2013 Q8 and Q9's two graphs).
+number line (or the top of a drawn band, the rule its divider hangs from being the page's) it is the page's whole
+width, a first region of each question named, and the first one's column goes on under it (revised Higher Biology 2013 Q8 and Q9's two graphs).
 An instruction ("Answer questions 1-20 on the answer sheet") names no set-up verb,
 so is never one. And a line above a part's question 1 matching `ahead` ("For questions 1 (a) to (f) …", "Refer to
 supplementary sheet … question 1") starts that question's region.

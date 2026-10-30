@@ -34,6 +34,13 @@ test("Revised Higher Biology 2013 P: Q8 and Q9 side by side over Q10, their set-
   assert.ok(!at(7).regions.some((r) => r.page === at(8).page));   // (the question before stops on its own page)
 });
 
+test("Revised Higher Biology 2012 P: a set-up across the page ends over its band's top, the rule the divider hangs from left out", () => {
+  const course = loadCourse("higher-biology"), names = buildNames(course), doc = loadDoc(course, "revised_higher_2012_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
+  const first = findQuestions(ix).questions.filter((q) => q.part === 1), at = (n: number) => first.find((q) => q.q === n)!;
+  assert.ok(at(6).regions[0]!.rect[2] > 590 && at(6).regions[0]!.rect[3] < 351);
+  assert.deepEqual(at(7).regions[0], at(6).regions[0]);
+});
+
 test("Old AH Chemistry 2014 P: a set-up in its column stays in it, though a word of it reaches the column's edge", () => {
   const course = loadCourse("ah-chemistry"), names = buildNames(course), doc = loadDoc(course, "old_ah_2014_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
   const first = findQuestions(ix).questions.filter((q) => q.part === 1), at = (n: number) => first.find((q) => q.q === n)!;
