@@ -106,11 +106,12 @@ Details: [courses/classification.md](courses/classification.md#limits).
 
 - **Missing papers**: N5 Design and Manufacture 2016 (its Wayback Machine captures are cut short), AH Graphic
   Communication 2017, AH Design and Manufacture 2016-2019 (only their schemes were found). The 2020 papers of N5
-  Biology, Higher Human Biology and AH Biology (never sat) each lack a page in the only copy found, so are not on the
-  site ([../](../#course-data)). Geography: old Higher's 2007 paper, its OS maps
-  but 2011's and 2012's (its 11 questions naming another year's map left out, `unmapped`), its reports before 2015;
-  History: old Higher's 2007 and 2015 papers and its Paper 2 schemes before 2013, old AH's papers before 2012 and its
-  schemes of 2012, 2013 and 2015 (2015's archived cut off at 1 MiB), so old Higher is 2013-14 and old AH 2014.
+  Biology, Higher Human Biology and AH Biology (never sat) each lack a page in the only copy found, so their questions
+  on it are not on the site: N5's Section 1 Q21-22, Human Biology's Q9, AH's Section 2 Q10. Geography: old Higher's 2007
+  paper, its OS maps but 2011's and 2012's (its 11 questions naming another year's map left out, `unmapped`), its
+  reports before 2015; History: old Higher's 2007 and 2015 papers and its Paper 2 schemes before 2013, old AH's papers
+  before 2012 and its schemes of 2012, 2013 and 2015 (2015's archived cut off at 1 MiB), so old Higher is 2013-14 and
+  old AH 2014.
 - **Geography and History's 2026 reports** are not published yet (AH History's 2026 neither).
 - **Course reports (Biology)**: none before 2022, as for the chemistry courses; the 2022-2023 ones are scotpapers.com's
   copies.

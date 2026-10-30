@@ -97,8 +97,7 @@ Kept, as the rule is judged:
   - Environmental Science's case study: N5's Section 2 (one question on a scenario and its 4-page source booklet, 20
     marks) and Higher's Paper 1 (four or five questions sharing one 4-page booklet, 20 marks), their parts mostly
     the course's knowledge in the scenario ("State what is meant by the term biofuel", a pressure to calculate);
-  - AH Biology's question on its supplementary sheet (a passage of about 400 words and its figures, one question):
-    kept by the rule, though the course still leaves it out (`left_out`) until it is converted;
+  - AH Biology's question on its supplementary sheet (a passage of about 400 words and its figures, one question);
 - extended answers marked point by point, not as a whole (History N5's 9-mark short essays, Modern Studies N5's
   8-mark answers, Biology's extended responses, the longer parts of the business and social subjects);
 - courses left with more than a third: Higher History (Paper 2, 36 of 80), AH History (40 of 90), Higher Philosophy
@@ -118,9 +117,9 @@ passages, poems and recordings, and Accounting's statements on templates and spr
 | N5 Chemistry | 2014-2026 but 2021 | current, first | Challenging labels from the item statistics | |
 | Higher Chemistry | 2015-2026 but 2021; old Higher 2007-15; Revised Higher 2012-15 | current, CfE, Revised, old | Equations as text, the data booklet's edition noted beside older papers | The data booklet's 2008 and 2014 editions; reports before 2022 |
 | AH Chemistry | 2016-2026 but 2021; old AH 2007-15; Revised AH 2013-15 | current, CfE, Revised, old | Challenging labels from the item statistics | The older data booklet editions; reports before 2022 |
-| N5 Biology | 2014-2026 but 2020 and 2021 | current (2018 on), first (2014-17) | Labels by Sonnet 5.5 (classification.md, Decisions) | 2020's paper (lacks a page); 2021's resource paper |
-| Higher Biology, Higher Human Biology | 2015-2026 but 2021 (Human Biology: and 2020); Revised Higher 2012-15; old Higher 2007-15 | current (2019 on), CfE (2015-18), Revised, old | Either/or extended responses (`alternatives`); old and Revised Higher's Section C numbered from 1 again (`parts: 3`) | Human Biology 2020 (lacks a page) |
-| AH Biology | 2016-2026 but 2020 and 2021; Revised AH 2013-15; old AH 2007-15 | current, CfE, Revised, old | A question left out (`left_out`: Section 2's passage question), its sheets split off; old AH's Section C units (Biotechnology, Animal Behaviour, Physiology, Health and Exercise) as parts 3-5, each numbered from 1 (`part_names`), their content off the current course as `OFF` topics | 2020 (lacks a page) |
+| N5 Biology | 2014-2026 but 2021 | current (2018 on), first (2014-17) | Labels by Sonnet 5.5 (classification.md, Decisions) | 2020's Section 1 Q21-22 (a page lacking); 2021's resource paper |
+| Higher Biology, Higher Human Biology | 2015-2026 but 2021; Revised Higher 2012-15; old Higher 2007-15 | current (2019 on), CfE (2015-18), Revised, old | Either/or extended responses (`alternatives`); old and Revised Higher's Section C numbered from 1 again (`parts: 3`) | Human Biology 2020's Section 1 Q9 (a page lacking) |
+| AH Biology | 2016-2026 but 2021; Revised AH 2013-15; old AH 2007-15 | current, CfE, Revised, old | Supplementary sheets split off, each beside its question; old AH's Section C units (Biotechnology, Animal Behaviour, Physiology, Health and Exercise) as parts 3-5, each numbered from 1 (`part_names`), their content off the current course as `OFF` topics | 2020's Section 2 Q10 (pages lacking) |
 | AH Mathematics | 2016-2026 but 2020; old AH 2007-15 | current (two papers), CfE, old | The mathematics family, Paper 1 and Paper 2, answer booklets, printed scheme titles, `originals` | The 2026 course report |
 | N5, Higher, AH Computing Science | N5 2014-2026, Higher 2015-2026 (both but 2020), AH 2016-19 and 2022-26 | by format | The computing family, Database or Web, code in sqa-code, Times code in sqa-serif, ruled answer space, unknown faces drawn | Higher and AH reports before 2022; the 2026 reports; N5's 2016-2019 prose reports not read |
 | N5, Higher, AH Graphic Communication | N5 2014-2026, Higher 2015-2026 (both but 2020), AH 2016, 2018-19, 2021-26 | by format | The technologies family, supplementary sheets as vector pages (turned pages upright, spreads side by side), CMYK photographs | AH 2017's paper; reports before 2022 |
@@ -408,7 +407,7 @@ the bank" marks the courses already in ([above](#the-courses-in-the-bank)).
 |---|---|---|---|
 | Physics | N5: Section 1 twenty multiple choice (A-E) + Section 2 90 marks, 2 h. Higher: 20 + 110, 2 h 30. AH: 130 marks, 2 h 30 | *sheets*, *criteria* | In the bank |
 | Chemistry | N5: 20 + 60, 2 h. Higher: 20 + 80, 2 h 30. AH: 25 + 75, 2 h 30. A-D | *notation*, *sheets* | In the bank |
-| Biology | N5: 20 + 60. Higher: one paper, 20 + 80. AH: 20 + 65. A-D | *choice*, *criteria* | In the bank. Higher's and AH's extended responses either/or, marked by capped point lists. AH's question on its supplementary sheet still left out (`left_out`), though the rule now keeps it |
+| Biology | N5: 20 + 60. Higher: one paper, 20 + 80. AH: 20 + 65. A-D | *choice*, *criteria* | In the bank. Higher's and AH's extended responses either/or, marked by capped point lists. |
 | Human Biology | Higher only, as Higher Biology | as Biology | In the bank |
 | Environmental Science | N5: 90 marks, 2 h 15. Higher: Paper 1 (the case study) 20, 45 min + Paper 2 80, 2 h | *choice*, *colour*, *material* | No multiple choice. One either/or extended response. The case studies' 4-page source booklets: N5's for one question, Higher's for Paper 1's four or five |
 | Mathematics | N5: Paper 1 (no calculator) 40 + Paper 2 50. Higher: 55 + 65. AH: 35 + 80 | *papers*, *criteria*, *notation*, *writing* | AH in the bank. Formulae list on page 2. A mark a bullet, generic and illustrative schemes. Higher and AH answer in a separate booklet |
