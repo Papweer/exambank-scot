@@ -63,5 +63,12 @@
   "modern_2023",
   "modern_2024",
   "modern_2025"
- ]
+ ],
+ "units_short": {
+  "LIVING": "Living environment",
+  "EARTH": "Earth's resources",
+  "SUSTAIN": "Sustainability",
+  "SKILLS": "Skills",
+  "OFF": "Old course topics"
+ }
 }

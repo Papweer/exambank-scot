@@ -1,0 +1,45 @@
+{
+ "_about": "The taxonomy's relationship codes as the National 5 Electronics data sheet (papers/data_sheet.pdf, 2026) prints them: LaTeX for a formula, words for a method. pipeline/tools/export-site.ts typesets them; tools/check.py checks every code has one.",
+ "V=IR": {
+  "tex": "V=IR"
+ },
+ "Rs=R1+R2": {
+  "tex": "R_{T}=R_{1}+R_{2}+\\ldots"
+ },
+ "1/Rp=1/R1+1/R2": {
+  "tex": "\\dfrac{1}{R_{T}}=\\dfrac{1}{R_{1}}+\\dfrac{1}{R_{2}}+\\ldots"
+ },
+ "P=IV": {
+  "tex": "P=IV"
+ },
+ "P=I²R": {
+  "tex": "P=I^{2}R"
+ },
+ "P=V²/R": {
+  "tex": "P=\\dfrac{V^{2}}{R}"
+ },
+ "V1/V2=R1/R2": {
+  "tex": "\\dfrac{V_{1}}{V_{2}}=\\dfrac{R_{1}}{R_{2}}"
+ },
+ "V2=R2Vs/(R1+R2)": {
+  "tex": "V_{2}=\\dfrac{R_{2}}{R_{1}+R_{2}}V_{S}"
+ },
+ "f=1/T": {
+  "tex": "f=\\dfrac{1}{T}"
+ },
+ "colour-code": {
+  "text": "Resistor colour codes"
+ },
+ "tolerance": {
+  "text": "A resistor's tolerance"
+ },
+ "trace": {
+  "text": "A value read from an oscilloscope trace"
+ },
+ "prefixes": {
+  "text": "Decimal prefixes"
+ },
+ "given-relationship": {
+  "text": "A relationship given in the question"
+ }
+}

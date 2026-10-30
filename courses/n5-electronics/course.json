@@ -43,5 +43,11 @@
   "modern_2024",
   "modern_2025",
   "modern_2026"
- ]
+ ],
+ "units_short": {
+  "CONCEPT": "Concepts",
+  "DESIGN": "Simulation and design",
+  "BUILD": "Construction",
+  "OFF": "Old course topics"
+ }
 }

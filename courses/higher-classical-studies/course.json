@@ -53,5 +53,24 @@
    "marks": 50,
    "minutes": 110
   }
+ },
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "CLASSICAL LITERATURE — #",
+    "where": "start"
+   },
+   {
+    "text": "Attempt either question #(a) OR #(b) AND question #",
+    "where": "start"
+   }
+  ]
+ },
+ "units_short": {
+  "LIT": "Literature",
+  "GPOWER": "Greece: power and freedom",
+  "GRELIG": "Greece: religion and belief",
+  "RPOWER": "Rome: power and freedom",
+  "RRELIG": "Rome: religion and belief"
  }
 }

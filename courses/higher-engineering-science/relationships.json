@@ -1,0 +1,135 @@
+{
+ "_about": "The taxonomy's relationship codes as the Higher Engineering Science Data Booklet (papers/data_booklet.pdf, January 2026) prints them, in the shortest of its forms where it gives several: LaTeX for a formula, words for a method. pipeline/tools/export-site.ts typesets them; tools/check.py checks every code has one.",
+ "Ep=mgh": {
+  "tex": "E_{p}=mgh"
+ },
+ "Ek=½mv²": {
+  "tex": "E_{k}=\\frac{1}{2}mv^{2}"
+ },
+ "Eh=cmΔT": {
+  "tex": "E_{h}=cm\\Delta T"
+ },
+ "Ee=VIt": {
+  "tex": "E_{e}=VIt"
+ },
+ "Ew=Fd": {
+  "tex": "E_{w}=Fd"
+ },
+ "P=E/t": {
+  "tex": "P=\\dfrac{E}{t}"
+ },
+ "P=VI": {
+  "tex": "P=VI=\\dfrac{V^{2}}{R}=I^{2}R"
+ },
+ "P=Fv": {
+  "tex": "P=Fv"
+ },
+ "P=2πnT": {
+  "tex": "P=2\\pi nT"
+ },
+ "η=out/in": {
+  "tex": "\\eta=\\dfrac{\\text{Energy}_{\\text{out}}}{\\text{Energy}_{\\text{in}}}=\\dfrac{\\text{Power}_{\\text{out}}}{\\text{Power}_{\\text{in}}}"
+ },
+ "VR=in/out": {
+  "tex": "\\text{VR}=\\dfrac{\\text{speed of input}}{\\text{speed of output}}"
+ },
+ "speed×size": {
+  "text": "Input speed × input size = output speed × output size"
+ },
+ "T=Fr": {
+  "tex": "T=Fr"
+ },
+ "C=πd": {
+  "tex": "C=\\pi d"
+ },
+ "M=Fx": {
+  "tex": "M=Fx"
+ },
+ "moments": {
+  "text": "Σ clockwise moments = Σ anti-clockwise moments"
+ },
+ "equilibrium": {
+  "tex": "\\Sigma F_{h}=0,\\ \\Sigma F_{v}=0,\\ \\Sigma M=0"
+ },
+ "P=F/A": {
+  "tex": "P=\\dfrac{F}{A}"
+ },
+ "A=πr²": {
+  "tex": "A=\\pi r^{2}"
+ },
+ "σ=F/A": {
+  "tex": "\\sigma=\\dfrac{F}{A}"
+ },
+ "ε=Δl/l": {
+  "tex": "\\varepsilon=\\dfrac{\\Delta l}{l}"
+ },
+ "V=IR": {
+  "tex": "V=IR"
+ },
+ "Rs=R1+R2": {
+  "tex": "R_{t}=R_{1}+R_{2}+R_{3}+\\ldots"
+ },
+ "1/Rp=1/R1+1/R2": {
+  "tex": "\\dfrac{1}{R_{t}}=\\dfrac{1}{R_{1}}+\\dfrac{1}{R_{2}}+\\dfrac{1}{R_{3}}+\\ldots"
+ },
+ "V1/V2=R1/R2": {
+  "tex": "\\dfrac{V_{1}}{V_{2}}=\\dfrac{R_{1}}{R_{2}}"
+ },
+ "given-relationship": {
+  "text": "A relationship given in the question"
+ },
+ "Es=½Fx": {
+  "tex": "E_{s}=\\frac{1}{2}Fx"
+ },
+ "E=σ/ε": {
+  "tex": "E=\\dfrac{\\sigma}{\\varepsilon}"
+ },
+ "FoS": {
+  "tex": "\\text{Factor of Safety}=\\dfrac{\\text{ultimate load}}{\\text{safe working load}}=\\dfrac{\\text{ultimate stress}}{\\text{safe working stress}}"
+ },
+ "ΣI=0": {
+  "tex": "\\Sigma I=0"
+ },
+ "ΣE=ΣIR": {
+  "tex": "\\Sigma E=\\Sigma IR"
+ },
+ "hFE=Ic/Ib": {
+  "tex": "h_{FE}=\\dfrac{I_{c}}{I_{b}}"
+ },
+ "gm=ΔId/ΔVgs": {
+  "tex": "g_{m}=\\dfrac{\\Delta I_{d}}{\\Delta V_{gs}}"
+ },
+ "Av=Vo/Vi": {
+  "tex": "A_{v}=\\dfrac{V_{o}}{V_{i}}"
+ },
+ "inverting": {
+  "tex": "A_{v}=-\\dfrac{R_{f}}{R_{i}}"
+ },
+ "non-inverting": {
+  "tex": "A_{v}=1+\\dfrac{R_{f}}{R_{i}}"
+ },
+ "comparator": {
+  "text": "If Vi < Vref, then Vo saturates positively; if Vi > Vref, then Vo saturates negatively"
+ },
+ "difference": {
+  "tex": "V_{o}=(V_{2}-V_{1})\\dfrac{R_{f}}{R_{i}}"
+ },
+ "summing": {
+  "tex": "V_{o}=-R_{f}\\left(\\dfrac{V_{1}}{R_{1}}+\\dfrac{V_{2}}{R_{2}}+\\ldots\\right)"
+ },
+ "trigonometry": {
+  "text": "Resolving forces, or an angle, by trigonometry"
+ },
+ "simultaneous": {
+  "text": "Simultaneous equations"
+ },
+ "graph-gradient": {
+  "text": "A value from a graph's gradient"
+ },
+ "duty-cycle": {
+  "text": "A mark-space ratio or duty cycle"
+ },
+ "follower": {
+  "tex": "V_{o}=V_{i}"
+ }
+}

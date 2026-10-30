@@ -75,5 +75,16 @@
   "modern_2024",
   "modern_2025",
   "modern_2026"
- ]
+ ],
+ "units_short": {
+  "SYS": "Systems and energy",
+  "PROJ": "Project management",
+  "ANALOGUE": "Analogue electronics",
+  "DIGITAL": "Digital electronics",
+  "POWER": "Generation and transmission",
+  "DRIVE": "Drive systems",
+  "STRUCT": "Structures",
+  "MAT": "Materials",
+  "OFF": "Old course topics"
+ }
 }

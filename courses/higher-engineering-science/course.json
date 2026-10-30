@@ -63,5 +63,17 @@
   "modern_2024",
   "modern_2025",
   "modern_2026"
- ]
+ ],
+ "units_short": {
+  "SYS": "Systems",
+  "ENERGY": "Energy",
+  "ROLE": "Roles and impacts",
+  "ANALOGUE": "Analogue electronics",
+  "DIGITAL": "Digital electronics",
+  "DRIVE": "Drive systems",
+  "PNEU": "Pneumatics",
+  "STRUCT": "Structures",
+  "MAT": "Materials",
+  "OFF": "Old course topics"
+ }
 }

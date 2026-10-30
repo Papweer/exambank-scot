@@ -41,5 +41,25 @@
    "marks": 50,
    "minutes": 90
   }
+ },
+ "vocabulary": {
+  "fixed": [
+   {
+    "text": "Study the sources below and attempt the",
+    "where": "start",
+    "until": "follow."
+   },
+   {
+    "text": "Attempt ALL the questions in this part if you have studied",
+    "where": "start",
+    "until": "."
+   }
+  ]
+ },
+ "units_short": {
+  "HIST": "History and historiography",
+  "INDIV": "Individual and community",
+  "HEROES": "Heroes and heroism",
+  "COMEDY": "Comedy and satire"
  }
 }
