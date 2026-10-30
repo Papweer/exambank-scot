@@ -56,6 +56,18 @@ const CLUSTER = 1.0;                // pt: edges this close (each to the last) a
 /** values clustered (each within tol of the last), each cluster's median */
 const cluster = (values: readonly number[], tol = CLUSTER): number[] => clusters(values, tol).map(median);
 
+/** the uprights' places: each cluster's median by length (a Word table's rows' cell edges drift by a rule's width, and
+ *  the rows printed longest say where the column is: N5 History 2014 MS's text starts flush against its longest rows' rule) */
+function placesOf(V: readonly Seg[]): number[] {
+  const length = new Map<number, number>();
+  for (const v of V) length.set(v.at, (length.get(v.at) ?? 0) + v.to - v.from);
+  return clusters([...length.keys()], CLUSTER).map((c) => {
+    const half = c.reduce((n, x) => n + length.get(x)!, 0) / 2;
+    let sum = 0;
+    return c.find((x) => (sum += length.get(x)!) >= half) ?? c[c.length - 1]!;
+  });
+}
+
 /** the share of [lo, hi] the segments at `at` cover */
 function covered(segs: readonly Seg[], at: number, lo: number, hi: number): number {
   const cover = segs.filter((s) => Math.abs(s.at - at) <= TOUCH && s.to > lo && s.from < hi).map((s) => [Math.max(s.from, lo), Math.min(s.to, hi)] as const).sort((a, b) => a[0] - b[0]);
@@ -242,7 +254,7 @@ function edgesOf(H: readonly Seg[], V0: readonly Seg[], words: readonly Box[], w
       return to - from >= STUB * longest || (to - from > 2 * TOUCH && ruled(r[0]!.at, from) && ruled(r[0]!.at, to));
     }).flat();
   }
-  let xs = cluster(V.map((v) => v.at));
+  let xs = placesOf(V);
   if (xs.length < 2) return null;
   const vTop = Math.min(...V.map((v) => v.from)), vBottom = Math.max(...V.map((v) => v.to));
   // an upright ending, or a sliver of rule lying, within a thick rule's band, further from its middle than the edges'

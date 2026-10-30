@@ -292,7 +292,8 @@ UML diagram's boxes are still a table (AH CS 2023 Q4).
   not both on uprights, is the words' underline and no rule of the grid (Higher CS 2015 MS Q14's "Reference Language",
   underlined from its column's rule, was its cell's foot drawn across the column); a row rule under a line filling its
   cell ends on the column's rules.
-- Column edges are the uprights' x, clustered within 1 pt; row edges are the horizontals' y and the uprights' ends,
+- Column edges are the uprights' x, clustered within 1 pt, each the cluster's median by length (`placesOf`: Word's
+  rows drift by a rule's width, and the rows printed longest say where the column is); row edges are the horizontals' y and the uprights' ends,
   clustered, within the uprights' extent.
 - An inner edge counts where more than `EDGE` (5%) of it is drawn. An inner row edge also counts where an inner
   upright stops short: where a line printed across its column runs on past its end (a glyph over it, or two either
@@ -458,7 +459,9 @@ more of them, or level with another line of the text, or all stretched with thre
 beside a figure: AH CS 2016 Q2, Higher CS 2017 Q12). Where its last line also ends level, its spaces stretched, it is
 `ja` (every line fitted). A lone line of three spaces or more, all stretched, is `ja` too, when it is its text's only
 paragraph or ends at the text's width. A justified paragraph's breaks are all soft, and the text's `w` is its lines'
-end.
+end. Paragraphs justified to edges more than an em apart, or one running that far past the edge, are texts of their
+own, each its width (`measuresApart`): beside a figure, then under it, one width would stretch the first over the
+figure (N5 Biology 2015 Q13).
 
 Then, for every paragraph, its tracking and kerning ([Runs](#runs)): `track(lines, align)` first without the pairs
 whose kerning is still unknown; the kerning read (`kerning` and `paraKern` in a house document, the document's

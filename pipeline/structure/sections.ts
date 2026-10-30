@@ -2,6 +2,7 @@
 // unclaimed glyphs only, as text objects whose paragraphs hold styled runs and the printed line breaks.
 //   lineRecords(pg, mask, ctx) -> Rec[]: each line cut into chunks (text/chunks.ts), each chunk a record of runs
 //   buildSections(pg, recs, ctx) -> Section[]
+//   (a text whose paragraphs are justified to two edges is two texts: measuresApart)
 //   workingApart(secs, style) -> Section[]: a "Space for working" note printed as its text's last paragraph (Higher
 //     Computing Science 2019 Q4, 2022 Q2: "… 8 bits for the exponent." / "Space for working") a text of its own, to go
 //     with the space under it (assemble/frame.ts); a paper's only
@@ -233,7 +234,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     }
     if (!joined) secs.push({ t: "text", x: rec.x0, y: 0, w: 0, paras: [para(rec)], page: rec.page, lines: [rec], _x: rec.x0, _model: rec.base });
   }
-  return secs.map((sec) => {
+  return secs.flatMap((sec) => {
     const first = sec.lines[0]!, right = first.right, x0 = r2(first.x0), out: Section = { t: "text", x: x0, y: 0, w: 0, paras: sec.paras, page: sec.page, lines: sec.lines };
     if (sec._ps === 0 && style.ps) out.ps = 0;        // (list items a line apart)
     out.y = r2(first.base - layout.first(first.runs, style));
@@ -260,6 +261,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       }
     }
     let i = 0;
+    const edges: (number | null)[] = [];              // (each paragraph's: the edge it is justified to)
     for (const p of out.paras) {                      // (justified: every line but the last at the edge)
       const n = p.runs.filter((r) => r.lb || r.br).length + 1, lns = sec.lines.slice(i, i + n);
       i += n;
@@ -269,7 +271,9 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       // (lines level, a lone one at the edge or level with another line of its text: one short line with wide spaces is
       //  no justified paragraph, N5 2023 Q11; level lines short of the edge are, set beside a figure, Higher 2017 Q12,
       //  or in a box, AH 2016 Q2's test case)
-      const end = Math.max(...fitted), atEdge = right === null || fitted.length > 1 || end >= right - NEAR_EDGE * style.size
+      const end = Math.max(...fitted);
+      edges.push(null);
+      const atEdge = right === null || fitted.length > 1 || end >= right - NEAR_EDGE * style.size
         || sec.lines.filter((l) => Math.abs(l.x1 - end) <= EDGE_TOL).length > 1
         || (fitted.length === lns.length - 1 && lns.slice(0, -1).every((l) => spacing(pg, l, ctx) > 0 && spaceGaps(pg, l.items, ctx.fonts, l.ph).length >= 3));   // (its lines'
                                       // spaces all stretched: justified in a box, AH CS 2016 Q2's playlist, Higher CS 2017 Q12)
@@ -278,9 +282,11 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
                                       //  window", its first line's spaces wide, is set flush left)
         p.align = last > 0 ? "ja" : "j";
         if (TRACING) trace("sections.justified", [glyphSubject(pg, lns[0]!.glyphs.find((k) => !isSpace(pg.glyphs.c[k]!)) ?? lns[0]!.glyphs[0]!)], { last });
+        edges[edges.length - 1] = end;
         out.w = r2(end - x0);                           // (widths along the lines: a turned text's x is its page corner)
         p.runs = p.runs.map((r) => (r.br ? { lb: 1 } : r));
       } else if (n === 1 && (out.paras.length === 1 || Math.abs(pe[0]! - x0 - out.w) <= EDGE_TOL) && spaceGaps(pg, lns[0]!.items, ctx.fonts, lns[0]!.ph).length >= 3 && spacing(pg, lns[0]!, ctx) > 0) {
+        edges[edges.length - 1] = pe[0]!;
         p.align = "ja";                               // (a line alone, its spaces all stretched: a justified paragraph's first;
         if (out.paras.length === 1) out.w = r2(pe[0]! - x0);   //  in a text of others, where it ends at its edge: N5 CS 2019 Q19)
       }
@@ -294,8 +300,33 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       track(lines, p.align, p.kern === 0 ? "plain" : "kerned");
       if (!p.align) for (const ln of lines) asPrinted(pg, ln, ctx.run);   // (its spaces as printed: it is not justified)
     }
-    return out;
+    return measuresApart(out, edges, style);
   });
+}
+
+/** a text cut where the edge its paragraphs are justified to moves, or a paragraph runs past it, by more than an em (less:
+ *  a line's slack, Higher CS 2017 Q12's 2 pt): one width would stretch the narrower ones over what stands beside them (the
+ *  figure N5 Biology 2015 Q13's first paragraphs print beside) */
+function measuresApart(s: Section, edges: readonly (number | null)[], style: Style): Section[] {
+  if (s.rot !== undefined || s.paras.length < 2 || !edges.some((e) => e !== null)) return [s];
+  const out: Section[] = [];
+  let paras: Para[] = [], lines: Rec[] = [], edge: number | null = null, i = 0;
+  const close = () => {
+    const first = lines[0]!;
+    out.push({ ...s, x: r2(first.x0), y: r2(first.base - layout.first(first.runs, style)), w: r2((edge ?? Math.max(...lines.map((l) => l.x1))) - first.x0), paras, lines });
+    paras = []; lines = []; edge = null;
+  };
+  s.paras.forEach((p, k) => {
+    const n = p.runs.filter((r) => r.lb || r.br).length + 1, lns = s.lines.slice(i, i + n), e = edges[k]!, end = Math.max(...lns.map((l) => l.x1));
+    i += n;
+    const widest = Math.max(-Infinity, ...lines.map((l) => l.x1));
+    const moved = e === null ? edge !== null && end > edge + style.size : edge !== null ? Math.abs(e - edge) > style.size : widest > e + style.size;
+    if (paras.length && moved) close();
+    paras.push(p); lines.push(...lns);
+    edge = e ?? edge;
+  });
+  close();
+  return out.length > 1 ? out : [s];
 }
 
 export function workingApart(secs: readonly Section[], style: Style): Section[] {

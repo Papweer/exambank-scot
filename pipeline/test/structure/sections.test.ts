@@ -56,6 +56,12 @@ test("sections: level lines short of the edge, set beside a figure, are justifie
   assert.equal(o.section.paras[1]!.align, "j");      // (its first paragraph's one fitted line ends 2 pt short: no edge)
 });
 
+test("sections: paragraphs justified to two edges are two texts, each its width (N5 Biology 2015 Q13's beside a figure, then under it)", () => {
+  const os = other("n5-biology", "modern_2015_p2_q13", "paper"), beside = find(os, "Researchers have discovered"), under = find(os, "20 members of the family");
+  assert.equal(beside.section.paras.length, 2);
+  assert.ok(beside.section.w < 250 && under.section.w > 360, `${beside.section.w} ${under.section.w}`);
+});
+
 test("sections: a turned line's width runs along it, from its start (N5 CS 2022 Q13's slanted labels)", () => {
   const os = other("n5-computing-science", "modern_2022_p1_q13", "paper"), o = os.find((x) => x.section.rot === -13.34 && plain(x).startsWith("location:"));
   assert.ok(o && Math.abs(o.section.w - 88.65) < 0.5, `w ${o?.section.w}`);
