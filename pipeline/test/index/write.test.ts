@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { loadCourse, type Course } from "../../core/course.ts";
-import { indexPaper, treeChanges } from "../../index/run.ts";
+import { indexPaper, treeChanges, unnumbered } from "../../index/run.ts";
 import { specOf } from "../../index/spec.ts";
 import { writeIfChanged } from "../../core/json.ts";
 import { indexPath, indexText, readIndex } from "../../index/write.ts";
@@ -61,4 +61,11 @@ test("the spec reader: a multiple-choice question's key letter and its one piece
   assert.ok(spec.pieces.every((p) => p.regions.every((r) => r.doc === "modern_2023_paper")));
   assert.ok(spec.msPieces.length > 0 && spec.msPieces.every((p) => p.regions.every((r) => r.doc === "modern_2023_ms")));
   assert.equal(spec.id, `modern_2023_p${w.part}_q${w.q}`);
+});
+
+test("a number missing from a part's run, or a multiple-choice question the key has no letter for, is a problem", () => {
+  const mcq = { isMcq: (_p: string, part: number) => part === 1 }, qs = [[1, 1], [1, 2], [1, 4], [2, 1], [2, 2]].map(([part, q]) => ({ part: part!, q: q! }));
+  assert.deepEqual(unnumbered(mcq, "p", qs, [[1, "A"], [2, "B"]]), ["p part 1: no question 3", "p: the scheme's key has no letter for 4"]);
+  assert.deepEqual(unnumbered(mcq, "p", qs.filter((q) => q.q !== 4), [[1, "A"], [2, "B"]]), []);
+  assert.deepEqual(unnumbered(mcq, "p", [{ part: 2, q: 2 }, { part: 2, q: 3 }], null), []);   // (a paper numbering from 2: its question 1 removed)
 });

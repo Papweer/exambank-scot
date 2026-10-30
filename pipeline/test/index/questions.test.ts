@@ -21,6 +21,26 @@ test("N5 Physics 2023 P: 25 + 14 questions, Paper 2 found, each first region fro
   }
 });
 
+test("Revised Higher Biology 2013 P: Q8 and Q9 side by side over Q10, their set-up across the page, no rule between them", () => {
+  const course = loadCourse("higher-biology"), names = buildNames(course), doc = loadDoc(course, "revised_higher_2013_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
+  const { questions } = findQuestions(ix), first = questions.filter((q) => q.part === 1), at = (n: number) => first.find((q) => q.q === n)!;
+  assert.deepEqual(first.map((q) => q.q), Array.from({ length: 30 }, (_, i) => i + 1));
+  const set = at(8).regions[0]!;                     // (the shared block, its two graphs whole)
+  assert.ok(set.rect[0] === 0 && set.rect[2] > 590 && set.rect[3] < at(8).box[1]);
+  assert.deepEqual(at(9).regions[0], set);
+  assert.ok(at(8).regions[1]!.rect[2] < at(9).box[0] && at(9).regions[1]!.rect[0] > at(8).box[2]);   // (each its own column)
+  assert.deepEqual(at(10).regions.map((r) => r.rect[0]), [0]);   // (Q10 across the page, none of Q9's column)
+  assert.ok(at(10).regions[0]!.rect[2] > 590 && at(10).regions[0]!.rect[1] > at(8).regions[1]!.rect[3] - 1);
+  assert.ok(!at(7).regions.some((r) => r.page === at(8).page));   // (the question before stops on its own page)
+});
+
+test("Old AH Chemistry 2014 P: a set-up in its column stays in it, though a word of it reaches the column's edge", () => {
+  const course = loadCourse("ah-chemistry"), names = buildNames(course), doc = loadDoc(course, "old_ah_2014_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
+  const first = findQuestions(ix).questions.filter((q) => q.part === 1), at = (n: number) => first.find((q) => q.q === n)!;
+  assert.ok(at(20).regions[0]!.rect[2] < 300);
+  assert.equal(at(23).regions.length, 1);            // (the right column's question beside it keeps its region)
+});
+
 test("N5 Geography 2024 P: 18 questions by their \"Question n\" headings (G13), titled; its choices (G14) leave 80 marks answered", () => {
   const course = loadCourse("n5-geography"), names = buildNames(course), doc = loadDoc(course, "modern_2024_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
   const { questions, choices } = findQuestions(ix);

@@ -104,7 +104,9 @@ are in its frame, or in its cell or group.
   question's own, its number's right edge less the paper's one-digit width (`numberEdge`, from the index file; a
   paper with no one-digit number, its number's left). Numbers end in line ("10." starts a digit left of "4.": 222 of
   the 251 parts that print both), so this is one place in every question whatever its digits, and one origin for all
-  its pieces on whatever page or column. A median of the paper's numbers moved with their mix: by page parity, Higher
+  its pieces on whatever page or column; but a region starting more than `ACROSS` (120 pt) left of it, a block printed
+  across the page over a right-column question (the set-up revised Higher Biology 2013 Q8 and Q9 share), starts at its
+  own left, its `at`, and does not hang a column left of the frame. A median of the paper's numbers moved with their mix: by page parity, Higher
   Chemistry 2022's 63.67 on odd pages and 60.28 on even, a question's marks 3.4 pt apart across its pages; over a part,
   a two-column page's numbers far from it (revised Higher Chemistry 2014 P1's "26." 14.7 pt left) and the grid an old
   paper is moved onto with them. On a scheme, x = 0 is the leftmost upright line drawn in the region
@@ -258,7 +260,7 @@ Both are applied to the frames as printed, before re-setting.
 
 Only a one-off with no good general handling goes into either: never a pattern of the papers, never a converter
 weakness, and spacing only where leaving it makes something visibly wrong. AH Biology has a `corrections.json` (2016
-Q9's upright glyphs); AH History has a `text_overrides.json` (2016 Q8's scheme headed with question 7's number and
+Q9's upright glyphs), Higher Biology one (old 2007 Q5's misprinted label); AH History has a `text_overrides.json` (2016 Q8's scheme headed with question 7's number and
 words).
 
 ## Multiple-choice options

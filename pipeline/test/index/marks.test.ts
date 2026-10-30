@@ -25,6 +25,12 @@ function factsOf(course: string, paper: string) {
   return { of: (part: number, q: number) => facts.find((f) => f.part === part && f.q === q)!.parts.map((p) => `${p.label}:${p.marks}`).join(" "), problems, ms };
 }
 
+test("revised Higher Biology 2013 scheme: the key over two pages, the first holding the fewer", () => {
+  const { ix, ms } = open("higher-biology", "revised_higher_2013"), { key } = readScheme(ms, findQuestions(ix).questions);
+  assert.deepEqual(key.map(([n]) => n), Array.from({ length: 30 }, (_, i) => i + 1));
+  assert.deepEqual([key[0], key[8], key[29]], [[1, "B"], [9, "C"], [30, "B"]]);
+});
+
 test("old AH Mathematics 2013 scheme: a fraction's 8 over 3 in the notes across the Max mark column is no mark", () => {
   const { ms } = open("ah-mathematics", "old_ah_2013");
   assert.ok(ms.page(3).words.some((w) => w.text === "8") && ms.page(3).words.some((w) => w.text === "3"));   // (two words, stacked)

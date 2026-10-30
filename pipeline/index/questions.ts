@@ -53,6 +53,7 @@ const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u
 const LABEL_START = /^\((?:[a-z]|i{1,3}|iv|v|vi{0,3})\)/;
 const HEAD_NUM = /^Q?(\p{Nd}{1,2}):?$/u, DASH_START = /^[—–―:-]/, PAGE_REF = /\(?\bpages?\s*\p{Nd}+(?:\s*[–-]\s*\p{Nd}+)?\)?$/iu, COVER_TOTAL = /Total marks\s*[—–―-]\s*\p{Nd}/u;
 export const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
+const WORD_APART = 12;              // pt: wider than a word space, narrower than a gutter (two columns' lines stand 20 pt or more apart)
 /** a family as a face: the house face and Trebuchet's other cuts are one ("trebuchet") */
 const faceOf = (f: Family) => lookOf(f) ?? f;
 
@@ -120,6 +121,18 @@ function twoColumn(ix: IxDoc, page: IxPage, cands: Candidate[]): boolean {
   return cands.some((c) => c.x > page.w * 0.42 && c.q <= n) && !cands.some((c) => c.q > n);
 }
 
+/** a two-column page with no rule between its columns tells a band of columns by its numbers: a right-column number
+ *  between two left ones, printed above the lower, reads across, so the lower stands under the columns, printed across
+ *  the page (revised Higher Biology 2013 P1's Q8 and Q9 side by side over Q10); null where they read down their columns */
+function numberedBand(page: IxPage, cands: Candidate[]): [number, number][] | null {
+  const mid = page.w * 0.42, left = cands.filter((c) => c.x <= mid).sort((a, b) => a.y - b.y), right = cands.filter((c) => c.x > mid);
+  for (let i = 0; i + 1 < left.length; i++) {
+    const a = left[i]!, b = left[i + 1]!;
+    if (right.some((r) => a.q < r.q && r.q < b.q && r.y < b.y)) return [[Math.min(...cands.filter((c) => c.y < b.y).map((c) => c.y)), b.y - 2]];
+  }
+  return null;
+}
+
 export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choice[]; lettered: Set<string>; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
   const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), grid = new RegExp(v.grid), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");
   const overrides = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_paper$/, ""));   // (numbers placed by hand)
@@ -134,7 +147,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
       cands.push({ q, x, y, box: [x - 2, y - 2, x + (q > 9 ? 16 : 11), y + 11], face: "", bold: false, label: false, hand: true });
     }
     const two = twoColumn(ix, page, cands);        // (the right column's zone only on a two-column page: a table's
-    pageCands.push({ cands: two ? cands : cands.filter((c) => c.x < page.w * 0.16), two, spans: two ? divider(page).spans : null });   // "4." elsewhere)
+    pageCands.push({ cands: two ? cands : cands.filter((c) => c.x < page.w * 0.16), two, spans: two ? divider(page).spans ?? numberedBand(page, cands) : null });   // "4." elsewhere)
   }
   const anchorsWith = (style: { face: string; bold: boolean; heading: boolean } | null): Anchor[] => {
     const anchors: Anchor[] = [];
@@ -580,6 +593,12 @@ function linesOf(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
 /** G8: lines setting up several questions ("Questions 24 and 25 refer to …") go with the first named, whose region
  *  starts at them; the others take them as their first region; the question before ends above them. And the lines
  *  above a part's first question naming it ("For questions 1 (a) to (f), refer to …") start its region. */
+/** a line printed over the gutter at x, not two columns' lines: a word across it, or two a word space apart either side */
+function overGutter(words: IxWord[], x: number): boolean {
+  const ws = [...words].sort((a, b) => a.box[0] - b.box[0]);
+  return ws.some((w, i) => w.box[0] < x && (w.box[2] > x || (ws[i + 1]?.box[0] ?? 0) > x && ws[i + 1]!.box[0] - w.box[2] < WORD_APART));
+}
+
 function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void {
   const v = vocabulary(ix.course).index, verbs = new Set(v.setupVerbs);
   const partOf = (p: number, y: number) => (anchors.find((a) => a.page > p || (a.page === p && a.y >= y)) ?? anchors[anchors.length - 1])?.part ?? 1;
@@ -603,13 +622,16 @@ function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void {
       if (!first || first.regions[0]!.page !== p || first.regions[0]!.rect[1] < y) continue;
       const [x0, top, x1] = first.regions[0]!.rect;
       if (!(x0 - 2 <= x && x <= x1)) continue;
+      const across = !!anchors.find((a) => a.part === part && a.q === first.q)?.two
+        && linesOf(ix.page(p)).some((l) => y - 2 <= l.y && l.y < top && overGutter(l.words, divider(ix.page(p)).x));   // (revised Higher Biology 2013 Q8 and Q9's two graphs)
       for (const q of questions) {                 // (the question before ends above them; a region of it starting at
         if (q === first) continue;                 //  them, a column's top, is none: old AH Chemistry 2010 Q19)
-        q.regions = q.regions.map((s): Region => (s.page === p && s.rect[0] - 2 <= x && x <= s.rect[2] && s.rect[1] < y + 2 && y < s.rect[3] ? { page: s.page, rect: [s.rect[0], s.rect[1], s.rect[2], y - 4] } : s))
+        q.regions = q.regions.map((s): Region => (s.page === p && (across || (s.rect[0] - 2 <= x && x <= s.rect[2])) && s.rect[1] < y + 2 && y < s.rect[3] ? { page: s.page, rect: [s.rect[0], s.rect[1], s.rect[2], y - 4] } : s))
           .filter((s) => s.rect[3] - s.rect[1] > 6);
       }
-      first.regions[0]!.rect[1] = y - 4;
-      for (const n of nums.slice(1)) { const q = qs.get(n); if (q) q.regions = [{ page: p, rect: [x0, y - 4, x1, top] }, ...q.regions]; }
+      const block = (): Region => ({ page: p, rect: across ? [0, y - 4, ix.page(p).w, top] : [x0, y - 4, x1, top] });
+      if (across) first.regions.unshift(block()); else first.regions[0]!.rect[1] = y - 4;
+      for (const n of nums.slice(1)) { const q = qs.get(n); if (q) q.regions = [block(), ...q.regions]; }
     }
   }
   const ahead = new RegExp(v.ahead);

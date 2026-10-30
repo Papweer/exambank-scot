@@ -47,7 +47,8 @@ node pipeline/run/cli.ts index --all-courses [--check]
 Each paper is one task on the pool. The task loads the paper's documents (tracing a PDF on a cache miss), measures
 them, builds the index (`indexPaper()`, `index/run.ts`) and returns the file's canonical text, its part-tree changes,
 its facts and its problems. The main thread then, paper by paper:
-1. prints the paper's problems (marks that do not agree, missed labels, credits naming nothing);
+1. prints the paper's problems (marks that do not agree, missed labels, credits naming nothing, a number missing from
+   a part's run of questions, a multiple-choice question the scheme's key has no letter for);
 2. compares the facts with `courses/<c>/classification/<paper>_paper.json` where it exists (a question whose marks
    differ while its labels agree is reported as "facts differing"), or, where it does not and the paper has no
    problems, writes that file with the facts (`[{part, q, type, marks, parts: [{label, marks}]}]`, the start of the
@@ -241,7 +242,10 @@ the printed form ([../format.md](../format.md#slot), `form`).
 
 **Two-column pages.** `twoColumn()`: a page of an old-layout series with multiple choice where some candidate in the
 right column (past 0.42 W) is a multiple-choice number and no candidate is past them. Elsewhere only the left zone
-counts (a table's "4." at 0.55 W is no question).
+counts (a table's "4." at 0.55 W is no question). A page with no drawn divider tells a band of columns by its numbers
+(`numberedBand()`): a right-column number between two left ones, printed above the lower, reads across, so the columns
+end over the lower, which is printed across the page, as where a drawn divider ends (revised Higher Biology 2013 P1's
+Q8 and Q9 side by side over Q10; read down the columns, Q9 came after Q10 and was lost).
 
 **Style (G2) and sequence.** The paper's first three consecutive numbers in one face (`lookOf(family)`, else the
 family: the house face and Trebuchet's other cuts are one) and of one kind (headings or numbers) set the style, and a
@@ -301,7 +305,11 @@ Biology 2016-2019, the answer booklet bound after Section 1).
 then a `setupVerbs` word: "refer", "relate") printed above the first named question, on the page it starts on and
 within its column, goes with that question, whose region then starts 4 pt above the line; the other questions named
 take a region from there to the first one's number line as their first; the question before ends 4 pt above the line
-(its regions under 6 pt dropped). An instruction ("Answer questions 1-20 on the answer sheet") names no set-up verb,
+(its regions under 6 pt dropped). On a two-column page a block with a line running over the gutter (`overGutter()`: a word
+across the divider, or two a word space apart either side) is printed across the page: from the line to the first one's
+number line it is the page's whole width, a first region of each question named, and the first one's column goes on
+under it (revised Higher Biology 2013 Q8 and Q9's two graphs).
+An instruction ("Answer questions 1-20 on the answer sheet") names no set-up verb,
 so is never one. And a line above a part's question 1 matching `ahead` ("For questions 1 (a) to (f) …", "Refer to
 supplementary sheet … question 1") starts that question's region.
 
@@ -356,8 +364,9 @@ export puts it on the piece). A paper with no source labels has none.
 `readScheme(ms, questions)` (`index/scheme.ts`).
 
 **The key.** On each page, a number "N." (1 to `mcq`) followed on its line (middles within 5 pt, within 160 pt to the
-right) by a lone letter of the course's `options`. The key is the page holding most of it and the pages after it while
-the key is incomplete and they hold five or more; pairs sorted by number.
+right) by a lone letter of the course's `options`. The key is the page holding most of it and the pages either side of it
+while the key is incomplete and they hold five or more (its first page can hold the fewer: revised Higher Biology 2013
+MS's 14 over 16); pairs sorted by number.
 
 **Where written rows begin.** After the key's last page in a two-part series with multiple choice (the written answers
 start on the page after it); from the key's first page in a one-part series (the written numbers follow the key's).
@@ -793,12 +802,12 @@ question's conversion: convert and compare the questions whose files changed.
 
 | Test | What it asserts |
 |---|---|
-| `pipeline/test/index/questions.test.ts` | N5 Physics 2023 P: 25 + 14 questions, Paper 2 found, each first region from its number's ink top |
+| `pipeline/test/index/questions.test.ts` | N5 Physics 2023 P: 25 + 14 questions, Paper 2 found, each first region from its number's ink top; revised Higher Biology 2013 P: two questions side by side over one across the page, their set-up across it, no rule between them |
 | `pipeline/test/index/labels.test.ts` | label forms; a tree with letters, romans and capitals, "(a)(i)" one token; callouts, the ninth letter, a stray bare "v" |
-| `pipeline/test/index/marks.test.ts` | a fraction in the notes across the Max mark column is no mark; old Higher Physics' Inner Margin by part; a stem with marks makes the question whole; a parent's-line mark goes to its first sub-part; "(a )" read as (a) |
+| `pipeline/test/index/marks.test.ts` | a fraction in the notes across the Max mark column is no mark; old Higher Physics' Inner Margin by part; a stem with marks makes the question whole; a parent's-line mark goes to its first sub-part; "(a )" read as (a); a key over two pages, the first holding the fewer |
 | `pipeline/test/index/supplements.test.ts` | `refs()` on headings; AH Graphic Communication 2024's two sheets on one turned page |
 | `pipeline/test/index/credits.test.ts` | Higher D&M 2016's credits a line, recased; N5 Computing Science 2021's credits moved by `credit_overrides.json` |
-| `pipeline/test/index/write.test.ts` | canonical bytes; an unchanged file not rewritten; the gate against the index and the classification; the spec reader |
+| `pipeline/test/index/write.test.ts` | canonical bytes; an unchanged file not rewritten; the gate against the index and the classification; the spec reader; a number or a key's letter missing is a problem |
 
 ## Pitfalls
 

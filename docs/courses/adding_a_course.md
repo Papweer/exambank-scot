@@ -251,7 +251,8 @@ What reading cannot settle goes in a hand file, each entry with its reason:
 | `index_overrides.json` | `{paper: {"<part>_<q>": [override…]}}`, each override with its `why` (`pipeline/index/overrides.ts`): `{"kind": "label", "side": "paper" \| "scheme", "page", "at": [y, x], "label": "a" \| "ii" \| "a.ii" \| "A", "as"?}` a label at a place, snapped to the words printed there ("a.ii": two labels at one place; `"as": "letter"` for a ninth part's "i"); `{"kind": "marks", "part": "d.ii" \| "q", "marks": n \| null}` a part's marks (null: marked with another); `{"kind": "question", "side"?: "paper" \| "scheme", "page", "at": [y, x]}` a question's number at a place (in the scheme: a misprinted heading's). An override without its `why` stops the index |
 | `credit_overrides.json` | `{"<paper>_paper": {"Q14 (a)": {"to": "Q13", "why": "…"}}}`: a credit the paper numbers wrongly, moved to its question, with its why (missing: an error; one that moves no credit: an index problem; `pipeline/index/credits.ts`) |
 
-Check, per paper: every question numbered without gaps, every written part with a scheme row, the totals as printed,
+Check, per paper: every question numbered without gaps and every multiple-choice question given its key letter (the
+index lists either as a problem), every written part with a scheme row, the totals as printed,
 no problems listed; a few papers opened beside their index. Then every kept question's scheme span: one with no scheme,
 or several times the course's usual pages, is a scheme number misread, and no other check sees it (Higher History's
 numbers in either weight, AH History's general principles "1." to "6." read as questions, 2026-10-29; found only by a

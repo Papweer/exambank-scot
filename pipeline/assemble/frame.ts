@@ -1,7 +1,8 @@
 // Frames (docs/converter/5_assembly.md, "Frames"): a piece's structure objects placed in its frame, region by region.
 //   buildFrame(ctx, s, piece, style) -> FrameIR
 // The origin: on a paper, x = 0 is the question-number edge, where a one-digit number starts beside the question's own
-// (numberEdge): one for all its pieces, so those on two pages keep their print's places; on a scheme the region's
+// (numberEdge): one for all its pieces, so those on two pages keep their print's places, but a block printed across
+// the page over a right-column question, which starts at its own left (ACROSS); on a scheme the region's
 // leftmost upright rule; y = 0 is where the first region's first object prints (its top as the layout sets it).
 // Regions stack in their printed order: a later one starts a paragraph step below the frame so far (a scheme row run
 // on over a page with its table's rule there joins with no gap). The frame is as wide as its column (the paper's text
@@ -24,6 +25,8 @@ import type { AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
 export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (the papers' measures)
+const ACROSS = 120;                 // pt: a region this far left of the number edge starts at its own left (no frame's labels
+                                    // reach 100 pt left of it; a right-column question's shared set-up prints 260 pt left)
 export const BLANK_MIN = 2 * PITCH; // pt: on a ruled paper, a part's blank with no lines or box in it, shorter than two
                                     // answer lines, is the gap before the next part, not answer space (an answer written
                                     // into the part's own table, code or boxes: N5 CS's "complete" parts, 7-45 pt)
@@ -149,7 +152,8 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     const placed = mine.map((o) => place(ctx, s, o, style, byId, rno)).filter((x): x is Placed => !!x);
     let fx: number, right: number;
     if (s.side === "paper") {
-      fx = edge;
+      const left = placed.length ? Math.min(...placed.map((q) => q.x)) : edge;
+      fx = edge - left > ACROSS ? left : edge;        // (a block printed across the page, a right-column question's set-up)
       right = Math.min(s.right[(r.page % 2) as 0 | 1] ?? rect[2], rect[2]);   // (a column's: a two-column paper's left question ends at its gutter)
     } else {
       const vs: Box[] = [];

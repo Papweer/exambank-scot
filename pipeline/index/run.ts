@@ -27,6 +27,20 @@ import { readScheme } from "./scheme.ts";
 import { mentioned, missingSheets, readSupplements } from "./supplements.ts";
 import { indexFile, readIndex, type IndexFile } from "./write.ts";
 
+/** what no other check sees: a number missing from a part's run of questions (the totals print none on some papers),
+ *  a multiple-choice question the scheme's key gives no letter (Practice would mark every choice wrong) */
+export function unnumbered(course: Pick<Course, "isMcq">, paper: string, questions: { part: number; q: number }[], key: [number, string][] | null): string[] {
+  const out: string[] = [], parts = new Map<number, number[]>(), keyed = new Set(key?.map(([n]) => Number(n)));
+  for (const q of questions) (parts.get(q.part) ?? parts.set(q.part, []).get(q.part)!).push(q.q);
+  for (const [part, ns] of parts) {
+    const have = new Set(ns), gone = Array.from({ length: Math.max(...ns) - Math.min(...ns) + 1 }, (_, i) => Math.min(...ns) + i).filter((n) => !have.has(n));
+    if (gone.length) out.push(`${paper} part ${part}: no question ${gone.join(", ")}`);
+  }
+  const unkeyed = key ? questions.filter((q) => course.isMcq(paper, q.part, q.q) && !keyed.has(q.q)).map((q) => q.q) : [];
+  if (unkeyed.length) out.push(`${paper}: the scheme's key has no letter for ${unkeyed.join(", ")}`);
+  return out;
+}
+
 export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } {
   const sources = new Set(course.sources()), at = (src: string) => { const d = loadDoc(course, src, names); return { doc: d, ix: ixDoc(d, docMeasures(d, names)) }; };
   const p = at(`${paper}_paper`), msSrc = sources.has(`${paper}_ms`) ? `${paper}_ms` : null, suppSrc = sources.has(`${paper}_supp`) ? `${paper}_supp` : null;
@@ -86,7 +100,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null), ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
 export interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

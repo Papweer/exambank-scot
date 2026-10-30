@@ -2,7 +2,7 @@
 // (docs/converter/2_index.md, "The scheme").
 //   readScheme(ms, paperQuestions) -> { key: [n, letter][], written: SchemeQuestion[] }
 // The key: a page's "N." followed on its line by a lone option letter; the page holding most of it, and the pages
-// after it while they hold five or more. Written rows begin at the page heading the vocabulary names ("Marking
+// either side of it while it is incomplete and they hold five or more. Written rows begin at the page heading the vocabulary names ("Marking
 // Instructions for each Question"), or after the general principles; each question's area runs from its number in the
 // scheme's number column (its first number's face and weight) to the next question's: from the row rule within 16 pt
 // above its number (G5), else its line's ink top, to the next one's top; a header row of titles just above the next
@@ -52,12 +52,15 @@ function mcqKey(ix: IxDoc, n: number): { key: Map<number, string>; on: number[] 
   let best = 0;
   keys.forEach((k, i) => { if (k.size > keys[best]!.size) best = i; });
   const key = new Map(keys[best]!), on = [best];
-  for (let i = best + 1; i < keys.length; i++) {
-    if (key.size >= n || keys[i]!.size < 5) break;
+  const take = (i: number) => {
+    if (key.size >= n || keys[i]!.size < 5) return false;
     for (const [q, letter] of keys[i]!) if (!key.has(q)) key.set(q, letter);
     on.push(i);
-  }
-  return { key, on };
+    return true;
+  };
+  for (let i = best + 1; i < keys.length && take(i); i++);
+  for (let i = best - 1; i >= 0 && take(i); i--);   // (its first page can hold the fewer: revised Higher Biology 2013 MS's 14 over 16)
+  return { key, on: on.sort((a, b) => a - b) };
 }
 
 /** the first fifteen words of a page, in reading order */

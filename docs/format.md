@@ -209,7 +209,8 @@ A piece is a frame of objects: a question's stem, a part's piece, a marking row,
 | `orig` | A course shown as printed: the frame as printed ([Originals](#originals)) |
 
 **Coordinates** are PDF points, origin top-left, y down; every object is placed in its parent's frame (the piece, a
-group or a table cell). On a paper x = 0 is the question-number edge; in a marking row or the header row it is the
+group or a table cell). On a paper x = 0 is the question-number edge (a block printed across the page over a
+right-column question: its own left, the region's `at`); in a marking row or the header row it is the
 leftmost upright rule of that frame's own region (its table's left rule). The site draws a question's marking rows and
 header row with their x = 0 in line, so frames whose tables share that rule line up as printed.
 
