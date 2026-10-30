@@ -103,7 +103,9 @@ on screen, the listening and ESOL answer keys, and the permission for passages, 
 | N5, Higher, AH History | N5 2014-2026; Higher 2015-2026 (Paper 2 2019 on, CfE 2015-18's Section 1), old Higher 2013-14 (Paper 2); AH 2016-2026 (Part B), old AH 2014 (each field's Part 2) | N5 current, first (2015-17), 2014's (its 20 contexts each numbered from 1, `parts: 20`); Higher current (`paper_numbers`), CfE, old (`parts: 6`, its Special Topics); AH current, CfE, old (`parts: 22`, `scheme_parts`) | The history family; contexts as units by rule (G15); sources found and given to the questions naming them, converted as `source:` pieces (G16) and shown in a panel beside them; essays left out by heading or part (`left_out.headings`, `left_out.parts`); N5 2022-23's "(a) OR (b)"; marking principles by type (`principles.json`); no routine or challenging labels (Decisions) | Old Higher before 2013, old AH before 2014; the course reports (no labels taken from them) |
 
 Each course goes over the review page before it is published. What is left failing per course is in
-[../known_issues.md](../known_issues.md).
+[../known_issues.md](../known_issues.md). The papers of the other 49 courses the site takes are filed in their folders,
+without a `course.json` (so no tool lists them); what they need is surveyed in
+[../../](../../).
 
 ## What other subjects need
 
@@ -437,28 +439,39 @@ Suggestions: any source with clean copies will do.
 - **sqa.org.uk** keeps five years, each paper's files apart and as published (question papers, marking instructions,
   inserts, OS maps): `https://sqa.org.uk/pastpapers/papers/papers/<year>/<N5|NH|NAH>_<Subject>_<Paper>_<year>.pdf`
   and `…/papers/instructions/<year>/mi_<…>.pdf`, listed by `findpastpaper.htm?subject=<Subject>&level=N5|NH|NAH`
-  (`downloadallpastpapersinbulk.zip` with the same query fetches a course's). Course reports: the latest three on each
-  course page.
+  (`downloadallpastpapersinbulk.zip` with the same query fetches a course's). Each course page (`sqa/<id>.html`, linked
+  from the A to Z of subjects, `sqa/45625.html`) holds the specification, the specimen papers, the latest three course
+  reports, and the data booklets and formulae sheets; a few of its file names have spaces.
 - **The Wayback Machine** has many of the SQA's older files (`https://web.archive.org/web/<timestamp>id_/<url>`; its
   CDX index lists them): clean originals for about 2008-2019, patchy for some subjects (most 2014-19 Economics and
   Accounting papers, most 2016-18 papers of the social subjects; their marking instructions survive better), and the
   older course reports. Captures of about 2019-2020 stop at 1 MiB, so a larger file needs a later capture. 2021's
   papers, never in the past-paper folders, are in `sqa/files_ccc/`, as are the older reports, under names that vary
-  by year. A file may have been reissued after its first capture (N5 History's 2015 scheme, amended in 2017).
+  by year. `files_ccc/` also holds the digital question papers of about 2016-2019 ("DQP", "Spellcheckon",
+  "Spellcheckoff"): the printed paper's own file with form fields added (red-bordered boxes over the answer space and
+  the candidate's details); with the fields removed (PyMuPDF's `delete_widget`) the page is the print, ruled lines and
+  all, so a DQP stands in for a paper whose printed file was not captured. A file may have been reissued after its first capture (N5
+  History's 2015 scheme, amended in 2017). When the archive is busy, a CDX prefix query over a whole year's folder
+  fails (502-504) where one by level prefix (`…/instructions/2016/mi_N5_`) answers.
 - **scotpapers.com**: the CfE papers of 32 subjects (N5 from 2014, Higher from 2015, AH from 2016; 2021's resource
   papers; Higher Mathematics back to 1995) with maps, inserts and data booklets, in public GitHub repositories
   (`qwkdev/papers-nat5`, `papers-higher`, `papers-ah`; 2.7, 2.6 and 1 GB), course reports in their `reports/`
   folders. Every page carries its footer stamp. Not there: Classical Studies, Psychology, Sociology, Media,
-  Environmental Science, Health and Food Technology, Fashion and Textile Technology, Care, AH Statistics and
-  Mathematics of Mechanics.
+  Environmental Science, Health and Food Technology, Fashion and Textile Technology, Care, Childcare and Development,
+  Practical Cookery, Practical Electronics, N5 Accounting, Higher Economics, AH Accounting, Economics and Engineering
+  Science, AH Statistics and Mathematics of Mechanics; Higher Applications of Mathematics from 2022 only.
 - **jabchem.org.uk**: Chemistry, Biology, Human Biology, Mathematics and Physics since 2000 (Intermediate 1 and 2,
   Standard Grade, old and Revised Higher, old AH; 2020's unused papers), with the SQA's marking instructions, listed
   in its `search-index.json` (repository `CallumSergeant/jabchem`, 1.3 GB). Before about 2007 the papers are mostly
-  scans without text.
+  scans without text (and old Higher Mathematics' 2007 paper). Its merged files differ in page count from other
+  copies of the same papers: compare before taking one.
 - **One subject's older papers:** mrmackenzie.co.uk (Higher Physics 1992-1999), chemistry-teaching-resources.com
   (Higher Chemistry and CSYS 1973-1999), maths.scot (Higher Mathematics from 1995).
+- **The National Records of Scotland's web archive** (`nrs.preservation.mirrorweb.com`) keeps captures of the SQA's
+  site, behind a browser challenge a script cannot pass.
 - No source has 2020 and 2021 both: 2020's papers were never sat (jabchem keeps them, their marking not
-  standardised), 2021's were resources for centres (scotpapers keeps them).
+  standardised), 2021's were resources for centres (scotpapers keeps them, and the Wayback Machine's `files_ccc/`
+  captures). Where both exist they can differ (N5 and Higher Mathematics' 2020 and 2021 papers are different papers).
 
 ## Permission
 
