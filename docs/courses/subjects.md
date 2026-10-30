@@ -310,7 +310,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
   ⇌ → ← ↔), structures and mechanisms drawings as printed; mhchem only where a paper sets an equation as a formula.
 - **Mathematics:** the formula reader takes AH's matrices, vectors, sums, integrals and piles of working
   ([../converter/4_formulas.md](../converter/4_formulas.md)); what no rule reads is flagged for review. Higher and N5
-  Mathematics are likely candidates for `originals`, as AH's is.
+  Mathematics start without `originals`: MathJax is the target, and the flag is for a course whose formulas fail.
 - **Code:** a run printed in Courier New or Consolas is code (`{"font": "code"}`, sqa-code); an older series' code
   set in Times (`code_faces`) is drawn in sqa-serif; the editor's code toggle sets a selection as code. Engineering
   Science's PBASIC and Arduino C, with faults in bold, are untried.
@@ -470,7 +470,7 @@ What each step opens up (a recommendation; the next subject is the maintainer's 
 
 1. **The sciences and mathematics that are left,** the least that is new (Biology and Human Biology in the bank
    2026-10-28): N5 and Higher Mathematics and Applications of Mathematics (the mathematics family and answer booklets
-   as AH's; `originals` likely, 8); AH Statistics (its tables); Mathematics of Mechanics; Environmental Science.
+   as AH's); AH Statistics (its tables); Mathematics of Mechanics; Environmental Science.
 2. **Groundwork for the rest:** the papers and their sections as data (1); materials beyond History's sources and
    choice rules (2, 3); subject families for the other social subjects, business and the arts (11).
 3. **The social subjects and business:** History and Geography in the bank (2026-10-29), their groundwork shared:
@@ -579,14 +579,16 @@ How the site carries the wording and the credits, and takes something down:
   2021 edition (January 2026's is a reprint) and Practice notes the earlier one beside papers up to 2020.
 - **Notation:** chemical structures and diagrams as drawings from the papers; chemical equations as printed, text in
   the question's face, edited as text.
-- **Labels:** mathematics a family of its own; Geography and History each a family of their own (their kinds and
-  command words differ; the booklet's profile code is shared: the maintainer, 2026-10-28; N5 Modern Studies could
-  share History's, its source questions being like History's); a question's kind is the model's (one more field in
-  its answer, not a rule from its opening words), its unit by rule where the paper prints the context it belongs to
-  (History's part headings: the maintainer, 2026-10-28); the formulas filter for
-  Chemistry's data booklet relationships and Mathematics' formulae list, none for Biology. No routine or challenging
-  labels in History: every question is a set type answered the same way, its difficulty the candidate's knowledge of
-  their topic (the maintainer, 2026-10-29: `unlabelled` in its `course.json`, the filters hidden).
+- **Labels:** routine only where a course sets unfamiliar problems, each course's labels decided in the
+  [plan](../../#course-by-course) ([classification.md](classification.md#decisions));
+  mathematics a family of its own; Geography and History each a family of their own (their kinds and command words
+  differ; the booklet's profile code is shared: the maintainer, 2026-10-28; N5 Modern Studies could share History's, its
+  source questions being like History's); a question's kind is the model's (one more field in its answer, not a rule
+  from its opening words), its unit by rule where the paper prints the context it belongs to (History's part headings:
+  the maintainer, 2026-10-28); the formulas filter for Chemistry's data booklet relationships and Mathematics' formulae
+  list, none for Biology. No routine or challenging labels in History: every question is a set type answered the same
+  way, its difficulty the candidate's knowledge of their topic (the maintainer, 2026-10-29: `unlabelled` in its
+  `course.json`, the filters hidden).
 - **Paid runs:** the classification only ([classification.md](classification.md#decisions)).
 - **Review:** each course on the review page before it is published, not holding up the next course.
 - **The course picker:** courses the site will take are shown greyed out; courses it leaves out, or without an exam,

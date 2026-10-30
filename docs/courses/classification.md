@@ -295,6 +295,15 @@ hour writes the instructions again with every request, which can be most of a ru
   types (Describe, Explain, How fully, a source's usefulness, Compare, To what extent), answered the same way each time,
   so routine says nothing; how hard one is turns on each candidate's knowledge of their topic, and no statistics give
   it by question. The type and the marks say what a teacher needs. The model's earlier labels stay in `runs.json`.
+- **Routine is labelled only where a course sets unfamiliar problems** (the maintainer, 2026-10-30: "be a bit more
+  proactive with removing the tag"): the sciences, mathematics, Computing Science, Engineering Science and Electronics,
+  where a question either leads the candidate through or leaves them to find the way. It goes (`unlabelled`) where every
+  question is one of a few set types, as in History, or where non-routine would only name one recurring question type,
+  which the kind filter already finds: Geography's types are fixed, and Design and Manufacture's and Graphic
+  Communication's non-routine parts were mostly their high-tariff ergonomics and 3D CAD questions. Their challenging
+  labels stay. The courses to come are decided in
+  [../../](../../#course-by-course): where no statistics exist,
+  challenging needs reports naming most of a paper's questions, and goes where candidates answer by option.
 - **Routine follows Dynamic Maths' idea** (its question bank's routine and non-routine filter). A mathematics course
   aims its non-routine share at Dynamic Maths', compared by parts, not whole questions; other subjects need not match.
 - **Reports give facts only:** their prose is never copied, and Qualifications Scotland is credited.
