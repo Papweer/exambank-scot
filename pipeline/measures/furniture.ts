@@ -311,13 +311,17 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
   for (let k = 0; k < g.n; k++) if (g.c[k] === "\ufffc") mark[k] = Furn.OBJECT_MARK;   // (Word's object mark)
   let prev: { why: FurnReason; c: string; bottom: number } | null = null, runsOn: { until: string; bottom: number } | null = null;
   let acknowledged = false, section: number | null = null;   // (section: the foot of a section's heading or instructions so far)
+  let sentence: number | null = null;   // (the foot of the last row of a sentence kept)
   for (const { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside } of page.segs) {
     const sz = g.size[row[0]!]!;
     let c = compacted;
     if (paper && (acknowledged || v.re.acknowledgements.test(c)) && b[1] < fy) { acknowledged = true; set(row, Furn.ACKNOWLEDGEMENTS); continue; }
-    const lone = titles && !beside && b[1] >= BANDS[0] * pg.h && !n.known.has(c)
-      && !(prev && (prev.why === Furn.HEADER || prev.why === Furn.REPEATED) && b[1] - prev.bottom < 2 * sz);
+    const lone = titles && !beside && b[1] >= BANDS[0] * pg.h && !n.known.has(c) && !(ws.length > 1 && c.startsWith("question"))   // (a row of titles
+      && !(prev && (prev.why === Furn.HEADER || prev.why === Furn.REPEATED) && b[1] - prev.bottom < 2 * sz);                  //  in one run: N5 History 2014 MS's)
     let why: FurnReason = Furn.NONE, fixed: Fixed | undefined;
+    // (a sentence in a scheme's table, or its last line, is that row's, however many questions print it at one place on
+    //  their pages: Higher History 2025 MS's "Award up to 6 marks (3 marks per source) …", 53 lines lost; its titles are not)
+    const inTable = () => !paper && !titles && (ws.length >= SENTENCE || (sentence !== null && b[1] - sentence < 2 * sz)) && tabled(pg, b);
     if (row.every((k) => isSpace(g.c[k]!) || doc.fonts[g.font[k]!]!.family === "barcode")) why = Furn.BARCODE;
     else if (paper && c === v.choice.toLowerCase() && allBold(pg, row) && page.rows.some((r) => {
       const d = r.box[1] - b[3];
@@ -339,10 +343,10 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
     } else if ((c.endsWith("]") || c.endsWith(")") || c.endsWith(").")) && prev && (prev.why === Furn.FIXED || prev.why === Furn.FOOTER)
         && "[(".includes(prev.c.slice(0, 1)) && !/[\])]$/.test(prev.c.replace(/\.+$/, "")) && b[1] - prev.bottom < 2 * sz) {
       why = Furn.FIXED;                        // the second line of a bracketed phrase ("… Page 36).")
-    } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c)) {
+    } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable()) {
       why = Furn.REPEATED;
     } else if (b[1] < BANDS[0] * pg.h && (n.seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6
-        && !inBody(ws.length, c)) {
+        && !inBody(ws.length, c) && !inTable()) {
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
     } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
                                                // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)
@@ -363,6 +367,7 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
       continue;
     }
     prev = null;
+    sentence = ws.length >= SENTENCE ? b[3] : null;
     if (titles) later.push(row);               // a title's second line ("mark" under "Max"), if in a header
     const sideways = g.dir[row[0]!] !== 0;
     for (const w of ws) {                      // header and margin words, word by word
@@ -418,10 +423,15 @@ function drawnFaces(f: DocCtx, pg: PageModel, mark: Uint8Array): void {
   clipped(doc, pg, mark);
 }
 
-/** a row of a table: an upright rule runs through its height (anywhere: a landscape scheme's cells are wide) */
+/** a row of a table: an upright rule runs through its height (anywhere: a landscape scheme's cells are wide), or it is set
+ *  on shading (a header band with no uprights of its own: N5 History 2014 MS's) */
 function tabled(pg: PageModel, b: Box): boolean {
-  const ds = pg.drawings, y = (b[1] + b[3]) / 2;
-  for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.V && ds.box[4 * d + 1]! <= y && y <= ds.box[4 * d + 3]!) return true;
+  const ds = pg.drawings, y = (b[1] + b[3]) / 2, x = (b[0] + b[2]) / 2;
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.box[4 * d + 1]! > y || y > ds.box[4 * d + 3]!) continue;
+    if (ds.kind[d] === DrawKind.V) return true;
+    if (ds.kind[d] !== DrawKind.H && ds.fill[d]! > 0 && ds.fill[d] !== 0xffffff && ds.box[4 * d]! <= x && x <= ds.box[4 * d + 2]!) return true;
+  }
   return false;
 }
 

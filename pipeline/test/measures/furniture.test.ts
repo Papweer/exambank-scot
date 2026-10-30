@@ -187,3 +187,20 @@ test("a row its question's number heads is no section instructions, its words re
   const hb = loadCourse("higher-human-biology"), doc = loadDoc(hb, "revised_higher_2013_ms", buildNames(hb)), fu = furniture(doc, profile(doc));
   assert.equal(byReason(doc.page(15), fu.pages[15]!.glyph).get(Furn.FIXED), "SectionC");
 });
+
+test("a sentence in a scheme's table, at one place on many pages, is its row's; a running title is not (Higher History 2025 MS's instructions)", () => {
+  const hh = loadCourse("higher-history"), doc = loadDoc(hh, "modern_2025_ms", buildNames(hh)), fu = furniture(doc, profile(doc));
+  const text = (p: number, y0: number, y1: number) => {
+    const g = doc.page(p).glyphs; let kept = "";
+    for (let k = 0; k < g.n; k++) if (g.y[k]! >= y0 && g.y[k]! <= y1 && !fu.pages[p]!.glyph[k] && g.c[k] !== " ") kept += g.c[k];
+    return kept;
+  };
+  assert.ok(text(5, 70, 95).startsWith("Awardupto6marks(3markspersource)"), text(5, 70, 95));
+  assert.ok(text(5, 70, 95).endsWith("source)."), text(5, 70, 95));
+});
+
+test("a row of titles in one run, on shading, under the top band, is a header (N5 History 2014 MS)", () => {
+  const nh = loadCourse("n5-history"), doc = loadDoc(nh, "modern_2014_ms", buildNames(nh)), fu = furniture(doc, profile(doc)), g = doc.page(79).glyphs;
+  const k = Array.from({ length: g.n }, (_, j) => j).find((j) => g.c[j] === "Q" && g.y[j]! > 85 && g.y[j]! < 100)!;
+  assert.equal(fu.pages[79]!.glyph[k], Furn.HEADER);
+});

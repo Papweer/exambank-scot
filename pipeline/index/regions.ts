@@ -228,9 +228,12 @@ export function settleSchemes(ms: IxDoc, written: readonly SchemeQuestion[]): Ma
     const rule = page.rules.filter((r) => y0 - SNAP < r.y1 && r.y1 < y0 - 0.5 && r.y1 >= page.top - 1).sort((a, b) => b.y1 - a.y1)[0];   // (never into the page's header)
     if (!rule) continue;
     const top = rule.y1 + 0.1;
-    let inked = false;
-    for (let j = 0; j < g.n && !inked; j++) inked = !fu.glyph[j] && !isSpace(g.c[j]!) && g.ink[4 * j + 1]! > top && g.ink[4 * j + 3]! < y0 + 0.5;
-    if (!inked) continue;
+    let inked = false, header = false;                // (the table's header over its first row, its titles' second line no furniture: not
+    for (let j = 0; j < g.n && !header; j++) {        //  the row's: N5 Mathematics 2014 MS. A box of the row's own stands there: old Higher 2009)
+      if (isSpace(g.c[j]!) || g.ink[4 * j + 1]! <= top || g.ink[4 * j + 3]! >= y0 + 0.5) continue;
+      if (headerish(fu.glyph[j]!)) header = true; else if (!fu.glyph[j]) inked = true;
+    }
+    if (!inked || header) continue;
     const before = [...segs].flatMap(([o, os]) => o === k ? [] : os.map((r, i) => ({ r, i })).filter(({ r }) => r.page === first.page && r.rect[1] < y0 && r.rect[3] > top));
     if (before.some(({ r, i }) => i === 0 || r.rect[1] < top - 2)) continue;   // (the question before's own rows above it there: as ruled)
     for (const { r } of before) r.rect = [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], r.rect[1])];

@@ -832,7 +832,9 @@ exact halves are common on a 0.01 grid).
 10. repeated: a row seen at its place on `REPEATS` (3) pages or more, in a band; or a running heading in the top band,
     seen 3+ times, 6 characters or more. Neither when the body prints it too: once for a sentence of `SENTENCE` (6)
     words or more, on `REPEATS` pages for a shorter row (a scheme's "Commonly Observed Responses:" under a continued
-    row, its top 0.3 pt inside the band: AH Maths 2026 MS);
+    row, its top 0.3 pt inside the band: AH Maths 2026 MS). Nor a scheme's sentence of `SENTENCE` words in its table
+    (an upright through its height, not a title run), or the short last line under one: printed in one row of every
+    question, at one place on their pages, it is that row's (Higher History 2025 MS's "Award up to 6 marks …");
 11. header: a title run (`matchTitles()`: its words split wholly into the vocabulary's titles, a title's first or last
     words counting as one of its lines, "mark" under "Max"; on schemes only, not ending in ":"), starting with a
     capital, unless it is a lone title lower down (not beside another title run, below the top band, never seen as a
