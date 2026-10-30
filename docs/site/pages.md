@@ -955,7 +955,7 @@ My library is one page with both lists, each course's own.
   - Edit is on the card. Its ⋯ holds Open, Edit, Add to the paper (or Take it out of the paper), Duplicate, Download as
     a file and Delete.
   - A badge on the picture marks a question still lacking something important: marks, a part's marking, an answer
-    (`dtWarnings`, eddetails.js). "The bank's question has changed" shows where the bank question a copy came from has
+    (`dtWarnings`, bank.js). "The bank's question has changed" shows where the bank question a copy came from has
     changed since (`bkBankChanged`: the copy's `derived_from.hash` against the index entry's `v`).
   - A search box, the type as tabs and the units as chips find them.
   - The list also has Import and New question.

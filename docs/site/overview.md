@@ -367,7 +367,7 @@ The steps to do by hand, in order. Nothing is deployed until step 2.
    start page, a reload on a page's address (`/higher-physics/practice`), a paper's questions, and a formula changed in
    the editor (MathJax).
 3. **The name.** ExamBank Scot at exambank.scot. It is already set: `NAME` in `site/build.py` (the bar, the start page,
-   the tab) and the Worker `exambank` in `site/wrangler.jsonc`.
+   the tab) and the Worker `scot` in `site/wrangler.jsonc`.
 4. **The domain.** Cloudflare's registrar does not sell `.scot`, so it is registered elsewhere (Dynadot, at one price
    every year; pay in pounds, from the currency menu at the page's foot, and take no extras).
    - At registration, give the registry's statement of intended use ("an educational site of past exam questions for

@@ -644,6 +644,6 @@ The editor was chosen from clickable concepts drawing real questions; what was p
 Known problems:
 
 - **Not built**: drawing shapes (lines and boxes: no Shape button), dragging a thing from one piece to another (cut
-  and paste instead), editing a drawing's paths, importing paper files (an import counts them and leaves them), Edit on
+  and paste instead), editing a drawing's paths, Edit on
   Practice's own views, and a maintainer mode that saves a bank question's fixes into the course's content.
 - **Untried**: tapping a table's lines on a real tablet (12 px targets in short rows; undo puts a line back).

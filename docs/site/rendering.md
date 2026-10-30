@@ -22,7 +22,6 @@ Contents:
 - [Scaling](#scaling)
 - [Tests](#tests)
 - [Decisions](#decisions)
-- [Known problems](#known-problems)
 
 ## The modules
 
@@ -402,8 +401,3 @@ forced break kept, and made wide again.
   subject's schemes, and the one tried (a body right of made-up label columns, columns given roles, only vertical rules
   kept, label-like text dropped) broke AH Mathematics' notes, numbers and lines.
 - **Transforms, never CSS zoom**, for every drawn question.
-
-## Known problems
-
-- **A text in a table's cell does not grow the frame.** `frameHeight` counts a table by its rows only
-  (`frame.js:39`), so text typed past its cell runs out of the row and the frame ([editor.md](editor.md#known-problems-and-gaps)).
