@@ -169,7 +169,8 @@ A course answered in a separate booklet takes the booklet's spaces instead, in t
 ## Scheme frames
 
 A frame's origin is its leftmost upright rule, where nothing is printed left of it (`OUTSIDE`, 3 pt), else the region's
-edge; the rows printed on one page then take that page's leftmost origin (`sharedOrigin`), so a row with a rule of its
+edge; a region with no uprights, its row running on to a page that rules nothing, has the row's nearest ruled region's
+edges (AH History's schemes rule a row's first page only); the rows printed on one page then take that page's leftmost origin (`sharedOrigin`), so a row with a rule of its
 own stands as printed against its neighbour with none. Principles stand apart.
 
 `schemeFrames(ctx, side, style)` (`assemble/scheme.ts`) builds a frame per marking row with `buildFrame`, gives each
@@ -227,7 +228,9 @@ them bare ("8 c i") in columns as narrow as they are, which the house labels can
 - one change for the whole scheme, the frames grouped by their tables' columns (the header with the first group):
   each table's `cols`, and every other object at or past a moved boundary (the header's rules, shading and titles, a
   frame's own rules) moved with it. The boundaries moved go into the work file's `columns`, by frame, for the
-  comparison.
+  comparison. Tables may differ from the answer column's right on (old Higher Geography 2013's marks rule); its room
+  is then the narrowest's;
+- a label printed outside the tables, between a frame's own uprights, moves left between them (`clearUprights`).
 
 **Not made.** The converter writes `ms_style` with the scheme's measured size, leading, paragraph step and scripts
 only. It writes no label or number looks: every scheme's labels and numbers are drawn in the house form (`filled` in

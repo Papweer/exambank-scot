@@ -51,3 +51,20 @@ test("label columns: a label moves left in its column first, as far as CLEAR fro
   assert.ok(Math.abs(t.cells[1]!.children[0]!.x - (5.4 - over)) < 0.02);
   assert.equal(t.cols[1], 16.2);
 });
+
+test("label columns: tables differing from the answer column's right on are one scheme's (old Higher Geography 2013's marks rule moved over a page)", () => {
+  const a = frame("c.i", 22, [[slot("num", null)], [slot("label", "c", CLEAR)], [slot("label", "c.i")], [text(90)], []], [21.6, 12, 31.2, 275.4, 59.56]);
+  const b = frame("c.ii", 22, [[slot("num", null)], [slot("label", "c", CLEAR)], [slot("label", "c.ii")], [text(90)], []], [21.6, 12, 31.2, 282.4, 52.56]);
+  widenLabels([a, b], style, "8.");
+  const cols = (f: FrameIR) => (f.objects[0] as Extract<ObjIR, { t: "table" }>).cols;
+  assert.ok(cols(a)[1]! > 12 && cols(a)[1] === cols(b)[1], `${cols(a)} ${cols(b)}`);
+  assert.ok(Math.abs(cols(a)[3]! + cols(a)[1]! - 287.4) < 0.02 && Math.abs(cols(b)[3]! + cols(b)[1]! - 294.4) < 0.02);
+});
+
+test("label columns: a label outside the tables moves left between its frame's uprights (old Higher Mathematics 2013's rows' first strips)", () => {
+  const up = (x: number): ObjIR => ({ ...base, t: "shape", k: "line", x, y: 0, w: 0, h: 18 } as ObjIR), label = slot("label", "b", 29.06);
+  const f: FrameIR = { side: "ms", key: "b", w: 400, h: 30, regions: [{ doc: "x_2010_ms" as never, page: 0, rect: [0, 0, 600, 800], at: [0, 100], dy: 0 }], objects: [up(23.66), label, up(41.66)] } as FrameIR;
+  widenLabels([f], style, "8.");
+  assert.ok(label.x < 29.06 && label.x >= 23.66 + CLEAR - 0.01, `${label.x}`);
+  assert.ok(label.x + layout.runWidth({ s: "(b)" } as never, style) + CLEAR <= 41.67, `${label.x}`);
+});

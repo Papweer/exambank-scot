@@ -25,6 +25,12 @@ test("frames: a scheme row's origin at its leftmost column rule, its cells' obje
   assert.ok(table && table.t === "table" && table.cells[0]!.children.some((c) => c.t === "slot" && c.k === "num"));
 });
 
+test("frames: a region with no rules of its own has its row's edges (AH History 2022 MS Q8, its row's second page unruled)", () => {
+  const ctx = new QuestionContext(loadCourse("ah-history"), "modern_2022_p1_q8", env), s = claimSide(ctx, "ms");
+  const f = buildFrame(ctx, s, s.pieces.findIndex((p) => p.key === "q"), styleOf(ctx.measures(s.doc)));
+  assert.deepEqual(f.regions.map((r) => r.at[0]), [42.36, 42.36]);
+});
+
 test("frames: a frame is as wide as any of its regions' content, not its first's (N5 Chemistry 2020 P1 Q10's shared stem)", () => {
   const ctx = new QuestionContext(loadCourse("n5-chemistry"), "modern_2020_p1_q10", env), s = claimSide(ctx, "paper");
   const f = buildFrame(ctx, s, s.pieces.findIndex((p) => p.key === "stem"), styleOf(ctx.measures(s.doc)));

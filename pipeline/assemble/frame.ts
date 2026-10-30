@@ -146,8 +146,16 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
   const regions: RegionIR[] = [], objects: ObjIR[] = [], spaces: SpaceIR[] = [];
   let w: number | null = null, bottom = 0, ruledFoot = -1, space = 0, ruled: SpaceStyle | null = null;
   const texty = p.regions.map((_, rno) => s.objects.some((o) => o.piece === piece && s.regionOf.get(o.id) === rno && o.kind === "text"));
+  const uprights = s.side === "paper" ? [] : p.regions.map((r) => {   // (each region's; one with none, on the page its row runs on to, has
+    const ds = ctx.page(s.doc, r.page).drawings, vs: Box[] = [];      //  its row's: AH History's schemes rule a row's first page only)
+    for (let d = 0; d < ds.n; d++) {
+      const b = ds.box.subarray(4 * d, 4 * d + 4);
+      if (ds.kind[d] === DrawKind.V && r.rect[0] - 1 <= b[0]! && b[0]! <= r.rect[2] + 1 && b[1]! < r.rect[3] && b[3]! > r.rect[1]) vs.push([b[0]!, b[1]!, b[2]!, b[3]!]);
+    }
+    return vs;
+  });
   p.regions.forEach((r, rno) => {
-    const pg = ctx.page(s.doc, r.page), ds = pg.drawings, rect = r.rect;
+    const ds = ctx.page(s.doc, r.page).drawings, rect = r.rect;
     const mine: Placeable[] = s.objects.filter((o) => o.piece === piece && s.regionOf.get(o.id) === rno && !inside.has(o.id));
     for (const sl of slots) {                         // (a slot to the piece and region holding it, unless a cell has it)
       if (inside.has(sl.id) || sl.page !== r.page) continue;
@@ -161,11 +169,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
       fx = edge - left > ACROSS ? left : edge;        // (a block printed across the page, a right-column question's set-up)
       right = Math.min(s.right[(r.page % 2) as 0 | 1] ?? rect[2], rect[2]);   // (a column's: a two-column paper's left question ends at its gutter)
     } else {
-      const vs: Box[] = [];
-      for (let d = 0; d < ds.n; d++) {
-        const b = ds.box.subarray(4 * d, 4 * d + 4);
-        if (ds.kind[d] === DrawKind.V && rect[0] - 1 <= b[0]! && b[0]! <= rect[2] + 1 && b[1]! < rect[3] && b[3]! > rect[1]) vs.push([b[0]!, b[1]!, b[2]!, b[3]!]);
-      }
+      const vs = uprights[rno]!.length ? uprights[rno]! : uprights.slice(0, rno).reverse().find((u) => u.length) ?? uprights.slice(rno + 1).find((u) => u.length) ?? [];
       const rule = vs.length ? Math.min(...vs.map((v) => v[0])) : rect[0];
       fx = placed.some((q) => q.x < rule - OUTSIDE) ? rect[0] : rule;   // (no edge with content printed left of it: a box of codes in the row, old Higher
       right = vs.length ? Math.max(...vs.map((v) => v[2])) : rect[2];   //  Mathematics 2007 MS, whose next row, with no rule, starts at the page's edge)
