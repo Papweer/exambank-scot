@@ -104,7 +104,7 @@ Kept, as the rule is judged:
   (Paper 2, 50 of 110), AH Classical Studies (50 of 100).
 
 This takes off the list of needs: audio, music notation, scripts beyond sqa-font's Latin and Greek and accented
-typing, set texts, marking by bands, essays typed on screen, the listening and ESOL answer keys, the permission for
+typing, set texts, essays typed on screen, the listening and ESOL answer keys, the permission for
 passages, poems and recordings, and Accounting's statements on templates and spreadsheet schemes.
 
 ## The courses in the bank
@@ -251,7 +251,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
 - **Who:** Chemistry's and Physics' open-ended questions (3, 2, 1 or 0); Biology's capped point lists; Mathematics'
   mark a bullet with generic and illustrative schemes; Economics' identify, explain and develop codes; the social
   subjects' capped lists per type of question and general principles per command word; PE's and Photography's
-  example lists.
+  example lists; AH Classical Studies' band grid for its comparison question, which stays (the maintainer, 2026-10-30).
 - **Now:** every scheme is drawn as printed, with its own columns and titles
   ([../site/rendering.md](../site/rendering.md)); a marked part has a whole-number max mark (or halves, `halves`);
   self-marking is a bar from 0 to the max. A scheme that marks by type of question (Geography's, History's) has its
@@ -465,7 +465,8 @@ Every paper here is answered in a separate answer booklet, except N5 Philosophy'
 
 ## Order of work
 
-What each step opens up (a recommendation; the next subject is the maintainer's choice):
+What each step opens up. Mathematics comes first; after it, the order the maintainer starts the sessions doing the work
+(2026-10-30):
 
 1. **The sciences and mathematics that are left,** the least that is new (Biology and Human Biology in the bank
    2026-10-28): N5 and Higher Mathematics and Applications of Mathematics (the mathematics family and answer booklets
@@ -561,7 +562,8 @@ How the site carries the wording and the credits, and takes something down:
   and its schemes spreadsheet grids; Dance's questions are about the candidate's own dancing.
 - **A question that has lost its picture or text for copyright is not in the bank,** even where the paper links to the
   picture (the maintainer, 2026-10-30).
-- **The sciences and mathematics first,** the least that is new.
+- **The sciences and mathematics first,** the least that is new; after them, the order the maintainer starts the sessions
+  doing the work (2026-10-30).
 - **How far back:** the older papers too, from 2007 where the PDFs have text (old and Revised Higher, old AH), and
   2020's unused and 2021's resource papers. An old series not yet in the bank is added where more than a few of its
   years are found whole, paper and scheme (the maintainer, 2026-10-30; read as four or more), but for old Higher
