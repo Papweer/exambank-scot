@@ -155,8 +155,8 @@ const prOpen = it => prCounted(it).filter(p => PR.run.pgot[it.id]?.[p.label] == 
 function prScore(it) {                                     // a question's mark, or undefined (not marked)
   const R = PR.run, e = C.byId[it.id];
   if (e.type === "mcq") {
-    if (R.chosen[it.id]) return R.chosen[it.id] === e.answer ? 1 : 0;
-    if (R.mode === "paper" && R.items.some(x => R.mcOk[x.id])) return R.mcOk[it.id] ? 1 : 0;   // (ticked when marking: unticked ones are wrong)
+    if (R.chosen[it.id]) return R.chosen[it.id] === e.answer ? e.marks : 0;
+    if (R.mode === "paper" && R.items.some(x => R.mcOk[x.id])) return R.mcOk[it.id] ? e.marks : 0;   // (ticked when marking: unticked ones are wrong)
     return undefined;
   }
   const m = R.pgot[it.id] || {}, marked = prCounted(it).filter(p => m[p.label] != null);
@@ -400,7 +400,7 @@ function answerHtml() {                                    // the answer column'
         const st = chosen ? (k === e.answer ? "right" : k === chosen ? "wrong" : "") : "";
         return `<button class="answer-opt" role="radio" data-act="pr-choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${chosen ? "disabled" : ""}>${k}</button>`;
       }).join("")}</div>
-      ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? "Correct: 1 mark." : "Not quite: 0 marks."}</b> The answer is ${e.answer}.</span></div>` : ""}</div>`);
+      ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? `Correct: ${plural(e.marks, "mark")}.` : "Not quite: 0 marks."}</b> The answer is ${e.answer}.</span></div>` : ""}</div>`);
   }
   if (!R.done[id] || R.hid[id]) return "";                // (not shown: its button in the question's head, qHeadHtml)
   return box("Marking scheme", `<div class="pr-scroll" tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
@@ -449,7 +449,7 @@ function runSections() {
   R.items.forEach((it, i) => out[Math.max(0, keys.indexOf(sectionOf(C.byId[it.id])))].items.push([it, i]));
   const own = out.filter(g => g.items.length);
   return own.map((g, i) => ({ ...g, title: calcCourse() ? `Paper ${keys.indexOf(g.k) + 1} · ${SECTION_NAMES[g.k].toLowerCase()}`
-    : namedSections() ? `Section ${i + 1} · ${nameOfSection(g.k)}` : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
+    : paperCourse() ? nameOfSection(g.k) : namedSections() ? `Section ${i + 1} · ${nameOfSection(g.k)}` : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
 }
 function renderPaper(main) {                               // one long page, a section after another; the clock in the corner
   const R = PR.run;
@@ -479,7 +479,7 @@ function mcPickHtml(k) {                                   // a multiple-choice 
 function renderMarking(main) {
   const R = PR.run, groups = runSections();
   const qbtn = (k, part, text) => `<button class="btn sm ghost pr-qbtn" data-act="pr-showq" data-i="${k}" data-part="${part}" title="Show the question${part === "q" ? "" : ` (${text})`}">${icon("eye")}<span class="lbl">${text}</span></button>`;
-  const mcRows = list => list.map(([it, k]) => `<tr id="mi-${k}" class="pr-mi-mc"><td class="pr-mi-c">${k + 1}</td><td class="pr-mi-c">${esc(C.byId[it.id].answer)}</td><td class="pr-mi-c">1</td>
+  const mcRows = list => list.map(([it, k]) => `<tr id="mi-${k}" class="pr-mi-mc"><td class="pr-mi-c">${k + 1}</td><td class="pr-mi-c">${esc(C.byId[it.id].answer)}</td><td class="pr-mi-c">${C.byId[it.id].marks}</td>
       <td class="pr-mi-side" id="pr-row-${k}">${markedState(it)}</td><td class="pr-mi-side">${qbtn(k, "q", "Question")}</td></tr>`).join("");
   const mcTable = g => `<h2 class="pr-section">${g.title}</h2>
       <table class="pr-mi-table"><thead><tr><th>Question</th><th>Answer</th><th>Max<br>mark</th><th class="pr-mi-side"><span class="sr">Your mark</span></th><th class="pr-mi-side"></th></tr></thead><tbody>${mcRows(g.items)}</tbody></table>`;
@@ -487,9 +487,13 @@ function renderMarking(main) {
     `<section class="pr-mi-q" id="mi-${k}"><div class="pr-mi-row"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${k}"></div>
         <div class="pr-gutter" style="--n:${Math.max(...markParts(it).map(p => markSteps(k, p.marks).length))}">${markParts(it).map(p => `<div class="pr-gitem" data-part="${p.label}">${numsHtml(k, p.label, p.marks)}${qbtn(k, p.label, p.label === "q" ? "Question" : label(p.label))}</div>`).join("")}</div></div>
       <div class="pr-mark pr-total" id="pr-total-${k}">${totalHtml(k)}</div></section>`).join("")}`;
+  const section = g => {                                   // (old Higher Mathematics: multiple choice in a section of written ones, their table first)
+    const mc = g.items.filter(([it]) => C.byId[it.id].type === "mcq"), rest = g.items.filter(x => !mc.includes(x));
+    return (mc.length ? mcTable({ ...g, items: mc }) : "") + (rest.length ? schemes({ ...g, items: rest, title: mc.length ? "" : g.title }) : "");
+  };
   main.innerHTML = `${pagehead("Marking", `${esc(R.name)} · ${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.used ? ` · done in ${minutes(R.used)}` : ""}`)}
     <div class="pr-runbar">${leftHtml()}<span class="grow"></span>${fullBtn()}${btn("See the results", "right", { kind: "primary", attrs: 'data-go="practice" data-arg="results"' })}</div>
-    <div class="pr-marking">${markNavHtml()}<div class="pr-mi">${groups.map(g => g.k === "mcq" ? mcTable(g) : schemes(g)).join("")}</div></div>`;
+    <div class="pr-marking">${markNavHtml()}<div class="pr-mi">${groups.map(section).join("")}</div></div>`;
   drawDesks(main);
   spy();
 }
@@ -561,7 +565,7 @@ function renderResults(main) {
   const lost = marked.filter(r => r.got < r.of);
   const bits = [];                                         // what was marked, part by part: {r, part, topic, got, of}
   for (const r of marked) {
-    if (r.e.type === "mcq") { bits.push({ r, part: null, topic: r.topic, got: r.got, of: 1 }); continue; }
+    if (r.e.type === "mcq") { bits.push({ r, part: null, topic: r.topic, got: r.got, of: r.of }); continue; }
     const m = R.pgot[r.it.id] || {};
     for (const p of prCounted(r.it)) if (m[p.label] != null) bits.push({ r, part: p.label, topic: p.topic || r.topic, got: m[p.label], of: p.marks });
   }

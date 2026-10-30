@@ -57,10 +57,11 @@ const BASE = {
   booklet: {
     // a booklet's pages as a recipe of the builder's steps (booklet.js): cover, sheets, mcqHow (Section 1's
     // instructions), grid, gridBack (the grid's blank back), startEven (a "turn over" page so the next section starts on
-    // a left-hand page), section:<a section of the exam> (its questions: mcq, written), spaces:<section> (an answer
-    // booklet's: each part's space under its number), end:<marker>, extra (additional space), marker (the marker's
-    // grid), pad (blank pages to a whole number of folded sheets, the booklet's questions' acknowledgements of copyright
-    // on the last); tab and title, what the cover editor calls it
+    // a left-hand page), section:<a section of the exam> (its questions: mcq, written), sections (each section the
+    // booklet holds: `of`, or all), spaces (an answer booklet's: each part's space under its number), end:<marker>,
+    // extra (additional space), marker (the marker's grid), pad (blank pages to a whole number of folded sheets, the
+    // booklet's questions' acknowledgements of copyright on the last); tab and title, what the cover editor calls it;
+    // name, a function of the course for some
     two: [
       { key: "questions", name: "Section 1 — Questions", answers: false, tab: "Question paper", title: "The question paper's cover",
         pages: ["cover", "sheets", "section:mcq", "end:questions", "pad"] },
@@ -116,37 +117,62 @@ const BASE = {
   },
 };
 
-// Mathematics (AH Mathematics' papers from 2022): two papers, Paper 1 without a calculator and Paper 2 with one, each a
-// question paper (the questions with their marks, no space) whose answers go in an answer booklet of its own: the
+// The mathematics family's exams: Mathematics' two papers, Paper 1 without a calculator and Paper 2 with one
+// (`noncalc`, `calc`); Advanced Higher Statistics' two, a calculator in both (`paper1`, `paper2`: a course's own
+// sections, printed as Mathematics' are, without names); or one written paper (Mathematics of Mechanics, Higher
+// Applications of Mathematics). National 5 Mathematics and both Applications of Mathematics are answered in the paper
+// (`booklet`: a question and answer booklet for each paper, or one for both). The others (`bookletAnswers`) are
+// question papers (the questions with their marks, no space) whose answers go in an answer booklet of their own: the
 // question paper's number of each part in the QUESTION NUMBER margin where its space starts, then two pages of
-// additional space and the marker's grid (the builder shows them by a button of their own); the commands are its
-// family's (pipeline/tools/sitequestion.ts), the kinds' names shared/classification/kinds/mathematics.md's, the formulas the
-// formulae list's
+// additional space and the marker's grid (the builder shows them by a button of their own). Old Higher Mathematics'
+// multiple choice, printed in Paper 1, is answered on a grid in that paper's answer booklet. The commands are the
+// family's (pipeline/tools/sitequestion.ts), the kinds' names shared/classification/kinds/mathematics.md's, the
+// formulas the formulae list's
 const MATHS_WRITE = c => c.space ? `Write your answers clearly in the spaces provided in the answer booklet. The size of the space provided for an answer is not an indication of how much to write. You do not need to use all the space.`
                                  : "Write your answers clearly on separate paper, giving the question and part number beside each answer.";
 const MATHS_EXTRA = c => c.space && c.extra ? "Additional space for answers is provided at the end of the answer booklet. If you use this space you must clearly identify the question number you are attempting." : "";
 const MATHS_LEAVE = c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`;
 const MATHS_CALC = { noncalc: "You must NOT use a calculator.", calc: "You may use a calculator." };
-const mathsPaper = of => [                                 // (a question paper's cover: of, the sections it holds)
-  ["total", "Total marks", c => `<b>Total marks — ${of.reduce((s, k) => s + (c.marks[k] || 0), 0)}</b>`],
+const mathsHeld = (of, c) => Object.keys(c.marks).filter(k => !of || of.includes(k));   // (the paper's sections in a booklet of those sections: of, or all)
+const mathsCalc = (of, c) => {                             // (what they say of a calculator)
+  const has = mathsHeld(of, c), none = has.includes("noncalc");
+  return none && has.length > 1 ? `Section 1: ${MATHS_CALC.noncalc.toLowerCase()} Section 2: ${MATHS_CALC.calc.toLowerCase()}` : MATHS_CALC[none ? "noncalc" : "calc"];
+};
+const mathsHead = of => [                                  // (what a cover says of the paper, in both kinds of booklet)
+  ["total", "Total marks", c => `<b>Total marks — ${mathsHeld(of, c).reduce((s, k) => s + c.marks[k], 0)}</b>`],
   ["attempt", "Attempt all questions", () => "Attempt ALL questions."],
-  ["calc", "Calculator", c => of.length > 1 ? (c.marks.noncalc && c.marks.calc ? `Section 1: ${MATHS_CALC.noncalc.toLowerCase()} Section 2: ${MATHS_CALC.calc.toLowerCase()}` : MATHS_CALC[c.marks.noncalc ? "noncalc" : "calc"]) : MATHS_CALC[of[0]]],
+  ["calc", "Calculator", c => mathsCalc(of, c)],
   ["working", "Show your working", () => "To earn full marks you must show your working in your answers."],
-  ["units", "Units", () => "State the units for your answer where appropriate."],
-  ["scale", "Scale drawings", () => "You will not earn marks for answers obtained by readings from scale drawings."],
+  ["units", "Units", () => `State the units for your answer where appropriate.${C.subject === "Mathematics of Mechanics" ? " Any rounded answer should be accurate to an appropriate number of significant figures unless otherwise stated." : ""}`],
+];
+const mathsPaper = of => [                                 // (a question paper's cover)
+  ...mathsHead(of),
+  ["scale", "Scale drawings", () => calcCourse() ? "You will not earn marks for answers obtained by readings from scale drawings." : ""],
+  ["grid", "Where to record the answers", c => c.gridFor(of) ? "Record your answers to the multiple choice questions on the answer grid in the answer booklet." : ""],
   ["write", "Where to write", MATHS_WRITE],
   ["extra", "Additional space", MATHS_EXTRA],
   ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
   ["leave", "Handing in", MATHS_LEAVE],
+  ["sheets", () => C.sheets.find(s => s.separate)?.title || "Sheets", c => C.sheets.some(s => s.separate) ? c.sheets("") : ""],   // (Statistics' tables, a booklet of their own)
 ];
 const mathsAnswers = of => [                               // (an answer booklet's cover)
   ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
-  ["calc", "Calculator", () => of.includes("calc") ? "" : MATHS_CALC.noncalc],
+  ["calc", "Calculator", c => mathsHeld(of, c).join() === "noncalc" ? MATHS_CALC.noncalc : ""],
   ["write", "Where to write", MATHS_WRITE],
   ["extra", "Additional space", MATHS_EXTRA],
   ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
   ["leave", "Handing in", MATHS_LEAVE],
 ];
+const mathsBooklet = of => [                               // (a question and answer booklet's cover)
+  ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+  ...mathsHead(of),
+  ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""}`
+                                           : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
+  ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
+  ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
+];
+const MATHS_ONE = ["noncalc", "paper1"], MATHS_TWO = ["calc", "paper2"];   // (what each of two papers holds)
+const mathsOneName = () => calcCourse() ? "Paper 1 (Non-calculator)" : "Paper 1";
 // Computing Science (its papers from 2021): one question and answer booklet, Section 1 and then a choice of Section 2
 // (Database design and development) or Section 3 (Web design and development), each section's name in its heading
 // (course.json's exam); the commands its family's (pipeline/tools/sitequestion.ts), the kinds' names
@@ -330,25 +356,43 @@ const FAMILIES = {
     rels: { group: "Formulae list", used: "From the formulae list" },
     booklet: {
       two: [
-        { key: "paper1", of: ["noncalc"], name: "Paper 1 (Non-calculator)", answers: false, tab: "Paper 1", title: "Paper 1's cover",
-          pages: ["cover", "sheets", "section:noncalc", "end:paper", "pad"] },
-        { key: "paper2", of: ["calc"], name: "Paper 2", answers: false, tab: "Paper 2", title: "Paper 2's cover",
-          pages: ["cover", "sheets", "section:calc", "end:paper", "pad"] },
+        { key: "paper1", of: ["noncalc"], name: mathsOneName, answers: true, tab: "Paper 1", title: "Paper 1's cover",
+          pages: ["cover", "sheets", "sections", "end:paper", "extra", "pad"] },
+        { key: "paper2", of: ["calc"], name: "Paper 2", answers: true, tab: "Paper 2", title: "Paper 2's cover",
+          pages: ["cover", "sheets", "sections", "end:paper", "extra", "pad"] },
+        SUPPS_BOOK,
       ],
       one: [
-        { key: "paper", of: ["noncalc", "calc"], name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
-          pages: ["cover", "sheets", "section:noncalc", "section:calc", "end:paper", "pad"] },
+        { key: "paper", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
+          pages: ["cover", "sheets", "sections", "end:paper", "extra", "pad"] },
+        SUPPS_BOOK,
+      ],
+      end: { paper: "[END OF QUESTION PAPER]" },
+      extra: "ADDITIONAL SPACE FOR ANSWERS",
+      cover: { paper1: mathsBooklet(["noncalc"]), paper2: mathsBooklet(["calc"]), paper: mathsBooklet(), supps: SUPPS_COVER },
+    },
+    bookletAnswers: {
+      sectionNames: false,                                 // (Statistics' papers in one booklet: its Section 1 and 2)
+      two: [
+        { key: "paper1", of: MATHS_ONE, name: mathsOneName, answers: false, tab: "Paper 1", title: "Paper 1's cover",
+          pages: ["cover", "sheets", "sections", "end:paper", "pad"] },
+        { key: "paper2", of: MATHS_TWO, name: "Paper 2", answers: false, tab: "Paper 2", title: "Paper 2's cover",
+          pages: ["cover", "sheets", "sections", "end:paper", "pad"] },
+      ],
+      one: [
+        { key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
+          pages: ["cover", "sheets", "sections", "end:paper", "pad"] },
       ],
       answerBooks: {
         two: [
-          { key: "answers1", of: ["noncalc"], name: "Paper 1 (Non-calculator)\nAnswer booklet", answers: true, tab: "Paper 1 answers", title: "Paper 1's answer booklet",
-            pages: ["cover", "spaces:noncalc", "extra", "marker", "pad"] },
-          { key: "answers2", of: ["calc"], name: "Paper 2\nAnswer booklet", answers: true, tab: "Paper 2 answers", title: "Paper 2's answer booklet",
-            pages: ["cover", "spaces:calc", "extra", "marker", "pad"] },
+          { key: "answers1", of: MATHS_ONE, name: () => `${mathsOneName()}\nAnswer booklet`, answers: true, tab: "Paper 1 answers", title: "Paper 1's answer booklet",
+            pages: ["cover", "mcqHow", "grid", "gridBack", "spaces", "extra", "marker", "pad"] },
+          { key: "answers2", of: MATHS_TWO, name: "Paper 2\nAnswer booklet", answers: true, tab: "Paper 2 answers", title: "Paper 2's answer booklet",
+            pages: ["cover", "mcqHow", "grid", "gridBack", "spaces", "extra", "marker", "pad"] },
         ],
         one: [
-          { key: "answers", of: ["noncalc", "calc"], name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
-            pages: ["cover", "spaces:noncalc", "spaces:calc", "extra", "marker", "pad"] },
+          { key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
+            pages: ["cover", "mcqHow", "grid", "gridBack", "spaces", "extra", "marker", "pad"] },
         ],
       },
       end: { paper: "[END OF QUESTION PAPER]" },
@@ -357,8 +401,8 @@ const FAMILIES = {
         questions: { x: 67, top: 54, bottom: 778, right: 538 },
         answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
       },
-      cover: { paper1: mathsPaper(["noncalc"]), paper2: mathsPaper(["calc"]), paper: mathsPaper(["noncalc", "calc"]),
-               answers1: mathsAnswers(["noncalc"]), answers2: mathsAnswers(["calc"]), answers: mathsAnswers(["noncalc", "calc"]) },
+      cover: { paper1: mathsPaper(MATHS_ONE), paper2: mathsPaper(MATHS_TWO), paper: mathsPaper(),
+               answers1: mathsAnswers(MATHS_ONE), answers2: mathsAnswers(MATHS_TWO), answers: mathsAnswers() },
     },
   },
   geography: {

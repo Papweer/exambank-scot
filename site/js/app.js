@@ -94,7 +94,8 @@ const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
 // in the sciences, without or with a calculator in Mathematics (its Paper 1 and Paper 2; its older papers allowed one).
 // Yours: as you set it, else as the question it was copied from, else your type's (or the exam's last: a calculator)
 // A course may name its own sections (course.json's exam: Computing Science's Section 1, then Database or Web, the
-// candidate answering one of the two: `or`)
+// candidate answering one of the two: `or`; AH Statistics' Paper 1 and Paper 2). Old Higher Mathematics' multiple choice
+// is in Paper 1, among the written questions: a question's type and its section are told apart
 const SECTION_NAMES = { mcq: "Multiple choice", written: "Written", noncalc: "Non-calculator", calc: "Calculator" };
 const SECTION_SHORT = { mcq: "MC", written: "Written", noncalc: "Non-calc", calc: "Calc" };
 const sectionOf = e => e.section || (C.profile.exam?.[e.type] || !C.profile.exam ? e.type : Object.keys(C.profile.exam).at(-1));
@@ -107,7 +108,7 @@ const courseSections = () => {                              // the sections of t
   return (own.length ? own : ["mcq", "written"]).map(k => [k, nameOfSection(k)]);                        // has no multiple choice)
 };
 const namedSections = () => courseSections().some(([k]) => !SECTION_NAMES[k]);
-const sectionHead = long => calcCourse() ? "Calculator" : namedSections() ? "Section" : long ? "Question type" : "Type";
+const sectionHead = long => calcCourse() ? "Calculator" : paperCourse() ? "Paper" : namedSections() ? "Section" : long ? "Question type" : "Type";
 // A full exam's sections: each of the course's, one of each choice (the first; the other with `pick`): [key]
 const examSections = (pick = null) => courseSections().map(([k]) => k).filter(k => {
   const alt = C.profile.exam?.[k]?.or;
@@ -115,6 +116,8 @@ const examSections = (pick = null) => courseSections().map(([k]) => k).filter(k 
 });
 const choiceSections = () => courseSections().map(([k]) => k).filter(k => C.profile.exam?.[k]?.or);   // (the sections a candidate chooses between)
 const calcCourse = () => !!C.profile.exam?.calc;            // (Mathematics: its two papers, without and with a calculator)
+const paperCourse = () => !!C.profile.exam?.paper1;         // (Advanced Higher Statistics: its two papers, a calculator in both)
+const twoPapers = () => calcCourse() || paperCourse();      // (a built paper's booklets: each section a paper)
 const calcNote = e => calcCourse() ? ` · ${sectionName(e)}` : "";   // (said beside a question wherever it is shown alone)
 const sectioned = () => courseSections().length > 1;           // (an exam of one section prints no "SECTION 1")
 const demandOf = p => p.routine === false ? "non" : "routine";

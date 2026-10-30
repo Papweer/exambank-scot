@@ -271,7 +271,7 @@ function bdContents() {
   if (!all.length) return "";                              // (the empty paper says so in the middle)
   // a section's title: "Question paper · Section 1" in two booklets, the booklet it is printed in; Mathematics' "Paper 1 ·
   // Non-calculator"; Computing Science's "Section 2 · Database design and development"
-  const title = g => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : namedSections() ? `${bdSecName(g)} · ${nameOfSection(g.k)}`
+  const title = g => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : paperCourse() ? nameOfSection(g.k) : namedSections() ? `${bdSecName(g)} · ${nameOfSection(g.k)}`
     : `${two && bdBookOf(g.k) ? `${bdBookName(bdBookOf(g.k))} · ` : ""}${bdSecName(g)}`;
   return groups.map(g => `<div class="bd-cgroup"><h3 class="fgroup-title split">${title(g)}<span>${plural(g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids), "mark")}</span></h3>
     <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("");
@@ -364,13 +364,13 @@ function bdLayout() {
   return `<div class="bd-lay">
     ${group("", `${row("Time allowed", bdStepper("bd-time", minutes(time * 60), 5, ["5 minutes less", time > 5], ["5 minutes more", true]),
                       L.time == null ? "" : `Set by hand · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`)}
-      ${bdFormat().single ? "" : row("Booklets", bdSeg("booklets", calcCourse() ? [["true", "Two", "Paper 1 and Paper 2, each its own booklet"], ["false", "One", "Both papers in one booklet"]]
+      ${bdFormat().single || !sectioned() ? "" : row("Booklets", bdSeg("booklets", twoPapers() ? [["true", "Two", "Paper 1 and Paper 2, each its own booklet"], ["false", "One", "Both papers in one booklet"]]
                                                        : [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
       ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
             L.space && hand ? `${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
     ${group("Pages", `<div class="bd-setrow">${bdSwitch('data-bd-set="cover"', L.cover, "Covers")}${cvEditLink()}</div>
       ${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
-      ${paperItems().mcq.length && L.space ? bdSwitch('data-bd-set="grid"', L.grid, `Answer grid<small class="bd-setsub">Section 1's answers, as printed; off, nothing says where they go</small>`)
+      ${paperItems().mcq.length && L.space ? bdSwitch('data-bd-set="grid"', L.grid, `Answer grid<small class="bd-setsub">${calcCourse() ? "The multiple choice" : "Section 1's"} answers, as printed; off, nothing says where they go</small>`)
         + (L.grid ? bdSwitch('data-bd-set="gridHow"', L.gridHow, "The answer grid's instructions page") : "") : ""}
       ${bdSwitch('data-bd-set="pad"', L.pad, `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>`)}
       ${bdHasEdges() ? bdSwitch('data-bd-set="edges"', L.edges, `Grey edges<small class="bd-setsub">On the answer booklet's outer edges, as printed</small>`) : ""}

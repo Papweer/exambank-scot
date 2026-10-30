@@ -15,7 +15,7 @@ const HM_PAGES = [                                         // (in the bar's orde
 function hmCourse() {                                      // the course shown, in figures
   const on = C.entries.filter(e => e.in_spec !== "no"), papers = new Set(C.entries.map(e => e.source.paper)).size;
   const types = courseSections().length > 1 ? courseSections().map(([k, name], i) => [on.filter(e => sectionOf(e) === k).length,   // ("Section 1: Your research",
-    namedSections() ? `Section ${i + 1}: ${shortOfSection(k)}` : name.toLowerCase()]) : [];                                        //  "multiple choice")
+    paperCourse() ? name : namedSections() ? `Section ${i + 1}: ${shortOfSection(k)}` : name.toLowerCase()]) : [];                 //  "multiple choice", "Paper 1")
   const figures = [[on.length, "questions on the course"], [papers, "past papers"], [`${C.years[0]}–${C.years[1]}`, "years"], ...types];
   return `<section class="hm-course" aria-labelledby="hm-cname"><div class="hm-chead"><div><span class="hm-eyebrow">The current course</span><h1 class="hm-cname" id="hm-cname">${esc(C.name)}</h1></div>
       ${btn("Change course", "", { kind: "ghost", sm: true, attrs: 'data-act="course-menu" aria-haspopup="true"' })}</div>

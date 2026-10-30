@@ -91,7 +91,8 @@ function cvFacts() {                                      // (what a cover's wor
   const L = BD.L, { groups, mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []), sheets = C.sheets.filter(s => sheetOn(s.id));
   const apart = C.sheets.filter(s => s.separate && !sheetOn(s.id));   // (a booklet of its own, not in the paper: named, as the SQA's covers do)
   const refs = [...sheets.map(s => `the ${s.title.toLowerCase()} on ${where.sheets[s.id]}`), ...apart.map(s => `the ${s.title}`)];
-  return { mcq: mcq.length, written: bdMarksOf(written), two: bdTwo(), space: L.space, extra: L.extra, grid: L.space && L.grid && mcq.length ? where.grid : "", how: where.how,
+  return { mcq: bdMarksOf(mcq), written: bdMarksOf(written), two: bdTwo(), space: L.space, extra: L.extra, grid: L.space && L.grid && mcq.length ? where.grid : "", how: where.how,
+           gridFor: of => !!(L.space && L.grid) && mcq.some(id => !of || of.includes(sectionOf(C.byId[id]))),   // (whether a paper of those sections has its answers on a grid)
            marks: Object.fromEntries(groups.map(g => [g.k, g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids)])),   // (each section's)
            sheets: of => refs.length ? `Reference may be made to ${refs.join(" and to ")}${of && sheets.length ? ` ${of}` : ""}.` : "",
            supps: bdSupps().map((x, k) => k ? x.label[0].toLowerCase() + x.label.slice(1) : x.label).join(", ") };   // (the supplementary sheets: what each is for)

@@ -1331,4 +1331,81 @@ if (await page.evaluate(() => ["n5-geography", "higher-geography"].every(c => SI
   await page.evaluate(() => { state.basket = []; });
 }
 
+// ---------- the mathematics family's exams, on AH Mathematics' and Higher Physics' questions with each exam's profile (the
+// courses that have them not exported yet): each paper's booklets and what its cover says of a calculator; multiple
+// choice in Paper 1 worth 2 marks each, answered on a grid in its answer booklet, in its scheme's table and in Practice ----------
+const covered = answers => page.evaluate(answers => {
+  const books = bdBooklets(answers);
+  BD.pagesNow = books;
+  return books.map(b => ({ key: b.def.key, name: bdNameOf(b.def), kinds: b.pages.map(pg => pg.kind), heads: b.pages.flatMap(pg => (pg.blocks || []).filter(x => x.head === "section").map(x => x.el.textContent)),
+                           cover: html(`<div>${cvCover(b.pages[0])}</div>`).textContent }));
+}, answers);
+const asExam = (own, sections) => page.evaluate(([own, sections]) => {
+  const { booklet, ...was } = C.profile;
+  C.profile = profileOf({ ...was, family: "mathematics", answers: undefined, ...own });
+  const keys = Object.keys(own.exam || was.exam);
+  C.entries.forEach((e, i) => { e.section = sections ? keys[i % keys.length] : e.section; });
+}, [own, sections]);
+await page.goto(`${base}ah-mathematics/build`);
+await until(() => typeof C !== "undefined" && C?.id === "ah-mathematics" && document.querySelector(".main"));
+await page.evaluate(async () => {
+  const ids = ["noncalc", "calc"].flatMap(k => C.entries.filter(e => sectionOf(e) === k).slice(0, 2)).map(e => e.id);
+  await need(ids);
+  state.basket = ids;
+});
+let booked = await covered(false);
+check(booked.map(b => b.name).join() === "Paper 1 (Non-calculator),Paper 2" && /You must NOT use a calculator/.test(booked[0].cover) && /scale drawings/.test(booked[0].cover),
+      "Mathematics' papers keep their names and covers", JSON.stringify(booked.map(b => b.name)));
+await asExam({});                                            // (National 5: answered in the paper)
+booked = await covered(false);
+check(booked.map(b => b.key).join() === "paper1,paper2" && booked.every(b => b.kinds.includes("extra")) && /in this booklet/.test(booked[0].cover) && !/answer booklet|scale drawings/.test(booked[0].cover)
+      && !(await page.evaluate(() => bdFormat().answerBooks)), "a mathematics course answered in the paper: a question and answer booklet for each paper", JSON.stringify(booked[0]));
+await asExam({ answers: "booklet", exam: { written: { marks: 100, minutes: 180 } } }, true);   // (Mathematics of Mechanics)
+booked = await covered(false);
+check(booked.length === 1 && booked[0].name === "Question paper" && /^Total marks/.test(booked[0].heads[0]) && /You may use a calculator/.test(booked[0].cover) && !/must NOT/.test(booked[0].cover),
+      "one written paper: no sections, and a calculator", JSON.stringify(booked[0]));
+await asExam({ answers: "booklet", exam: { paper1: { name: "Paper 1", short: "Paper 1", marks: 30, minutes: 60 }, paper2: { name: "Paper 2", short: "Paper 2", marks: 90, minutes: 165 } } }, true);   // (Statistics)
+await page.evaluate(async () => { state.basket = ["paper1", "paper2"].flatMap(k => C.entries.filter(e => e.section === k).slice(0, 2)).map(e => e.id); await need(state.basket); });
+booked = await covered(false);
+const statsAnswers = await covered(true);
+check(booked.map(b => b.name).join() === "Paper 1,Paper 2" && [...booked, ...statsAnswers].every(b => !/NOT use a calculator/.test(b.cover)) && booked.every(b => /You may use a calculator/.test(b.cover))
+      && statsAnswers[0].name === "Paper 1\nAnswer booklet", "two papers with a calculator in both: named as printed, never told not to use one", JSON.stringify(booked.map(b => b.cover.slice(0, 200))));
+await page.evaluate(() => { BD.L.booklets = false; });
+check((await covered(false))[0].heads.every((h, k) => h.startsWith(`SECTION ${k + 1} — `) && !/PAPER/.test(h)), "both in one booklet: its sections by number", JSON.stringify((await covered(false))[0].heads));
+await page.evaluate(() => { BD.L.booklets = true; });
+check(await page.evaluate(() => sectionHead() === "Paper" && (startRun(state.basket.map(id => C.byId[id]), { mode: "paper", timer: "off", name: "Look" }), runSections().map(g => g.title).join() === "Paper 1,Paper 2")),
+      "the papers are called papers, not sections", await page.evaluate(() => JSON.stringify([sectionHead(), runSections().map(g => g.title)])));
+await page.evaluate(() => { PR.run = null; prKeep(); state.basket = []; });
+await page.goto(`${base}higher-physics/build`);
+await until(() => typeof C !== "undefined" && C?.id === "higher-physics" && document.querySelector(".main"));
+const mixedOf = await page.evaluate(async () => {
+  const { booklet, ...was } = C.profile;
+  C.profile = profileOf({ ...was, family: "mathematics", answers: "booklet", exam: { noncalc: { marks: 55, minutes: 75 }, calc: { marks: 65, minutes: 90 } } });
+  const mc = C.entries.filter(e => e.type === "mcq").slice(0, 3), written = C.entries.filter(e => e.type === "written").slice(0, 2), ids = [...mc, ...written].map(e => e.id);
+  await need(ids);
+  C.entries.forEach(e => { e.section = "calc"; });
+  [...mc, written[0]].forEach(e => { e.section = "noncalc"; });
+  mc.forEach(e => { e.marks = C.q[e.id].marks = 2; });
+  state.basket = ids;
+  return { mc: mc.map(e => e.id), written: written.map(e => e.id) };
+});
+booked = await covered(false);
+const gridded = await covered(true);
+const gridWords = await page.evaluate(() => bdOwnPage(BD.pagesNow[0].pages.find(pg => pg.kind === "mcqhow")));
+check(gridded[0].kinds.includes("grid") && !gridded[1].kinds.includes("grid") && /on the answer grid/.test(booked[0].cover) && !/on the answer grid/.test(booked[1].cover) && /MULTIPLE CHOICE — 6 marks/.test(gridWords) && /contained in the question paper/.test(gridWords),
+      "multiple choice in a written paper: answered on a grid in that paper's answer booklet", JSON.stringify(gridded.map(b => b.kinds)));
+const mcScheme = await page.evaluate(() => { const pages = bdSchemePages(); return [[...new Set(pages.flatMap(pg => [...pg.querySelectorAll(".bd-mstable td:last-child")].map(td => td.textContent)))].join(), new Set(pages.flatMap(pg => [...pg.querySelectorAll(".bd-msblock[data-item]")].map(x => x.dataset.item))).size]; });
+check(mcScheme[0] === "2" && mcScheme[1] === 2, "its answers in the scheme's table, at their marks, the written ones' schemes after", JSON.stringify(mcScheme));
+const mcRun = await page.evaluate(({ mc, written }) => {
+  startRun([...mc.slice(0, 2), written[0]].map(id => C.byId[id]), { mode: "paper", timer: "off", name: "Look" });
+  const R = PR.run, [right, wrong] = R.items;
+  R.chosen[right.id] = C.byId[right.id].answer; R.chosen[wrong.id] = optionKeys().find(k => k !== C.byId[wrong.id].answer);
+  return [prScore(right), prScore(wrong), prOf(right), runSections().length];
+}, mixedOf);
+check(mcRun.join() === "2,0,2,1", "Practice marks it at its 2 marks, in the paper's section", JSON.stringify(mcRun));
+await page.evaluate(() => { PR.run.finished = true; go("practice", "mark"); });
+await until(() => document.querySelector(".pr-mi-mc"));
+check(await page.evaluate(() => [...document.querySelectorAll(".pr-mi-mc td:nth-child(3)")].every(td => td.textContent === "2") && document.querySelectorAll(".pr-mi-q").length === 1), "marking: its table, then the written scheme");
+await page.evaluate(() => { PR.run = null; prKeep(); state.basket = []; });
+
 await finish();

@@ -28,8 +28,8 @@ function dtSet(q, key, f, v) {
 }
 function dtDerive(q) {                                      // the question's own labels, from its parts'
   const m = q.meta ||= {}, uniq = a => [...new Set(a.filter(Boolean))];
-  if (q.type === "mcq" || ptWhole(q)) {                     // (its own details: a multiple-choice question's 1 mark, one of no parts' its own)
-    if (q.type === "mcq") q.marks = 1;
+  if (q.type === "mcq" || ptWhole(q)) {                     // (its own details: a multiple-choice question's 1 mark, 2 in old Higher Mathematics; one of no parts' its own)
+    if (q.type === "mcq") q.marks ||= 1;
     m.unit = dtGet(q, "q", "topic")?.split(".")[0] ?? m.unit ?? null;
     return;
   }
