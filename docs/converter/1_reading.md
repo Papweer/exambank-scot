@@ -718,8 +718,7 @@ The cuts, in order (each traced as `chunks.<name>`):
 
 A space in the code face is never a word space (`spaceGaps()`), nor is a tab's jump or the jump after the line's
 opening label (a bullet, "(a)", "1."): counted, a tab after "Article 3:" (old AH History 2014, 1.03 em) failed a
-justified line of 0.45 em spaces, whose double space after a stop was then cut and its halves collided re-set. (The
-change of 2026-10-29 reached only the questions converted since: the next full run of every course checks it.) `Rules.between()` is a binary search over rules
+justified line of 0.45 em spaces, whose double space after a stop was then cut and its halves collided re-set. `Rules.between()` is a binary search over rules
 sorted by their middles; rules are pre-filtered to the line's band (a graph page has thousands).
 
 ## Rule lines

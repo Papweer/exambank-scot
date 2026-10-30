@@ -15,9 +15,8 @@ Contents:
 
 ## The converter
 
-**Nothing has been reviewed.** Every verdict and hand fix was cut on 2026-10-25, to be done again on the current
-pipeline: no course has a `review.json` or `corrections.json` (AH History's `text_overrides.json`, 2016 Q8's misprinted
-scheme heading, came after). Three cases are known to need a hand fix again:
+**Most courses are not reviewed**: the verdicts and hand fixes were cut on 2026-10-25, to be done again on
+the current pipeline. Three cases are known to need a hand fix again:
 
 - N5 Graphic Communication 2024 Q4: the scheme misprints "(vi)" labels (a `show` correction);
 - N5 Graphic Communication 2016 Q4: "122" runs into its dimension line (a `track` correction);

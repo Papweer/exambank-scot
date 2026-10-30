@@ -87,8 +87,8 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [courses/classification.md](courses/classification.md)
 - **Classification file**: `courses/<c>/classification/<paper>_paper.json`, a paper's facts and labels.
   [courses/classification.md](courses/classification.md#the-classification-files)
-- **Cleared**: a side printed in the house face that every check and the comparison found clean, so it needs no look;
-  a re-set side is never cleared. [converter/6_checks.md](converter/6_checks.md#how-a-flag-is-cleared)
+- **Cleared**: a side every check and the comparison found clean, so it needs no look: in the house face, or re-set
+  where re-setting re-broke, shrank and overlapped nothing. [converter/6_checks.md](converter/6_checks.md#how-a-flag-is-cleared)
 - **Closing spaces**: taking a piece's inner answer spaces out, moving what is under each up; done on every page but
   the paper builder. [site/rendering.md](site/rendering.md#frames-and-closing-spaces-framejs)
 - **Cluster** (figure): drawings and pictures within 8 pt of each other, made one figure.
@@ -205,8 +205,8 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [converter/2_index.md](converter/2_index.md#marks-and-facts)
 - **Fake bold** (twin): a glyph printed twice a hair apart to look bold, read as one bold glyph.
   [converter/1_reading.md](converter/1_reading.md#the-readings)
-- **Family**: (1) a **subject family**, sciences, mathematics, computing or technologies, which fixes the kinds, the
-  command words and the booklets ([site/overview.md](site/overview.md#a-course-on-the-site)); (2) a **font family**,
+- **Family**: (1) a **subject family**, sciences, mathematics, computing, technologies, geography or history, which
+  fixes the kinds, the command words and the booklets ([site/overview.md](site/overview.md#a-course-on-the-site)); (2) a **font family**,
   sqa-font, sqa-code or sqa-serif ([fonts.md](fonts.md#the-families)); (3) a **face family**, what the face table makes
   of a PDF's font: house, sans, serif, symbol… ([converter/1_reading.md](converter/1_reading.md#fonts-and-faces)).
 - **Figure**: a group of a cluster's drawings and pictures with the short texts that label it.
@@ -397,7 +397,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [converter/run_and_tools.md](converter/run_and_tools.md#the-question-context)
 - **`num`**: a formula's numbers' share of its size: 1 where they are as big as its letters; absent, MathType's 11 pt
   in 12 pt. [format.md](format.md#formula-run)
-- **Number edge**: x = 0 of a paper's frames: the median left of the paper's question numbers.
+- **Number edge**: x = 0 of a paper's frames: where a one-digit number starts beside the question's own.
   [converter/5_assembly.md](converter/5_assembly.md#frames)
 
 ## O
@@ -441,8 +441,9 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   name roles, never colours. [site/pages.md](site/pages.md#colours-and-the-theme-menu)
 - **Paper builder**: the site's page for building a paper from bank questions and your own, printed as booklets.
   [site/pages.md](site/pages.md#the-paper-builder)
-- **Paper file**: a file carrying a whole paper; planned, not built.
-  [site/overview.md](site/overview.md#stand-ins-and-gaps)
+- **Paper file**: a file carrying a whole paper and the questions of yours it uses (`<title>.paper.json`), kept, shared
+  and imported in My library. [format.md](format.md#what-the-browser-keeps-the-bank-format),
+  [site/pages.md](site/pages.md#export-keeping-and-sharing)
 - **Paper, paper key**: a year's question paper and its marking instructions, named `<folder>_<year>`
   (`modern_2015`): the unit of the index. [format.md](format.md#files-and-ids)
 - **Part filter**: a filter on a part's labels (topic, kind, relationships, routine, challenging) that finds questions
@@ -605,7 +606,6 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   [converter/run_and_tools.md](converter/run_and_tools.md#caches-and-stamps)
 - **Stamp**: a hash of the inputs and code that made a cached record.
   [converter/run_and_tools.md](converter/run_and_tools.md#caches-and-stamps)
-- **Stand-ins**: what the site shows in place of features not built yet (Help's "Help pages come later"). [site/overview.md](site/overview.md#stand-ins-and-gaps)
 - **Stated result**: see Given.
 - **Stem**: the text before a question's first part, or the whole of a question without parts or of a multiple-choice
   question. [format.md](format.md#files-and-ids)

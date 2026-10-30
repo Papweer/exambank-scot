@@ -379,7 +379,6 @@ Each need: the courses that have it, what the site does now, and what to build. 
   names exactly.
 - Gaelic-medium papers (Mathematics, Applications of Mathematics, Geography, History, Modern Studies; N5 RMPS from
   2027) translate the English ones: near-identical, so left out.
-- The starred courses start as every course with questions (`app.js`): with dozens, a long list.
 
 ## Subject by subject
 

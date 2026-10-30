@@ -5,10 +5,10 @@ editable questions (text, formulas and drawings placed as the paper prints them)
 by topic and kind, and served by a static website where students and teachers browse, practise, build papers and edit
 their own copies.
 
-Sixteen courses are in the bank: Physics (National 5 2014-2026; Higher and Advanced Higher 2007-2026: old, Revised,
-CfE and current), Advanced Higher Mathematics (2007-2026), Chemistry (National 5 2014-2026; Higher and Advanced Higher
-2007-2026), and from 2014-2016 to 2026 Computing Science, Graphic Communication and Design and Manufacture at National
-5, Higher and Advanced Higher (AH Design and Manufacture from 2022). The converter is TypeScript (`pipeline/`); the
+Twenty-five courses are in the bank: Physics, Chemistry, Biology, Computing Science, Graphic Communication, Design and
+Manufacture and History at National 5, Higher and Advanced Higher, Higher Human Biology, Advanced Higher Mathematics,
+and National 5 and Higher Geography ([docs/courses/subjects.md](docs/courses/subjects.md#the-courses-in-the-bank) has
+their years). The converter is TypeScript (`pipeline/`); the
 classification, the fonts and the site's build are Python (`tools/`, `site/`). How it all works: [docs/README.md](docs/README.md).
 
 ## Quick start
