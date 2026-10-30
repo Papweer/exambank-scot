@@ -331,6 +331,7 @@ export function install(MathJax, glyphs, tuning = {}) {
       const t = mml.create("mn");
       t.appendChild(mml.create("text").setText(text));
       for (const a of n.attributes.getExplicitNames()) t.attributes.set(a, n.attributes.getExplicit(a));
+      for (const [a, v] of Object.entries(n.attributes.getAllInherited())) t.attributes.setInherited(a, v);   // (its script level: an exponent's decimal)
       return t;
     };
     const spaces = (prev, dot, next, kind) => {           // (before and after a dot, em: by ink, or its box's)

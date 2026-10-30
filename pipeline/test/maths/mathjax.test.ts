@@ -73,6 +73,17 @@ test("ss2 sizes the second level of scripts only", () => {
   s(two, "𝑏", 0.3);
 });
 
+test("a decimal in a script is the script's size, as its neighbours are: the point spaced apart from its digits stays in the script", () => {
+  const sizes = (tex: string, own = {}) => typeset(tex, own).glyphs.filter((g) => /[0-9.]/.test(g.c)).map((g) => g.s);
+  for (const tex of ["e^{0.43t}", "z_{0.975}", "z_{0.\ufe00975}", "e^{-0.124t}"]) {
+    const size = typeset(tex).glyphs.find((g) => /[a-zt\u2212]/.test(g.c) && g.s < 1)?.s ?? sizes("x^{4}")[0]!;
+    assert.deepEqual([...new Set(sizes(tex))], [size], tex);
+  }
+  assert.deepEqual([...new Set(sizes("x_{a_{0.5}}"))], [...new Set(sizes("x_{a_{5}}"))]);   // (a script's script the same)
+  assert.equal(sizes("e^{0.43t}", { num: 1 })[0]! < 1, true);   // (digits drawn at their own share in a script too)
+  assert.deepEqual([...new Set(sizes("1.5x"))], [1]);           // (a line's as it was)
+});
+
 test("a point is drawn on its face's advance, a variant on its own; an operator dot spaced as printed", () => {
   const step = (tex: string, c: string, own = {}) => { const t = typeset(tex, own); return glyph(t, "5").x - glyph(t, c).x; };
   const n = STYLE.number!, near = (got: number, want: number, what: string) => assert.ok(Math.abs(got - want) < 1e-3, `${what}: ${got} ${want}`);
