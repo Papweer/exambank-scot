@@ -374,7 +374,7 @@ function bdWhere(books) {
 }
 // A row of bubbles, a letter each, on a grey band, some filled, crossed or ticked, as in Section 1's instructions
 const bdBand = (filled = "", crossed = "", ticked = "") => `<div class="bd-band"><div class="bd-bandl">${optionKeys().map(l => `<span>${l}</span>`).join("")}</div><div class="bd-bandb">${optionKeys().map(l =>
-  `<span><i class="bd-o${filled.includes(l) ? " on" : ""}${crossed.includes(l) ? " x" : ""}">${crossed.includes(l) ? "<i></i><i></i>" : ""}</i>${ticked.includes(l) ? "<b>✓</b>" : ""}</span>`).join("")}</div></div>`;   // (a cross: two strokes)
+  `<span><i class="bd-o${filled.includes(l) ? " on" : ""}${crossed.includes(l) ? " x" : ""}">${crossed.includes(l) ? "<i></i><i></i>" : ""}</i>${ticked.includes(l) ? "<b>✓\uFE01</b>" : ""}</span>`).join("")}</div></div>`;   // (a cross: two strokes)
 // Section 1's instructions (the answer booklet's second page), with the course's sample question
 function bdMcqHow(c) {
   const s = C.profile.sample, keys = optionKeys(), qs = calcCourse() ? "The multiple choice questions" : "The questions for Section 1";
@@ -392,7 +392,7 @@ function bdMcqHow(c) {
     <p><b>Changing an answer</b></p>
     <p>If you decide to change your answer, cancel your first answer by putting a cross through it (see below) and fill in the answer you want. The answer below has been changed to <b>${s.changed}</b>.</p>
     ${bdBand(s.changed, s.answer)}
-    <p>If you then decide to change back to an answer you have already scored out, put a tick (✓) to the <b>right</b> of the answer you want, as shown below:</p>
+    <p>If you then decide to change back to an answer you have already scored out, put a tick (✓\uFE01) to the <b>right</b> of the answer you want, as shown below:</p>
     <div class="bd-bands">${bdBand("", s.answer + s.changed, s.answer)}<span>or</span>${bdBand("", s.answer, s.answer)}</div>`;
 }
 // A supplementary sheet's page as printed (its picture of the page, the paper's footer left out), its printed heading

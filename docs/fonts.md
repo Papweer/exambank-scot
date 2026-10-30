@@ -77,11 +77,11 @@ Trebuchet, Courier, Symbol or Times. Embedding is unrestricted (`fsType` 0). Goi
 | `courier` | Courier New 2.82, the Core fonts (1998) | sqa-code |
 | `times` | Times New Roman, the Core fonts (1998; the design of 1932) | sqa-serif; MathJax's letters |
 | `symbol` | Symbol (Monotype, 1989) | ×, −, ±, Greek and arrows in text; MathJax's operators and brackets |
-| `wingdings` | Wingdings (1990) | crosses, boxes, ★ ⧫ |
-| `wingdings2` | Wingdings 2 | ⬟, ⌀ |
+| `wingdings` | Wingdings (1990) | ✓ and ✗ as the schemes print them, boxes, ★ ⧫ |
+| `wingdings2` | Wingdings 2 | ✓ and ✗ as the other schemes print them, ⬟, ⌀ |
 | `mtextra` | MathType's MT Extra | ℝ ℤ ℚ ℕ ℂ, ⋯, ∓, ⇄ … |
 | `arial` | Arial | ► |
-| `dingbats` | ITC Zapf Dingbats (1978), URW's drawing of it (D050000L) | ✓, as the papers print it ("Tick (✓) the box") |
+| `dingbats` | ITC Zapf Dingbats (1978), URW's drawing of it (D050000L) | ✓ and ✗, as the question papers print them ("Tick (✓) the box") |
 
 The Core fonts' files go in `cache/font_sources/corefonts/trebuc/`, `…/courie/` and `…/times/` (not in git):
 `trebuc32.exe`, `courie32.exe` and `times32.exe` from the Core fonts for the Web (SourceForge's corefonts project),
@@ -116,7 +116,13 @@ eye, not to the papers'.
 ```
 .venv/bin/python tools/sqa_font.py            # the three families, site/fonts/metrics.json, shared/fonts/sqa-font-sources.json
 .venv/bin/python tools/sqa_font.py --check    # what would change (characters added and dropped, widths, outlines, kerning), nothing written
+.venv/bin/python tools/sqa_font.py --exported # only from the papers of the courses on the site (site/data/courses.json)
 ```
+
+Every build reads the papers for widths and kerning, so a plain build takes in every course on disk, also those still
+being added. To change a glyph and nothing else, use `--exported`: built from the same papers, the fonts come out the
+same but for that change. A course's papers join the font as a decision of their own, because their kerning moves text
+in every course.
 
 The papers are read once each (`harvest`: their letters' widths and gaps, their spaces, what they print in Symbol):
 every course's papers, schemes and sheets but the supplementary sheets (`<year>_supp.pdf`, shown as printed: their
@@ -179,6 +185,8 @@ has no width (`site/js/core/layout.js`).
 |---|---|---|---|
 | sqa-font | "×︀", "−︀" | Trebuchet 2010's, on its widths, 0.025 em narrower; the plain × and − are Symbol's design, which the papers print far more often | ×: Regular; −: all but BoldItalic |
 | sqa-font | "•︀" | Symbol's bullet, which History's schemes print (2,630 times, against 712 Trebuchet 2010 bullets in every course's papers): the plain • stays Trebuchet 2010's (`SYMBOL_VARIANTS`), so every course draws its bullets as before; the converter does not give a Symbol bullet the selector yet (AH Mathematics' marking points print "•1" in Symbol, and the selector split some into formulas: , Geography and History) | Regular, Bold, Italic |
+| sqa-font | "✓︀", "✗︀" | Wingdings 2's, which some schemes print (about 1,270 ticks and 1,430 crosses). The plain ✓ and ✗ are Wingdings', the schemes' most printed (about 4,250 and 1,850), thicker than these: the two designs alternate by year, even within a course | all |
+| sqa-font | "✓︁", "✗︁" | Zapf Dingbats', U+FE01, which the question papers print (about 280 and 26) and the builder's answer grid page follows. Heavier than either of the schemes' | all |
 | sqa-font | "·︀" | A raised full stop, which the papers print for a decimal point now and then: the middle dot on a full stop's advance | all |
 | sqa-font | "°︀" | A house paper's degree sign: Trebuchet MS's ring scaled to the larger size and lower place Trebuchet 2010 prints it (`DEGREE`); the plain ° is Trebuchet MS's, for the schemes' Trebuchet MS | all |
 | sqa-serif | "=︀", "+︀", "×︀", "/︀", "±︀" | The heavier signs the 2012-2015 schemes' Times New Roman prints (a later design than the 1998 one traced: set lower, at the maths axis, with thicker strokes; its slash wider; its ± on the baseline): bars, a cross and a slanted bar drawn to the measures in `HEAVY_SIGNS` (`heavy_signs`), no outline of the print's read | ±: Regular and Italic; the others all |

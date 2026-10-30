@@ -14,7 +14,8 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
   arrows, ⋅, ∝…), unless the 2010 papers print that character in Trebuchet 2010 more often than in Symbol (°, ·,
   quotes); construct pieces (bracket and integral parts) stay out: they belong to maths;
 - "dingbats", "mtextra", "wingdings", "wingdings2", "arial": what neither has, from the font the papers print it in
-  (✓, Zapf Dingbats'; ℝ, ℤ, ⋯, ∓; crosses and boxes, ★ ⧫; ⬟ ⌀; ►), construct pieces left out as Symbol's are;
+  (ℝ, ℤ, ⋯, ∓; ticks, crosses and boxes, ★ ⧫; ⬟ ⌀; ►), construct pieces left out as Symbol's are; ✓ and ✗ in each
+  design the papers print (MARK_DESIGNS);
 - "derived": a character drawn as another (DERIVED: a no-break space as a space, a non-breaking hyphen as a hyphen),
   or an empty glyph of InDesign's width (FIXED_SPACES: en, em, third, quarter, sixth, thin and hair spaces; the papers
   set "m s⁻¹" with a sixth space);
@@ -54,6 +55,7 @@ pairs: "AY", "We", "11", measured from their letter positions as sqa-font's are;
                                                  fonts before (characters added or dropped, widths, outlines,
                                                  kerning)
   .venv/bin/python tools/sqa_font.py --check  what would change, nothing written
+  .venv/bin/python tools/sqa_font.py --exported   from the papers of the courses on the site only
 
 The metrics file is what the layout model (site/js/core/layout.js) measures text with: per
 face (Regular, Bold, Italic, BoldItalic: sqa-font's; CodeRegular … CodeBoldItalic: sqa-code's; SerifRegular …
@@ -108,7 +110,7 @@ STRONG_PAIRS = {(ord(a), ord(b)) for a, b in ("AY", "AV", "AT", "Ta", "Te", "To"
 SYMBOL_FILE = "symbol.ttf"
 UPEM = trace_font.UPEM
 ASCENT, DESCENT = 1923, -455   # (the layout's, as the papers' Trebuchet sets them)
-EXTRAS = ("dingbats", "mtextra", "wingdings", "wingdings2", "arial")   # (traced families, in order, for what Trebuchet MS
+EXTRAS = ("mtextra", "wingdings", "wingdings2", "dingbats", "arial")   # (traced families, in order, for what Trebuchet MS
                                                                        #  and Symbol lack)
 MAX_ERR = 0.25          # font units: a quadratic curve's furthest from a made glyph's cubic one
 FIXED_SPACES = {0x2002: 1 / 2, 0x2003: 1.0, 0x2004: 1 / 3, 0x2005: 1 / 4, 0x2006: 1 / 6, 0x2009: 1 / 8, 0x200A: 1 / 24}
@@ -138,6 +140,9 @@ REGISTERED = {"left": 0.018, "bottom": 0.320, "top": 0.736, "adv": 0.451}
 # paper's "°" is MS's ring at that size and place, the variant (MS's own the plain one, the schemes' Trebuchet MS)
 DEGREE = {"left": 0.035, "bottom": 0.408, "top": 0.714}
 VARIANT = "\ufe00"       # a sign printed at two widths: its other one, the character and this selector (docs/fonts.md)
+# ✓ and ✗ are printed in three designs, the plain ones Wingdings' (the schemes, about 4,250 and 1,850 of them); these
+# their other two, by selector: Wingdings 2's, the schemes' other (1,270, 1,430), and the question papers' Zapf Dingbats (280, 26)
+MARK_DESIGNS = {VARIANT: "wingdings2", "\ufe01": "dingbats"}
 # em: the heavier signs the 2012-2015 schemes' Times New Roman prints (a later design's: = + × set lower, with strokes
 # 0.065 em thick, Bold's 0.088, where the 1998 design's are 0.04 and 0.064; its / wider, 0.07 em across its stroke,
 # Bold's 0.097, where the 1998 one's are 0.039 and 0.062; its ± on the baseline, 0.066 thick), measured from the print
@@ -324,6 +329,16 @@ def sources():
     never re-set, whose drawings' title blocks set their capitals glyph by glyph (Graphic Communication's "DRAWING
     NUMBER": its letter gaps made the papers' "AV" and "AW" look unsure)"""
     return sorted({p for g in SOURCE_GLOBS for p in glob.glob(g, recursive=True) if not p.endswith("_supp.pdf")})
+
+
+def exported_sources():
+    """sources() without the courses not on the site yet (site/data/courses.json): a font built from these changes only
+    what its code changed, a course still being added taking its kerning and widths into every course's text when it is
+    built for that"""
+    with open(os.path.join(SITE_DIR, "data", "courses.json")) as fh:
+        on = {c["id"] for c in json.load(fh)}
+    folder = os.path.join(ROOT, "courses", "")
+    return [p for p in sources() if not p.startswith(folder) or p[len(folder):].split(os.sep)[0] in on]
 
 
 def gather(pdfs):
@@ -575,8 +590,8 @@ def registered(rec):
 
 def choose(style, widths, printed, sym, extras):
     """one style's characters: ({character: record}, {character: source}, {character: Trebuchet 2010's advance} for
-    those printed in it that are drawn later (made or derived), {character: record} the variants of TWO_WIDTHS: the
-    2010 record of a sign Symbol's design takes)"""
+    those printed in it that are drawn later (made or derived), {character and selector: record} the variants: of
+    TWO_WIDTHS, the 2010 record of a sign Symbol's design takes; of ✓ and ✗, MARK_DESIGNS)"""
     recs, source, want10, variants = {}, {}, {}, {}
     for c, rec in traced("trebuchet", style).items():
         recs[c], source[c] = rec, "ms"
@@ -590,15 +605,18 @@ def choose(style, widths, printed, sym, extras):
         if ord(c) > 0x7F and ord(c) not in PIECES and not c.isspace():
             if printed["symbol"][ord(c)] > printed["2010"][ord(c)] or source.get(c) != "2010":
                 if c in SYMBOL_VARIANTS and source.get(c) == "2010":
-                    variants[c] = rec                 # (Symbol's the variant, 2010's kept plain)
+                    variants[c + VARIANT] = rec       # (Symbol's the variant, 2010's kept plain)
                     continue
                 if c in TWO_WIDTHS and source.get(c) == "2010":
-                    variants[c] = recs[c]
+                    variants[c + VARIANT] = recs[c]
                 recs[c], source[c] = rec, "symbol"
     for family, glyphs in extras.items():
         for c, rec in glyphs.items():
             if c not in recs and not c.isspace() and ord(c) not in PIECES:   # (MT Extra's arrow extender too: a
                 recs[c], source[c] = rec, family                              #  piece the converter reads as maths)
+    for c in "✓✗":
+        for selector, family in MARK_DESIGNS.items():
+            variants[c + selector], source[c + selector] = extras[family][c], family
     return recs, source, want10, variants
 
 
@@ -632,8 +650,8 @@ def slant(rec):
 def write(style, recs, path, variants=None):
     """a TrueType font of the records, sqa-font's names and vertical metrics: characters drawn alike share a glyph (Latin
     O and Greek Ο; a derived character and its model: a pair kerned is kerned for each), named uniXXXX by the first; a
-    variant (variants: {character: record}) a glyph of its own, uniXXXX.v, reached by the character and VARIANT (a
-    variation sequence, the cmap's format 14)"""
+    variant (variants: {character and selector: record}) a glyph of its own, uniXXXX.v (a second selector's .v2), reached
+    by those two characters (a variation sequence, the cmap's format 14)"""
     names, by_shape = {}, {}
     for c in sorted(recs):
         key = (repr(recs[c]["ops"]), recs[c]["adv"])
@@ -642,16 +660,16 @@ def write(style, recs, path, variants=None):
     notdef = TTGlyphPen(None)                         # (an empty box: a missing character)
     _replay(rect(100, 0, 900, 1400) + rect(180, 80, 820, 1320, clockwise=False), notdef)
     glyphs[".notdef"], hmtx[".notdef"] = notdef.glyph(), (1000, 100)
-    vnames = {c: f"{names[c]}.v" for c in variants or {} if c in names}
+    vnames = {v: f"{names[v[0]]}.v{'' if v[1] == VARIANT else ord(v[1]) - ord(VARIANT) + 1}" for v in variants or {} if v[0] in names}
     for c, n in [*names.items(), *vnames.items()]:
         if n not in glyphs:
-            rec = variants[c] if n.endswith(".v") else recs[c]
+            rec = variants[c] if len(c) > 1 else recs[c]
             pen = TTGlyphPen(None)
             _replay(rec["ops"], Cu2QuPen(pen, MAX_ERR, reverse_direction=False))
             glyphs[n], hmtx[n] = pen.glyph(), (rec["adv"], 0)
     fb = FontBuilder(UPEM, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
-    fb.setupCharacterMap({ord(c): n for c, n in names.items()}, uvs=[(ord(c), ord(VARIANT), n) for c, n in sorted(vnames.items())] or None)
+    fb.setupCharacterMap({ord(c): n for c, n in names.items()}, uvs=[(ord(v[0]), ord(v[1]), n) for v, n in sorted(vnames.items())] or None)
     fb.setupGlyf(glyphs)
     glyf = fb.font["glyf"]
     for n in glyphs:                                  # (left side bearings from the outlines' own boxes)
@@ -825,11 +843,11 @@ def build(out_dir, pdfs=None):
             recs[c], source[c] = rec, "made"
         recs["®"], source["®"] = registered(recs["®"]), "made"
         if "·" in recs and "." in recs:               # (a raised full stop: the middle dot it stands for, on its advance)
-            variants["·"] = refit(recs["·"], recs["."]["adv"])
+            variants["·" + VARIANT] = refit(recs["·"], recs["."]["adv"])
         if "°" in recs:                               # (a house paper's degree sign: DEGREE)
-            variants["°"] = degree(traced("trebuchet", "Regular")["°"], recs["°"]["adv"])
-        for c in variants:
-            source[c + VARIANT] = "symbol" if c in SYMBOL_VARIANTS else "2010"
+            variants["°" + VARIANT] = degree(traced("trebuchet", "Regular")["°"], recs["°"]["adv"])
+        for v in variants:
+            source.setdefault(v, "symbol" if v[0] in SYMBOL_VARIANTS else "2010")
         chosen[style] = (recs, source, kerned, variants)
     everywhere = set.intersection(*(set(recs) for recs, _, _, _ in chosen.values()))
     for style, (recs, _, _, _) in chosen.items():
@@ -851,7 +869,7 @@ def build(out_dir, pdfs=None):
         font.save(path)
         _woff2(path)
         all_metrics[style] = metrics(TTFont(path), pairs)
-        all_metrics[style]["adv"].update({c + VARIANT: rec["adv"] for c, rec in variants.items()})
+        all_metrics[style]["adv"].update({v: rec["adv"] for v, rec in variants.items()})
         record[style] = {c: source[c] for c in sorted(source)}
         counts = Counter(source.values())
         out[style] = {"chars": len(source), **{s: counts.get(s, 0) for s in ("2010", "ms", "symbol", *EXTRAS, "derived", "made")},
@@ -1063,9 +1081,10 @@ def _outlines_changed(old, new):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="what would change, nothing written")
+    ap.add_argument("--exported", action="store_true", help="only the papers of the courses on the site (exported_sources)")
     args = ap.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        stats = build(tmp)
+        stats = build(tmp, exported_sources() if args.exported else None)
         for style, st in stats.items():
             cut = next(((p, f, t) for p, f, t in CUTS if style.startswith(p)), None)
             if cut:

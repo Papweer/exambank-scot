@@ -1408,4 +1408,14 @@ await until(() => document.querySelector(".pr-mi-mc"));
 check(await page.evaluate(() => [...document.querySelectorAll(".pr-mi-mc td:nth-child(3)")].every(td => td.textContent === "2") && document.querySelectorAll(".pr-mi-q").length === 1), "marking: its table, then the written scheme");
 await page.evaluate(() => { PR.run = null; prKeep(); state.basket = []; });
 
+// ---------- ✓ and ✗ in each design the papers print (docs/fonts.md): the plain ones Wingdings', U+FE00 Wingdings 2's, U+FE01
+// Zapf Dingbats', each on its own advance ----------
+const marks = await page.evaluate(async () => {
+  await document.fonts.load('100px "sqa-font"', "✓✗");
+  const x = document.createElement("canvas").getContext("2d");
+  x.font = '100px "sqa-font"';
+  return ["✓", "✓︀", "✓︁", "✗", "✗︀", "✗︁"].map(s => x.measureText(s).width);
+});
+check([78.6, 76.6, 75.5, 63.5, 64.5, 57.1].every((w, k) => Math.abs(marks[k] - w) < 1), "the tick and the cross draw in each design the papers print", JSON.stringify(marks));
+
 await finish();

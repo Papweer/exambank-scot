@@ -18,7 +18,7 @@ Families (FAMILIES), what sqa_font.py builds the site's fonts from:
 - "wingdings" (1990), "wingdings2" (Wingdings 2, of the 1990s too), "mtextra" (MathType's MT Extra), "arial" (Arial's
   ►): what the papers print in them that the others lack (crosses and boxes, ★ ⬟ ⌀; ℝ, ℤ, ⋯, ∓…), each from the
   font the papers print it in;
-- "dingbats": ITC Zapf Dingbats' design (1978), the papers' tick ✓ ("Tick (✓) the box"), from URW's drawing of it
+- "dingbats": ITC Zapf Dingbats' design (1978), the question papers' ✓ ("Tick (✓) the box") and ✗, from URW's drawing of it
   (D050000L, Ghostscript's fonts).
 The Core fonts' files go in CORE (cache/font_sources/corefonts/<trebuc|courie|times>/, unpacked from trebuc32.exe,
 courie32.exe and times32.exe with cabextract); the others are the installed copies. A family's characters: everything its source has
@@ -84,7 +84,7 @@ FAMILIES = {
     "wingdings2": ({"Regular": "wingdng2.ttf"}, None, _WINGDINGS2.get, None),
     "mtextra": ({"Regular": "mtextra.ttf"}, None, lambda low: MTEXTRA_MORE.get(low) or _MTEXTRA.get(low, (None, None))[1], None),
     "arial": ({"Regular": "arial.ttf"}, None, None, "►"),
-    "dingbats": ({"Regular": "D050000L.otf"}, None, {0x33: "✓"}.get, "✓"),   # (a19, at its code in the Zapf Dingbats encoding)
+    "dingbats": ({"Regular": "D050000L.otf"}, None, {0x33: "✓", 0x37: "✗"}.get, "✓✗"),   # (a19, a23: their codes in the Zapf Dingbats encoding)
 }
 PILOT = {"Regular": "aegsR&@0123456789Qfj%", "Bold": "agR", "Italic": "afg", "BoldItalic": "ag"}
 
