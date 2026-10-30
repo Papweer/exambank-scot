@@ -301,8 +301,8 @@ export class Builder {
    *  before a root is none: old AH 2012 scheme Q11), never a step's number ("•² √27", 2017 Higher scheme Q5) nor the limit
    *  of the ∫ before it (old AH 2012 Q8's ∫₀² √(16 − x²)) */
   private indexOf(sign: MG): MG[] {
-    const index = this.pool.filter((t): t is MG => !isCon(t) && t !== sign && !BIG_OPS.includes(t.c) && t.size < this.share() * sign.size && t.box[2] <= sign.box[0] + 0.6 * (sign.box[2] - sign.box[0])
-      && t.box[0] >= sign.box[0] - 0.6 * sign.size && t.y <= (sign.box[1] + sign.box[3]) / 2 + 0.1 * sign.size && t.y >= sign.box[1] - 0.2 * sign.size);
+    const index = this.pool.filter((t): t is MG => !isCon(t) && t !== sign && !BIG_OPS.includes(t.c) && t.size < this.share() * sign.size && centreX(t) <= sign.box[0] + 0.5 * (sign.box[2] - sign.box[0])
+      && t.box[0] >= sign.box[0] - 0.6 * sign.size && t.y <= Math.max((sign.box[1] + sign.box[3]) / 2 + 0.1 * sign.size, sign.box[1] + HOOK * (sign.box[3] - sign.box[1])) && t.y >= sign.box[1] - 0.2 * sign.size);
     return !index.some(alnum) || index.some((t) => this.pool.some((b) => !isCon(b) && (STEP.includes(b.c) || BIG_OPS.includes(b.c)) && Math.abs(t.box[0] - b.box[2]) <= 0.5 * b.size && Math.abs(t.y - b.y) <= b.size)) ? [] : index;
   }
 
@@ -542,7 +542,9 @@ export class Builder {
     const x0 = Math.min(...run.map((g) => g.box[0])) - 0.1 * sz, x1 = Math.max(...run.map((g) => g.box[2])) + 0.1 * sz;
     const label: Record<"over" | "under", Item[]> = { over: [], under: [] };
     for (const side of [-1, 1] as const) {
-      const near = this.pool.filter((t) => !run.includes(t as MG) && x0 <= centreX(t) && centreX(t) <= x1 && 0.3 * sz < side * (t.y - h.y) && side * (t.y - h.y) < ARROW_LABEL * sz);
+      const near = this.pool.filter((t) => !run.includes(t as MG) && x0 <= centreX(t) && centreX(t) <= x1 && 0.3 * sz < side * (t.y - h.y) && side * (t.y - h.y) < ARROW_LABEL * sz
+        && !this.ctx.bars.some((b) => b.x0 <= centreX(t) && centreX(t) <= b.x1 && Math.min(t.y, h.y) < b.y && b.y < Math.max(t.y, h.y)));   // (none across a bar: a
+                                                      //  denominator's vector under a numerator, old Higher Mathematics 2011 MS's OB/|OB|)
       if (!near.length) continue;
       let first = near[0]!;
       for (const t of near) if (Math.abs(t.y - h.y) < Math.abs(first.y - h.y)) first = t;
@@ -599,6 +601,7 @@ function pairs(delims: readonly Delim[]): [Delim, Delim | null][] {
   return out;
 }
 
+const HOOK = 0.6;                   // of a root sign's height, from its top: its index stands above its hook (a tall root's, low on it: 2024 Higher MS Q5)
 export const STEP = "•●";           // a scheme's step: its number is the script after it
 
 /** a scheme's marks among the glyphs, "(½)", "(1)", "(1½)", or a ½ stacked between brackets: set apart, never a fraction's
@@ -612,7 +615,7 @@ export function marks(glyphs: readonly MG[], ss: number): Set<MG> {
       while (j < row.length && MARK_CHARS.includes(row[j]!.c)) j++;
       if (g.c !== "(" || !(1 < j - k && j - k <= 4) || j >= row.length || row[j]!.c !== ")") return;
       const run = row.slice(k, j + 1);
-      const close = run[run.length - 1]!, power = glyphs.some((h) => h.size < SCRIPT_SIZE * close.size && startsAfter(h, close) && h.y < close.y - SUP[0] * close.size);
+      const close = run[run.length - 1]!, power = glyphs.some((h) => startsAfter(h, close) && ("²³".includes(h.c) || (h.size < SCRIPT_SIZE * close.size && h.y < close.y - SUP[0] * close.size)));   // ("²": Word's, N5 Applications 2015)
       if (!power && run.slice(1).every((b, i) => b.box[0] - run[i]!.box[2] <= 0.3 * run[i]!.size) && (k === 0 || g.box[0] - row[k - 1]!.box[2] >= 0.3 * g.size))
         for (const h of run) out.add(h);
     });

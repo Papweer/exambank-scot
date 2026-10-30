@@ -111,6 +111,7 @@ function characters(doc: DocModel, p: number, names: NameTable): G[] {
     if (text === null) c = given = names.lookup(key, place) ?? "�";
     else if (text !== undefined) { c = names.rename(key, place, text); given = c !== text ? c : null; }
     else { c = fontChar(ch, font.encoding) ?? "�"; given = null; if (isUnnamed(c)) c = "�"; }
+    if (c === "�" && !ink) c = " ";                   // (no name, no ink: MT Extra's spacing glyphs, old Higher Mathematics 2009 MS)
     if (ch === "\t" || (u === 32 && flags & GlyphFlag.TAB)) c = "\t";
     const fsize = Math.sqrt(mat[0] * mat[0] + mat[1] * mat[1]);
     const det = mat[0] * mat[3] - mat[1] * mat[2];          // (negative the right way up: device space runs down)

@@ -262,6 +262,18 @@ test("an integral's limit at a root's upper left is no index of it (old AH 2012 
   assert.ok(!texs(gs, [bar(129, 145, 101), stroke(119, 113, 121, 111), stroke(121, 111, 125, 118), stroke(125, 118, 129, 101)], 12).join("").includes("sqrt["));
 });
 
+test("an arrow of extenders over letters is a vector in any face (old Higher 2011 scheme's, an unnamed subset)", () => {
+  const other = 0;                                    // (the page's text face: no maths face)
+  const gs = [{ c: "⎯", x: 100, y: 110, sz: 10, f: other, w: 4 }, { c: "⎯", x: 103.5, y: 110, sz: 10, f: other, w: 4 }, { c: "→", x: 107, y: 110, sz: 10, f: other, w: 4 },
+    { c: "O", x: 100, y: 120, sz: 10, f: IT, w: 6 }, { c: "B", x: 106, y: 120, sz: 10, f: IT, w: 5 }];
+  assert.ok(texs(gs).join("").includes("overrightarrow"), JSON.stringify(texs(gs)));
+});
+
+test("a root's index stands by its middle, a digit's edge no reason to lose it (2024 Higher scheme Q5's cube root)", () => {
+  const gs = [{ c: "3", x: 118.6, y: 111, sz: 7.3, f: UP, w: 3.75 }, { c: "x", x: 131, y: 115, sz: 12, f: IT, w: 6 }];
+  assert.deepEqual(texs(gs, [bar(129, 145, 101), stroke(119, 113, 121, 111), stroke(121, 111, 125, 118), stroke(125, 118, 129, 101)], 12), ["\\sqrt[3]{x}"]);
+});
+
 test("a bracketed number with a power is no scheme's mark (2023 Higher scheme Q8's \"(1)⁴\" over a 4)", () => {
   const gs = [{ c: "(", x: 100, y: 120, sz: 11, f: SYM, w: 3.7 }, { c: "1", x: 104, y: 120, sz: 11, f: UP, w: 5.5 }, { c: ")", x: 110, y: 120, sz: 11, f: SYM, w: 3.7 },
     { c: "4", x: 114, y: 114, sz: 7.3, f: UP, w: 3.7 }, { c: "4", x: 107, y: 136, sz: 11, f: UP, w: 5.5 }];

@@ -239,7 +239,8 @@ export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
   const out: [MG[], MG[]][] = [], cx = (g: MG) => (g.box[0] + g.box[2]) / 2;
   for (const h of glyphs) {
     if (!(h.c in OVER_HEADS)) continue;
-    if (!mathtypeFace(h)) {                           // (one arrow as wide as the letters under it)
+    const pieces = growRun(h, glyphs, (e) => e.c === EXTENDER);   // (extenders end to end are MathType's in any face: an unnamed subset's, old Higher 2011 MS)
+    if (!mathtypeFace(h) && pieces.length < 2) {      // (one arrow as wide as the letters under it)
       const x0 = h.box[0], x1 = h.box[2];
       const over = glyphs.filter((g) => g !== h && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
       if (over.length >= 2 && over.length <= 3 && over.every((g) => /^\p{L}$/u.test(g.c) && g.it && FAMILIES[g.family].role === "maths")
@@ -248,7 +249,7 @@ export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
       continue;                                       //  scheme too, its text's: the next line's "we" under an arrow in
                                                       //  text is no vector)
     }
-    const run = growRun(h, glyphs, (e) => e.c === EXTENDER && mathtypeFace(e));
+    const run = pieces;
     const x0 = Math.min(...run.map((g) => g.box[0])), x1 = Math.max(...run.map((g) => g.box[2]));
     const over = glyphs.filter((g) => !run.includes(g) && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
     if (run.length > 1 && over.length) out.push([[...run].sort((a, b) => a.box[0] - b.box[0]), over]);

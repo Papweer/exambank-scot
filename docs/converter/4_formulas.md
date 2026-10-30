@@ -333,7 +333,7 @@ the nearest row whose baseline lies 0.3 to `ARROW_LABEL` (1.5 em) from the arrow
 nearer than `TEXT_APART` (0.8 em) or wholly within an em of its ends, and never another formula's scripts. A head with
 no label is an ordinary glyph.
 
-**Vectors** (`overArrows`, `vector`): MathType's head and extenders end to end over glyphs less than 1.2 em under them;
+**Vectors** (`overArrows`, `vector`): MathType's head and extenders end to end, in any face (an unnamed subset's too), over glyphs less than 1.2 em under them;
 or one arrow in another face as wide as two or three italic maths-face letters under it (within 0.3 em each end: a
 maths face by its family, so the old schemes' Times counts).
 

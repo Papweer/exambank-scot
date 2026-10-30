@@ -76,7 +76,8 @@ export function pageInk(ctx: QuestionContext, source: SourceName, p: number, lef
     const text = pix[2]!.getPixels();
     for (let i = 0; i < model.length; i++) if (text[i]! < model[i]!) model[i] = text[i]!;   // (the glyphs laid over)
     for (let k = 0; k < pg.glyphs.n; k++) {          // (a character the reading assembled from pieces, no one glyph of the
-      if (pg.glyphs.raw[k]! >= 0 || left.glyph(k)) continue;   //  trace's: its box, old AH Chemistry 2009 Q14's ⇌)
+      if ((pg.glyphs.raw[k]! >= 0 && pg.glyphs.ring[k]! < 0) || left.glyph(k)) continue;   //  trace's: its box, old AH Chemistry 2009 Q14's ⇌; a ringed number's
+                                                      //  second digit is in its one character, N5 Geography 2018's ⑫)
       const gb = pg.glyphs.box.subarray(4 * k, 4 * k + 4);
       for (let y = Math.max(0, Math.floor((gb[1]! - b[1]!) * SCALE)); y < Math.min(H, Math.ceil((gb[3]! - b[1]!) * SCALE)); y++)
         model.fill(0, y * W + Math.max(0, Math.floor((gb[0]! - b[0]!) * SCALE)), y * W + Math.min(W, Math.ceil((gb[2]! - b[0]!) * SCALE)));

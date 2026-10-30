@@ -216,6 +216,8 @@ function grid(H0: readonly Seg[], V0: readonly Seg[], words: readonly Box[], wid
   const nr = ys.length - 1, nc = xs.length - 1;
   if (nc === 1 && x1 - x0 < NARROW) return null;    // (bars round a character)
   if (!H.length && y1 - y0 < ONE_LINE) return null;  // (a line's bars, nothing across them)
+  if (H0.length === 1 && !V0.some((v) => v.from - 1 <= H0[0]!.at && H0[0]!.at <= v.to + 1)) return null;   // (one rule no upright meets: a fraction's bar over
+                                                     //  its denominator's moduli, old Higher Mathematics 2011 MS's OB.OM/|OB||OM|)
   const cells = cellsOf(H, V, xs, ys);
   const filled = cells.filter((cl) => words.some((b) => holds(b, xs[cl.c]!, ys[cl.r]!, xs[cl.c + cl.cs]!, ys[cl.r + cl.rs]!))).length;
   if (filled < 2) return null;                       // (boxes in a diagram)

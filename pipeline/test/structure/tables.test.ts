@@ -37,6 +37,11 @@ const all = () => true, region: Box = [0, 0, 600, 800];
 /** a word in each cell of a grid's rows and columns */
 const fill = (xs: number[], ys: number[]): Box[] => ys.slice(1).flatMap((_y, r) => xs.slice(1).map((_x, c) => [xs[c]! + 2, ys[r]! + 2, xs[c]! + 8, ys[r]! + 8] as Box));
 
+test("tables: one rule no upright meets is no table: a fraction's bar over its denominator's moduli", () => {
+  const lines: Line[] = [{ h: [100, 140, 409.1] }, ...[101, 117, 119, 139].map((x) => ({ v: [x, 410.6, 428.2] as [number, number, number] }))];
+  assert.equal(grids(page(lines), region, all, all, [[103, 396, 115, 407], [121, 396, 137, 407], [103, 414, 115, 425], [121, 414, 137, 425]], false).length, 0);
+});
+
 test("tables: a ruled grid, a cell spanning where its side is not drawn", () => {
   const xs = [50, 150, 250, 350], ys = [100, 130, 160];
   const lines: Line[] = [...ys.map((y) => ({ h: [50, 350, y] as [number, number, number] })), { v: [50, 100, 160] }, { v: [350, 100, 160] }, { v: [150, 100, 160] }, { v: [250, 130, 160] }];

@@ -25,7 +25,7 @@ export const MALFORMED = { dy: 0.5 } as const;   // a formula malformed: one tha
                                     // denominator, limits as a subscript) or brackets round nothing; spacing, sizes and ink a
                                     // little otherwise are not (no ink measure tells a lost glyph from a limit or an arrow set
                                     // otherwise; the comparison's collisions find a part read apart that the formula runs into)
-const EMPTY = /\\left\s*(\\?[[\](){}|.]|\\[a-zA-Z]+)\s*\\right/;
+const EMPTY = /\\left\s*(\\?[[\](){}|.]|\\[a-zA-Z]+)\s*\\right(?![a-zA-Z])/;   // (never \rightarrow: "(→ B = 68)")
 
 export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const failures: StageFailure[] = [], counts: Record<string, number> = { formulas: 0, failing: 0 };
