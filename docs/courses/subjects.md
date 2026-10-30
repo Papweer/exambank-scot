@@ -22,8 +22,9 @@ Contents:
 - In 2025-26, 46 National 5, 49 Higher and 32 Advanced Higher courses have an exam (Chinese Languages counted as its
   three courses). Without one: N5 Physical Education, Practical Cake Craft, Practical Metalworking and Practical
   Woodworking (no exam from 2025-26), AH Art and Design (both), Drama, Music Technology and Physical Education.
-- The site leaves out what can only be practised whole. 53 of the 127 courses go; 74 stay, and the course picker
-  lists those 74 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions yet greyed out.
+- The site leaves out what can only be practised whole, and Accounting. 56 of the 127 courses go; 71 stay, and the
+  course picker lists those 71 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions yet
+  greyed out.
 - Twenty-five courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology, AH
   Mathematics, Computing Science, Graphic Communication and Design and Manufacture at all three levels, N5 and Higher
   Geography, and History at all three levels.
@@ -34,19 +35,19 @@ Contents:
   questions naming them; "Question n" headings; choices of whole questions read for the totals; marking principles
   by type of question; Geography's OS maps as a paper's sheets.
 - The other courses need some of: materials beyond History's labelled text sources (spreads of sources, charts and
-  articles, a scenario several parts share); choice rules and a learner's options; colour pictures kept whole at a
-  resolution to read; notation the site cannot set (financial statements); their own subject families.
+  articles, a case study or passage several questions share); choice rules and a learner's options; colour pictures
+  kept whole at a resolution to read; their own subject families.
 
 ## What the site leaves out
 
 What can only be practised whole, because it cannot be split into questions, is not on the site:
 
 - every listening paper: one recording runs each;
-- questions answered from a passage read before them (a page or more, or a stimulus the questions all build on):
+- questions whose marks come from reading a passage or case study: the answers found in its words, or every point
+  marked as related to it. The marking scheme decides, not the passage's length (the maintainer, 2026-10-30):
   English's RUAE, Scottish text and AH Textual Analysis; the languages' reading papers; Latin's Literary
-  Appreciation; Business Management's case study and its questions (N5's and Higher's Section 1, AH's Case Study
-  booklet); Environmental Science's case study (N5's Section 2, Higher's Paper 1); AH Economics' Section 1 (a
-  line-numbered passage); AH Biology's question on its supplementary sheet; N5 Drama's Section 2;
+  Appreciation; AH Business Management's Case Study booklet (12 pages, "Read ALL the information in the case study",
+  its scheme crediting points "relating them to the case study"); N5 Drama's Section 2;
 - essays, one question answered as a single essay and marked as a whole against a grid or bands: English's critical
   essay and AH Literary Study; the languages' writing tasks; Higher History's Paper 1 and AH's essays; Higher Modern
   Studies' Paper 1 and AH's essays; Politics' Paper 1 and Paper 2's 20-mark question; Higher Philosophy's Paper 1;
@@ -66,21 +67,39 @@ and AH Music: Portfolio); Music Technology (N5, Higher); N5 Administration and I
 Higher); Modern Studies and RMPS at Higher and AH; AH Geography. Coursework (assignments, projects, portfolios,
 performances) is not the site's either.
 
+Accounting (N5, Higher, AH) is not taken either (the maintainer, 2026-10-30: "it looks like a pain to support"): its
+answers are ledger accounts and financial statements written on templates (N5's a separate workbook), its schemes
+spreadsheet grids marked cell by cell, on pages of their own sizes. That makes 56 courses out and 71 in.
+
 Kept, as the rule is judged:
 
 - a short source with its question, even when several are printed together (History's, Modern Studies', Classical
   Studies' sources and AH extracts; Economics' charts, tables and short articles; Higher Administration and IT's
   messages and forms); a scenario or data inside a question (Sociology, Care, PE); a map many separate questions use
-  (Geography's OS extract); a picture with its question (Media's N5 poster, Photography, Art and Design). N5 Business
-  Management's case study, about a page, goes with the longer ones;
+  (Geography's OS extract); a picture with its question (Media's N5 poster, Photography, Art and Design);
+- a case study or passage that sets the scene for questions marked on the course's knowledge, applied to it, with the
+  data any science question reads (the maintainer, 2026-10-30):
+  - N5 and Higher Business Management's Section 1: each case study is one question of 5-9 parts (N5 two of 20 marks,
+    Higher one of 30), about a third of N5's parts read from it ("From the case study, identify …", "Using Exhibit 1,
+    identify the trend"); 2025's schemes never name the case study, and 2014-17's papers say its questions "are
+    mainly testing knowledge and understanding";
+  - AH Economics' Section 1: a line-numbered article of about 370 words, then seven or eight questions, 30 marks.
+    Question 1 defines terms at its line numbers and a few others lean on it ("Apart from delaying the increase in
+    National Insurance …", 2022); the rest stand alone ("Describe the possible impacts of an ageing population on an
+    economy", 2021 and 2025), and 2025's scheme takes nothing from it but question 1's line numbers;
+  - Environmental Science's case study: N5's Section 2 (one question on a scenario and its 4-page source booklet, 20
+    marks) and Higher's Paper 1 (four or five questions sharing one 4-page booklet, 20 marks), their parts mostly
+    the course's knowledge in the scenario ("State what is meant by the term biofuel", a pressure to calculate);
+  - AH Biology's question on its supplementary sheet (a passage of about 400 words and its figures, one question):
+    kept by the rule, though the course still leaves it out (`left_out`) until it is converted;
 - extended answers marked point by point, not as a whole (History N5's 9-mark short essays, Modern Studies N5's
   8-mark answers, Biology's extended responses, the longer parts of the business and social subjects);
 - courses left with more than a third: Higher History (Paper 2, 36 of 80), AH History (40 of 90), Higher Philosophy
   (Paper 2, 50 of 110), AH Classical Studies (50 of 100).
 
 This takes off the list of needs: audio, music notation, scripts beyond sqa-font's Latin and Greek and accented
-typing, passages beside their questions with line numbers and references, set texts, marking by bands, essays typed
-on screen, the listening and ESOL answer keys, and the permission for passages, poems and recordings.
+typing, set texts, marking by bands, essays typed on screen, the listening and ESOL answer keys, the permission for
+passages, poems and recordings, and Accounting's statements on templates and spreadsheet schemes.
 
 ## The courses in the bank
 
@@ -103,7 +122,7 @@ on screen, the listening and ESOL answer keys, and the permission for passages, 
 | N5, Higher, AH History | N5 2014-2026; Higher 2015-2026 (Paper 2 2019 on, CfE 2015-18's Section 1), old Higher 2013-14 (Paper 2); AH 2016-2026 (Part B), old AH 2014 (each field's Part 2) | N5 current, first (2015-17), 2014's (its 20 contexts each numbered from 1, `parts: 20`); Higher current (`paper_numbers`), CfE, old (`parts: 6`, its Special Topics); AH current, CfE, old (`parts: 22`, `scheme_parts`) | The history family; contexts as units by rule (G15); sources found and given to the questions naming them, converted as `source:` pieces (G16) and shown in a panel beside them; essays left out by heading or part (`left_out.headings`, `left_out.parts`); N5 2022-23's "(a) OR (b)"; marking principles by type (`principles.json`); no routine or challenging labels (Decisions) | Old Higher before 2013, old AH before 2014; the course reports (no labels taken from them) |
 
 Each course goes over the review page before it is published. What is left failing per course is in
-[../known_issues.md](../known_issues.md). The papers of the other 49 courses the site takes are filed in their folders,
+[../known_issues.md](../known_issues.md). The papers of the other 46 courses the site takes are filed in their folders,
 without a `course.json` (so no tool lists them); what they need is surveyed in
 [../../](../../).
 
@@ -141,7 +160,10 @@ Each need: the courses that have it, what the site does now, and what to build. 
   spread); Classical Studies' translated texts and pictures of sites and artefacts; Geography's OS map extract, a
   colour insert used by many questions, with photographs, graphs and charts keyed to it; Economics' charts, tables
   and short articles; Sociology's research scenario; Care's case studies; PE's scenario with its graph or table;
-  Higher Administration and IT's messages and forms.
+  Higher Administration and IT's messages and forms; N5 and Higher Business Management's case studies with their
+  exhibits (charts, tables, web pages, financial statements; each case study one question's); AH Economics' article
+  (one source for seven or eight questions, line-numbered); Environmental Science's case studies and source booklets
+  (N5's one question's, Higher's Paper 1 four or five questions').
 - **Now:** a question is everything from its number to the next number or section heading. Lines setting up several
   questions ("Questions 24 and 25 refer to …") go to the first named, and lines above Question 1 naming it ("For
   questions 1 (a) to (f), refer to …") start its region; text between questions sticks to the question before.
@@ -155,11 +177,27 @@ Each need: the courses that have it, what the site does now, and what to build. 
   Communication's); the model is given a supplementary sheet's words with its question. Any other text before
   Question 1 is lost.
 - **To build:**
-  - sources beyond History's labelled text, untried: Modern Studies' three to a question across a spread, Economics'
-    charts, tables and short articles, Classical Studies' pictures of sites and artefacts, a scenario or case study
-    several questions or parts share (Sociology, Care, PE), Higher Administration and IT's messages and forms;
-  - in the format, a paper's materials with an id where one serves several questions (none does in History), and a
-    question or part naming the materials it uses; several files a paper;
+  - History's reader (G16) taking numbered sources ("Source 1") and sources that are figures (charts, tables,
+    photographs) as it takes "Source A" and its text: Modern Studies' three to a question across a spread, Classical
+    Studies' pictures of sites and artefacts, Economics' charts, tables and short articles, Business Management's
+    exhibits (the maintainer, 2026-10-30);
+  - a case study, scenario or passage printed before the questions it serves given to them, by its lead-in ("The
+    following questions are based on the case study", "Read the following source and attempt ALL questions that
+    follow", "answer the question below"), not to the question before as text between questions is now: Business
+    Management, AH Economics, Care, Higher Administration and IT, PE; AH Economics' line numbers kept beside its
+    article as printed, for question 1's "(line 16)";
+  - in the format, a paper's materials with an id, one serving several questions or parts (AH Economics' article,
+    Higher Environmental Science's source booklet; none does in History), and each question or part naming the
+    materials it draws on as `uses` (its answer needs it: AH Economics' question 1, a "From the case study" part) or
+    `context` (it only sets the scene: most of AH Economics' Section 1); several files a paper (the maintainer,
+    2026-10-30);
+  - on the site, a material a question uses opening in the panel beside it, as History's sources and supplementary
+    sheets do now (Practice shows only the parts a filter matches, so a topic drill reads a case study once for its
+    matching parts); one that only sets the scene shown as a closed tab under its title, opened by a click; later, if
+    practice sets show the need, questions sharing a material kept together in a set so it is read once;
+  - the reading parts of a case study ("From the case study, identify …", "Using Exhibit 1, identify the trend") a
+    kind of their own in the business family, so a topic drill can leave them out by default and the exam's own
+    order keep them;
   - in the converter, the question finder keeping section headings and choice instructions as section data;
   - the builder printing a material as the exam does where it is not above its question (on the facing page, as an
     insert).
@@ -205,9 +243,9 @@ Each need: the courses that have it, what the site does now, and what to build. 
 ### 5. Marking by criteria: *criteria*
 
 - **Who:** Chemistry's and Physics' open-ended questions (3, 2, 1 or 0); Biology's capped point lists; Mathematics'
-  mark a bullet with generic and illustrative schemes; Accounting's tick a line, layout marks and follow-through;
-  Economics' identify, explain and develop codes; the social subjects' capped lists per type of question and general
-  principles per command word; Dance's level descriptors; PE's and Photography's example lists.
+  mark a bullet with generic and illustrative schemes; Economics' identify, explain and develop codes; the social
+  subjects' capped lists per type of question and general principles per command word; Dance's level descriptors;
+  PE's and Photography's example lists.
 - **Now:** every scheme is drawn as printed, with its own columns and titles
   ([../site/rendering.md](../site/rendering.md)); a marked part has a whole-number max mark (or halves, `halves`);
   self-marking is a bar from 0 to the max. A scheme that marks by type of question (Geography's, History's) has its
@@ -219,7 +257,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
   general principles but no types (not read) and AH History 2022 prints none. Other courses' general principles
   before the questions are skipped: the scheme's rows start after them (`pipeline/index/scheme.ts`).
 - **To build:** the other social subjects' types by their command words, and a type named mid-sentence; Economics'
-  identify, explain and develop codes, Dance's level descriptors, Accounting's follow-through marks.
+  identify, explain and develop codes, Dance's level descriptors.
 
 ### 6. Answers the site could check: *answers*
 
@@ -227,7 +265,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
   photographs in Photography); several ticks (Philosophy, Graphic Communication's drawn options); matching
   (Philosophy, Geography); numbers within a tolerance (Engineering Science, Electronics); Geography's distances and
   grid references.
-- **On paper:** graphs, structural formulae, economic diagrams, statements on templates (Accounting), trace tables,
+- **On paper:** graphs, structural formulae, economic diagrams, trace tables,
   wireframes, true-scale and technical drawings, sketches, argument diagrams.
 - **Now:** one letter is the only answer given on screen; everything else is self-marked, ticked options included.
 - **To build:** more kinds the site can check (several ticks, matching, a number within a tolerance) serve a few
@@ -262,9 +300,6 @@ Each need: the courses that have it, what the site does now, and what to build. 
 - **Code:** a run printed in Courier New or Consolas is code (`{"font": "code"}`, sqa-code); an older series' code
   set in Times (`code_faces`) is drawn in sqa-serif; the editor's code toggle sets a selection as code. Engineering
   Science's PBASIC and Arduino C, with faults in bold, are untried.
-- **Accounting:** multi-column £ statements with staggered subtotals and double rules: untried by the table reader
-  and the editor. A table in the format has no cell alignment or shading ([../format.md](../format.md#table)); double
-  rules can only be `shape` lines.
 - **Technical drawings and diagrams** (orthographic and exploded views, circuit, logic and pneumatic diagrams,
   flowcharts, argument diagrams): drawings as printed.
 - **The sciences' own conversions,** to keep to them: a bare "v" in a scheme's label column read as velocity
@@ -278,7 +313,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
   and January 2026's reprint); Physics' data and relationships sheets; Mathematics' formulae list (page 2 of each
   paper); AH Statistics' Statistical Formulae and Tables (17 pages); Higher Applications of Mathematics' pre-released
   data booklet, a new one each year; Engineering Science's data booklets (N4/N5 7 pages, Higher 11, AH 21);
-  Electronics' 4-page data sheet; AH Accounting's variance formulae.
+  Electronics' 4-page data sheet.
 - **Now:** a course's `sheets`, each a PDF in `papers/` or pages of the newest current-layout paper, as vector pages (with a text layer)
   beside Practice and printed after a built paper's cover (`sheets()` in `pipeline/tools/export-site.ts`); a sheet's
   `edition` and `older` note beside a paper sat with an earlier edition.
@@ -325,7 +360,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
 
 ### 12. Many courses: *picker*
 
-- The course picker lists the 74 courses the site takes, by level; a course without questions is greyed out, and
+- The course picker lists the 71 courses the site takes, by level; a course without questions is greyed out, and
   the courses left out or without an exam are not listed. A course's `subject` and `level` must match the picker's
   names exactly.
 - Gaelic-medium papers (Mathematics, Applications of Mathematics, Geography, History, Modern Studies; N5 RMPS from
@@ -351,6 +386,7 @@ the bank" marks the courses already in ([above](#the-courses-in-the-bank)).
 | Drama (N5, Higher) | Higher is two essays; N5's Section 2 is one stimulus with all its questions, leaving 20 of 60 marks |
 | Modern Studies (Higher, AH) | Essays, leaving a third or less. N5 stays |
 | RMPS (Higher, AH) | Essays and 20-mark questions, leaving a third or less. N5 stays |
+| Accounting (N5, Higher, AH) | Not taken (the maintainer, 2026-10-30): answers on templates and workbooks, schemes as spreadsheet grids |
 
 ### Sciences and mathematics
 
@@ -358,9 +394,9 @@ the bank" marks the courses already in ([above](#the-courses-in-the-bank)).
 |---|---|---|---|
 | Physics | N5: Section 1 twenty multiple choice (A-E) + Section 2 90 marks, 2 h. Higher: 20 + 110, 2 h 30. AH: 130 marks, 2 h 30 | *sheets*, *criteria* | In the bank |
 | Chemistry | N5: 20 + 60, 2 h. Higher: 20 + 80, 2 h 30. AH: 25 + 75, 2 h 30. A-D | *notation*, *sheets* | In the bank |
-| Biology | N5: 20 + 60. Higher: one paper, 20 + 80. AH: 20 + 65. A-D | *choice*, *criteria* | In the bank. Higher's and AH's extended responses either/or, marked by capped point lists. Left out: AH's question on its supplementary sheet |
+| Biology | N5: 20 + 60. Higher: one paper, 20 + 80. AH: 20 + 65. A-D | *choice*, *criteria* | In the bank. Higher's and AH's extended responses either/or, marked by capped point lists. AH's question on its supplementary sheet still left out (`left_out`), though the rule now keeps it |
 | Human Biology | Higher only, as Higher Biology | as Biology | In the bank |
-| Environmental Science | N5: 90 marks, 2 h 15. Higher: Paper 2, 80. Left out: the case study (N5's Section 2, Higher's Paper 1) | *choice*, *colour* | No multiple choice. One either/or extended response |
+| Environmental Science | N5: 90 marks, 2 h 15. Higher: Paper 1 (the case study) 20, 45 min + Paper 2 80, 2 h | *choice*, *colour*, *material* | No multiple choice. One either/or extended response. The case studies' 4-page source booklets: N5's for one question, Higher's for Paper 1's four or five |
 | Mathematics | N5: Paper 1 (no calculator) 40 + Paper 2 50. Higher: 55 + 65. AH: 35 + 80 | *papers*, *criteria*, *notation*, *writing* | AH in the bank. Formulae list on page 2. A mark a bullet, generic and illustrative schemes. Higher and AH answer in a separate booklet |
 | Applications of Mathematics | N5: Paper 1 (no calculator) 35 + Paper 2 55. Higher: one paper, 65. Left out: Higher's spreadsheet and R questions | *papers*, *sheets* | Higher: a pre-released data booklet each year |
 | Statistics | AH only: Paper 1 30 + Paper 2 90 | *sheets* | Statistical Formulae and Tables (17 pages) at hand for most questions |
@@ -370,10 +406,9 @@ the bank" marks the courses already in ([above](#the-courses-in-the-bank)).
 
 | Course | Exam | Needs | Notes |
 |---|---|---|---|
-| Business Management | N5: 70 marks, 1 h 30. Higher: 70, 2 h 15. AH: 80, 2 h 45. Left out: the case study and its questions | *writing*, *answers* | What stays is Section 2: a question for each area of study |
-| Accounting | N5: 130 marks, 2 h. Higher: 120, 2 h 30. AH: 140, 2 h 30 | *notation*, *answers*, *criteria* | Whole statements as answers, on templates (N5: a separate workbook). Older papers use pre-2014 terms |
+| Business Management | N5: 70 marks, 1 h 30. Higher: 70, 2 h 15. AH: 80, 2 h 45. Left out: AH's case study and its questions | *material*, *writing*, *answers* | N5 and Higher: Section 1's case study with its exhibits, one question of many parts (from 2027 N5's 20 marks, Higher's 30), then a question for each area of study. AH: Section 2 |
 | Administration and IT | Higher only: 50 marks, 1 h 30, on paper | *material* | Section 1 on messages and forms, then short prose questions |
-| Economics | N5: 70 marks, 1 h 30. Higher: 70, 2 h. AH: 80, 2 h 30. Left out: AH's Section 1 | *material*, *answers*, *choice* | Diagrams drawn. N5 and Higher sources with their questions. AH Section 3 one of four; topics published each October |
+| Economics | N5: 70 marks, 1 h 30. Higher: 70, 2 h. AH: 80, 2 h 30 | *material*, *answers*, *choice* | Diagrams drawn. N5 and Higher sources with their questions. AH Section 1 a line-numbered article its seven or eight questions share, Section 3 one of four; topics published each October |
 | Computing Science | N5: 80 marks, 1 h 30. Higher: 80, 2 h. AH: 55, 2 h. Section 1, then Database or Web | *choice*, *notation*, *answers* | In the bank |
 
 ### Technologies
@@ -430,7 +465,7 @@ What each step opens up (a recommendation; the next subject is the maintainer's 
    Studies (sources, one part of two in each section, principles by type) and N5 RMPS (one part in each section,
    principles by type); then Economics, Classical Studies, Sociology, Psychology, Business Management.
 4. **Pictures and drawings:** Art and Design, Photography (colour, resolution, permission); Engineering Science and
-   Electronics; Accounting's statements.
+   Electronics.
 
 ## Where the papers are
 
@@ -442,17 +477,17 @@ Suggestions: any source with clean copies will do.
   (`downloadallpastpapersinbulk.zip` with the same query fetches a course's). Each course page (`sqa/<id>.html`, linked
   from the A to Z of subjects, `sqa/45625.html`) holds the specification, the specimen papers, the latest three course
   reports, and the data booklets and formulae sheets; a few of its file names have spaces.
-- **The Wayback Machine** has many of the SQA's older files (`https://web.archive.org/web/<timestamp>id_/<url>`; its
-  CDX index lists them): clean originals for about 2008-2019, patchy for some subjects (most 2014-19 Economics and
+- **The Wayback Machine** has many of the SQA's older files (`https://web.archive.org/web/<timestamp>id_/<url>`; its CDX
+  index lists them): clean originals for about 2008-2019, patchy for some subjects (most 2014-19 Economics and
   Accounting papers, most 2016-18 papers of the social subjects; their marking instructions survive better), and the
   older course reports. Captures of about 2019-2020 stop at 1 MiB, so a larger file needs a later capture. 2021's
-  papers, never in the past-paper folders, are in `sqa/files_ccc/`, as are the older reports, under names that vary
-  by year. `files_ccc/` also holds the digital question papers of about 2016-2019 ("DQP", "Spellcheckon",
-  "Spellcheckoff"): the printed paper's own file with form fields added (red-bordered boxes over the answer space and
-  the candidate's details); with the fields removed (PyMuPDF's `delete_widget`) the page is the print, ruled lines and
-  all, so a DQP stands in for a paper whose printed file was not captured. A file may have been reissued after its first capture (N5
-  History's 2015 scheme, amended in 2017). When the archive is busy, a CDX prefix query over a whole year's folder
-  fails (502-504) where one by level prefix (`…/instructions/2016/mi_N5_`) answers.
+  papers, never in the past-paper folders, are in `sqa/files_ccc/`, as are the older reports, under names that vary by
+  year. `files_ccc/` also holds the digital question papers of about 2016-2019 ("DQP", "Spellcheckon", "Spellcheckoff"):
+  the printed paper's own file with form fields added (red-bordered boxes over the answer space and the candidate's
+  details); with the fields removed (PyMuPDF's `delete_widget`) the page is the print, ruled lines and all, so a DQP
+  stands in for a paper whose printed file was not captured (kept so: the maintainer, 2026-10-30). A file may have been
+  reissued after its first capture (N5 History's 2015 scheme, amended in 2017). When the archive is busy, a CDX prefix
+  query over a whole year's folder fails (502-504) where one by level prefix (`…/instructions/2016/mi_N5_`) answers.
 - **scotpapers.com**: the CfE papers of 32 subjects (N5 from 2014, Higher from 2015, AH from 2016; 2021's resource
   papers; Higher Mathematics back to 1995) with maps, inserts and data booklets, in public GitHub repositories
   (`qwkdev/papers-nat5`, `papers-higher`, `papers-ah`; 2.7, 2.6 and 1 GB), course reports in their `reports/`
@@ -505,15 +540,24 @@ How the site carries the wording and the credits, and takes something down:
 ## Decisions
 
 - **What can only be practised whole is left out,** and so is a course left with a third of its exam or less. The
-  rule's judgements above stand until the maintainer says otherwise.
+  rule's judgements above stand until the maintainer says otherwise. A passage or case study is judged by where its
+  questions' marks come from, not by its length: kept where they are the course's knowledge applied to it (N5 and
+  Higher Business Management's Section 1, AH Economics' Section 1, Environmental Science's case studies), left out
+  where they are read from it (AH Business Management's case study; the maintainer, 2026-10-30).
+- **Accounting is not taken** (the maintainer, 2026-10-30): its answers are statements on templates and its schemes
+  spreadsheet grids.
 - **The sciences and mathematics first,** the least that is new.
 - **How far back:** the older papers too, from 2007 where the PDFs have text (old and Revised Higher, old AH), and
-  2020's unused and 2021's resource papers; the model labels each question on the course or off it. Intermediate 2
-  and Standard Grade stay out. A paper copied as pictures of pages (scotpapers' N5 History 2014-18, Higher 2015) is
-  replaced by the SQA's own text file, found on the Wayback Machine when the course is added ("that is important":
-  the maintainer, 2026-10-28). The papers' PDFs are committed with the course.
+  2020's unused and 2021's resource papers. An old series not yet in the bank is added where more than a few of its
+  years are found whole, paper and scheme (the maintainer, 2026-10-30; read as four or more); the model labels each
+  question on the course or off it. Intermediate 2 and Standard Grade stay out. A paper copied as pictures of pages
+  (scotpapers' N5 History 2014-18, Higher 2015) is replaced by the SQA's own text file, found on the Wayback Machine
+  when the course is added ("that is important": the maintainer, 2026-10-28). The papers' PDFs are committed with the
+  course.
 - **The 2027 format is the target** for subjects whose exams change in 2027: built papers and Practice's full exam
-  follow it (the 2025 National 5 booklets); subjects without a 2027 change keep their own exam's format.
+  follow it (the 2025 National 5 booklets); subjects without a 2027 change keep their own exam's format. The new
+  subjects so (the maintainer, 2026-10-30): N5 and Higher Business Management and Economics, N5 and Higher
+  Environmental Science, N5 Media and N5 Practical Cookery (`exam_format: 2027`).
 - **Chemistry's data booklet:** a question shows its paper's own edition, with a notice where that edition is an
   older one; a built paper prints the current one. Until the older editions are found, every paper takes the June
   2021 edition (January 2026's is a reprint) and Practice notes the earlier one beside papers up to 2020.
@@ -539,7 +583,11 @@ How the site carries the wording and the credits, and takes something down:
 - **Sources** (History's, and any later subject's printed before or among its questions) are shown in a panel beside
   the questions that name them, as the paper's materials, not inside the question. A source is converted text, as a
   question's content is, not a picture of its box, so it themes, searches and edits (the maintainer, 2026-10-28).
-  Supplementary sheets stay page images: Graphic Communication's are mostly picture.
+  Supplementary sheets stay page images: Graphic Communication's are mostly picture. Numbered sources and sources
+  that are figures (Modern Studies', Classical Studies' photographs, Business Management's exhibits) are sources as
+  History's are (the maintainer, 2026-10-30). A material several questions share (AH Economics' article) is the
+  paper's, each question saying whether it uses it or it only sets the scene: the panel opens with the first, a
+  closed tab for the second (the maintainer, 2026-10-30).
 - **Geography's OS maps:** on the site one large image, shown much as a supplementary sheet is (a better zoom would be
   good); beside a built paper a separate PDF at the map's printed size, never printed with the A4 documents (the
   maintainer, 2026-10-28).
