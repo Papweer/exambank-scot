@@ -32,7 +32,7 @@ const SCRIPT = 0.75;                // of the page's text size: a raised digit, 
 const COLUMN = 4;                   // pt: numbers this far apart along stand in one column
 const BLANK = /\bPAGE\s+INTENTIONALLY\s+BLANK\b/i;   // (a page between a question's rows, no end of them: N5 Mathematics 2026 MS's Q13)
 const CODED = /^(\p{Nd})\.(\p{Nd}{2})$/u;   // ("1.03": a paper and its question, old Higher Mathematics 2007-09 MS)
-const TABLE_HEADER = new Set(["Question", "Sample", "Answers", "Answer"]);
+const TABLE_HEADER = new Set(["Question", "Sample", "Answers", "Answer", "qu"]);   // ("qu": old Higher Mathematics 2009 MS's box of codes, heading the row its code is on)
 const HEAD_NUMBER = /^(\p{Nd}{1,2})[a-z]{0,3}[.:]?$/u;
 const sameLine = (a: Box, b: Box) => Math.abs((a[1] + a[3]) / 2 - (b[1] + b[3]) / 2) < 5;
 const textWords = (pg: IxPage) => pg.words.filter((w) => strip(w.text));

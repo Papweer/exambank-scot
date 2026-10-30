@@ -282,7 +282,7 @@ function claimFigures(cl: Claiming, textSize: number, keys: string | null): void
       if (foot - top > ROW_PICTURE) items.push({ kind: "picture", id: i, box: [b[0], top, b[2], foot] });
     } else if (of(b) && c.why(ItemKind.PICTURE, r.page, i) !== Why.OUTSIDE) items.push({ kind: "picture", id: i, box: b });
   }
-  if (s.side === "paper") for (const k of cl.glyphs) if (s.drawnText.get(r.page)?.has(k) && c.owner(ItemKind.GLYPH, r.page, k) === PAGE) items.push({ kind: "glyph", id: k, box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!] });
+  for (const k of cl.glyphs) if (s.drawnText.get(r.page)?.has(k) && c.owner(ItemKind.GLYPH, r.page, k) === PAGE) items.push({ kind: "glyph", id: k, box: [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!] });
   const texts = out.filter((o): o is TextObj => o.kind === "text");
   const descent = -metrics("Regular").descent / metrics("Regular").upem;   // (a text's box as the layout sets it: its top
   const figTexts: FigText[] = texts.map((t) => ({ id: t.id, lines: t.section.lines.length,   //  its first line's, its foot the last's descent)

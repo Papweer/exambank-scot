@@ -248,7 +248,8 @@ printed ones, and `claimSide` claims them before anything else, so the pieces' t
 ## Tables
 
 `grids(pg, rect, take, inRegion, words, scheme)` (`tables.ts`) finds a region's ruled tables, with their cells, spans
-and the rules they draw. `claimTables` (`region.ts`) calls it and claims the result.
+and the rules they draw. `claimTables` (`region.ts`) calls it and claims the result. One horizontal rule no upright
+reaches is no table: a fraction's bar over its denominator's moduli, the uprights stopping short of it.
 
 **Candidate rules** are horizontal and vertical drawings that:
 
@@ -345,6 +346,8 @@ Formulas are [4_formulas.md](4_formulas.md)'s.
 `UNDER_MIN` (2 pt) long, underlines the horizontal glyphs whose centres lie over it (within 0.5 pt) with their
 baseline 0.3 pt to 0.35 em above it (`UNDER`), when:
 
+- it is in the ink of the text it runs under, or black: an examiner's red rule under black working keeps its own colour
+  as a shape;
 - it runs no more than half an em past the glyphs standing over it (within an em above it): a wire under a label is
   no underline;
 - no other drawing nobody owns has its line within `JOIN` (0.75 pt) of either end, and neither end lies in an

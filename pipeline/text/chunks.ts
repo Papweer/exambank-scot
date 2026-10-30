@@ -24,7 +24,7 @@
 // cuts; so does an option's letter jumping past the line's spaces, and in a multiple-choice piece (ctx.starts) a jump
 // with no space glyph where the line's words have theirs, or one landing where an option's next line starts.
 
-import { isAlpha, isSpace } from "../core/chars.ts";
+import { isAlpha, isDigit, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
@@ -278,6 +278,7 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx, ph:
     if (cur.length) {
       let cut = jump > widest * sz, why = "chunks.gap";
       if (cut && k >= 0 && spacedCode(k)) cut = false;
+      if (cut && jump <= 1.0 * sz && "•●".includes(ch(k)) && i + 1 < n && isDigit(ch(ids[i + 1]!))) cut = false;   // (a step named in a sentence, "lose •⁴ and")
       if (!cut && tabbed()) { cut = true; why = "chunks.tab"; }
       if (cut && jump <= 1.0 * sz) {             // (an operator binds what follows it: "… + energy")
         let last = cur.length - 1;

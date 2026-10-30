@@ -137,3 +137,8 @@ test("a code line keeps its words across its printed spaces, wider than the body
   const body = word("min", 100), next = word("x", end(body) + 0.6 * SZ);   // (the body face: as before)
   assert.deepEqual(cut([...body, sp(end(body), { w: 0.6 * SZ }), ...next]), ["min", "x"]);
 });
+
+test("a step named in a sentence stays in its line (\"lose •⁴ and\")", () => {
+  const ws = word("lose", 100), x = end(ws) + 0.6 * SZ;
+  assert.deepEqual(cut([...ws, { c: "•", x, y: 100, sz: SZ, w: 5 }, { c: "4", x: x + 5, y: 96, sz: 6, w: 3 }]), ["lose•4"]);
+});

@@ -4,14 +4,14 @@ import { DrawKind, Item } from "../../pdf/paths.ts";
 import { loose, strokeEnds, underlines } from "../../structure/decorations.ts";
 
 /** a line of 11 pt glyphs on baseline y from x (6 pt each), and horizontal rules [x0, x1, y] */
-function page(text: string, x: number, y: number, rules: [number, number, number][], extra: [number, number, number, number][] = []) {
+function page(text: string, x: number, y: number, rules: [number, number, number][], extra: [number, number, number, number][] = [], ink = 0) {
   const n = text.length, box: number[] = [], all = [...rules.map(([x0, x1, ry]) => [x0, ry, x1, ry] as const), ...extra];
   for (let k = 0; k < n; k++) box.push(x + 6 * k, y - 9, x + 6 * k + 6, y + 2);
-  const glyphs = { n, c: [...text], size: new Float64Array(n).fill(11), dir: new Uint8Array(n), y: new Float64Array(n).fill(y), box: Float64Array.from(box) };
+  const glyphs = { n, c: [...text], size: new Float64Array(n).fill(11), dir: new Uint8Array(n), y: new Float64Array(n).fill(y), box: Float64Array.from(box), color: new Uint32Array(n) };
   const xy = all.flatMap(([x0, y0, x1, y1]) => [x0, y0, x1, y1, 0, 0, 0, 0]);
   const drawings = { n: all.length, kind: Uint8Array.from(all.map(([, y0, , y1]) => (y0 === y1 ? DrawKind.H : DrawKind.V))),
     box: Float64Array.from(all.flatMap(([x0, y0, x1, y1]) => [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)])),
-    dash: new Uint8Array(all.length), items: { start: Int32Array.from({ length: all.length + 1 }, (_, i) => i), kind: new Uint8Array(all.length).fill(Item.L), xy: Float64Array.from(xy) } };
+    dash: new Uint8Array(all.length), stroke: new Int32Array(all.length).fill(ink), fill: new Int32Array(all.length).fill(-1), items: { start: Int32Array.from({ length: all.length + 1 }, (_, i) => i), kind: new Uint8Array(all.length).fill(Item.L), xy: Float64Array.from(xy) } };
   return { glyphs, drawings } as never;
 }
 const ids = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -23,6 +23,7 @@ test("decorations: a rule just under a word underlines it; one running far past 
   assert.equal(underlines(long, ids(6), [0], [0]).size, 0);
   const wire = page("12 V", 100, 200, [[100, 124, 201.5]], [[124, 201.5, 124, 260]]);   // (a wire under a label: its line runs on)
   assert.equal(underlines(wire, ids(4), [0], [0, 1]).size, 0);
+  assert.equal(underlines(page("169-p<", 100, 200, [[100, 136, 202]], [], 0xff0000), ids(6), [0], [0]).size, 0);   // (a red rule under black working: its own)
 });
 
 test("strokeEnds: a line's two ends running inward, a closed path none, a polyline's joints none, a bar's corners; a box's none; loose: no other stroke at the end", () => {

@@ -792,11 +792,11 @@ for content, and the header bands; furniture is visible to the index but never c
 | `WORKING_NOTE` | 3 | "Space for working and answer" |
 | `FIXED` | 4 | a fixed phrase, and the lines it runs on to; a section heading's second line; the bold instructions under a section heading; a bracketed phrase's second line |
 | `REPEATED` | 5 | a row or drawing printed at one place on 3+ pages, in the page's bands; a running heading |
-| `HEADER` | 6 | a scheme's column titles; "MARKS"; the margin note; drawings in a header band |
+| `HEADER` | 6 | a scheme's column titles, in a table (an upright rule through their row: free-standing, over a box, they stay in the frame, old Higher Mathematics 2010-12); "MARKS"; the margin note; drawings in a header band |
 | `CONTINUED` | 7 | "12. (b) continued": a row continued from a page before, with its label run (schemes); and the rules of such a row (or of a "1 (a) (continued)" row the fixed phrases take), down to the rule under it |
 | `TOTAL` | 8 | a question's total "(9)" at the totals column (papers) |
 | `HIDDEN` | 9 | white text on no fill; text and drawings under a later cover (an opaque image, paint-out or filled shape) |
-| `DRAWN_TEXT` | 10 | text in a face the site has nothing like, drawn into its figure (`unknown_faces: "drawn"`) |
+| `DRAWN_TEXT` | 10 | text in a face the site has nothing like, drawn into its figure (`unknown_faces: "drawn"`); a tick or cross a stroke crosses, in any document, so that the two stay together (`struckMarks`: set as text the tick would move off its stroke and read as awarded) |
 | `CHOICE` | 11 | a bold "OR" just above a question's first line (papers) |
 | `ACKNOWLEDGEMENTS` | 12 | a paper's acknowledgements, from their heading to the footer |
 | `COLUMN_RULE` | 13 | the rule between a page's two columns, and the rule across the page its band ends on (papers of an old series) |

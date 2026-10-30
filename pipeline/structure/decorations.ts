@@ -149,7 +149,9 @@ export function underlines(pg: PageModel, glyphs: readonly number[], rules: read
     const y = (y0 + y1) / 2, near = printed.slice(lower(y - big - 1e-6), lower(y));
     const under = near.filter((k) => g.dir[k] === 0 && x0 - 0.5 <= cx(k) && cx(k) <= x1 + 0.5 && g.y[k]! + UNDER[0] <= y && y <= g.y[k]! + UNDER[1] * g.size[k]!);
     if (!under.length) continue;
-    const em = Math.max(...under.map((k) => g.size[k]!));
+    const ink = ds.stroke[d]! >= 0 ? ds.stroke[d]! : ds.fill[d]!;
+    if (ink > 0x404040 && under.every((k) => g.color[k] !== ink)) continue;   // (an examiner's red rule under black working: its own colour
+    const em = Math.max(...under.map((k) => g.size[k]!));                            //  as printed, no underline of the text, old Higher 2011 MS Q7)
     const over = near.filter((k) => x0 - 0.5 <= cx(k) && cx(k) <= x1 + 0.5 && y - em <= g.y[k]! && g.y[k]! < y);
     if (x0 < Math.min(...over.map((k) => g.box[4 * k]!)) - 0.5 * em || x1 > Math.max(...over.map((k) => g.box[4 * k + 2]!)) + 0.5 * em) continue;
     const joined = drawings.some((e) => {

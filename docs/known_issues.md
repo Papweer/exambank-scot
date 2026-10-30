@@ -50,24 +50,25 @@ Q8; derivatives merged, 2010 Q13); re-set overlaps where a formula at its printe
 Q13); the maintainer's notes on rules and lines (2012 Q1, Q3, Q7).
 
 **The mathematics courses' formulas** (2026-10-30), left after the reader's rules for steps, examiners' marks, tall
-brackets and root indexes:
+brackets, root indexes and vectors:
 
 - two lines of words under one root read run together (AH Statistics 2023 Q2's "√(crop over yield)", a table's row
   heading);
 - an ∫ printed with its limits the wrong way round loses them (Higher 2022 P2 Q4, Candidate C);
-- a root's index with a sign in it, "⁻¹√" (Higher 2023 P2 Q6's working), reads as a prescript;
 - 1 over a small √3 reads the √ apart from its 3 (old Higher 2013 P1 Q23's responses);
 - a Σ's lower limit left beside it (AH Mathematics 2017 Q10);
 - "…" read from a bitmap, over a small fraction's exponent, comes out as a script (Higher 2022 P1 Q4);
+- synthetic division read as a determinant (Higher 2015 P1 Q3);
 - "( )³" printed empty is flagged "brackets round nothing" (Higher 2019 P2 Q8), and an examiner's red wavy line stands
   a point or two into its formula, as printed, and is flagged an overlap;
 - the "•¹" of Mechanics 2016-17's schemes sits 2.5 pt low beside some formulas;
 - Old Higher 2010-11's tick is a design the site has not (its font unknown, so not traced): plain ✓, `TICK_DROP`.
 
-**Five multiple-choice questions have no options found**, so their answer is not boxed (the structure check's
-`options`). AH Chemistry 2017 Q28 and N5 Chemistry 2016 Q1 read their first letter into its line. Revised Higher
-Chemistry 2014 Q22 has letters labelling a graph's curves. N5 Chemistry 2019 Q16 and AH Chemistry 2024 Q25 have their
-options in a table among carbon atoms' C.
+**Thirty-one multiple-choice questions have no options found** (the structure check's `options`): their options are
+a diagram's labels or a key's letters, or a list the reader misses (AH Chemistry 2017 Q28, N5 Chemistry 2016 Q1's first
+letter read into its line; N5 Chemistry 2019 Q16, AH Chemistry 2024 Q25's table among carbon atoms' C). None is broken:
+Practice offers the letters as buttons, and where the options are not marked out the answer's letter is printed under the
+question instead of boxed.
 
 **Marks not found** (the structure check's `marks`): in four old Higher Physics schemes (2013 Q27 and Q31, 2014 Q23,
 2015 Q26), and on two old AH Mathematics papers (2009 Q13 (i), 2010 Q16 (a)).

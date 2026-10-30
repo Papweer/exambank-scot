@@ -38,6 +38,7 @@ export interface FurniturePage {
 export interface Total { page: number; value: number; box: Box }
 
 export const REPEATS = 3;           // pages: furniture repeats on this many at one place
+const STROKE = 1.2;                 // of its mark's size: a shape no wider or taller strikes it; a box round it is larger
 const TABLE_MAX = 0.9;              // of the page: a drawing this wide or tall is no rule of a table in it (a page's border)
 export const PITCH = 0.3;           // a rule's pieces drawn line by line are this alike in length (of the longer)
 export const RULE_EDGE = 0.25;      // pt: half a rule's thickness (a header's column rules end on the rule under it)
@@ -218,6 +219,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     const pg = doc.page(p), g = pg.glyphs, ds = pg.drawings, page = n.info[p]!, dmark = new Uint8Array(ds.n);
     const { mark, headerRows, later, continued, marginHead } = glyphReasons(f, n, p, (footer[p] = footerLine(pg, v)), found);
     hidden(doc, pg, mark, dmark);
+    struckMarks(pg, mark);
     if (paper && f.drawn) drawnFaces(f, pg, mark);
     if (paper) for (let k = 0; k < g.n; k++) if (!mark[k] && g.c[k] === "\uFFFD") mark[k] = Furn.DRAWN_TEXT;   // (a glyph no name reads:
                                                                      //  drawn as printed, never set "�": old Higher Biology 2013's Wingdings arrows)
@@ -342,7 +344,8 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
     } else if (b[1] < BANDS[0] * pg.h && (n.seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6
         && !inBody(ws.length, c)) {
       why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
-    } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!))) why = Furn.HEADER;
+    } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
+                                               // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)
     if (why === Furn.FIXED && (v.re.sectionHeading.test(c) || (section !== null && b[1] - section < 3 * sz))) section = b[3];   // (a section's
     else if (why === Furn.NONE || why === Furn.FIXED || why === Furn.FOOTER) section = null;                                         //  instructions
     if (why) {                                                                                                                       //  go on: phrases,
@@ -376,6 +379,7 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
         if (textOf(pg, w).toLowerCase() === v.continued) break;
         if (!labelish.test(textOf(pg, w))) { lead = []; break; }
       }
+      if (lead.length < ws.length) lead = [];  // (it ends its row: "Continued on next page" is words, old Higher Mathematics 2009 MS)
       for (const w of lead) set(w, Furn.CONTINUED);
       if (lead.length) continued.push(boxOf(pg.glyphs.box, lead.flat()));
     }
@@ -412,6 +416,28 @@ function drawnFaces(f: DocCtx, pg: PageModel, mark: Uint8Array): void {
     || (lookOf(ft.family) === "sans" && isBlack(ft.name)));
   for (let k = 0; k < g.n; k++) if (!mark[k] && !isSpace(g.c[k]!) && unknown[g.font[k]!]) mark[k] = Furn.DRAWN_TEXT;
   clipped(doc, pg, mark);
+}
+
+/** a row of a table: an upright rule runs through its height (anywhere: a landscape scheme's cells are wide) */
+function tabled(pg: PageModel, b: Box): boolean {
+  const ds = pg.drawings, y = (b[1] + b[3]) / 2;
+  for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.V && ds.box[4 * d + 1]! <= y && y <= ds.box[4 * d + 3]!) return true;
+  return false;
+}
+
+/** a tick or a cross with a stroke through it (a mark withdrawn, old Higher Mathematics 2011 MS) is drawn as printed, in
+ *  its stroke's figure: set as text it would move off the stroke and read as awarded */
+function struckMarks(pg: PageModel, mark: Uint8Array): void {
+  const g = pg.glyphs, ds = pg.drawings;
+  for (let k = 0; k < g.n; k++) {
+    if (mark[k] || (g.c[k] !== "✓" && g.c[k] !== "✗")) continue;
+    const sz = g.size[k]!, [x0, y0, x1, y1] = [g.ink[4 * k]!, g.ink[4 * k + 1]!, g.ink[4 * k + 2]!, g.ink[4 * k + 3]!];
+    for (let d = 0; d < ds.n; d++) {
+      const b = ds.box.subarray(4 * d, 4 * d + 4), cx = (b[0]! + b[2]!) / 2, cy = (b[1]! + b[3]!) / 2;
+      if (ds.kind[d] !== DrawKind.SHAPE || b[2]! - b[0]! > STROKE * sz || b[3]! - b[1]! > STROKE * sz) continue;
+      if (x0 - 1 <= cx && cx <= x1 + 1 && y0 - 1 <= cy && cy <= y1 + 1) { mark[k] = Furn.DRAWN_TEXT; break; }
+    }
+  }
 }
 
 /** a mock-up's text its clip cuts (a list box's last item, half shown: AH CS 2017 Q4) is drawn as printed, its

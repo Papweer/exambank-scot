@@ -82,7 +82,8 @@ glyphs (spaces aside), drawings and pictures of its pieces:
 
 `outside` is found on every question of the page, as the text belongs to none of them.
 
-**Lost ink** (`checks/ink.ts`). Coverage counts what the page model holds, and the comparison
+**Lost ink** (`checks/ink.ts`, ; a ringed number's box counts as read, its second digit in its one
+character). Coverage counts what the page model holds, and the comparison
 replays the page model's items: both agree on what the reading lost. So each page is also drawn by replay at `SCALE`
 (2 px/pt): every op, the print; and the page model's items, those furniture finds hidden left out (as a cover hides
 them), its drawings, pictures and paint-outs as printed and its glyphs laid over them (a content glyph shows: one
