@@ -471,6 +471,7 @@ it:
 | `npm run test:editor` | `tests/editor.test.mjs`, the whole editor ([editor.md](editor.md)). It takes a few minutes. `ONLY=…` runs some of its sections. |
 | `BROWSER=chromium npm test` | The browser tests in Chromium. Firefox is the default; the run machines (trinity, neo) have only Playwright's Chromium. |
 | `node tests/builder-sweep.mjs [course,…]` | Every past exam of the courses named (default: all) built whole in the builder, with answer space and marking instructions. It fails on a space cut short, a grid row past its page, or anything running past a page's foot, and lists the pages opened for a single printed page taller than the builder's and what is drawn smaller even so ([pages.md](pages.md#placing-the-questions-place-in-bdbooklets)). A few minutes for every course: opt-in, not in `npm test`. |
+| `.venv/bin/python tests/scheme-lines.py [course …]` | Every line a marking scheme prints against the site's text for that question (default: all courses, about 160,000 lines, some minutes). It sees what no comparison of objects can: a line simply absent, as Higher History's 53 lines of marking instructions were. Run it after an export; it fails on lines certainly lost. |
 
 The browser tests need a build. They serve their own copy of it (`tests/serve.mjs`): `tests/out/build-<pid>/`, its files
 hard-linked to the build's, taken when no build is under way. A build run meanwhile cannot pull files from under a
