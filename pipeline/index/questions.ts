@@ -497,6 +497,11 @@ function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolea
     const mine = blocks.filter((b) => b.scope === scope && named.has(b.letter) && b.regions.length);
     if (mine.length) q.sources = mine.map((b) => ({ n: b.letter, regions: b.regions }));
   }
+  for (const b of blocks) {                          // (a source no question names is the next one's, printed over it: AH Classical
+    if (!b.regions.length || questions.some((q) => q.sources?.some((s) => s.regions === b.regions))) continue;   //  Studies 2016 Q28's "To what extent …")
+    const at = b.regions[0]!, next = questions.find((q) => scopeAt(q.page, q.box[1], q.part) === b.scope && (q.page > at.page || (q.page === at.page && q.box[1] >= at.rect[3] - 2)));
+    if (next) (next.sources ??= []).push({ n: b.letter, regions: b.regions });
+  }
   return true;
 }
 

@@ -609,7 +609,8 @@
     ["discuss", "discuss|evaluate"],
     ["compare", "compare"],
     ["calculate", "calculate|determine|work out"],
-    ["draw", "sketch|draw|annotate|apply (?:\\w+ ){0,2}(?:hatching|conventions?)|add (?:\\w+ ){0,3}(?:hatching|dimensions|symbols?|conventions?)|complete (?:the |a )?(?:\\w+ ){0,3}(?:view|drawing|section|sketch|development|elevation|plan)|circle|label"]
+    ["draw", "sketch|draw|annotate|apply (?:\\w+ ){0,2}(?:hatching|conventions?)|add (?:\\w+ ){0,3}(?:hatching|dimensions|symbols?|conventions?)|complete (?:the |a )?(?:\\w+ ){0,3}(?:view|drawing|section|sketch|development|elevation|plan)|circle|label"],
+    ["complete", "complete|write|indicate"]
    ]},
    "geography": {"verbs": [
     ["describe", "describe"],
@@ -629,7 +630,8 @@
     ["usefulness", "evaluate the usefulness|how useful is source"],
     ["compare", "compare|to what extent do sources"],
     ["fully", "how fully|how far does source"],
-    ["interpretations", "how much do sources"]
+    ["interpretations", "how much do sources"],
+    ["analyse", "analyse|in what ways"]
    ]}
   }
  }

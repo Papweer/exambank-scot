@@ -237,7 +237,9 @@ export function settleSchemes(ms: IxDoc, written: readonly SchemeQuestion[]): Ma
     }
     if (!inked || header) continue;
     const before = [...segs].flatMap(([o, os]) => o === k ? [] : os.map((r, i) => ({ r, i })).filter(({ r }) => r.page === first.page && r.rect[1] < y0 && r.rect[3] > top));
-    if (before.some(({ r, i }) => i === 0 || r.rect[1] < top - 2)) continue;   // (the question before's own rows above it there: as ruled)
+    if (before.some(({ r, i }) => i === 0 || (r.rect[1] < top - 2 && !empty(ms, r.page, [r.rect[0], r.rect[1], r.rect[2], top], false)))) continue;   // (the question
+                                                      // before's own rows above it there: as ruled; a run-on holding nothing there, the last of Paper 1's
+                                                      // area running to Paper 2's first, gives way: old Higher Mathematics 2009's 2.01 box)
     for (const { r } of before) r.rect = [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], r.rect[1])];
     first.rect = [first.rect[0], top, first.rect[2], first.rect[3]];
   }

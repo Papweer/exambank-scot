@@ -37,3 +37,14 @@ test("marking principles: tables \"Question type —\" (AH Classical Studies), r
   assert.equal(titles("n5-classical-studies").length, 11);   // (ten and the general ones)
   assert.deepEqual(indexed("n5-environmental-science", "modern_2025").file.principles ?? [], []);
 });
+
+test("a source no question names is the next one's (AH Classical Studies 2016 Q28's)", () => {
+  const q = indexed("ah-classical-studies", "modern_2016").file.questions.find((x) => x.q === 28)!;
+  assert.deepEqual(q.sources!.map((s) => s.n), ["E"]);
+});
+
+test("the last of a paper's rows gives way to the next paper's box over its first row (old Higher Mathematics 2009's 2.01)", () => {
+  const f = indexed("higher-mathematics", "old_higher_2009").file.questions, q = (p: number, n: number) => f.find((x) => x.part === p && x.q === n)!;
+  assert.deepEqual(q(1, 24).scheme!.regions.map((r) => r.page), [9]);
+  assert.ok(q(2, 1).scheme!.regions[0]!.rect[1] < 73);
+});
