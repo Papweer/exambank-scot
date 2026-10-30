@@ -179,14 +179,15 @@ export class Course {
     return this.merges;
   }
 
-  /** a question its series leaves out (course.json left_out: one practised only with a passage, AH Biology's Section 2
-   *  question 1), or the index does (one naming a map extract its paper has no file of: old Higher Geography's):
-   *  indexed, its marks in the paper's totals, never converted, classified or exported */
+  /** a question its series leaves out (course.json left_out: an essay under a heading, History's), or the index does
+   *  (one naming a map extract its paper has no file of: old Higher Geography's; one with no marks, its parts lost with
+   *  a page its only copy lacks: AH Biology 2020's Section 2 question 10): indexed, its marks in the paper's totals,
+   *  never converted, classified or exported */
   leftOut(paper: PaperKey, part: number, q: number): boolean {
     const lo = this.series(paper).left_out;
     if ((lo?.q ?? []).some(([p, n]) => p === part && n === q) || (lo?.parts ?? []).includes(part)) return true;
     const e = this.indexQuestions(paper).find((x) => x.part === part && x.q === q);
-    if (e?.unmapped) return true;
+    if (e?.unmapped || e?.marks === 0) return true;
     if (!lo?.headings?.length) return false;
     const titles = [e?.context?.section, e?.context?.part].filter(Boolean).map((t) => t!.toUpperCase());
     return lo.headings.some((h) => titles.some((t) => t.includes(h.toUpperCase())));
@@ -212,7 +213,7 @@ export class Course {
   }
 
   /** a paper's questions, from its index file */
-  indexQuestions(paper: PaperKey): { part: number; q: number; context?: { section?: string; part?: string }; unmapped?: true }[] {
+  indexQuestions(paper: PaperKey): { part: number; q: number; marks?: number; context?: { section?: string; part?: string }; unmapped?: true }[] {
     let qs = this.indexed.get(paper);
     if (!qs) {
       const file = path.join(this.path.index, `${paper}.json`);
