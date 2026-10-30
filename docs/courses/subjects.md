@@ -562,8 +562,8 @@ How the site carries the wording and the credits, and takes something down:
   and its schemes spreadsheet grids; Dance's questions are about the candidate's own dancing.
 - **A question that has lost its picture or text for copyright is not in the bank,** even where the paper links to the
   picture (the maintainer, 2026-10-30).
-- **The sciences and mathematics first,** the least that is new; after them, the order the maintainer starts the sessions
-  doing the work (2026-10-30).
+- **The sciences and mathematics first,** the least that is new; after them, the order the maintainer starts the
+  sessions doing the work (2026-10-30).
 - **How far back:** the older papers too, from 2007 where the PDFs have text (old and Revised Higher, old AH), and
   2020's unused and 2021's resource papers. An old series not yet in the bank is added where more than a few of its
   years are found whole, paper and scheme (the maintainer, 2026-10-30; read as four or more), but for old Higher
