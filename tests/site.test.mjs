@@ -1418,4 +1418,11 @@ const marks = await page.evaluate(async () => {
 });
 check([78.6, 76.6, 75.5, 63.5, 64.5, 57.1].every((w, k) => Math.abs(marks[k] - w) < 1), "the tick and the cross draw in each design the papers print", JSON.stringify(marks));
 
+// ---------- a label's letter italic where the paper prints it so (a slot's `i`, docs/format.md), and only there ----------
+const labelRuns = await page.evaluate(() => {
+  const frame = i => ({ objects: [{ t: "slot", k: "label", part: "a", x: 0, y: 0, ...(i && { i: 1 }) }] });
+  return [1, 0].flatMap(i => [fillSlots({ style: {}, source: {} }, frame(i), "1").objects[0]._fill, CORE.scheme.filled(frame(i), "", null, {}).objects[0]._fill]);
+});
+check(labelRuns.map(r => r.i ?? 0).join() === "1,1,0,0" && labelRuns.every(r => r.s === "(a)"), "a label is italic where its slot says so, in a question and in a scheme", JSON.stringify(labelRuns));
+
 await finish();

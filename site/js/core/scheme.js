@@ -37,7 +37,7 @@ export function filled(frame, marks, labels, state, parts = null) {
         run = { s: o.form ? o.form.replace("#", state.num.replace(/\.$/, "")) : state.num, b: 1 };
         state.num = "";
       }
-      else if (o.k === "label" && o.part) run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})` };
+      else if (o.k === "label" && o.part) run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})`, ...(o.i && { i: 1 }) };   // (italic where its letter printed so)
       else if (o.k === "marks") {
         const m = marks != null && marks !== "" ? marks : o.part ? parts?.[o.part] : null;
         if (m != null && m !== "") run = { s: String(m), b: 1 };

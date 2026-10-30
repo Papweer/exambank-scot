@@ -200,7 +200,7 @@ function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // l
         const was = q.source?.q;
         if (num !== "" && was != null && String(was) !== String(num)) x += CORE.layout.width([{ ...run, s: shown(was) }], st) - CORE.layout.width([run], st);
       }
-      else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})` };
+      else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})`, ...(o.i && { i: 1 }) };   // (italic where its letter printed so)
       else if (o.k === "marks" && marks && own(o.part) != null) {
         if (o.steps) steps ??= printedSteps(q);
         run = { s: o.steps && steps[o.part ?? ""] === own(o.part) ? o.steps.join(",") : String(own(o.part)), b: 1 };
