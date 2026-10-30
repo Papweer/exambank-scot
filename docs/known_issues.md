@@ -81,6 +81,18 @@ heavier ± (`HEAVY_SIGNS`), so the old physics schemes' bold "±︀" (9 runs) sh
 - stacked scripts make a formula in text-set chemistry (N5 Chemistry 2024 P2 Q4's scheme)
   ([converter/4_formulas.md](converter/4_formulas.md#pitfalls)).
 
+**The mathematics courses (N5 and Higher Mathematics, N5 and Higher Applications, AH Statistics, Mechanics):**
+
+- Old Higher Mathematics' papers print one mark for a group of sub-parts, the scheme's rows for the group: five parts
+  have no marking row of their own (2010 P1 Q23 (c)(i), 2010 P2 Q2 (b)(i), 2011 P1 Q22 (c)(ii), 2012 P1 Q21 (a)(i), 2014 P1
+  Q21 (b)). Their marks and part labels are right.
+- Old Higher Mathematics 2008-12's schemes: a page's repeated frame inside a figure is left out of it (63 flags,
+  `furniture`).
+- The red ✓ and ✗ of the schemes' Commonly Observed Responses are drawn about 1.45 times heavier than printed (Wingdings
+  in the print): over a thousand of N5 Mathematics' comparison flags, cosmetic.
+- AH Mathematics of Mechanics 2017 and 2018 P1 Q12: an object leaves its table cell (`cell`).
+- One-offs: N5 Applications 2015 P2 Q5's glyph claimed twice, 2019 P1 Q10's bars, 2017 P2 Q7's lost "2".
+
 ## The index
 
 The index's layout rules (where Paper 2 starts, the MARKS column, two-column multiple choice, the label ranges, the
@@ -112,6 +124,8 @@ Details: [courses/classification.md](courses/classification.md#limits).
   reports before 2015; History: old Higher's 2007 and 2015 papers and its Paper 2 schemes before 2013, old AH's papers
   before 2012 and its schemes of 2012, 2013 and 2015 (2015's archived cut off at 1 MiB), so old Higher is 2013-14 and
   old AH 2014.
+- **AH Statistics 2026** is not in the bank: its Paper 1 scheme is a 404 on sqa.org.uk (tried again 2026-10-30). Its
+  Paper 2 scheme is in `cache/downloads/sqa/ah-statistics/2026/`; the year comes in whole once Paper 1's is published.
 - **Geography and History's 2026 reports** are not published yet (AH History's 2026 neither).
 - **Course reports (Biology)**: none before 2022, as for the chemistry courses; the 2022-2023 ones are scotpapers.com's
   copies.
