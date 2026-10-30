@@ -19,7 +19,7 @@ import type { Typeset } from "./mathjax.ts";
 import type { Expect } from "./tree.ts";
 
 const PIECE: Readonly<Record<string, string>> = { ...Object.fromEntries(Object.entries(BRACKET_OF).map(([c, b]) => [c, b ?? "{"])),   // (⎪ a brace's)
-  "∘": "°", "⎷": "√", "⌠": "∫", "⎮": "", "⌡": "", "⃗": "→", "⎯": "", "¯": "", "‾": "", "ˉ": "", "⁡": "", "⁢": "",
+  "∘": "°", "⎷": "√", "⌠": "∫", "⎮": "", "⌡": "", "⃗": "→", "⎯": "", "¯": "", "‾": "", "ˉ": "", "―": "", "⁡": "", "⁢": "",
   "\u0305": "", "\u0304": "", "\u0307": "˙", "\u0302": "^", "\u0303": "~",   // (combining marks as MathType's accents)
   "∼": "~" };                                      // (\sim, printed "~": AH Statistics' X ~ B(n, p))
 const TALL = "()[]{}√|";
