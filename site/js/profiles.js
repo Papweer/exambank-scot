@@ -285,7 +285,8 @@ const SOCIAL_BOOKLET = {
 const FAMILIES = {
   technologies: {
     commands: [["state", "State, name or identify"], ["outline", "Outline"], ["describe", "Describe"], ["explain", "Explain or justify"],
-               ["discuss", "Discuss or evaluate"], ["compare", "Compare"], ["calculate", "Calculate"], ["draw", "Sketch, draw or annotate"]],
+               ["discuss", "Discuss or evaluate"], ["compare", "Compare"], ["calculate", "Calculate"], ["draw", "Sketch, draw or annotate"],
+               ["complete", "Complete"]],
     kinds: { drawing: "Drawing", reading: "Read a drawing", procedure: "Procedure", calculation: "Calculation", analysis: "Analysis",
              explanation: "Explanation", recall: "Recall", program: "Program" },
     booklet: {
@@ -447,9 +448,9 @@ const FAMILIES = {
   history: {
     commands: [["describe", "Describe"], ["explain", "Explain the reasons"], ["judgement", "To what extent / How important"],
                ["usefulness", "Evaluate the usefulness"], ["compare", "Compare the views"], ["fully", "How fully"],
-               ["interpretations", "How much do sources reveal"]],
+               ["interpretations", "How much do sources reveal"], ["analyse", "Analyse or in what ways"]],
     kinds: { describe: "Describe", explain: "Explain", judgement: "Short essay (judgement)", usefulness: "Usefulness of a source",
-             compare: "Compare sources", how_fully: "How fully", interpretations: "Interpretations" },
+             compare: "Compare", how_fully: "How fully", interpretations: "Interpretations", source_analysis: "Analyse a source", analyse: "Analyse" },
     booklet: { ...SOCIAL_BOOKLET, ...HISTORY_MS },
   },
 };

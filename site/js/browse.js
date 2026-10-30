@@ -17,6 +17,8 @@ const GROUP_NAMES = { content: "What it covers", question: "The question", sourc
 let FILTERS = [], FILTER = {}, HAY = {};
 function browseFilters() {
   const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
+  const asked = new Set(C.entries.flatMap(e => e.commands || []));
+  const commandsUsed = C.profile.commands.filter(([k]) => asked.has(k));   // (the family's, those this course's questions ask with)
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
     ...(courseSections().length > 1 ? [{ id: "type", name: sectionHead(true), group: "question", main: true,
@@ -32,7 +34,7 @@ function browseFilters() {
     { id: "marks", name: "Marks", group: "question", ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
     { id: "year", name: "Years", group: "source", ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: e => [e, ...copiesOf(e)].map(year) },   // (a copy's years too)
     ...(hasRels ? [{ id: "rel", name: C.profile.rels.used, group: "content", ctl: "rels", get: e => e.formulas }] : []),
-    ...(C.profile.commands.length ? [{ id: "cmd", name: "Command words", group: "content", opts: C.profile.commands, get: e => e.commands || [] }] : []),
+    ...(commandsUsed.length ? [{ id: "cmd", name: "Command words", group: "content", opts: commandsUsed, get: e => e.commands || [] }] : []),
     ...(C.series.length > 1 ? [{ id: "series", name: "Course version", group: "source", opts: C.series.map(s => [s.id, s.name]), get: e => seriesOf(e).id }] : []),
     { id: "inpaper", name: "Your paper", group: "work", dynamic: true, opts: [["in", "In your paper"], ["out", "Not in it"]], get: e => state.basket.includes(e.id) ? "in" : "out" },
     { id: "practice", name: "Your practice", group: "work", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, no mark"]],

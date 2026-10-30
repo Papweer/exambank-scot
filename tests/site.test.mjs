@@ -1436,6 +1436,8 @@ await page.evaluate(() => { BD.L.sheets.data = true; });
 booked = await covered(false);
 check(namedBooklet && booked[0].kinds.includes("sheet"), "a technology's data booklet: named on the cover, its pages printed when put in", JSON.stringify(booked[0].kinds));
 await page.evaluate(() => { delete BD.L.sheets.data; state.basket = []; });
+check(await page.evaluate(() => { browseFilters(); const asked = new Set(C.entries.flatMap(e => e.commands || [])), offered = FILTERS.find(f => f.id === "cmd").opts.map(o => o[0]); return offered.length > 0 && offered.every(k => asked.has(k)) && !offered.includes("complete"); }),
+      "the command words offered are those the course's questions ask with");
 
 // ---------- ✓ and ✗ in each design the papers print (docs/fonts.md): the plain ones Wingdings', U+FE00 Wingdings 2's, U+FE01
 // Zapf Dingbats', each on its own advance ----------
