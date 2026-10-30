@@ -543,10 +543,19 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], pa
     const cx = (box(d, 0) + box(d, 2)) / 2, cy = (box(d, 1) + box(d, 3)) / 2, w = box(d, 2) - box(d, 0), h = box(d, 3) - box(d, 1);
     return h <= BAR && content.some((r) => w <= SHORT * (r[3] - r[1]) && r[0] - 1 <= box(d, 0) && box(d, 2) <= r[2] + 1 && r[0] <= cx && cx <= r[2] && r[1] <= cy && cy <= r[3]);
   };
+  // (a table its kept rows run through: uprights crossing them, its rules no furniture though on every page, old Higher
+  // Mathematics 2007 MS's box of codes)
+  const uprights: number[] = [];
+  if (!paper) for (let d = 0; d < ds.n; d++) {
+    const x = (box(d, 0) + box(d, 2)) / 2;
+    if (ds.kind[d] === DrawKind.V && content.some((r) => r[0] < x && x < r[2] && box(d, 1) <= (r[1] + r[3]) / 2 && (r[1] + r[3]) / 2 <= box(d, 3))) uprights.push(d);
+  }
+  const table: Box | null = uprights.length >= 2 ? [Math.min(...uprights.map((d) => box(d, 0))), Math.min(...uprights.map((d) => box(d, 1))), Math.max(...uprights.map((d) => box(d, 2))), Math.max(...uprights.map((d) => box(d, 3)))] : null;
+  const inTable = (d: number) => !!table && box(d, 0) >= table[0] - 1 && box(d, 2) <= table[2] + 1 && box(d, 1) >= table[1] - 1 && box(d, 3) <= table[3] + 1;
   for (let d = 0; d < ds.n; d++) {
     if (bands.some(([y0, y1, x0, x1]) => y0 <= box(d, 1) && box(d, 3) <= y1 && box(d, 0) <= x1 && x0 <= box(d, 2)) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }
     const x = (box(d, 0) + box(d, 2)) / 2, mk = paper ? page.margin[d]! : null;
-    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg) && !tables(d)) dmark[d] = Furn.REPEATED;
+    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg) && !tables(d) && !inTable(d)) dmark[d] = Furn.REPEATED;
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)
     else if (paper && marginBelow(pg, d, seenMargin)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one that starts part way down a page)
     else if (paper && underMargin(pg, d, marginHead)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one under the page's margin

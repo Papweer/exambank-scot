@@ -168,6 +168,10 @@ A course answered in a separate booklet takes the booklet's spaces instead, in t
 
 ## Scheme frames
 
+A frame's origin is its leftmost upright rule, where nothing is printed left of it (`OUTSIDE`, 3 pt), else the region's
+edge; the rows printed on one page then take that page's leftmost origin (`sharedOrigin`), so a row with a rule of its
+own stands as printed against its neighbour with none. Principles stand apart.
+
 `schemeFrames(ctx, side, style)` (`assemble/scheme.ts`) builds a frame per marking row with `buildFrame`, gives each
 its max mark, and builds the header row. A scheme is drawn as printed: every rule its row prints is in its frame (by
 its tables or as line shapes, [3_structure.md](3_structure.md#tables)), with its fills, at its printed place, so a

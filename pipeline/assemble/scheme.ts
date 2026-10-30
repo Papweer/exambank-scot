@@ -163,6 +163,22 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
     }                                                 //  something else, a line's mark, stays text)
     frames.push({ ...f, marks });
   });
+  sharedOrigin(frames);
   return { frames, head: headFrame(ctx, s, style) };
+}
+
+/** the rows printed on one page on one origin, its leftmost: a row with a rule of its own starts at that rule, its
+ *  neighbour with none at the page's edge, and they stay as printed against each other (old Higher Mathematics 2010 MS
+ *  Q23, a.i 43 pt off a); a principle stands apart */
+function sharedOrigin(frames: SchemeFrame[]): void {
+  const rows = frames.filter((f) => !f.key.startsWith("principle:")), least = new Map<number, number>();
+  for (const f of rows) for (const r of f.regions) least.set(r.page, Math.min(least.get(r.page) ?? Infinity, r.at[0]));
+  for (const f of rows) f.regions.forEach((r, i) => {
+    const by = r.at[0] - least.get(r.page)!;
+    if (by <= 0) return;
+    r.at = [r2(r.at[0] - by), r.at[1]];
+    for (const o of f.objects) if (o.printed.region === i) o.x = r2(o.x + by);
+    f.w = r2(f.w + by);
+  });
 }
 

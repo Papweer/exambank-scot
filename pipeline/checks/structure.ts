@@ -15,10 +15,11 @@ import { paperIndex } from "../index/spec.ts";
 import { walk } from "../../site/js/core/frame.js";
 
 export const CELL_OUT = { x: 2, y: 3 };   // pt a cell's child may reach past its cell's left and top (right: x)
+const ORIGIN = 2;                   // pt: rows of one scheme page this far apart in their origins are misplaced against each other
 
 type Obj = { id: string; t: string; x: number; y: number; w?: number; rot?: number; k?: string; part?: string | null; far?: boolean; long?: boolean; role?: string;
   cols?: number[]; cells?: { r: number; c: number; cs?: number; children: Obj[] }[]; children?: Obj[] };
-type Frame = { objects?: Obj[]; marks?: string | null; same?: string };
+type Frame = { objects?: Obj[]; marks?: string | null; same?: string; source?: { page: number; at: [number, number] }[] };
 
 export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
   const spec = ctx.spec(), { question: q, work } = ctx.node("question", () => assembleQuestion(ctx)), failures: StageFailure[] = [];
@@ -51,6 +52,12 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
         }
       }
     }
+  }
+  const origins = new Map<number, [string, number]>();   // (a scheme's rows from one page share its origin: each frame is compared alone, so nothing else sees
+  for (const [name, f] of Object.entries(sides.ms)) if (!name.startsWith("principle:")) for (const r of f.source ?? []) {   //  one row set off from the next, old Higher Mathematics 2007 MS's)
+    const first = origins.get(r.page);
+    if (!first) origins.set(r.page, [name, r.at[0]]);
+    else if (Math.abs(first[1] - r.at[0]) > ORIGIN) failures.push({ code: "origin", side: "ms", piece: name, ids: [], message: `${name} starts ${(r.at[0] - first[1]).toFixed(1)} pt along from ${first[0]} on page ${r.page}` });
   }
   if (!num) failures.push({ code: "slots", side: "paper", message: "no question number" });
   if (spec.type === "mcq" && !work.options?.kind)

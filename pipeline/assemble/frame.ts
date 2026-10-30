@@ -133,6 +133,8 @@ function answerSpaces(placed: readonly { y: number; h: number }[], marks: { run:
   return out;
 }
 
+const OUTSIDE = 3;                  // pt: content this far left of a scheme frame's leftmost rule stands outside it
+
 export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: Style): FrameIR {
   const slots: SlotAt[] = s.slots.map((sl) => ({ ...sl, kind: "slot", slot: sl.kind }));
   const p = s.pieces[piece]!, byId = new Map<number, Placeable>([...s.objects.map((o) => [o.id, o] as const), ...slots.map((sl) => [sl.id, sl] as const)]);
@@ -161,8 +163,9 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
         const b = ds.box.subarray(4 * d, 4 * d + 4);
         if (ds.kind[d] === DrawKind.V && rect[0] - 1 <= b[0]! && b[0]! <= rect[2] + 1 && b[1]! < rect[3] && b[3]! > rect[1]) vs.push([b[0]!, b[1]!, b[2]!, b[3]!]);
       }
-      fx = vs.length ? Math.min(...vs.map((v) => v[0])) : rect[0];
-      right = vs.length ? Math.max(...vs.map((v) => v[2])) : rect[2];
+      const rule = vs.length ? Math.min(...vs.map((v) => v[0])) : rect[0];
+      fx = placed.some((q) => q.x < rule - OUTSIDE) ? rect[0] : rule;   // (no edge with content printed left of it: a box of codes in the row, old Higher
+      right = vs.length ? Math.max(...vs.map((v) => v[2])) : rect[2];   //  Mathematics 2007 MS, whose next row, with no rule, starts at the page's edge)
     }
     const fy = placed.length ? Math.min(...placed.map((q) => q.y)) : rect[1];
     const widest = placed.length ? Math.max(...placed.map((q) => q.x + q.w)) : right;
