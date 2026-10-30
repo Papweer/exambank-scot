@@ -4,8 +4,7 @@ The course's own vocabulary for the classification: its topics, and what routine
 fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
 sciences' (`shared/classification/kinds/sciences.md`); `docs/courses/classification.md` says how a course is
 classified. Use the codes exactly. The topics follow the key areas of the course specification (valid from 2026–27);
-the course has no relationships sheet, so no relationships are asked for. Section 2's question 1, answered from its
-supplementary sheet's passage, is left out of the site and is never asked.
+the course has no relationships sheet, so no relationships are asked for.
 
 ## Topics
 A part's topic is the content its marks test (`CELLS`, `ORG`, `INV`); its skills are the `SKILLS` topics it also tests,
