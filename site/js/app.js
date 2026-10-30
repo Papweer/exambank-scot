@@ -249,7 +249,9 @@ const isSide = id => /^(supp|src):/.test(id || "");
 const sidesName = list => { const src = list.filter(s => s.key).reduce((a, s) => a + s.keys.length, 0), n = list.filter(s => !s.key).length;
   return src && n ? "Sources and sheets" : src ? (src > 1 ? "Sources" : "Source") : n > 1 ? "Supplementary sheets" : "Supplementary sheet"; };
 // a sheet's name where space is short: "Sheet 1", "Map A", "Source B" (its paper's year where several papers' are listed)
-const suppShort = (s, years = false) => `${years ? `${s.paper?.match(/\d{4}/)?.[0]} · ` : ""}${s.key ? s.title : /^\d*$/.test(s.n || "") ? `Sheet${s.n ? ` ${s.n}` : ""}` : s.n}`;
+// (a sheet's name where it has one of its own, as its questions call it: Higher Applications of Mathematics' "Honeybees")
+const suppShort = (s, years = false) => `${years ? `${s.paper?.match(/\d{4}/)?.[0]} · ` : ""}${s.key ? s.title : !/^\d*$/.test(s.n || "") ? s.n
+  : /^supplementary/i.test(s.title) ? `Sheet${s.n ? ` ${s.n}` : ""}` : s.title.replace(/^\d+\.\s*/, "")}`;
 
 // A sheet's pages as images (Practice's panel, a question's page): each page with most of its margin cut away (its crop,
 // from build.py), the image moved and scaled inside a box of the crop's shape.

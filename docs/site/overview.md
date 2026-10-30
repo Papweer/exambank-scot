@@ -327,7 +327,7 @@ My library says so and offers a backup (a bank file).
 
 The site is hosted on Cloudflare Workers as static assets only. There is no Worker script, so every request is for a
 file, and Cloudflare serves such requests free and without limit. The free plan takes up to 20,000 files per version,
-each up to 25 MiB (Cloudflare's limits page). The build has about 11,200 files and 930 MB, a file a question, for its 25 courses
+each up to 25 MiB (Cloudflare's limits page). The build has about 13,000 files and 1 GB, a file a question, for its 31 courses
 (2026-10-30: [](../../#hosting)); the largest, a Geography map, is 8 MB. `_headers` is Workers' own
 format, and takes up to 100 rules.
 

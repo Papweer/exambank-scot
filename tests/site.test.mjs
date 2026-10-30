@@ -42,7 +42,7 @@ const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 30000 });
 const visit = async (where, ready) => { await page.evaluate(([p, a]) => go(p, a), where); await until(ready); };   // (the app's own move: what the page holds stays)
 const count = () => page.$eval("#b-count", el => parseInt(el.textContent.replace(/,/g, ""), 10));
 
-// ---------- the start page; Browse: the first course, named in the address; filters, search, a question opened ----------
+// ---------- the start page; Browse: a course, named in the address; filters, search, a question opened ----------
 await page.goto(base);
 await until(() => document.querySelector(".landing [data-act='course-menu']") && document.querySelector(".pop.cp"));
 check(await page.evaluate(() => C === null && location.pathname === "/" && !document.querySelector("#navbar [data-go].nb-link")
@@ -71,9 +71,9 @@ const unstarring = await pillsAt();
 await page.click('[data-act="cp-star-edit"]');
 check(await pillsAt() === unstarring && !!(await page.$(".cp-pill .cp-star")), "Choose starred moves no subject");
 await page.click('[data-act="cp-star-edit"]');
-await page.click(`.cp-boxes .cp-pill[data-act="cp-pick"][data-subject="${await page.evaluate(() => SITE.courses[0].subject)}"]`);   // (the first course chosen)
+await page.click('.cp-boxes .cp-pill[data-act="cp-pick"][data-subject="Biology"]');   // (a course of both kinds of question, chosen by name)
 await until(() => document.querySelectorAll(".hm .hm-card").length === 4);
-check(await page.evaluate(() => location.pathname === `/${SITE.courses[0].id}/home`), "the address names the course and the page", await page.evaluate(() => location.pathname));
+check(await page.evaluate(() => location.pathname === "/n5-biology/home"), "the address names the course and the page", await page.evaluate(() => location.pathname));
 check(await page.$eval("#sitefoot", el => el.textContent.startsWith("The past-paper questions and marking instructions on this website are an original creation of Qualifications Scotland.")),
       "the start page's foot has its own line about the site's content");
 check(await page.$eval("#sitefoot .sf-about", (a, at) => a.getAttribute("href") === at, await page.evaluate(() => addressOf("about"))), "and a link to About");
@@ -1331,69 +1331,61 @@ if (await page.evaluate(() => ["n5-geography", "higher-geography"].every(c => SI
   await page.evaluate(() => { state.basket = []; });
 }
 
-// ---------- the mathematics family's exams, on AH Mathematics' and Higher Physics' questions with each exam's profile (the
-// courses that have them not exported yet): each paper's booklets and what its cover says of a calculator; multiple
-// choice in Paper 1 worth 2 marks each, answered on a grid in its answer booklet, in its scheme's table and in Practice ----------
+// ---------- the mathematics family's exams, each course as its papers print it: each paper's booklets and what its cover
+// says of a calculator; old Higher's multiple choice in Paper 1, 2 marks each, answered on a grid in its answer booklet,
+// in its scheme's table and in Practice ----------
 const covered = answers => page.evaluate(answers => {
   const books = bdBooklets(answers);
   BD.pagesNow = books;
   return books.map(b => ({ key: b.def.key, name: bdNameOf(b.def), kinds: b.pages.map(pg => pg.kind), heads: b.pages.flatMap(pg => (pg.blocks || []).filter(x => x.head === "section").map(x => x.el.textContent)),
                            cover: html(`<div>${cvCover(b.pages[0])}</div>`).textContent }));
 }, answers);
-const asExam = (own, sections) => page.evaluate(([own, sections]) => {
-  const { booklet, ...was } = C.profile;
-  C.profile = profileOf({ ...was, family: "mathematics", answers: undefined, ...own });
-  const keys = Object.keys(own.exam || was.exam);
-  C.entries.forEach((e, i) => { e.section = sections ? keys[i % keys.length] : e.section; });
-}, [own, sections]);
-await page.goto(`${base}ah-mathematics/build`);
-await until(() => typeof C !== "undefined" && C?.id === "ah-mathematics" && document.querySelector(".main"));
-await page.evaluate(async () => {
-  const ids = ["noncalc", "calc"].flatMap(k => C.entries.filter(e => sectionOf(e) === k).slice(0, 2)).map(e => e.id);
-  await need(ids);
-  state.basket = ids;
-});
+const buildIn = async course => {                            // (the course's builder, a paper of two questions from each section)
+  await page.goto(`${base}${course}/build`);
+  await until(id => typeof C !== "undefined" && C?.id === id && document.querySelector(".main"), course);
+  await page.evaluate(async () => {
+    const ids = courseSections().flatMap(([k]) => C.entries.filter(e => sectionOf(e) === k && e.type === "written").slice(0, 2)).map(e => e.id);
+    await need(ids);
+    state.basket = ids;
+  });
+};
+await buildIn("ah-mathematics");
 let booked = await covered(false);
 check(booked.map(b => b.name).join() === "Paper 1 (Non-calculator),Paper 2" && /You must NOT use a calculator/.test(booked[0].cover) && /scale drawings/.test(booked[0].cover),
-      "Mathematics' papers keep their names and covers", JSON.stringify(booked.map(b => b.name)));
-await asExam({});                                            // (National 5: answered in the paper)
+      "AH Mathematics' papers keep their names and covers", JSON.stringify(booked.map(b => b.name)));
+await buildIn("n5-mathematics");
 booked = await covered(false);
 check(booked.map(b => b.key).join() === "paper1,paper2" && booked.every(b => b.kinds.includes("extra")) && /in this booklet/.test(booked[0].cover) && !/answer booklet|scale drawings/.test(booked[0].cover)
-      && !(await page.evaluate(() => bdFormat().answerBooks)), "a mathematics course answered in the paper: a question and answer booklet for each paper", JSON.stringify(booked[0]));
-await asExam({ answers: "booklet", exam: { written: { marks: 100, minutes: 180 } } }, true);   // (Mathematics of Mechanics)
+      && !(await page.evaluate(() => bdFormat().answerBooks)), "National 5 Mathematics is answered in the paper: a question and answer booklet for each paper", JSON.stringify(booked[0]));
+await buildIn("ah-mathematics-of-mechanics");
 booked = await covered(false);
-check(booked.length === 1 && booked[0].name === "Question paper" && /^Total marks/.test(booked[0].heads[0]) && /You may use a calculator/.test(booked[0].cover) && !/must NOT/.test(booked[0].cover),
-      "one written paper: no sections, and a calculator", JSON.stringify(booked[0]));
-await asExam({ answers: "booklet", exam: { paper1: { name: "Paper 1", short: "Paper 1", marks: 30, minutes: 60 }, paper2: { name: "Paper 2", short: "Paper 2", marks: 90, minutes: 165 } } }, true);   // (Statistics)
-await page.evaluate(async () => { state.basket = ["paper1", "paper2"].flatMap(k => C.entries.filter(e => e.section === k).slice(0, 2)).map(e => e.id); await need(state.basket); });
+check(booked.length === 1 && booked[0].name === "Question paper" && /^Total marks/.test(booked[0].heads[0]) && /You may use a calculator/.test(booked[0].cover) && /significant figures/.test(booked[0].cover) && !/must NOT/.test(booked[0].cover),
+      "Mathematics of Mechanics: one written paper, no sections, a calculator", JSON.stringify(booked[0]));
+await buildIn("ah-statistics");
 booked = await covered(false);
 const statsAnswers = await covered(true);
-check(booked.map(b => b.name).join() === "Paper 1,Paper 2" && [...booked, ...statsAnswers].every(b => !/NOT use a calculator/.test(b.cover)) && booked.every(b => /You may use a calculator/.test(b.cover))
-      && statsAnswers[0].name === "Paper 1\nAnswer booklet", "two papers with a calculator in both: named as printed, never told not to use one", JSON.stringify(booked.map(b => b.cover.slice(0, 200))));
+check(booked.map(b => b.name).join() === "Paper 1,Paper 2" && [...booked, ...statsAnswers].every(b => !/NOT use a calculator/.test(b.cover)) && booked.every(b => /You may use a calculator/.test(b.cover) && /Reference may be made to the Statistical Formulae and Tables/.test(b.cover))
+      && statsAnswers[0].name === "Paper 1\nAnswer booklet", "Statistics' two papers: named as printed, never told not to use a calculator, its tables named", JSON.stringify(booked.map(b => b.cover.slice(0, 200))));
 await page.evaluate(() => { BD.L.booklets = false; });
-check((await covered(false))[0].heads.every((h, k) => h.startsWith(`SECTION ${k + 1} — `) && !/PAPER/.test(h)), "both in one booklet: its sections by number", JSON.stringify((await covered(false))[0].heads));
+const statsOne = (await covered(false))[0].heads;
+check(statsOne.length === 2 && statsOne.every((h, k) => h.startsWith(`SECTION ${k + 1} — `) && !/PAPER/.test(h)), "both in one booklet: its sections by number", JSON.stringify(statsOne));
 await page.evaluate(() => { BD.L.booklets = true; });
 check(await page.evaluate(() => sectionHead() === "Paper" && (startRun(state.basket.map(id => C.byId[id]), { mode: "paper", timer: "off", name: "Look" }), runSections().map(g => g.title).join() === "Paper 1,Paper 2")),
       "the papers are called papers, not sections", await page.evaluate(() => JSON.stringify([sectionHead(), runSections().map(g => g.title)])));
 await page.evaluate(() => { PR.run = null; prKeep(); state.basket = []; });
-await page.goto(`${base}higher-physics/build`);
-await until(() => typeof C !== "undefined" && C?.id === "higher-physics" && document.querySelector(".main"));
-const mixedOf = await page.evaluate(async () => {
-  const { booklet, ...was } = C.profile;
-  C.profile = profileOf({ ...was, family: "mathematics", answers: "booklet", exam: { noncalc: { marks: 55, minutes: 75 }, calc: { marks: 65, minutes: 90 } } });
-  const mc = C.entries.filter(e => e.type === "mcq").slice(0, 3), written = C.entries.filter(e => e.type === "written").slice(0, 2), ids = [...mc, ...written].map(e => e.id);
+await buildIn("higher-mathematics");
+const oldHigher = await page.evaluate(async () => {
+  const mc = C.entries.filter(e => e.type === "mcq").slice(0, 3), written = C.entries.filter(e => e.source.paper === mc[0].source.paper && e.type === "written").slice(0, 1);
+  const second = C.entries.filter(e => e.section === "calc").slice(0, 1), ids = [...mc, ...written, ...second].map(e => e.id);
   await need(ids);
-  C.entries.forEach(e => { e.section = "calc"; });
-  [...mc, written[0]].forEach(e => { e.section = "noncalc"; });
-  mc.forEach(e => { e.marks = C.q[e.id].marks = 2; });
   state.basket = ids;
   return { mc: mc.map(e => e.id), written: written.map(e => e.id) };
 });
 booked = await covered(false);
 const gridded = await covered(true);
 const gridWords = await page.evaluate(() => bdOwnPage(BD.pagesNow[0].pages.find(pg => pg.kind === "mcqhow")));
-check(gridded[0].kinds.includes("grid") && !gridded[1].kinds.includes("grid") && /on the answer grid/.test(booked[0].cover) && !/on the answer grid/.test(booked[1].cover) && /MULTIPLE CHOICE — 6 marks/.test(gridWords) && /contained in the question paper/.test(gridWords),
-      "multiple choice in a written paper: answered on a grid in that paper's answer booklet", JSON.stringify(gridded.map(b => b.kinds)));
+check(gridded[0].kinds.includes("grid") && !gridded[1].kinds.includes("grid") && /on the answer grid/.test(booked[0].cover) && !/on the answer grid/.test(booked[1].cover) && /MULTIPLE CHOICE — 6 marks/.test(gridWords) && /contained in the question paper/.test(gridWords) && /A curve has equation/.test(gridWords),
+      "old Higher's multiple choice: answered on a grid in that paper's answer booklet, with its sample", JSON.stringify(gridded.map(b => b.kinds)));
 const mcScheme = await page.evaluate(() => { const pages = bdSchemePages(); return [[...new Set(pages.flatMap(pg => [...pg.querySelectorAll(".bd-mstable td:last-child")].map(td => td.textContent)))].join(), new Set(pages.flatMap(pg => [...pg.querySelectorAll(".bd-msblock[data-item]")].map(x => x.dataset.item))).size]; });
 check(mcScheme[0] === "2" && mcScheme[1] === 2, "its answers in the scheme's table, at their marks, the written ones' schemes after", JSON.stringify(mcScheme));
 const mcRun = await page.evaluate(({ mc, written }) => {
@@ -1401,12 +1393,20 @@ const mcRun = await page.evaluate(({ mc, written }) => {
   const R = PR.run, [right, wrong] = R.items;
   R.chosen[right.id] = C.byId[right.id].answer; R.chosen[wrong.id] = optionKeys().find(k => k !== C.byId[wrong.id].answer);
   return [prScore(right), prScore(wrong), prOf(right), runSections().length];
-}, mixedOf);
+}, oldHigher);
 check(mcRun.join() === "2,0,2,1", "Practice marks it at its 2 marks, in the paper's section", JSON.stringify(mcRun));
 await page.evaluate(() => { PR.run.finished = true; go("practice", "mark"); });
 await until(() => document.querySelector(".pr-mi-mc"));
 check(await page.evaluate(() => [...document.querySelectorAll(".pr-mi-mc td:nth-child(3)")].every(td => td.textContent === "2") && document.querySelectorAll(".pr-mi-q").length === 1), "marking: its table, then the written scheme");
 await page.evaluate(() => { PR.run = null; prKeep(); state.basket = []; });
+await buildIn("higher-applications-of-mathematics");
+const sheeted = await page.evaluate(async () => {
+  const on = C.entries.find(e => e.id === "modern_2026_p1_q11"), bad = C.entries.some(e => suppsOf(e.id).some(s => /\s{2}|\t|^\d/.test(suppShort(s))));
+  await need([on.id]);
+  state.basket = [on.id];
+  return { name: suppsOf(on.id).map(s => suppShort(s)).join(), bad, books: bdBooklets(false).map(b => b.def.key) };
+});
+check(sheeted.name === "Honeybees" && !sheeted.bad && sheeted.books.join() === "paper,supps", "Higher Applications' sheets go by the names its questions call them, printed as a booklet of their own", JSON.stringify(sheeted));
 
 // ---------- ✓ and ✗ in each design the papers print (docs/fonts.md): the plain ones Wingdings', U+FE00 Wingdings 2's, U+FE01
 // Zapf Dingbats', each on its own advance ----------

@@ -313,7 +313,7 @@ challenging, Geography, Design and Manufacture and Graphic Communication routine
     another tab) and Add to paper (`pvActs`; on a phone, their icons);
   - a question's supplementary sheets beside it (`pvSheetsHtml`): the window widens (to 1400 px), the sheet in a column
     of its own, each column scrolling inside the window, and at its foot, floating as the question's do, a switch like
-    the question's where there are several (Sheet 1, Sheet 2) at its left and Open in new tab and Add to paper at its
+    the question's where there are several ("Sheet 1", or a sheet's own name, "Honeybees") at its left and Open in new tab and Add to paper at its
     right, the window's foot's right (the maintainer, 2026-10-28). Below 1100 px the sheet is under the question, the
     window scrolls as one, and the actions float with the question's switch. A sheet's page has a question's edge (its
     faint outline and shadow, `--shadow-paper`; a spread's round both pages).
@@ -508,7 +508,8 @@ open in a side panel under the run bar, which keeps its width; the panel's top f
 
 - **Pages.** Each page is shown with most of its margin cut away (build.py's crop), all of a sheet's pages at one size.
 - **Tabs.** The panel has a tab for each sheet, and for each supplementary sheet of the question in hand (or of the
-  set, as a paper), "Sheet 1". A supplementary sheet's title is the one it prints at its head, inside its crop (every
+  set, as a paper): "Sheet 1", or its own name where it has one, as its questions call it (Higher Applications of
+  Mathematics' "Honeybees"). A supplementary sheet's title is the one it prints at its head, inside its crop (every
   sheet's, checked 2026-10-26), so the panel does not repeat it.
 - **Supplementary sheets.** One at a time, a question's supplementary sheet opens by itself (`suppFollow`). Once closed
   by hand it stays closed for the set.
