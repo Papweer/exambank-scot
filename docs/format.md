@@ -365,7 +365,7 @@ Where a paper puts its chrome. The editor shows a slot as a chip that moves but 
 | `k` | What it shows | Fields |
 |---|---|---|
 | `num` | The question's number ("4.", bold); a number other than the printed one keeps the printed one's right edge | `form`, where words stand with the number: its printed form with `#` for the number ("Question #": the social subjects' "Question 3" headings) |
-| `label` | A part's label, "(a)" | `part` |
+| `label` | A part's label, "(a)" | `part`; `i` where its letter printed italic |
 | `marks` | A part's marks, bold (a question without parts: the question's; one whose printed parts are marked together, `part` "q": the question's, Higher Geography's "(a) describe …, and (b) comment …"), on a paper at the piece's right edge, in a scheme where the scheme prints it | `part`; `steps`, the marks it prints by steps or paragraphs ("2,2" as `[2, 2]`), shown so while its part's slots add up to the part's marks |
 | `key` | The letter of the enclosing option or table row | `key` where it has one |
 

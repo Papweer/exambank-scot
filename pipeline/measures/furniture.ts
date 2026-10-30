@@ -38,6 +38,7 @@ export interface FurniturePage {
 export interface Total { page: number; value: number; box: Box }
 
 export const REPEATS = 3;           // pages: furniture repeats on this many at one place
+const TABLE_MAX = 0.9;              // of the page: a drawing this wide or tall is no rule of a table in it (a page's border)
 export const PITCH = 0.3;           // a rule's pieces drawn line by line are this alike in length (of the longer)
 export const RULE_EDGE = 0.25;      // pt: half a rule's thickness (a header's column rules end on the rule under it)
 export const SENTENCE = 6;          // words: a row this long printed in a page's body is content, though repeated at
@@ -550,7 +551,11 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], pa
     const x = (box(d, 0) + box(d, 2)) / 2;
     if (ds.kind[d] === DrawKind.V && content.some((r) => r[0] < x && x < r[2] && box(d, 1) <= (r[1] + r[3]) / 2 && (r[1] + r[3]) / 2 <= box(d, 3))) uprights.push(d);
   }
-  const table: Box | null = uprights.length >= 2 ? [Math.min(...uprights.map((d) => box(d, 0))), Math.min(...uprights.map((d) => box(d, 1))), Math.max(...uprights.map((d) => box(d, 2))), Math.max(...uprights.map((d) => box(d, 3)))] : null;
+  const table: [number, number, number, number] | null = uprights.length >= 2 ? [Math.min(...uprights.map((d) => box(d, 0))), Math.min(...uprights.map((d) => box(d, 1))), Math.max(...uprights.map((d) => box(d, 2))), Math.max(...uprights.map((d) => box(d, 3)))] : null;
+  if (table) for (let d = 0; d < ds.n; d++) {       // (with what meets those uprights' span: its frame and rules, running past the first and last that cross a row)
+    if (box(d, 2) - box(d, 0) > TABLE_MAX * pg.w || box(d, 3) - box(d, 1) > TABLE_MAX * pg.h || box(d, 0) > table[2] || box(d, 2) < table[0] || box(d, 1) > table[3] || box(d, 3) < table[1]) continue;
+    table[0] = Math.min(table[0], box(d, 0)); table[1] = Math.min(table[1], box(d, 1)); table[2] = Math.max(table[2], box(d, 2)); table[3] = Math.max(table[3], box(d, 3));
+  }
   const inTable = (d: number) => !!table && box(d, 0) >= table[0] - 1 && box(d, 2) <= table[2] + 1 && box(d, 1) >= table[1] - 1 && box(d, 3) <= table[3] + 1;
   for (let d = 0; d < ds.n; d++) {
     if (bands.some(([y0, y1, x0, x1]) => y0 <= box(d, 1) && box(d, 3) <= y1 && box(d, 0) <= x1 && x0 <= box(d, 2)) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }

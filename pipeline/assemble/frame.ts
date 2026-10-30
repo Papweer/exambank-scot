@@ -10,6 +10,7 @@
 // their cell, a figure's labels in their figure. A paper's answer spaces: each run of answer lines or box, and the
 // blank under a working note (answerSpaces); a run no space takes, something printed beside it, is drawn as its rules.
 
+import { isAlnum } from "../core/chars.ts";
 import { hex } from "../core/colours.ts";
 import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
@@ -63,7 +64,9 @@ export function printedLines(sec: Section): NonNullable<TextIR["src"]> {
 function slotRun(ctx: QuestionContext, s: Side, sl: SlotAt, style: Style): { run: Run; base: number; size: number } {
   const g = ctx.page(s.doc, sl.page).glyphs, gs = sl.glyphs.filter((k) => g.c[k]!.trim());
   const base = gs.length ? Math.max(...gs.map((k) => g.y[k]!)) : sl.box[3], size = gs.length ? Math.max(...gs.map((k) => g.size[k]!)) : style.size;
-  const run: Run = { s: sl.text, ...(gs.length && gs.every((k) => g.bold[k]) ? { b: 1 as const } : {}), ...(Math.abs(size - style.size) > SIZE_TOL ? { size: r2(size) } : {}) };
+  const letters = gs.filter((k) => isAlnum(g.c[k]!));   // (a label's brackets may stand upright round its italic letter)
+  const run: Run = { s: sl.text, ...(gs.length && gs.every((k) => g.bold[k]) ? { b: 1 as const } : {}), ...(letters.length && letters.every((k) => g.italic[k]) ? { i: 1 as const } : {}),
+    ...(Math.abs(size - style.size) > SIZE_TOL ? { size: r2(size) } : {}) };
   return { run, base, size };
 }
 

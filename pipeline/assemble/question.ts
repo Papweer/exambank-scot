@@ -350,7 +350,7 @@ class QuestionWriter {
         }
         return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs, p.kern), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
         ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
-      case "slot": return { ...base, k: o.k, ...(o.k !== "num" && o.k !== "key" ? { part: o.part ?? null } : {}), ...(o.key ? { key: o.key } : {}), ...(o.steps ? { steps: o.steps } : {}), ...numForm(o) };
+      case "slot": return { ...base, k: o.k, ...(o.k !== "num" && o.k !== "key" ? { part: o.part ?? null } : {}), ...(o.k === "label" && o.fill.i ? { i: 1 } : {}), ...(o.key ? { key: o.key } : {}), ...(o.steps ? { steps: o.steps } : {}), ...numForm(o) };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
         rules: o.rules, stroke: o.stroke, ...(o.rowkeys ? { rowkeys: o.rowkeys } : {}) };
       case "group": if (o.role === "option") return { ...base, role: "option", key: o.key, w: r2(o.w), h: r2(o.h),
