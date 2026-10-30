@@ -63,3 +63,22 @@ test("a marks column starting under a \"Marks\" heading part way down: its marks
   assert.equal(q6.of(2, 6), "a.i:2 a.ii:1 a.iii:1 a.iv:1 b:1 c.i:1 c.ii:1");
   assert.match(factsOf("higher-biology", "old_higher_2012").of(2, 10), /^a\.i:2 a\.ii:1 b:1/);
 });
+
+test("N5 Mathematics 2024 scheme: a worked response's tick \"✓1\" across the Max mark column is no mark, and its \"(b)\" no part", () => {
+  const { of, problems } = factsOf("n5-mathematics", "modern_2024");
+  assert.equal(of(1, 12), "a:2 b:1 c:2");
+  assert.deepEqual(problems, []);
+});
+
+test("N5 Mathematics 2026 scheme: a blank page between Q13's rows ends nothing, a note numbered 6 is no question 6", () => {
+  const { of, problems } = factsOf("n5-mathematics", "modern_2026");
+  assert.equal(of(2, 13), "a:1 b:2 c:4");
+  assert.equal(of(2, 6), "a:2 b:3");
+  assert.deepEqual(problems, []);
+});
+
+test("AH Statistics 2025: a graph's scale along its foot, its last number in the marks column, is no mark", () => {
+  const { of } = factsOf("ah-statistics", "modern_2025");
+  assert.ok(!of(1, 1).startsWith("q:"));
+  assert.ok(of(1, 1).startsWith("a:"));
+});

@@ -24,6 +24,7 @@ import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, linesOf, type Region } from "./questions.ts";
 import { clearHeads, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
 import { removals } from "./removed.ts";
+import { onSoftware } from "./software.ts";
 import { readScheme } from "./scheme.ts";
 import { mentioned, missingSheets, readSupplements } from "./supplements.ts";
 import { indexFile, readIndex, type IndexFile } from "./write.ts";
@@ -92,7 +93,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   for (const q of questions) { const u = principles?.used.get(`${q.part}_${q.q}`); if (u) q.principles = u; }
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps,
     principles: principles?.types,
-    credits: credits.credits, missing, unmapped: unmapped(course, paper, questions), removed: gone.left });
+    credits: credits.credits, missing, unmapped: unmapped(course, paper, questions), removed: gone.left, software: onSoftware(p.ix.text(0), questions) });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
   for (const d of [p.doc, ms?.doc, supp]) {
     if (!d) continue;

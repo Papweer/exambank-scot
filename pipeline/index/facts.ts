@@ -128,7 +128,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
                                                     // sections printing totals under their questions: old Higher Biology's C, not its B)
   const worth = worthEach(ix, questions), out: QuestionFacts[] = [];
   for (const e of questions) {
-    if (ix.course.isMcq(paper.replace(/_paper$/, ""), e.part, e.q)) { out.push({ part: e.part, q: e.q, type: "mcq", marks: 1, parts: [{ label: "q", marks: 1 }] }); continue; }
+    if (ix.course.isMcq(paper.replace(/_paper$/, ""), e.part, e.q)) { const m = ix.series.mcq_marks ?? 1; out.push({ part: e.part, q: e.q, type: "mcq", marks: m, parts: [{ label: "q", marks: m }] }); continue; }
     const key = `${e.part}_${e.q}`, entry = parts.get(key), indexed = entry?.parts ?? [], labels = indexed.map((p) => p.label);
     const rows = new Map<string, Region[]>();
     for (const [l, rs] of entry?.ms ?? []) {         // (a scheme row the paper prints no label for: its nearest printed ancestor's)

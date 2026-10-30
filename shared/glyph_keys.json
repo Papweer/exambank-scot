@@ -884,6 +884,358 @@
   "ae2bc2f795adc6a3": {
    "c": "=",
    "note": "proposed by the naming tool from 3f98477e18b70f51 (1.00): old_ah_2009_paper:14"
+  },
+  "003a0a170c6ef824": {
+   "c": "π",
+   "note": "higher-mathematics old_higher_2007_ms p15: \"7π/6\", read by eye"
+  },
+  "009ac8455fe93ddf": {
+   "c": "⊥",
+   "note": "proposed by the naming tool from 72bcc3c8d0b89aa2 (1.00): old_higher_2009_ms:6"
+  },
+  "01d45a343564ac99": {
+   "c": "⌡",
+   "note": "proposed by the naming tool from 4999cd4a96de560d (0.97): old_higher_2009_ms:14"
+  },
+  "0575b70253f2937f": {
+   "c": "|",
+   "note": "proposed by the naming tool from 0575b70253f2937f (1.00): old_higher_2014_ms:20"
+  },
+  "06d1743335a93258": {
+   "c": "′",
+   "note": "proposed by the naming tool from 58bcaa90e4ccbd75 (0.99): old_higher_2009_ms:11"
+  },
+  "0731b333ac44a68e": {
+   "c": "𝐿",
+   "note": "higher-mathematics old_higher_2013_ms p24: \"L =\", Cambria Math italic, read by eye over the naming tool's upright \"L\""
+  },
+  "07b4f5db60e3e029": {
+   "c": "𝑘",
+   "note": "higher-mathematics old_higher_2013_ms p11: Cambria Math italic, read by eye"
+  },
+  "07c79f8221e6882d": {
+   "c": "-",
+   "note": "proposed by the naming tool from 548d0dfe11d13a5e (1.00): old_higher_2013_ms:10"
+  },
+  "0f999333f5a4cccb": {
+   "c": "π",
+   "note": "n5-applications-of-mathematics modern_2014_ms p6: read by eye"
+  },
+  "122f517d73c8dc8d": {
+   "c": "2",
+   "note": "proposed by the naming tool from 50cbe1a4d4ba208a (0.99): old_higher_2007_paper:9"
+  },
+  "1344600220ce8d0f": {
+   "c": "=",
+   "note": "proposed by the naming tool from 3f98477e18b70f51 (1.00): old_higher_2007_paper:1"
+  },
+  "14d91b1b03327396": {
+   "c": "→",
+   "note": "higher-mathematics old_higher_2007_ms p6: \"n → ∞\", read by eye"
+  },
+  "199d809b69cc9df8": {
+   "c": "𝑤",
+   "note": "higher-mathematics old_higher_2013_ms p19: Cambria Math italic, read by eye"
+  },
+  "1c74dbe1db271724": {
+   "c": "∴",
+   "note": "proposed by the naming tool from f57fc3ea37150919 (0.92): old_higher_2009_ms:9"
+  },
+  "1d9379a00f3c5326": {
+   "c": "d",
+   "note": "proposed by the naming tool from f8b7dda86bf6503a (0.99): old_higher_2007_paper:9"
+  },
+  "1dcb7e3506eca14c": {
+   "c": "⎜",
+   "note": "proposed by the naming tool from 478127161d603825 (1.00): old_higher_2009_ms:7"
+  },
+  "20255bd2ae629f91": {
+   "c": "→",
+   "note": "higher-mathematics old_higher_2013_ms p12: the vector arrow over \"AT\", Cambria Math, read by eye"
+  },
+  "21b38793b9dadf24": {
+   "c": "≃",
+   "note": "proposed by the naming tool from 856aa7ead36b711c (1.00): old_higher_2009_ms:3"
+  },
+  "24560d827e8ff392": {
+   "c": "≠",
+   "note": "higher-mathematics old_higher_2007_ms p10: \"≠ 0\", read by eye"
+  },
+  "286353210ec4095f": {
+   "c": "b",
+   "note": "proposed by the naming tool from a38f2e2019272e4b (1.00): old_higher_2007_paper:9"
+  },
+  "2ce49da92bdd91a9": {
+   "c": "3",
+   "note": "proposed by the naming tool from fdfd12ed1aa0d759 (0.97): old_higher_2007_paper:9"
+  },
+  "375a8661085f8ef7": {
+   "c": "≈",
+   "note": "higher-mathematics old_higher_2013_ms p27: \"Pₜ ≈ 0\", read by eye"
+  },
+  "3a6f7ae75e93db26": {
+   "c": "𝑖",
+   "note": "proposed by the naming tool from a5a1ca27972d497e (0.86): old_higher_2013_ms:7"
+  },
+  "3d9410a3eaeaa963": {
+   "c": "⎠",
+   "note": "proposed by the naming tool from d0ee3500507a4613 (0.97): old_higher_2009_ms:7"
+  },
+  "440b03d98b0ffb1f": {
+   "c": "π",
+   "note": "proposed by the naming tool from 09383d7a0a870f3f (0.88): old_higher_2009_ms:9"
+  },
+  "44a2b8e08b1b1a9e": {
+   "c": "⎝",
+   "note": "proposed by the naming tool from 8e5a57badd2d2fff (0.97): old_higher_2009_ms:7"
+  },
+  "46f48f503197828c": {
+   "c": "^",
+   "note": "higher-mathematics old_higher_2009_ms p17: an accent over a letter, read by eye"
+  },
+  "4d7627843ce1975f": {
+   "c": "a",
+   "note": "proposed by the naming tool from aca76f3a7f1f3f99 (1.00): old_higher_2007_paper:9"
+  },
+  "4da46216dae3c9c9": {
+   "c": "⋯",
+   "note": "proposed by the naming tool from 8db6bcdbc3373fc8 (1.00): old_higher_2011_ms:8"
+  },
+  "4f6897055fe7fcc7": {
+   "c": "𝑃",
+   "note": "proposed by the naming tool from 4f6897055fe7fcc7 (1.00): old_higher_2013_ms:26"
+  },
+  "52c98e9c5b06b260": {
+   "c": "′",
+   "note": "proposed by the naming tool from 52c98e9c5b06b260 (1.00): old_higher_2013_ms:9"
+  },
+  "59fb8debfd50eeb2": {
+   "c": "≡",
+   "note": "proposed by the naming tool from 749d4377333c32aa (1.00): old_higher_2009_ms:17"
+  },
+  "5a04d67102e78f43": {
+   "c": "𝐿",
+   "note": "higher-mathematics old_higher_2013_ms p23: \"L =\", Cambria Math italic, read by eye"
+  },
+  "5aa113d22a5624d2": {
+   "c": "e",
+   "note": "proposed by the naming tool from 5aa113d22a5624d2 (1.00): old_higher_2013_ms:17"
+  },
+  "5ce5ec68f6c98604": {
+   "c": "↓",
+   "note": "proposed by the naming tool from 9004e7aed04045ab (0.98): old_higher_2009_ms:3"
+  },
+  "5dbd3996dc7cdbab": {
+   "c": "∴",
+   "note": "higher-mathematics old_higher_2009_ms p5: read by eye"
+  },
+  "5e1ea8e3311ba3b9": {
+   "c": "𝑜",
+   "note": "proposed by the naming tool from 5e1ea8e3311ba3b9 (1.00): old_higher_2013_ms:12"
+  },
+  "68bb0283e8788bd4": {
+   "c": "u",
+   "note": "proposed by the naming tool from e9f4c4f85538f87e (1.00): old_higher_2010_paper:3"
+  },
+  "6b7d0b06c953d761": {
+   "c": "b",
+   "note": "proposed by the naming tool from 52efa6ba4620072d (1.00): old_higher_2010_paper:2"
+  },
+  "6bf16cd0f4884599": {
+   "c": "⌠",
+   "note": "proposed by the naming tool from 8363706156f3e9e1 (0.99): old_higher_2009_ms:14"
+  },
+  "71eeff30a022da99": {
+   "c": "S",
+   "note": "proposed by the naming tool from 71eeff30a022da99 (1.00): old_higher_2013_ms:16"
+  },
+  "74d5ed464abde531": {
+   "c": "⎯",
+   "note": "proposed by the naming tool from 2da9c34371f88c65 (1.00): old_higher_2010_ms:7"
+  },
+  "7797e4e9849be96b": {
+   "c": "n",
+   "note": "proposed by the naming tool from 3eef985eb6cdd8ab (0.99): old_higher_2007_paper:9"
+  },
+  "7eaa1f875c70304f": {
+   "c": "l",
+   "note": "proposed by the naming tool from 7eaa1f875c70304f (1.00): old_higher_2013_ms:21"
+  },
+  "81ff84ad3e753c4d": {
+   "c": "⎜",
+   "note": "proposed by the naming tool from 478127161d603825 (1.00): old_higher_2009_ms:7"
+  },
+  "84b4d20c37152879": {
+   "c": ",",
+   "note": "proposed by the naming tool from 2b34dda245a402fd (0.99): old_higher_2010_paper:3"
+  },
+  "84b65e4b5bd22990": {
+   "c": "Q",
+   "note": "higher-mathematics old_higher_2013_ms p16: \"QP\" under a vector arrow, read by eye"
+  },
+  "8551ec15309b3784": {
+   "c": "–",
+   "note": "proposed by the naming tool from e7e852936d7f6db2 (1.00): old_higher_2010_paper:3"
+  },
+  "88e4d6eb6d7764ce": {
+   "c": "1",
+   "note": "proposed by the naming tool from b4f8c0f9310a302c (0.98): old_higher_2007_paper:9"
+  },
+  "8a6818b62b784ca9": {
+   "c": "A",
+   "note": "proposed by the naming tool from 8a6818b62b784ca9 (1.00): old_higher_2013_ms:12"
+  },
+  "8ec6a0cb8dd654f2": {
+   "c": "b",
+   "note": "proposed by the naming tool from ac5a9765c9be7e28 (0.99): old_higher_2007_paper:9"
+  },
+  "90d81e50f1fa8b7c": {
+   "c": "T",
+   "note": "proposed by the naming tool from 90d81e50f1fa8b7c (1.00): old_higher_2013_ms:12"
+  },
+  "90fed1142596f82d": {
+   "c": "a",
+   "note": "proposed by the naming tool from 90fed1142596f82d (1.00): old_higher_2013_ms:14"
+  },
+  "922f966abf3570ba": {
+   "c": "∫",
+   "note": "proposed by the naming tool from 1a2f3695f6eb2a84 (0.97): old_higher_2007_ms:12"
+  },
+  "939dff2b2f95629d": {
+   "c": "¯",
+   "note": "ah-statistics modern_2021_ms p17: the bar of \"X̄\", read by eye"
+  },
+  "93c90b300b716844": {
+   "c": "v",
+   "note": "proposed by the naming tool from 1341b15e9918c09d (0.99): old_higher_2010_paper:3"
+  },
+  "99a2e21f781b9f85": {
+   "c": "<",
+   "note": "proposed by the naming tool from 99a2e21f781b9f85 (1.00): old_higher_2013_ms:17"
+  },
+  "9be981688f8d480e": {
+   "c": "–",
+   "note": "proposed by the naming tool from 9be981688f8d480e (1.00): old_higher_2013_ms:8"
+  },
+  "9da5d09978e45ca4": {
+   "c": "→",
+   "note": "proposed by the naming tool from ff501a2b591af940 (1.00): old_higher_2010_ms:7"
+  },
+  "a51f2d13627abc15": {
+   "c": ".",
+   "note": "proposed by the naming tool from 3a04348e06c99976 (1.00): old_higher_2007_paper:1"
+  },
+  "a5d1dc90162b2773": {
+   "c": "⎞",
+   "note": "proposed by the naming tool from 99b36638cce9b2ba (0.97): old_higher_2009_ms:7"
+  },
+  "a607ecc16cdf1ec0": {
+   "c": "=",
+   "note": "proposed by the naming tool from 3f98477e18b70f51 (1.00): old_higher_2007_paper:9"
+  },
+  "a958aa5fc8c7857b": {
+   "c": "√",
+   "note": "proposed by the naming tool from ad444392620837ae (1.00): old_higher_2009_ms:6"
+  },
+  "ac7973ad36cf7ce4": {
+   "c": "𝑏",
+   "note": "proposed by the naming tool from 32b6459bae561798 (0.92): old_higher_2013_ms:16"
+  },
+  "b0f4aa283643f3c3": {
+   "c": "𝑠",
+   "note": "proposed by the naming tool from 054dcbf3006147f2 (0.85): old_higher_2013_ms:7"
+  },
+  "b464654b5d69f56d": {
+   "c": "⎛",
+   "note": "proposed by the naming tool from 7009efaad279f786 (0.97): old_higher_2009_ms:7"
+  },
+  "b5215d0556bdd81b": {
+   "c": "–",
+   "note": "proposed by the naming tool from a01a129c1f70a23e (1.00): old_higher_2009_ms:3"
+  },
+  "ba35a3c115bd86d1": {
+   "c": "b",
+   "note": "proposed by the naming tool from ac5a9765c9be7e28 (1.00): old_higher_2007_paper:1"
+  },
+  "bd8813eb4315ee8b": {
+   "c": "∧",
+   "note": "higher-mathematics old_higher_2009_ms p3: the marking signs' roof, read by eye"
+  },
+  "c185fb6d8bb5269e": {
+   "c": "•",
+   "note": "proposed by the naming tool from sqa-code-Regular:• (0.97): modern_2015_paper:12"
+  },
+  "c7a53755ee799aad": {
+   "c": "P",
+   "note": "proposed by the naming tool from c7a53755ee799aad (1.00): old_higher_2013_ms:16"
+  },
+  "c7db59d1423fadcd": {
+   "c": "π",
+   "note": "proposed by the naming tool from 0c0fef04c0295fd1 (0.94): old_higher_2009_ms:9"
+  },
+  "c88705877f2850bc": {
+   "c": "×",
+   "note": "proposed by the naming tool from f8d739b89a82f154 (1.00): old_higher_2009_ms:7"
+  },
+  "d0cdfa87ba2ccaf0": {
+   "c": "D",
+   "note": "higher-mathematics old_higher_2014_ms p20: \"CD\" under a vector arrow, read by eye"
+  },
+  "d11073bc2b6f2ace": {
+   "c": "⎮",
+   "note": "proposed by the naming tool from 222e03c42563a2e3 (1.00): old_higher_2009_ms:14"
+  },
+  "d1ebb960fa934a7c": {
+   "c": "R",
+   "note": "proposed by the naming tool from ef06238de9f042bd (0.99): modern_2015_paper:2"
+  },
+  "d3fdd311e697b6e7": {
+   "c": "⇔",
+   "note": "higher-mathematics old_higher_2009_ms p12: read by eye"
+  },
+  "d545a9ec83e3196d": {
+   "c": "R",
+   "note": "proposed by the naming tool from d545a9ec83e3196d (1.00): old_higher_2013_ms:16"
+  },
+  "d941229cbaf30fe8": {
+   "c": "C",
+   "note": "higher-mathematics old_higher_2013_ms p13: \"TC\" under a vector arrow, read by eye"
+  },
+  "de8f831f19264c13": {
+   "c": "∞",
+   "note": "higher-mathematics old_higher_2007_ms p11: \"as n → ∞\", read by eye"
+  },
+  "e4070c7315bcbbf7": {
+   "c": "a",
+   "note": "proposed by the naming tool from 7678449843ce7ac6 (0.98): old_higher_2007_paper:9"
+  },
+  "e9d763c86824e932": {
+   "c": ":",
+   "note": "proposed by the naming tool from 75b0665004ee82a2 (0.88): old_higher_2013_ms:12"
+  },
+  "ed3156ed7edea1eb": {
+   "c": "𝑛",
+   "note": "proposed by the naming tool from 4a68887590dd42ec (0.85): old_higher_2013_ms:14"
+  },
+  "ed4db7e09e853d8e": {
+   "c": "t",
+   "note": "proposed by the naming tool from ed4db7e09e853d8e (1.00): old_higher_2013_ms:17"
+  },
+  "f1cc02a05fc7aad7": {
+   "c": ",",
+   "note": "proposed by the naming tool from f1cc02a05fc7aad7 (1.00): old_higher_2013_ms:8"
+  },
+  "fa80759f190e8905": {
+   "c": ".",
+   "note": "proposed by the naming tool from 3a04348e06c99976 (1.00): old_higher_2007_paper:9"
+  },
+  "fc2ca4061b53e25c": {
+   "c": "%",
+   "note": "higher-mathematics old_higher_2013_ms p27: \"89%\", read by eye"
+  },
+  "fce54e2f89eed2d4": {
+   "c": "Δ",
+   "note": "proposed by the naming tool from 314533085389d3f6 (1.00): old_higher_2009_ms:17"
   }
  },
  "frozen": {
@@ -1500,6 +1852,30 @@
   "n5-physics/modern_2023_ms:4:429.96:157.20": {
    "c": "𝑡",
    "note": "frozen from names.py (no ink to key it by)"
+  },
+  "ah-statistics/modern_2019_paper:6:156.71:519.11": {
+   "c": "·",
+   "note": "a decimal point with no text layer, read by eye; its outline stands for \"·\" and \"∙\" in other papers, so its key cannot carry one name"
+  },
+  "ah-statistics/modern_2019_paper:6:243.53:519.11": {
+   "c": "·",
+   "note": "a decimal point with no text layer, read by eye; its outline stands for \"·\" and \"∙\" in other papers, so its key cannot carry one name"
+  },
+  "ah-statistics/modern_2019_paper:6:333.16:519.11": {
+   "c": "·",
+   "note": "a decimal point with no text layer, read by eye; its outline stands for \"·\" and \"∙\" in other papers, so its key cannot carry one name"
+  },
+  "ah-statistics/modern_2019_paper:8:265.83:585.24": {
+   "c": "·",
+   "note": "a decimal point with no text layer, read by eye; its outline stands for \"·\" and \"∙\" in other papers, so its key cannot carry one name"
+  },
+  "ah-statistics/modern_2019_paper:8:365.61:585.24": {
+   "c": "·",
+   "note": "a decimal point with no text layer, read by eye; its outline stands for \"·\" and \"∙\" in other papers, so its key cannot carry one name"
+  },
+  "ah-statistics/modern_2019_paper:8:130.90:632.65": {
+   "c": "·",
+   "note": "a decimal point with no text layer, read by eye; its outline stands for \"·\" and \"∙\" in other papers, so its key cannot carry one name"
   }
  }
 }

@@ -5,6 +5,7 @@ import * as mupdf from "mupdf";
 import { loadCourse } from "../../core/course.ts";
 import { forget, release } from "../../pdf/mupdf.ts";
 import { glyphKinds, inkBox } from "../../pdf/glyphkeys.ts";
+import { rawDoc } from "../../pdf/raw.ts";
 
 test("the tight box of path data solves curve extremes", () => {
   assert.deepEqual(inkBox("M0 0C0 1 1 1 1 0Z"), [0, 0, 1, 0.75]);   // (control points reach 1; the curve 0.75)
@@ -46,4 +47,10 @@ test("glyphs of N5 Physics 2023 P: one key across subsets, no ink for a space, i
   assert.ok(k.ink[4 * g + 1]! < -0.1 && k.ink[4 * g + 3]! > 0.4);  // (em, y up: the descender below the baseline)
   for (const f of fonts.values()) release(f);
   release(doc);
+});
+
+test("a Type 3 glyph is a drawing, no outline: no ink, and the document traces (old Higher Mathematics 2010 MS)", () => {
+  const raw = rawDoc(loadCourse("higher-mathematics"), "old_higher_2010_ms");
+  assert.ok(raw.kinds.n > 100);
+  assert.ok(raw.kinds.outline.some((d: string) => d === ""));
 });

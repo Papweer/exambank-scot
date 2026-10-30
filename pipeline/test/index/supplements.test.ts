@@ -39,3 +39,10 @@ test("supplements: in a paper of two parts, a sheet is the part's whose question
   assert.deepEqual([...missingSheets(new Map([["2_1", [null]]]), [sheet])], []);
   assert.deepEqual([...missingSheets(new Map([["1_1", [null]]]), [sheet])], [["1_1", ["?"]]]);   // (not Section 1's Q1)
 });
+
+test("Higher Applications of Mathematics 2025: a pre-release booklet's documents as sheets, each for the questions naming its title", () => {
+  const c = loadCourse("higher-applications-of-mathematics"), names = buildNames(c), paper = loadDoc(c, "modern_2025_paper", names);
+  const ix = ixDoc(paper, docMeasures(paper, names)), supp = loadDoc(c, "modern_2025_supp", names), sheets = readSupplements(supp, docMeasures(supp, names).furniture, mentioned(ix, findQuestions(ix).questions));
+  assert.deepEqual(sheets.map((s) => `${s.n} p${s.pages.map((p) => p.page).join("+")} for ${s.for.map((f) => f.q).join(",")}`),
+    ["1 p1 for 3", "2 p2 for 6", "3 p3 for 9", "4 p4+5 for "]);
+});

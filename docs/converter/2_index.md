@@ -23,6 +23,7 @@ Contents:
 - [Supplementary sheets](#supplementary-sheets)
 - [Credits](#credits)
 - [Removed for copyright](#removed-for-copyright)
+- [Questions on software](#questions-on-software)
 - [Overrides](#overrides)
 - [The spec reader](#the-spec-reader)
 - [Checking an index change](#checking-an-index-change)
@@ -229,7 +230,8 @@ crosses, nearest the middle, without bands.
 column), that is one or two digits and "." or "," (a stop set apart within 3 pt on its baseline joins it: "17 ."; a
 raised decimal point is no stop), or digits and "." glued to the question's first word ("31.The"). Nothing may stand
 to its left on its line (in the right column, nothing within 5 pt of a bold number, 20 pt of another), and a word must
-follow within 45 pt, or nothing within 100 pt (not in the right column), or the number is bold. A `question`
+follow within 45 pt, or nothing within 100 pt (not in the right column), or the number is bold. "1. (continued)" is no
+candidate (a paper of few questions would read it as Paper 2's restart at 1: AH Statistics' Paper 1). A `question`
 override puts a candidate at its place instead.
 
 **Headings (G13).** The social subjects head each question "Question 3" on its own line (Geography, History). The
@@ -366,20 +368,28 @@ export puts it on the piece). A paper with no source labels has none.
 
 `readScheme(ms, questions)` (`index/scheme.ts`).
 
-**The key.** On each page, a number "N." (1 to `mcq`) followed on its line (middles within 5 pt, within 160 pt to the
-right) by a lone letter of the course's `options`. The key is the page holding most of it and the pages either side of it
+**The key.** On each page, a number "N." (1 to `mcq`), or "1.03" (a paper and its question, old Higher Mathematics
+2007-09 MS), followed on its line (middles within 5 pt, within 160 pt to the right) by a lone letter of the course's
+`options`. The key is the page holding most of it and the pages either side of it
 while the key is incomplete and they hold five or more (its first page can hold the fewer: revised Higher Biology 2013
 MS's 14 over 16); pairs sorted by number.
 
 **Where written rows begin.** After the key's last page in a two-part series with multiple choice (the written answers
-start on the page after it); from the key's first page in a one-part series (the written numbers follow the key's).
+start on the page after it); from the key's first page in a one-part series (the written numbers follow the key's). A
+series with `written_after_mcq` (old Higher Mathematics: Paper 1 runs on past its multiple choice) reads part 1's rows
+from `mcq` + 1 there, and part 2's from the first page saying "Paper 2" after them, its last question's notes before
+that heading being none of its.
 Without multiple choice: the first page whose opening fifteen words match "Instruction(s) for each question" (AH
 History 2016 MS: "Detailed Marking Instruction for each question") or "Sample answer and mark allocation", else after the last page opening "General Marking Principles", else page 0; a two-part
 series without multiple choice starts its Paper 2 rows at the first such heading after the page printing "Paper 2" and
 "Marking", else at the first such heading after the page following one printing the first paper's END phrase (Higher
-Geography's Paper 2 scheme cover names the paper, "Global Issues and Geographical Skills"). A question's number may be
-a heading's, "Question 6" (AH History's schemes repeat the question after it: G13), its number with a stop ("Question
-16.", AH History 2026) or joined to the word ("Question79", 2016); a scheme heading three of its questions or more so
+Geography's Paper 2 scheme cover names the paper, "Global Issues and Geographical Skills"), else at the first table
+after that cover: a page with "Question" in the number column and the Max mark title on its line, past the principles
+printed again (Higher Mathematics 2015 MS's Paper 2; `tableAfter()`). A question's number may
+be a heading's, "Question 6" (AH History's schemes repeat the question after it: G13), its number with a stop ("Question
+16.", AH History 2026), joined to the word ("Question79", 2016), or with a part's letters ("Questions 73ab", AH History
+2018); a heading far under the page's text size is none (N5 Applications of Mathematics 2026 MS heads each table
+"Question 1" at 2 pt, hidden text, its own row numbering it). A scheme heading three of its questions or more so
 (as many as the part has, if fewer) has no question by a number alone (AH History 2016-18 MS number their general
 principles "1." to "6." before them, the first question's heading not on a page's opening words). A series of three parts or more
 without multiple choice starts each further part's rows on the first page whose running head names another part
@@ -394,7 +404,9 @@ where one follows ("Section C: Animal Behaviour"; the numbered points of the ess
 sliver of 3 pt or less left of the last question on the next section's page is dropped.
 
 **Written areas** (`writtenRows()`): numbers (one or two digits, with or without a stop, alone or before "(", or with an
-alternative's letter, "1A" or "1b") in the left 16% of the page, nothing to their left on their line, from the expected one to 2 past it (never past the paper's
+alternative's letter, "1A" or "1b", or "1.03" for a paper and its question) in the left 16% of the page, at the page's
+text size (a bullet's raised "•³" stands in that column: at most 0.75 of it is no number, Higher Mathematics 2015 MS),
+under no notes' heading (`inNotes()`), nothing to their left on their line, from the expected one to 2 past it (never past the paper's
 last question of that part). Once a section heads a question by its alternative's letter ("1A"), a later question whose
 paper names alternatives is found only so ("2A"), never by a point's "2." in the same column (old Human Biology 2013). The first number found sets the column (later ones at most 15 pt right of it, unless under
 the page's "Question" title) and the weight (a number of the other weight is taken only when it is the expected one and
@@ -411,10 +423,17 @@ to the next question's:
   over it, its top border, else 4 pt over its words.
 - **Pages**: continuation pages from the content area's top; a continuation holding nothing but furniture and rules is
   dropped (G4: a scheme table's borders alone are not content). The last question stops after a page printing an END
-  phrase, before a page of fewer than 10 words or a page printing "Paper 2" and "Marking".
+  phrase, before a page of fewer than 10 words or a page printing "Paper 2" and "Marking". A page printing "PAGE
+  INTENTIONALLY BLANK" stops nothing and is no region (N5 Mathematics 2026 MS's Q13, its part (c) after one).
 - **"Total marks."** A closing "Total marks" row ends the last region at the row rule above it, or, where that rule
   lies within 15 pt of the region's top and the region is not the only one, drops it.
 - Landscape pages are read at their own width.
+
+**Notes (`inNotes()`).** A word under a scheme's "Notes:" or "Commonly Observed Responses:" heading (standing alone on
+its line, left of 0.16 W), no row rule or table head since, is a note's: its numbers are no questions (N5 Mathematics
+2026 MS sets question 5's notes in the questions' own weight and column), and a label there is a worked response's
+unless a mark stands on its line past 0.8 W (a part's row can follow notes with no rule: Higher Applications 2025
+Q4 (b)). The rule closing the heading's own shaded band, within 4 pt of it, is no row's (Higher Mathematics 2015 MS).
 
 The areas and their rows are settled afterwards ([below](#settling-the-regions)).
 
@@ -653,6 +672,11 @@ colour layouts, renders and larger drawings):
   unnumbered one) and an index problem; the structure check fails the question on it (`sheets`: AH Graphic
   Communication 2021 Q4's sheet 4 had once been lost whole, with no reason given).
 - **Text**: the sheet's words, for search.
+- **Pre-release documents** (Higher Applications of Mathematics' data booklet): a cover saying "… a set of four
+  documents:" lists them, "1. Deductions from salaries"; the same line heads each document, one sheet each (two may share
+  a page), its number and title from it. A question's "refer to the information on ‘Lifetime ISA’ given in the
+  pre-release material" adds it to the sheet of that title, else to the one printing those words (2023's "Scottish Tax
+  Bands 2022/23", a heading inside its "Deductions from salaries"); case aside.
 
 A sheet: `{n, title, pages: [{page, turn, head?}], for: [{part?, q, parts}], spread, text}`. The export writes the sheets
 a kept question uses (a left-out question's are none) and gives each index entry its paper's sheets for its part and
@@ -765,6 +789,13 @@ names:
 A scheme that keeps the gone question's rows (N5 Business Management 2016's, marked "THIS MARKING INSTRUCTION HAS BEEN
 REMOVED"; Higher 2024's all) reads them as a scheme area for no question of the paper: nothing takes them. The phrases
 are constants beside the rule, as `COVER_TOTAL` is, not vocabulary, whose every edit measures every document again.
+
+## Questions on software
+
+Higher Applications of Mathematics' covers name the questions answered on a computer: "Questions 5, 8 and 12 must be
+completed on software and then be printed." `onSoftware()` (`index/software.ts`) reads that sentence from the paper's
+first page and marks them `software`: in the index and its totals, left out (`Course.leftOut`, as subjects.md has it:
+the site has no spreadsheet). A question leaves whole, its few written parts with it.
 
 ## Overrides
 

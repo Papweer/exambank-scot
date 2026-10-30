@@ -122,6 +122,8 @@ function sectionOf(course: Course, e: Entry, unit: string | undefined, printed: 
     const c = s.calculator ?? true;
     return (Array.isArray(c) ? c[e.part - 1] : c) ? "calc" : "noncalc";
   }
+  const papers = s.paper_sections as string[] | undefined;   // (a course of two papers both with a calculator: AH Statistics')
+  if (papers) return papers[e.part - 1]!;
   const named = s.sections as string[] | undefined;
   if (named && printed) return named[printed - 1]!;
   const byUnit = Object.entries(exam).find(([, x]) => unit !== undefined && x.units?.includes(unit))?.[0];

@@ -2,8 +2,8 @@
 // Communication prints its colour layouts, renders and larger drawings on sheets apart from the question paper; each
 // sheet's pages, how they are turned, the questions it serves and its words for search.
 //   mentioned(ix, questions) -> each question's sheets named (its words: "supplementary sheets 2 and 3"; null unnumbered)
-//   readSupplements(supp, furniture, named) -> Sheet[] (furniture: the supplement's own, per page; named: mentioned's)
-//   missingSheets(named, sheets) -> each question's sheets named that the paper lacks (the index records them: )
+//   readSupplements(supp, furniture, asked) -> Sheet[] (furniture: the supplement's own, per page; asked: mentioned's)
+//   missingSheets(asked, sheets) -> each question's sheets named that the paper lacks (the index records them: )
 // A sheet's heading ("Supplementary sheet 1 for use with question 1 (a) (i), (ii) and (iv)") gives its number, title
 // and the parts it serves; a question's own words name more ("Refer to supplementary sheet 2"). The cover, blank pages
 // and the acknowledgements are no sheet's; a page without a heading is the sheet's before it, and so is one repeating
@@ -29,6 +29,9 @@ export interface Sheet { n: string; title: string; pages: SheetPage[]; for: Shee
 
 const HEADING = /^\s*supplementary\s+sheets?\b/i;
 const ACK = /acknowledge?ments?\b/i;
+const CONTENTS = /\bset\s+of\s+(?:\S+\s+)?documents\s*:/i, ENTRY = /^\s*(\d+)\.\s+(\S.*?)\s*$/;   // (a pre-release booklet's cover lists its
+                                                    // documents, "1. Deductions from salaries": Higher Applications of Mathematics)
+const PRE_RELEASE = /\brefer\s+to\s+the\s+information\s+on\s+((?:[‘'][^’']+[’']\s*(?:,|and)?\s*)+)given\s+in\s+the\s+pre.release/gi;
 const NUMBER = /^\s*supplementary\s+sheets?\s+(\d+[a-z]?)\b/i;
 const FOR = /for\s+use\s+with\s+questions?\s+(.+)$/i;
 export const SPACES = /[  -​ ]/g;
@@ -177,6 +180,11 @@ export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<string
   for (const e of questions) {
     const text = e.regions.flatMap((r) => wordsIn(ix.page(r.page), r.rect).filter((w) => !(/^\p{Nd}/u.test(w.text) && inMarksColumn(r.page, w.box, column))))
       .map((w) => w.text).join(" ").replace(SPACES, " ");
+    for (const m of text.matchAll(PRE_RELEASE)) {    // (a pre-release document, by its title)
+      const key = `${e.part}_${e.q}`, list = out.get(key) ?? [];
+      list.push(...[...m[1]!.matchAll(/[‘']([^’']+)[’']/g)].map((t) => `${TITLED}${t[1]!.trim()}`));
+      out.set(key, list);
+    }
     for (const m of text.matchAll(/supplementary\s+sheets?((?:\s*(?:\d+[a-z]?|,|and|to))*)/gi)) {
       const nums = [...m[1]!.matchAll(/\d+[a-z]?|to/g)].map((x) => x[0]), found: string[] = [];
       nums.forEach((t, k) => {
@@ -192,19 +200,35 @@ export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<string
   return out;
 }
 
+const TITLED = "title:";
+
+/** the sheet a question's name means: a number, or a document's title, its own or a heading inside it (2023's "Scottish
+ *  Tax Bands 2022/23", in its "Deductions from salaries") */
+function named(sheets: readonly Sheet[], n: string): Sheet | undefined {
+  if (!n.startsWith(TITLED)) return sheets.find((s) => s.n === n);
+  const title = n.slice(TITLED.length).replace(SPACES, " ").toLowerCase();
+  return sheets.find((s) => s.title.toLowerCase().endsWith(title)) ?? sheets.find((s) => s.text.toLowerCase().includes(title));
+}
+
+/** the documents a pre-release booklet's cover lists: {"1. Deductions from salaries": …} as printed, else none */
+function documents(supp: DocModel): Set<string> {
+  const ls = lines(supp.page(0)), at = ls.findIndex((l) => CONTENTS.test(l.text));
+  return new Set(at < 0 ? [] : ls.slice(at + 1).map((l) => l.text).filter((t) => ENTRY.test(t)));
+}
+
 /** a turned page's lines in the order it reads upright (text running up the page: its bottom first) */
 function uprightOrder(ls: { text: string; box: Box }[], t: number): { text: string; box: Box }[] {
   const key = (b: Box) => t === 90 ? [b[0], -b[3]] : t === 270 ? [-b[2], b[1]] : t === 180 ? [-b[3], -b[2]] : [b[1], b[0]];
   return [...ls].sort((a, b) => { const ka = key(a.box), kb = key(b.box); return ka[0]! - kb[0]! || ka[1]! - kb[1]!; });
 }
 
-export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], named: ReadonlyMap<string, readonly (string | null)[]>, parts = 1): Sheet[] {
-  const sheets: Sheet[] = [], texts: string[][] = [], blank = new RegExp(vocabulary(supp.course).index.blank);
+export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], asked: ReadonlyMap<string, readonly (string | null)[]>, parts = 1): Sheet[] {
+  const sheets: Sheet[] = [], texts: string[][] = [], blank = new RegExp(vocabulary(supp.course).index.blank), docs = documents(supp);
   for (let p = 0; p < supp.pages; p++) {
     const pg = supp.page(p), ls = lines(pg), text = ls.map((l) => l.text).join("\n"), k = kind(pg, paintText(pg), blank);
     if (k === "cover" || k === "blank") continue;
     const t = turn(supp, pg, furniture[p]!), ordered = uprightOrder(ls, t), ack = ordered.findIndex((l) => ACK.test(l.text));
-    const heads = ordered.filter((l, i) => HEADING.test(l.text) && (k !== "acknowledgements" || i < ack));   // (on an acknowledgements
+    const heads = ordered.filter((l, i) => (HEADING.test(l.text) || docs.has(l.text)) && (k !== "acknowledgements" || i < ack));   // (on an acknowledgements
     if (k === "acknowledgements" && !heads.length) continue;   // page, a heading read before its title: the sheet printed over its
                                                                // acknowledgements, AH GC 2021's sheet 4; after it, a credit line
                                                                // naming the sheet, Higher GC 2015's)
@@ -217,7 +241,7 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
     heads.forEach((head, i) => {                     // (two sheets printed on one page, each under its heading: AH 2024's 3
       const at: SheetPage = { page: p, turn: t, head: head.box.map((v) => roundEven(v, 2)) as unknown as Box }, last = sheets[sheets.length - 1];   // and 4)
       if (i === 0 && last && (/\(continued\)/i.test(head.text) || head.text === last.title)) { last.pages.push(at); texts[texts.length - 1]!.push(text); return; }
-      const num = NUMBER.exec(head.text);
+      const num = NUMBER.exec(head.text) ?? ENTRY.exec(head.text);
       sheets.push({ n: num ? num[1]! : String(sheets.length + 1), title: head.text, pages: [at], for: refs(head.text).map(([q, parts]) => ({ q, parts })), spread: false, text: "" });
       texts.push([text]);
     });
@@ -227,14 +251,13 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
     s.spread = p.length === 2 && p[1] === p[0]! + 1 && spread(supp.page(p[0]!), supp.page(p[1]!));
     s.text = texts[i]!.join("\n").replace(/\s+/g, " ").trim();
   });
-  const numbered = new Map(sheets.map((s) => [s.n, s]));
   const at = (key: string) => key.split("_").map(Number) as [number, number];
-  for (const [key, ns] of [...named].sort((a, b) => at(a[0])[0] - at(b[0])[0] || at(a[0])[1] - at(b[0])[1])) {
+  for (const [key, ns] of [...asked].sort((a, b) => at(a[0])[0] - at(b[0])[0] || at(a[0])[1] - at(b[0])[1])) {
     const [part, q] = at(key), mine = (f: SheetFor) => f.q === q && (f.part === undefined || f.part === part);
     for (const n of ns) {                            // (an unnumbered one: the sheets for the question already, or the
       const targets = n === null                     //  paper's only sheet)
         ? (sheets.filter((s) => s.for.some(mine)).length ? sheets.filter((s) => s.for.some(mine)) : sheets.length === 1 ? sheets.slice(0, 1) : [])
-        : numbered.has(n) ? [numbered.get(n)!] : [];
+        : [named(sheets, n)].filter((x): x is Sheet => !!x);
       for (const s of targets) if (!s.for.some(mine)) s.for.push({ ...(parts > 1 ? { part } : {}), q, parts: [] });
     }
   }
@@ -244,11 +267,11 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
 
 /** the sheets a question names that its paper lacks: a number no sheet has, or an unnumbered one ("?") with no sheet
  *  for it (AH Graphic Communication 2021 Q4's sheet 4, once lost whole: ) */
-export function missingSheets(named: ReadonlyMap<string, readonly (string | null)[]>, sheets: readonly Sheet[]): Map<string, string[]> {
+export function missingSheets(asked: ReadonlyMap<string, readonly (string | null)[]>, sheets: readonly Sheet[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
-  for (const [key, ns] of named) for (const n of ns) {
+  for (const [key, ns] of asked) for (const n of ns) {
     const [part, q] = key.split("_").map(Number);
-    if (sheets.some((s) => (n === null ? s.for.some((f) => f.q === q && (f.part === undefined || f.part === part)) : s.n === n))) continue;
+    if (n === null ? sheets.some((s) => s.for.some((f) => f.q === q && (f.part === undefined || f.part === part))) : named(sheets, n)) continue;
     const list = out.get(key) ?? out.set(key, []).get(key)!;
     if (!list.includes(n ?? "?")) list.push(n ?? "?");
   }

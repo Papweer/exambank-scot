@@ -36,6 +36,7 @@ export interface IndexQuestion {
   sheets_missing?: string[];        // supplementary sheets its words name that its paper lacks ("?": an unnumbered one)
   removed?: true;                   // its picture removed for copyright, a notice in its place: left out (removed.ts)
   unmapped?: true;                  // it names a map extract its paper has no file of: left out (maps.ts)
+  software?: true;                  // the cover says it is answered on a computer: left out (software.ts)
 }
 export interface IndexFile {
   format: number; paper: string;
@@ -59,6 +60,7 @@ export interface Readings {
   missing?: ReadonlyMap<string, string[]>;   // each question's sheets named and not found (by "part_q")
   removed?: ReadonlySet<string>;    // the questions printed without their picture, a copyright notice in its place (removed.ts)
   unmapped?: ReadonlySet<string>;   // the questions naming a map extract the paper has no file of ("part_q")
+  software?: ReadonlySet<string>;   // the questions answered on a computer, as the cover says (software.ts)
 }
 
 const r2 = (v: number) => roundEven(v, 2);
@@ -89,6 +91,7 @@ export function indexFile(x: Readings): IndexFile {
     if (missing?.length) out.sheets_missing = missing;
     if (x.unmapped?.has(`${e.part}_${e.q}`)) out.unmapped = true;
     if (x.removed?.has(`${e.part}_${e.q}`)) out.removed = true;
+    if (x.software?.has(`${e.part}_${e.q}`)) out.software = true;
     return out;
   });
   const sheets = x.sheets.map((s) => ({ ...s, pages: s.pages.map((p) => ({ ...p, ...(p.head ? { head: box(p.head) } : {}) })) }));

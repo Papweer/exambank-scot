@@ -13,9 +13,10 @@
 
 import { strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
+import { median } from "../core/stats.ts";
 import { Furn } from "../measures/furniture.ts";
 import { vocabulary } from "../core/vocabulary.ts";
-import { inkTop, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
+import { inkTop, inNotes, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
 import { alternativesOf } from "./labels.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { empty, type Region } from "./questions.ts";
@@ -27,7 +28,11 @@ export interface SchemeQuestion {
 
 const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|[A-Z]$)/u;   // ("1A": a question's number with its alternative's letter, old Higher Biology)
 const EACH = /Instructions? for each question|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;
+const SCRIPT = 0.75;                // of the page's text size: a raised digit, no number of a question
+const BLANK = /\bPAGE\s+INTENTIONALLY\s+BLANK\b/i;   // (a page between a question's rows, no end of them: N5 Mathematics 2026 MS's Q13)
+const CODED = /^(\p{Nd})\.(\p{Nd}{2})$/u;   // ("1.03": a paper and its question, old Higher Mathematics 2007-09 MS)
 const TABLE_HEADER = new Set(["Question", "Sample", "Answers", "Answer"]);
+const HEAD_NUMBER = /^(\p{Nd}{1,2})[a-z]{0,3}[.:]?$/u;
 const sameLine = (a: Box, b: Box) => Math.abs((a[1] + a[3]) / 2 - (b[1] + b[3]) / 2) < 5;
 const textWords = (pg: IxPage) => pg.words.filter((w) => strip(w.text));
 
@@ -35,9 +40,9 @@ const textWords = (pg: IxPage) => pg.words.filter((w) => strip(w.text));
 function pageKey(pg: IxPage, n: number, options: string): Map<number, string> {
   const key = new Map<number, string>(), ws = textWords(pg);
   for (const w of ws) {
-    const m = NUM.exec(strip(w.text));
-    if (!m) continue;
-    const q = Number(m[1]);
+    const c = CODED.exec(strip(w.text)), m = c ? null : NUM.exec(strip(w.text));
+    if (c ? c[1] !== "1" : !m) continue;
+    const q = Number(c ? c[2] : m![1]);
     if (q < 1 || q > n || key.has(q)) continue;
     const right = ws.filter((v) => sameLine(v.box, w.box) && 0 < v.box[0] - w.box[2] && v.box[0] - w.box[2] < 160).sort((a, b) => a.box[0] - b.box[0]);
     const t = right.length ? strip(right[0]!.text) : "";
@@ -77,6 +82,24 @@ function sectionHead(ix: IxDoc, after: { page: number; y: number }): { page: num
   return null;
 }
 
+/** the first page after a scheme's cover opening a table of questions: "Question" in the number column, the Max mark
+ *  column's title on its line */
+function tableAfter(ix: IxDoc, cover: number): number | null {
+  const maxMark = /^Max$/i;
+  for (let p = cover + 1; p < ix.pages; p++) {
+    const pg = ix.page(p), ws = textWords(pg);
+    if (ws.some((w) => w.text === "Question" && w.box[0] < pg.w * 0.16 && ws.some((o) => maxMark.test(o.text) && Math.abs(o.box[1] - w.box[1]) < 12))) return p;
+  }
+  return null;
+}
+
+/** the first page from a place on that says "Paper 2" */
+function headedPaper(ix: IxDoc, from: number): number | null {
+  const paperTwo = new RegExp(vocabulary(ix.course).index.paperTwo);
+  for (let p = from; p < ix.pages; p++) if (paperTwo.test(ix.text(p))) return p;
+  return null;
+}
+
 function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number, part: number, after: { page: number; y: number } | null = null,
   choice: ReadonlySet<number> = new Set()): SchemeQuestion[] {
   const v = vocabulary(ix.course).index, ends = new RegExp(v.ends), paperTwo = new RegExp(v.paperTwo), wide = (pg: IxPage) => pg.w;   // (each page its own width: old AH Mathematics 2012 MS has a 612 pt cover over 595 pt pages)
@@ -90,22 +113,24 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   const hand = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_ms$/, ""), "scheme", part);   // (misprinted headings)
   for (let p = startPage; p < ix.pages; p++) {
     const pg = ix.page(p), ws = textWords(pg), W = wide(pg);
-    const numberAfter = (w: { box: Box }) => ws.find((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12 && /^\p{Nd}{1,2}[.:]?$/u.test(strip(o.text)));   // ("Question 1: Atmosphere", old Higher Geography)
+    const numberAfter = (w: { box: Box }) => ws.find((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12 && HEAD_NUMBER.test(strip(o.text)));   // ("Question 1: Atmosphere", old Higher Geography; "Questions 4ab", "Question 5a", N5 Applications 2026 MS)
     const head = ws.filter((w) => w.text === "Question" && w.box[0] < W * 0.16 && !numberAfter(w));   // (a title, not a heading's word)
-    const found: Omit<Found, "under" | "firstRow">[] = [];
+    const found: Omit<Found, "under" | "firstRow">[] = [], body = median(ws.map((w) => w.size));
     for (const w of ws) {
       if (w.box[0] > W * 0.16) continue;
-      const after = strip(w.text).toLowerCase() === v.questionWord.toLowerCase() ? numberAfter(w) : undefined, g = glued.exec(strip(w.text));
+      if (w.size < SCRIPT * body) continue;        // (a bullet's raised number in the number column, "•³", Higher Mathematics 2015 MS;
+                                                    // the 2 pt "Question 1" over each table of N5 Applications 2026 MS, a hidden heading)
+      const word = strip(w.text).toLowerCase(), after = word === v.questionWord.toLowerCase() || word === `${v.questionWord.toLowerCase()}s` ? numberAfter(w) : undefined, g = glued.exec(strip(w.text));
       if (after || g) {                            // (G13: a "Question 6" heading, AH History's, the question repeated after it)
-        found.push({ page: p, y: w.box[1], n: Number(g ? g[1] : strip(after!.text).replace(/[.:]$/, "")), x: w.box[0],
+        found.push({ page: p, y: w.box[1], n: Number(g ? g[1] : HEAD_NUMBER.exec(strip(after!.text))![1]), x: w.box[0],
           box: after ? [w.box[0], Math.min(w.box[1], after.box[1]), after.box[2], Math.max(w.box[3], after.box[3])] : w.box, parted: false, bold: w.bold, letter: false, heading: true });
         continue;
       }
-      const m = NUM.exec(strip(w.text));
-      if (!m) continue;
-      if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0])) continue;
+      const c = CODED.exec(strip(w.text)), m = c ? null : NUM.exec(strip(w.text));
+      if (c ? Number(c[1]) !== part : !m) continue;
+      if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0]) || inNotes(pg, w)) continue;
       const parted = ws.some((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 30 && o.text.startsWith("(a)"));
-      found.push({ page: p, y: w.box[1], n: Number(m[1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: /[A-Z]$/.test(m[0]), heading: false });
+      found.push({ page: p, y: w.box[1], n: Number(c ? c[2] : m![1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: !!m && /[A-Z]$/.test(m[0]), heading: false });
     }
     for (const [q, op, x, y] of hand) {            // (the number printed at the place replaced)
       if (op !== p) continue;
@@ -169,10 +194,10 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
                                                     // continuation holding something is kept however short)
         break;
       }
-      if (!(segs.length && empty(ix, p, [0, y0, W, pg.bottom], false))) segs.push({ page: p, rect: [0, y0, W, pg.bottom] });
+      if (!(segs.length && (empty(ix, p, [0, y0, W, pg.bottom], false) || BLANK.test(ix.text(p))))) segs.push({ page: p, rect: [0, y0, W, pg.bottom] });
       p++;
       if (p >= ix.pages) break;
-      if (!nxt && (ends.test(ix.furnitureText(p - 1)) || ends.test(ix.text(p - 1)) || textWords(ix.page(p)).length < 10 || (paperTwo.test(ix.text(p)) && ix.text(p).includes(v.schemeCover)))) break;
+      if (!nxt && (ends.test(ix.furnitureText(p - 1)) || ends.test(ix.text(p - 1)) || (textWords(ix.page(p)).length < 10 && !BLANK.test(ix.text(p))) || (paperTwo.test(ix.text(p)) && ix.text(p).includes(v.schemeCover)))) break;
       y0 = ix.page(p).top;
     }
     if (segs.length) {                             // (a "Total marks" row closing the question's table ends it above)
@@ -197,11 +222,13 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
   let written: SchemeQuestion[], first = { page: 0, y: Infinity };
   if (n) {
     const start = two ? on[on.length - 1]! + 1 : on[0]!;
-    written = writtenRows(ms, two ? 1 : n + 1, last.get(two ? 2 : 1) ?? 0, start, two ? 2 : 1);
-    for (let part = 3; part <= ms.series.parts; part++) {   // (each further section numbered from 1 again after the one
+    const mixed = two && ms.series.written_after_mcq;   // (Paper 1 runs on written: Paper 2's rows after its last, as a further section's)
+    written = mixed ? writtenRows(ms, n + 1, last.get(1) ?? 0, start, 1) : writtenRows(ms, two ? 1 : n + 1, last.get(two ? 2 : 1) ?? 0, start, two ? 2 : 1);
+    for (let part = mixed ? 2 : 3; part <= ms.series.parts; part++) {   // (each further section numbered from 1 again after the one
       const b = written[written.length - 1];         //  before's last: old Higher Biology's Section C, old AH Biology's
       if (!b) break;                                 //  three units; that last question ends where it starts)
-      const c = writtenRows(ms, 1, last.get(part) ?? 0, b.page, part, { page: b.page, y: b.y }, choice(part)), cut = c[0]?.regions[0];
+      const from = mixed ? headedPaper(ms, b.page) : null;   // (from Paper 2's heading: the last question's notes before it are none)
+      const c = writtenRows(ms, 1, last.get(part) ?? 0, from ?? b.page, part, from === null ? { page: b.page, y: b.y } : null, choice(part)), cut = c[0]?.regions[0];
       if (!cut) break;
       b.regions = b.regions.filter((r) => r.page < cut.page || (r.page === cut.page && r.rect[1] < cut.rect[1]))
         .map((r) => (r.page === cut.page ? { ...r, rect: [r.rect[0], r.rect[1], r.rect[2], Math.min(r.rect[3], cut.rect[1])] as Region["rect"] } : r))
@@ -262,8 +289,9 @@ export function readScheme(ms: IxDoc, questions: { part: number; q: number; text
       const ends = new RegExp(v.ends);   // (else the page after the first paper's END phrase: a
       for (let p = start + 1; p < ms.pages && cover < 0; p++) if (ends.test(ms.text(p - 1))) cover = p;   // cover naming the paper,
                                                     // "Global Issues and Geographical Skills", Higher Geography)
-      const begin = begins.find((p) => p > cover) ?? (cover >= 0 ? cover + 1 : undefined);   // (its rows after its cover where no
-                                                    // heading opens them: old Higher Geography 2008-12)
+      const begin = begins.find((p) => p > cover) ?? (cover >= 0 ? tableAfter(ms, cover) ?? cover + 1 : undefined);   // (its rows after its cover
+                                                    // where no heading opens them, old Higher Geography 2008-12; from its first
+                                                    // table, past principles printed again, Higher Mathematics 2015 MS's Paper 2)
       if (cover >= 0 && begin !== undefined) written = written.concat(writtenRows(ms, 1, last.get(2) ?? 0, begin, 2));
     }
   }

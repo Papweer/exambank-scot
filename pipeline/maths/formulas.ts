@@ -293,9 +293,14 @@ function extent(ln: Item[], input: ReadInput): FormulaRead[] {
   let i = 0;
   while (i < ln.length) {
     if (kinds[i] !== "seed" && kinds[i] !== "maths") { text.push(ln[i]!); i++; continue; }
-    const s = span(ln, kinds, i, text, input);
+    const seed = i, s = span(ln, kinds, i, text, input);
     i = s.i;
     let last = s.last;
+    if (last < seed) {                                  // (its brackets settled, the span ends before its seed: a ")" it did not open
+      text.push(...ln.slice(last + 1, seed + 1));       //  dropped from its end. The seed is the text's and the line goes on: without
+      i = seed + 1;                                     //  this the same glyphs came round for ever, AH Mechanics 2024 MS p21)
+      continue;
+    }
     const members = ln.slice(i, last + 1);
     let mathsy = 0, seeded = false;
     for (let m = i; m <= last; m++) { if (kinds[m] === "seed") seeded = true; if ((kinds[m] === "seed" || kinds[m] === "maths") && !sp(ln[m]!)) mathsy++; }

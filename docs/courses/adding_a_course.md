@@ -91,7 +91,7 @@ their paper (`modern_2024.pdf`, `old_higher_2007.pdf`). Where to find them: [sub
 | Tool | Use |
 |---|---|
 | `.venv/bin/python tools/derotate.py PDF…` | Writes a page that the PDF turns for display (`/Rotate`) upright, in place (old Higher Chemistry's 2007-2010 schemes). The pages look as before. |
-| `.venv/bin/python tools/to_a4.py PDF…` | Scales a paper kept only as its A3 enlargement back to A4, in place (AH Computing Science 2018). Every size the pipeline uses is in A4 points. |
+| `.venv/bin/python tools/to_a4.py PDF…` | Brings odd page sizes to A4, in place: a paper kept only as an enlargement scaled back (AH Computing Science 2018's A3, old Higher Mathematics 2007-08's schemes at 105%), US Letter centred at its own size (AH Mathematics of Mechanics 2017's scheme), landscape A4 kept. Every size the pipeline uses is in A4 points. |
 
 Check: every year the course was sat has a paper and a scheme (no exam was sat in 2020; 2021 had resource papers
 only), each with a text layer; the reports cover the years claimed.
@@ -121,6 +121,10 @@ Pitfalls:
   paper numbering from question 2, its part's total unchecked, while its scheme may still list it
   ([../converter/2_index.md](../converter/2_index.md#removed-for-copyright)). Look at what it took: a notice worded
   otherwise is not read (search the papers for "removed"), and a picture's notice reaching no question is a problem.
+- A course sheet can be one year's supplement filed twice (Higher Applications of Mathematics' `data_booklet.pdf` was
+  2026's `2026_supp.pdf` word for word): compare the text, and keep one.
+- A year with half its scheme is no year: AH Statistics 2026 has Paper 2's scheme and no Paper 1's. Its paper stays filed,
+  outside `Course.papers()`, and the gap is listed.
 - A missing year is listed in [../known_issues.md](../known_issues.md) ("Sources"), not waited for.
 
 ## 2. course.json
@@ -186,6 +190,8 @@ A series' fields:
 | `layout` | `"current"` (the question and answer booklet with its MARKS column) or `"old"` (marks in a margin, each question's total under it) |
 | `parts` | 2 when the numbering starts again in part 2 (Paper 2 or Section 2), 3 or more when it starts again in each further one (old Higher Biology's Section C; old AH Biology's 5: Sections A and B and Section C's three units), else 1 |
 | `mcq` | With `parts: 2`, more than 0 makes all of part 1 multiple choice (0: two written papers, AH Mathematics); with `parts: 1`, the first `mcq` questions are multiple choice (`Course.isMcq`) |
+| `written_after_mcq` | With `parts: 2`: part 1 runs on past its `mcq` questions, written (old Higher Mathematics' Paper 1: Section A's 20, Section B from 21) |
+| `mcq_marks` | What a multiple-choice question is worth, where not 1 (old Higher Mathematics' 2) |
 | `label` | Where a question is from, `{year}`, `{part}`, `{q}` filled in ("Higher 2024 Paper 2 Q3"): the site's and the model's |
 | `name` | Its name in Browse's filter and in the model's instructions |
 | `short` | A short name (read by nothing) |
@@ -200,6 +206,7 @@ A series' fields:
 | `marks` | The paper's total where the paper prints none, for the facts' check |
 | `paper_numbers` | The printed paper each of its parts is, where they differ (`[2]`: Higher History's part 1 is its Paper 2, Paper 1 being essays): the course reports' "Question paper 2" comments go to part 1, Paper 1's to none (`tools/reports.py`) |
 | `sections` | The exam sections its papers print as "SECTION n" headings, in order (`["core", "database", "web"]`) |
+| `paper_sections` | The exam section each of its parts is, where the course's papers are its sections and no calculator tells them apart (AH Statistics: `["paper1", "paper2"]`, its older one-paper series `["paper2"]`) |
 | `principles` | The series whose marking principles its papers share, where its own papers' are the same set (N5 History 2014's series `first2014`, `"first"`: 2015-17's): one set in the site's `principles.json` ([../converter/5_assembly.md](../converter/5_assembly.md#the-site-export)) |
 
 `exam` has one of three shapes, which the site recognises by their keys (`courseSections()` in `site/js/app.js`):
@@ -274,6 +281,17 @@ Pitfalls:
   by hand in the classification files; a number that would need a batch run waits for the maintainer.
 - A label in a garbled font nothing names is lost: it shows as a part whose marks do not add up. Name its glyphs
   ([step 4](#4-conversion)), or put the label in `index_overrides.json`.
+- `index` traces every PDF in a course's folders, a series' or not: one that fails stops every paper's task at `names`
+  (Higher Mathematics' 2010 scheme, a Type 3 font, failed all twelve modern papers). Look for the source with no raw
+  cache file.
+- A trial `index` on the run machine goes before the next sync: the sync mirrors the laptop, and the index files it does
+  not find there are deleted. Before a clean index, delete the course's `classification/` too: its facts are written
+  once, and those of an early, wrong index stay.
+- Schemes differ by year inside one course: check the numbering forms before reading failures one by one. Old Higher
+  Mathematics has "1.03" (a paper and its question) in 2007-09 and plain numbers from 2010, and 2007 has no Section A at
+  all; Higher Mathematics 2015 glues a label to its number ("1(a)", "5(a).").
+- A PDF can carry hidden text: N5 Applications of Mathematics 2026 MS heads each table "Question 1" at 2 pt, an
+  accessibility layer. A failure that reads as a misplaced word: look at the word's size first.
 
 ## 4. Conversion
 
@@ -330,6 +348,10 @@ Pitfalls:
   and the converter decide such a document once (`unkerned()`, `houseKern`).
 - A long column title wraps its middle words onto a line of their own ("General Marking / Instructions for this type
   / of question"): the titles take a long title's middle words (N5 Geography 2016).
+- A run that prints nothing and uses one core is stuck in one worker, usually on one document: a timed-out worker keeps
+  nothing, so every question of that document repeats the wait, each "over 60 s in measures:…", the label only the last
+  one set. Look at the threads (`top -H`), then time the document's pages (AH Mathematics of Mechanics 2024 MS's page 21 looped for
+  ever in `extent()`). `--verbose` shows progress; `--sample` prints only at its end.
 - A multiple-choice question whose options are not found fails the structure check. Letters set where the reader
   does not look for them (inside a table among chemical symbols, labelling a graph's curves) need a general rule.
 - `corrections.json` is for one-offs only: never a pattern of the papers (a tracked paragraph, a raised full stop, a

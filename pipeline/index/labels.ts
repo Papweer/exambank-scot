@@ -11,7 +11,7 @@ import { isLower, isUpper, strip } from "../core/chars.ts";
 import { midY, type Box } from "../core/geom.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import type { Course } from "../core/course.ts";
-import { wordsIn, type IxPage, type IxWord } from "./doc.ts";
+import { inNotes, wordsIn, type IxPage, type IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
 
 export interface Label { y: number; x: number; letter: string | null; roman: string | null; box: Box | null; text: string | null }
@@ -24,6 +24,7 @@ const ROMAN = new RegExp(`^\\((${v.roman})\\)$`), BOTH = new RegExp(`^\\((${v.le
 const BARE_LETTER = new RegExp(`^${v.letter}$`), BARE_ROMAN = new RegExp(`^(${v.roman})$`);
 export const LETTERS = ["a", "b", "c", "d", "e", "f", "g", "h"];   // (the vocabulary's letter and roman, as lists: a
 export const ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];   //  range's members, a label's kind)
+const MARK_ALONE = /^\p{Nd}{1,2}$/u;
 const STRAY = new Set(["`", "'", "‘", "’", "´"]);   // stray marks a scheme's question column can hold
 const TOTALS = /^\(?\p{Nd}{1,2}(?:,\s*\p{Nd}{1,2})*,?\)?$/u;     // a question's marks as an old scheme prints them
 export const LETTER_X = 4.0;        // pt: a label within this of the letters' column stands as a letter does
@@ -42,6 +43,7 @@ export function classifyLabel(token: string, x: number, W: number, scheme: boole
   alts: ReadonlySet<string> | null = null): [string | null, string | null] | null {
   let t = noSpace(token).replaceAll("\u000b", "(").replaceAll("\u000c", ")");   // (control codes for the brackets)
   if (scheme && /^I(i{1,2}|v)$/.test(t)) t = t.toLowerCase();                       // ("Ii" for ii: old AH 2010's)
+  if (scheme) t = t.replace(/^\p{Nd}{1,2}(?=\()/u, "").replace(/(?<=\))\.$/, "");   // ("1(a)", "5(a).": glued to its number, Higher Mathematics 2015 MS)
   let m = BOTH.exec(t);
   if (m) return [m[1]!, m[2]!];
   if ((m = LETTER.exec(t))) return [m[1]!, null];
@@ -72,6 +74,9 @@ export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: Readonly
   for (const w of words) {                                                                       //  text is upright: a graph's axis
     if (upright && !w.level) continue;                                                           //  title's "(g)", old Higher Biology
     const lab = classifyLabel(w.text, w.box[0], W, scheme, column, alts);                        //  2007 Q6)
+    if (lab && scheme && inNotes(page, w) && !page.words.some((o) => o !== w && o.box[0] > W * 0.8 && MARK_ALONE.test(strip(o.text)) && Math.abs(midY(o.box) - midY(w.box)) < 6)) continue;   // (a worked
+                                                    // response's "(b)", no mark of its own on its line; a scheme's own part
+                                                    // can follow notes with no rule, Higher Applications 2025 Q4 (b))
     if (lab && numbers.length && !w.text.startsWith("(") && !/^\p{Nd}/u.test(w.text) && Math.abs(w.box[0] - Math.min(...numbers)) < 5) continue;   // (where the
                                                     // numbers stand, but an alternative with its number, "1A": old Human Biology 2013 MS)
     if (!lab || (w.box[0] > W * (scheme ? 0.23 : 0.24) && !(lab[1] && isUpper(lab[1]) && w.box[0] < W * 0.3))) continue;

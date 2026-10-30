@@ -184,6 +184,25 @@ function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
   return { index: p, w: pg.w, h: pg.h, model: pg, words, top, bottom, rules: out.sort((a, b) => a.y1 - b.y1), marksHeader: head };
 }
 
+const NOTE_HEAD = /^(?:Notes?|Commonly):?$/, NOTE_BAND = 4;   // pt: the rule closing the heading's own shaded band (Higher Mathematics 2015 MS)
+
+/** a word under a scheme's "Notes:" or "Commonly Observed Responses:" heading, no row rule or table head since: a note's
+ *  number or a worked response's "(b)", however set (N5 Mathematics 2026 MS sets question 5's notes in the questions'
+ *  own weight, in their column), never a question's or a part's */
+export function inNotes(page: IxPage, w: { box: Box }): boolean {
+  const left = page.w * 0.16, y = w.box[1];
+  let top: number | null = null, foot = 0;
+  for (const h of page.words) {                    // (a heading stands alone: a "Note – Units …" running on is a point's, old Higher Biology 2008 MS)
+    if (h.box[0] >= left || h.box[1] >= y || !NOTE_HEAD.test(strip(h.text)) || (top !== null && h.box[1] <= top)) continue;
+    if (!/^Commonly/.test(h.text) && page.words.some((o) => o !== h && strip(o.text) && o.box[0] >= h.box[2] && Math.abs((o.box[1] + o.box[3] - h.box[1] - h.box[3]) / 2) < 4)) continue;
+    top = h.box[1]; foot = h.box[3];
+  }
+  if (top === null) return false;
+  const from = top;
+  return !page.words.some((h) => h.text === "Question" && h.box[0] < left && from < h.box[1] && h.box[1] < y)
+    && !page.rules.some((r) => foot + NOTE_BAND < r.y1 && r.y1 < y && r.x0 - 2 <= w.box[0] && w.box[0] <= r.x1 + 2);
+}
+
 /** (x: the rule must cross it, a label's column: an answer column's inner rule is no row's border) */
 export function rowRuleAbove(page: IxPage, y: number, reach = 16, x?: number): number | null {
   let best: number | null = null;

@@ -64,9 +64,10 @@ export function compact(text: string): string {
 /** text as a regular expression's literal */
 export const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
-/** a phrase's compact text as a pattern: # a number, @ a letter, a dash any dash */
+/** a phrase's compact text as a pattern: # a number, @ a letter, a dash any dash (a minus too: Higher Mathematics 2015's
+ *  "Total marks − 60") */
 function phrase(entry: Fixed): RegExp {
-  const body = [...compact(entry.text)].map((c) => c === "#" ? "\\d+" : c === "@" ? "[a-z]" : "—–―-".includes(c) ? "[—–―-]"
+  const body = [...compact(entry.text)].map((c) => c === "#" ? "\\d+" : c === "@" ? "[a-z]" : "—–―-".includes(c) ? "[—–―−-]"
     : escaped(c)).join("");
   return new RegExp(entry.where === "start" ? `^${body}` : entry.where === "whole" ? `^${body}$` : body);
 }

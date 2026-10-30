@@ -244,7 +244,8 @@ def entries(paper, index, kept):
     end = re.search(r"Section\s*3\s*:\s*preparing", text) or re.search(r"\nPreparing candidates for", text) \
         or re.search(r"Section 3", text)
     text = text[:end.start()] if end else text           # (not at an assignment's "Section 3(b)" inside it: N5's)
-    out, which, listed = [], None, None                 # (a report without the two lists: AH Mathematics 2022-2025)
+    out, listed = [], None                              # (a report without the two lists: AH Mathematics 2022-2025)
+    which = "1" if series(paper + "_paper")["parts"] == 1 else None   # (one paper, no "Question paper" heading: AH Mathematics of Mechanics)
     chunks = []
     for chunk in re.split(r"\n\s*(?=Question paper|Questions?\s*\d|Questions\s*\n|Q\d|Component\s*1|"
                           r"Section\s*[12]\s*(?::\s*(?:objective|restricted)|\((?:multiple|extended|restricted))|Paper\s*[12]\s*\(|"

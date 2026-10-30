@@ -186,8 +186,11 @@ function sample(ids: readonly string[], costs: ReadonlyMap<string, number>): str
  *  reports open */
 async function questionTasks(values: Values, names: readonly string[], stages: string[], failedStage: string | undefined): Promise<{ tasks: Task[]; dbs: Map<string, Reports> }> {
   const { Reports } = await import("./reports.ts");
-  const { questionSpec } = await import("../index/spec.ts");
   const tasks: Task[] = [], dbs = new Map<string, Reports>(), wanted = new Set(names), found = new Set<string>();
+  const indexed = (course: ReturnType<typeof loadCourse>, id: string) => {
+    const m = /_p(\d+)_q(\d+)$/.exec(id)!, part = Number(m[1]), q = Number(m[2]);
+    return (course.indexQuestions(course.paperOf(id)) as unknown as { part: number; q: number; regions: unknown[]; scheme?: { regions: unknown[] } | null }[]).find((x) => x.part === part && x.q === q);
+  };
   for (const c of courses(values)) {
     const course = loadCourse(c), db = new Reports(course.path.reports), all = course.ids(), costs = db.costs();
     let ids = all;
@@ -199,8 +202,10 @@ async function questionTasks(values: Values, names: readonly string[], stages: s
     dbs.set(c, db);
     for (const id of ids) {
       found.add(id);
-      const docs = docsOf(c, id), own = costs.get(id), spec = own === undefined ? questionSpec(course, id) : null;
-      const cost = own !== undefined ? own + 30 * docs.length : 50 * [...spec!.pieces, ...spec!.msPieces].reduce((n, p) => n + p.regions.length, 0);
+      const docs = docsOf(c, id), own = costs.get(id), e = own === undefined ? indexed(course, id) : null;   // (a new question's cost from
+      const cost = own !== undefined ? own + 30 * docs.length : 50 * ((e?.regions.length ?? 1) + (e?.scheme?.regions.length ?? 1));   // the index
+                                                    // file, the order alone: never its spec, which on one thread pays for
+                                                    // every document's measures before a new course's run starts)
       tasks.push({ kind: "question", course: c, key: id, docs, cost, stages, ...(values.census ? { census: true } : {}) });
     }
   }

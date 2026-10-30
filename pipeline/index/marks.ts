@@ -90,13 +90,12 @@ const ALIGNED = 1;                  // pt: an old layout's mark set flush right 
  *  middles within AXIS_ALIGN pt), evenly spaced (within AXIS_ALIGN pt, or, five or more, within AXIS_EVEN of a step:
  *  a drawn graph's labels) and stepping by one amount, not 0 ("250, 200, … 0" up a climate graph's right axis in the
  *  old layout's marks column, old Higher Geography 2008 Paper 2 Q2, on a page with no "Marks" heading; never four
- *  questions' marks one under another, AH Mathematics 2025 Q1-4's 4, 3, 2, 1) */
+ *  questions' marks one under another, AH Mathematics 2025 Q1-4's 4, 3, 2, 1), or set along one line (the "0 1 … 9"
+ *  under a graph, its last in the marks column: AH Statistics 2025 Q1) */
 function scaled(words: readonly IxWord[], w: IxWord): boolean {
   const num = (o: IxWord) => /^\p{Nd}+$/u.test(strip(o.text));
-  for (const at of [(o: IxWord) => o.box[0], (o: IxWord) => o.box[2], (o: IxWord) => (o.box[0] + o.box[2]) / 2]) {
-    const col = words.filter((o) => num(o) && Math.abs(at(o) - at(w)) <= AXIS_ALIGN).sort((a, b) => a.box[1] - b.box[1]), i = col.indexOf(w);
-    if (col.length < 4) continue;
-    const gap = (k: number) => col[k + 1]!.box[1] - col[k]!.box[1], value = (k: number) => Number(strip(col[k]!.text));
+  const stepping = (col: IxWord[], place: (o: IxWord) => number) => {
+    const i = col.indexOf(w), gap = (k: number) => place(col[k + 1]!) - place(col[k]!), value = (k: number) => Number(strip(col[k]!.text));
     for (const [even, least] of [[(k: number) => Math.abs(gap(k) - gap(k - 1)) <= AXIS_ALIGN, 4], [(k: number) => Math.abs(gap(k) - gap(k - 1)) <= AXIS_EVEN * gap(k - 1), 5]] as const) {
       const same = (k: number) => k >= 1 && k + 1 < col.length && even(k) && value(k + 1) - value(k) === value(k) - value(k - 1) && value(k) !== value(k - 1);
       for (let k = Math.max(1, i - 1); k <= i + 1; k++) {   // (an even run through it: k the middle of three, the run
@@ -107,8 +106,14 @@ function scaled(words: readonly IxWord[], w: IxWord): boolean {
         if (z - a + 3 >= least) return true;
       }
     }
+    return false;
+  };
+  for (const at of [(o: IxWord) => o.box[0], (o: IxWord) => o.box[2], (o: IxWord) => (o.box[0] + o.box[2]) / 2]) {
+    const col = words.filter((o) => num(o) && Math.abs(at(o) - at(w)) <= AXIS_ALIGN).sort((a, b) => a.box[1] - b.box[1]);
+    if (col.length >= 4 && stepping(col, (o) => o.box[1])) return true;
   }
-  return false;
+  const row = words.filter((o) => num(o) && Math.abs(mid(o.box) - mid(w.box)) <= AXIS_ALIGN).sort((a, b) => a.box[0] - b.box[0]);
+  return row.length >= 4 && stepping(row, (o) => (o.box[0] + o.box[2]) / 2);
 }
 const AXIS_ALIGN = 1.5;             // pt
 const AXIS_EVEN = 0.25;             // of a step: a drawn graph's labels as evenly spaced as this (old Higher Geography 2008
@@ -203,5 +208,6 @@ export function schemeMarks(ms: IxDoc, regions: readonly Region[]): MarkWord[] {
         && !stacked(ms.page(r.page).words, w) && !operand(ms.page(r.page).words, w) && !barred(ms.page(r.page).model, w)) out.push({ word: w, page: r.page, value: Number(t) });
     }
   }
-  return out;
+  const bold = out.filter((m) => m.word.bold);     // (a column of bold marks: a regular digit in it is a worked response's,
+  return bold.length ? bold : out;                 //  "✓1", running across it: N5 Mathematics 2024 MS)
 }

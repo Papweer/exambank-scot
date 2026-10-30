@@ -51,6 +51,7 @@ interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two
 
 const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u, DIGITS = /^\p{Nd}{1,2}$/u;
 const LABEL_START = /^\((?:[a-z]|i{1,3}|iv|v|vi{0,3})\)/;
+const CONTINUED = /^\(?continued\b/i;
 const HEAD_NUM = /^Q?(\p{Nd}{1,2}):?$/u, DASH_START = /^[—–―:-]/, PAGE_REF = /\(?\bpages?\s*\p{Nd}+(?:\s*[–-]\s*\p{Nd}+)?\)?$/iu, COVER_TOTAL = /Total marks\s*[—–―-]\s*\p{Nd}/u;
 export const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
 const WORD_APART = 12;              // pt: wider than a word space, narrower than a gutter (two columns' lines stand 20 pt or more apart)
@@ -84,6 +85,8 @@ function candidates(page: IxPage, headWord: string, cover: boolean): Candidate[]
     const alone = line.every((v) => v.box[0] - box[2] > 100);
     if (lefts.length || !(rights.length || (alone && !right) || strong)) continue;
     const next = line.filter((v) => v.box[0] >= box[2] - 0.5).sort((a, b) => a.box[0] - b.box[0])[0];
+    if (next && CONTINUED.test(strip(next.text))) continue;   // (a question running on: "1. (continued)" would read as Paper 2's
+                                                    // restart in a paper of few questions, AH Statistics' Paper 1)
     out.push({ q: Number(m[1]), x, y: box[1], box, face: faceOf(w.family), bold: w.bold, label: !!next && LABEL_START.test(strip(next.text)) });
   }
   return out;

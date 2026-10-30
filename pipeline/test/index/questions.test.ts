@@ -58,3 +58,9 @@ test("N5 Geography 2024 P: 18 questions by their \"Question n\" headings (G13), 
   const marks = new Map([[1, 11], [2, 11], [13, 10], [14, 10], [15, 10], [16, 10], [17, 10], [18, 10]]);
   assert.deepEqual([...unanswered(choices, (_, q) => marks.get(q) ?? 0)], [[1, 51]]);
 });
+
+test("AH Statistics 2024: \"1. (continued)\" in a paper of two questions is no restart: Paper 2 starts at its cover", () => {
+  const course = loadCourse("ah-statistics"), names = buildNames(course), doc = loadDoc(course, "modern_2024_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
+  const { questions } = findQuestions(ix);
+  assert.deepEqual([1, 2].map((p) => questions.filter((q) => q.part === p).length), [2, 14]);
+});

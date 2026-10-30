@@ -293,6 +293,8 @@ function counted(f: DocCtx): Counts {
   return n;
 }
 
+const SCRIPT = 0.8, SCRIPT_OVER = 6;   // of the line's size: a script; pt: how far past the line's end one can stand
+
 /** a page's glyph reasons, segment by segment (the first reason that fits, in order), then its header
  *  and margin words, a scheme's continued labels and a paper's totals, word by word: the reasons, the rows a header band
  *  grows from, the title lines it may take, and the "(continued)" rows whose rules go with them; totals onto found */
@@ -386,6 +388,12 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
   }
   // (the margin column's heading, "DO NOT WRITE IN THIS MARGIN", whatever reason its row took, and a "Marks" heading the
   //  column beside it: their words, for its rules, underMargin)
+  for (const s of page.segs) {                     // (a script on a fixed line, a row of its own: "g m s⁻²" in AH Mathematics of
+    if (mark[s.ids[0]!]) continue;                 //  Mechanics' rubric, its "−2" nobody's. Beside the line: never text alike in a question)
+    const size = g.size[s.ids[0]!]!, on = (o: Seg) => mark[o.ids[0]!] === Furn.FIXED && size <= SCRIPT * g.size[o.ids[0]!]!
+      && o.box[0] <= s.box[0] && s.box[2] <= o.box[2] + SCRIPT_OVER && s.box[1] < o.box[3] && o.box[1] < s.box[3];
+    if (page.segs.some(on)) set(s.ids, Furn.FIXED);
+  }
   if (paper) for (const { words: ws } of page.segs) for (const w of ws) {
     const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
     if (g.dir[w[0]!] === 0 && ((isUpper(wt) && f.margin.has(low) && wb[0] > pg.w * BANDS[3]) || (low === "marks" && headsMargin(pg, wb)))) heads.push(wb);

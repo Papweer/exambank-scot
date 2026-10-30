@@ -20,6 +20,8 @@ export interface GlyphKinds {
 
 const EM = 1000, COLUMNS = 40, PITCH = 3 * EM;   // (each glyph at its own place, 3 em apart)
 const DEF = /<path id="(font_\d+_\d+)" d="([^"]*)"/g;
+const TYPE3 = /<g id="(font_\d+_\d+)"/g;           // (a Type 3 glyph, written as its drawing: no outline, so no ink. Old Higher
+                                                     // Mathematics 2010's scheme has one, Ghostscript's 0.12 pt speck)
 const USE = /<use xlink:href="#(font_\d+_(\d+))"/g;
 
 export function glyphKinds(glyphs: readonly { font: mupdf.Font; gid: number }[]): GlyphKinds {
@@ -43,6 +45,7 @@ export function glyphKinds(glyphs: readonly { font: mupdf.Font; gid: number }[])
   }
   const defs = new Map<string, string>();
   for (const m of svg.matchAll(DEF)) defs.set(m[1]!, m[2]!);
+  for (const m of svg.matchAll(TYPE3)) defs.set(m[1]!, "");
   let k = 0;
   for (const m of svg.matchAll(USE)) {
     const g = glyphs[k], d = defs.get(m[1]!);

@@ -30,6 +30,9 @@ export interface Series {
   calculator?: boolean | boolean[];
   principles?: string;                          // the series whose marking principles its papers share, where not its own
                                                 // (N5 History 2014's are 2015-17's: tools/export-site.ts' principles.json)
+  written_after_mcq?: boolean;                  // with parts 2: part 1 runs on past its mcq questions, written (old Higher
+                                                // Mathematics' Paper 1: Section A's 20, Section B from 21)
+  mcq_marks?: number;                           // what a multiple-choice question is worth, where not 1 (old Higher Mathematics' 2)
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
   left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; why: string };   // its questions the site
                                                 // leaves out, [part, q], every question of parts (old Higher History's
@@ -161,7 +164,7 @@ export class Course {
 
   isMcq(paper: PaperKey, part: number, q: number): boolean {
     const s = this.series(paper);
-    return s.parts >= 2 ? part === 1 && s.mcq > 0 : q <= s.mcq;   // (two written papers: none)
+    return s.parts >= 2 ? part === 1 && s.mcq > 0 && (!s.written_after_mcq || q <= s.mcq) : q <= s.mcq;   // (two written papers: none)
   }
 
   sourceLabel(paper: PaperKey, part: number, q: number): string {
@@ -182,13 +185,14 @@ export class Course {
   /** a question its series leaves out (course.json left_out: an essay under a heading, History's), or the index does
    *  (one naming a map extract its paper has no file of: old Higher Geography's; one with no marks, its parts lost with
    *  a page its only copy lacks: AH Biology 2020's Section 2 question 10; one printed without its picture, a copyright
-   *  notice in its place: index/removed.ts): indexed, its marks in the paper's totals,
+   *  notice in its place: index/removed.ts; one its cover says is answered on a computer: index/software.ts): indexed,
+   *  its marks in the paper's totals,
    *  never converted, classified or exported */
   leftOut(paper: PaperKey, part: number, q: number): boolean {
     const lo = this.series(paper).left_out;
     if ((lo?.q ?? []).some(([p, n]) => p === part && n === q) || (lo?.parts ?? []).includes(part)) return true;
     const e = this.indexQuestions(paper).find((x) => x.part === part && x.q === q);
-    if (e?.unmapped || e?.removed || e?.marks === 0) return true;
+    if (e?.unmapped || e?.removed || e?.software || e?.marks === 0) return true;
     if (!lo?.headings?.length) return false;
     const titles = [e?.context?.section, e?.context?.part].filter(Boolean).map((t) => t!.toUpperCase());
     return lo.headings.some((h) => titles.some((t) => t.includes(h.toUpperCase())));
@@ -214,7 +218,7 @@ export class Course {
   }
 
   /** a paper's questions, from its index file */
-  indexQuestions(paper: PaperKey): { part: number; q: number; marks?: number; context?: { section?: string; part?: string }; unmapped?: true; removed?: true }[] {
+  indexQuestions(paper: PaperKey): { part: number; q: number; marks?: number; context?: { section?: string; part?: string }; unmapped?: true; removed?: true; software?: true }[] {
     let qs = this.indexed.get(paper);
     if (!qs) {
       const file = path.join(this.path.index, `${paper}.json`);

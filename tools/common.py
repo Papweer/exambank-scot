@@ -93,7 +93,9 @@ def two_parts(name):
 
 def is_mcq(paper, part, q):
     s = series(paper)
-    return part == 1 and s["mcq"] > 0 if s["parts"] >= 2 else q <= s["mcq"]   # (two written papers: none)
+    if s["parts"] < 2:
+        return q <= s["mcq"]
+    return part == 1 and s["mcq"] > 0 and (not s.get("written_after_mcq") or q <= s["mcq"])   # (two written papers: none)
 
 
 def calculator(paper, part):
@@ -221,9 +223,10 @@ def left_out(paper, part, q):
     if [part, q] in lo.get("q", []) or part in lo.get("parts", []):
         return True
     e = next((x for x in load_paper_index(_key(paper))["questions"] if x["part"] == part and x["q"] == q), {})
-    if e.get("unmapped") or e.get("removed") or e.get("marks") == 0:   # (it names a map extract its paper has no file of:
-        return True                                # pipeline/index/maps.ts; its picture removed for copyright: removed.ts;
-                                                   # no marks: its parts lost with a page its only copy lacks)
+    if e.get("unmapped") or e.get("removed") or e.get("software") or e.get("marks") == 0:   # (it names a map extract its
+        return True                                # paper has no file of: pipeline/index/maps.ts; its picture removed for
+                                                   # copyright: removed.ts; answered on a computer: software.ts; no marks: its
+                                                   # parts lost with a page its only copy lacks)
     if not lo.get("headings"):
         return False
     titles = [t.upper() for t in (e.get("context", {}).get("section"), e.get("context", {}).get("part")) if t]
