@@ -134,7 +134,7 @@ passages, poems and recordings, and Accounting's statements on templates and spr
 | N5, Higher, AH History | N5 2014-2026; Higher 2015-2026 (Paper 2 2019 on, CfE 2015-18's Section 1), old Higher 2013-14 (Paper 2); AH 2016-2026 (Part B), old AH 2014 (each field's Part 2) | N5 current, first (2015-17), 2014's (its 20 contexts each numbered from 1, `parts: 20`); Higher current (`paper_numbers`), CfE, old (`parts: 6`, its Special Topics); AH current, CfE, old (`parts: 22`, `scheme_parts`) | The history family; contexts as units by rule (G15); sources found and given to the questions naming them, converted as `source:` pieces (G16) and shown in a panel beside them; essays left out by heading or part (`left_out.headings`, `left_out.parts`); N5 2022-23's "(a) OR (b)"; marking principles by type (`principles.json`); no routine or challenging labels (Decisions) | Old Higher before 2013, old AH before 2014; the course reports (no labels taken from them) |
 
 Each course goes over the review page before it is published. What is left failing per course is in
-[../known_issues.md](../known_issues.md). The papers of the other 44 courses the site takes are filed in their folders,
+[../known_issues.md](../known_issues.md). The papers of the other 38 courses the site takes are filed in their folders,
 without a `course.json` (so no tool lists them); what they need is surveyed in
 [../../](../../).
 
