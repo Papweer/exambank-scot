@@ -408,7 +408,11 @@ alternative's letter, "1A" or "1b", or "1.03" for a paper and its question) in t
 text size (a bullet's raised "•³" stands in that column: at most 0.75 of it is no number, Higher Mathematics 2015 MS),
 under no notes' heading (`inNotes()`), nothing to their left on their line, from the expected one to 2 past it (never past the paper's
 last question of that part). A scheme coding its questions has no others: old Higher Mathematics 2007 MS's "1.01" to
-"1.11" over the instructions to markers' own "1." to "7.", which otherwise took every question. Once a section heads a question by its alternative's letter ("1A"), a later question whose
+"1.11" over the instructions to markers' own "1." to "7.", which otherwise took every question; a code counts at any
+size (2009's are 6 pt). A number jumping past the expected one is no question where the expected one stands later in
+the column (old Higher 2011 MS's "7" in Q4's working, which took Q5 and Q6's schemes). A glyph under `HIDDEN` (1.5 pt)
+is in no word (`readWords`: N5 Mathematics 2024 MS's 1 pt "2" before its "11."). A written question left with no area
+is a problem the index reports (`unschemed`). Once a section heads a question by its alternative's letter ("1A"), a later question whose
 paper names alternatives is found only so ("2A"), never by a point's "2." in the same column (old Human Biology 2013). The first number found sets the column (later ones at most 15 pt right of it, unless under
 the page's "Question" title) and the weight (a number of the other weight is taken only when it is the expected one and
 "(a)" follows within 30 pt, it is the first row under a "Question" title, or no number of the first one's weight with

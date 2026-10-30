@@ -110,6 +110,7 @@ export function wordsIn(page: IxPage, rect: Box, opts: { all?: boolean; pad?: nu
 }
 
 const pageWords = new WeakMap<PageModel, IxWord[]>();
+const HIDDEN = 1.5;                 // pt: a glyph this small is set there unseen; a figure's tiny print runs from 2 pt, an axis's values
 
 /** a page's words: its lines' glyphs (a raised decimal point on its digits' baseline, scripts with their base) split
  *  at spaces, at gaps over WORD_GAP em and at a glyph stacked on the one before, as their lines read them; each with
@@ -132,6 +133,7 @@ function readWords(doc: DocModel, furniture: readonly FurniturePage[], p: number
     };
     for (let i = lines.start[l]!; i < lines.start[l + 1]!; i++) {
       const k = lines.order[i]!;
+      if (g.size[k]! < HIDDEN) continue;             // (no word's: N5 Mathematics 2024 MS's 1 pt "2" before its "11.", read "211.")
       if (isSpace(ch(k))) { flush(); prev = -1; continue; }
       const wide = prev >= 0 ? g.box[4 * prev + 2]! - g.box[4 * prev]! : 0;
       if (cur.length && prev >= 0 && (wordGap(pg, prev, k) || (g.a0[k]! < g.a0[prev]! + wide / 2 && Math.abs(g.y[k]! - g.y[prev]!) > 0.5 * g.size[k]!))) flush();   // (or stacked: a fraction's 8 over 3)

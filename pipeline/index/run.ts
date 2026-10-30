@@ -1,5 +1,6 @@
 // The index command's work (docs/converter/2_index.md, "The command"): one paper's index from its documents, and the
 // gate on its part trees.
+//   unschemed(course, paper, questions, written) -> a problem for each written question with no scheme area
 //   indexPaper(course, paper, names) -> { file, facts, problems }: questions, scheme, parts, marks, supplementary
 //     sheets and credits as the paper's index file; its facts checked
 //   treeChanges(course, file, facts) -> the questions whose part tree (labels and parents, in order) differs from the
@@ -42,6 +43,12 @@ export function unnumbered(course: Pick<Course, "isMcq">, paper: string, questio
   const unkeyed = key ? questions.filter((q) => course.isMcq(paper, q.part, q.q) && !keyed.has(q.q)).map((q) => q.q) : [];
   if (unkeyed.length) out.push(`${paper}: the scheme's key has no letter for ${unkeyed.join(", ")}`);
   return out;
+}
+
+/** the written questions no scheme area was found for: nothing else tells (old Higher Mathematics 2009 lost all of its,
+ *  each still with its marks from the paper) */
+export function unschemed(course: Pick<Course, "isMcq">, paper: string, questions: readonly { part: number; q: number }[], written: readonly { part: number; q: number; regions: readonly unknown[] }[]): string[] {
+  return questions.filter((q) => !course.isMcq(paper, q.part, q.q) && !written.some((w) => w.part === q.part && w.q === q.q && w.regions.length)).map((q) => `${paper} ${q.part}_${q.q}: no scheme found`);
 }
 
 export function indexPaper(course: Course, paper: string, names: NameTable): { file: IndexFile; facts: QuestionFacts[]; problems: string[] } {
@@ -104,7 +111,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...gone.problems, ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...(ms ? unschemed(course, paper, questions, scheme.written) : []), ...gone.problems, ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
 export interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

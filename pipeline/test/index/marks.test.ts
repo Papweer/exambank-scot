@@ -52,6 +52,18 @@ test("old Higher Mathematics 2007 scheme: its coded numbers, not the instruction
   assert.equal(of(1, 8), "a:1 b:3 c:5");
 });
 
+test("old Higher Mathematics 2009's 6 pt codes and 2011's numbers past a digit in the working each find their schemes", () => {
+  for (const [paper, part, q] of [["old_higher_2009", 1, 21], ["old_higher_2009", 2, 7], ["old_higher_2011", 2, 5], ["old_higher_2011", 2, 6]] as const) {
+    const { ix, ms } = open("higher-mathematics", paper), { written } = readScheme(ms, findQuestions(ix).questions);
+    assert.ok(written.find((w) => w.part === part && w.q === q)?.regions.length, `${paper} ${part} ${q}`);
+  }
+});
+
+test("N5 Mathematics 2024 scheme: a 1 pt digit before \"11.\" hides no question", () => {
+  const { ix, ms } = open("n5-mathematics", "modern_2024"), { written } = readScheme(ms, findQuestions(ix).questions);
+  assert.equal(written.find((w) => w.part === 2 && w.q === 11)?.regions[0]?.page, 36);
+});
+
 test("a stem printing marks of its own makes the question whole: old AH Mathematics 2010 Q16", () => {
   assert.equal(factsOf("ah-mathematics", "old_ah_2010").of(1, 16), "q:10");
 });

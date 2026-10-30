@@ -29,6 +29,7 @@ export interface SchemeQuestion {
 const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|[A-Z]$)/u;   // ("1A": a question's number with its alternative's letter, old Higher Biology)
 const EACH = /Instructions? for each question|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;
 const SCRIPT = 0.75;                // of the page's text size: a raised digit, no number of a question
+const COLUMN = 4;                   // pt: numbers this far apart along stand in one column
 const BLANK = /\bPAGE\s+INTENTIONALLY\s+BLANK\b/i;   // (a page between a question's rows, no end of them: N5 Mathematics 2026 MS's Q13)
 const CODED = /^(\p{Nd})\.(\p{Nd}{2})$/u;   // ("1.03": a paper and its question, old Higher Mathematics 2007-09 MS)
 const TABLE_HEADER = new Set(["Question", "Sample", "Answers", "Answer"]);
@@ -118,8 +119,8 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
     const found: Omit<Found, "under" | "firstRow">[] = [], body = median(ws.map((w) => w.size));
     for (const w of ws) {
       if (w.box[0] > W * 0.16) continue;
-      if (w.size < SCRIPT * body) continue;        // (a bullet's raised number in the number column, "•³", Higher Mathematics 2015 MS;
-                                                    // the 2 pt "Question 1" over each table of N5 Applications 2026 MS, a hidden heading)
+      if (w.size < SCRIPT * body && !CODED.test(strip(w.text))) continue;   // (a bullet's raised number in the number column, "•³", Higher
+                                                    // Mathematics 2015 MS; never a code, old Higher 2009 MS's "1.21" at 6 pt in its table)
       const word = strip(w.text).toLowerCase(), after = word === v.questionWord.toLowerCase() || word === `${v.questionWord.toLowerCase()}s` ? numberAfter(w) : undefined, g = glued.exec(strip(w.text));
       if (after || g) {                            // (G13: a "Question 6" heading, AH History's, the question repeated after it)
         found.push({ page: p, y: w.box[1], n: Number(g ? g[1] : HEAD_NUMBER.exec(strip(after!.text))![1]), x: w.box[0],
@@ -165,6 +166,8 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
     if (!fits(f) || !(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) return;
     if (headed && !f.heading && !f.hand) return;
     if (coded && !f.coded && !f.hand) return;
+    if (f.n > expected && column !== null && all.slice(i + 1).some((g) => g.n === expected && Math.abs(g.x - column!) <= COLUMN && fits(g))) return;   // (a digit
+                                                    // in the working, the number it skips printed later in the column: old Higher 2011 MS's "7" in Q4)
     if (weight !== null && f.bold !== weight && !f.hand && !(f.n === expected && (f.parted || f.firstRow || !own(i)))) return;
     if (lettered && choice.has(f.n) && !f.letter) return;   // (a section heading its choices "1A": the next one's "2A", never a
                                                     // point's "2." in the same column, old Human Biology 2013 MS's Section C)
