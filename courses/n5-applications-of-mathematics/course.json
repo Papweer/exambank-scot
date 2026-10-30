@@ -1,0 +1,23 @@
+{
+ "id": "n5-applications-of-mathematics",
+ "name": "National 5 Applications of Mathematics",
+ "level": "National 5",
+ "subject": "Applications of Mathematics",
+ "family": "mathematics",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2022, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "N5 {year} Paper {part} Q{q}", "name": "N5 (2022 on)", "short": "N5 2022–"},
+  {"id": "longer", "folder": "modern", "from": 2018, "to": 2021, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "N5 {year} Paper {part} Q{q}", "name": "N5 (2018–21)", "short": "N5 2018–21"},
+  {"id": "first", "folder": "modern", "to": 2017, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "N5 Lifeskills {year} Paper {part} Q{q}", "name": "N5 Lifeskills Mathematics (2014–17)", "short": "N5 2014–17"}
+ ],
+ "units_short": {"NUM": "Numeracy", "FIN": "Finance", "STAT": "Statistics", "MEAS": "Measurement", "GEO": "Geometry",
+                 "DATA": "Data & probability", "SKILLS": "Skills", "OFF": "Old course topics"},
+ "share_codes": ["modern"],
+ "sheets": [
+  {"id": "formulae", "title": "Formulae list", "pages": [2]}
+ ],
+ "exam": {"noncalc": {"marks": 35, "minutes": 50}, "calc": {"marks": 55, "minutes": 100}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+}

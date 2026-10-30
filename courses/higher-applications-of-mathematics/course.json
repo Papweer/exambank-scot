@@ -1,0 +1,16 @@
+{
+ "id": "higher-applications-of-mathematics",
+ "name": "Higher Applications of Mathematics",
+ "level": "Higher",
+ "subject": "Applications of Mathematics",
+ "family": "mathematics",
+ "series": [
+  {"id": "current", "folder": "modern", "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
+   "label": "Higher {year} Q{q}", "name": "Higher (2022 on)", "short": "H 2022–"}
+ ],
+ "units_short": {"MOD": "Modelling", "STAT": "Statistics & probability", "FIN": "Finance", "PLAN": "Planning", "SKILLS": "Skills"},
+ "share_codes": ["modern"],
+ "answer_space": "ruled",
+ "exam": {"written": {"marks": 39, "minutes": 75}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+}

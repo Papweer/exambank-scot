@@ -1,0 +1,15 @@
+{
+ "_about": "The taxonomy's relationship codes as the formulae list prints them (page 2 of every paper since 2015; read from the 2026 page; the old papers' list prints the same). pipeline/tools/export-site.ts typesets them; tools/check.py checks every code has one.",
+ "circle-general": {"tex": "x^{2}+y^{2}+2gx+2fy+c=0\\ \\text{ has centre }(-g,-f)\\text{ and radius }\\sqrt{g^{2}+f^{2}-c}"},
+ "circle-centre-radius": {"tex": "(x-a)^{2}+(y-b)^{2}=r^{2}\\ \\text{ has centre }(a,b)\\text{ and radius }r"},
+ "a.b=|a||b|cosθ": {"tex": "\\mathbf{a}\\cdot\\mathbf{b}=|\\mathbf{a}||\\mathbf{b}|\\cos\\theta"},
+ "a.b=a₁b₁+a₂b₂+a₃b₃": {"tex": "\\mathbf{a}\\cdot\\mathbf{b}=a_{1}b_{1}+a_{2}b_{2}+a_{3}b_{3}"},
+ "sin(A±B)": {"tex": "\\sin(A\\pm B)=\\sin A\\cos B\\pm\\cos A\\sin B"},
+ "cos(A±B)": {"tex": "\\cos(A\\pm B)=\\cos A\\cos B\\mp\\sin A\\sin B"},
+ "sin2A": {"tex": "\\sin 2A=2\\sin A\\cos A"},
+ "cos2A": {"tex": "\\cos 2A=\\cos^{2}A-\\sin^{2}A=2\\cos^{2}A-1=1-2\\sin^{2}A"},
+ "d/dx(sinax)": {"tex": "\\dfrac{d}{dx}\\left(\\sin ax\\right)=a\\cos ax"},
+ "d/dx(cosax)": {"tex": "\\dfrac{d}{dx}\\left(\\cos ax\\right)=-a\\sin ax"},
+ "∫sinax dx": {"tex": "\\int\\sin ax\\,dx=-\\dfrac{1}{a}\\cos ax+c"},
+ "∫cosax dx": {"tex": "\\int\\cos ax\\,dx=\\dfrac{1}{a}\\sin ax+c"}
+}

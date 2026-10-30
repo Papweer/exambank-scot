@@ -1,0 +1,32 @@
+{
+ "id": "higher-mathematics",
+ "name": "Higher Mathematics",
+ "level": "Higher",
+ "subject": "Mathematics",
+ "family": "mathematics",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2020, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "Higher {year} Paper {part} Q{q}", "name": "Higher (2020 on)", "short": "H 2020–"},
+  {"id": "longer", "folder": "modern", "from": 2019, "to": 2019, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "Higher {year} Paper {part} Q{q}", "name": "Higher (2019)", "short": "H 2019"},
+  {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "Higher (CfE) {year} Paper {part} Q{q}", "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE"},
+  {"id": "old", "folder": "old_higher", "from": 2008, "layout": "old", "parts": 2, "mcq": 20, "written_after_mcq": true, "mcq_marks": 2, "calculator": [false, true],
+   "label": "Higher (old) {year} Paper {part} Q{q}", "name": "Old Higher (2008–15)", "short": "Old H", "tag": "Old", "long": "Old Higher"},
+  {"id": "old2007", "folder": "old_higher", "to": 2007, "layout": "old", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "Higher (old) {year} Paper {part} Q{q}", "name": "Old Higher (2007)", "short": "Old H 2007", "tag": "Old", "long": "Old Higher"}
+ ],
+ "units_short": {"ALG": "Algebra & functions", "TRIG": "Trigonometry", "GEO": "Geometry", "CALC": "Calculus", "SKILLS": "Skills",
+                 "OFF": "Old course topics"},
+ "vocabulary": {"fixed": [{"text": "ALL questions should be attempted", "where": "start"}, {"text": "on Page twelve", "where": "whole"}]},
+ "share_codes": ["modern", "old_higher"],
+ "options": "ABCD",
+ "sheets": [
+  {"id": "formulae", "title": "Formulae list", "pages": [2]}
+ ],
+ "exam": {"noncalc": {"marks": 55, "minutes": 75}, "calc": {"marks": 65, "minutes": 90}},
+ "sample": {"q": "A curve has equation y = x³ – 4x. What is the gradient at the point where x = 2?",
+            "options": ["8", "1", "0", "–4"], "answer": "A", "changed": "D"},
+ "answers": "booklet",
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+}

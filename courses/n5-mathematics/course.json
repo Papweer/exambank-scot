@@ -1,0 +1,24 @@
+{
+ "id": "n5-mathematics",
+ "name": "National 5 Mathematics",
+ "level": "National 5",
+ "subject": "Mathematics",
+ "family": "mathematics",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2022, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "N5 {year} Paper {part} Q{q}", "name": "N5 (2022 on)", "short": "N5 2022–"},
+  {"id": "longer", "folder": "modern", "from": 2018, "to": 2021, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "N5 {year} Paper {part} Q{q}", "name": "N5 (2018–21)", "short": "N5 2018–21"},
+  {"id": "first", "folder": "modern", "to": 2017, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "N5 {year} Paper {part} Q{q}", "name": "N5 (2014–17)", "short": "N5 2014–17"}
+ ],
+ "units_short": {"NUM": "Numerical", "ALG": "Algebra", "GEO": "Geometry", "TRIG": "Trigonometry", "STAT": "Statistics", "SKILLS": "Skills",
+                 "OFF": "Old course topics"},
+ "share_codes": ["modern"],
+ "options": "ABCD",
+ "sheets": [
+  {"id": "formulae", "title": "Formulae list", "pages": [2]}
+ ],
+ "exam": {"noncalc": {"marks": 40, "minutes": 60}, "calc": {"marks": 50, "minutes": 90}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+}

@@ -1,0 +1,22 @@
+{
+ "id": "ah-statistics",
+ "name": "Advanced Higher Statistics",
+ "level": "Advanced Higher",
+ "subject": "Statistics",
+ "family": "mathematics",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2021, "layout": "current", "parts": 2, "mcq": 0, "calculator": true, "paper_sections": ["paper1", "paper2"],
+   "label": "AH {year} Paper {part} Q{q}", "name": "AH (2021 on)", "short": "AH 2021–"},
+  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "calculator": true, "paper_sections": ["paper2"],
+   "label": "AH (CfE) {year} Q{q}", "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"}
+ ],
+ "units_short": {"DATA": "Data & modelling", "INF": "Inference", "TEST": "Hypothesis testing", "SKILLS": "Skills", "OFF": "Old course topics"},
+ "share_codes": ["modern"],
+ "sheets": [
+  {"id": "tables", "title": "Statistical Formulae and Tables", "file": "data_booklet.pdf", "pages": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], "separate": true}
+ ],
+ "exam": {"paper1": {"name": "Paper 1", "short": "Paper 1", "marks": 30, "minutes": 60},
+          "paper2": {"name": "Paper 2", "short": "Paper 2", "marks": 90, "minutes": 165}},
+ "answers": "booklet",
+ "reports_by_part": ["modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+}

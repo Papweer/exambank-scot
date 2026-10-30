@@ -1,0 +1,22 @@
+{
+ "modern_2015": {
+  "2_6": [
+   {
+    "kind": "marks",
+    "part": "c",
+    "marks": 3,
+    "why": "the paper prints 3; a rule through (b)'s row sets its Max mark, 1, in (c)'s row"
+   }
+  ]
+ },
+ "old_higher_2015": {
+  "2_6": [
+   {
+    "kind": "marks",
+    "part": "c",
+    "marks": 3,
+    "why": "the paper prints 3; a rule through (b)'s row sets its Max mark, 1, in (c)'s row"
+   }
+  ]
+ }
+}

@@ -1,0 +1,282 @@
+[
+ {
+  "marks": 2,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 2
+   }
+  ],
+  "q": 1,
+  "type": "written"
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3
+   },
+   {
+    "label": "b",
+    "marks": 2
+   }
+  ],
+  "q": 2,
+  "type": "written"
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2
+   },
+   {
+    "label": "b",
+    "marks": 1
+   },
+   {
+    "label": "c",
+    "marks": 1
+   }
+  ],
+  "q": 3,
+  "type": "written"
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3
+   }
+  ],
+  "q": 4,
+  "type": "written"
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1
+   },
+   {
+    "label": "b",
+    "marks": 3
+   }
+  ],
+  "q": 5,
+  "type": "written"
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3
+   }
+  ],
+  "q": 6,
+  "type": "written"
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2
+   },
+   {
+    "label": "b",
+    "marks": 3
+   }
+  ],
+  "q": 7,
+  "type": "written"
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3
+   }
+  ],
+  "q": 8,
+  "type": "written"
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4
+   },
+   {
+    "label": "b",
+    "marks": 2
+   }
+  ],
+  "q": 9,
+  "type": "written"
+ },
+ {
+  "marks": 3,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3
+   }
+  ],
+  "q": 1,
+  "type": "written"
+ },
+ {
+  "marks": 7,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5
+   },
+   {
+    "label": "b",
+    "marks": 2
+   }
+  ],
+  "q": 2,
+  "type": "written"
+ },
+ {
+  "marks": 4,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4
+   }
+  ],
+  "q": 3,
+  "type": "written"
+ },
+ {
+  "marks": 7,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1
+   },
+   {
+    "label": "b",
+    "marks": 2
+   },
+   {
+    "label": "c",
+    "marks": 4
+   }
+  ],
+  "q": 4,
+  "type": "written"
+ },
+ {
+  "marks": 10,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2
+   },
+   {
+    "label": "b",
+    "marks": 3
+   },
+   {
+    "label": "c",
+    "marks": 2
+   },
+   {
+    "label": "d.i",
+    "marks": 1
+   },
+   {
+    "label": "d.ii",
+    "marks": 2
+   }
+  ],
+  "q": 5,
+  "type": "written"
+ },
+ {
+  "marks": 6,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3
+   },
+   {
+    "label": "b",
+    "marks": 3
+   }
+  ],
+  "q": 6,
+  "type": "written"
+ },
+ {
+  "marks": 9,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1
+   },
+   {
+    "label": "a.ii",
+    "marks": 3
+   },
+   {
+    "label": "b",
+    "marks": 2
+   },
+   {
+    "label": "c",
+    "marks": 3
+   }
+  ],
+  "q": 7,
+  "type": "written"
+ },
+ {
+  "marks": 9,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3
+   },
+   {
+    "label": "b",
+    "marks": 2
+   },
+   {
+    "label": "c",
+    "marks": 4
+   }
+  ],
+  "q": 8,
+  "type": "written"
+ }
+]

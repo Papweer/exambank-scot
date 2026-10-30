@@ -1,0 +1,19 @@
+{
+ "_about": "The taxonomy's relationship codes as the formulae list prints them (page 2 of every paper; read from the 2026 page). pipeline/tools/export-site.ts typesets them; tools/check.py checks every code has one.",
+ "F=GMm/r²": {"tex": "F=\\dfrac{GMm}{r^{2}}"},
+ "v²=ω²(a²-x²)": {"tex": "v^{2}=\\omega^{2}(a^{2}-x^{2})"},
+ "x=asin(ωt+α)": {"tex": "x=a\\sin(\\omega t+\\alpha)"},
+ "triangle-centre": {"text": "Triangle: 2/3 along the median from the vertex"},
+ "semicircle-centre": {"tex": "\\text{Semicircle: }\\dfrac{4r}{3\\pi}\\text{ along the axis of symmetry from the diameter}"},
+ "lamina-x": {"tex": "\\bar{x}=\\dfrac{1}{A}\\int_{a}^{b}xy\\,dx"},
+ "lamina-y": {"tex": "\\bar{y}=\\dfrac{1}{A}\\int_{a}^{b}\\dfrac{1}{2}y^{2}\\,dx"},
+ "d/dx(tanx)": {"tex": "\\dfrac{d}{dx}\\left(\\tan x\\right)=\\sec^{2}x"},
+ "d/dx(cotx)": {"tex": "\\dfrac{d}{dx}\\left(\\cot x\\right)=-\\operatorname{cosec}^{2}x"},
+ "d/dx(secx)": {"tex": "\\dfrac{d}{dx}\\left(\\sec x\\right)=\\sec x\\tan x"},
+ "d/dx(cosecx)": {"tex": "\\dfrac{d}{dx}\\left(\\operatorname{cosec}x\\right)=-\\operatorname{cosec}x\\cot x"},
+ "d/dx(lnx)": {"tex": "\\dfrac{d}{dx}\\left(\\ln x\\right)=\\dfrac{1}{x}"},
+ "d/dx(eˣ)": {"tex": "\\dfrac{d}{dx}\\left(e^{x}\\right)=e^{x}"},
+ "∫sec²(ax)dx": {"tex": "\\int\\sec^{2}(ax)\\,dx=\\dfrac{1}{a}\\tan(ax)+c"},
+ "∫(1/x)dx": {"tex": "\\int\\dfrac{1}{x}\\,dx=\\ln|x|+c"},
+ "∫eᵃˣdx": {"tex": "\\int e^{ax}\\,dx=\\dfrac{1}{a}e^{ax}+c"}
+}

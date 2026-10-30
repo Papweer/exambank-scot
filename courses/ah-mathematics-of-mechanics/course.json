@@ -1,0 +1,25 @@
+{
+ "id": "ah-mathematics-of-mechanics",
+ "name": "Advanced Higher Mathematics of Mechanics",
+ "level": "Advanced Higher",
+ "subject": "Mathematics of Mechanics",
+ "family": "mathematics",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2024, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
+   "label": "AH {year} Q{q}", "name": "AH (2024 on)", "short": "AH 2024–"},
+  {"id": "modified", "folder": "modern", "from": 2021, "to": 2023, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
+   "label": "AH {year} Q{q}", "name": "AH (2021–23)", "short": "AH 2021–23"},
+  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "calculator": true,
+   "label": "AH (CfE) {year} Q{q}", "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"}
+ ],
+ "vocabulary": {"fixed": [{"text": "Note that g m s", "where": "start", "until": "."},
+                         {"text": "Candidates should observe that g m s", "where": "start", "until": "."}]},
+ "units_short": {"FEM": "Forces & energy", "MOT": "Motion", "TECH": "Techniques", "SKILLS": "Skills", "OFF": "Old course topics"},
+ "share_codes": ["modern"],
+ "sheets": [
+  {"id": "formulae", "title": "Formulae list", "pages": [2]}
+ ],
+ "exam": {"written": {"marks": 100, "minutes": 180}},
+ "answers": "booklet",
+ "reports_by_part": ["modern_2024", "modern_2025", "modern_2026"]
+}
