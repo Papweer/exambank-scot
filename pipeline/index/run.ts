@@ -19,8 +19,8 @@ import { creditOverrides, readCredits } from "./credits.ts";
 import { ixDoc, wordsIn } from "./doc.ts";
 import { readFacts, type QuestionFacts } from "./facts.ts";
 import { readMaps, unmapped } from "./maps.ts";
-import { readPrinciples } from "./principles.ts";
-import { indexOverrides, marksFixes } from "./overrides.ts";
+import { GENERAL_N, readPrinciples } from "./principles.ts";
+import { indexOverrides, marksFixes, typesAt } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
 import { findQuestions, linesOf, type Region } from "./questions.ts";
 import { clearHeads, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
@@ -99,7 +99,11 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     from: { page: written[kept - 1]!.regions.at(-1)!.page, y: written[kept - 1]!.regions.at(-1)!.rect[3] },        //  the index file is
     to: { page: written[kept]!.regions[0]!.page, y: written[kept]!.regions[0]!.rect[1] } } : undefined;            //  being written)
   const principles = ms && !course.series(paper).mcq ? readPrinciples(ms.ix, scheme.start, questions, new Map([...parts].map(([k, v]) => [k, v.parts])), p.ix, after) : null;
-  for (const q of questions) { const u = principles?.used.get(`${q.part}_${q.q}`); if (u) q.principles = u; }
+  const given = typesAt(indexOverrides(course), paper);
+  for (const q of questions) {
+    const k = `${q.part}_${q.q}`, u = principles?.used.get(k), by = given.get(k);
+    if (by) q.principles = [...(u ?? []).filter((n) => n === GENERAL_N), ...by]; else if (u) q.principles = u;
+  }
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps,
     principles: principles?.types,
     credits: credits.credits, missing, unmapped: unmapped(course, paper, questions), removed: gone.left, software: onSoftware(p.ix.text(0), questions) });

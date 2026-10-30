@@ -235,12 +235,14 @@ function supplements(course: Course, out: Out, cache: Rendered, kept: readonly {
         const doc = mupdf.Document.openDocument(fs.readFileSync(pdf), "application/pdf");
         const model = loadDoc(course, `${key}_supp`, names());   // (its text)
         try {
+          const onPage = live.flatMap((s) => s.pages.map((pg) => pg.page)), shared = new Set(onPage.filter((p, i) => onPage.indexOf(p) !== i));   // (a page two sheets share:
+                                                    // a built paper prints it once, AH Engineering Science 2021's worksheets 7 (a) and (b))
           sheetsOut.push(...live.map((s) => ({ n: s.n, title: s.title, for: s.for, spread: s.spread, pages: s.pages.map((pg, k) => {
             const page = doc.loadPage(pg.page);
             try {
               const got = sheetPage(page, model.page(pg.page), model.dirs, "supp"), at = `res/${key}-supp/${s.n}-${k + 1}`, src = `${at}.svg`;
               files.push([src, got.bytes], [`${at}.text.json`, got.text]);
-              return { src, w: got.w, h: got.h, turn: pg.turn, text: `${at}.text.json`, ...(pg.head ? { head: pg.head } : {}) };
+              return { src, w: got.w, h: got.h, turn: pg.turn, text: `${at}.text.json`, ...(pg.head ? { head: pg.head } : {}), ...(shared.has(pg.page) ? { page: pg.page } : {}) };
             } finally { release(page); }
           }) })));
         } finally { release(doc); }

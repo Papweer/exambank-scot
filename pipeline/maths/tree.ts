@@ -32,6 +32,7 @@ export interface MG {
   color?: number;         // its ink where it is no black (0xRRGGBB)
   line: number;           // its page line (−1 drawn)
   drawn?: number[];       // the drawings it was read from (a bracket, a slash, a modulus's bar drawn as a shape)
+  double?: true;          // a bar of two strokes: ‖
   acc?: MG;               // MathType's accent set over it (˙ ^ ~ →)
   cancel?: number;        // the stroke struck through it
   ring?: number;          // a circled number's ring

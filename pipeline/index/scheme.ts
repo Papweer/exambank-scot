@@ -165,6 +165,8 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   all.forEach((f, i) => {
     if (!fits(f) || !(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) return;
     if (headed && !f.heading && !f.hand) return;
+    if (f.heading && !headed && all.slice(i + 1).some((g) => !g.heading && g.n === f.n && g.page === f.page && fits(g))) return;   // (a title over its table, its number
+                                                    // in the first row: the row starts there, the header its own, Higher Geography 2021 MS's "Question 4: Energy")
     if (coded && !f.coded && !f.hand) return;
     if (f.n > expected && column !== null && all.slice(i + 1).some((g) => g.n === expected && Math.abs(g.x - column!) <= COLUMN && fits(g))) return;   // (a digit
                                                     // in the working, the number it skips printed later in the column: old Higher 2011 MS's "7" in Q4)

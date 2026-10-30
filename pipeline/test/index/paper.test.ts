@@ -48,3 +48,9 @@ test("the last of a paper's rows gives way to the next paper's box over its firs
   assert.deepEqual(q(1, 24).scheme!.regions.map((r) => r.page), [9]);
   assert.ok(q(2, 1).scheme!.regions[0]!.rect[1] < 73);
 });
+
+test("marking types: tables with no name printed take their command for one, the essays' grids no type (AH Classical Studies 2016-19)", () => {
+  const titles = (paper: string) => indexed("ah-classical-studies", paper).file.principles!.map((p) => p.title).slice(1);
+  assert.deepEqual(titles("modern_2016").slice(0, 2), ["To what extent", "In what ways"]);
+  assert.ok(titles("modern_2018").every((t) => !/marks/.test(t)), titles("modern_2018").join("; "));
+});

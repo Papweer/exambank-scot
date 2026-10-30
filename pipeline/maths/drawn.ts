@@ -151,7 +151,23 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
     for (const p of pts) if (Math.abs(p[1] - mid) < Math.abs(middle[1] - mid)) middle = p;
     out.push(drawnGlyph(middle[0] < (r[0] + r[2]) / 2 ? "(" : ")", n + out.length, d, sz, r, median(beside.map((g) => g.y))));
   }
-  return out.filter((g) => g.c === "/" || paired(g, out));
+  return doubled(out, sh).filter((g, _, all) => g.c === "/" || paired(g, all));
+}
+
+/** a bar and the stroke beside it as one double bar, ‖ (AH Engineering Science 2023 MS Q9's ‖R_A‖, its strokes 1.6 pt apart:
+ *  read as bars each, an empty pair and a stray; the stroke further from the letters no bar of its own) */
+function doubled(drawn: readonly MG[], sh: Shapes): MG[] {
+  const gone = new Set<number>(), out: MG[] = [], tall = (g: MG, b: Box) => overlapY(g.box, b) >= 0.9 * (g.box[3] - g.box[1]);
+  for (const g of drawn) {
+    if (g.c !== "|" || g.drawn?.some((d) => gone.has(d))) { if (g.c !== "|" || !g.drawn?.every((d) => gone.has(d))) out.push(g); continue; }
+    const x = (g.box[0] + g.box[2]) / 2, twin = sh.ids.find((e) => !g.drawn?.includes(e) && sh.kind(e) === DrawKind.V && !gone.has(e) && Math.abs(sh.box(e)[0] - x) < 0.3 * g.size && tall(g, sh.box(e)));
+    if (twin === undefined) { out.push(g); continue; }
+    gone.add(twin);
+    const t = sh.box(twin), box: Box = [Math.min(g.box[0], t[0]), g.box[1], Math.max(g.box[2], t[2]), g.box[3]];
+    out.push({ ...g, double: true, box, ink: box, x: box[0], a0: box[0], a1: box[2], drawn: [...(g.drawn ?? []), twin] });
+  }
+  for (const g of out) if (g.c === "|") for (const h of out) if (h.c === "|" && h.size > g.size && overlapY(g.box, h.box) >= 0.9 * (g.box[3] - g.box[1])) { g.size = h.size; g.y = h.y; }   // (a
+  return out;                                         // pair stands on one line: the closing bar of |R_A| beside the subscript alone)
 }
 
 /** an upright stroke as a modulus's bar: a character tall or a determinant's rows (0.8 to MODULUS_TALL em of the glyphs
@@ -163,8 +179,9 @@ function modulus(near: Near, r: Box, d: number, n: number, ss: number): MG | nul
   const sz = median(beside.map((g) => g.size));
   if (!(0.8 * sz <= r[3] - r[1] && r[3] - r[1] <= MODULUS_TALL * sz)) return null;
   const top = Math.max(...beside.map((g) => g.size)), full = beside.filter((g) => g.size >= scriptShare(ss) * top);   // (its baseline the text's
-  return drawnGlyph("|", n, d, sz, [r[0] - 0.3, r[1], r[2] + 0.3, r[3]], median(full.map((g) => g.y)));     //  beside it, not a power's:
-                                                                                                           //  old 2013 AH scheme Q10's |z − 1|²)
+  return drawnGlyph("|", n, d, median(full.map((g) => g.size)), [r[0] - 0.3, r[1], r[2] + 0.3, r[3]], median(full.map((g) => g.y)));     //  beside it, not a power's:
+                                                                                                           //  old 2013 AH scheme Q10's |z − 1|²; its size too,
+                                                                                                           //  not a subscript's by it: |R_A|, the bar no script's)
 }
 
 /** a slash's size for its text's (glyphs from small to big pt): half the smallest to twice the biggest tall, no wider than

@@ -28,11 +28,13 @@ export const SYMBOL_TEX: Readonly<Record<string, string>> = {
   "Δ": "\\Delta", "ℏ": "\\hbar", "∘": "\\circ", "⊗": "\\otimes", "⊙": "\\odot", "↑": "\\uparrow", "↓": "\\downarrow",
   "∠": "\\angle", "…": "\\ldots", "≡": "\\equiv", "∂": "\\partial", "∇": "\\nabla", "|": "\\vert", "\\": "\\backslash",
   "⟶": "\\longrightarrow", "⟹": "\\Longrightarrow", "\"": "\\text{\"}",   // (a quote: in maths a double prime)
+  "*": "\\text{*}", "Ɛ": "ε", "Є": "ε",   // (an asterisk as printed, code's "duty = x * 4", TeX's a centred operator; strain's open E, Engineering Science)
   "↿": "\\upharpoonleft", "⇂": "\\downharpoonright", "⥮": "\\upharpoonleft\\!\\downharpoonright",   // (an orbital
 };                                                    //  box's electrons: old AH Chemistry's, set in Cambria Math)
 const LONG: Readonly<Record<string, string>> = { "→": "⟶", "⇒": "⟹" };   // an arrow printed long (its head after a shaft)
 const LABELLED: Readonly<Record<string, string>> = { "→": "\\xrightarrow", "⟶": "\\xrightarrow", "←": "\\xleftarrow", "⟵": "\\xleftarrow" };
-const TEX_FUNCTIONS = new Set([...FUNCTIONS].filter((f) => f !== "cosec"));   // MathJax's own; others as \operatorname (cosec)
+const TEX_FUNCTIONS = new Set([...FUNCTIONS].filter((f) => !["cosec", "max", "min", "det"].includes(f)));   // MathJax's own; others as \operatorname (cosec;
+                                    // TeX's \min, \max and \det set their scripts over them in a display: "teeth min⁻¹", Higher Engineering Science 2025 Q12)
 const BY_LENGTH = [...FUNCTIONS].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
 const SIZE_SWITCHES: readonly [string, number][] = [["\\large", 1.2], ["\\Large", 1.44], ["\\LARGE", 1.728], ["\\huge", 2.074], ["\\Huge", 2.488]];
 export const QUAD = 1.0;            // em: a gap wider than this between two items is a quad
@@ -68,7 +70,7 @@ export interface PrintCtx { size: number }      // the formula's size (pt)
 
 const CANON: Readonly<Record<string, string>> = { "\u2219": "·", "\u22c5": "·", "\u2022": "·", "\u00b7": "·", "\u2212": "−", "\u2013": "−", "\uf02d": "−",
   "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u200a": " ", "\u2002": " ", "\u2003": " ", "\u2006": " ", "\u2018": "'", "\u2019": "'",
-  "\u201c": "\"", "\u201d": "\"", "\ufb01": "fi", "\ufb02": "fl", "\u2223": "|", "\u00d7": "×", "\u2a2f": "×", "\u2206": "Δ", "\u00b5": "μ" };
+  "\u201c": "\"", "\u201d": "\"", "\ufb01": "fi", "\ufb02": "fl", "\u2223": "|", "\u00d7": "×", "\u2a2f": "×", "\u2206": "Δ", "\u00b5": "μ", "Ɛ": "ε", "Є": "ε" };
 
 /** a character as both sides are compared: maths italic letters as letters, minus signs, dots and spaces alike */
 export function canon(c: string): string {
@@ -234,13 +236,14 @@ class Printer {
         flush();
         const opening = bars % 2 === 0;
         bars++;
-        this.add("|", at, b, false, false);
-        const bar = sizedDelim("|", b.box[3] - b.box[1], this.size, opening);
+        this.add(b.double ? "‖" : "|", at, b, false, false);
+        const bar = sizedDelim("|", b.box[3] - b.box[1], this.size, opening).replace(/\|$/, b.double ? "\\|" : "|");
         out.push((pre ? preWrap(pre, bar) : bar) + this.scripts(a, at));
         prevC = null; prevEnd = b.box[2];
         return;
       }
-      this.add(want(b), at, b, true, true);
+      if ("²³".includes(b.c)) this.add(b.c === "²" ? "2" : "3", join(at, "sup"), b, true, true);   // (set as a power: print())
+      else this.add(want(b), at, b, true, true);
       if (b.acc) this.add(canon(b.acc.c), join(at, "over"), b.acc, true, false);
       const up = asciiAlpha(b.c) && !italic(b) && !b.acc && b.cancel === undefined && !bold(b);
       const post = this.scripts(a, at);
@@ -523,6 +526,6 @@ export function print(tree: Row, baseline: number, ctx: PrintCtx): { tex: string
   const p = new Printer(ctx);
   p.baseline = baseline;
   p.serif = digitsFace(glyphsOf(tree)) === "serif";
-  const tex = p.line(tree, "").trim();
-  return { tex, expect: p.expect };
+  const tex = p.line(tree, "").trim().replace(/(?:\^\{([^{}]*)\})?([²³])/g, (_, up: string | undefined, n: string) => `^{${up ?? ""}${n === "²" ? 2 : 3}}`);   // (a printed
+  return { tex, expect: p.expect };                  // "²", its minus a script of its own in Higher Engineering Science 2016's m⁻²: one power)
 }

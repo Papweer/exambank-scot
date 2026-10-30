@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bar, IT, MTX, read, SANS, stroke, SYM, TEXT_IT, UP, word, type G } from "./page.ts";
+import { bar, IT, MTX, read, SANS, stroke, SYM, TEXT_IT, UP, word, type D, type G } from "./page.ts";
 
 const texts = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.text.replace(/\s/g, ""));
 const texs = (gs: G[], ds = [] as Parameters<typeof read>[1], size = 11) => read(gs, ds, size).map((f) => f.tex);
@@ -416,4 +416,16 @@ test("a spacing hat in any face is an accent over its letter (AH Statistics' p̂
   const hat: G = { c: "ˆ", x: 358.2, y: 110.4, sz: 12.4, f: UP, w: 4.1, ink: [358.6, 102.3, 362, 104.2] };
   const [tex] = texs([hat, { c: "p", x: 357.2, y: 110.9, sz: 12.4, f: IT, w: 6.2 }, { c: "−", x: 365, y: 110.9, sz: 12.4, f: SYM, w: 6 }, { c: "p", x: 373, y: 110.9, sz: 12.4, f: IT, w: 6.2 }], [], 12.4);
   assert.ok(tex?.includes("\\hat{p}") && !tex.includes("ˆ"), String(tex));
+});
+
+test("two bars side by side are one double bar, a subscript beside it no reason to be its script (AH Engineering Science 2023 MS Q9's ‖R_A‖)", () => {
+  const up = (x: number, y0: number, y1: number): D => ({ box: [x, y0, x, y1], kind: "v" });
+  const gs = [{ c: "R", x: 137.1, y: 633.7, f: IT, w: 6.3 }, { c: "A", x: 143.5, y: 636.9, sz: 7.3, f: IT, w: 4.5 }, { c: "=", x: 155.5, y: 633.7, f: SYM, w: 6.1 }, { c: "5", x: 164, y: 633.7, f: UP, w: 5.5 }];
+  const [tex] = texs(gs, [up(134.4, 624, 638), up(136, 624, 638), up(150, 624, 638), up(151.7, 624, 638)]);
+  assert.ok(/\\bigl\\\|R_\{A\}\\bigr\\\|=5/.test(tex!.replace(/\s/g, "")), String(tex));
+});
+
+test("TeX's limit operators are not used for units: a script stays a script (Higher Engineering Science 2025 Q12's teeth min⁻¹)", () => {
+  const gs = [...word("min", 100, { y: 100, f: UP }), { c: "−", x: 118, y: 96, sz: 7.3, f: SYM, w: 4 }, { c: "1", x: 122, y: 96, sz: 7.3, f: UP, w: 3.9 }, { c: "=", x: 130, y: 100, f: SYM, w: 6 }, { c: "2", x: 140, y: 100, f: UP, w: 5.5 }];
+  assert.ok(!texs(gs).some((t) => t?.includes("\\min")), String(texs(gs)));
 });

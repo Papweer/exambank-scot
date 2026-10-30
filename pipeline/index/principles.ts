@@ -22,8 +22,9 @@ import { empty, type Question, type Region } from "./questions.ts";
 export interface Principle { n: string; title: string; regions: Region[] }
 
 const ASK = /^(?:(?:([A-H])|[ivx]+\.)\s+)?(?:For\s+)?questions\s+that\s+ask(?:\s+candidates\s+to)?\s+(.+)$/i;   // (N5 Classical Studies numbers them "i.")
-const TYPE_TABLE = /^Question\s+type\s*[—–-]/i;      // (AH Classical Studies: a table a type, "Question type —" over its name, its
-const COMMAND = /^Questions\s+that\s+(?:begin|ask\s+candidates\s+to)\s+[‘']([^’'.]+)/i;   //  command under them, its grid beside: the command says which questions)
+const TYPE_TABLE = /^Question\s+type\b/i;             // (AH Classical Studies: a table a type, "Question type —" over its name (2016-19, none), its
+const COMMAND = /^Questions\s+that\s+(?:begin|ask\s+candidates\s+to)\s+[‘'“"]([^’'”".…]+)/i;   //  command under them, its grid beside: the command says which questions)
+const ESSAYS = /^(?:Section\s+\p{Nd}|Part\s+[A-Z])\s*[—–-]\s*(?:\p{Nd}+\s+marks?\s+)?essay\b/iu;   // (the types' tables end there: AH Classical Studies' Part B, left out)
 const NAMED = /^(?:The\s+)?(?:[‘'"“]([^’'"”]+)[’'"”]|([A-Z][^.\s]*(?:\s+[^.\s]+){0,3}?)(?:\s*(?:\.\s*){3})?)\s+(?:questions?|items?)(?:\s*\(\d+\s*marks?\))?$/;   // (four
                                     // words at most, or a name in quotes: "‘How fully . . .’ question", "The “how fully” question";
                                     // an old scheme's "Source Evaluation items")
@@ -73,12 +74,12 @@ function lines(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
  *  its n; null where none does */
 function openingType(text: string, types: readonly { n: string; title: string }[]): string | null {
   const t = text.replace(/\s+/g, " "), lower = t.toLowerCase();
-  let best: [number, string] | null = null;
+  let best: [number, string, number] | null = null;   // (at one place, the longer name: N5 Classical Studies' "Describe a theme …" over "Describe")
   for (const { n, title } of types) for (const k of keysOf(title)) {
     const e = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     for (const m of [new RegExp(`(?:^|[.?!):;,]\\s+|\\p{Nd}\\.\\s+|\\([a-z]+\\)\\s+)${e}\\b`, "u").exec(lower),
       new RegExp(`(?<!\\p{L})${e.charAt(0).toUpperCase()}${e.slice(1)}\\b`, "u").exec(t)])
-      if (m && (!best || m.index < best[0])) best = [m.index, n];
+      if (m && (!best || m.index < best[0] || (m.index === best[0] && k.length > best[2]))) best = [m.index, n, k.length];
   }
   return best?.[1] ?? null;
 }
@@ -110,11 +111,13 @@ export function typesUsed(questions: readonly { k: string; parts: readonly strin
  *  the column's words open with */
 function tableType(head: { words: IxWord[] }, under: readonly { words: IxWord[] }[], page: IxPage): { title: string; command: string | undefined } | null {
   const right = [head, ...under.slice(0, 2)].flatMap((l) => l.words).find((w) => /^(?:Max|Overall)$/.test(w.text))?.box[0] ?? page.w * 0.33;   // (its marks column's)
-  const column = under.map((l) => l.words.filter((w) => w.box[2] < right).map((w) => w.text).join(" ")).filter(Boolean);
+  const own = (l: { words: IxWord[] }) => { const ws = l.words.filter((w) => w.box[2] < right), end = ws.findIndex((w) => /^\p{Nd}+$/u.test(w.text)); return end < 0 ? ws : ws.slice(0, end); };   // (to its row's marks)
+  const column = under.map((l) => own(l).map((w) => w.text).join(" ")).filter((t) => t && !/^marks?$/i.test(t));   // ("Overall mark"'s second line)
   if (!column.length) return null;
-  const title = [column[0]!, ...(/^Questions\b/.test(column[1] ?? "Questions") ? [] : [column[1]!])].join(" ").trim();
-  const command = COMMAND.exec(column.slice(1, 6).join(" ").replace(/\s+/g, " "))?.[1]?.trim();
-  return { title, command: command && `${command[0]!.toUpperCase()}${command.slice(1)}` };
+  const named = !/^Questions\b/.test(column[0]!), said = COMMAND.exec(column.slice(named ? 1 : 0, 6).join(" ").replace(/\s+/g, " "))?.[1]?.replace(/\s+\p{Lu}.*$/u, "").trim();   // (a grid's word on its line)
+  const command = said && `${said[0]!.toUpperCase()}${said.slice(1)}`;
+  if (!named) return command ? { title: command, command: undefined } : null;
+  return { title: [column[0]!, ...(/^Questions\b/.test(column[1] ?? "Questions") ? [] : [column[1]!])].join(" ").trim(), command };
 }
 
 export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, questions: readonly Question[], parts: ReadonlyMap<string, { label: string; regions: Region[] }[]>, ix: IxDoc,
@@ -139,8 +142,9 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
       top = open ? page.top : 0;
       const ls = lines(page);
       for (const [li, l] of ls.entries()) {
-        if (l.y < page.top - 1 || l.y >= page.bottom || (p === from.page && l.y < from.y)) continue;
-        if ((STOP.test(l.text) && l.words[0]!.box[0] < page.w * 0.5) || (p === to.page && l.y >= to.y - 1)) { close(p, l.y - 2); open = null; break outer; }
+        if ((l.y < page.top - 1 && !TYPE_TABLE.test(l.text)) || l.y >= page.bottom || (p === from.page && l.y < from.y)) continue;   // (a type's table atop a page,
+                                                       // its title row repeated there, is no page furniture: AH Classical Studies 2016)
+        if ((STOP.test(l.text) && l.words[0]!.box[0] < page.w * 0.5) || (p === to.page && l.y >= to.y - 1) || (types.length && ESSAYS.test(l.text))) { close(p, l.y - 2); open = null; break outer; }
         if (ask && MARKED.test(l.text)) { asks.set(ask.n, l.text.replace(MARKED, "")); ask = null; }
         else if (ask && ++below >= ASK_LINES) ask = null;
         if (l.words[0]!.box[0] >= page.w * LEFT) continue;

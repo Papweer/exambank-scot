@@ -715,7 +715,8 @@ one of the paper's sheets ([5_assembly.md](5_assembly.md)). A question naming a 
 
 `readPrinciples(ms, start, questions, parts, ix)` (`index/principles.ts`) reads the social subjects' marking principles by
 question type, printed before the schemes' questions (need 5 of `subjects.md`, *criteria*): a table "Question type —"
-over the type's name, its command under them ("Questions that begin ‘In what ways . . .’": AH Classical Studies), or a
+over the type's name (its command the title where none is printed), its command under them ("Questions that begin ‘In
+what ways . . .’": AH Classical Studies; those tables end at the essays' section), or a
 type's heading at the left, lettered or roman, a line ending ":" no heading ("A  Questions that ask candidates to
 Describe . . . (4–6 marks)", "i. Questions that ask …", "D  For questions that ask candidates to Explain
 the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)", "The “how fully” question (12 marks)":

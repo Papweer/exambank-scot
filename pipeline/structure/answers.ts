@@ -75,7 +75,9 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
       break;
     }
   });
-  const kept = boxes.filter((b) => !framed([b.x0, b.top, b.x1, b.bottom], b.d)), inBox = new Set(kept.flatMap((b) => [...b.d]));
+  const kept = boxes.filter((b) => !framed([b.x0, b.top, b.x1, b.bottom], b.d)), inBox = new Set<number>();
+  for (const box of kept) for (const d of [...box.d]) { if (inBox.has(d)) box.d.delete(d); else inBox.add(d); }   // (a rule between two boxes the upper's: a blank
+                                                      // table, its cells boxes each, N5 Environmental Science 2021 Q3 (b)(i))
   for (const box of kept) {                           // (lines short of the edge filling a kept box's height beside it:
     const by = hs.filter((d) => {                     //  written on as it is)
       const [x0, y, x1] = r(d);
