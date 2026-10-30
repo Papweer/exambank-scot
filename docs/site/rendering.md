@@ -314,8 +314,8 @@ columns, titles and lines are data, so a new subject needs no renderer code.
   the right margin, a rule between questions; 2010-12 a "Marks awarded for" column); old AH Mathematics 2013 (the
   question printed again over its answers).
 - **Accounting**, the exception: printed spreadsheet ranges with no table header, hairline grids, red marks and ticks,
-  double rules under totals, and a scale of its own on each page. Not in the bank; its tables would need cell
-  alignment and shading, which the format's tables lack ([../courses/subjects.md](../courses/subjects.md)).
+  double rules under totals, and a scale of its own on each page. Not taken (the maintainer, 2026-10-30: its answers
+  are ledger accounts on templates, its schemes spreadsheet grids; [../courses/subjects.md](../courses/subjects.md)).
 
 **The model** ([../format.md](../format.md#marking-schemes)):
 
