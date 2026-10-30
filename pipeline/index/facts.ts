@@ -145,6 +145,10 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
         && kids.every((k) => paperNumbers(ix, k.regions, column).length === 1);
       return byPart ? kids.map((k) => k.label) : [l];
     });
+    if (!modern && marked.length) {                  // (a part the paper marks though the scheme's rows missed it, its sibling's found: its label
+      const up = (l: string) => indexed.find((p) => p.label === l)?.parent ?? null;   //  inside a reprinted line, "Find (a)", old Higher Mathematics 2007 MS Q3)
+      for (const l of labels) if (!marked.includes(l) && !indexed.some((p) => p.parent === l) && marked.some((m) => up(m) === up(l)) && paperNumbers(ix, regions.get(l) ?? [], column).length === 1) marked.push(l);
+    }
     if (!marked.length) marked = ["q"];
     const stemMarks = indexed.length ? paperNumbers(ix, entry?.stem ?? [], column) : [];
     if (indexed.length && !fixes[paper]?.[key] && stemMarks.length) marked = ["q"];   // (a stem with marks of its own: whole)

@@ -407,7 +407,8 @@ sliver of 3 pt or less left of the last question on the next section's page is d
 alternative's letter, "1A" or "1b", or "1.03" for a paper and its question) in the left 16% of the page, at the page's
 text size (a bullet's raised "•³" stands in that column: at most 0.75 of it is no number, Higher Mathematics 2015 MS),
 under no notes' heading (`inNotes()`), nothing to their left on their line, from the expected one to 2 past it (never past the paper's
-last question of that part). Once a section heads a question by its alternative's letter ("1A"), a later question whose
+last question of that part). A scheme coding its questions has no others: old Higher Mathematics 2007 MS's "1.01" to
+"1.11" over the instructions to markers' own "1." to "7.", which otherwise took every question. Once a section heads a question by its alternative's letter ("1A"), a later question whose
 paper names alternatives is found only so ("2A"), never by a point's "2." in the same column (old Human Biology 2013). The first number found sets the column (later ones at most 15 pt right of it, unless under
 the page's "Question" title) and the weight (a number of the other weight is taken only when it is the expected one and
 "(a)" follows within 30 pt, it is the first row under a "Question" title, or no number of the first one's weight with
@@ -610,7 +611,9 @@ caps are the part's numbers (`schemeNumbers()`).
 
 **The facts** (`readFacts()`), per question:
 - **Multiple choice**: one part "q", 1 mark.
-- **Written**: the marked parts are the tree's parts with scheme rows (a row the paper prints no label for goes to its
+- **Written**: the marked parts are the tree's parts with scheme rows, and in the old layout a part the paper marks whose
+  row was missed, a sibling's found (its label inside a reprinted line, "Find (a)", old Higher Mathematics 2007 MS's Q3;
+  without this it lost its marks silently) (a row the paper prints no label for goes to its
   nearest printed ancestor), else "q". In the old layout, a row over parts the paper marks one by one, none with a row
   of its own (old Higher 2015 Q26 (b)(ii): (A) 1 and (B) 2), marks those parts. A stem printing marks of its own makes
   the question whole, "q" (old AH Mathematics 2010 Q16), unless the question has `marks` overrides; a stem printing one

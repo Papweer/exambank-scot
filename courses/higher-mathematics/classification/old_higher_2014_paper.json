@@ -448,7 +448,7 @@
   "course_note": ""
  },
  {
-  "marks": 6,
+  "marks": 8,
   "part": 1,
   "parts": [
    {
@@ -462,6 +462,30 @@
     "given": "",
     "routine": true,
     "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "CALC.diff_properties",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 21,

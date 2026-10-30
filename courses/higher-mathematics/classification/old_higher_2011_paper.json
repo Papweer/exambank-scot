@@ -496,7 +496,7 @@
   "course_note": ""
  },
  {
-  "marks": 10,
+  "marks": 13,
   "part": 1,
   "parts": [
    {
@@ -522,6 +522,30 @@
     "given": "",
     "routine": true,
     "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "ALG.related_functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 22,

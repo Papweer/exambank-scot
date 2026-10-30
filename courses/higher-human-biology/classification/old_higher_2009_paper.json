@@ -1221,7 +1221,7 @@
   "course_note": "All parts test red blood cell production, structure and breakdown, and bile in lipid digestion, which the current Higher Human Biology course does not have."
  },
  {
-  "marks": 6,
+  "marks": 7,
   "part": 2,
   "parts": [
    {
@@ -1301,6 +1301,30 @@
     "given": "The maximum heart rate of the office worker is 196 beats/min.",
     "routine": true,
     "challenging": false
+   },
+   {
+    "label": "d.iii",
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "The maximum heart rate of the office worker is 196 beats/min.",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging",
+     "depends_on",
+     "given",
+     "kind",
+     "relationships",
+     "routine",
+     "skills",
+     "topic"
+    ]
    }
   ],
   "q": 7,

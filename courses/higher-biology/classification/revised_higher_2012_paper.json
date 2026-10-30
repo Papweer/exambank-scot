@@ -854,7 +854,7 @@
   "course_note": ""
  },
  {
-  "marks": 8,
+  "marks": 9,
   "part": 2,
   "parts": [
    {
@@ -930,6 +930,28 @@
     "given": "",
     "routine": true,
     "challenging": false
+   },
+   {
+    "label": "c.iii",
+    "marks": 1,
+    "topic": "MET.genetic_control",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging",
+     "depends_on",
+     "given",
+     "kind",
+     "relationships",
+     "routine",
+     "skills",
+     "topic"
+    ]
    }
   ],
   "q": 3,

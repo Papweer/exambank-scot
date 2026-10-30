@@ -107,7 +107,7 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   let expected = firstQ, column: number | null = null, weight: boolean | null = null, lettered = false;
   if (after) after = sectionHead(ix, after) ?? after;   // (a further section's numbers from its heading on: the points of
                                                     // the essay before it, "2." at x 122 of an 842 pt page, are none, old AH Biology)
-  type Found = { page: number; y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean; heading: boolean; hand?: boolean;
+  type Found = { page: number; y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean; letter: boolean; heading: boolean; hand?: boolean; coded?: boolean;
     under: boolean; firstRow: boolean };
   const all: Found[] = [], glued = new RegExp(`^${v.questionWord}(\\p{Nd}{1,2})\\.?$`, "iu");   // ("Question79", AH History 2016 MS)
   const hand = questionsAt(indexOverrides(ix.course), ix.doc.source.replace(/_ms$/, ""), "scheme", part);   // (misprinted headings)
@@ -130,7 +130,7 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
       if (c ? Number(c[1]) !== part : !m) continue;
       if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0]) || inNotes(pg, w)) continue;
       const parted = ws.some((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 30 && o.text.startsWith("(a)"));
-      found.push({ page: p, y: w.box[1], n: Number(c ? c[2] : m![1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: !!m && /[A-Z]$/.test(m[0]), heading: false });
+      found.push({ page: p, y: w.box[1], n: Number(c ? c[2] : m![1]), x: w.box[0], box: w.box, parted, bold: w.bold, letter: !!m && /[A-Z]$/.test(m[0]), heading: false, coded: !!c });
     }
     for (const [q, op, x, y] of hand) {            // (the number printed at the place replaced)
       if (op !== p) continue;
@@ -159,9 +159,12 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
   // (a scheme heading its questions, "Question 1" to "Question 3" or more, numbers none by a number alone: AH History
   // 2016-18 MS's general principles "1." to "6." before them)
   const headed = new Set(all.filter((f) => f.heading && firstQ <= f.n && f.n <= lastQ).map((f) => f.n)).size >= Math.min(3, lastQ - firstQ + 1);
+  // (nor a scheme coding them, "1.01" to "1.11": old Higher Mathematics 2007 MS's instructions to markers "1." to "7." before them)
+  const coded = new Set(all.filter((f) => f.coded && firstQ <= f.n && f.n <= lastQ).map((f) => f.n)).size >= Math.min(3, lastQ - firstQ + 1);
   all.forEach((f, i) => {
     if (!fits(f) || !(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) return;
     if (headed && !f.heading && !f.hand) return;
+    if (coded && !f.coded && !f.hand) return;
     if (weight !== null && f.bold !== weight && !f.hand && !(f.n === expected && (f.parted || f.firstRow || !own(i)))) return;
     if (lettered && choice.has(f.n) && !f.letter) return;   // (a section heading its choices "1A": the next one's "2A", never a
                                                     // point's "2." in the same column, old Human Biology 2013 MS's Section C)

@@ -44,6 +44,14 @@ test("old Higher Physics 2015: the scheme's Inner Margin marks by part, Q26 (b)(
   assert.equal(of(1, 28), "a.i:1 a.ii:1 b.i:1 b.ii:2 b.iii:1");
 });
 
+test("old Higher Mathematics 2007 scheme: its coded numbers, not the instructions to markers' list; parts the paper marks kept", () => {
+  const { ix, ms } = open("higher-mathematics", "old_higher_2007"), { written } = readScheme(ms, findQuestions(ix).questions);
+  assert.deepEqual(written.filter((w) => w.part === 1).map((w) => w.regions[0]!.page), [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+  const { of } = factsOf("higher-mathematics", "old_higher_2007");
+  assert.equal(of(1, 3), "a:2 b:2");                  // ("Find (a)" in the scheme's reprint: no row, the paper's 2 kept)
+  assert.equal(of(1, 8), "a:1 b:3 c:5");
+});
+
 test("a stem printing marks of its own makes the question whole: old AH Mathematics 2010 Q16", () => {
   assert.equal(factsOf("ah-mathematics", "old_ah_2010").of(1, 16), "q:10");
 });
