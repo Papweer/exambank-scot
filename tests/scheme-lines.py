@@ -37,9 +37,19 @@ def words(o, acc):
     return acc
 
 
+def replaced(course):
+    """the lines changed by hand, the course's text_overrides.json: a misprint put right is no line lost (AH History 2016
+    Q8's scheme, printed under Q7's heading) -> {question: {line, normalised}}"""
+    path = f"courses/{course}/text_overrides.json"
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf8") as fh:
+        return {q: {norm(e.get("was", "")) for e in edits} for q, edits in json.load(fh).items()}
+
+
 def scan(course):
     """-> ([(question, page, line, words absent)], lines read)"""
-    docs, pages, lost, read = {}, {}, [], 0
+    docs, pages, lost, read, changed = {}, {}, [], 0, replaced(course)
 
     def lines(doc, pg):
         if (doc, pg) not in pages:
@@ -67,7 +77,7 @@ def scan(course):
                 seen.add(t)
                 read += 1
                 n, third = norm(t), max(6, len(norm(t)) // 3)
-                if n in have or n[len(n) // 5:-(len(n) // 5) or None] in have:
+                if n in have or n[len(n) // 5:-(len(n) // 5) or None] in have or n in changed.get(os.path.basename(f)[:-5], ()):
                     continue
                 if sum(p in have for p in (n[:third], n[third:2 * third], n[2 * third:])) >= 2:
                     continue
