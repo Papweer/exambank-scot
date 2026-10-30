@@ -274,15 +274,16 @@ Each need: the courses that have it, what the site does now, and what to build. 
   grid references.
 - **On paper:** graphs, structural formulae, economic diagrams, trace tables,
   wireframes, true-scale and technical drawings, sketches, argument diagrams.
-- **Now:** one letter is the only answer given on screen; everything else is self-marked, ticked options included.
+- **Now:** one letter is the only answer given on screen, by the letter column, a letter key, or a click on the option
+  where it is printed (`optionBoxes` in `site/js/ui.js`, the same regions the answer is boxed in); everything else is
+  self-marked, ticked options included.
 - **To build:**
-  - printed options clicked where they are printed, beside the letter column and letter keys (the website session,
-    asked 2026-10-30): the regions `answerBoxes` already draws the answer in;
-  - tick boxes on the same mechanism (the maintainer, 2026-10-30): no letters and no Show answer, one line in the
-    letter column's place ("Tick a box on the question"), the whole option the target, its box drawing a ✓ when
-    clicked and marked as a letter is; several ticks toggle, with a Check once one is ticked, each box marked right or
-    wrong and how many to tick taken from the scheme. In the data the options are numbered in reading order, never
-    shown; a scheme's answer in words ("Aperture") is matched to its box by text;
+  - tick boxes on the same mechanism (the maintainer, 2026-10-30; the site's geometry, button and action are separate
+    for it, and it needs from the data which questions are tick-box and where each box sits inside its option): no
+    letters and no Show answer, one line in the letter column's place ("Tick a box on the question"), the whole option
+    the target, its box drawing a ✓ when clicked and marked as a letter is; several ticks toggle, with a Check once one
+    is ticked, each box marked right or wrong and how many to tick taken from the scheme. In the data the options are
+    numbered in reading order, never shown; a scheme's answer in words ("Aperture") is matched to its box by text;
   - other kinds the site could check (matching, a number within a tolerance) serve a few courses and can wait; the
     rest stays on paper, the printed paper keeping its grid, template or blank and Practice showing the scheme's model
     answer.
