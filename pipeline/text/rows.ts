@@ -241,7 +241,7 @@ export function buildLines(pg: PageModel): Lines {
   const printedOf = (sg: number[]) => { const p = sg.filter((k) => !space(k)); return p.length ? p : sg; };   // (its reach: its printed
                                                       //  glyphs', not spaces set after a script running into the next column)
   const info = segs.map((sg) => ({ b: base(sg), sz: size(sg), a0: a0(printedOf(sg)[0]!), a1: Math.max(...printedOf(sg).map(a1)), d: dirOf(sg[0]!),
-    ok: sg.some((k) => isAlnum(ch(k))), worded: pySplit(sg.map(ch).join("")).length >= WORDS }));
+    ink: Math.min(...printedOf(sg).map((k) => g.color[k]!)), ok: sg.some((k) => isAlnum(ch(k)) || "•●".includes(ch(k))), worded: pySplit(sg.map(ch).join("")).filter((w) => [...w].some(isAlnum)).length >= WORDS }));   // (a sign no word: a typed "n + 1")
   const maxSize = Math.max(0, ...info.map((s) => s.sz)) / SCRIPT_SIZE, reach = Math.max(SUP[1], SUB[1]) * maxSize;
   const byBase = new SortedIndex(Float64Array.from(info, (s) => s.b));
   const home = new Map<number, [number, number, number]>();
@@ -251,7 +251,9 @@ export function buildLines(pg: PageModel): Lines {
     let best: [number, number, number, number] | null = null;
     for (const j of [...byBase.range(s.b - reach, s.b + reach)].sort((p, q) => p - q)) {
       const t = info[j]!;
-      if (j === i || t.d !== s.d || !t.ok || s.sz > SCRIPT_SIZE * t.sz || (s.worded && s.sz < WORDED * t.sz)) continue;
+      if (j === i || t.d !== s.d || !t.ok || t.ink !== s.ink || s.sz > SCRIPT_SIZE * t.sz || (s.worded && s.sz < WORDED * t.sz)) continue;   // (an examiner's
+                                                      //  red wavy line under a formula, in small glyphs: 2017 Higher's "/\/\/\"; a segment's
+                                                      //  ink its darkest: old Higher Physics 2013's black "resultant" in red brackets)
       const up = t.b - s.b;
       const l = SUP[0] * t.sz <= up && up <= SUP[1] * t.sz ? 1 : SUB[0] * t.sz <= -up && -up <= SUB[1] * t.sz ? -1 : 0;
       if (!l || s.a0 > t.a1 + NEAR * t.sz || s.a1 < t.a0 - NEAR * t.sz) continue;

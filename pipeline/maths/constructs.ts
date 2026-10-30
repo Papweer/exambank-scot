@@ -193,7 +193,8 @@ export class Builder {
     if (!drawn.length) return null;
     const body = this.toFoot(bar, Math.max(...drawn.map((d) => sh.box(d)[3])));
     if (!body.some(alnum) || bar.x0 - Math.min(...drawn.map((d) => sh.box(d)[0])) > SURD_WIDE * Math.max(...body.map((t) => t.size))) return null;
-    return this.finish({ k: "sqrt", sign: this.signGlyph(drawn, bar.y), bar: [...bar.drawings], body: this.row(body) }, body, [...bar.drawings, ...drawn], null);
+    const sign = this.signGlyph(drawn, bar.y), index = this.indexOf(sign);
+    return this.finish({ k: "sqrt", sign, bar: [...bar.drawings], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...index, ...body], [...bar.drawings, ...drawn], null);
   }
 
   /** what stands about a bar: over it and under it (a fraction's parts to be), a √ glyph before it, what it overlines,
@@ -208,9 +209,14 @@ export class Builder {
       && overSpan(t, x0, x1) && !(t.kind === "g" && this.marks.has(t)));             //  row: the exponent over a denominator's tall brackets)
     if (!inside.length) return null;
     const em = Math.max(size, ...inside.filter((t) => alnum(t) && Math.abs(t.y - y) <= NUM * reach).map((t) => t.size));
-    const above = inside.filter((t) => (0 < y - t.y && y - t.y <= NUM * Math.max(t.size, em) || hugs(t, -1)) && inkOf(t)[3] <= bar.bottom + 0.25);
+    const held = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));   // (a construct's own bars: its root's, its overline's)
+    const crossed = (t: Item, b: Bar) => b !== bar && !b.drawings.some((d) => held.has(d)) && overSpan(t, b.x0, b.x1)
+      && (t.y < y ? inkOf(t)[3] <= b.top + 0.25 && b.bottom <= bar.top : inkOf(t)[1] >= b.bottom - 0.25 && b.top >= bar.bottom);
+    const open = ctx.bars.length > 1 ? inside.filter((t) => !ctx.bars.some((b) => crossed(t, b))) : inside;   // (a part never reaches over another bar: old
+                                                      //  Higher 2011 scheme Q7's y over its own bar, over the ½ in the exponent under it)
+    const above = open.filter((t) => (0 < y - t.y && y - t.y <= NUM * Math.max(t.size, em) || hugs(t, -1)) && inkOf(t)[3] <= bar.bottom + 0.25);
     const rowTop = (t: Item) => Math.min(...inside.filter((h) => Math.abs(h.y - t.y) < BASELINE).map((h) => inkOf(h)[1]));   // (a row of tall
-    const below = firstLine(this.share(), inside.filter((t) => (0 < t.y - y && (t.y - y <= DEN * Math.max(t.size, size) || rowTop(t) - bar.bottom <= DEN_GAP * size || onHugRow(t)) || hugs(t, 1))   //  brackets
+    const below = firstLine(this.share(), open.filter((t) => (0 < t.y - y && (t.y - y <= DEN * Math.max(t.size, size) || rowTop(t) - bar.bottom <= DEN_GAP * size || onHugRow(t)) || hugs(t, 1))   //  brackets
       && inkOf(t)[1] >= bar.top - 0.25), bar.bottom);                                                                                          //  stands lower)
     const before = this.pool.filter((t): t is MG => !isCon(t) && t.c === "√" && Math.abs(t.box[2] - x0) <= SURD_GAP * t.size && t.box[1] - 2 <= y && y <= t.box[3]);
     const under = overlined(inside, x0, x1, y, size);
@@ -281,7 +287,8 @@ export class Builder {
     const snug = body.length > 0 && Math.min(...glyphs.map((t) => t.y - bar.y)) <= 1.6 * em && sign.sign[2] - sign.sign[0] <= 1.5 * em   //  its parts'
       && sign.sign[3] >= Math.max(...glyphs.map((t) => t.y)) - 0.2 * em;                                                                //  lines)
     if (!snug || !body.some(alnum)) return null;
-    return this.finish({ k: "sqrt", sign: this.signGlyph(sign.drawings, bar.y, sign.sign), bar: [], body: this.row(body) }, body, [...sign.drawings], null);
+    const glyph = this.signGlyph(sign.drawings, bar.y, sign.sign), index = this.indexOf(glyph);
+    return this.finish({ k: "sqrt", sign: glyph, bar: [], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...index, ...body], [...sign.drawings], null);
   }
 
   /** a √ drawn as line art, as a glyph for the tree (its drawings with it) */
@@ -290,10 +297,13 @@ export class Builder {
     return { kind: "g", k: -1, c: "√", size: this.ctx.size, x: b[0], y: b[3], a0: b[0], a1: b[2], box: b, ink: b, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [...drawings] };
   }
 
-  /** a root's index: script-size glyphs at its sign's upper left */
+  /** a root's index: script-size glyphs at its sign's upper left, a letter or digit among them (a small bracket or ∫ set
+   *  before a root is none: old AH 2012 scheme Q11), never a step's number ("•² √27", 2017 Higher scheme Q5) nor the limit
+   *  of the ∫ before it (old AH 2012 Q8's ∫₀² √(16 − x²)) */
   private indexOf(sign: MG): MG[] {
-    return this.pool.filter((t): t is MG => !isCon(t) && t !== sign && t.size < this.share() * sign.size && t.box[2] <= sign.box[0] + 0.6 * (sign.box[2] - sign.box[0])
+    const index = this.pool.filter((t): t is MG => !isCon(t) && t !== sign && !BIG_OPS.includes(t.c) && t.size < this.share() * sign.size && t.box[2] <= sign.box[0] + 0.6 * (sign.box[2] - sign.box[0])
       && t.box[0] >= sign.box[0] - 0.6 * sign.size && t.y <= (sign.box[1] + sign.box[3]) / 2 + 0.1 * sign.size && t.y >= sign.box[1] - 0.2 * sign.size);
+    return !index.some(alnum) || index.some((t) => this.pool.some((b) => !isCon(b) && (STEP.includes(b.c) || BIG_OPS.includes(b.c)) && Math.abs(t.box[0] - b.box[2]) <= 0.5 * b.size && Math.abs(t.y - b.y) <= b.size)) ? [] : index;
   }
 
   /** the scripts set on a part's glyphs, and theirs: smaller, raised under an em, starting at a glyph's right edge
@@ -589,8 +599,10 @@ function pairs(delims: readonly Delim[]): [Delim, Delim | null][] {
   return out;
 }
 
+export const STEP = "•●";           // a scheme's step: its number is the script after it
+
 /** a scheme's marks among the glyphs, "(½)", "(1)", "(1½)", or a ½ stacked between brackets: set apart, never a fraction's
- *  part (old 2007 scheme Q3) */
+ *  part (old 2007 scheme Q3); a mark has no power: 2023 Higher scheme Q8's "(1)⁴" over a 4 */
 export function marks(glyphs: readonly MG[], ss: number): Set<MG> {
   const out = new Set<MG>();
   for (const row of byRows(glyphs) as MG[][]) {
@@ -600,7 +612,8 @@ export function marks(glyphs: readonly MG[], ss: number): Set<MG> {
       while (j < row.length && MARK_CHARS.includes(row[j]!.c)) j++;
       if (g.c !== "(" || !(1 < j - k && j - k <= 4) || j >= row.length || row[j]!.c !== ")") return;
       const run = row.slice(k, j + 1);
-      if (run.slice(1).every((b, i) => b.box[0] - run[i]!.box[2] <= 0.3 * run[i]!.size) && (k === 0 || g.box[0] - row[k - 1]!.box[2] >= 0.3 * g.size))
+      const close = run[run.length - 1]!, power = glyphs.some((h) => h.size < SCRIPT_SIZE * close.size && startsAfter(h, close) && h.y < close.y - SUP[0] * close.size);
+      if (!power && run.slice(1).every((b, i) => b.box[0] - run[i]!.box[2] <= 0.3 * run[i]!.size) && (k === 0 || g.box[0] - row[k - 1]!.box[2] >= 0.3 * g.size))
         for (const h of run) out.add(h);
     });
   }

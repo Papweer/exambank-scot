@@ -234,6 +234,70 @@ test("scripts after a slash are the next letter's prescripts, never the slash's 
   assert.ok(!texs(power).join("").includes("prescript"), JSON.stringify(texs(power)));   // (a construct still takes its power)
 });
 
+test("a bullet's number is the step's, never a prescript of the formula after it (a scheme's \"•⁴ (4, 0)\")", () => {
+  const gs = [{ c: "•", x: 100, y: 120, sz: 11, f: SYM, w: 5 }, { c: " ", x: 105, y: 120, sz: 11, w: 3 }, { c: "4", x: 106.5, y: 115, sz: 7, w: 3.6 },
+    { c: "x", x: 112, y: 120, sz: 12, f: IT, w: 6 }, { c: "=", x: 119, y: 120, sz: 12, f: SYM, w: 7 }, { c: "4", x: 127, y: 120, sz: 12, f: UP, w: 6 }];
+  assert.deepEqual(texs(gs), ["x=4"]);
+  const digit = [{ c: "•", x: 100, y: 120, sz: 11, f: SYM, w: 5 }, { c: " ", x: 105, y: 120, sz: 11, w: 3 }, { c: "6", x: 106.5, y: 115, sz: 7, w: 3.6 }, { c: " ", x: 110.1, y: 115, sz: 7, w: 1.5 },
+    { c: "0", x: 112, y: 120, sz: 12, f: UP, w: 6 }, { c: "·", x: 118, y: 120, sz: 12, f: UP, w: 3 }, { c: "5", x: 121, y: 120, sz: 12, f: UP, w: 6 }];
+  assert.ok(texs(digit).join("").startsWith("0"), JSON.stringify(texs(digit)));   // (the formula's first digit is no part of the number)
+  const nCr = [{ c: "•", x: 100, y: 120, sz: 11, f: SYM, w: 5 }, { c: " ", x: 105, y: 120, sz: 11, w: 3 }, { c: "1", x: 106.5, y: 115, sz: 7, w: 3.6 }, { c: " ", x: 110.1, y: 115, sz: 7, w: 1.5 },
+    { c: "1", x: 112, y: 115, sz: 7, f: UP, w: 3.6 }, { c: "3", x: 115.6, y: 115, sz: 7, f: UP, w: 3.6 }, { c: "C", x: 119.4, y: 120, sz: 12, f: IT, w: 8 }];
+  assert.deepEqual(texs(nCr), ["\\prescript{13}{}{C}"]);        // (nor a prescript of it, 2016 AH Mathematics' "•¹ ¹³C_r")
+});
+
+test("a script with its base before it is no prescript of what follows, its gap measured in the base's em", () => {
+  const typed = [{ c: "u", x: 100, y: 120, sz: 12, f: IT, w: 6 }, { c: "n", x: 106.2, y: 123, sz: 7.3, f: IT, w: 3.6 }, { c: " ", x: 109.8, y: 123, sz: 7.3, w: 1.8 },
+    { c: "+", x: 111.6, y: 123, sz: 7.3, w: 4 }, { c: " ", x: 115.6, y: 123, sz: 7.3, w: 1.8 }, { c: "1", x: 117.4, y: 123, sz: 7.3, w: 3.6 },
+    { c: "=", x: 122, y: 120, sz: 12, f: SYM, w: 7 }, { c: "5", x: 130, y: 120, sz: 12, f: UP, w: 6 }];
+  assert.deepEqual(texs(typed), ["u_{n\\ +\\ 1}=5"]);          // (its typed spaces kept)
+  const square = [{ c: "x", x: 428.86, y: 700.88, sz: 8.5, f: IT, w: 3.93 }, { c: "2", x: 433.68, y: 697.07, sz: 5.9, f: UP, w: 2.96 },
+    { c: "−", x: 438.76, y: 700.88, sz: 8.5, f: SYM, w: 6.59 }, { c: "2", x: 446.57, y: 700.88, sz: 8.5, f: UP, w: 4.23 }, { c: "x", x: 450.41, y: 700.88, sz: 8.5, f: IT, w: 3.93 }];
+  assert.deepEqual(texs(square), ["x^{2}-2x"]);                 // (old Higher 2008: 0.89 pt from its x, 0.15 em of the x, more of the 2)
+});
+
+test("an integral's limit at a root's upper left is no index of it (old AH 2012 Q8's ∫₀² √(16 − x²))", async () => {
+  await (await import("../../maths/mathjax.ts")).startMathJax();
+  const gs = [{ c: "∫", x: 108, y: 118, sz: 18, f: SYM, w: 5 }, { c: "2", x: 114, y: 109, sz: 7.3, f: UP, w: 3.7 }, { c: "x", x: 131, y: 115, sz: 12, f: IT, w: 6 }];
+  assert.ok(!texs(gs, [bar(129, 145, 101), stroke(119, 113, 121, 111), stroke(121, 111, 125, 118), stroke(125, 118, 129, 101)], 12).join("").includes("sqrt["));
+});
+
+test("a bracketed number with a power is no scheme's mark (2023 Higher scheme Q8's \"(1)⁴\" over a 4)", () => {
+  const gs = [{ c: "(", x: 100, y: 120, sz: 11, f: SYM, w: 3.7 }, { c: "1", x: 104, y: 120, sz: 11, f: UP, w: 5.5 }, { c: ")", x: 110, y: 120, sz: 11, f: SYM, w: 3.7 },
+    { c: "4", x: 114, y: 114, sz: 7.3, f: UP, w: 3.7 }, { c: "4", x: 107, y: 136, sz: 11, f: UP, w: 5.5 }];
+  assert.ok(texs(gs, [bar(100, 119, 124)]).join("").includes("^{4}}{4}"), JSON.stringify(texs(gs, [bar(100, 119, 124)])));
+});
+
+test("a fraction's part never reaches over another bar (old Higher 2011 scheme Q7's y over x^{½})", () => {
+  const gs = [{ c: "y", x: 106, y: 110, sz: 11, f: IT, w: 5.5 }, { c: "x", x: 102, y: 132, sz: 11, f: IT, w: 5.5 },
+    { c: "1", x: 109, y: 123, sz: 6, f: UP, w: 3 }, { c: "2", x: 109, y: 131, sz: 6, f: UP, w: 3 }];
+  assert.deepEqual(texs(gs, [bar(100, 116, 114), bar(108.5, 112.5, 125)]), ["\\dfrac{y}{x^{\\frac{1}{2}}}"]);
+});
+
+test("a construct's own bar cuts off no fraction's part: a root in a denominator (t/√x)", () => {
+  const gs = [{ c: "t", x: 110, y: 106, sz: 11, f: IT, w: 4 }, { c: "x", x: 112, y: 124, sz: 11, f: IT, w: 5.5 }, { c: "√", x: 100, y: 124, sz: 11, f: SYM, w: 7, box: [100, 112, 107, 126] as [number, number, number, number] }];
+  assert.deepEqual(texs(gs, [bar(98, 124, 110), bar(107, 120, 113)]), ["\\dfrac{t}{\\sqrt{x}}"]);
+});
+
+test("a bracket's digits go back with the bracket a formula closes; a text's bracket stays the text's", () => {
+  const power = [{ c: "(", x: 100, y: 120, sz: 11, w: 3.7 }, { c: "1", x: 103.7, y: 120, sz: 11, w: 5.5 }, { c: "6", x: 109.2, y: 120, sz: 11, w: 5.5 }, { c: ")", x: 114.7, y: 120, sz: 11, w: 3.7 },
+    { c: "3", x: 119, y: 113, sz: 7, f: UP, w: 3.6 }, { c: "=", x: 125, y: 120, sz: 11, f: SYM, w: 6 }, { c: "5", x: 133, y: 120, sz: 11, f: UP, w: 5.5 }];
+  assert.deepEqual(texs(power).map((t) => t.replace(/\\left|\\right/g, "")), ["(16)^{3}=5"]);
+  const unit = [...word("Force ", 100), { c: "(", x: 130, y: 120, sz: 11, w: 3.7 }, { c: "N", x: 133.7, y: 120, sz: 11, w: 7 }, { c: ")", x: 140.7, y: 120, sz: 11, f: UP, w: 3.7 }];
+  assert.ok(!texs(unit).join("").includes("N"), JSON.stringify(texs(unit)));
+});
+
+test("a root drawn as line art takes its index, not a power (2024 Higher scheme Q5's cube root)", () => {
+  const gs = [{ c: "3", x: 118, y: 109, sz: 7.3, f: UP, w: 3.7 }, { c: "x", x: 131, y: 115, sz: 12, f: IT, w: 6 }];
+  assert.deepEqual(texs(gs, [bar(129, 145, 101), stroke(119, 113, 121, 111), stroke(121, 111, 125, 118), stroke(125, 118, 129, 101)], 12), ["\\sqrt[3]{x}"]);
+});
+
+test("a mark in another ink is no script of the formula it stands under (2017 Higher's red wavy line of \"/\\/\\\")", () => {
+  const formula = [{ c: "k", x: 100, y: 120, sz: 12, f: IT, w: 6 }, { c: "−", x: 107, y: 120, sz: 12, f: SYM, w: 7 }, { c: "5", x: 115, y: 120, sz: 12, f: UP, w: 6 }];
+  const wavy = [..."/\\/\\"].map((c, i) => ({ c, x: 100 + 2 * i, y: 124, sz: 6, w: 2, color: 0xff0000 }));
+  assert.deepEqual(texs([...formula, ...wavy]), ["k-5"]);
+});
+
 test("brackets stretched upright round a line are tall brackets, unless the line is printed so as a whole", () => {
   const formula = (sy: number, all = 1) => [{ c: "(", x: 134.4, y: 421, sz: 11.5, sy, f: SYM, w: 3.8 }, { c: "F", x: 139.6, y: 420.2, sz: 11.65, f: IT, w: 7.1, sy: all },
     { c: "=", x: 150.5, y: 420.2, sz: 11.65, f: SYM, w: 6.4, sy: all }, { c: ")", x: 157.7, y: 421, sz: 11.5, sy, f: SYM, w: 3.8 },

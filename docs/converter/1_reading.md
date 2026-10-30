@@ -673,11 +673,11 @@ the levels the whole page gave them.
 3. **The script relation.** For each segment, candidate bases are found through a `SortedIndex` of baselines (no
    pair loop). A segment of spaces alone is never a script, and a segment reaches along as far as its printed glyphs,
    not its spaces (Word sets the spaces after a superscript at its size, running on into the next column: N5
-   Chemistry 2017 MS Q11's "OH⁻" padding set between the letters of "7, the" beside it). A base must share its direction and have a letter or digit; the script must be smaller
+   Chemistry 2017 MS Q11's "OH⁻" padding set between the letters of "7, the" beside it). A base must share its direction and ink (a segment's ink is black if any of it is: an examiner's red wavy line under a formula is no script of it) and have a letter or digit, or be a bullet (a scheme's "•¹"); the script must be smaller
    (`SCRIPT_SIZE`: its size at most 0.88 of the base's, and of the base's nearest glyph); its rise must be `SUP`
    (0.12-0.8 base sizes up: a superscript, +1) or `SUB` (0.04-0.55 down: a subscript, −1); it must overlap the base
    along within `NEAR` (0.6 em) and touch one of its glyphs. The nearest in height wins; within `TIE` (0.1 em) the one
-   whose glyph is nearer along. A segment of `WORDS` (3) words or more joins the base's line at level 0
+   whose glyph is nearer along. A segment of `WORDS` (3) words or more, a lone sign no word (a typed "n + 1" is a script), joins the base's line at level 0
    (`lines.script`): text beside a formula set larger. Under `WORDED` (0.55) of the base's size, below MathType's
    58 % script size, it is no such text but a caption beside big lettering (a CS mock-up's "C", a keyboard's
    legends) and stays a line of its own.

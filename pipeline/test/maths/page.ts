@@ -21,7 +21,7 @@ export const FONTS: FontInfo[] = [font("Trebuchet2010", "house", "text"), font("
   font("ArialMT", "sans", "text"), font("MT-Extra", "maths-extra", "maths")];
 
 const DESCENDS = "gjpqyf(),;";      // (their ink reaches under the baseline; the others' stands on it)
-export interface G { c: string; x: number; y?: number; sz?: number; w?: number; f?: number; box?: Box; ink?: Box; sy?: number; b?: boolean }
+export interface G { c: string; x: number; y?: number; sz?: number; w?: number; f?: number; box?: Box; ink?: Box; sy?: number; b?: boolean; color?: number }
 /** glyphs set one after another from x */
 export const word = (text: string, x: number, o: Omit<G, "c" | "x"> = {}): G[] => {
   const out: G[] = [];
@@ -38,7 +38,7 @@ export function mathsPage(gs: G[], ds: D[] = []): PageModel {
   const n = gs.length;
   const g: Glyphs = {
     n, c: gs.map((s) => s.c), font: Uint16Array.from(gs, (s) => s.f ?? TEXT), size: Float64Array.from(gs, (s) => s.sz ?? 11), sy: Float32Array.from(gs, (s) => s.sy ?? 1),
-    bold: Uint8Array.from(gs, (s) => (s.b ? 1 : 0)), italic: Uint8Array.from(gs, (s) => (s.f === IT || s.f === TEXT_IT ? 1 : 0)), slant: new Uint8Array(n), color: new Uint32Array(n), dir: new Uint16Array(n),
+    bold: Uint8Array.from(gs, (s) => (s.b ? 1 : 0)), italic: Uint8Array.from(gs, (s) => (s.f === IT || s.f === TEXT_IT ? 1 : 0)), slant: new Uint8Array(n), color: Uint32Array.from(gs, (s) => s.color ?? 0), dir: new Uint16Array(n),
     x: Float64Array.from(gs, (s) => s.x), y: Float64Array.from(gs, (s) => s.y ?? 100), box: new Float64Array(4 * n), ink: new Float64Array(4 * n),
     a0: new Float64Array(n), a1: new Float64Array(n), across: new Float64Array(n), seq: new Int32Array(n), last: new Int32Array(n), raw: Int32Array.from(gs, (_, i) => i),
     op: new Int32Array(n), ring: new Int32Array(n).fill(-1), outline: new Int32Array(n).fill(-1), px: new Float64Array(n).fill(NaN), py: new Float64Array(n).fill(NaN), cls: new Uint32Array(n),

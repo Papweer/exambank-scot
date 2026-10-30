@@ -29,6 +29,7 @@ export interface MG {
   font: number;           // DocModel.fonts index (−1 drawn)
   dir: number;            // DocModel.dirs index
   lv: number;             // its page line's script level (0 drawn)
+  color?: number;         // its ink where it is no black (0xRRGGBB)
   line: number;           // its page line (−1 drawn)
   drawn?: number[];       // the drawings it was read from (a bracket, a slash, a modulus's bar drawn as a shape)
   acc?: MG;               // MathType's accent set over it (˙ ^ ~ →)
