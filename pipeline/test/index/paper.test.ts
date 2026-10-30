@@ -1,0 +1,39 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loadCourse } from "../../core/course.ts";
+import { indexPaper } from "../../index/run.ts";
+import { buildNames } from "../../pdf/names.ts";
+
+const indexed = (c: string, paper: string) => { const course = loadCourse(c); return indexPaper(course, paper, buildNames(course)); };
+const marks = (r: ReturnType<typeof indexed>, part: number, q: number) => r.facts.find((f) => f.part === part && f.q === q)!.parts.map((p) => [p.label, p.marks]);
+
+test("a rubric naming questions gives them alternatives, a capital under a two-digit number among them (Higher Environmental Science 2023 Q10)", () => {
+  assert.deepEqual(marks(indexed("higher-environmental-science", "modern_2023"), 2, 10), [["A", 10], ["B", 10]]);
+});
+
+test("an alternative's own (a) and (b) are its text, a scheme's misprinted (a) its capital (Higher Environmental Science 2016 Q10, Q11)", () => {
+  const r = indexed("higher-environmental-science", "modern_2016");
+  assert.deepEqual([marks(r, 1, 10), marks(r, 1, 11)], [[["A", 10], ["B", 10]], [["A", 10], ["B", 10]]]);
+});
+
+test("the rubric's questions with \"(a) … OR (b)\" are answered by one part (N5 Environmental Science 2014 Q12), and a section's removal is no gap", () => {
+  const a = indexed("n5-environmental-science", "modern_2014"), b = indexed("n5-environmental-science", "modern_2021");
+  assert.equal(a.facts.find((f) => f.q === 12)!.marks, 7);
+  assert.ok(!b.problems.some((p) => /no question/.test(p)), b.problems.join("; "));
+});
+
+test("a scheme's row keeps its label a point under its rule, no rule between it and the next (N5 Engineering Science 2014 Q6)", () => {
+  assert.deepEqual(marks(indexed("n5-engineering-science", "modern_2014"), 1, 6), [["a", 1], ["b", 1]]);
+});
+
+test("a scheme's capitals name its alternatives, each its inner a, b, c its own (old AH Biology 2013 Q8)", () => {
+  const q = indexed("ah-biology", "old_ah_2013").file.questions.find((x) => x.part === 2 && x.q === 8)!;
+  assert.equal(q.scheme!.rows.B![0]!.page, 21);
+});
+
+test("marking principles: tables \"Question type —\" (AH Classical Studies), roman headings (N5), and no type in a wrapped sentence (Environmental Science)", () => {
+  const titles = (c: string) => indexed(c, "modern_2025").file.principles!.map((p) => p.title);
+  assert.deepEqual(titles("ah-classical-studies").slice(1), ["Source analysis", "Source evaluation", "Source comparison", "Comparison with modern source"]);
+  assert.equal(titles("n5-classical-studies").length, 11);   // (ten and the general ones)
+  assert.deepEqual(indexed("n5-environmental-science", "modern_2025").file.principles ?? [], []);
+});

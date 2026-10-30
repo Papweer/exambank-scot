@@ -27,7 +27,7 @@ import { clearHeads, settleHead, settlePaper, settleRows, settleSchemes } from "
 import { removals } from "./removed.ts";
 import { onSoftware } from "./software.ts";
 import { readScheme } from "./scheme.ts";
-import { mentioned, missingSheets, readSupplements } from "./supplements.ts";
+import { mentioned, missingSheets, readSupplements, wholePaper } from "./supplements.ts";
 import { indexFile, readIndex, type IndexFile } from "./write.ts";
 
 /** what no other check sees: a number missing from a part's run of questions (the totals print none on some papers; a
@@ -82,7 +82,9 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   const fixes = marksFixes(indexOverrides(course));
   const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
   const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes, choices, lettered, gone.parts);
-  const named = mentioned(p.ix, questions), sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
+  const named = mentioned(p.ix, questions);
+  if (supp) wholePaper(supp, questions, named);
+  const sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
   const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0);
   for (const q of questions) for (const src of q.sources ?? []) {   // (the part naming a source, where one does: N5 History

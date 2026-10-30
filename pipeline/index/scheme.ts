@@ -220,10 +220,10 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
 
 /** start: where the questions' instructions begin, their heading's page ("Marking instructions for each question"),
  *  else the first question's number (the principles before it: principles.ts) */
-export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string }[]): { key: [number, string][]; written: SchemeQuestion[]; start: { page: number; y: number } } {
+export function readScheme(ms: IxDoc, questions: { part: number; q: number; text?: string; either?: boolean }[]): { key: [number, string][]; written: SchemeQuestion[]; start: { page: number; y: number } } {
   const n = ms.series.mcq, two = ms.series.parts >= 2, last = new Map<number, number>();
   for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
-  const choice = (part: number) => new Set(questions.filter((q) => q.part === part && q.text && alternativesOf(ms.course, q.text)).map((q) => q.q));
+  const choice = (part: number) => new Set(questions.filter((q) => q.part === part && alternativesOf(ms.course, q)).map((q) => q.q));
   const { key, on } = n ? mcqKey(ms, n) : { key: new Map<number, string>(), on: [] };
   let written: SchemeQuestion[], first = { page: 0, y: Infinity };
   if (n) {

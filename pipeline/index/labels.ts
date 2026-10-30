@@ -5,7 +5,7 @@
 //     scheme's bare "a" and "ii" in its label columns; a question's alternatives, bare "A" and "B", as letters); a
 //     capital comes back as [null, "A"]
 //   labelsIn(page, rect, scheme, alts) -> Label[]; readingOrder; buildTree(found) -> TreePart[]
-//   alternativesOf(course, text) -> the letters of "Attempt either A or B", or null; isAlternative(label)
+//   alternativesOf(course, q) -> the letters of "Attempt either A or B", or null; isAlternative(label)
 
 import { isLower, isUpper, strip } from "../core/chars.ts";
 import { midY, type Box } from "../core/geom.ts";
@@ -30,9 +30,12 @@ const TOTALS = /^\(?\p{Nd}{1,2}(?:,\s*\p{Nd}{1,2})*,?\)?$/u;     // a question's
 export const LETTER_X = 4.0;        // pt: a label within this of the letters' column stands as a letter does
 const noSpace = (t: string) => t.replace(/\s+/g, "");
 
-/** the letters a question's text names as its alternatives ("Attempt either A or B": a candidate answers one), or null */
-export function alternativesOf(course: Course, text: string): ReadonlySet<string> | null {
-  const m = new RegExp(vocabulary(course).index.alternatives).exec(text);
+const EITHER: ReadonlySet<string> = new Set(["A", "B"]);
+/** the letters of a question's alternatives, a candidate answering one: those a rubric gave it (`either`: "Questions 9 and
+ *  10 each contain a choice", printed above it) or its own text names ("Attempt either A or B"), or null */
+export function alternativesOf(course: Course, q: { text?: string; either?: boolean }): ReadonlySet<string> | null {
+  if (q.either) return EITHER;
+  const m = new RegExp(vocabulary(course).index.alternatives).exec(q.text ?? "");
   return m ? new Set([m[1]!, m[2]!]) : null;
 }
 
@@ -77,8 +80,9 @@ export function labelsIn(page: IxPage, rect: Box, scheme = false, alts: Readonly
     if (lab && scheme && inNotes(page, w) && !page.words.some((o) => o !== w && o.box[0] > W * 0.8 && MARK_ALONE.test(strip(o.text)) && Math.abs(midY(o.box) - midY(w.box)) < 6)) continue;   // (a worked
                                                     // response's "(b)", no mark of its own on its line; a scheme's own part
                                                     // can follow notes with no rule, Higher Applications 2025 Q4 (b))
-    if (lab && numbers.length && !w.text.startsWith("(") && !/^\p{Nd}/u.test(w.text) && Math.abs(w.box[0] - Math.min(...numbers)) < 5) continue;   // (where the
-                                                    // numbers stand, but an alternative with its number, "1A": old Human Biology 2013 MS)
+    if (lab && numbers.length && !w.text.startsWith("(") && !/^\p{Nd}/u.test(w.text) && !alts?.has(lab[0] ?? "") && Math.abs(w.box[0] - Math.min(...numbers)) < 5) continue;   // (where the
+                                                    // numbers stand, but an alternative: with its number, "1A", old Human Biology 2013 MS; under
+                                                    // it, Higher Environmental Science 2023's "10." over "A", its "9." indented)
     if (!lab || (w.box[0] > W * (scheme ? 0.23 : 0.24) && !(lab[1] && isUpper(lab[1]) && w.box[0] < W * 0.3))) continue;
     if (/^[a-hj-uwyz]$/.test(strip(w.text)) && words.some((o) => 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 4 && Math.abs(midY(o.box) - midY(w.box)) < 6
       && classifyLabel(o.text, o.box[0], W, scheme, column, alts) === null)) continue;   // (a bare letter set close to what follows: a formula's)

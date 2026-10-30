@@ -343,11 +343,14 @@ Geography's six global issues, any two). The index file keeps them (`choices`). 
 a learner picks by filtering (the maintainer, 2026-10-28). History's (G15): a part heading's rubric "Attempt TWO
 questions" (AH's essays) is that many of the part's questions; "Attempt ONE part", on a cover (N5 History prints it
 only there, under each section) or under a section heading, is one of the parts of the section named on the line
-above it or printed before it, else of the paper; "Attempt one question from the Part you have chosen" is one part of
-its section and one question of the part; "Attempt ONE Section" (a cover's too) one of the paper's sections. Choices
+above it or printed before it, else of the paper (so "Attempt EITHER Part A OR Part B"); "Attempt one question from the
+Part you have chosen" is one part of its section and one question of the part; "Attempt ONE Section", or "Choose ONE
+section" (a cover's too), one of the paper's sections. Choices
 nest: a group's marks are its own answered ones (AH: two essays of five in each of ten sections, one section
 answered). "[Now attempt either question 29(a) OR 29(b)]" makes the question's lettered parts alternatives, its marks
 one alternative's (`LETTERED`; N5 History 2022-23's modified papers); alternatives of different marks are a problem.
+"Questions 9 and 10 each contain a choice", wherever printed, gives the questions it names their alternatives: bare "A"
+and "B", or lettered parts where an "OR" parts them (`CHOICE_NAMED`; Environmental Science).
 
 **Sources (G16).** A source's block starts at its label at a line's start, left of 0.13 W ("Source A", "Source B is
 from …", "Source A from Michael Brown, …", old AH's "SOURCE A"), or a lead-in naming it ("Sources A and B are about …", "Source C describes
@@ -455,11 +458,13 @@ graph's axis title, "Average dry mass (g)": old Higher Biology 2007 Q6), each re
 | "(a)(ii)" | a letter and its roman at one place |
 | "(A)" … "(F)", "(I)" … "(IV)" | a sub-item (`capital`) and a sub-sub-item (`subroman`) |
 | bare "a", "ii" (schemes only) | where the scheme's labels stand: left of 0.13 W (letters) or 0.17 W (romans), or under the "Question" title |
-| bare "A", "B" ("A.") in a question whose text says "Attempt either A or B" (`alternatives`, `alternativesOf()`), or a scheme's "1A" or "1b" | an alternative, read as a top-level letter ("A", "A.i"): on the paper where its letters stand, on the scheme where its labels do (with its number, also where the scheme's numbers stand) |
+| bare "A", "B" ("A.") in a question whose text says "Attempt either A or B" (`alternatives`, `alternativesOf()`) or a rubric names (`CHOICE_NAMED`), or a scheme's "1A" or "1b" | an alternative, read as a top-level letter ("A", "A.i"): on the paper where its letters stand, on the scheme where its labels do (with its number, also where the scheme's numbers stand) |
 
 A question's alternatives are answered one of the two: its marks are one alternative's (`isAlternative()`: a part whose
 top-level label is a capital, which no other part has; [Marks and facts](#marks-and-facts)). A scheme lettering the
-alternatives "(a)" and "(b)" where the paper prints "A" and "B" names them in order (Higher Human Biology 2015 Q14).
+alternatives "(a)" and "(b)" where the paper prints "A" and "B" names them in order (Higher Human Biology 2015 Q14),
+each only where its capital is not printed; a printed "9. A (b)" is A's. An alternative's own lettered parts are its
+text, its mark one figure at its end (Higher Environmental Science 2016 Q10).
 
 Control codes printed for the brackets (U+000B, U+000C) are brackets; a scheme's "Ii" is "ii". A token is dropped when:
 it stands right of 0.24 W (0.23 W on a scheme; a capital may stand to 0.3 W); it is bare and stands where the scheme's
@@ -658,6 +663,9 @@ comment …" with 10 at (b), its scheme's row "(a) and (b)"); otherwise the
 `readSupplements(supp, paper, questions)` (`index/supplements.ts`) reads a `_supp` source (Graphic Communication's
 colour layouts, renders and larger drawings):
 
+- **Booklets.** A "Supplementary source booklet" is named by a question's words like a sheet; "Paper 1 — Supplementary
+  source booklet" on its cover gives it to every question of that paper (Higher Environmental Science, its case study
+  page filed first in the booklet). "Worksheet for question 2 (a)" is a heading as "Supplementary sheet …" is.
 - **Pages.** A cover (page 0 printing a paper code "X123/45/11"), a blank page ("BLANK PAGE", "DO NOT WRITE ON THIS
   PAGE", or nothing printed) and the acknowledgements are no sheet's: read from the page's text in paint order
   (`paintText()`, as MuPDF's plain text: a cover's "N5" and paper code share a baseline).
@@ -706,8 +714,10 @@ one of the paper's sheets ([5_assembly.md](5_assembly.md)). A question naming a 
 ## Marking principles
 
 `readPrinciples(ms, start, questions, parts, ix)` (`index/principles.ts`) reads the social subjects' marking principles by
-question type, printed before the schemes' questions (need 5 of `subjects.md`, *criteria*): a type's heading at the
-left ("A  Questions that ask candidates to Describe . . . (4–6 marks)", "D  For questions that ask candidates to Explain
+question type, printed before the schemes' questions (need 5 of `subjects.md`, *criteria*): a table "Question type —"
+over the type's name, its command under them ("Questions that begin ‘In what ways . . .’": AH Classical Studies), or a
+type's heading at the left, lettered or roman, a line ending ":" no heading ("A  Questions that ask candidates to
+Describe . . . (4–6 marks)", "i. Questions that ask …", "D  For questions that ask candidates to Explain
 the reasons . . .", "Describe questions", "'How fully . . .' question (12 marks)", "The “how fully” question (12 marks)":
 four words at most before "question" or an old scheme's "items", "Source Evaluation items", or a name in quotes), its
 block to the next type's heading, to a general
@@ -782,7 +792,7 @@ one printed on both the paper and its sheets is the paper's.
 
 A published paper can have lost material for copyright, a notice printed in its place ("This image has been removed
 due to copyright restrictions.", "… removed for copyright purposes but can be accessed by following this link",
-"Questions removed due to copyright issues"). What the notice takes is not in the bank, even with a link
+"Questions removed due to copyright issues", "SECTION 2 has been removed."). What the notice takes is not in the bank, even with a link
 ([../courses/subjects.md](../courses/subjects.md#what-the-site-leaves-out)). `removals()` (`index/removed.ts`) reads a
 line saying "removed due to copyright" or "removed for copyright" (never "removed for clarity" on a drawing), by what it
 names:

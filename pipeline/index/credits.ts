@@ -6,7 +6,8 @@
 // in a word broken at its hyphen); any other line ends its credit, so the photographs listed one a line under
 // "Question 17" are a credit each. The setter's note ("SQA has made every effort to trace the owners … Please contact
 // …") is left out, to the end of its address. credit_overrides.json moves a credit the paper numbers wrongly to its
-// question, each with its why: {paper: {"Q14 (a)": {to: "Q13", why}}}; one that moves no credit is a problem.
+// question, each with its why: {paper: {"Q14 (a)": {to: "Q13", why}}}; one that moves no credit is a problem. One to its
+// own question confirms it, where the picture check cannot see the art (line art; vector art read as outlines).
 //   creditOverrides(course) -> CreditOverrides (a missing why is an error)
 
 import path from "node:path";
@@ -227,7 +228,7 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
           ps = ps.filter((x) => known.has(x));
         }
         const texts = joined(f.lines, right);
-        if (doc === paper && !what.toLowerCase().includes("supplementary") && texts.some((t) => PICTURE.test(t)) && !pictured(doc, e)) problems.push(`${name}: '${said}' '${texts[0]!.slice(0, 40)}': the question prints no picture`);
+        if (doc === paper && !(said in fixes) && !what.toLowerCase().includes("supplementary") && texts.some((t) => PICTURE.test(t)) && !pictured(doc, e)) problems.push(`${name}: '${said}' '${texts[0]!.slice(0, 40)}': the question prints no picture`);
         const id = `${key}_p${e.part}_q${q}`;
         for (const text of texts) {
           const credit: Credit = { text, ...(ps.length ? { parts: ps } : {}), ...(what ? { what } : {}) }, list = (out[id] ??= []);

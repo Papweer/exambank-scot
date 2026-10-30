@@ -40,12 +40,16 @@ export interface Question {
                                                     // naming it where a part does (G16)
   principles?: string[];                            // the scheme's marking principles its parts' types take (principles.ts)
   alternatives?: boolean;                           // its lettered parts are alternatives, one answered (G14: LETTERED)
+  either?: boolean;                                 // its bare A and B are, a rubric naming it (G14: CHOICE_NAMED)
 }
 /** a choice a paper gives (G14): a candidate answers k of the groups, each a list of question numbers of the part */
 export interface Choice { part: number; k: number; of: number[][] }
 /** a question answered by one of its lettered parts (G14: "[Now attempt either question 29(a) OR 29(b)]", N5 History
  *  2022-23's modified papers): its marks one alternative's */
 export const LETTERED = /\beither\s+question\s+(\p{Nd}{1,2})\s*\(a\)\s+OR\s+(?:\p{Nd}{1,2})?\s*\(b\)/giu;
+/** a rubric over the questions it names, each answered by one of its alternatives: "A … OR B …" (Environmental Science),
+ *  or its lettered parts where an OR parts them (N5 2014's "(a) … OR (b) …") */
+const CHOICE_NAMED = /\bQuestions\s+(\p{Nd}{1,2})\s+and\s+(\p{Nd}{1,2})\s+each\s+contain\s+a\s+choice\b/giu;
 interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean; hand?: boolean; heading?: boolean; title?: string }
 interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two: boolean; zone: number; wide: boolean }
 
@@ -232,6 +236,11 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
     const q = questions.find((x) => x.q === Number(m[1]) && x.page >= p - 1);
     if (q) { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; }
   }
+  for (let p = 0; p < ix.pages; p++) for (const m of ix.text(p).matchAll(CHOICE_NAMED)) for (const n of [m[1]!, m[2]!]) {
+    const q = questions.find((x) => x.q === Number(n) && x.page >= p - 1);
+    if (!q) continue;
+    if (/\bOR\s+\(b\)/.test(q.text)) { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; } else q.either = true;
+  }
   return { questions, choices: choices(ix, questions, starts, heads), lettered, numbers: lead ? { face: lead.face, bold: lead.bold, x } : null, twoColumn: twoPages, gutters };
 }
 
@@ -406,7 +415,8 @@ function headings(ix: IxDoc): Heading[] {
       const own = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER);   // (not the margin's "DO NOT WRITE IN
       const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), h = headingOf(text);   // THIS MARGIN", "MARKS")
       const x0 = line.words[0]!.box[0], centred = Math.abs((x0 + line.words.at(-1)!.box[2]) / 2 - W / 2) < W * 0.05;   // (left, or
-      if (!h || PAGE_REF.test(text) || /continued\)?$/i.test(text) || (x0 > W * 0.45 && !centred)) return;   // centred: old AH's "Part 2")
+      if (!h || PAGE_REF.test(text) || /continued\)?(?:\s+MARKS)?$/i.test(text) || (x0 > W * 0.45 && !centred)) return;   // centred: old AH's "Part 2";
+                                                    // a page's "MARKS" on its running head's line, N5 Classical Studies 2023)
       const { kind, key } = h, title = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
       if (!/\p{L}{2}/u.test(title)) return;         // (a science's "SECTION 1 — 20 marks": no title)
       const last = out.filter((h) => h.kind === kind).at(-1);
@@ -491,6 +501,7 @@ function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolea
 }
 
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
+const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z]\s+OR\s+Part\s+[A-Z])\b/i, ONE_SECTION = /\b(?:Attempt|Choose)\s+ONE\s+Section\b/i;
 /** G14: the choices the paper gives: "EITHER Question a OR Question b" wherever printed (each pair once), and "Attempt
  *  (any) TWO …" in a section's rubric over the section's questions not in a pair; and History's (G15): a part
  *  heading's "Attempt TWO questions" over its questions, "Attempt ONE part" over the parts of its section (or of the
@@ -532,10 +543,10 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
     if (qs.length > k) out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) });
   });
   for (let p = 0; p < ix.pages; p++) {           // "Attempt ONE part" (a cover's too: N5 History prints it only there,
-    if (!/\bAttempt\s+ONE\s+part\b/i.test(ix.text(p))) continue;   //  under each section): its section's parts, the
+    if (!ONE_PART.test(ix.text(p))) continue;     //  under each section), or "EITHER Part A OR Part B": its section's parts, the
     const cover = p === 0 || COVER_TOTAL.test(ix.text(p)), lines = linesOf(ix.page(p));   // section named on the line above it
     lines.forEach((line, i) => {                  //  or printed before it, else the paper's
-      if (!/^Attempt\s+ONE\s+part\b/i.test(line.text.trim())) return;
+      if (!ONE_PART.test(line.text) || !/^Attempt\b/i.test(line.text.trim())) return;
       const named = lines.slice(0, i).reverse().map((l) => /^SECTION\s+(\p{Nd}{1,2})\b/iu.exec(l.text.trim())).find(Boolean)?.[1];
       const sec = named ? null : cover ? undefined : heads.filter((h) => h.kind === "section" && (h.page < p || (h.page === p && h.y <= line.y))).at(-1);
       if (!named && !sec && heads.some((h) => h.kind === "section")) return;   // (a cover's line above its sections' list: the
@@ -572,7 +583,7 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
       if (qs.length > k) out.push({ part, k, of: qs.map((q) => [q.q]) });
     }
   }
-  if (ix.text(0).match(/\bAttempt\s+ONE\s+Section\b/i) || text.some((t) => /\bAttempt\s+ONE\s+Section\b/i.test(t))) {
+  if (ONE_SECTION.test(ix.text(0)) || text.some((t) => ONE_SECTION.test(t))) {   // (AH Classical Studies' cover: "Choose ONE section.")
     const of = groupsBy(questions, "section");
     if (of.length > 1) out.push({ part: questions[0]!.part, k: 1, of });
   }

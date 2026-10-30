@@ -230,7 +230,7 @@ function subRowCuts(ms: IxDoc, regions: Region[], letters: string[]): Region[][]
 
 export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: SchemeQuestion | null, overrides: LabelFixes): QuestionParts {
   const paper = ix.doc.source.replace(/_paper$/, ""), key = `${q.part}_${q.q}`, fix = overrides[paper]?.[key] ?? { inject: [], ms_inject: [] };
-  const column = ix.series.layout === "current" ? marksColumn(ix) : null, segs = q.regions, alts = alternativesOf(ix.course, q.text);
+  const column = ix.series.layout === "current" ? marksColumn(ix) : null, segs = q.regions, alts = alternativesOf(ix.course, q);
   let found: Found[] = [];
   segs.forEach((s, si) => {
     for (const l of readingOrder(injected(ix, labelsIn(ix.page(s.page), s.rect, false, alts), s.page, fix.inject ?? []))) {
@@ -242,6 +242,8 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
     }
   });
   found = itemsDropped(ix, ninthLetter(calloutsDropped(figureLettersDropped(found, segs))), segs, column);
+  if (alts && found.some((f) => f.letter && alts.has(f.letter))) found = found.filter((f) => !f.letter || f.roman || alts.has(f.letter));   // (an alternative's own
+                                                    // (a) and (b), its mark one figure at its end, are its text: Higher Environmental Science 2016 Q10)
   const result = split(segs, found);
   if (!result) return { stem: segs, parts: [], ms: new Map(), msLab: new Map() };
   let { tree } = result;
@@ -268,10 +270,13 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
     });
     msFound = ninthLetter(ranged(reprinted(msFound), (si) => wordsIn(ms.page(msSegs[si]!.page), msSegs[si]!.rect, { all: true })));
     const letters = new Set(tree.map((p) => p.label.split(".")[0]!));   // (a letter naming no part is no label)
-    if (alts) msFound = msFound.map((f) => {          // (a scheme lettering the alternatives (a) and (b): Higher Human Biology 2015)
-      const named = f.letter && !letters.has(f.letter) ? [...alts].sort()[f.letter.charCodeAt(0) - 97] : undefined;
-      return named && letters.has(named) ? { ...f, letter: named } : f;
-    });
+    if (alts) {                                      // (a scheme lettering an alternative (a) or (b), printing no capital for it: Higher
+      const printed = new Set(msFound.map((f) => f.letter));   //  Human Biology 2015; "9. A (b)" is A's own)
+      msFound = msFound.map((f) => {
+        const named = f.letter && !letters.has(f.letter) ? [...alts].sort()[f.letter.charCodeAt(0) - 97] : undefined;
+        return named && letters.has(named) && !printed.has(named) ? { ...f, letter: named } : f;
+      });
+    }
     msFound = msFound.filter((f) => !f.letter || letters.has(f.letter) || f.roman).map((f) => (!f.letter || letters.has(f.letter) ? f : { ...f, letter: null }));
     msFound = stacked(dropStrayRomans(msFound));
     const msResult = split(msSegs, msFound);

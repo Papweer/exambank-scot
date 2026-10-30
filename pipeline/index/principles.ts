@@ -21,7 +21,9 @@ import { empty, type Question, type Region } from "./questions.ts";
 
 export interface Principle { n: string; title: string; regions: Region[] }
 
-const ASK = /^(?:([A-H])\s+)?(?:For\s+)?questions\s+that\s+ask(?:\s+candidates\s+to)?\s+(.+)$/i;
+const ASK = /^(?:(?:([A-H])|[ivx]+\.)\s+)?(?:For\s+)?questions\s+that\s+ask(?:\s+candidates\s+to)?\s+(.+)$/i;   // (N5 Classical Studies numbers them "i.")
+const TYPE_TABLE = /^Question\s+type\s*[—–-]/i;      // (AH Classical Studies: a table a type, "Question type —" over its name, its
+const COMMAND = /^Questions\s+that\s+(?:begin|ask\s+candidates\s+to)\s+[‘']([^’'.]+)/i;   //  command under them, its grid beside: the command says which questions)
 const NAMED = /^(?:The\s+)?(?:[‘'"“]([^’'"”]+)[’'"”]|([A-Z][^.\s]*(?:\s+[^.\s]+){0,3}?)(?:\s*(?:\.\s*){3})?)\s+(?:questions?|items?)(?:\s*\(\d+\s*marks?\))?$/;   // (four
                                     // words at most, or a name in quotes: "‘How fully . . .’ question", "The “how fully” question";
                                     // an old scheme's "Source Evaluation items")
@@ -104,6 +106,17 @@ export function typesUsed(questions: readonly { k: string; parts: readonly strin
   return used;
 }
 
+/** a type's table: its name, the lines under "Question type —" in its first column (two where it wraps), and the command
+ *  the column's words open with */
+function tableType(head: { words: IxWord[] }, under: readonly { words: IxWord[] }[], page: IxPage): { title: string; command: string | undefined } | null {
+  const right = [head, ...under.slice(0, 2)].flatMap((l) => l.words).find((w) => /^(?:Max|Overall)$/.test(w.text))?.box[0] ?? page.w * 0.33;   // (its marks column's)
+  const column = under.map((l) => l.words.filter((w) => w.box[2] < right).map((w) => w.text).join(" ")).filter(Boolean);
+  if (!column.length) return null;
+  const title = [column[0]!, ...(/^Questions\b/.test(column[1] ?? "Questions") ? [] : [column[1]!])].join(" ").trim();
+  const command = COMMAND.exec(column.slice(1, 6).join(" ").replace(/\s+/g, " "))?.[1]?.trim();
+  return { title, command: command && `${command[0]!.toUpperCase()}${command.slice(1)}` };
+}
+
 export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, questions: readonly Question[], parts: ReadonlyMap<string, { label: string; regions: Region[] }[]>, ix: IxDoc,
   after?: { from: { page: number; y: number }; to: { page: number; y: number } }): { types: Principle[]; used: Map<string, string[]> } {
   let types: Principle[] = [], typesAt: { p: number; y: number } | null = null;
@@ -124,25 +137,30 @@ export function readPrinciples(ms: IxDoc, start: { page: number; y: number }, qu
     outer: for (let p = from.page; p <= to.page && p < ms.pages; p++) {
       const page = ms.page(p);
       top = open ? page.top : 0;
-      for (const l of lines(page)) {
+      const ls = lines(page);
+      for (const [li, l] of ls.entries()) {
         if (l.y < page.top - 1 || l.y >= page.bottom || (p === from.page && l.y < from.y)) continue;
         if ((STOP.test(l.text) && l.words[0]!.box[0] < page.w * 0.5) || (p === to.page && l.y >= to.y - 1)) { close(p, l.y - 2); open = null; break outer; }
         if (ask && MARKED.test(l.text)) { asks.set(ask.n, l.text.replace(MARKED, "")); ask = null; }
         else if (ask && ++below >= ASK_LINES) ask = null;
         if (l.words[0]!.box[0] >= page.w * LEFT) continue;
-        const a = bold ? null : ASK.exec(l.text), n = bold || a ? null : l.words.length <= 9 ? NAMED.exec(l.text) : null, b = bold ? boldHead(p, l) : null;
-        if (!a && !n && !b) {
+        const a = bold || l.text.endsWith(":") ? null : ASK.exec(l.text), b = bold ? boldHead(p, l) : null;   // (a line ending ":" is a sentence wrapped there: the
+                                                       // sciences' general principle (p), "… questions that ask candidates to:")
+        const table = bold || a || !TYPE_TABLE.test(l.text) ? null : tableType(l, ls.slice(li + 1), page);
+        const n = bold || a || table || l.words.length > 9 ? null : NAMED.exec(l.text);
+        if (!a && !n && !b && !table) {
           if (TYPES.test(l.text)) typesAt ??= { p, y: l.y };
           if (heading(l.text) && !types.length && !general) { open = general = { n: GENERAL_N, title: l.text, regions: [] }; top = l.y - 2; }
           else if (open && ((heading(l.text) && open !== general) || (open === general && (TYPES.test(l.text) || OTHER.test(l.text))))) { close(p, l.y - 2); open = null; }   // (a
           continue;                                    //  general section after the types ends the type before it)
         }
-        const title = b ?? titleOf(a ? a[2]! : n![1] ?? n![2]!);
-        if (!title || /^(?:other|these|all|the)\b/i.test(title)) continue;
+        const title = b ?? table?.title ?? titleOf(a ? a[2]! : n![1] ?? n![2]!);
+        if (!title || /^(?:\p{Nd}|(?:other|these|all|the)\b)/iu.test(title)) continue;   // (a number: a table's grid on its line, its command's)
         close(p, l.y - 2);
         open = { n: a?.[1] ?? String.fromCharCode(65 + types.length), title, regions: [] };
         types.push(open);
-        ask = open; below = 0;
+        if (table?.command) asks.set(open.n, table.command);
+        ask = table ? null : open; below = 0;
         top = l.y - 2;
       }
       close(p, page.bottom);

@@ -2,6 +2,7 @@
 // Communication prints its colour layouts, renders and larger drawings on sheets apart from the question paper; each
 // sheet's pages, how they are turned, the questions it serves and its words for search.
 //   mentioned(ix, questions) -> each question's sheets named (its words: "supplementary sheets 2 and 3"; null unnumbered)
+//   wholePaper(supp, questions, asked): a booklet its cover gives a whole paper, named by each of its questions
 //   readSupplements(supp, furniture, asked) -> Sheet[] (furniture: the supplement's own, per page; asked: mentioned's)
 //   missingSheets(asked, sheets) -> each question's sheets named that the paper lacks (the index records them: )
 // A sheet's heading ("Supplementary sheet 1 for use with question 1 (a) (i), (ii) and (iv)") gives its number, title
@@ -27,13 +28,14 @@ export interface SheetFor { part?: number; q: number; parts: string[] }   // (pa
                                                                            //  question naming it: AH Biology's Section 2 Q1)
 export interface Sheet { n: string; title: string; pages: SheetPage[]; for: SheetFor[]; spread: boolean; text: string }
 
-const HEADING = /^\s*supplementary\s+sheets?\b/i;
+const HEADING = /^\s*(?:supplementary\s+sheets?|worksheet\s+for\s+questions?)\b/i;   // (AH Engineering Science's worksheets)
+const BOOKLET = /\b(?:Paper\s+(\d)\s*[—–-]\s*)?Supplementary\s+source\s+booklet\b/i;   // (Environmental Science's: "Paper 1 —" the whole paper's)
 const ACK = /acknowledge?ments?\b/i;
 const CONTENTS = /\bset\s+of\s+(?:\S+\s+)?documents\s*:/i, ENTRY = /^\s*(\d+)\.\s+(\S.*?)\s*$/;   // (a pre-release booklet's cover lists its
                                                     // documents, "1. Deductions from salaries": Higher Applications of Mathematics)
 const PRE_RELEASE = /\brefer\s+to\s+the\s+information\s+on\s+((?:[‘'][^’']+[’']\s*(?:,|and)?\s*)+)given\s+in\s+the\s+pre.release/gi;
 const NUMBER = /^\s*supplementary\s+sheets?\s+(\d+[a-z]?)\b/i;
-const FOR = /for\s+use\s+with\s+questions?\s+(.+)$/i;
+const FOR = /for\s+(?:use\s+with\s+)?questions?\s+(.+)$/i;
 export const SPACES = /[  -​ ]/g;
 export const EDGE = 0.015;          // of the page's width: ink in this strip at a page's inner edge runs on across the fold
 export const CROSSING = 5;          // drawings across a page's inner edge, and across the next page's, that make a spread
@@ -185,7 +187,7 @@ export function mentioned(ix: IxDoc, questions: readonly Question[]): Map<string
       list.push(...[...m[1]!.matchAll(/[‘']([^’']+)[’']/g)].map((t) => `${TITLED}${t[1]!.trim()}`));
       out.set(key, list);
     }
-    for (const m of text.matchAll(/supplementary\s+sheets?((?:\s*(?:\d+[a-z]?|,|and|to))*)/gi)) {
+    for (const m of text.matchAll(/supplementary\s+(?:source\s+booklet|sheets?)((?:\s*(?:\d+[a-z]?|,|and|to))*)/gi)) {
       const nums = [...m[1]!.matchAll(/\d+[a-z]?|to/g)].map((x) => x[0]), found: string[] = [];
       nums.forEach((t, k) => {
         if (t === "to" && found.length && k + 1 < nums.length && /^\d+$/.test(nums[k + 1]!) && /^\d+$/.test(found[found.length - 1]!)) {
@@ -222,6 +224,13 @@ function uprightOrder(ls: { text: string; box: Box }[], t: number): { text: stri
   return [...ls].sort((a, b) => { const ka = key(a.box), kb = key(b.box); return ka[0]! - kb[0]! || ka[1]! - kb[1]!; });
 }
 
+/** a booklet whose cover gives it a whole paper ("Paper 1 — Supplementary source booklet"): each of that paper's questions
+ *  names it, whatever its words say: they work from its case study throughout (Higher Environmental Science) */
+export function wholePaper(supp: DocModel, questions: readonly Question[], asked: Map<string, (string | null)[]>): void {
+  const paper = BOOKLET.exec(paintText(supp.page(0)))?.[1];
+  if (paper) for (const q of questions) if (q.part === Number(paper)) (asked.get(`${q.part}_${q.q}`) ?? asked.set(`${q.part}_${q.q}`, []).get(`${q.part}_${q.q}`)!).push(null);
+}
+
 export function readSupplements(supp: DocModel, furniture: readonly FurniturePage[], asked: ReadonlyMap<string, readonly (string | null)[]>, parts = 1): Sheet[] {
   const sheets: Sheet[] = [], texts: string[][] = [], blank = new RegExp(vocabulary(supp.course).index.blank), docs = documents(supp);
   for (let p = 0; p < supp.pages; p++) {
@@ -235,7 +244,7 @@ export function readSupplements(supp: DocModel, furniture: readonly FurniturePag
     if (!heads.length) {
       const last = sheets[sheets.length - 1];
       if (last) { last.pages.push({ page: p, turn: t }); texts[texts.length - 1]!.push(text); }
-      else { sheets.push({ n: "1", title: "Supplementary sheet", pages: [{ page: p, turn: t }], for: [], spread: false, text: "" }); texts.push([text]); }
+      else { sheets.push({ n: "1", title: BOOKLET.test(paintText(supp.page(0))) ? "Supplementary source booklet" : "Supplementary sheet", pages: [{ page: p, turn: t }], for: [], spread: false, text: "" }); texts.push([text]); }
       continue;
     }
     heads.forEach((head, i) => {                     // (two sheets printed on one page, each under its heading: AH 2024's 3

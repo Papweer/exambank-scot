@@ -40,3 +40,7 @@ test("words that only sound like a notice are none: \"removed for clarity\" on a
   const got = removals([[line(120, "Some of the bonds have been removed for clarity")]], [question(1, 1, 0, 80)]);
   assert.deepEqual([[...got.left], [...got.parts], got.problems], [[], [], []]);
 });
+
+test("a section's removal notice takes its part, no copyright named (N5 Environmental Science 2021's cover)", () => {
+  assert.deepEqual([...removals([[line(200, "SECTION 2 has been removed.")]], [question(1, 2, 1, 100)]).parts], [1]);
+});

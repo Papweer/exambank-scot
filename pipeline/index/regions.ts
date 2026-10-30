@@ -160,7 +160,9 @@ function snapRows(ms: IxDoc, pieces: Piece[]): void {
       const labs = b.p.labels.filter((l) => l.page === b.r.page && b.r.rect[1] - 2 <= l.box[1] && l.box[1] <= b.r.rect[3]).sort((x, y) => x.box[1] - y.box[1]);
       const below = labs.length ? labs[0]!.box[1] + labs[0]!.box[3] : yB * 2 + 4;   // (twice the label's centre)
       if (ys.some((y) => yB - 2 <= y && 2 * y <= below)) continue;                // (a rule on the boundary or above the label: as ruled)
-      const low = a.p.key === "q" ? a.r.rect[1] - FRAME : a.r.rect[1] + 2;        // (before the first part: the rule opening the table counts)
+      const low = a.p.key === "q" ? a.r.rect[1] - FRAME : Math.max(a.r.rect[1] + 2, ...a.p.labels.filter((l) => l.page === a.r.page && l.box[1] <= a.r.rect[3]).map((l) => l.box[1]));   // (before the
+                                                      // first part: the rule opening the table counts; never over the row's own label: N5 Engineering Science 2014 Q6's
+                                                      // (a), a point under its rule, its row emptied by (b)'s boundary, no rule between them)
       const near = ys.filter((y) => Math.max(yB - SNAP, low) < y && y < yB), y = near.length ? Math.max(...near) : null;
       let at: number | null = null;
       const tops: number[] = [];

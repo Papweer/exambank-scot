@@ -46,3 +46,9 @@ test("Higher Applications of Mathematics 2025: a pre-release booklet's documents
   assert.deepEqual(sheets.map((s) => `${s.n} p${s.pages.map((p) => p.page).join("+")} for ${s.for.map((f) => f.q).join(",")}`),
     ["1 p1 for 3", "2 p2 for 6", "3 p3 for 9", "4 p4+5 for "]);
 });
+
+test("refs: a worksheet's heading names its question and parts (AH Engineering Science)", () => {
+  const r = (t: string) => refs(t).map(([q, ps]) => `${q}:${ps.join(",")}`).join(" ");
+  assert.equal(r("Worksheet for question 2"), "2:");
+  assert.equal(r("Worksheet for question 10 (c)"), "10:c");
+});
