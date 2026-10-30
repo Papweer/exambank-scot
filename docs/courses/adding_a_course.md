@@ -318,6 +318,15 @@ stage reports and comparison read against the run's after, question by question
 | Words the print lost or misprinted | `text_overrides.json`, `{id: [{piece, after \| was, runs, why}]}` | Text a printed paper cut off, so nothing of it is in the PDF, after the run ending `after`; or a misprinted run's words (`was`, the run's whole text) in its place, where `show` cannot give them letter for letter (`applyOverrides` in `pipeline/assemble/question.ts`) |
 | Outline characters | `outlines.json` | Characters printed as outlines or pictures, accepted on the review page's Outlines tab; `node pipeline/tools/acceptreadings.ts C` accepts the readings read surely (whole, well, in a line of text), unreviewed |
 
+Three things that cost time on the mathematics courses:
+
+- **`acceptreadings.ts` is a step, not a clean-up.** A paper's formulas printed as pictures or outlines come out as gaps
+  until it has run, then a convert; run it again after any change to the reader (an `auto` reading follows it).
+- **Diff the LaTeX, not only the counts.** A rule can raise every count and still eat a formula's first digit. Compare
+  each question's formulas with the baseline's and read the changes, in the courses you did not mean to touch first.
+- **A merged question stops converting.** What `identical.json` drops keeps its old rows in `reports.sqlite`, so a
+  failure there may be stale: a run's own rows carry its number (`report.run`).
+
 Check: coverage and structure pass on every question; maths, layout and re-setting on all but a few, each named in
 [../known_issues.md](../known_issues.md) with its cause; every other course no worse than at the baseline; the
 comparison run and its flags read on the review page.

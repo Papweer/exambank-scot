@@ -28,7 +28,8 @@ the Outlines tab, with the clusters it leaves ([converter/1_reading.md](converte
 AH Mathematics 185 (172 pictures, 13 outline clusters), AH Chemistry 13 (old 2011 scheme's × Δ λ =), Higher Chemistry
 8 (old 2015 scheme's →), N5 Physics 2.
 
-**Formulas.** Seven courses read formulas, and each has formulas failing the maths stage, AH Mathematics most. The
+**Formulas.** Seventeen courses read formulas, and those with formulas in them have some failing the maths stage, AH Mathematics
+and Higher Mathematics most. The
 review page's Checks filter lists the malformed sides first. To count them for a course, query its
 `pipeline/reports.sqlite` (queries in [converter/run_and_tools.md](converter/run_and_tools.md#the-reports-database)).
 These classes are left alone on purpose and stay flagged for a person:
@@ -47,6 +48,21 @@ These classes are left alone on purpose and stay flagged for a person:
 **The old AH Mathematics schemes**: formula looks inside formulas (a summation run into the fraction below it, 2011
 Q8; derivatives merged, 2010 Q13); re-set overlaps where a formula at its printed size is wider than its print (2014
 Q13); the maintainer's notes on rules and lines (2012 Q1, Q3, Q7).
+
+**The mathematics courses' formulas** (2026-10-30), left after the reader's rules for steps, examiners' marks, tall
+brackets and root indexes:
+
+- two lines of words under one root read run together (AH Statistics 2023 Q2's "√(crop over yield)", a table's row
+  heading);
+- an ∫ printed with its limits the wrong way round loses them (Higher 2022 P2 Q4, Candidate C);
+- a root's index with a sign in it, "⁻¹√" (Higher 2023 P2 Q6's working), reads as a prescript;
+- 1 over a small √3 reads the √ apart from its 3 (old Higher 2013 P1 Q23's responses);
+- a Σ's lower limit left beside it (AH Mathematics 2017 Q10);
+- "…" read from a bitmap, over a small fraction's exponent, comes out as a script (Higher 2022 P1 Q4);
+- "( )³" printed empty is flagged "brackets round nothing" (Higher 2019 P2 Q8), and an examiner's red wavy line stands
+  a point or two into its formula, as printed, and is flagged an overlap;
+- the "•¹" of Mechanics 2016-17's schemes sits 2.5 pt low beside some formulas;
+- Old Higher 2010-11's tick is a design the site has not (its font unknown, so not traced): plain ✓, `TICK_DROP`.
 
 **Five multiple-choice questions have no options found**, so their answer is not boxed (the structure check's
 `options`). AH Chemistry 2017 Q28 and N5 Chemistry 2016 Q1 read their first letter into its line. Revised Higher
