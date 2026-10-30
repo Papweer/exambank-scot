@@ -202,6 +202,14 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* a multiple-choice question's answer boxed where it is printed (drawQuestion's answer; on the paper, so one green in
    every scheme; under the text) */
 .answer-box { position: absolute; border: 1.75px solid #16a34a; border-radius: 3px; background: rgba(22, 163, 74, .1); pointer-events: none; }
+.answer-box.wrong { border-color: #dc2626; background: rgba(220, 38, 38, .1); }
+/* an option to click where it is printed (drawQuestion's pick): a box over all of it, its words and drawings too, seen
+   as it is pointed at, focused or chosen; a touch screen, which points at nothing, shows a faint line */
+.q-opt { position: absolute; z-index: 2; margin: 0; padding: 0; border: 1.75px solid transparent; border-radius: 3px; background: none; cursor: pointer; appearance: none; }
+@media (hover: hover) { .q-opt:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); } }
+@media (hover: none) { .q-opt { border-color: #d7dbe0; } }
+.q-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.q-opt[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 /* parts left out of a question drawn (drawQuestion's cut): a dashed line naming them, with Show; a part's result stated
    in place of one left out (q-given): a faint bar beside it. On the paper: its own colours in every scheme */
 .q-cut { display: flex; align-items: center; gap: 8px; color: #6b7280; font: 500 9.5px/1 var(--font); white-space: nowrap; }

@@ -243,37 +243,39 @@ function orderedPieces(q) {
   return Object.entries(q.pieces || {}).filter(([, p]) => !p.same).sort((a, b) => rank(a[0]) - rank(b[0]));
 }
 const framesKept = (frames, keep) => new Set([...keep].flatMap(k => [k, frames?.[k]?.same].filter(Boolean)));
-// Where a multiple-choice question prints its answer: the option of that letter (a group), or its row of a table of
-// options, as boxes [x, y, w, h] in a piece's frame. An option whose box runs into another option's (its bounds not
-// told apart: structural formulas set higher and lower than their letters) boxes its letter alone
+// Where a multiple-choice question prints its options, as {key, box: [x, y, w, h]} in a piece's frame: each option (a
+// group), or each row of a table of options, reaching its letter where that is printed beside the table. An option
+// whose box runs into another option's (its bounds not told apart: structural formulas set higher and lower than their
+// letters) is its letter alone
 const overlaps = (a, b, by = 2) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > by && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > by;
-function answerBoxes(objects, key, style, ox = 0, oy = 0, out = []) {
+function optionBoxes(objects, style, ox = 0, oy = 0, out = []) {
   for (const o of objects) {
     const x = ox + (o.x || 0), y = oy + (o.y || 0);
     if (o.t === "group") {
-      if (o.role === "option" && o.key === key) {
-        const slot = objects.some(b => b !== o && b.role === "option" && overlaps(o, b)) && o.children?.find(c => c.t === "slot" && c.k === "key");
-        if (slot) out.push([x + slot.x, y + slot.y, CORE.layout.width([{ s: key }], style), (style?.size || 11) * (style?.lf || 1.2)]);
-        else out.push([x, y, o.w, o.h]);
-      }
-      else answerBoxes(o.children || [], key, style, x, y, out);
+      if (o.role !== "option") { optionBoxes(o.children || [], style, x, y, out); continue; }
+      const slot = objects.some(b => b !== o && b.role === "option" && overlaps(o, b)) && o.children?.find(c => c.t === "slot" && c.k === "key");
+      out.push({ key: o.key, box: slot ? [x + slot.x, y + slot.y, CORE.layout.width([{ s: o.key }], style), (style?.size || 11) * (style?.lf || 1.2)] : [x, y, o.w, o.h] });
     } else if (o.t === "table") {
       const cx = [0], cy = [0];
       for (const w of o.cols) cx.push(cx.at(-1) + w);
       for (const h of o.rows) cy.push(cy.at(-1) + h);
-      const r = o.rows.findIndex((_, k) => o.rowkeys?.[k] === key);
-      if (r >= 0) out.push([x, y + cy[r], cx.at(-1), o.rows[r]]);
-      else for (const c of o.cells) answerBoxes(c.children || [], key, style, x + cx[c.c], y + cy[c.r], out);
+      (o.rowkeys || []).forEach((key, r) => {
+        if (!key) return;
+        const beside = objects.find(c => c.t === "slot" && c.k === "key" && c.key === key), left = beside ? Math.min(x, ox + beside.x) : x;
+        out.push({ key, box: [left, y + cy[r], x + cx.at(-1) - left, o.rows[r]] });
+      });
+      for (const c of o.cells) optionBoxes(c.children || [], style, x + cx[c.c], y + cy[c.r], out);
     }
   }
   return out;
 }
 // a question's pieces stacked (no answer space), the number edges in line: {el, w, h, answered}; answer: a multiple-choice
-// letter to box in green where it is printed (answered: how many boxes were drawn). keep: the parts drawn (their labels,
-// lead-ins among them; null: all); a part kept that uses one left out has that one's result stated before it (its
-// `given`, set as a text of the paper's). cut(labels): where parts are left out, a line naming them (its words) with
-// Show (q-show: parts shown anyway); null: left out without a word (a thumbnail). shown: the parts drawn only because
-// Show brought them back, a like line over them with Hide (q-hide: left out again)
+// letter to box in green where it is printed (answered: how many boxes were drawn), wrong: one to box in red. pick:
+// each option a button where it is printed, {act, i, chosen}, its data-act and data-i, the letter chosen pressed. keep:
+// the parts drawn (their labels, lead-ins among them; null: all); a part kept that uses one left out has that one's
+// result stated before it (its `given`, set as a text of the paper's). cut(labels): where parts are left out, a line
+// naming them (its words) with Show (q-show: parts shown anyway); null: left out without a word (a thumbnail). shown:
+// the parts drawn only because Show brought them back, a like line over them with Hide (q-hide: left out again)
 const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated result's left edge (as the builder sets it); a cut's line
 const cutEl = (id, labels, words, act, word) => html(`<div class="q-cut${act === "q-hide" ? " q-shown" : ""}"><span>${esc(words)}</span><button type="button" class="q-cut-show" data-act="${act}" data-id="${esc(id)}" data-labels="${esc(labels.join(" "))}">${word}</button></div>`).firstChild;
 // A part's stated result (its `given`, runs with formulas among them) drawn as a text of the paper's at x, broken into
@@ -299,7 +301,7 @@ function givenFrame(runs, style, w, x = GIVEN_X) {
   }
   return renderPiece({ w, h: given.y + L.textBox(given, style), objects: [given] }, style);
 }
-function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, keep = null, cut = null, shown = [] } = {}) {   // (a question of your own made new: no paper, number 1)
+function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, wrong = null, pick = null, keep = null, cut = null, shown = [] } = {}) {   // (a question of your own made new: no paper, number 1)
   q = printed(q);
   addMaths(q.maths);
   const pieces = orderedPieces(q).filter(([k]) => !k.startsWith("source:")), kept = keep && framesKept(q.pieces, keep), metas = C.byId[q.id]?.parts || q.parts || [];   // (its sources beside it: drawSource)
@@ -339,12 +341,22 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     drawn.push(key);
     const closed = closeSpaces(piece);                     // (the answer space inside it closed, as its own is)
     const fills = fillSlots(q, closed, num, { marks }), p = renderPiece(fills, q.style, { fill: true });
-    if (answer) for (const [x, y, bw, bh] of answerBoxes(closed.objects, answer, q.style)) {
-      const box = document.createElement("div");
-      box.className = "answer-box";
-      Object.assign(box.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` });
-      p.frame.appendChild(box);
-      answered++;
+    if (answer || wrong || pick) for (const { key, box: [x, y, bw, bh] } of optionBoxes(closed.objects, q.style)) {
+      const place = el => { Object.assign(el.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` }); p.frame.appendChild(el); };
+      if (key === answer || key === wrong) {
+        const box = document.createElement("div");
+        box.className = key === answer ? "answer-box" : "answer-box wrong";
+        place(box);
+        if (key === answer) answered++;
+      }
+      if (pick) {
+        const b = document.createElement("button");
+        Object.assign(b, { type: "button", className: "q-opt" });
+        Object.assign(b.dataset, { act: pick.act, i: pick.i, v: key });
+        b.setAttribute("aria-label", `Option ${key}`);
+        b.setAttribute("aria-pressed", String(key === pick.chosen));
+        place(b);
+      }
     }
     const x0 = Math.min(0, piece.x0 || 0);
     Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px`,

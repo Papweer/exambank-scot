@@ -156,6 +156,9 @@ alone), a sheet zooms as a PDF reader does, and a view of questions goes full sc
   the mouse selects words; zoomed, a finger on it moves it, not the page. A zoom goes when it is drawn again (a resize,
   a change of filters). The content keeps its own transform (`scaleBox`) and is moved by its CSS `translate` and
   `scale`, which act outside it, so nothing is drawn again and questions, drawn as text and vector figures, stay sharp.
+  An option to click in Practice is part of the question: a pinch or a drag may start on it (the pointer held only
+  once it moves, or its click would go to the question), and a double click over one zooms as anywhere, though one at
+  a time its first click has answered. Its words are not selected by the mouse while it can be clicked.
 - **A sheet** (the course's, a supplementary sheet: `sheetPages`' `.sp-doc`) zooms all its pages together, the doc's
   width its zoom (one to five times; a large picture, a map, until one of its pixels is two CSS pixels across, 17 to
   27 times in a column 540 px wide: `docMax`, the page's `px`; the maintainer, 2026-10-29): the same pinch, Ctrl and
@@ -303,9 +306,9 @@ a question's details, no group for it in the builder's breakdown and no field fo
   - floating at the foot of what scrolls, and under it at its end (`.b-pv-float`, sticky in the window or a column, at
     its foot where it is short; shadows small enough to end inside it): the Question and Marking scheme switch, one
     unit, at the question's foot's left (Answer for multiple choice, which boxes the answer
-    in green where it is printed: its option group or its row of a "which row" table, the letter alone where its
-    option's box runs into another option's, and the letter under the question where the data marks out no options:
-    `answerBoxes`, `answeredInto` in ui.js), and at the window's foot's right Open in new tab (the question's page in
+    in green where it is printed: its option group or its row of a "which row" table with the letter beside it, the
+    letter alone where its option's box runs into another option's, and the letter under the question where the data
+    marks out no options: `optionBoxes`, `answeredInto` in ui.js), and at the window's foot's right Open in new tab (the question's page in
     another tab) and Add to paper (`pvActs`; on a phone, their icons);
   - a question's supplementary sheets beside it (`pvSheetsHtml`): the window widens (to 1400 px), the sheet in a column
     of its own, each column scrolling inside the window, and at its foot, floating as the question's do, a switch like
@@ -439,8 +442,12 @@ The site's own steppers are used; number boxes show no browser arrows.
   credits are under it.
 - **Its head** is one line: where it is from and its marks (`qHeadHtml`).
 - **The answer:**
-  - multiple choice is a column of letters beside the question. A click marks it (a letter key works too), and the
-    answer is then boxed in green on the question;
+  - multiple choice is a column of letters beside the question, and each option a button where it is printed (the
+    maintainer, 2026-10-30): the whole of it, or its row of a "which row" table with the letter beside it (`optionBoxes`,
+    `drawQuestion`'s `pick`, `.q-opt`), seen as it is pointed at or focused, a faint line on a touch screen. A click on
+    either marks it (a letter key works too), and the answer is then boxed in green on the question, a wrong choice in
+    red. An option whose box runs into another's is its letter alone; the 31 questions whose data marks out no options
+    have the letters only;
   - a written question takes the whole width, with Show the marking scheme in its head. The scheme then opens in a
     column beside it (46%, `oneCols`), in its own panel scrolling on its own, with Your marks (optional) under it.
     Hide puts both away, keeping the marks, and the question takes the whole width again.
@@ -468,7 +475,8 @@ The site's own steppers are used; number boxes show no browser arrows.
 ### As a paper (`renderPaper`, `renderMarking`)
 
 - **The paper.** One long page, a section after another: Section 1 then Section 2, or Mathematics' Paper 1 then Paper
-  2. A multiple-choice answer can be given on screen. The clock in the corner counts down from the marks at the pace
+  2. A multiple-choice answer can be given on screen, by its letter or the option where it is printed, and is marked
+  at the end: a click again clears it. The clock in the corner counts down from the marks at the pace
   chosen, with Pause. The sheet buttons and Finish and mark sit in a bar that stays in view.
 - **Marking** (`/practice/mark`) sets out the marking scheme as the papers do. Section 1's answers are one table,
   with a tick box for "Got it right" (or the answer given on screen, marked). Each written question's scheme has each

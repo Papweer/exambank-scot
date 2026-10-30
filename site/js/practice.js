@@ -213,10 +213,12 @@ function drawDesk(desk) {
   need([id]).then(() => {
     if (!desk.isConnected || course !== C || !C.q[id]) return;   // (the course changed, or the question went meanwhile)
     const q = C.q[id], ps = it.parts, n = +desk.dataset.i + 1;
-    const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking)
+    const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking,
+    const chosen = PR.run.chosen[id], wrong = answer && chosen !== answer ? chosen : null;                //  with the letter given where it was wrong)
+    const pick = q.type === "mcq" && !answer ? { act: PR.run.mode === "one" ? "pr-choose" : "pr-pick", i: n - 1, chosen } : null;   // (until then its options are clicked as printed)
     desk.innerHTML = "";
-    if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }));   // (parts left out cut, with Show)
-    else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part)), { num: n, answer }));
+    if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }));   // (parts left out cut, with Show)
+    else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part)), { num: n, answer, wrong }));
     else { const s = drawScheme(trimmed(q, null, n), withRevealed(id, ps), { cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }   // (as its question: parts left out cut, with Show)
     fit(desk);
     widthObs.observe(desk);
@@ -710,11 +712,13 @@ document.addEventListener("click", ev => {
     case "pr-choose": {
       const it = R.items[R.i], e = C.byId[it.id];
       if (R.chosen[it.id]) return;
+      const held = document.activeElement?.closest(".q-opt, .answer-opt");   // (the keyboard's: its button goes with the drawing)
       R.chosen[it.id] = d.v; R.done[it.id] = true;
       noteTry(it.id, d.v === e.answer ? 1 : 0, 1);
       $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml();
       const desk = $('.pr-one .pr-desk[data-draw="q"]');   // (the question again, its answer boxed)
       if (desk) { desk.classList.remove("drawn"); drawDesk(desk); }
+      if (held) $(".pr-one .pr-scroll")?.focus({ preventScroll: true });
       return;
     }
     case "pr-reveal": {
@@ -745,7 +749,13 @@ document.addEventListener("click", ev => {
       return left ? dialog(`End with ${plural(left, "question")} not done?`, "", [["Keep going", "", null], ["End", "primary", end]]) : end();
     }
     case "pr-reopen": R.finished = false; return go("practice", "do");
-    case "pr-pick": { const it = R.items[+d.i]; if (R.chosen[it.id] === d.v) delete R.chosen[it.id]; else R.chosen[it.id] = d.v; $(`#pr-mc-${d.i}`).innerHTML = mcPickHtml(+d.i); return; }
+    case "pr-pick": {
+      const it = R.items[+d.i];
+      if (R.chosen[it.id] === d.v) delete R.chosen[it.id]; else R.chosen[it.id] = d.v;
+      $(`#pr-mc-${d.i}`).innerHTML = mcPickHtml(+d.i);
+      for (const b of $$(`.q-opt[data-i="${d.i}"]`)) b.setAttribute("aria-pressed", String(b.dataset.v === R.chosen[it.id]));
+      return;
+    }
     case "pr-pause": { if (R.pausedAt) { R.paused += Date.now() - R.pausedAt; R.pausedAt = null; } else R.pausedAt = Date.now(); return tick(); }
     case "pr-finish": return dialog("Finish and mark?", `<p>You'll mark your answers against the marking scheme next${R.limit && elapsed() < R.limit ? `, with ${clock(R.limit - elapsed())} still on the clock` : ""}.</p>`,
       [["Keep going", "", null], ["Finish and mark", "primary", () => {

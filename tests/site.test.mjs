@@ -263,6 +263,37 @@ if (await page.evaluate(() => C.byId[PR.run.items[PR.run.i].id].type === "writte
 check(await page.evaluate(() => { const q = document.querySelector(".pr-one > .pr-spanel").getBoundingClientRect(), a = document.querySelector(".pr-answer").getBoundingClientRect();
   return Math.abs(q.top - a.top) < 1 && Math.abs(q.bottom - a.bottom) < 1 && document.documentElement.scrollHeight <= innerHeight; }),
   "one at a time fits the screen, the question and the answer column (the letters, or the scheme shown) in line");
+// (multiple choice clicked where it is printed: marked as a letter is one at a time, picked and cleared as a paper; zoomed,
+// a click still picks and a press dragged moves the question)
+await page.evaluate(() => startRun(C.entries.filter(e => e.type === "mcq" && e.answer).slice(0, 3), { mode: "one", name: "Options" }));
+await until(() => document.querySelector(".main .q-opt"));
+const opts = await page.evaluate(() => { const e = C.byId[PR.run.items[0].id]; return { n: $$(".q-opt").length, keys: optionKeys().length, wrong: optionKeys().find(k => k !== e.answer) }; });
+check(opts.n === opts.keys, "a multiple-choice question's options are buttons where they are printed", JSON.stringify(opts));
+await page.click(`.q-opt[data-v="${opts.wrong}"]`);
+await until(() => document.querySelector(".main .answer-box.wrong"));
+check(await page.evaluate(w => !document.querySelector(".q-opt") && PR.run.chosen[PR.run.items[0].id] === w && !!document.querySelector(`.answer-opt[data-v="${w}"][data-state="wrong"]`)
+  && document.querySelectorAll(".main .answer-box:not(.wrong)").length === 1, opts.wrong), "an option clicked is marked as its letter is: the answer boxed in green, the wrong one in red");
+await page.evaluate(() => startRun(C.entries.filter(e => e.type === "mcq" && e.answer).slice(0, 3), { mode: "paper", timer: "off", name: "Options" }));
+await until(() => document.querySelector('.q-opt[data-i="0"][data-act="pr-pick"]'));
+const picked = () => page.evaluate(() => ({ on: $$('.q-opt[data-i="0"][aria-pressed="true"]').map(b => b.dataset.v), letter: $$('#pr-mc-0 .answer-opt[aria-checked="true"]').map(b => b.dataset.v), chosen: Object.values(PR.run.chosen), boxed: $$(".main .answer-box").length }));
+await page.click(`.q-opt[data-i="0"][data-v="${opts.wrong}"]`);
+const one = await picked();
+await page.click(`.q-opt[data-i="0"][data-v="${opts.wrong}"]`);
+const none = await picked();
+check(one.on.join() === opts.wrong && one.letter.join() === opts.wrong && one.chosen.join() === opts.wrong && !one.boxed && !none.on.length && !none.letter.length && !none.chosen.length,
+      "as a paper an option clicked is picked, unmarked, with its letter, and clicked again is cleared", JSON.stringify([one, none]));
+const onOpt = await page.evaluate(() => { const b = document.querySelector('.q-opt[data-i="0"]'), mid = () => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  b.scrollIntoView({ block: "center" });
+  zmAt(zmPlace(b.closest(".desk > .sheet")), mid(), 2);
+  const p = mid(); return document.elementFromPoint(...p) === b ? p : null; });   // (where the zoom put it, held to the box's edges)
+check(!!onOpt, "zoomed, an option is still what is under the pointer");
+await page.mouse.click(...onOpt);
+const shift = () => page.evaluate(() => { const v = document.querySelector(".desk > .sheet")._zm; return [v.k, ...v.t]; });
+const held = await shift();
+check(held[0] === 2 && (await picked()).chosen.length === 1, "zoomed, an option clicked is still picked", JSON.stringify(held));
+await page.mouse.move(...onOpt); await page.mouse.down(); await page.mouse.move(onOpt[0] - 40, onOpt[1] - 20, { steps: 4 }); await page.mouse.up();
+const moved = await shift();
+check((await picked()).chosen.length === 1 && Math.hypot(moved[1] - held[1], moved[2] - held[2]) > 10, "zoomed, a press on an option dragged moves the question and picks nothing", JSON.stringify([held, moved]));
 await page.evaluate(() => { PR.mode = "paper"; PR.timer = "exam"; go("practice"); });
 await until(() => document.querySelector('[data-act="pr-start"]'));
 await page.click('[data-act="pr-start"]');

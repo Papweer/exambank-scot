@@ -139,7 +139,9 @@ function docSettle(doc) {                                  // the zoom stretched
 // ---------- gestures: pointers (a touch's pinch and drag, a mouse's drag), the wheel, Safari's gesture events ----------
 // A gesture keeps where it started (the zoom, the shift, the pointers' middle and spread) and works from there; with
 // another finger down or up it starts again from where things are. At its size a one-finger touch is the page's (it
-// scrolls) and a mouse selects words; zoomed (touch-action: none) either drags.
+// scrolls) and a mouse selects words; zoomed (touch-action: none) either drags. An option to click where it is printed
+// (.q-opt) is the question's, so a gesture starts on it as on the rest; the pointer is held only once it moves, or its
+// click would go to the question.
 let zmG = null, zmMoved = false;
 const zmMid = ps => { const p = [...ps.values()]; return p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0]; };
 const zmSpread = ps => { const p = [...ps.values()]; return p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; };
@@ -148,7 +150,7 @@ let docG = null;                                           // a sheet's pinch: i
 let docPan = null;                                         // a zoomed sheet dragged by the mouse: its pointer, where it was and began
 const docPans = doc => !!doc && doc.classList.contains("sp-drag") && doc._k > 1.001;   // (doc: an element, or false for a finger)
 document.addEventListener("pointerdown", ev => {
-  if (ev.button > 0 || ev.target.closest("button, a, input, select, textarea, label, [contenteditable]")) return;
+  if (ev.button > 0 || ev.target.closest("button:not(.q-opt), a, input, select, textarea, label, [contenteditable]")) return;
   const pan = ev.pointerType !== "touch" && docOf(ev.target);
   if (pan) docSettle(pan);                                 // (a zoom still stretched made first)
   if (docPans(pan)) {                                      // (its words not selected: the drag is the sheet's)
@@ -170,7 +172,10 @@ document.addEventListener("pointerdown", ev => {
   if (ev.pointerType === "mouse" && !drags) return;        // (words to select)
   if (!zmG || zmG.v !== v) zmG = { v, ps: new Map(), moved: false };
   zmG.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
-  if (drags || zmG.ps.size > 1) { v.box.setPointerCapture?.(ev.pointerId); if (ev.pointerType === "mouse") ev.preventDefault(); }
+  if (drags || zmG.ps.size > 1) {
+    if (ev.target.closest(".q-opt")) zmG.hold = ev.pointerId; else v.box.setPointerCapture?.(ev.pointerId);
+    if (ev.pointerType === "mouse") ev.preventDefault();
+  }
   zmBase(zmG);
 });
 document.addEventListener("pointermove", ev => {
@@ -194,6 +199,7 @@ document.addEventListener("pointermove", ev => {
   g.ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
   const v = g.v, m = zmMid(g.ps);
   if (Math.hypot(m[0] - g.m0[0], m[1] - g.m0[1]) > 4 || g.ps.size > 1) g.moved = true;
+  if (g.moved && g.hold === ev.pointerId) { g.hold = null; v.box.setPointerCapture?.(ev.pointerId); }
   if (g.ps.size > 1) zmTo(v, g.k0 * zmSpread(g.ps) / g.d0, g.p, m);   // a pinch: the point under the fingers' middle stays under it
   else if (v.k > 1.001) { v.t = [g.t0[0] + m[0] - g.m0[0], g.t0[1] + m[1] - g.m0[1]]; zmWrite(v); }
 });
@@ -242,7 +248,7 @@ document.addEventListener("gesturechange", ev => {
 document.addEventListener("gestureend", () => { if (zmSafari?.doc) docSettle(zmSafari.doc); zmSafari = null; });
 document.addEventListener("dblclick", ev => {               // in, about the point; zoomed, back to its size (a sheet's
   const doc = docOf(ev.target), v = !doc && zmViewAt(ev.target);       //  words: the browser's, choosing one, but where
-  if (ev.target.closest("button, a, input") || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;   //  a drag moves it)
+  if (ev.target.closest("button:not(.q-opt), a, input") || (ev.target.closest(".sp-words > span") && !docPans(doc))) return;   //  a drag moves it)
   if (!doc && !v) return;
   getSelection()?.removeAllRanges();
   if (doc) docAt(doc, [ev.clientX, ev.clientY], docLiveK(doc) > 1.001 ? 1 : 2);
