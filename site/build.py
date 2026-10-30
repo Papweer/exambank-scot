@@ -429,7 +429,7 @@ def write_supps(course, data, out):
                     pw, ph = picture_px(out / name)       #  it zooms, zoom.js docMax)
                     across = round((crop[3] - crop[1]) * ph if (pg["turn"] or 0) % 180 else (crop[2] - crop[0]) * pw)
                 pages.append({"src": url(view or name), **({"full": url(name), "px": across} if view else {}), **({"text": text} if text else {}),
-                              "crop": [round(v, 4) for v in crop],
+                              "crop": [round(v, 4) for v in crop], **({"page": pg["page"]} if "page" in pg else {}),
                               "aspect": round((crop[2] - crop[0]) * w / ((crop[3] - crop[1]) * h), 4), "turn": pg["turn"],
                               **({"head": [round(pg["head"][0] / pg["w"], 4), round(pg["head"][1] / pg["h"], 4),
                                            round(pg["head"][2] / pg["w"], 4), round(pg["head"][3] / pg["h"], 4)]} if pg.get("head") else {}),

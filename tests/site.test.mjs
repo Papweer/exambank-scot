@@ -1457,6 +1457,24 @@ await page.evaluate(() => { BD.L.space = false; });
 booked = await covered(false);
 check(booked.map(b => b.key).join() === "paper,supps", "with no answer booklet a worksheet is a supplementary sheet", JSON.stringify(booked.map(b => b.key)));
 await page.evaluate(() => { BD.L.space = true; state.basket = []; });
+const onePage = await page.evaluate(async () => {                // (two worksheets on one page, as AH Engineering Science 2021's 7 (a) and (b))
+  const e = C.entries.find(x => x.type === "written" && new Set(leafParts(x).map(p => p.label.split(".")[0])).size > 1);
+  const [a, b] = [...new Set(leafParts(e).map(p => p.label.split(".")[0]))], tops = l => l.split(".")[0];
+  await need([e.id]);
+  const sheet = (n, l, y) => ({ n, title: `Worksheet for question ${e.source.q} (${l})`, for: [{ q: e.source.q, parts: [l] }], spread: false, pages: [{ src: "/x.svg", page: 1, turn: 0, head: [0.1, y, 0.6, y + 0.03] }] });
+  e.supp = ["1", "2"];
+  C.supps[e.source.paper] = [sheet("1", a, 0.1), sheet("2", b, 0.5)];
+  state.basket = [e.id];
+  const pages = () => bdBooklets(true).flatMap(x => x.pages.filter(pg => pg.kind === "supp")).map(pg => [pg.label, pg.more.map(m => m.label)]);
+  const both = pages();
+  BD.keep.set(e.id, leafParts(e).map(p => p.label).filter(l => tops(l) !== b));
+  const one = pages();
+  BD.keep.delete(e.id);
+  state.basket = [];
+  return { both, one, b };
+});
+check(onePage.both.length === 1 && onePage.both[0][1].join() === `Worksheet for question 1 (${onePage.b})` && onePage.one.length === 1 && onePage.one[0][1].join() === " ",
+      "a page two worksheets share prints once, both numbered; a blank over the one not in the paper", JSON.stringify(onePage));
 check(await page.evaluate(() => { browseFilters(); const asked = new Set(C.entries.flatMap(e => e.commands || [])), offered = FILTERS.find(f => f.id === "cmd").opts.map(o => o[0]); return offered.length > 0 && offered.every(k => asked.has(k)) && !offered.includes("complete"); }),
       "the command words offered are those the course's questions ask with");
 

@@ -170,10 +170,16 @@ function bdWorksheets() {
     const parts = served.length ? kept.filter(l => served.some(p => l === p || l.startsWith(`${p}.`))) : kept.slice(0, 1);
     if (!parts.length) continue;
     const named = served.find(p => parts[0] === p || parts[0].startsWith(`${p}.`));
-    out.push({ id, s, parts, name: `${nums[id]}${named ? ` ${bdShown(id, named)}` : ""}` });
+    out.push({ id, s, parts, paper: C.byId[id].source.paper, name: `${nums[id]}${named ? ` ${bdShown(id, named)}` : ""}` });
   }
   return out;
 }
+// the other worksheets printed on a worksheet's page (AH Engineering Science 2021's 7 (a) and (b) share one, each with its
+// heading): the paper's number over that heading, a blank where that one is not in the paper
+const bdOnPage = (w, pg, sheets) => pg.page == null ? [] : C.supps[w.paper].filter(s => s.n !== w.s.n && isWorksheet(s)).flatMap(s => s.pages.filter(o => o.page === pg.page && o.head).map(o => {
+  const kept = sheets.find(x => x.paper === w.paper && x.s.n === s.n);
+  return { ...o, label: kept ? `Worksheet for question ${kept.name}` : "\u00a0" };
+}));
 
 // ---------- the booklets ----------
 // A page is {kind: cover | sheet | mcqhow | grid | blank | turnfor | questions | extra | marker, g: where its text
@@ -331,13 +337,17 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   // whole, "3."), as tall as set
   const spaces = g => {
     if (!g) return;
-    const sheets = bdWorksheets();
+    const sheets = bdWorksheets(), done = new Set();
     for (const id of g.ids) {
       const leaves = bdLeaves(id).length ? bdLeaves(id).filter(p => bdKeeps(id, p.label)) : C.byId[id].type === "written" ? [{ label: "q" }] : [];
       leaves.forEach((p, k) => {
         const sheet = sheets.find(w => w.id === id && w.parts.includes(p.label));
         if (sheet) {
-          if (sheet.parts[0] === p.label) sheet.s.pages.forEach((pg, j) => own("supp", { pg, label: `Worksheet for question ${sheet.name}${j ? " (continued)" : ""}`, alt: sheet.s.title }));
+          if (sheet.parts[0] === p.label) sheet.s.pages.forEach((pg, j) => {
+            if (pg.page != null && done.has(`${sheet.paper}|${pg.page}`)) return;   // (a page two share: once)
+            done.add(`${sheet.paper}|${pg.page}`);
+            own("supp", { pg, label: `Worksheet for question ${sheet.name}${j ? " (continued)" : ""}`, alt: sheet.s.title, more: bdOnPage(sheet, pg, sheets) });
+          });
           return;
         }
         const h = Math.min(bdSpaceOf(id, p.label), bdMaxSpace());
@@ -421,10 +431,12 @@ function bdMcqHow(c) {
 // A supplementary sheet's page as printed (its picture of the page, the paper's footer left out), its printed heading
 // covered by the paper's own (its questions' numbers in this paper), set the way the page turns (a turned page's
 // heading runs up its side)
-function bdSuppPage({ pg, label, alt }) {
-  const [x0, y0, x1, y1] = pg.head || [], turned = pg.turn === 90 || pg.turn === 270;
-  const head = pg.head ? `<div class="bd-supphead${turned ? ` bd-turn${pg.turn}` : ""}" style="left:${x0 * 100}%;top:${y0 * 100}%;${turned ? `height:${(y1 - y0) * 100}%` : `width:${(1 - x0) * 100 - 4}%`}"><b>${esc(label)}</b></div>` : "";
-  return `<div class="bd-supp"><img class="bd-sheetimg" src="${pg.src}" alt="${esc(alt)}" loading="lazy">${head}</div>`;
+const bdSuppHead = ({ head: [x0, y0, , y1], turn }, words) => {
+  const turned = turn === 90 || turn === 270;
+  return `<div class="bd-supphead${turned ? ` bd-turn${turn}` : ""}" style="left:${x0 * 100}%;top:${y0 * 100}%;${turned ? `height:${(y1 - y0) * 100}%` : `width:${(1 - x0) * 100 - 4}%`}"><b>${esc(words)}</b></div>`;
+};
+function bdSuppPage({ pg, label, alt, more = [] }) {
+  return `<div class="bd-supp"><img class="bd-sheetimg" src="${pg.src}" alt="${esc(alt)}" loading="lazy">${pg.head ? bdSuppHead(pg, label) : ""}${more.map(m => bdSuppHead(m, m.label)).join("")}</div>`;
 }
 // The acknowledgements of copyright of a booklet's questions, as the papers print them on their last page: a row for
 // each question and what of it a credit names, "Question 3 (b)" (the parts as the paper labels them; "Section 2
