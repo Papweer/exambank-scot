@@ -5,15 +5,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "DATA.eda",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.eda",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -21,19 +39,49 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.sampling",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.sampling",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.critique",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -41,15 +89,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "TEST.one_sample",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "t-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "TEST.one_sample",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -57,19 +125,51 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "DATA.eda",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "DATA.eda",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "sample-variance"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "INF.sampling_distribution",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "normal-table"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The sample of 20 gannets has mean age 7·1 years and standard deviation 2·43 years (variance 5·893).",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -77,19 +177,51 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 5
+    "marks": 5,
+    "topic": "INF.confidence",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "t-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.confidence",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "A 90% confidence interval for the population mean yield of tomatoes per plant is (4·61, 5·19) kg.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.critique",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -97,27 +229,75 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.control_charts",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "binomial"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.control_charts",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.control_charts",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "e",
-    "marks": 4
+    "marks": 4,
+    "topic": "DATA.normal_approx",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "normal-table"
+    ],
+    "depends_on": [
+     "d"
+    ],
+    "given": "The number of operations performed each month was 975.",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -125,23 +305,64 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "DATA.probability",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.probability",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The probability that an individual selected at random from this group is infected with the virus is 1/3, and 50 of the 150 people have the virus.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 4
+    "marks": 4,
+    "topic": "DATA.conditional",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The probability that an individual selected at random from this group is infected with the virus is 1/3.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.conditional",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a",
+     "c.i"
+    ],
+    "given": "The probability that an individual selected at random from this group is infected with the virus is 1/3. The probability that a person selected at random reacts positively is 0·36.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -149,15 +370,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 7
+    "marks": 7,
+    "topic": "TEST.two_sample",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "z-two-proportions",
+     "normal-table",
+     "normal-percentage-points"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "TEST.two_sample",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,
@@ -165,23 +410,64 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "poisson",
+     "poisson-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 5
+    "marks": 5,
+    "topic": "DATA.normal_approx",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "normal-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.critique",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -189,19 +475,47 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.random_variables",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.random_variables",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.expectation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The mean of Y is 8/5 (1·6) and the variance of Y is 6/25 (0·24).",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 14,
@@ -209,19 +523,53 @@
   "parts": [
    {
     "label": "a",
-    "marks": 7
+    "marks": 7,
+    "topic": "TEST.two_sample",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "t-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 6
+    "marks": 6,
+    "topic": "TEST.nonparametric",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "wilcoxon-table"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The paired t-test in part (a) found no evidence at the 5% significance level that cross-pollinated offspring are taller than self-pollinated offspring.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.interpret",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -229,26 +577,88 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.correlation",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "INF.correlation",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "relationships": [
+     "correlation-coefficient"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "TEST.bivariate",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "correlation-test",
+     "t-table"
+    ],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The product moment correlation coefficient of x and y for the 70 results is 0·4001.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "TEST.bivariate",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "b",
+     "c"
+    ],
+    "given": "The product moment correlation coefficient is 0·4001, indicating a weak association, and the test in (c) gave t = 3·6 with 68 degrees of freedom, which is greater than the critical value 1·96.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "e",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.regression",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The product moment correlation coefficient of x and y is 0·4001, indicating a weak linear association.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

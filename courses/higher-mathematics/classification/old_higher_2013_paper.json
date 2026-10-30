@@ -5,11 +5,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.composite_inverse",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -17,11 +27,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.diff_properties",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -29,11 +49,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.quadratics",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -41,11 +71,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.related_functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -53,11 +93,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -65,11 +115,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.polynomials",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -77,11 +137,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.integration",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -89,11 +159,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 8,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -101,11 +181,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRIG.formulae",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "sin2A"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -113,11 +205,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "cos(A±B)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 10,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "no",
+  "course_note": "Expressing cos(270 – a)° via multiples of 90° (the related-angle / compound-angle reduction of the old Higher Unit 2) is not on the current course."
  },
  {
   "marks": 2,
@@ -125,11 +229,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.related_functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 11,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -137,11 +251,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.vector_connections",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 12,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -149,11 +273,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.composite_inverse",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 13,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -161,11 +295,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.scalar_product",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 14,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -173,11 +317,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRIG.equations",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 15,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -185,11 +339,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.integration",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 16,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -197,11 +361,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.polynomials",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 17,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -209,11 +383,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 18,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -221,11 +405,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.quadratics",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 19,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -233,11 +427,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.logarithms",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 20,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -245,11 +449,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "ALG.completing_square",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 21,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -257,23 +471,68 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.circles",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "circle-general"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "GEO.circles",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The centre of circle C_{1} is (-1, -2).",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "GEO.circles",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "circle-centre-radius"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The radius of circle C_{1} is $\\sqrt{32}$.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 4
+    "marks": 4,
+    "topic": "GEO.circles",
+    "skills": [],
+    "kind": "proof",
+    "relationships": [],
+    "depends_on": [
+     "b",
+     "c"
+    ],
+    "given": "The equation of the tangent to circle C_{1} at P is $y=-x+5$. The equation of circle C_{2} is $x^{2}+y^{2}-20x+2y+93=0$.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 22,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -281,15 +540,37 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "TRIG.wave",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "sin(A±B)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRIG.wave",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The expression $\\sqrt{3}\\sin x^{\\circ}-\\cos x^{\\circ}$ can be written as $2\\sin(x-30)^{\\circ}$.",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 23,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -297,15 +578,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "GEO.vector_connections",
+    "skills": [],
+    "kind": "proof",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "GEO.scalar_product",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "a.b=a₁b₁+a₂b₂+a₃b₃"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 24,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -313,11 +614,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -325,19 +636,49 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The equation of QR is $y-6=\\frac{1}{2}(x-5)$.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "GEO.vector_connections",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The line from P with equation $x+3y=13$ meets QR at T(1, 4).",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -345,15 +686,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "ALG.polynomials",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "CALC.diff_properties",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The cubic $x^{3}+3x^{2}+x-5$ factorises as $(x-1)(x^{2}+4x+5)$, and the quadratic factor has no real roots.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -361,11 +722,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "CALC.areas",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -373,11 +744,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "ALG.logarithms",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -385,11 +766,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "CALC.definite",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "∫sinax dx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -397,15 +790,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "CALC.diff_applications",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b.ii",
-    "marks": 7
+    "marks": 7,
+    "topic": "CALC.diff_applications",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The total length of rods used in a shelter is L = 3x + 48/x metres, where x metres is the length of the top and bottom edges.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -413,11 +826,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "TRIG.equations",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "sin2A"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -425,14 +850,34 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "ALG.exponential_models",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "ALG.exponential_models",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The value of k for Xpesto is 0·028.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

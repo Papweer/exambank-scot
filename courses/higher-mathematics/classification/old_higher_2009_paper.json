@@ -5,11 +5,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -17,11 +27,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.circles",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "circle-general"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -29,11 +51,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -41,11 +73,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.diff_properties",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -53,11 +95,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -65,11 +117,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -77,11 +139,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRIG.formulae",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "cos2A"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 7,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -89,11 +163,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 8,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -101,11 +185,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.circles",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 9,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -113,11 +207,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.related_functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 10,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -125,11 +229,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRIG.equations",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 11,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -137,11 +251,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.quadratics",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 12,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -149,11 +273,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "TRIG.wave",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 13,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -161,11 +295,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.related_functions",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 14,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -173,11 +317,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 15,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -185,11 +339,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.areas",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 16,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -197,11 +361,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "GEO.scalar_product",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 17,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -209,11 +383,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 18,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -221,11 +405,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.quadratics",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 19,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 2,
@@ -233,11 +427,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.diff_applications",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 20,
-  "type": "mcq"
+  "type": "mcq",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -245,11 +449,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 21,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -257,11 +471,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "GEO.vector_connections",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "a.b=a₁b₁+a₂b₂+a₃b₃"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 22,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -269,11 +495,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "ALG.related_functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 23,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -281,11 +517,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 9
+    "marks": 9,
+    "topic": "TRIG.formulae",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "sin(A±B)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 24,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -293,11 +541,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 8
+    "marks": 8,
+    "topic": "CALC.diff_properties",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -305,11 +563,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "ALG.composite_inverse",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -317,11 +585,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 9
+    "marks": 9,
+    "topic": "ALG.logarithms",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -329,11 +607,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "GEO.circles",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "circle-centre-radius"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 12,
@@ -341,11 +631,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 12
+    "marks": 12,
+    "topic": "CALC.areas",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "∫cosax dx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -353,11 +655,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "ALG.exponential_models",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -365,10 +677,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "GEO.scalar_product",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "a.b=|a||b|cosθ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

@@ -67,7 +67,8 @@ def main():
     # 44 merges of questions that were not identical
     facts = {question_id(os.path.basename(f)[:-len(".json")], e["part"], e["q"]): (e["type"], e["marks"], [(p["label"], p["marks"]) for p in e["parts"]])
              for f in glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json")) for e in json.load(open(f))}
-    merged = json.load(open(os.path.join(CLASSIFICATION_DIR, "identical.json"))).get("merged", {})
+    same = os.path.join(CLASSIFICATION_DIR, "identical.json")   # (a course with no question set twice has none)
+    merged = json.load(open(same)).get("merged", {}) if os.path.exists(same) else {}
     for dropped, kept in sorted(merged.items()):
         if dropped not in facts or kept not in facts:
             problem(f"identical.json: {dropped} or {kept} is no question of the classification")

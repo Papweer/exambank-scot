@@ -5,11 +5,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "MOT.linear",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -17,15 +27,37 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "TECH.partial_fractions",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "TECH.integration",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "∫(1/x)dx"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The partial fractions are $\\dfrac{2}{1+x}+\\dfrac{3}{2-x}-\\dfrac{4}{3+x}$.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -33,11 +65,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "MOT.newton",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 3,
@@ -45,11 +87,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "TECH.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(secx)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -57,11 +111,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "MOT.circular",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -69,11 +133,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "TECH.applications",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -81,15 +155,41 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.shm",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "x=asin(ωt+α)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "MOT.shm",
+    "skills": [
+     "SKILLS.justify"
+    ],
+    "kind": "problem",
+    "relationships": [
+     "v²=ω²(a²-x²)"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The second time at which the particle is 4 metres from A is t = 3·84 seconds.",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 4,
@@ -97,11 +197,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.vectors",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 10,
@@ -109,19 +219,51 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.projectiles",
+    "skills": [],
+    "kind": "proof",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "MOT.projectiles",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The horizontal range of a projectile launched with speed $v$ m s^{−1} at an angle $θ$ to the horizontal is $R=\\dfrac{v^{2}\\sin2θ}{g}$ metres.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "MOT.projectiles",
+    "skills": [
+     "SKILLS.modelling"
+    ],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The initial speed of the balls is 25·8 m s⁻¹.",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -129,15 +271,37 @@
   "parts": [
    {
     "label": "a",
-    "marks": 6
+    "marks": 6,
+    "topic": "FEM.centre_of_mass",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "semicircle-centre"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "FEM.centre_of_mass",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The centre of mass of the lamina is 3·846 cm along AB from A and 0·208 cm from line AB, on the side of the semicircular hole.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -145,19 +309,52 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "MOT.vectors",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "MOT.vectors",
+    "skills": [
+     "SKILLS.justify"
+    ],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The velocities of boats A and B are $\\mathbf{v}_{\\mathrm{A}}=48\\mathbf{i}+14\\mathbf{j}$ and $\\mathbf{v}_{\\mathrm{B}}=-8\\mathbf{i}+15\\mathbf{j}$ km h^{−1}.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "MOT.vectors",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a",
+     "b.i"
+    ],
+    "given": "The boats collide at time t = 0·6 hours, with boat A moving with velocity 48i + 14j km h^{−1} from (1·2, 1·6).",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -165,15 +362,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "MOT.newton",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "FEM.energy",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The speed of the child at the lower end of the zip wire is 5·25 m s⁻¹.",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -181,11 +398,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "TECH.substitution",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 13,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -193,11 +420,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "FEM.energy",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 14,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -205,15 +442,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 5
+    "marks": 5,
+    "topic": "TECH.diff_equations",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "MOT.linear",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The displacement of the block from its rest position at time t seconds is x = 1·5e^{-0·2t} − 0·2te^{-0·2t} metres.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 15,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -221,19 +478,51 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "MOT.linear",
+    "skills": [
+     "SKILLS.modelling"
+    ],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "MOT.linear",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "MOT.linear",
+    "skills": [
+     "SKILLS.modelling"
+    ],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "P has decelerated for 0·75 seconds before the baton change.",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 16,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -241,10 +530,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "MOT.newton",
+    "skills": [
+     "SKILLS.modelling"
+    ],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 17,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

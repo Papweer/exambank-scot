@@ -5,15 +5,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "poisson",
+     "poisson-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.discrete",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "poisson",
+     "poisson-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 1,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -21,19 +45,47 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.conditional",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.conditional",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The probability that a randomly chosen person on this trip was late is 0·1312.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.sampling",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 2,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -41,15 +93,40 @@
   "parts": [
    {
     "label": "a",
-    "marks": 7
+    "marks": 7,
+    "topic": "TEST.bivariate",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "regression-coefficients",
+     "sum-of-squared-residuals",
+     "slope-test",
+     "t-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "INF.correlation",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 3,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 11,
@@ -57,19 +134,51 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "DATA.continuous",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "normal-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.continuous",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "normal-percentage-points"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 6
+    "marks": 6,
+    "topic": "DATA.continuous",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "normal-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 4,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 7,
@@ -77,19 +186,51 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.sampling",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "INF.sampling",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 5
+    "marks": 5,
+    "topic": "INF.confidence",
+    "skills": [
+     "SKILLS.interpret"
+    ],
+    "kind": "technique",
+    "relationships": [
+     "normal-percentage-points"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 5,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 5,
@@ -97,11 +238,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "TEST.nonparametric",
+    "skills": [],
+    "kind": "proof",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 6,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 8,
@@ -109,15 +260,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 7
+    "marks": 7,
+    "topic": "TEST.chi_squared",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "binomial",
+     "chi-squared-statistic",
+     "chi-squared-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.critique",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 7,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -125,15 +300,37 @@
   "parts": [
    {
     "label": "a",
-    "marks": 6
+    "marks": 6,
+    "topic": "TEST.one_sample",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "normal-percentage-points"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "TEST.one_sample",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "normal-percentage-points"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 8,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 6,
@@ -141,15 +338,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.control_charts",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.control_charts",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The target value is 5·43 and the 1-sigma limits are 5·323 and 5·537.",
+    "routine": false,
+    "challenging": true
    }
   ],
   "q": 9,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -157,15 +374,37 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "DATA.random_variables",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 6
+    "marks": 6,
+    "topic": "DATA.normal_approx",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "normal-table"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The mean of X is 12 and the variance of X is 6.",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 10,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 9,
@@ -173,15 +412,39 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "INF.correlation",
+    "skills": [
+     "SKILLS.interpret",
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 6
+    "marks": 6,
+    "topic": "INF.regression",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "S-sums",
+     "regression-coefficients"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
   ],
   "q": 11,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "marks": 16,
@@ -189,22 +452,67 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 10
+    "marks": 10,
+    "topic": "TEST.two_sample",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "t-pooled",
+     "sample-variance",
+     "t-table"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "TEST.two_sample",
+    "skills": [
+     "SKILLS.critique"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The assumptions made in the t-test were that the two populations are normally distributed and have equal variances. The sample variances are 1·53 for location A and 10·8 for location B.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "TEST.two_sample",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "z-two-means",
+     "normal-percentage-points"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "TEST.nonparametric",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
   ],
   "q": 12,
-  "type": "written"
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
