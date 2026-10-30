@@ -239,7 +239,8 @@ over the one below:
    `family`, `series`, `share_codes`, `options` (the multiple-choice letters), `units_short`, `exam` (its sections, with
    marks and minutes, `name`/`short` for named sections, and `or` for a choice between two), `sample` (Section 1's sample
    question), `answers` (`"booklet"` when answers go in a separate answer booklet), `unlabelled` (the part labels the
-   course has not: History's `["routine", "challenging"]`, their filters and fields left out, `labelled`), and `sheets`.
+   course has not: History's `["routine", "challenging"]`, Geography's and the technologies' `["routine"]`, their
+   filters and fields left out, `labelled`), and `sheets`.
 2. **Its family's** (`FAMILIES`: `technologies`, `computing`, `mathematics`, `geography`, `history`): the command
    words, the kinds' names, and the booklets as page recipes. A family answered in the paper by some courses and in an
    answer booklet by others holds the second kind as `bookletAnswers`, which `answers: "booklet"` picks.
@@ -263,7 +264,7 @@ see [../courses/subjects.md](../courses/subjects.md)). A course without data is 
 course's `level` and `subject` in course.json must match the picker's names exactly, or its data is never found
 (`courseWithData`). `site/data/courses.json` lists the courses with data by level, then by subject.
 
-Supplementary sheets (Graphic Communication's colour layouts and renders) are page images.
+Supplementary sheets (Graphic Communication's colour layouts and renders, AH Biology's passage) are page images.
 `suppsOf(id)` gives a question's sheets (its index entry's `supp`); `sidesOf(id)`, its sources (`sourcesOf`) and then
 its sheets, what is shown beside it. `sheetPages(s)` draws a sheet (a source: a desk `fillSource` draws it on): a page
 printed turned is set upright, a spread is shown side by side, and each page links to its full-size image. A

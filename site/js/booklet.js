@@ -137,8 +137,8 @@ const bdTime = (of = null) => {
 };
 const bdDuration = m => [Math.floor(m / 60) && plural(Math.floor(m / 60), "hour"), m % 60 && plural(m % 60, "minute")].filter(Boolean).join(" ");
 
-// The paper's supplementary sheets (Graphic Communication's: a question's layouts, renders and larger drawings printed
-// apart, suppsOf in app.js), in the order of the questions using them, each with the paper's numbers of those
+// The paper's supplementary sheets (Graphic Communication's layouts, renders and larger drawings, AH Biology's passage:
+// what a question uses printed apart, suppsOf in app.js), in the order of the questions using them, each with the paper's numbers of those
 // questions and its name as the paper prints it ("Supplementary sheet 2", or "Supplementary sheet" where it has one):
 // [{s, nums, name, label}]
 function bdSupps() {

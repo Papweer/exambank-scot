@@ -273,9 +273,10 @@ The page shows the filters in three places:
 Routine, challenging, kind, topic and relationships belong to a part, so they find a question by its parts. While such
 a part filter is on, each result lists its marked parts with the matching ones marked (`partsLine`).
 
-A course whose profile names a label `unlabelled` (History's: routine and challenging, every question a set type
-answered the same way, its difficulty each candidate's knowledge of their topic) has no filter for it, no line for it in
-a question's details, no group for it in the builder's breakdown and no field for it in the editor (`labelled`, app.js).
+A course whose profile names a label `unlabelled` has no filter for it, no line for it in a question's details, no group
+for it in the builder's breakdown and no field for it in the editor (`labelled`, app.js). History names both routine and
+challenging, Geography, Design and Manufacture and Graphic Communication routine alone
+([../courses/classification.md](../courses/classification.md#decisions)).
 
 ### Results
 
@@ -754,7 +755,7 @@ A booklet is a recipe: a list of steps (`booklet.two` with two booklets, `bookle
 
 | Family (`profiles.js`) | Booklets |
 |---|---|
-| `BASE` (the sciences) | Two: a question paper (cover, sheets, Section 1, end) and a question and answer booklet (cover, Section 1's instructions, grid and back, turn-over page, Section 2, end, additional space). One: all of it in a question and answer booklet. |
+| `BASE` (the sciences) | Two: a question paper (cover, sheets, Section 1, end) and a question and answer booklet (cover, Section 1's instructions, grid and back, turn-over page, Section 2, end, additional space). One: all of it in a question and answer booklet. Either way, a supplementary sheets booklet with its own cover when the paper has a question using one (`SUPPS_BOOK`: AH Biology's passage question). |
 | `technologies` | One question and answer booklet, numbered throughout, sections printed by number only (`sectionNames: false`). Plus a supplementary sheets booklet with its own cover, when the paper has any. |
 | `technologies.bookletAnswers` (H and AH Design and Manufacture: `answers: "booklet"`) | A question paper without space, and an answer booklet of spaces, additional space and the marker's grid. |
 | `computing` | One question and answer booklet, numbered throughout: Section 1, then Database and Web. |

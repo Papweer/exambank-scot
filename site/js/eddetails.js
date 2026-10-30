@@ -136,7 +136,7 @@ function dtCardHtml() {                                   // the window's: the q
 }
 function dtEveryHtml() {                                    // every part's details in one table, a row's ⌄ for the rest
   const q = ED.q, rels = Object.keys(C.tax.formulas || {}).length, skills = Object.keys(C.tax.topics).some(dtIsSkill);
-  const demand = labelled("routine"), hard = labelled("challenging"), span = 4 + demand + hard, free = (demand ? 0 : 20) + (hard ? 0 : 6);   // (a label's column given to topic and kind)
+  const demand = labelled("routine"), hard = labelled("challenging"), span = 4 + demand + hard, free = (demand ? 0 : 20) + (hard ? 0 : 8);   // (a label's column given to topic and kind)
   const rows = (q.parts || []).map(p => {
     const k = p.label, name = `<th><button class="ed-cname" data-pt="pick" data-k="${k}"><b>${esc(label(k))}</b></button></th>`;
     if (q.parts.some(c => c.parent === k)) return `<tr class="lead" data-k="${k}" style="--d: ${dtDepth(k)}">${name}<td colspan="${span}" class="dim">lead-in · ${plural(q.parts.filter(x => x.label.startsWith(`${k}.`) && x.marks != null).reduce((a, x) => a + x.marks, 0), "mark")}</td></tr>`;
@@ -148,7 +148,7 @@ function dtEveryHtml() {                                    // every part's deta
       ${hard ? `<td><input type="checkbox" data-dt="challenging" data-k="${k}" ${dtGet(q, k, "challenging") ? "checked" : ""} aria-label="${label(k)} challenging" title="Fewer than half of candidates get it right"></td>` : ""}
       <td>${iconbtn(DT.more === k ? "up" : "down", `${label(k)}: ${rels ? "relationships, " : ""}what it depends on`, `data-dt-act="more" data-k="${k}"`)}</td></tr>${more}`;
   }).join("");
-  return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: ${23 + free / 2}%"><col style="width: ${20 + free / 2}%">${demand ? '<col style="width: 20%">' : ""}${hard ? '<col style="width: 6%">' : ""}<col style="width: 5%"></colgroup>
+  return `<div class="ed-dt"><table><colgroup><col style="width: 11%"><col style="width: 15%"><col style="width: ${22 + free / 2}%"><col style="width: ${19 + free / 2}%">${demand ? '<col style="width: 20%">' : ""}${hard ? '<col style="width: 8%">' : ""}<col style="width: 5%"></colgroup>
     <thead><tr><th>Part</th><th>Marks</th><th>Topic</th><th>Kind</th>${demand ? "<th>Routine</th>" : ""}${hard ? '<th title="Fewer than half of candidates get it right">Challenging</th>' : ""}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 // The details' window over the editor, not opened in place over the question (where it pushed the question down: the

@@ -1133,6 +1133,8 @@ else {
     d.book.pages.some(pg => (pg.blocks || []).some(b => b.item === id && b.part === "q" && b.h > 0))]), geo.alone);
   check(JSON.stringify(books.map(b => b[0])) === '["paper","answers"]' && books.every(b => b[1] > 0) && books[1][2],
     "Geography's builder: a question paper and an answer booklet, a question without parts given its space", JSON.stringify(books));
+  check(await page.evaluate(() => FILTERS.some(f => f.id === "hard") && !FILTERS.some(f => f.id === "demand") && !/Routine/.test(bdBalance())),
+    "a course with routine alone unlabelled keeps its difficulty filter, with no routine filter or group in a paper's breakdown");
   await page.click('[data-act="bd-printwin"]');
   const [map] = await Promise.all([page.waitForEvent("download", { timeout: 60000 }), page.click('[data-act="bd-mappdf"][data-v="0"]')]);
   const mupdf = await import("mupdf"), mdoc = mupdf.Document.openDocument(fs.readFileSync(await map.path()), "application/pdf");
@@ -1141,6 +1143,23 @@ else {
   await page.click('.dialog-actions [data-act="bd-printclose"]');
   await page.evaluate(() => { state.basket = []; });
 }
+
+// ---------- A science paper with a question on a supplementary sheet (AH Biology's passage): the sheet a booklet of its
+// own, in two booklets and one, and none in a paper without such a question ----------
+await page.goto(`${base}ah-biology/browse`);
+await until(() => typeof C !== "undefined" && C?.id === "ah-biology" && document.querySelector("#b-q"));
+const passage = await page.evaluate(() => { const on = C.entries.find(e => suppsOf(e.id).length); return { on: on?.id, off: C.entries.find(e => e.type === "written" && !suppsOf(e.id).length)?.id }; });
+const inBooks = () => page.evaluate(() => bdDocs().filter(d => d.book).map(d => [d.book.def.key, d.book.pages.filter(pg => pg.kind === "supp").length]));
+await page.evaluate(ids => { state.basket = ids; }, [passage.on]);
+await visit(["build"], () => document.querySelector(".bd-page[data-kind='questions']"));
+const printedSheet = await inBooks();
+await until(() => document.querySelector(".bd-page[data-kind='supp']"));
+check(printedSheet.at(-1)[0] === "supps" && printedSheet.at(-1)[1] === (await page.evaluate(id => suppsOf(id)[0].pages.length, passage.on)) && printedSheet.slice(0, -1).every(b => !b[1]),
+      "a science paper prints the sheet its question reads, a booklet of its own", JSON.stringify(printedSheet));
+await page.evaluate(async ids => { await need(ids); state.basket = ids; render(); }, [passage.off]);
+await until(() => !document.querySelector(".bd-page[data-kind='supp']") && document.querySelector(".bd-page[data-kind='questions']"));
+check((await inBooks()).every(b => b[0] !== "supps"), "a science paper with no such question has no supplementary sheets booklet", JSON.stringify(await inBooks()));
+await page.evaluate(() => { state.basket = []; });
 
 // ---------- History's sources (the maintainer, 2026-10-28: "a sources panel"): beside the question naming them, short
 // ones one after another (the maintainer's bug list, 2026-10-29), left out of its drawing; in a built paper, above it ----------

@@ -28,6 +28,12 @@ const CV_CUSTOM_W = 181;                                   // (a custom detail's
 const KIND_NAMES = { recall: "Recall", formula: "Use a relationship", graph: "Graph", calculation: "Calculation",
                      explanation: "Explanation", experimental: "Experimental", open: "Open-ended" };
 
+// A paper's supplementary sheets, a booklet of their own with its own cover, where its questions use any (bdRecipes):
+// Graphic Communication's layouts, AH Biology's passage
+const SUPPS_BOOK = { key: "supps", only: "supps", name: "Supplementary sheets", answers: false, tab: "Supplementary sheets",
+                     title: "The supplementary sheets' cover", pages: ["cover", "supps", "pad"] };
+const SUPPS_COVER = [["for", "The sheets", c => c.supps ? `${c.supps}.` : ""]];
+
 const BASE = {
   // A question's id reads <folder>_<year>_p<part>_q<question> (the converter's). The course's versions (series), newest
   // first: told by the id's folder and the years given (from, to); tag, a short word before the year in a question's
@@ -60,10 +66,12 @@ const BASE = {
         pages: ["cover", "sheets", "section:mcq", "end:questions", "pad"] },
       { key: "answers", name: "Section 1 — Answer grid\nand Section 2", plain: "Section 2", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
         pages: ["cover", "mcqHow", "grid", "gridBack", "startEven", "section:written", "end:answers", "extra", "pad"] },
+      SUPPS_BOOK,
     ],
     one: [
       { key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
         pages: ["cover", "sheets", "mcqHow", "grid", "gridBack", "section:mcq", "startEven", "section:written", "end:answers", "extra", "pad"] },
+      SUPPS_BOOK,
     ],
     answerBooks: null,                                     // (a course answered in separate answer booklets: their recipes, as two and one)
     page: {                                                // (where text sits: a question's number at x; a page's text from top to bottom; [Turn over's right edge)
@@ -103,6 +111,7 @@ const BASE = {
         ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
         ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
       ],
+      supps: SUPPS_COVER,
     },
   },
 };
@@ -168,8 +177,6 @@ const TECH_GC = [                                          // (what Graphic Comm
 ];
 const techSections = c => sectioned() ? Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1} — ${plural(c.marks[k], "mark")}</b><br>Attempt ALL questions.`).join("<br>")
                                       : "Attempt ALL questions.";
-const TECH_SUPPS = { key: "supps", only: "supps", name: "Supplementary sheets", answers: false, tab: "Supplementary sheets",
-                     title: "The supplementary sheets' cover", pages: ["cover", "supps", "pad"] };
 const TECH_INK = ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."];
 // The social subjects (Geography and History, their papers from 2014): a question paper, its sections named as printed
 // ("SECTION 1 — PHYSICAL ENVIRONMENTS — 30 marks"), its questions numbered on through them, answered in an answer
@@ -229,9 +236,9 @@ const FAMILIES = {
     booklet: {
       single: true, numbering: "throughout", sectionNames: false,
       two: [{ key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
-              pages: ["cover", "sections", "end:answers", "extra", "pad"] }, TECH_SUPPS],
+              pages: ["cover", "sections", "end:answers", "extra", "pad"] }, SUPPS_BOOK],
       one: [{ key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
-              pages: ["cover", "sections", "end:answers", "extra", "pad"] }, TECH_SUPPS],
+              pages: ["cover", "sections", "end:answers", "extra", "pad"] }, SUPPS_BOOK],
       end: { answers: "[END OF QUESTION PAPER]" },
       extra: "ADDITIONAL SPACE FOR ANSWERS",
       cover: {
@@ -244,7 +251,7 @@ const FAMILIES = {
           TECH_INK,
           ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
         ],
-        supps: [["for", "The sheets", c => c.supps ? `${c.supps}.` : ""]],
+        supps: SUPPS_COVER,
       },
     },
     bookletAnswers: {                                    // (Higher and AH Design and Manufacture: as Mathematics')
