@@ -448,8 +448,8 @@
   "part": 1,
   "parts": [
    {
-    "label": "q",
-    "marks": 8,
+    "label": "a",
+    "marks": 1,
     "topic": "GEO.straight_line",
     "skills": [],
     "kind": "technique",
@@ -457,7 +457,63 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 21,
@@ -470,9 +526,31 @@
   "part": 1,
   "parts": [
    {
-    "label": "q",
-    "marks": 8,
+    "label": "a.ii",
+    "marks": 4,
     "topic": "GEO.vector_connections",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "GEO.scalar_product",
     "skills": [],
     "kind": "technique",
     "relationships": [
@@ -481,7 +559,17 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 22,
@@ -494,8 +582,8 @@
   "part": 1,
   "parts": [
    {
-    "label": "q",
-    "marks": 5,
+    "label": "a",
+    "marks": 2,
     "topic": "ALG.related_functions",
     "skills": [],
     "kind": "graph",
@@ -503,7 +591,41 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "ALG.related_functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 23,
@@ -516,8 +638,8 @@
   "part": 1,
   "parts": [
    {
-    "label": "q",
-    "marks": 9,
+    "label": "a",
+    "marks": 3,
     "topic": "TRIG.formulae",
     "skills": [],
     "kind": "technique",
@@ -527,7 +649,68 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "TRIG.formulae",
+    "skills": [],
+    "kind": "proof",
+    "relationships": [
+     "sin(A±B)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "c.ii",
+    "marks": 4,
+    "topic": "TRIG.formulae",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "sin(A±B)"
+    ],
+    "depends_on": [
+     "a",
+     "b"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 24,
@@ -562,8 +745,8 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 6,
+    "label": "a.ii",
+    "marks": 3,
     "topic": "ALG.composite_inverse",
     "skills": [],
     "kind": "technique",
@@ -571,7 +754,41 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 2,
@@ -584,16 +801,50 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 9,
+    "label": "a.ii",
+    "marks": 4,
+    "topic": "ALG.polynomials",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 5,
     "topic": "ALG.logarithms",
     "skills": [],
     "kind": "problem",
     "relationships": [],
-    "depends_on": [],
+    "depends_on": [
+     "a.ii"
+    ],
     "given": "",
     "routine": false,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 3,
@@ -606,18 +857,80 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 10,
+    "label": "a",
+    "marks": 1,
+    "topic": "GEO.circles",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "circle-centre-radius"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "GEO.circles",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "circle-centre-radius"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 4,
     "topic": "GEO.circles",
     "skills": [],
     "kind": "problem",
     "relationships": [
      "circle-centre-radius"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
     "routine": false,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 4,
@@ -630,18 +943,76 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 12,
+    "label": "a",
+    "marks": 1,
+    "topic": "TRIG.equations",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "TRIG.equations",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 5,
     "topic": "CALC.areas",
     "skills": [],
     "kind": "problem",
     "relationships": [
      "∫cosax dx"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 5,
@@ -654,8 +1025,8 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 5,
+    "label": "a",
+    "marks": 2,
     "topic": "ALG.exponential_models",
     "skills": [],
     "kind": "context",
@@ -663,7 +1034,39 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "ALG.exponential_models",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 6,
@@ -676,8 +1079,8 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 10,
+    "label": "a",
+    "marks": 6,
     "topic": "GEO.scalar_product",
     "skills": [],
     "kind": "problem",
@@ -687,7 +1090,39 @@
     "depends_on": [],
     "given": "",
     "routine": false,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "GEO.vector_connections",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 7,

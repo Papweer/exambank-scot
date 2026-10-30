@@ -577,8 +577,8 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 10,
+    "label": "a",
+    "marks": 4,
     "topic": "GEO.straight_line",
     "skills": [],
     "kind": "technique",
@@ -586,7 +586,64 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "GEO.straight_line",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a",
+     "b"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 1,
@@ -599,8 +656,54 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 9,
+    "label": "a",
+    "marks": 2,
+    "topic": "GEO.vector_connections",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "GEO.vector_connections",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 5,
     "topic": "GEO.scalar_product",
     "skills": [],
     "kind": "technique",
@@ -608,10 +711,22 @@
      "a.b=|a||b|cosθ",
      "a.b=a₁b₁+a₂b₂+a₃b₃"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "b"
+    ],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 2,
@@ -624,19 +739,78 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 8,
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "TRIG.wave",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 4,
     "topic": "TRIG.wave",
     "skills": [],
     "kind": "technique",
     "relationships": [
-     "cos(A±B)",
-     "d/dx(cosax)"
+     "cos(A±B)"
     ],
-    "depends_on": [],
+    "depends_on": [
+     "a.ii"
+    ],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(cosax)"
+    ],
+    "depends_on": [
+     "b"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 3,
@@ -725,16 +899,50 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 9,
-    "topic": "CALC.diff_applications",
+    "label": "a",
+    "marks": 3,
+    "topic": "GEO.straight_line",
     "skills": [],
     "kind": "context",
     "relationships": [],
     "depends_on": [],
     "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "CALC.diff_applications",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "",
     "routine": false,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 6,

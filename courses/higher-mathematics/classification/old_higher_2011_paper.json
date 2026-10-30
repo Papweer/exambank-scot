@@ -806,20 +806,55 @@
   "part": 2,
   "parts": [
    {
-    "label": "q",
-    "marks": 11,
+    "label": "a",
+    "marks": 4,
     "topic": "TRIG.wave",
     "skills": [],
-    "kind": "problem",
+    "kind": "technique",
     "relationships": [
-     "sin(A±B)",
-     "∫cosax dx",
-     "∫sinax dx"
+     "sin(A±B)"
     ],
     "depends_on": [],
     "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 7,
+    "topic": "CALC.definite",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [
+     "∫cosax dx",
+     "∫sinax dx"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "",
     "routine": false,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "topic",
+     "skills",
+     "kind",
+     "relationships",
+     "depends_on",
+     "given",
+     "routine",
+     "challenging"
+    ]
    }
   ],
   "q": 6,

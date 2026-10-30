@@ -18,5 +18,79 @@
     "why": "the paper prints 3; a rule through (b)'s row sets its Max mark, 1, in (c)'s row"
    }
   ]
+ },
+ "old_higher_2007": {
+  "2_9": [
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": 2,
+    "why": "the paper prints 2 for (a); old layout marks stand off their part's line, and one read on no line went to the next part"
+   },
+   {
+    "kind": "marks",
+    "part": "b",
+    "marks": 2,
+    "why": "the paper prints 2 for (b); old layout marks stand off their part's line, and one read on no line went to the next part"
+   }
+  ]
+ },
+ "old_higher_2008": {
+  "2_2": [
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": 2,
+    "why": "the paper prints 2 for (a); old layout marks stand off their part's line, and one read on no line went to the next part"
+   },
+   {
+    "kind": "marks",
+    "part": "b",
+    "marks": 2,
+    "why": "the paper prints 2 for (b); old layout marks stand off their part's line, and one read on no line went to the next part"
+   },
+   {
+    "kind": "marks",
+    "part": "c",
+    "marks": 5,
+    "why": "the paper prints 5 for (c); old layout marks stand off their part's line, and one read on no line went to the next part"
+   }
+  ]
+ },
+ "old_higher_2009": {
+  "2_5": [
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": 1,
+    "why": "the paper prints 1 for (a); old layout marks stand off their part's line, and one read on no line went to the next part"
+   },
+   {
+    "kind": "marks",
+    "part": "b",
+    "marks": 6,
+    "why": "the paper prints 6 for (b); old layout marks stand off their part's line, and one read on no line went to the next part"
+   },
+   {
+    "kind": "marks",
+    "part": "c",
+    "marks": 5,
+    "why": "the paper prints 5 for (c); old layout marks stand off their part's line, and one read on no line went to the next part"
+   }
+  ],
+  "2_7": [
+   {
+    "kind": "marks",
+    "part": "a",
+    "marks": 6,
+    "why": "the paper prints 6 for (a); old layout marks stand off their part's line, and one read on no line went to the next part"
+   },
+   {
+    "kind": "marks",
+    "part": "b",
+    "marks": 4,
+    "why": "the paper prints 4 for (b); old layout marks stand off their part's line, and one read on no line went to the next part"
+   }
+  ]
  }
 }
