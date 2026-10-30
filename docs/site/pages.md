@@ -53,7 +53,7 @@ The picker covers the page. On phones it is a sheet rising from the foot. It hol
   area with the most subjects (STEM) spans the whole width, with its groups side by side. The other areas share one
   row under it, as wide as each other.
 
-The picker lists only the courses the site takes (`CATALOGUE` minus `NOT_TAKEN`, 71 in all; see
+The picker lists only the courses the site takes (`CATALOGUE` minus `NOT_TAKEN`, 69 in all; see
 [../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out and cannot be
 picked; "Coming Soon" shows over it at once where the mouse points, and for a moment where it is tapped (`cpSoon`:
 the maintainer, 2026-10-28). Picking a course loads it and stays on the same page (`pickCourse`); a question's page or the editor goes to

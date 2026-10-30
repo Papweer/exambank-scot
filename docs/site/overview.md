@@ -258,7 +258,7 @@ From the exam's sections (`app.js`):
 | `seriesOf(e)`, `halves(e)` | The series a question belongs to (from its id's folder and year), and whether its scheme gives half marks. |
 
 Each unit takes a colour in the taxonomy's order, six in turn. A unit with no question on the course takes the grey
-(`readCourse`). The course picker lists the courses the site takes: 71 of them, by level (`CATALOGUE` minus `NOT_TAKEN`,
+(`readCourse`). The course picker lists the courses the site takes: 69 of them, by level (`CATALOGUE` minus `NOT_TAKEN`,
 see [../courses/subjects.md](../courses/subjects.md)). A course without data is greyed out and cannot be picked. A
 course's `level` and `subject` in course.json must match the picker's names exactly, or its data is never found
 (`courseWithData`). `site/data/courses.json` lists the courses with data by level, then by subject.
