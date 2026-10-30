@@ -1,10 +1,10 @@
 # Higher Geography: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-geography family's (`shared/classification/kinds/geography.md`); `docs/courses/classification.md` says how a course
-is classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes
-exactly.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
+labelled here: docs/courses/classification.md#decisions). The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the geography family's
+(`shared/classification/kinds/geography.md`); `docs/courses/classification.md` says how a course is classified. The
+course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test, and a question's unit is the content unit with most of its marks. The
@@ -72,30 +72,6 @@ European Regional Inequalities are no longer on the course (`OFF`).
 - `OFF.industry` — Industrial geography (the old Higher's, 2008-2015: an industrial area's location factors, its decline and regeneration, the changing industrial landscape)
 - `OFF.farming` — Farming systems (the old Higher's rural geography, 2008-2015: shifting cultivation, intensive peasant farming, commercial arable and extensive farming, their changes and impact)
 - `OFF.european` — European regional inequalities (the old Higher's Paper 2 issue, 2008-2015: core and periphery, the causes of regional disparities, EU and national policies to reduce them)
-
-## Routine or non-routine — in Higher Geography
-The bank's rule in `fields.md`: whatever a kind of question needs every time it is set is routine, and a learnt answer
-is routine however demanding it is to learn. Higher sets the same command words every year (describe, explain, analyse,
-evaluate, discuss, account for, to what extent), each with its marking principle; the explain and describe questions on
-the spheres' features and processes, and on a case study's learnt content, are routine however many marks they carry.
-
-Routine (`true`):
-- a feature's formation explained, the heat budget, circulation, the ITCZ, soil formation, the hydrological cycle;
-- describing or accounting for what a diagram, graph, hydrograph or table shows;
-- a named case study's learnt content (land degradation, land-use conflicts, a city's housing and transport strategies,
-  a global issue's causes, effects and management) described or explained;
-- the problems of data collection, the consequences of a population structure, the impact of migration explained.
-
-Non-routine (`false`) where the marks need the candidate's own judgement or analysis beyond the learnt answer:
-- evaluate, discuss, to what extent, comment on the effectiveness or the limitations of: the marks for weighing
-  strategies against each other and reaching a judgement (the schemes cap a purely descriptive answer at half the
-  marks);
-- analyse: the marks for links and interactions drawn from the source;
-- the skills question, judging a site or a development the candidate has not seen from the map and the other sources;
-- a part of a mixed question whose marks are for its evaluation (the "(b) comment on their effectiveness" of a
-  question marked as one with its "(a) describe").
-A report's word on a part's demand is read for what it says: a type it calls well answered by most candidates is
-routine; one only the best candidates managed, year after year, is non-routine.
 
 ## Challenging — in Higher Geography
 The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was:

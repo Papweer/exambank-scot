@@ -1,10 +1,11 @@
 # National 5 Graphic Communication: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-technologies family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's
-relationships and skills are always empty.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
+labelled here: docs/courses/classification.md#decisions). The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the technologies family's
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships and skills are
+always empty.
 
 ## Topics
 A part's topic is the content its marks test (`CAD`, `ILL`, `VIEWS`, `DRAW`, `BUILD`, `DTP`, `TYPES`, `TECH`, `SOC`),
@@ -150,121 +151,6 @@ parts and what is not hatched (2017 Q1(e)–(f)); dimensions added to British St
 of sale graphics, postcards, billboards and webpages judged against a specification (2015 Q1(j), Q3(c); 2016 Q1(c)–(d);
 2017 Q2(b)); electronic promotional items, electronic advertising boards and apps (2014 Q2(g), 2015 Q3(d)–(e)); a model
 edited through its order of features (2016 Q3(d)); colour mixing (2017 Q3(a)). A part on one of these is on the course.
-
-## Routine or non-routine — in National 5 Graphic Communication
-The three Graphic Communication courses (National 5, Higher, Advanced Higher) apply one principle, the bank's rule in
-`fields.md`. Whatever a kind of question needs every time it is set is routine, and a learnt answer is routine however
-demanding it is to learn: a drawing standard, a view, a CAD technique, a DTP technique, a design element or principle, a
-colour or a learnt account applied as the course practises it, in the question's context, is routine however many marks
-the part carries and however many candidates lose marks on it, as a long calculation the question leads the candidate
-through is routine in the sciences. Choosing the correct view, section, true shape, development or pictorial, finding a
-drawing's errors, naming the feature, tool or technique shown between stages, describing one stage, an assembly or a
-component the question breaks down, and describing how a designer used a design element in a given layout are all
-routine. A part is non-routine when the candidate must plan for themselves what the course does not set out as a whole:
-the higher-tariff 3D CAD modelling question, a whole component of several features and edits described from its drawings
-for 5 marks or more, with no stages pictured and no technique named, so that the candidate decides which features build
-it, in what order and where each sits, reading or working out its sizes across the views; an unseen spatial or visual
-problem whose method the course does not teach; an interpretation of a given graphic that no practised reading gives; a
-judgement weighing several effects, reasoned from the scenario. An explanation of learnt content stays routine, applied
-to the question's context or not. Where a report states a part's intent, it decides: a part it calls an 'A'
-discriminator or an 'A'-level question, designed or intended to be challenging, or an unseen task is non-routine; a part
-it calls a 'C' discriminator or a 'C'-level question, or designed to be accessible, is routine. That a part proved more
-or less demanding than expected, that few candidates gain its full marks, or that it sets a new context does not by
-itself decide: every question sets one.
-
-National 5's practised tasks are the specification's: views, true shapes, developments, sections and pictorials read and
-identified; exploded views judged; sizes worked out; line types, dimensioning, symbols, hatching and drawings checked
-against the British Standards; 3D CAD models built from extrusions and revolves with shells, subtractions, fillets and
-chamfers, assembled with mate, align and centre axis; 2D tools; rendering with materials, textures and light source;
-colour theory, the design elements and principles, DTP techniques and fonts; graphs; the impact of the technologies on
-society and the environment. The specification states no share of 'A' and 'C' marks; it says that "a proportion of marks
-are available for more challenging questions, which generally require interpretation and/or integration of more complex
-graphic communications. This could be in the complexity of the expected response, the descriptions and/or justifications
-of more detailed and/or complex processes, or problem solving." The reports name no part's intended grade. They name
-parts less demanding than anticipated (2025 Q3(c)(i), Q3(f)(ii), Q4(e)(ii), Q4(g); 2026 Q1(a)(i), Q5(c), Q5(e)), a
-drawing-errors question given "more than six errors to allow the question to be more accessible to candidates" (2025
-Q2(d)), and CAD and drawing-standards questions that proved more demanding than expected (2024): all routine tasks. The
-more detailed and complex process every paper sets is the 3D CAD modelling description, one or two a paper of 3 to 6
-marks: the six-mark ones are where "few candidates achieved full marks … most candidates achieved between 0 and 3 marks"
-(2022 Q2(a)) and "only some candidates correctly described the full 3D CAD process" (2023 Q3(d)). National 5 draws the
-line there: a modelling description of 5 marks or more that leaves the plan to the candidate is non-routine; one of 4
-marks or fewer, one that pictures its stages or the original the features are added to, names its technique, or asks for
-one stage is routine. This gives about a tenth of the marks a paper: one part of 6 marks in most papers (2015, 2016,
-2018, 2019, 2021, 2022, 2023), one of 5 (2024), two (2026, 11 marks), none in 2017 and 2025, and in 2014 the track-tile
-problem (12 of its 60 marks). There is no multiple choice in this course; the "identify the correct … by ticking a box"
-parts are routine readings.
-
-Routine (`true`): the course's practised tasks, applied in the question's context. Whatever a kind of question needs
-every time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Views identified from a choice: the correct elevation, plan or group of views (2015 Q1(d), 2018 Q1(d), 2019 Q1(a)–(b),
-  2023 Q1(c), 2024 Q1(a)(i), 2025 Q3(f)(i)), the true shape of a sloping surface (2016 Q3(b), 2017 Q1(d), 2018
-  Q1(e)–(f), 2023 Q1(b), 2024 Q1(a)(ii), 2026 Q4(d)), the section for a cutting plane (2014 Q6(d)–(e), 2017 Q1(b)–(c),
-  2022 Q3(f), 2026 Q3(c)), the development (2018 Q1(g), 2019 Q1(c)–(d), 2022 Q4(f), 2024 Q1(a)(iii)–(iv)), the
-  pictorial, exploded view or arrangement (2015 Q2(b), 2017 Q2(d), 2019 Q1(e), Q6(c), 2021 Q5(c)–(e), 2022 Q6(d), 2023
-  Q3(c), 2024 Q4(e), 2025 Q1(d), Q3(f)(ii)), the layouts of parts on a sheet (2026 Q5(a)); elevations matched with
-  pictorials (2016 Q4(i)); features placed on a development (2015 Q1(g), 2016 Q2(b), 2018 Q1(c), 2023 Q1(a), 2025
-  Q1(f)); components labelled on a section (2022 Q6(e)); a parts list's quantities read from the graphics (2015 Q3(a),
-  2019 Q6(a)).
-- Sizes: missing dimensions and scaled measurements, however many (2014 Q6(h), 2016 Q2(c), 2017 Q5(a), 2022 Q2(b), 2023
-  Q5(a), 2024 Q4(d), 2025 Q1(e), Q2(e), 2026 Q6(f)); a scale stated or explained (2018 Q3(g), 2024 Q1(c)); distances
-  from a site plan's scale (2016 Q4(e), 2021 Q3(e)).
-- Standards: line types (2015 Q1(h), 2017 Q3(d), 2018 Q3(f), 2024 Q1(b)), dimensioning methods and symbols (2016 Q2(e),
-  2018 Q1(b), 2024 Q2(f)–(g)), dimensions added (2017 Q5(b)(i)), the third-angle symbol and a title block (2015 Q1(e),
-  2019 Q4(d), 2026 Q6(e)), hatching (2017 Q1(e)–(f)), building symbols (2014 Q4, 2016 Q4(h), 2025 Q3(c), 2026 Q4(e));
-  the errors in a drawing, five or six of them (2015 Q4(e), 2018 Q4(b), 2019 Q4(c), 2024 Q2(h)(i)–(iv), 2025 Q2(d), "to
-  allow the question to be more accessible", 2026 Q6(d)); why shared drawings follow the standards (2018 Q4(e)).
-- CAD named from what is shown: the 3D feature or edit between stages (2014 Q3, 2017 Q2(f), 2021 Q1(d), 2025 Q5(c), 2026
-  Q3(b)), the 2D tool at each stage (2018 Q3(e), 2021 Q1(f)–(g), 2022 Q5(a), 2023 Q1(e), 2024 Q2(h)(v), 2025 Q5(b)), a
-  constraint (2022 Q3(d), 2024 Q2(d)), a rendering technique (2021 Q2(c), 2022 Q5(b), 2023 Q4(b), 2024 Q2(a), 2025
-  Q5(a), 2026 Q6(a)).
-- CAD described where the question leads, or the component is small: one or two pictured stages (2024 Q2(e)), the
-  features added to a pictured original base (2023 Q1(d), where most candidates did well), the remaining features of a
-  pictured incomplete model (2025 Q2(c)), components of 4 marks or fewer (2014 Q7(b)–(c), 2015 Q4(a), 2017 Q1(g), 2018
-  Q4(c), 2019 Q5(b), Q6(b), 2021 Q1(c), Q1(e), 2022 Q5(e), 2023 Q5(c), 2024 Q2(c), 2025 Q5(d)); assemblies constrained
-  stage by stage (2015 Q3(b), 2016 Q3(e), 2017 Q2(g)(i), 2019 Q5(f), 2025 Q5(e), 2026 Q3(d)); a shape repeated with 2D
-  tools (2016 Q3(c)); a shell moved after an extrusion in the model's order (2016 Q3(d)).
-- Layouts judged: the design elements and principles in a given layout, however many marks (2015 Q4(b)–(c), 2016
-  Q1(c)–(d), 2017 Q2(a), 2018 Q5(a), 2019 Q3(d), 2021 Q4(e), 2022 Q1(b), Q6(a), 2023 Q2(a), Q2(d), 2024 Q3(a), Q4(c),
-  2025 Q1(a)–(b), 2026 Q1(d)–(e)); a layout against its brief, specification or setting (2015 Q1(j), Q3(c), 2017 Q2(b),
-  2022 Q1(a), Q3(g)); colour theory (2014 Q2(b)–(c), 2017 Q3(a)–(b), 2019 Q5(c)–(e), 2022 Q4(c)–(e), 2023 Q4(c)–(d),
-  2025 Q4(d), 2026 Q5(c)–(d)); DTP techniques named, located or described (2014 Q2(e)–(f), 2016 Q1(e)–(f), 2018 Q6(a),
-  2019 Q2(d)–(e), 2021 Q4(b)–(c), 2022 Q6(c), 2023 Q2(c), 2024 Q3(b), Q3(d), 2025 Q4(c), Q4(e)–(f), 2026 Q5(b)); fonts
-  (2018 Q6(b), 2022 Q6(b), 2024 Q3(c), 2025 Q4(g)); graphs named and justified, and how a graphic communicates (2014 Q1,
-  2017 Q4(a)–(b), 2018 Q2(a), Q2(c)–(f), 2019 Q2(a)–(c), 2023 Q3(e), 2024 Q3(f)–(h), 2026 Q1(a)–(c), Q5(e)).
-- Learnt accounts, applied to the question's context: the purpose of each graphic type and of preliminary sketches (2016
-  Q4(a), 2022 Q3(a), 2025 Q3(a), 2026 Q2(a)(i), Q4(a)); thumbnails and annotation (2016 Q1(a), 2023 Q2(b), 2025 Q4(a));
-  input devices (2019 Q3(a), 2022 Q3(b), 2025 Q4(b), 2026 Q2(a)(ii)); digital against manual methods (2021 Q3(c), Q4(a),
-  2026 Q4(b)); CAD's advantages, a CAD library, 3D CAD models in manufacturing (2014 Q5, 2018 Q1(a), Q3(d), 2022 Q3(e),
-  Q5(c), 2025 Q3(d)); 3D printing (2023 Q4(a), 2024 Q1(e)); remote working (2016 Q4(b), 2025 Q3(e), 2026 Q2(f)); online
-  against printed media (2019 Q3(b), 2022 Q1(c), 2024 Q3(e), 2025 Q1(c), 2026 Q4(c)); wordless graphics and icons (2022
-  Q4(a), 2023 Q1(f)); reducing environmental impact (2016 Q2(a), 2017 Q4(d), 2022 Q2(c), 2024 Q1(d), 2025 Q1(g)).
-
-Non-routine (`false`): the part asks for more than a practised task applied.
-- The higher-tariff modelling description, a whole component of 5 marks or more whose plan is the candidate's: the hub
-  (2015 Q2(a)), the lid (2016 Q3(a)), the lighting pod (2018 Q3(a)), the bottle body (2019 Q5(a)), the vase (2021
-  Q2(b)), Part A of the bicycle lock (2022 Q2(a), "most candidates achieved between 0 and 3 marks"), the television
-  stand base (2023 Q3(d), "few candidates were able to describe the correct position of the small holes"), the clip
-  (2024 Q4(b)), the drinks bottle body (2026 Q3(a), "some candidates correctly shelled the feature last") and the bottle
-  holder (2026 Q6(c), "most incorrectly using shell rather than subtraction"). Their sizes come from the views and
-  supplementary sheets, the order decides whether the model works (where the shell comes), and the marking instructions
-  often accept several methods (2022 Q2(a): extrude, revolve or sweep).
-- An unseen spatial problem whose method the course does not teach: the fewest track tiles of each type that complete
-  three track designs, every open end blocked (2014 Q6(i)).
-- An interpretation of a given graphic, or a judgement weighing several effects, that no practised reading or learnt
-  account gives: rare in National 5, and a part is not one of these because its context is new.
-- Their familiar versions stay routine: a component of 4 marks or fewer, a stage or the features added to a pictured
-  original, a constraint or a feature named, a view chosen, a size worked out, a drawing's errors found, a learnt
-  explanation applied to the product.
-
-The older course: a part is judged against the course it was set for. The first course (2014–2017) set the same kinds of
-task in 60 marks; its test print before commercial printing (2015 Q4(d)) was routine for it. For a part these lists
-leave borderline, the reports (2022–2026) find that most or many candidates manage views, true shapes, sections,
-developments and pictorials chosen from a set, sizes, pictorial and graph types named, the commonest line types and 2D
-tools, the design elements depth, contrast, unity and dominance, tints and secondary colours, DTP techniques located on
-a layout, environmental impact, input devices and online against printed media; only some or a few manage, year after
-year, the full marks of the higher-tariff modelling descriptions. A practised task done in context is not borderline: it
-is routine, though some went badly in a year (an assembly's constraints, 2026 Q3(d); a CAD library's advantages, 2022
-Q3(e)).
 
 ## Challenging — in National 5 Graphic Communication
 Most of the parts the reports find challenging are routine tasks (alignment described, constraints named, rendering

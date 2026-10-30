@@ -1,10 +1,10 @@
 # National 5 Design and Manufacture: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-technologies family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a
-course is classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes
-exactly.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
+labelled here: docs/courses/classification.md#decisions). The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the technologies family's
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. The
+course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test (`DES`, `WSM`, `COM`, `IMP`), and a question's unit is the content unit
@@ -165,120 +165,6 @@ for the wood lathe; a vacuum-forming pattern, die casting's benefits, injection 
 CAM methods for cutting plywood, CNC and CADCAM; standard components and flat-pack products; mass production's
 benefits; a product's environmental impact, a long lifespan and sustainably sourced wood. A part on one of these is
 on the course.
-
-## Routine or non-routine — in National 5 Design and Manufacture
-The three Design and Manufacture courses (National 5, Higher, Advanced Higher) apply one principle, the bank's rule in
-`fields.md`. Whatever a kind of question needs every time it is set is routine, and a learnt answer is routine however
-demanding it is to learn: a material named, or justified by the properties that suit the part shown; a workshop or a
-commercial process described in its stages, or named and justified; a tool, a joint, an adhesive, a finish; the
-features that identify a process; a technique's key stages; a term the course defines; the benefits and drawbacks of a
-technology, a material, a method or a system; how a design factor shaped a product, read from the features the product
-shows; applied to the question's product, it is routine however many marks it carries and however many candidates
-lose marks on it, as a long calculation the question leads the candidate through is routine in the sciences. A part
-is non-routine when the candidate must reason beyond the learnt answer:
-- knowledge applied to the specific features of a product they have not seen, where each mark needs a link the product
-  does not show and generic statements earn nothing: the higher-tariff ergonomics part (4 marks or more), each mark a
-  feature of the product tied to the user's body sizes, the strength and posture it asks for, the comfort it gives or
-  the feelings it evokes;
-- a step particular to this product that the question does not lead to: a choice or an order that follows from how
-  this product is built rather than from a learnt rule;
-- a manufacturing sequence the candidate must plan for a component shown, of 3 marks or more, the question naming
-  neither the processes nor their order;
-- a judgement weighing several factors against each other, reasoned from the product: a conflict between design
-  factors and how it might be resolved;
-- an extended response marked holistically, its top band needing a whole area of the course brought together with the
-  candidate's own examples.
-An explanation of learnt content stays routine, applied to the question's product or not. A report's word on a part's
-demand is read for what it says: a part it calls designed to assess a whole area in an extended response is
-non-routine, and a part that proved more or less demanding than intended or anticipated is labelled by its kind, the
-remark being how candidates did against the setters' expectation. That a part carries many marks, that its last
-marks are harder to reach than its first, that few gain them all, or that its product is new does not by itself make
-it non-routine: every question sets a new product.
-
-National 5 tests learnt knowledge throughout: Question 1 "requires reasoned responses to practical manufacturing
-tasks" and follows a similar format each year, Section 2's first question "follows a similar format each year", and the
-design questions ask the course's techniques and design factors of a product shown. There is no multiple choice and
-no holistically marked question. The non-routine marks are the ergonomics part (4 marks in every paper from 2018, 6 in
-2014 and 2017) and now and then a step of the product's own: about a twentieth of the 80 marks a candidate sits (4–7 a
-paper), 6–10 of the 60 marks in 2014 and 2017 and none in 2015. A function, safety, performance, target market or
-aesthetics part is routine at any tariff: the features are there to be seen and the link to the factor is the learnt
-one (a feature and the job it does, a guard and the injury it prevents, a colour named and what it suggests).
-
-Routine (`true`): the course's practised answers, applied to the question's product. Whatever a kind of question needs
-every time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Question 1, every name and every description of a workshop process it asks, however many marks: a hardwood, a
-  softwood, a manufactured board or a metal named for a part, a light-coloured or a silver one included, and the
-  benefits of a material or why it suits the part (MDF for a backboard, 2019 Q1(c)(i); copper for a shelf, 2019
-  Q1(e)(i); oak beyond the strength and durability the stem gives, 2025 Q1(a)(ii); aluminium for a rail, 2026
-  Q1(b)(i)); a drill bit, a saw, a plane, a hand tool or a machine for a feature; a joint marked out and cut (a housing,
-  2018 Q1(d), 2025 Q1(b); a lap joint, 2021 Q1(e)(i); a corner rebate, 2023 Q1(b)(i); a tenon, 2024 Q1(b)(i)), an
-  alternative joint for a box's corners (2025 Q1(d)(i)); dowel positions, centre lines, rounded corners or folds
-  marked out on wood or metal; a depth ensured (a depth stop, a mark on the chisel, 2024 Q1(b)(ii)); a frame checked for
-  squareness; a blank prepared for the wood lathe (2022 Q1(e)(ii), 2026 Q1(c)(ii)), the extra length left on it (2019
-  Q1(a)(ii)), the processes for a turned part's features (2023 Q1(d)(ii), 2025 Q1(f)(iii)), the checks before the centre
-  lathe is used, the adjustments for knurling (2018 Q1(e)(ii)); acrylic heated and formed on a former (2021 Q1(d)(iii),
-  2024 Q1(c)(iv)), sheet metal bent (2024 Q1(e)(ii)); a surface prepared, a high-quality brushed finish, acrylic edges
-  finished, a part dip coated (2021 Q1(b)); a thread cut well (2023 Q1(d)(iii), 2024 Q1(f)); why a part is drilled
-  before it is formed, why holes are countersunk or pilot holes drilled, why wax rather than varnish (2018 Q1(c)(iii)),
-  why a strip heater rather than an oven (2021 Q1(f)(i)), why an adhesive rather than screws (2021 Q1(f)(iv)); a
-  sequence of operations completed (2019 Q1(b)(i)). A process the question names (mark out and cut the housing, form
-  the curves, prepare the blank, finish the edges) is a learnt procedure whatever the product.
-- Design techniques: the key stages of a questionnaire (2019 Q2(a)(i), 2022 Q2(b), 2025 Q2(a)), a user trip (2026
-  Q2(a)), brainstorming (2019 Q2(c), 2023 Q3(a), 2025 Q3) or morphological analysis (2018 Q3(a), 2021 Q2(b)(i), 2026
-  Q3); a technique named from its table (2024 Q3(a)) or another named; the benefits of a questionnaire; why a
-  specification is used; the information a user trip gathers or the features it would evaluate (2021 Q2(a)(i), 2024
-  Q2); how a product's function or value for money would be evaluated (2017 Q5(a)); the reasons for sketches, working
-  drawings, rendered pictorials, exploded views and computer-generated graphics, and the information they give; the
-  reasons for and the information from sketch, block, scale and full-size models.
-- Design factors read from the product shown: its aesthetic aspects described (2019 Q6(a), 2022 Q8, 2024 Q6(a), 2026
-  Q6(b)) or compared across products (2021 Q6, 2023 Q7(a)); aesthetic features that appeal to children (2025 Q5(a));
-  how function, safety or performance influenced it (2018 Q7(b), 2019 Q5(b)–(c), 2021 Q5(a), 2023 Q6, 2024 Q5(a),
-  2025 Q5(b)–(c), 2026 Q6(a)(ii)–(iii)); its fitness for purpose (2024 Q6(b)); how its target markets shaped it (2018
-  Q6(a)); how its life could be extended (2022 Q6(c)); an ergonomics part of 1–3 marks (two ways anthropometrics shaped
-  headphones, 2015 Q4(b)).
-- The market and people: technology push and market pull described (2018 Q7(c), 2021 Q7(b), 2022 Q7(a)–(b), 2026
-  Q6(c)); marketing techniques; a strong brand image's benefits; the roles of the people who influence design (2024
-  Q7(b)).
-- Commercial manufacture: a material chosen, from a list or not, and justified for a mass-produced product or its part
-  (2018 Q8(a), 2019 Q7(a), 2021 Q8(a), 2022 Q9(a), 2023 Q8(a)–(b), 2024 Q8(a), 2025 Q7(a), 2026 Q7(a)); the process
-  for a product named and why it suits (a thermoplastic water tank rotationally moulded, 2023 Q8(e)); the features that
-  identify vacuum forming, injection moulding, rotational moulding, sand casting or die casting; a pattern's tapered
-  sides and rounded corners (2021 Q8(c), 2026 Q7(c)); why die casting or rotational moulding suits a part; the benefits
-  and drawbacks of CAM, laser cutters and 3D printers, of standard components and knock-down fittings, of one-off and
-  mass production, and why some products are not mass manufactured; set-up costs.
-- Impact: the impact of mass manufacture and new technologies on society, the workforce, the supply of products and
-  pollution; the ways designers and manufacturers reduce a product's environmental impact and make it sustainable; the
-  steps that extend a product's life (2023 Q11, 2026 Q10).
-
-Non-routine (`false`): the part asks for more than a practised answer applied.
-- The higher-tariff ergonomics part: how ergonomics influenced a product shown, for 4 marks or more, each mark a part
-  of the product tied to a body measurement, a force or a posture, comfort, or a feeling, generic statements scoring
-  nothing (a child's camera, 2018 Q7(a); an iron and ironing board, 2019 Q5(a); a cooker, 2021 Q5(b); a sun lounger,
-  2022 Q6(a); a kettle, 2023 Q5; a gaming wheel and pedals, 2024 Q5(b), which proved "less demanding than
-  anticipated"; a hair dryer, 2025 Q6(a); a treadmill, 2026 Q6(a)(i); and the older papers' 6-mark parts on bicycles,
-  2014 Q2(a), and a pram, 2017 Q2(b)).
-- A step particular to the product, the question not leading to it: an alternative joint for a frame whose rails run
-  past the joint, where the familiar lap joint will not do (2024 Q1(b)(iii)); why the chamfer is cut along one length
-  before the four sides are cut from it (2019 Q1(b)(ii)).
-- A sequence of workshop processes planned for a component shown, the question naming neither the processes nor their
-  order: the cap made from its blank on the centre lathe (2021 Q1(c)(iii)); the thermoplastic foot made from its
-  marked-out blank (2017 Q1(f)).
-- Their familiar versions stay routine: a named process described, an ergonomics part of 1–3 marks, a function,
-  safety or aesthetics part of any tariff, a material or a process justified for the product, a learnt reason for a
-  step (drilling before forming).
-
-The older course: a part is judged against the course it was set for. The first National 5 course (2014–2017) asked
-the same kinds of task: its Section 1 product's materials, joints, finishes, lathe work and forming are routine, and so
-are the commercial processes and materials set in it (die-cast chess pieces, 2014 Q1(f)) and its off-course content
-(quality assurance, safety symbols, the roles of an engineer and an accountant, manufacture in developing countries),
-learnt answers for that course; its non-routine parts are of the kinds above (the 6-mark ergonomics parts, the foot's
-sequence). For a part these lists leave borderline, the reports (2022–2026) find that most candidates manage the
-materials named and justified, joints marked out and cut, holding and joining, drilling, the finishes, a
-questionnaire's key stages, graphics and models, function and safety, marketing and branding, the commercial
-materials, CAM, laser cutters and the environment; only some or a few manage, year after year, the ergonomics part's
-last marks. A learnt
-answer is not borderline: the features of rotational moulding or vacuum forming, technology push and market pull, the
-lathe processes, a blank's preparation and a thread are routine, though many candidates miss them (Challenging, below).
 
 ## Challenging — in National 5 Design and Manufacture
 Most of the parts the reports find challenging are routine: workshop processes and tools that must be named or

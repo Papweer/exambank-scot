@@ -1,10 +1,10 @@
 # National 5 Geography: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-geography family's (`shared/classification/kinds/geography.md`); `docs/courses/classification.md` says how a course
-is classified. The course has no relationships sheet, so a part's relationships are always empty. Use the codes
-exactly.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
+labelled here: docs/courses/classification.md#decisions). The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the geography family's
+(`shared/classification/kinds/geography.md`); `docs/courses/classification.md` says how a course is classified. The
+course has no relationships sheet, so a part's relationships are always empty. Use the codes exactly.
 
 ## Topics
 A part's topic is the content its marks test, and a question's unit is the content unit with most of its marks. The
@@ -76,36 +76,6 @@ Questions are numbered straight through each paper.
 
 ### OFF — Old course topics
 - `OFF.impact` — Impact of human activity on the natural environment (the first National 5 course's global issue, 2014–2017: human activity's impact on the rainforest and the tundra, and its management)
-
-## Routine or non-routine — in National 5 Geography
-The bank's rule in `fields.md`: whatever a kind of question needs every time it is set is routine, and a learnt answer
-is routine however demanding it is to learn. National 5 Geography sets the same few question types every year, each
-with its marking principle (the schemes' types A to F): describe, explain, give reasons, match, give map evidence, give
-advantages and/or disadvantages. Most of the paper is routine.
-
-Routine (`true`):
-- matching features or land uses to grid references and giving map evidence: the map skills drilled every year;
-- describing what a diagram, graph, table or synoptic chart shows, "in detail", with its figures (trends, changes,
-  distributions, differences);
-- a landform's formation explained (a corrie, a stack, a waterfall, an oxbow lake, a cavern) and the weather of an air
-  mass, a depression or an anticyclone: learnt explanations, diagrams allowed;
-- a named area's or case study's learnt content: land-use conflicts and their solutions, the strategies used in a
-  city, the changes in farming, a global issue's causes, effects and management;
-- the reasons for differences in development, population or weather the course teaches.
-
-Non-routine (`false`) where the candidate must reason beyond the learnt answer about something the paper sets new:
-- a site, a route or a development judged on the map of a place the candidate has not seen (the advantages and
-  disadvantages of the map area for an outdoor centre, a housing estate, a wind farm; the suitability of a site), each
-  mark a feature of the map tied to the development, generic statements earning a mark at most;
-- an explanation of the differences or links a source shows that the course does not teach as such (why two places on
-  a synoptic chart differ, read from the chart; why a pattern a map shows exists), where the marks are for the
-  candidate's own reasoning from the source;
-- a part asking the candidate to weigh, compare or judge (to what extent, how effective) rather than to describe or
-  explain.
-A report's word on a part's demand is read for what it says: a part it calls "challenging", or one "only the best
-candidates" answered well, year after year for its type, is non-routine; one it says most candidates answered well is
-routine. That a part carries 5 or 6 marks, or that few gain them all, does not by itself make it non-routine: the
-explain questions are 4-6 marks every year and routine.
 
 ## Challenging — in National 5 Geography
 The schemes print no item statistics, so a part is challenging (`true`) only where the course reports say it was: "few

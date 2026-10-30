@@ -1,10 +1,11 @@
 # Advanced Higher Graphic Communication: classification vocabulary
 
-The course's own vocabulary for the classification: its topics, and what routine and challenging look like in it. The
-fields themselves are defined for every course in `shared/classification/fields.md`, and the kinds of task are the
-technologies family's (`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a
-course is classified. Use the codes exactly. The course has no relationships sheet and no skills codes, so a part's
-relationships and skills are always empty.
+The course's own vocabulary for the classification: its topics, and what challenging looks like in it (routine is not
+labelled here: docs/courses/classification.md#decisions). The fields themselves are defined for every course in
+`shared/classification/fields.md`, and the kinds of task are the technologies family's
+(`shared/classification/kinds/technologies.md`); `docs/courses/classification.md` says how a course is classified. Use
+the codes exactly. The course has no relationships sheet and no skills codes, so a part's relationships and skills are
+always empty.
 
 ## Topics
 A part's topic is the content its marks test (`OWN`, `CAD`, `ILL`, `DRAW`, `BUILD`, `ENG`, `DTP`, `PRINT`, `ANIM`,
@@ -178,112 +179,6 @@ underground surveys and a planning chart changed by a discovery (2018 Q3); CFD s
 Q4(c)); model manipulation and tolerances before 3D printing (2018 Q5(b)(ii)); datum faces (2019 Q1(b)(ii)); a website's
 wireframe (2019 Q5(a), a planning strategy); the architectural technician's use of a preliminary graphic (2019
 Q4(b)(ii), a professional the specification lists for the project). A part on one of these is on the course.
-
-## Routine or non-routine — in Advanced Higher Graphic Communication
-The three Graphic Communication courses (National 5, Higher, Advanced Higher) apply one principle, the bank's rule in
-`fields.md`. Whatever a kind of question needs every time it is set is routine, and a learnt answer is routine however
-demanding it is to learn: a drawing standard, a view, a CAD technique, a DTP technique, a design element or principle, a
-colour or a learnt account applied as the course practises it, in the question's context, is routine however many marks
-the part carries and however many candidates lose marks on it, as a long calculation the question leads the candidate
-through is routine in the sciences. Choosing the correct view, section, true shape, development or pictorial, finding a
-drawing's errors, naming the feature, tool or technique shown between stages, describing one stage, an assembly or a
-component the question breaks down, and describing how a designer used a design element in a given layout are all
-routine. A part is non-routine when the candidate must plan for themselves what the course does not set out as a whole:
-the higher-tariff 3D CAD modelling question, a whole component of several features and edits described from its drawings
-for 5 marks or more, with no stages pictured and no technique named, so that the candidate decides which features build
-it, in what order and where each sits, reading or working out its sizes across the views; an unseen spatial or visual
-problem whose method the course does not teach; an interpretation of a given graphic that no practised reading gives; a
-judgement weighing several effects, reasoned from the scenario. An explanation of learnt content stays routine, applied
-to the question's context or not. Where a report states a part's intent, it decides: a part it calls an 'A'
-discriminator or an 'A'-level question, designed or intended to be challenging, or an unseen task is non-routine; a part
-it calls a 'C' discriminator or a 'C'-level question, or designed to be accessible, is routine. That a part proved more
-or less demanding than expected, that few candidates gain its full marks, or that it sets a new context does not by
-itself decide: every question sets one.
-
-Advanced Higher's practised tasks are the specification's, applied to each question's audience and context: the roles
-and needs of the professionals it lists and what each takes from a graphic; surveys and planning drawings; FEA and CFD
-set up and their results used; models prepared for CAD/CAM and the formats each process needs; solid, surface and
-freeform modelling; illustration and lighting techniques; tolerances, surface finishes and datums; the Advanced Higher
-design elements and principles and branding; pre-press, printing technologies and terms; animation techniques,
-post-editing and formats; rights, stock libraries and Gantt charts; environmental and social impact. The specification
-puts about 30% of the question paper's marks at 'A' type and about 50% at 'C' type, without saying where. The reports
-name one part's intended grade: 2022 Q6(a)–(b), "designed to be a 'C' discriminator question", routine. They name parts
-more demanding than expected (2022 Q3(c), Q4(b), Q6(a)–(b), Q7(b); 2024 Q4(a), Q4(c); 2026 Q2(c), Q5(a)), and these are
-labelled by the principle: the explanations and the named techniques routine, 2024's two unstaged models non-routine.
-Most of the 'A' marks sit inside long tasks the course practises (eight illustration and lighting techniques for films
-and games, 2025 Q2(b); four professionals' parts in an extension, 2024 Q5(a); an eight-mark fan blade whose techniques
-the question names, 2023 Q3(d); the artwork guidelines' importance, 2022 Q3(c)), which stay routine. Advanced Higher
-draws the line as National 5 and Higher do: a modelling description of 5 marks or more that leaves the plan to the
-candidate is non-routine; one that pictures its stages ("The images for each stage show what the component will look
-like at the end of the modelling stage", 2026 Q3(a)–(c); 2025 Q3(a); the morphing stages of 2022 Q2(b) and 2024 Q4(b)),
-names its techniques ("You must include the terms 'tangent constraint', 'mirror' and 'shell'", 2019 Q1(c); "You must
-refer to loft, offset thickness, and irregular fillet", 2023 Q3(d)) or asks for one feature is routine. This gives about
-a twelfth of the marks: two such parts in 2016, 2021 and 2024 (13 to 15 marks), one in 2018, 2019 and 2022 (5 to 8),
-none in 2023, 2025 and 2026, whose modelling questions picture their stages or name their techniques.
-
-Routine (`true`): the course's practised tasks, applied in the question's context. Whatever a kind of question needs
-every time it is set is routine, even when the question does not point it out and many candidates miss it.
-- Professionals and the built environment, however many marks: the roles of professionals and how each uses a given
-  graphic (2016 Q1(a), Q1(d), 2018 Q3(b)(ii), Q3(c)(ii)–(iii), 2019 Q4(b), 2021 Q5(a), twelve marks, 2023 Q6(b), 2024
-  Q5(a), 2025 Q5(a), 2026 Q4(a), Q4(c)); surveys named and why each is needed (2016 Q1(c), 2018 Q3(c)(i), 2019 Q4(a),
-  2022 Q5(b), 2023 Q6(a), 2025 Q5(c)–(d), 2026 Q4(b)); British Standards plans against artist's impressions, and layers
-  (2018 Q3(a)–(b)(i), 2023 Q6(c)).
-- Technical graphics: FEA and CFD, their set-up, uses and results in the question's product (2016 Q2(c)–(d), 2018
-  Q4(b)–(c), 2019 Q5(e), 2021 Q3(e), 2022 Q5(a), Q7(c)(i), 2023 Q3(e), 2024 Q1(a)–(b), 2025 Q5(b), 2026 Q2(a)–(b),
-  Q3(e)); 3D printing and CAD/CAM, their set-up and model information (2016 Q2(a)–(b), 2018 Q5(b), 2023 Q2(b), 2024
-  Q1(c), 2026 Q1(f)); technical formats (2018 Q1(f), Q4(d), Q5(b)(i), 2021 Q2(d), 2023 Q2(a), Q3(a), 2025 Q1(d), Q4(b));
-  British Standards errors, symbols and tolerances explained, and tolerance limits worked out (2019 Q1(b), 2021 Q3(d),
-  2022 Q7(a), 2023 Q3(b)–(c), 2024 Q1(e), 2025 Q3(c)–(d), 2026 Q3(d)).
-- Modelling the question leads or keeps short: stages pictured (2022 Q2(b), 2024 Q4(b), 2025 Q3(a), 2026 Q3(a)–(c));
-  techniques named (2019 Q1(c), 2023 Q3(d)); a single component of 4 marks or fewer, a sketch constraint or an irregular
-  fillet (2016 Q5(b), 2018 Q5(c), 2022 Q7(b)(i)–(ii)); assembly constraints (2016 Q5(d)); top-down and bottom-up
-  modelling (2019 Q1(a), 2021 Q3(c), 2025 Q3(b)(i)); freeform, polygon and surface modelling explained (2021 Q1(b), 2025
-  Q2(c), Q3(b)(ii), 2026 Q2(c), "more demanding than anticipated").
-- Illustration: techniques and lighting named, identified in an image or described, however many (2016 Q1(g)–(h), Q2(e),
-  2018 Q4(a), eight marks, 2021 Q1(c), 2022 Q4(a)–(c), 2023 Q2(c), 2024 Q2(e)–(f), 2025 Q2(b), eight marks, 2026
-  Q2(d)(i)).
-- Commercial graphics judged with the design elements and principles, however many marks: a brand, a logo, a leaflet, a
-  webpage, an app, an animation (2016 Q4(a), Q4(c), 2018 Q1(e), Q2(a)–(b), Q2(e), 2019 Q3(a), Q5(b), Q5(d), 2021 Q4(a),
-  2022 Q1(a), Q6(a)–(c), 2023 Q1(a)–(b), Q5(c), 2024 Q2(a)–(b), Q3(g), 2025 Q1(a), Q1(c), Q1(e), Q4(d), Q6(b), 2026
-  Q2(d)(ii), Q5(b)–(c)); DTP formats (2016 Q3(a), 2018 Q1(g), 2019 Q3(b)–(c), 2021 Q2(c), 2023 Q5(b), 2024 Q3(e), 2025
-  Q1(b)); thumbnails and wireframes (2019 Q5(a), 2026 Q1(a)); images converted to solid fills or vectors (2023 Q1(d),
-  2026 Q1(b)).
-- Print and digital media: pre-press, printing methods and terms for a job's specification (2016 Q3(b)–(d), 2018 Q1(c),
-  2019 Q3(e), Q3(g), 2021 Q2(e)–(g), Q4(b), 2022 Q1(b), Q3(c)–(d), 2023 Q4(a)–(c), 2024 Q2(d), 2025 Q4(a), 2026 Q1(c),
-  Q1(e)); a logo or a design across printed and digital media (2018 Q2(d), 2021 Q2(a)–(b), 2022 Q3(b), 2023 Q1(c), 2024
-  Q3(c), 2025 Q1(f)).
-- Animation: techniques, set-up and post-editing (2016 Q1(f), 2018 Q1(a), 2019 Q2(a), 2021 Q4(d), 2022 Q5(c), Q6(d),
-  Q7(c)(ii), 2023 Q5(a), Q5(d), 2024 Q3(a)–(b), Q4(f), 2025 Q2(a), 2026 Q5(a), "more demanding than anticipated");
-  formats (2018 Q1(b), 2019 Q2(b), 2021 Q4(c), 2023 Q3(g), 2024 Q4(d)); animation against print (2019 Q2(c), 2023 Q3(f),
-  2024 Q4(e)).
-- Ownership, planning and impact: rights (2016 Q4(b), 2018 Q2(c), 2019 Q3(f), 2024 Q2(c), 2025 Q1(g), 2026 Q1(d)), stock
-  libraries and sourcing methods (2019 Q3(d), 2021 Q1(a), 2024 Q3(d), 2025 Q6(a)), Gantt charts, a discovery's effect on
-  the plan included (2018 Q3(d), 2024 Q5(b), 2025 Q6(d)), environmental and social impact (2016 Q1(b), Q1(e), 2018
-  Q1(d), 2024 Q1(d), Q6, 2025 Q4(c), 2026 Q1(g), Q2(b), Q4(d)).
-
-Non-routine (`false`): the part asks for more than a practised task applied.
-- The higher-tariff modelling description, a whole component of 5 marks or more whose plan is the candidate's: the
-  jockey wheel's components "in the most efficient and economical way" (2016 Q5(a), Q5(c)), the cafetiere's frame (2018
-  Q5(a)), the egg timer's supporting leg (2019 Q1(d)), the pepper grinder's bottle and cap (2021 Q3(a)–(b)), the
-  reusable cup's straw (2022 Q2(a), "most candidates did not gain marks on the detailing of the horizontal profile
-  path"), the siphon's stand and beaker (2024 Q4(a), Q4(c), "more demanding than expected"; for the beaker, "most
-  candidates did not use the correct surface-modelling techniques").
-- An interpretation of given graphics that no practised reading gives, or a judgement weighing several effects reasoned
-  from the scenario, beyond the learnt advantages, disadvantages and uses: rare in these papers. A part is not one
-  because it integrates content from across the course, names an unfamiliar professional's task, or sets a new product.
-- Their familiar versions stay routine: a staged model, a model whose techniques the question names, a professional's
-  use of a drawing, an FEA or CFD test applied to the product, a format justified, a print method for a specification.
-
-The older course: a part is judged against the course it was set for. The CfE Advanced Higher (2016–2019) set the same
-kinds of task in 80 marks; its .3gp and .wmv formats (2019 Q5(c)(i)) were routine for it. For a part these lists leave
-borderline, the reports (2022–2026) find that most or many candidates manage FEA, CFD in general, 3D printing set-up,
-illustration techniques, motion capture and tweening in general, stop frame animation, rights, stock libraries, Gantt
-charts, branding, focal points, offset lithography for a given specification and the common file types; only some or a
-few manage, year after year, the Advanced Higher depth of a learnt topic (surface and freeform terms, negative space,
-radial balance, the golden ratio, pace, HDRI, volumetrics, calendaring, ppi against dpi, surface finish symbols,
-tolerances) and the full marks of the higher-tariff modelling descriptions. A practised task done in context is not
-borderline: it is routine, though some went badly in a year (CFD for a car's ventilation, 2026 Q2(a); motion tweening,
-2026 Q5(a)).
 
 ## Challenging — in Advanced Higher Graphic Communication
 Most of the parts the reports find challenging are routine tasks taken to Advanced Higher depth or tied to the
