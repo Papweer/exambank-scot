@@ -123,6 +123,11 @@ Pitfalls:
   otherwise is not read (search the papers for "removed"), and a picture's notice reaching no question is a problem.
 - A course sheet can be one year's supplement filed twice (Higher Applications of Mathematics' `data_booklet.pdf` was
   2026's `2026_supp.pdf` word for word): compare the text, and keep one.
+- An answer booklet can print question content: AH Engineering Science's worksheets (a beam's graph grid, a transistor's
+  characteristics with its curves, a precedence table) are all its booklet prints but blank pages, each headed "Worksheet
+  for question 2". They are the question's, so they go in `<year>_supp.pdf`, split off the booklet (`qpdf`), and the
+  course takes its answer space from a like course (`answer_space_like`): a booklet with no QUESTION NUMBER margin gives
+  no part a space.
 - A year with half its scheme is no year: AH Statistics 2026 has Paper 2's scheme and no Paper 1's. Its paper stays filed,
   outside `Course.papers()`, and the gap is listed.
 - A missing year is listed in [../known_issues.md](../known_issues.md) ("Sources"), not waited for.
@@ -290,6 +295,14 @@ Pitfalls:
 - Schemes differ by year inside one course: check the numbering forms before reading failures one by one. Old Higher
   Mathematics has "1.03" (a paper and its question) in 2007-09 and plain numbers from 2010, and 2007 has no Section A at
   all; Higher Mathematics 2015 glues a label to its number ("1(a)", "5(a).").
+- A rubric can say what the question's own words do not. Environmental Science prints "Questions 9 and 10 each contain a
+  choice" above "9. A … OR B …", and its case study (Higher's Paper 1) fills the page before question 1, which reads as
+  no question's. Read the first page of a new paper by eye, against what the index keeps.
+- A scheme with no question types must read no principles: a general principle's "… questions that ask candidates to:"
+  read as a type (Environmental Science, Electronics) puts all the general principles in every question's request. Look
+  at each new course's `principles` before its batch, and at one `classify.py run --dry`: a failure here is silent.
+- Questions that share a part's title need that part's section too: Higher Classical Studies prints "Power and freedom"
+  under Greece and under Rome, so its units name both (`context_unit`, `tools/classify.py`).
 - A PDF can carry hidden text: N5 Applications of Mathematics 2026 MS heads each table "Question 1" at 2 pt, an
   accessibility layer. A failure that reads as a misplaced word: look at the word's size first.
 
@@ -396,6 +409,9 @@ against the other courses'; after the full run, `classify.py challenging` empty 
 
 Pitfalls:
 
+- Compare question stems with their sources before listing an identical question: Classical Studies' stems repeat word
+  for word from year to year ("Compare this modern view of heroism …") over different sources; of the courses of
+  2026-10-30 one question in about 900 was truly set twice (N5 Electronics' soldering question).
 - Batches can wait an hour or more: `run` and `collect` wait (an hour by default, `--wait S`) and keep the
   instructions' cache warm meanwhile. Cancelling a queued batch is free.
 - Wrong labels are fixed by hand in the classification files, the field named in the part's or question's `fixed`,

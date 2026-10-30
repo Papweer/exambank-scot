@@ -45,24 +45,30 @@ Methods: `colour-code` (a resistance or a tolerance from the data sheet's colour
 Use `[]` for parts answered without a relationship.
 
 ## Routine or non-routine — in National 5 Electronics
-Non-routine parts come to about a tenth of a paper's marks. The papers repeat a few set tasks year after year.
+Non-routine parts are few: about a tenth of a paper's marks at most, as in the sciences of the bank (National 5 Physics
+10%). The papers repeat a few set tasks year after year. Judge whether the candidate meets the task as one of the
+course's set tasks, not whether the question spells out its steps: a set task stays routine however long or demanding it
+is, however few candidates manage it, and whether the question breaks it down or leaves the route to them. The words
+"unfamiliar", "not broken down" and "no steps given" are no reason for non-routine here: every question has a new
+context.
 
-Routine (`true`): the standard method, applied as the course practises it.
-- Naming or describing a component, a symbol, a gate, a safety precaution, a cable's use, a multimeter's setting.
+Routine (`true`): the course's set tasks, in any context.
+- Naming or describing a component, a symbol, a gate, a safety precaution, a cable's use, a multimeter's setting, a logic
+  probe's use.
 - A resistor's value and tolerance from its colour code, its maximum and minimum; a value read from a table or a graph;
-  a truth table for a gate or a combination; a logic level at a point in a given circuit; a pre-power-up checklist; a
-  frequency from a trace; a calculation by V = IR, series and parallel resistors, power or a voltage divider that
-  follows from what the question gives, the steps broken down or not.
-- A fault named in a simulation or layout diagram that differs visibly from the circuit given; the benefits of
-  simulation; the costing of a circuit.
+  a truth table for a gate or a combination; a logic level at a point in a given circuit; a pre-power-up checklist; the
+  costing of a circuit.
+- Calculations, however many steps they take: V = IR, series and parallel resistors, a total resistance found first,
+  power, a voltage divider, a frequency from a trace.
+- Set design tasks: a block diagram for a system; a circuit diagram from a stripboard plan or layout; pin-out and layout
+  diagrams completed.
+- How a circuit operates: a transistor switch, a comparator with a divider at its input, its stages in turn; a fault
+  named in a simulation or layout; the benefits of simulation.
 
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- A description of how a circuit of several stages works, its stages taken together, in the terms of voltages (a
-  comparator with a divider at its input).
-- A circuit diagram drawn from a stripboard plan or layout; a design by block diagram of a system for a new problem,
-  the gates chosen.
-- A calculation whose chain the question does not break down: the total resistance found first, and the voltage or
-  power across one resistor from it; a value chosen to meet a specification.
+Non-routine (`false`): what the course does not drill, a step of the candidate's own that no set task contains.
+- A design of their own: a value chosen to meet a specification, a change so that a circuit does something new.
+- An insight particular to this question: a condition it depends on and never states.
+- Reasoning about how a change affects a whole circuit, not a learnt account of it.
 
 ## Challenging — in National 5 Electronics
 Most candidates manage: naming components and functions, a resistor's colour code, tolerance and range, a truth table

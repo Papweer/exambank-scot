@@ -129,7 +129,7 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
   its context and the unit it gives by rule, where the index records one (History's "Context: The Wars of
   Independence, 1286–1328. Its unit is WARS: …": `context_unit`, the taxonomy's unit sharing most words with the part's
   title, else the section's: the maintainer's decision, units by rule); the words of the supplementary sheets it uses,
-  each cut at `SUPP_TEXT` (1,500) characters; the sources it names (`SOURCE A` …, History's); the stem and each part
+  each cut at `SUPP_TEXT` (6,000) characters; the sources it names (`SOURCE A` …, History's); the stem and each part
   with its label and marks, formulas as `$LaTeX$`, a diagram by its labels (`[diagram: …]`), a table row by row,
   options by letter, a picture as `[picture]`; the marking instructions part by part (the multiple-choice key, the
   scheme's column titles); then the parts to label.

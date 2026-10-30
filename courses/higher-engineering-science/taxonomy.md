@@ -75,33 +75,43 @@ Methods: `given-relationship` (a relationship supplied in the question), `trigon
 Use `[]` for parts answered without a relationship.
 
 ## Routine or non-routine — in Higher Engineering Science
-Non-routine parts come to about a fifth of a paper's marks. The papers are set for a range of grades; the reports speak
-of what is "appropriate Higher-level": a grade A task leaves the candidate to find the way, whereas a long calculation
-that is broken down for them stays routine.
+Non-routine parts are few: about a seventh of a paper's marks at most, as in the sciences of the bank (Higher Physics
+12%). The paper is built from a few set tasks that come back every year, and candidates are drilled in them. Judge
+whether the candidate meets the task as one of the course's set tasks, not whether the question spells out its steps: a
+set task stays routine however long or demanding it is, however few candidates manage it, and whether the question
+breaks it down or leaves the route to them. The words "unfamiliar", "not broken down" and "no steps given" are no reason
+for non-routine here: every question has a new context, and Higher candidates are expected to find the route through a
+set task.
 
-Routine (`true`): the standard method, applied as the course practises it.
+Routine (`true`): the course's set tasks, in any context.
 - Recall and short description: the purpose of a coupling, a bearing or a transistor, a property of a material, what a
-  logic function does, a discipline's role.
-- A calculation whose relationships and steps follow from what the question gives and asks, in a situation the papers
-  use again and again: efficiency and energy audits; a gear train, a belt or a worm drive; torque and power; a voltage
-  divider; transistor gain; an op-amp's gain or output of a named configuration; reaction forces in a simply supported
-  beam; stress, strain, Young's modulus, factor of safety. A calculation the question breaks into steps is routine
-  however long it is. The steps it always takes are part of it: units and prefixes, a value read from the data booklet,
-  an area found first.
-- Reading a value from a given graph; a truth table, a logic diagram or a Boolean expression from a specification of a
-  form the course practises; a NAND equivalent; a program or a flowchart completed where its structure is given.
-- Description the course teaches as an answer: how a closed-loop system works, how a standard transistor or op-amp
-  circuit operates, an impact of a named technology.
+  logic function does, a discipline's role and skills, an impact of a technology, a comment on a factor of safety.
+- Calculations, however many steps they take: energy audits and the efficiency of a chain of stages; gear trains, belt,
+  chain and worm drives, rack and pinion; torque and power; series and parallel resistors and Kirchhoff's laws; a
+  voltage divider, a sensor's value read from a graph and the divider rearranged for a resistor; a transistor's gain and
+  its base current, a MOSFET's current from the voltage across its load, resistance in a path with it; an op-amp's gain
+  or output, a named or recognisable configuration, a summing amplifier with a resistor to find; a beam's reactions,
+  with its loads resolved, a uniformly distributed load, or trigonometry for a length; a resultant, or a reaction's
+  magnitude and direction; a frame by nodal analysis, the equations set up at its nodes and solved simultaneously;
+  stress, strain, Young's modulus and factor of safety, and working back from one of them to an area, a diameter or a
+  wall thickness.
+- Logic: a truth table, a logic diagram, a Boolean expression, from a circuit, a table or a worded specification; a NAND
+  equivalent.
+- Programs: a flowchart or a program completed or written from a worded specification, with its loops, decisions and
+  counters; faults in a given program found and corrected; pulse-width modulation.
+- Pneumatics: how a circuit operates, stage by stage, whatever its valves; its faults found and corrected.
+- Circuits: how a circuit operates, its stages taken in turn, a voltage rising through it, including a comparator pair
+  with a divider chain.
+- Reading a value from a graph or a table; a graph sketched of a form the course teaches.
 
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- A chain of calculation the question does not break down: which quantities are needed and in what order, a value
-  found from a specification (a resistor for a given switching point, a MOSFET's current from a voltage across its
-  load).
-- Nodal analysis or a resolved force whose equations and direction the candidate has to set up; simultaneous equations
-  not given.
-- An explanation of how an unfamiliar circuit works, its stages taken together; a fault found and corrected in a given
-  pneumatic or electronic circuit or program; a modification designed to meet a new requirement.
-- A program written or corrected from a specification, its structure not given.
+Non-routine (`false`): what the course does not drill, a step of the candidate's own that no set task contains.
+- A modification or a design of their own: components chosen and placed to meet a new requirement, a circuit changed so
+  that it switches otherwise.
+- An insight particular to this question: a condition the question depends on and never states (a bridge's balance, a
+  preload to take off a working stress, a saturation limit carried into the next stage), a set of signals to work out
+  before any calculation can start, a chain run backwards through stages not treated as one.
+- Reasoning about how a system's behaviour changes, not a learnt account: the effect of a gain on a closed-loop response
+  read from a graph.
 
 ## Challenging — in Higher Engineering Science
 Most candidates manage: gear ratios and output speeds, efficiency of a system, energy audits, a straightforward

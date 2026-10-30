@@ -69,34 +69,33 @@ Methods: `given-relationship` (a relationship supplied in the question), `prefix
 Use `[]` for parts answered without a relationship.
 
 ## Routine or non-routine — in National 5 Engineering Science
-The course's papers spell most tasks out, so non-routine parts are few: about a tenth of a paper's marks. The schemes
-and reports speak of questions at grade C and grade A; a grade A question here is one that leaves the candidate to find
-the way, not one that is merely long.
+Non-routine parts are few: about a tenth of a paper's marks at most, as in the sciences of the bank (National 5 Physics
+10%). The paper is built from a few set tasks that come back every year. Judge whether the candidate meets the task as
+one of the course's set tasks, not whether the question spells out its steps: a set task stays routine however long or
+demanding it is, however few candidates manage it, and whether the question breaks it down or leaves the route to them.
+The words "unfamiliar", "not broken down" and "no steps given" are no reason for non-routine here: every question has a
+new context.
 
-Routine (`true`): the standard method, applied as the course practises it.
-- Recall: state or name a component, a symbol, a type of motion or energy, a type of gear train, a loop, a logic gate, a
-  flowchart symbol, an engineer's role.
-- A calculation whose relationships and steps follow from what the question gives and asks, in a situation the papers
-  use again and again: the data booklet's relationships applied directly; efficiency, work done, power, energy; series
-  and parallel resistors; a voltage divider; velocity ratio and output speed of a gear train; the principle of moments
-  for a simply supported beam; pressure, force and area; stress and strain. A calculation the question breaks into
-  steps is routine however long it is. The steps it always takes are part of it: units and prefixes converted, a
-  value read from the question's table or graph, the area of a piston found before the pressure.
-- Reading a value from a given graph or table; a truth table or a logic diagram completed from a given circuit or
-  expression; a Boolean expression written from a truth table of a form the course practises; a flowchart or program
-  completed where its structure is given.
-- Description the course teaches as an answer: how the standard pneumatic circuit or transistor switching circuit
-  operates, how closed-loop control works, why a protection diode is fitted, the advantages of a microcontroller, how
-  to reduce friction, a material chosen from a table and justified from it, an impact of a given product.
+Routine (`true`): the course's set tasks, in any context.
+- Recall: a component, a symbol, a type of motion or energy, a type of gear train or loop, a logic gate, a flowchart
+  symbol, an engineer's role, an impact of a given product, a material's property.
+- Calculations, however many steps they take: the data booklet's relationships; energy, work done and power; efficiency
+  and energy audits; series and parallel resistors; Ohm's law; a voltage divider; a gear train's velocity ratio and
+  output speed; moments and a simply supported beam's reactions; a triangle of forces; pressure, force and a piston's
+  area; stress and strain.
+- Logic: a truth table, a logic diagram or a Boolean expression, from a circuit, a table or a worded specification.
+- Programs: a flowchart or a control program completed or written from a worded specification, with its loops, time
+  delays and decisions; what a given program does.
+- Pneumatics: how a circuit operates, stage by stage, its AND or OR control and time delays.
+- Circuits: how a voltage divider, transistor and relay circuit operates, its stages in turn; why a component is there.
+- Systems: a system diagram completed; closed-loop control described for the system in the question.
+- Reading a value from a graph or a table; a material chosen from a table and justified from it.
 
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- A step or an insight particular to this question that it does not lead the candidate to: working out which quantity
-  is needed first in a chain the question does not break down; a design decision (a resistor's value to meet a
-  specification, a program or flowchart written from a specification with no structure given).
-- An explanation or a description that has to be built for this new system: why a design choice suits this context,
-  the combined operation of an unfamiliar circuit of several sub-systems, the effect of a change traced through a
-  system.
-- A task set in a form the papers rarely use.
+Non-routine (`false`): what the course does not drill, a step of the candidate's own that no set task contains.
+- A design of their own: a component's value worked out to meet a specification, a modification so that a system does
+  something new.
+- An insight particular to this question: a condition it depends on and never states.
+- Reasoning about how a change affects a whole system, not a learnt account of it.
 
 ## Challenging — in National 5 Engineering Science
 Most candidates manage: naming components and symbols, stating an engineer's role, calculating a velocity ratio or a

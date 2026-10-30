@@ -73,29 +73,33 @@ Methods: `given-relationship` (a relationship supplied in the question), `trigon
 Use `[]` for parts answered without a relationship.
 
 ## Routine or non-routine — in Advanced Higher Engineering Science
-Non-routine parts come to about a quarter of a paper's marks. Section 1 sets short questions from specific topics;
-Section 2 sets structured questions that integrate them, and most of its non-routine marks lie there.
+Non-routine parts come to about a sixth of a paper's marks at most. The paper is built from set tasks that come back
+every year; Section 2's structured questions integrate them. Judge whether the candidate meets the task as one of the
+course's set tasks, not whether the question spells out its steps: a set task stays routine however long or demanding it
+is, however few candidates manage it, and whether the question breaks it down or leaves the route to them. The words
+"unfamiliar", "not broken down" and "no steps given" are no reason for non-routine here: every question has a new
+context, and Advanced Higher candidates are expected to find the route through a set task.
 
-Routine (`true`): the standard method, applied as the course practises it.
-- Project management tasks the papers set every year: an activity network or Gantt chart completed from a precedence
-  table, the critical path, float, classifying costs.
-- A calculation whose relationships and steps follow from what the question gives and asks, in a situation the papers
-  use again and again: efficiency of a system, a shear force or bending moment diagram of a beam, reactions in a given
-  plane, a second moment of area, a bending stress, a deflection from the booklet's table, the frequency of a 555 or
-  Wien bridge oscillator, an op-amp's gain, an ADC's output, a nodal equation at a marked node. A calculation the
-  question breaks into steps is routine however long it is.
+Routine (`true`): the course's set tasks, in any context.
+- Project management: an activity network or Gantt chart from a precedence table, the critical path, float, classifying
+  costs, a project's stages.
+- Calculations, however many steps they take: efficiency and energy audits with their costs; a beam's reactions, shear
+  force and bending moment diagrams; forces in two orthogonal planes, a bearing's reaction; second moment of area,
+  hollow sections and sections from the booklet's tables; bending stress, a section selected for it; deflection from
+  the booklet's table; forces, torque and power in a drive; nodal analysis of a circuit; a transistor's biasing, its
+  load line and Q-point; op-amp gains; a 555's or Wien bridge's frequency, mark and space; A–D and D–A conversion.
+- Circuits and programs: how a stage operates; a program or a flowchart completed, written or corrected from a
+  specification; interfacing a device to a microcontroller by a standard stage.
 - Recall and description the course teaches as an answer: base and peak load, a transformer's function, a busbar and a
-  circuit breaker, why transmission uses high voltage, a standard transistor or op-amp circuit's purpose.
+  circuit breaker, why transmission uses high voltage, a rectifier and the stages of a power supply.
 
-Non-routine (`false`): the part asks for more than the standard method applied as practised.
-- A chain of calculation not broken down, or a formula new to the candidate manipulated to find a design value
-  (selecting a section, a wall thickness, a resistor to meet a specification).
-- Design: a circuit, an interface, a conditioning stage or a program to meet a specification, its structure not given;
-  a chain of stages added to a circuit (an integrator with its unity-gain inverter).
-- Three-dimensional problems whose planes and equations the candidate has to set up; the direction as well as the size
-  of a bearing's force.
-- An analysis or an explanation that has to be built for this system: the effect of a change on a whole system, a
-  critical comment on a design, an unfamiliar arrangement read for its function.
+Non-routine (`false`): what the course does not drill, a step of the candidate's own that no set task contains.
+- A design of their own beyond a standard stage: a chain of stages chosen to meet a specification (an integrator with
+  the inverter it needs), a conditioning circuit worked out for a sensor.
+- An insight particular to this question: a formula new to the candidate manipulated to a design value, a condition it
+  depends on and never states.
+- An analysis that has to be built for this system: the effect of a change through a whole system, a critical comment
+  on a design.
 
 ## Challenging — in Advanced Higher Engineering Science
 Most candidates manage: critical path analysis and Gantt charts (the network, the critical path, most of the

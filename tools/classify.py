@@ -290,7 +290,7 @@ def units(e):
                                                                   # with no marks of their own: old AH Mathematics 2009 Q13)
 
 
-SUPP_TEXT = 1500     # characters of a supplementary sheet's words given with a question
+SUPP_TEXT = 6000     # characters of a supplementary sheet's words given with a question (a case study and its sources)
 
 
 def supp_text(e):
