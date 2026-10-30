@@ -22,6 +22,7 @@ Contents:
 - [Marks and facts](#marks-and-facts)
 - [Supplementary sheets](#supplementary-sheets)
 - [Credits](#credits)
+- [Removed for copyright](#removed-for-copyright)
 - [Overrides](#overrides)
 - [The spec reader](#the-spec-reader)
 - [Checking an index change](#checking-an-index-change)
@@ -48,7 +49,8 @@ Each paper is one task on the pool. The task loads the paper's documents (tracin
 them, builds the index (`indexPaper()`, `index/run.ts`) and returns the file's canonical text, its part-tree changes,
 its facts and its problems. The main thread then, paper by paper:
 1. prints the paper's problems (marks that do not agree, missed labels, credits naming nothing, a number missing from
-   a part's run of questions, a multiple-choice question the scheme's key has no letter for);
+   a part's run of questions, a multiple-choice question the scheme's key has no letter for, a picture's copyright
+   notice reaching no question);
 2. compares the facts with `courses/<c>/classification/<paper>_paper.json` where it exists (a question whose marks
    differ while its labels agree is reported as "facts differing"), or, where it does not and the paper has no
    problems, writes that file with the facts (`[{part, q, type, marks, parts: [{label, marks}]}]`, the start of the
@@ -82,6 +84,7 @@ classified by hand in the classification file; a number that would need a batch 
 | `index/facts.ts` | `readFacts()`: each question's marked parts and marks, the printed totals checked |
 | `index/supplements.ts` | `readSupplements()`, `refs()`, `paintText()` |
 | `index/credits.ts` | `readCredits()` |
+| `index/removed.ts` | `removals()`: what a paper lost for copyright, from its notices |
 | `index/overrides.ts` | `indexOverrides(course)`, `labelsAt()`, `marksFixes()`, `questionsAt()` |
 | `index/write.ts` | `indexFile()`, `indexText()`, `readIndex()`, `indexPath()`, `FORMAT` |
 | `index/spec.ts` | `questionSpec(course, id)`, `specOf()`: the converter's input; `paperIndex(course, paper)`: a paper's index file, read once a process |
@@ -129,7 +132,7 @@ line). A file of another `format` reads as none.
 | `sources` | the paper's source names; `ms` and `supp` null where the course has none |
 | `numbers` | the question numbers' style (`face`: the family's look as text, "sans" or "serif", else the family; `bold`) and their column's x per page parity ("0" even pages, "1" odd), the median of the numbers' left edges. A record only: assembly takes each question's number edge from its own number (`assemble/frame.ts` `numberEdge()`) |
 | `key` | the multiple-choice key, `[number, letter]` pairs by number |
-| `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, numbered on through the papers, else null), `title` (a "Question n" heading's title after its dash or colon, "Climate change"; G13), `context` (in a paper with part headings: the titles of the section and part it is printed under, `{section, part}`; G15), `sources` (the sources it names, each `{n, regions}`: G16) |
+| `questions[]` | `part` (1, or 2 for a series' Paper 2), `q`, `type` (`mcq` or `written`), `marks` (the facts' total), `page` and `box` (the number), `regions` (the question's area, page by page), `text` (its words in reading order, furniture left out, regions joined by " \| ": for search and `explain`), `section` (its section number where the series has sections, numbered on through the papers, else null), `title` (a "Question n" heading's title after its dash or colon, "Climate change"; G13), `context` (in a paper with part headings: the titles of the section and part it is printed under, `{section, part}`; G15), `sources` (the sources it names, each `{n, regions}`: G16), `removed` (`true`: printed without its picture, left out: [below](#removed-for-copyright)) |
 | `stem`, `parts[]` | a question with parts: the stem's regions and each part's `label` (joined by ".": "c.i", "b.ii.A"), `parent`, `regions`, `lab` (its printed label: page, box, text) and `marks` (the facts', null for a part marked with others or printing none). Stem and parts partition the question's area. |
 | `scheme` | a written question with a scheme: its area `regions`, `head` (the header row printed over its first row, where there is one), `rows` (one entry a marked row, keyed by label; none where the question is marked whole) and `labs` (each row's printed label); a part's marks are its `parts` entry's (the facts', [Marks and facts](#marks-and-facts)) |
 | `choices[]` | the choices the paper gives (G14, only where it gives some): `k` of the groups `of` (each a list of question numbers of `part`) are answered; the totals check and the export's exam check leave the rest's marks out (`unanswered()`, `facts.ts`) |
@@ -744,6 +747,25 @@ pages of the paper and its sheets:
 A credit: `{text, parts?, what?}` (`what`: "Supplementary sheet" and what the reference says), under the question's id;
 one printed on both the paper and its sheets is the paper's.
 
+## Removed for copyright
+
+A published paper can have lost material for copyright, a notice printed in its place ("This image has been removed
+due to copyright restrictions.", "… removed for copyright purposes but can be accessed by following this link",
+"Questions removed due to copyright issues"). What the notice takes is not in the bank, even with a link
+([../courses/subjects.md](../courses/subjects.md#what-the-site-leaves-out)). `removals()` (`index/removed.ts`) reads a
+line saying "removed due to copyright" or "removed for copyright" (never "removed for clarity" on a drawing), by what it
+names:
+
+| It names | It takes | Then |
+|---|---|---|
+| a picture (image, picture, photograph, poster) | The question the nearest "Image for Q9" above it on its page names (Art and Design's heading over each picture, above the question's number), else the question whose regions hold it (Higher Photography 2025 Q4's, among its options; N5 Media 2026 Q6's poster, on the page after it) | The question keeps its index entry and its marks in the totals, and is marked `removed`: left out (`Course.leftOut`, `left_out()` in `tools/common.py`), never converted, classified or exported. A notice reaching no question is a problem |
+| questions ("This question", "The information and questions") | Nothing: no number is printed (N5 Business Management 2016's and 2021's Q1, Higher 2017's and 2024's Section 1; old Higher 2013's Q1 and Section One's numbering from 2) | Its part, the part of the next number, has no printed total to check and no fault in a gap in its numbers, and a credit naming a question it lacks is none (N5 2021's two for Q1), so the paper's first facts are written |
+| neither (a passage, a case study) | Nothing: its questions stand alone (old Higher Business Management 2013's Section One) | |
+
+A scheme that keeps the gone question's rows (N5 Business Management 2016's, marked "THIS MARKING INSTRUCTION HAS BEEN
+REMOVED"; Higher 2024's all) reads them as a scheme area for no question of the paper: nothing takes them. The phrases
+are constants beside the rule, as `COVER_TOTAL` is, not vocabulary, whose every edit measures every document again.
+
 ## Overrides
 
 `courses/<c>/index_overrides.json` holds what reading the pages cannot settle, by paper and question (`"part_q"`), each
@@ -806,6 +828,7 @@ question's conversion: convert and compare the questions whose files changed.
 | `pipeline/test/index/labels.test.ts` | label forms; a tree with letters, romans and capitals, "(a)(i)" one token; callouts, the ninth letter, a stray bare "v" |
 | `pipeline/test/index/marks.test.ts` | a fraction in the notes across the Max mark column is no mark; old Higher Physics' Inner Margin by part; a stem with marks makes the question whole; a parent's-line mark goes to its first sub-part; "(a )" read as (a); a key over two pages, the first holding the fewer |
 | `pipeline/test/index/supplements.test.ts` | `refs()` on headings; AH Graphic Communication 2024's two sheets on one turned page |
+| `pipeline/test/index/removed.test.ts` | a picture's notice by the line naming its question and by the question printing it; one reaching no question a problem; a whole question's notice marks its part and takes nothing; a passage's takes nothing; "removed for clarity" is none |
 | `pipeline/test/index/credits.test.ts` | Higher D&M 2016's credits a line, recased; N5 Computing Science 2021's credits moved by `credit_overrides.json` |
 | `pipeline/test/index/write.test.ts` | canonical bytes; an unchanged file not rewritten; the gate against the index and the classification; the spec reader; a number or a key's letter missing is a problem |
 

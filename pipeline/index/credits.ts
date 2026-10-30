@@ -195,7 +195,7 @@ function pictured(doc: DocModel, e: Question): boolean {
 }
 
 export function readCredits(paper: DocModel, supp: DocModel | null, questions: readonly Question[], parts: ReadonlyMap<string, QuestionParts>,
-  overrides: CreditOverrides): { credits: Record<string, Credit[]>; problems: string[] } {
+  overrides: CreditOverrides, cut = false): { credits: Record<string, Credit[]>; problems: string[] } {
   const name = paper.source, key = name.replace(/_paper$/, ""), docs = supp ? [paper, supp] : [paper];
   const out: Record<string, Credit[]> = {}, problems: string[] = [], fixes = overrides[name] ?? {}, used = new Set<string>();
   const sections = new Set(questions.map((x) => x.part)).size;
@@ -211,7 +211,8 @@ export function readCredits(paper: DocModel, supp: DocModel | null, questions: r
         const said = `Q${q} ${ref}`.trim();           // (as credit_overrides.json names it)
         if (said in fixes) { const m = /^Q(\d+)\s*(.*)$/s.exec(fixes[said]!.to)!; q = Number(m[1]); ref = m[2]!; used.add(said); }
         const hits = questions.filter((e) => e.q === q && (f.section === null || sections === 1 || e.part === f.section));
-        if (!hits.length) { problems.push(`${name}: no question ${q} (section ${f.section})`); continue; }
+        if (!hits.length) { if (!cut) problems.push(`${name}: no question ${q} (section ${f.section})`); continue; }   // (a paper that lost a
+                                                    // question for copyright still credits it: N5 Business Management 2021's Q1)
         const picture = joined(f.lines, right).some((t) => PICTURE.test(t)) || null;   // (a picture's credit: its question prints one)
         const closes = doc === paper ? questions.filter((x) => x.page <= p).sort((a, b) => a.page - b.page).at(-1)?.part ?? null : null;
         const e = hits.length === 1 ? hits[0]! : namedBy(hits, f.lines, name, problems, (x) => (picture && doc === paper ? pictured(doc, x) : null), closes);

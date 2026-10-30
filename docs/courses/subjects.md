@@ -64,8 +64,8 @@ What can only be practised whole, because it cannot be split into questions, is 
   image has been removed for copyright purposes"), even where the notice links to the picture (the maintainer,
   2026-10-30): N5 Art and Design 2018's questions 9 and 12; Higher Art and Design 2023's question 3; Higher Photography
   2025's question 4; N5 Media 2026's question 6; N5 Business Management 2016's and 2021's question 1; Higher Business
-  Management 2017's and 2024's Section 1; old Higher Business Management 2013's question 1. The 25 courses in the bank
-  have none (their papers searched for the notices, 2026-10-30).
+  Management 2017's and 2024's Section 1; old Higher Business Management 2013's question 1. The index reads the notice
+  ([../converter/2_index.md](../converter/2_index.md#removed-for-copyright)); the 25 courses in the bank have none.
 
 So 53 courses go whole: English (3); Latin (3); French, German, Spanish, Italian, the three Chinese Languages and
 Gaelic (Learners) at N5, Higher and AH, and Urdu at N5 and Higher (26); ESOL (2); Gàidhlig (3); Music (N5, Higher, AH,

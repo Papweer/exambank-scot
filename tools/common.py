@@ -221,8 +221,9 @@ def left_out(paper, part, q):
     if [part, q] in lo.get("q", []) or part in lo.get("parts", []):
         return True
     e = next((x for x in load_paper_index(_key(paper))["questions"] if x["part"] == part and x["q"] == q), {})
-    if e.get("unmapped") or e.get("marks") == 0:   # (it names a map extract its paper has no file of: pipeline/index/maps.ts;
-        return True                                #  no marks: its parts lost with a page its only copy lacks)
+    if e.get("unmapped") or e.get("removed") or e.get("marks") == 0:   # (it names a map extract its paper has no file of:
+        return True                                # pipeline/index/maps.ts; its picture removed for copyright: removed.ts;
+                                                   # no marks: its parts lost with a page its only copy lacks)
     if not lo.get("headings"):
         return False
     titles = [t.upper() for t in (e.get("context", {}).get("section"), e.get("context", {}).get("part")) if t]

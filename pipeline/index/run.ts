@@ -21,20 +21,22 @@ import { readMaps, unmapped } from "./maps.ts";
 import { readPrinciples } from "./principles.ts";
 import { indexOverrides, marksFixes } from "./overrides.ts";
 import { readOverrides, readParts, type QuestionParts } from "./parts.ts";
-import { findQuestions, type Region } from "./questions.ts";
+import { findQuestions, linesOf, type Region } from "./questions.ts";
 import { clearHeads, settleHead, settlePaper, settleRows, settleSchemes } from "./regions.ts";
+import { removals } from "./removed.ts";
 import { readScheme } from "./scheme.ts";
 import { mentioned, missingSheets, readSupplements } from "./supplements.ts";
 import { indexFile, readIndex, type IndexFile } from "./write.ts";
 
-/** what no other check sees: a number missing from a part's run of questions (the totals print none on some papers),
- *  a multiple-choice question the scheme's key gives no letter (Practice would mark every choice wrong) */
-export function unnumbered(course: Pick<Course, "isMcq">, paper: string, questions: { part: number; q: number }[], key: [number, string][] | null): string[] {
+/** what no other check sees: a number missing from a part's run of questions (the totals print none on some papers; a
+ *  part a question was removed from for copyright, `cut`, has one by rights), a multiple-choice question the scheme's
+ *  key gives no letter (Practice would mark every choice wrong) */
+export function unnumbered(course: Pick<Course, "isMcq">, paper: string, questions: { part: number; q: number }[], key: [number, string][] | null, cut: ReadonlySet<number> = new Set()): string[] {
   const out: string[] = [], parts = new Map<number, number[]>(), keyed = new Set(key?.map(([n]) => Number(n)));
   for (const q of questions) (parts.get(q.part) ?? parts.set(q.part, []).get(q.part)!).push(q.q);
   for (const [part, ns] of parts) {
     const have = new Set(ns), gone = Array.from({ length: Math.max(...ns) - Math.min(...ns) + 1 }, (_, i) => Math.min(...ns) + i).filter((n) => !have.has(n));
-    if (gone.length) out.push(`${paper} part ${part}: no question ${gone.join(", ")}`);
+    if (gone.length && !cut.has(part)) out.push(`${paper} part ${part}: no question ${gone.join(", ")}`);
   }
   const unkeyed = key ? questions.filter((q) => course.isMcq(paper, q.part, q.q) && !keyed.has(q.q)).map((q) => q.q) : [];
   if (unkeyed.length) out.push(`${paper}: the scheme's key has no letter for ${unkeyed.join(", ")}`);
@@ -70,10 +72,11 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   }
   const written = scheme.written.map((w) => { const k = `${w.part}_${w.q}`; return { ...w, regions: areas.get(k) ?? w.regions, head: heads.get(k) ?? null }; });
   const fixes = marksFixes(indexOverrides(course));
-  const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes, choices, lettered);
+  const gone = removals(Array.from({ length: p.ix.pages }, (_, i) => (/removed/i.test(p.ix.text(i)) ? linesOf(p.ix.page(i)) : [])), questions, paper);
+  const facts = readFacts(p.ix, ms?.ix ?? null, questions, written, parts, fixes, choices, lettered, gone.parts);
   const named = mentioned(p.ix, questions), sheets = supp ? readSupplements(supp, docMeasures(supp, names).furniture, named, course.series(`${paper}_paper`).parts) : [];
   const missing = missingSheets(named, sheets);
-  const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course));
+  const credits = readCredits(p.doc, supp, questions, parts, creditOverrides(course), gone.parts.size > 0);
   for (const q of questions) for (const src of q.sources ?? []) {   // (the part naming a source, where one does: N5 History
     const named = new RegExp(`\\bSources?\\s+(?:[A-Z]\\s*(?:,|and|&)\\s*)*${src.n}\\b`);   //  2022-23's (b) names Source E)
     const part = parts.get(`${q.part}_${q.q}`)?.parts.find((x) => named.test(x.regions.map((r) => wordsIn(p.ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" ")));
@@ -89,7 +92,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
   for (const q of questions) { const u = principles?.used.get(`${q.part}_${q.q}`); if (u) q.principles = u; }
   const file = indexFile({ paper, ms: msSrc, supp: suppSrc, numbers, questions, choices, key: scheme.key, schemes: written, parts, facts: facts.facts, sheets, maps,
     principles: principles?.types,
-    credits: credits.credits, missing, unmapped: unmapped(course, paper, questions) });
+    credits: credits.credits, missing, unmapped: unmapped(course, paper, questions), removed: gone.left });
   const stale: string[] = [];                        // (a glyph_keys.json place on these documents naming no glyph)
   for (const d of [p.doc, ms?.doc, supp]) {
     if (!d) continue;
@@ -100,7 +103,7 @@ export function indexPaper(course: Course, paper: string, names: NameTable): { f
     }
   }
   const unmatched = [...missing].map(([q, ns]) => `Q${q} names supplementary sheet ${ns.join(", ")}, which the paper lacks`);
-  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null), ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
+  return { file, facts: facts.facts, problems: [...unnumbered(course, paper, questions, ms ? scheme.key : null, gone.parts), ...gone.problems, ...facts.problems, ...credits.problems, ...stale, ...unmatched, ...columnProblems] };
 }
 
 export interface TreeChange { q: string; was: string; now: string; against: "index" | "classification" }

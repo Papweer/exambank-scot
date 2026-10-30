@@ -524,6 +524,8 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
   code. [converter/6_checks.md](converter/6_checks.md#the-checks)
 - **Reports database**: `courses/<c>/pipeline/reports.sqlite`: each question's stage reports, times, comparison and
   review list entry. [converter/run_and_tools.md](converter/run_and_tools.md#the-reports-database)
+- **Removed for copyright**: material a published paper has lost, a notice printed in its place; a question without its
+  picture is marked `removed` and left out. [converter/2_index.md](converter/2_index.md#removed-for-copyright)
 - **Re-set, re-setting**: a side printed in another face than the house face (the old papers, nearly every scheme),
   set again in the house fonts at its printed size (at most 11 pt), each text fitted to its room.
   [converter/5_assembly.md](converter/5_assembly.md#re-setting)

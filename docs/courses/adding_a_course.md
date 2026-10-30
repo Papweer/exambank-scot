@@ -116,9 +116,11 @@ Pitfalls:
 - scotpapers.com's merged papers bind the answer booklet's pages in (the cover, the answer grid's instructions); its
   older schemes and supplementary sheets can be scans without text.
 - A paper can have lost material for copyright, a notice in its place ("This image has been removed for copyright
-  purposes", "Case study removed due to copyright issues"). Search the papers for it. A question without its picture
-  or text is not in the bank, even where the notice links to the picture (`left_out`; subjects.md). A question removed
-  whole leaves the paper numbering from question 2, while its scheme may still list it.
+  purposes", "Case study removed due to copyright issues"). The index reads the notice: a question without its picture
+  is marked `removed` and left out, even where the notice links to the picture, and a question removed whole leaves the
+  paper numbering from question 2, its part's total unchecked, while its scheme may still list it
+  ([../converter/2_index.md](../converter/2_index.md#removed-for-copyright)). Look at what it took: a notice worded
+  otherwise is not read (search the papers for "removed"), and a picture's notice reaching no question is a problem.
 - A missing year is listed in [../known_issues.md](../known_issues.md) ("Sources"), not waited for.
 
 ## 2. course.json
@@ -194,7 +196,7 @@ A series' fields:
 | `halves` | Its schemes give half marks: self-marking steps in halves |
 | `calculator` | A calculator allowed: one value, or one per part (`[false, true]`); absent, allowed |
 | `scheme_columns` | `{"leave_out": [titles]}`: its schemes' printed columns left out, by their titles (a first or last column: old Higher Physics' "Outer Margin", each question's total); the index fails a title it does not find ([../converter/2_index.md](../converter/2_index.md#a-schemes-columns)) |
-| `left_out` | `{"q": [[part, q], …], "parts"?: [part, …], "headings"?: [titles], "why": …}`: its questions the site leaves out, each paper's, every question of `parts` (old Higher History's Paper 1, essays, bound in one file with Paper 2), or those printed under a section or part heading whose title says one of `headings` (the index's `context`: AH History's "HISTORICAL ISSUES", its essays): indexed and counted in the paper's totals, never converted, classified or exported (`Course.leftOut`, `left_out()` in `tools/common.py`); a question the index marks `unmapped` (it names a map extract its paper has no file of), or finds no marks for (its parts lost with a page: AH Biology 2020's Section 2 question 10), is left out so too |
+| `left_out` | `{"q": [[part, q], …], "parts"?: [part, …], "headings"?: [titles], "why": …}`: its questions the site leaves out, each paper's, every question of `parts` (old Higher History's Paper 1, essays, bound in one file with Paper 2), or those printed under a section or part heading whose title says one of `headings` (the index's `context`: AH History's "HISTORICAL ISSUES", its essays): indexed and counted in the paper's totals, never converted, classified or exported (`Course.leftOut`, `left_out()` in `tools/common.py`); a question the index marks `unmapped` (it names a map extract its paper has no file of) or `removed` (printed without its picture: [2_index.md](../converter/2_index.md#removed-for-copyright)), or finds no marks for (its parts lost with a page: AH Biology 2020's Section 2 question 10), is left out so too |
 | `marks` | The paper's total where the paper prints none, for the facts' check |
 | `paper_numbers` | The printed paper each of its parts is, where they differ (`[2]`: Higher History's part 1 is its Paper 2, Paper 1 being essays): the course reports' "Question paper 2" comments go to part 1, Paper 1's to none (`tools/reports.py`) |
 | `sections` | The exam sections its papers print as "SECTION n" headings, in order (`["core", "database", "web"]`) |

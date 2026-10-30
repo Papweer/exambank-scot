@@ -580,7 +580,7 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
  *  taller than its words, N5 History 2014's "SECTION 1 — …", is on its line), each line at its words' top rounded to the
  *  point */
 const LINE_MID = 3;
-function linesOf(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
+export function linesOf(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
   const ws = [...page.words].filter((w) => strip(w.text)).sort((a, b) => midY(a.box) - midY(b.box) || a.box[0] - b.box[0]), out: IxWord[][] = [];
   for (const w of ws) {
     const last = out[out.length - 1];

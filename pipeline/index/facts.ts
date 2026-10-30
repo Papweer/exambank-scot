@@ -119,7 +119,7 @@ function schemeTotals(ms: IxDoc, regions: Region[]): number[] {
 }
 
 export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], schemes: SchemeQuestion[], parts: Map<string, QuestionParts>, fixes: Fixes, choices: readonly Choice[] = [],
-  lettered: ReadonlySet<string> = new Set()):
+  lettered: ReadonlySet<string> = new Set(), cut: ReadonlySet<number> = new Set()):   // (cut: parts a question was removed from for copyright)
   { facts: QuestionFacts[]; problems: string[] } {
   const paper = ix.doc.source, modern = ix.series.layout === "current", column = marksColumn(ix), problems: string[] = [];
   const scheme = (q: Question) => schemes.find((s) => s.part === q.part && s.q === q.q)?.regions ?? [];
@@ -242,7 +242,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
   }
   for (const [part, total] of printedTotals(ix, [...new Set(questions.map((q) => q.part))].sort((a, b) => a - b))) {
     const got = sum(out.filter((f) => f.part === part).map((f) => f.marks)) - (left.get(part) ?? 0);
-    if (got !== total) problems.push(`${paper} part ${part}: ${got} marks read, the paper prints ${total}`);
+    if (got !== total && !cut.has(part)) problems.push(`${paper} part ${part}: ${got} marks read, the paper prints ${total}`);
   }
   return { facts: out, problems };
 }

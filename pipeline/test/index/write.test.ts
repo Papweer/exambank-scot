@@ -68,4 +68,5 @@ test("a number missing from a part's run, or a multiple-choice question the key 
   assert.deepEqual(unnumbered(mcq, "p", qs, [[1, "A"], [2, "B"]]), ["p part 1: no question 3", "p: the scheme's key has no letter for 4"]);
   assert.deepEqual(unnumbered(mcq, "p", qs.filter((q) => q.q !== 4), [[1, "A"], [2, "B"]]), []);
   assert.deepEqual(unnumbered(mcq, "p", [{ part: 2, q: 2 }, { part: 2, q: 3 }], null), []);   // (a paper numbering from 2: its question 1 removed)
+  assert.deepEqual(unnumbered(mcq, "p", qs, null, new Set([1])), []);   // (a part a question was removed from for copyright)
 });
