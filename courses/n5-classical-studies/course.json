@@ -1,0 +1,55 @@
+{
+ "id": "n5-classical-studies",
+ "name": "National 5 Classical Studies",
+ "level": "National 5",
+ "subject": "Classical Studies",
+ "family": "history",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2019 on)",
+   "short": "N5 2019–",
+   "sections": [
+    "greece",
+    "literature",
+    "roman"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "greece": {
+   "name": "Life in classical Greece",
+   "short": "Greece",
+   "marks": 30,
+   "minutes": 45
+  },
+  "literature": {
+   "name": "Classical literature",
+   "short": "Literature",
+   "marks": 20,
+   "minutes": 30
+  },
+  "roman": {
+   "name": "Life in the Roman world",
+   "short": "Roman world",
+   "marks": 30,
+   "minutes": 45
+  }
+ }
+}

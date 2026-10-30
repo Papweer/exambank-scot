@@ -1,0 +1,47 @@
+{
+ "id": "n5-electronics",
+ "name": "National 5 Electronics",
+ "level": "National 5",
+ "subject": "Electronics",
+ "family": "technologies",
+ "unknown_faces": "drawn",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2019 on)",
+   "short": "N5 2019–"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "sheets": [
+  {
+   "id": "data",
+   "title": "Data sheet",
+   "file": "data_sheet.pdf",
+   "pages": [
+    2,
+    3,
+    4
+   ],
+   "separate": true
+  }
+ ],
+ "exam": {
+  "written": {
+   "marks": 60,
+   "minutes": 60
+  }
+ },
+ "reports_by_part": [
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

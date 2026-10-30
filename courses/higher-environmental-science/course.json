@@ -1,0 +1,67 @@
+{
+ "id": "higher-environmental-science",
+ "name": "Higher Environmental Science",
+ "level": "Higher",
+ "subject": "Environmental Science",
+ "family": "sciences",
+ "unlabelled": [
+  "routine"
+ ],
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "paper_sections": [
+    "paper1",
+    "paper2"
+   ]
+  },
+  {
+   "id": "cfe",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher (CfE) {year} Q{q}",
+   "name": "Higher CfE (2016–18)",
+   "short": "CfE H 2016–18",
+   "tag": "CfE",
+   "paper_sections": [
+    "paper2"
+   ]
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "paper1": {
+   "name": "Paper 1: case study",
+   "short": "Case study",
+   "marks": 20,
+   "minutes": 45
+  },
+  "paper2": {
+   "name": "Paper 2",
+   "short": "Paper 2",
+   "marks": 80,
+   "minutes": 120
+  }
+ },
+ "exam_format": 2027,
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "id": "n5-environmental-science",
+ "name": "National 5 Environmental Science",
+ "level": "National 5",
+ "subject": "Environmental Science",
+ "family": "sciences",
+ "unlabelled": [
+  "routine"
+ ],
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–"
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014)",
+   "short": "N5 2014"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "written": {
+   "marks": 90,
+   "minutes": 135
+  }
+ },
+ "exam_format": 2027,
+ "reports_by_part": [
+  "modern_2023",
+  "modern_2024",
+  "modern_2025"
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "id": "higher-classical-studies",
+ "name": "Higher Classical Studies",
+ "level": "Higher",
+ "subject": "Classical Studies",
+ "family": "history",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 2,
+   "mcq": 0,
+   "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "paper_sections": [
+    "literature",
+    "society"
+   ],
+   "left_out": {
+    "q": [
+     [
+      1,
+      1
+     ]
+    ],
+    "why": "Paper 1's question 1 is a 20-mark essay, one of two answered whole and marked by bands (subjects.md)"
+   }
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "literature": {
+   "name": "Classical literature",
+   "short": "Literature",
+   "marks": 10,
+   "minutes": 23
+  },
+  "society": {
+   "name": "Classical society",
+   "short": "Society",
+   "marks": 50,
+   "minutes": 110
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "id": "n5-engineering-science",
+ "name": "National 5 Engineering Science",
+ "level": "National 5",
+ "subject": "Engineering Science",
+ "family": "technologies",
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–"
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "sheets": [
+  {
+   "id": "data",
+   "title": "Data booklet",
+   "file": "data_booklet.pdf",
+   "pages": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "separate": true
+  }
+ ],
+ "exam": {
+  "written": {
+   "marks": 110,
+   "minutes": 110
+  }
+ },
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}

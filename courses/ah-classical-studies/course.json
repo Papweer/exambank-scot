@@ -1,0 +1,45 @@
+{
+ "id": "ah-classical-studies",
+ "name": "Advanced Higher Classical Studies",
+ "level": "Advanced Higher",
+ "subject": "Classical Studies",
+ "family": "history",
+ "unlabelled": [
+  "routine",
+  "challenging"
+ ],
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2016 on)",
+   "short": "AH 2016–",
+   "left_out": {
+    "q": [],
+    "headings": [
+     "CLASSICAL SOCIETY"
+    ],
+    "why": "Part B of each section is essays, one question answered whole (subjects.md)"
+   }
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "exam": {
+  "sources": {
+   "name": "Classical literature",
+   "short": "Sources",
+   "marks": 50,
+   "minutes": 90
+  }
+ }
+}

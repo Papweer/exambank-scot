@@ -1,0 +1,79 @@
+{
+ "id": "ah-engineering-science",
+ "name": "Advanced Higher Engineering Science",
+ "level": "Advanced Higher",
+ "subject": "Engineering Science",
+ "family": "technologies",
+ "unknown_faces": "drawn",
+ "answer_space": "ruled",
+ "answers": "booklet",
+ "answer_space_like": "higher-engineering-science",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2021,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2021 on)",
+   "short": "AH 2021–"
+  },
+  {
+   "id": "cfe",
+   "folder": "modern",
+   "to": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH (CfE) {year} Q{q}",
+   "name": "AH CfE (2016–19)",
+   "short": "CfE AH 2016–19",
+   "tag": "CfE"
+  }
+ ],
+ "share_codes": [
+  "modern"
+ ],
+ "sheets": [
+  {
+   "id": "data",
+   "title": "Data booklet",
+   "file": "data_booklet.pdf",
+   "pages": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "separate": true
+  }
+ ],
+ "exam": {
+  "written": {
+   "marks": 75,
+   "minutes": 150
+  }
+ },
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ]
+}
