@@ -100,7 +100,8 @@ export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly nu
   const lines = hs.filter((d) => {
     const [x0, y, x1] = r(d);
     if (inBox.has(d) || (x1 < EDGE * W && !(short && under(d))) || x1 - x0 < MIN_LINE || framed(r(d), new Set([d])) || !(labelled ? unwritten(d) : blank(d))) return false;
-    if (vs.some((v) => (near(r(v)[0], x0, 2.5) || near(r(v)[0], x1, 2.5)) && r(v)[1] - 2.5 <= y && y <= r(v)[3] + 2.5)) return false;   // (a table's rule)
+    if (vs.some((v) => x0 - 2.5 <= r(v)[0] && r(v)[0] <= x1 + 2.5 && r(v)[1] - 2.5 <= y && y <= r(v)[3] + 2.5)) return false;   // (an answer line stands
+                                                      // alone: an upright at an end is a table's rule, one along it a drawing's, N5 Biology 2015 Q3's DNA strand)
     return true;
   });
   const out: AnswerRun[] = [];

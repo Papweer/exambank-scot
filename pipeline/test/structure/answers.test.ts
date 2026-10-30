@@ -22,3 +22,12 @@ test("a line short of the edge under the text it answers is an answer line for t
   assert.deepEqual(ys(false), [539, 566]);            // ((a)(ii)'s two lines to the edge)
   assert.deepEqual(ys(true), [490, 539, 566, 615, 683]);   // (and (a)(i)'s, (a)(iii)'s and (b)'s one-word lines)
 });
+
+test("an answer line stands alone: a drawing's line an upright meets along it is none (N5 Biology 2015 Q3's DNA strand, 2018 Q14's lines are)", () => {
+  const c = loadCourse("n5-biology"), names = buildNames(c), lines = (src: string, p: number, rect: [number, number, number, number]) => {
+    const pg = loadDoc(c, src, names).page(p), all = Array.from({ length: pg.drawings.n }, (_, d) => d), glyphs = Array.from({ length: pg.glyphs.n }, (_, k) => k);
+    return runs(pg, true, rect, glyphs, all, new Set(), false, true).flatMap((r) => r.ys).map(Math.round);
+  };
+  assert.deepEqual(lines("modern_2015_paper", 15, [24, 67, 505, 235]), []);
+  assert.deepEqual(lines("modern_2018_paper", 31, [24, 500, 505, 615]).length, 2);
+});

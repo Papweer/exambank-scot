@@ -360,8 +360,9 @@ letters too). An underline no text takes stays `PENDING`, and the coverage check
 ## Answer space and working notes
 
 **Answer runs** (`answers.ts` `runs`) are found only in a course whose papers rule their answer space
-(`"answer_space": "ruled"`: Computing Science, Graphic Communication, N5 Design and Manufacture and Biology), among drawings
-nobody owns:
+(`"answer_space": "ruled"`: Computing Science, Graphic Communication, N5 Design and Manufacture and Biology), never on a
+multiple-choice question's paper, whose lines are its diagrams' (a lamp's wire, a graph's grid line: `Side.mcq`), among
+drawings nobody owns:
 
 - **Answer lines:** horizontal, black (every channel at most `DARK` 0x40), no thicker than `LINE_W` (1 pt), at least
   `MIN_LINE` (100 pt) long, reaching `EDGE` (0.75 of the page's width), or, for the structure only, short of it but
@@ -372,8 +373,8 @@ nobody owns:
   reaching `EDGE`: what follows a short one can be its part's, N5 Graphic Communication 2025 Q3 (a)(i)'s picture
   "shown below"). Not a line inside an answer box, framed by a
   drawing or a picture, written on (a glyph's foot within `ON`, 9 pt, above it), labelled (a glyph on its baseline
-  within `LABEL`, 150 pt, to its left: a template, "Mantissa ____"), or with an upright at either end (a table's
-  rule). Lines with the same ends (within 3 pt) no more than `STEP` (40 pt) apart are one run.
+  within `LABEL`, 150 pt, to its left: a template, "Mantissa ____"), or with an upright at either end or along it (a
+  table's rule; a drawing's, N5 Biology 2015 Q3's DNA strand: an answer line stands alone). Lines with the same ends (within 3 pt) no more than `STEP` (40 pt) apart are one run.
 - **Answer boxes:** a stroked rectangle (one path) or four rules, at least `MIN_BOX` (150 × 20 pt), reaching `EDGE`,
   holding nothing but their own rules, not framed by another drawing or a picture (a mock web page's frame belongs to
   its figure). Blank lines short of `EDGE` that end at most `BESIDE` (60 pt) left of a kept box and fill its height

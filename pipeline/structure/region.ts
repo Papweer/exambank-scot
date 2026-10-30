@@ -81,6 +81,7 @@ export interface Side {
                                             // drawn text): a paper's figure draws them
   upright: Map<number, Set<number>>;        // per page: glyphs read turned a hand correction sets upright (corrections.json)
   ruled: boolean;                   // the course's papers rule their answer space
+  mcq: boolean;                     // a multiple-choice question's paper: no answer space, whatever is ruled on it
   formulas: SideFormula[];          // its formulas, in reading order (stage 3)
   next: number;                     // the next object id
 }
@@ -201,7 +202,7 @@ function claimUnderlines(cl: Claiming): void {
 /** 7. answer space (ruled courses): runs of answer lines and empty boxes; working notes, wherever printed */
 function claimAnswers(cl: Claiming): void {
   const { s, pg, c, piece, r, out } = cl, g = pg.glyphs;
-  for (const run of runs(pg, s.ruled, [...r.rect] as [number, number, number, number], unclaimed(cl, ItemKind.GLYPH, cl.glyphs), cl.drawings, new Set(cl.drawings.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) !== NOBODY)), false, true)) {
+  for (const run of runs(pg, s.ruled && !s.mcq, [...r.rect] as [number, number, number, number], unclaimed(cl, ItemKind.GLYPH, cl.glyphs), cl.drawings, new Set(cl.drawings.filter((d) => c.owner(ItemKind.DRAWING, r.page, d) !== NOBODY)), false, true)) {
     const id = s.next++;
     if (TRACING) trace(`answers.${run.k}`, [...run.d].map((d) => drawingSubject(pg, d)), { top: run.top, bottom: run.bottom });
     c.claimAll(ItemKind.DRAWING, r.page, [...run.d], id, Why.ANSWER);
@@ -473,8 +474,8 @@ export function claimSide(ctx: QuestionContext, side: "paper" | "ms"): Side {
   }
   const upright = new Map(pages.map((p) => [p, uprightGlyphs(ctx.course, ctx.id, doc, p, ctx.page(doc, p))]));
   const s: Side = { side, doc, pages, pieces, same, claims, members, slots: objs, objects: [], regionOf: new Map(), underlines: new Map(), notes, drawnText, upright, right: m.text.right,
-    ruled: ctx.course.config.answer_space === "ruled", formulas: [], next };
-  const text = textContext(m, dm.fonts, dm.dirs, ctx.course.options, side === "paper" && spec.type === "mcq");
+    ruled: ctx.course.config.answer_space === "ruled", mcq: side === "paper" && spec.type === "mcq", formulas: [], next };
+  const text = textContext(m, dm.fonts, dm.dirs, ctx.course.options, s.mcq);
   const maths = ctx.course.config.formulas === false ? null : { ...mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as Family[], dm.dirs), style: documentStyle(ctx, doc) };
   pieces.forEach((p, k) => p.regions.forEach((r, rno) => {
     for (const o of claimRegion(s, ctx.ruled(doc, r.page), k, rno, r, text, maths)) { s.objects.push(o); s.regionOf.set(o.id, rno); }
