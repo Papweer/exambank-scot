@@ -146,16 +146,33 @@ const bdDuration = m => [Math.floor(m / 60) && plural(Math.floor(m / 60), "hour"
 function bdSupps() {
   const nums = bdNumbers(), out = new Map();
   for (const id of paperItems().all) for (const s of suppsOf(id)) {
+    if (isWorksheet(s) && bdAnswerBooks()) continue;       // (in the answer booklet: bdWorksheets)
     if (!out.has(s.id)) out.set(s.id, { s, nums: [] });
     out.get(s.id).nums.push(nums[id]);
   }
   const list = [...out.values()];
-  const and = l => l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : `${l[0]}`;
   list.forEach((x, k) => {
     x.name = `Supplementary sheet${list.length > 1 ? ` ${k + 1}` : ""}`;
-    x.label = `${x.name} for use with question${x.nums.length > 1 ? "s" : ""} ${and(x.nums)}`;
+    x.label = `${x.name} for use with question${x.nums.length > 1 ? "s" : ""} ${bdAnd(x.nums)}`;
   });
   return list;
+}
+const bdAnd = l => l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : `${l[0]}`;
+// The paper's worksheets, where it has an answer booklet (else they are supplementary sheets): each is answered on, so it
+// prints in that booklet in place of the spaces of the parts it serves, at the first kept, under the paper's numbers (a
+// part left out takes its sheet with it): [{id, s, parts (their labels), name ("3 (a)")}]
+function bdWorksheets() {
+  if (!bdAnswerBooks()) return [];
+  const nums = bdNumbers(), out = [];
+  for (const id of paperItems().all) for (const s of suppsOf(id).filter(isWorksheet)) {
+    const served = s.for.filter(f => f.q === C.byId[id].source.q).flatMap(f => f.parts);
+    const kept = bdLeaves(id).length ? bdLeaves(id).map(p => p.label).filter(l => bdKeeps(id, l)) : ["q"];
+    const parts = served.length ? kept.filter(l => served.some(p => l === p || l.startsWith(`${p}.`))) : kept.slice(0, 1);
+    if (!parts.length) continue;
+    const named = served.find(p => parts[0] === p || parts[0].startsWith(`${p}.`));
+    out.push({ id, s, parts, name: `${nums[id]}${named ? ` ${bdShown(id, named)}` : ""}` });
+  }
+  return out;
 }
 
 // ---------- the booklets ----------
@@ -314,9 +331,15 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   // whole, "3."), as tall as set
   const spaces = g => {
     if (!g) return;
+    const sheets = bdWorksheets();
     for (const id of g.ids) {
       const leaves = bdLeaves(id).length ? bdLeaves(id).filter(p => bdKeeps(id, p.label)) : C.byId[id].type === "written" ? [{ label: "q" }] : [];
       leaves.forEach((p, k) => {
+        const sheet = sheets.find(w => w.id === id && w.parts.includes(p.label));
+        if (sheet) {
+          if (sheet.parts[0] === p.label) sheet.s.pages.forEach((pg, j) => own("supp", { pg, label: `Worksheet for question ${sheet.name}${j ? " (continued)" : ""}`, alt: sheet.s.title }));
+          return;
+        }
         const h = Math.min(bdSpaceOf(id, p.label), bdMaxSpace());
         if (!page || (y + h > G.bottom && y > G.top)) newPage(true, { spaces: true });
         page.blocks.push({ el: null, y, h, item: id, part: p.label, first: k === 0, num: `${nums[id]}.${p.label === "q" ? "" : bdShown(id, p.label)}` });

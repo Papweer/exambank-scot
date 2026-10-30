@@ -314,9 +314,9 @@ const FAMILIES = {
     bookletAnswers: {                                    // (Higher and AH Design and Manufacture: as Mathematics')
       single: true, numbering: "throughout", sectionNames: false,
       two: [{ key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
-              pages: ["cover", "sheets", "sections", "end:paper", "pad"] }],
+              pages: ["cover", "sheets", "sections", "end:paper", "pad"] }, SUPPS_BOOK],
       one: [{ key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
-              pages: ["cover", "sheets", "sections", "end:paper", "pad"] }],
+              pages: ["cover", "sheets", "sections", "end:paper", "pad"] }, SUPPS_BOOK],
       answerBooks: {
         two: [{ key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
                 pages: ["cover", "spaces", "extra", "marker", "pad"] }],
@@ -336,6 +336,7 @@ const FAMILIES = {
           ["sheets", sheetsName, c => c.sheets("")],
           ["write", "Where to write", c => c.space ? "Write your answers clearly in the answer booklet provided. In the answer booklet you must clearly identify the question number you are attempting."
                                                    : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
+          ["worksheets", "Worksheets", c => c.worksheets ? `For ${c.worksheets}, write your answers clearly in the worksheets provided in the answer booklet.` : ""],
           TECH_INK,
           ["leave", "Handing in", c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`],
         ],
@@ -346,6 +347,7 @@ const FAMILIES = {
           TECH_INK,
           ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
         ],
+        supps: SUPPS_COVER,
       },
     },
   },
@@ -447,7 +449,7 @@ const FAMILIES = {
   },
   history: {
     commands: [["describe", "Describe"], ["explain", "Explain the reasons"], ["judgement", "To what extent / How important"],
-               ["usefulness", "Evaluate the usefulness"], ["compare", "Compare the views"], ["fully", "How fully"],
+               ["usefulness", "Evaluate the usefulness"], ["compare", "Compare"], ["fully", "How fully"],
                ["interpretations", "How much do sources reveal"], ["analyse", "Analyse or in what ways"]],
     kinds: { describe: "Describe", explain: "Explain", judgement: "Short essay (judgement)", usefulness: "Usefulness of a source",
              compare: "Compare", how_fully: "How fully", interpretations: "Interpretations", source_analysis: "Analyse a source", analyse: "Analyse" },

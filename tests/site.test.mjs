@@ -1436,6 +1436,27 @@ await page.evaluate(() => { BD.L.sheets.data = true; });
 booked = await covered(false);
 check(namedBooklet && booked[0].kinds.includes("sheet"), "a technology's data booklet: named on the cover, its pages printed when put in", JSON.stringify(booked[0].kinds));
 await page.evaluate(() => { delete BD.L.sheets.data; state.basket = []; });
+// (AH Engineering Science's worksheets, on Higher Design and Manufacture's questions until it is exported: in the answer
+// booklet in place of the part's space, the paper's number over the printed one, named on the question paper's cover)
+await buildIn("higher-design-and-manufacture");
+const sheeted2 = await page.evaluate(async () => {
+  const e = C.entries.find(x => x.type === "written" && leafParts(x).length > 1), parts = leafParts(e).map(p => p.label);
+  await need([e.id]);
+  e.supp = ["1"];
+  C.supps[e.source.paper] = [{ n: "1", title: `Worksheet for question ${e.source.q} (${parts[0][0]})`, for: [{ q: e.source.q, parts: [parts[0].split(".")[0]] }], spread: false, pages: [{ src: "/x.svg", w: 595, h: 842, turn: 0, head: [0.1, 0.05, 0.6, 0.08] }] }];
+  state.basket = [e.id];
+  const heads = bdBooklets(true).flatMap(b => b.pages.filter(pg => pg.kind === "supp").map(pg => pg.label));
+  return { id: e.id, first: parts[0].split(".")[0], heads, spaces: bdBooklets(true).flatMap(b => b.pages.flatMap(pg => (pg.blocks || []).map(x => x.part))) };
+});
+booked = await covered(false);
+check(sheeted2.heads.join() === `Worksheet for question 1 (${sheeted2.first})` && !sheeted2.spaces.some(p => p === sheeted2.first || p.startsWith(`${sheeted2.first}.`)) && sheeted2.spaces.length > 0 && /For question 1 \(.\), write your answers clearly in the worksheets/.test(booked[0].cover) && booked.length === 1,
+      "a worksheet prints in the answer booklet in place of its part's space, under the paper's number, named on the cover", JSON.stringify([sheeted2, booked.map(b => b.key)]));
+const left = await page.evaluate(first => { const id = state.basket[0]; BD.keep.set(id, leafParts(C.byId[id]).map(p => p.label).filter(l => l.split(".")[0] !== first)); const n = bdBooklets(true).flatMap(b => b.pages.filter(pg => pg.kind === "supp")).length; BD.keep.delete(id); return n; }, sheeted2.first);
+check(left === 0, "a part left out takes its worksheet with it", String(left));
+await page.evaluate(() => { BD.L.space = false; });
+booked = await covered(false);
+check(booked.map(b => b.key).join() === "paper,supps", "with no answer booklet a worksheet is a supplementary sheet", JSON.stringify(booked.map(b => b.key)));
+await page.evaluate(() => { BD.L.space = true; state.basket = []; });
 check(await page.evaluate(() => { browseFilters(); const asked = new Set(C.entries.flatMap(e => e.commands || [])), offered = FILTERS.find(f => f.id === "cmd").opts.map(o => o[0]); return offered.length > 0 && offered.every(k => asked.has(k)) && !offered.includes("complete"); }),
       "the command words offered are those the course's questions ask with");
 

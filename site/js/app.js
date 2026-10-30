@@ -228,6 +228,7 @@ const suppsOf = id => {
   const e = C.byId[id], all = e?.supp && C.supps[e.source?.paper];
   return all ? all.filter(s => e.supp.includes(s.n)).map(s => ({ ...s, id: `supp:${e.source.paper}:${s.n}`, paper: e.source.paper })) : [];
 };
+const isWorksheet = s => /^worksheet\b/i.test(s.title);    // (a sheet answered on: AH Engineering Science's "Worksheet for question 2 (a)")
 const suppById = sid => { const [, paper, n] = sid.split(":"), s = (C.supps[paper] || []).find(x => x.n === n); return s && { ...s, id: sid, paper }; };
 // A question's sources (History's: the extracts and documents it names, which the paper prints together before a
 // part's questions or above the one naming them; its pieces "source:A" …, the index's letters), shown beside it as
