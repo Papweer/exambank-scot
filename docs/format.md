@@ -378,6 +378,8 @@ The pages fill slots when they draw (`fillSlots`, `site/js/ui.js`; `filled`, `si
   raised full stop (the middle dot it stands for, on a full stop's advance); in a `serif` run "=", "+" and "×" in the
   heavier design the 2012-2015 schemes' Times New Roman prints. sqa-font and sqa-serif draw each variant from its own
   glyph ([fonts.md](fonts.md)); the layout gives it its own advance.
+- **A mark printed in another design**: "✓" and "✗" are Wingdings' design, with U+FE00 Wingdings 2's and with U+FE01
+  Zapf Dingbats'. Which one is told by the printed face, as the codes do not tell them apart.
 - **Special spaces** (sixth, eighth, hair, en, em, and runs of them where a gap was printed wider or narrower than a
   word space) are characters.
 - **A step's number** is a circled number, ① to ⑳, and a step's letter a circled capital, Ⓐ to Ⓩ.

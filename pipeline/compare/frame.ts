@@ -368,6 +368,8 @@ function inkIn(c: Checking, b: readonly number[], drawings = false): boolean {
   return false;
 }
 
+const TICK_LINE = /^the line "[✓✗]/, TICK_DROP = 0.25;   // em: a tick in a design the site has not (old Higher 2010-11's, its font unknown)
+                                    // prints this much lower than sqa-font's: the character right, its ink no measure of its place
 /** a re-set frame's rows: each line or lone formula against the rest of its printed line, and against what was printed
  *  just before it on that line in its container (within the re-set's SET_WITH, nothing printed between: set with it, an
  *  equation's arrow its own text), their gap as drawn against as printed (POS_ALONG, and the gap's own share of the
@@ -384,7 +386,8 @@ function checkRows(c: Checking, items: RowItem[], s: number): void {
       const others = row.filter((o) => o.id !== it.id), ref = others.some((o) => o.same) ? others.filter((o) => o.same) : it.same ? [] : others;
       if (!ref.length) continue;                      // (one in its printed design: against its likes only)
       const xs = ref.flatMap((o) => (o.move[0] === null || o.within !== it.within ? [] : [o.move[0]])), dx = it.move[0] !== null && xs.length ? it.move[0] - median(xs) : 0;
-      const dy = it.move[1] - median(ref.map((o) => o.move[1])), down = it.formula ? FORMULA_POS : it.same && ref.every((o) => o.same) ? POS_DOWN : POS_DOWN_OTHER;
+      const dy = it.move[1] - median(ref.map((o) => o.move[1])), held = it.formula ? FORMULA_POS : it.same && ref.every((o) => o.same) ? POS_DOWN : POS_DOWN_OTHER;
+      const down = !it.same && TICK_LINE.test(it.what) ? Math.max(held, TICK_DROP * it.size) : held;
       if (Math.abs(dx) < POS_ALONG && Math.abs(dy) < down) continue;
       const why = `${it.what} drawn ${Math.abs(dx) / POS_ALONG >= Math.abs(dy) / down ? `${r2(Math.abs(dx))} pt ${dx > 0 ? "right" : "left"} of` : `${r2(Math.abs(dy))} pt ${dy > 0 ? "below" : "above"}`} the rest of its printed line`;
       (it.formula ? rep.formulas : rep.words).bad.push(it.formula ? { id: it.id, why, box: it.box } : { id: it.id, text: it.what, box: it.box, why });

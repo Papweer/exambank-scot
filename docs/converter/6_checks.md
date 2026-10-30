@@ -336,7 +336,8 @@ Each formula of a text, as the page drew it, against its print:
 Each re-set line and each formula alone on its line, by its printed baseline, against the other objects printed on
 the same line (baselines `ROW`, 1 pt, apart): its move down against the median of theirs (those in their printed
 design first; one in its printed design against its likes only), within `FORMULA_POS` for a formula, `POS_DOWN` where
-all are in their own design, else `POS_DOWN_OTHER`; and along, where the frame keeps its printed sizes (its letters'
+all are in their own design, else `POS_DOWN_OTHER` (a line starting with a tick or a cross in a design the site has
+not, `TICK_DROP`, 0.25 em: old Higher 2010-11's prints that much lower than sqa-font's); and along, where the frame keeps its printed sizes (its letters'
 median scale within `KEEPS`, 0.02, of 1: an old scheme's Times), its start against theirs in the same container (a
 table's cell) within `POS_ALONG`. It finds a line of working drawn off the "=" beside it, a text started a few points
 left of its print, a raised reference drawn on the line. And where the line before is not judged along so (in another

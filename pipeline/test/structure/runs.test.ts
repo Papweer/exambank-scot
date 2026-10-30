@@ -83,6 +83,15 @@ test("runs: × printed in Trebuchet 2010 is its variant, the character and U+FE0
   assert.deepEqual(out.map((r) => [r.s, r.track, r._g?.length]), [["2×\ufe003", undefined, 4]]);
 });
 
+test("runs: ✓ and ✗ carry their face's design: Wingdings' plain, Wingdings 2's U+FE00, Zapf Dingbats' U+FE01", () => {
+  for (const [family, want] of [["wingdings", "✓"], ["wingdings2", "✓\ufe00"], ["zapf-dingbats", "✓\ufe01"]] as const) {
+    const face: RunCtx = { ...ctx, fonts: [font, { ...font, family, role: "dingbat" }] };
+    const specs = set("a✓", 100, kern); specs[1]!.font = 1;
+    const pg = page(specs), ln = pg.lines(), out = runs(pg, ln, Array.from(ln.order.subarray(ln.start[0]!, ln.start[1]!)), face);
+    assert.equal(out.map((r) => r.s).join(""), `a${want}`, family);
+  }
+});
+
 test("kerning: a paragraph printed unkerned is kern 0; one kerned is not; one mixed is flagged (kept kerned)", () => {
   const para = (specs: Spec[]) => { let k; runsOf(specs, (pg, rs) => { track([rs]); k = kerning(pg, [rs], ctx.fonts); }); return k!; };   // (as
                                                       // sections.ts: its tracking first without the pairs it reads)
