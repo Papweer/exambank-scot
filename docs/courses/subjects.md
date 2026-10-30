@@ -22,9 +22,9 @@ Contents:
 - In 2025-26, 46 National 5, 49 Higher and 32 Advanced Higher courses have an exam (Chinese Languages counted as its
   three courses). Without one: N5 Physical Education, Practical Cake Craft, Practical Metalworking and Practical
   Woodworking (no exam from 2025-26), AH Art and Design (both), Drama, Music Technology and Physical Education.
-- The site leaves out what can only be practised whole, and Accounting. 56 of the 127 courses go; 71 stay, and the
-  course picker lists those 71 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions yet
-  greyed out.
+- The site leaves out what can only be practised whole, and Accounting and Dance. 58 of the 127 courses go; 69 stay,
+  and the course picker lists those 69 (`CATALOGUE` less `NOT_TAKEN` in `site/js/nav.js`), a course without questions
+  yet greyed out.
 - Twenty-five courses are in the bank: Physics, Chemistry and Biology at all three levels, Higher Human Biology, AH
   Mathematics, Computing Science, Graphic Communication and Design and Manufacture at all three levels, N5 and Higher
   Geography, and History at all three levels.
@@ -59,7 +59,13 @@ What can only be practised whole, because it cannot be split into questions, is 
 - a course left with a third of its exam or less: Higher Modern Studies (28 of 80 marks), AH Modern Studies (30 of
   90), Higher RMPS (20 of 80), AH RMPS (30 of 90), N5 Drama (20 of 60), Politics (one 8-mark question);
 - AH Geography (the maintainer, 2026-10-28): each of its two or three questions is built on the paper's OS map,
-  tracing overlay and supplementary items, some on an atlas the site cannot give.
+  tracing overlay and supplementary items, some on an atlas the site cannot give;
+- questions a published paper has lost for copyright, their picture, case study or text replaced by a notice ("This
+  image has been removed for copyright purposes"), even where the notice links to the picture (the maintainer,
+  2026-10-30): N5 Art and Design 2018's questions 9 and 12; Higher Art and Design 2023's question 3; Higher Photography
+  2025's question 4; N5 Media 2026's question 6; N5 Business Management 2016's and 2021's question 1; Higher Business
+  Management 2017's and 2024's Section 1; old Higher Business Management 2013's question 1. The 25 courses in the bank
+  have none (their papers searched for the notices, 2026-10-30).
 
 So 53 courses go whole: English (3); Latin (3); French, German, Spanish, Italian, the three Chinese Languages and
 Gaelic (Learners) at N5, Higher and AH, and Urdu at N5 and Higher (26); ESOL (2); Gàidhlig (3); Music (N5, Higher, AH,
@@ -67,9 +73,10 @@ and AH Music: Portfolio); Music Technology (N5, Higher); N5 Administration and I
 Higher); Modern Studies and RMPS at Higher and AH; AH Geography. Coursework (assignments, projects, portfolios,
 performances) is not the site's either.
 
-Accounting (N5, Higher, AH) is not taken either (the maintainer, 2026-10-30: "it looks like a pain to support"): its
+Two subjects are not taken either (the maintainer, 2026-10-30). Accounting (N5, Higher, AH), "a pain to support": its
 answers are ledger accounts and financial statements written on templates (N5's a separate workbook), its schemes
-spreadsheet grids marked cell by cell, on pages of their own sizes. That makes 56 courses out and 71 in.
+spreadsheet grids marked cell by cell, on pages of their own sizes. Dance (N5, Higher), which does not fit the bank: its
+questions are about the candidate's own dancing and the works they chose. That makes 58 courses out and 69 in.
 
 Kept, as the rule is judged:
 
@@ -122,7 +129,7 @@ passages, poems and recordings, and Accounting's statements on templates and spr
 | N5, Higher, AH History | N5 2014-2026; Higher 2015-2026 (Paper 2 2019 on, CfE 2015-18's Section 1), old Higher 2013-14 (Paper 2); AH 2016-2026 (Part B), old AH 2014 (each field's Part 2) | N5 current, first (2015-17), 2014's (its 20 contexts each numbered from 1, `parts: 20`); Higher current (`paper_numbers`), CfE, old (`parts: 6`, its Special Topics); AH current, CfE, old (`parts: 22`, `scheme_parts`) | The history family; contexts as units by rule (G15); sources found and given to the questions naming them, converted as `source:` pieces (G16) and shown in a panel beside them; essays left out by heading or part (`left_out.headings`, `left_out.parts`); N5 2022-23's "(a) OR (b)"; marking principles by type (`principles.json`); no routine or challenging labels (Decisions) | Old Higher before 2013, old AH before 2014; the course reports (no labels taken from them) |
 
 Each course goes over the review page before it is published. What is left failing per course is in
-[../known_issues.md](../known_issues.md). The papers of the other 46 courses the site takes are filed in their folders,
+[../known_issues.md](../known_issues.md). The papers of the other 44 courses the site takes are filed in their folders,
 without a `course.json` (so no tool lists them); what they need is surveyed in
 [../../](../../).
 
@@ -244,8 +251,8 @@ Each need: the courses that have it, what the site does now, and what to build. 
 
 - **Who:** Chemistry's and Physics' open-ended questions (3, 2, 1 or 0); Biology's capped point lists; Mathematics'
   mark a bullet with generic and illustrative schemes; Economics' identify, explain and develop codes; the social
-  subjects' capped lists per type of question and general principles per command word; Dance's level descriptors;
-  PE's and Photography's example lists.
+  subjects' capped lists per type of question and general principles per command word; PE's and Photography's
+  example lists.
 - **Now:** every scheme is drawn as printed, with its own columns and titles
   ([../site/rendering.md](../site/rendering.md)); a marked part has a whole-number max mark (or halves, `halves`);
   self-marking is a bar from 0 to the max. A scheme that marks by type of question (Geography's, History's) has its
@@ -257,7 +264,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
   general principles but no types (not read) and AH History 2022 prints none. Other courses' general principles
   before the questions are skipped: the scheme's rows start after them (`pipeline/index/scheme.ts`).
 - **To build:** the other social subjects' types by their command words, and a type named mid-sentence; Economics'
-  identify, explain and develop codes, Dance's level descriptors.
+  identify, explain and develop codes.
 
 ### 6. Answers the site could check: *answers*
 
@@ -268,9 +275,17 @@ Each need: the courses that have it, what the site does now, and what to build. 
 - **On paper:** graphs, structural formulae, economic diagrams, trace tables,
   wireframes, true-scale and technical drawings, sketches, argument diagrams.
 - **Now:** one letter is the only answer given on screen; everything else is self-marked, ticked options included.
-- **To build:** more kinds the site can check (several ticks, matching, a number within a tolerance) serve a few
-  courses and can wait; the rest stays on paper, the printed paper keeping its grid, template or blank and Practice
-  showing the scheme's model answer.
+- **To build:**
+  - printed options clicked where they are printed, beside the letter column and letter keys (the website session,
+    asked 2026-10-30): the regions `answerBoxes` already draws the answer in;
+  - tick boxes on the same mechanism (the maintainer, 2026-10-30): no letters and no Show answer, one line in the
+    letter column's place ("Tick a box on the question"), the whole option the target, its box drawing a ✓ when
+    clicked and marked as a letter is; several ticks toggle, with a Check once one is ticked, each box marked right or
+    wrong and how many to tick taken from the scheme. In the data the options are numbered in reading order, never
+    shown; a scheme's answer in words ("Aperture") is matched to its box by text;
+  - other kinds the site could check (matching, a number within a tolerance) serve a few courses and can wait; the
+    rest stays on paper, the printed paper keeping its grid, template or blank and Practice showing the scheme's model
+    answer.
 
 ### 7. Pictures, maps and colour: *colour*
 
@@ -284,11 +299,9 @@ Each need: the courses that have it, what the site does now, and what to build. 
   (`pipeline/render/pictures.ts`). Supplementary sheets are vector pages (each page's own SVG, its pictures JPEGs at most 200 ppi,
   `pipeline/tools/sheets.ts`). Geography's OS maps are a paper's sheets: rendered whole once a paper as a JPEG of 250
   ppi (`MAP_PPI`), a 2,048 px view copy swapped for it when zoomed or full screen, and each map printed as a PDF at
-  its printed size beside a built paper. Pictures removed from the published papers for copyright (Media's posters
-  2024-26, Art and Design 2023, Photography 2025) leave a question without its subject.
+  its printed size beside a built paper.
 - **To build:** a picture in a question kept whole as printed (no text taken out), at a resolution to read, in colour
-  (Art and Design, Photography, Media's poster); the builder printing a colour insert; a question whose picture was
-  removed kept out.
+  (Art and Design, Photography, Media's poster); the builder printing a colour insert.
 
 ### 8. Notation: *notation*
 
@@ -360,7 +373,7 @@ Each need: the courses that have it, what the site does now, and what to build. 
 
 ### 12. Many courses: *picker*
 
-- The course picker lists the 71 courses the site takes, by level; a course without questions is greyed out, and
+- The course picker lists the 69 courses the site takes, by level; a course without questions is greyed out, and
   the courses left out or without an exam are not listed. A course's `subject` and `level` must match the picker's
   names exactly.
 - Gaelic-medium papers (Mathematics, Applications of Mathematics, Geography, History, Modern Studies; N5 RMPS from
@@ -387,6 +400,7 @@ the bank" marks the courses already in ([above](#the-courses-in-the-bank)).
 | Modern Studies (Higher, AH) | Essays, leaving a third or less. N5 stays |
 | RMPS (Higher, AH) | Essays and 20-mark questions, leaving a third or less. N5 stays |
 | Accounting (N5, Higher, AH) | Not taken (the maintainer, 2026-10-30): answers on templates and workbooks, schemes as spreadsheet grids |
+| Dance (N5, Higher) | Not taken (the maintainer, 2026-10-30): answers about the candidate's own dancing and chosen works |
 
 ### Sciences and mathematics
 
@@ -445,10 +459,9 @@ Every paper here is answered in a separate answer booklet, except N5 Philosophy'
 
 | Course | Exam | Needs | Notes |
 |---|---|---|---|
-| Media | N5 only: 48 marks, 1 h 40 | *colour*, *writing* | Questions on media the candidate studied, then one on a film poster; posters removed from some 2024-26 papers |
-| Art and Design | N5: 40 marks, 1 h 20. Higher: 60, 2 h | *colour*, *choice*, *writing* | Colour artworks in the paper (10-19 MB PDFs). Higher 2023's question 3 image removed |
-| Photography | Higher only: 30 marks, 1 h (10 multiple choice, then two photographs) | *colour*, *material*, *answers* | A colour supplementary sheet; some options are photographs. 2025's question 4 image removed |
-| Dance | N5: 30 marks, 1 h. Higher: 40, 2 h | *writing* | Answers about the candidate's own dancing and chosen works |
+| Media | N5 only: 48 marks, 1 h 40 | *colour*, *writing* | Questions on media the candidate studied, then one on a poster, cover or advert; 2026's film poster removed, its question left out |
+| Art and Design | N5: 40 marks, 1 h 20. Higher: 60, 2 h | *colour*, *choice*, *writing* | Colour artworks in the paper (10-19 MB PDFs). Images removed, their questions left out: N5 2018's questions 9 and 12, Higher 2023's question 3 |
+| Photography | Higher only: 30 marks, 1 h (10 multiple choice, then two photographs) | *colour*, *material*, *answers* | A colour supplementary sheet; some options are photographs. 2025's question 4 image removed, the question left out |
 | Physical Education | Higher only: 50 marks, 2 h 30 | *material*, *writing* | Section 3's scenario with a graph or table |
 
 ## Order of work
@@ -523,11 +536,12 @@ annual gross revenue: none under £1,000. Whoever thinks their use is excepted c
   self-certification, free while it earns under £1,000 a year, with the wording wherever its questions appear. The
   guidance also forbids content being "adapted" without consent: the editor's changed copies and the builder's
   rearranged papers are worth naming on the form.
-- Third parties' material (sources, maps, photographs, artworks, posters) is not Qualifications Scotland's to
-  license: past papers allow it only "on a non-commercial basis for the purposes of instruction in an educational
-  establishment". The published papers already leave some out (Media's posters 2024-26, Photography 2025, Art and
-  Design Higher 2023). Geography's OS maps say "For educational use only": reproducing them needs Ordnance Survey's
-  permission, but they are published as the mirroring sites publish them (Decisions).
+- Third parties' material (sources, maps, photographs, artworks, posters) is not Qualifications Scotland's to license:
+  past papers allow it only "on a non-commercial basis for the purposes of instruction in an educational establishment".
+  The published papers already leave some out (N5 Media 2026, Higher Photography 2025, Art and Design N5 2018 and Higher
+  2023, some of Business Management's case studies); those questions are not in the bank. Geography's OS maps say "For
+  educational use only": reproducing them needs Ordnance Survey's permission, but they are published as the mirroring
+  sites publish them (Decisions).
 - The sites that mirror the papers (scotpapers.com, jabchem.org.uk, mrmackenzie.co.uk, maths.scot) publish them
   whole, third parties' material included, with no action against them that is known; the one thing taken down was
   scotpapers.com's Music audio (commercial recordings). The likely worst case is an owner asking for an item to come
@@ -544,8 +558,10 @@ How the site carries the wording and the credits, and takes something down:
   questions' marks come from, not by its length: kept where they are the course's knowledge applied to it (N5 and
   Higher Business Management's Section 1, AH Economics' Section 1, Environmental Science's case studies), left out
   where they are read from it (AH Business Management's case study; the maintainer, 2026-10-30).
-- **Accounting is not taken** (the maintainer, 2026-10-30): its answers are statements on templates and its schemes
-  spreadsheet grids.
+- **Accounting and Dance are not taken** (the maintainer, 2026-10-30): Accounting's answers are statements on templates
+  and its schemes spreadsheet grids; Dance's questions are about the candidate's own dancing.
+- **A question that has lost its picture or text for copyright is not in the bank,** even where the paper links to the
+  picture (the maintainer, 2026-10-30).
 - **The sciences and mathematics first,** the least that is new.
 - **How far back:** the older papers too, from 2007 where the PDFs have text (old and Revised Higher, old AH), and
   2020's unused and 2021's resource papers. An old series not yet in the bank is added where more than a few of its
@@ -588,6 +604,9 @@ How the site carries the wording and the credits, and takes something down:
   History's are (the maintainer, 2026-10-30). A material several questions share (AH Economics' article) is the
   paper's, each question saying whether it uses it or it only sets the scene: the panel opens with the first, a
   closed tab for the second (the maintainer, 2026-10-30).
+- **Multiple choice is answered on the question:** printed options can be clicked where they are printed, in the
+  existing subjects too, and unlettered tick boxes keep their boxes, no letters and no Show answer (the maintainer,
+  2026-10-30; [What other subjects need](#6-answers-the-site-could-check-answers)).
 - **Geography's OS maps:** on the site one large image, shown much as a supplementary sheet is (a better zoom would be
   good); beside a built paper a separate PDF at the map's printed size, never printed with the A4 documents (the
   maintainer, 2026-10-28).

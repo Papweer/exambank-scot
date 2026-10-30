@@ -115,6 +115,10 @@ Pitfalls:
   item statistics a merged scheme carries at its end.
 - scotpapers.com's merged papers bind the answer booklet's pages in (the cover, the answer grid's instructions); its
   older schemes and supplementary sheets can be scans without text.
+- A paper can have lost material for copyright, a notice in its place ("This image has been removed for copyright
+  purposes", "Case study removed due to copyright issues"). Search the papers for it. A question without its picture
+  or text is not in the bank, even where the notice links to the picture (`left_out`; subjects.md). A question removed
+  whole leaves the paper numbering from question 2, while its scheme may still list it.
 - A missing year is listed in [../known_issues.md](../known_issues.md) ("Sources"), not waited for.
 
 ## 2. course.json

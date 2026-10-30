@@ -61,7 +61,7 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Case fraction**: a fraction set with a slash, its numerator raised and its denominator lowered (½).
   [converter/4_formulas.md](converter/4_formulas.md#the-tree)
 - **`CATALOGUE`, `NOT_TAKEN`**: the course picker's list of courses by curriculum area, less those the site leaves
-  out or does not take: 71 courses. [site/pages.md](site/pages.md#the-course-picker-coursepop-cpbody)
+  out or does not take: 69 courses. [site/pages.md](site/pages.md#the-course-picker-coursepop-cpbody)
 - **Census**: a `convert` run that counts every traced rule's decisions and lists the rules deciding something in
   three questions or fewer: candidates for a general rule, or hand fixes in disguise.
   [converter/run_and_tools.md](converter/run_and_tools.md#the-census)
