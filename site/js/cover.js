@@ -181,9 +181,10 @@ function cvSections() {                                    // (the list's tabs: 
     html: `<div data-zone="fields">${cvFieldOrder().map(k => row(k, `fields:${k}`, cvCheck("cv-field", k, cvFieldOn(k), esc(cvFieldOf(k).label)),
       CV_FIELDS[k] ? "" : iconbtn("trash", "Delete this field", `data-act="cv-delfield" data-v="${esc(k)}"`, "cv-del"))).join("")}</div>
       ${CV.adding ? `<label class="field cv-newf"><input data-cvnew placeholder="Its name, then Enter" aria-label="The new field's name"></label>` : ""}` });
+  const facts = cvFacts();
   for (const b of books) out.push({ id: b, title: cvDef(b).title,
     short: cvTabName(b), add: add("cv-newtext", b, "Custom text"),
-    html: `<div data-zone="parts:${b}">${cvPartOrder(b).map(p => p === "fields"   // (the boxes: no box to tick, they go with their last detail; its words open Details)
+    html: `<div data-zone="parts:${b}">${cvPartOrder(b).filter(p => p === "fields" || cvOwnText(p) || cvWords(b, p, facts)).map(p => p === "fields"   // (none of what this paper prints nothing of. The boxes: no box to tick, they go with their last detail; its words open Details)
       ? row(p, `${b}:${p}`, `<span class="check cv-nocheck" data-act="cv-tab" data-v="fields" title="Their details are in the Details tab"><span class="box"></span><span class="check-label">${esc(cvPartLabel(b, p))}</span></span>`, "", " cv-tolink")
       : row(p, `${b}:${p}`, cvCheck("cv-part", `${b}|${p}`, cvOn(b, p), esc(cvPartLabel(b, p))),
           cvOwnText(p) ? iconbtn("trash", "Delete this text", `data-act="cv-deltext" data-v="${esc(`${b}|${p}`)}"`, "cv-del") : "")).join("")}</div>` });

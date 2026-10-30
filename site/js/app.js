@@ -116,7 +116,7 @@ const examSections = (pick = null) => courseSections().map(([k]) => k).filter(k 
 });
 const choiceSections = () => courseSections().map(([k]) => k).filter(k => C.profile.exam?.[k]?.or);   // (the sections a candidate chooses between)
 const calcCourse = () => !!C.profile.exam?.calc;            // (Mathematics: its two papers, without and with a calculator)
-const paperCourse = () => !!C.profile.exam?.paper1;         // (Advanced Higher Statistics: its two papers, a calculator in both)
+const paperCourse = () => !!C.profile.exam?.paper1;         // (a course of two papers, named: AH Statistics', Higher Environmental Science's)
 const twoPapers = () => calcCourse() || paperCourse();      // (a built paper's booklets: each section a paper)
 const calcNote = e => calcCourse() ? ` · ${sectionName(e)}` : "";   // (said beside a question wherever it is shown alone)
 const sectioned = () => courseSections().length > 1;           // (an exam of one section prints no "SECTION 1")

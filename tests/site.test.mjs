@@ -1408,6 +1408,35 @@ const sheeted = await page.evaluate(async () => {
 });
 check(sheeted.name === "Honeybees" && !sheeted.bad && sheeted.books.join() === "paper,supps", "Higher Applications' sheets go by the names its questions call them, printed as a booklet of their own", JSON.stringify(sheeted));
 
+// ---------- a science of two papers (Higher Environmental Science's exam, on Higher Chemistry's questions until it is
+// exported): each a question and answer booklet with its own total; and a technology's data booklet (Engineering Science's,
+// on Design and Manufacture's): named on the cover, printed when put in ----------
+await buildIn("higher-chemistry");
+const twoScience = await page.evaluate(async () => {
+  const { booklet, ...was } = C.profile;
+  C.profile = profileOf({ ...was, family: "sciences", exam: { paper1: { name: "Paper 1: case study", short: "Case study", marks: 20, minutes: 45 }, paper2: { name: "Paper 2", short: "Paper 2", marks: 80, minutes: 120 } } });
+  const written = C.entries.filter(e => e.type === "written").slice(0, 4);
+  written.forEach((e, i) => { e.section = i < 2 ? "paper1" : "paper2"; });
+  state.basket = written.map(e => e.id);
+  await need(state.basket);
+  return [bdMarksOf(state.basket.slice(0, 2)), bdMarksOf(state.basket.slice(2))];
+});
+booked = await covered(false);
+check(booked.map(b => b.name).join() === "Paper 1,Paper 2" && booked.every((b, k) => b.kinds.includes("extra") && b.heads.length === 1 && b.cover.includes(`Total marks — ${twoScience[k]}`) && /spaces provided in this booklet/.test(b.cover))
+      && await page.evaluate(() => sectionHead() === "Paper"), "a science of two papers: a question and answer booklet for each, each with its own total", JSON.stringify(booked.map(b => [b.name, b.heads, b.cover.slice(0, 160)])));
+await page.evaluate(() => { BD.L.booklets = false; });
+const oneScience = (await covered(false))[0];
+check(oneScience.name === "Question and answer booklet" && oneScience.heads.length === 2 && oneScience.heads.every((h, k) => h.startsWith(`SECTION ${k + 1} — `) && !/PAPER/.test(h)), "both in one booklet: its sections by number", JSON.stringify(oneScience.heads));
+await page.evaluate(() => { BD.L.booklets = true; state.basket = []; });
+await buildIn("n5-design-and-manufacture");
+await page.evaluate(() => { C.sheets = [{ id: "data", title: "Data Booklet", separate: true, pages: [{ src: "/x.png" }] }]; });
+booked = await covered(false);
+const namedBooklet = /Reference may be made to the Data Booklet/.test(booked[0].cover) && !booked[0].kinds.includes("sheet");
+await page.evaluate(() => { BD.L.sheets.data = true; });
+booked = await covered(false);
+check(namedBooklet && booked[0].kinds.includes("sheet"), "a technology's data booklet: named on the cover, its pages printed when put in", JSON.stringify(booked[0].kinds));
+await page.evaluate(() => { delete BD.L.sheets.data; state.basket = []; });
+
 // ---------- ✓ and ✗ in each design the papers print (docs/fonts.md): the plain ones Wingdings', U+FE00 Wingdings 2's, U+FE01
 // Zapf Dingbats', each on its own advance ----------
 const marks = await page.evaluate(async () => {

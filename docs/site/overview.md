@@ -255,7 +255,7 @@ From the exam's sections (`app.js`):
 | `oneSection()` / `sectioned()` | An exam of one written section (AH Physics, the Graphic Communication courses) has no type to choose anywhere. Its built papers print "Total marks" and no "SECTION 1", and its schemes have no section headings. |
 | `namedSections()` | Sections with their own names (Computing Science's, Design and Manufacture's). "Section" is then the question type, named shortly on cards and in filters. |
 | `calcCourse()` | Mathematics: Paper 1 without a calculator and Paper 2 with one. |
-| `paperCourse()` | AH Statistics: two papers, a calculator in both (sections `paper1` and `paper2`). They are called papers everywhere, never sections, and nothing tells a candidate not to use a calculator. |
+| `paperCourse()` | Two papers of the course's own naming (sections `paper1` and `paper2`): AH Statistics, a calculator in both, and Higher Environmental Science. They are called papers everywhere, never sections, and nothing tells a candidate not to use a calculator. |
 | `twoPapers()` | Either of those: a built paper prints each section as a paper of its own. |
 | `examSections(pick)`, `choiceSections()` | A full exam with one section of each choice (Computing Science: Database or Web). |
 | `seriesOf(e)`, `halves(e)` | The series a question belongs to (from its id's folder and year), and whether its scheme gives half marks. |
