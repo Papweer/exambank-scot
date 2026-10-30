@@ -566,11 +566,11 @@ How the site carries the wording and the credits, and takes something down:
 - **The sciences and mathematics first,** the least that is new.
 - **How far back:** the older papers too, from 2007 where the PDFs have text (old and Revised Higher, old AH), and
   2020's unused and 2021's resource papers. An old series not yet in the bank is added where more than a few of its
-  years are found whole, paper and scheme (the maintainer, 2026-10-30; read as four or more); the model labels each
-  question on the course or off it. Intermediate 2 and Standard Grade stay out. A paper copied as pictures of pages
-  (scotpapers' N5 History 2014-18, Higher 2015) is replaced by the SQA's own text file, found on the Wayback Machine
-  when the course is added ("that is important": the maintainer, 2026-10-28). The papers' PDFs are committed with the
-  course.
+  years are found whole, paper and scheme (the maintainer, 2026-10-30; read as four or more), but for old Higher
+  Psychology, essays marked by grade bands but for one 20-mark section; the model labels each question on the course or
+  off it. Intermediate 2 and Standard Grade stay out. A paper copied as pictures of pages (scotpapers' N5 History
+  2014-18, Higher 2015) is replaced by the SQA's own text file, found on the Wayback Machine when the course is added
+  ("that is important": the maintainer, 2026-10-28). The papers' PDFs are committed with the course.
 - **The 2027 format is the target** for subjects whose exams change in 2027: built papers and Practice's full exam
   follow it (the 2025 National 5 booklets); subjects without a 2027 change keep their own exam's format. The new
   subjects so (the maintainer, 2026-10-30): N5 and Higher Business Management and Economics, N5 and Higher
