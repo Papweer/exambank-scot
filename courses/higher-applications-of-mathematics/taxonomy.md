@@ -72,13 +72,27 @@ Non-routine (`false`): the part asks for more than the standard method applied a
 
 ## Challenging — in Higher Applications of Mathematics
 The reports name nearly every question and define "most" (over 70%), "many" (50–69%), "some" (25–49%) and "a few"
-(under 25%). Challenging is how candidates did, not what the setters meant.
+(under 25%), of the candidates who managed it; "Most candidates did not …" means few did. Challenging is how candidates
+did, not what the setters meant.
 
-Not challenging (`false`): what most or many candidates manage, year after year: a Venn diagram completed (2024 Q2(a));
-an expected value (2024 Q8(b)(i); 2025 Q7(b)); the least time of a project (2025 Q4(c)); describing a distribution (2025
-Q5(a)(ii)); a hypothesis stated (2025 Q9(b)(ii)); interpreting information about a model (2025 Q9(c); 2026 Q5(b)).
+Not challenging (`false`): what most or many candidates manage, year after year.
+- Project planning: completing a PERT chart (2022 Q2(a); 2023 Q2(a); 2024 Q3(a); 2025 Q4(b); 2026 Q2(a)), a critical path
+  (2022 Q2(b); 2023 Q6(a); 2025 Q4(a)), a Gantt chart (2022 Q2(c); 2024 Q3(b); 2026 Q2(b)), float time (2023 Q6(b); 2026
+  Q2(c)).
+- A Venn diagram completed (2024 Q2(a); 2025 Q2(a); 2026 Q4(a)), a probability read from it or a tree (2024 Q2(b); 2026
+  Q4(b), Q9(a)(i)).
+- Net pay and salaries with the bands given (2022 Q8(a); 2024 Q7(a); 2025 Q3), accumulated balances and effective rates
+  (2022 Q4; 2024 Q1(a), Q5(a); 2026 Q1).
+- Estimates from a model or a table (2023 Q1, Q10(b)(ii); 2025 Q1), a graph drawn and its relationship named (2025 Q10(a),
+  (b)(i)), which graph fits (2025 Q10(c)).
 
-Challenging (`true`): what fewer than half manage, or the parts a report says many got wrong.
-- A p-value and a test's result interpreted in context (2024 Q6(c)(iii); 2025 Q9(b)(iii)).
-- Finance over several stages: a net salary (2024 Q7(a)), a savings balance (2025 Q8(c)).
-- An estimate from a fitted model (2026 Q3(d)).
+Challenging (`true`): what fewer than half manage.
+- Expected value and expected cost (2022 Q8(b); 2024 Q8(b); 2025 Q7(b); 2026 Q9(b)).
+- The language of statistics: hypotheses stated (2025 Q9(b)(ii)), a p-value interpreted in context (2025 Q9(b)(iii)), which
+  test to use (2022 Q3(c)), an assumption (2022 Q3(d)), the type of data (2023 Q3(a)), the independent variable (2023
+  Q10(b)(i)).
+- Purchasing power and inflation (2023 Q9), a wage against prices (2023 Q9(c)).
+- Whether a claim holds, and why not (2022 Q3(b), Q10(a)); reasoning about a graph of a changing depth (2023 Q10(c)).
+- The least or latest time that keeps a project on track (2023 Q2(b); 2024 Q3(c); 2025 Q4(c)).
+- Finance worked backwards or from a schedule: a loan schedule (2022 Q1), a deposit from its later value (2023 Q7(b)), a
+  salary after several deductions where the order matters (2023 Q4).

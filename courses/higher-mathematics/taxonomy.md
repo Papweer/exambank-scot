@@ -148,9 +148,8 @@ parts of the longer questions.
 Not challenging (`false`): what most or many candidates manage, year after year.
 - Differentiating and integrating powers and simple composites; the equation of a tangent; stationary points of a
   cubic; a definite integral; the discriminant; completing the square; synthetic division and factorising a cubic; a
-  recurrence relation's values and limit (2026 P2 Q5, many; some slipped with the percentage); the equation of a
-  straight line, a median, an altitude; an internal division point (2024 P1 Q4, many); collinearity; a circle's centre
-  and radius; the wave function (2024 P1 Q11(a), most).
+  recurrence relation's terms and limit set plainly; the equation of a straight line, a median, an altitude; a circle's
+  centre and radius; the wave function (2024 P1 Q11(a), most).
 
 Challenging (`true`): what fewer than half manage, or the parts a report says many got wrong.
 - Logarithmic graphs and equations: a straight-line graph confirming a relationship (2024 P2 Q6; 2026 P2 Q11), an
@@ -161,5 +160,6 @@ Challenging (`true`): what fewer than half manage, or the parts a report says ma
   (2025 P1 Q5), sketching a derivative's graph (2024 P2 Q4(b)), sketching a cubic from its stationary points (2025 P1
   Q13).
 - The equation of a circle in harder settings (2024 P1 Q13(b); 2024 P2 Q10(b)).
-- Vector pathways and collinearity in figures (2025 P2 Q5, Q8).
+- Vector pathways, collinearity and an internal division point (2024 P1 Q4; 2025 P2 Q5, Q8).
+- A recurrence relation built from a context (2026 P2 Q5).
 - Rates of change and optimisation (2024 P1 Q12; 2025 P2 Q10).
