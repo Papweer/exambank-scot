@@ -311,6 +311,7 @@ papers' on the whole (`shared/mathjax/style.json`), as printed:
 | `arrow` | Its arrows' length (em): each drawn that long, its head as it is, a labelled one stretched to it at least; absent, the glyph's own (→ 0.987 em, ↔ 1.042, ⟶ 1.6) |
 | `digits` | `"serif"`: its digits in Times's face, where printed in a serif face; absent, the house font's |
 | `letters` | `"sans"`: its upright Latin and Greek letters in the house font's face, where printed in a sans face; absent, serif |
+| `word` | `1`: its digits and italic letters on Cambria Math's printed widths, where Word set it; absent, their own |
 | `sy` | Its vertical scale, where printed squashed or stretched: drawn to that height at its width |
 | `_ph` | Its printed box, `{w, h, d}` (pt): where it is placed and drawn (as a box marked missing) before or without a typeset |
 

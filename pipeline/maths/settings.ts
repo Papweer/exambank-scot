@@ -93,6 +93,7 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   if (digitsFace(f.glyphs)) own.digits = "serif";
   const upright = f.glyphs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it), lf = faceOf(upright);
   if (lf && (lookOf(lf) ?? lookByWidths(upright)) === "sans") own.letters = "sans";
+  if (faceOf(f.glyphs.filter((g) => /[\p{L}\d]/u.test(g.c))) === "word-maths") own.word = 1;   // (Word's: on Cambria Math's printed widths)
   // its arrows' length: the printed one's (a nuclear equation's →, 1.08 em: Higher 2026 P2 Q6), where it differs from the
   // tuned font's
   const arrows = /\\x(?:right|left)arrow/.test(tex) ? [] : arrowLengths(f.glyphs, f.size);   // (a labelled one MathJax sizes to its labels)

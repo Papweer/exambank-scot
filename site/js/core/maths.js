@@ -49,7 +49,7 @@ export function mathsOwn(own = {}) {                    // own: a formula's run 
   const f = (p, v) => v != null ? p + v.toFixed(2) : "";
   return `${own.ss ? "/" + own.ss.toFixed(2) : ""}${own.eq != null ? "e" + own.eq : ""}${f("s", own.ss2)}${f("r", own.rel)}${f("b", own.bin)}` +
     `${f("n", own.num)}${f("a", own.arrow)}` +
-    (own.digits === "serif" ? "t" : "") + (own.letters === "sans" ? "l" : "") + (own.sy ? "y" + own.sy.toFixed(2) : "");
+    (own.digits === "serif" ? "t" : "") + (own.letters === "sans" ? "l" : "") + (own.word ? "w" : "") + (own.sy ? "y" + own.sy.toFixed(2) : "");
 }
 
 export function mathsKey(tex, sz, own) {

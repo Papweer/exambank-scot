@@ -124,7 +124,7 @@ function uncorrected(font) {
 
 export function install(MathJax, glyphs, tuning = {}) {
   const out = MathJax.startup.output, font = out.font, chars = font.variant.normal.chars, A = MathJax.startup.adaptor;
-  const { advances = {}, sub: subShift = {}, sup: supShift = {}, fence = {}, fence_l: fenceL = {}, fence_glyph: fenceGlyph = {} } = tuning;
+  const { advances = {}, sub: subShift = {}, sup: supShift = {}, fence = {}, fence_l: fenceL = {}, fence_glyph: fenceGlyph = {}, word = {} } = tuning;
   const number = glyphs.number || 11 / 12;                 // (the house digits' share of the size, as drawn)
   const digits = [..."0123456789.·"].map(c => c.codePointAt(0));   // (a text face's points drawn with its digits)
   // the digits' two faces at `number`: Times New Roman's (glyphs.json's "serif", traced) and the house font's (its
@@ -153,6 +153,23 @@ export function install(MathJax, glyphs, tuning = {}) {
   for (const face of [serif, sans])                       // (the variants: fixed, but the middle dot on its face's stop)
     Object.assign(face, { 0xF0000: serif[0x2E], 0xF0001: advanced(sans[0x2E], MS_STOP * number), 0xF0002: advanced(face[0xB7], face[0x2E][2]) });
   const ics = uncorrected(font);
+  // a formula Word set (own.word): its letters and digits drawn as they are, on Cambria Math's printed widths (advances.json's
+  // word: tools/word_widths.py), a far wider face than Times: x 0.532 em against 0.444, every digit 0.554; its signs and
+  // brackets have their spaces of their own
+  const wordLetters = Object.keys(word).filter(c => +c >= 0x1D400 && chars[+c]);   // (its italics, as MathJax keys them: an upright letter's entry is another's)
+  const letterFaces = ["normal", "italic"].map(n => font.variant[n].chars);
+  const printedLetters = Object.fromEntries(wordLetters.map(c => [c, chars[+c]]));
+  const onWord = Object.fromEntries(wordLetters.map(c => [c, advanced(chars[+c], word[c])]));
+  const wordDigits = new Map();                           // (by the size digits are drawn at: their widths are of the em, not the glyph's)
+  const digitsOnWord = () => {
+    const key = numRatio, at = wordDigits.get(key) ?? new Map();
+    wordDigits.set(key, at);
+    for (let d = 0x30; d <= 0x39; d++) {
+      const known = at.get(chars[d]) ?? advanced(chars[d], (word[d] ?? chars[d][2]) / numRatio);
+      at.set(chars[d], known);
+      chars[d] = known;
+    }
+  };
   // scripts as MathType sets them on a character: a subscript right at its base's advance (TeX's extra_ic gap only
   // before a superscript), a superscript after a letter's italic correction, which its advance no longer holds
   // then each script on a character shifted as the papers set it there (advances.json's sub and sup, by the base's last
@@ -621,6 +638,8 @@ export function install(MathJax, glyphs, tuning = {}) {
     for (const [c, glyph] of Object.entries(arrows)) chars[c] = own.arrow ? longArrow(c, own.arrow) : glyph;
     Object.assign(chars, own.digits === "serif" ? serif : sans);
     Object.assign(chars, own.letters === "sans" ? lettersSans : lettersSerif);
+    for (const v of letterFaces) Object.assign(v, own.word ? onWord : printedLetters);
+    if (own.word) digitsOnWord();
   }
 
   function result(node) {
