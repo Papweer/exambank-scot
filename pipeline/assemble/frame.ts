@@ -16,6 +16,7 @@ import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import { paperIndex } from "../index/spec.ts";
+import { Furn } from "../measures/furniture.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
@@ -147,10 +148,10 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
   let w: number | null = null, bottom = 0, ruledFoot = -1, space = 0, ruled: SpaceStyle | null = null;
   const texty = p.regions.map((_, rno) => s.objects.some((o) => o.piece === piece && s.regionOf.get(o.id) === rno && o.kind === "text"));
   const uprights = s.side === "paper" ? [] : p.regions.map((r) => {   // (each region's; one with none, on the page its row runs on to, has
-    const ds = ctx.page(s.doc, r.page).drawings, vs: Box[] = [];      //  its row's: AH History's schemes rule a row's first page only)
-    for (let d = 0; d < ds.n; d++) {
+    const ds = ctx.page(s.doc, r.page).drawings, vs: Box[] = [], fu = ctx.measures(s.doc).furniture[r.page]!;   //  its row's: AH History's schemes rule
+    for (let d = 0; d < ds.n; d++) {                                  //  a row's first page only)
       const b = ds.box.subarray(4 * d, 4 * d + 4);
-      if (ds.kind[d] === DrawKind.V && r.rect[0] - 1 <= b[0]! && b[0]! <= r.rect[2] + 1 && b[1]! < r.rect[3] && b[3]! > r.rect[1]) vs.push([b[0]!, b[1]!, b[2]!, b[3]!]);
+      if (ds.kind[d] === DrawKind.V && fu.drawing[d] !== Furn.REVISION_BAR && r.rect[0] - 1 <= b[0]! && b[0]! <= r.rect[2] + 1 && b[1]! < r.rect[3] && b[3]! > r.rect[1]) vs.push([b[0]!, b[1]!, b[2]!, b[3]!]);
     }
     return vs;
   });

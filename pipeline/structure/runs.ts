@@ -58,7 +58,7 @@ export const PADDING: readonly [number, number] = [0.08, 0.6];   // em past a wo
                                     // kept as fixed spaces (a paper in the house font: others are re-set)
 const SITE_SPACE = metrics("Regular").adv[" "]! / metrics("Regular").upem;   // (sqa-font's word space, em)
 const POINTS = "·⋅∙.";
-const LOOKALIKES: Record<string, string> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→", "⚫": "●", "◼": "■" };   // (where sqa-font lacks the first:
+const LOOKALIKES: Record<string, string> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→", "⚫": "●", "◼": "■", "✔": "✓" };   // (where sqa-font lacks the first:
                                                                                                  //  Higher GC 2026 Q3's key, an emoji else)
 
 export interface Run {

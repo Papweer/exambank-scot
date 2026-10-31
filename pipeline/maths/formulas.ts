@@ -120,7 +120,7 @@ const level = (m: MG): MG => ({ ...m, c: MIRRORED[m.c]!, dir: 0, x: m.box[0], a0
 
 /** an examiner's mark on a response, no formula's part wherever it falls: a tick or a cross (over a matrix's bracket, old
  *  Higher 2010 scheme Q21), a wavy line of slashes in colour (under a denominator, 2017 Higher scheme Q9) */
-const examiners = (g: MG) => "✓✗".includes(g.c) || (!!g.color && "/\\".includes(g.c));
+const examiners = (g: MG) => "✓✔✗".includes(g.c) || (!!g.color && "/\\".includes(g.c));
 
 export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn: MG[]; cons: Con[] } {
   const { pg, fonts, body, codeFaces } = input;
@@ -341,6 +341,7 @@ function kindOf(t: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (isSpace(g.c) || ".,;:".includes(g.c)) return "between";   // a modulus's bars drawn as shapes)
   if (QUOTES.includes(g.c)) return null;                // (quotation marks are the text's, in whatever font: AH Mathematics
   if (seeds.has(g)) return "seed";                      //  2025 scheme Q14's “P(x) = −2/x”)
+  if (g.c === "✔") return null;                       // (a tick, Segoe UI Symbol's: AH Biology 2022 scheme Q9's)
   if (g.role === "symbol" || g.family === "maths-extra") return BRACKET_PIECES.includes(g.c) || !input.hasChar(g.c) ? "seed" : "between";   // (MT
                                     // Extra a symbol face as Symbol is, Word inserting from both into text: N5 Chemistry 2015 Q5's
                                     // equation's ⇋, AH Chemistry's state "(ℓ)"; MathType's own join the formula they stand in)

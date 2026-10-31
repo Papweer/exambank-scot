@@ -204,3 +204,9 @@ test("a row of titles in one run, on shading, under the top band, is a header (N
   const k = Array.from({ length: g.n }, (_, j) => j).find((j) => g.c[j] === "Q" && g.y[j]! > 85 && g.y[j]! < 100)!;
   assert.equal(fu.pages[79]!.glyph[k], Furn.HEADER);
 });
+
+test("a scheme's revision bars are furniture, its table's uprights not (AH Biology 2016 MS)", () => {
+  const course = loadCourse("ah-biology"), doc = loadDoc(course, "modern_2016_ms", buildNames(course)), fu = furniture(doc, profile(doc));
+  const bars = (p: number) => fu.pages[p]!.drawing.filter((w) => w === Furn.REVISION_BAR).length;
+  assert.deepEqual([bars(4), bars(5), bars(9)], [7, 0, 3]);
+});

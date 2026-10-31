@@ -28,7 +28,7 @@ import { APART, textOf, wordsOf } from "../text/rows.ts";
 import type { Profile } from "./profile.ts";
 
 export const Furn = { NONE: 0, BARCODE: 1, FOOTER: 2, WORKING_NOTE: 3, FIXED: 4, REPEATED: 5, HEADER: 6, CONTINUED: 7,
-  TOTAL: 8, HIDDEN: 9, DRAWN_TEXT: 10, CHOICE: 11, ACKNOWLEDGEMENTS: 12, COLUMN_RULE: 13, MARGIN: 14, OBJECT_MARK: 15 } as const;
+  TOTAL: 8, HIDDEN: 9, DRAWN_TEXT: 10, CHOICE: 11, ACKNOWLEDGEMENTS: 12, COLUMN_RULE: 13, MARGIN: 14, OBJECT_MARK: 15, REVISION_BAR: 16 } as const;
 export type FurnReason = (typeof Furn)[keyof typeof Furn];
 export interface FurniturePage {
   glyph: Uint8Array;                // per glyph: its reason (Furn), NONE for content
@@ -238,6 +238,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     const content = page.rows.filter((r) => r.ids.some((k) => !mark[k] && !isSpace(g.c[k]!))).map((r) => r.box);
     drawingsOf(pg, dmark, bands, paper, f.columns, page, n.seenDraw, n.seenMargin, n.seenColumn, content, footer[p]!, marginHead);
     for (const row of continued) continuedRules(pg, dmark, row);
+    if (!paper) revisionBars(pg, dmark);
     pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flatMap(([y0, y1]) => [y0, y1])) });
   }
   const totals = found.filter((t) => t.ids.every((k) => pages[t.page]!.glyph[k] === Furn.TOTAL))   // (still totals)
@@ -571,6 +572,17 @@ const BAR = 1.5, SHORT = 2;           // pt; times a line's height
  *  them, is the table's (Higher CS 2019 Q6's Dishes). A scheme's header heads its table: what lies under the header's
  *  foot, within its width and above the footer, is the table's, never repeated furniture (pages starting with rows
  *  alike repeat their rules in the top band: AH Biology 2020 MS's one-line first rows, ending at 99 pt) */
+/** a scheme's revision bars, Word's mark beside a changed row (AH Biology 2016's): uprights in the margin, left of every word
+ *  and every other rule of a page with a table's level rules. A scheme's left edge is its table's, not theirs */
+function revisionBars(pg: PageModel, dmark: Uint8Array): void {
+  const g = pg.glyphs, ds = pg.drawings;
+  let left = Infinity, level = false;
+  for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!)) left = Math.min(left, g.box[4 * k]!);
+  for (let d = 0; d < ds.n; d++) if (ds.kind[d] !== DrawKind.V) { left = Math.min(left, ds.box[4 * d]!); level ||= ds.kind[d] === DrawKind.H; }
+  if (level) for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.V && ds.box[4 * d + 2]! < left - BAR_CLEAR) dmark[d] = Furn.REVISION_BAR;
+}
+const BAR_CLEAR = 3;                // pt: a revision bar stands this far left of all else
+
 function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], paper: boolean, columns: boolean, page: PageInfo, seenDraw: Map<string, number>,
   seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[], footer: number, marginHead: MarginHead | null = null): void {
   const ds = pg.drawings, box = (d: number, j: number) => ds.box[4 * d + j]!, below = new Set<number>();
