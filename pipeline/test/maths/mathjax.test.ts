@@ -192,3 +192,34 @@ test("mathjax: the bracket, bar and big-operator heights the printer sizes by, m
   }
   for (const [name, [text, display]] of Object.entries(ops)) assert.ok(text < display, `${name}: ${text} ${display}`);
 });
+
+test("a tall ∫ is drawn of Symbol's pieces at its height, its stem as thin at any height; the 18 pt sign stays one glyph", () => {
+  const stack = (em: number) => typeset(`\\mathop{\\tallint{${em.toFixed(2)}}}`);
+  for (const em of [2, 3, 4]) {
+    const t = stack(em);
+    assert.ok(["⌠", "⌡"].every((c) => glyph(t, c)), `${em} em: both hooks`);
+    assert.ok(Math.abs(t.h + t.d - em) < 0.02, `${em} em drawn ${t.h + t.d}`);
+    assert.ok(!glyph(t, "∫"));
+  }
+  assert.ok(glyph(typeset("\\mathop{\\displaystyle\\int}"), "∫"));
+  assert.ok(Math.abs(drawn().ops["\\int"]![1] - 1.526) < 0.001);
+  const after = (tex: string, c: string) => glyph(typeset(tex), c).x;
+  const gap = "{}\\kern0.04em", WIDTH = 0.686;
+  for (const [next, c] of [["x", "𝑥"], ["2", "2"], ["e^{x}", "𝑒"], ["\\left(x\\right)", "("]] as const)
+    assert.ok(Math.abs(after(`\\mathop{\\tallint{3.00}\\kern0.08em}\\limits_{0}^{1}${gap}${next}`, c) - (WIDTH + 0.2)) < 0.005, `after it: ${next}`);
+  const fraction = typeset("\\mathop{\\tallint{3.00}\\kern0.08em}\\limits_{0}^{1}\\kern-0.115em\\dfrac{1}{x}").rules[0]!;
+  assert.ok(Math.abs(fraction.x - (WIDTH + 0.2)) < 0.005, `a fraction's bar: ${fraction.x}`);
+  assert.ok(Math.abs(after("\\mathop{\\tallint{3.00}\\kern-0.03em}\\nolimits_{0}^{1}", "1") - WIDTH) < 0.005, "limits beside it start at its edge");
+  for (const em of [2.4, 3, 3.6]) {                  // (baselines as far inside it at any height)
+    const t = typeset(`\\mathop{\\tallint{${em.toFixed(2)}}\\kern-0.03em}\\nolimits_{0}^{1}`), top = glyph(t, "⌠").y - GLYPHS.normal[0x2320][0], foot = glyph(t, "⌡").y + GLYPHS.normal[0x2321][1];
+    assert.ok(Math.abs(glyph(t, "1").y - (top + 0.33)) < 0.01, `${em}: its upper limit ${glyph(t, "1").y - top}`);
+    assert.ok(Math.abs(foot - glyph(t, "0").y - 0.09) < 0.01, `${em}: its lower limit ${foot - glyph(t, "0").y}`);
+  }
+});
+
+test("a text-size ∫ printed in Symbol is Symbol's at its size, its stem as the display one's; Termes's stays for \\textstyle", () => {
+  const height = (tex: string) => { const t = typeset(tex); return t.h + t.d; };
+  assert.ok(Math.abs(drawn().symint - 1.017) < 0.002);
+  assert.ok(Math.abs(height("\\symint{1.40}") - 1.40 * drawn().symint) < 0.005);
+  assert.ok(Math.abs(height("\\textstyle\\int") - 1.188) < 0.002);
+});

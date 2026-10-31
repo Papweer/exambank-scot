@@ -146,7 +146,7 @@ a course's code face.
 | `fence` | `open`, `close` (`Delim`s), `body`, and `rows` for a pile of working | `\left( … \right)`, a pile as `gathered` or `aligned` |
 | `matrix` | `open`, `close`, `cells`, `seps` (column separators) | `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix`, or `\left(\begin{array}{c\|c}…` |
 | `delim` | one tall bracket with no partner | a fixed size, `\bigl(` … `\Biggr\}` |
-| `bigop` | the operator, `upper`, `lower`, its printed `height`, `side` (limits beside it) | `\mathop{\displaystyle\int}\limits_{…}^{…}` (or `\nolimits`) |
+| `bigop` | the operator, `upper`, `lower`, its printed `height`, `side` (limits beside it), `pieces` (a tall ∫ printed in pieces) | `\mathop{\displaystyle\int}\limits_{…}^{…}` (or `\nolimits`; of pieces `\mathop{\tallint{3.00}}`) |
 | `arrow` | head, shaft extenders, `over`, `under` labels, `length` | `\xrightarrow[under]{over}` |
 | `vec` | the arrow's pieces, `body` | `\overrightarrow{}` and its kin |
 
@@ -335,8 +335,10 @@ text's size is `small`.
   one's in its foot's, each on its half of the sign; never a bracket's pieces or a free bar's part. They print as
   `\nolimits`.
 - A **tall integral of pieces** ⌠ ⎮ ⌡ stacked at one x (1.5 pt), each starting −0.6 to 0.5 em from the last one's
-  foot, is one ∫ at 1.5 times the pieces' size; an extender ⎮ at the stack's x within its span is its own, however far
-  its box overlaps the top's.
+  foot, is one ∫ at 1.5 times the pieces' size, marked `pieces`; an extender ⎮ at the stack's x within its span is its
+  own, however far its box overlaps the top's.
+  A thing over an unbuilt bar's span, its nearer edge within `BAR_PART` (0.7) of an em of the bar, is the bar's and no limit
+  beside it: a tall numerator's middle stands far off its bar (2026 Mechanics scheme Q12's "x²/2 − 3x").
 - A big operator larger than its line's text by `BIG` (1.2) that no construct took takes its small limits in `rowOf`
   (`bigOps`), so its limits never set the line's size.
 
@@ -516,6 +518,13 @@ printed as a line.
 - **Big operators.** `\mathop{<style>\int}` in the style whose drawn height is nearest its printed one by log ratio:
   `\textstyle` (measured: ∫ and ∮ 1.188 em, ∑ and ∏ 0.954), `\displaystyle` (measured: the `glyphs.json` large
   operators', ∫ 1.526, ∑ 1.26, and Termes's ∮ 1.694), or `\large` to `\Huge` on `\displaystyle`. `\limits` for centred limits, `\nolimits` for limits beside it.
+  A ∫ printed in pieces is drawn in pieces, `\tallint{em}` at its printed height (a macro of `mjtune.js`: a stretchy `mo`,
+  as a tall bracket). Scaling the 18 pt sign to that height scaled its stroke too: 2.4 pt at the middle, tapering, against the
+  print's even 1 pt stem. Its box is its pieces' (0.686 em, not Termes's 0.8). What follows stands 0.2 em from that box
+  (92 of the modern papers' 105 stacks), whatever it is: `{}` makes TeX's space after an operator the same for every atom,
+  and the `\kern`s make up the rest, a fraction's own gap counted; centred limits stand 0.04 em right of the box's middle;
+  limits beside it start at its right edge (`tallGap`, `TALL_GAP`, `latex.ts`). A ∫ printed in Symbol under the display size is
+  Symbol's own at its printed size, `\symint{size}`; Termes's text-style one is left to the old schemes' Times-like ∫.
 - **Arrows with labels.** `\xrightarrow[under]{over}` (`\xleftarrow` for ←); a label printed at least `FULL_LABEL`
   (0.8) of the arrow's size gets `\textstyle`. Its labels' sizes are not checked (MathType sizes them its own way).
 - **Matrices.** `pmatrix`, `bmatrix`, `Bmatrix` or `vmatrix` where the two brackets are a pair; with separators, or sides no
@@ -635,7 +644,7 @@ the editor is drawn as the bank's are. Its three files:
   and kin, Times New Roman's slash, !, %, ;, :, comma and ½; digits and points from sqa-font at `number` (0.9167) and
   circled numbers at full size; `serif`, Times New Roman's digits and points at `number`; `letters`, the house font's
   upright letters; `largeop`, Symbol's ∫ ∑ ∏ at 1.5 em; `arrows`, Symbol's → ← ↔ ⇒ ⇐ ⇔ (0.99 em) and their long forms
-  at 1.6 em; `delimiters`, each bracket taller than its glyph built of pieces.
+  at 1.6 em; `delimiters`, each bracket taller than its glyph built of pieces, and the tall ∫ of Symbol's ⌠ ⎮ ⌡.
 - **`shared/mathjax/advances.json`**: `advances`, each character's advance correction (em); `sub` and `sup`, the shift
   of a subscript or superscript set on a character, by the base's last character; `fence` and `fence_l`, the right and
   left spaces of a tall bracket of pieces beside a construct, by character; `fence_glyph`, what a side of pieces beside
@@ -656,6 +665,7 @@ the editor is drawn as the bank's are. Its three files:
 | `ink` | ⋅ [0.218, 0.217] em | MathType's operator dot by its ink |
 | `cdot` | · [0.19, 0.19] em | Word's Cambria Math dot, on its box |
 | `close_sup` | 0.56 em | a power on a closing bracket raised at least so far |
+| `tall_limits` | 0.33, 0.09 em | limits beside a tall ∫: their baselines under its top and over its foot, as the print, at any height |
 | `surd` | floor 0.955, over 0.247, foot 0.085 em | a radical's bar over its line at least, over a tall radicand's top; its sign's foot |
 | `fn` | 0.183 em | a function's name from an operand's ink before it and to its argument's ink after it |
 | `script_gap` | 0.088 em | how much wider MathType's ink gap is after a script than after a letter |

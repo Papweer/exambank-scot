@@ -180,13 +180,13 @@ export function typeset(tex: string, own: Own = {}, style: Style = STYLE): Types
 /** the heights (em, box) MathJax draws a bracket and a bar at, plain ("") and at TeX's fixed sizes (\big, \Big, \bigg,
  *  \Bigg), and a big operator at in text and display style, measured once from the tuned font: the printer sets the
  *  nearest to a print */
-export interface DrawnHeights { delims: Readonly<Record<"[" | "|", Readonly<Record<string, number>>>>; ops: Readonly<Record<string, readonly [number, number]>> }
+export interface DrawnHeights { delims: Readonly<Record<"[" | "|", Readonly<Record<string, number>>>>; ops: Readonly<Record<string, readonly [number, number]>>; symint: number }
 let drawnHeights: DrawnHeights | null = null;
 export function drawn(): DrawnHeights {
   if (drawnHeights) return drawnHeights;
   const tall = (tex: string) => { const t = typeset(tex); return t.h + t.d; };
   const sizes = (d: string) => Object.fromEntries(["", "\\big", "\\Big", "\\bigg", "\\Bigg"].map((s) => [s, tall(s + d)]));
-  return (drawnHeights = { delims: { "[": sizes("["), "|": sizes("|") },
+  return (drawnHeights = { delims: { "[": sizes("["), "|": sizes("|") }, symint: tall("\\symint{1.00}"),
     ops: Object.fromEntries(["\\int", "\\sum", "\\prod", "\\oint"].map((n) => [n, [tall(`\\textstyle${n}`), tall(`\\displaystyle${n}`)] as const])) });
 }
 

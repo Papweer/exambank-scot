@@ -39,7 +39,9 @@
 export function mathjaxConfig(paths) {
   return {
     loader: { load: ["input/tex", "output/svg", "[tex]/mathtools", "[tex]/cancel", "[tex]/boldsymbol"], paths },
-    tex: { packages: { "[+]": ["mathtools", "cancel", "boldsymbol"], "[-]": ["noundefined", "autoload", "require"] } },
+    tex: { packages: { "[+]": ["mathtools", "cancel", "boldsymbol"], "[-]": ["noundefined", "autoload", "require"] },
+      macros: { tallint: ['\\mmlToken{mo}[stretchy="true",minsize="#1em",maxsize="#1em"]{∫}', 1],   // (∫ of pieces at a height, em: MathType's tall one;
+                symint: ['\\mmlToken{mo}[largeop="false",mathsize="#1em"]{∫}', 1] } },            //  Symbol's own at a size, em, under MathType's display one)
     output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
   };
 }
@@ -178,6 +180,18 @@ export function install(MathJax, glyphs, tuning = {}) {
   Both.getAdjustedIc = function () {                                                                                             //  superscript the gap,
     return bothIc.call(this) + (this.baseIsChar ? gap(this) + icOf(this.baseCore) * this.baseScale - shift(subShift, this) : 0) + shift(supShift, this);   //  the italic
   };                                                                                                                             //  correction and its shift on)
+  // limits beside a tall ∫ where MathType sets them, whatever its height: their baselines style.tall_limits within it (em,
+  // [from its top, from its foot])
+  const stackOf = w => { let c = w.baseChild; while (c && !c.node.isKind("mo") && c.childNodes?.length) c = c.childNodes[0]; return c?.node.isKind("mo") && c.node.attributes.getExplicit("minsize") ? c : null; };
+  const limitsOf = w => { const b = stackOf(w)?.getOuterBBox(), [top, foot] = style.tall_limits ?? []; return b && top !== undefined ? [b.h - top, b.d - foot] : null; };
+  const bothUVQ = Both.getUVQ, supU = Sup.getU, subV = Sub.getV;
+  Both.getUVQ = function (sub = this.subChild.getOuterBBox(), sup = this.supChild.getOuterBBox()) {
+    const l = limitsOf(this);
+    if (!l) return bothUVQ.call(this, sub, sup);
+    return this.UVQ ??= [l[0], -l[1], l[0] - sup.d * sup.rscale - (sub.h * sub.rscale + l[1])];   // (v up, in its table)
+  };
+  Sup.getU = function () { return limitsOf(this)?.[0] ?? supU.call(this); };
+  Sub.getV = function () { return limitsOf(this)?.[1] ?? subV.call(this); };
   surdSizes(font);
   const params = { ...font.params }, SPACE = MathJax._.util.lengths.MATHSPACE, spaces = { ...SPACE };
   const N = MathJax._.core.MmlTree.MmlNodes;

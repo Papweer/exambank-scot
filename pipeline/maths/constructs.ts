@@ -22,6 +22,7 @@ import { drawingSubject, trace, TRACING } from "../core/trace.ts";
 
 export const NUM = 1.1;             // em: a numerator's baseline sits within this above its bar
 export const DEN = 1.5;             // em: a denominator's within this under it
+const BAR_PART = 0.7;               // em: a thing over a bar's span with its nearer edge this near the bar is the bar's, no side limit
 const DEN_GAP = 0.5;                // em: or its row's ink starts this close under it (tall brackets push its baseline down:
                                     // 2024 AH paper Q14's "2(R² + x²)^{3/2}")
 const EXACT = 0.03;                  // em: an underline spans its text's boxes this exactly
@@ -34,6 +35,7 @@ export const OVER_SIZE = 0.5;       // of the text's size: an overline's glyphs 
 export const SURD_WIDE = 1.0;       // em of its radicand: a radical sign drawn as line art is no wider (a diagram's plate
                                     // meeting a bar over a label is 2.3: revised 2012 P1 Q23)
 export const SIDE_BY_SIDE = 0.5;    // em: bars this near in height are fractions side by side on one line
+const HUG_BAND = 0.25;              // em: ink this far into the band of a construct against a bar is on its row
 export const HUG = 0.5;            // em: a construct this close under a bar (over it) is its denominator (numerator), its baseline
                                     // however far: "1/√(1 − (v/c)²)"
 export const LINKED = 0.75;         // em: a part's row this far from the last row joined or less is the part's
@@ -108,7 +110,7 @@ export function stacks(pieces: readonly MG[]): MG[][] {
   const out: MG[][] = [];
   for (const g of [...pieces].sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0])) {
     const st = out.find((s) => Math.abs(s[0]!.box[0] - g.box[0]) < 1.5 && -1.5 * g.size < g.box[1] - Math.max(...s.map((h) => h.box[3])) && g.box[1] - Math.max(...s.map((h) => h.box[3])) < 0.5 * g.size
-      && !(TOPS.includes(g.c) && s.some((h) => FEET.includes(h.c))));
+      && !((TOPS + "⌠").includes(g.c) && s.some((h) => (FEET + "⌡").includes(h.c))));   // (a new one under a finished one: 2017 AH scheme Q16's two ∫ in a column)
     if (st) st.push(g); else out.push([g]);
   }
   return out;
@@ -245,8 +247,10 @@ export class Builder {
     const ctx = this.ctx, size = ctx.size, { x0, x1, y } = bar, reach = Math.max(this.big, size);
     const hugs = (t: Item, side: number) => isCon(t) && (side > 0 ? t.box[1] - bar.bottom : bar.top - t.box[3]) >= -0.25   // (a construct
       && (side > 0 ? t.box[1] - bar.bottom : bar.top - t.box[3]) <= HUG * size;                                              //  set right
-    const hugRows = this.pool.filter((t) => overSpan(t, x0, x1) && (hugs(t, 1) || hugs(t, -1))).map((t) => t.y);            //  against
-    const onHugRow = (t: Item) => hugRows.some((r) => Math.abs(t.y - r) < 0.5);       //  the bar, its baseline far: a root under it, brings its
+    const over = this.pool.filter((t) => overSpan(t, x0, x1)), hugUnder = over.filter((t) => hugs(t, 1)).map((t) => t.box);   //  against
+    const inBand = (t: Item) => hugUnder.some((b) => inkOf(t)[1] < b[3] - HUG_BAND * t.size && inkOf(t)[3] > b[1]);          //  the bar, its baseline far: a root under it, brings its
+    const hugRows = over.filter((t) => hugs(t, 1) || hugs(t, -1) || inBand(t)).map((t) => t.y);   // (and the row in its band: an exponent's fraction on its
+    const onHugRow = (t: Item) => hugRows.some((r) => Math.abs(t.y - r) < 0.5);       //  bracket, the bracket's baseline far under its own: 2026 Mechanics scheme Q12's (2x − 1)^½)
     const inside = this.pool.filter((t) => ((t.y >= y - 1.25 * reach && (t.y <= y + DEN * reach + 0.1 || inkOf(t)[1] - bar.bottom <= DEN_GAP * size)) || hugs(t, 1) || hugs(t, -1) || onHugRow(t))
       && overSpan(t, x0, x1) && !(t.kind === "g" && this.marks.has(t)));             //  row: the exponent over a denominator's tall brackets)
     if (!inside.length) return null;
@@ -318,7 +322,8 @@ export class Builder {
   private unbarred(): (t: Item) => boolean {
     const taken = new Set(this.pool.filter(isCon).flatMap((c) => [...conDrawings(c)]));
     const open = this.ctx.bars.filter((b) => !b.drawings.some((d) => taken.has(d)));
-    return (t) => !open.some((b) => overSpan(t, b.x0, b.x1) && Math.abs(centreY(t) - b.y) <= 1.2 * Math.max(t.size, this.ctx.size));
+    const off = (t: Item, y: number) => Math.max(0, t.box[1] - y, y - t.box[3]);   // (from its nearer edge: a tall numerator stands on its bar,
+    return (t) => !open.some((b) => overSpan(t, b.x0, b.x1) && off(t, b.y) <= BAR_PART * Math.max(t.size, this.ctx.size));   //  its middle far off: 2026 Mechanics scheme Q12's "x²/2 − 3x")
   }
 
   /** a root drawn as one shape with its vinculum (Word), hugging what it holds: the radicand right under the bar, the
@@ -570,7 +575,7 @@ export class Builder {
     const beside = !lim.upper.length && !lim.lower.length;
     if (beside) lim = sideLimits(box, rest, g.size, this.unbarred());
     const all = [...lim.upper, ...lim.lower];
-    return this.finish({ k: "bigop", op: { ...op, drawn: [], acc: undefined }, height: box[3] - box[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}),
+    return this.finish({ k: "bigop", op: { ...op, drawn: [], acc: undefined }, pieces: true, height: box[3] - box[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}),
       ...(beside && all.length ? { side: true as const } : {}) }, [...st, ...all], [], (box[1] + box[3]) / 2, false, st);
   }
 

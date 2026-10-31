@@ -27,7 +27,7 @@ Termes's are 0.85), their long forms ⟶ ⟵ ⟷ ⟹ ⟸ ⟺ the same lengthened
 length draws its arrows the same way, pipeline/maths/settings.ts), put over the normal variant's alone (a labelled arrow,
 \\xrightarrow, is stretched from Termes's pieces, which stay). Heights, depths and widths are in em, paths in
 thousandths of an em, y up (Termes's own form). "delimiters": each bracket taller than its plain glyph is built from the
-pieces (curved ends, a straight middle: MathType's), not from Termes's larger curved sizes.
+pieces (curved ends, a straight middle: MathType's), not from Termes's larger curved sizes; a tall ∫ (\\tallint) is too.
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -45,13 +45,14 @@ LETTERS = [chr(c) for c in [*range(0x41, 0x5B), *range(0x61, 0x7B), *range(0x391
            if c != 0x3A2]
 SYMBOL = {"=": 0x3D, "+": 0x2B, "−": 0x2D, "×": 0xB4, "⋅": 0xD7, "±": 0xB1, "(": 0x28, ")": 0x29, "[": 0x5B, "]": 0x5D,
           "⎛": 0xE6, "⎜": 0xE7, "⎝": 0xE8, "⎡": 0xE9, "⎢": 0xEA, "⎣": 0xEB,
-          "⎞": 0xF6, "⎟": 0xF7, "⎠": 0xF8, "⎤": 0xF9, "⎥": 0xFA, "⎦": 0xFB}
+          "⎞": 0xF6, "⎟": 0xF7, "⎠": 0xF8, "⎤": 0xF9, "⎥": 0xFA, "⎦": 0xFB,
+          "∫": 0xF2, "⌠": 0xF3, "⎮": 0xF4, "⌡": 0xF5}
 ARROWS = {"→": 0xAE, "←": 0xAC, "↔": 0xAB, "⇒": 0xDE, "⇐": 0xDC, "⇔": 0xDB}
 LARGEOP = {"∫": 0xF2, "∑": 0xE5, "∏": 0xD5}   # MathType's big operators: Symbol's at LARGEOP_EM
 LARGEOP_EM = 1.5
 LONG = {"⟶": "→", "⟵": "←", "⟷": "↔", "⟹": "⇒", "⟸": "⇐", "⟺": "⇔"}   # a long arrow: its arrow at LONG_EM
 LONG_EM = 1.6
-STRETCH = {"(": "⎛⎜⎝", ")": "⎞⎟⎠", "[": "⎡⎢⎣", "]": "⎤⎥⎦", "{": "⎧⎪⎩⎨", "}": "⎫⎪⎭⎬"}   # (top, extender, foot, middle)
+STRETCH = {"(": "⎛⎜⎝", ")": "⎞⎟⎠", "[": "⎡⎢⎣", "]": "⎤⎥⎦", "{": "⎧⎪⎩⎨", "}": "⎫⎪⎭⎬", "∫": "⌠⎮⌡"}   # (top, extender, foot, middle)
 SYMBOL_MORE = "∈∉<>≥≤≠≈°∴∝∞•÷∂∇{}⊂⊃∪∩∠⊥⎧⎨⎩⎫⎬⎭⎪"   # Symbol's, by the character (the papers print them in it: 52-100%)
 ALIKE = {"∆": "Δ"}                                    # (the increment as Symbol's Delta)
 MTEXTRA = "ℓ…∘⋯⋮ℝℤℚℕℂ∓"                               # MT Extra's (ℓ 92%, … 82%, ∘ 100%)
@@ -149,8 +150,9 @@ def main():
     arrows = {ord(c): _glyph(sym, name(code)) for c, code in ARROWS.items()}
     for c, arrow in LONG.items():
         arrows[ord(c)] = lengthened(arrows[ord(arrow)], LONG_EM)
-    delimiters = {ord(c): {"sizes": [round(normal[ord(c)][0] + normal[ord(c)][1], 3)],      # beyond the plain glyph:
-                           "stretch": [ord(p) for p in parts]} for c, parts in STRETCH.items()}  # the pieces
+    delimiters = {ord(c): {"sizes": [round(normal[ord(c)][0] + normal[ord(c)][1], 3)] if c != "∫" else [],   # beyond the
+                           "stretch": [ord(p) for p in parts]} for c, parts in STRETCH.items()}  # plain glyph, the pieces (∫: at any height)
+    delimiters[ord("∫")]["HDW"] = normal[ord("⌠")][:3]   # (its box its pieces', not Termes's 0.8 em wide one they stood centred in)
     letters = {ord(c): _glyph(sqa, cmap[ord(c)]) for c in LETTERS if ord(c) in cmap}
     times = {st: TTFont(trace_font.traced_file("times", st)) for st in ["Regular", "Italic", "Bold", "BoldItalic"]}
     for (st, code), c in math_codes().items():           # Times New Roman's letters, MathType's

@@ -210,6 +210,7 @@ MathJax, from `mathjax/glyphs.json` in the build.
 | Point variants | A point followed by a variation selector is drawn from its own glyph: `.`+U+FE00 Times New Roman's full stop, `.`+U+FE01 Trebuchet MS's (0.367 em), `·`+U+FE00 a middle dot on its face's full stop's advance (`VARIANTS`) | always |
 | Matrices | Columns `matrix_gap` em apart, rows `matrix_row` between struts; an augmented matrix's ends unpadded | `matrix_gap`, `matrix_row` |
 | A power on a closing bracket | Raised at least `close_sup` em | `close_sup` |
+| Limits beside a tall ∫ | Their baselines `tall_limits` em within its top and foot, at any height | `tall_limits` |
 | Arrows | Each arrow `arrow` em long, its head as it is; a labelled one stretched to it at least | `arrow` |
 | Font parameters and spaces | The positions of numerators, denominators and scripts (`params`); TeX's thin, medium and thick spaces (`space`) | `params`, `space` |
 

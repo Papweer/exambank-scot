@@ -64,6 +64,14 @@ const GLYPHS = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "
 export const NUMBER = GLYPHS.number;   // the house digits' share of the maths size
 export const TFRAC = (STYLE.script + STYLE.script ** 2) / 2;   // of a formula's size: a fraction set as a script with letters
                                     // or digits this big or bigger is \tfrac (MathJax sets them at a script's size), smaller \frac
+/** a tall ∫ of pieces as MathType spaces it, measured on the 105 stacks of the modern papers: what follows stands
+ *  TALL_GAP from its box, 0.2 em in 92 of them, whatever it is; TeX's gap is the space after an operator, made the same
+ *  for every atom by an empty one ({}), but for a fraction's, FRACTION_GAP to its bar. Centred limits stand a little right
+ *  of its box's middle; limits beside it start at its box's right edge, where TeX sets them 0.03 em on */
+const TALL_GAP = 0.2, TEX_GAP = 0.08, FRACTION_GAP = 0.235, TALL_LIMITS = 0.08, TALL_SIDE = -0.03;
+const tallGap = (next: Item) => (isCon(next) && next.node.k === "frac" ? `\\kern${round2(TALL_GAP - FRACTION_GAP - TALL_LIMITS)}em` : `{}\\kern${round2(TALL_GAP - TEX_GAP - TALL_LIMITS)}em`);
+const round2 = (x: number) => Math.round(x * 1000) / 1000;
+
 const BIG: Readonly<Record<string, string>> = { "∫": "\\int", "∑": "\\sum", "∏": "\\prod", "∮": "\\oint" };   // each big operator's macro
 
 export interface PrintCtx { size: number }      // the formula's size (pt)
@@ -197,7 +205,7 @@ class Printer {
    *  bases, a product's dot told from a decimal point, a dash joining two names */
   line(row: Row, at: string): string {
     const atoms = longArrows(row.atoms), out: string[] = [], run: string[] = [];
-    let prevEnd: number | null = null, prevC: string | null = null, bars = 0, runPre = "", typed = false;
+    let prevEnd: number | null = null, prevC: string | null = null, bars = 0, runPre = "", typed = false, afterTall = false;
     const flush = (post = "") => {                    // (an upright word, its prescripts round it: ⁴₂He; typed text's
       if (!run.length) return;                        //  names as words, unspaced)
       const w = upright(run.join(""), true, typed);
@@ -220,7 +228,9 @@ class Printer {
         if (run.length && !joins && gap < TYPED * em) typed = true;   // (a word ending against what follows: typed text)
         const space = spaceOf(gap, em, !isCon(b!) && !!b!.spaced, c, prevC, n === 1 && !at, false);
         if (space) { flush(); out.push(space); }
+        if (afterTall && !space) { flush(); out.push(tallGap(b!)); }
       }
+      afterTall = false;
       const pre = a.presup || a.presub ? this.prescripts(a, at) : "";
       if (!b) { flush(); out.push(preWrap(pre, "")); return; }   // (prescripts before nothing: {}^{a}_{b})
       if (isCon(b)) {
@@ -228,6 +238,7 @@ class Printer {
         const tok = this.node(b, at);
         const post = this.scripts(a, at);
         const bare = b.node.k === "fence" || b.node.k === "delim";   // (a bracket pair's scripts set on it: \right)^{2})
+        afterTall = b.node.k === "bigop" && !!b.node.pieces && !b.node.side;
         out.push(pre ? preWrap(pre, tok) + post : post ? (bare ? tok + post : `{${tok}}${post}`) : tok);
         if (b.node.k === "delim" && b.node.d.char === "|") bars++;
         prevC = null; prevEnd = Math.max(b.box[2], ...[...glyphsOf(a.sup), ...glyphsOf(a.sub)].map((g) => g.box[2]));
@@ -384,7 +395,11 @@ class Printer {
         const body = this.size, name = BIG[n.op.c] ?? BIG["∫"]!, [text, display] = drawn().ops[name]!, em = n.height / body;   // (its line's size: the formula's)
         const styles: [string, number][] = [["\\textstyle", text], ["\\displaystyle", display], ...SIZE_SWITCHES.map(([sw, k]): [string, number] => [`${sw}\\displaystyle`, k * display])];
         const style = styles.reduce((best, s) => (Math.abs(Math.log(s[1] / em)) < Math.abs(Math.log(best[1] / em)) ? s : best))[0];   // (the nearest
-        const op = `\\mathop{${style}${name}}`;     //  its print: an old scheme's ∫ a text one, an em high beside its limits)
+        const symbol = style === "\\textstyle" && n.op.c === "∫" && n.op.family === "symbol";   // (Symbol's own at its printed size: Termes's text one is
+                                                    //  another design, near an old scheme's Times-like ∫, far from Symbol's)
+        const op = n.pieces ? `\\mathop{\\tallint{${em.toFixed(2)}}\\kern${n.side ? TALL_SIDE : TALL_LIMITS}em}`
+          : symbol ? `\\mathop{\\symint{${(em / drawn().symint).toFixed(2)}}}` : `\\mathop{${style}${name}}`;   //  its print: an old scheme's ∫ a text one, an em high
+                                                    //  beside its limits; a stack of pieces its pieces, its printed height, as a tall bracket)
         let tex = op + (n.upper || n.lower ? (n.side ? "\\nolimits" : "\\limits") : "");   // (limits beside it: its scripts)
         if (n.lower) tex += `_{${this.scriptPart(n.lower, join(at, n.side ? "sub" : "under"))}}`;
         if (n.upper) tex += `^{${this.scriptPart(n.upper, join(at, n.side ? "sup" : "over"))}}`;

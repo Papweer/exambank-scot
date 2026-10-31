@@ -537,3 +537,18 @@ test("a bar down a matrix's rows is its separator, no conditional's", () => {
   const rows: G[] = [100, 114].flatMap((y) => [{ c: "1", x: 110, y, f: UP, w: 6 }, { c: "2", x: 124, y, f: UP, w: 6 }, { c: "3", x: 140, y, f: UP, w: 6 }]);
   assert.match(texs([big("(", 100), ...rows, big(")", 150)], [{ box: [134, 90, 134.4, 116], kind: "v" }]).join(""), /array/);
 });
+
+test("a denominator's row comes with the fraction in its exponent, set against the bar, its baseline far under it (2026 Mechanics scheme Q12)", () => {
+  const up = (c: string, x: number) => ({ c, x, y: 427.6, sz: 12, f: UP, w: 5.5 });
+  const gs = [{ c: "x", x: 188, y: 402, sz: 12, f: IT, w: 5.3 }, up("(", 171), up("2", 175.2), { c: "x", x: 181.8, y: 427.6, sz: 12, f: IT, w: 5.3 }, up("−", 189.3), up("1", 196.9), up(")", 201.3),
+    { c: "1", x: 206.4, y: 413.6, sz: 7.3, f: UP, w: 3.8 }, { c: "2", x: 206.2, y: 423.8, sz: 7.3, f: UP, w: 3.8 }];
+  const [f] = texs(gs, [bar(170.5, 212.3, 407), bar(205.8, 210.3, 416.8)], 12);
+  assert.match(f!, /^\\dfrac\{x\}\{.*2x-1.*\\t?frac\{1\}\{2\}.*\}$/, String(f));   // (its minus too, inked under the band)
+});
+
+test("two tall integrals in a column are two (2017 AH scheme Q16): a new ⌠ under a finished ⌡ starts its own", () => {
+  const piece = (c: string, y: number) => ({ c, x: 137.5, y, sz: 12.1, f: SYM, w: 8.3 });
+  const stack = (y: number) => [piece("⌠", y), piece("⎮", y + 9.3), piece("⌡", y + 17.2)];
+  const fs = texs([...stack(350.6), { c: "x", x: 148, y: 359, sz: 12, f: IT, w: 5.3 }, ...stack(384.2), { c: "y", x: 148, y: 393, sz: 12, f: IT, w: 5.3 }], [], 12);
+  assert.equal(fs.join(" ").match(/\\tallint/g)?.length, 2, fs.join(" | "));
+});
