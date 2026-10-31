@@ -463,7 +463,7 @@ where the formula is claimed; the run, the maths check and the export share it.
 | What | Printed |
 |---|---|
 | an italic letter | the letter (a variable) |
-| upright letters | one word: a function name `\sin` (MathJax's own) or `\operatorname{cosec}`; names run together as MathType sets them ("lnsin"); a word of three letters or more `\text{}`, else `\mathrm{}`; a letter with scripts `\mathrm{m}`; a name set against what follows (within `TYPED`, 0.03 em: typed text, Word's "mg sinθ") `\mathrm{sin}`, unspaced |
+| upright letters | one word: a function name `\sin` (MathJax's own) or `\operatorname{cosec}` (`min`, `max` and `det` so too: TeX's would set a script over them in a display); names run together as MathType sets them ("lnsin"); a word of three letters or more `\text{}`, else `\mathrm{}`; a letter with scripts `\mathrm{m}`; a name set against what follows (within `TYPED`, 0.03 em: typed text, Word's "mg sinθ") `\mathrm{sin}`, unspaced |
 | upright Greek | `\mathrm{λ}` (lower case); italic or capitals as the letter |
 | bold | `\boldsymbol{}` (italic) or `\mathbf{}` |
 | a symbol | `SYMBOL_TEX` (× `\times`, → `\rightarrow`, ° `^{\circ}`, √ `\surd`, " `\text{"}`, an orbital box's harpoons…), else the character |
@@ -474,7 +474,7 @@ where the formula is claimed; the run, the maths check and the export share it.
 | a gap | wider than `QUAD` (1 em): `\quad`; wider than `SPACE` (0.22 em), or a space character printed (typed text), between two operands, a construct among them (a gap before a fraction is a space, as before a glyph): `\ `; none beside a sign MathJax spaces, before a prime, or beside a function name (MathJax spaces it); a sign opening the formula keeps its printed gap (`spaceOf`, one rule for lines and scripts) |
 | prescripts | `\prescript{sup}{sub}{base}` (mathtools: set flush right against the base, as the papers print nuclides); before nothing `{}_{sub}^{sup}` |
 | a construct | its node (table above); a bracket pair's scripts on the bracket (`\right)^{2}`) |
-| a modulus bar | a printed one `\vert`; a drawn one `\|`, or the fixed size nearest its printed height (`\bigl\|` …) |
+| a modulus bar | a printed one `\vert`; a drawn one `\|`, or the fixed size nearest its printed height (`\bigl\|` …); a double one, two strokes under 0.3 em apart, `\|` so (`doubled`: a closing bar double only if its opening was, so \|u\|\|v\|'s middle two stay two) |
 
 A gap is measured from where the glyph before reaches: its ink where that runs past its box (an italic f's 0.19 em
 overhang is no typed space before a bracket).

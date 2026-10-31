@@ -429,3 +429,10 @@ test("TeX's limit operators are not used for units: a script stays a script (Hig
   const gs = [...word("min", 100, { y: 100, f: UP }), { c: "−", x: 118, y: 96, sz: 7.3, f: SYM, w: 4 }, { c: "1", x: 122, y: 96, sz: 7.3, f: UP, w: 3.9 }, { c: "=", x: 130, y: 100, f: SYM, w: 6 }, { c: "2", x: 140, y: 100, f: UP, w: 5.5 }];
   assert.ok(!texs(gs).some((t) => t?.includes("\\min")), String(texs(gs)));
 });
+
+test("two moduli side by side stay two: their middle bars are no double bar (Higher Mathematics' |u||v|)", () => {
+  const up = (x: number): D => ({ box: [x, 90, x, 104], kind: "v" });
+  const gs = [{ c: "u", x: 103, y: 100, f: IT, w: 5.5 }, { c: "v", x: 113, y: 100, f: IT, w: 5.5 }, { c: "=", x: 124, y: 100, f: SYM, w: 6 }, { c: "2", x: 134, y: 100, f: UP, w: 5.5 }];
+  const [tex] = texs(gs, [up(101), up(109.6), up(111.4), up(120)]);
+  assert.ok(!tex!.includes("\\\\|") && (tex!.match(/\|/g) ?? []).length === 4, String(tex));
+});
