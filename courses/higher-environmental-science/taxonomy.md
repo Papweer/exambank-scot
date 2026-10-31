@@ -16,24 +16,24 @@ sets structured questions then two extended responses, each a choice of A or B; 
 The 2027 exam's Paper 2 is 80 marks; the content is the same.
 
 ### LIVING — Living environment
-- `LIVING.investigating` — Investigating ecosystems and biodiversity (ecosystems, genetic and species diversity, sampling, random and systematic methods, biotic indices, keys, the apparatus and techniques of the course)
-- `LIVING.interdependence` — Interdependence (energy flow, productivity, food webs, nutrient cycles, succession, niche, ecological terms, sequestration by organisms)
-- `LIVING.human` — Human influences on biodiversity (invasive non-native species, habitat fragmentation and destruction, rewilding, conservation, national organisations, policy, biodiversity's value)
+- `LIVING.investigating` — Investigating ecosystems and biodiversity (assessing biodiversity, species and genetic diversity, sampling plants and animals, random and systematic methods, measuring abiotic factors, biotic indices, keys, the apparatus and techniques of the course)
+- `LIVING.interdependence` — Interdependence (succession and climax communities; energy conversion, transfer and loss in food chains and webs, productivity, trophic levels; population dynamics: density-dependent factors, predator-prey cycles, competition, exponential and logistic growth, carrying capacity, population oscillations, overshoot)
+- `LIVING.human` — Human influences on biodiversity (species reduction or increase through human activities, invasive non-native species, habitat fragmentation and destruction, rewilding, conservation practices, national organisations, biodiversity's value)
 
 ### EARTH — Earth's resources
-- `EARTH.geosphere` — Geosphere (plate tectonics, rocks and minerals, ores and extraction, soils and their profiles, weathering, fossil fuels, shale and hydrocarbons)
-- `EARTH.hydrosphere` — Hydrosphere (ocean circulation and gyres, water's properties, the water cycle, estuaries, the processes shaping coasts)
-- `EARTH.biosphere` — Biosphere (biomes and their distribution, global productivity, forests, soils' organisms, ecosystem services)
-- `EARTH.atmosphere` — Atmosphere (structure and composition, the global energy budget, circulation and pressure, Earth–Sun geometry, Milankovitch cycles, sunspots and the solar cycle)
+- `EARTH.geosphere` — Geosphere (Earth's internal heat, mechanisms of plate boundaries, rocks, minerals and ores, aluminium and its extraction, geothermal energy)
+- `EARTH.hydrosphere` — Hydrosphere (the hydrological cycle, oceanic circulation, gyres, currents, water's properties)
+- `EARTH.biosphere` — Biosphere (soils: inputs, formation, weathering, translocation, composition, profiles, podzols and brown earths, soil organisms; processed biofuels: biodiesel, bio-crude oil, biomethanol, bioethanol; biomes and global productivity)
+- `EARTH.atmosphere` — Atmosphere (composition, the global energy budget, atmospheric circulation and pressure, natural climate change: Earth–Sun geometry, Milankovitch cycles, sunspots and the solar cycle)
 
 ### SUSTAIN — Sustainability
-- `SUSTAIN.global` — Global challenges (demand for resources, food, water and energy security, what those terms mean)
-- `SUSTAIN.food` — Food (agricultural systems and their impacts, fertilisers, pesticides, soil management, aquaculture and fisheries, biofuels' effect on food security)
-- `SUSTAIN.water` — Water (treatment stages, supply, conservation, biological oxygen demand, pollution, management)
-- `SUSTAIN.energy` — Energy (generation and its siting, renewable and non-renewable sources, geothermal, hydrogen, energy policy and carbon capture)
-- `SUSTAIN.waste` — Waste management (the waste hierarchy, a linear or circular economy, recycling models, anaerobic digestion, landfill, life cycle)
-- `SUSTAIN.climate` — Anthropogenic climate change (greenhouse gases and their sources, global warming's impacts, adaptation and mitigation, carbon sequestration and credits)
-- `SUSTAIN.assessment` — Environmental assessment and policy (environmental impact assessment, monitoring and mitigation, stakeholders' views, policies and how they achieve their aims)
+- `SUSTAIN.global` — Global challenges (demand for global resources, human population growth, security of access to food, water and energy)
+- `SUSTAIN.food` — Food (strategies to increase food production: intensive agriculture, land management, mechanisation, agrochemicals, irrigation, selective breeding, high yield varieties, GM crops, hydroponics, aquaculture, marine fisheries; impacts: eutrophication, algal blooms, persistent organic pollutants, bioaccumulation, biomagnification)
+- `SUSTAIN.water` — Water (sustainable management of water resources, improving water quality, treatment stages, sewage treatment, biological oxygen demand, conservation)
+- `SUSTAIN.energy` — Energy (shale gas, hydrogen power, nuclear energy, their siting, advantages and disadvantages, energy policy)
+- `SUSTAIN.waste` — Waste management (life cycle analysis, waste generation, the waste hierarchy, the impact of waste on the environment, a linear or circular economy, recycling models, anaerobic digestion, landfill)
+- `SUSTAIN.climate` — Anthropogenic climate change (anthropogenic greenhouse gases and their sources, the impacts of global warming and climate change, minimising them: adaptation, mitigation, carbon sequestration and credits)
+- `SUSTAIN.assessment` — Environmental assessment and monitoring (environmental impact assessment, monitoring and mitigation, stakeholders' views, policies and how they achieve their aims)
 
 ### SKILLS — Skills
 - `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, sampling design, reliability, validity, sources of error, improvements)
@@ -42,7 +42,8 @@ The 2027 exam's Paper 2 is 80 marks; the content is the same.
 - `SKILLS.decision` — Making and justifying a decision (the case study's decision-making question, drawing on its sources and the candidate's knowledge)
 
 ### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has (a topic of the 2016–2018 papers that is not above)
+- `OFF.other` — Anything the current course no longer has (a topic of the 2016–2018 papers that is not above). This list
+  names each area's content, not every term in it: a term that plainly belongs to one of these areas is on the course
 
 ## Challenging — in Higher Environmental Science
 Most candidates manage: reading a graph or a table, a soil profile identified, a recognised resource named, suggesting

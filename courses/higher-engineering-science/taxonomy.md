@@ -75,11 +75,10 @@ Methods: `given-relationship` (a relationship supplied in the question), `trigon
 Use `[]` for parts answered without a relationship.
 
 ## Routine or non-routine — in Higher Engineering Science
-Non-routine parts are few: about a seventh of a paper's marks at most, as in the sciences of the bank (Higher Physics
-12%). The paper is built from a few set tasks that come back every year, and candidates are drilled in them. Judge
+Non-routine parts are few but every paper has some: about a tenth of a paper's marks, as in the sciences of the bank
+(Higher Physics 12%), usually the last parts of its long questions. The paper is built from a few set tasks that come back every year, and candidates are drilled in them. Judge
 whether the candidate meets the task as one of the course's set tasks, not whether the question spells out its steps: a
-set task stays routine however long or demanding it is, however few candidates manage it, and whether the question
-breaks it down or leaves the route to them. The words "unfamiliar", "not broken down" and "no steps given" are no reason
+set task stays routine however long it is, and whether the question breaks it down or leaves the route to them. The words "unfamiliar", "not broken down" and "no steps given" are no reason
 for non-routine here: every question has a new context, and Higher candidates are expected to find the route through a
 set task.
 

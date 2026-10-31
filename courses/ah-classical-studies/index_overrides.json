@@ -1,0 +1,371 @@
+{
+ "modern_2016": {
+  "1_3": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_4": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_11": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_12": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_19": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_20": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_27": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_28": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ]
+ },
+ "modern_2017": {
+  "1_3": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_11": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_19": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_27": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ]
+ },
+ "modern_2019": {
+  "1_11": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_19": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_27": [
+   {
+    "kind": "principles",
+    "types": [
+     "C"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ]
+ },
+ "modern_2021": {
+  "1_4": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_12": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_20": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_28": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ]
+ },
+ "modern_2022": {
+  "1_4": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_12": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_20": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_28": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ]
+ },
+ "modern_2023": {
+  "1_4": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_12": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_20": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_28": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ]
+ },
+ "modern_2024": {
+  "1_4": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_12": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_20": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_28": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ]
+ },
+ "modern_2025": {
+  "1_4": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_12": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_20": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_28": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ]
+ },
+ "modern_2026": {
+  "1_4": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_12": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_20": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ],
+  "1_28": [
+   {
+    "kind": "principles",
+    "types": [
+     "D"
+    ],
+    "why": "the scheme's own row names the type (\"Questions that ask candidates to compare a modern source\", or \"compare different sources\"), which the question's opening words do not tell apart"
+   }
+  ]
+ }
+}

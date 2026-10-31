@@ -69,12 +69,12 @@ Methods: `given-relationship` (a relationship supplied in the question), `prefix
 Use `[]` for parts answered without a relationship.
 
 ## Routine or non-routine — in National 5 Engineering Science
-Non-routine parts are few: about a tenth of a paper's marks at most, as in the sciences of the bank (National 5 Physics
-10%). The paper is built from a few set tasks that come back every year. Judge whether the candidate meets the task as
-one of the course's set tasks, not whether the question spells out its steps: a set task stays routine however long or
-demanding it is, however few candidates manage it, and whether the question breaks it down or leaves the route to them.
-The words "unfamiliar", "not broken down" and "no steps given" are no reason for non-routine here: every question has a
-new context.
+Non-routine parts are few but every paper has some: about a tenth of a paper's marks, as in the sciences of the bank
+(National 5 Physics 10%), usually in the later parts of its long questions. The paper is built from a few set tasks that
+come back every year. Judge whether the candidate meets the task as one of the course's set tasks, not whether the
+question spells out its steps: a set task stays routine however long it is, and whether the question breaks it down or
+leaves the route to them. The words "unfamiliar", "not broken down" and "no steps given" are no reason for non-routine
+here: every question has a new context. What a grade A candidate shows here is below.
 
 Routine (`true`): the course's set tasks, in any context.
 - Recall: a component, a symbol, a type of motion or energy, a type of gear train or loop, a logic gate, a flowchart
@@ -91,11 +91,16 @@ Routine (`true`): the course's set tasks, in any context.
 - Systems: a system diagram completed; closed-loop control described for the system in the question.
 - Reading a value from a graph or a table; a material chosen from a table and justified from it.
 
-Non-routine (`false`): what the course does not drill, a step of the candidate's own that no set task contains.
+Non-routine (`false`): what marks out a grade A candidate, more than a set task carried out as practised.
+- Reasoning for this system rather than a learnt account: the effect of a change on a voltage, a current or a speed,
+  with its reason; why a choice suits this context (a compound gear fitting the space it has); what a component must be,
+  from what it has to do, where the question does not name it.
+- A set method turned round or two joined where the question does not lead there: an input found from an output, one
+  relationship's result the start of another, a quantity found by working back.
+- A Boolean expression or a logic design from a specification that takes more than one gate's reading.
 - A design of their own: a component's value worked out to meet a specification, a modification so that a system does
   something new.
 - An insight particular to this question: a condition it depends on and never states.
-- Reasoning about how a change affects a whole system, not a learnt account of it.
 
 ## Challenging — in National 5 Engineering Science
 Most candidates manage: naming components and symbols, stating an engineer's role, calculating a velocity ratio or a

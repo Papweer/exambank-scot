@@ -13,7 +13,8 @@ part; a question's kind is the one with most of its marks. Read the question's o
   below whatever its opening words
 - `usefulness` — "Evaluate the usefulness of Source A as evidence of …" (old Higher's "How useful is Source D as
   evidence of …"): the source's origin and purpose (author, type, timing, purpose), its content and what it omits,
-  weighed with recalled knowledge
+  weighed with recalled knowledge; Advanced Higher Classical Studies' "To what extent does this source illustrate …",
+  the scheme's source evaluation, whatever its opening words
 - `compare` — "Compare the views of Sources B and C about …" (old Higher's "To what extent do Sources B and C agree
   about …"): the sources' views compared overall and in detail (National 5, old Higher); Classical Studies' "Compare a
   wedding in classical Greece with a wedding in the modern world", "Compare this modern view of leadership to views of

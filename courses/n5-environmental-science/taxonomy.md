@@ -16,23 +16,23 @@ B. The papers run from 2014 (a smaller paper, 80 marks) and from 2018 in today's
 removed. The 2027 exam is 90 marks; the content is the same.
 
 ### LIVING — Living environment
-- `LIVING.investigating` — Investigating ecosystems and biodiversity (ecosystems, biotic and abiotic factors, sampling techniques and their errors, quadrats, keys, choice chambers, the apparatus and techniques of the course, indicator species, biodiversity measured)
-- `LIVING.interdependence` — Interdependence (food chains and webs, producers, consumers, detritivores, niche, nutrient cycles such as nitrogen and carbon, competition, predation, adaptation)
-- `LIVING.human` — Human influences on biodiversity (invasive non-native species, grazing, habitat loss, pollution, national organisations, conservation)
+- `LIVING.investigating` — Investigating ecosystems and biodiversity (definitions, biodiversity in an aquatic and a terrestrial ecosystem, quantitative techniques for sampling plants and animals, measuring abiotic factors, their limitations and sources of error, abiotic factors and the distribution of organisms, paired-statement keys)
+- `LIVING.interdependence` — Interdependence (food webs, plants and animals, energy flow and energy lost through movement, heat and undigested material, what affects a food web: predation, disease, competition, natural and human factors; the carbon and nitrogen cycles)
+- `LIVING.human` — Human influences on biodiversity (human activities' positive and negative effects, a named indicator species, a named invasive non-native species, conflicts between land and water-based activities, relevant national organisations)
 
 ### EARTH — Earth's resources
-- `EARTH.overview` — Earth systems and resources (the geosphere, hydrosphere, atmosphere and biosphere; physical, biological, renewable and non-renewable resources)
-- `EARTH.geosphere` — Geosphere (the rock cycle, rocks and their formation, weathering, soils, minerals, ores, extraction, the Earth's crust, fossil fuels, limestone and its uses)
-- `EARTH.hydrosphere` — Hydrosphere (the water cycle and its processes, oceans and currents, water as a resource)
-- `EARTH.biosphere` — Biosphere (biomes, their distribution, forests as resources, ecosystems' services)
-- `EARTH.atmosphere` — Atmosphere (its layers and gases, the greenhouse effect, weather, climate, ozone)
+- `EARTH.overview` — Earth systems and their interactions (the geosphere, hydrosphere, atmosphere and biosphere; physical, biological, renewable and non-renewable resources)
+- `EARTH.geosphere` — Geosphere (the structure of the Earth, the rock cycle, rocks, minerals and ores, porosity and permeability, limestone, the geological carbon cycle and carbon sinks, iron ore and the blast furnace, crude oil)
+- `EARTH.hydrosphere` — Hydrosphere (the water cycle, the main stores of water, uses of water, availability in Scotland and the British Isles, energy from water: hydro-electric, tidal and wave, siting power stations)
+- `EARTH.biosphere` — Biosphere (economically important oceanic, freshwater and terrestrial species, energy from biological resources: biomass, wood, peat)
+- `EARTH.atmosphere` — Atmosphere (composition and the importance of its gases, the greenhouse effect, energy from wind, siting wind farms)
 
 ### SUSTAIN — Sustainability
-- `SUSTAIN.intro` — Sustainability and global citizenship (sustainable development, sustainability's social, economic and environmental balance, the United Nations' goals, personal responsibility)
-- `SUSTAIN.food` — Food (agriculture and its methods, fertilisers and pesticides, organic farming, food miles, fishing, food security)
-- `SUSTAIN.water` — Water (treatment, disinfection, supply, conservation, use by sectors, water in developed and developing countries)
-- `SUSTAIN.energy` — Energy (renewable and non-renewable generation, siting of a wind farm or a power plant, energy efficiency, biofuels, carbon footprint)
-- `SUSTAIN.waste` — Waste management (reduce, reuse, recycle, the waste hierarchy, landfill, incineration, a circular economy, plastics)
+- `SUSTAIN.intro` — Sustainability and global citizenship (sustainable development, sustainability, global citizenship, the United Nations' sustainable development goals, education and personal responsibility)
+- `SUSTAIN.food` — Food (a growing population's impacts on food security, intensive farming, genetic modification, organic farming, intensive freshwater and marine systems, fish conservation, food miles, carbon footprint, carbon neutral)
+- `SUSTAIN.water` — Water (a growing population's impacts on water, issues arising from water use, water conservation in homes, agriculture and industry, SEPA's role in monitoring and enforcement)
+- `SUSTAIN.energy` — Energy (a growing population's impacts, the enhanced greenhouse effect, renewable and non-renewable sources and the issues they raise, reducing greenhouse gas emissions in transport and industry, the impacts of climate change)
+- `SUSTAIN.waste` — Waste management (growth in waste, reduce, reuse and recycle, local authorities' approaches, SEPA's role in waste management)
 
 ### SKILLS — Skills
 - `SKILLS.method` — Experimental and fieldwork method (aims, hypotheses, variables, apparatus, reliability, validity, sources of error, improvements)
@@ -41,7 +41,8 @@ removed. The 2027 exam is 90 marks; the content is the same.
 - `SKILLS.decision` — Making and justifying a decision (a case study's recommendation, an option chosen with its reasons)
 
 ### OFF — Old course topics
-- `OFF.other` — Anything the current course no longer has (a topic of the 2014 paper that is not above)
+- `OFF.other` — Anything the current course no longer has (a topic of the 2014 paper that is not above). This list names
+  each area's content, not every term in it: a term that plainly belongs to one of these areas is on the course
 
 ## Challenging — in National 5 Environmental Science
 Most candidates manage: naming a producer from a food web, reading a value from a graph or a table, a graph's plot from

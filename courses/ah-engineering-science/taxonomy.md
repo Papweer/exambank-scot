@@ -73,10 +73,10 @@ Methods: `given-relationship` (a relationship supplied in the question), `trigon
 Use `[]` for parts answered without a relationship.
 
 ## Routine or non-routine — in Advanced Higher Engineering Science
-Non-routine parts come to about a sixth of a paper's marks at most. The paper is built from set tasks that come back
-every year; Section 2's structured questions integrate them. Judge whether the candidate meets the task as one of the
-course's set tasks, not whether the question spells out its steps: a set task stays routine however long or demanding it
-is, however few candidates manage it, and whether the question breaks it down or leaves the route to them. The words
+Non-routine parts come to about a sixth of a paper's marks. The paper is built from set tasks that come back every
+year; Section 2's structured questions integrate them. Judge whether the candidate meets the task as one of the
+course's set tasks, not whether the question spells out its steps: a set task stays routine however long it is, and
+whether the question breaks it down or leaves the route to them. The words
 "unfamiliar", "not broken down" and "no steps given" are no reason for non-routine here: every question has a new
 context, and Advanced Higher candidates are expected to find the route through a set task.
 

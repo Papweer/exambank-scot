@@ -45,12 +45,12 @@ Methods: `colour-code` (a resistance or a tolerance from the data sheet's colour
 Use `[]` for parts answered without a relationship.
 
 ## Routine or non-routine — in National 5 Electronics
-Non-routine parts are few: about a tenth of a paper's marks at most, as in the sciences of the bank (National 5 Physics
-10%). The papers repeat a few set tasks year after year. Judge whether the candidate meets the task as one of the
-course's set tasks, not whether the question spells out its steps: a set task stays routine however long or demanding it
-is, however few candidates manage it, and whether the question breaks it down or leaves the route to them. The words
+Non-routine parts are few but every paper has some: about a tenth of a paper's marks, as in the sciences of the bank
+(National 5 Physics 10%), usually its later questions. The papers repeat a few set tasks year after year. Judge whether
+the candidate meets the task as one of the course's set tasks, not whether the question spells out its steps: a set task
+stays routine however long it is, and whether the question breaks it down or leaves the route to them. The words
 "unfamiliar", "not broken down" and "no steps given" are no reason for non-routine here: every question has a new
-context.
+context. What a grade A candidate shows here is below.
 
 Routine (`true`): the course's set tasks, in any context.
 - Naming or describing a component, a symbol, a gate, a safety precaution, a cable's use, a multimeter's setting, a logic
@@ -60,15 +60,18 @@ Routine (`true`): the course's set tasks, in any context.
   costing of a circuit.
 - Calculations, however many steps they take: V = IR, series and parallel resistors, a total resistance found first,
   power, a voltage divider, a frequency from a trace.
-- Set design tasks: a block diagram for a system; a circuit diagram from a stripboard plan or layout; pin-out and layout
-  diagrams completed.
-- How a circuit operates: a transistor switch, a comparator with a divider at its input, its stages in turn; a fault
-  named in a simulation or layout; the benefits of simulation.
+- Set design tasks: a block diagram for a system; pin-out and layout diagrams completed.
+- A learnt account of a standard circuit: a transistor switch, its stages in turn; a fault named in a simulation or
+  layout; the benefits of simulation.
 
-Non-routine (`false`): what the course does not drill, a step of the candidate's own that no set task contains.
+Non-routine (`false`): what marks out a grade A candidate, more than a set task carried out as practised.
+- A circuit diagram produced from a stripboard plan or layout: set every year, and only some manage it.
+- Reasoning for this circuit rather than a learnt account: how a divider and a comparator or transistor work together
+  in terms of its voltages, what a change does, why a reading is what it is.
+- A set method turned round or two joined where the question does not lead there: a value found by working back, a
+  total found first and carried through a divider.
 - A design of their own: a value chosen to meet a specification, a change so that a circuit does something new.
 - An insight particular to this question: a condition it depends on and never states.
-- Reasoning about how a change affects a whole circuit, not a learnt account of it.
 
 ## Challenging — in National 5 Electronics
 Most candidates manage: naming components and functions, a resistor's colour code, tolerance and range, a truth table
