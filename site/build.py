@@ -9,7 +9,7 @@ site/publish.py):
     build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
                                            the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
     build/edit.js                          the question editor's scripts (EDITOR), loaded when it is first opened
-    build/app.css, build/fonts/            the app's stylesheets (css/), and sqa-font, sqa-code and sqa-serif
+    build/app.css, build/fonts/            the app's stylesheets (css/), and sqa-font, sqa-scheme, sqa-code and sqa-serif
     build/ui-fonts/                        the pages' own fonts (UI_FONTS, from @fontsource in node_modules) and their
                                            licences (the SIL Open Font License), linked from About
     build/favicon.svg, favicon-32.png      the logo (LOGO) as the browser tab's icon, and as a phone's home-screen icon
@@ -560,14 +560,14 @@ def write_licences(out):
 
 def write_app(courses, out):
     """app.js, edit.js (the editor's scripts: app.js loads it when the editor is first opened), app.css and
-    the fonts (sqa-font, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
+    the fonts (sqa-font, sqa-scheme, sqa-code, sqa-serif); returns the versions of app.js and app.css."""
     glyphs = (ROOT / "shared" / "mathjax" / "glyphs.json").read_bytes()   # (the editor's alone: fetched with MathJax, not
     (out / "mathjax").mkdir(exist_ok=True)                                 #  in every page's app.js)
     (out / "mathjax" / "glyphs.json").write_bytes(glyphs)
     ui, ui_faces = ui_fonts(out)
     (out / "fonts").mkdir()
     faces, files, preload = [], {}, []                     # (the @font-face rules; each face's file, for the PDFs: pdf.js; sqa-font's, preloaded)
-    for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-code", "sqa-serif") for s in
+    for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-scheme", "sqa-code", "sqa-serif") for s in
                                           [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                                            ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]]:
         font = (SITE / "fonts" / f"{family}-{face}.woff2").read_bytes()   # (every browser the site runs in reads WOFF2)
@@ -585,7 +585,7 @@ def write_app(courses, out):
             "editor": f"edit.js?v={version(editor)}",
             "fonts": ui,                                                                     # (the pages' fonts, the first the default)
             "software": write_licences(out),                                                 # (the libraries and fonts served, with their licences: About)
-            "faces": files,                                                                  # (sqa-font's, sqa-code's and sqa-serif's files)
+            "faces": files,                                                                  # (sqa-font's, sqa-scheme's, sqa-code's and sqa-serif's files)
             "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
                         "glyphs": f"mathjax/glyphs.json?v={version(glyphs)}",                            #  tunes it)
                         "arrows": {c: g[2] for c, g in json.loads(glyphs)["arrows"].items()},

@@ -272,7 +272,8 @@ where the system's own menu is above: `txSelBar`). A style toggled with nothing 
 next.
 
 - **Code** sets the words in sqa-code (`font: "code"`). On words already in a face of their own (`font: "serif"`) it
-  sets them as plain text.
+  sets them as plain text. `font: "scheme"` is no such face: sqa-font's drawings on the widths the document printed, it
+  is plain text to the editor (`txFaced`), Code off, typing in it keeping it. Code taken off words gives plain sqa-font.
 - **Typing aids** (on by default, `ed-aids`): "." between two digits becomes "·" where the question prints decimal
   points so (its own text: more `d·d` than `d.d`; with neither, its paper's year, 2020 or earlier); "^" raises and "_"
   lowers what follows until a space ("^" or "_" typed twice gives the character); "-" in a raised or lowered run is

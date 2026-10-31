@@ -183,7 +183,7 @@ async function pdfFont(W, cs) {                            // -> {font, key (the
 // so a viewer would advance past it by the default width. Each is listed under its base character.
 function pdfVariants(font, face) {
   const [family, weight, style] = face.split("|"), b = weight === "bold", i = style === "italic";
-  const t = CORE.fontmetrics.faceTables(({ "sqa-code": "Code", "sqa-serif": "Serif" }[family] || "") + (b && i ? "BoldItalic" : b ? "Bold" : i ? "Italic" : "Regular"));
+  const t = CORE.fontmetrics.faceTables(({ "sqa-scheme": "Scheme", "sqa-code": "Code", "sqa-serif": "Serif" }[family] || "") + (b && i ? "BoldItalic" : b ? "Bold" : i ? "Italic" : "Regular"));
   const emb = font.embedder, glyphs = emb.glyphCache.access(), have = new Set(glyphs.map(g => g.id));
   for (const key of t.variant.keys()) {
     const cp = Math.floor(key / 0x10000), g = emb.font.layout(String.fromCodePoint(cp, 0xfe00 + key % 0x10000)).glyphs[0];

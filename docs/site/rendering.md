@@ -31,7 +31,7 @@ they are. The `.d.ts` files beside them give the converter's TypeScript their ty
 
 | Module | What it does | Used by the site | Used by the converter |
 |---|---|---|---|
-| `fontmetrics.js` | sqa-font's, sqa-code's and sqa-serif's metrics, compiled per face; a run's face and family | every drawing | `pipeline/core/site.ts` (loads `site/fonts/metrics.json` with `setMetrics`) |
+| `fontmetrics.js` | sqa-font's, sqa-scheme's, sqa-code's and sqa-serif's metrics, compiled per face; a run's face and family | every drawing | `pipeline/core/site.ts` (loads `site/fonts/metrics.json` with `setMetrics`) |
 | `layout.js` | The layout model: where a text's lines and runs go | every drawing, the editor | `pipeline/core/site.ts` (re-exported as `layout`), `checks/layout.ts`, `compare/frame.ts`, `compare/words.ts`, `run/review.ts` |
 | `maths.js` | The formulas' cache and keys; the course's glyph sheet in the page | every drawing | `maths/run.ts` (its entries and the miss hook), `compare/report.ts`, `run/worker.ts` |
 | `mjtune.js` | MathJax set up and tuned to MathType's look | the editor (`edmaths.js`) | `maths/mathjax.ts` |
@@ -87,16 +87,17 @@ A formula never makes a line taller: its line is led by its run's size like any 
 
 `site/fonts/metrics.json`, written by `tools/sqa_font.py` ([../fonts.md](../fonts.md)), holds per face its `upem`,
 `ascent`, `descent`, every character's advance (`adv`) and the kerning pairs (`kern`), in font units. The faces are
-sqa-font's `Regular`, `Bold`, `Italic`, `BoldItalic`, sqa-code's `Code…` and sqa-serif's `Serif…`. A sign printed at two
-widths has its variant's advance under the character and its selector (`"×︀"`, `"−︀"`, `"·︀"`, `"°︀"`).
+sqa-font's `Regular`, `Bold`, `Italic`, `BoldItalic`, sqa-scheme's `Scheme…`, sqa-code's `Code…` and sqa-serif's
+`Serif…`. A sign printed at two widths has its variant's advance under the character and its selector (`"×︀"`, `"−︀"`, `"·︀"`, `"°︀"`).
 
 - `setMetrics(m)` compiles each face once into numeric tables: code point → advance; a pair's code points (`a ×
   0x110000 + b`) → kern; a variant's base code point × 0x10000 + its selector's offset from U+FE00 → advance. The site
   calls `setMetrics(SITE.metrics)` at start (app.js: the build puts the file in `app.js`); the review page fetches it
   with `loadMetrics(url)`; in Node `setMetrics` takes it read from disk (`pipeline/core/site.ts`), since `fetch` cannot
   read `file:` URLs.
-- `face(run)` → the face's name: `Regular`, `Bold`, `Italic` or `BoldItalic`, after `Code` for a run with `font:
-  "code"` and `Serif` for `font: "serif"`. `family(run)` → `sqa-font`, `sqa-code` or `sqa-serif`.
+- `face(run)` → the face's name: `Regular`, `Bold`, `Italic` or `BoldItalic`, after `Scheme` for a run with `font:
+  "scheme"`, `Code` for `font: "code"` and `Serif` for `font: "serif"`. `family(run)` → `sqa-font`, `sqa-scheme`,
+  `sqa-code` or `sqa-serif`.
 - `isSelector(cp)`: U+FE00 to U+FE0F, which has no width of its own and picks its base's glyph.
 
 ## A piece at print scale (piece.js)

@@ -183,19 +183,22 @@ function txForwardDelete(word = false) {
   const to = at.i === n ? { p: at.p + 1, i: 0 } : { p: at.p, i: word ? txWordEnd(o, at) : at.i + 1 };
   txEdit((o2, st) => { ET.a = ET.f = txDelete(o2, st, at, to); }, "type");
 }
+// whether a run stands in a face of its own (the Code tool's question): `font: "scheme"` is plain text, sqa-font's
+// drawings on the widths its document printed (docs/fonts.md)
+const txFaced = st => !!st.font && st.font !== "scheme";
 function txToggle(k, v = 1) {                               // bold, italic, underline, raised, lowered, code (font: "code"): on the selection, or what is typed next
-  const o = txObj();
+  const o = txObj(), on = st => k === "font" ? txFaced(st) : st[k];
   if (!o) return;
   if (txCollapsed()) {
     const st = { ...txStyleAt(o, ET.f) };
-    if (st[k]) delete st[k]; else { st[k] = v; if (k === "sup") delete st.sub; if (k === "sub") delete st.sup; }
+    if (on(st)) delete st[k]; else { st[k] = v; if (k === "sup") delete st.sub; if (k === "sub") delete st.sup; }
     if (k === "sup" || k === "sub") delete st.size;
     ET.style = st;
     return txDraw();
   }
   const A = txMin(ET.a, ET.f), B = txMax(ET.a, ET.f);
   let all = true;
-  for (let p = A.p; p <= B.p; p++) { const { atoms } = txAtoms(o.paras[p]); for (let i = p === A.p ? A.i : 0; i < (p === B.p ? B.i : atoms.length); i++) if (atoms[i].c && !atoms[i].st[k]) all = false; }
+  for (let p = A.p; p <= B.p; p++) { const { atoms } = txAtoms(o.paras[p]); for (let i = p === A.p ? A.i : 0; i < (p === B.p ? B.i : atoms.length); i++) if (atoms[i].c && !on(atoms[i].st)) all = false; }
   txEdit((o2, s2) => {
     for (let p = A.p; p <= B.p; p++) {
       const { atoms, soft } = txAtoms(o2.paras[p]), a = p === A.p ? A.i : 0, b = p === B.p ? B.i : atoms.length;

@@ -40,7 +40,8 @@ Contents:
   display equation), drawn by MathJax tuned to look like MathType. Text the papers set as text stays text, symbols
   included ("8.5500 × 10⁻¹³ J"; chemistry's equations with their → and ⇌). Variables are maths everywhere. Formulas are
   never drawn from the printed glyphs, except in a course shown as printed ([Originals](#originals)).
-- **The house fonts.** All text is in sqa-font, code in sqa-code, and what a house-font paper prints in Times (the older
+- **The house fonts.** All text is in sqa-font, what a document prints in Trebuchet MS in sqa-scheme (sqa-font's
+  drawings on Trebuchet MS's printed widths), code in sqa-code, and what a house-font paper prints in Times (the older
   Computing Science papers' code, a flowchart, a mock web page) in sqa-serif ([fonts.md](fonts.md)). Papers in other
   fonts are re-set in sqa-font ([converter/5_assembly.md](converter/5_assembly.md)). Text in a face none of these draws
   (a mock-up in Calibri, a display face) is drawn into its figure, not set as text.
@@ -293,7 +294,7 @@ A paragraph:
 | `color` | Its colour, where not black |
 | `track` | Its own tracking, only where it differs from its paragraph's (code in prose: Higher CS 2021's −36); 0 where the paragraph's is not |
 | `sx`, `sy` | InDesign's horizontal and vertical scale, where printed scaled: its size is the text's, its width drawn `sx` times that and its height `sy` times |
-| `font` | `"code"`: set in sqa-code, a program's listing; `"serif"`: in sqa-serif, what a house-font paper prints in Times (Computing Science's 2014-2017 code, flowcharts, mock web pages) |
+| `font` | `"scheme"`: set in sqa-scheme, what a document prints in Trebuchet MS (nearly every scheme, the 2014-2015 papers); `"code"`: in sqa-code, a program's listing; `"serif"`: in sqa-serif, what a house-font paper prints in Times (Computing Science's 2014-2017 code, flowcharts, mock web pages) |
 
 <a id="formula-run"></a>**A formula run** `{"tex": "…"}`: its LaTeX, with its own settings where they differ from the
 papers' on the whole (`shared/mathjax/style.json`), as printed:

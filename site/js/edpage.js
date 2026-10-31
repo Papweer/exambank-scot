@@ -150,7 +150,7 @@ function edPageChrome() {                                   // (the title; typin
   if (t) {
     for (const b of $$(".ea-ttools [data-tx]")) {
       const k = b.dataset.tx;
-      if (["b", "i", "u", "sup", "sub", "font"].includes(k)) b.setAttribute("aria-pressed", String(!!t.st[k]));
+      if (["b", "i", "u", "sup", "sub", "font"].includes(k)) b.setAttribute("aria-pressed", String(k === "font" ? txFaced(t.st) : !!t.st[k]));
       if (k === "align") b.setAttribute("aria-selected", String(b.dataset.v === t.align));
       if (k === "aids") b.setAttribute("aria-pressed", String(TX.aids));
     }

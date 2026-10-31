@@ -1619,4 +1619,37 @@ const vocab = JSON.parse(fs.readFileSync("shared/vocabulary.json", "utf8")).comm
 const kindsOf = f => [...fs.readFileSync(`shared/classification/kinds/${f}.md`, "utf8").matchAll(/^- `(\w+)`/gm)].map(m => m[1]);
 check(Object.entries(familyWords).every(([f, l]) => l.join() === [...kindsOf(f), ...vocab[f].verbs.map(v => v[0])].join()), "the four families' kinds and commands are the classification's and the vocabulary's, in order", JSON.stringify(familyWords));
 
+// ---------- sqa-scheme: its faces as the layout measures them, and plain text to the editor ----------
+await page.goto(`${base}n5-computing-science/question/modern_2026_p1_q1`);
+await until(() => document.querySelector(".main .sheet") && document.querySelector('.ph-actions [data-act="edit"]'));
+const schemeGaps = await page.evaluate(async () => {
+  const c = document.createElement("canvas").getContext("2d"), s = "Marking instructions: WAVE", gaps = [];
+  for (const [b, i] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    c.font = `${i ? "italic" : "normal"} ${b ? "bold" : "normal"} 1000px "sqa-scheme"`;
+    await document.fonts.load(c.font);
+    gaps.push(Math.abs(c.measureText(s).width - CORE.layout.width([{ s, font: "scheme", b, i }], { size: 1000 })));
+  }
+  return gaps;
+});
+check(schemeGaps.every(d => d < 1) && await page.evaluate(() => Object.keys(SITE.faces).filter(k => k.startsWith("sqa-scheme|")).length === 4),
+      "sqa-scheme's four faces load, for the pages and the PDFs, and measure as the layout's metrics say", JSON.stringify(schemeGaps));
+await page.click('.ph-actions [data-act="edit"]');
+await until(() => document.querySelectorAll(".ed-sheet").length > 1 && document.querySelector(".ed-status"));
+const schemeEdit = await page.evaluate(() => {
+  const { fk, id, o } = edBoxes(ED.surfaces[0]).find(x => x.o.t === "text"), ref = { fk, id }, o2 = () => edFind(edObjects(fk, ED.q), id);
+  const faces = () => o2().paras.flatMap(p => p.runs.filter(r => "s" in r).map(r => r.font ?? "plain")).join(), pressed = () => $('.ea-ttools [data-tx="font"]')?.getAttribute("aria-pressed");
+  for (const p of o.paras) for (const r of p.runs) if ("s" in r) r.font = "scheme";
+  txBegin(ref, null, "all");
+  const before = [pressed(), new Set(faces().split(",")).size === 1 && faces().split(",")[0]];
+  txToggle("font", "code");
+  const code = [pressed(), faces().split(",")[0]];
+  txToggle("font", "code");
+  const off = [pressed(), faces().split(",")[0]];
+  for (const p of o2().paras) for (const r of p.runs) if ("s" in r) r.font = "scheme";
+  ET.a = ET.f = { p: 0, i: 1 };
+  return { before, code, off, typed: txStyleAt(o2(), ET.f).font };
+});
+check(schemeEdit.before.join() === "false,scheme" && schemeEdit.code.join() === "true,code" && schemeEdit.off.join() === "false,plain" && schemeEdit.typed === "scheme",
+      "the editor takes `font: \"scheme\"` as plain text: Code off, set on and off again, and what is typed keeps it", JSON.stringify(schemeEdit));
+
 await finish();
