@@ -118,11 +118,8 @@ scheme lines absent, all furniture):
 - **N5 and AH Classical Studies 2025's schemes:** set in Word in Trebuchet 2010, as N5 Geography 2025 is: each letter's
   width is the printer's, off sqa-font's by its own amount (o −0.007 em, w +0.003), so they are tracked by the mean, as
   Trebuchet MS is. Layout failures left: N5 150 of 1,251, AH 516 of 745.
-- **Ω:** "22 kΩ" draws 0.65 pt narrower than printed throughout Engineering Science and Electronics, so one width.
 - **Formulas:** AH Engineering Science 200 `maths-place`, 53 `maths-fine`, 34 `overlap` (a scheme's working against the
   free-body diagram drawn beside it), Higher 47 and 29: placement, not reading.
-- **Glyphs:** ❶, ❷ and ⇨ are not in sqa-font, so they set as ①, ② and ⇒ (AH Engineering Science 2016 Q4 and the like):
-  the content exact, the fill of ❶ and ❷ not; adding them is a font build (`tools/sqa_font.py --exported`).
 - **Structure:** `cell` in AH Engineering Science 2016 Q8 and 2024 Q3, Higher 2025 Q8, Higher Environmental Science 2021
   P2 Q6; `overflow` in AH Engineering Science 2026 Q8.
 - **AH Classical Studies' marking types:** 2018 reads only two of its four types and 2019 three, so their comparison

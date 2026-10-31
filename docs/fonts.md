@@ -121,7 +121,10 @@ eye, not to the papers'.
 
 Every build reads the papers for widths and kerning, so a plain build takes in every course on disk, also those still
 being added. To change a glyph and nothing else, use `--exported`: built from the same papers, the fonts come out the
-same but for that change. A course's papers join the font as a decision of their own, because their kerning moves text
+same but for that change, once every course on the site has been built in. A course newly on the site joins at the next
+`--exported`, with its kerning and widths: its characters first printed in Trebuchet 2010 take the papers' measure over
+Trebuchet MS's estimate, however few the prints (2026-10-31: bold italic's 5 and 8, three prints; Ω from Symbol's 0.77 em
+to 0.73 em). A course's papers join the font as a decision of their own, because their kerning moves text
 in every course.
 
 The papers are read once each (`harvest`: their letters' widths and gaps, their spaces, what they print in Symbol):
