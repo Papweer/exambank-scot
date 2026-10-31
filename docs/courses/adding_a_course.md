@@ -166,7 +166,7 @@ The course's fields:
 |---|---|---|
 | `id`, `name` | The folder's name; the course's full name ("Higher Physics") | everything; the model's instructions |
 | `level`, `subject` | "National 5", "Higher" or "Advanced Higher"; the subject as the course picker names it | `site/data/courses.json`, the picker (`courseWithData`) |
-| `family` | The subject family: `sciences`, `mathematics`, `computing`, `technologies`, `geography` or `history` (those to come: [../../](../../#course-by-course)) | the kinds file, the command words, the site's profile |
+| `family` | The subject family: `sciences`, `mathematics`, `computing`, `technologies`, `geography`, `history`, `business`, `social`, `food_textiles` or `expressive` (those to come: [../../](../../#course-by-course)) | the kinds file, the command words, the site's profile |
 | `unlabelled` | The part labels the course leaves out: `["routine", "challenging"]` (History's: every question a set type, its difficulty each candidate's own) or `["routine"]` (Geography, Design and Manufacture, Graphic Communication; [classification.md](classification.md#decisions)) | `tools/classify.py`, the site's profile |
 | `series` | The course's versions, newest first (below) | everything |
 | `share_codes` | The folders in the order share links pack them | the site (`codePrefixes`) |
@@ -184,6 +184,8 @@ The course's fields:
 | `unknown_faces` | `"drawn"`: text in a face the site has nothing like (a display face, a sans that is neither the body nor Trebuchet MS) is its figure's, drawn as printed | furniture (`DRAWN_TEXT`) |
 | `originals` | `true`: every page but the editor shows the printed originals (AH Mathematics) | assembly, the site |
 | `answers` | `"booklet"`: answered in a separate answer booklet; the export needs `answer_space.json` | the export, the builder |
+| `materials` | `true`: its questions draw on case studies, articles or booklets, so the model says what each marked part does with them (`uses`, `helps`, `context`). Set it before the course's batch: each question is asked once | `tools/classify.py` |
+| `dates` | `true`: its answers rest on law, advice or current affairs that change (Modern Studies, Care, Health and Food Technology), so the model flags a question to rely on no longer, with a short note. Set it before the course's batch | `tools/classify.py` |
 | `answer_space_like` | For a booklet course whose booklets are not published: the course whose answer spaces a mark it takes (Higher and AH Design and Manufacture take N5's) | `tools/answer_space.py` |
 
 A series' fields:
@@ -197,6 +199,7 @@ A series' fields:
 | `mcq` | With `parts: 2`, more than 0 makes all of part 1 multiple choice (0: two written papers, AH Mathematics); with `parts: 1`, the first `mcq` questions are multiple choice (`Course.isMcq`) |
 | `written_after_mcq` | With `parts: 2`: part 1 runs on past its `mcq` questions, written (old Higher Mathematics' Paper 1: Section A's 20, Section B from 21) |
 | `mcq_marks` | What a multiple-choice question is worth, where not 1 (old Higher Mathematics' 2) |
+| `ticks` | `true`: its multiple choice ticks printed boxes, no letters (Photography, with `mcq` and `options: "ABCD"`): the scheme's key is read in words and matched to the options' words; an answer the scheme prints as a picture is set by hand |
 | `label` | Where a question is from, `{year}`, `{part}`, `{q}` filled in ("Higher 2024 Paper 2 Q3"): the site's and the model's |
 | `name` | Its name in Browse's filter and in the model's instructions |
 | `short` | A short name (read by nothing) |
@@ -305,6 +308,16 @@ Pitfalls:
   under Greece and under Rome, so its units name both (`context_unit`, `tools/classify.py`).
 - A PDF can carry hidden text: N5 Applications of Mathematics 2026 MS heads each table "Question 1" at 2 pt, an
   accessibility layer. A failure that reads as a misplaced word: look at the word's size first.
+- A paper numbering each part afresh is its own series: N5 Modern Studies 2014 and N5 RMPS 2014 print Question 1 under
+  each part, so that year wants `parts` set as N5 History 2014-17's has it. Its index shows it as a few questions and a
+  total far under the printed one.
+- A rubric the vocabulary does not know shows two ways: `outside` if no question holds it, or, printed between a section's
+  rubric and its first question, a case study of the section's (`sectionLeads()`, for a passage or table its questions
+  share). Before a course's first `convert`, read each paper's `sources` of `n: "case"`: a rubric there goes in the
+  vocabulary's `fixed`, as a phrase of the papers' (a course's own in course.json's `vocabulary`).
+- A question printed with no marks (Higher Philosophy 2016's essays, under "SECTION 3 — 20 marks") takes them in
+  `index_overrides.json`; a removed question ("This question has been removed due to copyright issues", old Higher
+  Business Management 2013) goes in `left_out`.
 
 ## 4. Conversion
 

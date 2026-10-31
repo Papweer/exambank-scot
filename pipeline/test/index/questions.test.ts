@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { ixDoc, inkTop } from "../../index/doc.ts";
 import { unanswered } from "../../index/facts.ts";
-import { findQuestions } from "../../index/questions.ts";
+import { ALL_ON, ANY_OF_REST, EITHER_LIST, EITHER_SECTION, FROM_LIST, PICTURE_FOR, SOURCE_STOP, findQuestions } from "../../index/questions.ts";
 import { docMeasures } from "../../measures/document.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc } from "../../pdf/page.ts";
@@ -63,4 +63,21 @@ test("AH Statistics 2024: \"1. (continued)\" in a paper of two questions is no r
   const course = loadCourse("ah-statistics"), names = buildNames(course), doc = loadDoc(course, "modern_2024_paper", names), ix = ixDoc(doc, docMeasures(doc, names));
   const { questions } = findQuestions(ix);
   assert.deepEqual([1, 2].map((p) => questions.filter((q) => q.part === p).length), [2, 14]);
+});
+
+test("the rubrics naming a choice's questions, in the papers' wordings", () => {
+  const list = (re: RegExp, t: string) => [...t.matchAll(re)].map((m) => m[0]);
+  assert.deepEqual(list(EITHER_LIST, "Attempt EITHER Question 3 — depression OR Question 4 — memory OR Question 5 — stress Write clearly"), ["EITHER Question 3 — depression OR Question 4 — memory OR Question 5"]);
+  assert.deepEqual(list(EITHER_LIST, "Attempt either Question 2 or Question 3 AND Attempt either Question 4 or Question 5"), ["either Question 2 or Question 3", "either Question 4 or Question 5"]);
+  assert.deepEqual([...("Attempt ONE question from Q2, Q3, Q4, Q5 or Q6 if you have chosen Section 1.").matchAll(FROM_LIST)].map((m) => [m[1], m[2]]), [["ONE", "Q2, Q3, Q4, Q5 or Q6"]]);
+  assert.deepEqual([...("Attempt Question 1 and ONE other from Questions 2, 3 or 4.").matchAll(FROM_LIST)].map((m) => [m[1], m[2]]), [["ONE", "2, 3 or 4"]]);
+  assert.deepEqual(ANY_OF_REST.exec("Attempt questions 1 and 2 and any THREE from the following FOUR questions")?.slice(1), ["1 and 2", "THREE"]);
+  assert.deepEqual(ALL_ON.exec("Attempt ALL questions on either DESCARTES or ALL questions on HUME")?.slice(1), ["DESCARTES", "HUME"]);
+  assert.deepEqual(EITHER_SECTION.exec("Attempt EITHER Section 2 OR Section 3")?.slice(1), ["2", "3"]);
+});
+
+test("a source runs to its question's task; a picture's line goes with the number under it", () => {
+  assert.ok(SOURCE_STOP.test("Using Sources 1, 2 and 3, what conclusions can be drawn"));
+  assert.ok(SOURCE_STOP.test("You must decide which option to recommend, either ban it (Option 1) or not (Option 2)."));
+  assert.ok(PICTURE_FOR.test("Images for Q12") && PICTURE_FOR.test("Image for Question 3") && !PICTURE_FOR.test("Image for the question"));
 });

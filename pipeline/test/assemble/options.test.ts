@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { FrameIR, ObjIR, TableIR, TextIR } from "../../assemble/ir.ts";
-import { applyOptions, planOptions } from "../../assemble/options.ts";
+import { applyOptions, planOptions, tickAnswer, tickOptions } from "../../assemble/options.ts";
 import { chooseLetters, optionLetter } from "../../structure/options.ts";
 import type { Style } from "../../structure/sections.ts";
 import { layout } from "../../core/site.ts";
@@ -58,4 +58,19 @@ test("a key slot draws its letter on the baseline the text set it on (a re-set p
   assert.ok(slot.t === "slot" && slot.fill.size === 12);
   const slotBase = g.y + slot.y + layout.first([slot.t === "slot" ? slot.fill : {}], STYLE);
   assert.ok(Math.abs(slotBase - (a.y + layout.first(a.paras[0]!.runs, { ...STYLE, size: 12, lf: 1.15 }))) < 0.01);
+});
+
+test("tick boxes: a list's boxes take its letters, each to its words' end; an answer in words finds its box", () => {
+  const f = frame([text("Which setting?", 20, 0, 200), text("White balance", 50, 30, 80), text("Shutter speed", 50, 60, 90)]);
+  const ticks = tickOptions(f, [[20, 60, 42, 82], [20, 28, 42, 50]], "AB");
+  assert.deepEqual(ticks.map((t) => [t.key, t.at[1], t.text]), [["A", 28, "White balance"], ["B", 60, "Shutter speed"]]);
+  assert.deepEqual(ticks[0]!.box, [20, 28, 130, 50]);
+  assert.equal(tickAnswer(ticks, "white balance."), "A");
+  assert.equal(tickAnswer(ticks, "Shutter"), "B");
+  assert.equal(tickAnswer(ticks, "aperture"), null);
+});
+
+test("tick boxes in a row of pictures: each takes its share of the row, up to the row above", () => {
+  const ticks = tickOptions(frame([]), [[60, 100, 82, 122], [260, 100, 282, 122]], "AB");
+  assert.deepEqual(ticks.map((t) => t.box), [[60, 0, 171, 122], [171, 0, 400, 122]]);
 });

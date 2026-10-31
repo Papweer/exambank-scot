@@ -17,12 +17,12 @@ type Json = Record<string, any>;
 /** a marked part in a classification file (shared/classification/fields.md) */
 export interface ClassPart {
   label: string; marks: number; topic?: string; skills?: string[]; kind?: string; relationships?: string[];
-  depends_on?: string[]; given?: string; routine?: boolean; challenging?: boolean;
+  depends_on?: string[]; given?: string; routine?: boolean; challenging?: boolean; material?: "uses" | "helps" | "context";
 }
 /** a question of a classification file, with what the catalogue adds: its paper ("<folder>_<year>_paper"), id and the
  *  sources of its identical copies (also_in: each as a question's `source`, its label left to the site) */
 export interface Entry {
-  part: number; q: number; type: "mcq" | "written"; marks: number; parts: ClassPart[]; on_course?: string; course_note?: string;
+  part: number; q: number; type: "mcq" | "written"; marks: number; parts: ClassPart[]; on_course?: string; course_note?: string; dated?: boolean; dated_note?: string;
   paper: string; id: string; also_in: { paper: string; section: string; q: number }[];
 }
 export interface Labels {
@@ -159,7 +159,7 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
     const { space: _s, space_style: ruled, marks: _m, ...rest } = p;
     return { ...rest, marks: m?.marks ?? null, ...(space !== undefined ? { space } : {}), ...(ruled && !booklet ? { space_style: ruled } : {}),
       meta: { topic: m?.topic ?? null, skills: m?.skills ?? [], kind: m?.kind ?? null, formulas: m?.relationships ?? [],
-        routine: m?.routine ?? null, challenging: m?.challenging ?? null, commands: m?.marks ? asked(p.label) : [] },
+        routine: m?.routine ?? null, challenging: m?.challenging ?? null, commands: m?.marks ? asked(p.label) : [], ...(m?.material ? { material: m.material } : {}) },
       ...(m?.depends_on?.length ? { depends_on: m.depends_on } : {}), ...(m?.given ? { given: givenRuns(m.given, formulas) } : {}) };
   });
   const whole = e.parts.length === 1 && e.parts[0]!.label === "q";   // (marked as one, its printed parts together: Higher
@@ -172,7 +172,7 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
   q.meta = { unit: labels.unit ?? null, topics: labels.topics ?? null, kind: labels.kind ?? null,
     ...(labels.routine !== undefined ? { routine: labels.routine, challenging: labels.challenging } : {}),
     in_spec: e.on_course ?? null, spec_notes: e.course_note ?? null, formulas: labels.relationships ?? [],
-    commands: order.filter((c) => asks.has(c)) };
+    commands: order.filter((c) => asks.has(c)), ...(e.dated ? { dated_note: e.dated_note ?? "" } : {}) };
   return q;
 }
 

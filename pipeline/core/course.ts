@@ -33,6 +33,7 @@ export interface Series {
   written_after_mcq?: boolean;                  // with parts 2: part 1 runs on past its mcq questions, written (old Higher
                                                 // Mathematics' Paper 1: Section A's 20, Section B from 21)
   mcq_marks?: number;                           // what a multiple-choice question is worth, where not 1 (old Higher Mathematics' 2)
+  ticks?: boolean;                              // its multiple choice ticks printed boxes, no letters: the scheme's key in words (Photography)
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
   left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; why: string };   // its questions the site
                                                 // leaves out, [part, q], every question of parts (old Higher History's

@@ -312,6 +312,8 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
                                     // repeated at pages' tops: printed in the body too)
   for (let k = 0; k < g.n; k++) if (g.c[k] === "\ufffc") mark[k] = Furn.OBJECT_MARK;   // (Word's object mark)
   let prev: { why: FurnReason; c: string; bottom: number } | null = null, runsOn: { until: string; bottom: number } | null = null;
+  const contents = new Set(paper ? page.rows.filter((r) => v.re.contents.test(compact(textOf(pg, r.ids)))).flatMap((r) => r.ids) : []);   // (a list of parts and pages,
+                                    // N5 Modern Studies' "Part A … page 02": its row whole, its words split far apart)
   let acknowledged = false, section: number | null = null;   // (section: the foot of a section's heading or instructions so far)
   let sentence: number | null = null;   // (the foot of the last row of a sentence kept)
   for (const { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside } of page.segs) {
@@ -337,7 +339,7 @@ function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page
     } else if (runsOn && b[1] - runsOn.bottom < 2 * sz) {
       why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …")
       runsOn = t.endsWith(runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };
-    } else if (paper && v.re.headingEnd.test(c)) why = Furn.FIXED;   // (a section heading's second line)
+    } else if (paper && (v.re.headingEnd.test(c) || contents.has(row[0]!))) why = Furn.FIXED;   // (a section heading's second line)
     else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !titles && !questionRow(pg, ws, v)) {
       why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never
                                                // its first question's row: old Higher Biology schemes' Section C, "1A";

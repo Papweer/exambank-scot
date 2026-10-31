@@ -22,11 +22,7 @@ function either(text: string): number {
   for (const m of text.matchAll(/SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*(?:Candidates should )?attempt EITHER(?!\s+question)/gi)) seen.set(m[1]!, Number(m[2]));   // (an
                                                     // EITHER naming questions is a choice the totals read: G14, questions.ts)
   for (const n of seen.values()) own += n;
-  const marks = new Map<string, number>();
-  for (const m of text.matchAll(/SECTION (\d)\s*[—–-]\s*(?:[^—–]{1,80}?[—–-]\s*)?(\d+)\s*marks/g)) marks.set(m[1]!, Number(m[2]));
-  const pairs = new Set<string>();
-  for (const m of text.matchAll(/Attempt EITHER Section (\d) OR Section (\d)/gi)) pairs.add(`${m[1]}|${m[2]}`);
-  return own + [...pairs].reduce((s, p) => s + (marks.get(p.split("|")[1]!) ?? 0), 0);
+  return own;
 }
 
 /** the marks of the questions a candidate leaves unanswered by the paper's choices (G14), per part: of each choice's
@@ -216,7 +212,7 @@ export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], sc
       if (fixed === undefined && !onPaper.length && !inScheme.length) continue;   // (marked with another)
       let marks: number | null;
       if (fixed !== undefined) marks = fixed;
-      else if (onPaper.length === 1 && ((inScheme.length && (onPaper[0] === inScheme[0] || onPaper[0] === sum(inScheme))) || !inScheme.length)) marks = onPaper[0]!;
+      else if (onPaper.length === 1 && ((inScheme.length && (onPaper[0] === inScheme[0] || onPaper[0] === sum(inScheme) || 2 * onPaper[0]! === sum(inScheme))) || !inScheme.length)) marks = onPaper[0]!;   // (a total printed with its breakdown, N5 Art and Design's 8, 2 and 10)
       else if (onPaper.length > 1 && !modern && (!inScheme.length || sum(onPaper) === sum(inScheme) || sum(onPaper) === inScheme[0])) marks = sum(onPaper);
       else if (onPaper.length > 1 && inScheme.length && sum(onPaper) === sum(inScheme)) marks = sum(onPaper);
       else if (onPaper.length === 1 && inScheme.length === 1 && up && shared(up) === inScheme[0]) marks = onPaper[0]!;   // (the parent's

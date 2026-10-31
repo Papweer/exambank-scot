@@ -119,6 +119,7 @@ Contents:
 | `label` | Its label path (`a`, `a.i`, `b.ii.A`) |
 | `parent` | The part it is under; absent at the top level |
 | `marks` | Its marks; `null` on a lead-in, a part that only groups others |
+| `meta.material` | What it does with the material printed for it (a `source:` piece, or a supplementary sheet): `uses` (its answer needs it), `helps` (it can be answered alone, but the material makes it easier) or `context` (it only sets the scene). `uses` and `helps` open the material beside it; `context` a closed tab |
 | `space` | The answer space it had on its paper (pt). A course answered in a separate answer booklet (`"answers": "booklet"` in `course.json`: AH Mathematics, Higher and AH Design and Manufacture): its space in that booklet, the SQA's booklet's where published (`answer_space.json`), else its marks × the booklets' space a mark, at most 690 pt (a page) |
 | `space_style` | How the paper rules the space, where it does (Computing Science): `{k: "lines", first, pitch, x0, x1}`, lines from `first` under its top every `pitch` while the space holds them, from `x0` to `x1` in the piece's frame; or `{k: "box", top, pad, x0, x1}`, a box from `top` to `pad` above its foot. Absent in a booklet course. |
 | `meta` | Its labels: `topic`, `skills`, `kind`, `formulas` (the relationships it uses), `routine`, `challenging`, `commands` (the command words its own text asks with, else its nearest ancestor's). Every part has it; a lead-in's are null and empty. |
@@ -139,6 +140,7 @@ export from the course's classification files (`pipeline/tools/sitequestion.ts`)
 | `in_spec`, `spec_notes` | The classification's `on_course` and `course_note` |
 | `formulas` | Every relationship its parts use (the classification's `relationships`) |
 | `commands` | The command words it asks with, in the course family's order |
+| `dated_note` | A question whose answers rest on law, advice or current affairs that have changed: one short sentence, shown on the question |
 | `summary` | Yours only: what it asks, in a line (the editor's details) |
 
 A question of yours keeps its `meta` derived from its parts as the editor sets them: routine when every marked part
@@ -199,6 +201,7 @@ A piece is a frame of objects: a question's stem, a part's piece, a marking row,
 | Field | What it is |
 |---|---|
 | `w` | The width of the column it was set in (a paper's text edge; a scheme's rightmost rule) |
+| `ticks` | A tick-box question's options, where the paper prints boxes and no letters (the question's `ticks: true`): each `{key, at, box}`, `key` a letter never shown (`answer` is one), `at` the printed box `[x, y, w, h]` where a tick is drawn, `box` what a click takes, the box with the words or picture it labels |
 | `h` | Its least height: it is drawn as tall as its lowest object where that is lower (`frameHeight`) |
 | `x0` | Where something is printed left of x = 0 (a figure's labels in the margin, a two-digit number, old AH Mathematics' working): the frame's left edge, 0 or less |
 | `source` | The page regions it came from: `doc`, `page`, `rect` (the region on the page) and `at` (where the frame's origin sits on the page); a part printed over page breaks has one a page (up to five in the old AH Mathematics schemes), `dy` being where each starts in the frame (the paper builder cuts it only there) |

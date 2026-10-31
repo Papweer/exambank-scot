@@ -1,5 +1,5 @@
 {
- "about": "The pipeline's words and names as data (docs/converter/1_reading.md, \"The vocabulary\"): what the papers print that the pipeline reads as structure, not content. faces: the papers' font names by family, first match wins, on the name without its subset tag, case-insensitive; a name matching none is family \"other\" (roles, encodings and formula faces are behaviour, in pipeline/pdf/faces.ts). labels: pattern fragments of part labels. titles: the column titles of answer booklets and marking tables, as phrases. margin: the margin note. fixed: furniture phrases, matched on a row's compact text (spaces dropped, lower case): # a number, @ a letter, a dash any dash; where start, whole or anywhere; until: the terminator a phrase runs on to. acknowledgements, footer, sectionHeading, headingEnd and workingNote: regular expressions (Python's: \\d any digit), footer's on a word's text, the others' on compact text. A course adds to these in its course.json \"vocabulary\" (lists appended). commands: the site's command words, by subject family (its own about).",
+ "about": "The pipeline's words and names as data (docs/converter/1_reading.md, \"The vocabulary\"): what the papers print that the pipeline reads as structure, not content. faces: the papers' font names by family, first match wins, on the name without its subset tag, case-insensitive; a name matching none is family \"other\" (roles, encodings and formula faces are behaviour, in pipeline/pdf/faces.ts). labels: pattern fragments of part labels. titles: the column titles of answer booklets and marking tables, as phrases. margin: the margin note. fixed: furniture phrases, matched on a row's compact text (spaces dropped, lower case): # a number, @ a letter, a dash any dash; where start, whole or anywhere; until: the terminator a phrase runs on to. acknowledgements, footer, sectionHeading, headingEnd, contents (a paper's list of its parts and pages, on a whole line) and workingNote: regular expressions (Python's: \\d any digit), footer's on a word's text, the others' on compact text. A course adds to these in its course.json \"vocabulary\" (lists appended). commands: the site's command words, by subject family (its own about).",
  "faces": [
   {
    "match": "trebuchet ?2010",
@@ -519,7 +519,24 @@
    "text": "Candidates should attempt the questions in one unit",
    "where": "start",
    "until": "."
-  }
+  },
+  {"text": "Attempt EITHER Part @", "where": "start"},
+  {"text": "Attempt EITHER Section # OR Section #", "where": "start"},
+  {"text": "Attempt EITHER", "where": "whole"},
+  {"text": "Attempt this question", "where": "start"},
+  {"text": "Attempt ALL the questions in this part", "where": "start", "until": "."},
+  {"text": "Attempt ALL questions on", "where": "start"},
+  {"text": "Attempt BOTH questions", "where": "start"},
+  {"text": "Attempt Question #", "where": "start"},
+  {"text": "Read your selected question and the notes on the", "where": "start"},
+  {"text": "Tick (✓) one box in each question", "where": "start"},
+  {"text": "You may refer to the same or different media texts", "where": "start"},
+  {"text": "[Now go to", "where": "start"},
+  {"text": "NOW GO TO SECTION", "where": "start"},
+  {"text": "SECTION ONE", "where": "whole"},
+  {"text": "SECTION TWO", "where": "whole"},
+  {"text": "SECTION THREE", "where": "whole"},
+  {"text": "This section should take you", "where": "start", "until": "."}
  ],
  "acknowledgements": "^acknowledge?ments?(ofcopyright)?:?$",
  "choice": "OR",
@@ -527,6 +544,7 @@
  "footer": "^(page|Page|\\[Turn|\\[X\\d|\\[END|\\[BLANK|\\*X\\d)",
  "sectionHeading": "^section(\\d+|[a-z])",
  "headingEnd": "^[—–―-]\\d+marks$",
+  "contents": "^(?:part[a-z]|question\\d+).*pages?\\d+(?:[—–―−-]\\d+)?$",
  "workingNote": "^spaceforworkingandanswer",
  "index": {
   "cover": "Read [Cc]arefully",
@@ -538,7 +556,7 @@
   "section": "^SECTION (\\d)\\b",
   "questionWord": "Question",
   "setupHead": "Questions",
-  "setupVerbs": ["refer", "relate"],
+  "setupVerbs": ["refer", "relate", "you"],
   "ahead": "^(?:For\\s+questions?\\s+1\\b|Refer\\s+to\\s+(?:the\\s+)?supplementary\\s+sheets?\\b.*\\bquestions?\\s+1\\b)",
   "alternatives": "\\b(?:Attempt|Answer)\\s+either\\s+([A-Z])\\s+or\\s+([A-Z])\\b",
   "grid": "\\bSample [Qq]uestion\\b[\\s\\S]*\\bThe correct answer is\\b",
@@ -632,6 +650,41 @@
     ["fully", "how fully|how far does source"],
     ["interpretations", "how much do sources"],
     ["analyse", "analyse|in what ways"]
+   ]},
+   "business": {"verbs": [
+    ["identify", "identify|state|define|give|name"],
+    ["outline", "outline"],
+    ["describe", "describe"],
+    ["explain", "explain"],
+    ["compare", "compare|distinguish"],
+    ["discuss", "discuss|explore|evaluate|analyse"],
+    ["justify", "justify"],
+    ["calculate", "calculate"],
+    ["draw", "draw"]
+   ]},
+   "social": {"verbs": [
+    ["identify", "identify|state|give|name|what"],
+    ["describe", "describe"],
+    ["explain", "explain|why"],
+    ["analyse", "analyse"],
+    ["evaluate", "evaluate"],
+    ["judgement", "to what extent|how far|do you agree"]
+   ]},
+   "food_textiles": {"verbs": [
+    ["identify", "identify|state|give|name"],
+    ["describe", "describe"],
+    ["explain", "explain"],
+    ["evaluate", "evaluate"],
+    ["analyse", "analyse"],
+    ["calculate", "calculate"]
+   ]},
+   "expressive": {"verbs": [
+    ["identify", "identify|state|give|name|select|what"],
+    ["describe", "describe"],
+    ["explain", "explain"],
+    ["comment", "comment"],
+    ["analyse", "analyse"],
+    ["evaluate", "evaluate"]
    ]}
   }
  }

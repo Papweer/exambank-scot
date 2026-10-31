@@ -94,10 +94,10 @@ const ALIGNED = 1;                  // pt: an old layout's mark set flush right 
  *  under a graph, its last in the marks column: AH Statistics 2025 Q1) */
 function scaled(words: readonly IxWord[], w: IxWord): boolean {
   const num = (o: IxWord) => /^\p{Nd}+$/u.test(strip(o.text));
-  const stepping = (col: IxWord[], place: (o: IxWord) => number) => {
+  const stepping = (col: IxWord[], place: (o: IxWord) => number, most = Infinity) => {
     const i = col.indexOf(w), gap = (k: number) => place(col[k + 1]!) - place(col[k]!), value = (k: number) => Number(strip(col[k]!.text));
     for (const [even, least] of [[(k: number) => Math.abs(gap(k) - gap(k - 1)) <= AXIS_ALIGN, 4], [(k: number) => Math.abs(gap(k) - gap(k - 1)) <= AXIS_EVEN * gap(k - 1), 5]] as const) {
-      const same = (k: number) => k >= 1 && k + 1 < col.length && even(k) && value(k + 1) - value(k) === value(k) - value(k - 1) && value(k) !== value(k - 1);
+      const same = (k: number) => k >= 1 && k + 1 < col.length && even(k) && gap(k) <= most && value(k + 1) - value(k) === value(k) - value(k - 1) && value(k) !== value(k - 1);
       for (let k = Math.max(1, i - 1); k <= i + 1; k++) {   // (an even run through it: k the middle of three, the run
         if (!same(k)) continue;                     //  k-1 … k+1 grown both ways)
         let a = k, z = k;
@@ -110,12 +110,14 @@ function scaled(words: readonly IxWord[], w: IxWord): boolean {
   };
   for (const at of [(o: IxWord) => o.box[0], (o: IxWord) => o.box[2], (o: IxWord) => (o.box[0] + o.box[2]) / 2]) {
     const col = words.filter((o) => num(o) && Math.abs(at(o) - at(w)) <= AXIS_ALIGN).sort((a, b) => a.box[1] - b.box[1]);
-    if (col.length >= 4 && stepping(col, (o) => o.box[1])) return true;
+    if (col.length >= 4 && stepping(col, (o) => o.box[1], AXIS_STEP)) return true;
   }
   const row = words.filter((o) => num(o) && Math.abs(mid(o.box) - mid(w.box)) <= AXIS_ALIGN).sort((a, b) => a.box[0] - b.box[0]);
   return row.length >= 4 && stepping(row, (o) => (o.box[0] + o.box[2]) / 2);
 }
 const AXIS_ALIGN = 1.5;             // pt
+const AXIS_STEP = 40;               // pt: an axis's labels stand no further apart (AH Economics 2018 Q2-5's marks 3, 4, 5, 6, 55 pt
+                                    // apart, read as a scale, gave the four questions no marks)
 const AXIS_EVEN = 0.25;             // of a step: a drawn graph's labels as evenly spaced as this (old Higher Geography 2008
                                     // Paper 2 Q2's 14, 14, 13, 16, 15 pt)
 

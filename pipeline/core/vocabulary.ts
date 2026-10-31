@@ -22,7 +22,7 @@ export interface VocabularyFile {
   titles: string[][];
   margin: string[];
   fixed: Fixed[];
-  acknowledgements: string; choice: string; continued: string; footer: string; sectionHeading: string; headingEnd: string;
+  acknowledgements: string; choice: string; continued: string; footer: string; sectionHeading: string; headingEnd: string; contents: string;
   workingNote: string;
   references: { files: Record<string, string> };   // the installed fonts the run compares against (core/fonts.ts)
   index: {                                        // the index's phrases: regular expressions on a
@@ -42,7 +42,7 @@ export interface VocabularyFile {
     families: Record<string, { verbs: [string, string][]; after?: string[] }>;
   };
 }
-type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" | "workingNote";
+type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" | "contents" | "workingNote";
 export interface Vocabulary extends VocabularyFile {
   fixedPatterns: { entry: Fixed; re: RegExp }[];
   anyFixed: RegExp;                               // any of them (most rows match none)
@@ -97,7 +97,7 @@ export function vocabulary(course?: Course): Vocabulary {
     anyFixed: new RegExp(file.fixed.map((entry) => `(?:${phrase(entry).source})`).join("|")),
     titleWords: file.titles.map((t) => t.map((w) => w.toLowerCase())),
     titleSet: new Set(file.titles.flat().map((w) => w.toLowerCase())),
-    re: Object.fromEntries((["acknowledgements", "footer", "sectionHeading", "headingEnd", "workingNote"] as const)
+    re: Object.fromEntries((["acknowledgements", "footer", "sectionHeading", "headingEnd", "contents", "workingNote"] as const)
       .map((k) => [k, pyPattern(file[k])])) as Record<Patterns, RegExp>,
   };
   built.set(key, v);

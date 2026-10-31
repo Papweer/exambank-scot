@@ -40,7 +40,7 @@ import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame, textHeight } from "./frame.ts";
 import { objectsOf, placed, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
-import { applyOptions, planOptions, type OptionsReport } from "./options.ts";
+import { applyOptions, planOptions, tickAnswer, tickOptions, TICK_BOX, type OptionsReport, type Tick } from "./options.ts";
 import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
 
 type Json = Record<string, unknown>;
@@ -229,6 +229,7 @@ function applyOverrides(ctx: QuestionContext, pieces: readonly FrameIR[], msFram
 
 /** the question's sides assembled and re-set, before they are written: what the writer reads */
 interface Assembled {
+  ticks: Map<FrameIR, Tick[]>;
   paper: Side; ms: Side | null; pieces: FrameIR[]; scheme: { frames: SchemeFrame[]; head: FrameIR | null };
   work: Work;
   pOut: Style; mOut: Style | null;                  // (each side's style as written: re-set or as measured)
@@ -273,7 +274,8 @@ function assembleSides(ctx: QuestionContext): Assembled {
   const { fills, stale } = applyCorrections(ctx, sided, letters), lost = applyOverrides(ctx, pieces, msFrames, pstyle, mstyle);
   if (stale.length || lost.length) work.corrections = { stale: [...stale.map((c) => ({ side: c.doc === paper.doc ? "paper" as const : "ms" as const, what: `${c.doc} p${c.page} "${c.text}"` })),
     ...lost.map((what) => ({ side: "paper" as const, what }))] };
-  const plans = spec.type === "mcq" ? pieces.map((f) => [f, planOptions(f, course.options)] as const) : [];   // (what each
+  const ticking = spec.type === "mcq" && !!course.series(spec.paper).ticks;
+  const plans = spec.type === "mcq" && !ticking ? pieces.map((f) => [f, planOptions(f, course.options)] as const) : [];   // (what each
                                                     // option holds, as printed: assemble/options.ts)
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
@@ -293,7 +295,12 @@ function assembleSides(ctx: QuestionContext): Assembled {
     applyOptions(f, plan, pOut);
     if (plan.kind || !work.options) work.options = { kind: plan.kind, keys: plan.keys };
   }
-  return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, absAt, printedH, figureOf, letters, boxes, fills };
+  const ticks = new Map<FrameIR, Tick[]>();
+  if (ticking) for (const f of pieces) {
+    const got = tickOptions(f, tickSquares(ctx, f), course.options);
+    if (got.length) { ticks.set(f, got); work.options = { kind: "ticks", keys: got.map((t) => t.key) }; }
+  }
+  return { paper, ms, pieces, scheme, work, pOut, mOut, resets, mathsStyles, atOf, absAt, printedH, figureOf, letters, boxes, fills, ticks };
 }
 
 /** the assembled frames as the format writes them: each object with its id in reading order and its work entry, each
@@ -412,11 +419,28 @@ class QuestionWriter {
   }
 }
 
+const rect = (b: Box): number[] => [r2(b[0]), r2(b[1]), r2(b[2] - b[0]), r2(b[3] - b[1])];   // ([x, y, w, h], as the site's boxes)
+/** a piece's printed tick boxes, in its frame: stroked squares of TICK_BOX's side */
+function tickSquares(ctx: QuestionContext, f: FrameIR): Box[] {
+  const out: Box[] = [];
+  for (const r of f.regions) {
+    const ds = ctx.page(r.doc, r.page).drawings;
+    for (let d = 0; d < ds.n; d++) {
+      const [x0, y0, x1, y1] = [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!], w = x1 - x0, h = y1 - y0;
+      if (w < TICK_BOX[0] || w > TICK_BOX[1] || Math.abs(w - h) > 1 || ds.fill[d]! >= 0 || x0 < r.rect[0] || x1 > r.rect[2] || y0 < r.rect[1] || y1 > r.rect[3]) continue;
+      const dx = -r.at[0], dy = r.dy - r.at[1];       // (as the re-set's toFrame maps a printed box)
+      out.push([x0 + dx, y0 + dy, x1 + dx, y1 + dy]);
+    }
+  }
+  return out;
+}
+
 export function assembleQuestion(ctx: QuestionContext): { question: Json; work: Work } {
   const spec = ctx.spec(), course = ctx.course, m = /_p(\d+)_q(\d+)$/.exec(spec.id)!, part = Number(m[1]), q = Number(m[2]);
   const a = assembleSides(ctx), { paper, ms, pieces, scheme, work, pOut, mOut } = a, w = new QuestionWriter(ctx, a);
   const piecesOut: Json = {}, msOut: Json = {};
-  for (const f of pieces) piecesOut[f.key] = w.frame(f, {}, paper);
+  const tickOf = (f: FrameIR) => { const t = a.ticks.get(f); return t ? { ticks: t.map(({ key, at, box }) => ({ key, at: rect(at), box: rect(box) })) } : {}; };
+  for (const f of pieces) piecesOut[f.key] = { ...w.frame(f, {}, paper), ...tickOf(f) };
   for (const f of scheme.frames) msOut[f.key] = w.frame(f, { marks: f.marks }, ms);
   for (const [key, first] of paper.same) piecesOut[key] = { same: first };   // (a merged part: the piece holding it)
   if (ms) for (const [key, first] of ms.same) msOut[key] = { same: first };
@@ -427,11 +451,12 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     return { label: p.label, ...(p.parent ? { parent: p.parent } : {}), marks: p.marks, ...(f?.space ? { space: f.space } : {}), ...(f?.spaceStyle ? { space_style: f.spaceStyle } : {}) };
   });
   const stem = space.get("stem"), credits = paperIndex(course, spec.paper).credits[spec.id];
+  const ticks = [...a.ticks.values()].flat(), answer = ticks.length && spec.answer ? tickAnswer(ticks, spec.answer) : spec.answer ?? null;
   w.resetReports();
   const question: Json = {
     format: 1, course: course.id, id: spec.id, origin: "official",
     source: { paper: `${spec.paper}_paper`, ...(ms ? { ms: ms.doc } : {}), section: `p${part}`, q, label: course.sourceLabel(spec.paper, part, q) },
-    type: spec.type, ...(spec.answer ? { answer: spec.answer } : {}), marks: spec.marks, parts,
+    type: spec.type, ...(answer ? { answer } : {}), ...(ticks.length ? { ticks: true } : {}), marks: spec.marks, parts,
     ...(!spec.parts.length && stem?.space ? { space: stem.space, ...(stem.spaceStyle ? { space_style: stem.spaceStyle } : {}) } : {}),
     ...(credits?.length ? { credits } : {}),
     style: { ...publicStyle(pOut), ...printedFace(ctx, paper.doc) }, ...(mOut ? { ms_style: publicStyle(mOut) } : {}),

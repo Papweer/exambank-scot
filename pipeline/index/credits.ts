@@ -173,12 +173,12 @@ function namedBy(hits: Question[], lines: Piece[], paper: string, problems: stri
   return hits[score.indexOf(best)]!;
 }
 
-/** the question prints a picture on its regions: an image (a photograph, a scan), or vector art (a coloured fill, or a
+/** the question prints a picture on its regions or its sources' (a case study's exhibit): an image (a photograph, a scan), or vector art (a coloured fill, or a
  *  path of many curves: a stock icon), never plain lines and grey */
 const ICON_CURVES = 24;             // curves a region's drawings draw together, a picture drawn as vectors
 function pictured(doc: DocModel, e: Question): boolean {
   const meets = (r: Box, b: ArrayLike<number>, i: number) => Math.min(r[2], b[4 * i + 2]!) > Math.max(r[0], b[4 * i]!) && Math.min(r[3], b[4 * i + 3]!) > Math.max(r[1], b[4 * i + 1]!);
-  for (const s of e.regions) {
+  for (const s of [...e.regions, ...(e.sources ?? []).flatMap((x) => x.regions)]) {
     const pg = doc.page(s.page), pics = pg.pictures, ds = pg.drawings;
     for (let i = 0; i < pics.n; i++) if (pics.kind[i]! <= Picture.IMAGE_MASK && pics.full[4 * i + 2]! - pics.full[4 * i]! > 20 && meets(s.rect, pics.full, i)) return true;
     let all = 0;                                    // (curves over the region's drawings: an icon drawn as many small grey

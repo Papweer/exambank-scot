@@ -242,12 +242,13 @@ override puts a candidate at its place instead.
 **Headings (G13).** The social subjects head each question "Question 3" on its own line (Geography, History). The
 vocabulary's `questionWord` ("Question", any case: N5 Geography 2014 prints "QUESTION 10") at a line's start in the
 number zone, followed within 12 pt by one or two digits (a colon glued, "1:", or a stray "Q", "Q18": N5 Geography
-2018), is a number when nothing follows on its line, or a title after a dash or colon ("Question 12 — Climate change",
+2018), is a number when nothing follows on its line but a mark in the marks column, or a title after a dash or colon ("Question 12 — Climate change",
 "Question 1: Lithosphere"), kept as the question's `title`; never a line saying "(continued)", a contents line ending
 in a page reference ("page 14", "(Page 20)", "page 16–17"), an acknowledgement's "Question 9 Tom Young
-Wildlife/shutterstock.com" (text after the number with no dash or colon), the column's "MARKS" header set on the
+Wildlife/shutterstock.com" (text after the number with no dash or colon), a rubric's list of choices ("Question 3 —
+depression" with an OR on the next line or the line before: Psychology's "Attempt ONE Question"), the column's "MARKS" header set on the
 heading's line (N5 Geography 2023), or any line of a cover (a page printing the paper's "Total marks —", whose list of
-options would number Paper 2 again). The number's box is the heading's two words; the converter's number slot keeps
+options would number Paper 2 again, unless it also prints the marks column: N5 Sociology opens on its Question 1). The number's box is the heading's two words; the converter's number slot keeps
 the printed form ([../format.md](../format.md#slot), `form`).
 
 **Two-column pages.** `twoColumn()`: a page of an old-layout series with multiple choice where some candidate in the
@@ -341,10 +342,16 @@ it is printed under, its `context`: the classification's unit by rule, and `left
 headings records none (a science's "SECTION 1 — Answer grid" would title nothing). Lines are a page's words whose
 middles lie within 3 pt (a dash set taller than its words is on its line: N5 History 2014).
 
-**Choices (G14).** Where a candidate answers some of the questions, the totals read the choice: "EITHER Question a OR
-Question b" anywhere in the paper (but its covers), each pair once, is `k` 1 of `[[a], [b]]`; a section's rubric
-"Attempt (any) TWO …" (ONE to FOUR, never "… parts") is that many of the section's questions not in a pair (N5
-Geography's six global issues, any two). The index file keeps them (`choices`). Nothing on the site models a choice:
+**Choices (G14).** Where a candidate answers some of the questions, the totals read the choice. A rubric naming its
+questions counts anywhere in the paper, its covers too, each list once: "EITHER Question a OR Question b", titles after
+the numbers and as many ORs as it prints (Higher Psychology's list), is `k` 1 of `[[a], [b], …]`; "Attempt ONE question
+from Q2, Q3, Q4, Q5 or Q6" and "Attempt Question 1 and ONE other from Questions 2, 3 or 4" that many of those named;
+"Attempt questions 1 and 2 and any THREE from the following FOUR questions" that many of the paper's others. A section's
+rubric "Attempt (any) TWO …" (ONE to FOUR, never "… parts") is that many of the section's questions not in such a list
+(N5 Geography's six global issues, any two), and "Attempt Question 1 and ONE other question" that many of the rest.
+"Attempt EITHER Section 2 OR Section 3" (Computing Science's cover, Art and Design's) is one of those two sections, and
+"Attempt ALL questions on DESCARTES or ALL questions on HUME" one of the section's two groups, split at the line printing
+the second name. The index file keeps them (`choices`). Nothing on the site models a choice:
 a learner picks by filtering (the maintainer, 2026-10-28). History's (G15): a part heading's rubric "Attempt TWO
 questions" (AH's essays) is that many of the part's questions; "Attempt ONE part", on a cover (N5 History prints it
 only there, under each section) or under a section heading, is one of the parts of the section named on the line
@@ -357,11 +364,26 @@ one alternative's (`LETTERED`; N5 History 2022-23's modified papers); alternativ
 "Questions 9 and 10 each contain a choice", wherever printed, gives the questions it names their alternatives: bare "A"
 and "B", or lettered parts where an "OR" parts them (`CHOICE_NAMED`; Environmental Science).
 
+**Case studies.** A case study, article or scenario several questions share (`caseStudies()`), printed before them: from
+a rubric ("Read ALL the following information and attempt ALL the questions that follow") or its section's start, to the
+line handing over to its questions ("The following questions are based on the case study", "Questions"), else to the
+next question. N5 Business Management's second one, after a question, starts under that question's last mark. Numbers
+inside one are no question's (an exhibit's numbered list). Its block, exhibits and all, is cut out of the questions round
+it and given as a source, `n: "case"`, to the questions after it up to the next study or section; the hand-over line
+goes to its first question. What a section prints between its rubric and its first question, words no fixed phrase
+explains, is a study too (`sectionLeads()`: Higher Philosophy's "Read the following passage.", Higher Physical Education's
+table). A passage for one question ("Read the following case study and answer the question below",
+Care) stays in that question, as printed, and leaves the question before it (`leadIns()`); so does a picture's line over
+the number it serves ("Image for Q2", Art and Design's, the picture between it and the number), a line under its picture
+("Refer to this image …", Higher Photography's: the lead starts at the picture) and a rubric's list of options ("Select ONE
+of the following media texts:", N5 Media's, in its capitals: a question's own "Select one of the following" stays in it).
+
 **Sources (G16).** A source's block starts at its label at a line's start, left of 0.13 W ("Source A", "Source B is
-from …", "Source A from Michael Brown, …", old AH's "SOURCE A"), or a lead-in naming it ("Sources A and B are about …", "Source C describes
+from …", "Source A from Michael Brown, …", old AH's "SOURCE A"; numbered too, N5 Modern Studies' centred "SOURCE 1"), or a lead-in naming it ("Sources A and B are about …", "Source C describes
 …": the first named's; a question's own lines are indented past its number), and runs to the next block, a question's
-number or a part's label, a heading, a fixed rubric ("Attempt ALL of the following questions", "[Now attempt either
-…]") or an "OR" line, on over a page's foot to the next page's content. Every block is cut out of every question's
+number or a part's label, a heading (never a running one's "(continued)"), a fixed rubric ("Attempt ALL of the following
+questions", "[Now attempt either …]"), the question's task printed under its sources ("Using Sources 1, 2 and 3, …", "You
+must decide which option to recommend", N5 Modern Studies') or an "OR" line, on over a page's foot to the next page's content. Every block is cut out of every question's
 regions (N5's sources sit between the question before and the one naming them; Higher's and AH's four come together
 before a part's questions), and goes to the question whose words name it ("How fully does Source D …", "Sources B and
 C"), in its section and part, and in the numbering's part of the next question after the block (or of the paper's

@@ -26,7 +26,7 @@ import { vocabulary } from "../core/vocabulary.ts";
 import { lookOf, type Family } from "../pdf/faces.ts";
 import { Furn } from "../measures/furniture.ts";
 import { DrawKind } from "../pdf/paths.ts";
-import { divider, inkTop, wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
+import { MARGIN_SIDE, divider, inkTop, wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { reach } from "./regions.ts";
 
@@ -56,8 +56,9 @@ interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two
 const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u, DIGITS = /^\p{Nd}{1,2}$/u;
 const LABEL_START = /^\((?:[a-z]|i{1,3}|iv|v|vi{0,3})\)/;
 const CONTINUED = /^\(?continued\b/i;
-const HEAD_NUM = /^Q?(\p{Nd}{1,2}):?$/u, DASH_START = /^[—–―:-]/, PAGE_REF = /\(?\bpages?\s*\p{Nd}+(?:\s*[–-]\s*\p{Nd}+)?\)?$/iu, COVER_TOTAL = /Total marks\s*[—–―-]\s*\p{Nd}/u;
+const HEAD_NUM = /^Q?(\p{Nd}{1,2}):?$/u, DASH_START = /^[—–―:-]/, PAGE_REF = /\(?\bpages?\s*\p{Nd}+(?:\s*[–−-]\s*\p{Nd}+)?\)?$/iu, COVER_TOTAL = /Total marks\s*[—–―-]\s*\p{Nd}/u;
 export const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
+const HOME = 2;                     // pt: a heading this near the paper's first stands at the margin
 const WORD_APART = 12;              // pt: wider than a word space, narrower than a gutter (two columns' lines stand 20 pt or more apart)
 /** a family as a face: the house face and Trebuchet's other cuts are one ("trebuchet") */
 const faceOf = (f: Family) => lookOf(f) ?? f;
@@ -68,7 +69,8 @@ function candidates(page: IxPage, headWord: string, cover: boolean): Candidate[]
     const cy = midY(w.box);
     let line = ws.filter((v) => v !== w && v.box[1] - 2 < cy && cy < v.box[3] + 2), text = strip(w.text), box: Box = w.box;
     if (text.toLowerCase() === headWord.toLowerCase()) {   // (G13: "Question 3", the number its heading's; "QUESTION 10", N5 2014)
-      const h = cover || w.box[0] >= W * 0.16 ? null : heading(w, line);
+      const h = cover || w.furn === Furn.FIXED || w.box[0] >= W * 0.16 ? null : heading(w, line.filter((v) => !v.furn || v.box[0] < W * MARGIN_SIDE));   // (not a list's of
+                                                    // parts and pages, nor, of its line, the margin's "THIS MARGIN")
       if (h) out.push({ ...h, face: faceOf(w.family), bold: w.bold, label: false, heading: true });
       continue;
     }
@@ -93,8 +95,11 @@ function candidates(page: IxPage, headWord: string, cover: boolean): Candidate[]
                                                     // restart in a paper of few questions, AH Statistics' Paper 1)
     out.push({ q: Number(m[1]), x, y: box[1], box, face: faceOf(w.family), bold: w.bold, label: !!next && LABEL_START.test(strip(next.text)) });
   }
-  return out;
-}
+  const ors = ws.filter((w) => w.text === "OR").map((w) => w.box[1]);   // (a rubric's list of choices is no questions' headings: "Question 3 —
+  return out.filter((c) => !(c.heading && c.title && ors.some((y) => Math.abs(y - c.y) < LIST_LINE)));   //  depression", an OR under each but the last,
+}                                                   //  Higher Psychology's "Attempt ONE Question"; the questions' own headings follow, their titles on the next line)
+const MARKS_OFF = 200;              // pt: a number this far along a heading's line is in the marks column
+const LIST_LINE = 34;               // pt: an OR between a list's lines stands this close to each
 
 /** G13: a "Question n" heading's number, box and title, or null (a continuation, a contents line, an acknowledgement's
  *  "Question 9 Tom Young Wildlife/shutterstock.com": text after the number with no dash or colon, and not wholly in
@@ -102,13 +107,15 @@ function candidates(page: IxPage, headWord: string, cover: boolean): Candidate[]
 function heading(w: IxWord, line: IxWord[]): Pick<Candidate, "q" | "x" | "y" | "box" | "title"> | null {
   const after = line.filter((v) => v.box[0] >= w.box[2] - 0.5 && v.text.toUpperCase() !== "MARKS").sort((a, b) => a.box[0] - b.box[0]), num = after[0];   // (the
                                                     // column's "MARKS" header on its line: N5 2023 Q9)
+  if (after.length === 2 && DIGITS.test(strip(after[1]!.text)) && after[1]!.box[0] - w.box[2] > MARKS_OFF) after.pop();   // (a mark, alone after the
+                                                    // number, N5 Modern Studies 2024 Q8; never a contents line's "… page 16")
   const m = num ? HEAD_NUM.exec(strip(num.text)) : null;
   if (!num || !m || num.box[0] - w.box[2] > 12) return null;
   const rest = after.slice(1).map((v) => v.text).join(" ").replace(/\s+/g, " ").trim(), colon = strip(num.text).endsWith(":");
-  const bracketed = /^\((.+)\)$/.exec(rest);
-  if (/continued/i.test(rest) || PAGE_REF.test(rest) || (rest && !colon && !DASH_START.test(rest) && !bracketed)) return null;
+  const bracketed = /^\((.+)\)$/.exec(rest), aside = /^\[.+\]$/.test(rest);   // (Higher Psychology 2019's "Question 6 [if you choose to attempt this question]")
+  if (/continued/i.test(rest) || PAGE_REF.test(rest) || (rest && !colon && !DASH_START.test(rest) && !bracketed && !aside)) return null;
   const box: Box = [w.box[0], Math.min(w.box[1], num.box[1]), num.box[2], Math.max(w.box[3], num.box[3])];
-  const title = bracketed ? bracketed[1]!.trim() : rest.replace(DASH_START, "").trim();
+  const title = aside ? "" : bracketed ? bracketed[1]!.trim() : rest.replace(DASH_START, "").trim();
   return { q: Number(m[1]), x: w.box[0], y: box[1], box, ...(title ? { title } : {}) };
 }
 
@@ -147,7 +154,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   const coverAfter = mcq ? mcq : 1, restartAfter = mcq ? mcq / 2 : 1;   // (G3: Paper 2 once Paper 1's questions are seen)
   const pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[] = [];
   for (let p = 0; p < ix.pages; p++) {
-    const page = ix.page(p), cands = candidates(page, v.questionWord, COVER_TOTAL.test(ix.text(p)));
+    const page = ix.page(p), cands = candidates(page, v.questionWord, coverPage(ix, p));
     for (const [q, op, x, y] of overrides) {
       if (op !== p) continue;
       for (let i = cands.length - 1; i >= 0; i--) if (cands[i]!.q === q) cands.splice(i, 1);
@@ -156,6 +163,8 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
     const two = twoColumn(ix, page, cands);        // (the right column's zone only on a two-column page: a table's
     pageCands.push({ cands: two ? cands : cands.filter((c) => c.x < page.w * 0.16), two, spans: two ? divider(page).spans ?? numberedBand(page, cands) : null });   // "4." elsewhere)
   }
+  const studies = caseStudies(ix, sections(ix));   // (a case study's own numbered lists are no questions')
+  for (let p = 0; p < ix.pages; p++) pageCands[p]!.cands = pageCands[p]!.cands.filter((c) => !studies.some((b) => within(b, p, c.y)));
   const anchorsWith = (style: { face: string; bold: boolean; heading: boolean } | null): Anchor[] => {
     const anchors: Anchor[] = [];
     let expected = 1, part = 1;
@@ -180,8 +189,10 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
         if (restarts && c.q === 1 && expected > (part === 1 ? restartAfter : 2) && part < ix.series.parts && anchors.length && p > anchors[anchors.length - 1]!.page) { part++; expected = 1; }   // (a third section
                                                     // numbered from 1 again: old Higher Biology's Section C)
         const last = anchors[anchors.length - 1];
-        if (last && last.part === part && !(c.col || c.two || last.col || last.two || c.hand) && c.x - last.x > INDENT) continue;   // (one
-                                                    // placed by hand stands where it is: old Human Biology 2013's page set 20 pt right)
+        if (last && last.part === part && !(c.col || c.two || last.col || last.two || c.hand) && c.x - last.x > INDENT && !(c.heading && Math.abs(c.x - anchors[0]!.x) <= HOME)) continue;   // (one
+                                                    // placed by hand stands where it is: old Human Biology 2013's page set 20 pt right; a
+                                                    // heading where the first stood is no step of a list: N5 Modern Studies 2026 sets Q7's sources' page 14 pt left,
+                                                    // and Q8 after it stands back at the margin; N5 Geography's indented rubric list of its headings stays out)
         if (style && !c.hand && !!c.heading !== style.heading) continue;   // (a paper numbering by headings: no "1." of a list)
         if (style && c.face && c.face !== style.face && !(c.q === expected && c.label)) continue;   // (the face: a paper's
                                                     // weight varies, N5 Physics 2014's "2." printed regular)
@@ -221,9 +232,11 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
     if (sec || part) q.context = { ...(sec ? { section: sec.title } : {}), ...(part ? { part: part.title } : {}) };
   }
   setUp(ix, questions, anchors);
+  leadIns(ix, questions);
   for (const q of questions) { q.regions = widened(ix, q.regions); for (const r of q.regions) reach(ix, r, true); }   // (rule B4)
   for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
-  if (readSources(ix, questions, heads))           // (G16: the sources cut out of the questions' regions)
+  const material = giveStudies(ix, questions, studies, starts), sourced = readSources(ix, questions, heads);   // (G16: the sources cut out of the questions' regions)
+  if (giveStudies(ix, questions, sectionLeads(ix, questions, starts, studies), starts) || sourced || material)
     for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
   const xs: [number[], number[]] = [[], []];
   for (const a of anchors) xs[(a.page % 2) as 0 | 1].push(a.box[0]);
@@ -232,6 +245,7 @@ export function findQuestions(ix: IxDoc): { questions: Question[]; choices: Choi
   const twoPages = pageCands.flatMap((c, p) => (c.two ? [p] : [])), gutters = twoPages.filter((p) => !pageCands[p]!.spans);
   const lead = style ?? (anchors.length ? anchors[0]! : null);
   const lettered = new Set<string>();
+  for (const q of questions) if (orBetweenParts(ix, q)) { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; }
   for (let p = 0; p < ix.pages; p++) for (const m of ix.text(p).matchAll(LETTERED)) {
     const q = questions.find((x) => x.q === Number(m[1]) && x.page >= p - 1);
     if (q) { lettered.add(`${q.part}_${q.q}`); q.alternatives = true; }
@@ -437,10 +451,22 @@ function headings(ix: IxDoc): Heading[] {
  *  "[Now attempt either …]") or "OR" line, on over a page's foot to the next page's content. Each block is cut out of
  *  every question's regions and goes to the question naming it ("How fully does Source D …", "Sources B and C"), in
  *  its section and part (G15). Returns whether the paper has any. */
-const SOURCE_START = /^(?:Sources?|SOURCES?)\s+([A-Z])\b/;   // (its label or a lead-in at the line's start: "Source C
+const SOURCE_START = /^(?:Sources?|SOURCES?)\s+([A-Z]|\p{Nd}{1,2})\b/u;   // (its label or a lead-in at the line's start: "Source C
                                                     // describes …"; old AH History's "SOURCE A")
-const SOURCE_NAMED = /\bSources?\s+([A-Z](?:\s*(?:,|and|&)\s*[A-Z])*)\b/g;
-const SOURCE_STOP = /^(?:Attempt\s+ALL\b|Attempt\s+the\s+following\b|Study\s+the\s+sources\b|\[Now\s+(?:attempt|go)\b|OR$)/i;
+const SOURCE_NAMED = /\bSources?\s+((?:[A-Z]|\p{Nd}{1,2})(?:\s*(?:,|and|&)\s*(?:[A-Z]|\p{Nd}{1,2}))*)\b/gu;
+const QUESTION_LINE = /^Question\s+\p{Nd}{1,2}\b/iu;   // (a heading's number: no source runs on past it)
+const SOURCE_ALONE = /^SOURCE\s+\p{Nd}{1,2}$/u;     // (a numbered source's label, centred over it: N5 Modern Studies')
+export const SOURCE_STOP = /^(?:Attempt\s+ALL\b|Attempt\s+the\s+following\b|Study\s+the\s+sources\b|\[Now\s+(?:attempt|go)\b|OR$|Using\s+Sources?\b|You\s+must\s+decide\b)/i;   // (the last two a question's task under its sources: N5 Modern Studies')
+const SOURCE_RUNS_ON = /\(continued\)/i;              // (a page's running heading: the source goes on under it)
+/** r less the band of b */
+function cutRegion(r: Region, b: Region): Region[] {
+  if (r.page !== b.page || b.rect[3] <= r.rect[1] || b.rect[1] >= r.rect[3]) return [r];
+  const out: Region[] = [];
+  if (b.rect[1] > r.rect[1] + 1) out.push({ page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], b.rect[1]] });
+  if (b.rect[3] < r.rect[3] - 1) out.push({ page: r.page, rect: [r.rect[0], b.rect[3], r.rect[2], r.rect[3]] });
+  return out;
+}
+
 function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolean {
   type Block = { letter: string; scope: string; regions: Region[] };
   const blocks: Block[] = [], scopeAt = (p: number, y: number, part = (questions.find((q) => q.page > p || (q.page === p && q.box[1] > y)) ?? questions.at(-1))?.part ?? 0) => {
@@ -457,8 +483,8 @@ function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolea
     const close = (y: number) => { if (open && top !== null && y > top + 1) open.regions.push({ page: p, rect: [24, top, W - 24, y] }); };
     for (const line of lines) {
       const t = line.text.trim(), first = line.words[0]!, left = first.box[0] < W * 0.13;
-      const start = left ? SOURCE_START.exec(t) : null;
-      const stop = !start && ((left && (NUM.test(strip(first.text)) || headingOf(t) !== null)) || SOURCE_STOP.test(t)
+      const start = left || SOURCE_ALONE.test(t) ? SOURCE_START.exec(t) : null;
+      const stop = !start && ((left && (NUM.test(strip(first.text)) || QUESTION_LINE.test(t))) || (headingOf(t) !== null && !SOURCE_RUNS_ON.test(t)) || SOURCE_STOP.test(t)
         || LABEL_START.test(strip(first.text)));   // (a part's label: N5 2022's "(b) How fully does Source E …")
       if (start) {
         const letter = start[1]!;
@@ -479,15 +505,8 @@ function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolea
     const a = blocks[i - 1]!, b = blocks[i]!;
     if (a.letter === b.letter && a.scope === b.scope) { a.regions.push(...b.regions); blocks.splice(i, 1); }
   }
-  const cut = (r: Region, b: Region): Region[] => {
-    if (r.page !== b.page || b.rect[3] <= r.rect[1] || b.rect[1] >= r.rect[3]) return [r];
-    const out: Region[] = [];
-    if (b.rect[1] > r.rect[1] + 1) out.push({ page: r.page, rect: [r.rect[0], r.rect[1], r.rect[2], b.rect[1]] });
-    if (b.rect[3] < r.rect[3] - 1) out.push({ page: r.page, rect: [r.rect[0], b.rect[3], r.rect[2], r.rect[3]] });
-    return out;
-  };
   for (const q of questions) {
-    for (const b of blocks) for (const br of b.regions) q.regions = q.regions.flatMap((r) => cut(r, br));
+    for (const b of blocks) for (const br of b.regions) q.regions = q.regions.flatMap((r) => cutRegion(r, br));
     q.regions = q.regions.filter((r) => !empty(ix, r.page, r.rect));
   }
   for (const q of questions) {
@@ -505,8 +524,138 @@ function readSources(ix: IxDoc, questions: Question[], heads: Heading[]): boolea
   return true;
 }
 
+/** a case study, an article or a scenario several questions share, printed before them: from a rubric ("Read ALL the
+ *  following information and attempt ALL the questions that follow") or its section's start, to the line handing over
+ *  to its questions ("The following questions are based on the case study", "Questions"), else to the next question.
+ *  `to` null: it ends at the next question, found after the numbers. N5 Business Management prints a second one after
+ *  its first question: `from` null, it starts under that question's last mark */
+interface Study { from: { page: number; y: number } | null; to: { page: number; y: number } | null; closed: boolean }
+const STUDY_OPENS = /^Read\s+(?:through\s+)?(?:ALL\s+)?the\s+following\b/i, STUDY_ONE = /\bquestion\s+(?:below|that\s+follows|which\s+follows)\b/i;
+const STUDY_CLOSES = /^(?:The\s+following\s+questions?\s+(?:is|are)\s+based\s+on\b|You\s+should\s+note\s+that\s+although\b|Questions$)/i;
+const CLOSE_LINES = 60;             // pt: two hand-over lines this near close one study ("QUESTIONS", "You should note …": old Higher Business Management)
+
+function caseStudies(ix: IxDoc, starts: readonly SectionStart[]): Study[] {
+  const out: Study[] = [];
+  let open: Study["from"] = null, closedAt: { page: number; y: number } | null = null;
+  for (let p = 1; p < ix.pages; p++) {
+    if (coverPage(ix, p)) continue;
+    const page = ix.page(p);
+    for (const line of linesOf(page)) {
+      if (!line.words.some((w) => !w.furn) || line.y < page.top - 1 || line.y >= page.bottom) continue;
+      const t = line.text.trim();
+      if (STUDY_OPENS.test(t) && !STUDY_ONE.test(t)) { if (open) out.push({ from: open, to: null, closed: false }); open = { page: p, y: line.y - 2 }; continue; }
+      if (!STUDY_CLOSES.test(t) || (closedAt?.page === p && line.y - closedAt.y < CLOSE_LINES)) continue;
+      const at: { page: number; y: number } = { page: p, y: line.y - 2 }, before = (s: { page: number; y: number }) => s.page < p || (s.page === p && s.y <= line.y);
+      const start = [...starts].reverse().find(before), first = !closedAt || (start && (start.page > closedAt.page || (start.page === closedAt.page && start.y > closedAt.y)));
+      out.push({ from: open ?? (first && start ? { page: start.page, y: start.y } : null), to: at, closed: true });
+      open = null; closedAt = at;
+    }
+  }
+  if (open) out.push({ from: open, to: null, closed: false });
+  return out;
+}
+
+/** a cover, its list of options numbering nothing: a page printing the paper's total under no column of marks (a paper
+ *  opening on its first question prints both: N5 Sociology's "Total marks — 70", then "Question 1") */
+const coverPage = (ix: IxDoc, p: number) => COVER_TOTAL.test(ix.text(p)) && !/\bMARKS\b/.test(ix.text(p));
+
+/** a place in a study its numbers are no questions' */
+function within(b: Study, p: number, y: number): boolean {
+  if (!b.from || !b.to) return false;
+  const after = p > b.from.page || (p === b.from.page && y >= b.from.y), before = p < b.to.page || (p === b.to.page && y < b.to.y);
+  return after && before;
+}
+
+/** each study's block cut out of the questions round it and given, as a source, to those it serves: the questions
+ *  after it, up to the next study or section -> whether there was any */
+function giveStudies(ix: IxDoc, questions: Question[], studies: readonly Study[], starts: readonly SectionStart[]): boolean {
+  const after = (q: Question, at: { page: number; y: number }) => q.page > at.page || (q.page === at.page && q.box[1] >= at.y);
+  let any = false;
+  studies.forEach((b, i) => {
+    const firstQ = questions.find((q) => after(q, b.to ?? b.from!));
+    if (!firstQ) return;
+    const to = b.to ?? { page: firstQ.page, y: firstQ.box[1] - 2 }, from = b.from ?? underLastMark(ix, questions, to);
+    if (!from) return;
+    const regions: Region[] = [];
+    for (let p = from.page; p <= to.page; p++) {
+      const page = ix.page(p), top = p === from.page ? from.y : page.top, bottom = p === to.page ? to.y : page.bottom;
+      if (bottom > top + 1) regions.push({ page: p, rect: [24, top, page.w - 24, bottom] });
+    }
+    if (!regions.length) return;
+    const nextStudy = studies[i + 1], cut = [...(nextStudy?.from ? [nextStudy.from] : []), ...(nextStudy?.to ? [nextStudy.to] : []), ...starts.filter((s) => after({ page: s.page, box: [0, s.y, 0, 0] } as unknown as Question, to)).map((s) => ({ page: s.page, y: s.y }))];
+    const served = questions.filter((q) => after(q, to) && !cut.some((c) => after(q, c)));
+    for (const q of questions) {
+      q.regions = q.regions.flatMap((r) => regions.reduce<Region[]>((rs, br) => rs.flatMap((x) => cutRegion(x, br)), [r])).filter((r) => !empty(ix, r.page, r.rect));
+    }
+    if (b.closed && served[0] && served[0].regions[0]?.page === to.page && served[0].regions[0].rect[1] > to.y) served[0].regions[0].rect[1] = to.y;   // (the hand-over line: its first question's)
+    for (const q of served) (q.sources ??= []).push({ n: "case", regions });
+    any = true;
+  });
+  return any;
+}
+
+/** what a section prints between its rubric and its first question, words a line's furniture does not explain (Higher
+ *  Philosophy's "Read the following passage.", Higher Physical Education's table): a study its questions share */
+function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: readonly SectionStart[], studies: readonly Study[]): Study[] {
+  const out: Study[] = [], held = questions.flatMap((q) => (q.sources ?? []).flatMap((x) => x.regions));
+  for (const s of starts) {
+    const first = questions.find((q) => q.section === s.n), r = first?.regions[0];
+    if (!r || r.page !== s.page) continue;
+    if (studies.some((b) => b.to?.page === s.page && s.y <= b.to.y && b.to.y <= r.rect[3])) continue;
+    const lines = linesOf(ix.page(s.page)).filter((l) => l.y > s.y + 1 && l.y < r.rect[1] - 1 && l.words.some((w) => !w.furn && strip(w.text))
+      && !held.some((h) => h.page === s.page && h.rect[1] <= l.y && l.y < h.rect[3]));
+    if (lines.length) out.push({ from: { page: s.page, y: lines[0]!.y - 2 }, to: { page: s.page, y: r.rect[1] }, closed: false });
+  }
+  return out;
+}
+
+/** where a study printed after a question starts: under the last mark of the question before it */
+function underLastMark(ix: IxDoc, questions: readonly Question[], to: { page: number; y: number }): { page: number; y: number } | null {
+  const before = questions.filter((q) => q.page < to.page || (q.page === to.page && q.box[1] < to.y)).at(-1);
+  if (!before) return null;
+  for (let p = to.page; p >= before.page; p--) {
+    const page = ix.page(p), marks = linesOf(page).filter((l) => (p < to.page || l.y < to.y) && l.words.some((w) => !w.furn && w.box[0] > page.w * 0.85 && /^\p{Nd}{1,2}$/u.test(strip(w.text))));
+    if (marks.length) return { page: p, y: marks.at(-1)!.y + 14 };
+  }
+  return { page: to.page, y: ix.page(to.page).top };
+}
+
+/** a passage or a picture printed for the one question after it ("Read the following case study and answer the question
+ *  below", "Image for Q2" over Art and Design's number): the question's, as printed, and none of the question before's */
+export const PICTURE_FOR = /^Images?\s+for\s+(?:Q|Question\s+)\p{Nd}{1,2}$/iu, SELECT_ONE = /^Select\s+ONE\s+of\s+the\s+following\b/;   // (the rubric's capitals: N5 Media's list of texts; a question's own "Select one of the following" stays in it)
+const PICTURE_BELOW = /^Refer\s+to\s+this\s+image\b/i;   // (a line under its picture, Higher Photography's: the lead starts at the picture)
+
+/** the top of the picture nearest above y, or y */
+function pictureTop(page: IxPage, y: number): number {
+  const pics = page.model.pictures, bottoms = Array.from({ length: pics.n }, (_, i) => i).filter((i) => pics.box[4 * i + 3]! <= y);
+  const nearest = bottoms.sort((a, b) => pics.box[4 * b + 3]! - pics.box[4 * a + 3]!)[0];
+  return nearest === undefined ? y : pics.box[4 * nearest + 1]! - 2;
+}
+
+function leadIns(ix: IxDoc, questions: Question[]): void {
+  for (let p = 1; p < ix.pages; p++) {
+    const page = ix.page(p);
+    for (const line of linesOf(page)) {
+      const t = line.text.trim(), below = PICTURE_BELOW.test(t);
+      if (!(STUDY_OPENS.test(t) && STUDY_ONE.test(t)) && !PICTURE_FOR.test(t) && !SELECT_ONE.test(t) && !below) continue;
+      const y = below ? pictureTop(page, line.y) : line.y - 2, i = questions.findIndex((q) => q.page > p || (q.page === p && q.box[1] > y));
+      const next = questions[i], last = questions[i - 1];
+      if (!next) continue;
+      if (last) last.regions = last.regions.flatMap((r) => (r.page > p || (r.page === p && r.rect[1] >= y) ? [] : r.page === p && r.rect[3] > y ? [{ page: p, rect: [r.rect[0], r.rect[1], r.rect[2], y] as Region["rect"] }] : [r]));
+      if (next.page === p) next.regions[0]!.rect[1] = Math.min(next.regions[0]!.rect[1], y);
+      else next.regions.unshift({ page: p, rect: [next.regions[0]!.rect[0], y, next.regions[0]!.rect[2], page.bottom] });
+    }
+  }
+}
+
 const COUNTS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4 };
-const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z]\s+OR\s+Part\s+[A-Z])\b/i, ONE_SECTION = /\b(?:Attempt|Choose)\s+ONE\s+Section\b/i;
+const ONE_PART = /\bAttempt\s+(?:ONE\s+part|EITHER\s+Part\s+[A-Z](?:\s+AND\s+Question\s+\p{Nd}+)?\s+OR\s+Part\s+[A-Z])\b/iu;
+const ONE_SECTION = /\b(?:Attempt|Choose)\s+ONE\s+Section\b/i;
+export const EITHER_SECTION = /\bAttempt\s+EITHER\s+Section\s+(\p{Nd}+)\s+OR\s+Section\s+(\p{Nd}+)/iu;
+export const EITHER_LIST = /\bEITHER\s+Question\s+\p{Nd}{1,2}\b(?:(?:(?!\b(?:EITHER|Question)\b).){0,60}\bOR\s+Question\s+\p{Nd}{1,2}\b)+/giu;   // (a title after a number: Higher Psychology's "Question 3 — depression OR Question 4 — memory …")
+export const FROM_LIST = /\bAttempt\s+(?:Question\s+\p{Nd}{1,2}\s+and\s+)?(ONE|TWO|THREE|FOUR)\s+(?:other\s+)?(?:questions?\s+)?from\s+(?:Questions?\s+)?(Q?\p{Nd}{1,2}(?:\s*(?:,|or|and)\s*Q?\p{Nd}{1,2})+)/giu;
+export const ANY_OF_REST = /\bAttempt\s+Questions?\s+(\p{Nd}{1,2}(?:\s+and\s+\p{Nd}{1,2})*)\s+and\s+any\s+(ONE|TWO|THREE|FOUR)\s+from\s+the\s+following\b/iu;
+export const ALL_ON = /^Attempt\s+ALL\s+questions\s+on\s+(?:either\s+)?(.+?)\s+or\s+ALL\s+questions\s+on\s+(.+?)\.?$/i;
 /** G14: the choices the paper gives: "EITHER Question a OR Question b" wherever printed (each pair once), and "Attempt
  *  (any) TWO …" in a section's rubric over the section's questions not in a pair; and History's (G15): a part
  *  heading's "Attempt TWO questions" over its questions, "Attempt ONE part" over the parts of its section (or of the
@@ -516,15 +665,27 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
                                                     // rule has read, "n2" a section, "p1" a paper)
   const text = Array.from({ length: ix.pages }, (_, p) => (COVER_TOTAL.test(ix.text(p)) ? "" : ix.text(p)));
   const partAt = (p: number) => (questions.find((q) => q.page >= p) ?? questions[questions.length - 1])?.part ?? 1;
-  text.forEach((t, p) => {
-    for (const m of t.matchAll(/\bEITHER\s+Question\s+(\p{Nd}{1,2})\s+OR\s+Question\s+(\p{Nd}{1,2})/giu)) {
-      const part = partAt(p), key = `${part}|${m[1]}|${m[2]}`;
-      if (seen.has(key)) continue;
-      seen.add(key); paired.add(`${part}|${m[1]}`); paired.add(`${part}|${m[2]}`);
-      out.push({ part, k: 1, of: [[Number(m[1])], [Number(m[2])]] });
+  const listed = (p: number, k: number, ns: number[]) => {   // (a choice naming its questions, a cover's too: each list once)
+    const part = partAt(p), key = `${part}|${ns.join("|")}`;
+    if (seen.has(key)) return;
+    seen.add(key); for (const n of ns) paired.add(`${part}|${n}`);
+    out.push({ part, k, of: ns.map((n) => [n]) });
+  };
+  const numbers = (t: string) => [...t.matchAll(/\p{Nd}{1,2}/gu)].map((m) => Number(m[0]));
+  for (let p = 0; p < ix.pages; p++) {
+    const t = ix.text(p);
+    for (const m of t.matchAll(EITHER_LIST)) listed(p, 1, [...m[0].matchAll(/\bQuestion\s+(\p{Nd}{1,2})/giu)].map((n) => Number(n[1])));
+    for (const m of t.matchAll(FROM_LIST)) listed(p, COUNTS[m[1]!.toUpperCase()]!, numbers(m[2]!));
+    const rest = ANY_OF_REST.exec(t);               // (N5 Health and Food Technology's: the paper's others, its questions those all answer)
+    if (rest) { const must = numbers(rest[1]!), part = partAt(p); listed(p, COUNTS[rest[2]!.toUpperCase()]!, questions.filter((q) => q.part === part && !must.includes(q.q)).map((q) => q.q)); }
+  }
+  starts.forEach((s) => {                         // ("Attempt Question 5 and ONE other question": the rest of its section
+    const plus = /\bAttempt\s+Question\s+(\p{Nd}{1,2})\s+and\s+(ONE|TWO|THREE)\s+others?\b/iu.exec(s.rubric);   //  but the one all answer)
+    if (plus) {
+      const qs = questions.filter((q) => q.section === s.n && String(q.q) !== plus[1] && !paired.has(`${q.part}|${q.q}`)), k = COUNTS[plus[2]!.toUpperCase()]!;
+      if (qs.length > k) { out.push({ part: qs[0]!.part, k, of: qs.map((q) => [q.q]) }); scopes.add(`n${s.n}`); }
+      return;
     }
-  });
-  starts.forEach((s) => {
     const m = /\bAttempt\s+(?:any\s+)?(ONE|TWO|THREE|FOUR)\b(?!\s+parts?\b)(?!\s+questions?\s+from\b)/i.exec(s.rubric);   // (not History's
                                                     // "one question from the Part you have chosen": its own rule, below)
     if (!m) return;
@@ -559,7 +720,8 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
       if (scopes.has(key)) return;
       scopes.add(key);
       const inSection = (q: Question) => (key === "paper" ? true : at(q, "section")?.key === key.slice(1));
-      const qs = questions.filter((q) => inSection(q) && (cover || q.part === partAt(p)));
+      const shared = /\bAND\s+Question\s+(\p{Nd}+)/iu.exec(line.text)?.[1];   // (N5 Modern Studies': either part, and the question all answer)
+      const qs = questions.filter((q) => inSection(q) && (cover || q.part === partAt(p)) && String(q.q) !== shared);
       const of = groupsBy(qs, "part");
       if (of.length > 1 && new Set(qs.map((q) => q.part)).size === 1) out.push({ part: qs[0]!.part, k: 1, of });   // (within one
                                                     // of the series' parts: N5 History 2014-17 numbers each context afresh)
@@ -588,11 +750,41 @@ function choices(ix: IxDoc, questions: Question[], starts: SectionStart[], heads
       if (qs.length > k) out.push({ part, k, of: qs.map((q) => [q.q]) });
     }
   }
+  for (let p = 0; p < ix.pages; p++) {           // "Attempt ALL questions on DESCARTES or ALL questions on HUME": the section's
+    const lines = linesOf(ix.page(p));            //  questions under one line and the other's, those two names' (Higher Philosophy)
+    for (const line of lines) {
+      const m = ALL_ON.exec(line.text.trim());
+      if (!m) continue;
+      const sec = heads.filter((h) => h.kind === "section" && (h.page < p || (h.page === p && h.y <= line.y))).at(-1), next = heads.find((h) => h.kind === "section" && (h.page > p || (h.page === p && h.y > line.y)));
+      let split: { page: number; y: number } | null = null;
+      for (let o = p; o < ix.pages && !split; o++) for (const l of linesOf(ix.page(o))) if ((o > p || l.y > line.y) && l.text.trim().toUpperCase() === m[2]!.toUpperCase()) { split = { page: o, y: l.y }; break; }
+      if (!sec || !split) continue;
+      const after = (q: Question, at: { page: number; y: number }) => q.page > at.page || (q.page === at.page && q.box[1] >= at.y);
+      const qs = questions.filter((q) => after(q, sec) && (!next || !after(q, next)));
+      const a = qs.filter((q) => !after(q, split!)).map((q) => q.q), b = qs.filter((q) => after(q, split!)).map((q) => q.q);
+      if (a.length && b.length && !out.some((c) => c.of[0]![0] === a[0] && c.of[1]?.[0] === b[0])) out.push({ part: qs[0]!.part, k: 1, of: [a, b] });
+    }
+  }
+  for (let p = 0; p < ix.pages; p++) {           // "Attempt EITHER Section 2 OR Section 3" (a cover's too): those two, the others all answer
+    const m = EITHER_SECTION.exec(ix.text(p));
+    if (!m) continue;
+    const of = [m[1]!, m[2]!].map((key) => questions.filter((q) => at(q, "section")?.key === key).map((q) => q.q));
+    if (of.every((g) => g.length)) { out.push({ part: questions[0]!.part, k: 1, of }); break; }
+  }
   if (ONE_SECTION.test(ix.text(0)) || text.some((t) => ONE_SECTION.test(t))) {   // (AH Classical Studies' cover: "Choose ONE section.")
     const of = groupsBy(questions, "section");
     if (of.length > 1) out.push({ part: questions[0]!.part, k: 1, of });
   }
   return out;
+}
+
+/** a question offering its (a) or (b), an "OR" alone on its line between them and no (c) (N5 Modern Studies 2025-26 prints
+ *  no rubric naming them) */
+function orBetweenParts(ix: IxDoc, q: Question): boolean {
+  if (!q.regions.some((r) => /\bOR\b/.test(ix.text(r.page)))) return false;
+  const lines = q.regions.flatMap((r) => linesOf(ix.page(r.page)).filter((l) => r.rect[1] <= l.y && l.y < r.rect[3])).map((l) => l.text.trim());
+  const or = lines.indexOf("OR"), starts = (s: string) => lines.filter((l) => l.startsWith(s)).length;
+  return or > 0 && lines.slice(0, or).some((l) => l.startsWith("(a)")) && lines.slice(or).some((l) => l.startsWith("(b)")) && starts("(a)") === 1 && starts("(b)") === 1 && !starts("(c)");
 }
 
 /** a page's lines of words, top to bottom: words whose middles lie within LINE_MID of the line's first (a dash set
@@ -625,7 +817,7 @@ function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void {
     const ws = [...ix.page(p).words].filter((w) => strip(w.text) && !w.furn).sort((a, b) => roundEven(a.box[1] / 4) - roundEven(b.box[1] / 4) || a.box[0] - b.box[0]);
     for (let k = 0; k < ws.length; k++) {
       const w = ws[k]!;
-      if (w.text !== v.setupHead) continue;
+      if (w.text.toLowerCase() !== v.setupHead.toLowerCase()) continue;   // (N5 Modern Studies 2018's "In your answers to questions 1, 2 and 3 you should …")
       const nums: number[] = [];
       let range = false, j = k + 1;
       while (j < ws.length && Math.abs(ws[j]!.box[1] - w.box[1]) < 3 && /^(?:and|to|,|\p{Nd}{1,2},?)$/u.test(ws[j]!.text)) {

@@ -39,8 +39,9 @@ const HEAD_NUMBER = /^(\p{Nd}{1,2})[a-z]{0,3}[.:]?$/u;
 const sameLine = (a: Box, b: Box) => Math.abs((a[1] + a[3]) / 2 - (b[1] + b[3]) / 2) < 5;
 const textWords = (pg: IxPage) => pg.words.filter((w) => strip(w.text));
 
-/** the key on a page: "N." followed on its line by a lone option letter */
-function pageKey(pg: IxPage, n: number, options: string): Map<number, string> {
+/** the key on a page: "N." followed on its line by a lone option letter; on a paper of tick boxes, by the answer's words,
+ *  the max mark after them left off */
+function pageKey(pg: IxPage, n: number, options: string, ticks = false): Map<number, string> {
   const key = new Map<number, string>(), ws = textWords(pg);
   for (const w of ws) {
     const c = CODED.exec(strip(w.text)), m = c ? null : NUM.exec(strip(w.text));
@@ -49,13 +50,16 @@ function pageKey(pg: IxPage, n: number, options: string): Map<number, string> {
     if (q < 1 || q > n || key.has(q)) continue;
     const right = ws.filter((v) => sameLine(v.box, w.box) && 0 < v.box[0] - w.box[2] && v.box[0] - w.box[2] < 160).sort((a, b) => a.box[0] - b.box[0]);
     const t = right.length ? strip(right[0]!.text) : "";
-    if (t.length === 1 && options.includes(t)) key.set(q, t);
+    if (ticks) {
+      const all = ws.filter((v) => sameLine(v.box, w.box) && v.box[0] > w.box[2]).sort((a, b) => a.box[0] - b.box[0]).map((v) => strip(v.text));
+      if (all.length > 1 && all.at(-1) === "1") key.set(q, all.slice(0, -1).join(" "));
+    } else if (t.length === 1 && options.includes(t)) key.set(q, t);
   }
   return key;
 }
 
 function mcqKey(ix: IxDoc, n: number): { key: Map<number, string>; on: number[] } {
-  const options = ix.course.options, keys = Array.from({ length: ix.pages }, (_, p) => pageKey(ix.page(p), n, options));
+  const options = ix.course.options, keys = Array.from({ length: ix.pages }, (_, p) => pageKey(ix.page(p), n, options, !!ix.series.ticks));
   if (!keys.length) return { key: new Map(), on: [] };
   let best = 0;
   keys.forEach((k, i) => { if (k.size > keys[best]!.size) best = i; });
