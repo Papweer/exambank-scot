@@ -16,6 +16,7 @@ import glob, json, os, re, sys
 import pymupdf
 
 SHOW = 12                                                  # (each course's lines printed)
+FURNITURE = re.compile(r"END OF MARKING INSTRUCTIONS|has been removed", re.I)   # (a scheme's own lines, no question's)
 
 
 def norm(s):
@@ -75,6 +76,8 @@ def scan(course):
                 if len(t.split()) < 5 or sum(c.isalpha() for c in t) < 18 or t in seen:   # (a sentence, not a line of working)
                     continue
                 seen.add(t)
+                if FURNITURE.search(t):
+                    continue
                 read += 1
                 n, third = norm(t), max(6, len(norm(t)) // 3)
                 if n in have or n[len(n) // 5:-(len(n) // 5) or None] in have or n in changed.get(os.path.basename(f)[:-5], ()):
