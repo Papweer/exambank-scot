@@ -4,6 +4,7 @@
  "level": "National 5",
  "subject": "Environmental Science",
  "family": "sciences",
+ "materials": true,
  "unlabelled": [
   "routine"
  ],
