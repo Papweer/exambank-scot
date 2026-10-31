@@ -22,13 +22,14 @@ import { prune, roundPath, slim } from "../render/svg.ts";
 export const PICTURE_PPI = 200;      // a picture in a sheet's SVG: at most this at its printed size (the page images were 150)
 const FOOT = 0.9;                    // of the page's height: a footer word starts below this
 const ABOVE = 6;                     // pt: the cut above the footer's top
+const OVER_BARCODE = 8;              // pt: above a barcode's: over the page's corner marks too, level with its top or nearly
 const GUTTER = 6;                    // pt: a gap down a region at least this wide parts its columns (or a table's)
 const SAME_ROW = 2;                  // pt: lines whose baselines lie this close are one row
 const BAND = 0.8;                    // of a region's lines' median height: a gap across it this tall parts it into bands
 const BARCODE = /^\*[A-Z0-9]{6,}\*$/;  // (a paper's barcode, printed as its code between stars: it names a real paper, so never on a sheet shown or printed here)
 const STAMP = { site: vocabulary().stamp.site, first: vocabulary().stamp.start.split(" ")[0]! };   // (a supplementary sheet's copy
                                      // stamp: a word naming its site, or its first word)
-export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}/${SAME_ROW}/${BAND}/${BARCODE.source}`;   // (the cache key)
+export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}/${SAME_ROW}/${BAND}/${BARCODE.source}/${OVER_BARCODE}`;   // (the cache key)
 
 const r2 = (v: number) => Math.round(v * 100) / 100, r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -64,7 +65,7 @@ function shown(page: mupdf.Page, how: "sheet" | "supp"): Box {
   const foot = ws.filter((w) => w.y0 > ph * FOOT && (w.text === "page" || BARCODE.test(w.text)
     || (how === "supp" && (w.text.includes(STAMP.site) || w.text === STAMP.first))));
   const top = foot.length ? Math.min(...foot.map((w) => w.y0)) : ph;
-  let cut = foot.length ? top - ABOVE : ph;
+  let cut = foot.length ? top - (foot.some((w) => BARCODE.test(w.text)) ? OVER_BARCODE : ABOVE) : ph;
   for (let moved = true; moved;) {
     moved = false;
     for (const w of ws) if (!foot.includes(w) && w.y0 < cut && cut < w.y1 && w.y1 < top) { cut = Math.min(top, w.y1 + 0.5); moved = true; }
