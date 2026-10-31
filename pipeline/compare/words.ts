@@ -21,7 +21,7 @@
 // arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
 // foot). Circled numbers are not checked: sqa-font's rings are another size by design.
 
-import { and, andNot, at, blobs, count, crop, dilate, mask, or, place, rectMask as rect, sample, shift, type Mask, type Plane } from "../look/ink.ts";
+import { and, andNot, at, blobs, crop, dilate, mask, or, overlap, place, rectMask as rect, sample, shift, type Mask, type Plane } from "../look/ink.ts";
 import type { Word } from "../../site/js/core/layout.js";
 import { layout } from "../core/site.ts";
 import { CIRCLED } from "../core/chars.ts";
@@ -74,9 +74,10 @@ export function compareInk(s: InkSides, a: Box, b: Box, o: { search: readonly [n
     : place(ma, mb, { dx: o.search[0], dy: o.search[1], tol: o.tol });                                                            //  ink, judged with all of it)
   if (o.own) { fit.onlyA = andNot(ma, shift(dilate(mb, o.tol), fit.dx, fit.dy)); fit.onlyB = andNot(shift(mb, fit.dx, fit.dy), dilate(ma, o.tol)); }
   let best = -1, ox = fit.dx, oy = fit.dy;             // (its place: the nearest offset that overlaps most, within tol of the
-  for (let dy = fit.dy - o.tol; dy <= fit.dy + o.tol; dy++) for (let dx = fit.dx - o.tol; dx <= fit.dx + o.tol; dx++) {   //  fit: the
-    const v = count(and(ma, shift(mb, dx, dy))) - 1e-3 * (Math.abs(dx - fit.dx) + Math.abs(dy - fit.dy));   //  first that explains
-    if (v > best) { best = v; ox = dx; oy = dy; }                                                             //  all may be tol off)
+  const scratch = new Uint32Array(ma.stride);          //  fit: the first that explains all may be tol off)
+  for (let dy = fit.dy - o.tol; dy <= fit.dy + o.tol; dy++) for (let dx = fit.dx - o.tol; dx <= fit.dx + o.tol; dx++) {
+    const v = overlap(ma, mb, dx, dy, scratch) - 1e-3 * (Math.abs(dx - fit.dx) + Math.abs(dy - fit.dy));
+    if (v > best) { best = v; ox = dx; oy = dy; }
   }
   const inB = shift(inB0, fit.dx, fit.dy), keep = andNot(rect(W, H, Math.max(0, fit.dx), Math.max(0, fit.dy), W - Math.abs(fit.dx), H - Math.abs(fit.dy)), or(artA, shift(artB, fit.dx, fit.dy)));
   const unexplained = and(or(and(fit.onlyA, inA), and(fit.onlyB, inB)), keep), drawn = shift(mb, fit.dx, fit.dy);

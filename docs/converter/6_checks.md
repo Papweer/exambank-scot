@@ -160,7 +160,7 @@ cleared](#how-a-flag-is-cleared)). The scheme's header row is not checked.
 | `cell` | A table cell's child reaches past its cell by more than `CELL_OUT` (2 pt left or right, 3 pt above); a turned text by its turned box |
 | `origin` | Two rows of a scheme, from one page, start more than `ORIGIN` (2 pt) apart: each frame is compared alone, so nothing else sees one row set off from the next |
 | `slots` | The paper side has no question number slot |
-| `options` | A multiple-choice question whose options were not found (option groups or a table's row keys: `assemble/options.ts`), its letters not standing alone among its words (a diagram's labels or a key's) |
+| `options` | A multiple-choice question whose options were not found (option groups, a table's row keys or a diagram's labels: `assemble/options.ts`) |
 | `marks` | A written question's leaf part with no marks on the paper, or in the scheme where the scheme has a Max mark column (a marks slot, or marks printed as text). A part the classification gives no marks (marked with another) needs none; a question without parts, or whose parts are marked together (the facts' "q"), needs marks somewhere |
 | `parts` | A leaf part with no marking row: its own, an ancestor's, or a whole question's (`q`) |
 | `sheets` | The question names a supplementary sheet its paper lacks (the index's `sheets_missing`) |
@@ -398,8 +398,9 @@ pieces in a window an em round the text's drawn and printed boxes (the em is the
 - A text's own ink counts: its glyphs in its drawn box, and its formulas' ink in their drawn boxes (the print's
   formulas replayed where they printed).
 - A piece fails where `CROSS` (0.02 em²) of the text's ink lies over it, or `CROSS_FORMULA` (0.005 em²) of its
-  formulas' ink runs through it (ink on the line and two pixels past both its edges, in a row or column across it:
-  a power touching a bar from one side is spacing, not a collision), unless the print's text over its lines, grown by
+  formulas' ink does, and that ink runs through it (ink on the line and past both its edges, in a row or column across
+  it, a pixel for a text, two for a formula: a line of a table's cell flush with its rule, a power touching a bar,
+  text standing on a ruled line are spacing, not collisions), unless the print's text over its lines, grown by
   `TOL` (0.67 pt), touches the same piece within an em of where the drawing does. So a text set on a shape's fill as
   printed passes wherever in the fill it is drawn, and a text pushed onto a rule fails however much the print touches
   other lines.

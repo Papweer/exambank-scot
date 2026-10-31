@@ -44,6 +44,13 @@ test("frame: a text drawn over a line it did not print over collides", () => {
   assert.equal(checkFrame(input({ text: letters(white()), graphics: g })).collisions.bad.length, 1);
 });
 
+test("frame: a text standing on a line touches it, spacing; through it, it collides", () => {
+  const base = Math.round((5 + chars.baseline) * S);
+  const rule = (y: number) => { const g = white(); for (let x = 0; x < g.w; x++) for (let v = y; v < y + 2; v++) g.data[v * g.w + x] = 0; return g; };
+  assert.equal(checkFrame(input({ text: letters(white()), graphics: rule(base) })).collisions.bad.length, 0);        // (under its feet)
+  assert.equal(checkFrame(input({ text: letters(white()), graphics: rule(base - 3) })).collisions.bad.length, 1);    // (a pixel of ink past it)
+});
+
 test("frame: a text set on a fill as printed does not collide, wherever in the fill it is drawn", () => {
   const fill = (): Plane => { const p = white(); for (let y = 2 * S; y < 25 * S; y++) for (let x = 5 * S; x < 95 * S; x++) p.data[y * p.w + x] = 40; return p; };
   const printed = () => ({ text: letters(white()), lines: fill() });

@@ -13,7 +13,7 @@
 //   print's: a line printed and not drawn, or drawn and not printed, LINE_TOL apart, of LINE_PIECE pt² or more, or
 //   drawn there at another weight (thick against thin: RULE_THICK, RULE_THIN). On a
 //   re-set frame a table's or shape's printed lines are taken where it stands (moved with the text re-set above it).
-// - collisions: a text or slot drawn over a line or drawing (drawn lines grown by a pixel, below LINE_INK or a
+// - collisions: a text or slot drawn through a line or drawing (drawn lines grown by a pixel, below LINE_INK or a
 //   hairline's lighter grey, as connected pieces) that its print does not touch: CROSS em² of its ink over one piece
 //   fails unless the print's text is over the same piece within an em (TOL). A text's formulas are its ink too (the
 //   formula plane in their drawn boxes; the print's, each one replayed where it printed), CROSS_FORMULA em² of theirs
@@ -537,7 +537,7 @@ function textCollision(c: Checking, id: string, w: WorkObject, db: Box, fd: read
   });
   const part = labels(d.l), touched = new Map<number, { area: number; formula: number; box: Box }>();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {   // (each line or drawing the drawn text is over, and how much: its
-    if (!at(d.over, x, y)) continue;                           //  formulas' ink apart, a stroke across a hairline failing)
+    if (!at(d.over, x, y)) continue;                           //  formulas' ink apart; through it, a touch from one side is spacing)
     const k = part[y * W + x]!, t = touched.get(k), fm = at(fOwn, x, y) ? 1 : 0;
     if (!t) touched.set(k, { area: 1, formula: fm, box: [x, y, x + 1, y + 1] });
     else { t.area++; t.formula += fm; t.box = [Math.min(t.box[0], x), Math.min(t.box[1], y), Math.max(t.box[2], x + 1), Math.max(t.box[3], y + 1)]; }
@@ -545,7 +545,8 @@ function textCollision(c: Checking, id: string, w: WorkObject, db: Box, fd: read
   let worst = 0, p: ReturnType<typeof side> | null = null, pNear: Mask | null = null, raw: Mask | null = null;
   const bad = new Set<number>();
   for (const [k, t] of touched) {
-    if (t.area < cross && (t.formula < crossF || !crosses(part, (raw ??= lineMask(cut(f.drawn.graphics, wx, wy, W, H))), fOwn, W, H, k, t.box))) continue;
+    const through = (ink: Mask, past: number) => crosses(part, (raw ??= lineMask(cut(f.drawn.graphics, wx, wy, W, H))), ink, W, H, k, t.box, past);
+    if (!(t.area >= cross && through(d.t, 1)) && !(t.formula >= crossF && through(fOwn, 2))) continue;
     p ??= printedSide(); pNear ??= dilate(p.over, tolPx);
     let printed = false;                               // (the print's text over the same line or drawing, within an em)
     for (let y = Math.max(0, t.box[1] - near); y < Math.min(H, t.box[3] + near) && !printed; y++) for (let x = Math.max(0, t.box[0] - near); x < Math.min(W, t.box[2] + near); x++)
@@ -561,9 +562,9 @@ function textCollision(c: Checking, id: string, w: WorkObject, db: Box, fd: read
   if (worst) rep.collisions.bad.push({ id, box: box2(f.objects[id]!), why: `runs into a line or a drawing (${worst} px of ink over one its print does not touch)`, malformed: true });
 }
 
-/** a text's formulas' ink through a line (piece c of the labels part), not touching it from one side: in a row or column
- *  across it, ink on it and just past both its edges (the piece's own extent: a bar lies along, a modulus bar stands) */
-function crosses(part: ArrayLike<number>, raw: Mask, fOwn: Mask, W: number, H: number, c: number, b: Box): boolean {
+/** ink through a line (piece c of the labels part), not touching it from one side: in a row or column across it, ink on
+ *  it and `past` pixels past both its edges (the piece's own extent: a bar lies along, a modulus bar stands) */
+function crosses(part: ArrayLike<number>, raw: Mask, ink: Mask, W: number, H: number, c: number, b: Box, past: number): boolean {
   let x0 = W, y0 = H, x1 = 0, y1 = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (part[y * W + x] === c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const along = x1 - x0 >= y1 - y0, xy = (u: number, v: number): [number, number] => (along ? [u, v] : [v, u]);
@@ -574,9 +575,9 @@ function crosses(part: ArrayLike<number>, raw: Mask, fOwn: Mask, W: number, H: n
       const [x, y] = xy(u, v);
       if (x < 0 || y < 0 || x >= W || y >= H || part[y * W + x] !== c || !at(raw, x, y)) continue;
       if (lo < 0) lo = v;
-      hi = v; on ||= at(fOwn, x, y);
+      hi = v; on ||= at(ink, x, y);
     }
-    if (on && at(fOwn, ...xy(u, lo - 2)) && at(fOwn, ...xy(u, hi + 2))) return true;
+    if (on && at(ink, ...xy(u, lo - past)) && at(ink, ...xy(u, hi + past))) return true;
   }
   return false;
 }

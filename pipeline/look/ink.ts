@@ -4,7 +4,8 @@
 //   sample(plane, x, y, u, v, W, H) -> Plane: W × H pixels along the axes u and v from (x, y), nearest (turned, scaled)
 //   mask(plane, ink) -> Mask: a bit per pixel darker than ink, rows of 32-bit words (bit x & 31 of word x >> 5)
 //   dilate(mask, rx, ry) -> Mask: grown rx pixels across and ry down, separably, by word shifts
-//   erode(mask, r): shrunk r pixels every way; shift(mask, dx, dy), count(mask), or(a, b), and(a, b), andNot(a, b), at(mask, x, y),
+//   erode(mask, r): shrunk r pixels every way; shift(mask, dx, dy), count(mask), overlap(a, b, dx, dy, row): count(and(a, shift(b, dx, dy)))
+//   with no mask made; or(a, b), and(a, b), andNot(a, b), at(mask, x, y),
 //   set(mask, x, y), unset(mask, x, y); countIn(mask, box): its pixels set in a box (cut to it); rectMask(w, h, x, y, rw, rh): a w × h mask set in a rectangle; rows(mask, h): its first h rows
 //   place(a, b, { dx, dy, tol }) -> the offset of b (within ±dx, ±dy, nearest first) leaving the least ink unexplained:
 //     a's ink not within tol of b's, and b's (moved) not within tol of a's. It stops at the first offset that explains
@@ -85,6 +86,8 @@ export function count(m: Mask): number {
   return n;
 }
 
+const blank = (m: Mask): boolean => { for (let i = 0; i < m.bits.length; i++) if (m.bits[i]) return false; return true; };
+
 /** a row moved s pixels (right if s > 0), zeros coming in, written (or or-ed) into out's row */
 function shiftRow(src: Uint32Array, from: number, stride: number, s: number, out: Uint32Array, to: number, merge: boolean): void {
   const q = Math.abs(s) >> 5, r = Math.abs(s) & 31, word = (i: number) => (i >= 0 && i < stride ? src[from + i]! : 0);
@@ -103,6 +106,7 @@ function trim(m: Mask): Mask {
 }
 
 export function dilate(m: Mask, rx: number, ry = rx): Mask {
+  if (blank(m)) return empty(m.w, m.h);               // (most letters have no line near them)
   const across = rx > 0 ? empty(m.w, m.h) : m;
   if (rx > 0) {
     for (let y = 0; y < m.h; y++) {
@@ -140,6 +144,17 @@ export function shift(m: Mask, dx: number, dy: number): Mask {
   return trim(out);
 }
 
+/** a's ink b moved by (dx, dy) lies on: count(and(a, shift(b, dx, dy))), row by row in a scratch row (no mask made) */
+export function overlap(a: Mask, b: Mask, dx: number, dy: number, row: Uint32Array): number {
+  const s = a.stride;
+  let n = 0;
+  for (let y = Math.max(0, dy); y < Math.min(a.h, a.h + dy); y++) {
+    shiftRow(b.bits, (y - dy) * s, s, dx, row, 0, false);
+    for (let i = 0; i < s; i++) n += bits(a.bits[y * s + i]! & row[i]!);
+  }
+  return n;
+}
+
 const combine = (a: Mask, b: Mask, f: (x: number, y: number) => number): Mask => {
   if (a.w !== b.w || a.h !== b.h) throw new Error(`masks of different sizes: ${a.w}×${a.h} and ${b.w}×${b.h}`);
   const out = empty(a.w, a.h);
@@ -168,11 +183,21 @@ function unexplainedAt(a: Mask, b: Mask, da: Mask, db: Mask, dx: number, dy: num
   return n;
 }
 
+const searches = new Map<number, readonly [number, number][]>();
+/** the offsets within ±dx, ±dy, nearest first, once for each search */
+function offsetsWithin(dx: number, dy: number): readonly [number, number][] {
+  const key = dx * 65536 + dy, kept = searches.get(key);
+  if (kept) return kept;
+  const out: [number, number][] = [];
+  for (let y = -dy; y <= dy; y++) for (let x = -dx; x <= dx; x++) out.push([x, y]);
+  out.sort((p, q) => p[0] * p[0] + p[1] * p[1] - (q[0] * q[0] + q[1] * q[1]) || p[1] - q[1] || p[0] - q[0]);
+  searches.set(key, out);
+  return out;
+}
+
 export function place(a: Mask, b: Mask, search: { dx: number; dy: number; tol: number }): Placed {
   if (a.w !== b.w || a.h !== b.h) throw new Error(`masks of different sizes: ${a.w}×${a.h} and ${b.w}×${b.h}`);
-  const da = dilate(a, search.tol), db = dilate(b, search.tol), ink = count(a) + count(b), offsets: [number, number][] = [];
-  for (let dy = -search.dy; dy <= search.dy; dy++) for (let dx = -search.dx; dx <= search.dx; dx++) offsets.push([dx, dy]);
-  offsets.sort((p, q) => p[0] * p[0] + p[1] * p[1] - (q[0] * q[0] + q[1] * q[1]) || p[1] - q[1] || p[0] - q[0]);
+  const da = dilate(a, search.tol), db = dilate(b, search.tol), ink = count(a) + count(b), offsets = offsetsWithin(search.dx, search.dy);
   const row = new Uint32Array(a.stride), moved = new Uint32Array(a.stride);
   let best: [number, number, number] | null = null;   // (dx, dy, cost: the earliest of the least)
   for (const [dx, dy] of offsets) {
@@ -205,6 +230,7 @@ export function labels(m: Mask): Int32Array {
 }
 
 export function blobs(m: Mask, minArea = 1): { area: number; box: [number, number, number, number] }[] {
+  if (blank(m)) return [];
   const label = labels(m), out = new Map<number, { area: number; box: [number, number, number, number] }>();
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {      // (each root's area and box)
     const r = label[y * m.w + x]!;
