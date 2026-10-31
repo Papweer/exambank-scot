@@ -200,7 +200,7 @@ function partWithLeadIns(q, label) {
 // desks drawn as they come near the screen (their question loaded first): data-draw q (the question), ms (its marking
 // scheme), part (one part's question, data-part); data-i: the item
 const deskObs = new IntersectionObserver(entries => {
-  for (const en of entries) if (en.isIntersecting) { deskObs.unobserve(en.target); drawDesk(en.target); }
+  for (const en of entries) if (en.isIntersecting && en.target.isConnected) { deskObs.unobserve(en.target); drawDesk(en.target); }   // (its page may have gone meanwhile)
 }, { rootMargin: "800px" });
 const gutterObs = new ResizeObserver(entries => { for (const en of entries) placeGutter(en.target); });
 const widthObs = new ResizeObserver(entries => {

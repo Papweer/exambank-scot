@@ -843,7 +843,7 @@ await until(() => document.querySelector('.pagehead [data-act="pr-reopen"]'));
 await page.click('.pagehead [data-act="pr-reopen"]');
 await until(() => document.querySelector(".pr-onebar"));
 check(true, "the results lead back to the questions");
-await page.evaluate(() => { PR.run = null; prKeep(); });
+await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); });
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-science"))) {
   await page.evaluate(async () => { await loadCourse("higher-computing-science"); PR.src = null; PR.count = "custom"; PR.customBy = "marks"; go("practice"); });
   await until(() => document.querySelector("[data-pr-custom]"));
@@ -1372,7 +1372,7 @@ check(statsOne.length === 2 && statsOne.every((h, k) => h.startsWith(`SECTION ${
 await page.evaluate(() => { BD.L.booklets = true; });
 check(await page.evaluate(() => sectionHead() === "Paper" && (startRun(state.basket.map(id => C.byId[id]), { mode: "paper", timer: "off", name: "Look" }), runSections().map(g => g.title).join() === "Paper 1,Paper 2")),
       "the papers are called papers, not sections", await page.evaluate(() => JSON.stringify([sectionHead(), runSections().map(g => g.title)])));
-await page.evaluate(() => { PR.run = null; prKeep(); state.basket = []; });
+await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); state.basket = []; });   // (off its page first: its desks draw from the run)
 await buildIn("higher-mathematics");
 const oldHigher = await page.evaluate(async () => {
   const mc = C.entries.filter(e => e.type === "mcq").slice(0, 3), written = C.entries.filter(e => e.source.paper === mc[0].source.paper && e.type === "written").slice(0, 1);
@@ -1398,7 +1398,7 @@ check(mcRun.join() === "2,0,2,1", "Practice marks it at its 2 marks, in the pape
 await page.evaluate(() => { PR.run.finished = true; go("practice", "mark"); });
 await until(() => document.querySelector(".pr-mi-mc"));
 check(await page.evaluate(() => [...document.querySelectorAll(".pr-mi-mc td:nth-child(3)")].every(td => td.textContent === "2") && document.querySelectorAll(".pr-mi-q").length === 1), "marking: its table, then the written scheme");
-await page.evaluate(() => { PR.run = null; prKeep(); state.basket = []; });
+await page.evaluate(() => { go("browse"); PR.run = null; prKeep(); state.basket = []; });   // (off its page first: its desks draw from the run)
 await buildIn("higher-applications-of-mathematics");
 const sheeted = await page.evaluate(async () => {
   const on = C.entries.find(e => e.id === "modern_2026_p1_q11"), bad = C.entries.some(e => suppsOf(e.id).some(s => /\s{2}|\t|^\d/.test(suppShort(s))));
