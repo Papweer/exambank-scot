@@ -231,6 +231,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     }
     if (!paper) underHeads(pg, mark, headerRows, shades, page.rows.map((r) => r.box), pieces);
     const bands = headerBands(headerRows.map((r) => boxOf(g.box, r)), shades, page.rows.map((r) => r.box), pieces);
+    if (!paper) { headingsOver(pg, mark, bands, page.segs, v); underTitles(mark, bands, page.segs, shades); }
     for (const row of later) {                     // (a title's second line, in a header band)
       const b = boxOf(g.box, row);
       if (bands.some(([y0, y1]) => y0 <= b[1] && b[3] <= y1)) for (const k of row) mark[k] = Furn.HEADER;
@@ -572,6 +573,32 @@ const BAR = 1.5, SHORT = 2;           // pt; times a line's height
  *  them, is the table's (Higher CS 2019 Q6's Dishes). A scheme's header heads its table: what lies under the header's
  *  foot, within its width and above the footer, is the table's, never repeated furniture (pages starting with rows
  *  alike repeat their rules in the top band: AH Biology 2020 MS's one-line first rows, ending at 99 pt) */
+/** the heading over a scheme's table: a row standing free right above its header band, no question's, is that table's (its
+ *  section's or context's name). Repeated or not, printed in a page's body or at its top: as a running head it would fall
+ *  into the question run on from the page before (N5 History 2014 MS's "Section 1, Context A, …"), at a section's start
+ *  into the question ending above it */
+function headingsOver(pg: PageModel, mark: Uint8Array, bands: readonly Band[], segs: readonly Seg[], v: Vocabulary): void {
+  const g = pg.glyphs;
+  for (const band of bands) for (const s of segs) {
+    const gap = band[0] - s.box[3], sz = g.size[s.ids[0]!]!;
+    if (gap < -0.5 || gap > HEADING_GAP * sz || s.ids.some((k) => mark[k]) || tabled(pg, s.box) || questionRow(pg, s.words, v)) continue;
+    for (const k of s.ids) mark[k] = Furn.HEADER;
+  }
+}
+const HEADING_GAP = 2;              // of its size: a heading stands this close over its table's titles
+
+/** what else a scheme's header holds: a row in the shading its titles are set on, down to the band's foot, though no title
+ *  (N5 Mathematics 2014 MS's "Give one mark for each •" under "Expected Answer(s)": left in the question run on to
+ *  the page) */
+function underTitles(mark: Uint8Array, bands: readonly Band[], segs: readonly Seg[], shades: readonly Box[]): void {
+  for (const { ids, box: b } of segs) {
+    if (ids.some((k) => mark[k])) continue;
+    const held = bands.some(([top, , x0, x1, foot]) => top <= b[1] && b[3] <= foot && x0 <= b[0] && b[2] <= x1
+      && shades.some((s) => s[0] <= b[0] && b[2] <= s[2] && s[1] <= b[1] && b[3] <= s[3] && s[3] <= foot));
+    if (held) for (const k of ids) mark[k] = Furn.HEADER;
+  }
+}
+
 /** a scheme's revision bars, Word's mark beside a changed row (AH Biology 2016's): uprights in the margin, left of every word
  *  and every other rule of a page with a table's level rules. A scheme's left edge is its table's, not theirs */
 function revisionBars(pg: PageModel, dmark: Uint8Array): void {
@@ -582,6 +609,23 @@ function revisionBars(pg: PageModel, dmark: Uint8Array): void {
   if (level) for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.V && ds.box[4 * d + 2]! < left - BAR_CLEAR) dmark[d] = Furn.REVISION_BAR;
 }
 const BAR_CLEAR = 3;                // pt: a revision bar stands this far left of all else
+
+/** a side of a box: an upright in a side band with a level rule from the page's body ending on each of its ends. However many
+ *  pages print it at one place it is the box's (AH History 2026's sources, drawn as four lines, boxed at one place on every
+ *  sheet): a margin's rule ends on no such rules */
+function boxSide(pg: PageModel, d: number): boolean {
+  const ds = pg.drawings, pc = pg.rules().pieces, x = (ds.box[4 * d]! + ds.box[4 * d + 2]!) / 2;
+  if (ds.kind[d] !== DrawKind.V) return false;
+  const ruled = (y: number) => {
+    for (let p = 0; p < pc.n; p++) {
+      if (pc.axis[p] !== 0 || Math.abs(pc.at[p]! - y) > CORNER || (Math.abs(pc.from[p]! - x) > CORNER && Math.abs(pc.to[p]! - x) > CORNER)) continue;
+      if (!inBands(pc.box.subarray(4 * p, 4 * p + 4), pg)) return true;
+    }
+    return false;
+  };
+  return ruled(ds.box[4 * d + 1]!) && ruled(ds.box[4 * d + 3]!);
+}
+const CORNER = 1;                   // pt: a box's rules meet this close
 
 function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], paper: boolean, columns: boolean, page: PageInfo, seenDraw: Map<string, number>,
   seenMargin: Map<string, number>, seenColumn: Map<number, number>, content: readonly Box[], footer: number, marginHead: MarginHead | null = null): void {
@@ -608,7 +652,7 @@ function drawingsOf(pg: PageModel, dmark: Uint8Array, bands: readonly Band[], pa
   for (let d = 0; d < ds.n; d++) {
     if (bands.some(([y0, y1, x0, x1]) => y0 <= box(d, 1) && box(d, 3) <= y1 && box(d, 0) <= x1 && x0 <= box(d, 2)) && !inContent(d)) { dmark[d] = Furn.HEADER; continue; }
     const x = (box(d, 0) + box(d, 2)) / 2, mk = paper ? page.margin[d]! : null;
-    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg) && !tables(d) && !inTable(d)) dmark[d] = Furn.REPEATED;
+    if ((seenDraw.get(page.draw[d]!) ?? 0) >= REPEATS && inBands(ds.box.subarray(4 * d, 4 * d + 4), pg) && !tables(d) && !inTable(d) && !boxSide(pg, d)) dmark[d] = Furn.REPEATED;
     else if (seenAt(seenMargin, mk) >= REPEATS) dmark[d] = Furn.REPEATED;   // (a margin column's rule, run lower on a page)
     else if (paper && marginBelow(pg, d, seenMargin)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one that starts part way down a page)
     else if (paper && underMargin(pg, d, marginHead)) { dmark[d] = Furn.REPEATED; below.add(d); }   // (one under the page's margin

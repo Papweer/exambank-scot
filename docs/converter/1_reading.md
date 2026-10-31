@@ -534,7 +534,8 @@ two printed touching: "ln", "99") is written to `courses/<c>/outlines.json` (`wr
 {"<page>:<x0>,<y0>,<x1>,<y1>": {em, baseline, picture?, chars: [{c, family, box, drawings, size, base}], when?,
 auto?}}}`. A character kept as read keeps its reading's size and baseline; one typed over its reading (`accept()`) is
 placed as a read one is, by its references' ink at its shape (`references(doc)`: the document's own glyphs first, in
-the face it is set in; two typed, their inks together), so a typed script or numerator keeps its place, and a
+the face it is set in; two typed, their inks together), so a typed script or numerator keeps its place (a sign too
+thin to say its size, under `THIN_SIGN`, 0.3 em, takes its neighbour's), and a
 picture's are settled as a read picture's are (near the cluster's size, its; a sign or stop by its nearest letter or
 digit). An acceptance no longer on the shapes read at its place (the reader changed under it) is listed again to
 judge. `node pipeline/tools/acceptreadings.ts COURSE…`
@@ -677,8 +678,8 @@ the levels the whole page gave them.
    (`SCRIPT_SIZE`: its size at most 0.88 of the base's, and of the base's nearest glyph); its rise must be `SUP`
    (0.12-0.8 base sizes up: a superscript, +1) or `SUB` (0.04-0.55 down: a subscript, −1); it must overlap the base
    along within `NEAR` (0.6 em) and touch one of its glyphs. The nearest in height wins; within `TIE` (0.1 em) the one
-   whose glyph is nearer along. A segment of `WORDS` (3) words or more, a lone sign no word (a typed "n + 1" is a script), joins the base's line at level 0
-   (`lines.script`): text beside a formula set larger. Under `WORDED` (0.55) of the base's size, below MathType's
+   whose glyph is nearer along. A segment of `WORDS` (3) words or more, a lone sign no word (a typed "n + 1" is a script), or one of words alone, a word of three letters and no digit or sign, at `WORD_SIZE` (0.75) of the base's size or more, beside it and within `LEVEL` (0.2 base sizes) of its baseline, joins the base's line at level 0
+   (`lines.script`): text beside a formula set larger ("Accept", 11 pt, by a 13 pt formula, its baseline half a point off; further off, a fraction's numerator or a matrix's row, a script of its line). An examiner's tick takes no script, a run of more than `PRESCRIPT` (3) glyphs at `RUN_SIZE` (0.7) of the base's size or more, within `LEVEL` of a base with a letter in it, wholly before it, is no prescript, and a closing bracket or stop alone is no script. Under `WORDED` (0.55) of the base's size, below MathType's
    58 % script size, it is no such text but a caption beside big lettering (a CS mock-up's "C", a keyboard's
    legends) and stays a line of its own.
 4. **Chains**: levels summed along each chain to its root; each root is a line. Glyphs sorted along within a line;
@@ -791,8 +792,8 @@ for content, and the header bands; furniture is visible to the index but never c
 | `FOOTER` | 2 | at or below the footer line, matching `footer` |
 | `WORKING_NOTE` | 3 | "Space for working and answer" |
 | `FIXED` | 4 | a fixed phrase, and the lines it runs on to; a section heading's second line; the bold instructions under a section heading; a bracketed phrase's second line |
-| `REPEATED` | 5 | a row or drawing printed at one place on 3+ pages, in the page's bands; a running heading |
-| `HEADER` | 6 | a scheme's column titles, in a table (an upright rule through their row: free-standing, over a box, they stay in the frame, old Higher Mathematics 2010-12); "MARKS"; the margin note; drawings in a header band |
+| `REPEATED` | 5 | a row or drawing printed at one place on 3+ pages, in the page's bands; a running heading; never a box's side (`boxSide`: an upright within `CORNER`, 1 pt, of body rules ending at both its ends, AH History 2026's source boxes, drawn at one place on many pages, left with three sides) |
+| `HEADER` | 6 | a scheme's column titles, in a table (an upright rule through their row: free-standing, over a box, they stay in the frame, old Higher Mathematics 2010-12); "MARKS"; the margin note; drawings in a header band; a row free of the page's other content within `HEADING_GAP` (2 sizes) over a scheme's header band (`headingsOver`: the "Section 1" over its table, which trailed the page before's last question); a row in the shading a scheme's titles are set on, though no title (`underTitles`: "Give one mark for each •") |
 | `CONTINUED` | 7 | "12. (b) continued": a row continued from a page before, with its label run (schemes); and the rules of such a row (or of a "1 (a) (continued)" row the fixed phrases take), down to the rule under it |
 | `TOTAL` | 8 | a question's total "(9)" at the totals column (papers) |
 | `HIDDEN` | 9 | white text on no fill; text and drawings under a later cover (an opaque image, paint-out or filled shape) |

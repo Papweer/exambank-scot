@@ -25,3 +25,10 @@ test("shared: a merged piece takes its parts' regions, meeting ones as one, unde
   assert.equal(h.regions.length, 1);
   assert.deepEqual([...same], [["h.ii", "h.i"], ["h.iii", "h.i"], ["h.iv", "h.i"]]);
 });
+
+test("merged: a figure's axis through the parts' borders, no table's: nothing beside it is cut (old Higher Mathematics 2009 Q21, its axis 5 pt into part b, 2007 Q5)", () => {
+  const paper = (id: string) => { const c = new QuestionContext(loadCourse("higher-mathematics"), id as never, env), s = c.spec(); return sharedGroups(c, `${s.paper}_paper`, s.pieces).groups.flat().map((k) => s.pieces[k]!.key); };
+  assert.deepEqual(paper("old_higher_2007_p2_q5"), ["stem", "a", "b", "c"]);
+  assert.ok(paper("old_higher_2009_p1_q21").includes("b"));
+  assert.deepEqual(paper("modern_2021_p1_q12"), []);   // (|BC|'s bars, a line tall, 3 pt past a border)
+});

@@ -174,24 +174,26 @@ function firstWord(pg: PageModel, rec: Rec): number {
   return printed.length ? v.a1(printed[printed.length - 1]!) - v.a0(printed[0]!) : 0;
 }
 
+/** a line's word gaps, em: its printed spaces', else, a line printed with none, each word placed on its own, those its runs
+ *  hold a space for (AH Biology 2022 Q7's axis: nine years, 0.04 em tighter than the page's spaces) */
+function wordGaps(pg: PageModel, rec: Rec, ctx: TextCtx): number[] {
+  const printed = spaceGaps(pg, rec.items, ctx.fonts, rec.ph), g = pg.glyphs, out: number[] = [];
+  if (printed.length) return printed;
+  for (const r of rec.runs) if (r.s && r._g) [...r.s].forEach((c, i) => {
+    const a = r._g![i - 1] ?? -1, b = r._g![i + 1] ?? -1;
+    if (isSpace(c) && r._g![i]! < 0 && a >= 0 && b >= 0) out.push((g.a0[b]! - g.a1[a]!) / g.size[b]!);
+  });
+  return out;
+}
+
 /** how a line's word spaces were set: 1 stretched, −1 squeezed, 0 as the document sets them */
 function spacing(pg: PageModel, rec: Rec, ctx: TextCtx): number {
-  const gaps = spaceGaps(pg, rec.items, ctx.fonts, rec.ph), d = gaps.length ? median(gaps) - ctx.style.space : 0;
+  const gaps = wordGaps(pg, rec, ctx), d = gaps.length ? median(gaps) - ctx.style.space : 0;
   return Math.abs(d) <= 0.008 ? 0 : d > 0 ? 1 : -1;
 }
 
 const letter = (rec: Rec, options: string) => { const t = rec.runs.map((r) => r.s ?? "").join("").trim(); return t.length === 1 && options.includes(t); };
 const BESIDE = 1.5;                  // pt: a line whose baseline is this near a lone option letter's, right of it, is set beside it
-
-/** a lone line of three numbers or more, a graph's axis printed as one string, keeps its printed width, each number over
- *  its tick (AH Biology 2022 Q7's years, its word spaces set tight, 4 pt wide by the last): tracked, up to ROW_MAX */
-export function holdRow(line: Run[], width: number, style: Style): void {
-  const w = layout.lineWidth(line, 0, style), chars = line.reduce((a, r) => a + layout.size(r, style) * [...(r.s ?? "")].length, 0);
-  if (!chars || !line.every((r) => r.s !== undefined) || !ROW.test(line.map((r) => r.s).join("")) || Math.abs(w - width) > ROW_MAX * width) return;
-  const t = Math.round(((width - w) / chars) * 1000);
-  if (t) for (const r of line) r.track = (r.track ?? 0) + t;
-}
-const ROW = /^[\d.,·−-]+(?: +[\d.,·−-]+){2,}$/, ROW_MAX = 0.05;   // (of its width)
 
 export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section[] {
   const style = ctx.style, letters = ctx.mcq ? recs.filter((r) => letter(r, ctx.options)) : [];
@@ -298,9 +300,9 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
         edges[edges.length - 1] = end;
         out.w = r2(end - x0);                           // (widths along the lines: a turned text's x is its page corner)
         p.runs = p.runs.map((r) => (r.br ? { lb: 1 } : r));
-      } else if (n === 1 && (out.paras.length === 1 || Math.abs(pe[0]! - x0 - out.w) <= EDGE_TOL) && spaceGaps(pg, lns[0]!.items, ctx.fonts, lns[0]!.ph).length >= 3 && spacing(pg, lns[0]!, ctx) > 0) {
+      } else if (n === 1 && (out.paras.length === 1 || Math.abs(pe[0]! - x0 - out.w) <= EDGE_TOL) && wordGaps(pg, lns[0]!, ctx).length >= 3 && spacing(pg, lns[0]!, ctx) !== 0) {
         edges[edges.length - 1] = pe[0]!;
-        p.align = "ja";                               // (a line alone, its spaces all stretched: a justified paragraph's first;
+        p.align = "ja";                               // (a line alone, its spaces all set wider or tighter, to fit: a justified paragraph's first, a graph's axis printed as one row, AH Biology 2022 Q7's years;
         if (out.paras.length === 1) out.w = r2(pe[0]! - x0);   //  in a text of others, where it ends at its edge: N5 CS 2019 Q19)
       }
     }
@@ -311,7 +313,6 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       if (verdict === "unkerned") p.kern = 0;
       else if (verdict === "mixed" && own) p._mixed = own;
       track(lines, p.align, p.kern === 0 ? "plain" : "kerned");
-      if (lines.length === 1 && sec.lines.length === 1 && !p.align) holdRow(lines[0]!, sec.lines[0]!.x1 - sec.lines[0]!.x0, style);
       if (!p.align) for (const ln of lines) asPrinted(pg, ln, ctx.run);   // (its spaces as printed: it is not justified)
     }
     return measuresApart(out, edges, style);

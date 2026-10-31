@@ -13,7 +13,8 @@
 //   courseGrid(ctx) -> each level's start in the course's newest paper (kept on disk, stamped by this code, the paper,
 //     its index file, course.json, the vocabulary and sqa-font's metrics)
 //   gridMove(frames, grid, mcq) -> {shift, moved}: each level's shift, and each object's (a side's frames moved onto the
-//     grid, in place; the re-set takes moved: a text's room to its column's edge is less by its move)
+//     grid, in place; the re-set takes moved: a text's room to its column's edge is less by its move); figures side by
+//     side move alike, the one held at the frame's edge holding the others
 
 import fs from "node:fs";
 import path from "node:path";
@@ -112,6 +113,7 @@ export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): 
       ds.set(o, d);                                                                    //  past it, it is cut; a text re-breaks)
     }
     const holders = [...ds.keys()].filter((o) => o.t === "group" || o.t === "table" || o.t === "img").sort((a, b) => a.w * a.h - b.w * b.h);
+    keepRows(holders, ds, columnOf);
     const by = new Map([...ds.keys()].map((o) => [o, o.t === "slot" ? undefined : holders.find((h) => h !== o && inside(o, h))]));
     for (const [o, d] of ds) {                        // (as printed, before any moves: what stands inside a figure or table
       const h = by.get(o), dd = h ? ds.get(h)! : d;  // moves as it does, old Higher Geography's framed newspaper extracts,
@@ -122,6 +124,15 @@ export function gridMove(frames: readonly FrameIR[], grid: Grid, mcq: boolean): 
     }
   }
   return { shift, moved };
+}
+/** what is drawn side by side stays as printed: a figure held at the edge holds the ones level with it by as much (the
+ *  two halves of old Higher Human Biology 2010 Q30's population pyramid, its age labels in the gap between them, the
+ *  right half at the edge: the gap had closed by the column's whole move, the bars over the labels) */
+function keepRows(holders: readonly ObjIR[], ds: Map<ObjIR, number>, full: (x: number) => number) {
+  const short = new Map(holders.map((h) => [h, full(h.x) - ds.get(h)!]));
+  for (const [h, by] of short) {
+    if (by > 0) for (const o of holders) if (o !== h && o.y < h.y + h.h && h.y < o.y + o.h) ds.set(o, Math.min(ds.get(o)!, Math.max(0, full(o.x) - by)));
+  }
 }
 const inside = (o: ObjIR, h: ObjIR) => o.x >= h.x - HELD && o.x + o.w <= h.x + h.w + HELD && o.y >= h.y - HELD && o.y + o.h <= h.y + h.h + HELD;
 const HELD = 1;                   // pt: an object this far past a figure's or table's box is still inside it

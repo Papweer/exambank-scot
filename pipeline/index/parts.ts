@@ -11,11 +11,11 @@ import { clearRun, runs } from "../structure/answers.ts";
 import { grids } from "../structure/tables.ts";
 import { boxOf, type Box } from "../core/geom.ts";
 import { lookOf } from "../pdf/faces.ts";
-import { boxTop, inkTop, rowRuleAbove, wordsIn, type IxDoc } from "./doc.ts";
+import { boxTop, inkTop, rowRuleAbove, wordsIn, type IxDoc, type IxPage } from "./doc.ts";
 import { alternativesOf, buildTree, calloutsDropped, classifyLabel, dropStrayRomans, figureLettersDropped, labelsIn, LETTER_X, ninthLetter, ranged, readingOrder,
   reprinted, stacked, type Found, type TreePart } from "./labels.ts";
 import { marksColumn, paperNumbers, type MarksColumn } from "./marks.ts";
-import type { Question, Region } from "./questions.ts";
+import { type Question, type Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
 
 export interface Part { label: string; parent: string | null; regions: Region[]; lab: { page: number; rect: Box; text: string } | null }
@@ -50,6 +50,23 @@ function injected(ix: IxDoc, labels: ReturnType<typeof labelsIn>, page: number, 
   });
   return [...labels.filter((l) => !add.some((a) => Math.abs(l.y - a.y) < 4 && Math.abs(l.x - a.x) < 8)), ...add];
 }
+
+/** the right end of the text a label's line stands in: words about its line (a line either way: a fraction's parts stand off
+ *  it) on to the first gutter over TEXT_GUTTER. A formula set in the line stands 12-15 pt from the words beside it, its top
+ *  the part's (old AH Mathematics 2012 Q16's numerator, 2011 Q4's matrix); a figure beside the text 110 pt or more, its ink
+ *  reaching up no reason to start the part higher: it gave a figure's (a) and (b) one start and (a) no region (old Higher
+ *  Mathematics 2009 Q5, Q7), and (c) (b)'s last line and mark (2008 Q2) */
+function textEnd(pg: IxPage, label: Box, right: number): number {
+  const h = label[3] - label[1], ws = wordsIn(pg, [label[2] + 0.5, label[1] - h, right, label[3] + h]).sort((a, b) => a.box[0] - b.box[0]);
+  let end = ws[0]?.box[2] ?? label[2];
+  for (const w of ws) {
+    if (w.box[0] - end > TEXT_GUTTER) break;
+    end = Math.max(end, w.box[2]);
+  }
+  return end;
+}
+
+const TEXT_GUTTER = 30;             // pt
 
 /** regions from (seg, y) to (seg, y), or to the last region's end */
 function between(segs: Region[], start: [number, number], end: [number, number] | null): Region[] {
@@ -238,7 +255,7 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
       //  2026 P2 Q2's framed report beside "(b)", its top rule over the label's line)
       const pg = ix.page(s.page), next = l.box ? wordsIn(pg, [l.box[2] + 0.5, l.box[1], s.rect[2], l.box[3]]).sort((a, b) => a.box[0] - b.box[0])[0] : undefined;
       const tops = [boxTop(ix, pg, l.y, l.x, SNAP), next ? boxTop(ix, pg, l.y, (next.box[0] + next.box[2]) / 2, SNAP) : null].filter((t): t is number => t !== null);
-      found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, pg, l.y, s.rect[0], s.rect[2]) - 2, ...tops.map((t) => t - 0.5)) });
+      found.push({ ...l, seg: si, y: Math.min(l.y - 3, inkTop(ix, pg, l.y, s.rect[0], l.box ? textEnd(pg, l.box, s.rect[2]) : s.rect[2]) - 2, ...tops.map((t) => t - 0.5)) });
     }
   });
   found = itemsDropped(ix, ninthLetter(calloutsDropped(figureLettersDropped(found, segs))), segs, column);

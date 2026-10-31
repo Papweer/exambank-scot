@@ -38,6 +38,14 @@ test("grid: a figure or table moves to the frame's right edge at most (past it, 
   assert.deepEqual([stem.x, wide.x], [27.6, 32]);   // (the frame 480 wide)
 });
 
+test("grid: figures side by side move alike, the one at the frame's edge holding the others (old Higher Human Biology 2010 Q30's pyramid halves)", () => {
+  const img = (x: number, w: number): ObjIR => ({ t: "img", id: 0, printed, x, y: 20, w, h: 200, src: "f.svg" });
+  const num = slot("num", 0, 0), stem = text(19.8, 0), left = img(300, 80), right = img(400, 79), below: ObjIR = { ...img(30, 100), y: 300 };
+  const { moved } = gridMove([frame([num, stem, left, right, below])], { mcq: 27.8 }, true);
+  assert.deepEqual([left.x, right.x, below.x], [301, 401, 38]);   // (the right half to the edge, 1 of 8: the left half with it, the
+  assert.equal(moved.get(left), 1);                               //  gap between them as printed; a figure below its full move)
+});
+
 test("grid: a heading's title stays beside its number and is no column, its body under it with the number (old Higher Geography's \"Question 3:  Population Geography\")", () => {
   const num: SlotIR = { ...slot("num", 0, 0), fill: { s: "Question 3:", b: 1 } }, title = text(71.5, 0.5), body = text(0, 28);
   const a = slot("label", 0, 70, "a"), aText = text(18, 70);

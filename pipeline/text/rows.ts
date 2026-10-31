@@ -193,6 +193,17 @@ export const APART = 3.0;           // em: a row splits into segments at gaps wi
 export const WORDS = 3;             // words: a segment of this many is text, never a script
 export const WORDED = 0.55;         // a worded segment smaller than this share of its base's size (under MathType's 58 %
                                     // script size) is a caption apart, never joined to the base's line
+const WORD = /^[^\d=+−×÷]*\p{L}{3}[^\d=+−×÷]*$/u, WORD_SIZE = 0.75;   // a segment of words, no digit or sign in it, at this share of its base's
+                                    // size or more, is text beside a larger formula ("Accept", 11 pt, by a 13 pt formula: Higher
+                                    // Mathematics 2019 MS), though under SCRIPT_SIZE, if its baseline is a little off
+const LEVEL = 0.2;                  // of the base's size: that little (a fraction's parts, a matrix's rows, stand further off: scripts of its line)
+const BULLETS = "•●", TICKS = "✓✔✗✘", CLOSING = /^[)\]}.,;:’”]+$/u;
+export const PRESCRIPT = 3;         // glyphs: a script standing before its base has no more (²³⁵₉₂U's four split in two)
+/** segment s, up from t's baseline: a long run a little off level before a larger letter is no prescript of it (an
+ *  examiner's × set in 14 pt after "M(2, 0, 0)": old Higher Mathematics 2010 MS) */
+const noBase = (s: { printed: number; a1: number; sz: number }, t: { text: string; a0: number; sz: number }, up: number) =>
+  s.printed > PRESCRIPT && s.a1 <= t.a0 && Math.abs(up) <= LEVEL * t.sz && s.sz >= RUN_SIZE * t.sz && /\p{L}/u.test(t.text);
+const RUN_SIZE = 0.7;               // of its size: a run so large (tiny labels before a word are a mock-up's, N5 Computing Science 2014 Q15's "27° 20°")
 export const RAISED: [number, number] = [0.15, 0.4];   // em: a decimal point printed as a raised full stop
 export const BRACKET_DRIFT = 0.25;  // em: a bracket MathType sets larger sits this far off its row's baseline
 export const BIG_OPS = "∫∑∏∮";
@@ -241,13 +252,15 @@ export function buildLines(pg: PageModel): Lines {
   const printedOf = (sg: number[]) => { const p = sg.filter((k) => !space(k)); return p.length ? p : sg; };   // (its reach: its printed
                                                       //  glyphs', not spaces set after a script running into the next column)
   const info = segs.map((sg) => ({ b: base(sg), sz: size(sg), a0: a0(printedOf(sg)[0]!), a1: Math.max(...printedOf(sg).map(a1)), d: dirOf(sg[0]!),
-    ink: Math.min(...printedOf(sg).map((k) => g.color[k]!)), ok: sg.some((k) => isAlnum(ch(k)) || "•●".includes(ch(k))), worded: pySplit(sg.map(ch).join("")).filter((w) => [...w].some(isAlnum)).length >= WORDS }));   // (a sign no word: a typed "n + 1")
+    ink: Math.min(...printedOf(sg).map((k) => g.color[k]!)), ok: sg.some((k) => isAlnum(ch(k)) || BULLETS.includes(ch(k))), worded: pySplit(sg.map(ch).join("")).filter((w) => [...w].some(isAlnum)).length >= WORDS,   // (a sign no word: a typed "n + 1")
+    text: printedOf(sg).map(ch).join(""), printed: printedOf(sg).length }));
   const maxSize = Math.max(0, ...info.map((s) => s.sz)) / SCRIPT_SIZE, reach = Math.max(SUP[1], SUB[1]) * maxSize;
   const byBase = new SortedIndex(Float64Array.from(info, (s) => s.b));
   const home = new Map<number, [number, number, number]>();
   info.forEach((s, i) => {
-    if (segs[i]!.every(space)) return;                // (spaces alone print nothing to raise or lower: never a script, set
-                                                      //  between a line's letters, N5 Chemistry 2017 MS Q11's "7 , t h e")
+    if (segs[i]!.every(space) || CLOSING.test(s.text)) return;   // (spaces alone print nothing to raise or lower: never a script, set
+                                                      //  between a line's letters, N5 Chemistry 2017 MS Q11's "7 , t h e"; nor do
+                                                      //  a bracket or stop closing what a larger letter ends: N5 Mathematics 2018 Q12's "x)")
     let best: [number, number, number, number] | null = null;
     for (const j of [...byBase.range(s.b - reach, s.b + reach)].sort((p, q) => p - q)) {
       const t = info[j]!;
@@ -255,6 +268,7 @@ export function buildLines(pg: PageModel): Lines {
                                                       //  red wavy line under a formula, in small glyphs: 2017 Higher's "/\/\/\"; a segment's
                                                       //  ink its darkest: old Higher Physics 2013's black "resultant" in red brackets)
       const up = t.b - s.b;
+      if (noBase(s, t, up)) continue;
       const l = SUP[0] * t.sz <= up && up <= SUP[1] * t.sz ? 1 : SUB[0] * t.sz <= -up && -up <= SUB[1] * t.sz ? -1 : 0;
       if (!l || s.a0 > t.a1 + NEAR * t.sz || s.a1 < t.a0 - NEAR * t.sz) continue;
       const touching = segs[j]!.filter((h) => !space(h) && (Math.abs(s.a0 - a1(h)) <= NEAR * t.sz || Math.abs(s.a1 - a0(h)) <= NEAR * t.sz
@@ -263,14 +277,17 @@ export function buildLines(pg: PageModel): Lines {
       const gap = (h: number) => Math.max(0, s.a0 - a1(h), a0(h) - s.a1);
       let nearest = touching[0]!;
       for (const h of touching) if (gap(h) < gap(nearest)) nearest = h;
-      if (s.sz > SCRIPT_SIZE * g.size[nearest]!) continue;
+      if (s.sz > SCRIPT_SIZE * g.size[nearest]! || TICKS.includes(ch(nearest))) continue;   // (an examiner's tick over a power carries no script of
+                                                      //  its own: old Higher Mathematics 2012 MS's "3x²", its 2 read as the ✓'s subscript, lost to the formula)
       const near = Math.min(...touching.map(gap));
       const tie = best ? Math.abs(Math.abs(up) - Math.abs(best[2])) <= TIE * t.sz : false;
       if (!best || (Math.abs(up) < Math.abs(best[2]) && !tie) || (tie && near < best[3])) best = [j, l, up, near];
     }
     if (best) {
-      home.set(i, [best[0], s.worded ? 0 : best[1], best[2]]);
-      if (TRACING) trace("lines.script", [glyphSubject(pg, segs[i]![0]!), glyphSubject(pg, segs[best[0]]![0]!)], { up: best[2], level: s.worded ? 0 : best[1] });
+      const t = info[best[0]]!, beside = s.a1 <= t.a0 + 1 || s.a0 >= t.a1 - 1;   // (over or under it along, a mock-up's "Crete" over "25°C": no text beside it)
+      const level = s.worded || (beside && WORD.test(s.text) && s.sz >= WORD_SIZE * t.sz && Math.abs(best[2]) <= LEVEL * t.sz) ? 0 : best[1];
+      home.set(i, [best[0], level, best[2]]);
+      if (TRACING) trace("lines.script", [glyphSubject(pg, segs[i]![0]!), glyphSubject(pg, segs[best[0]]![0]!)], { up: best[2], level });
     }
   });
   // (3) chains: each segment's root is its line; levels summed along the chain

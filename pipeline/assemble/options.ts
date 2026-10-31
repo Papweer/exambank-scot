@@ -18,12 +18,13 @@ import { r2, union, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import type { Style } from "../structure/sections.ts";
 import { chooseLetters, optionLetter, ROW, TOL } from "../structure/options.ts";
-import type { CellIR, FrameIR, ObjIR, OptionIR, SlotIR, TableIR, TextIR } from "./ir.ts";
+import { objectsOf, type CellIR, type FrameIR, type ObjIR, type OptionIR, type SlotIR, type TableIR, type TextIR } from "./ir.ts";
 
 const REACH = 0.6;                  // of a letter's height: an object covering this much of it is set on its line
 const JOIN = 4.0;                   // pt: objects this close touch (a bond and the atom beside it)
 
-export interface OptionsReport { kind: "groups" | "rowkeys" | null; keys: string[] }
+export interface OptionsReport { kind: "groups" | "rowkeys" | "labels" | null; keys: string[] }   // (labels: its letters a diagram's or a
+                                    // key's, each alone among its words, no list to group: Higher Biology 2022 Q11's mitochondrion)
 export interface OptionsPlan extends OptionsReport {
   letters: Map<TextIR, string>;     // each option's printed letter: its key slot
   table?: TableIR; rowkeys?: string[]; cells?: [CellIR, TextIR, string][];   // (row keys: by letters beside the rows, or in its cells)
@@ -99,13 +100,23 @@ function cellKeys(t: TableIR, keys: string): { rowkeys: string[]; cells: [CellIR
   return out.filter(Boolean).sort().join("") === keys ? { rowkeys: out, cells } : null;
 }
 
+/** each letter stands alone among the frame's words */
+function labelled(frame: FrameIR, keys: string): boolean {
+  const words = new Set<string>();
+  for (const [o] of objectsOf(frame.objects)) if (o.t === "text") for (const p of o.paras) for (const r of p.runs) for (const w of (r.s ?? "").split(/[\s,.;:()]+/)) words.add(w);
+  return [...keys].every((l) => words.has(l));
+}
+
 export function planOptions(frame: FrameIR, keys: string): OptionsPlan {
   const objects = frame.objects, cands = objects.filter((o): o is TextIR => !!letterOf(o, keys)), none = { letters: new Map(), members: new Map() };
   if (!cands.length) {                                // (the letters inside a table: its rows are the options)
     for (const t of objects) if (t.t === "table") { const got = cellKeys(t, keys); if (got) return { ...none, kind: "rowkeys", keys: [...keys], table: t, ...got }; }
   }
   const chosen = chooseLetters(cands.map((o) => ({ key: letterOf(o, keys)!, x: o.x, y: o.y, o })), keys);
-  if (!chosen) return { ...none, kind: null, keys: [...new Set(cands.map((o) => letterOf(o, keys)!))].sort() };
+  if (!chosen) {
+    const read = [...new Set(cands.map((o) => letterOf(o, keys)!))].sort();
+    return { ...none, kind: !read.length && labelled(frame, keys) ? "labels" : null, keys: read };
+  }
   const letters = Object.fromEntries(Object.entries(chosen).map(([k, l]) => [k, l.o])), keyed = new Map(Object.entries(letters).map(([k, l]) => [l, k]));
   for (const t of objects) if (t.t === "table") {
     const rk = rowkeys(t, letters);

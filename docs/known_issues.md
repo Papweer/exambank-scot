@@ -64,11 +64,11 @@ brackets, root indexes and vectors:
 - the "•¹" of Mechanics 2016-17's schemes sits 2.5 pt low beside some formulas;
 - Old Higher 2010-11's tick is a design the site has not (its font unknown, so not traced): plain ✓, `TICK_DROP`.
 
-**Thirty-one multiple-choice questions have no options found** (the structure check's `options`): their options are
-a diagram's labels or a key's letters, or a list the reader misses (AH Chemistry 2017 Q28, N5 Chemistry 2016 Q1's first
-letter read into its line; N5 Chemistry 2019 Q16, AH Chemistry 2024 Q25's table among carbon atoms' C). None is broken:
-Practice offers the letters as buttons, and where the options are not marked out the answer's letter is printed under the
-question instead of boxed.
+**A few multiple-choice questions have no options found** (the structure check's `options`): a list the reader misses
+(AH Chemistry 2017 Q28, N5 Chemistry 2016 Q1's first letter read into its line; AH Chemistry 2024 Q25's table among carbon
+atoms' C). A question whose letters are a diagram's labels or a key's is not flagged. None is broken: Practice offers the
+letters as buttons, and where the options are not marked out the answer's letter is printed under the question instead
+of boxed.
 
 **Marks not found** (the structure check's `marks`): in four old Higher Physics schemes (2013 Q27 and Q31, 2014 Q23,
 2015 Q26), and on two old AH Mathematics papers (2009 Q13 (i), 2010 Q16 (a)).

@@ -290,6 +290,7 @@ as set (`applyOptions`, after, so re-setting never treats an option as a figure)
   (within `JOIN`, 4 pt), set on one row as a whole, go together (a structural formula drawn in pieces, glycerol's
   CH₂OH above its letter). Text never joins text. Each option becomes a `group` with `role: "option"` and its `key`,
   its letter a `key` slot on the baseline the text set it on, its members placed in it. The stem stays the frame's.
+- **Labels:** no list, each letter alone among the frame's words: a diagram's labels or a key's (`kind: "labels"`).
 - **None found:** the work file's `options` says so (`kind: null`), and the structure check flags the question.
 
 ## Re-setting
@@ -327,7 +328,7 @@ level a little apart from where the newest paper does. Each level's text column 
   Higher Geography sets its body text there, under its heading, as its newest paper does (it had moved with its parts'
   column, 28.35 pt: the maintainer's review, 2026-10-29); the number and the marks stay, and so does a heading's title on its number's line ("Question 3:  Population Geography", old
   Higher Geography's: at the newest paper's 56.89 pt it would run into "Question 3:", 63 pt wide). A heading's title is
-  no text column: the grid takes no `num` start from it (Higher Geography's newest paper's "Question 4 — Energy"). A figure or table moves right at most to the frame's edge (past it, it would be cut); a text
+  no text column: the grid takes no `num` start from it (Higher Geography's newest paper's "Question 4 — Energy"). A figure or table moves right at most to the frame's edge (past it, it would be cut), and the figures level with it are held back by as much, so what is drawn side by side stays as printed (old Higher Human Biology 2010 Q30's pyramid, its right half at the edge, the bars closing over the age labels between the halves); a text
   re-breaks instead. Whatever stands inside a figure's or table's box as printed (within `HELD`, 1 pt) moves as that
   does: old Higher Geography's framed newspaper extracts, the frame held at the edge, had their justified text moved
   its column's full 15-24 pt through the frame's right side. The re-set takes the move off each text's room to its
@@ -484,7 +485,7 @@ sees.
 | `face` | Each side's body: `{house, size}` |
 | `reset` | Each re-set side's report, by id; `grid`, an old paper's shift per level |
 | `columns` | By frame: an old scheme's column boundaries moved, `[x, dx]` |
-| `options` | A multiple-choice question's options: `{kind: "groups" \| "rowkeys" \| null, keys}` |
+| `options` | A multiple-choice question's options: `{kind: "groups" \| "rowkeys" \| "labels" \| null, keys}` |
 | `corrections` | `{stale: [{side, what}]}`: corrections and text overrides that match nothing |
 
 ## Writers: figure files, pictures, originals, printed planes

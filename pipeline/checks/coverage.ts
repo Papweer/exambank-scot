@@ -13,6 +13,7 @@
 // but its slots (no text, no figure) is empty (Higher CS 2023 Q1's row taken by Q2's).
 // Counts: each side's furniture, slot glyphs, glyphs, drawings and pictures accounted for.
 
+import { mergePieces, SHARE, sharedGroups } from "../structure/shared.ts";
 import { isSpace } from "../core/chars.ts";
 import { centreAt } from "../core/geom.ts";
 import { paperIndex } from "../index/spec.ts";
@@ -25,7 +26,7 @@ import { inkFailures } from "./ink.ts";
 
 export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
 const INSET = 1;                    // pt: a drawing this far inside a figure's box all round lies inside it
-export const UPRIGHT = 1.5, CROSSED = 3;   // pt: an upright at most UPRIGHT wide, running CROSSED past a border either way, is cut by it
+export const UPRIGHT = 1.5;         // pt: an upright at most this wide, running SHARE past a border either way (the merge's test), is cut by it
 const PAGE_FURNITURE: ReadonlySet<number> = new Set([Furn.REPEATED, Furn.HEADER, Furn.COLUMN_RULE, Furn.MARGIN]);   // (the page's
                                     // own: not a figure's piece hidden under its later fills, Furn.HIDDEN, unseen in print too)
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -117,16 +118,17 @@ export function coverage(ctx: QuestionContext): { failures: StageFailure[]; coun
  *  figure's: the index cut the part there */
 export function borders(ctx: QuestionContext): StageFailure[] {
   const spec = ctx.spec(), doc = `${spec.paper}_paper` as const, m = ctx.measures(doc), out: StageFailure[] = [];
-  const regs = spec.pieces.flatMap((p, i) => p.regions.map((r) => ({ i, r })));
+  const pieces = mergePieces(spec.pieces, sharedGroups(ctx, doc, spec.pieces).groups).pieces;   // (a figure across parts merged them: no cut)
+  const regs = pieces.flatMap((p, i) => p.regions.map((r) => ({ i, r })));
   for (const a of regs) for (const b of regs) {
     if (b.i <= a.i || a.r.page !== b.r.page || Math.abs(a.r.rect[3] - b.r.rect[1]) > 1) continue;
     const y = (a.r.rect[3] + b.r.rect[1]) / 2, x0 = Math.max(a.r.rect[0], b.r.rect[0]), x1 = Math.min(a.r.rect[2], b.r.rect[2]);
     const ds = ctx.page(doc, a.r.page).drawings, why = m.furniture[a.r.page]!.drawing, cut: number[] = [];
     for (let d = 0; d < ds.n; d++) {
       const bx = ds.box.subarray(4 * d, 4 * d + 4);
-      if (why[d] === Furn.NONE && bx[2]! - bx[0]! <= UPRIGHT && bx[0]! > x0 && bx[2]! < x1 && bx[1]! < y - CROSSED && bx[3]! > y + CROSSED) cut.push(d);
+      if (why[d] === Furn.NONE && bx[2]! - bx[0]! <= UPRIGHT && bx[0]! > x0 && bx[2]! < x1 && bx[1]! <= y - SHARE && bx[3]! >= y + SHARE) cut.push(d);
     }
-    if (cut.length) out.push({ code: "border", side: "paper", message: `${spec.pieces[a.i]!.key} and ${spec.pieces[b.i]!.key} part on page ${a.r.page} at y ${y.toFixed(1)}, through ${plural(cut.length, "printed upright")} (${cut.slice(0, 6).join(", ")})` });
+    if (cut.length) out.push({ code: "border", side: "paper", message: `${pieces[a.i]!.key} and ${pieces[b.i]!.key} part on page ${a.r.page} at y ${y.toFixed(1)}, through ${plural(cut.length, "printed upright")} (${cut.slice(0, 6).join(", ")})` });
   }
   return out;
 }

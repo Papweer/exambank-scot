@@ -3,7 +3,8 @@
 // for every leaf part on the paper and in the scheme (a part marked with another prints none, so the classification's
 // parts without marks need none; a scheme with no Max mark column prints no part's marks: old AH Mathematics; a scheme
 // frame whose marks print as text, by line or by alternative, marks its own part); a marking row for every leaf part or
-// one above it; a multiple-choice question's options found (option groups or a table's row keys: assemble/options.ts);
+// one above it; a multiple-choice question's options found (option groups, a table's row keys or a diagram's labels:
+// assemble/options.ts);
 // every supplementary sheet its words name among its paper's (the index's sheets_missing).
 // Counted for review, not failures: figures whose labels lie far from them or run long (far, long).
 //   structureCheck(ctx) -> { failures, counts }
@@ -72,7 +73,8 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
         if (!marked.size) failures.push({ code: "marks", side, message: `no marks in the ${where}` });
         continue;
       }
-      const missing = leaves.filter((l) => !marked.has(l) && ![...marked].some((m) => l.startsWith(`${m}.`)) && (!units.size || units.has(l)));
+      const printedIn = (l: string) => side === "ms" && marked.has(sides.ms[l]?.same ?? "");   // (a mark across the parts of a merged
+      const missing = leaves.filter((l) => !marked.has(l) && !printedIn(l) && ![...marked].some((m) => l.startsWith(`${m}.`)) && (!units.size || units.has(l)));   //  row: Higher Biology 2023 Q15's "9", its parts' in its text)
       if (missing.length) failures.push({ code: "marks", side, message: `no marks for ${missing.join(", ")} in the ${where}` });
     }
     const rows = new Set(spec.msPieces.map((p) => p.key));

@@ -19,6 +19,50 @@ test("a superscript attaches to its base", () => {
   assert.deepEqual(ln!.filter((h) => !isSpace(h.c)).map((h) => h.lv), [0, 0, 1, 1]);
 });
 
+test("a word beside a larger formula is text, its baseline a little off; a script with a word in it at script size stays one (Higher Mathematics 2019 MS's \"Accept\")", () => {
+  const f = word("zy", 150, { y: 100, sz: 13 }), levels = (w: Spec[]) => lines([...w, ...f]).flat().filter((h) => /\p{L}/u.test(h.c) && !"zy".includes(h.c)).map((h) => h.lv);
+  assert.ok(levels(word("Accept", 118, { y: 100.7, sz: 11 })).every((l) => l === 0));
+  assert.ok(lines([...f, ...word("max", 163, { y: 103, sz: 7.5 })]).flat().filter((h) => "max".includes(h.c)).every((h) => h.lv === -1));
+});
+
+test("a word a little off a bullet's level is text; its number stays its script (old Higher Mathematics 2010 MS)", () => {
+  const dot: Spec = { c: "•", x: 100, y: 100, sz: 14, w: 5 };
+  const number = lines([dot, ...word("8", 105.5, { y: 95, sz: 7 })]);
+  assert.equal(number.length, 1);
+  assert.equal(number[0]!.find((h) => h.c === "8")!.lv, 1);
+  assert.ok(lines([dot, ...word("evaluate", 106, { y: 101, sz: 11 })]).flat().filter((h) => h.c !== "•").every((h) => h.lv === 0));
+});
+
+test("a word over a larger text along it, a little off its level, is no text beside it (N5 Computing Science 2014 Q15's \"Crete\" over \"25°C\")", () => {
+  const ln = lines([...word("Crete", 100, { y: 98, sz: 9 }), ...word("25C", 110, { y: 100, sz: 12 })]);
+  assert.ok(ln.flat().filter((h) => "Crete".includes(h.c) && h.c !== "C").every((h) => h.lv === 1));
+});
+
+test("a run of tiny labels before a word stays as it was, no text of the line (N5 Computing Science 2014 Q15's \"27° 20°\")", () => {
+  const ln = lines([...word("2720", 100, { y: 99, sz: 4 }), ...word("25C", 112, { y: 101, sz: 10 })]);
+  assert.ok(ln.flat().filter((h) => h.c === "7").every((h) => h.lv !== 0));
+});
+
+test("a word in a fraction's part, far off its line's level, stays a script of the line", () => {
+  const f = word("zy", 150, { y: 100, sz: 13 });
+  assert.ok(lines([...f, ...word("cos", 163, { y: 106.5, sz: 10 })]).flat().filter((h) => "cos".includes(h.c)).every((h) => h.lv === -1));
+});
+
+test("a power under an examiner's tick is its letter's, no script of the tick (old Higher Mathematics 2012 MS's 3x²)", () => {
+  const ln = lines([...word("3x", 100, { y: 120, sz: 10 }), ...word("2", 112, { y: 116, sz: 5.8 }), { c: "✓", x: 109, y: 110, sz: 11, w: 9 }]);
+  const two = ln.find((l) => l.some((h) => h.c === "2"))!;
+  assert.ok(two.some((h) => h.c === "x"));
+  assert.equal(two.find((h) => h.c === "2")!.lv, 1);
+});
+
+test("a long run before a larger letter is no prescript, an isotope's number is; a closing bracket after one is no script (old Higher Mathematics 2010 MS's \"M(2,0,0) x\", N5 Mathematics 2018 Q12)", () => {
+  const big = word("x", 155, { y: 100, sz: 14 });
+  assert.ok(lines([...word("M(2,0,0)", 110, { y: 102, sz: 10 }), ...big]).flat().every((h) => h.lv === 0));
+  const isotope = lines([...word("24", 145, { y: 95, sz: 8 }), ...word("Mg", 155, { y: 100, sz: 12 })]).flat();
+  assert.ok(isotope.filter((h) => /\d/.test(h.c)).every((h) => h.lv === 1));
+  assert.ok(lines([...big, ...word(")", 162.5, { y: 102, sz: 11 })]).flat().every((h) => h.lv === 0));
+});
+
 test("a raised full stop between digits is a decimal point", () => {
   const [ln] = lines([{ c: "5", x: 100, y: 100, sz: 12, w: 6.25 }, { c: ".", x: 106.25, y: 97, sz: 12, w: 3.5 }, { c: "0", x: 109.75, y: 100, sz: 12, w: 6 }]);
   assert.equal(ln!.map((h) => h.c).join(""), "5·0");

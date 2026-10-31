@@ -1163,8 +1163,26 @@
     "challenging": false
    },
    {
+    "label": "d.i",
+    "marks": 1,
+    "topic": "ORG.parasitism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "topic",
+     "kind",
+     "routine",
+     "challenging"
+    ]
+   },
+   {
     "label": "d.ii",
-    "marks": 2,
+    "marks": 1,
     "topic": "CELLS.lab_techniques",
     "skills": [],
     "kind": "recall",

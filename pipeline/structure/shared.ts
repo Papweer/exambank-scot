@@ -5,8 +5,9 @@
 //     all of theirs, in order, regions meeting on a page one); same: each other key -> that first key
 // Where two pieces' regions meet on a page (one's foot on the other's top, across from each other), their border
 // is crossed by
-//   - a drawing or picture, not furniture, reaching SHARE into both (a picture by what its clip shows; rules not:
-//     a column's rule runs through both rows of a table, drawn for both), or
+//   - a drawing or picture, not furniture, reaching SHARE into both (a picture by what its clip shows), or
+//   - on a paper, a figure's upright, an axis, reaching CROSSED into both: lines of text tall, its ends on no level rule
+//     (a table's end on its rules, run through both rows, drawn for both; a bar in a line of text is a line tall), or
 //   - a table cell: two upright rules through the border (their chains: a scheme draws them row by row) with no row
 //     rule between them on it (within ON; under half their span ruled), and text in that column on both sides of
 //     the border that is more than a label, a number or a mark.
@@ -15,6 +16,8 @@
 import { isSpace } from "../core/chars.ts";
 import type { SourceName } from "../core/course.ts";
 import type { PieceSpec } from "../index/spec.ts";
+import { bodySize } from "../measures/document.ts";
+import type { PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
@@ -24,8 +27,17 @@ export const MEET = 2;              // pt: regions this close meet
 export const ON = 3;                // pt: a row rule this close to the border is on it (Higher CS 2015's double rules, 4 pt apart)
 const LABEL = /^(?:\(?(?:[a-z]|[ivx]{1,5}|[A-H])\)|\d{1,2}\.?|[ivx]{1,5}|[a-z])$/;   // (a label, a number, a mark: no cell's content)
 export const COLUMN_MIN = 8;        // pt: narrower gaps between upright rules are no column (a double rule)
+const CROSSED = 1, FIGURE_TALL = 4;  // pt past a border; ems: a figure's upright is at least this tall
 
 interface Border { page: number; y: number; x0: number; x1: number; above: number; below: number }   // (above/below: its regions' far edges)
+
+/** an upright a figure draws: lines of text tall (size: the body's), and no table's: a table's end on its level rules */
+export function figureUpright(pg: PageModel, d: number, size: number): boolean {
+  const ds = pg.drawings, x = (ds.box[4 * d]! + ds.box[4 * d + 2]!) / 2, pc = pg.rules().pieces;
+  if (ds.box[4 * d + 3]! - ds.box[4 * d + 1]! < FIGURE_TALL * size) return false;
+  const ruled = (y: number) => { for (let p = 0; p < pc.n; p++) if (pc.axis[p] === 0 && Math.abs(pc.at[p]! - y) <= ON && pc.from[p]! - ON <= x && x <= pc.to[p]! + ON) return true; return false; };
+  return !(ruled(ds.box[4 * d + 1]!) && ruled(ds.box[4 * d + 3]!));
+}
 
 /** where piece a's regions meet piece b's */
 function borders(a: PieceSpec, b: PieceSpec): Border[] {
@@ -43,6 +55,11 @@ function crossed(ctx: QuestionContext, doc: SourceName, b: Border): { why: strin
   const pg = ctx.page(doc, b.page), fu = ctx.measures(doc).furniture[b.page], ds = pg.drawings, ps = pg.pictures;
   const across = (bx: ArrayLike<number>, i: number) => bx[4 * i + 1]! <= b.y - SHARE && bx[4 * i + 3]! >= b.y + SHARE && bx[4 * i + 2]! > b.x0 && bx[4 * i]! < b.x1;
   for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.SHAPE && !fu?.drawing[d] && across(ds.box, d)) return { why: `drawing ${d}`, subject: drawingSubject(pg, d) };
+  if (ctx.course.parse(doc).kind === "paper") {
+    const size = bodySize(ctx.measures(doc));
+    for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.V && !fu?.drawing[d] && ds.box[4 * d + 1]! <= b.y - CROSSED && ds.box[4 * d + 3]! >= b.y + CROSSED
+      && ds.box[4 * d + 2]! > b.x0 && ds.box[4 * d]! < b.x1 && figureUpright(pg, d, size)) return { why: `upright ${d}`, subject: drawingSubject(pg, d) };
+  }
   for (let p = 0; p < ps.n; p++) if (across(ps.box, p)) return { why: `picture ${p}`, subject: pictureSubject(pg, p) };
   const rl = pg.rules(), ch = rl.chains, pc = rl.pieces, xs: number[] = [];   // (uprights by their chains: a scheme draws them row by row)
   for (let c = 0; c < ch.n; c++) if (ch.axis[c] === 1 && ch.from[c]! <= b.y - SHARE && ch.to[c]! >= b.y + SHARE && ch.at[c]! >= b.x0 - 1 && ch.at[c]! <= b.x1 + 1) xs.push(Math.round(ch.at[c]! * 2) / 2);

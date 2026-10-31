@@ -205,6 +205,11 @@ above; a loose box (a glyph under 0.8 of the page's text size alone on a line of
 when it touches within `TOUCH` (1 pt): a fractional exponent's numerator, vector arrows, a matrix's top row. It repeats
 from the new top until nothing rises.
 
+A part's start climbs over its label's line only as far as that line's text runs (`textEnd` in `index/parts.ts`): the
+words within a line's height of the label, on to the first gutter wider than `WORD_APART`. What stands past the
+gutter is no part of the line: a figure beside the text, reaching up, had given (a) and (b) one start and (a) no
+region (old Higher Mathematics 2009 Q5, Q7), and (c) (b)'s last line and mark (2008 Q2).
+
 **Marks columns (G9).** Each document's are measured once with its measures (`measureColumns(doc, furniture)`, kept
 in `DocMeasures.columns` and the measures cache), from its words and furniture, with its usual "MARKS" header top:
 every worker meeting the document reads them there instead of reading every page's words again.

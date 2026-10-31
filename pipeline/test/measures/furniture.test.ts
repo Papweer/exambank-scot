@@ -6,6 +6,7 @@ import { Furn, footerLine, furniture } from "../../measures/furniture.ts";
 import { profile } from "../../measures/profile.ts";
 import { buildNames } from "../../pdf/names.ts";
 import { loadDoc, type PageModel } from "../../pdf/page.ts";
+import { DrawKind } from "../../pdf/paths.ts";
 
 const course = loadCourse("n5-physics"), names = buildNames(course);
 
@@ -209,4 +210,20 @@ test("a scheme's revision bars are furniture, its table's uprights not (AH Biolo
   const course = loadCourse("ah-biology"), doc = loadDoc(course, "modern_2016_ms", buildNames(course)), fu = furniture(doc, profile(doc));
   const bars = (p: number) => fu.pages[p]!.drawing.filter((w) => w === Furn.REVISION_BAR).length;
   assert.deepEqual([bars(4), bars(5), bars(9)], [7, 0, 3]);
+});
+
+test("a heading right over a scheme's header row is that table's, repeated or not; a question's title is not (N5 History 2014 MS)", () => {
+  const history = loadCourse("n5-history"), doc = loadDoc(history, "modern_2014_ms", buildNames(history)), fu = furniture(doc, profile(doc)), pg = doc.page(13);
+  assert.match(byReason(pg, fu.pages[13]!.glyph).get(Furn.HEADER) ?? "", /Section1,ContextA/);
+});
+
+test("a row in the shading a scheme's titles are set on is its header, though no title (N5 Mathematics 2014 MS's \"Give one mark for each •\")", () => {
+  const maths = loadCourse("n5-mathematics"), doc = loadDoc(maths, "modern_2014_ms", buildNames(maths)), fu = furniture(doc, profile(doc)), pg = doc.page(21);
+  assert.match(byReason(pg, fu.pages[21]!.glyph).get(Furn.HEADER) ?? "", /Giveonemarkforeach/);
+});
+
+test("a box's side in the margin band, printed at one place on every sheet, is the box's (AH History 2026's sources)", () => {
+  const history = loadCourse("ah-history"), doc = loadDoc(history, "modern_2026_paper", buildNames(history)), fu = furniture(doc, profile(doc)), ds = doc.page(15).drawings;
+  const sides = Array.from({ length: ds.n }, (_, d) => d).filter((d) => ds.kind[d] === DrawKind.V && ds.box[4 * d]! > 530 && ds.box[4 * d + 2]! < 545);
+  assert.ok(sides.length >= 2 && sides.every((d) => !fu.pages[15]!.drawing[d]), JSON.stringify(sides));
 });

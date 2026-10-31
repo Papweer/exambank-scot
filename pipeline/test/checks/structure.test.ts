@@ -20,3 +20,18 @@ test("slots: a scheme's number set lower than its row's first line is its number
   const s = claimSide(new QuestionContext(loadCourse("n5-computing-science"), "modern_2017_p1_q1", env), "ms");
   assert.deepEqual(s.slots.filter((x) => x.kind === "num").map((x) => x.text), ["1."]);
 });
+
+const failed = (c: string, id: string, code: string) => structureCheck(new QuestionContext(loadCourse(c), id, env)).failures.filter((f) => f.code === code);
+
+test("options: letters that are a diagram's labels are its options (Higher Biology 2022 Q11)", () => {
+  assert.deepEqual(failed("higher-biology", "modern_2022_p1_q11", "options"), []);
+});
+
+test("marks: a row's one mark covers the parts printed in it (Higher Biology 2023 Q15's 9)", () => {
+  assert.deepEqual(failed("higher-biology", "modern_2023_p2_q15", "marks"), []);
+});
+
+test("underlines: a rule deep under a line with another line under its start is a fraction's, drawn (Higher Biology 2020 Q20's Rf)", () => {
+  const s = claimSide(new QuestionContext(loadCourse("higher-biology"), "modern_2020_p1_q20", env), "paper");
+  assert.equal([...s.underlines.values()].reduce((n, m) => n + m.size, 0), 0);
+});

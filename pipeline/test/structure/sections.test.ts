@@ -2,9 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
-import { layout } from "../../core/site.ts";
 import { claimSide, type TextObj } from "../../structure/region.ts";
-import { holdRow } from "../../structure/sections.ts";
 
 // real texts of N5 Design and Manufacture whose sections equal Python's (stage 2's comparison of objects)
 const course = loadCourse("n5-design-and-manufacture"), env = workerEnv();
@@ -109,13 +107,8 @@ test("slots: an old scheme row's reprinted parent letter is that part's label, d
   assert.ok(!s.objects.some((o) => o.kind === "text" && o.section.paras.map((p) => p.runs.map((r) => r.s ?? "").join("")).join("").trim() === "c"));
 });
 
-test("a lone row of numbers keeps its printed width, tracked; words, or a row too far off, stay as they are", () => {
-  const style = { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }, sub: { size: 0.67, down: 0.25 }, space: 0.28 };
-  const row = [{ s: "1988 1989 1990 1991 1992" }], w = layout.lineWidth(row, 0, style);
-  holdRow(row, w - 2, style);
-  assert.ok(Math.abs(layout.lineWidth(row, 0, style) - (w - 2)) < 0.15);
-  const words = [{ s: "year of birth in print" }], far = [{ s: "1 2 3 4" }];
-  holdRow(words, layout.lineWidth(words, 0, style) - 2, style);
-  holdRow(far, layout.lineWidth(far, 0, style) / 2, style);
-  assert.deepEqual([words, far], [[{ s: "year of birth in print" }], [{ s: "1 2 3 4" }]]);
+test("a lone line with its spaces set tight, a graph's axis, is justified to its printed width: each number stays over its tick (AH Biology 2022 Q7)", () => {
+  const s = claimSide(new QuestionContext(loadCourse("ah-biology"), "modern_2022_p2_q7", workerEnv()), "paper");
+  const row = s.objects.find((o) => o.kind === "text" && o.section.paras[0]!.runs.some((r) => r.s?.startsWith("1988"))) as TextObj;
+  assert.equal(row.section.paras[0]!.align, "ja");
 });

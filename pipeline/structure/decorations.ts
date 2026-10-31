@@ -138,7 +138,7 @@ function joins(pg: PageModel, x: number, y: number, e: number): boolean {
 }
 
 export function underlines(pg: PageModel, glyphs: readonly number[], rules: readonly number[], drawings: readonly number[]): Map<number, number[]> {
-  const g = pg.glyphs, ds = pg.drawings, out = new Map<number, number[]>();
+  const g = pg.glyphs, ds = pg.drawings, out = new Map<number, number[]>(), rls = pg.rules();
   const printed = glyphs.filter((k) => !isSpace(g.c[k]!)).sort((a, b) => g.y[a]! - g.y[b]! || a - b);
   const ys = Float64Array.from(printed, (k) => g.y[k]!), big = printed.reduce((m, k) => Math.max(m, g.size[k]!), 0);
   const lower = (v: number) => { let lo = 0, hi = ys.length; while (lo < hi) { const m = (lo + hi) >> 1; if (ys[m]! < v) lo = m + 1; else hi = m; } return lo; };
@@ -154,6 +154,11 @@ export function underlines(pg: PageModel, glyphs: readonly number[], rules: read
     const em = Math.max(...under.map((k) => g.size[k]!));                            //  as printed, no underline of the text, old Higher 2011 MS Q7)
     const over = near.filter((k) => x0 - 0.5 <= cx(k) && cx(k) <= x1 + 0.5 && y - em <= g.y[k]! && g.y[k]! < y);
     if (x0 < Math.min(...over.map((k) => g.box[4 * k]!)) - 0.5 * em || x1 > Math.max(...over.map((k) => g.box[4 * k + 2]!)) + 0.5 * em) continue;
+    const chain = rls.chainOf[rls.first[d]!]!, lo = rls.chains.from[chain]!, hi = rls.chains.to[chain]!;   // (all of it, not this piece: a table's rule drawn cell by
+    const under2 = near.filter((k) => lo - 0.5 <= cx(k) && cx(k) <= hi + 0.5 && y - em <= g.y[k]! && g.y[k]! < y);                 //  cell, a line reaching into its first: Higher Applications 2022 scheme Q4)
+    if (lo < Math.min(...under2.map((k) => g.box[4 * k]!)) - 0.5 * em || hi > Math.max(...under2.map((k) => g.box[4 * k + 2]!)) + 0.5 * em) continue;
+    const low = printed.slice(lower(y), lower(y + em));   // (a fraction's rule, not an underline: its line's "=" stands level with it, under what
+    if (low.some((k) => g.box[4 * k + 1]! < y && ((g.box[4 * k + 2]! <= x0 + 0.5 && x0 - g.box[4 * k + 2]! <= em) || (g.box[4 * k]! >= x1 - 0.5 && g.box[4 * k]! - x1 <= em)))) continue;   //  it spans: Higher Biology 2020 Q20's Rf; words beside an underline stand on its word's line)
     const joined = drawings.some((e) => {
       if (e === d) return false;
       if (ds.kind[e] === DrawKind.H && ds.box[4 * e + 3]! - ds.box[4 * e + 1]! <= 1.5 && Math.abs((ds.box[4 * e + 1]! + ds.box[4 * e + 3]!) / 2 - y) <= 1.5) return false;

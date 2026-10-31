@@ -192,7 +192,11 @@ between two parts (`shared.ts`). The header row never merges.
   the two overlapping across by more than `SHARE` (6 pt).
 - **Crossed by a drawing or picture:** a drawing of kind shape (not a horizontal or vertical rule: a column rule runs
   through both rows of a table and is drawn by both), not furniture, or a picture (by the box its clip shows),
-  reaching `SHARE` (6 pt) above and below the border, within the border's span.
+  reaching `SHARE` (6 pt) above and below the border, within the border's span. On a paper a figure's upright counts
+  too (`figureUpright`): at least `FIGURE_TALL` (4 em) long, its ends not both on level rules (a table's or a box's
+  sides, which stop at their rules), crossing by `CROSSED` (1 pt) either way: a graph's axis drawn past the border
+  into the next part's region, the old Higher Mathematics figures split across (a) and (b), their labels left behind
+  in the next part (old 2009 Q21's "R(8, −2)", under an axis 2 pt past the border).
 - **Crossed by a table cell:** two upright rule chains through the border by `SHARE` either way (a scheme draws its
   column rules row by row, so a chain, not a drawing), at least `COLUMN_MIN` (8 pt) apart; row rules within `ON`
   (3 pt) of the border covering less than half the gap between them; and text in that column on both sides that is
@@ -351,6 +355,11 @@ baseline 0.3 pt to 0.35 em above it (`UNDER`), when:
   as a shape;
 - it runs no more than half an em past the glyphs standing over it (within an em above it): a wire under a label is
   no underline;
+- its whole rule runs no further past them either (`pg.rules()`'s chain: a table's rule drawn cell by cell, a line
+  reaching into its first cell, is no underline);
+- nothing beside either end stands across it under the text it spans: that is a fraction's rule, the "=" of a fraction
+  set in text (Higher Biology 2020 Q20's Rf). Depth tells them apart less well than it seems: words really underlined
+  lie as deep as 0.28 em (Higher Computing Science 2018's keys);
 - no other drawing nobody owns has its line within `JOIN` (0.75 pt) of either end, and neither end lies in an
   arrowhead (a filled shape under `HEAD`): those are wires, arrows' shafts, graph lines and leaders (Higher GC 2021
   Q2's "2·5"). A table's or frame's rule, owned by then, does not count: words underlined from their column's rule.
@@ -461,7 +470,9 @@ longer than them, some line's spaces are stretched or squeezed (`spacing`: the m
 the body's word space), and the level lines stand at an edge: at the column's or cell's edge (within 4 em), two or
 more of them, or level with another line of the text, or all stretched with three spaces or more (set in a box or
 beside a figure: AH CS 2016 Q2, Higher CS 2017 Q12). Where its last line also ends level, its spaces stretched, it is
-`ja` (every line fitted). A lone line of three spaces or more, all stretched, is `ja` too, when it is its text's only
+`ja` (every line fitted). A lone line of three spaces or more, all stretched or squeezed, is `ja` too (`wordGaps`: its
+printed spaces, or where it prints none the gaps its runs hold a space for: a graph's axis printed as one row, each
+number over its tick), when it is its text's only
 paragraph or ends at the text's width. A justified paragraph's breaks are all soft, and the text's `w` is its lines'
 end. Paragraphs justified to edges more than an em apart, or one running that far past the edge, are texts of their
 own, each its width (`measuresApart`): beside a figure, then under it, one width would stretch the first over the
