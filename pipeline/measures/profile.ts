@@ -5,12 +5,13 @@
 // index's.
 //   profile(doc) -> Profile
 
-import { isAlpha } from "../core/chars.ts";
+import { isAlpha, isSpace } from "../core/chars.ts";
 import { roundEven } from "../core/geom.ts";
 import { clusters as grouped, median } from "../core/stats.ts";
 import { familyOf, type Family } from "../pdf/faces.ts";
 import type { DocModel } from "../pdf/page.ts";
 import { boxOf } from "../core/geom.ts";
+import { metrics } from "../core/site.ts";
 import { textOf, wordsOf } from "../text/rows.ts";
 
 export const ALONE = 1.5;           // em: a mark stands at least this far from the text before it on its row
@@ -30,6 +31,34 @@ export interface Profile {
 }
 
 /** the right edge most candidates share: the median of the biggest 2 pt cluster (the first of the biggest) */
+/** whether a document's text holds one step along a line: InDesign sets a line's pairs on the font's own advances and kerning
+ *  past that line's one tracking, Word places each glyph itself, so its pairs scatter. A house-named body Word set is no
+ *  house paper (AH and N5 Classical Studies' and N5 Geography's 2025 schemes): it is re-set like any other scheme. Across
+ *  every house-face document the share of pairs within HELD of their line's commonest step is 0.30 for Word, 0.94 or more
+ *  for all the rest, the metadata silent on a quarter of them */
+function placedByFont(doc: DocModel, font: string): boolean {
+  const m = metrics("Regular"), named = doc.fonts.map((f) => f.name === font);
+  let held = 0, all = 0;
+  for (let p = 0; p < doc.pages && all < ENOUGH; p++) {
+    const g = doc.page(p).glyphs, lines = new Map<number, number[]>();
+    for (let a = 0; a + 1 < g.n; a++) {
+      const b = a + 1, c = g.c[a]!, n = g.c[b]!, s = g.size[a]!;
+      if (!named[g.font[a]!] || !named[g.font[b]!] || g.dir[a] || g.dir[b] || !s || g.y[a] !== g.y[b] || g.size[b] !== s || isSpace(c) || isSpace(n) || !(c in m.adv)) continue;
+      const step = Math.round(((g.x[b]! - g.x[a]!) / s - (m.adv[c]! + (m.kern[c + n] ?? 0)) / m.upem) * 1000), at = lines.get(g.y[a]!);
+      if (at) at.push(step); else lines.set(g.y[a]!, [step]);
+    }
+    for (const steps of lines.values()) {
+      if (steps.length < LINE_STEPS) continue;
+      const n = new Map<number, number>();
+      for (const v of steps) n.set(v, (n.get(v) ?? 0) + 1);
+      const top = [...n].reduce((x, y) => (y[1] > x[1] ? y : x))[0];
+      held += steps.filter((v) => Math.abs(v - top) <= HELD).length; all += steps.length;
+    }
+  }
+  return all < ENOUGH / 10 || held >= STEADY * all;
+}
+const ENOUGH = 2000, LINE_STEPS = 8, HELD = 2, STEADY = 0.7;   // (pairs a document; a line; thousandths of an em; of them)
+
 export function clusterEdge(xs: readonly number[]): number | null {
   if (!xs.length) return null;
   const s = [...xs].sort((a, b) => a - b);
@@ -106,6 +135,7 @@ export function profile(doc: DocModel): Profile {
     for (const p of [0, 1] as const) if (lists[p].length >= least) out[p] = clusterEdge(lists[p])!;
     return out;
   };
-  return { body: { font: body?.font ?? null, family: body ? familyOf(body.font) : null, size: body?.size ?? null },
+  const family = body ? familyOf(body.font) : null;
+  return { body: { font: body?.font ?? null, family: family === "house" && !placedByFont(doc, body!.font) ? "sans" : family, size: body?.size ?? null },
     marks: edge(marks, 3), totals: edge(totals, 2), code, codeSize };
 }

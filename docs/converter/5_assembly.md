@@ -302,7 +302,11 @@ fitted to the room it printed in (`reset/`).
 
 - `needed(measures)`: the document's body family is not `house`. That is the old and Revised papers, the 2014-2015
   papers set in Trebuchet MS, and nearly every scheme (Word's, in Trebuchet MS; some old ones in Times). Modern house
-  papers are compared with their print, never re-set.
+  papers are compared with their print, never re-set. House goes by how the document was set as well as its font's name
+  (`placedByFont`, `measures/profile.ts`): InDesign sets a line's pairs on the font's own advances past that line's one
+  tracking, Word places each glyph itself. Of all pairs in a line, within 0.002 em of its commonest step: 0.30 for Word's,
+  0.94 or more for every other house-face document, a quarter of them without metadata. So the 2025 schemes of AH and N5
+  Classical Studies and N5 Geography, Word's in the papers' Trebuchet 2010, are re-set as their neighbours are.
 - `target(ctx, doc, style)`: every size times `min(1, HOUSE_SIZE / body)` (`HOUSE_SIZE` 11 pt): a 12 pt paper comes down
   to 11 pt, a 10 pt one stays at 10. The paragraph step scales with it. A document whose body is the old papers' serif
   (`text-serif`) takes its leading, paragraph step and scripts from the course's newest paper in the current layout
