@@ -304,6 +304,10 @@ hour writes the instructions again with every request, which can be most of a ru
   labels stay. The courses to come are decided in
   [../../](../../#course-by-course): where no statistics exist,
   challenging needs reports naming most of a paper's questions, and goes where candidates answer by option.
+- **Engineering Science's and Electronics' routine goes by set tasks** (2026-10-30): their papers repeat a few set tasks
+  (a frame by nodal analysis, a flowchart from a specification, a pneumatic circuit's operation), so a task is routine
+  whether or not its question breaks it down, and non-routine is what marks out grade A beyond it. The test batches
+  under other wordings ran 36-55% and 0%; the papers they asked are corrected by hand to this one.
 - **Routine follows Dynamic Maths' idea** (its question bank's routine and non-routine filter). A mathematics course
   aims its non-routine share at Dynamic Maths', compared by parts, not whole questions; other subjects need not match.
 - **Reports give facts only:** their prose is never copied, and Qualifications Scotland is credited.
