@@ -9,7 +9,7 @@
 // Each window is relative to the size of the glyphs beside the shape (their median), as Python's.
 
 import { isAlnum, isSpace } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
+import { union, type Box } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import { median } from "../core/stats.ts";
 import { FAMILIES } from "../pdf/faces.ts";
@@ -25,7 +25,7 @@ export const LEVEL = 0.6;           // pt: a stroke whose ends differ this littl
 export const BAR_LENGTH: readonly [number, number] = [2.0, 250.0];   // pt: a bar is this long at least, at most
 export const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer
 export const CANCEL_OFF = 0.2;      // em: and passes this close to its middle
-export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "ˆ": "\\hat", "~": "\\tilde", "˜": "\\tilde", "→": "\\vec", "⎯": "\\bar", "¯": "\\bar", "/": "\\cancel",
+export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "¨": "\\ddot", "^": "\\hat", "ˆ": "\\hat", "~": "\\tilde", "˜": "\\tilde", "→": "\\vec", "⎯": "\\bar", "¯": "\\bar", "/": "\\cancel",
   "\u0305": "\\bar", "\u0304": "\\bar", "\u0307": "\\dot", "\u0302": "\\hat", "\u0303": "\\tilde", "\u20D7": "\\vec" };   // MathType's
                                     // accents (MT Extra's "nosp" glyphs): set over a glyph, not beside it; an extender alone
                                     // over one letter, as wide as it, its bar (old AH Maths 2012 scheme Q3's w̄); and
@@ -355,7 +355,7 @@ export function growRun(h: MG, glyphs: readonly MG[]): MG[] {
 /** MathType's accents, each folded into the glyph it is set over (centred over its width, raised less than an em over
  *  its baseline: N5 2023's Ḣ, a recurring decimal's dot) -> the glyphs without them, each base a copy holding `acc` */
 export function accents(glyphs: readonly MG[]): MG[] {
-  const acc = new Map<MG, MG>(), long = new Set(overArrows(glyphs).flatMap(([run]) => run));
+  const acc = new Map<MG, MG>(), gone = new Set<MG>(), long = new Set(overArrows(glyphs).flatMap(([run]) => run));
   const near = (a: MG, e: MG) => Math.abs(e.y - a.y) < BASELINE && e.box[0] <= a.box[2] + 0.3 * a.size && a.box[0] <= e.box[2] + 0.3 * a.size;
   for (const a of glyphs) {
     if (a.c === STRUCK) {
@@ -380,10 +380,14 @@ export function accents(glyphs: readonly MG[]): MG[] {
     let best = under[0]!;
     for (const g of under) if (g.y - a.y < best.y - a.y) best = g;
     if (bar && (Math.abs(a.box[0] - best.box[0]) > 0.3 * best.size || Math.abs(a.box[2] - best.box[2]) > 0.3 * best.size)) continue;
-    acc.set(best, a);
+    const first = acc.get(best);
+    if (a.c === "˙" && first?.c === "˙") {            // (two dots over one letter: MathType prints an acceleration's ẍ as two glyphs)
+      gone.add(first).add(a);
+      acc.set(best, { ...a, c: "¨", also: first, box: union(first.box, a.box), ink: union(first.ink, a.ink) });
+    } else acc.set(best, a);
   }
   if (!acc.size) return [...glyphs];
-  const gone = new Set(acc.values());
+  for (const a of acc.values()) gone.add(a);
   return glyphs.filter((g) => !gone.has(g)).map((g) => (acc.has(g) ? { ...g, acc: acc.get(g)! } : g));
 }
 

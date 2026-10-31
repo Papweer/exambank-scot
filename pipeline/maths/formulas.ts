@@ -23,7 +23,7 @@ import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
 import { bars } from "./rules.ts";
 import { DISPLAY, levelSubscripts, markSpaces, RAISED, rowOf, scriptShare, sized } from "./rows.ts";
 import { APART, BASELINE, BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
-import { isCon, SIGNS_SPACED, type Con, type Item, type MG, type Row } from "./tree.ts";
+import { accentOf, isCon, SIGNS_SPACED, type Con, type Item, type MG, type Row } from "./tree.ts";
 
 export const OPERATOR_ROOM = 0.35;  // em more a formula may leave beside an operator than the widest word space
 export const TOUCH = 0.15;          // em: glyphs this close are set against each other
@@ -31,6 +31,7 @@ const FUNCTION_ROOM = 0.3;          // em: a scripted function name stands this 
 const FENCES = ["fence", "delim", "matrix"];   // the constructs of tall brackets
 const WORDS_TOO = new Set(["min", "max"]);   // function names that are words or units in the text ("l⁻¹ min⁻¹": old Higher
                                     // Chemistry 2014 Q7): never taken in a formula's stride or with their scripts
+const STACK_TOUCH = 0.25;           // em: a base stands this close beside a stack of scripts
 const TINY = 0.8;                   // of the text's script size: a case fraction's digits this small are of a line set smaller than the text
                                     // (old Higher 2008 scheme Q7's 58⅔ at 4.2 pt in a 7.3 pt table): their own size sets it
 export const CASE = 0.85;           // of the text's size: a fraction of numbers set no larger is a case fraction (Higher
@@ -392,7 +393,7 @@ function stacked(line: readonly Item[]): Set<Item> {
   for (const a of up) for (const b of down) if (along(a)[0] < along(b)[1] - 0.5 && along(b)[0] < along(a)[1] - 0.5) { out.add(a); out.add(b); }
   if (!out.size) return out;
   const printed = line.filter((t) => !sp(t)), stack = new Set(out);
-  const touch = (a: Item, b: Item) => along(b)[0] - along(a)[1] < 0.2 * Math.max(a.size, b.size);
+  const touch = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= STACK_TOUCH * Math.max(a.size, b.size);   // (²⁰⁷₈₂Pb's P 2.0 pt on, 10 pt: old Higher Chemistry 2010 Q40)
   const word = (k: number) => isLower(ch(printed[k]!)) && k + 1 < printed.length && lvOf(printed[k + 1]!) === 0 && isAlpha(ch(printed[k + 1]!)) && touch(printed[k]!, printed[k + 1]!);
   printed.forEach((g, k) => {                         // the base beside the stack, touching it: before it (⁴₂He after
     if (lvOf(g) !== 0) return;                        //  "particle ") or after it, never a word's first letter ("2 ¹₀n")
@@ -619,8 +620,7 @@ function record(members: Item[], input: ReadInput): FormulaRead {
   for (const t of members) {
     if (isCon(t)) { for (const g of conGlyphs(t)) glyphs.push(g); for (const d of conDrawings(t)) drawings.add(d); continue; }
     if (sp(t)) continue;
-    glyphs.push(t);
-    if (t.acc) glyphs.push(t.acc);
+    glyphs.push(t, ...accentOf(t));
   }
   for (const g of glyphs) { for (const d of g.drawn ?? []) drawings.add(d); if (g.cancel !== undefined) drawings.add(g.cancel); if (g.ring !== undefined) drawings.add(g.ring); }
   const boxes = [...onLine.map((t) => t.box), ...glyphs.map((g) => g.box)];

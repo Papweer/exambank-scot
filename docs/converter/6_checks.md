@@ -180,7 +180,8 @@ review list gives them reasons.
 
 What was re-broken, scaled with its figure or table, tracked or shrunk is counted. The review list lists re-broken
 paragraphs and shrunk labels as reasons (a re-set side with none is cleared); overlaps are a reason but not "malformed" (boxes meeting, a power beside its letter, often
-look right).
+look right). A word with no printed letters to pair, a formula's among them, counts as printed where it is drawn less
+its frame's move, so only what the re-set moved reads as a new overlap.
 
 ### maths
 

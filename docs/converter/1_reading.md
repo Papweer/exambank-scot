@@ -643,8 +643,9 @@ pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages 
    the row's first glyph's; a level prime (′″‴) is left out of this, a row of its own for step 4: set a little over its
    letter it is no row's base, and it could stand nearer another row than its own (2016 Higher scheme Q9's f′, 0.23 pt
    from the "e.g." beside it, 0.64 pt from its f);
-3. each row sorted along; a space whose centre lies `ON_LETTER` (0.5 pt) inside a run of the row's letters (non-space
-   glyphs touching within 0.3 pt) is dropped (`row` −1; trace `rows.on-letters`);
+3. each row sorted along; a space that starts in, and has its centre `ON_LETTER` (0.5 pt) inside, a run of the row's
+   letters (non-space glyphs touching within 0.3 pt) is dropped (`row` −1; trace `rows.on-letters`): one starting before
+   the run stands between letters, InDesign's fixed space moved back over the next letter (`O – H`);
 4. each prime joins the level row it stands against: of those from `BASELINE` under it to `PRIME_RISE` (0.15 em) over,
    starting inside their extent (+1 pt), the one whose glyph ends nearest before it (`rows.primes`: MathType sets a prime
    a little above its letter); none, the row on its baseline, so one opening a row stays in it;

@@ -17,7 +17,7 @@ import { drawnSurd, growRun, overArrows, type Shapes } from "./drawn.ts";
 import { homeOf } from "./axis.ts";
 import { caseFractions, caseParts, DISPLAY, rowOf, limitsOf, scriptShare, sideLimits, sized, type RowCtx } from "./rows.ts";
 import { BASELINE, BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP } from "../text/rows.ts";
-import { boxOfItems, centreX, centreY, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
+import { accentOf, boxOfItems, centreX, centreY, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 import { drawingSubject, trace, TRACING } from "../core/trace.ts";
 
 export const NUM = 1.1;             // em: a numerator's baseline sits within this above its bar
@@ -95,7 +95,7 @@ export function makeCon(node: MathNode, items: Item[], drawings: number[], axis:
 }
 
 export function* conGlyphs(c: Con): Generator<MG> {
-  for (const t of c.items) if (isCon(t)) yield* conGlyphs(t); else { yield t; if (t.acc) yield t.acc; }
+  for (const t of c.items) if (isCon(t)) yield* conGlyphs(t); else { yield t; yield* accentOf(t); }
 }
 /** a construct's drawings and those of the constructs in it */
 export function* conDrawings(c: Con): Generator<number> {
@@ -550,7 +550,8 @@ export class Builder {
     const em = op.size / DISPLAY, text = Math.max(em, this.ctx.size), found = limitsOf(op, this.pool, em);   // (full size: the text's; old
     const limit = (side: Item[]) => (side.some((h) => h.size >= this.share() * text) ? [] : side);        //  AH 2013 scheme Q9's ∑ is set
     const centred = { upper: limit(found.upper), lower: limit(found.lower) }, beside = !centred.upper.length && !centred.lower.length;   //  barely larger)
-    const lim = beside ? sideLimits(op.ink, this.pool.filter((t) => t !== op), text, this.unbarred()) : centred, all = [...lim.upper, ...lim.lower];
+    const sides = beside ? sideLimits(op.ink, this.pool.filter((t) => t !== op), text, this.unbarred()) : centred;
+    const lim = { upper: limit(sides.upper), lower: limit(sides.lower) }, all = [...lim.upper, ...lim.lower];   // (full-size type beside it is what it takes)
     if (!all.length) return null;
     return this.finish({ k: "bigop", op, height: op.ink[3] - op.ink[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}),
       ...(beside ? { side: true as const } : {}) }, [op, ...all], [], null);
@@ -579,7 +580,8 @@ export class Builder {
     const centred = limitsOf(op, rest, g.size);       // (a side holding full-size type is a line's, over or under it, no limit:
     let lim = { upper: limit(centred.upper), lower: limit(centred.lower) };   //  2026 AH scheme Q6's next line's "− 1/30" 2.8 pt under its foot)
     const beside = !lim.upper.length && !lim.lower.length;
-    if (beside) lim = sideLimits(box, rest, g.size, this.unbarred());
+    if (beside) { const sides = sideLimits(box, rest, g.size, this.unbarred()); lim = { upper: limit(sides.upper), lower: limit(sides.lower) }; }   // (never a
+                                                      //  denominator at its foot, full size: 2021 Higher Q2's "(x + 5)" under its bar)
     const all = [...lim.upper, ...lim.lower];
     return this.finish({ k: "bigop", op: { ...op, drawn: [], acc: undefined }, pieces: true, height: box[3] - box[1], ...(lim.upper.length ? { upper: this.row(lim.upper) } : {}), ...(lim.lower.length ? { lower: this.row(lim.lower) } : {}),
       ...(beside && all.length ? { side: true as const } : {}) }, [...st, ...all], [], (box[1] + box[3]) / 2, false, st);

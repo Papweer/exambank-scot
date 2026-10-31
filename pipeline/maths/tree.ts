@@ -33,7 +33,8 @@ export interface MG {
   line: number;           // its page line (−1 drawn)
   drawn?: number[];       // the drawings it was read from (a bracket, a slash, a modulus's bar drawn as a shape)
   double?: true;          // a bar of two strokes: ‖
-  acc?: MG;               // MathType's accent set over it (˙ ^ ~ →)
+  acc?: MG;               // MathType's accent set over it (˙ ¨ ^ ~ →)
+  also?: MG;              // an accent's other glyph: ¨ printed as two dots, each its own glyph
   cancel?: number;        // the stroke struck through it
   ring?: number;          // a circled number's ring
   sy?: number;            // its upright scale, where printed stretched (MathType's tall bracket: its glyph stretched)
@@ -87,11 +88,18 @@ export const boxOfItems = (items: readonly Item[]): Box => {
 export const centreX = (t: Item): number => (t.box[0] + t.box[2]) / 2;
 export const centreY = (t: Item): number => (t.box[1] + t.box[3]) / 2;
 
+/** the glyphs of a glyph's accent */
+export function* accentOf(g: MG): Generator<MG> {
+  if (!g.acc) return;
+  yield g.acc;
+  if (g.acc.also) yield g.acc.also;
+}
+
 /** every glyph a tree or construct holds, depth first */
 export function* glyphsOf(t: Item | MathNode | null | undefined): Generator<MG> {
   if (!t) return;
   if ("kind" in t) {
-    if (t.kind === "g") { yield t; if (t.acc) yield t.acc; return; }
+    if (t.kind === "g") { yield t; yield* accentOf(t); return; }
     yield* glyphsOf(t.node);
     return;
   }

@@ -426,6 +426,11 @@ test("a rule in a colour its glyphs are not is an examiner's, no overline of the
   assert.ok(texs(gs, [bar(100, 136, 110)]).some((t) => t?.includes("overline")));   // (black, as they are: an overline)
 });
 
+test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {
+  const dot = (x: number) => ({ c: "˙", x, y: 201.3, sz: 12, f: MTX, w: 3.9, ink: [x + 1.4, 193.9, x + 2.6, 195.1] });
+  assert.deepEqual(texs([{ c: "x", x: 136.8, y: 201.9, sz: 12, f: IT, w: 5.3 }, dot(136.5), dot(139.2), { c: "=", x: 145, y: 201.9, sz: 12, f: SYM, w: 6.6 }, { c: "y", x: 154.6, y: 201.9, sz: 12, f: IT, w: 5.3 }]), ["\\ddot{x}=y"]);
+});
+
 test("a spacing hat in any face is an accent over its letter (AH Statistics' p̂, Times)", () => {
   const hat: G = { c: "ˆ", x: 358.2, y: 110.4, sz: 12.4, f: UP, w: 4.1, ink: [358.6, 102.3, 362, 104.2] };
   const [tex] = texs([hat, { c: "p", x: 357.2, y: 110.9, sz: 12.4, f: IT, w: 6.2 }, { c: "−", x: 365, y: 110.9, sz: 12.4, f: SYM, w: 6 }, { c: "p", x: 373, y: 110.9, sz: 12.4, f: IT, w: 6.2 }], [], 12.4);
@@ -656,5 +661,25 @@ test("a small fraction after a power is no part of it: x² dy/dx (old AH Mathema
     { c: "d", x: 109.6, y: 93.5, ...small }, { c: "y", x: 113.2, y: 93.5, ...small }, { c: "d", x: 109.6, y: 103.5, ...small }, { c: "x", x: 113.2, y: 103.5, ...small }];   // (on the axis, no exponent)
   const [tex] = texs(gs, [bar(109.5, 117, 96.5)]);
   assert.ok(tex!.startsWith("x^{2}\\") && !tex!.includes("_{"), tex);
+});
+
+test("full-size type beside a big operator is no limit: a denominator at a tall ∫'s foot (2021 Higher Q2's 6/(x + 5)^{3/2})", () => {
+  const big = { sz: 12, f: SYM, w: 8.2 };
+  const gs = [{ c: "⌠", x: 110, y: 241, ...big }, { c: "⎮", x: 110, y: 253, ...big }, { c: "⌡", x: 110, y: 264.4, ...big },
+    { c: "6", x: 137, y: 243.5, f: UP, w: 5.8 }, { c: "x", x: 126.4, y: 266.2, sz: 12, f: IT, w: 5.4 }, { c: "+", x: 134, y: 266.2, sz: 12, f: SYM, w: 6.6 }, { c: "5", x: 142, y: 266.2, f: UP, w: 5.8 }];
+  const [tex] = texs(gs, [bar(120, 155, 249)]);
+  assert.ok(!tex!.includes("nolimits") && tex!.includes("\\dfrac{6}{x+"), tex);
+});
+
+test("Symbol's + set a little high among a Word face's stays on its line (old AH Mathematics 2015 Q2's x² + 2)", () => {
+  const gs = [{ c: "a", x: 170, y: 229.5, sz: 12.1, f: IT, w: 6 }, { c: "x", x: 156, y: 248, sz: 12.1, f: IT, w: 6.2 }, { c: "2", x: 162.3, y: 242.6, sz: 9.1, f: UP, w: 4.8 },
+    { c: "+", x: 170.7, y: 245.8, sz: 12.1, f: SYM, w: 6.6 }, { c: "y", x: 179.4, y: 248, sz: 12.1, f: IT, w: 6.3 }];
+  assert.deepEqual(texs(gs, [bar(155.4, 186.2, 234.15)]), ["\\dfrac{a}{x^{2}+y}"]);
+});
+
+test("a base stands beside its stack of scripts up to a quarter em on (old Higher Chemistry 2010 Q40's ²⁰⁷₈₂Pb)", () => {
+  const s = { sz: 7, f: UP, w: 3.6 }, gs = [...[["2", 352.5], ["0", 356], ["7", 359.5]].map(([c, x]) => ({ c: c as string, x: x as number, y: 233.6, ...s })),
+    ...[["8", 356], ["2", 359.5]].map(([c, x]) => ({ c: c as string, x: x as number, y: 243.7, ...s })), { c: "P", x: 365.1, y: 240, sz: 10, f: UP, w: 6.3 }, { c: "b", x: 371.5, y: 240, sz: 10, f: UP, w: 5.7 }];
+  assert.ok(texs(gs, [], 10).some((t) => t.startsWith("\\prescript{207}{82}")), JSON.stringify(texs(gs, [], 10)));
 });
 

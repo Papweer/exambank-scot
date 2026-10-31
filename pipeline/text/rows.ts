@@ -188,7 +188,7 @@ export function textOf(pg: PageModel, ids: ArrayLike<number>): string {
   return t;
 }
 
-/** a space whose centre lies ON_LETTER inside a run of the row's letters (touching within 0.3) */
+/** a space that starts and has its centre ON_LETTER inside a run of the row's letters (touching within 0.3) */
 function onLetters(row: number[], a0: Float64Array, a1: Float64Array, space: boolean[], dropped: Uint8Array): void {
   if (!row.some((k) => space[k])) return;
   const ink = row.filter((k) => !space[k]).map((k) => [a0[k]!, a1[k]!] as [number, number]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
@@ -204,7 +204,8 @@ function onLetters(row: number[], a0: Float64Array, a1: Float64Array, space: boo
     let lo = 0, hi = runs.length;                 // (bisect_left of the run starts)
     while (lo < hi) { const mid = (lo + hi) >> 1; if (runs[mid]![0] < at) lo = mid + 1; else hi = mid; }
     const run = runs[lo - 1];
-    if (run && run[0] + ON_LETTER < c && c < run[1] - ON_LETTER) dropped[k] = 1;
+    if (run && run[0] + ON_LETTER < c && c < run[1] - ON_LETTER && a0[k]! >= run[0]) dropped[k] = 1;   // (one starting before the run stands between letters:
+                                                      //  InDesign's fixed space, a space moved back, its box over the next letter: AH Chemistry 2026's "O – H")
   }
 }
 

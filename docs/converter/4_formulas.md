@@ -185,7 +185,8 @@ brackets, radical signs, big operators, arrows and their labels, a case fraction
   Latin letter on its line at about its size, is the Latin letter.
 - **Accents** (`accents`): MathType sets an accent (˙ ^ ~ → and the extender ⎯) as a glyph of its own in MT Extra or
   one of its anonymous fonts; ˆ and ˜ count in any face, no text printing them (AH Statistics' p̂, Times). One centred over a glyph's width and less than an em above its baseline is folded into
-  that glyph (`acc`). An extender ⎯ in any face, alone (no head or extender beside it) and as wide as the one letter
+  that glyph (`acc`); two dots over one letter are one ¨, both glyphs held (`also`: ẍ, AH Mathematics of Mechanics).
+  An extender ⎯ in any face, alone (no head or extender beside it) and as wide as the one letter
   under it (within 0.3 em each end), is that letter's bar (`\bar`). An arrow over several glyphs is a vector, built
   later. Word sets a Unicode combining mark instead (U+0305 or U+0304 a bar, U+0307 a dot, U+0302 a hat, U+0303 a
   tilde, U+20D7 an arrow) after its letter, on its baseline with no advance: it is folded into the glyph its ink stands
@@ -339,7 +340,8 @@ text's size is `small`.
 - With no centred limits, **limits beside the sign** (MathType's tall ∫ with its limits at its top right and foot) are
   script-size items starting within `SIDE_LIMIT` (0.5 em) after its ink, with nothing of the integrand before them, the
   upper one's middle in the sign's top third (`SIDE_THIRD`) and no more than `SIDE_PAST` (0.5 em) above it, the lower
-  one's in its foot's, each on its half of the sign; never a bracket's pieces or a free bar's part. They print as
+  one's in its foot's, each on its half of the sign; never a bracket's pieces or a free bar's part. A fraction beside
+  the sign holds its own script-size parts, its denominator's power no limit (`∫6/(x+5)^{3/2}`). They print as
   `\nolimits`.
 - A **tall integral of pieces** ⌠ ⎮ ⌡ stacked at one x (1.5 pt), each starting −0.6 to 0.5 em from the last one's
   foot, is one ∫ at 1.5 times the pieces' size, marked `pieces`; an extender ⎮ at the stack's x within its span is its
@@ -378,7 +380,8 @@ against it.
   where its largest glyphs stand on two baselines with none above another, its first one's (a script's script MathType
   set as large as the script).
 - **Levels**: a glyph under the script share of the line's size is raised (1) or lowered (−1) by where it stands; a
-  full-size glyph off the baseline by `RISE_FULL` (0.15 em) is too, but a bracket, a "·", a relation or a big operator.
+  full-size glyph off the baseline by `RISE_FULL` (0.15 em) is too, but a bracket, a "·", a relation, a big operator, or a sign
+  less than `RISE_SIGN` (0.3 em) off (Symbol's + set high among a Word face's: old AH 2015 Q2).
   Small letters and digits right after a letter on its own baseline, no larger than `LEVEL_SUB` (0.75) of it, are its
   subscript ("T_kelvin": `levelSubscripts`). A small construct whose axis stands `RAISED` (0.45 em) over the baseline is
   an exponent, `LOWERED` (0.1 em) under it a subscript. A big operator stands at its operand's level.
@@ -425,7 +428,7 @@ Each item of a line gets a kind:
   question's number is no maths: a letter between brackets right after a number on the line ("QUESTION 14(b)", the
   old papers' labels in italic).
 - **Stacked scripts** (`stacked`): a superscript over a subscript (text cannot stack) and the base touching them,
-  before or after (²³⁸₉₂U, ⁴₂He), an element's second letter too.
+  before or after (²³⁸₉₂U, ⁴₂He), within `STACK_TOUCH` (0.25 em), an element's second letter too.
 - **Function names** (`functionWords`): a word of `FUNCTIONS` (sin, cos, tan, sec, cot, csc, cosec, sinh, cosh,
   tanh, arcsin, arccos, arctan, log, ln, lg, exp, lim, max, min, det, arg) in the text face, no letter set against it
   (`TOUCH`: "i sin θ"'s i 0.37 em off is no letter of it), followed within `FUNCTION_ROOM` (0.3 em) by maths, is a

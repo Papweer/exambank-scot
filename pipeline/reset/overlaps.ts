@@ -90,7 +90,8 @@ export function overlaps(frame: FrameIR, before: Map<ObjIR, { x: number; y: numb
             const b = toFrame(o.printed.region, glyph(o.printed.page, k).box);
             then = then ? union(then, b) : b;
           }
-          items.push({ o, then: ls ? then : moved(now, -dx, -dy), now, word: w.text, text: true });   // (unpaired: as if it printed as drawn)
+          items.push({ o, then: then ?? moved(now, -dx, -dy), now, word: w.text, text: true });   // (unpaired, or a formula, which pairs no letters:
+                                                      //  as if it printed as drawn, or every formula by a stroke reads as run into it)
         }
         break;
       }

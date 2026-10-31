@@ -33,6 +33,12 @@ test("a raised prime joins the row under it; a turned row stays apart", () => {
   assert.deepEqual(rowsOf(pg), ["f′(", "xy"]);
 });
 
+test("a fixed space set as a space moved back stays, its box over the next letter; a space on a letter goes", () => {
+  const pg = page([{ c: "O", x: 10, y: 100, w: 8 }, { c: " ", x: 18, y: 100, w: 3 }, { c: "–", x: 18.5, y: 100, w: 5.5 }, { c: "H", x: 24.5, y: 100, w: 8 }]);
+  assert.deepEqual(rowsOf(pg), ["O –H"]);                                          // (AH Chemistry 2026's hair space)
+  assert.deepEqual(rowsOf(page([{ c: "A", x: 10, y: 100, w: 10 }, { c: " ", x: 12, y: 100.2, w: 3 }])), ["A"]);
+});
+
 test("a prime sits with the row it stands against, whichever row its baseline is nearer (2016 Higher scheme Q9's f′ beside \"e.g.\")", () => {
   const pg = page([{ c: "e", x: 10, y: 321.5 }, { c: "g", x: 16, y: 321.5 }, { c: "f", x: 36, y: 322.25, w: 3 }, { c: "′", x: 41.9, y: 321.7, sz: 11.7, w: 2.9 },
     { c: "(", x: 46.7, y: 322.25 }, { c: "k", x: 98, y: 321.5 }]);

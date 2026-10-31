@@ -29,6 +29,7 @@ export const MAIN = 0.9;            // of a line's largest glyph: its glyphs thi
  *  script share ss, nearer its script's size than its full size in log ratio (0.76-0.85 for the papers' 0.58-0.73) */
 export const scriptShare = (ss: number): number => Math.sqrt(ss);
 export const RISE_FULL = 0.15;      // em of its size: a full-size glyph this far off the baseline is a script
+const RISE_SIGN = 0.3;              // em of its size: a sign's, full-size: no sign of a line is a script nearer it than this
 export const LEVEL_SUB = 0.75;      // of its letter's size: a glyph this small or smaller, on the letter's baseline right
                                     // after it, is its subscript (2016 scheme Q7's "T_kelvin"; Higher 2016's "R(LDR)")
 export const NEAR_BASE = 0.6;       // em of a script: it attaches to the base ending this close before it
@@ -94,7 +95,8 @@ function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Map
   for (const g of glyphs) {
     if (subs.has(g)) { out.set(g, -1); continue; }
     const d = baseY - g.y, small = g.size < share * top;
-    out.set(g, !small && (Math.abs(d) < RISE_FULL * g.size || "()[]{}·".includes(g.c) || BIG_OPS.includes(g.c) || RELATIONS.has(g.c)) ? 0
+    out.set(g, !small && (Math.abs(d) < RISE_FULL * g.size || "()[]{}·".includes(g.c) || BIG_OPS.includes(g.c) || RELATIONS.has(g.c)
+      || (SIGNS_SPACED.has(g.c) && Math.abs(d) < RISE_SIGN * g.size)) ? 0   // (Symbol's + set high among a Word face's: old AH 2015 Q2's x² + 2)
       : Math.abs(d) < 0.02 * top ? 0 : d > 0 ? 1 : -1);
   }
   for (const g of glyphs) {                           // (a big operator is at its operand's level: "e^{∫P(x)dx}")
