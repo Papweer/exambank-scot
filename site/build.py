@@ -101,7 +101,7 @@ UI_FACES = ["400", "500", "600", "700", "400-italic"]             # (the weights
 UI_SUBSETS = ["latin", "latin-ext"]                              # (the pages' own words: no other script)
 HASHED = ["app.js", "edit.js", "app.css", "fonts/*", "ui-fonts/*", "data/*", "mathjax/glyphs.json"]   # what the page fetches with ?v=: kept a year (_headers)
 INDEX_KEYS = ["id", "v", "source", "also_in", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec",
-              "formulas", "commands", "dated_note", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h"]
+              "formulas", "commands", "dated_note", "material", "answer", "ticks", "parts", "alternatives", "supp", "sources", "sources_h"]
 
 
 def bundle_core():

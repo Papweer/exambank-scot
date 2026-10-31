@@ -1592,6 +1592,18 @@ check(await page.evaluate(id => {
 check(await page.evaluate(id => { const e = C.byId[id], m = e.material; delete e.material; const open = !sidesOf(id)[0].closed; e.material = m; return open && sourcesName(["1", "2", "3"]) === "Sources 1, 2 and 3" && sourcesName(["1"]) === "Source 1" && sourcesName(["case", "1"]) === "Case study, Source 1"; }, matId),
       "a question with no labels has its material open, as History's; sources are named as printed");
 
+// (the real labels, as the build keeps them: Higher Environmental Science's source booklet, its questions of one part
+// and of several)
+await page.goto(`${base}higher-environmental-science/browse`);
+await until(() => typeof C !== "undefined" && C?.id === "higher-environmental-science" && document.querySelector(".main"));
+const realMaterial = await page.evaluate(() => {
+  const state = (id, keep) => { const s = sidesOf(id, keep); return s.length ? (s[0].closed ? "closed" : "open") : "none"; };
+  const one = m => C.entries.find(e => !e.parts.length && e.material === m), mixed = C.entries.find(e => e.parts.some(p => p.material === "context") && e.parts.some(p => p.material === "helps"));
+  const of = m => mixed.parts.filter(p => p.material === m).map(p => p.label);
+  return [one("context") && state(one("context").id), one("uses") && state(one("uses").id), state(mixed.id, of("context")), state(mixed.id, of("helps"))].join();
+});
+check(realMaterial === "closed,open,closed,open", "a real course's material: a one-part question's own label reaches the page, and parts each have theirs", realMaterial);
+
 await buildIn("n5-history");                                 // (the families' booklets, on History's questions)
 const familyBook = async (family, answers) => {
   await page.evaluate(([f, a]) => { const { booklet, commands, kinds, ...own } = C.profile; C.profile = profileOf({ ...own, family: f, answers: a }); }, [family, answers]);
