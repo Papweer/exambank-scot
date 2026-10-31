@@ -2,9 +2,10 @@ import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { startMathJax, STYLE, typeset } from "../../maths/mathjax.ts";
 import { byPlace, places } from "../../maths/places.ts";
-import { spacingFit } from "../../maths/settings.ts";
+import { lookByWidths, spacingFit } from "../../maths/settings.ts";
+import { metrics } from "../../core/site.ts";
 import { drawnInk, lookAt, type Ink } from "../../look/formula.ts";
-import type { Expect } from "../../maths/tree.ts";
+import type { Expect, MG } from "../../maths/tree.ts";
 
 before(() => startMathJax());
 
@@ -40,6 +41,14 @@ test("each fraction's denominator has its own shift: one set lower is no glyph o
   const tex = "\\dfrac{a}{2}=\\frac{1}{3}", ex = expectOf(tex, 10).map((e) => (e.place === "den" ? { ...e, dy: e.dy === null ? null : e.dy + (e.c === "2" ? 4 : 1) } : e));
   const p = places(ex, typeset(tex), 10, 1);
   assert.ok(p.pairs.every((q) => q.dy === null || Math.abs(q.dy) < 1e-6), JSON.stringify(p.pairs));
+});
+
+test("an unnamed font's look is whose widths its letters print on", () => {
+  const on = (face: string, text: string) => [...text].map((c) => { const m = metrics(face), w = (m.adv[c]! / m.upem) * 11; return { c, size: 11, box: [0, 0, w, 11] }; }) as unknown as MG[];
+  assert.equal(lookByWidths(on("Regular", "livestock")), "sans");
+  assert.equal(lookByWidths(on("SerifRegular", "livestock")), "serif");
+  assert.equal(lookByWidths(on("Regular", "mass").slice(0, 3)), null);           // (too few to tell)
+  assert.equal(lookByWidths([...on("Regular", "lives"), ...on("SerifRegular", "tock")]), null);   // (a mix)
 });
 
 test("the spacing fit finds a relation's wider space and leaves a formula set as the style alone", () => {

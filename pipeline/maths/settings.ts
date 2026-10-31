@@ -8,10 +8,11 @@
 //     that best puts its glyphs where printed, where it differs from the style's by KEEP or more
 // Faces: digits in a serif face (Times, Word's equation font, the old papers' text serif) are drawn in Times New Roman's
 // traced digits (glyphs.json's serif); upright
-// letters in a sans face in the house face. MathType's unnamed faces are judged by their look against the installed
-// fonts; until then they count as neither.
+// letters in a sans face in the house face. An unnamed font (MathType's) is judged by whose widths its letters print on
+// (`lookByWidths`).
 
 import fs from "node:fs";
+import { metrics } from "../core/site.ts";
 import path from "node:path";
 import { isDigit } from "../core/chars.ts";
 import { ROOT } from "../core/root.ts";
@@ -59,6 +60,17 @@ export const levelOf = (place: string): number => {
 };
 export const SCRIPT_MIN = 0.4;      // MathJax's scriptminsize: a second level drawn no smaller unless the formula's own
 
+/** an unnamed font's look, by whose widths its letters were printed on: a font's widths are its own, so most of them on
+ *  sqa-font's exact advances, and more than on sqa-serif's, is the house face (Higher Biology 2023 Q13's word fraction, in
+ *  CIDFont+F1) and the like the serif; a mixed or an unknown one neither */
+export function lookByWidths(gs: readonly MG[]): "sans" | "serif" | null {
+  if (gs.length < WIDTH_LETTERS) return null;
+  const on = (name: string) => { const m = metrics(name); return gs.filter((g) => g.c in m.adv && Math.abs((g.box[2] - g.box[0]) / g.size - m.adv[g.c]! / m.upem) <= WIDTH_FIT).length; };
+  const sans = on("Regular"), serif = on("SerifRegular"), most = WIDTH_SHARE * gs.length;
+  return sans >= most && sans > serif ? "sans" : serif >= most && serif > sans ? "serif" : null;
+}
+const WIDTH_LETTERS = 4, WIDTH_FIT = 0.005, WIDTH_SHARE = 0.8;   // (letters at least; em; of them)
+
 export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: readonly Expect[], pg: PageModel, style: Style, tex = ""): Settings {
   const byK = new Map(f.glyphs.filter((g) => g.k >= 0).map((g) => [g.k, g]));
   const placed = expect.filter((e) => e.k >= 0 && e.share !== null && byK.has(e.k)).map((e) => ({ e, g: byK.get(e.k)! }));
@@ -79,8 +91,8 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
                                     // MathJax draws without it: ss², no smaller than its minimum, Word's 0.336 drawn 0.4)
   // faces, by the most of each kind
   if (digitsFace(f.glyphs)) own.digits = "serif";
-  const lf = faceOf(f.glyphs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it));
-  if (lf && lookOf(lf) === "sans") own.letters = "sans";
+  const upright = f.glyphs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it), lf = faceOf(upright);
+  if (lf && (lookOf(lf) ?? lookByWidths(upright)) === "sans") own.letters = "sans";
   // its arrows' length: the printed one's (a nuclear equation's →, 1.08 em: Higher 2026 P2 Q6), where it differs from the
   // tuned font's
   const arrows = /\\x(?:right|left)arrow/.test(tex) ? [] : arrowLengths(f.glyphs, f.size);   // (a labelled one MathJax sizes to its labels)
