@@ -546,7 +546,7 @@ function bdPage(pg, k, last, book) {
     foot = lastB ? lastB.y + lastB.h : g.top;
   } else a4.innerHTML = bdOwnPage(pg);
   if (answers) {
-    if (!tall && pg.kind !== "supp") a4.insertAdjacentHTML("beforeend", `<i class="bd-crop tl"></i><i class="bd-crop tr"></i><i class="bd-crop bl"></i><i class="bd-crop br"></i>`);   // (a page opened past them, or a worksheet with its own: none)
+    if (!tall) a4.insertAdjacentHTML("beforeend", `${pg.kind === "supp" ? "" : `<i class="bd-crop tl"></i><i class="bd-crop tr"></i>`}<i class="bd-crop bl"></i><i class="bd-crop br"></i>`);   // (a page opened past them: none. A worksheet prints its own top two, its foot cut with the barcode)
     if (pg.kind !== "cover" && BD.L.edges) a4.insertAdjacentHTML("beforeend", `<i class="bd-edge ${n % 2 ? "left" : "right"}"></i>`);   // (as printed, unless left out: Layout's Grey edges)
     if (bdFormat().answerBooks && (pg.spaces || pg.kind === "extra"))
       a4.insertAdjacentHTML("beforeend", `<div class="bd-abcol"><span>${pg.spaces ? "QUESTION NUMBER" : "ENTER NUMBER OF QUESTION"}</span></div><div class="bd-margin bd-abmargin"><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
