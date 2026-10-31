@@ -54,3 +54,8 @@ test("marking types: tables with no name printed take their command for one, the
   assert.deepEqual(titles("modern_2016").slice(0, 2), ["To what extent", "In what ways"]);
   assert.ok(titles("modern_2018").every((t) => !/marks/.test(t)), titles("modern_2018").join("; "));
 });
+
+test("a short strip over the next question's header, no upright through it, is no run-on: that one's title (Higher Geography 2021's \"Question 4: Energy\")", () => {
+  const q = indexed("higher-geography", "modern_2021").file.questions.find((x) => x.part === 2 && x.q === 3)!;
+  assert.ok(q.scheme!.regions.every((r) => r.page !== 25), JSON.stringify(q.scheme!.regions));
+});

@@ -174,7 +174,9 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     sz *= small.get(k) ?? 1;
     if (Math.abs(sz - want) > (lv(k) ? 0.3 : 0.05)) a.size = r2(sz);
     if (g.color[k]) a.color = hex(g.color[k]!);
-    if (!f && ctx.house && isTrebuchetMS(ctx.fonts[g.font[k]!]!)) a._ms = 1;   // (on a house paper: a re-set one is fitted as a whole)
+    if (!f && ctx.house && (isTrebuchetMS(ctx.fonts[g.font[k]!]!) || ctx.docKern === "unkerned")) a._ms = 1;   // (on a house paper: a re-set one is fitted as a whole; a
+                                                       // house scheme set in Word too, its letters' widths its printer's, each off by its own amount, not tracked:
+                                                       // N5 Classical Studies 2025 MS's o −0.007 em, w +0.003, a point a line)
     if (underlined(k)) a.u = 1;
     return a;
   };
@@ -465,7 +467,7 @@ const LINE_PAIRS = 12, LINE_OWN = 0.003, TRACK_MANY = 40;
  *  kerning, not its tracking, until that is known */
 function pairGaps(pg: PageModel, run: Run, ctx: RunCtx, small: ReadonlyMap<number, number>): { letters: number[]; spaces: number[]; kerned: [number, number][] } {
   const m = metrics(face(run)), g = pg.glyphs, gs = run._g!, cs = [...run.s!], gaps: number[] = [], spaces: number[] = [], both: [number, number][] = [];
-  const drawn = (f: FontInfo) => (run.font === "code" ? f.family === "code" : run.font === "serif" ? SERIF.includes(f.family) : run._ms ? isTrebuchetMS(f) : isHouse(f));
+  const drawn = (f: FontInfo) => (run.font === "code" ? f.family === "code" : run.font === "serif" ? SERIF.includes(f.family) : run._ms ? isTrebuchetMS(f) || (ctx.docKern === "unkerned" && isHouse(f)) : isHouse(f));
   const unknown = ctx.docKern === null && !run.font && !run._ms, kerned = ctx.docKern !== "unkerned";   // (an InDesign
                                     // paragraph's kerning is told by these pairs, after its tracking)
   for (let j = 1; j < gs.length; j++) {             // (each pair as the run holds it: a printed space set as a sixth space

@@ -74,8 +74,7 @@ question instead of boxed.
 2015 Q26), and on two old AH Mathematics papers (2009 Q13 (i), 2010 Q16 (a)).
 
 **Geography and History** (2026-10-29's full runs, every question exported):
-- N5 Geography 2025's scheme is set in Word (unkerned, decided once: `houseKern`) yet its lines still sit about a point
-  off a line (layout flags on its 17 questions); N5 Geography 2018 Q6's circled numbers are outlines (accept them on the
+- N5 Geography 2018 Q6's circled numbers are outlines (accept them on the
   Outlines tab); a few figures' text in other faces is drawn (`unknown_faces`).
 - Higher Geography 2017 Q12's "10" is printed off the marks column (a marks override; its slot is not found).
 - History's Symbol bullets draw as Trebuchet 2010's (sqa-font holds Symbol's as a variant the converter does not give).
@@ -116,9 +115,9 @@ Engineering Science, Electronics, Environmental Science and Classical Studies, a
 question stays flagged on the review page; none is lost content, `tests/scheme-lines.py` finding only 4 of their 23,689
 scheme lines absent, all furniture):
 
-- **N5 and AH Classical Studies 2025's schemes:** most of their lines fail layout (N5 1,251, AH 745 of the courses' layout
-  failures; 4,433 and 898 words on the comparison). The text is right and both are rightly decided unkerned: they are set
-  in Trebuchet 2010, as N5 Geography 2025 is, with the same symptom. The cause is being measured.
+- **N5 and AH Classical Studies 2025's schemes:** set in Word in Trebuchet 2010, as N5 Geography 2025 is: each letter's
+  width is the printer's, off sqa-font's by its own amount (o −0.007 em, w +0.003), so they are tracked by the mean, as
+  Trebuchet MS is. Layout failures left: N5 150 of 1,251, AH 516 of 745.
 - **Ω:** "22 kΩ" draws 0.65 pt narrower than printed throughout Engineering Science and Electronics, so one width.
 - **Formulas:** AH Engineering Science 200 `maths-place`, 53 `maths-fine`, 34 `overlap` (a scheme's working against the
   free-body diagram drawn beside it), Higher 47 and 29: placement, not reading.

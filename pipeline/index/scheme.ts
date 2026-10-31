@@ -17,6 +17,7 @@ import { median } from "../core/stats.ts";
 import { Furn } from "../measures/furniture.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import { inkTop, inNotes, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
+import { DrawKind } from "../pdf/paths.ts";
 import { alternativesOf } from "./labels.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
 import { empty, type Region } from "./questions.ts";
@@ -26,6 +27,7 @@ export interface SchemeQuestion {
   ruled: boolean;                   // its top is the row rule over its number (G5), not its line's ink top
 }
 
+const STRIP = 60;                    // pt: at most this over the next question's header on a page of its own: its heading, no run-on
 const NUM = /^(\p{Nd}{1,2})(?:[.,]?(?=\(|$)|[A-Z]$)/u;   // ("1A": a question's number with its alternative's letter, old Higher Biology)
 const EACH = /Instructions? for each question|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;
 const SCRIPT = 0.75;                // of the page's text size: a raised digit, no number of a question
@@ -197,6 +199,10 @@ function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number
           const ht = Math.min(...header.map((w) => w.box[1]));   // from the row rule over it, its top border, else 4 pt over it)
           const rule = pg.rules.filter((r) => ht - 16 <= r.y1 && r.y1 <= ht + 1).sort((x, y) => y.y1 - x.y1)[0], hy = rule ? rule.y0 : ht - 4;
           if (hy < end) { heads.set(i + 1, { page: p, rect: [0, hy, W, end] }); end = hy; }
+          // (a run-on continues under its page's header, so a short strip over the next one's, no upright through it, is no part of this one: the
+          // title or section heading the next opens with, Higher Geography 2021's "Question 4: Energy", N5 History 2015's "Section 3, Part E …")
+          const ds = ix.doc.page(p).drawings, ruled = Array.from({ length: ds.n }, (_, d) => d).some((d) => ds.kind[d] === DrawKind.V && ds.box[4 * d + 1]! < end && ds.box[4 * d + 3]! > y0);
+          if (p !== a.page && hy === end && end - y0 < STRIP && !ruled) end = y0;
         }
         if (end > y0 + 0.5 && !(segs.length && empty(ix, p, [0, y0, W, end], false))) segs.push({ page: p, rect: [0, y0, W, end] });   // (G4: a
                                                     // continuation holding something is kept however short)

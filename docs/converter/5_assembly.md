@@ -599,7 +599,8 @@ question kept lists their sources (`also_in`: each `{paper, section, q}`, as its
 | `res/<id>.json`, `res/<id>/` | The course's sheets (`course.json` `sheets`: its `pages` of the newest paper or of its `file` in the papers folder, else every page of `file` with text, the cover left out), a page each cut above its printed "page" footer, `page-N.svg` and its text layer `page-N.text.json` (the page's `text`); with its `edition`, `older` and `separate` (issued apart: the builder leaves it out until switched on) where given |
 | `res/<paper>-supp.json`, `res/<paper>-supp/` | A paper's supplementary sheets (the index file's), each page cut above its footer and the copy's stamp, `<n>-<k>.svg` and its text layer `<n>-<k>.text.json` (the page's `text`); and its Ordnance Survey maps (the index file's `maps`), each a sheet of one page marked `map: true`, the map's page whole as one JPEG at `MAP_PPI` (250: spot heights and six-figure work; 5-8 MB a map), `map-a-1.jpg`, with no text layer |
 
-A sheet's page is cut 6 pt (`ABOVE`) over its footer (and a supplementary sheet's copy stamp), never through a word of
+A sheet's page is cut 6 pt (`ABOVE`) over its footer, its barcode (it names a real SQA paper, so it is never shown or
+printed here) and a supplementary sheet's copy stamp, never through a word of
 the page's own that runs on into that gap: below it (a turned page's heading up its edge, AH Graphic Communication
 2026's sheet 1). It is (the maintainer's choice, 2026-10-28) MuPDF's SVG of the page's own vectors, as a figure's, every
 page so, photographs and all (the maintainer: no page an image): its glyphs as plain paths, each defined once and

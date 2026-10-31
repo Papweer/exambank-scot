@@ -501,7 +501,7 @@ below) and `_ms`. Neighbouring glyphs with the same attributes are one run. A fo
 | `u` | Under one of the region's underline rules ([Underlines](#underlines)) |
 | `font: "code"` | A glyph in one of the document's code faces at its code size (within `CODE_SIZE_TOL`, 0.6 pt): sqa-code; `"serif"` where that face is a Times (Computing Science 2014-2017's code, `code_faces`) |
 | `font: "serif"` | Times on a house paper (mock web pages, flowcharts), and an old scheme's Times body where sqa-serif has the character: sqa-serif. A character sqa-serif lacks, and a special space, drops the font |
-| `_ms` | On a house paper, a run printed in Trebuchet MS (drawn on sqa-font's widths): tracked as a whole, by its mean |
+| `_ms` | On a house paper, a run printed in Trebuchet MS (drawn on sqa-font's widths), or any run of a house document set in Word (`docKern` unkerned: its widths its printer's, each letter off by its own amount, so a median sees none of it): tracked as a whole, by its mean |
 
 A word space after code is the text's. A space after a script takes its base's style.
 

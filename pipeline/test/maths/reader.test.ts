@@ -436,3 +436,9 @@ test("two moduli side by side stay two: their middle bars are no double bar (Hig
   const [tex] = texs(gs, [up(101), up(109.6), up(111.4), up(120)]);
   assert.ok(!tex!.includes("\\\\|") && (tex!.match(/\|/g) ?? []).length === 4, String(tex));
 });
+
+test("a spacing hat on a baseline a little under its letter's, its ink over it, is its accent (AH Statistics 2021 Q10's p̂)", () => {
+  const hat: G = { c: "ˆ", x: 329.1, y: 213.9, sz: 11.8, f: UP, w: 6.2, ink: [330.1, 204.1, 334.1, 206.2] };
+  const [tex] = texs([hat, { c: "p", x: 329.2, y: 213.3, sz: 11.8, f: IT, w: 5.9, ink: [327.9, 207.9, 334.8, 216] }, { c: "=", x: 338, y: 213.3, sz: 11.8, f: SYM, w: 6 }, { c: "2", x: 347, y: 213.3, sz: 11.8, f: UP, w: 5.6 }], [], 11.8);
+  assert.ok(tex?.includes("\\hat{p}"), String(tex));
+});

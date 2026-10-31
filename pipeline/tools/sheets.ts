@@ -25,9 +25,10 @@ const ABOVE = 6;                     // pt: the cut above the footer's top
 const GUTTER = 6;                    // pt: a gap down a region at least this wide parts its columns (or a table's)
 const SAME_ROW = 2;                  // pt: lines whose baselines lie this close are one row
 const BAND = 0.8;                    // of a region's lines' median height: a gap across it this tall parts it into bands
+const BARCODE = /^\*[A-Z0-9]{6,}\*$/;  // (a paper's barcode, printed as its code between stars: it names a real paper, so never on a sheet shown or printed here)
 const STAMP = { site: vocabulary().stamp.site, first: vocabulary().stamp.start.split(" ")[0]! };   // (a supplementary sheet's copy
                                      // stamp: a word naming its site, or its first word)
-export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}/${SAME_ROW}/${BAND}`;   // (the cache key)
+export const RENDER = `${JPEG_QUALITY}/${FOOT}/${ABOVE}/${PICTURE_PPI}/${GUTTER}/${SAME_ROW}/${BAND}/${BARCODE.source}`;   // (the cache key)
 
 const r2 = (v: number) => Math.round(v * 100) / 100, r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -55,12 +56,12 @@ export function textLength(page: mupdf.Page): number {
   try { return st.asText().trim().length; } finally { release(st); }
 }
 
-/** the part of a sheet's page the site shows: above its footer (and a supplementary sheet's copy stamp), ABOVE over it,
+/** the part of a sheet's page the site shows: above its footer, its barcode (and a supplementary sheet's copy stamp), ABOVE over it,
  *  never through a word of the page's own that runs on into that gap: below it (a turned page's heading up its edge,
  *  its first letter 5 pt into the gap: AH GC 2026's sheet 1) */
 function shown(page: mupdf.Page, how: "sheet" | "supp"): Box {
   const [, , pw, ph] = page.getBounds(), ws = words(page);
-  const foot = ws.filter((w) => w.y0 > ph * FOOT && (w.text === "page"
+  const foot = ws.filter((w) => w.y0 > ph * FOOT && (w.text === "page" || BARCODE.test(w.text)
     || (how === "supp" && (w.text.includes(STAMP.site) || w.text === STAMP.first))));
   const top = foot.length ? Math.min(...foot.map((w) => w.y0)) : ph;
   let cut = foot.length ? top - ABOVE : ph;

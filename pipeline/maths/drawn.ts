@@ -308,7 +308,9 @@ export function accents(glyphs: readonly MG[]): MG[] {
     if (!(a.c in ACCENTS) || (!bar && !mathtypeFace(a) && !SPACING.includes(a.c)) || long.has(a)) continue;
     if (bar && glyphs.some((e) => e !== a && (e.c === EXTENDER || ARROWS.includes(e.c)) && near(a, e))) continue;
     const cx = (a.box[0] + a.box[2]) / 2;
-    const under = glyphs.filter((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] <= cx && cx <= g.box[2] && 0 < g.y - a.y && g.y - a.y < g.size);
+    const over = SPACING.includes(a.c) ? 0.15 * a.size : 0;   // (a spacing hat in another face stands a little off its letter's middle: AH Statistics 2021 Q10's p̂ q̂)
+    const under = glyphs.filter((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] - over <= cx && cx <= g.box[2] + over
+      && (0 < g.y - a.y ? g.y - a.y < g.size : over > 0 && g.y - a.y > -0.2 * g.size && a.ink[3] <= g.ink[1] + 1));   // (its baseline a little under the letter's, its ink over it)
     if (!under.length) continue;
     let best = under[0]!;
     for (const g of under) if (g.y - a.y < best.y - a.y) best = g;
