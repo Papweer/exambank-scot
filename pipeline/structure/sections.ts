@@ -308,11 +308,11 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     }
     for (const p of out.paras) {                      // (a paragraph's tracking, set for it by hand: first without the pairs
       const lines = layout.linesOf(p) as Run[][];   //  its kerning tells, then with them as kerned or not; its kerning
-      track(lines, p.align);                                  //  InDesign's per paragraph, Word's per document)
+      track(lines);                                           //  InDesign's per paragraph, Word's per document)
       const own = ctx.run.docKern === null ? kerning(pg, lines, ctx.run.fonts) : null, verdict = ctx.run.docKern ?? paraKern(own!);
       if (verdict === "unkerned") p.kern = 0;
       else if (verdict === "mixed" && own) p._mixed = own;
-      track(lines, p.align, p.kern === 0 ? "plain" : "kerned");
+      track(lines, p.kern === 0 ? "plain" : "kerned");
       if (!p.align) for (const ln of lines) asPrinted(pg, ln, ctx.run);   // (its spaces as printed: it is not justified)
     }
     return measuresApart(out, edges, style);

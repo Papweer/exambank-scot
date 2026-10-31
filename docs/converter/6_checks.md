@@ -115,7 +115,7 @@ Each line's start (`dx`) and baseline (`dy`) are compared with its print; a turn
 width only. Its width (`dw`):
 
 - **on a house document** the line is measured whole, ending at its last letter (the tracking the model counts after
-  it draws nothing). A Trebuchet MS line fits only as its paragraph's tracking fits it, so the others are flagged;
+  it draws nothing);
 - **on a document to be re-set** word by word with the line's own tracking (the median gap between its letters past
   their kerning, letters within the rows' `WORD_GAP` of each other, from five pairs or more; a word parts where a gap
   passes the tracking by `WORD_BREAK`, so a line set letter-spaced is measured word by word), since such lines' spacing varies (old justification, Word's equation

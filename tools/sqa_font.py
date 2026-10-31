@@ -95,6 +95,9 @@ CODE_FAMILY = "sqa-code"
 SERIF_FAMILY = "sqa-serif"
 CUTS = [("Code", CODE_FAMILY, "courier"), ("Serif", SERIF_FAMILY, "times")]   # (the metrics' prefix, the family, the
                                                                               #  trace it is cut from)
+SCHEME, SCHEME_FAMILY = "Scheme", "sqa-scheme"   # sqa-font's drawings on Trebuchet MS's printed widths (build_scheme)
+MS_HARVEST_VERSION = 1  # (the same for the papers' Trebuchet MS: harvest_ms)
+MS_SEEN = 3             # prints a character needs for its Trebuchet MS width to be taken; else sqa-font's
 METRICS_FILE = "metrics.json"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
 SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItalic": "Bold Italic"}
@@ -256,6 +259,33 @@ def _harvest(pdf):
         printed.pop("symbol_keys", None)
     out.update(widths={k: {u: Counter(c) for u, c in v.items()} for k, v in widths.items()}, gaps={k: dict(v) for k, v in gaps.items()},
                spaces=dict(spaces), printed={k: Counter(v) for k, v in printed.items()})
+    return out
+
+
+def harvest_ms(pdf):
+    """the advances of a PDF's Trebuchet MS letters, as harvest reads Trebuchet 2010's: {style: {code: Counter of advances
+    in font units}}, by their boxes on level lines, kept in CACHE"""
+    st = os.stat(pdf)
+    key = hashlib.sha1(f"ms{MS_HARVEST_VERSION}:{os.path.abspath(pdf)}:{st.st_size}:{int(st.st_mtime)}".encode()).hexdigest()
+    path = os.path.join(CACHE, key + ".pickle")
+    if os.path.exists(path):
+        with open(path, "rb") as fh:
+            return pickle.load(fh)
+    out = defaultdict(lambda: defaultdict(Counter))
+    doc = pymupdf.open(pdf)
+    if any(trebuchet(f[3]) for page in doc for f in page.get_fonts()):
+        for page in doc:
+            for sp in page.get_texttrace():
+                vs = trebuchet(sp["font"])
+                if not vs or vs[0] != "MS" or sp.get("type") == 3 or sp.get("opacity", 1) == 0 or abs(sp["dir"][1]) >= 1e-3 or sp["dir"][0] <= 0:
+                    continue
+                for u, _, _, b in sp["chars"]:
+                    out[vs[1]][u][round((b[2] - b[0]) / sp["size"] * UPEM)] += 1
+    out = {k: {u: Counter(c) for u, c in v.items()} for k, v in out.items()}
+    os.makedirs(CACHE, exist_ok=True)
+    with open(path + ".tmp", "wb") as fh:
+        pickle.dump(out, fh)
+    os.replace(path + ".tmp", path)
     return out
 
 
@@ -647,7 +677,7 @@ def slant(rec):
     return round(-math.degrees(math.atan2(xh - xl, yh - yl)), 1)
 
 
-def write(style, recs, path, variants=None):
+def write(style, recs, path, variants=None, family=FAMILY):
     """a TrueType font of the records, sqa-font's names and vertical metrics: characters drawn alike share a glyph (Latin
     O and Greek Ο; a derived character and its model: a pair kerned is kerned for each), named uniXXXX by the first; a
     variant (variants: {character and selector: record}) a glyph of its own, uniXXXX.v (a second selector's .v2), reached
@@ -677,14 +707,14 @@ def write(style, recs, path, variants=None):
         hmtx[n] = (hmtx[n][0], glyf[n].xMin if glyf[n].numberOfContours else 0)
     fb.setupHorizontalMetrics(hmtx)
     fb.setupHorizontalHeader(ascent=ASCENT, descent=DESCENT, lineGap=0)
-    fb.setupNameTable({"familyName": FAMILY, "styleName": "Regular"})
+    fb.setupNameTable({"familyName": family, "styleName": "Regular"})
     xh, cap = bounds(recs["x"]["ops"])[3], bounds(recs["H"]["ops"])[3]
     fb.setupOS2(version=4, sxHeight=round(xh), sCapHeight=round(cap), fsType=0, achVendID="NONE")
     fb.setupPost()
     fb.font["OS/2"].recalcUnicodeRanges(fb.font)
     fb.save(path)
     font = TTFont(path)
-    _name(font, style, {"italic_angle": slant(recs["l"]) if STYLES[style][2] else 0.0})
+    _name(font, style, {"italic_angle": slant(recs["l"]) if STYLES[style][2] else 0.0}, family)
     font.save(path)
 
 
@@ -874,6 +904,16 @@ def build(out_dir, pdfs=None):
         counts = Counter(source.values())
         out[style] = {"chars": len(source), **{s: counts.get(s, 0) for s in ("2010", "ms", "symbol", *EXTRAS, "derived", "made")},
                       "kern_pairs": len(pairs), "variants": len(variants)}
+    ms = defaultdict(lambda: defaultdict(Counter))              # (the papers' Trebuchet MS, for sqa-scheme's widths)
+    for pdf in (sources() if pdfs is None else pdfs):
+        for style, chars in harvest_ms(pdf).items():
+            for u, c in chars.items():
+                ms[style][u].update(c)
+    for style, (recs, _, _, variants) in chosen.items():
+        font, n, moved_to = build_scheme(out_dir, style, recs, variants, ms[style])
+        all_metrics[SCHEME + style] = metrics(font, {})
+        all_metrics[SCHEME + style]["adv"].update({v: rec["adv"] for v, rec in variants.items()})
+        out[SCHEME + style] = {"chars": n, "kern_pairs": 0, "on_ms": moved_to}
     regular = TTFont(os.path.join(out_dir, f"{FAMILY}-Regular.ttf"))
     for prefix, family, traced_family in CUTS:
         for style, (font, n, pairs, heavy) in build_cut(out_dir, {ord(c) for c in everywhere} - set(CIRCLED), regular, traced_family,
@@ -985,6 +1025,25 @@ def derive_cut(font, chars, fixed):
             t.cmap.update(added)
 
 
+def build_scheme(out_dir, style, recs, variants, printed):
+    """sqa-scheme: sqa-font's drawings, each on the advance Trebuchet MS prints it at (the most common of its letter boxes,
+    as sqa-font takes Trebuchet 2010's), for the text the schemes print in Trebuchet MS: no tracking fits a font whose letters
+    differ one by one. The widths are the markers' later Trebuchet MS's, not the 1998 trace's ("t" 0.402 em against its 0.396).
+    Unkerned: Word sets Trebuchet unkerned unless told to. A character Trebuchet MS never prints stays on sqa-font's
+    -> (font, characters, how many took Trebuchet MS's width)"""
+    width = {chr(u): c.most_common(1)[0][0] for u, c in printed.items() if sum(c.values()) >= MS_SEEN}
+    on = {c: refit(rec, width[c]) if c in width else rec for c, rec in recs.items()}
+    path = os.path.join(out_dir, f"{SCHEME_FAMILY}-{style}.ttf")
+    write(style, on, path, variants, SCHEME_FAMILY)
+    font = TTFont(path)
+    add_circled(font, style)
+    font["head"].created = font["head"].modified = STAMP
+    font.recalcTimestamp = False
+    font.save(path)
+    _woff2(path)
+    return TTFont(path), len(TTFont(path).getBestCmap()), sum(c in width for c in on)
+
+
 def build_cut(out_dir, chars, text, traced_family, family, gaps=None):
     """a family cut from a trace: sqa-code (a program's listing) from the traced Courier New, the face the papers print
     code in (every character 0.6 em), or sqa-serif from the traced Times New Roman, the face Computing Science's
@@ -1041,7 +1100,7 @@ def changes(old_dir, new_dir):
     old_path = os.path.join(old_dir, METRICS_FILE)
     old_m = json.load(open(old_path)) if os.path.exists(old_path) else {}
     new_m = json.load(open(os.path.join(new_dir, METRICS_FILE)))
-    for key, family, style in [(s, FAMILY, s) for s in STYLES] + [(p + s, f, s) for p, f, _ in CUTS for s in STYLES]:
+    for key, family, style in [(s, FAMILY, s) for s in STYLES] + [(p + s, f, s) for p, f, _ in [*CUTS, (SCHEME, SCHEME_FAMILY, None)] for s in STYLES]:
         if key not in new_m:
             continue
         o, n = old_m.get(key, {"adv": {}, "kern": {}}), new_m[key]
@@ -1086,6 +1145,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         stats = build(tmp, exported_sources() if args.exported else None)
         for style, st in stats.items():
+            if style.startswith(SCHEME):
+                print(f"{SCHEME_FAMILY}-{style[len(SCHEME):]}: {st['chars']} characters, {st['on_ms']} on Trebuchet MS's printed widths")
+                continue
             cut = next(((p, f, t) for p, f, t in CUTS if style.startswith(p)), None)
             if cut:
                 print(f"{cut[1]}-{style[len(cut[0]):]}: {st['chars']} characters ({cut[2]}, traced), {st['kern_pairs']} kerned pairs")

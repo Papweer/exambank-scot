@@ -1,8 +1,8 @@
 # The fonts
 
-The site's three font families, sqa-font, sqa-code and sqa-serif: what each draws, why they are traced from images of
+The site's four font families, sqa-font, sqa-scheme, sqa-code and sqa-serif: what each draws, why they are traced from images of
 the designs the papers print rather than taken from font files, how they are traced and built, how the converter and
-the site measure with them, and how they are checked. All three are written into `site/fonts/` by
+the site measure with them, and how they are checked. All four are written into `site/fonts/` by
 `tools/sqa_font.py` from the traces `tools/trace_font.py` makes.
 
 Contents:
@@ -26,6 +26,7 @@ Contents:
 | Family | Design | Draws | In a question |
 |---|---|---|---|
 | `sqa-font` | Trebuchet MS's shapes (the Core fonts for the Web, 1998) on Trebuchet 2010's widths and kerning, measured from the papers | The text of every question and marking scheme; Symbol's signs and Greek in text; ticks, boxes and other dingbats | any text run |
+| `sqa-scheme` | sqa-font's drawings on Trebuchet MS's printed widths, unkerned | What a document prints in Trebuchet MS: nearly every scheme, the 2014-2015 papers | a run `{"font": "scheme"}` |
 | `sqa-code` | Courier New's (the papers' code face), cut to sqa-font's characters, on sqa-font's vertical metrics | A program's listing (Computing Science) | a run `{"font": "code"}` |
 | `sqa-serif` | Times New Roman's, made alike, on Times New Roman's widths, kerned as the papers kern their Times | What a document prints in Times and is drawn as printed: Computing Science 2014-2017's code, flowcharts and mock pages, the Times of older schemes | a run `{"font": "serif"}` |
 
@@ -114,7 +115,7 @@ eye, not to the papers'.
 ## Building
 
 ```
-.venv/bin/python tools/sqa_font.py            # the three families, site/fonts/metrics.json, shared/fonts/sqa-font-sources.json
+.venv/bin/python tools/sqa_font.py            # the four families, site/fonts/metrics.json, shared/fonts/sqa-font-sources.json
 .venv/bin/python tools/sqa_font.py --check    # what would change (characters added and dropped, widths, outlines, kerning), nothing written
 .venv/bin/python tools/sqa_font.py --exported # only from the papers of the courses on the site (site/data/courses.json)
 ```
@@ -160,6 +161,15 @@ drawn with the same glyph (O and Ο share one). A document's style printed unker
 occurrences of the pairs the papers kern `STRONG`, 0.04 em, or more, `DOC_PAIRS` (10) at least and kerned `DOC_PLAIN`
 (30%) or fewer, the converter's `docKern()` thresholds): Word sets Trebuchet unkerned unless told to, and N5 Geography
 2025's scheme prints "Award" plain 73 times against the question papers' nine "Aw" kerned 0.03 em.
+
+**sqa-scheme** is sqa-font's records on the advances Trebuchet MS prints (`build_scheme`), the most common of each
+character's letter boxes in the papers' Trebuchet MS (`harvest_ms`), as sqa-font takes Trebuchet 2010's, a character
+printed `MS_SEEN` (3) times or more; a character Trebuchet MS never prints stays on sqa-font's. They are the widths of the
+markers' later Trebuchet MS, not the 1998 trace's ("t" 0.402 em against 0.396), measured facts as sqa-font's are. Trebuchet
+MS differs from Trebuchet 2010 letter by letter ("t" +0.35 pt, "." +0.72, "M" −1.06 at 11 pt), so no tracking fits one in
+the other: words printed more than 0.25 pt from what the site sets went from 61% to 8%. No kerning: Word sets Trebuchet
+unkerned unless told to. The difference left is Word's own placing of each glyph (`WORD_TOL`, `DRIFT`,
+[converter/6_checks.md](converter/6_checks.md#layout)).
 
 **Vertical metrics** are the layout's, `ASCENT` 1923 and `DESCENT` −455 (of 2048), the same for typo, hhea and win,
 so a baseline sits at the same place in every browser.
@@ -214,7 +224,7 @@ The converter gives a scheme's Times sign its variant where its ink starts as lo
 
 | Reader | What it takes |
 |---|---|
-| `site/js/core/fontmetrics.js`, `layout.js` | `site/fonts/metrics.json`: per face (`Regular` … `BoldItalic` sqa-font's, `CodeRegular` … sqa-code's, `SerifRegular` … sqa-serif's) its `upem`, `ascent`, `descent`, every character's advance (`adv`, a variant under its two characters) and the kerning pairs (`kern`), in font units. The layout model measures text with them |
+| `site/js/core/fontmetrics.js`, `layout.js` | `site/fonts/metrics.json`: per face (`Regular` … `BoldItalic` sqa-font's, `SchemeRegular` … sqa-scheme's, `CodeRegular` … sqa-code's, `SerifRegular` … sqa-serif's) its `upem`, `ascent`, `descent`, every character's advance (`adv`, a variant under its two characters) and the kerning pairs (`kern`), in font units. The layout model measures text with them |
 | `pipeline/core/site.ts` | The same metrics, loaded once, so the converter places and measures text exactly as the site draws it (`hasChar`: whether sqa-font has a character) |
 | `site/build.py` | The WOFF2 files into `build/fonts/`, the metrics into `app.js` |
 | `tools/mathjax_glyphs.py` | sqa-font's digits and circled numbers, the traced Times New Roman and Symbol, for `shared/mathjax/glyphs.json` |

@@ -17,7 +17,7 @@
 // matches (a sixth space, an em beside an equation's sign). Characters stay as printed but Greek capitals typed for
 // Latin ones in a Latin word, and Latin letters typed for Greek ones sqa-font lacks.
 //   kerning(pg, lines, fonts), paraKern(evidence), docKern(counts): a paragraph's kerning as printed (sections.ts sets
-//   its kern 0); track(lines, align, kerned?): the tracking of runs set together; asPrinted(pg, line, ctx): a line's
+//   its kern 0); track(lines, kerned?): the tracking of runs set together; asPrinted(pg, line, ctx): a line's
 //   spaces as printed
 
 import { hex } from "../core/colours.ts";
@@ -69,9 +69,6 @@ export interface Run {
   _ph?: { w: number; h: number; d: number };   // its printed width, height over its baseline and depth under it (pt)
   _g?: number[];
   _t?: number[];                    // its letter pairs' printed spacing beyond the site face's, em (tracking: a paragraph's)
-  _ms?: 1;                          // printed in Trebuchet MS, drawn on sqa-font's widths (Trebuchet 2010's): its paragraph's
-  _ts?: number[];                   // tracking by the mean, spaces too (such a run's pairs at its spaces, apart: a justified
-                                    // line's are stretched)
   _tk?: [number, number][];         // its pairs sqa-font kerns, in an InDesign house paragraph: their spacing as kerned and
 }                                   // as not (the paragraph's tracking measured with them once its kerning is known)
 export interface RunCtx {
@@ -90,9 +87,8 @@ export interface RunCtx {
   hasChar(c: string): boolean;
 }
 
-type Attrs = Omit<Run, "s" | "tab" | "lb" | "br" | "_g" | "_t" | "_ts" | "_tk">;
-const KEYS = ["b", "i", "u", "sup", "sub", "size", "color", "track", "font", "sx", "sy", "_ms"] as const;   // (_ms: a run apart where
-                                    // its letters were printed in Trebuchet MS, its tracking their own)
+type Attrs = Omit<Run, "s" | "tab" | "lb" | "br" | "_g" | "_t" | "_tk">;
+const KEYS = ["b", "i", "u", "sup", "sub", "size", "color", "track", "font", "sx", "sy"] as const;
 const keyOf = (a: Attrs) => KEYS.map((k) => a[k] ?? "").join("|");
 
 /** the site's font for code a face prints: sqa-serif for code in a serif face (2014-2017's Times), sqa-code else */
@@ -143,7 +139,8 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   const lv = (k: number) => (onFormula !== null && k >= 0 && Math.abs(v.y(k) - onFormula) <= ON_FORMULA ? 0 : k >= 0 ? v.lv(k) - shift : v.lv(k));
   const fam = (k: number) => ctx.fonts[g.font[k]!]!.family;
   const isCode = (k: number) => ctx.code.includes(fam(k)) && (ctx.codeSize[fam(k)] === undefined || Math.abs(g.size[k]! - ctx.codeSize[fam(k)]!) <= CODE_SIZE_TOL);
-  const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : SERIF.includes(fam(k)) && (ctx.house || (ctx.serifBody && hasSerifChar(ch(k)))) ? "serif" : null);
+  const fontOf = (k: number) => (isCode(k) ? codeFont(fam(k)) : SERIF.includes(fam(k)) && (ctx.house || (ctx.serifBody && hasSerifChar(ch(k)))) ? "serif"
+    : isTrebuchetMS(ctx.fonts[g.font[k]!]!) ? "scheme" : null);   // (sqa-scheme: sqa-font's drawings on Trebuchet MS's own widths)
   const underlined = (k: number, any = false) => {
     if (g.dir[k] !== 0 || (!any && sp(k))) return false;
     const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2;
@@ -172,9 +169,6 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     sz *= small.get(k) ?? 1;
     if (Math.abs(sz - want) > (lv(k) ? 0.3 : 0.05)) a.size = r2(sz);
     if (g.color[k]) a.color = hex(g.color[k]!);
-    if (!f && ctx.house && (isTrebuchetMS(ctx.fonts[g.font[k]!]!) || ctx.docKern === "unkerned")) a._ms = 1;   // (on a house paper: a re-set one is fitted as a whole; a
-                                                       // house scheme set in Word too, its letters' widths its printer's, each off by its own amount, not tracked:
-                                                       // N5 Classical Studies 2025 MS's o −0.007 em, w +0.003, a point a line)
     if (underlined(k)) a.u = 1;
     return a;
   };
@@ -323,10 +317,9 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
   for (const r of out) if (r.s !== undefined) {
     const t = pairGaps(pg, r, ctx, small);
     if (t.letters.length) r._t = t.letters;
-    if (t.spaces.length) r._ts = t.spaces;
     if (t.kerned.length) r._tk = t.kerned;
   }
-  track([out], undefined, "kerned");
+  track([out], "kerned");
   return out;
 }
 
@@ -358,7 +351,7 @@ const SMALL_CAPS = [0.65, 0.92] as const;
 export function kerning(pg: PageModel, lines: readonly (readonly Run[])[], fonts: readonly FontInfo[]): Kerning {
   const g = pg.glyphs, out: Kerning = { plain: 0, kerned: 0, nPlain: 0, nKerned: 0 };
   for (const r of lines.flat()) {
-    if (r.s === undefined || !r._g || r.font || r._ms || r.sx || r.sy) continue;
+    if (r.s === undefined || !r._g || r.font || r.sx || r.sy) continue;
     const m = metrics(face(r)), gs = r._g, cs = [...r.s], t = (r.track ?? 0) / 1000;
     for (let j = 1; j < gs.length; j++) {
       const a = gs[j - 1]!, b = gs[j]!, ca = cs[j - 1]!, cb = cs[j]!;
@@ -398,7 +391,6 @@ export function docKern(k: { plain: number; kerned: number }): "kerned" | "unker
   return share >= DOC_KERNED ? "kerned" : "mixed";
 }
 
-const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 
 /** a line's single spaces set as printed where they are WIDER than a word space or as much narrower, beyond what its
  *  tracking gives them, in a paragraph that is not justified (they cannot be its justification's: N5 CS 2023 Q19's
@@ -408,7 +400,7 @@ export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): voi
   if (!ctx.spaces) return;
   const g = pg.glyphs, seq: { r: Run; i: number; k: number; c: string }[] = [];
   for (const r of line) {                            // (a run it leaves out parts its neighbours: a formula's, not a gap)
-    if (r.s !== undefined && r._g && !r.font && !r._ms) [...r.s].forEach((c, i) => seq.push({ r, i, k: r._g![i]!, c }));
+    if (r.s !== undefined && r._g && !r.font) [...r.s].forEach((c, i) => seq.push({ r, i, k: r._g![i]!, c }));
     else seq.push({ r, i: -1, k: -1, c: "" });
   }
   for (let j = seq.length - 2; j >= 1; j--) {         // (from the end: a replacement moves what follows it in its run)
@@ -432,22 +424,19 @@ export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): voi
  *  per face drawn (sqa-font, sqa-code, sqa-serif), the median of their pairs' spacing over TRACK_PAIRS pairs at least
  *  (an InDesign house paragraph's pairs sqa-font kerns, `_tk`, too where its kerning is given: as kerned or as not),
  *  TRACK_MIN em or more (half that over TRACK_MANY pairs), on every run of that face; a line of LINE_PAIRS pairs whose
- *  own median differs by more than LINE_OWN keeps its own. Trebuchet MS by the mean of the paragraph's pairs, spaces
- *  too, a line never its own: its lines differ by their letters' widths (up to a point; the layout check flags them),
- *  not their tracking */
-export function track(lines: readonly (readonly Run[])[], align?: "j" | "ja", kerned?: "kerned" | "plain"): void {
-  const faceOf = (r: Run) => (r.font ?? "") + (r._ms ? "/ms" : "");
+ *  own median differs by more than LINE_OWN keeps its own. Never sqa-scheme: Word places Trebuchet MS's letters itself, each
+ *  a little off its advance, and no step of the paper's sets them */
+export function track(lines: readonly (readonly Run[])[], kerned?: "kerned" | "plain"): void {
+  const faceOf = (r: Run) => r.font ?? "";
   const faces = new Set(lines.flat().filter((r) => r.s !== undefined).map(faceOf));
-  const stretched = (ln: readonly Run[]) => align === "ja" || (align === "j" && ln !== lines[lines.length - 1]);   // (a justified
-  const pairs = (ln: readonly Run[]) => (r: Run) => [...(r._t ?? []), ...(stretched(ln) ? [] : r._ts ?? []),   //  line's spaces are
-    ...(kerned && r._tk ? r._tk.map((p) => p[kerned === "kerned" ? 0 : 1]) : [])];                              //  its own)
+  const pairs = (r: Run) => [...(r._t ?? []), ...(kerned && r._tk ? r._tk.map((p) => p[kerned === "kerned" ? 0 : 1]) : [])];
   for (const f of faces) {
-    const of = (ln: readonly Run[]) => ln.filter((r) => r.s !== undefined && faceOf(r) === f), all = lines.flatMap((ln) => of(ln).flatMap(pairs(ln)));
-    const ms = f.endsWith("/ms"), mid = ms ? mean : median;
-    const whole = all.length >= TRACK_PAIRS ? mid(all) : 0;
+    if (f === "scheme") continue;
+    const of = (ln: readonly Run[]) => ln.filter((r) => r.s !== undefined && faceOf(r) === f), all = lines.flatMap((ln) => of(ln).flatMap(pairs));
+    const whole = all.length >= TRACK_PAIRS ? median(all) : 0;
     for (const ln of lines) {
-      const own = of(ln).flatMap(pairs(ln)), alone = !ms && own.length >= LINE_PAIRS && Math.abs(mid(own) - whole) > LINE_OWN;
-      const mine = alone ? mid(own) : whole, seen = alone ? own.length : all.length;
+      const own = of(ln).flatMap(pairs), alone = own.length >= LINE_PAIRS && Math.abs(median(own) - whole) > LINE_OWN;
+      const mine = alone ? median(own) : whole, seen = alone ? own.length : all.length;
       const t = Math.abs(mine) >= (seen >= TRACK_MANY ? TRACK_MIN / 2 : TRACK_MIN) ? Math.round(mine * 1000) : 0;   // (a paragraph's many
                                     // pairs measure InDesign's −1 and −2: N5 GC 2018 Q3's lines a point long without)
       for (const r of of(ln)) { if (t) r.track = t; else delete r.track; }
@@ -459,25 +448,24 @@ const LINE_PAIRS = 12, LINE_OWN = 0.003, TRACK_MANY = 40;
 /** how much further apart (em) than its site face sets them each pair of a run's letters was printed in the face that
  *  face draws (the house font, InDesign's tracking: a paragraph's, set by hand to keep its lines' breaks; Courier New
  *  or Times, which sqa-code and sqa-serif draw on their own widths: Higher CS 2021's code set 0.036 em tight); a run in
- *  Trebuchet MS, which sqa-font draws on Trebuchet 2010's widths, its spaces' pairs too (its paragraph's mean); kerned
- *  as a re-set document is. In an InDesign house paragraph a pair sqa-font kerns by twice KERN_TOL or more is apart
+ *  kerned as a re-set document is. In an InDesign house paragraph a pair sqa-font kerns by twice KERN_TOL or more is apart
  *  (`kerned`, its spacing as kerned and as not): printed kerned or not (kerning()), it would tell the paragraph's
  *  kerning, not its tracking, until that is known */
-function pairGaps(pg: PageModel, run: Run, ctx: RunCtx, small: ReadonlyMap<number, number>): { letters: number[]; spaces: number[]; kerned: [number, number][] } {
-  const m = metrics(face(run)), g = pg.glyphs, gs = run._g!, cs = [...run.s!], gaps: number[] = [], spaces: number[] = [], both: [number, number][] = [];
-  const drawn = (f: FontInfo) => (run.font === "code" ? f.family === "code" : run.font === "serif" ? SERIF.includes(f.family) : run._ms ? isTrebuchetMS(f) || (ctx.docKern === "unkerned" && isHouse(f)) : isHouse(f));
-  const unknown = ctx.docKern === null && !run.font && !run._ms, kerned = ctx.docKern !== "unkerned";   // (an InDesign
+function pairGaps(pg: PageModel, run: Run, ctx: RunCtx, small: ReadonlyMap<number, number>): { letters: number[]; kerned: [number, number][] } {
+  const m = metrics(face(run)), g = pg.glyphs, gs = run._g!, cs = [...run.s!], gaps: number[] = [], both: [number, number][] = [];
+  const drawn = (f: FontInfo) => (run.font === "code" ? f.family === "code" : run.font === "serif" ? SERIF.includes(f.family) : isHouse(f));
+  const unknown = ctx.docKern === null && !run.font, kerned = ctx.docKern !== "unkerned";   // (an InDesign
                                     // paragraph's kerning is told by these pairs, after its tracking)
   for (let j = 1; j < gs.length; j++) {             // (each pair as the run holds it: a printed space set as a sixth space
     const a = gs[j - 1]!, b = gs[j]!, ca = cs[j - 1]!, cb = cs[j]!;   //  is measured as one, Higher GC 2026 Q3's "Ø 7.5")
-    if (a < 0 || b < 0 || (!run._ms && (isSpace(ca) || isSpace(cb))) || (isSpace(ca) && isSpace(cb)) || g.dir[a] !== g.dir[b]) continue;
+    if (a < 0 || b < 0 || isSpace(ca) || isSpace(cb) || g.dir[a] !== g.dir[b]) continue;
     const fa = ctx.fonts[g.font[a]!]!, fb = ctx.fonts[g.font[b]!]!;
     if (!drawn(fa) || fb.name !== fa.name || Math.abs(g.size[a]! - g.size[b]!) > 0.01 || !(ca in m.adv)) continue;
     const kern = kerned ? (m.kern[ca + cb] ?? 0) : 0;
     const sz = g.size[a]! * (small.get(a) ?? 1), setAt = ((m.adv[ca]! + kern) * sz) / m.upem;   // (a small cap at its share)
     const gap = (g.a0[b]! - g.a0[a]! - setAt) / g.size[a]!;   // (along its line, turned too)
     if (unknown && Math.abs(kern) >= 2 * KERN_TOL * m.upem) both.push([gap, gap + (kern * sz) / m.upem / g.size[a]!]);
-    else (isSpace(ca) || isSpace(cb) ? spaces : gaps).push(gap);
+    else gaps.push(gap);
   }
-  return { letters: gaps, spaces, kerned: both };
+  return { letters: gaps, kerned: both };
 }

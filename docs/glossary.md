@@ -597,8 +597,9 @@ scheme, a family, a lead-in, a trace); both are given. Code names (`same`, `_ph`
 - **Source**: one PDF, `<folder>_<year>_<paper|ms|supp>` (`modern_2015_ms`). [format.md](format.md#files-and-ids)
 - **Special spaces**: sixth, eighth, hair, en and em spaces kept as characters where a gap printed unlike a word
   space. [format.md](format.md#characters)
-- **sqa-font, sqa-code, sqa-serif**: the site's three font families: text (Trebuchet MS's shapes on Trebuchet 2010's
-  widths), program code (Courier New's), and what a house paper prints in Times. [fonts.md](fonts.md#the-families)
+- **sqa-font, sqa-scheme, sqa-code, sqa-serif**: the site's four font families: text (Trebuchet MS's shapes on Trebuchet
+  2010's widths), text printed in Trebuchet MS (the same shapes on its own widths), program code (Courier New's), and what a
+  house paper prints in Times. [fonts.md](fonts.md#the-families)
 - **`ss`, `ss2`**: a formula's scripts' share of its size / its second-level scripts' share.
   [format.md](format.md#formula-run)
 - **Stage**: one of the per-question steps `convert` runs (`spec`, `claims`, `export`, `coverage`, `layout`,

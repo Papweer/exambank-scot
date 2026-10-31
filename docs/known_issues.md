@@ -115,9 +115,6 @@ Engineering Science, Electronics, Environmental Science and Classical Studies, a
 question stays flagged on the review page; none is lost content, `tests/scheme-lines.py` finding only 4 of their 23,689
 scheme lines absent, all furniture):
 
-- **N5 and AH Classical Studies 2025's schemes:** set in Word in Trebuchet 2010, as N5 Geography 2025 is: each letter's
-  width is the printer's, off sqa-font's by its own amount (o −0.007 em, w +0.003), so they are tracked by the mean, as
-  Trebuchet MS is. Layout failures left: N5 150 of 1,251, AH 516 of 745.
 - **Formulas:** AH Engineering Science 200 `maths-place`, 53 `maths-fine`, 34 `overlap` (a scheme's working against the
   free-body diagram drawn beside it), Higher 47 and 29: placement, not reading.
 - **Structure:** `cell` in AH Engineering Science 2016 Q8 and 2024 Q3, Higher 2025 Q8, Higher Environmental Science 2021

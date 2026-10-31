@@ -43,8 +43,9 @@ export function faceTables(faceName) {
 }
 
 // a run's face: sqa-font's style, or sqa-code's ("Code" before it) for a run of code ({"font": "code"}), sqa-serif's
-// ("Serif") for one in the older papers' Times ({"font": "serif"})
-const PREFIX = { code: "Code", serif: "Serif" }, FAMILY = { code: "sqa-code", serif: "sqa-serif" };
+// ("Serif") for one in the older papers' Times ({"font": "serif"}), sqa-scheme's ("Scheme") for one printed in Trebuchet MS
+// ({"font": "scheme"}: sqa-font's drawings on Trebuchet MS's widths)
+const PREFIX = { code: "Code", serif: "Serif", scheme: "Scheme" }, FAMILY = { code: "sqa-code", serif: "sqa-serif", scheme: "sqa-scheme" };
 export function face(run) {
   const b = !!run.b, i = !!run.i;
   return (PREFIX[run.font] || "") + (b && i ? "BoldItalic" : b ? "Bold" : i ? "Italic" : "Regular");

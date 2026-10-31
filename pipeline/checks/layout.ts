@@ -5,8 +5,7 @@
 // code face's printed spacing its run's tracking), any other by its printed advance and the document's own kerning;
 // a space put back by the document's word space; a run's tracking and horizontal scale (a word a track correction
 // pins, core/corrections.ts, at its tracking); a paragraph printed unkerned (kern 0) without sqa-font's pairs. On a
-// house document a line is measured whole (a Trebuchet MS line fits only as its paragraph's tracking fits it: the
-// others are flagged); on a document to be re-set, word by word with the line's tracking, as its spacing varies (old
+// house document a line is measured whole; on a document to be re-set, word by word with the line's tracking, as its spacing varies (old
 // justification, Word's equation spacing), a word set at another program's widths (its letters overlapping) or
 // condensed (its letters CONDENSED tighter than its line's) aside as condensed. A turned line is measured as its own
 // line; circled numbers are not width-checked (sqa-font's are wider by design); a formula is measured at its printed
@@ -46,7 +45,7 @@ const ch = (d: Doc, k: number) => d.pg.lines().c.get(k) ?? d.pg.glyphs.c[k]!;
 const drawnAs = (d: Doc, k: number, run: Run) => {
   if (!run.font) return true;
   const f = familyOf(d.names[d.pg.glyphs.font[k]!]!);
-  return run.font === "code" ? f === "code" : TIMES.includes(f);
+  return run.font === "code" ? f === "code" : run.font === "scheme" ? f === "sans" : TIMES.includes(f);
 };
 
 /** a run's width in the printed face: its characters with their glyphs (the run's own: a narrow word space is
