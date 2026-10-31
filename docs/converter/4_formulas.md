@@ -186,6 +186,8 @@ brackets, radical signs, big operators, arrows and their labels, a case fraction
 - **Accents** (`accents`): MathType sets an accent (˙ ^ ~ → and the extender ⎯) as a glyph of its own in MT Extra or
   one of its anonymous fonts; ˆ and ˜ count in any face, no text printing them (AH Statistics' p̂, Times). One centred over a glyph's width and less than an em above its baseline is folded into
   that glyph (`acc`); two dots over one letter are one ¨, both glyphs held (`also`: ẍ, AH Mathematics of Mechanics).
+  One arrow over two or three capitals is a vector though shorter than they are, so long as it is no longer and they
+  are no word's. Vectors are tried before bars of their length: a drawn arrow's shaft is a bar too.
   An extender ⎯ in any face, alone (no head or extender beside it) and as wide as the one letter
   under it (within 0.3 em each end), is that letter's bar (`\bar`). An arrow over several glyphs is a vector, built
   later. Word sets a Unicode combining mark instead (U+0305 or U+0304 a bar, U+0307 a dot, U+0302 a hat, U+0303 a
@@ -204,7 +206,7 @@ is that glyph's shadow or outline, never a character.
 
 | Character | Shape | Becomes |
 |---|---|---|
-| bracket ( ) | a curve, width ≤ 0.45 m, height ≥ 0.8 m and ≥ twice its width, beside a letter or digit; paired with a facing one on its line | a glyph "(" or ")" by the way it bows |
+| bracket ( ) | a curve, width ≤ 0.45 m, height ≥ 0.8 m and ≥ twice its width, beside a letter, digit or sign; paired with a facing one on its line | a glyph "(" or ")" by the way it bows |
 | modulus bar \| | one upright stroke 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing of the page (whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
 | arrow → | a level stroke and an open head of two strokes ending at its right end, a path each, with letters under it (a graph's axis has none): a vector's, the Higher Mathematics papers' | → |
 | slash / | a slanted stroke (or several in one shape, each a slash) half the smallest to twice the largest size beside it tall, at most 1.3 em wide, leaning at least a fifth as far across as it rises; beside a letter or digit along its height; no end inside a glyph's box (15% in), no end joined to another drawing, no stroke leaning the other way within 1.5 em (a structural formula's bonds) | "/" |
@@ -274,7 +276,11 @@ to 0.73, nearer the script's size than the full size in log ratio).
 
 1. **a root drawn as line art**, where `bars` found its sign: what lies under the vinculum down to the sign's foot,
    snug (its first baseline within 1.6 em under the bar, the sign no wider than 1.5 em);
-2. **a root with a drawn sign at its start** (`drawnSurd`), the sign no wider than `SURD_WIDE` (1 em) of its radicand;
+2. **a root with a drawn sign at its start** (`drawnSurd`), the sign no wider than `SURD_WIDE` (1 em) of its radicand,
+   its up-stroke rising to the bar (`rises`: a small fraction's bar can start beside the stroke falling to the foot), the
+   radicand's ink under the bar but `THROUGH` 0.15 em (a bond through a structural formula's C holds nothing). A root's
+   size is its radicand's, not its index's and powers'; set small, it is a script only of what it is small against
+   (`[…]^{√6}`, no `5√2` in a small fraction);
 3. **an overline**: glyphs right under it (baselines 0.3 to 1 em down, their ink clear of it, at least `OVER_SIZE` 0.5
    of the text's size, 60% of each under it, no gap over an em), the bar no longer than they are plus 0.3 em, with
    nothing standing on the bar, no √ before it, and no arrowhead or rule running on (an arrow over a label is none);
@@ -294,7 +300,9 @@ the figure).
   not its;
 - the **denominator** is what stands below with its baseline within `DEN` (1.5 em), or its row's ink starting within
   `DEN_GAP` (0.5 em) under the bar (tall brackets push its baseline down); only its first line (full size by what stands
-  right under the bar, `UNDER_BAR` 0.5 em) and what reaches into it;
+  right under the bar, `UNDER_BAR` 0.5 em) and what reaches into it, no bracket of the next line, larger and not tall;
+- a glyph as large as the parts printed through the bar (`crossed`: `CROSSING` 0.3 of its height clear each side) means
+  no fraction: a scale's tick through its number, the numbers over and under it no parts;
 - a construct within `HUG` (0.5 em) over or under the bar is its part however far its baseline (a root under a bar),
   and brings its row;
 - each part takes the scripts of its glyphs (`raised`, `withScripts`), though they run past the bar ("× 10³" ending a
@@ -337,10 +345,13 @@ text's size is `small`.
 - **Centred limits** are the nearest rows over and under the sign within `LIMIT_REACH` (0.3 em) of its top or foot,
   centred on it within 0.1 em; a limit wider than its sign runs on (`LIMIT_RUN` 0.3 em) while it stays centred within
   `LIMIT_CENTRED` (0.3 em). A side holding full-size type is the next line, not a limit.
+- Type at the line's size (`besideSign`, `FULL`) or the text's, running wider than `LINE_RUN` (2) times the sign, is a
+  line's (`linesRun`), over or under it or beside it: the next line's "−4cos" under a ∫ set at twice its text, a
+  denominator at its foot. One no wider is a limit at any size (a typed 0).
 - With no centred limits, **limits beside the sign** (MathType's tall ∫ with its limits at its top right and foot) are
   script-size items starting within `SIDE_LIMIT` (0.5 em) after its ink, with nothing of the integrand before them, the
   upper one's middle in the sign's top third (`SIDE_THIRD`) and no more than `SIDE_PAST` (0.5 em) above it, the lower
-  one's in its foot's, each on its half of the sign; never a bracket's pieces or a free bar's part. Full-size type on a
+  one's in its foot's, each short of the sign's other third; never a bracket's pieces or a free bar's part. Full-size type on a
   side is no limit: a fraction's denominator at the sign's foot (`∫6/(x+5)^{3/2}`). They print as
   `\nolimits`.
 - A **tall integral of pieces** ⌠ ⎮ ⌡ stacked at one x (1.5 pt), each starting −0.6 to 0.5 em from the last one's
@@ -381,7 +392,8 @@ against it.
   set as large as the script).
 - **Levels**: a glyph under the script share of the line's size is raised (1) or lowered (−1) by where it stands; a
   full-size glyph off the baseline by `RISE_FULL` (0.15 em) is too, but a bracket, a "·", a relation, a big operator, or a sign
-  less than `RISE_SIGN` (0.3 em) off (Symbol's + set high among a Word face's: old AH 2015 Q2).
+  less than `RISE_SIGN` (0.3 em) off (Symbol's + set high among a Word face's: old AH 2015 Q2). A full-size glyph nearer
+  the line than the smaller script before it is back on the line (`log_e 6`, its 6 0.18 em low).
   Small letters and digits right after a letter on its own baseline, no larger than `LEVEL_SUB` (0.75) of it, are its
   subscript ("T_kelvin": `levelSubscripts`). A small construct whose axis stands `RAISED` (0.45 em) over the baseline is
   an exponent, `LOWERED` (0.1 em) under it a subscript. A big operator stands at its operand's level.
@@ -418,7 +430,7 @@ Each item of a line gets a kind:
 
 | Kind | Items |
 |---|---|
-| seed (makes a formula) | constructs; glyphs with an accent or a cancel; drawn brackets and bars; tall bracket glyphs; a maths-role glyph that is italic or in a face only formulas use (Word's equation font, a Greek face, MathType's anonymous fonts); a Symbol or MT Extra bracket piece or character sqa-font lacks; italic seeds; stacked scripts |
+| seed (makes a formula) | constructs; glyphs with an accent or a cancel; drawn brackets and bars; tall bracket glyphs; big operators; a maths-role glyph that is italic or in a face only formulas use (Word's equation font, a Greek face, MathType's anonymous fonts); a Symbol or MT Extra bracket piece or character sqa-font lacks; italic seeds; stacked scripts |
 | maths (joins at either end) | other maths-role glyphs (upright Times letters and digits) |
 | between (joins only between two formula glyphs) | spaces and . , ; :; other Symbol and MT Extra characters (MT Extra a symbol face as Symbol is: Word inserts from both into text, N5 Chemistry 2015 Q5's equation's ⇋, AH Chemistry's state "(ℓ)"); digits and the signs `= + − - – × ÷ / ( ) [ ] · ∙ ⋅ . , : < > ≤ ≥ ≈ ± ∝ → ← ⇒`; a function name of the text face just before maths ("name": spaced as an operator) |
 | none (text) | everything else; quotation marks; a scheme's marks; upright maths-face words of two letters or more set apart by spaces that are no function names (MathType's text style) |
@@ -461,8 +473,8 @@ From each seed or maths item, a formula's span:
   0.16 em, "sinθ", "sin⁻¹ x": `functionBefore`; min and max only set against it).
 - **leaves a step out**: a scheme's step, a bullet with its number after it in small digits ("•⁴"), is the text's in
   any face (2015 Higher's numbers are Times); a bullet alone is a sign ("a • b").
-- **closes its brackets**: it runs on to close a bracket it opened; a bracket it cannot close is the text's
-  ("563×10⁻⁹(m)"); a bracket it closes, set just before it or with what it holds set against it (text's digits: "(16)^{3/2}"), is taken; the text's brackets round a whole formula
+- **closes its brackets**, round or square: it runs on to close a bracket it opened; a bracket it cannot close is the text's
+  ("563×10⁻⁹(m)"); a bracket it closes, with only the text's digits, signs and spaces between ("(16)^{3/2}", "[(3 – 2x)"), is taken; the text's brackets round a whole formula
   ("(s–t)") are left out; it never ends inside a number.
 
 ### The record (`record`, `formulaSize`)

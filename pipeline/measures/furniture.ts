@@ -485,7 +485,8 @@ function hidden(doc: DocModel, pg: PageModel, mark: Uint8Array, dmark: Uint8Arra
   const fillGrid = new Grid(Float64Array.from(fills));
   for (let k = 0; k < g.n; k++) {                   // (never one a cover only crosses: old AH Mathematics 2015 MS Q15's
     const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2, at: Box = [cx, cy, cx, cy];   //  struck digits)
-    if (cv.holds(g.ink.subarray(4 * k, 4 * k + 4), g.last[k]!) || (g.color[k] === 0xFFFFFF && !fillGrid.query(at).length)) mark[k] = Furn.HIDDEN;   // (white too:
+    const ink = g.ink.subarray(4 * k, 4 * k + 4);   // (patches meeting over it too: old Higher 2008 P1 Q3's vectors, corrected in white and reprinted)
+    if (cv.holds(ink, g.last[k]!) || cv.together(ink, g.last[k]!) || (g.color[k] === 0xFFFFFF && !fillGrid.query(at).length)) mark[k] = Furn.HIDDEN;   // (white too:
   }                                                                                                                      //  N5 GC 2025 Q4's labels
   for (let d = 0; d < ds.n; d++) {                                                                                       //  set under the sketch)
     const half = ds.stroke[d]! >= 0 ? ds.width[d]! / 2 : 0, b = ds.box.subarray(4 * d, 4 * d + 4);   // (whole under one cover, its

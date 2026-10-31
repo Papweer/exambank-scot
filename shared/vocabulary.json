@@ -14,6 +14,10 @@
    "family": "text-serif"
   },
   {
+   "match": "adobefanheiti",
+   "family": "serif"
+  },
+  {
    "match": "times",
    "family": "serif"
   },

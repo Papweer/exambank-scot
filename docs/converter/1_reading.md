@@ -399,6 +399,11 @@ Its geometry, as PyMuPDF's text trace computes it, in C floats:
 Colour is the op's, with near-black settled to 0. Bold and italic are the font's; `slant` the matrix's. Every coordinate, size and direction
 is rounded to 0.01 pt, halves to even (`core/geom.ts` `r2Even`), so a shared baseline is an equal y.
 
+A face turned twice, each glyph and its line, prints upright on a line a quarter turn from the level (`seated`: a CJK
+fallback's Latin, AH Engineering Science 2016 Q5's signs among Times letters): its digits and brackets all taller than
+wide, as no text turned so has them. Such glyphs go on the level, by their ink, on the line the least-risen of its digits'
+ink stands on.
+
 ## The readings
 
 After naming, the page's glyph records go through these readings, in this order (`CHAIN`, then `inked` and
@@ -646,6 +651,8 @@ pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages 
 3. each row sorted along; a space that starts in, and has its centre `ON_LETTER` (0.5 pt) inside, a run of the row's
    letters (non-space glyphs touching within 0.3 pt) is dropped (`row` −1; trace `rows.on-letters`): one starting before
    the run stands between letters, InDesign's fixed space moved back over the next letter (`O – H`);
+   (each row's stretches, `STRETCH` 3 em apart, are taken apart for the stray rule, which a row running on from another
+   column's baseline would hide: a modulus's bars 0.36 pt off their line, the closing one at its end);
 4. each prime joins the level row it stands against: of those from `BASELINE` under it to `PRIME_RISE` (0.15 em) over,
    starting inside their extent (+1 pt), the one whose glyph ends nearest before it (`rows.primes`: MathType sets a prime
    a little above its letter); none, the row on its baseline, so one opening a row stays in it;
@@ -855,8 +862,9 @@ the right band or turned; "continued" with its label run (schemes); "(n)" within
 kept as `totals` where its glyphs are still totals at the end.
 
 Then:
-- **Hidden** (`hidden()`, `pdf/covers.ts`): a glyph whose ink one cover painted after its last copy holds whole, and
-  a drawing whose box, grown by half its stroke, one does (not its ends under two: a line between them shows) (an
+- **Hidden** (`hidden()`, `pdf/covers.ts`): a glyph whose ink one cover painted after its last copy holds whole, or
+  several hold between them (`together`, every one of `POINTS` × `POINTS` points under one: white patches meeting over
+  a corrected letter, old Higher 2008 P1 Q3's vectors, reprinted on top), and a drawing whose box, grown by half its stroke, one does (not its ends under two: a line between them shows) (an
   underline under a later picture, N5 CS 2018 Q18's links; outlined letters a later fill hides, revised AH Chemistry
   2013 MS Q5's); a white glyph whose centre lies on no fill (no filled drawing, no picture). A cover holds a box when
   its corners and its middle lie under it and, for a shape or a clipped image, no edge of its outline passes through

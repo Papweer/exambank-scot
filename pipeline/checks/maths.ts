@@ -12,6 +12,7 @@ import { isAlpha } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { drawnInk, lookAt, printedInks } from "../look/formula.ts";
+import { Furn } from "../measures/furniture.ts";
 import { places } from "../maths/places.ts";
 import { numberShare } from "../maths/mathjax.ts";
 import { formulaRuns } from "../maths/run.ts";
@@ -81,13 +82,13 @@ export function unsound(tree: Row): { noBase: boolean; unpaired: number } {
 const loneBracket = (tree: Row) => tree.atoms.length === 1 && !!tree.atoms[0]!.base && isCon(tree.atoms[0]!.base) && tree.atoms[0]!.base.node.k === "delim";
 
 /** a glyph printed inside a formula's ink that it does not hold (what should be in it: a prime, a "…" between brackets) */
-function strays(f: SideFormula, pg: PageModel): string[] {
+function strays(f: SideFormula, pg: PageModel, unseen: Uint8Array): string[] {
   const own = new Set(f.glyphs.map((g) => g.k)), g = pg.glyphs, em = 0.1 * f.size, out: string[] = [];
   const body = f.glyphs.filter((m) => !BRACES.includes(m.c));   // (a brace down several lines holds them, in its formula or not)
   if (!body.length) return out;
   const x0 = Math.min(...body.map((m) => m.ink[0])), y0 = Math.min(...body.map((m) => m.ink[1])), x1 = Math.max(...body.map((m) => m.ink[2])), y1 = Math.max(...body.map((m) => m.ink[3]));
   for (let k = 0; k < g.n; k++) {
-    if (own.has(k) || g.dir[k] || !g.c[k]!.trim()) continue;
+    if (own.has(k) || g.dir[k] || !g.c[k]!.trim() || unseen[k] === Furn.HIDDEN) continue;
     const cx = (g.ink[4 * k]! + g.ink[4 * k + 2]!) / 2, cy = (g.ink[4 * k + 1]! + g.ink[4 * k + 3]!) / 2;
     if (cx > x0 + em && cx < x1 - em && cy > y0 + em && cy < y1 - em) out.push(g.c[k]!);
   }
@@ -127,7 +128,7 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
       if (noBase) bad.push("a script with no base");
       if (unpaired > 1) bad.push(`${unpaired} brackets unpaired`);
       else if (unpaired) failures.push({ code: "maths-split", side, piece: s.pieces[f.piece]?.key, text: f.tex, message: `${at} a bracket with no partner: the rest of it read as text` });
-      const stray = strays(f, ctx.page(s.doc, f.page));
+      const stray = strays(f, ctx.page(s.doc, f.page), ctx.measures(s.doc).furniture[f.page]!.glyph);
       if (stray.length) bad.push(`"${stray.join("")}" printed inside it`);
       if (against.has(f)) bad.push(`read apart from "${against.get(f)!.tex.slice(0, 40)}"`);
       if (!r.typeset.ok) { fail("maths-compile", `does not compile: ${r.typeset.error}`); bad.push("does not compile"); }

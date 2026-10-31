@@ -99,6 +99,11 @@ function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Map
       || (SIGNS_SPACED.has(g.c) && Math.abs(d) < RISE_SIGN * g.size)) ? 0   // (Symbol's + set high among a Word face's: old AH 2015 Q2's x² + 2)
       : Math.abs(d) < 0.02 * top ? 0 : d > 0 ? 1 : -1);
   }
+  const along = [...glyphs].sort((a, b) => a.box[0] - b.box[0]);
+  along.forEach((g, i) => {                           // (full size, nearer the line than the smaller script before it: back on the
+    const was = along[i - 1], l = out.get(g)!;        //  line, old Higher 2015 P1 Q16's log_e 6, its 6 0.18 em low)
+    if (l && was && g.size >= share * top && was.size < share * top && out.get(was) === l && Math.abs(baseY - g.y) < Math.abs(baseY - was.y)) out.set(g, 0);
+  });
   for (const g of glyphs) {                           // (a big operator is at its operand's level: "e^{∫P(x)dx}")
     if (!BIG_OPS.includes(g.c) || out.get(g) !== 0) continue;
     let next: MG | null = null;
@@ -135,14 +140,18 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
   its = caseFractions(its, ctx);
   its = bigOps(its, ctx);
   const glyphs = its.filter((t): t is MG => !isCon(t)), cons = its.filter(isCon), lv = levels(glyphs, cons, scriptShare(ctx.ss));
-  const glyphMain = mainOf(glyphs), main: readonly Item[] = glyphMain.length ? glyphMain : cons.filter((c) => !c.small && LINE_CONS.includes(c.node.k));
+  const glyphMain = mainOf(glyphs), line = cons.filter((c) => !c.small && LINE_CONS.includes(c.node.k));
+  const main: readonly Item[] = glyphMain.some((g) => !scaled(g)) || !line.length ? glyphMain : line;   // (a ∫ alone among them no measure: old Higher 2012 P1 Q14's ∫(2x − 1)^½)
   const order = its.map((t, i) => ({ t, i })).sort((a, b) => a.t.box[0] - b.t.box[0] || centreX(a.t) - centreX(b.t) || a.i - b.i).map((e) => e.t);   // (a tie by
                                                       //  middles: a modulus's bar drawn in the 1's bearing, old 2013 AH scheme Q6)
   if (main.length) {                                  // (a small fraction set raised after its base is its exponent; a row of
     const base = median(main.map((g) => g.y)), em = Math.max(...main.map((g) => g.size));   //  constructs alone by its full ones:
                                                                                              //  2018 AH scheme Q8's "[…]^{π/2}_{π/6}")
     order.forEach((t, k) => {
-      if (!isCon(t) || !(t.small || t.size < scriptShare(ctx.ss) * em)) return;   // (or any construct set small: a bracketed half)
+      if (!isCon(t)) return;
+      const was = order[k - 1], against = !was ? 0 : isCon(was) ? was.box[3] - was.box[1] : was.size;   // (or any construct set small: a bracketed half; a root small
+      if (!((t.node.k === "sqrt" ? t.small && t.size < scriptShare(ctx.ss) * against : t.small) || t.size < scriptShare(ctx.ss) * em)) return;   //  only against what it follows:
+                                                      //  old Higher 2007 scheme Q6's 5√2/2, a small fraction, its root no script of the 5; Mechanics 2026 scheme Q15's […]^{√6})
       let l = t.axis < base - RAISED * em ? 1 : t.axis > base + LOWERED * em ? -1 : 0;
       if (l < 0 && !closes(order[k - 1])) l = 0;
       const before = order[k - 1], up = before ? lv.get(before as MG) ?? 0 : 0;
@@ -252,7 +261,7 @@ function runOn(taken: Set<Item>, cands: readonly Item[], ok: (t: Item) => boolea
 const LIMIT_CENTRED = 0.3;            // em: and it stands centred on its sign within this
 export const LIMIT_REACH = 0.3;
 export const SIDE_LIMIT = 0.5;        // em: a limit set beside its sign starts this close after it (MathType's 0.1-0.2)
-const SIDE_THIRD = 1 / 3;             // of the sign's height: a side limit's middle lies in its top or foot this deep
+export const SIDE_THIRD = 1 / 3;             // of the sign's height: a side limit's middle lies in its top or foot this deep
 const SIDE_PAST = 0.5;                // em: and this far past its sign's top or foot at most
 
 /** the limits set beside a big operator (MathType's tall ∫ "from 0 to 1/√10", 2017 AH Mathematics Q6): no larger than
@@ -267,10 +276,9 @@ export function sideLimits(ink: Box, items: readonly Item[], em: number, free: (
   const middle = after.filter((t) => centreY(t) > ink[1] + SIDE_THIRD * h && centreY(t) < ink[3] - SIDE_THIRD * h);
   const small = after.filter((t) => t.size <= em && free(t) && (isCon(t) || !scaled(t)));   // (never a bracket or its pieces: old 2015
                                                                                           //  AH scheme Q17's ⎛⎜⎝ after its ∫)
-  const mid = (ink[1] + ink[3]) / 2;
-  for (const side of [-1, 1] as const) {             // (on its half of the sign: the integrand spans both, old 2013 AH
-    const at = (t: Item) => (side < 0 ? ink[1] - SIDE_PAST * em <= centreY(t) && centreY(t) <= ink[1] + SIDE_THIRD * h && t.box[3] <= mid + 0.1 * em   //  scheme Q6's
-      : ink[3] - SIDE_THIRD * h <= centreY(t) && centreY(t) <= ink[3] + SIDE_PAST * em && t.box[1] >= mid - 0.1 * em);                                  //  "(⅓ du)/u")
+  for (const side of [-1, 1] as const) {             // (short of the sign's other third: the integrand spans both, old 2013 AH scheme Q6's "(⅓ du)/u";
+    const at = (t: Item) => (side < 0 ? ink[1] - SIDE_PAST * em <= centreY(t) && centreY(t) <= ink[1] + SIDE_THIRD * h && t.box[3] <= ink[3] - SIDE_THIRD * h   //  a limit's
+      : ink[3] - SIDE_THIRD * h <= centreY(t) && centreY(t) <= ink[3] + SIDE_PAST * em && t.box[1] >= ink[1] + SIDE_THIRD * h);       //  fraction past its middle, old Higher 2015 P1 Q19's 3π/4)
     const starts = small.filter((t) => at(t) && t.box[0] <= ink[2] + SIDE_LIMIT * em && !middle.some((m) => m.box[2] <= t.box[0] + 0.1 * em));
     if (!starts.length) continue;
     const taken = new Set<Item>(starts);

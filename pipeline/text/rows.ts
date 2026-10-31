@@ -23,9 +23,10 @@ export const ON_LETTER = 0.5;       // pt: a space centred this far inside a let
 export const PRIMES = "′″‴";
 export const PRIME_RISE = 0.15;     // em: MathType sets a prime this far above its letter's baseline at most
 const STRAY = 3;                    // glyphs: a row of no more that stand in another's gaps, off it by PRIME_RISE at most, are that row's
-const STRAYS = /^[\d+−\-–—×÷=]$/;    // digits and signs only: a word a little off another row is its own (old AH Mathematics 2013 scheme Q11's "and"), a
+const STRAYS = /^[\d+−\-–—×÷=|]$/;    // digits and signs only: a word a little off another row is its own (old AH Mathematics 2013 scheme Q11's "and"), a
                                     // tick, a bar or a script's letter too (Higher Engineering Science 2018 scheme Q8's M1 h)
 const FULL_SIZE = 0.85;             // of its neighbours' size: no script
+const STRETCH = 3;                  // em empty along a row: what lies either side is no one stretch
 const FLANK = 0.6;                  // em: and they stand this close either side
 
 export interface Rows {
@@ -94,8 +95,13 @@ export function buildRows(pg: PageModel): Rows {
   // (3b) a few full-size glyphs a little off the row they stand in, in its gaps, are its: a Word equation's "+" or a digit
   // printed off its line (AH Mathematics 2016 Q3's (2i + 3j), AH Physics revised 2013 scheme Q10's 10⁻¹⁰)
   const printed = (r: Row) => r.glyphs.filter((k) => !space[k]);
-  for (const r of rows) {
-    const own = printed(r);
+  const clusters = (ids: number[]) => {               // (cut where STRETCH em and more lie empty)
+    const out: number[][] = [];
+    ids.forEach((k, i) => { if (i && box(k, 0) - box(ids[i - 1]!, 2) < STRETCH * g.size[k]!) out[out.length - 1]!.push(k); else out.push([k]); });
+    return out;
+  };
+  for (const r of rows) for (const own of clusters(printed(r))) {   // (each stretch of a row on its own: a row can run on across the page from another column's
+                                                      //  baseline, old AH 2013 scheme Q13's bars on the row of the column before)
     if (!own.length || own.length > STRAY || !level(r.glyphs[0]!) || !own.every((k) => STRAYS.test(g.c[k]!))) continue;
     const home = rows.find((t) => {
       if (t === r || !level(t.glyphs[0]!) || !t.glyphs.length) return false;
@@ -103,13 +109,15 @@ export function buildRows(pg: PageModel): Rows {
       if (on.length < 3 * own.length || rise > PRIME_RISE * g.size[own[0]!]!) return false;
       return own.every((k) => {                       // (close between two of its glyphs, as large)
         const reach = FLANK * g.size[k]!, left = on.filter((h) => box(h, 2) <= box(k, 0) + 0.5 && box(k, 0) - box(h, 2) <= reach), right = on.filter((h) => box(h, 0) >= box(k, 2) - 0.5 && box(h, 0) - box(k, 2) <= reach);
-        return left.length > 0 && right.length > 0 && !on.some((h) => box(h, 0) < box(k, 2) - 0.5 && box(h, 2) > box(k, 0) + 0.5) && [...left, ...right].every((h) => g.size[k]! >= FULL_SIZE * g.size[h]!);
+        const sides = g.c[k] === "|" ? +(left.length > 0) + +(right.length > 0) >= 1 : left.length > 0 && right.length > 0;   // (a modulus's closing bar may end its line: old AH 2013 scheme Q13's |f(x)|)
+        return sides && !on.some((h) => box(h, 0) < box(k, 2) - 0.5 && box(h, 2) > box(k, 0) + 0.5) && [...left, ...right].every((h) => g.size[k]! >= FULL_SIZE * g.size[h]!);
       });
     });
     if (!home) continue;
     if (TRACING) trace("rows.strays", own.map((k) => glyphSubject(pg, k)), { row: home.base });
-    home.glyphs = [...home.glyphs, ...r.glyphs].map((k, i) => ({ k, i })).sort((a, b) => box(a.k, 0) - box(b.k, 0) || a.i - b.i).map((e) => e.k);
-    r.glyphs = [];
+    const moved = own.length === printed(r).length ? r.glyphs : own;
+    home.glyphs = [...home.glyphs, ...moved].map((k, i) => ({ k, i })).sort((a, b) => box(a.k, 0) - box(b.k, 0) || a.i - b.i).map((e) => e.k);
+    r.glyphs = moved === r.glyphs ? [] : r.glyphs.filter((k) => !moved.includes(k));
   }
   // (4) in reading order
   rows = rows.filter((r) => r.glyphs.length);

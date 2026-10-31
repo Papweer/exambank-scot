@@ -5,17 +5,18 @@
 // (Higher CS 2018 Q14's grey pill over a first copy of its label). Thin rules never cover: a line struck through text
 // is no paint over it.
 //   covers(doc, p) -> { holds(box, seq) }: a cover painted after seq holds the box whole (its corners and middle in it, and a shape's outline nowhere through it: a shape need not be
-//     convex)
+//     convex); together(box, seq): covers painted after seq hold it between them (patches meeting over a glyph)
 
 import { Grid } from "../core/spatial.ts";
 import type { DocModel } from "./page.ts";
 import { DrawKind, meetsBox, opOutline, outline } from "./paths.ts";
 import { Op, Picture } from "./trace.ts";
 
-export interface Covers { holds(b: ArrayLike<number>, seq: number): boolean }
+export interface Covers { holds(b: ArrayLike<number>, seq: number): boolean; together(b: ArrayLike<number>, seq: number): boolean }
 
 const NORMAL = 0;                   // mupdf.Device.BLEND_MODES' index of "Normal"
 const EDGE_IN = 0.5;                // pt: an outline this far inside a box's sides passes through it (one along its edge does not)
+const POINTS = 5;                   // along each side: where a box is looked at under several covers
 
 /** per op: painted inside a group blended otherwise than normally, or under a soft mask (the graphics state's: its
  *  definition, then what it masks until the clip it pushed is popped; AH Physics 2019 Q3's photograph over a beam that
@@ -122,6 +123,16 @@ export function covers(doc: DocModel, p: number): Covers {
                                                     //  whose hole is the box, its inner edge along the box's sides, Higher CS 2016 Q14's button)
       });
       return hit;
+    },
+    together(b, seq) {
+      const later: number[] = [];
+      grid.visit([b[0]!, b[1]!, b[2]!, b[3]!], 0, (i) => { if (seqs[i]! > seq) later.push(i); });
+      if (later.length < 2) return false;
+      for (let u = 0; u < POINTS; u++) for (let v = 0; v < POINTS; v++) {
+        const x = b[0]! + (b[2]! - b[0]!) * u / (POINTS - 1), y = b[1]! + (b[3]! - b[1]!) * v / (POINTS - 1);
+        if (!later.some((i) => inside[i]!(x, y))) return false;
+      }
+      return true;
     },
   };
 }

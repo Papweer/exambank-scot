@@ -206,7 +206,7 @@ Besides, a formula a reader would see broken also fails `maths-malformed`:
 | brackets round nothing | `\left( \right)` with no gap: what they held read as text beside them (printed empty, they keep their gap, `\kern`) |
 | a script with no base | a prescript on anything but a letter, a script on nothing (`unsound`): the formula cut before its base, a vector's rows read as a script |
 | two or more brackets unpaired | a bar read as a bracket, a formula cut at both ends |
-| "…" printed inside it | a glyph it does not hold whose ink's middle lies inside its ink, `strays`: a lost exponent, a sign on a row of its own, the limit of an integral |
+| "…" printed inside it | a glyph it does not hold, and no hidden one, whose ink's middle lies inside its ink, `strays`: a lost exponent, a sign on a row of its own, the limit of an integral |
 | read apart | another formula set against it (0.4 em along or less, half the smaller's height shared) with its baseline `OFF.levels` (0.3 em) or more off: `apart`, a construct homed on the wrong row |
 | part N em off | a part `OFF.part` (0.75 em) or more from what holds it (a fraction's denominator from its fraction): each place's own shift, which the glyph test cannot see, a part measured against itself; not a root's radicand, which moves with its root |
 | N em from its neighbours | a glyph `OFF.along` (1 em) or more from the median of the `NEIGHBOURS` either side, drift along the formula aside; not an arrow, MathJax's measured from its other end |

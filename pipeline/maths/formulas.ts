@@ -42,6 +42,7 @@ const SAME_BASE = 0.1;              // em: lines whose baselines lie this close 
 export const FUNCTIONS = new Set(["sin", "cos", "tan", "sec", "cot", "csc", "cosec", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan",
   "log", "ln", "lg", "exp", "lim", "max", "min", "det", "arg"]);   // upright words that are maths (\sin), set against a formula
 const QUOTES = "“”‘";               // double quotation marks and an opening single one: the text's (a ’ may be a prime)
+const OPENING = "([", CLOSING = ")]";
 const OPERATORS = "=+−-–×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒";   // (Word's maths types a minus as an en dash: old Higher 2013 scheme Q24's "V₂ – V₁")
 const ARROWS = "→←↔⇒⇐⇔⎯";
 const FORMULA = /^[\p{L}\p{N}_α-ωΑ-Ω]+([=+−\-×/()]+[\p{L}\p{N}_α-ωΑ-Ω()]*)+$/u;
@@ -348,7 +349,7 @@ function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
 function kindOf(t: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (isCon(t)) return "seed";
   const g = t;
-  if (g.acc || g.cancel !== undefined || (g.drawn && "|()".includes(g.c)) || tallGlyph(g)) return "seed";   // (brackets and
+  if (g.acc || g.cancel !== undefined || (g.drawn && "|()".includes(g.c)) || tallGlyph(g) || BIG_OPS.includes(g.c)) return "seed";   // (brackets and
   if (isSpace(g.c) || ".,;:".includes(g.c)) return "between";   // a modulus's bars drawn as shapes)
   if (QUOTES.includes(g.c)) return null;                // (quotation marks are the text's, in whatever font: AH Mathematics
   if (seeds.has(g)) return "seed";                      //  2025 scheme Q14's “P(x) = −2/x”)
@@ -544,7 +545,7 @@ const reachesAcross = (a: Item, b: Item, widest: number) =>
  *  text's brackets round the whole of it left out (end: the closing one) */
 function bracketed(ln: readonly Item[], kinds: readonly Kind[], start: number, i: number, last: number, text: Item[], widest: number): { i: number; last: number; end: Item | null } {
   const open = [0];                                  // (the brackets opened before each item, less those closed: a range's depth)
-  for (const t of ln) open.push(open[open.length - 1]! + (ch(t) === "(" ? 1 : ch(t) === ")" ? -1 : 0));
+  for (const t of ln) open.push(open[open.length - 1]! + (OPENING.includes(ch(t)) ? 1 : CLOSING.includes(ch(t)) ? -1 : 0));
   const depthOf = (a: number, b: number) => open[b + 1]! - open[a]!;
   let depth = depthOf(i, last);
   for (let k = last + 1; depth > 0 && k < ln.length && kinds[k] !== null; k++) {   // close the brackets the formula opened
@@ -553,7 +554,7 @@ function bracketed(ln: readonly Item[], kinds: readonly Kind[], start: number, i
   }
   if (depth > 0) {                                    // a bracket it cannot close is the text's: "563×10⁻⁹(m)"
     let opened: number[] = [];
-    for (let m = i; m <= last; m++) { if (ch(ln[m]!) === "(") opened.push(m); else if (ch(ln[m]!) === ")" && opened.length) opened.pop(); }
+    for (let m = i; m <= last; m++) { if (OPENING.includes(ch(ln[m]!))) opened.push(m); else if (CLOSING.includes(ch(ln[m]!)) && opened.length) opened.pop(); }
     if (opened.length && opened[0]! < start) {        // (taken going left: the formula starts after it, what lies before
       text.push(...ln.slice(i, opened[0]! + 1));      //  given back; never ending before its seed: 2017 AH Mathematics
       i = opened[0]! + 1;                             //  Q14's "+(9")
@@ -565,12 +566,12 @@ function bracketed(ln: readonly Item[], kinds: readonly Kind[], start: number, i
   }
   depth = depthOf(i, last);
   while (depth < 0) {                                 // (the bracket it closes, set before it: "(y₂ − y₁)/(x₂ − x₁)"; what it holds
-    let j = i;                                        //  set against it, text's digits: "(16)^{3/2} =", 2016 AH Mechanics scheme Q7)
-    while (i < last && j > 0 && text[text.length - 1 - (i - j)] === ln[j - 1] && num(ln[j - 1]!) && touch(ln[j - 1]!, ln[j]!)) j--;
-    if (j === 0 || text[text.length - 1 - (i - j)] !== ln[j - 1] || ch(ln[j - 1]!) !== "(" || !reachesAcross(ln[j - 1]!, ln[j]!, widest)) break;
+    let j = i;                                        //  the text's digits, signs and spaces: "(16)^{3/2} =", 2016 AH Mechanics scheme Q7; "[(3 – 2x)", old Higher 2013 scheme Q5)
+    while (i < last && j > 0 && text[text.length - 1 - (i - j)] === ln[j - 1] && (num(ln[j - 1]!) || sp(ln[j - 1]!) || SIGNS_SPACED.has(ch(ln[j - 1]!))) && reachesAcross(ln[j - 1]!, ln[j]!, widest)) j--;
+    if (j === 0 || text[text.length - 1 - (i - j)] !== ln[j - 1] || !OPENING.includes(ch(ln[j - 1]!)) || !reachesAcross(ln[j - 1]!, ln[j]!, widest)) break;
     text.length -= i - j + 1; i = j - 1; depth++;
   }
-  while (depth < 0 && last > start && ch(ln[last]!) === ")") {   // (a bracket it did not open, at its end: the text's,
+  while (depth < 0 && last > start && CLOSING.includes(ch(ln[last]!))) {   // (a bracket it did not open, at its end: the text's,
     last--; depth++;                                             //  "(or d = v̄t)" giving d=vt), ; never back past its
     while (last > start && sp(ln[last]!)) last--;                //  seed, where the next formula starts again: Higher
   }                                                              //  Physics 2017 Q10's axis label "(×10⁶ m⁻¹)"

@@ -39,6 +39,11 @@ test("a fixed space set as a space moved back stays, its box over the next lette
   assert.deepEqual(rowsOf(page([{ c: "A", x: 10, y: 100, w: 10 }, { c: " ", x: 12, y: 100.2, w: 3 }])), ["A"]);
 });
 
+test("modulus bars a little off their line, split from it by another column's baseline, join it, the closing bar at its end (old AH 2013 scheme Q13's |f(x)|)", () => {
+  const pg = page([{ c: "a", x: 10, y: 549.9, w: 6 }, ..."sketc".split("").map((c, i) => ({ c, x: 170 + 5 * i, y: 550.6, w: 5 })), { c: "=", x: 200, y: 550.6, w: 8 }, { c: "|", x: 210, y: 550.3, w: 3.5 }, { c: "f", x: 213.5, y: 550.6, w: 6 }, { c: "x", x: 220, y: 550.6, w: 6 }, { c: "|", x: 226, y: 550.3, w: 3.5 }]);
+  assert.ok(rowsOf(pg).includes("sketc=|fx|"), rowsOf(pg).join(" / "));
+});
+
 test("a prime sits with the row it stands against, whichever row its baseline is nearer (2016 Higher scheme Q9's f′ beside \"e.g.\")", () => {
   const pg = page([{ c: "e", x: 10, y: 321.5 }, { c: "g", x: 16, y: 321.5 }, { c: "f", x: 36, y: 322.25, w: 3 }, { c: "′", x: 41.9, y: 321.7, sz: 11.7, w: 2.9 },
     { c: "(", x: 46.7, y: 322.25 }, { c: "k", x: 98, y: 321.5 }]);

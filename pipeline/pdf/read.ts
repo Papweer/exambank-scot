@@ -423,8 +423,30 @@ function alongAcross(g: G): [number, number, number] {
   return [a, a + adv, across];
 }
 
+/** a face turned twice, each glyph and its line, so that it prints upright (a CJK fallback's Latin: AH Engineering Science
+ *  2016 Q5's signs, among Times letters on the level): on a line a quarter turn from the level, its digits and brackets all
+ *  taller than wide, as no text turned so has them -> on the level, by their ink, on the line its digits' ink stands on, by
+ *  the least of them */
+function seated(gs: G[]): G[] {
+  const faces = new Map<number, { upright: boolean; rise: number }>();
+  for (const g of gs) {
+    if (g.dir[0] !== 0 || !g.ink || !/^[\d()]$/.test(g.c)) continue;
+    const face = faces.get(g.font) ?? { upright: true, rise: Infinity };
+    faces.set(g.font, face);
+    if (g.ink[3] - g.ink[1] <= g.ink[2] - g.ink[0]) face.upright = false;
+    if (/\d/.test(g.c)) face.rise = Math.min(face.rise, (g.y - g.ink[3]) / g.sz);
+  }
+  const level = (g: G) => { const f = faces.get(g.font); return !!f && f.upright && f.rise < Infinity && g.dir[0] === 0 && !!g.ink; };
+  if (!gs.some(level)) return gs;
+  return gs.map((g) => {
+    if (!level(g)) return g;
+    const ink = g.ink!;
+    return { ...g, dir: [1, 0] as [number, number], x: ink[0], y: g.y - faces.get(g.font)!.rise * g.sz, bb: [ink[0], g.bb[1], ink[2], g.bb[3]] as Rect };
+  });
+}
+
 export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings: Drawings): Glyphs {
-  let gs = characters(doc, p, names);
+  let gs = seated(characters(doc, p, names));
   gs = CHAIN.reduce((a, read) => read(a), gs);
   gs = drawnCircled(inked(gs), drawings);
   const n = gs.length, dirIndex = new Map<string, number>();

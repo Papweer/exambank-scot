@@ -8,7 +8,7 @@
 //   radicals(shapes) -> roots drawn with their vinculum; drawnSurd(shapes, bar) -> the strokes of a √ at a bar's start
 // Each window is relative to the size of the glyphs beside the shape (their median), as Python's.
 
-import { isAlnum, isSpace } from "../core/chars.ts";
+import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
 import { union, type Box } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import { median } from "../core/stats.ts";
@@ -18,7 +18,7 @@ import type { PageModel } from "../pdf/page.ts";
 import { diagonal, onLine } from "../structure/decorations.ts";
 import { BASELINE } from "../text/rows.ts";
 import { scriptShare } from "./rows.ts";
-import type { MG } from "./tree.ts";
+import { SIGNS_SPACED, type MG } from "./tree.ts";
 
 export const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it
 export const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level
@@ -164,7 +164,7 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
     }
     if (sh.kind(d) !== DrawKind.SHAPE || w <= 0 || h <= 0 || !curve || !curvy) continue;
     const beside = near.around(r, 0.5 * near.big).filter((g) => g.box[1] < r[3] && g.box[3] > r[1] && gap(g.box, r) < 0.5 * g.size);
-    if (!beside.some((g) => isAlnum(g.c))) continue;
+    if (!beside.some((g) => isAlnum(g.c) || SIGNS_SPACED.has(g.c))) continue;   // (a sign too: old Higher 2010 P1 Q3's column, its − against the curve)
     const sz = median(beside.map((g) => g.size));
     if (!(w <= 0.45 * sz && h >= 0.8 * sz && h >= 2.0 * w)) continue;   // (narrow and tall: a circle round a charge's sign
     const pts: [number, number][] = [];                                //  is no bracket)
@@ -323,9 +323,11 @@ export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
     if (!mathtypeFace(h) && pieces.length < 2) {      // (one arrow as wide as the letters under it)
       const x0 = h.box[0], x1 = h.box[2];
       const over = glyphs.filter((g) => g !== h && !/^\p{P}$/u.test(g.c) && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
+      const lo = Math.min(...over.map((g) => g.box[0])), hi = Math.max(...over.map((g) => g.box[2])), line = over[0]?.y ?? 0;
+      const word = glyphs.some((g) => !over.includes(g) && isAlpha(g.c) && Math.abs(g.y - line) < 0.5 && (Math.abs(g.box[2] - lo) < 0.1 * h.size || Math.abs(g.box[0] - hi) < 0.1 * h.size));
       if (over.length >= 2 && over.length <= 3 && over.every((g) => /^\p{Lu}$/u.test(g.c) || (/^\p{L}$/u.test(g.c) && g.it && FAMILIES[g.family].role === "maths"))
-          && Math.abs(Math.min(...over.map((g) => g.box[0])) - x0) <= 0.3 * h.size && Math.abs(Math.max(...over.map((g) => g.box[2])) - x1) <= 0.3 * h.size)
-        out.push([[h], over]);                        // (a vector's letters are its points, capitals, upright on old Higher
+          && lo - x0 <= 0.3 * h.size && x1 - hi <= 0.3 * h.size && !word)   // (no longer than them, and they no word's: an arrow can be the
+        out.push([[h], over]);                        //  shorter, old Higher 2008 P2 Q2's PQ→) (a vector's letters are its points, capitals, upright on old Higher
       continue;                                       //  Mathematics' papers, or italic in a maths face: the next line's "we"
                                                       //  under an arrow in text is no vector)
     }
@@ -472,13 +474,22 @@ export function radicals(sh: Shapes): Radical[] {
   return out;
 }
 
+/** a shape whose highest point is at its right end: a root's up-stroke, never the stroke falling to its foot, which a small
+ *  fraction's bar can start beside (old Higher 2012 scheme Q6's √(2/3), its bar read a second root's) */
+function rises(sh: Shapes, e: number, b: Box): boolean {
+  let top = Infinity, x = -Infinity;
+  for (const { kind, p } of sh.items(e)) for (let k = 0; k < (kind === Item.C ? 8 : 4); k += 2)
+    if (p[k + 1]! < top - 0.01 || (p[k + 1]! <= top + 0.01 && p[k]! > x)) { top = p[k + 1]!; x = p[k]!; }
+  return x === -Infinity || x >= b[2] - 1.0;
+}
+
 /** the line art forming a √ at a bar's left end (Word and MathType draw some roots): shapes whose right edge meets the
  *  bar's start and that reach down from it, with the strokes and outlines touching them that start left of it */
 export function drawnSurd(sh: Shapes, bar: { x0: number; y: number; drawings: readonly number[] }): number[] {
   const { x0, y } = bar;
   const main = sh.near([x0 - 2, y - 2, x0 + 2, y + 2], 0).filter((e) => {
     const b = sh.box(e);
-    return !bar.drawings.includes(e) && sh.kind(e) === DrawKind.SHAPE && Math.abs(b[2] - x0) <= 2.0 && b[1] - 2.0 <= y && y <= b[1] + 2.0 && b[3] - y > 3.0;
+    return !bar.drawings.includes(e) && sh.kind(e) === DrawKind.SHAPE && Math.abs(b[2] - x0) <= 2.0 && b[1] - 2.0 <= y && y <= b[1] + 2.0 && b[3] - y > 3.0 && rises(sh, e, b);
   });
   if (!main.length) return [];
   const got = new Set(main);
