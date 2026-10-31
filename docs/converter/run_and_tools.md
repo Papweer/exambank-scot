@@ -142,7 +142,7 @@ prints a summary line per course. It takes no question names. What it writes is 
 | `npm run pipeline -- …` | `node pipeline/run/cli.ts …` |
 | `npm run check` | `tsc -p tsconfig.json`: the pipeline type-checked (`pipeline/**/*.ts`) |
 | `npm run test:pipeline` | `node pipeline/test/shards.ts`: the unit tests in six processes side by side, about 15 s |
-| `npm run test:slow` | `node --test "pipeline/test/**/*.slow.ts"`: the determinism test |
+| `npm run test:slow` | `node --test "pipeline/test/**/*.slow.ts"`: the determinism test and the review page in a browser |
 | `npm test` | The rendering core's layout cases, the site test and the fonts check ([../site/overview.md](../site/overview.md#tests)) |
 | `npm run test:editor` | The question editor's test ([../site/editor.md](../site/editor.md)) |
 
@@ -410,17 +410,24 @@ since the page draws slots as printed); and these APIs:
 
 | Request | Answer |
 |---|---|
-| `GET /api/courses` | Every course with a review list: `[{id, name}]` |
-| `GET /api/questions/<course>` | The review list (the `todo` rows), each side with its verdict's state (`holds` or `changed`; a changed one's reasons led by "changed since your verdict") |
+| `GET /` | Sends the browser to the review page |
+| `GET /api/courses` | Every course with a review list and where its paper and scheme sides stand: `[{id, name, sides, ok, wrong, cleared, open, changed, malformed}]` (each side in one state; `malformed` of those still to look at) |
+| `GET /api/questions/<course>` | `{items, verdicts}`: the review list (the `todo` rows), each side with its verdict's state (`holds` or `changed`; a changed one's reasons led by "changed since your verdict"), and `review.json`'s verdicts |
 | `GET /api/original/<course>/<id>/<paper\|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>]` | The side's original as PNG at 2 px/pt: each frame's regions rendered by MuPDF, grown to everything they printed, stacked as the page stacks the converted frames; a place outlined in red, its top in the `X-Mark-Y` header |
 | `GET /api/original/<course>/<id>/<paper\|ms>?diff` | The original and the converted side over each other, frame by frame, at the comparison's capture scale (3 px/pt, the `X-Scale` header): each frame's original grown to the rows its capture drew (its column's width across, the marks drawn past its width with them), each pixel by how dark each is: dark in both, red in the original only, blue in the converted only. The capture is the comparison's (`pipeline/cache/captures/<id>`), used only where its compare key is the export's and work file's now on disk; else 404 |
 | `POST /api/review/<course>` | A verdict: JSON `{key: "<id>:<paper\|ms\|labels>", status: "ok" \| "wrong" \| "", note}` into `courses/<course>/review.json` |
-| `GET /api/outlines/<course>` | The course's characters printed as outlines or pictures, as read, with what was accepted or rejected (an acceptance no longer on the shapes read at its place: none) |
+| `GET /api/outlines/<course>` | The course's characters printed as outlines or pictures, as read, with what was accepted or rejected (an acceptance no longer on the shapes read at its place: none). `202 {done, total}` until the reading is done: ask again |
 | `GET /api/outline-image/<course>/<source>/<page>?box=x0,y0,x1,y1` | That part of the page as PNG, 6 px/pt |
 | `POST /api/outlines/<course>` | JSON `{source, key, chars \| null, reject?}`: a reading accepted into `courses/<course>/outlines.json`, or rejected with its reason into `review.json` under `outlines` |
 
 A POST must carry `content-type: application/json` (another site's page cannot post JSON unasked) and the course must
 exist. `review.json` is written whole (a temporary file renamed), keys sorted: the server is its only writer.
+
+A course's outlines are read on a thread of its own (`pipeline/tools/outlineread.ts`), since the server answers one
+request at a time: a first read traces the course's PDFs, minutes; one after a font, the vocabulary or an acceptance
+changed reads them again, half a minute; else the disk caches, a second. Each page that opens the tab asks for a new
+reading, as what it depends on changes under a running server, and the thread ends with it, taking the course's
+documents with it. A request while one is under way joins it.
 
 ### Contact sheets
 
@@ -472,7 +479,7 @@ list's ([6_checks.md](6_checks.md#the-review-list)).
 |---|---|
 | `npm run check` | Types, `strict` with `noUncheckedIndexedAccess` |
 | `npm run test:pipeline` | The unit tests, `pipeline/test/<area>/*.test.ts`, one folder per area of the pipeline (`core`, `pdf`, `text`, `measures`, `index`, `structure`, `maths`, `assemble`, `reset`, `render`, `look`, `checks`, `compare`, `run`, `tools`); they run in seconds on synthetic input, small extracts of page models or a PDF in the repository. `pipeline/test/shards.ts` splits the files into six shards (`--test-shard`), each run in one process (`--test-isolation=none`), side by side: a process a file spent most of the suite's CPU loading the same modules and documents again (251 s of CPU against 105 s, 25 s wall against 15). So the tests share a process with others: a test leaves no state behind that another could trip on (no closing of shared connections, no global settings changed). `node --test FILE` runs one file alone |
-| `npm run test:slow` | `pipeline/test/slow/determinism.slow.ts`: every eighth N5 Design and Manufacture question converted with one worker and with four, every export file and report byte for byte the same. Each run writes into a temporary folder (`PIPELINE_OUT`), the course's caches shared |
+| `npm run test:slow` | `pipeline/test/slow/determinism.slow.ts`: every eighth N5 Design and Manufacture question converted with one worker and with four, every export file and report byte for byte the same. Each run writes into a temporary folder (`PIPELINE_OUT`), the course's caches shared. `pipeline/test/tools/reviewpage.slow.ts`: the review page in Chromium, its verdicts in a temporary file: it opens, moves, judges and keeps a note |
 | `npm test` | After a site export: the core's layout cases, the site walked, and `fontcheck.ts` |
 
 The run-level tests: `run/context.test.ts` (nodes made once, an error once, own times, the failing node named),

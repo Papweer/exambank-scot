@@ -4,10 +4,12 @@
 // Serves, read only, site/, tools/devsite/ and courses/ (realpath-guarded under the repository); a course's
 // development export at /export/<c>/q/… (its pipeline/export/q/), a question with its slots' printed text joined from
 // its work file, as the page draws slots as printed.
-//   GET /api/courses                    every course with a review list: [{id, name}]
-//   GET /api/questions/<course>         its review list (the todo rows), each side with its verdict's state: "holds"
-//                                       when the side shows what the verdict judged (its digest), else "changed",
-//                                       which also leads the side's reasons
+//   GET /                               the review page
+//   GET /api/courses                    every course with a review list, where its sides stand: [{id, name, sides, ok,
+//                                       wrong, cleared, open, changed, malformed}]
+//   GET /api/questions/<course>         {items: its review list (the todo rows), each side with its verdict's state:
+//                                       "holds" when the side shows what the verdict judged (its digest), else
+//                                       "changed", which also leads the side's reasons; verdicts: review.json's}
 //   GET /api/original/<course>/<id>/<paper|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>]   the question's original as PNG:
 //                                       each frame's regions rendered by MuPDF at SCALE, stacked as the page stacks the
 //                                       converted frames, each region grown to all its
@@ -20,10 +22,11 @@
 //   POST /api/review/<course>           a verdict, JSON {key: "<id>:<paper|ms|labels>", status: ok | wrong | "", note}:
 //                                       recorded in courses/<course>/review.json under "question" with the side's
 //                                       current digest, the file written whole (the server its only writer)
-//   GET /api/outlines/<course>          the characters drawn as outlines or printed as pictures, read (pdf/outlinereads.ts):
-//                                       per source with any, each cluster's place, em, picture (where one) and characters
-//                                       (reading, rival, score, box) and what
-//                                       the user accepted of it ({chars} or null); read the first time, then cached
+//   GET /api/outlines/<course>          the characters drawn as outlines or printed as pictures, read (pdf/outlinereads.ts)
+//                                       on a thread of its own (tools/outlineread.ts): 202 {done, total} while it reads,
+//                                       asked again until 200: per source with any, each cluster's place, em, picture
+//                                       (where one) and characters (reading, rival, score, box) and what the user
+//                                       accepted of it ({chars} or null)
 //   GET /api/outline-image/<course>/<source>/<page>?box=x0,y0,x1,y1   that part of the page as PNG, OUTLINE_SCALE px a pt
 //   POST /api/outlines/<course>         JSON {source, key, chars: [one per shape, "" for none] | null, reject?: reason}:
 //                                       the cluster's reading accepted with those characters, into
@@ -35,15 +38,17 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { setTimeout as delay } from "node:timers/promises";
+import { Worker } from "node:worker_threads";
 import * as mupdf from "mupdf";
 import { encodePng } from "../core/png.ts";
 import { ROOT } from "../core/root.ts";
 import { release } from "../pdf/mupdf.ts";
 import { sideDigest } from "../run/review.ts";
-import { loadCourse, type Course, type SourceName } from "../core/course.ts";
-import { buildNames, type NameTable } from "../pdf/names.ts";
+import { loadCourse, type SourceName } from "../core/course.ts";
+import { buildNames } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
-import { accept, acceptedOutlines, documentOutlines, outlineKey, references, writeAccepted, type AcceptedCluster, type ReadCluster } from "../pdf/outlinereads.ts";
+import { accept, acceptedOutlines, outlineKey, references, writeAccepted, type AcceptedCluster, type ReadCluster } from "../pdf/outlinereads.ts";
 import type { Reference } from "../pdf/outlines.ts";
 import { printedExtents } from "../compare/original.ts";
 import { planes } from "../compare/planes.ts";
@@ -53,6 +58,7 @@ import { SCALE as CAPTURE_SCALE } from "../render/layers.ts";
 
 export const SCALE = 2, GAP = 6, EDGE = 1.0;   // px per pt; pt between a paper's pieces; pt either side of a scheme's frames
 export const OUTLINE_SCALE = 6, OUTLINE_PAD = 4;   // px per pt an outline cluster is drawn at; pt round it
+const OUTLINE_WAIT = 300;   // ms an outlines request waits for its reading before answering how far it has got
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ttf": "font/ttf", ".woff2": "font/woff2", ".pdf": "application/pdf" };
 const SERVED = ["site", path.join("tools", "devsite"), "courses"].map((d) => path.join(fs.realpathSync(ROOT), d) + path.sep);
@@ -60,9 +66,17 @@ const NAME = /^[a-z0-9-]+$/, ID = /^[a-z0-9_]+$/;
 
 type Json = Record<string, unknown>;
 type Verdict = { status: string; note?: string; when?: string; digest?: string };
-type Entry = { id: string; todo?: Record<string, { why: string[]; digest?: string; verdict?: string }> } & Json;
+type Entry = { id: string; todo?: Record<string, { why: string[]; malformed?: string[]; digest?: string; verdict?: string }> } & Json;
+type Review = { items: Entry[]; verdicts: Record<string, Verdict> };
 
-export interface ServeOptions { review?: (course: string) => string }   // (where a course's verdicts go: tests point it elsewhere)
+type OutlineReads = [source: string, clusters: ReadCluster[]][];
+/** how a course's outlines are read, reporting each document read */
+export type OutlineReader = (c: string, progress: (done: number, total: number) => void) => Promise<OutlineReads>;
+
+export interface ServeOptions {
+  review?: (course: string) => string;   // (where a course's verdicts go: tests point it elsewhere)
+  readOutlines?: OutlineReader;          // (tests stand in for the reading)
+}
 
 const courseDir = (c: string) => path.join(ROOT, "courses", c);
 const exportOf = (c: string, rest: string) => path.join(courseDir(c), "pipeline", "export", "q", rest);
@@ -103,11 +117,11 @@ function digestNow(c: string, entry: Entry | undefined, id: string, side: string
   return q ? sideDigest(q as never, side) : null;
 }
 
-export function questionList(c: string): Entry[] | null {
+export function questionList(c: string, file: string): Review | null {
   const rows = todos(c);
   if (!rows) return null;
   const items = [...rows.values()];
-  const verdicts = ((readJson(path.join(courseDir(c), "review.json")) as { question?: Record<string, Verdict> } | null)?.question) ?? {};
+  const verdicts = ((readJson(file) as { question?: Record<string, Verdict> } | null)?.question) ?? {};
   for (const it of items) for (const [side, t] of Object.entries(it.todo ?? {})) {
     const v = verdicts[`${it.id}:${side}`];
     if (!v) continue;
@@ -115,7 +129,20 @@ export function questionList(c: string): Entry[] | null {
     t.verdict = judged && now && judged !== now ? "changed" : "holds";
     if (t.verdict === "changed") t.why = ["changed since your verdict", ...t.why];
   }
-  return items;
+  return { items, verdicts };
+}
+
+/** where a course's paper and scheme sides stand (the page's own tally, tools/devsite/queue.js, keeps it up to date as
+ *  verdicts are given): each side in one state, and how many of those still to look at are malformed */
+function tally({ items, verdicts }: Review) {
+  const t = { sides: 0, ok: 0, wrong: 0, cleared: 0, open: 0, changed: 0, malformed: 0 };
+  for (const it of items) for (const [side, s] of Object.entries(it.todo ?? {})) {
+    const status = verdicts[`${it.id}:${side}`]?.status, found = s.why.length || s.malformed?.length;
+    const state = s.verdict === "changed" ? "changed" : status === "ok" || status === "wrong" ? status : found ? "open" : "cleared";
+    t.sides++; t[state]++;
+    if ((state === "open" || state === "changed") && s.malformed?.length) t.malformed++;
+  }
+  return t;
 }
 
 type Frame = { w: number; h: number; x0?: number; source: { doc: string; page: number; at: [number, number]; dy: number; rect?: [number, number, number, number] }[] };
@@ -259,25 +286,24 @@ export function diffPng(c: string, id: string, side: "paper" | "ms"): { png: Buf
   return { png: stacked(got.blocks), scale: S };
 }
 
-const courses = new Map<string, { course: Course; names: NameTable; reads: Map<string, ReadCluster[]>; refs: Map<string, Reference[]> }>();
-/** a course's outline readings, by source (each read once a server, its disk cache after) */
-function outlineReads(c: string): { course: Course; names: NameTable; reads: Map<string, ReadCluster[]>; refs: Map<string, Reference[]> } {
-  let k = courses.get(c);
-  if (!k) {
-    const course = loadCourse(c), names = buildNames(course), reads = new Map<string, ReadCluster[]>();
-    for (const src of course.sources()) {
-      const found = documentOutlines(loadDoc(course, src, names), names);
-      if (found.length) reads.set(src, found);
-    }
-    courses.set(c, (k = { course, names, reads, refs: new Map() }));
-  }
-  return k;
-}
+/** a course's outlines read on a thread of its own: the server goes on answering, and the thread takes the documents
+ *  with it when it ends */
+const readOnThread: OutlineReader = (c, progress) => new Promise((resolve, reject) => {
+  const worker = new Worker(new URL("./outlineread.ts", import.meta.url), { workerData: c });
+  worker.on("message", (m: { done: number; total: number } | { reads: OutlineReads }) => { if ("reads" in m) resolve(m.reads); else progress(m.done, m.total); });
+  worker.on("error", reject);
+  worker.on("exit", () => reject(new Error("the outline reader stopped")));   // (after its reads: nothing)
+});
 
-export function outlineList(c: string, file = path.join(courseDir(c), "review.json")): unknown {
-  const { course, reads } = outlineReads(c), accepted = acceptedOutlines(course);
+/** a reading under way or waiting to be asked for */
+interface OutlineJob { done: number; total: number; finished: Promise<void>; reads?: OutlineReads; error?: string }
+/** a course's latest reading, which what is accepted of it is judged against; a typed character's references, by source */
+interface OutlinesRead { clusters: Map<string, ReadCluster[]>; refs: Map<string, Reference[]> }
+
+function outlineList(c: string, file: string, clusters: Map<string, ReadCluster[]>): unknown {
+  const accepted = acceptedOutlines(loadCourse(c));
   const rejected = ((readJson(file) as { outlines?: Record<string, Verdict> } | null)?.outlines) ?? {};
-  return [...reads].map(([source, cls]) => ({ source, clusters: cls.map((cl) => {
+  return [...clusters].map(([source, cls]) => ({ source, clusters: cls.map((cl) => {
     const key = outlineKey(cl.page, cl.box), had = accepted[source]?.[key];
     return { key, page: cl.page, box: cl.box, em: cl.em, ...(cl.picture !== undefined ? { picture: cl.picture } : {}), chars: cl.chars.map((r) => ({ c: r.c, rival: r.rival, score: r.score, box: r.box })),
       accepted: had && readAs(had, cl) ? had : null, rejected: rejected[`${source}:${key}`] ?? null };
@@ -290,17 +316,17 @@ function readAs(a: AcceptedCluster, cl: ReadCluster): boolean {
   return a.picture === cl.picture && a.chars.every((ch) => cl.chars.some((r) => r.drawings.join() === ch.drawings.join() && r.box.every((v, i) => Math.abs(v - ch.box[i]!) < 0.05)));
 }
 
-export function recordOutline(c: string, file: string, body: unknown): void {
+function recordOutline(c: string, file: string, read: OutlinesRead | undefined, body: unknown): void {
   const b = body as { source?: unknown; key?: unknown; chars?: unknown; reject?: unknown };
-  const source = String(b.source ?? ""), key = String(b.key ?? ""), { course, names, reads, refs } = outlineReads(c);
-  const cl = reads.get(source)?.find((x) => outlineKey(x.page, x.box) === key);
-  if (!cl) throw new Error("no such cluster");
+  const source = String(b.source ?? ""), key = String(b.key ?? ""), course = loadCourse(c);
+  const cl = read?.clusters.get(source)?.find((x) => outlineKey(x.page, x.box) === key);
+  if (!read || !cl) throw new Error("no such cluster");
   const accepted = acceptedOutlines(course), reject = b.reject === undefined ? null : String(b.reject).slice(0, 500);
   if (b.chars === null || reject !== null) delete accepted[source]?.[key];
   else {
     if (!Array.isArray(b.chars) || b.chars.length !== cl.chars.length || !b.chars.every((x) => typeof x === "string" && [...x].length <= 2)) throw new Error("one character a shape");
-    const docRefs = () => refs.get(source) ?? refs.set(source, references(loadDoc(course, source, names))).get(source)!;   // (a typed character
-    (accepted[source] ??= {})[key] = { ...accept(cl, b.chars as string[], docRefs), when: stamp() };                       //  placed by them)
+    const docRefs = () => read.refs.get(source) ?? read.refs.set(source, references(loadDoc(course, source, buildNames(course)))).get(source)!;   // (a typed character
+    (accepted[source] ??= {})[key] = { ...accept(cl, b.chars as string[], docRefs), when: stamp() };                                                //  placed by them)
   }
   writeAccepted(course, accepted);
   const data = (readJson(file) as { outlines?: Record<string, Verdict> } | null) ?? {}, entries = (data.outlines ??= {});   // (a rejection:
@@ -350,14 +376,33 @@ function writeReview(file: string, data: unknown): void {
 }
 
 export function createServer(opts: ServeOptions = {}): http.Server {
-  const reviewFile = opts.review ?? ((c: string) => path.join(courseDir(c), "review.json"));
+  const reviewFile = opts.review ?? ((c: string) => path.join(courseDir(c), "review.json")), readOutlines = opts.readOutlines ?? readOnThread;
+  const jobs = new Map<string, OutlineJob>(), read = new Map<string, OutlinesRead>();
   const send = (res: http.ServerResponse, code: number, body: string | Buffer = "", type = "application/json", more: Record<string, string> = {}) => {
     res.writeHead(code, { "content-type": type, "cache-control": "no-store", "content-length": Buffer.byteLength(body), ...more });
     res.end(body);
   };
+  const startReading = (c: string): OutlineJob => {
+    const job: OutlineJob = { done: 0, total: 0, finished: Promise.resolve() };
+    job.finished = readOutlines(c, (done, total) => Object.assign(job, { done, total })).then((reads) => { job.reads = reads; }, (e: Error) => { job.error = e.message; });
+    jobs.set(c, job);
+    return job;
+  };
+  /** the course's outlines, read now each time they are asked for (a page's first request; those after it, until the
+   *  reading is done, say how far it has got): what the reads depend on changes under a running server */
+  const outlines = async (c: string, res: http.ServerResponse) => {
+    const job = jobs.get(c) ?? startReading(c);
+    await Promise.race([job.finished, delay(OUTLINE_WAIT)]);
+    if (!job.reads && job.error === undefined) return send(res, 202, JSON.stringify({ done: job.done, total: job.total }));
+    jobs.delete(c);
+    if (job.error !== undefined) return send(res, 500, job.error, "text/plain");
+    const clusters = new Map(job.reads);
+    read.set(c, { clusters, refs: new Map() });
+    return send(res, 200, JSON.stringify(outlineList(c, reviewFile(c), clusters)));
+  };
   return http.createServer((req, res) => {
-    const url = new URL(req.url ?? "/", "http://localhost"), p = decodeURIComponent(url.pathname), parts = p.split("/").filter(Boolean);
     try {
+      const url = new URL(req.url ?? "/", "http://localhost"), p = decodeURIComponent(url.pathname), parts = p.split("/").filter(Boolean);
       if (req.method === "POST") {
         const c = parts[2];
         if (parts[0] !== "api" || (parts[1] !== "review" && parts[1] !== "outlines") || !c || !NAME.test(c) || !fs.existsSync(courseDir(c))) return send(res, 404);
@@ -367,23 +412,26 @@ export function createServer(opts: ServeOptions = {}): http.Server {
         req.on("end", () => {
           try {
             const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-            if (parts[1] === "outlines") recordOutline(c, reviewFile(c), body); else recordVerdict(c, reviewFile(c), body);
+            if (parts[1] === "outlines") recordOutline(c, reviewFile(c), read.get(c), body); else recordVerdict(c, reviewFile(c), body);
             send(res, 204);
           }
           catch (e) { send(res, 400, (e as Error).message, "text/plain"); }
         });
         return;
       }
+      if (p === "/") return send(res, 302, "", "text/plain", { location: "/tools/devsite/review.html" });
       if (parts[0] === "api") {
         const [, what, c, id, side] = parts;
         if (what === "courses") {
-          const out = fs.readdirSync(path.join(ROOT, "courses")).sort().filter((x) => fs.existsSync(path.join(courseDir(x), "course.json")) && questionList(x) !== null)
-            .map((x) => ({ id: x, name: (readJson(path.join(courseDir(x), "course.json")) as { name: string }).name }));
+          const out = fs.readdirSync(path.join(ROOT, "courses")).sort().flatMap((x) => {
+            const list = fs.existsSync(path.join(courseDir(x), "course.json")) ? questionList(x, reviewFile(x)) : null;
+            return list ? [{ id: x, name: (readJson(path.join(courseDir(x), "course.json")) as { name: string }).name, ...tally(list) }] : [];
+          });
           return send(res, 200, JSON.stringify(out));
         }
         if (!c || !NAME.test(c) || !fs.existsSync(courseDir(c))) return send(res, 404);
-        if (what === "questions") { const l = questionList(c); return l ? send(res, 200, JSON.stringify(l)) : send(res, 404); }
-        if (what === "outlines") return send(res, 200, JSON.stringify(outlineList(c, reviewFile(c))));
+        if (what === "questions") { const l = questionList(c, reviewFile(c)); return l ? send(res, 200, JSON.stringify(l)) : send(res, 404); }
+        if (what === "outlines") { outlines(c, res).catch((e: Error) => send(res, 500, e.message, "text/plain")); return; }
         if (what === "outline-image" && id && /^[a-z0-9_]+$/.test(id) && side && /^\d+$/.test(side)) {
           const box = /^box=([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)$/.exec(url.search.slice(1));
           return box ? send(res, 200, regionPng(c, id, Number(side), box.slice(1).map(Number)), "image/png") : send(res, 400);
@@ -411,7 +459,7 @@ export function createServer(opts: ServeOptions = {}): http.Server {
       if (!real || !SERVED.some((d) => real.startsWith(d)) || !fs.statSync(real).isFile()) return send(res, 404);
       return send(res, 200, fs.readFileSync(real), TYPES[path.extname(real)] ?? "application/octet-stream");
     } catch (e) {
-      return send(res, 500, (e as Error).message, "text/plain");
+      return send(res, e instanceof URIError ? 400 : 500, (e as Error).message, "text/plain");
     }
   });
 }
@@ -419,7 +467,7 @@ export function createServer(opts: ServeOptions = {}): http.Server {
 export function serve(port = 8770): Promise<void> {
   const server = createServer();
   return new Promise((resolve) => server.listen(port, "127.0.0.1", () => {
-    process.stdout.write(`serving on http://127.0.0.1:${port}/tools/devsite/review.html\n`);
+    process.stdout.write(`serving on http://127.0.0.1:${port}/\n`);
     server.on("close", resolve);
   }));
 }

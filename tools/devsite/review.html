@@ -1,524 +1,101 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <title>Review</title>
-<!-- The review page (docs/converter/6_checks.md, "The review page"): each question as converted beside its original,
-     side by side, to check by eye before a course goes on the site: its paper side, its marking scheme and its labels.
-     Build the list:  node pipeline/run/cli.ts convert --course <course>   (the review list is written with the reports)
-     Serve:           node pipeline/run/cli.ts serve      then open /tools/devsite/review.html (the Course menu, or
-                      ?course=<course>, chooses the course: every course with a review list).
-     A side whose content changed since its verdict (the verdict's digest is not the side's now) is to look at again:
-     its dot a ring in amber, its reasons led by "changed since your verdict", its question listed first.
-     Paper and Scheme: the original is the server's render of the question's regions (/api/original); the converted
-     question is drawn by the site's rendering core (site/js/core/), every piece stacked in order. Diff (d) shows in
-     the original's place the two over each other, frame by frame (/api/original…?diff: the comparison's capture of
-     this export): dark in both, red in the original only, blue in the converted only. Every reason the
-     checks left is marked where it is drawn (hover for what was found): what the comparison did not clear (each word
-     or formula that does not match the original, each figure), a line the layout check measured off, a failing
-     formula, an object a check names, a re-broken paragraph, a figure with labels far off. A side the checks and the
-     comparison found nothing in needs no look (its dot is a ring): a paper side in the house font matched whole, a
-     re-set side (every scheme, the papers in another font) letter by letter, formula by formula and by its places
-     against each other, nothing re-broken, shrunk or overlapping. A multiple-choice question has no scheme side.
-     Labels: the question's labels as the site has them (site/data/<course>/index.json, after tools/classify.py merge
-     and export-site) beside its original: its unit and whether it is on the course, and for each marked part
-     its topic and skills, kind, relationships, routine or not and challenging or not with the model's reasons and
-     doubts (classification/runs.json) and the course reports' results (course_reports.json), what it uses. A wrong
-     label is fixed in the paper's classification file (the field listed in its "fixed", so a rerun keeps it).
-     Verdicts go to courses/<course>/review.json ("question": "<id>:paper|ms|labels"). Under a filter by side (a
-     verdict, a check failing, the labels' doubts) the list has a side per entry, and an entry given a verdict stays
-     in it until you move on. Keys (shown on the page, ? hides them).
-     Glyphs (the tab, or g): the glyph comparisons of tools/glyph_compare.py (tools/devsite/glyphs.js): each traced
-     font's characters over its source's, the ones drawn far apart flagged (docs/fonts.md).
-     Outlines (the tab): the course's characters printed as outlines, as read (tools/devsite/outlines.js): each cluster
-     over its print, a field per shape to accept or correct, kept in courses/<course>/outlines.json for the page
-     model (a convert after takes them). -->
-<style>
-  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
-  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
-  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Italic.ttf"); font-weight: normal; font-style: italic; }
-  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
-  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Regular.ttf"); font-weight: normal; font-style: normal; }
-  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Bold.ttf"); font-weight: bold; font-style: normal; }
-  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Italic.ttf"); font-weight: normal; font-style: italic; }
-  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
-  @font-face { font-family: "sqa-serif"; src: url("/site/fonts/sqa-serif-Regular.ttf"); font-weight: normal; font-style: normal; }
-  @font-face { font-family: "sqa-serif"; src: url("/site/fonts/sqa-serif-Bold.ttf"); font-weight: bold; font-style: normal; }
-  @font-face { font-family: "sqa-serif"; src: url("/site/fonts/sqa-serif-Italic.ttf"); font-weight: normal; font-style: italic; }
-  @font-face { font-family: "sqa-serif"; src: url("/site/fonts/sqa-serif-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
-  :root { --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7; --bg: #f5f5f7; --card: #fff; --ok: #1f7a3f; --bad: #b3261e;
-          --non: #8a4b00; --focus: #0b63ce; color-scheme: light; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
-  header { position: sticky; top: 0; z-index: 3; background: var(--card); border-bottom: 1px solid var(--line);
-           padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
-  header h1 { font-size: 16px; margin: 0 8px 0 0; }
-  header label { color: var(--muted); font-size: 13px; }
-  select, input[type=search] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-  .counts { margin-left: auto; color: var(--muted); font-size: 13px; }
-  .counts b { color: var(--ink); }
-  .keys { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 12px; }
-  .keys kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
-              padding: 0 4px; background: #fafafa; color: var(--ink); }
-  .layout { display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - var(--head, 100px)); }
-  aside { border-right: 1px solid var(--line); background: var(--card); overflow-y: auto; max-height: calc(100vh - var(--head, 100px));
-          position: sticky; top: var(--head, 100px); }   /* (--head: the header as tall as it wraps) */
-  aside button { display: flex; justify-content: space-between; gap: 6px; width: 100%; border: 0; background: none;
-                 font: 13px/1.3 system-ui, sans-serif; text-align: left; padding: 5px 12px; cursor: pointer; color: var(--ink); }
-  aside button:hover { background: #f0f0f3; }
-  aside button.sel { background: #e8f0fe; }
-  aside button .side { color: var(--muted); font-size: 11px; margin-right: 2px; }
-  aside button .st { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 3px; border: 1px solid var(--line); }
-  aside button .st.ok { background: var(--ok); border-color: var(--ok); }
-  aside button .st.wrong { background: var(--bad); border-color: var(--bad); }
-  aside button .st.auto { border: 2px solid var(--ok); }
-  aside button .st.changed { background: #fff; border: 2px solid var(--non); }
-  main { padding: 16px; display: grid; gap: 12px; align-content: start; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-  .bar .q { font-weight: 600; font-size: 15px; }
-  .bar .meta { color: var(--muted); font-size: 13px; }
-  .bar button { font: inherit; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
-  .bar button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .bar button.okb[aria-pressed=true] { background: var(--ok); border-color: var(--ok); }
-  .bar button.badb[aria-pressed=true] { background: var(--bad); border-color: var(--bad); }
-  .bar input { flex: 1; min-width: 200px; font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
-  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-  .pane { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; min-width: 0; }
-  .pane > span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-  .orig img { display: block; }
-  .conv .stack { transform-origin: 0 0; }
-  .conv .piece { background: #fff; overflow: visible; margin-bottom: 6px; }
-  .maths.missing { background: rgba(255, 80, 80, 0.25); }
-  .conv .miss { position: absolute; z-index: 2; border: 1.5px solid rgba(179, 38, 30, 0.75); background: rgba(179, 38, 30, 0.08);
-                border-radius: 2px; }
-  body.no-marks .conv .miss { display: none; }            /* (the marks hidden: the text under them seen whole) */
-  .note { color: var(--muted); }
-  .saved { color: var(--muted); font-size: 12px; }
-  .labels { display: grid; gap: 10px; }
-  .labels .qrow { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-  .labels .qrow b { font-weight: 600; }
-  .labels .part { border-top: 1px solid var(--line); padding-top: 8px; display: grid; grid-template-columns: 90px 1fr; gap: 3px 10px; }
-  .labels .part > .lab { grid-row: span 9; font-weight: 600; }
-  .labels .field { color: var(--muted); font-size: 12px; margin-right: 4px; }
-  .labels .why { color: var(--muted); font-size: 12px; margin: 1px 0 3px; }
-  .labels .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 600; }
-  .labels .tag.rou { background: #e3f1e7; color: var(--ok); }
-  .labels .tag.non { background: #fbeedd; color: var(--non); }
-  .labels .tag.hard { background: #fbe4e2; color: var(--bad); }
-  .labels .tag.easy { background: #eceff3; color: var(--muted); }
-  .labels .unsure { color: var(--bad); font-size: 12px; font-weight: 600; }
-  .labels .rel { display: inline-flex; align-items: center; padding: 0 6px; margin: 0 4px 2px 0; border: 1px solid var(--line); border-radius: 5px; }
-  .labels .rel svg { height: 1.25em; }
-  .tabs { display: flex; gap: 4px; }
-  .tabs button { font: inherit; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
-  .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  body.glyphs header > label, body.glyphs #find, body.glyphs #counts, body.glyphs #keys, body.glyphs .layout { display: none; }
-  body.outlines #find, body.outlines #counts, body.outlines #keys, body.outlines .layout { display: none; }
-  body:not(.glyphs) #glyphs, body:not(.outlines) #outlines { display: none; }
-</style>
-<header>
-  <h1>Review</h1>
-  <nav class="tabs"><button data-tab="questions">Questions</button><button data-tab="glyphs">Glyphs</button><button data-tab="outlines">Outlines</button></nav>
-  <label>Course <select id="course"></select></label>
-  <label>Series <select id="series"><option value="">all</option></select></label>
-  <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
-  <label>Verdict <select id="state"><option value="">all</option><option value="look">to look at</option><option value="none">not yet</option><option value="ok">ok</option><option value="wrong">wrong</option></select></label>
-  <label>Checks <select id="checks"><option value="">all</option><option value="malformed">malformed</option><option value="fail">a check fails</option></select></label>
-  <label>Labels <select id="doubt"><option value="">all</option><option value="unsure">the model unsure</option><option value="reports">challenging, unlike the reports</option><option value="none">no labels yet</option></select></label>
-  <label>Zoom <select id="zoom"><option value="fit" selected>fit</option><option>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
-  <label><input id="marks" type="checkbox" checked> Marks</label>
-  <label title="the original and the converted over each other: dark in both, red in the original only, blue in the converted only"><input id="diff" type="checkbox"> Diff</label>
-  <input id="find" type="search" placeholder="question id…">
-  <span class="counts" id="counts"></span>
-  <div class="keys" id="keys">
-    <span><kbd>j</kbd>/<kbd>k</kbd> next / previous</span>
-    <span><kbd>p</kbd> paper</span>
-    <span><kbd>s</kbd> scheme</span>
-    <span><kbd>l</kbd> labels</span>
-    <span><kbd>g</kbd> glyphs / questions</span>
-    <span><kbd>o</kbd> OK, next</span>
-    <span><kbd>w</kbd> wrong, then note + <kbd>Enter</kbd></span>
-    <span><kbd>Esc</kbd> leave the note</span>
-    <span><kbd>u</kbd> clear</span>
-    <span><kbd>/</kbd> search</span>
-    <span><kbd>n</kbd> to look at only</span>
-    <span><kbd>f</kbd> a check failing only</span>
-    <span><kbd>+</kbd>/<kbd>−</kbd> zoom</span>
-    <span><kbd>m</kbd> marks shown / hidden</span>
-    <span><kbd>d</kbd> diff: the two over each other</span>
-    <span><kbd>?</kbd> hide these</span>
-  </div>
+<!-- The review page (docs/converter/6_checks.md, "The review page"), served by node pipeline/run/cli.ts serve: each
+     question as converted beside its original, its marking scheme and its labels, to check by eye before a course goes
+     on the site. review.js runs it: queue.js the model, question.js and labels.js the question on show, courses.js the
+     course list, glyphs.js and outlines.js their tabs. -->
+<link rel="stylesheet" href="review.css">
+<script type="module" src="review.js"></script>
+</head>
+<body>
+<header class="top">
+  <button class="course" id="course" title="All courses (c)"></button>
+  <nav class="seg" aria-label="Tabs">
+    <button data-tab="questions">Questions</button>
+    <button data-tab="glyphs">Glyphs</button>
+    <button data-tab="outlines">Outlines</button>
+  </nav>
+  <div class="progress" id="progress"></div>
+  <button class="btn" id="help" title="Keys (?)">?</button>
 </header>
-<div class="layout">
-  <aside id="list"></aside>
-  <main id="main"><p class="note">Loading…</p></main>
+<div class="alert" id="alert" role="alert" hidden></div>
+
+<div class="app" id="questions">
+  <aside class="rail">
+    <div class="filters">
+      <label>Status <select id="status"></select></label>
+      <label>Checks <select id="checks"></select></label>
+      <div class="seg wide" id="side-filter" role="group" aria-label="Side">
+        <button data-side="">All</button><button data-side="paper">Paper</button><button data-side="ms">Scheme</button><button data-side="labels">Labels</button>
+      </div>
+      <label class="wide" id="doubt-row" hidden>Labels <select id="doubt"></select></label>
+      <label id="series-row">Series <select id="series"></select></label>
+      <label class="tick"><input id="reset" type="checkbox"> Re-set</label>
+      <input class="wide" id="find" type="search" placeholder="Search, as 2019 p2 q4" aria-label="Search">
+    </div>
+    <p class="shown" id="shown"></p>
+    <div class="list" id="list"></div>
+  </aside>
+  <main>
+    <div class="empty" id="empty" hidden></div>
+    <div class="bar" id="bar" hidden>
+      <div class="row">
+        <h1 id="q-label"></h1><span class="meta" id="q-meta"></span>
+        <nav class="seg end" id="sides" aria-label="Side"></nav>
+      </div>
+      <div class="row">
+        <button class="btn ok" id="ok">OK <kbd>o</kbd></button>
+        <button class="btn bad" id="wrong">Wrong <kbd>w</kbd></button>
+        <input class="note" id="note" placeholder="Note: what is wrong (Enter saves and moves on)" aria-label="Note">
+        <div class="view">
+          <div class="seg">
+            <button id="zoom-out" title="Zoom out (−)">−</button><button id="zoom" title="Fit both to their width"></button><button id="zoom-in" title="Zoom in (+)">+</button>
+          </div>
+          <button class="btn" id="marks" title="The red boxes over what was found">Marks <kbd>m</kbd></button>
+          <button class="btn" id="diff" title="The original and the converted over each other">Diff <kbd>d</kbd></button>
+        </div>
+      </div>
+      <ul class="reasons" id="reasons"></ul>
+    </div>
+    <div class="heads" id="heads" hidden><span id="head-orig"></span><span id="head-conv"></span></div>
+    <div class="panes" id="panes" hidden>
+      <section class="pane orig" id="orig"></section>
+      <section class="pane conv" id="conv"></section>
+    </div>
+  </main>
 </div>
-<div id="glyphs"></div>
-<div id="outlines"></div>
-<script type="module">
-import { loadMetrics } from "/site/js/core/fontmetrics.js";
-import { renderPiece } from "/site/js/core/piece.js";
-import { renderScheme } from "/site/js/core/scheme.js";
-import { addMaths } from "/site/js/core/maths.js";
-import { showGlyphs } from "/tools/devsite/glyphs.js";
-import { showOutlines } from "/tools/devsite/outlines.js";
-const stored = (() => { try { return localStorage.getItem("review-course"); } catch { return null; } })();   // (the last one chosen)
-const course = new URLSearchParams(location.search).get("course") || stored || "higher-physics";
-try { localStorage.setItem("review-course", course); } catch {}
-const base = `/export/${course}/`;                       // (its development export, as the server gives it)
-const $ = id => document.getElementById(id);
-let items = [], verdicts = {}, shown = [], cur = 0, side = "paper", data = null;   // shown: the list's entries, {it, s}
-let series = [], index = {}, tax = {}, answers = {}, reports = {};              // (the labels and what explains them)
-const SCALE = 2;                                         // px per pt of the server's originals
-const SIDES = { paper: "paper", ms: "scheme", labels: "labels" };
+<section class="tab" id="glyphs" hidden></section>
+<section class="tab" id="outlines" hidden></section>
 
-const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));
-const json = (url, empty = {}) => fetch(url).then(r => r.ok ? r.json() : empty, () => empty);
-
-async function load() {
-  await loadMetrics("/site/fonts/metrics.json");
-  for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
-  let profile, entries, runs;
-  [items, profile, entries, tax, runs, reports, verdicts] = await Promise.all([
-    json(`/api/questions/${course}`, []),
-    json(`/site/data/${course}/profile.json`), json(`/site/data/${course}/index.json`, []), json(`/site/data/${course}/taxonomy.json`),
-    json(`/courses/${course}/classification/runs.json`), json(`/courses/${course}/course_reports.json`),
-    json(`/courses/${course}/review.json`).then(r => r.question || {})]);
-  const first = it => Object.keys(it.todo || {}).some(s => changed(it, s)) ? 0 : 1;   // (sides changed since their verdict first)
-  items.sort((a, b) => first(a) - first(b) || (natural(a.id) < natural(b.id) ? -1 : 1));
-  series = profile.series || [];
-  index = Object.fromEntries(entries.map(e => [e.id, e]));
-  answers = runs.parts || {};
-  $("series").innerHTML += series.map(s => `<option value="${s.id}">${escape(s.name)}</option>`).join("");
-  const courses = await json("/api/courses", []);              // (every course with a review list: another opens its own)
-  $("course").innerHTML = courses.map(c => `<option value="${c.id}" ${c.id === course ? "selected" : ""}>${escape(c.name)}</option>`).join("");
-  $("course").onchange = () => { location.href = `${location.pathname}?course=${$("course").value}`; };
-  const [want, s] = location.hash.slice(1).split(":");
-  if (SIDES[s]) side = s;
-  filter(want); show();
-}
-
-const key = (it, s) => `${it.id}:${s}`;
-const year = it => +it.paper.match(/_(\d{4})_/)[1];
-const seriesOf = it => series.find(s => it.paper.startsWith(`${s.folder}_`) && year(it) >= (s.from ?? 0) && year(it) <= (s.to ?? 9999));
-const sides = it => [...(it.todo ? Object.keys(it.todo) : ["paper", "ms"]), ...(index[it.id] ? ["labels"] : [])];   // (multiple choice: no scheme)
-const cleared = (it, s) => it.todo?.[s]?.why.length === 0 && !it.todo[s].malformed?.length;   // (matched the original, and nothing
-                                                                                               //  found broken)
-const changed = (it, s) => it.todo?.[s]?.verdict === "changed";   // (its verdict judged what it showed before)
-const look = (it, s) => sides(it).includes(s) && (!verdicts[key(it, s)] || changed(it, s)) && !cleared(it, s);
-const fails = (it, s) => it.todo?.[s]?.why.length > 0;   // (a reason the checks left: review.todo)
-const malformed = (it, s) => it.todo?.[s]?.malformed?.length > 0;   // (what a reader sees broken: review.todo's malformed)
-
-// the labels: each marked part with its labels (a multiple-choice question, or a written one not split, is one part "q")
-function marked(e) {
-  if (e.type === "mcq" || !e.parts.length)
-    return [{ label: "q", marks: e.marks, topic: e.topics[0], skills: e.topics.slice(1), kind: e.kind, formulas: e.formulas,
-              routine: e.routine, challenging: e.challenging, depends_on: [], given: null }];
-  return e.parts.filter(p => p.marks != null);
-}
-const unlabelled = it => !index[it.id] || marked(index[it.id]).some(p => !p.topic);
-const unsure = it => index[it.id] && marked(index[it.id]).some(p => { const a = answers[`${it.id}:${p.label}`]; return a && (a.sure === false || a.challenging_sure === false); });
-const reportHard = rs => rs.filter(r => r.band === "some" || r.band === "a few").length * 2 > rs.length;   // (under half, in most)
-const unlikeReports = it => index[it.id] && marked(index[it.id]).some(p => { const rs = reports[`${it.id}:${p.label}`]; return rs && p.challenging != null && reportHard(rs) !== p.challenging; });
-
-// the list's entries: a question each (s null) or, filtered by side, each side of one that matches (s its side;
-// keep: the side on show stays listed, matching or not, a verdict given or a side switched on it), on the entry of
-// question id and the side on show
-function filter(id, keep = false) {
-  const sr = $("series").value, reset = $("reset").value, state = $("state").value, failing = $("checks").value, doubt = $("doubt").value;
-  const q = $("find").value.trim().toLowerCase();
-  const doubted = it => doubt === "unsure" ? unsure(it) : doubt === "reports" ? unlikeReports(it) : unlabelled(it);
-  const wanted = (it, s) => (!failing || (failing === "malformed" ? malformed(it, s) : fails(it, s))) && (!doubt || (s === "labels" && doubted(it))) && (!state || (state === "look" ? look(it, s)
-    : state === "none" ? !verdicts[key(it, s)] : verdicts[key(it, s)]?.status === state));
-  shown = [];
-  for (const it of items) {
-    if ((sr && seriesOf(it)?.id !== sr) || (reset && !it.reset?.paper && !it.reset?.ms) || (q && !it.id.includes(q))) continue;
-    if (!state && !failing && !doubt) shown.push({ it, s: null });
-    else if (doubt === "none" && !index[it.id]) { if (!state && !failing) shown.push({ it, s: null }); }   // (not in the dataset: the question)
-    else for (const s of sides(it)) if (wanted(it, s) || (keep && it.id === id && s === side)) shown.push({ it, s });
-  }
-  cur = shown.findIndex(e => e.it.id === id && (!e.s || e.s === side));
-  if (cur < 0) cur = Math.max(0, shown.findIndex(e => e.it.id === id));
-  if (shown[cur]?.s) side = shown[cur].s;
-  list();
-}
-
-function go(k) {                                          // open entry k (the list again: an entry kept goes)
-  if (shown[k].s) side = shown[k].s;
-  filter(shown[k].it.id); show();
-}
-
-function list() {
-  const el = $("list");
-  el.innerHTML = "";
-  shown.forEach(({ it, s: one }, k) => {
-    const b = document.createElement("button");
-    const st = s => changed(it, s) ? "changed" : verdicts[key(it, s)]?.status || (cleared(it, s) ? "auto" : "");
-    const dot = s => sides(it).includes(s) && (!one || one === s) ? `<span class="st ${st(s)}" title="${SIDES[s]}"></span>` : "";
-    b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px;min-width:36px">${one ? `<span class="side">${SIDES[one]}</span>` : ""}${dot("paper")}${dot("ms")}${dot("labels")}</span>`;
-    if (k === cur) b.className = "sel";
-    b.onclick = () => go(k);
-    el.appendChild(b);
-  });
-  const sel = el.querySelector(".sel");               // (the list scrolled, never the window: the page stays under the header)
-  if (sel && (sel.offsetTop < el.scrollTop || sel.offsetTop + sel.offsetHeight > el.scrollTop + el.clientHeight)) el.scrollTop = sel.offsetTop - el.clientHeight / 2;
-  const count = test => items.reduce((n, it) => n + sides(it).filter(s => test(it, s)).length, 0);
-  const all = count(() => true), done = count((it, s) => verdicts[key(it, s)]), wrong = count((it, s) => verdicts[key(it, s)]?.status === "wrong");
-  const auto = count((it, s) => !verdicts[key(it, s)] && cleared(it, s)), left = count(look), failing = count(fails), broken = count(malformed);
-  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared · <b>${left}</b> to look at · ${failing} failing a check · <b>${broken}</b> malformed · <b>${wrong}</b> wrong`;
-}
-
-// the bar's line about the side on show: the question, and why the side is still to look at (or why not)
-function metaHtml(it) {
-  const t = it.todo?.[side];
-  const checksNote = side === "labels" ? "" : !t ? "" : (t.malformed?.length ? ` · <b>malformed: ${escape(t.malformed.join("; "))}</b>` : "") + (t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
-    : side in (it.reset ?? {}) ? " · cleared: re-set, and the checks and the comparison found nothing" : " · cleared: matches the original");
-  return `${it.id} · ${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}`;
-}
-
-async function show() {
-  const it = shown[cur]?.it;
-  const main = $("main");
-  for (const k of Object.keys(view)) delete view[k];
-  if (!it) { main.innerHTML = `<p class="note">No questions match.</p>`; return; }
-  if (!sides(it).includes(side)) side = "paper";            // (a multiple-choice question has no scheme side)
-  history.replaceState(null, "", "#" + key(it, side));
-  const v = verdicts[key(it, side)], e = index[it.id];
-  main.innerHTML = `<div class="bar"><span class="q">${escape(e?.source?.label || it.id)}</span>
-      <span class="meta">${metaHtml(it)}</span>
-      ${Object.entries(SIDES).map(([s, name]) => `<button data-side="${s}" aria-pressed="${side === s}"${sides(it).includes(s) ? "" : " disabled"}>${name[0].toUpperCase() + name.slice(1)}</button>`).join("")}
-      <button class="okb" aria-pressed="${v?.status === "ok"}">OK</button><button class="badb" aria-pressed="${v?.status === "wrong"}">Wrong</button>
-      <input id="note" placeholder="note (what is wrong)" value="${escape(v?.note || "")}"><span class="saved" id="saved"></span></div>
-    <div class="pair"><div class="pane orig"><span id="olabel">original</span><div id="o"><p class="note">loading…</p></div></div>
-      <div class="pane conv"><span>${side === "labels" ? "labels" : "converted"}</span><div id="c"><p class="note">loading…</p></div></div></div>`;
-  for (const b of main.querySelectorAll("[data-side]")) b.onclick = () => toSide(b.dataset.side);
-  const now = () => verdicts[key(it, side)]?.status;      // (as it stands: a verdict given since toggles from there)
-  main.querySelector(".okb").onclick = () => verdict(now() === "ok" ? "" : "ok");
-  main.querySelector(".badb").onclick = () => verdict(now() === "wrong" ? "" : "wrong");
-  const note = $("note");
-  note.onkeydown = ev => {
-    if (ev.key === "Enter") { verdict("wrong").then(() => move(1)); note.blur(); }
-    else if (ev.key === "Escape") note.blur();
-    ev.stopPropagation();
-  };
-  const want = it.id, wantSide = side, original = side === "labels" ? "paper" : side, diff = $("diff").checked && side !== "labels";
-  const [got, q] = await Promise.all([fetch(`/api/original/${course}/${it.id}/${original}${diff ? "?diff" : ""}`),
-                                      data?.id === it.id ? data : fetch(`${base}q/${it.id}.json`).then(r => r.json())]);
-  // (the diff: the comparison's capture of this export over the original, at the capture's scale; none since its
-  //  convert: the original alone, said so)
-  const res = diff && !got.ok ? await fetch(`/api/original/${course}/${it.id}/${original}`) : got;
-  if (shown[cur]?.it.id !== want || side !== wantSide) return;
-  data = q;
-  $("olabel").innerHTML = !diff ? "original" : got.ok ? `<b>both</b> · <b style="color:#d00">original only</b> · <b style="color:#00d">converted only</b>`
-    : "original (no comparison of this export to lay over it)";
-  const o = $("o");
-  if (res.ok) {
-    const img = new Image();
-    img.src = URL.createObjectURL(await res.blob());
-    await img.decode();
-    o.innerHTML = ""; o.appendChild(img);
-    view.img = img; view.ow = img.naturalWidth / (Number(res.headers.get("x-scale")) || SCALE);
-  } else o.innerHTML = `<p class="note">${side === "ms" ? "No marking pieces (multiple choice: the answer only)." : "Not found."}</p>`;
-  const c = $("c");
-  c.innerHTML = "";
-  if (side === "labels") { c.innerHTML = labelsHtml(it, e); scale(); return; }
-  addMaths(data.maths);
-  if (side === "ms") {                                   // the scheme: one table, drawn as the papers print it
-    const table = renderScheme(data, { fill: true, base });
-    if (!table) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
-    const rows = {};
-    for (const el of table.querySelectorAll("[data-piece]")) rows[el.dataset.piece] = el;
-    markTodo(it, rows);
-    const stack = document.createElement("div");
-    stack.className = "stack";
-    stack.appendChild(table);
-    const box = document.createElement("div");
-    box.appendChild(stack);
-    c.appendChild(box);
-    Object.assign(view, { stack, box, w: table.offsetWidth, h: table.offsetHeight });
-    scale();
-    return;
-  }
-  const [pieces, style] = [data.pieces, data.style];
-  const stack = document.createElement("div");
-  stack.className = "stack";
-  let w = 0, h = 0;
-  const order = ["stem", ...(data.parts || []).map(p => p.label)];        // the question's order (the export sorts keys)
-  const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
-  const els = {};
-  const left = Math.min(0, ...Object.values(pieces || {}).map(p => p.x0 || 0));   // (the pieces' number edges in line)
-  for (const [name, piece] of Object.entries(pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0] < b[0] ? -1 : 1))) {
-    if (piece.same) continue;                                  // (a merged part: drawn by the piece holding it)
-    const el = renderPiece(piece, style, { fill: true, base });
-    els[name] = el;
-    const x0 = Math.min(0, piece.x0 || 0);
-    el.style.width = `${Math.ceil(piece.w - x0)}px`;
-    el.style.height = `${Math.ceil(piece.h)}px`;
-    el.style.marginLeft = `${x0 - left}px`;
-    stack.appendChild(el);
-    w = Math.max(w, piece.w - left); h += piece.h + 6;
-  }
-  if (!stack.children.length) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
-  markTodo(it, els);
-  if (shown[cur]?.it.id !== want || side !== wantSide) return;
-  const box = document.createElement("div");
-  box.appendChild(stack);
-  c.appendChild(box);
-  Object.assign(view, { stack, box, w, h });
-  scale();
-}
-
-// a question's labels: its unit, topics and whether it is on the course; for each marked part its labels, the model's
-// reasons where it gave them (and its doubts) and the course reports' results
-function labelsHtml(it, e) {
-  if (!e) return `<p class="note">Not in the site's dataset yet: run tools/classify.py merge, then node pipeline/run/cli.ts export-site.</p>`;
-  const printed = l => l === "q" ? "whole question" : l.split(".").map(p => `(${p})`).join("");
-  const topic = t => t ? `${escape(tax.topics?.[t] || t)} <span class="note">${t}</span>` : `<span class="unsure">none</span>`;
-  const rel = c => { const r = tax.relationships?.[c]; return `<span class="rel" title="${escape(c)}">${r?.svg || escape(r?.text || c)}</span>`; };
-  const field = (name, html) => `<div><span class="field">${name}</span>${html}</div>`;
-  const doubt = sure => sure === false ? ` <span class="unsure">unsure</span>` : "";
-  const qa = answers[it.id] || {};
-  const course = { yes: "yes", partial: "partly", no: "no" }[e.in_spec] || e.in_spec;
-  const parts = marked(e).map(p => {
-    const a = answers[`${it.id}:${p.label}`] || {}, rs = reports[`${it.id}:${p.label}`];
-    const said = rs ? ` <span class="note">reports: ${rs.map(r => `${r.year} ${r.band}`).join(", ")}${reportHard(rs) ? " (under half)" : ""}</span>` : "";
-    const runsHtml = list => list.map(r => r.sup ? `<sup>${escape(r.s)}</sup>` : r.sub ? `<sub>${escape(r.s)}</sub>` : escape(r.s)).join("");
-    const uses = (p.depends_on || []).length ? `${p.depends_on.map(printed).join(", ")}${p.given?.length ? ` · given: ${runsHtml(p.given)}` : ""}` : "";
-    return `<div class="part"><span class="lab">${printed(p.label)}<br><span class="note">${p.marks} mark${p.marks === 1 ? "" : "s"}</span></span>
-      ${field("Topic", topic(p.topic))}
-      ${p.skills?.length ? field("Skills", p.skills.map(topic).join("; ")) : ""}
-      ${field("Kind", escape(p.kind || "–"))}
-      ${field("Relationships", (p.formulas || []).length ? p.formulas.map(rel).join("") : `<span class="note">none</span>`)}
-      ${field("Demand", p.routine == null ? `<span class="unsure">none</span>` : `<span class="tag ${p.routine ? "rou" : "non"}">${p.routine ? "Routine" : "Non-routine"}</span>${doubt(a.sure)}`)}
-      ${a.why ? `<div class="why">${escape(a.why)}</div>` : ""}
-      ${field("Challenging", p.challenging == null ? `<span class="unsure">none</span>` : `<span class="tag ${p.challenging ? "hard" : "easy"}">${p.challenging ? "Challenging" : "Not challenging"}</span>${doubt(a.challenging_sure)}${said}`)}
-      ${a.challenging_why ? `<div class="why">${escape(a.challenging_why)}</div>` : ""}
-      ${uses ? field("Uses", uses) : ""}</div>`;
-  }).join("");
-  return `<div class="labels"><div class="qrow">${field("Unit", escape(tax.units?.[e.unit] || e.unit || "–"))}
-      ${field("On the course", escape(course || "–") + (e.spec_notes ? ` <span class="note">${escape(e.spec_notes)}</span>` : ""))}
-      ${e.type === "mcq" ? field("Answer", escape(e.answer || "–")) : ""}</div>
-    ${qa.course_note && qa.course_note !== e.spec_notes ? `<div class="why">${escape(qa.course_note)}</div>` : ""}${parts}</div>`;
-}
-
-// a red box over something found, in its piece's frame (hover: what was found), at least MARK_MIN across (where two
-// things only just overlap)
-const MARK_MIN = 6;
-function mark(el, b, title) {
-  const m = document.createElement("div");
-  m.className = "miss";
-  const px = Math.max(1, (MARK_MIN - b[2] + b[0]) / 2), py = Math.max(1, (MARK_MIN - b[3] + b[1]) / 2);
-  Object.assign(m.style, { left: `${b[0] - px}px`, top: `${b[1] - py}px`, width: `${b[2] - b[0] + 2 * px}px`, height: `${b[3] - b[1] + 2 * py}px` });
-  m.title = title;
-  (el.frame || el).appendChild(m);                      // (a piece's objects: in its frame, x = 0 its number edge)
-}
-
-// where each reason the side is still to look at is drawn (review.todo's marks: a line the layout check measured
-// off, a failing formula, an object a check names, a re-broken paragraph, a figure with labels far off)
-function markTodo(it, els) {
-  for (const m of it.todo?.[side]?.marks || []) if (els[m.piece]) mark(els[m.piece], m.box, m.title);
-}
-
-// both sides at one scale: "fit" makes each fit its pane's width (the smaller of the two scales), so nothing scrolls
-const view = {};
-function scale() {
-  const zoom = $("zoom").value;
-  const room = el => el ? el.clientWidth - 20 : Infinity;
-  const fit = Math.min(view.img ? room($("o")?.parentElement) / view.ow : Infinity,
-                       view.stack ? room($("c")?.parentElement) / view.w : Infinity);
-  const z = zoom === "fit" ? (isFinite(fit) ? fit : 1) : Number(zoom);
-  if (view.img && view.img.isConnected) view.img.style.width = `${view.ow * z}px`;
-  if (view.stack && view.stack.isConnected) {
-    view.stack.style.transform = `scale(${z})`;
-    Object.assign(view.box.style, { width: `${view.w * z}px`, height: `${view.h * z}px` });
-  }
-}
-addEventListener("resize", scale);
-new ResizeObserver(([h]) => document.documentElement.style.setProperty("--head", `${Math.ceil(h.target.getBoundingClientRect().height)}px`))
-  .observe(document.querySelector("header"));        // (the aside under the header however many lines it wraps to)
-
-function escape(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
-
-async function verdict(status) {
-  if (!shown[cur]) return;
-  const it = shown[cur].it, k = key(it, side);
-  const note = $("note")?.value || "";
-  const res = await fetch(`/api/review/${course}`, { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ key: k, status, note }) });
-  if (!res.ok) { $("saved").textContent = "not saved: is the server running (node pipeline/run/cli.ts serve)?"; return; }
-  if (status) verdicts[k] = { status, note }; else delete verdicts[k];
-  const t = it.todo?.[side];
-  if (t?.verdict === "changed") { t.verdict = "holds"; t.why = t.why.filter(w => w !== "changed since your verdict"); }   // (it judges what shows now)
-  const meta = document.querySelector(".meta");
-  if (meta) meta.innerHTML = metaHtml(it);
-  filter(it.id, true);
-  const v = verdicts[k];
-  document.querySelector(".okb")?.setAttribute("aria-pressed", v?.status === "ok");
-  document.querySelector(".badb")?.setAttribute("aria-pressed", v?.status === "wrong");
-  $("saved").textContent = "saved";
-}
-
-function move(d) {
-  const k = Math.max(0, Math.min(shown.length - 1, cur + d));
-  if (k !== cur) { go(k); window.scrollTo(0, 0); }
-}
-
-function toSide(s) { if (!shown[cur] || !sides(shown[cur].it).includes(s)) return; side = s; filter(shown[cur].it.id, true); show(); }
-
-function setZoom(d) {
-  const z = $("zoom"), k = Math.max(0, Math.min(z.options.length - 1, z.selectedIndex + d));
-  if (k !== z.selectedIndex) { z.selectedIndex = k; scale(); }
-}
-
-document.addEventListener("keydown", e => {
-  const t = e.target, field = t.tagName === "INPUT" && t.type !== "checkbox" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable;
-  if (e.key === "Escape" && field) { t.blur(); return; }
-  if (field || e.ctrlKey || e.metaKey || e.altKey) return;   // (typing in a field or a box; the Marks box keeps the keys working)
-  if (e.key === "g") { toTab(document.body.classList.contains("glyphs") ? "questions" : "glyphs"); return; }
-  if (document.body.classList.contains("glyphs") || document.body.classList.contains("outlines")) return;   // (the Glyphs tab's keys: glyphs.js)
-  if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
-  else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
-  else if (e.key === "p") toSide("paper");
-  else if (e.key === "s") toSide("ms");
-  else if (e.key === "l") toSide("labels");
-  else if (e.key === "o") verdict("ok").then(() => move(1));
-  else if (e.key === "w") verdict("wrong").then(() => $("note")?.focus());
-  else if (e.key === "u") verdict("");
-  else if (e.key === "/") { $("find").focus(); e.preventDefault(); }
-  else if (e.key === "n") { $("state").value = $("state").value === "look" ? "" : "look"; filter(shown[cur]?.it.id); show(); }
-  else if (e.key === "f") { $("checks").value = $("checks").value ? "" : "fail"; filter(shown[cur]?.it.id); show(); }
-  else if (e.key === "+" || e.key === "=") setZoom(1);
-  else if (e.key === "-") setZoom(-1);
-  else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
-  else if (e.key === "m") { $("marks").checked = !$("marks").checked; showMarks(); }
-  else if (e.key === "d") { $("diff").checked = !$("diff").checked; showDiff(); }
-});
-for (const id of ["series", "reset", "state", "checks", "doubt"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
-$("zoom").onchange = scale;
-// the tabs: the questions, the glyph comparisons or the outline readings (drawn the first time they are shown); remembered
-function toTab(t) {
-  document.body.classList.toggle("glyphs", t === "glyphs");
-  document.body.classList.toggle("outlines", t === "outlines");
-  for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", b.dataset.tab === t);
-  try { localStorage.setItem("review-tab", t); } catch {}
-  if (t === "glyphs") showGlyphs($("glyphs"));
-  if (t === "outlines") showOutlines($("outlines"), course);
-}
-for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => toTab(b.dataset.tab);
-toTab((() => { try { return localStorage.getItem("review-tab"); } catch { return null; } })() || "questions");
-// the red marks over the converted side, shown or hidden (they can cover the text they point at); remembered
-function showMarks() {
-  document.body.classList.toggle("no-marks", !$("marks").checked);
-  try { localStorage.setItem("review-marks", $("marks").checked ? "" : "hidden"); } catch {}
-}
-try { $("marks").checked = localStorage.getItem("review-marks") !== "hidden"; } catch {}
-$("marks").onchange = showMarks;
-showMarks();
-// the original pane as the two over each other (the server's ?diff), or the original alone; remembered
-function showDiff() {
-  try { localStorage.setItem("review-diff", $("diff").checked ? "on" : ""); } catch {}
-  if (shown[cur]) show();
-}
-try { $("diff").checked = localStorage.getItem("review-diff") === "on"; } catch {}
-$("diff").onchange = showDiff;
-$("find").oninput = () => { filter(shown[cur]?.it.id); show(); };
-load();
-</script>
+<dialog id="courses"></dialog>
+<dialog id="keys">
+  <div class="dialog-head"><h2>Keys</h2><form method="dialog"><button class="btn">Close</button></form></div>
+  <dl class="keys">
+    <dt><kbd>j</kbd> <kbd>k</kbd> or arrows</dt><dd>Next, previous</dd>
+    <dt><kbd>o</kbd></dt><dd>OK, and next</dd>
+    <dt><kbd>w</kbd></dt><dd>Wrong, then the note; <kbd>Enter</kbd> saves it and moves on</dd>
+    <dt><kbd>u</kbd></dt><dd>Clear the verdict</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Leave a field (the note: as it was)</dd>
+    <dt><kbd>p</kbd> <kbd>s</kbd> <kbd>l</kbd></dt><dd>Paper, scheme, labels</dd>
+    <dt><kbd>x</kbd></dt><dd>The next mark on the side</dd>
+    <dt><kbd>m</kbd> <kbd>d</kbd></dt><dd>Marks, diff</dd>
+    <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom</dd>
+    <dt><kbd>n</kbd> <kbd>f</kbd></dt><dd>To look at only, failing a check only</dd>
+    <dt><kbd>/</kbd></dt><dd>Search</dd>
+    <dt><kbd>c</kbd></dt><dd>All courses</dd>
+    <dt><kbd>g</kbd></dt><dd>Glyphs tab, and back</dd>
+  </dl>
+  <h3>The dots</h3>
+  <ul class="legend">
+    <li><i class="dot ok"></i> OK</li>
+    <li><i class="dot wrong"></i> Wrong</li>
+    <li><i class="dot cleared"></i> Cleared: the checks and the comparison found nothing</li>
+    <li><i class="dot changed"></i> Changed since your verdict</li>
+    <li><i class="dot open"></i> Not yet judged</li>
+  </ul>
+</dialog>
+</body>
+</html>

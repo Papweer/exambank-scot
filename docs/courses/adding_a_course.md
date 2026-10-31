@@ -312,7 +312,7 @@ Pitfalls:
 node pipeline/run/cli.ts convert --course C                   # every question, once, to see what fails
 node pipeline/run/cli.ts convert --course C --failed [stage]  # after each fix: only what failed (and what never ran)
 node pipeline/run/cli.ts compare --course C                   # drawn by the site's core and compared with the print
-node pipeline/run/cli.ts serve                                # the review page, http://127.0.0.1:8770/tools/devsite/review.html
+node pipeline/run/cli.ts serve                                # the review page, http://127.0.0.1:8770/
 node pipeline/tools/explain.ts --course C ID [glyphs | rows | claims | reset | why SELECTOR]
 node pipeline/tools/regress.ts save pre-C --all-courses --pages --measures   # a reading change's baseline; diff pre-C after
 ```

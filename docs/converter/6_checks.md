@@ -488,59 +488,85 @@ picture drawn empty or faint; every collision. Re-setting's overflows and overla
 
 ## The review page
 
-`tools/devsite/review.html`, served by `node pipeline/run/cli.ts serve` at
-`http://127.0.0.1:8770/tools/devsite/review.html` (`?course=<course>`, or the Course menu: every course with a review
-list; the last one chosen is remembered). It reads the review list (`/api/questions/<course>`), each question from
-the development export, each side's original (`/api/original/…`), and for the Labels side and the Series filter the
-site's dataset (`site/data/<course>/index.json`, `taxonomy.json`, `profile.json`, after `export-site`) with
-`classification/runs.json` and `course_reports.json`. The address's hash (`#<id>:<side>`) keeps the question and side.
+`tools/devsite/review.html`, served by `node pipeline/run/cli.ts serve` at `http://127.0.0.1:8770/` (`?course=<course>`,
+or the course list; the last one chosen is remembered). `review.js` runs it: `queue.js` is the model, without the DOM;
+`question.js` and `labels.js` the question on show; `courses.js` the course list; `glyphs.js` and `outlines.js` their
+tabs; `util.js` the helpers; `review.css` every style. It reads the review list and verdicts
+(`/api/questions/<course>`), each question from the development export, each side's original (`/api/original/…`), and
+for the Labels side and the Series filter the site's dataset (`site/data/<course>/index.json`, `taxonomy.json`,
+`profile.json`, `glyphs.svg`, after `export-site`) with `classification/runs.json` and `course_reports.json`.
 
-**The list** (left) shows each question with a dot per side (paper, scheme, labels): filled green OK, filled red
-Wrong, a green ring cleared (the checks and the comparison found nothing), an amber ring changed since its verdict, empty not yet judged.
-Questions with a side changed since its verdict come first. A multiple-choice question has no scheme side.
+The address keeps the course, and the question and side (`#<id>:<side>`) or the tab (`#glyphs`, `#outlines`). A side the
+address names stays listed whatever the filters say. A tab is not carried to another course: opening a course reads no
+outlines.
 
-**The question** (right): a bar with the question's label, a line about the side (its type and marks, "changed by
-re-setting", "malformed: …", "to look at: <reasons>", or "cleared: matches the original", or for a re-set side "cleared: re-set, and the checks and the comparison found
-nothing"), the side
-buttons, OK and Wrong, and a note field; below, the original (the server's render of the side's regions, stacked as
-the converted frames are) beside the converted side (drawn by the site's core: `renderPiece` for the paper's pieces,
-`renderScheme` for the scheme, as one table). Every reason with a place is a red box over the converted side, its
-title what was found (at least 6 px across); Marks hides them. Diff (`d`) shows in the original's place the two over
-each other, frame by frame, from the comparison's capture of the export (`/api/original/…?diff`): dark where both
-have ink, red where only the original has, blue where only the converted has (an edge a fraction of a pixel off a pale
-fringe); where the export changed since its comparison, the original alone, said so.
+**The course list** (the course's name in the top bar, or `c`; it opens by itself with no course chosen) has every
+course with a review list by level: how far its paper and scheme sides have got, and how many are to look at,
+malformed, changed since their verdict and wrong (`/api/courses`). The top bar gives the same for the course on show.
 
-| Control | What it does |
+**The list** (left) has the filters, then the entries under a heading per paper and section. With no filter by side,
+status or checks it has a question each, with a dot per paper and scheme side; otherwise an entry per matching side.
+Labels have a dot only with a verdict. Questions with a side changed since its verdict come first, under a heading of
+their own. A red `!` marks a malformed side.
+
+| Dot | The side |
 |---|---|
-| Questions, Glyphs, Outlines | The tabs |
-| Series | One series of the course |
-| Re-set | Only questions changed by re-setting |
-| Verdict | to look at (no verdict or changed, and not cleared), not yet, ok, wrong |
-| Checks | malformed (the side's `malformed` is not empty); a check fails (its `why` is not empty) |
-| Labels | the model unsure; challenging, unlike the reports; no labels yet |
-| Zoom | fit (both panes at one scale fitting their width), 1 to 2 |
-| Marks | The red boxes shown or hidden (remembered) |
-| question id… | Search by id |
+| Filled green, filled red | OK, Wrong |
+| Green ring | Cleared: the checks and the comparison found nothing |
+| Amber ring | Changed since its verdict |
+| Empty | Not yet judged |
 
-Under a filter by side (Verdict, Checks, Labels) the list has an entry per matching side, and an entry stays listed
-after a verdict until you move on. The counts line gives: shown, sides checked of all, cleared by the comparison, to
-look at, failing a check, malformed, wrong.
+A side judged or opened stays listed until the filters change, so the list does not shift under you and a verdict can
+be gone back to and changed.
+
+| Filter | What it does |
+|---|---|
+| Status | To look at (not judged or changed, and not cleared; the default), All, No verdict, Changed, OK, Wrong. Remembered |
+| Checks | Malformed (the side's `malformed` is not empty), Failing (its `why` is not empty). Remembered |
+| All, Paper, Scheme, Labels | The side. Remembered |
+| Labels | With the Labels side: the model unsure; challenging, unlike the reports; no labels yet |
+| Series | One series of the course, where it has several |
+| Re-set | Only questions changed by re-setting |
+| Search | Every word in the question's id or label: `2019 p2 q4` |
+
+Labels are judged apart from the conversion: a labels side counts in no tally and is listed only with the Labels side
+chosen, or under OK or Wrong once it has a verdict.
+
+**The question** (right): a bar with the question's label, its id, type and marks and "changed by re-setting"; the side
+buttons; OK and Wrong, and a note; the zoom, Marks and Diff; and what was found, one line a reason, malformed first,
+then "changed since your verdict", then the rest (or "Cleared: matches the original", or for a re-set side "Cleared:
+re-set, and the checks and the comparison found nothing"). Below it the original (the server's render of the side's
+regions, stacked as the converted frames are) beside the converted side (drawn by the site's core: `renderPiece` for
+the paper's pieces, `renderScheme` for the scheme, as one table), both at one scale, scrolling together. Every reason
+with a place is a red box over the converted side, its title what was found (at least 6 px across); `x` brings each
+into view in turn, and Marks hides them. Diff shows in the original's place the two over each other, frame by frame,
+from the comparison's capture of the export (`/api/original/…?diff`): dark where both have ink, red where only the
+original has, blue where only the converted has (an edge a fraction of a pixel off a pale fringe); where the export
+changed since its comparison, the original alone, said so. The zoom, Marks and Diff are remembered. The next entry's
+original and question are fetched ahead, and the last few kept, so moving on is instant.
+
+A verdict counts at once on the page and goes to the server behind it, in order, and is tried until the server has it:
+one given while the server restarts is kept, a band saying so, and leaving with any unsaved asks first. A note is kept
+when you leave its field: on the verdict there is, or as Wrong where there is none (a note says what is wrong). `Esc`
+in it puts it back as it was.
 
 | Key | Action |
 |---|---|
 | `j` / `k` (or arrows) | Next / previous |
-| `p`, `s`, `l` | Paper, scheme, labels side |
 | `o` | OK, and next |
 | `w` | Wrong, then type the note and Enter (saved, and next) |
 | `u` | Clear the verdict |
-| `Esc` | Leave the note |
-| `/` | Search |
-| `n` | Toggle "to look at" only |
-| `f` | Toggle "a check fails" only |
+| `Esc` | Leave a field |
+| `p`, `s`, `l` | Paper, scheme, labels side |
+| `x` | The next mark, brought into view |
+| `m`, `d` | Marks, Diff |
 | `+` (or `=`) / `-` | Zoom in / out |
-| `m` | Marks shown or hidden |
+| `n` | Toggle "To look at" |
+| `f` | Toggle "Failing" |
+| `/` | Search |
+| `c` | The course list |
 | `g` | Glyphs tab or back |
-| `?` | Hide the keys |
+| `?` | These keys |
 
 **Labels** shows the question's labels as the site has them beside its original: its unit and whether it is on the
 course, and for each marked part its topic, skills, kind, relationships, routine or not and challenging or not, with
@@ -549,11 +575,13 @@ file ([../courses/classification.md](../courses/classification.md)).
 
 **Glyphs** (`tools/devsite/glyphs.js`) shows `tools/glyph_compare.py`'s comparisons of each traced font's characters
 over their source's ([../fonts.md](../fonts.md)). **Outlines** (`tools/devsite/outlines.js`) shows the course's
-characters printed as outlines or pictures, as read: each cluster over its print with a field per shape. Accept keeps
-the reading as the fields have it (`courses/<course>/outlines.json`, which the page model reads: convert after);
-Reject records it wrong with the reason (`review.json` under `outlines`, left as printed); Clear takes either back.
-Clusters read surely and accepted unreviewed (`pipeline/tools/acceptreadings.ts`) show as dashed cards, confirmed by
-accepting them again ([1_reading.md](1_reading.md)).
+characters printed as outlines or pictures, as read: each cluster over its print with a field per shape, those to judge
+first, the Show menu giving the others. The server reads them on a thread of its own, each time the tab is opened
+([The development server](run_and_tools.md#the-development-server)); the tab says how far it has got, and the rest of
+the page works meanwhile. Accept keeps the reading as the fields have it (`courses/<course>/outlines.json`, which the
+page model reads: convert after); Reject records it wrong with the reason (`review.json` under `outlines`, left as
+printed); Clear takes either back. Clusters read surely and accepted unreviewed (`pipeline/tools/acceptreadings.ts`)
+show as dashed cards, confirmed by accepting them again ([1_reading.md](1_reading.md)).
 
 ## Verdicts and digests
 
@@ -640,7 +668,7 @@ closer.
 
 ## Pitfalls
 
-- **A side is "cleared" only with nothing in `why` and nothing `malformed`** (`cleared` in review.html): a formula
+- **A side is "cleared" only with nothing in `why` and nothing `malformed`** (`stateOf` in `tools/devsite/queue.js`, `tally` in `pipeline/tools/serve.ts`): a formula
   whose only fault is brackets round nothing is malformed with no reason in `why`. Any tool that clears sides
   automatically tests both lists.
 - **Layout failures vanish from a compared paper side kept in place.** Words judge it there; when changing the layout
@@ -686,6 +714,14 @@ closer.
 - **Verdicts are bound to digests,** so no old OK clears a side that has changed since. Whether a verdict holds is
   worked out when asked (the server's question list, `verdicts.ts`), never stored in the review list:
   `review.json` changes while someone reviews.
+- **The review's counts are the conversion's.** A labels side has nothing to clear it, so counted with the rest it
+  buried what the conversion left (1,030 to look at in Higher Physics, 735 of them labels, for 295 sides the checks had
+  flagged), and labels are checked by their own reports ([../courses/classification.md](../courses/classification.md)).
+  They have their own side of the filters instead.
+- **A verdict is never lost to the page.** The notes are the review's findings: a note is kept on leaving its field, and
+  a verdict is tried until the server has it.
+- **The server's thread is never held for long.** It answers one request at a time, so a course's outlines, which can
+  take minutes to read, are read on a thread of their own; and no page opens them unasked.
 - **Clear only what is certainly right.** The bank is meant to go public nearly free of errors without hours of review,
   so the checks clear automatically only a side they can vouch for, and every other side waits for a quick verdict. A
   new check is judged against the verdicts that hold (does it flag the sides marked Wrong for its cause, and leave the

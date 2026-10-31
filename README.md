@@ -68,7 +68,7 @@ node pipeline/run/cli.ts trace --course C                # the PDFs into the raw
 node pipeline/run/cli.ts index --course C [--check]      # each paper's index file; a part tree change needs --accept-parts
 node pipeline/run/cli.ts convert --course C [ids…]       # every question converted and checked (--failed, --sample, --testset)
 node pipeline/run/cli.ts compare --course C [ids…]       # each question drawn by the site's core and compared with its print
-node pipeline/run/cli.ts serve                           # the review page: http://127.0.0.1:8770/tools/devsite/review.html
+node pipeline/run/cli.ts serve                           # the review page: http://127.0.0.1:8770/
 node pipeline/run/cli.ts export-site --course C          # the site's dataset, site/data/<course>/
 node pipeline/tools/explain.ts --course C ID [glyphs | rows | claims | reset | why SELECTOR]   # what was read, which rule decided
 

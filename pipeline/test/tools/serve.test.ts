@@ -22,12 +22,67 @@ test("serve: a verdict is recorded with the side's digest, only as JSON, the fil
     assert.equal((await post({ key: "modern_2024_p1_q2:paper", status: "" })).status, 204);
     assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).question, {});
     assert.deepEqual(fs.readdirSync(dir), ["review.json"]);
-    const list = await (await fetch(`${base}/api/questions/n5-design-and-manufacture`)).json() as { id: string; todo: Record<string, { digest?: string }> }[];
-    assert.ok(list.length > 50 && list.every((q) => q.todo.paper));
+    assert.equal((await post({ key: "modern_2024_p1_q2:paper", status: "wrong", note: "a note" })).status, 204);
+    const { items, verdicts } = await (await fetch(`${base}/api/questions/n5-design-and-manufacture`)).json() as { items: { id: string; todo: Record<string, { digest?: string }> }[]; verdicts: Record<string, { status: string; note: string }> };
+    assert.ok(items.length > 50 && items.every((q) => q.todo.paper));
+    assert.deepEqual([verdicts["modern_2024_p1_q2:paper"]?.status, verdicts["modern_2024_p1_q2:paper"]?.note], ["wrong", "a note"], "the verdicts come with the list, from the file given");
+    const courses = await (await fetch(`${base}/api/courses`)).json() as { id: string; sides: number; ok: number; wrong: number; cleared: number; open: number; changed: number }[];
+    const one = courses.find((c) => c.id === "n5-design-and-manufacture")!;
+    assert.equal(one.ok + one.wrong + one.cleared + one.open + one.changed, one.sides, "each side in one state");
+    assert.ok(one.wrong >= 1 && one.sides >= items.length);
+    const home = await fetch(`${base}/`, { redirect: "manual" });
+    assert.equal(home.status, 302);
+    assert.equal(home.headers.get("location"), "/tools/devsite/review.html");
+    assert.equal((await fetch(`${base}/%E0%A4%A`)).status, 400, "an address that cannot be decoded is refused, the server left running");
     const q = await (await fetch(`${base}/export/n5-design-and-manufacture/q/modern_2024_p1_q2.json`)).json() as { id: string; pieces: object };
     assert.ok(q.id === "modern_2024_p1_q2" && Object.keys(q.pieces).length, "a question from the development export");
     assert.equal((await fetch(`${base}/export/n5-design-and-manufacture/q/nothing.json`)).status, 404);
     assert.equal((await fetch(`${base}/courses/../.env`)).status, 404);
+  } finally {
+    server.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("serve: outlines are read aside: the server answers meanwhile, the page told how far it has got, and each request after the reading reads again", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "serve-")), file = path.join(dir, "review.json");
+  let finish: (reads: []) => void = () => {}, reads = 0, tell: (done: number, total: number) => void = () => {};
+  const server = createServer({ review: () => file, readOutlines: (_c, progress) => { reads++; tell = progress; return new Promise((r) => { finish = r; }); } });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`, url = `${base}/api/outlines/n5-design-and-manufacture`;
+  try {
+    assert.equal((await fetch(url)).status, 202, "not read yet");
+    tell(3, 54);
+    assert.equal((await fetch(`${base}/api/questions/n5-design-and-manufacture`)).status, 200, "the rest answers while it reads");
+    const going = await fetch(url);
+    assert.equal(going.status, 202);
+    assert.deepEqual(await going.json(), { done: 3, total: 54 });
+    assert.equal(reads, 1, "a reading under way is joined, not begun again");
+    finish([]);
+    const done = await fetch(url);
+    assert.equal(done.status, 200);
+    assert.deepEqual(await done.json(), []);
+    assert.equal((await fetch(url)).status, 202, "asked again, read again: what it reads may have changed");
+    assert.equal(reads, 2);
+    finish([]);
+  } finally {
+    server.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("serve: a reading that fails says so, and the next request reads again", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "serve-"));
+  let reads = 0;
+  const server = createServer({ review: () => path.join(dir, "review.json"), readOutlines: () => { reads++; return Promise.reject(new Error("no such course")); } });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/outlines/n5-design-and-manufacture`;
+  try {
+    const failed = await fetch(url);
+    assert.equal(failed.status, 500);
+    assert.equal(await failed.text(), "no such course");
+    await fetch(url);
+    assert.equal(reads, 2);
   } finally {
     server.close();
     fs.rmSync(dir, { recursive: true, force: true });

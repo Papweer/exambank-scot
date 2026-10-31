@@ -155,7 +155,7 @@ Details: [run_and_tools.md](run_and_tools.md).
 | 2 | `node pipeline/run/cli.ts index --course C` | Writes each paper's index file, and the classification facts the first time. A change to a part tree or a marked label is refused without `--accept-parts` | [2_index.md](2_index.md) |
 | 3 | `node pipeline/run/cli.ts convert --course C` | Runs the per-question stages: the export, the checks, the reports and the review list | [run_and_tools.md](run_and_tools.md#convert-and-census) |
 | 4 | `node pipeline/run/cli.ts compare --course C` | Draws each question whose export or comparison code changed with the site's core and compares it with its print | [6_checks.md](6_checks.md#the-comparison) |
-| 5 | `node pipeline/run/cli.ts serve` | The review page at `http://127.0.0.1:8770/tools/devsite/review.html` | [6_checks.md](6_checks.md#the-review-page) |
+| 5 | `node pipeline/run/cli.ts serve` | The review page at `http://127.0.0.1:8770/` | [6_checks.md](6_checks.md#the-review-page) |
 | 6 | `.venv/bin/python tools/classify.py …` and the other classification tools | The labels | [../courses/classification.md](../courses/classification.md) |
 | 7 | `node pipeline/run/cli.ts export-site --course C` | Writes `site/data/<course>/` and `site/data/courses.json` | [5_assembly.md](5_assembly.md) |
 | 8 | `.venv/bin/python site/build.py`, then `npm test` | The site built, walked, and checked clean of the papers' fonts | [../site/overview.md](../site/overview.md) |
@@ -199,8 +199,8 @@ lists the rules deciding something in three questions or fewer.
 
 ## The review page
 
-`node pipeline/run/cli.ts serve` serves the review page (`tools/devsite/review.html`) at
-`http://127.0.0.1:8770/tools/devsite/review.html?course=<course>`. It shows each question as printed (a render of its
+`node pipeline/run/cli.ts serve` serves the review page (`tools/devsite/review.html`) at `http://127.0.0.1:8770/`,
+`?course=<course>` choosing the course. It shows each question as printed (a render of its
 regions) beside as converted (drawn by the site's core), side by side: its paper, its scheme and its labels, with every
 reason a check or the comparison left marked where it was found. The **Checks** filter's "malformed" lists what a
 reader would see broken first. A verdict (OK or Wrong, with a note) is written to `courses/<course>/review.json` with a
