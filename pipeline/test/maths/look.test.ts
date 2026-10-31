@@ -1,7 +1,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { startMathJax, STYLE, typeset } from "../../maths/mathjax.ts";
-import { places } from "../../maths/places.ts";
+import { byPlace, places } from "../../maths/places.ts";
 import { spacingFit } from "../../maths/settings.ts";
 import { drawnInk, lookAt, type Ink } from "../../look/formula.ts";
 import type { Expect } from "../../maths/tree.ts";
@@ -27,6 +27,19 @@ test("a script read on the wrong side of its base is set otherwise", () => {
   const p = places(expectOf("x^{2}", 12), typeset("x_{2}"), 12, 1);
   assert.ok(!p.same);
   assert.deepEqual(p.differs.map((d) => d.place).sort(), ["sub", "sup"]);
+});
+
+test("two bars side by side stay two, a bar's pieces one; a combining hat and MathJax's are one (old AH Chemistry 2010 Q23's ‖, AH Statistics 2023's p̂)", () => {
+  const at = (x: number, c = "|") => ({ c, x, y: null, s: null, place: "" });
+  assert.equal(byPlace([at(0), at(1.44)], 10).get("")!.length, 2);
+  assert.equal(byPlace([at(0), at(0.1)], 10).get("")!.length, 1);
+  assert.equal(byPlace([at(0, "\u0302")], 10).get("")![0]!.c, byPlace([at(0, "ˆ")], 10).get("")![0]!.c);
+});
+
+test("each fraction's denominator has its own shift: one set lower is no glyph off (old Higher 2010 scheme Q7)", () => {
+  const tex = "\\dfrac{a}{2}=\\frac{1}{3}", ex = expectOf(tex, 10).map((e) => (e.place === "den" ? { ...e, dy: e.dy === null ? null : e.dy + (e.c === "2" ? 4 : 1) } : e));
+  const p = places(ex, typeset(tex), 10, 1);
+  assert.ok(p.pairs.every((q) => q.dy === null || Math.abs(q.dy) < 1e-6), JSON.stringify(p.pairs));
 });
 
 test("the spacing fit finds a relation's wider space and leaves a formula set as the style alone", () => {

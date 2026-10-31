@@ -15,10 +15,10 @@ import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
-import { BRACKET_PIECES, LOOKALIKES, TWINS } from "../pdf/symbols.ts";
+import { BRACKET_PIECES, LOOKALIKES, STEP, TWINS } from "../pdf/symbols.ts";
 
-import { Builder, conDrawings, conGlyphs, marks, STEP, stretchedGlyph, tallGlyph, type BuildCtx } from "./constructs.ts";
-import { HOME } from "./axis.ts";
+import { Builder, conDrawings, conGlyphs, marks, stretchedGlyph, tallGlyph, type BuildCtx } from "./constructs.ts";
+import { HOME, homeOf } from "./axis.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
 import { bars } from "./rules.ts";
 import { DISPLAY, levelSubscripts, markSpaces, RAISED, rowOf, scriptShare, sized } from "./rows.ts";
@@ -31,6 +31,8 @@ const FUNCTION_ROOM = 0.3;          // em: a scripted function name stands this 
 const FENCES = ["fence", "delim", "matrix"];   // the constructs of tall brackets
 const WORDS_TOO = new Set(["min", "max"]);   // function names that are words or units in the text ("l⁻¹ min⁻¹": old Higher
                                     // Chemistry 2014 Q7): never taken in a formula's stride or with their scripts
+const TINY = 0.8;                   // of the text's script size: a case fraction's digits this small are of a line set smaller than the text
+                                    // (old Higher 2008 scheme Q7's 58⅔ at 4.2 pt in a 7.3 pt table): their own size sets it
 export const CASE = 0.85;           // of the text's size: a fraction of numbers set no larger is a case fraction (Higher
                                     // Chemistry 2015's ½ at 0.82, the other papers' at 0.63)
 const OP_NEAR = 0.5;                // em of a big operator: the item after it starts this close
@@ -151,7 +153,7 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
   const builder = new Builder([...glyphs.filter((g) => !examiners(g)), ...drawn], ctx), top = builder.build();
   const consumed = new Set<MG>(top.flatMap((c) => [...conGlyphs(c)]));
   const restGlyphs = [...glyphs, ...drawn].filter((g) => !consumed.has(g));
-  homeless(top, ctx);
+  homeless(top, restGlyphs, ctx);
   const out: FormulaRead[] = [];
   for (const line of linesOf(restGlyphs, top)) out.push(...extent(line, input));
   return { formulas: out, drawn, cons: top };
@@ -159,8 +161,10 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
 
 /** a construct with no row beside it takes the row of a construct set against it (MathType's tall ∫ in pieces before
  *  "1/(12 − V) dV = ∫ k dt": 2019 AH scheme Q13) */
-function homeless(cons: readonly Con[], ctx: BuildCtx): void {
-  for (const p of cons) {
+function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCtx): void {
+  for (const p of cons) {                             // (a row a construct homed on that a wider one took after: 2023 Higher scheme Q1's x^{5/3},
+    if (p.small && p.line >= 0 && !rest.some((g) => g.line === p.line) && !cons.some((q) => q !== p && q.line === p.line))   //  its exponent on the "10" over the next bar)
+      [p.y, p.line] = homeOf(p, [...conGlyphs(p)], rest, ctx, true);
     if (p.line >= 0) continue;
     const gap = (q: Con) => Math.min(Math.abs(q.box[0] - p.box[2]), Math.abs(q.box[2] - p.box[0]));   // (its row by its axis, as axis.ts homes it)
     const by = cons.filter((q) => q !== p && q.line >= 0 && p.axis + HOME[0] * p.size <= q.y && q.y <= p.axis + HOME[1] * p.size && gap(q) <= (ctx.widest + 0.5) * p.size);
@@ -202,9 +206,9 @@ function linesOf(glyphs: readonly MG[], cons: readonly Con[]): Item[][] {
 function operatorsJoined(lines: Item[][]): Item[][] {
   const out = lines.map((l) => [...l]);
   for (const l of out) {
-    const printed = l.filter((t) => !sp(t));
-    if (printed.length !== 1 || isCon(printed[0]!) || !BIG_OPS.includes(printed[0]!.c)) continue;
-    const op = printed[0] as MG;
+    const printed = l.filter((t) => !sp(t)), op = printed[0];   // (a big operator, with its limits or without: old AH 2014 scheme Q12's ∫, 2009's)
+    if (printed.length !== 1 || !op || !(isCon(op) ? op.node.k === "bigop" : BIG_OPS.includes(op.c))) continue;
+    const em = isCon(op) && op.node.k === "bigop" ? op.node.op.size : op.size;
     let best: { line: Item[]; gap: number } | null = null;
     for (const m of out) {
       if (m === l || !m.length) continue;
@@ -215,7 +219,7 @@ function operatorsJoined(lines: Item[][]): Item[][] {
       const after = m.filter((t) => !sp(t) && t.box[0] >= op.box[2] - 0.5);
       if (!after.length) continue;
       const gap = Math.min(...after.map((t) => t.box[0])) - op.box[2];
-      if (gap <= OP_NEAR * op.size && (!best || gap < best.gap)) best = { line: m, gap };
+      if (gap <= OP_NEAR * em && (!best || gap < best.gap)) best = { line: m, gap };
     }
     if (!best) continue;
     best.line.push(...l);
@@ -243,9 +247,15 @@ function reattached(lines: Item[][]): Item[][] {
   const out = lines.map((l) => [...l]);
   for (const l of out) {
     const printed = l.filter((t) => !sp(t));
-    if (!printed.length || printed.some(isCon) || (printed.some((t) => lvOf(t) !== 0) && printed.some((t) => lvOf(t) === 0))) continue;
-    const b = median(printed.map((t) => t.y)), sz = Math.max(...printed.map((t) => t.size)), own = Math.min(...printed.map(ink));
+    const words = (m: readonly Item[]) => m.some(isCon) && m.filter((t) => !isCon(t) && t.role === "text" && !t.it && isAlpha(t.c)).length >= 2;
+    if (!printed.length || printed.some((t) => isCon(t) && !t.small) || words(printed) || (printed.some((t) => lvOf(t) !== 0) && printed.some((t) => lvOf(t) === 0))) continue;   // (a
+                                                      //  line with small constructs is a script too: an exponent or a limit with a fraction, e^{−⅔x}, […]^{π/4}: 2023 Mechanics
+                                                      //  scheme Q14; none with words, a small line's "dy/dt and": 2025 Mechanics scheme Q6)
+    const b = median(printed.map((t) => (isCon(t) ? t.ink?.[3] ?? t.box[3] : t.y))), sz = Math.max(...printed.map((t) => t.size)), own = Math.min(...printed.map(ink));   // (a
+                                                      //  raised fraction stands on its foot, its row well under its axis: 2023 Higher scheme Q1's x^{5/3})
     const a0 = Math.min(...printed.map((t) => along(t)[0])), a1 = Math.max(...printed.map((t) => along(t)[1]));
+    if (printed.some(isCon) && out.some((m) => m.some((t) => !isCon(t) && BIG_OPS.includes(t.c) && t.box[1] <= b && b <= t.box[3] && 0 <= a0 - t.box[2] && a0 - t.box[2] <= OP_NEAR * t.size))) continue;   // (what a
+                                                      //  big operator takes, no script: Mechanics 2026 scheme Q17's small ∫ −1/(x − 1) dx)
     let best: { line: Item[]; level: number; up: number; gap: number } | null = null;
     for (const m of out) {
       if (m === l) continue;
@@ -329,7 +339,7 @@ function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   const kinds = ln.map((t) => kindOf(t, seeds, input));
   for (const [a, b] of setApartWords(ln, seeds)) for (let m = a; m < b; m++) kinds[m] = null;
   for (const [a, b] of functionWords(ln, kinds)) for (let m = a; m < b; m++) kinds[m] = "name";
-  const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss);   // (a scheme's marks are the text's, "(1)" in stretched brackets too)
+  const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss, input.size);   // (a scheme's marks are the text's, "(1)" in stretched brackets too)
   ln.forEach((t, m) => { if (!isCon(t) && (mark.has(t) || stepBullet(ln, m) || stepNumber(ln, m))) kinds[m] = null; });   // (a step's number in any face:
   return kinds;                                       //  Times in 2015 Higher's "•¹⁰ T = 9·8")
 }
@@ -344,6 +354,8 @@ function kindOf(t: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (g.role === "symbol" || g.family === "maths-extra") return BRACKET_PIECES.includes(g.c) || !input.hasChar(LOOKALIKES[g.c] ?? g.c) ? "seed" : "between";   // (MT
                                     // Extra a symbol face as Symbol is, Word inserting from both into text: N5 Chemistry 2015 Q5's
                                     // equation's ⇋, AH Chemistry's state "(ℓ)"; MathType's own join the formula they stand in)
+  if ("′″‴ʹ".includes(g.c)) return "maths";             // (a prime marks what it follows, no formula of its own: Higher Biology revised 2013 scheme
+                                                        //  Q1's "3ʹ end", Cambria Math's prime in an Arial line)
   if (g.role === "maths") return g.it || MATHS_ONLY.includes(g.family) ? "seed" : "maths";
   if (isDigit(g.c) || OPERATORS.includes(g.c)) return "between";
   return null;
@@ -654,7 +666,7 @@ function formulaSize(base: Item[], input: ReadInput): number {
                                                                 //  Q4's 18 pt ∫ over its own line, 12 pt)
   const fractions = base.filter(isCon).every((c) => c.node.k === "frac" || c.node.k === "case");   // (an integral's small limits no case)
   if (!plain.length && inner.length && fractions && inner.every(numberGlyph) && Math.max(...inner.map((h) => h.size)) <= CASE * input.size && inner.every((h) => h.role === "text"))
-    sz = input.size / NUMBER;                         // (a case fraction: numbers of the text's face set small in a line of
+    sz = (top < TINY * input.ss * input.size ? top / input.ss : input.size) / NUMBER;   // (a case fraction: numbers of the text's face set small in a line of
   return sz;                                          //  text, "½N₂(g)", at its size, as the "½" of "1½" is: Times digits in an
 }                                                     //  old paper set in Times too, MathType's in a modern one not)
 

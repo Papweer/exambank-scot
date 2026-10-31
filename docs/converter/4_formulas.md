@@ -172,7 +172,8 @@ brackets, radical signs, big operators, arrows and their labels, a case fraction
 2. drawings a glyph was read from left out; cancels found;
 3. drawn characters made from the drawings left;
 4. candidate bars found; the `Builder` builds the constructs;
-5. constructs with no row given one (`homeless`);
+5. constructs with no row given one, or, a small one, a new one where a wider construct took the row it homed on
+   (`homeless`);
 6. the region laid out in lines (`linesOf`);
 7. each line cut into formulas (`extent`), each formula recorded (`record`).
 
@@ -258,7 +259,13 @@ it:
 | each arrowhead → ← ⟶ ⟵ | 3 em | `labelled` |
 
 A candidate whose glyphs another construct has taken is skipped. A **scheme's marks** ("(½)", "(1)", "(1½)", a ½
-stacked between brackets: `marks`) are never a construct's part; a bracketed number with a power is no mark ("(1)⁴"). Throughout, **the script share** is `scriptShare(ss)` =
+stacked between brackets: `marks`) are never a construct's part. A bracketed number is no mark with a power on it
+("(1)⁴"), set under the text's size (N5 Applications 2015 scheme Q5's "(120)²/6" in a numerator, its exponent Word's, as
+large as it), or set against what is before it (2026 Higher scheme Q8's "(−1)(½)" in a denominator). A fraction takes **no
+piece of a tall bracket** unless the whole stack lies in that part: a bar narrower than the bracket is tried first, and
+old Higher 2008 scheme Q7's ⅓ took the foot of the "[…]³₂" on the line over it. A bracket's **extenders alone** (⎜ ⎢ ⎟ ⎥ ⎪,
+no top or foot) are a bar: old AH Mathematics' |z − 1|, Symbol's ⎜ at one line's height. A small fraction with no full-size
+row at its height is a **row** of its brackets (old Higher 2009 scheme Q7's vector, 3√3/2 over 0). Throughout, **the script share** is `scriptShare(ss)` =
 √ss: a glyph smaller than that share of another's size is set as its script (0.76 to 0.85 for the papers' measured 0.58
 to 0.73, nearer the script's size than the full size in log ratio).
 
@@ -377,7 +384,8 @@ against it.
   an exponent, `LOWERED` (0.1 em) under it a subscript. A big operator stands at its operand's level.
 - **Scripts attach** to the base just before them when it ends within `NEAR_BASE` (0.6 em); a sign MathJax spaces, an
   arrow, a slash or a comma takes none, so scripts there wait for the next base as its **prescripts** (a nuclide's
-  ²³⁸₉₂U). A prescript running on under its base continues the stack ("⁰₋₁e").
+  ²³⁸₉₂U). A prescript running on under its base continues the stack ("⁰₋₁e"). One with no letter to stand on, a
+  bracket, a digit or the row's end, is the base's before it, however far.
 - **Fractions on a drawn slash** (`slashed`, a candidate like any other, sized by its parts and any root in them, so a
   root is built first and a bar over the whole after): `caseParts`' full-size parts, constructs too, each with what runs
   on from it along its line on its side of the slash. A root's radicand of lines of one size is a pile (`radicand`:
@@ -391,12 +399,13 @@ against it.
 each drawn character on the line whose glyphs share its baseline. Then:
 
 - `reattached`: a line of scripts alone (the page attached them elsewhere: a numerator over them, a label's row in
-  the next column) joins the nearest base by the script relation of the text stage (`text/rows.ts` `SUP`, `SUB`,
+  the next column), small constructs among them (an exponent or a limit holding a fraction, e^{−⅔x}, a raised fraction
+  measured from its foot; none with words on the line, none a big operator stands against), joins the nearest base by the script relation of the text stage (`text/rows.ts` `SUP`, `SUB`,
   `NEAR`); a tall bracket's scripts may reach its top and foot, and are smaller than the glyphs of its line, never
   than its own glyph (a bracket is tall to span lines, not set larger: the label at the text's size beside a brace,
   AH Biology 2019 Q4 (b)'s "both required / for channel / opening", is none of its scripts).
-- `operatorsJoined`: a big operator alone on a line joins the line whose items start within `OP_NEAR` (0.5 em) after
-  it, on a baseline its height spans.
+- `operatorsJoined`: a big operator alone on a line, with its limits or without, joins the line whose items start
+  within `OP_NEAR` (0.5 em) after it, on a baseline its height spans.
 - `bridged`: lines on one baseline (within `SAME_BASE`, 0.1 em: MathType sets its object a little off the text's)
   where a construct leaves no gap of `APART` (3 em) are one line.
 
@@ -490,6 +499,10 @@ where the formula is claimed; the run, the maths check and the export share it.
 | a gap | wider than `QUAD` (1 em): `\quad`; wider than `SPACE` (0.22 em), or a space character printed (typed text), between two operands, a construct among them (a gap before a fraction is a space, as before a glyph): `\ `; none beside a sign MathJax spaces, before a prime, or beside a function name (MathJax spaces it); a sign opening the formula keeps its printed gap (`spaceOf`, one rule for lines and scripts) |
 | prescripts | `\prescript{sup}{sub}{base}` (mathtools: set flush right against the base, as the papers print nuclides); before nothing `{}_{sub}^{sup}` |
 | a construct | its node (table above); a bracket pair's scripts on the bracket (`\right)^{2}`) |
+| a bracket pair | `\left( … \right)`, printed empty with a `\kern` as wide as its gap; printed taller than it holds (`TALLER`, 1.25 times its ink, and `STRUT_MIN`, 1.5 em) with a strut of its height, MathJax stretching only to what it holds: Word sets a fraction low of the axis and reaches its foot both ways, and a pair's scripts stand on its height |
+| a lone tall bracket | the fixed size nearest its height; past `PAST_BIGG` (1.25) times TeX's largest, `\left\{` with a strut (a brace down three lines of working) |
+| a fraction in a pile | `\tfrac`: `gathered` and `aligned` set their rows in display style, a `\frac` would draw full size |
+| a caret | `\caret` (`mjtune.js`): TeX's `^` is a script's sign ("^3 → +7") |
 | a modulus bar | a printed one `\vert`; a drawn one `\|`, or the fixed size nearest its printed height (`\bigl\|` …); a double one, two strokes under 0.3 em apart, `\|` so (`doubled`: a closing bar double only if its opening was, so \|u\|\|v\|'s middle two stay two) |
 
 A gap is measured from where the glyph before reaches: its ink where that runs past its box (an italic f's 0.19 em
@@ -769,10 +782,12 @@ style) and names each failing formula by its worst reason: `maths-compile` (TeX'
 characters differ); `maths-place` (drawn more than `WIDTH` 5% wider or narrower than printed, for a formula over 2 em; a
 glyph more than `ACROSS` 0.25 em along or `HEIGHT` 0.1 em up or down from where printed; or `SIZE` 1.15 times larger or
 smaller); `maths-look` (the look fails); `maths-fine` (only the look's tight marks). Apart from these it names
-`maths-malformed`, what a reader sees broken: a formula that does not compile, is set otherwise than read, holds a glyph
-`MALFORMED.dy` (0.5 em) or more off its printed level, or has brackets round nothing (`\left(\right)`: what they held
-read as text). Spacing, sizes and small ink differences are never malformed. The review list and the review page's
-"malformed" filter carry them ([6_checks.md](6_checks.md)).
+`maths-malformed`, what a reader sees broken, by each of the reasons in [6_checks.md](6_checks.md): the print against
+the drawing, and the tree and the page alone (`unsound`: a script with no base, brackets unpaired; `strays`: a glyph
+inside its ink it does not hold; `apart`: a formula set against it on another level), which see a misreading the
+glyph-by-glyph test cannot, a wrong reading MathJax sets just as it was read. One unpaired bracket is `maths-split`,
+counted apart: the rest of the formula read as text. Spacing, sizes and small ink differences are never malformed. The
+review list and the review page's "malformed" filter carry them.
 
 The comparison checks each formula again as the browser drew it, by the same look, and its place on the line
 ([6_checks.md](6_checks.md)).

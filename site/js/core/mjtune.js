@@ -41,7 +41,8 @@ export function mathjaxConfig(paths) {
     loader: { load: ["input/tex", "output/svg", "[tex]/mathtools", "[tex]/cancel", "[tex]/boldsymbol"], paths },
     tex: { packages: { "[+]": ["mathtools", "cancel", "boldsymbol"], "[-]": ["noundefined", "autoload", "require"] },
       macros: { tallint: ['\\mmlToken{mo}[stretchy="true",minsize="#1em",maxsize="#1em"]{∫}', 1],   // (∫ of pieces at a height, em: MathType's tall one;
-                symint: ['\\mmlToken{mo}[largeop="false",mathsize="#1em"]{∫}', 1] } },            //  Symbol's own at a size, em, under MathType's display one)
+                symint: ['\\mmlToken{mo}[largeop="false",mathsize="#1em"]{∫}', 1],                //  Symbol's own at a size, em, under MathType's display one)
+                caret: '\\mmlToken{mi}[mathvariant="normal"]{^}' } },                            // (a caret as printed: TeX's ^ is a script's sign)
     output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
   };
 }

@@ -344,6 +344,8 @@ export function growRun(h: MG, glyphs: readonly MG[]): MG[] {
     grown = false;
     for (const e of glyphs) {
       if ((e.c !== EXTENDER && e.c !== WORD_EXTENDER) || Math.abs(e.y - h.y) >= 0.5 || run.includes(e)) continue;
+      if (("→⟶⇒".includes(h.c) && e.box[0] >= h.box[2]) || ("←⟵⇐".includes(h.c) && e.box[2] <= h.box[0])) continue;   // (a shaft runs behind its head: the next arrow's starts
+                                                      //  past it, 2.6 pt on in old Higher 2008 scheme Q2's PQ→ · PA→)
       if (run.some((r) => e.box[0] <= r.box[2] + 0.3 * h.size && r.box[0] <= e.box[2] + 0.3 * h.size)) { run.push(e); grown = true; }
     }
   }

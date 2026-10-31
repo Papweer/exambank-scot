@@ -23,12 +23,12 @@ import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type De
 export const SYMBOL_TEX: Readonly<Record<string, string>> = {
   "×": "\\times", "→": "\\rightarrow", "←": "\\leftarrow", "≈": "\\approx", "≤": "\\le", "≥": "\\ge", "±": "\\pm", "∓": "\\mp",
   "∝": "\\propto", "·": "{·}", "∙": "{·}", "⋅": "{\\cdot}", "−": "-", "–": "-", "∞": "\\infty", "°": "^{\\circ}",
-  "⇒": "\\Rightarrow", "∑": "\\sum", "∫": "\\int", "≠": "\\ne", "÷": "\\div", "∴": "\\therefore", "′": "'", "%": "\\%",
+  "⇒": "\\Rightarrow", "∑": "\\sum", "∫": "\\int", "≠": "\\ne", "÷": "\\div", "∴": "\\therefore", "′": "'", "ʹ": "'", "%": "\\%",
   "{": "\\{", "}": "\\}", "&": "\\&", "#": "\\#", "_": "\\_", "~": "\\sim", "∼": "\\sim", "√": "\\surd", "∆": "\\Delta",
   "Δ": "\\Delta", "ℏ": "\\hbar", "∘": "\\circ", "⊗": "\\otimes", "⊙": "\\odot", "↑": "\\uparrow", "↓": "\\downarrow",
   "∠": "\\angle", "…": "\\ldots", "≡": "\\equiv", "∂": "\\partial", "∇": "\\nabla", "|": "\\vert", "\\": "\\backslash",
   "⟶": "\\longrightarrow", "⟹": "\\Longrightarrow", "\"": "\\text{\"}",   // (a quote: in maths a double prime)
-  "*": "\\text{*}", "Ɛ": "ε", "Є": "ε",   // (an asterisk as printed, code's "duty = x * 4", TeX's a centred operator; strain's open E, Engineering Science)
+  "^": "\\caret", "*": "\\text{*}", "Ɛ": "ε", "Є": "ε",   // (a caret as printed, "^3 → +7": 2017 Higher scheme Q6, TeX's a script's sign; an asterisk as printed, code's "duty = x * 4", TeX's a centred operator; strain's open E, Engineering Science)
   "↿": "\\upharpoonleft", "⇂": "\\downharpoonright", "⥮": "\\upharpoonleft\\!\\downharpoonright",   // (an orbital
 };                                                    //  box's electrons: old AH Chemistry's, set in Cambria Math)
 const LONG: Readonly<Record<string, string>> = { "→": "⟶", "⇒": "⟹" };   // an arrow printed long (its head after a shaft)
@@ -140,10 +140,16 @@ function joined(parts: readonly string[]): string {
   return tex;
 }
 
+const strutOf = (em: number) => `\\rule[${(AXIS - em / 2).toFixed(2)}em]{0em}{${em.toFixed(2)}em}`;   // (centred on the axis, as a bracket is)
+
 /** a tall bracket with no partner, or a drawn bar, at TeX's fixed size nearest its printed height h (pt), or plain */
 function sizedDelim(br: string, h: number, size: number, opening: boolean): string {
-  const tex = br === "{" ? "\\{" : br === "}" ? "\\}" : br, em = h / size;
-  const [sw] = Object.entries(drawn().delims[br === "|" ? "|" : "["]).reduce((a, b) => (Math.abs(b[1] - em) < Math.abs(a[1] - em) ? b : a));
+  const tex = br === "{" ? "\\{" : br === "}" ? "\\}" : br, em = h / size, sizes = Object.entries(drawn().delims[br === "|" ? "|" : "["]);
+  if (em > PAST_BIGG * Math.max(...sizes.map((s) => s[1]))) {   // (taller than TeX's largest, stretched to its height: AH Statistics 2023 scheme Q10's brace down 3 rows)
+    const strut = strutOf(em);
+    return opening ? `\\left${tex}${strut}\\right.` : `\\left.${strut}\\right${tex}`;
+  }
+  const [sw] = sizes.reduce((a, b) => (Math.abs(b[1] - em) < Math.abs(a[1] - em) ? b : a));
   return sw ? sw + (opening ? "l" : "r") + tex : tex;
 }
 
@@ -352,7 +358,8 @@ class Printer {
         const num = this.line(n.num, join(at, "num")), den = this.line(n.den, join(at, "den"));
         if (big) return `\\dfrac{${num}}{${den}}`;
         const top = Math.max(0, ...[...glyphsOf(c)].filter((g) => isAlnum(g.c)).map((g) => g.size));
-        return `${script && top >= TFRAC * this.size ? "\\tfrac" : "\\frac"}{${num}}{${den}}`;
+        return `${(script && top >= TFRAC * this.size) || at.includes("row") ? "\\tfrac" : "\\frac"}{${num}}{${den}}`;   // (a pile's rows are set in display style:
+                                                                                                                      //  a \frac would draw full size, old Higher 2009 scheme Q7)
       }
       case "case": {
         if (n.inline) {
@@ -397,8 +404,9 @@ class Printer {
         const style = styles.reduce((best, s) => (Math.abs(Math.log(s[1] / em)) < Math.abs(Math.log(best[1] / em)) ? s : best))[0];   // (the nearest
         const symbol = style === "\\textstyle" && n.op.c === "∫" && n.op.family === "symbol";   // (Symbol's own at its printed size: Termes's text one is
                                                     //  another design, near an old scheme's Times-like ∫, far from Symbol's)
-        const op = n.pieces ? `\\mathop{\\tallint{${em.toFixed(2)}}\\kern${n.side ? TALL_SIDE : TALL_LIMITS}em}`
-          : symbol ? `\\mathop{\\symint{${(em / drawn().symint).toFixed(2)}}}` : `\\mathop{${style}${name}}`;   //  its print: an old scheme's ∫ a text one, an em high
+        const level = script ? "\\textstyle" : "";     // (its height the formula's size's, in a script too: its em there would be the script's)
+        const op = n.pieces ? `\\mathop{${level}\\tallint{${em.toFixed(2)}}\\kern${n.side ? TALL_SIDE : TALL_LIMITS}em}`
+          : symbol ? `\\mathop{${level}\\symint{${(em / drawn().symint).toFixed(2)}}}` : `\\mathop{${style}${name}}`;   //  its print: an old scheme's ∫ a text one, an em high
                                                     //  beside its limits; a stack of pieces its pieces, its printed height, as a tall bracket)
         let tex = op + (n.upper || n.lower ? (n.side ? "\\nolimits" : "\\limits") : "");   // (limits beside it: its scripts)
         if (n.lower) tex += `_{${this.scriptPart(n.lower, join(at, n.side ? "sub" : "under"))}}`;
@@ -448,11 +456,27 @@ class Printer {
       const joinedRows = (ls: string[]) => ls.map((l, i) => (i ? breaks[i - 1] : "") + l).join("");                             //  rows as far
       inner = align === "centre" ? `\\begin{gathered}${joinedRows(lines)}\\end{gathered}`                                          //  apart as
         : `\\begin{aligned}${joinedRows(lines.map((l) => (align === "left" ? "&" + l : l)))}\\end{aligned}`;                      //  printed)
-    } else inner = this.line(body, at);
-    this.delimExpect(close, at);
-    return `${side(open, true)}${inner}${side(close, false)}`;
+    } else inner = open && close && !body.atoms.length ? `\\kern${((close.box[0] - open.box[2]) / this.size).toFixed(2)}em` : this.line(body, at);   // (empty, as
+    this.delimExpect(close, at);                                                                                                                   //  wide as printed: "( )³")
+    return `${side(open, true)}${this.strut(open, close, [body, ...(rows ?? [])])}${inner}${side(close, false)}`;
+  }
+
+  /** a strut as tall as a bracket pair printed TALLER than what it holds, MathJax's stretching only to that: Word sets a
+   *  fraction low of the axis and its brackets reach its foot both ways (old Higher 2013 scheme Q4's [¼x⁴ + x³], 2.5 em,
+   *  its limits at its top and foot) */
+  private strut(open: Delim | null, close: Delim | null, rows: readonly Row[]): string {
+    const gs = rows.flatMap((r) => [...glyphsOf(r)]);
+    if (!open || !close || !gs.length) return "";
+    const span = (rs: readonly MG[]) => Math.max(...rs.map((g) => g.ink[3])) - Math.min(...rs.map((g) => g.ink[1]));
+    const h = Math.min(span(open.glyphs), span(close.glyphs)), em = h / this.size, held = span(gs);
+    return em >= STRUT_MIN && h >= TALLER * held ? strutOf(em) : "";
   }
 }
+
+const TALLER = 1.25;                // of its contents' ink: a bracket pair this tall stands taller than they need
+const STRUT_MIN = 1.5;              // em: and it is a tall one
+const AXIS = 0.25;                  // em: MathJax's axis over the baseline, where a bracket centres
+const PAST_BIGG = 1.25;             // of TeX's largest fixed size: a lone bracket this tall is stretched
 
 export const PILE_PITCH = 1.3;      // em: MathJax's baselines in a pile of text rows (gathered, aligned)
 export const PILE_GAP = 0.3;        // em: and what it leaves between one row's ink and the next's at least

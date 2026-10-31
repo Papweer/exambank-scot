@@ -11,7 +11,7 @@
 // underlined) and set in that row.
 
 import { median } from "../core/stats.ts";
-import { BRACKET_PIECES, INTEGRAL_PIECES } from "../pdf/symbols.ts";
+import { BRACKET_PIECES, INTEGRAL_PIECES, STEP } from "../pdf/symbols.ts";
 import { BASELINE, SCRIPT_SIZE } from "../text/rows.ts";
 import { sized, type RowCtx } from "./rows.ts";
 import type { Bar } from "./rules.ts";
@@ -47,7 +47,9 @@ export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], c
   const reachOf = (g: MG) => Math.min(Math.abs(g.box[0] - x1), Math.abs(g.box[2] - x0)) <= (ctx.widest + 0.5) * sz;
   const near = (r: readonly MG[]) => r.some(reachOf);
   const base = (r: readonly MG[]) => median(r.map((g) => g.y));
-  let home = rows.filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + HOME[1] * sz && near(r));
+  const stepNumber = (r: readonly MG[]) => r.every((g) => pool.some((b) => !isCon(b) && STEP.includes(b.c) && Math.abs(g.box[0] - b.box[2]) <= 0.5 * b.size && Math.abs(g.y - b.y) <= b.size));
+  let home = rows.filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + HOME[1] * sz && near(r) && !stepNumber(r));   // (a step's number is no row of
+                                                      //  its: 2018 Mechanics scheme Q2's "•⁵" before a tall ∫, the fractions it takes homed apart)
   const lineOf = (r: readonly MG[]) => {             // (a row's line: its glyph's nearest the construct, the row may
     let nearest: MG | null = null;                    //  hold other lines' glyphs on its baseline: a marks column)
     const gap = (g: MG) => Math.max(0, g.box[0] - x1, x0 - g.box[2]);

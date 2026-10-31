@@ -42,7 +42,7 @@
    "family": "word-maths"
   },
   {
-   "match": "mt[- ]?extra",
+   "match": "(mt[- ]?|euclid ?)extra",
    "family": "maths-extra"
   },
   {

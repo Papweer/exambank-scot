@@ -10,8 +10,15 @@ const rowsOf = (pg: ReturnType<typeof page>) => {
 };
 
 test("a row is cut where the baseline moves 0.5 pt from its first glyph's", () => {
-  const pg = page([{ c: "a", x: 10, y: 100 }, { c: "b", x: 16, y: 100.4 }, { c: "c", x: 22, y: 100.8 }, { c: "d", x: 28, y: 100.45 }]);
+  const pg = page([{ c: "a", x: 10, y: 100 }, { c: "b", x: 16, y: 100.4 }, { c: "d", x: 22, y: 100.45 }, { c: "c", x: 28, y: 100.8 }]);
   assert.deepEqual(rowsOf(pg), ["abd", "c"]);       // (c is 0.8 from a's baseline; d 0.45)
+});
+
+test("a few full-size glyphs a little off a row, in its gaps, are its; past its end or a script's size, not", () => {
+  const row = (y: number) => [{ c: "a", x: 10, y }, { c: "b", x: 16, y }, { c: "d", x: 34, y }, { c: "e", x: 40, y }];
+  assert.deepEqual(rowsOf(page([...row(100), { c: "+", x: 25, y: 100.9 }])), ["ab+de"]);
+  assert.deepEqual(rowsOf(page([...row(100), { c: "+", x: 52, y: 100.9 }])).sort(), ["+", "abde"]);
+  assert.deepEqual(rowsOf(page([...row(100), { c: "2", x: 25, y: 100.9, sz: 7 }])).sort(), ["2", "abde"]);
 });
 
 test("a space lying on its row's letters is dropped; a word space between them stays", () => {
@@ -24,6 +31,17 @@ test("a raised prime joins the row under it; a turned row stays apart", () => {
   const pg = page([{ c: "f", x: 10, y: 100 }, { c: "′", x: 14, y: 99.3, sz: 10 }, { c: "(", x: 17, y: 100 },
     { c: "x", x: 300, y: 400, dir: 1 }, { c: "y", x: 300, y: 394, dir: 1 }]);
   assert.deepEqual(rowsOf(pg), ["f′(", "xy"]);
+});
+
+test("a prime sits with the row it stands against, whichever row its baseline is nearer (2016 Higher scheme Q9's f′ beside \"e.g.\")", () => {
+  const pg = page([{ c: "e", x: 10, y: 321.5 }, { c: "g", x: 16, y: 321.5 }, { c: "f", x: 36, y: 322.25, w: 3 }, { c: "′", x: 41.9, y: 321.7, sz: 11.7, w: 2.9 },
+    { c: "(", x: 46.7, y: 322.25 }, { c: "k", x: 98, y: 321.5 }]);
+  assert.deepEqual(rowsOf(pg).sort(), ["egk", "f′("]);
+});
+
+test("a prime on no row's letters stays on its baseline's row, at its start too", () => {
+  const pg = page([{ c: "′", x: 10, y: 100, w: 3 }, { c: "a", x: 14, y: 100 }, { c: "b", x: 20, y: 100 }]);
+  assert.deepEqual(rowsOf(pg), ["′ab"]);
 });
 
 test("words split at spaces and at gaps over 0.2 em", () => {

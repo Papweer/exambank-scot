@@ -640,13 +640,19 @@ pictures, the comparison's planes. `openDoc(pdf, raw)` opens the PDF, its pages 
 `buildRows(page)` (`text/rows.ts`) builds a page's rows once, over all its glyphs:
 1. glyphs grouped by direction (a turned axis title is a row of its own), in the order the page first shows each;
 2. each group sorted by (`across`, `a0`, id); a new row starts where `across` moves more than `BASELINE` (0.5 pt) from
-   the row's first glyph's;
+   the row's first glyph's; a level prime (′″‴) is left out of this, a row of its own for step 4: set a little over its
+   letter it is no row's base, and it could stand nearer another row than its own (2016 Higher scheme Q9's f′, 0.23 pt
+   from the "e.g." beside it, 0.64 pt from its f);
 3. each row sorted along; a space whose centre lies `ON_LETTER` (0.5 pt) inside a run of the row's letters (non-space
    glyphs touching within 0.3 pt) is dropped (`row` −1; trace `rows.on-letters`);
-4. a level row of primes alone (′″‴) whose baseline is within `PRIME_RISE` (0.15 em) above another level row's, starting
-   inside its extent (+1 pt), joins it (`rows.primes`: MathType sets a prime a little above its letter);
-5. rows ordered by (top, left);
-6. words: a word ends at a space, or where the next glyph starts more than `WORD_GAP` (0.2 em of its size) past the end
+4. each prime joins the level row it stands against: of those from `BASELINE` under it to `PRIME_RISE` (0.15 em) over,
+   starting inside their extent (+1 pt), the one whose glyph ends nearest before it (`rows.primes`: MathType sets a prime
+   a little above its letter); none, the row on its baseline, so one opening a row stays in it;
+5. a row of `STRAY` (3) digits or signs or fewer (`STRAYS`), close between two glyphs of another level row (`FLANK`, 0.6 em
+   either side), as large as they are (`FULL_SIZE`, 0.85), within `PRIME_RISE` of its baseline, joins it (`rows.strays`): a
+   Word equation's "+" or a digit printed off its line; never a word, a tick or a script;
+6. rows ordered by (top, left);
+7. words: a word ends at a space, or where the next glyph starts more than `WORD_GAP` (0.2 em of its size) past the end
    of the previous one's box (`wordGap()`).
 
 `Rows`: `order` (glyph ids, row after row), `start`, `row` (per glyph), `dir`, `base` (the first glyph's across: the row

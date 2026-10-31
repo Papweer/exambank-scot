@@ -33,6 +33,7 @@ export const BRACKET_OF: Readonly<Record<string, string | null>> = Object.fromEn
 export const BRACKET_PIECES = PIECES + CLOSING;
 const TRIPLES = [PIECES, CLOSING].flatMap((s) => [0, 3, 6].map((i) => s.slice(i, i + 3)));   // (each bracket's top, middle, foot)
 export const TOPS = TRIPLES.map((t) => t[0]).join(""), FEET = TRIPLES.map((t) => t[2]).join("");
+export const EXTENDERS = TRIPLES.slice(0, 2).concat(TRIPLES.slice(3, 5)).map((t) => t[1]).join("") + "⎪";   // (a round or square bracket's middles; a brace's)
 const run = (from: string, chars: string) => [...chars].map((c, i) => [Number(from) + i, c] as [number, string]);
 for (const [o, c] of [...run(T.symbolPieces.pieces, PIECES), ...run(T.symbolPieces.closing, CLOSING), ...run(T.symbolPieces.integral, INTEGRAL_PIECES)]) SYMBOL.set(o, c);
 const PUA_PIECES = new Map([...run(T.privateUse.pieces, PIECES), ...run(T.privateUse.closing, CLOSING), ...codes(T.privateUse.more)]);
@@ -47,7 +48,9 @@ const CHEM = new Map(Object.entries(T.chem));
 
 // what sqa-font draws for a sign it lacks: the text's, not a formula's (Higher Graphic Communication 2026 Q3's key; an emoji
 // else; Segoe UI Symbol's heavy tick, AH Biology 2022 scheme Q9's)
-export const LOOKALIKES: Readonly<Record<string, string>> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→", "⚫": "●", "◼": "■", "✔": "✓" };
+export const LOOKALIKES: Readonly<Record<string, string>> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→", "⚫": "●", "◼": "■", "✔": "✓", "ʹ": "′" };
+
+export const STEP = "•●";           // a scheme's step: its number is the script after it
 
 const low = (o: number) => (o >= 0xF000 && o <= 0xF0FF ? o - 0xF000 : o);
 

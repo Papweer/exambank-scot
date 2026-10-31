@@ -339,7 +339,8 @@ test("tall brackets built of pieces each sit on the formula's baseline", () => {
   const gs = [{ c: "E", x: 151, y: 344.5, sz: 9.75, f: IT, w: 6 }, { c: "=", x: 159.1, y: 344.5, sz: 9.75, f: SYM, w: 5.3 },
     ...pieces(166.4, true), ...body(172, "0.18"), ...pieces(233.8, false), { c: "+", x: 239.2, y: 344.5, sz: 9.75, f: SYM, w: 5.3 },
     ...pieces(246, true), ...body(252, "0.24"), ...pieces(314.7, false)];
-  assert.deepEqual(texs(gs, [], 9.75), ["E=\\left(0.18\\right)+\\left(0.24\\right)"]);
+  const strut = "\\rule[-0.91em]{0em}{2.32em}";   // (printed taller than the number they hold: drawn so)
+  assert.deepEqual(texs(gs, [], 9.75), [`E=\\left(${strut}0.18\\right)+\\left(${strut}0.24\\right)`]);
 });
 
 test("a choice of words in tall brackets keeps its centring and its rows' distance, lines of working their left edge", () => {
@@ -552,3 +553,108 @@ test("two tall integrals in a column are two (2017 AH scheme Q16): a new ⌠ und
   const fs = texs([...stack(350.6), { c: "x", x: 148, y: 359, sz: 12, f: IT, w: 5.3 }, ...stack(384.2), { c: "y", x: 148, y: 393, sz: 12, f: IT, w: 5.3 }], [], 12);
   assert.equal(fs.join(" ").match(/\\tallint/g)?.length, 2, fs.join(" | "));
 });
+
+// ── what the malformed formulas of the Mathematics courses taught ──
+
+test("a bracketed number in a fraction's part is no mark: set small, its exponent as large as it (N5 Applications 2015 scheme Q5)", () => {
+  const small = { sz: 6.5, f: UP, w: 3.8 }, gs = [...word("2450−", 390.4, { y: 629.4, sz: 8, f: UP, w: 4.7 }),
+    { c: "(", x: 414.9, y: 624.7, ...small, w: 2.7 }, { c: "1", x: 417.6, y: 624.7, ...small }, { c: "2", x: 421.4, y: 624.7, ...small }, { c: "0", x: 425.3, y: 624.7, ...small },
+    { c: ")", x: 429.1, y: 624.7, ...small, w: 2.7 }, { c: "2", x: 431.9, y: 622.6, ...small }, { c: "6", x: 423.6, y: 633.4, ...small }, { c: "5", x: 410.9, y: 643.1, sz: 8, f: UP, w: 4.7 }];
+  const [tex] = texs(gs, [bar(414.94, 436.06, 627.07), bar(390.43, 435.93, 634.5)]);
+  assert.match(tex!, /^\\dfrac\{2450.*\(120\)\^\{2\}.*\{6\}\}\{5\}$/);
+});
+
+test("a ½ between brackets set against what is before it is no mark (2026 Higher scheme Q8's denominator)", () => {
+  const br = (c: string, x: number): G => ({ c, x, y: 237.2, sz: 12.1, sy: 1.3, f: SYM, w: 4, box: [x, 226.3, x + 4, 240.6] });
+  const gs = [{ c: "a", x: 110, y: 214.4, f: IT }, { c: "1", x: 89.8, y: 236.3, f: UP, w: 5.9 }, { c: "+", x: 96.1, y: 236.3, f: SYM, w: 6.7 }, br("(", 104.6), { c: "x", x: 110, y: 236.3, f: IT, w: 5.5 }, br(")", 121.2),
+    br("(", 126.3), { c: "1", x: 132.5, y: 232.4, sz: 7.5, f: UP, w: 3.9 }, { c: "2", x: 132.2, y: 239.8, sz: 7.5, f: UP, w: 3.9 }, br(")", 137.9)];
+  const [tex] = texs(gs, [bar(131.49, 136.73, 233.33), bar(90.08, 142.3, 223.97)]);
+  assert.ok(tex!.includes("\\frac{1}{2}") && tex!.startsWith("\\dfrac{a}"), tex);
+});
+
+test("a small fraction with no full-size row at its height is a row of its brackets (old Higher 2009 scheme Q7's vector)", () => {
+  const tall = (c: string, x: number): G => ({ c, x, y: 610, sz: 10, sy: 4, f: SYM, w: 4, box: [x, 580, x + 4, 616] });
+  const gs = [tall("(", 424), { c: "3", x: 436, y: 590.4, sz: 7, f: UP, w: 3.5 }, { c: "2", x: 436, y: 599.7, sz: 7, f: UP, w: 3.5 }, { c: "0", x: 436, y: 613.1, sz: 10, f: UP, w: 5 }, tall(")", 454)];
+  const [tex] = texs(gs, [bar(435, 440, 592.2)], 10);
+  assert.ok(tex!.includes("\\tfrac{3}{2}\\\\") && !tex!.includes("prescript"), tex);   // (\\tfrac: a pile's rows are set in display style)
+});
+
+test("a caret is printed as a caret, never TeX's script sign (2017 Higher scheme Q6's \"^3 → +7\")", () => {
+  const gs = [{ c: "^", x: 145, f: IT, w: 5 }, { c: "3", x: 152.5, f: UP, w: 5.8 }, { c: "→", x: 159.1, f: SYM, w: 11.8 }, { c: "+", x: 174.5, f: SYM, w: 6.6 }, { c: "7", x: 183, f: UP, w: 5.8 }];
+  assert.deepEqual(texs(gs), ["\\caret\\ 3\\rightarrow+7"]);
+});
+
+test("empty brackets stand as far apart as printed (2019 Higher scheme Q8's \"( )³\")", () => {
+  const br = (c: string, x: number): G => ({ c, x, y: 361, sz: 12, sy: 1.5, f: SYM, w: 4, box: [x, 350, x + 4, 364] });
+  const gs = [{ c: "x", x: 90, y: 360, sz: 11, f: IT }, { c: "=", x: 96, y: 360, f: SYM, w: 6 }, br("(", 103.7), br(")", 114.8)];
+  assert.deepEqual(texs(gs), ["x=\\left(\\kern0.62em\\right)"]);
+});
+
+test("a fraction takes no piece of a tall bracket over it; the bracket stays whole (old Higher 2008 scheme Q7's […]³₂ over its 19⅓)", () => {
+  const piece = (c: string, x: number, y: number): G => ({ c, x, y, sz: 9.5, f: SYM, w: 1.7, box: [x, y - 7.5, x + 1.7, y + 2] });
+  const gs = [...[["⎡", 430.9], ["⎢", 437], ["⎣", 438.6]].map(([c, y]) => piece(c as string, 361.6, y as number)), ...word("...", 363.1, { y: 433.6, sz: 9.5, f: UP, w: 2.6 }),
+    ...[["⎤", 430.9], ["⎥", 437], ["⎦", 438.6]].map(([c, y]) => piece(c as string, 370.3, y as number)),
+    { c: "1", x: 370.4, y: 445, sz: 4.2, f: UP, w: 2.2 }, { c: "3", x: 370.4, y: 451, sz: 4.2, f: UP, w: 2.2 }];
+  const found = texs(gs, [bar(370, 373, 446)], 9.5);
+  assert.ok(found.some((t) => t.startsWith("\\left[")), JSON.stringify(found));
+  assert.ok(!found.some((t) => t.includes("⎦")), JSON.stringify(found));
+});
+
+test("a step's number is no row of a tall ∫'s: it stays with the fractions it takes (2018 Mechanics scheme Q2's \"•⁵\")", () => {
+  const big = { sz: 12.1, f: SYM, w: 8.3 };
+  const gs = [{ c: "•", x: 324.9, y: 368.9, f: SYM, w: 5 }, { c: "5", x: 329.9, y: 364.4, sz: 7, f: UP, w: 3.7 },
+    { c: "1", x: 342.4, y: 341.8, sz: 7, f: UP, w: 3.7 }, { c: "⌠", x: 339.5, y: 354.6, ...big }, { c: "⎮", x: 339.5, y: 359.7, ...big }, { c: "⌡", x: 339.5, y: 367.7, ...big }, { c: "0", x: 342.1, y: 375.5, sz: 7, f: UP, w: 3.7 },
+    { c: "2", x: 357.9, y: 351.9, sz: 11.1, f: UP, w: 5.8 }, { c: "x", x: 358, y: 368.4, sz: 12.1, f: IT, w: 5.4 }, { c: "d", x: 372, y: 359, sz: 12.1, f: IT, w: 6 }, { c: "x", x: 378, y: 359, sz: 12.1, f: IT, w: 5.4 }];
+  const found = texs(gs, [bar(350.12, 371.4, 356.03)]);
+  assert.equal(found.filter((t) => t.includes("tallint")).length, 1);
+  assert.ok(found.find((t) => t.includes("tallint"))!.includes("\\dfrac{2}{x}"), JSON.stringify(found));
+});
+
+test("a tall ∫ in a script keeps its height: the formula's size, not the script's", () => {
+  const up = { y: 92, sz: 7.5, f: UP, w: 3.7 }, sign = { c: "∫", sz: 12, f: SYM, w: 3.3, y: 92, box: [106, 80, 109.3, 96] as [number, number, number, number], ink: [106, 80, 109.3, 96] as [number, number, number, number] };
+  const [tex] = texs([{ c: "e", x: 100, f: IT, w: 5.5 }, sign, { c: "x", x: 110, y: 92, sz: 7.5, f: IT, w: 3.3 }, { c: "d", x: 114, ...up }]);
+  assert.ok(!tex!.includes("\\symint") || tex!.includes("\\textstyle\\symint"), tex);
+});
+
+test("a script past its base's reach, with no base after it or none it can stand on, is the base's before it", () => {
+  const up = { y: 93, sz: 7, f: UP, w: 3.6 };
+  const x = { c: "x", x: 100, y: 100, sz: 16, f: IT, w: 8 }, three = { c: "3", x: 112.5, ...up };   // (4.5 pt on: past NEAR_BASE, in its line's reach)
+  assert.deepEqual(texs([x, three]), ["x^{3}"]);                                   // (old Higher 2010 Q12: nothing after it)
+  assert.deepEqual(texs([x, three, { c: "(", x: 118, y: 100, sz: 16, f: IT, w: 5 }, { c: "y", x: 123, y: 100, sz: 16, f: IT, w: 8 }, { c: ")", x: 131, y: 100, sz: 16, f: IT, w: 5 }]), ["x^{3}(y)"]);
+  assert.deepEqual(texs([{ c: "2", x: 100, ...up }, { c: "3", x: 103.6, ...up }, { c: "U", x: 107.5, f: IT, w: 7.5 }]), ["\\prescript{23}{}{U}"]);   // (a nuclide's stays)
+});
+
+test("an exponent holding a fraction is its base's, raised however high: a raised line with a small fraction (2023 Higher scheme Q1's x^{5/3})", () => {
+  const small = { sz: 6.8, f: UP, w: 3.6 };
+  const gs = [{ c: "y", x: 50, y: 402.5, sz: 11.7, f: IT, w: 5.2 }, { c: "=", x: 58.2, y: 402.5, sz: 11.7, f: SYM, w: 6.5 }, { c: "x", x: 68, y: 402.5, sz: 11.7, f: IT, w: 5.2 },
+    { c: "5", x: 74, y: 387.8, ...small }, { c: "3", x: 74, y: 398.4, ...small }];
+  const found = texs(gs, [bar(73.82, 77.73, 390.66)], 11.7);
+  assert.equal(found.length, 1, JSON.stringify(found));
+  assert.match(found[0]!, /^y=x\^\{/);
+});
+
+test("arrows side by side keep their own shafts: a head ends its run (old Higher 2008 scheme Q2's PQ→ · PA→)", () => {
+  const arrow = (x: number): G[] => [0, 3.9, 7.6].map((d) => ({ c: "⎯", x: x + d, y: 366.1, sz: 9.5, f: MTX, w: 3.9 })).concat({ c: "→", x: x + 8.8, y: 366.1, sz: 9.5, f: MTX, w: 3.9 });
+  const gs = [...arrow(416.3), { c: "P", x: 415.8, y: 376.7, sz: 9.5, f: UP, w: 6.3 }, { c: "Q", x: 422.1, y: 376.7, sz: 9.5, f: UP, w: 7.4 }, { c: ".", x: 429, y: 376.7, sz: 9.5, f: UP, w: 2.6 },
+    ...arrow(431.5), { c: "P", x: 430.9, y: 376.7, sz: 9.5, f: UP, w: 6.3 }, { c: "A", x: 437.2, y: 376.7, sz: 9.5, f: UP, w: 7.1 }];
+  const [tex] = texs(gs, [], 9.5);
+  assert.equal(tex!.match(/overrightarrow/g)?.length, 2, tex);
+});
+
+test("a mark stays a mark after a power; a small fraction set against an exponent runs on in it", () => {
+  const mark = [{ c: "v", x: 100, f: IT, w: 5 }, { c: "2", x: 105, y: 94, sz: 7, f: UP, w: 3.6 }, { c: "(", x: 110, w: 3.5 }, { c: "1", x: 113.5, w: 5.5 }, { c: ")", x: 119, w: 3.5 }];
+  assert.deepEqual(texs(mark), ["v^{2}"]);                                          // (N5 Physics 2023 scheme Q1)
+  const small = { sz: 6.5, f: UP, w: 3.3 }, gs = [{ c: "y", x: 100, f: IT, w: 5.5 }, { c: "−", x: 106, y: 92, sz: 7, f: SYM, w: 3.9 },
+    { c: "1", x: 110.2, y: 87.5, ...small }, { c: "2", x: 110.2, y: 96, ...small }];
+  const [tex] = texs(gs, [bar(110, 113.6, 90)]);
+  assert.match(tex!, /^y\^\{/);                                                       // (old Higher 2007 scheme Q10)
+  assert.ok(!tex!.includes("}\\frac") && tex!.endsWith("}"), tex);
+});
+
+test("a small fraction after a power is no part of it: x² dy/dx (old AH Mathematics 2009 scheme Q1)", () => {
+  const small = { sz: 7, f: IT, w: 3.6 }, gs = [{ c: "x", x: 100, f: IT, w: 5.5 }, { c: "2", x: 105.5, y: 92, sz: 7, f: UP, w: 3.6 },
+    { c: "d", x: 109.6, y: 93.5, ...small }, { c: "y", x: 113.2, y: 93.5, ...small }, { c: "d", x: 109.6, y: 103.5, ...small }, { c: "x", x: 113.2, y: 103.5, ...small }];   // (on the axis, no exponent)
+  const [tex] = texs(gs, [bar(109.5, 117, 96.5)]);
+  assert.ok(tex!.startsWith("x^{2}\\") && !tex!.includes("_{"), tex);
+});
+

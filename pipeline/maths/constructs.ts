@@ -11,7 +11,7 @@ import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { DrawKind } from "../pdf/paths.ts";
-import { BRACKET_OF as BRACKET, BRACKET_PIECES, FEET, INTEGRAL_PIECES, TOPS } from "../pdf/symbols.ts";
+import { BRACKET_OF as BRACKET, BRACKET_PIECES, EXTENDERS, FEET, INTEGRAL_PIECES, STEP, TOPS } from "../pdf/symbols.ts";
 import { headed, joined, runsOn, type Bar } from "./rules.ts";
 import { drawnSurd, growRun, overArrows, type Shapes } from "./drawn.ts";
 import { homeOf } from "./axis.ts";
@@ -128,12 +128,13 @@ export class Builder {
   private big: number;              // the region's largest glyph size
   private signs: Set<number>;       // the drawings of its roots drawn as line art (Word's): never a bar's joint (old AH Physics
                                     // 2008 scheme Q2's sign in three strokes, one holding the fraction's bar under its vinculum)
+  private stacked = new Map<Item, Delim>();   // a tall bracket's pieces: a bar narrower than the bracket takes it whole or not at all
 
   constructor(glyphs: readonly MG[], ctx: BuildCtx) {
     this.ctx = ctx;
     this.pool = glyphs.filter((g) => g.dir === 0 && !isSpace(g.c));
     this.live = new Set(this.pool);
-    this.marks = marks(this.pool as MG[], ctx.ss);
+    this.marks = marks(this.pool as MG[], ctx.ss, ctx.size);
     this.big = Math.max(0, ...this.pool.map((t) => t.size));
     this.signs = new Set(ctx.bars.flatMap((b) => b.sign?.drawings ?? []));
   }
@@ -152,6 +153,7 @@ export class Builder {
     const cands: Cand[] = [];
     for (const bar of ctx.bars) cands.push({ key: bar.x1 - bar.x0, run: () => this.onBar(bar) });
     const delims = this.delims();
+    this.stacked = new Map(delims.flatMap((d) => d.glyphs.map((g): [Item, Delim] => [g, d])));
     for (const [left, right] of pairs(delims)) cands.push({ key: (right?.box[2] ?? left.box[2]) - left.box[0], run: () => this.fence(left, right) });
     for (const sl of this.pool.filter((t): t is MG => !isCon(t) && t.c === "/" && !!t.drawn)) cands.push({ key: this.slashWidth(sl), run: () => this.slashed(sl) });
     for (const op of this.pool.filter((t): t is MG => !isCon(t) && BIG_OPS.includes(t.c))) cands.push({ key: op.box[2] - op.box[0] + 1.5 * op.size, run: () => this.limited(op) });
@@ -260,10 +262,12 @@ export class Builder {
       && (t.y < y ? inkOf(t)[3] <= b.top + 0.25 && b.bottom <= bar.top : inkOf(t)[1] >= b.bottom - 0.25 && b.top >= bar.bottom);
     const open = ctx.bars.length > 1 ? inside.filter((t) => !ctx.bars.some((b) => crossed(t, b))) : inside;   // (a part never reaches over another bar: old
                                                       //  Higher 2011 scheme Q7's y over its own bar, over the ½ in the exponent under it)
-    const above = open.filter((t) => (0 < y - t.y && y - t.y <= NUM * Math.max(t.size, em) || hugs(t, -1)) && inkOf(t)[3] <= bar.bottom + 0.25);
+    const whole = (part: Item[]) => part.filter((t) => !this.stacked.get(t)?.glyphs.some((g) => !part.includes(g)));   // (a piece of a tall bracket no part's: the foot of
+                                                      //  old Higher 2008 scheme Q7's "[…]" over the ⅓ of the next line, its numerator)
+    const above = whole(open.filter((t) => (0 < y - t.y && y - t.y <= NUM * Math.max(t.size, em) || hugs(t, -1)) && inkOf(t)[3] <= bar.bottom + 0.25));
     const rowTop = (t: Item) => Math.min(...inside.filter((h) => Math.abs(h.y - t.y) < BASELINE).map((h) => inkOf(h)[1]));   // (a row of tall
-    const below = firstLine(this.share(), open.filter((t) => (0 < t.y - y && (t.y - y <= DEN * Math.max(t.size, size) || rowTop(t) - bar.bottom <= DEN_GAP * size || onHugRow(t)) || hugs(t, 1))   //  brackets
-      && inkOf(t)[1] >= bar.top - 0.25), bar.bottom);                                                                                          //  stands lower)
+    const below = firstLine(this.share(), whole(open.filter((t) => (0 < t.y - y && (t.y - y <= DEN * Math.max(t.size, size) || rowTop(t) - bar.bottom <= DEN_GAP * size || onHugRow(t)) || hugs(t, 1))   //  brackets
+      && inkOf(t)[1] >= bar.top - 0.25)), bar.bottom);                                                                                          //  stands lower)
     const before = this.pool.filter((t): t is MG => !isCon(t) && t.c === "√" && Math.abs(t.box[2] - x0) <= SURD_GAP * t.size && t.box[1] - 2 <= y && y <= t.box[3]);
     const under = overlined(inside, x0, x1, y, size);
     const others = ctx.bars.filter((e) => e !== bar && Math.abs(e.y - bar.y) <= SIDE_BY_SIDE * size);   // (another bar's parts beside
@@ -350,7 +354,7 @@ export class Builder {
   private indexOf(sign: MG): MG[] {
     const index = this.pool.filter((t): t is MG => !isCon(t) && t !== sign && !BIG_OPS.includes(t.c) && t.size < this.share() * sign.size && centreX(t) <= sign.box[0] + 0.5 * (sign.box[2] - sign.box[0])
       && t.box[0] >= sign.box[0] - 0.6 * sign.size && t.y <= Math.max((sign.box[1] + sign.box[3]) / 2 + 0.1 * sign.size, sign.box[1] + HOOK * (sign.box[3] - sign.box[1])) && t.y >= sign.box[1] - 0.2 * sign.size);
-    return !index.some(alnum) || index.some((t) => this.pool.some((b) => !isCon(b) && (STEP.includes(b.c) || BIG_OPS.includes(b.c)) && Math.abs(t.box[0] - b.box[2]) <= 0.5 * b.size && Math.abs(t.y - b.y) <= b.size)) ? [] : index;
+    return !index.some(alnum) || index.some((t) => this.stepNumber(t) || this.pool.some((b) => !isCon(b) && BIG_OPS.includes(b.c) && Math.abs(t.box[0] - b.box[2]) <= 0.5 * b.size && Math.abs(t.y - b.y) <= b.size)) ? [] : index;
   }
 
   /** the scripts set on a part's glyphs, and theirs: smaller, raised under an em, starting at a glyph's right edge
@@ -514,8 +518,10 @@ export class Builder {
     mid = caseFractions(mid, this.ctx, this.ctx.size);   // (a case fraction inside, "(ᵛ/_c)²": one row, no pile)
     const sz = Math.max(...mid.filter(alnum).map((t) => t.size), 0) || this.ctx.size;
     const top = Math.max(...mid.map((t) => t.size)), smallCons = !mid.some((t) => (isCon(t) ? !t.small : t.size >= this.share() * top && isAlnum(t.c)));
-    const full = (t: Item) => (isCon(t) ? !t.small || smallCons : t.size >= this.share() * top && !BIG_OPS.includes(t.c));   // (entries all small
+    const large = (t: Item) => (isCon(t) ? !t.small || smallCons : t.size >= this.share() * top && !BIG_OPS.includes(t.c));   // (entries all small
                                                       //  fractions: they are its rows, old 2010 AH scheme Q4's rotation matrix)
+    const full = (t: Item) => large(t) || (isCon(t) && !mid.some((h) => large(h) && h.box[1] < t.box[3] && t.box[1] < h.box[3]));   // (and one with no full-size
+                                                      //  row at its height: old Higher 2009 scheme Q7's vector, 3√3/2 over 0)
     const ys = mid.filter(full).map((t) => t.y).sort((a, b) => a - b), rows: number[][] = [];
     for (const y of ys) { const last = rows[rows.length - 1]; if (last && y - last[last.length - 1]! <= MATRIX_ROW * sz) last.push(y); else rows.push([y]); }
     if (rows.length < 2) return { k: "fence", open: left, close: right, body: this.row(mid) };
@@ -592,7 +598,7 @@ export class Builder {
     const x0 = Math.min(...run.map((g) => g.box[0])) - 0.1 * sz, x1 = Math.max(...run.map((g) => g.box[2])) + 0.1 * sz;
     const label: Record<"over" | "under", Item[]> = { over: [], under: [] };
     for (const side of [-1, 1] as const) {
-      const near = this.pool.filter((t) => !run.includes(t as MG) && x0 <= centreX(t) && centreX(t) <= x1 && 0.3 * sz < side * (t.y - h.y) && side * (t.y - h.y) < ARROW_LABEL * sz
+      const near = this.pool.filter((t) => !run.includes(t as MG) && x0 <= centreX(t) && centreX(t) <= x1 && 0.3 * sz < side * (t.y - h.y) && side * (t.y - h.y) < ARROW_LABEL * sz && !this.stepNumber(t)
         && !this.ctx.bars.some((b) => b.x0 <= centreX(t) && centreX(t) <= b.x1 && Math.min(t.y, h.y) < b.y && b.y < Math.max(t.y, h.y)));   // (none across a bar: a
                                                       //  denominator's vector under a numerator, old Higher Mathematics 2011 MS's OB/|OB|)
       if (!near.length) continue;
@@ -606,6 +612,11 @@ export class Builder {
     const length = (Math.max(...run.map((g) => g.box[2])) - Math.min(...run.map((g) => g.box[0]))) / sz;
     return this.finish({ k: "arrow", head: h, shaft: run.filter((g) => g !== h), length, ...(label.over.length ? { over: this.row(label.over) } : {}), ...(label.under.length ? { under: this.row(label.under) } : {}) },
       [...run, ...label.over, ...label.under], [], null);
+  }
+
+  /** a step's number: the script after its • (N5 Applications 2024 scheme Q4's "•²" under the arrow of the line above) */
+  private stepNumber(t: Item): boolean {
+    return !isCon(t) && this.pool.some((b) => !isCon(b) && STEP.includes(b.c) && Math.abs(t.box[0] - b.box[2]) <= 0.5 * b.size && Math.abs(t.y - b.y) <= b.size);
   }
 
   private vector(run: MG[], under: MG[]): Con | null {
@@ -641,7 +652,8 @@ export const COLUMN_GAP = 0.45;     // em: a gap this wide down every row of a m
 
 function delim(st: MG[]): Delim {
   const box: Box = [Math.min(...st.map((g) => g.box[0])), Math.min(...st.map((g) => g.box[1])), Math.max(...st.map((g) => g.box[2])), Math.max(...st.map((g) => g.box[3]))];
-  return { glyphs: st, drawings: st.flatMap((g) => g.drawn ?? []), char: bracketOf(st) ?? st[0]!.c, height: box[3] - box[1], box };
+  const bar = st.every((g) => EXTENDERS.includes(g.c));   // (an extender with no top or foot is a bar: old AH Mathematics 2013 Q10's |z − 1|, Symbol's ⎜)
+  return { glyphs: st, drawings: st.flatMap((g) => g.drawn ?? []), char: bar ? "|" : bracketOf(st) ?? st[0]!.c, height: box[3] - box[1], box };
 }
 
 /** brackets paired as they nest: each right one with the nearest left one still open whose height it shares (half of
@@ -663,28 +675,30 @@ function pairs(delims: readonly Delim[]): [Delim, Delim | null][] {
 }
 
 const HOOK = 0.6;                   // of a root sign's height, from its top: its index stands above its hook (a tall root's, low on it: 2024 Higher MS Q5)
-export const STEP = "•●";           // a scheme's step: its number is the script after it
 
 /** a scheme's marks among the glyphs, "(½)", "(1)", "(1½)", or a ½ stacked between brackets: set apart, never a fraction's
- *  part (old 2007 scheme Q3); a mark has no power: 2023 Higher scheme Q8's "(1)⁴" over a 4 */
-export function marks(glyphs: readonly MG[], ss: number): Set<MG> {
-  const out = new Set<MG>();
+ *  part (old 2007 scheme Q3); a mark has no power (2023 Higher scheme Q8's "(1)⁴" over a 4), is set at the text's size (size:
+ *  N5 Applications 2015 scheme Q5's "(120)²/6" in a numerator, Word's exponent as large as its base) and stands clear of what
+ *  is before it (2026 Higher scheme Q8's "(−1)(½)" in a denominator) */
+export function marks(glyphs: readonly MG[], ss: number, size: number): Set<MG> {
+  const out = new Set<MG>(), apart = (open: MG) => !glyphs.some((h) => h !== open && Math.abs(h.y - open.y) < 0.5 * open.size && h.size >= scriptShare(ss) * open.size
+    && h.box[2] <= open.box[2] && open.box[0] - h.box[2] < 0.3 * open.size);   // (a script before it is none of this: N5 Physics 2023 scheme Q1's "v²  (1)")
   for (const row of byRows(glyphs) as MG[][]) {
     row.sort((a, b) => a.box[0] - b.box[0]);
     row.forEach((g, k) => {
       let j = k + 1;
       while (j < row.length && MARK_CHARS.includes(row[j]!.c)) j++;
-      if (g.c !== "(" || !(1 < j - k && j - k <= 4) || j >= row.length || row[j]!.c !== ")") return;
+      if (g.c !== "(" || !(1 < j - k && j - k <= 4) || j >= row.length || row[j]!.c !== ")" || g.size * (g.sy ?? 1) < scriptShare(ss) * size) return;   // (its height: a mark's brackets may be squeezed, 2024 scheme Q1's)
       const run = row.slice(k, j + 1);
       const close = run[run.length - 1]!, power = glyphs.some((h) => startsAfter(h, close) && ("²³".includes(h.c) || (h.size < SCRIPT_SIZE * close.size && h.y < close.y - SUP[0] * close.size)));   // ("²": Word's, N5 Applications 2015)
-      if (!power && run.slice(1).every((b, i) => b.box[0] - run[i]!.box[2] <= 0.3 * run[i]!.size) && (k === 0 || g.box[0] - row[k - 1]!.box[2] >= 0.3 * g.size))
+      if (!power && run.slice(1).every((b, i) => b.box[0] - run[i]!.box[2] <= 0.3 * run[i]!.size) && apart(g))
         for (const h of run) out.add(h);
     });
   }
   for (const open of glyphs.filter((g) => g.c === "(")) {   // (and stacked, "1" over "2" between them: old AH Physics 2010 scheme Q1)
     const close = glyphs.filter((g) => g.c === ")" && Math.abs(g.y - open.y) < 0.5 && g.box[0] > open.box[2] && g.box[0] - open.box[2] <= 1.5 * open.size)
       .sort((a, b) => a.box[0] - b.box[0])[0];
-    if (!close) continue;
+    if (!close || !apart(open)) continue;
     const inside = glyphs.filter((g) => g !== open && g !== close && !isSpace(g.c) && open.box[2] - 0.5 <= centreX(g) && centreX(g) <= close.box[0] + 0.5
       && open.box[1] - 0.5 <= centreY(g) && centreY(g) <= open.box[3] + 0.5);
     if (inside.length >= 2 && inside.length <= 4 && inside.every((g) => MARK_CHARS.includes(g.c) && g.size < scriptShare(ss) * open.size)

@@ -143,6 +143,9 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
       if (!isCon(t) || !(t.small || t.size < scriptShare(ctx.ss) * em)) return;   // (or any construct set small: a bracketed half)
       let l = t.axis < base - RAISED * em ? 1 : t.axis > base + LOWERED * em ? -1 : 0;
       if (l < 0 && !closes(order[k - 1])) l = 0;
+      const before = order[k - 1], up = before ? lv.get(before as MG) ?? 0 : 0;
+      if (l === 0 && up > 0 && before && !isCon(before) && SIGNS_SPACED.has(before.c) && t.box[0] - before.box[2] <= NEAR_BASE * t.size) l = up;   // (run on from the script's sign
+                                                      //  set against it: old Higher 2007 scheme Q10's (…)^{−½}; never after a power, x² dy/dx: old AH 2009 scheme Q1)
       lv.set(t as unknown as MG, l);
     });
   }
@@ -155,9 +158,22 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
   type A = { base: Item | null; pre: [Item[], Item[]]; post: [Item[], Item[]] };   // ([sup, sub])
   const atoms: A[] = [];
   let pending: [Item[], Item[]] = [[], []];
+  /** what waited for a base and has none: the previous base's, a little further from it than a script stands (old Higher 2010
+   *  Q12's "x" before its exponent; "(2x)⁸⁻ʳ(−2)ʳ"), but no sign's */
+  const giveBack = () => {
+    const prev = atoms[atoms.length - 1];
+    if (!prev?.base || !(pending[0].length || pending[1].length)) return;
+    const c = isCon(prev.base) ? "" : prev.base.c;
+    if (SIGNS_SPACED.has(c) || UNSCRIPTED.has(c)) return;
+    prev.post[0].push(...pending[0]); prev.post[1].push(...pending[1]);
+    pending = [[], []];
+  };
   for (const t of order) {
     const l = level(t);
-    if (l === 0) { atoms.push({ base: t, pre: pending, post: [[], []] }); pending = [[], []]; continue; }
+    if (l === 0) {
+      if (isCon(t) || !isAlpha(t.c.normalize("NFKC").slice(0, 1))) giveBack();   // (a prescript stands on a letter: ²³⁸U, ⁵C₂)
+      atoms.push({ base: t, pre: pending, post: [[], []] }); pending = [[], []]; continue;
+    }
     const prev = atoms[atoms.length - 1], at = l > 0 ? 0 : 1;
     const run = prev?.pre[at], last = run?.[run.length - 1];   // (a prescript running on under its base: ⁰₋₁e's "−1", its 1
     if (prev?.base && last && t.box[0] - last.box[2] <= RUNS_ON * t.size && t.box[0] < prev.base.box[2]) { run!.push(t); continue; }   //  under the e)
@@ -168,6 +184,7 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
     }
     pending[at].push(t);
   }
+  giveBack();
   if (pending[0].length || pending[1].length) atoms.push({ base: null, pre: pending, post: [[], []] });
   const sub = (xs: Item[]) => (xs.length ? rowOf(xs, ctx) : undefined);
   return { k: "row", atoms: atoms.map((a): Atom => {

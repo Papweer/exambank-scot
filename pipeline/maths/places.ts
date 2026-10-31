@@ -20,10 +20,11 @@ import type { Expect } from "./tree.ts";
 
 const PIECE: Readonly<Record<string, string>> = { ...Object.fromEntries(Object.entries(BRACKET_OF).map(([c, b]) => [c, b ?? "{"])),   // (⎪ a brace's)
   "∘": "°", "⎷": "√", "⌠": "∫", "⎮": "", "⌡": "", "⃗": "→", "⎯": "", "¯": "", "‾": "", "ˉ": "", "―": "", "⁡": "", "⁢": "",
-  "\u0305": "", "\u0304": "", "\u0307": "˙", "\u0302": "^", "\u0303": "~",   // (combining marks as MathType's accents)
+  "\u0305": "", "\u0304": "", "\u0307": "˙", "\u0302": "^", "ˆ": "^", "\u0303": "~",   // (combining marks as MathType's accents; MathJax's hat)
   "∼": "~" };                                      // (\sim, printed "~": AH Statistics' X ~ B(n, p))
 const TALL = "()[]{}√|";
 const PRIME = 0.24;                 // of its own size: a prime from the one before it in MathJax's ″ and ‴ (each its glyph)
+const BAR_PIECE = 0.5;              // pt: a bar's pieces stand at one x; two bars side by side are two ("‖": old AH Chemistry 2010 Q23's, 1.4 pt apart)
 
 export interface G { c: string; x: number; y: number | null; s: number | null }   // x, y in pt (y down from the baseline), s share
 export interface Pair { c: string; place: string; px: number; dx: number; dy: number | null; size: number | null }   // pt (px: its printed x
@@ -49,7 +50,7 @@ export function byPlace(items: readonly (G & { place: string })[], size: number)
   const out = new Map<string, G[]>();
   for (const it of norm.sort((a, b) => (a.place < b.place ? -1 : a.place > b.place ? 1 : a.x - b.x))) {
     const seq = out.get(it.place) ?? out.set(it.place, []).get(it.place)!, last = seq[seq.length - 1];
-    if (last && TALL.includes(it.c) && (last.c === it.c || ["{}", "}{"].includes(it.c + last.c)) && Math.abs(last.x - it.x) < near) continue;
+    if (last && TALL.includes(it.c) && (last.c === it.c || ["{}", "}{"].includes(it.c + last.c)) && Math.abs(last.x - it.x) < (it.c === "|" ? BAR_PIECE : near)) continue;
     seq.push({ c: it.c, x: it.x, y: it.y, s: TALL.includes(it.c) ? null : it.s });
   }
   for (const [p, seq] of out) {                       // (an arrow longer than MathJax's drawn from its two ends)
@@ -73,11 +74,11 @@ export function places(expect: readonly Expect[], t: Typeset, size: number, num:
     const gs = got.get(p);
     if (!gs || text(want, p) !== text(got, p)) continue;
     const ys = ws.map((w, k) => (w.y !== null && gs[k]!.y !== null ? w.y - gs[k]!.y! : null)).filter((v): v is number => v !== null);
-    const shift = ys.length ? median(ys) : 0;          // (the place's own shift: MathType's parts stand apart from TeX's)
-    if (ys.length) shifts.push({ place: p, dy: shift });
-    ws.forEach((w, k) => {
+    if (ys.length) shifts.push({ place: p, dy: median(ys) });   // (the place's own shift: MathType's parts stand apart from TeX's)
+    const part = (y: number | null) => median(ws.flatMap((w, k) => (w.y !== null && gs[k]!.y === y ? [w.y - y!] : [])));   // (each part's: the glyphs MathJax
+    ws.forEach((w, k) => {                                                                                                  //  set level, one fraction's denominator, not its neighbour's)
       const g = gs[k]!;
-      pairs.push({ c: w.c, place: p, px: w.x - x0w, dx: (w.x - x0w) - (g.x - x0g), dy: w.y !== null && g.y !== null ? w.y - g.y - shift : null,
+      pairs.push({ c: w.c, place: p, px: w.x - x0w, dx: (w.x - x0w) - (g.x - x0g), dy: w.y !== null && g.y !== null ? w.y - g.y - part(g.y) : null,
         size: w.s && g.s ? w.s / g.s : null });
     });
   }

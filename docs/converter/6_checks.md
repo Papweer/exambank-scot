@@ -47,7 +47,7 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
 | `spacing` | `spacing`, `kerning` | `pairs`, `off` |
 | `structure` | `cell`, `origin`, `slots`, `options`, `marks`, `parts`, `sheets` | `far`, `long` |
 | `reset` | `overflow`, `squeezed`, `overlap` | `rebroken`, `scaled`, `track`, `shrunk` |
-| `maths` | `maths-compile`, `maths-structure`, `maths-place`, `maths-look`, `maths-fine`, `maths-malformed` | `formulas`, `failing`, `malformed` |
+| `maths` | `maths-compile`, `maths-structure`, `maths-place`, `maths-look`, `maths-fine`, `maths-malformed`, `maths-split` | `formulas`, `failing`, `malformed` |
 
 ### spec, claims, export
 
@@ -193,12 +193,34 @@ formula fails with its worst reason's code, in this order:
 | `maths-structure` | A glyph is set in another place of the formula than it was read in (`maths/places.ts`: base, superscript, numerator…) |
 | `maths-place` | A formula over 2 em wide drawn more than `WIDTH` (5%) wider or narrower; a glyph more than `ACROSS` (0.25 em) along or `HEIGHT` (0.1 em) up or down from where printed; or a glyph's drawn size off its printed by more than `SIZE` (1.15 times) either way |
 | `maths-look` | Its ink is unlike the print by the formula look: ink of one side the other cannot explain within `FAR` (0.15 em), `BLOB` (0.025 em²) of it in one place; or drawn more than 1.3 times taller or shorter (and more than the rows' tolerance) |
+| `maths-split` | One bracket with no partner: the rest of the formula read as text (below) |
 | `maths-fine` | Only the look's tight marks: `CLOSE_BLOB` (0.02 em²) of ink unexplained within `TOL_Y` (0.08 em) and `TOL_X` (1 px): shapes and places a little off |
 
-Besides, a formula a reader would see broken also fails `maths-malformed`: one that does not compile, is set otherwise
-than read, holds a glyph `MALFORMED.dy` (0.5 em) or more off its printed level (a power read as a denominator, limits
-as a subscript), or has brackets round nothing (`\left( \right)`: what they held read as text beside them). The
-formula look (`look/formula.ts`: both inks at 3 px/pt, aligned column by column by dynamic time warping, `INK` 170)
+Besides, a formula a reader would see broken also fails `maths-malformed`:
+
+| Reason | What it finds |
+|---|---|
+| does not compile; set otherwise than read | as above |
+| a glyph `MALFORMED.dy` (0.5 em) or more off its printed level | a power read as a denominator, limits as a subscript |
+| brackets round nothing | `\left( \right)` with no gap: what they held read as text beside them (printed empty, they keep their gap, `\kern`) |
+| a script with no base | a prescript on anything but a letter, a script on nothing (`unsound`): the formula cut before its base, a vector's rows read as a script |
+| two or more brackets unpaired | a bar read as a bracket, a formula cut at both ends |
+| "…" printed inside it | a glyph it does not hold whose ink's middle lies inside its ink, `strays`: a lost exponent, a sign on a row of its own, the limit of an integral |
+| read apart | another formula set against it (0.4 em along or less, half the smaller's height shared) with its baseline `OFF.levels` (0.3 em) or more off: `apart`, a construct homed on the wrong row |
+| part N em off | a part `OFF.part` (0.75 em) or more from what holds it (a fraction's denominator from its fraction): each place's own shift, which the glyph test cannot see, a part measured against itself; not a root's radicand, which moves with its root |
+| N em from its neighbours | a glyph `OFF.along` (1 em) or more from the median of the `NEIGHBOURS` either side, drift along the formula aside; not an arrow, MathJax's measured from its other end |
+| drawn N times as tall | `OFF.tall` (2) times taller or shorter: a brace stretched to no height, an integral's size lost in a script |
+
+Each limit was set on the Mathematics courses and AH Physics, against the print by eye (2026-10-31). Ink lost alone is
+no reason: the largest marks the formula look finds are spacing as often as a lost glyph, so that stays with
+`maths-look`. A lone tall bracket is no formula's box: a brace down three lines of working holds them, and they are its
+neighbours, so it takes no part in the stray or read-apart tests.
+
+`maths-split`, no malformation: one bracket with no partner, the rest of its formula read as text ("(1 +" in the text,
+"a)ⁿ ≥ 1" a formula). The line reads right, in two faces; counted, so that a change that cuts formulas shows, and not in
+the review's malformed queue.
+
+The formula look (`look/formula.ts`: both inks at 3 px/pt, aligned column by column by dynamic time warping, `INK` 170)
 is in [4_formulas.md](4_formulas.md); the comparison runs it again on the browser's drawing.
 
 ## The comparison

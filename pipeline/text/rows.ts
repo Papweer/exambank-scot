@@ -3,7 +3,7 @@
 //   buildRows(page) -> Rows
 // Rows are grouped by direction (in the page's order of first appearance, as lines.rows' dict), sorted by (across,
 // along), cut where the baseline moves BASELINE from the row's first glyph, each sorted along; a space lying on its
-// row's letters is dropped; a row of primes alone a little above another row joins it; rows are ordered by (top, left).
+// row's letters is dropped; a prime joins the row it stands against; rows are ordered by (top, left).
 // Words split a row at spaces and at gaps wider than WORD_GAP em (wordGap: two glyphs that far apart).
 //   wordsOf(page, ids), textOf(page, ids): words and text over any of a page's glyphs in order (a row, or a
 //   segment of its words without their spaces; their box: core/geom.ts boxOf over the glyph boxes)
@@ -22,6 +22,11 @@ export const WORD_GAP = 0.2;        // em: a gap wider than this between glyphs 
 export const ON_LETTER = 0.5;       // pt: a space centred this far inside a letter of its row lies on it
 export const PRIMES = "′″‴";
 export const PRIME_RISE = 0.15;     // em: MathType sets a prime this far above its letter's baseline at most
+const STRAY = 3;                    // glyphs: a row of no more that stand in another's gaps, off it by PRIME_RISE at most, are that row's
+const STRAYS = /^[\d+−\-–—×÷=]$/;    // digits and signs only: a word a little off another row is its own (old AH Mathematics 2013 scheme Q11's "and"), a
+                                    // tick, a bar or a script's letter too (Higher Engineering Science 2018 scheme Q8's M1 h)
+const FULL_SIZE = 0.85;             // of its neighbours' size: no script
+const FLANK = 0.6;                  // em: and they stand this close either side
 
 export interface Rows {
   n: number;
@@ -52,6 +57,8 @@ export function buildRows(pg: PageModel): Rows {
       g.across[a.k]! - g.across[b.k]! || g.a0[a.k]! - g.a0[b.k]! || a.i - b.i);
     let cur: number[] = [], base = 0;
     for (const { k } of placed) {
+      if (dir === 0 && PRIMES.includes(g.c[k]!)) { rows.push({ glyphs: [k], dir, base: g.across[k]! }); continue; }   // (set a little over its letter, it is no
+                                                      //  row's base, nor beside a row 0.23 pt off another's: (3) seats it, 2016 Higher scheme Q9's f′)
       if (cur.length && Math.abs(g.across[k]! - base) > BASELINE) { rows.push({ glyphs: cur, dir, base }); cur = []; }
       if (!cur.length) base = g.across[k]!;
       cur.push(k);
@@ -66,23 +73,43 @@ export function buildRows(pg: PageModel): Rows {
     if (TRACING) for (const k of r.glyphs) if (dropped[k]) trace("rows.on-letters", [glyphSubject(pg, k)]);
     r.glyphs = r.glyphs.filter((k) => !dropped[k]);
   }
-  // (3) lone primes join the row a little below them
+  // (3) primes join the row they stand against, on its baseline or a little under them; none, a row on their baseline
   const lone = rows.filter((r) => r.glyphs.length && r.glyphs.every((k) => PRIMES.includes(g.c[k]!)) && level(r.glyphs[0]!));
   if (lone.length) {
     const isLone = new Set(lone), flat = rows.filter((r) => !isLone.has(r) && r.glyphs.length && level(r.glyphs[0]!));
     const out = rows.filter((r) => !isLone.has(r));
     for (const r of lone) {
-      const p = r.glyphs[0]!;
-      const home = flat.find((t) => {
-        const dy = g.y[t.glyphs[0]!]! - g.y[p]!;
-        return 0 < dy && dy <= PRIME_RISE * g.size[p]! && Math.min(...t.glyphs.map((k) => box(k, 0))) < box(p, 0)
-          && box(p, 0) < Math.max(...t.glyphs.map((k) => box(k, 2))) + 1.0;
-      });
+      const p = r.glyphs[0]!, rise = (t: Row) => g.y[t.glyphs[0]!]! - g.y[p]!;
+      const gap = (t: Row) => Math.min(...t.glyphs.filter((k) => !space[k] && box(k, 0) < box(p, 0)).map((k) => Math.abs(box(p, 0) - box(k, 2))));
+      const against = flat.filter((t) => -BASELINE <= rise(t) && rise(t) <= PRIME_RISE * g.size[p]! && Math.min(...t.glyphs.map((k) => box(k, 0))) < box(p, 0)
+        && box(p, 0) < Math.max(...t.glyphs.map((k) => box(k, 2))) + 1.0);
+      const home = (against.length ? against : flat.filter((t) => Math.abs(rise(t)) <= BASELINE))
+        .reduce<Row | null>((a, t) => (a && (gap(a) < gap(t) || (gap(a) === gap(t) && Math.abs(rise(a)) <= Math.abs(rise(t)))) ? a : t), null);
       if (!home) { out.push(r); continue; }
-      if (TRACING) trace("rows.primes", r.glyphs.map((k) => glyphSubject(pg, k)), { rise: g.y[home.glyphs[0]!]! - g.y[p]! });
+      if (TRACING) trace("rows.primes", r.glyphs.map((k) => glyphSubject(pg, k)), { rise: rise(home) });
       home.glyphs = [...home.glyphs, ...r.glyphs].map((k, i) => ({ k, i })).sort((a, b) => box(a.k, 0) - box(b.k, 0) || a.i - b.i).map((e) => e.k);
     }
     rows = out;
+  }
+  // (3b) a few full-size glyphs a little off the row they stand in, in its gaps, are its: a Word equation's "+" or a digit
+  // printed off its line (AH Mathematics 2016 Q3's (2i + 3j), AH Physics revised 2013 scheme Q10's 10⁻¹⁰)
+  const printed = (r: Row) => r.glyphs.filter((k) => !space[k]);
+  for (const r of rows) {
+    const own = printed(r);
+    if (!own.length || own.length > STRAY || !level(r.glyphs[0]!) || !own.every((k) => STRAYS.test(g.c[k]!))) continue;
+    const home = rows.find((t) => {
+      if (t === r || !level(t.glyphs[0]!) || !t.glyphs.length) return false;
+      const on = printed(t), rise = Math.abs(g.y[on[0] ?? t.glyphs[0]!]! - g.y[own[0]!]!);
+      if (on.length < 3 * own.length || rise > PRIME_RISE * g.size[own[0]!]!) return false;
+      return own.every((k) => {                       // (close between two of its glyphs, as large)
+        const reach = FLANK * g.size[k]!, left = on.filter((h) => box(h, 2) <= box(k, 0) + 0.5 && box(k, 0) - box(h, 2) <= reach), right = on.filter((h) => box(h, 0) >= box(k, 2) - 0.5 && box(h, 0) - box(k, 2) <= reach);
+        return left.length > 0 && right.length > 0 && !on.some((h) => box(h, 0) < box(k, 2) - 0.5 && box(h, 2) > box(k, 0) + 0.5) && [...left, ...right].every((h) => g.size[k]! >= FULL_SIZE * g.size[h]!);
+      });
+    });
+    if (!home) continue;
+    if (TRACING) trace("rows.strays", own.map((k) => glyphSubject(pg, k)), { row: home.base });
+    home.glyphs = [...home.glyphs, ...r.glyphs].map((k, i) => ({ k, i })).sort((a, b) => box(a.k, 0) - box(b.k, 0) || a.i - b.i).map((e) => e.k);
+    r.glyphs = [];
   }
   // (4) in reading order
   rows = rows.filter((r) => r.glyphs.length);
