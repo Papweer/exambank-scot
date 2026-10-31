@@ -64,6 +64,50 @@ def test_merge_keeps_the_fixed_fields_and_drops_what_the_course_leaves_out(tmp_p
                                                                                                     #  its fixed with it)
 
 
+def test_a_field_asked_alone_is_merged_alone_and_touches_no_paid_label(tmp_path, monkeypatch):
+    d = _paper(tmp_path, [{"part": 1, "q": 1, "type": "written", "marks": 3, "parts": [
+        {"label": "a", "marks": 1, "topic": "HAND", "fixed": ["topic"]},
+        {"label": "b", "marks": 2, "topic": "PAID", "material": "context", "fixed": ["material"]},
+        {"label": "c", "marks": 1, "topic": "NEVER_ASKED"}]}])
+    (tmp_path / "review.json").write_text("{}")
+    st = {"parts": {"modern_2024_p1_q1:a": {"topic": "PAID"}, "modern_2024_p1_q1:b": {"topic": "PAID"}}, "runs": [],
+          "only": {"material": {"modern_2024_p1_q1:a": {"material": "helps"}, "modern_2024_p1_q1:b": {"material": "uses"},
+                                "modern_2024_p1_q1:c": {"material": "uses"}}}}
+    monkeypatch.setattr(classify, "CLASSIFICATION_DIR", str(d))
+    monkeypatch.setattr(classify, "COURSE_DIR", str(tmp_path))
+    monkeypatch.setattr(classify, "store", lambda: st)
+    monkeypatch.setattr(classify, "catalogue", lambda: [{"id": "modern_2024_p1_q1"}])
+    monkeypatch.setattr(classify, "LABELS", ["topic"])
+    classify.merge()
+    a, b, c = json.loads((d / "modern_2024_paper.json").read_text())[0]["parts"]
+    assert (a["topic"], a["material"]) == ("HAND", "helps")          # (a hand fix stays; the new field lands)
+    assert (b["topic"], b["material"]) == ("PAID", "context")        # (the field fixed by hand stays)
+    assert (c["topic"], c["material"]) == ("NEVER_ASKED", "uses")    # (a part labelled by hand, no model answer, takes it)
+
+
+def test_the_new_fields_are_asked_only_of_the_courses_that_have_them(monkeypatch):
+    monkeypatch.setattr(classify, "vocabulary", lambda: (["T"], ["k"], []))
+    assert "material" not in json.dumps(classify.schema()) and "dated" not in json.dumps(classify.schema())
+    monkeypatch.setattr(classify, "MATERIALS", True)
+    monkeypatch.setattr(classify, "DATES", True)
+    s = classify.schema()
+    assert s["properties"]["parts"]["items"]["properties"]["material"]["enum"] == ["uses", "helps", "context", "none"]
+    assert {"dated", "dated_note"} <= set(s["required"])
+    only = classify.only_schema()
+    assert set(only["required"]) == {"parts"} and set(only["properties"]["parts"]["items"]["properties"]) == {"label", "material"}
+
+
+def test_a_field_asked_alone_goes_to_questions_with_material_not_yet_answered(monkeypatch):
+    qs = {"q1": {"pieces": {"stem": {}}}, "q2": {"pieces": {"source:A": {}}}, "q3": {"pieces": {"stem": {}}}, "q4": {"pieces": {"stem": {}}}}
+    monkeypatch.setattr(classify, "load_question", lambda i: qs[i])
+    es = [{"id": "q1", "type": "written", "parts": [], "marks": 1}, {"id": "q2", "type": "written", "parts": [], "marks": 1},
+          {"id": "q3", "type": "written", "parts": [], "marks": 1, "supp": [1]}, {"id": "q4", "type": "written", "parts": [], "marks": 1, "supp": [1]}]
+    st = {"parts": {}, "runs": [{"batch": "b", "questions": ["q4"]}], "only": {"material": {}}}   # (q4 waits in a batch)
+    assert [e["id"] for e in classify.only_todo(es, st, "material")] == ["q2", "q3"]
+    st = {"parts": {}, "runs": [], "only": {"material": {"q2:q": {"material": "uses"}}}}
+    assert [e["id"] for e in classify.only_todo(es, st, "material")] == ["q3", "q4"]
+
+
 def test_challenging_apply_sets_what_the_reports_settle_and_leaves_the_doubtful(tmp_path, monkeypatch, capsys):
     d = _paper(tmp_path, [{"part": 1, "q": 1, "type": "written", "marks": 3, "parts": [
         {"label": "a", "marks": 1, "challenging": False}, {"label": "b", "marks": 2, "challenging": False},

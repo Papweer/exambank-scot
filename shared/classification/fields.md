@@ -68,3 +68,21 @@ precise sketch) and a non-routine part not. The course's section, built from its
 candidates manage and the kinds and traps only some or a few do. A part is challenging when it is one of the
 challenging kinds or its marks turn on one of the traps; a calculation, a reading or a recall of a kind most manage
 stays not challenging, long or non-routine as it may be. A trap counts only where the part turns on it.
+
+## Material
+For a part of a question printed with material (a case study, an article, sources, a booklet of them): what the part
+does with it. A sheet holding a case study and its sources is one material. `uses`: its marks' answers need the
+material; a candidate without it could not earn them. `helps`: it can be answered from the course alone, but the
+material holds something that makes it easier, an answer it states or points to, a fact, a figure or an example the
+marks reward, so a candidate who saw it has an advantage. `context`: it only sets the scene; the material holds nothing
+that helps with the marks. Judge by comparing the expected answers with the material, not by whether the question
+names it: a question that never mentions the case study is `helps` where its answers can be read from it. In doubt
+between `helps` and `context`, it is `helps`: in the exam the candidate has the material in front of them. `none`: the
+question has no material.
+
+## Dated
+Whether the question's answers rest on law, guidance, advice or current affairs that have changed since the paper, so
+that a learner should no longer rely on its marking instructions as they stand (a law replaced, dietary advice
+revised, a government or a policy changed). `dated_note`: one short sentence saying what has changed, for a learner
+to read on the question; empty when it is not dated. Judge what you know has changed, not the paper's age alone. It is
+a label apart from whether the question is on the course.

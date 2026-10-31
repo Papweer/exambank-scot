@@ -188,14 +188,14 @@ def catalogue():
         supp = {}
         for s in load_supplements(paper):
             for f in s["for"]:
-                supp.setdefault(f["q"], []).append(s["n"])
+                supp.setdefault((f.get("part"), f["q"]), []).append(s["n"])   # (a paper's numbering may start again in its part 2)
         for e in json.load(open(path)):
             marks = {p["label"]: p["marks"] for p in e["parts"]}
             tree = printed[(e["part"], e["q"])].get("parts", []) if e["type"] == "written" else []
             entries.append({"id": question_id(paper, e["part"], e["q"]), "source": {"paper": paper}, "part": e["part"], "q": e["q"],
                             "type": e["type"], "marks": e["marks"], "also_in": [],
                             "parts": [{"label": p["label"], "parent": p["parent"], "marks": marks.get(p["label"])} for p in tree],
-                            **({"supp": supp[e["q"]]} if e["q"] in supp else {})})
+                            **({"supp": held} if (held := supp.get((e["part"], e["q"])) or supp.get((None, e["q"]))) else {})})
     ordered = sorted(entries, key=lambda e: (rank[series_of(e["source"]["paper"])], -year_of(e["source"]["paper"])))
     merged = load_json(os.path.join(CLASSIFICATION_DIR, "identical.json"), {}).get("merged", {})
     by_id = {e["id"]: e for e in ordered}

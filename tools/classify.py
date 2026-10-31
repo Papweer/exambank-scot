@@ -18,6 +18,9 @@ from relationships.json). Paid: within the maintainer's budget, through the Batc
                                   from)
   python tools/classify.py compare [BATCH BATCH]   two runs' answers side by side (the last two by default)
   python tools/classify.py merge   the newest answers and the maintainer's verdicts into classification/<paper>.json
+  python tools/classify.py run --only material [ids…] [--dry]   one field alone, of a course already asked (a course
+                                  whose batch ran before the field existed): the questions with a material, the
+                                  answers kept apart from the paid labels (runs.json "only"), which it cannot touch
   python tools/classify.py challenging [--apply] [--set KEY=yes|no …] [--keep KEY …]   the merged challenging labels
                                   against what the course reports say of each part (below); --apply sets those the
                                   reports settle, --set and --keep decide the doubtful ones
@@ -92,6 +95,9 @@ def vocabulary():
 # the labels the course leaves out (course.json "unlabelled": History's routine and challenging), each with its sure
 # and why: not asked for, not merged, not reported
 UNLABELLED = set(CONFIG.get("unlabelled", []))
+MATERIALS = bool(CONFIG.get("materials"))              # (course.json: its questions draw on case studies, articles, booklets)
+DATES = bool(CONFIG.get("dates"))                      # (course.json: law, advice or current affairs its old answers rest on)
+MATERIAL = ["uses", "helps", "context"]
 DROPPED = {f for g in UNLABELLED for f in {"routine": ("routine", "sure", "why"),
                                            "challenging": ("challenging", "challenging_sure", "challenging_why")}[g]}
 
@@ -110,14 +116,25 @@ def schema():
             "routine": {"type": "boolean"}, "sure": {"type": "boolean"}, "why": {"type": "string"},
             "challenging": {"type": "boolean"}, "challenging_sure": {"type": "boolean"}, "challenging_why": {"type": "string"}}
     part = {k: v for k, v in part.items() if k not in DROPPED}
-    return {"type": "object", "additionalProperties": False, "required": ["on_course", "course_note", "parts"],
-            "properties": {"on_course": {"type": "string", "enum": ["yes", "partial", "no"]}, "course_note": {"type": "string"},
-                           "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+    if MATERIALS:
+        part["material"] = {"type": "string", "enum": MATERIAL + ["none"]}
+    question = {"on_course": {"type": "string", "enum": ["yes", "partial", "no"]}, "course_note": {"type": "string"},
+                **({"dated": {"type": "boolean"}, "dated_note": {"type": "string"}} if DATES else {})}
+    return {"type": "object", "additionalProperties": False, "required": [*question, "parts"],
+            "properties": {**question, "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                                                                            "required": list(part), "properties": part}}}}
+
+
+def only_schema():
+    """the answer's form for one field asked alone (run --only material): each part's value and nothing else"""
+    part = {"label": {"type": "string"}, "material": {"type": "string", "enum": MATERIAL}}
+    return {"type": "object", "additionalProperties": False, "required": ["parts"],
+            "properties": {"parts": {"type": "array", "items": {"type": "object", "additionalProperties": False,
                                                                 "required": list(part), "properties": part}}}}
 
 
 PART_FIELDS = [f for f in ["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "sure", "why",
-                            "challenging", "challenging_sure", "challenging_why"] if f not in DROPPED]
+                            "challenging", "challenging_sure", "challenging_why"] if f not in DROPPED] + (["material"] if MATERIALS else [])
 
 
 def system():
@@ -144,6 +161,9 @@ The relationships as the course's relationships sheet prints them:
     for g, h in (("routine", "Routine or non-routine"), ("challenging", "Challenging")):
         if g in UNLABELLED:                              # (and those on the labels it leaves out)
             fields = re.sub(r"\n## " + h + r"\n.*?(?=\n## |\Z)", "", fields, flags=re.S)
+    for on, h in ((MATERIALS, "Material"), (DATES, "Dated")):
+        if not on:                                       # (and those on what the course is not asked)
+            fields = re.sub(r"\n## " + h + r"\n.*?(?=\n## |\Z)", "", fields, flags=re.S)
     if UNLABELLED >= {"routine", "challenging"}:
         fields = fields.replace(" Routine and challenging stay the parts' own: the site finds a question by its parts and "
                                 "shows which match.", "").replace(" what routine and challenging look like in it,", "")
@@ -153,6 +173,8 @@ The relationships as the course's relationships sheet prints them:
     judge = "".join(t for g, t in (("both", JUDGE_BOTH), ("routine", JUDGE_ROUTINE), ("challenging", JUDGE_CHALLENGING))
                     if (not UNLABELLED if g == "both" else g not in UNLABELLED))
     answers = [t for g, t in (("routine", ANSWER_ROUTINE), ("challenging", ANSWER_CHALLENGING)) if g not in UNLABELLED]
+    if MATERIALS:
+        answers.append(ANSWER_MATERIAL)
     return f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
 bank that teachers use to build papers and pupils use to practise: for each marked part its topic and skills, its kind, \
 {"the relationships it needs, " if codes else ""}the earlier parts it depends on and what is given when they are left out{", " + asks if asks else ""}; \
@@ -193,12 +215,30 @@ instructions' answer to that part.
 still on the course).
 
 Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
-for yes), and one entry for every part listed under "Parts to label", using exactly those labels:
+for yes), {ANSWER_DATED if DATES else ""}and one entry for every part listed under "Parts to label", using exactly those labels:
 - {answer}
 - depends_on: the labels of the earlier parts it needs (none: an empty list); given: the sentence \
 stating those results (empty when it depends on none){";" + chr(10) + (";" + chr(10)).join(answers) if answers else ""}."""
 
 
+def only_system():
+    """the instructions for the material field asked alone: the field's definition and nothing of the labels"""
+    fields = open(os.path.join(SHARED, "fields.md")).read()
+    return f"""You read questions of SQA {CONFIG["name"]} exam papers (now set by Qualifications Scotland) for a question bank. \
+Each question comes with material printed for it, shown under SUPPLEMENTARY SHEETS or SOURCE, and its marking instructions. \
+A sheet holding a case study and its sources is one material. For every marked part listed under "Parts to label", say \
+what the part does with the material.
+
+{section(fields, "Material").strip()}
+
+Read the material and the marking instructions before you answer: what matters is whether the marks' answers are in \
+the material, or easier to reach with it, not whether the question's words name it. Compare each part's expected \
+answers with the material. Answer one entry for every part listed, using exactly those labels: {ANSWER_MATERIAL}."""
+
+
+ANSWER_MATERIAL = "material: uses, helps or context" + (" (none: the question has no material)" if MATERIALS else "")
+ANSWER_DATED = "dated (true where its answers rest on law, advice or current affairs that a learner should no longer rely " \
+    "on) and dated_note (one short sentence saying what has changed; empty for false), "
 # (system's lines on the labels, each left out with its label)
 JUDGE_BOTH = "- Each label is decided on its own definition: routine and challenging are separate.\n"
 JUDGE_ROUTINE = """- Routine: ask whether a candidate working at grade C, who has learnt the course and practised its papers, would be \
@@ -370,10 +410,10 @@ def question_text(e, q):
 
 # ---------- the run ----------
 
-def request(qid, text, effort=EFFORT):
+def request(qid, text, effort=EFFORT, only=None):
     return {"custom_id": qid, "params": {
-        "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": schema()}},
-        "system": [{"type": "text", "text": system(), "cache_control": {"type": "ephemeral", "ttl": "1h"}}],   # (batches run long)
+        "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": only_schema() if only else schema()}},
+        "system": [{"type": "text", "text": only_system() if only else system(), "cache_control": {"type": "ephemeral", "ttl": "1h"}}],   # (batches run long)
         "messages": [{"role": "user", "content": text}]}}
 
 
@@ -412,20 +452,36 @@ def to_ask(entries, st, done, force=False):
     return todo, [r["batch"] for r in st["runs"] if not r.get("answers") and set(r.get("questions", [])) & ids]
 
 
+def has_material(e, q):
+    return bool(e.get("supp")) or any(k.startswith("source:") for k in q["pieces"])
+
+
+def only_todo(entries, st, field):
+    """the questions a run of one field asks: those with a material, with a part not answered yet, none in a batch
+    waiting; the paid labels and their fixes play no part"""
+    done, pending = st.get("only", {}).get(field, {}), {q for r in st["runs"] if not r.get("answers") for q in r.get("questions", [])}
+    return [e for e in entries if e["id"] not in pending and has_material(e, load_question(e["id"]))
+            and any(f"{e['id']}:{l}" not in done for l, _ in units(e))]
+
+
 def run(args):
     index = catalogue()
-    todo, waiting = to_ask(chosen(args, index), store(), labelled(), args.force)
+    if args.only:
+        todo, waiting = only_todo(chosen(args, index), store(), args.only), []
+    else:
+        todo, waiting = to_ask(chosen(args, index), store(), labelled(), args.force)
     if waiting:
         print(f"left out, in a batch not collected yet: {', '.join(f'python tools/classify.py collect {b}' for b in waiting)}")
-    reqs = [request(e["id"], question_text(e, load_question(e["id"])), args.effort)
+    reqs = [request(e["id"], question_text(e, load_question(e["id"])), args.effort, args.only)
             for e in todo]
     n = sum(len(units(e)) for e in todo)
     chars = sum(len(r["params"]["messages"][0]["content"]) for r in reqs)
+    instructions = only_system() if args.only else system()
     print(f"{len(reqs)} questions, {n} parts; their text ~{chars / 3.5:.0f} tokens, the instructions "
-          f"~{len(system()) / 3.5:.0f} tokens each (cached)")
+          f"~{len(instructions) / 3.5:.0f} tokens each (cached)")
     if args.dry or not reqs:
         if reqs:
-            print("\n----- system -----\n" + system() + "\n\n----- first question -----\n" + reqs[0]["params"]["messages"][0]["content"])
+            print("\n----- system -----\n" + instructions + "\n\n----- first question -----\n" + reqs[0]["params"]["messages"][0]["content"])
         return
     # One request first, at the standard price, writes the instructions to the cache: a batch's requests run side by
     # side, and without it most of them wrote the instructions again (2026-10-17: $4.40 of a $5.37 test).
@@ -435,7 +491,8 @@ def run(args):
     print(f"batch {batch} submitted", flush=True)               # (at once: a paid batch's id is never lost)
     st = store()
     st["runs"].append({"batch": batch, "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": args.effort,
-                       "prompt": hashlib.sha1(system().encode()).hexdigest()[:10], "questions": [e["id"] for e in todo]})
+                       "prompt": hashlib.sha1(instructions.encode()).hexdigest()[:10], "questions": [e["id"] for e in todo],
+                       **({"only": args.only} if args.only else {})})
     save_json(STORE, st)
     collect(batch, args.wait, reqs[0], keep_now=False)        # (just warmed up)
 
@@ -462,7 +519,7 @@ def first_request(batch_id):
     index = {e["id"]: e for e in catalogue()}
     qid = run_["questions"][0]
     e = index[qid]
-    return request(qid, question_text(e, load_question(qid)), run_.get("effort", EFFORT))
+    return request(qid, question_text(e, load_question(qid)), run_.get("effort", EFFORT), run_.get("only"))
 
 
 def collect(batch_id, wait=3600, req=None, keep_now=True):
@@ -472,6 +529,7 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
     if b is None:
         sys.exit(f"still running: python tools/classify.py collect {batch_id}")
     index = {e["id"]: e for e in catalogue()}
+    only = next((x.get("only") for x in store()["runs"] if x["batch"] == batch_id), None)
     usage, problems, got, again = {}, [], {}, []
     for qid, reply in batches.results(b).items():
         if reply is None:
@@ -485,7 +543,9 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
             answers = {a["label"]: a for a in answer["parts"]}
         except (ValueError, KeyError) as ex:
             problems.append(f"{qid}: unreadable answer ({ex}): {text[:200]}"); continue
-        got[qid] = {"on_course": answer["on_course"], "course_note": answer["course_note"].strip()}
+        if not only:
+            got[qid] = {"on_course": answer["on_course"], "course_note": answer["course_note"].strip(),
+                        **({"dated": answer["dated"], "dated_note": answer["dated_note"].strip()} if DATES else {})}
         want = [l for l, _ in units(index[qid])]
         if set(answers) != set(want):
             problems.append(f"{qid}: labels {sorted(answers)} for {want}")
@@ -493,20 +553,23 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
         for l in want:
             if l in answers:
                 a = answers[l]
-                got[f"{qid}:{l}"] = {f: (lambda v: v.strip() if isinstance(v, str) else v)(a.get(f, [])) for f in PART_FIELDS}
+                got[f"{qid}:{l}"] = {only: a[only]} if only else {f: (lambda v: v.strip() if isinstance(v, str) else v)(a.get(f, [])) for f in PART_FIELDS}
     st = store()
     run_ = next((x for x in st["runs"] if x["batch"] == batch_id), None)
     if run_ is None:                                      # (a batch this file has no record of: one made for it)
         run_ = {"batch": batch_id, "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL}
         st["runs"].append(run_)
     run_.update({"usage": usage, "answers": dict(sorted(got.items()))})
-    st["parts"] = dict(sorted({**st["parts"], **got}.items()))
+    if only:                                              # (apart from the paid labels: merge lays them on, nothing else reads them)
+        st.setdefault("only", {}).setdefault(only, {}).update(got)
+    else:
+        st["parts"] = dict(sorted({**st["parts"], **got}.items()))
     save_json(STORE, st)
     print(f"{len(got)} parts answered; usage {usage} (~${cost(usage, run_.get('model', MODEL)):.2f} at batch prices)")
     for p in problems:
         print("  " + p)
     if again:                                             # (asking again costs: only for what a run left unanswered)
-        print(f"answered in part, to ask again: python tools/classify.py run --force {' '.join(sorted(again))}")
+        print(f"answered in part, to ask again: python tools/classify.py run {'--only ' + only if only else '--force'} {' '.join(sorted(again))}")
 
 
 def cost(usage, model=MODEL):
@@ -519,14 +582,15 @@ def cost(usage, model=MODEL):
 
 # ---------- the classification files ----------
 
-LABELS = [f for f in ["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "challenging"] if f not in DROPPED]
+LABELS = [f for f in ["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "challenging"] if f not in DROPPED] + (["material"] if MATERIALS else [])
 
 
 def merge():
     """the newest answers, and the maintainer's labels in review.json over them, into classification/<paper>.json: a
     question's type and marks and its parts' labels and marks stay as the file has them, and so does every field a
     question or a part lists in its "fixed" (a maintainer's edit); a repeat of a question kept elsewhere takes none"""
-    answers = store()["parts"]
+    st = store()
+    answers, only = st["parts"], st.get("only", {})
     review = load_json(os.path.join(COURSE_DIR, "review.json"), {})
     verdicts = {f: {k: v["status"] == f for k, v in review.get(f, {}).items()} for f in ("routine", "challenging")}
     kept = {e["id"] for e in catalogue()}
@@ -550,6 +614,11 @@ def merge():
                         del p["fixed"]
                 if key in answers:
                     p.update({f: answers[key][f] for f in LABELS if f not in p.get("fixed", [])})
+                if p.get("material") == "none":     # (no material: nothing to say)
+                    del p["material"]
+                for f, values in only.items():      # (a field asked alone; a hand-labelled part takes it too)
+                    if key in values and f not in p.get("fixed", []):
+                        p[f] = values[key][f]
                 for f, v in verdicts.items():
                     if key in v:
                         p[f] = v[key]
@@ -838,7 +907,7 @@ def compare(args):
     if "routine" in UNLABELLED:
         sys.exit(f"{COURSE} leaves routine out (course.json \"unlabelled\"): nothing to compare")
     index = catalogue()
-    runs = {r["batch"]: r for r in store()["runs"] if r.get("answers")}
+    runs = {r["batch"]: r for r in store()["runs"] if r.get("answers") and not r.get("only")}
     a, b = [runs[x] for x in args.batches] if args.batches else list(runs.values())[-2:]
     both = sorted(k for k in set(a["answers"]) & set(b["answers"]) if ":" in k)        # (parts; a question's own: no colon)
     same = [k for k in both if a["answers"][k]["routine"] == b["answers"][k]["routine"]]
@@ -886,6 +955,7 @@ def main():
     r.add_argument("--dry", action="store_true")
     r.add_argument("--effort", default=EFFORT, choices=["low", "medium", "high", "xhigh", "max"])
     r.add_argument("--force", action="store_true")
+    r.add_argument("--only", choices=["material"], help="this one field alone, kept apart from the paid labels")
     r.add_argument("--wait", type=int, default=3600)
     c = sub.add_parser("collect")
     c.add_argument("batch")
