@@ -189,6 +189,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-pv-float > * { pointer-events: auto; }
 :is(.b-pv-q, .b-pv-sheets) > .b-pv-float { padding-inline: 10px; }
 .b-pv-tabs { flex: none; border: 1px solid var(--surface1); box-shadow: var(--shadow-paper); }
+.b-pv-float [data-act="side-tab"] { margin-right: auto; background: var(--base); border-color: var(--surface1); box-shadow: var(--shadow-paper); }   /* (a closed material's tab, beside them) */
 .b-pv-acts { display: flex; gap: 8px; }
 .b-pv-acts .btn { box-shadow: var(--shadow-paper); }
 .b-pv-cols .b-pv-q .b-pv-acts { display: none; }                            /* (beside sheets: theirs) */

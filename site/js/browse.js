@@ -352,28 +352,40 @@ function suppColHtml(supps, cur, act) {
   const s = supps.find(x => x.id === cur) || supps[0];
   return `${supps.length > 1 ? `<div class="b-sheets-bar">${tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, act)}</div>` : ""}<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s)}</div>`;
 }
+// A question's material where it only sets the scene (sidesOf's closed): a tab in the question's bar, its panel opened
+// by a click (Browse's window, the question's page). Open otherwise: nothing to press
+let sideOpened = null;                                     // (the question whose closed material was opened)
+const sideOpen = (id, supps) => supps.length > 0 && (!supps[0].closed || sideOpened === id);
+const sideTab = (id, supps) => supps[0]?.closed ? btn(sidesName(supps), "book", { kind: "ghost", attrs: `data-act="side-tab" data-id="${id}" aria-pressed="${sideOpened === id}" title="${sidesName(supps)}"` }) : "";
+document.addEventListener("click", ev => {
+  const t = ev.target.closest('[data-act="side-tab"]');
+  if (!t) return;
+  sideOpened = sideOpened === t.dataset.id ? null : t.dataset.id;
+  redraw();
+});
 // the papers a kept question was also printed in, under its title (Browse's window, the question's page: )
 const alsoIn = e => { const ls = copiesOf(e).map(longLabel); return ls.length ? `Also in ${ls.join(", ")}` : ""; };
 function modalHtml() {                                     // a question opened over the results, with previous and next; its
-  const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = sidesOf(e.id);   //  sheets beside it
+  const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id), supps = pvSides(e);   //  sheets beside it
   // (as much height for the question as can be, the maintainer 2026-10-28: its tags one row under its title, the rest
   //  as +N; Question and Marking scheme at its foot's left and Open in new tab and Add to paper at the window's foot's
   //  right, floating over what scrolls and under it at its end: with sheets beside it, under them, with their switch)
   const tags = [...unitsOf(e).map(u => unitTag(u)), ...topicsOf(e).map(topicTag), `<span class="tag">${esc(kindName(e.kind))}</span>`, `<span class="tag">${plural(e.marks, "mark")}</span>`,
                 calcCourse() || namedSections() ? `<span class="tag">${sectionName(e)}</span>` : "", recTag(e.id)].filter(Boolean);
   const q = `<div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
-    <div class="b-pv-float">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab", "b-pv-tabs")}${pvActs(e)}</div>`;
+    <div class="b-pv-float">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab", "b-pv-tabs")}${sideTab(e.id, supps)}${pvActs(e)}</div>`;
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b>${alsoIn(e) ? `<span class="b-pv-also">${esc(alsoIn(e))}</span>` : ""}
       ${tagRow(tags, 'data-act="b-tagsall" role="button" tabindex="0"')}</div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${fullBtn()}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     ${partsLine(e)}
-    ${supps.length ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : q}`;
+    ${sideOpen(e.id, supps) ? `<div class="b-pv-cols"><div class="b-pv-q">${q}</div><aside class="b-pv-sheets" aria-label="${sidesName(supps)}">${pvSheetsHtml(e)}</aside></div>` : q}`;
 }
 // (where sheets are beside the question, its actions are theirs, at the window's foot's right; one column, the
 //  question's again: browse.css shows the one in place)
 const pvActs = e => `<span class="b-pv-acts"><a class="btn ghost" href="${addressOf("question", e.id)}" target="_blank" rel="noopener" data-go="question" data-arg="${e.id}" title="Open in new tab">${icon("right")}<span class="lbl">Open in new tab</span></a>${addBtn(e.id, { kind: "primary" })}</span>`;
+const pvSides = e => sidesOf(e.id, withRevealed(e.id, browseKeep(e)));   // (for the parts the window draws)
 function pvSheetsHtml(e) {                                 // the window's sheets: the one chosen, and a switch like the question's where there are several
-  const supps = sidesOf(e.id), s = supps.find(x => x.id === B.previewSheet) || supps[0];
+  const supps = pvSides(e), s = supps.find(x => x.id === B.previewSheet) || supps[0];
   return `<div class="b-sheets-body" role="figure" aria-label="${esc(s.title)}">${sheetPages(s)}</div>
     <div class="b-pv-float">${supps.length > 1 ? tabs(supps.map(x => [x.id, esc(suppShort(x))]), s.id, "b-sheet", "b-pv-tabs") : "<span></span>"}${pvActs(e)}</div>`;
 }
@@ -390,7 +402,7 @@ function renderModal() {
   const opening = !m;
   if (!m) { m = html(`<div class="scrim-layer b-modal" data-act="b-close-scrim"><div class="dialog b-modal-box" role="dialog" aria-modal="true" aria-label="The question"></div></div>`).firstChild; $("#app").appendChild(m); }
   const box = $(".b-modal-box", m);
-  box.classList.toggle("with-sheets", sidesOf(B.preview).length > 0);   // (wider: the sheets beside the question)
+  box.classList.toggle("with-sheets", sideOpen(B.preview, pvSides(C.byId[B.preview])));   // (wider: the sheets beside the question)
   keepingFocus(box, () => { box.innerHTML = modalHtml(); });
   pvTags.disconnect();
   pvTags.observe($(".b-pv-head .b-tagrow", box));        // (fitted as it is first seen)
@@ -469,7 +481,7 @@ function fillDesks(root) {                                 // question and schem
       const q = C.q[id];
       const e = C.byId[id], base = browseKeep(e), keep = withRevealed(id, base);
       if (scheme && q.type === "mcq") answeredInto(desk, q, e.answer, { pad: 20 });   // (the question, its answer boxed)
-      else if (scheme) { const d = drawScheme(q, keep, { cut: partsCut(e), shown: shownAnyway(id, base) }); if (d) desk.appendChild(sheet(d, { pad: 14 })); }
+      else if (scheme) { const d = drawScheme(q, keep, { cut: partsCut(e), shown: shownAnyway(id, base) }); if (d) sheetInto(desk, d, { pad: 14 }); }
       else sheetInto(desk, drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }), { pad: 20 });
       fit(desk.parentElement);
     }, () => { desk.innerHTML = `<p class="hint">Could not load this question.</p>`; });
@@ -490,12 +502,13 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest('[data-act="q-sheet"]');
   if (!t || state.page !== "question") return;
   qSheet = t.dataset.v;
-  $(".q-sheets").innerHTML = suppColHtml(sidesOf(state.arg), qSheet, "q-sheet");
+  $(".q-sheets").innerHTML = suppColHtml(qSides(C.byId[state.arg]), qSheet, "q-sheet");
 });
+const qSides = e => sidesOf(e.id, withRevealed(e.id, partsShown(e, null, filterOnCourse())));   // (for the parts the page draws)
 function renderQuestion(main, id) {
   const e = C.byId[id], q = C.q[id];
   if (!e) return redirect("browse", NOT_HERE);
-  const parts = leafParts(q), supps = sidesOf(id), tab = state.tab === "scheme" ? "scheme" : "question";
+  const parts = leafParts(q), supps = qSides(e), tab = state.tab === "scheme" ? "scheme" : "question";
   const list = state.back === "Browse" ? results() : [], at = list.findIndex(x => x.id === id);   // (opened from Browse: its results' previous and next)
   const step = (d, name) => { const x = list[at + d]; return x ? `<a class="iconbtn" href="${addressOf("question", x.id)}" data-go="question" data-arg="${x.id}" aria-label="${name}" title="${name}">${icon(d < 0 ? "left" : "right")}</a>`
     : `<button class="iconbtn" disabled aria-label="${name}">${icon(d < 0 ? "left" : "right")}</button>`; };
@@ -512,12 +525,12 @@ function renderQuestion(main, id) {
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
   main.innerHTML = `${pagehead(longLabel(e), esc(alsoIn(e)), actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
-    <div class="layout side-right${supps.length ? " with-sheets" : ""}">
+    <div class="layout side-right${sideOpen(id, supps) ? " with-sheets" : ""}">
       <section class="qmain">
-        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}${fullBtn()}</div>
+        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}${sideTab(id, supps)}${fullBtn()}</div>
         <div class="desk" id="desk"></div>
       </section>
-      <aside class="side">${supps.length ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
+      <aside class="side">${sideOpen(id, supps) ? `<section class="panel q-sheets" aria-label="${sidesName(supps)}">${suppColHtml(supps, qSheet, "q-sheet")}</section>` : ""}
         ${panel("Details", details)}
         ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
         ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag b-rel" aria-label="${esc(relText(f))}">${relHtml(f)}</span>`).join("")}</div>`) : ""}
@@ -526,7 +539,7 @@ function renderQuestion(main, id) {
   const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse()), keep = withRevealed(id, base);   // (its parts off the current course cut)
   if (tab === "question") sheetInto(desk, drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
-  else { const s = drawScheme(q, keep, { cut: partsCut(e), shown: shownAnyway(id, base) }); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
+  else { const s = drawScheme(q, keep, { cut: partsCut(e), shown: shownAnyway(id, base) }); if (s) sheetInto(desk, s, { pad: 14, cls: "scheme-sheet" }); }
 }
 
 // ---------- actions ----------

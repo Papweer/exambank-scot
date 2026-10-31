@@ -207,10 +207,10 @@ Each need: the courses that have it, what the site does now, and what to build. 
     materials it draws on as `uses` (its answer needs it: AH Economics' question 1, a "From the case study" part) or
     `context` (it only sets the scene: most of AH Economics' Section 1); several files a paper (the maintainer,
     2026-10-30);
-  - on the site, a material a question uses opening in the panel beside it, as History's sources and supplementary
-    sheets do now (Practice shows only the parts a filter matches, so a topic drill reads a case study once for its
-    matching parts); one that only sets the scene shown as a closed tab under its title, opened by a click; later, if
-    practice sets show the need, questions sharing a material kept together in a set so it is read once;
+  - on the site, if practice sets show the need, questions sharing a material kept together in a set so it is read
+    once (the panel is built, `uses` and `helps` opening it and `context` a closed tab, and Practice shows only the
+    parts a filter matches, so a topic drill reads a case study once for its matching parts:
+    [pages.md](../site/pages.md#sources));
   - the reading parts of a case study ("From the case study, identify …", "Using Exhibit 1, identify the trend") a
     kind of their own in the business family, so a topic drill can leave them out by default and the exam's own
     order keep them;
@@ -284,15 +284,14 @@ Each need: the courses that have it, what the site does now, and what to build. 
 - **On paper:** graphs, structural formulae, economic diagrams, trace tables,
   wireframes, true-scale and technical drawings, sketches, argument diagrams.
 - **Now:** one letter is the only answer given on screen, by the letter column, a letter key, or a click on the option
-  where it is printed (`optionBoxes` in `site/js/ui.js`, the same regions the answer is boxed in); everything else is
-  self-marked, ticked options included.
+  where it is printed (`optionBoxes` in `site/js/ui.js`, the same regions the answer is boxed in). One tick is given the
+  same way (the maintainer, 2026-10-30): no letters and no Show answer, one line in the letter column's place ("Tick a
+  box on the question"), the whole option the target, its box drawing a ✓ when clicked and marked as a letter is. In
+  the data the options are numbered in reading order, never shown; a scheme's answer in words ("Aperture") is matched
+  to its box by text. Everything else is self-marked, several ticks included.
 - **To build:**
-  - tick boxes on the same mechanism (the maintainer, 2026-10-30; the site's geometry, button and action are separate
-    for it, and it needs from the data which questions are tick-box and where each box sits inside its option): no
-    letters and no Show answer, one line in the letter column's place ("Tick a box on the question"), the whole option
-    the target, its box drawing a ✓ when clicked and marked as a letter is; several ticks toggle, with a Check once one
-    is ticked, each box marked right or wrong and how many to tick taken from the scheme. In the data the options are
-    numbered in reading order, never shown; a scheme's answer in words ("Aperture") is matched to its box by text;
+  - several ticks on the same mechanism: they toggle, with a Check once one is ticked, each box marked right or wrong
+    and how many to tick taken from the scheme;
   - other kinds the site could check (matching, a number within a tolerance) serve a few courses and can wait; the
     rest stays on paper, the printed paper keeping its grid, template or blank and Practice showing the scheme's model
     answer.
@@ -313,9 +312,8 @@ Each need: the courses that have it, what the site does now, and what to build. 
 - **Colour is done:** a picture in a question is kept in colour, CMYK converted to RGB, a JPEG at `SITE_PX` (N5 Design
   and Manufacture's and Graphic Communication's in the bank), and a colour supplementary sheet is a vector page. The
   picture courses' papers (checked 2026-10-31: 300 ppi CMYK, no masks) need nothing new for it.
-- **To build for them:** tick-box multiple choice (Photography), and the expressive-arts family; whether
-  `SITE_PX`'s 192 ppi at printed size shows Photography's depth of field and noise is to be looked at on its first
-  paper.
+- **To look at:** whether `SITE_PX`'s 192 ppi at printed size shows Photography's depth of field and noise, on its
+  first paper.
 
 ### 8. Notation: *notation*
 
@@ -381,9 +379,8 @@ Each need: the courses that have it, what the site does now, and what to build. 
   and headings naming parts ("Question 2(a)(i)", `tools/reports.py`); prose reports are not read (N5 Computing
   Science's 2016-19). The model gets a question as text, a picture as "[picture]", a History question's context, its
   unit and the sources it names ([classification.md](classification.md#the-model-pass)).
-- **To build:** families for the other social subjects, business and the expressive arts, each with its kinds,
-  command words and booklets; the model given marking principles; the reports' reader per subject where their
-  headings differ, or labels without the reports (as History, Decisions).
+- **To build:** the model given marking principles; the reports' reader per subject where their headings differ, or
+  labels without the reports (as History, Decisions).
 
 ### 12. Many courses: *picker*
 

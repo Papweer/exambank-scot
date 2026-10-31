@@ -56,9 +56,9 @@ const sheetOf = id => id?.startsWith("supp:") ? suppById(id) : id?.startsWith("s
 function ctxSupps() {
   const R = PR.run;
   if (!R || state.arg !== "do") return [];
-  const ids = R.mode === "one" ? [R.items[R.i]?.id] : R.items.map(it => it.id);
-  const seen = new Set();
-  return ids.filter(Boolean).flatMap(sidesOf).filter(s => !seen.has(s.id) && seen.add(s.id));
+  const seen = new Set(), its = R.mode === "one" ? [R.items[R.i]] : R.items;   // (a case study several share, one's copy: the
+  const same = s => s.n === "case" ? `${s.paper}:${C.byId[s.q].sources_h}` : s.id;   //  paper's, each question holding it)
+  return its.filter(Boolean).flatMap(it => sidesOf(it.id, withRevealed(it.id, it.parts))).filter(s => !seen.has(same(s)) && seen.add(same(s)));
 }
 
 const prShuffled = (list, seed) => [...list].sort((a, b) => hashOf(`${seed}|${a.id}`) - hashOf(`${seed}|${b.id}`));
@@ -219,7 +219,7 @@ function drawDesk(desk) {
     desk.innerHTML = "";
     if (kind === "q") sheetInto(desk, drawQuestion(q, { num: n, answer, wrong, pick, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }));   // (parts left out cut, with Show)
     else if (kind === "part") sheetInto(desk, drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part)), { num: n, answer, wrong }));
-    else { const s = drawScheme(trimmed(q, null, n), withRevealed(id, ps), { cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }   // (as its question: parts left out cut, with Show)
+    else { const s = drawScheme(trimmed(q, null, n), withRevealed(id, ps), { cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) }); if (s) sheetInto(desk, s, { pad: 14, cls: "scheme-sheet" }); }   // (as its question: parts left out cut, with Show)
     fit(desk);
     widthObs.observe(desk);
     if (kind === "ms" && desk.nextElementSibling?.classList.contains("pr-gutter")) gutterObs.observe(desk);
@@ -267,13 +267,13 @@ function renderPractice(main) {
 const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}" title="${esc(s.title)}"` })).join("")
   + (ctxSupps().length ? btn(sidesName(ctxSupps()), "book",   // (a question's own; the titles: where only the icons show)
       { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${ctxSupps()[0].id}" data-supp="" aria-pressed="${isSide(PR.sheet)}" title="${sidesName(ctxSupps())}"` }) : "");
-// One at a time, a question's source or supplementary sheet opens with it (the panel closed by hand stays closed for the set), and
-// one of the question before closes
+// One at a time, a question's source or supplementary sheet opens with it (the panel closed by hand stays closed for the set;
+// one that only sets the scene stays closed, its button the tab), and one of the question before closes
 function suppFollow() {
   const R = PR.run, mine = ctxSupps();
   if (!R || R.mode !== "one" || state.arg !== "do") return;
   if (isSide(PR.sheet) && !mine.some(s => s.id === PR.sheet)) PR.sheet = null;
-  if (mine.length && !PR.sheet && !R.suppClosed) PR.sheet = mine[0].id;
+  if (mine.length && !PR.sheet && !R.suppClosed && !mine[0].closed) PR.sheet = mine[0].id;
 }
 
 // ---------- the setup ----------
@@ -396,11 +396,11 @@ function answerHtml() {                                    // the answer column'
   const box = (title, body, cls = "", actions = "") => `<section class="panel ${cls}"><div class="panel-head"><h2 class="panel-title">${title}</h2>${actions}</div>${body}</section>`;
   if (e.type === "mcq") {
     const chosen = R.chosen[id];
-    return box("Your answer", `<div class="panel-body"><div class="answer-opts" role="radiogroup" aria-label="Options">${optionKeys().map(k => {
+    return box("Your answer", `<div class="panel-body">${e.ticks ? (chosen ? "" : `<p class="hint">${TICK_LINE}</p>`) : `<div class="answer-opts" role="radiogroup" aria-label="Options">${optionKeys().map(k => {
         const st = chosen ? (k === e.answer ? "right" : k === chosen ? "wrong" : "") : "";
         return `<button class="answer-opt" role="radio" data-act="pr-choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${chosen ? "disabled" : ""}>${k}</button>`;
-      }).join("")}</div>
-      ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? `Correct: ${plural(e.marks, "mark")}.` : "Not quite: 0 marks."}</b> The answer is ${e.answer}.</span></div>` : ""}</div>`);
+      }).join("")}</div>`}
+      ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? `Correct: ${plural(e.marks, "mark")}.` : "Not quite: 0 marks."}</b> ${e.ticks ? (chosen === e.answer ? "" : "The right box is shown on the question.") : `The answer is ${e.answer}.`}</span></div>` : ""}</div>`);
   }
   if (!R.done[id] || R.hid[id]) return "";                // (not shown: its button in the question's head, qHeadHtml)
   return box("Marking scheme", `<div class="pr-scroll" tabindex="0" role="region" aria-label="The marking scheme"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel",   // (the scheme scrolls on its own;
@@ -469,8 +469,10 @@ function renderPaper(main) {                               // one long page, a s
   drawDesks(main);
   if (R.limit) prTick = setInterval(tick, 1000);
 }
+const TICK_LINE = "Tick a box on the question";            // (a tick-box question's, in the place of the letters: answered where it is printed)
 function mcPickHtml(k) {                                   // a multiple-choice answer given on screen (optional): marked at the end
   const R = PR.run, it = R.items[k], chosen = R.chosen[it.id];
+  if (C.byId[it.id].ticks) return `<span class="pr-mark-label" title="Optional: marked when you finish">${TICK_LINE}</span>`;
   return `<span class="pr-mark-label" title="Optional: marked when you finish">Answer</span><div class="answer-opts sm" role="radiogroup" aria-label="Your answer to question ${k + 1} (optional)">${optionKeys().map(x =>
     `<button class="answer-opt" role="radio" data-act="pr-pick" data-i="${k}" data-v="${x}" aria-checked="${chosen === x}">${x}</button>`).join("")}</div>`;
 }
@@ -479,7 +481,7 @@ function mcPickHtml(k) {                                   // a multiple-choice 
 function renderMarking(main) {
   const R = PR.run, groups = runSections();
   const qbtn = (k, part, text) => `<button class="btn sm ghost pr-qbtn" data-act="pr-showq" data-i="${k}" data-part="${part}" title="Show the question${part === "q" ? "" : ` (${text})`}">${icon("eye")}<span class="lbl">${text}</span></button>`;
-  const mcRows = list => list.map(([it, k]) => `<tr id="mi-${k}" class="pr-mi-mc"><td class="pr-mi-c">${k + 1}</td><td class="pr-mi-c">${esc(C.byId[it.id].answer)}</td><td class="pr-mi-c">${C.byId[it.id].marks}</td>
+  const mcRows = list => list.map(([it, k]) => `<tr id="mi-${k}" class="pr-mi-mc"><td class="pr-mi-c">${k + 1}</td><td class="pr-mi-c">${C.byId[it.id].ticks ? "On the question" : esc(C.byId[it.id].answer)}</td><td class="pr-mi-c">${C.byId[it.id].marks}</td>
       <td class="pr-mi-side" id="pr-row-${k}">${markedState(it)}</td><td class="pr-mi-side">${qbtn(k, "q", "Question")}</td></tr>`).join("");
   const mcTable = g => `<h2 class="pr-section">${g.title}</h2>
       <table class="pr-mi-table"><thead><tr><th>Question</th><th>Answer</th><th>Max<br>mark</th><th class="pr-mi-side"><span class="sr">Your mark</span></th><th class="pr-mi-side"></th></tr></thead><tbody>${mcRows(g.items)}</tbody></table>`;
@@ -542,7 +544,7 @@ function leftHtml() {                                      // how many parts (an
 const updateLeft = () => { for (const el of $$(".pr-left")) el.outerHTML = leftHtml(); updateNav(); };
 function markedState(it) {                                 // a multiple-choice row's mark: from the answer given on screen, or ticked
   const R = PR.run, e = C.byId[it.id], chosen = R.chosen[it.id];
-  if (chosen) return `<span class="pr-auto" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}You put ${esc(chosen)}</span>`;
+  if (chosen) return `<span class="pr-auto" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}${e.ticks ? `You ticked the ${chosen === e.answer ? "right" : "wrong"} box` : `You put ${esc(chosen)}`}</span>`;
   return checkbox(`data-pr-ok="${R.items.indexOf(it)}" ${R.mcOk[it.id] ? "checked" : ""}`, "Got it right", "", "pr-tick");
 }
 function shownQHtml() {                                    // the question of the part asked for
@@ -807,7 +809,8 @@ document.addEventListener("keydown", ev => {
   }
   const k = ev.key.toUpperCase();
   if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !optionKeys().includes(k)) return;
-  if (C.byId[R.items[R.i].id].type === "mcq" && R.mode === "one") $(`[data-act="pr-choose"][data-v="${k}"]`)?.click();
+  const e = C.byId[R.items[R.i].id];
+  if (e.type === "mcq" && !e.ticks && R.mode === "one") $(`[data-act="pr-choose"][data-v="${k}"]`)?.click();
 });
 for (const type of ["click", "keydown", "change"]) document.addEventListener(type, () => { if (state.page === "practice") prKeep(); });   // (after the page's own)
 addEventListener("pagehide", () => { if (state.page === "practice") prKeep(); });

@@ -396,6 +396,8 @@ Code: `renderQuestion` in browse.js. Address: `/<course>/question/<id>`.
   - the relationships it uses, typeset as Browse's filter shows them.
 - **Hidden parts.** Parts off the current course are cut, with Show, as in Browse.
 - **Credits.** The question's credits are under its sheet.
+- **A dated question** (`dated_note`) says what has changed over its sheet and its scheme's (`.q-dated`): here, in
+  Browse's window and in Practice, wherever `sheetInto` draws it. A built paper does not print it.
 
 Settings has the question size; the question zooms in place ([Zoom](#zoom-and-full-screen-zoomjs)). An unknown id goes to Browse in place of its
 address, saying the question is not on the site ([overview.md](overview.md#addresses-and-routing)).
@@ -449,6 +451,12 @@ The site's own steppers are used; number boxes show no browser arrows.
     either marks it (a letter key works too), and the answer is then boxed in green on the question, a wrong choice in
     red. An option whose box runs into another's is its letter alone; the 31 questions whose data marks out no options
     have the letters only;
+  - a tick-box question (its `ticks`: Higher Photography's) keeps its printed boxes: no letters, a line in their place,
+    "Tick a box on the question" (`TICK_LINE`), and each option a button as above, the box with its words or photograph
+    (the piece's `ticks`, `box`), taken by Tab then Space, no letter key. A click draws a ✓ in the printed box (`at`,
+    `.q-tick`) and marks it as a letter is marked: green, or red with the right box shown. The result says "The right
+    box is shown on the question", and marking says "You ticked the right box" with "On the question" for the answer,
+    Question showing it. Several ticks in one part (Philosophy's) stay printed boxes for now, self-marked;
   - a written question takes the whole width, with Show the marking scheme in its head. The scheme then opens in a
     column beside it (46%, `oneCols`), in its own panel scrolling on its own, with Your marks (optional) under it.
     Hide puts both away, keeping the marks, and the question takes the whole width again.
@@ -476,8 +484,8 @@ The site's own steppers are used; number boxes show no browser arrows.
 ### As a paper (`renderPaper`, `renderMarking`)
 
 - **The paper.** One long page, a section after another: Section 1 then Section 2, or Mathematics' Paper 1 then Paper
-  2. A multiple-choice answer can be given on screen, by its letter or the option where it is printed, and is marked
-  at the end: a click again clears it. The clock in the corner counts down from the marks at the pace
+  2. A multiple-choice answer can be given on screen, by its letter or the option where it is printed (a tick-box
+  question's by its option alone, a ✓ in the box), and is marked at the end: a click again clears it. The clock in the corner counts down from the marks at the pace
   chosen, with Pause. The sheet buttons and Finish and mark sit in a bar that stays in view.
 - **Marking** (`/practice/mark`) sets out the marking scheme as the papers do. Section 1's answers are one table,
   with a tick box for "Got it right" (or the answer given on screen, marked). Each written question's scheme has each
@@ -528,6 +536,18 @@ the question naming them (`source:B`; at Higher and AH each source is named by o
   `sources_h` at most `SRC_STACK`, 700 pt: every History question's two to four, 226 to 516 pt) are one tab, "Sources
   B and C", shown one after another, each under its own printed name (the maintainer's bug list, 2026-10-29). A
   question's drawing leaves them out (`drawQuestion`).
+- **Their names.** "Source A" and "Source 1" as printed (`sourcesName`); `n: "case"`, a case study, article, or shared
+  passage or table, exhibits included, is "Case study". Several questions may hold the same one: Practice's panel, as a
+  paper, shows it once (`ctxSupps`).
+- **Open or closed** (`materialOf`, the maintainer, 2026-10-31): each marked part's `material` says what it does with
+  the material printed for it, sources and supplementary sheets alike, and the parts drawn decide. `uses` and `helps`
+  open it beside them; `context` keeps it a closed tab, a button in the question's bar with the book icon and its name
+  ("Case study"; `sideTab`), which opens the panel; a part with no `material` asks for nothing, so a question whose
+  drawn parts all have none shows nothing. Where they differ the most open wins, the panel being shared. So a topic
+  drill showing only a `context` part has the tab, and Show bringing back a `uses` part opens it. A question none of
+  whose parts have `material` (a course not labelled for it: History's) has its material open. Practice's bar has its
+  button anyway: closed, a question's material just does not open with it (`suppFollow`). `helps` is no reading part: the
+  kind `read` alone is, and the Kind filter finds it.
 - **Drawn as printed.** A source is drawn as a question is, its piece alone on a sheet (`drawSource`), at the
   questions' size within the column, and zooms in place as a question does (`fillSource`, as its desk is added).
 - **In a built paper** each question's sources print above it, as N5's papers print them (`place` in `bdBooklets`):
@@ -839,7 +859,8 @@ These follow the SQA's 2025 National 5 instructions:
 
 - **The cover:** the level's block, the line beside it, the title, the course and "Marking Instructions" centred, with
   Qualifications Scotland's wording where the real ones have their copyright paragraphs (`msCover`, `msNote`).
-- **"Marking instructions for each question",** then Section 1's answers in a table (Question / Answer / Mark),
+- **"Marking instructions for each question",** then Section 1's answers in a table (Question / Answer / Mark; a
+  tick-box question's answer its option's words, or "Box 3 of 4" where the option is a picture: `tickAnswer`),
   carried over as many pages as it takes, its header repeated.
 - **Each written question** goes under its header row (measured as drawn: each subject's is its own height), repeated
   when a question carries on: where the last one ended when the whole of it fits there (its section's heading, its

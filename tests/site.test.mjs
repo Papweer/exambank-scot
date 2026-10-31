@@ -1509,4 +1509,102 @@ const labelRuns = await page.evaluate(() => {
 });
 check(labelRuns.map(r => r.i ?? 0).join() === "1,1,0,0" && labelRuns.every(r => r.s === "(a)"), "a label is italic where its slot says so, in a question and in a scheme", JSON.stringify(labelRuns));
 
+// ---------- the fields of the courses still to come (docs/format.md), on a hand-made fixture until they are exported:
+// tick boxes, a material's state, a case study's name, a dated question; the four families' booklets ----------
+await page.goto(`${base}n5-biology/browse`);
+await until(() => typeof C !== "undefined" && C?.id === "n5-biology" && document.querySelector(".main"));
+const tickId = await page.evaluate(async () => {
+  const e = C.entries.filter(x => x.type === "mcq" && x.answer)[3];
+  await need([e.id]);
+  const q = C.q[e.id];
+  q.ticks = e.ticks = true;
+  q.pieces.stem.ticks = optionBoxes(q.pieces.stem.objects, q.style).map(o => ({ key: o.key, box: o.box, at: [o.box[0] + o.box[2] - 20, o.box[1], 15, 15] }));
+  startRun([e], { mode: "one", name: "Ticks" });
+  return e.id;
+});
+await until(() => document.querySelector(".q-opt"));
+const tickStart = await page.evaluate(() => ({ letters: $$(".answer-opt").length, line: $("#pr-answer").textContent, labels: $$(".q-opt").map(b => b.getAttribute("aria-label")),
+  ticks: $$(".q-tick").filter(t => getComputedStyle(t).display !== "none").length }));
+await page.keyboard.press("a");
+const tickKey = await page.evaluate(id => PR.run.chosen[id] ?? null, tickId);
+check(!tickStart.letters && /Tick a box on the question/.test(tickStart.line) && tickStart.labels.every(l => /^Tick: /.test(l)) && !tickStart.ticks && !tickKey,
+      "a tick-box question: no letters, its line in their place, its options buttons, no letter key", JSON.stringify(tickStart));
+const tickWrong = await page.evaluate(id => optionKeys().find(k => k !== C.byId[id].answer), tickId);
+await page.click(`.q-opt[data-v="${tickWrong}"]`);
+await until(() => document.querySelector(".answer-box"));
+check(await page.evaluate(() => $$(".answer-box").length === 2 && $$(".answer-box.wrong").length === 1 && $$(".q-tick.on").length === 1 && /right box/.test($("#pr-answer").textContent) && !$(".answer-key")),
+      "ticked wrongly: a ✓ in the box ticked, red, the right box green");
+await page.evaluate(id => { startRun([C.byId[id]], { mode: "paper", timer: "off", name: "Ticks" }); }, tickId);
+await until(() => document.querySelector(".q-opt"));
+const shownTicks = () => page.$$eval(".q-tick", x => x.filter(t => getComputedStyle(t).display !== "none").length);
+await page.click(`.q-opt[data-v="${tickWrong}"]`);
+const tickedOn = await shownTicks();
+await page.click(`.q-opt[data-v="${tickWrong}"]`);
+const tickedOff = await shownTicks();
+check(tickedOn === 1 && tickedOff === 0 && /Tick a box/.test(await page.$eval(".pr-mc", el => el.textContent)), "as a paper, a click ticks the box and a click again clears it", `${tickedOn} ${tickedOff}`);
+await page.click(`.q-opt[data-v="${tickWrong}"]`);
+await page.evaluate(() => { PR.run.used = 0; PR.run.finished = true; for (const it of PR.run.items) noteScore(it); go("practice", "mark"); });
+await until(() => document.querySelector(".pr-mi-mc"));
+const tickRow = await page.$eval(".pr-mi-mc", el => el.textContent);
+check(/On the question/.test(tickRow) && /You ticked the wrong box/.test(tickRow) && !/\b[A-E]\b/.test(tickRow.replace(/Question/g, "")), "marking names no letter of a tick-box question", tickRow);
+check(await page.evaluate(id => { const q = C.q[id], w = tickAnswer(q, C.byId[id].answer), row = q.pieces.stem.objects.flatMap(function words(o) { return o.t === "text" ? o.paras.flatMap(p => p.runs.map(r => r.s)) : (o.children || o.cells?.flatMap(c => c.children) || []).flatMap(words); });
+  const blank = { pieces: { stem: { objects: [], ticks: [{ key: "A", box: [0, 0, 9, 9] }, { key: "B", box: [0, 20, 9, 9] }] } } };
+  return w.split(" ").every(x => row.includes(x)) && tickAnswer(blank, "B") === "Box 2 of 2"; }, tickId), "a tick-box answer in a table: its option's words, or which box where it is a picture");
+
+await page.goto(`${base}n5-history/browse`);
+await until(() => typeof C !== "undefined" && C?.id === "n5-history" && document.querySelector(".main"));
+const matId = await page.evaluate(async () => {
+  const e = C.entries.find(x => x.sources?.length === 1), q = (await need([e.id]), C.q[e.id]);
+  q.pieces["source:case"] = q.pieces[`source:${e.sources[0]}`];
+  delete q.pieces[`source:${e.sources[0]}`];
+  e.sources = ["case"];
+  e.material = "context";
+  e.dated_note = "The law on this has changed.";
+  B.preview = e.id; B.previewTab = "question"; render();
+  return e.id;
+});
+await until(() => document.querySelector(".b-modal .sheet"));
+const closed = await page.evaluate(() => ({ aside: $$(".b-pv-sheets").length, tab: $('[data-act="side-tab"]')?.textContent.trim(), dated: $(".b-modal .q-dated")?.textContent }));
+check(!closed.aside && closed.tab === "Case study" && closed.dated === "The law on this has changed.", "material that only sets the scene is a closed tab, named; a dated question says so", JSON.stringify(closed));
+await page.click('[data-act="side-tab"]');
+await until(() => document.querySelector(".b-pv-sheets .sheet"));
+await page.evaluate(id => { B.previewTab = "scheme"; sideOpened = null; render(); return need([id]); }, matId);
+await until(() => document.querySelector(".b-modal .desk .sheet"));
+check(await page.evaluate(() => !!$(".b-modal .q-dated")), "a dated question says so over its marking scheme too");
+await page.evaluate(id => { B.preview = null; go("question", id); }, matId);
+await until(() => document.querySelector("#desk .sheet"));
+check(await page.evaluate(() => !$(".q-sheets") && !!$('.qbar [data-act="side-tab"]') && !$(".layout.with-sheets")), "the question's page has the tab, its panel closed");
+await page.evaluate(id => startRun([C.byId[id]], { mode: "one", name: "Material" }), matId);
+await until(() => document.querySelector(".pr-desk .sheet"));
+const contextPr = await page.evaluate(() => ({ sheet: PR.sheet, btn: $('[data-act="pr-sheet"][data-supp]')?.textContent.trim() }));
+await page.evaluate(id => { C.byId[id].material = "helps"; startRun([C.byId[id]], { mode: "one", name: "Material" }); }, matId);
+await until(() => PR.sheet);
+check(!contextPr.sheet && contextPr.btn === "Case study", "in Practice it stays closed, its button the tab; `helps` opens with the question", JSON.stringify(contextPr));
+check(await page.evaluate(id => {
+  const e = C.byId[id], parts = e.parts, material = e.material;
+  delete e.material;
+  e.parts = [{ label: "a", marks: 1, material: "uses" }, { label: "b", marks: 1, material: "context" }, { label: "c", marks: 1 }];
+  const shows = keep => { const s = sidesOf(id, keep); return s.length ? (s[0].closed ? "closed" : "open") : "none"; };
+  const got = [shows(null), shows(["a"]), shows(["b"]), shows(["c"]), shows(["b", "c"]), shows(["a", "b"])].join();
+  e.parts = parts; e.material = material;
+  return got === "open,open,closed,none,closed,open";
+}, matId), "a question's parts each have their own state, the most open winning, and a part with none asks for nothing");
+check(await page.evaluate(id => { const e = C.byId[id], m = e.material; delete e.material; const open = !sidesOf(id)[0].closed; e.material = m; return open && sourcesName(["1", "2", "3"]) === "Sources 1, 2 and 3" && sourcesName(["1"]) === "Source 1" && sourcesName(["case", "1"]) === "Case study, Source 1"; }, matId),
+      "a question with no labels has its material open, as History's; sources are named as printed");
+
+await buildIn("n5-history");                                 // (the families' booklets, on History's questions)
+const familyBook = async (family, answers) => {
+  await page.evaluate(([f, a]) => { const { booklet, commands, kinds, ...own } = C.profile; C.profile = profileOf({ ...own, family: f, answers: a }); }, [family, answers]);
+  return covered(false);
+};
+for (const f of ["business", "social", "food_textiles", "expressive"]) {
+  const paper = await familyBook(f, undefined), apart = await familyBook(f, "booklet"), books = await covered(true);
+  check(paper.map(b => b.name).join() === "Question and answer booklet" && /in this booklet/.test(paper[0].cover) && apart.map(b => b.name).join() === "Question paper" && /answer booklet provided/.test(apart[0].cover) && books.map(b => b.name).join() === "Answer booklet",
+        `${f}: a booklet where it is answered in the paper, a paper and an answer booklet where apart`, JSON.stringify([paper, apart, books].map(l => l.map(b => b.name))));
+}
+const familyWords = await page.evaluate(() => Object.fromEntries(["business", "social", "food_textiles", "expressive"].map(f => [f, Object.keys(FAMILIES[f].kinds).concat(FAMILIES[f].commands.map(c => c[0]))])));
+const vocab = JSON.parse(fs.readFileSync("shared/vocabulary.json", "utf8")).commands.families;
+const kindsOf = f => [...fs.readFileSync(`shared/classification/kinds/${f}.md`, "utf8").matchAll(/^- `(\w+)`/gm)].map(m => m[1]);
+check(Object.entries(familyWords).every(([f, l]) => l.join() === [...kindsOf(f), ...vocab[f].verbs.map(v => v[0])].join()), "the four families' kinds and commands are the classification's and the vocabulary's, in order", JSON.stringify(familyWords));
+
 await finish();

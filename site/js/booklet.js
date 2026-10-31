@@ -608,7 +608,7 @@ const BD_MCH = 22.2, BD_MCR = 23.1;                         // Section 1's answe
 function bdMcTable(ids) {                                  // the multiple choice answers in one table, as the marking instructions give them
   const el = document.createElement("div");
   el.className = "bd-mstable";
-  el.innerHTML = `<table><tr><th>Question</th><th>Answer</th><th>Mark</th></tr>${ids.map(id => `<tr><td>${bdNumbers()[id]}.</td><td>${esc(C.byId[id].answer || "–")}</td><td>${C.byId[id].marks}</td></tr>`).join("")}</table>`;
+  el.innerHTML = `<table><tr><th>Question</th><th>Answer</th><th>Mark</th></tr>${ids.map(id => `<tr><td>${bdNumbers()[id]}.</td><td>${esc(C.byId[id].ticks ? tickAnswer(C.q[id], C.byId[id].answer) : C.byId[id].answer || "–")}</td><td>${C.byId[id].marks}</td></tr>`).join("")}</table>`;
   return el;
 }
 // The marking instructions as the SQA prints them (measured from the 2025 National 5 instructions): a cover; "Marking

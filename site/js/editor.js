@@ -258,6 +258,8 @@ function edLetters(q = ED.q) {                              // the options' lett
   walk(q.pieces.stem?.objects);
   return out.length ? [...new Set(out)] : optionKeys();
 }
+// an answer's button: its letter, or a tick box's place in reading order (its key is never shown)
+const edLetterName = (q, l, i) => q.ticks ? String(i + 1) : l;
 const edMsKeys = q => CORE.scheme.schemeRows(q);            // the marking rows in part order
 
 // ---------- drawing: the question's sheets, each part's marking under it ----------
@@ -303,8 +305,8 @@ function edSchemeSheet(q, keys, s, first) {
   return edSheet(el, w + 2 * ED_PAD, h + 2 * ED_PAD, s, frames, () => edSchemeSheet(q, keys, s, first), "ed-ms");
 }
 function edAnswerCard(q) {                                  // a multiple-choice question's marking: its answer
-  return html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span><div class="answer-opts" role="radiogroup" aria-label="The right answer">${edLetters(q).map(l =>
-    `<button class="answer-opt" role="radio" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}" ${ED.showOrig ? "disabled" : ""}>${l}</button>`).join("")}</div></div>`).firstChild;
+  return html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span><div class="answer-opts" role="radiogroup" aria-label="The right answer">${edLetters(q).map((l, i) =>
+    `<button class="answer-opt" role="radio" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}" ${ED.showOrig ? "disabled" : ""}>${edLetterName(q, l, i)}</button>`).join("")}</div></div>`).firstChild;
 }
 const edBlock = (labelHtml, child, cls = "", key = "") => { // a sheet (or a card) under the bar naming it
   const b = document.createElement("div");

@@ -277,9 +277,25 @@ function optionBoxes(objects, style, ox = 0, oy = 0, out = []) {
   }
   return out;
 }
-// a question's pieces stacked (no answer space), the number edges in line: {el, w, h, answered}; answer: a multiple-choice
-// letter to box in green where it is printed (answered: how many boxes were drawn), wrong: one to box in red. pick:
-// each option a button where it is printed, {act, i, chosen}, its data-act and data-i, the letter chosen pressed. keep:
+// What a tick box labels (a piece's `ticks`, its box [x, y, w, h]): the words printed in it, "" where it is a picture
+function tickWords(piece, [x, y, w, h]) {
+  const words = [];
+  for (const [o, ox, oy] of CORE.frame.walk(piece.objects))
+    if (o.t === "text" && ox + o.x >= x - 2 && ox + o.x < x + w && oy + o.y >= y - 4 && oy + o.y < y + h)
+      words.push(...o.paras.flatMap(p => p.runs.map(r => r.s || "")));
+  return words.join(" ").replace(/\s+/g, " ").trim();
+}
+// a tick-box question's answer named as a scheme's table can: its words, or which box it is (a key is never shown)
+function tickAnswer(q, key) {
+  const pieces = Object.values(q.pieces).filter(p => p.ticks), all = pieces.flatMap(p => p.ticks), i = all.findIndex(t => t.key === key);
+  const piece = pieces.find(p => p.ticks.includes(all[i]));
+  return piece ? tickWords(piece, all[i].box) || `Box ${i + 1} of ${all.length}` : "–";
+}
+// a question's pieces stacked (no answer space), the number edges in line: {el, w, h, answered, dated}; answer: a
+// multiple-choice letter to box in green where it is printed (answered: how many boxes were drawn), wrong: one to box in
+// red. pick: each option a button where it is printed, {act, i, chosen}, its data-act and data-i, the letter chosen
+// pressed. A tick-box question's options are its piece's `ticks`: each the same, a ✓ drawn in the printed box of the
+// one ticked (a button's while it is pressed; else the wrong one chosen, or the answer). keep:
 // the parts drawn (their labels, lead-ins among them; null: all); a part kept that uses one left out has that one's
 // result stated before it (its `given`, set as a text of the paper's). cut(labels): where parts are left out, a line
 // naming them (its words) with Show (q-show: parts shown anyway); null: left out without a word (a thumbnail). shown:
@@ -349,7 +365,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     drawn.push(key);
     const closed = closeSpaces(piece);                     // (the answer space inside it closed, as its own is)
     const fills = fillSlots(q, closed, num, { marks }), p = renderPiece(fills, q.style, { fill: true });
-    if (answer || wrong || pick) for (const { key, box: [x, y, bw, bh] } of optionBoxes(closed.objects, q.style)) {
+    if (answer || wrong || pick) (piece.ticks || optionBoxes(closed.objects, q.style)).forEach(({ key, box: [x, y, bw, bh], at }, k) => {
       const place = el => { Object.assign(el.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` }); p.frame.appendChild(el); };
       if (key === answer || key === wrong) {
         const box = document.createElement("div");
@@ -361,11 +377,16 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
         const b = document.createElement("button");
         Object.assign(b, { type: "button", className: "q-opt" });
         Object.assign(b.dataset, { act: pick.act, i: pick.i, v: key });
-        b.setAttribute("aria-label", `Option ${key}`);
+        b.setAttribute("aria-label", at ? `Tick: ${tickWords(piece, [x, y, bw, bh]) || `box ${k + 1}`}` : `Option ${key}`);
         b.setAttribute("aria-pressed", String(key === pick.chosen));
         place(b);
       }
-    }
+      if (at) {
+        const tick = html(`<span class="q-tick${!pick && key === (wrong ?? answer) ? " on" : ""}">${icon("check")}</span>`).firstChild;
+        Object.assign(tick.style, { left: `${at[0]}px`, top: `${at[1]}px`, width: `${at[2]}px`, height: `${at[3]}px` });
+        p.frame.appendChild(tick);
+      }
+    });
     const x0 = Math.min(0, piece.x0 || 0);
     Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px`,
                              marginLeft: `${x0 - left}px`, marginBottom: `${gap}px` });
@@ -375,7 +396,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
   });
   cutLine();
   el.style.width = `${w}px`;
-  return { el, w, h, answered, note: isAdapted(q) ? "q" : null, credits: creditsOf(q, drawn) };
+  return { el, w, h, answered, note: isAdapted(q) ? "q" : null, credits: creditsOf(q, drawn), dated: C.byId[q.id]?.dated_note };
 }
 // a question's source ("source:B": History's) drawn alone, as the panel beside the question shows it
 function drawSource(q, key) {
@@ -401,8 +422,10 @@ document.addEventListener("click", ev => {
   revealed.set(t.dataset.id, set);
   redraw();                                                // (where it was: the results under a window stay put)
 });
-// a question drawn (drawQuestion's) on its sheet into a desk, its credits under the sheet
+// a question or its scheme drawn (drawQuestion's, drawScheme's) on its sheet into a desk: over the sheet, off the paper,
+// what has changed since a question's answers were written (its `dated_note`); its credits under the sheet
 function sheetInto(desk, d, opts) {
+  if (d.dated) desk.insertAdjacentHTML("beforeend", `<div class="q-dated">${icon("info")}<span>${esc(d.dated)}</span></div>`);
   desk.appendChild(sheet(d, opts));
   if (d.credits?.length) desk.insertAdjacentHTML("beforeend", creditsHtml(d.credits));
 }
@@ -446,7 +469,7 @@ function drawScheme(q, keep = null, opts = {}) {
   for (const [p, l] of parts) Object.assign(p.style, { marginLeft: `${l - left}px`, ...(p !== d.el && { marginBottom: "12px" }) });
   el.append(bar, ...parts.map(([p]) => p));
   el.style.width = `${w}px`;
-  return { el, w, note: d.note };
+  return { el, w, note: d.note, dated: C.byId[q.id]?.dated_note };
 }
 // the frames' origin (a frame printing left of its rule reaches further left), as renderScheme lines them up
 const schemeLeft = frames => Math.min(0, ...frames.filter(Boolean).map(f => f.x0 || 0));

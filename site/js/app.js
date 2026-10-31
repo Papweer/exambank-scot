@@ -231,24 +231,44 @@ const suppsOf = id => {
 const isWorksheet = s => /^worksheet\b/i.test(s.title);    // (a sheet answered on: AH Engineering Science's "Worksheet for question 2 (a)")
 const suppById = sid => { const [, paper, n] = sid.split(":"), s = (C.supps[paper] || []).find(x => x.n === n); return s && { ...s, id: sid, paper }; };
 // A question's sources (History's: the extracts and documents it names, which the paper prints together before a
-// part's questions or above the one naming them; its pieces "source:A" …, the index's letters), shown beside it as
-// its sheets are, each drawn as printed (drawSource; the maintainer, 2026-10-28: "a sources panel"): [{n, title, key,
-// keys (its pieces), q, id ("src:<question>:<letters>"), paper}]. Sources together no taller than a printed page's
-// text (SRC_STACK, the index's sources_h: History's two to four short extracts) are one, "Sources B and C", shown one
-// after another, each under its own printed name (the maintainer's bug list, 2026-10-29)
+// part's questions or above the one naming them; its pieces "source:A", "source:1" …, the index's letters and numbers,
+// a case study, article or shared passage's "source:case"), shown beside it as its sheets are, each drawn as printed
+// (drawSource; the maintainer, 2026-10-28: "a sources panel"): [{n, title, key, keys (its pieces), q, id
+// ("src:<question>:<letters>"), paper}]. Sources together no taller than a printed page's text (SRC_STACK, the index's
+// sources_h: History's two to four short extracts) are one, "Sources B and C", shown one after another, each under its
+// own printed name (the maintainer's bug list, 2026-10-29)
 const SRC_STACK = 700;
+const sourcesName = ns => {                                // "Source A", "Sources 1, 2 and 3", "Case study"
+  const named = ns.filter(n => n !== "case"), more = named.length > 1 ? `Sources ${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : named.length ? `Source ${named[0]}` : "";
+  return ns.includes("case") ? (more ? `Case study, ${more}` : "Case study") : more;
+};
 const sourcesOf = id => {
   const e = C.byId[id], ns = e?.sources || [], paper = e?.source?.paper;
   if (ns.length > 1 && e.sources_h <= SRC_STACK)
-    return [{ n: ns.join(""), title: `Sources ${ns.slice(0, -1).join(", ")} and ${ns.at(-1)}`, key: "sources", keys: ns.map(n => `source:${n}`), q: id, id: `src:${id}:${ns.join("")}`, paper }];
-  return ns.map(n => ({ n, title: `Source ${n}`, key: `source:${n}`, keys: [`source:${n}`], q: id, id: `src:${id}:${n}`, paper }));
+    return [{ n: ns.join(""), title: sourcesName(ns), key: "sources", keys: ns.map(n => `source:${n}`), q: id, id: `src:${id}:${ns.join("")}`, paper }];
+  return ns.map(n => ({ n, title: sourcesName([n]), key: `source:${n}`, keys: [`source:${n}`], q: id, id: `src:${id}:${n}`, paper }));
 };
 const sourceById = sid => sourcesOf(sid.split(":")[1]).find(s => s.id === sid) || null;
-const sidesOf = id => [...sourcesOf(id), ...suppsOf(id)];      // (what is beside a question: its sources, its sheets)
+// How open a question's material is for the parts drawn (keep; null: all), by what each does with it (the index's
+// `material`): `uses` and `helps` open it beside them, `context` keeps it a closed tab, a part that says nothing asks
+// for nothing, and the most open wins, the panel being shared. A question none of whose parts say (a course not
+// labelled for it: History's sources) has it open.
+const MATERIAL = { uses: 2, helps: 2, context: 1 };
+const materialOf = (id, keep) => {
+  const parts = markedParts(C.byId[id]), kept = keep && new Set(keep);
+  if (!parts.some(p => MATERIAL[p.material])) return 2;
+  return Math.max(0, ...parts.filter(p => !kept || kept.has(p.label)).map(p => MATERIAL[p.material] || 0));
+};
+// What is beside a question: its sources, its sheets, each closed where its material is a closed tab, none where the
+// parts drawn ask for none
+const sidesOf = (id, keep = null) => {
+  const list = [...sourcesOf(id), ...suppsOf(id)], open = list.length ? materialOf(id, keep) : 0;
+  return open ? list.map(s => ({ ...s, closed: open === 1 })) : [];
+};
 const isSide = id => /^(supp|src):/.test(id || "");
-// what they are called together: "Sources", "Supplementary sheet", "Sources and sheets"
-const sidesName = list => { const src = list.filter(s => s.key).reduce((a, s) => a + s.keys.length, 0), n = list.filter(s => !s.key).length;
-  return src && n ? "Sources and sheets" : src ? (src > 1 ? "Sources" : "Source") : n > 1 ? "Supplementary sheets" : "Supplementary sheet"; };
+// what they are called together: "Sources", "Case study", "Supplementary sheet", "Sources and sheets"
+const sidesName = list => { const src = list.filter(s => s.key).flatMap(s => s.keys), n = list.filter(s => !s.key).length;
+  return src.length && n ? "Sources and sheets" : src.length ? (src.length > 1 ? "Sources" : src[0] === "source:case" ? "Case study" : "Source") : n > 1 ? "Supplementary sheets" : "Supplementary sheet"; };
 // a sheet's name where space is short: "Sheet 1", "Map A", "Source B" (its paper's year where several papers' are listed)
 // (a sheet's name where it has one of its own, as its questions call it: Higher Applications of Mathematics' "Honeybees")
 const suppShort = (s, years = false) => `${years ? `${s.paper?.match(/\d{4}/)?.[0]} · ` : ""}${s.key ? s.title : !/^\d*$/.test(s.n || "") ? s.n

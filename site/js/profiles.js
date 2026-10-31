@@ -1,8 +1,9 @@
 // What the app knows of a course beyond its questions: its profile, the course's own facts (its data's profile.json,
 // from courses/<course>/course.json: its series, the share codes' order, its multiple-choice letters, its units' short
 // names, the exam's sections, Section 1's sample question, its sheets, where answers are written) over its subject
-// family's (FAMILIES: the technologies, computing, Mathematics, Geography, History; a family answered in the paper by
-// some courses and in an answer booklet by others has the second's booklets as bookletAnswers) over BASE, what every
+// family's (FAMILIES: the technologies, computing, Mathematics, Geography, History, business, the other social subjects,
+// food and textiles, the expressive arts; a family answered in the paper by some courses and in an answer booklet by
+// others has the second's booklets as bookletAnswers) over BASE, what every
 // course of the SQA sciences shares: the command words, the kinds' names and how the booklets print. BASE's booklets
 // follow the SQA's 2025 National 5 booklets (the 2027 single sitting: a question paper, and a question and answer
 // booklet holding the answer grid and Section 2), measured from shared/booklet_reference/ (pt, on A4).
@@ -282,6 +283,48 @@ const SOCIAL_BOOKLET = {
     ],
   },
 };
+// The written courses' families (business, the other social subjects, food and textiles, the expressive arts): most
+// are answered apart, a paper and an answer booklet as Geography's, with a paper's sheets (Administration and IT's, AH
+// Economics') a booklet of their own and an answer grid for the few multiple choice questions in such a course (Higher
+// Philosophy's); some in the paper, one question and answer booklet (National 5 Philosophy, Food and Textiles and
+// Practical Cookery, Higher Photography)
+const WRITTEN_PAPER = { ...SOCIAL_PAPER, pages: ["cover", "sheets", "sections", "end:paper", "pad"] };
+const WRITTEN_ANSWERS = { ...SOCIAL_ANSWERS, pages: ["cover", "grid", "gridBack", "spaces", "extra", "marker", "pad"] };
+const WRITTEN_BOTH = { key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
+                       pages: ["cover", "sheets", "sections", "end:answers", "extra", "pad"] };
+const WRITTEN_BOOKLETS = {
+  booklet: {
+    single: true, numbering: "throughout",
+    two: [WRITTEN_BOTH, SUPPS_BOOK], one: [WRITTEN_BOTH, SUPPS_BOOK],
+    end: { answers: "[END OF QUESTION PAPER]" },
+    extra: "ADDITIONAL SPACE FOR ANSWERS",
+    cover: {
+      answers: [
+        ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+        ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
+        ["sections", "The sections", c => sectioned() ? socialSections(c) : "Attempt ALL questions."],
+        ["sheets", sheetsName, c => c.sheets("")],
+        ["write", "Where to write", SCIENCE_WRITE],
+        TECH_INK,
+        ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
+      ],
+      supps: SUPPS_COVER,
+    },
+  },
+  bookletAnswers: {
+    ...SOCIAL_BOOKLET,
+    two: [WRITTEN_PAPER, SUPPS_BOOK], one: [WRITTEN_PAPER, SUPPS_BOOK], answerBooks: { two: [WRITTEN_ANSWERS], one: [WRITTEN_ANSWERS] },
+    cover: {
+      paper: [
+        ...SOCIAL_BOOKLET.cover.paper.slice(0, 2),
+        ["sheets", sheetsName, c => c.sheets("")],
+        ["grid", "Where to record the answers", c => c.gridFor() ? "Record your answers to the multiple choice questions on the answer grid in the answer booklet." : ""],
+        ...SOCIAL_BOOKLET.cover.paper.slice(2),
+      ],
+      answers: SOCIAL_BOOKLET.cover.answers, supps: SUPPS_COVER,
+    },
+  },
+};
 const FAMILIES = {
   technologies: {
     commands: [["state", "State, name or identify"], ["outline", "Outline"], ["describe", "Describe"], ["explain", "Explain or justify"],
@@ -454,6 +497,34 @@ const FAMILIES = {
     kinds: { describe: "Describe", explain: "Explain", judgement: "Short essay (judgement)", usefulness: "Usefulness of a source",
              compare: "Compare", how_fully: "How fully", interpretations: "Interpretations", source_analysis: "Analyse a source", analyse: "Analyse" },
     booklet: { ...SOCIAL_BOOKLET, ...HISTORY_MS },
+  },
+  business: {
+    commands: [["identify", "Identify, state or define"], ["outline", "Outline"], ["describe", "Describe"], ["explain", "Explain"],
+               ["compare", "Compare or distinguish"], ["discuss", "Discuss, evaluate or analyse"], ["justify", "Justify"],
+               ["calculate", "Calculate"], ["draw", "Draw"]],
+    kinds: { read: "Read the material", recall: "Recall", describe: "Describe", explain: "Explain", compare: "Compare", discuss: "Discuss",
+             justify: "Justify", calculate: "Calculation", diagram: "Diagram" },
+    ...WRITTEN_BOOKLETS,
+  },
+  social: {
+    commands: [["identify", "Identify, state or give"], ["describe", "Describe"], ["explain", "Explain"], ["analyse", "Analyse"],
+               ["evaluate", "Evaluate"], ["judgement", "To what extent / Do you agree"]],
+    kinds: { recall: "Recall", describe: "Describe", explain: "Explain", apply: "Apply to a case", analyse: "Analyse", evaluate: "Evaluate",
+             judgement: "Judgement", decision: "Decide from sources", argument: "Arguments" },
+    ...WRITTEN_BOOKLETS,
+  },
+  food_textiles: {
+    commands: [["identify", "Identify, state or give"], ["describe", "Describe"], ["explain", "Explain"], ["evaluate", "Evaluate"],
+               ["analyse", "Analyse"], ["calculate", "Calculate"]],
+    kinds: { recall: "Recall", describe: "Describe", explain: "Explain", evaluate: "Evaluate", analyse: "Analyse", calculate: "Calculation" },
+    ...WRITTEN_BOOKLETS,
+  },
+  expressive: {
+    commands: [["identify", "Identify, select or give"], ["describe", "Describe"], ["explain", "Explain"], ["comment", "Comment"],
+               ["analyse", "Analyse"], ["evaluate", "Evaluate"]],
+    kinds: { recall: "Recall", describe: "Describe", explain: "Explain", comment: "Comment on a work", studied: "Works studied",
+             analyse: "Analyse", evaluate: "Evaluate" },
+    ...WRITTEN_BOOKLETS,
   },
 };
 

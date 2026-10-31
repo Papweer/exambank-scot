@@ -241,9 +241,10 @@ over the one below:
    question), `answers` (`"booklet"` when answers go in a separate answer booklet), `unlabelled` (the part labels the
    course has not: History's `["routine", "challenging"]`, Geography's and the technologies' `["routine"]`, their
    filters and fields left out, `labelled`), and `sheets`.
-2. **Its family's** (`FAMILIES`: `technologies`, `computing`, `mathematics`, `geography`, `history`): the command
-   words, the kinds' names, and the booklets as page recipes. A family answered in the paper by some courses and in an
-   answer booklet by others holds the second kind as `bookletAnswers`, which `answers: "booklet"` picks.
+2. **Its family's** (`FAMILIES`: `technologies`, `computing`, `mathematics`, `geography`, `history`, `business`,
+   `social`, `food_textiles`, `expressive`): the command words, the kinds' names, and the booklets as page recipes. A
+   family answered in the paper by some courses and in an answer booklet by others holds the second kind as
+   `bookletAnswers`, which `answers: "booklet"` picks.
 3. **`BASE`**, what the SQA sciences share: their command words, the booklets after the 2025 National 5 papers,
    the covers' paragraphs, the notice, and the end markers.
 

@@ -116,12 +116,13 @@ function bkEntry(q) {                                       // an index entry, a
   const m = q.meta || {}, created = new Date(q.created);
   const parts = (q.parts || []).map(p => ({ label: p.label, parent: p.parent ?? null, marks: p.marks ?? null, topic: p.meta?.topic ?? null,
     skills: p.meta?.skills || [], kind: p.meta?.kind ?? null, formulas: p.meta?.formulas || [], routine: p.meta?.routine ?? null, challenging: p.meta?.challenging ?? null,
-    depends_on: p.depends_on || [], given: p.given ?? null }));
+    ...(p.meta?.material ? { material: p.meta.material } : {}), depends_on: p.depends_on || [], given: p.given ?? null }));
   return { id: q.id, local: true, from: q.derived_from?.id ?? null, modified: q.modified,
            source: q.source || { paper: `local_${created.getFullYear()}`, section: "", q: 1, label: "" }, type: q.type, marks: q.marks || 0,
            section: q.section ?? C?.byId[q.derived_from?.id]?.section ?? null,
            unit: m.unit ?? null, topics: m.topics || [], kind: m.kind ?? null, routine: m.routine ?? null, challenging: m.challenging ?? null,
-           in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], answer: q.answer ?? null, parts,
+           in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], ...(m.dated_note ? { dated_note: m.dated_note } : {}),
+           answer: q.answer ?? null, ...(q.ticks ? { ticks: true } : {}), parts,
            sources: Object.keys(q.pieces || {}).filter(k => k.startsWith("source:")).map(k => k.slice(7)).sort() };
 }
 function bkSync(id, listed = true) {                        // one of yours on the course's pages again (or gone from them)
