@@ -245,7 +245,8 @@ Pitfalls:
   the years a series takes (N5 History 2014-17 for a while, old Higher Geography).
 - Share links pack a question as three characters only for at most 16 folders, years 2000-2031, parts 1 and 2 and
   question numbers up to 63; any other id goes in the long `~id` form (`codeOf` in `site/js/app.js`).
-- `answers: "booklet"` makes the export read `answer_space.json`: run `tools/answer_space.py` before `export-site`.
+- `answers: "booklet"` makes the export read `answer_space.json`: run `tools/answer_space.py` before `export-site`. A
+  course answered apart needs it for the built paper's recipe too: `answer_space_like` alone gives the in-paper booklet.
 
 ## 3. The index
 

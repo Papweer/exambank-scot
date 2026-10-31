@@ -136,7 +136,7 @@ export from the course's classification files (`pipeline/tools/sitequestion.ts`)
 | `unit` | The content unit with most marks among its parts (skills only where it has no content unit) |
 | `topics` | Its parts' topics and skills |
 | `kind` | The kind with most marks |
-| `routine`, `challenging` | Only on a question that is one part: its part's. Elsewhere they belong to the marked parts. |
+| `routine`, `challenging`, `material` | Only on a question that is one part: its part's. Elsewhere they belong to the marked parts. |
 | `in_spec`, `spec_notes` | The classification's `on_course` and `course_note` |
 | `formulas` | Every relationship its parts use (the classification's `relationships`) |
 | `commands` | The command words it asks with, in the course family's order |

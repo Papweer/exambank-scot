@@ -26,7 +26,7 @@ export interface Entry {
   paper: string; id: string; also_in: { paper: string; section: string; q: number }[];
 }
 export interface Labels {
-  unit?: string; kind?: string; topics?: string[]; relationships?: string[]; routine?: boolean; challenging?: boolean;
+  unit?: string; kind?: string; topics?: string[]; relationships?: string[]; routine?: boolean; challenging?: boolean; material?: ClassPart["material"];
 }
 
 /** the first key with the most (Python's max over a dict: the first of equals) */
@@ -37,7 +37,8 @@ const most = (m: Map<string, number>): string => {
 };
 
 /** a question's labels from its parts': its topics and skills, the content unit and the kind with most marks, every
- *  relationship; routine and challenging only for a question that is one part, as its part's ({} when unlabelled) */
+ *  relationship; routine, challenging and material only for a question that is one part, as its part's ({} when
+ *  unlabelled) */
 export function labelsOf(e: Entry): Labels {
   const parts = e.parts.filter((p) => p.topic !== undefined);
   if (!parts.length) return {};
@@ -52,7 +53,7 @@ export function labelsOf(e: Entry): Labels {
   return { unit: most(content.size ? content : units), kind: most(kinds),
     topics: [...new Set(parts.flatMap((p) => [p.topic!, ...(p.skills ?? [])]))],
     relationships: [...new Set(parts.flatMap((p) => p.relationships ?? []))],
-    ...(one ? { routine: parts[0]!.routine, challenging: parts[0]!.challenging } : {}) };
+    ...(one ? { routine: parts[0]!.routine, challenging: parts[0]!.challenging, ...(parts[0]!.material ? { material: parts[0]!.material } : {}) } : {}) };
 }
 
 const SUP: Record<string, string> = Object.fromEntries([..."⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺"].map((c, i) => [c, "0123456789−+"[i]!]));
@@ -170,7 +171,7 @@ export function siteQuestion(e: Entry, labels: Labels, q: Json, ask: (piece: Jso
   }
   const asks = new Set<string>(q.parts.length ? q.parts.flatMap((p: Json) => p.meta.commands) : asked("stem"));
   q.meta = { unit: labels.unit ?? null, topics: labels.topics ?? null, kind: labels.kind ?? null,
-    ...(labels.routine !== undefined ? { routine: labels.routine, challenging: labels.challenging } : {}),
+    ...(labels.routine !== undefined ? { routine: labels.routine, challenging: labels.challenging } : {}), ...(labels.material ? { material: labels.material } : {}),
     in_spec: e.on_course ?? null, spec_notes: e.course_note ?? null, formulas: labels.relationships ?? [],
     commands: order.filter((c) => asks.has(c)), ...(e.dated ? { dated_note: e.dated_note ?? "" } : {}) };
   return q;

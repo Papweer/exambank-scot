@@ -23,6 +23,7 @@ test("a question's labels come from its parts': the content unit and the kind wi
   assert.deepEqual(labelsOf(e), { unit: "ELEC", kind: "analysis", topics: ["DYN.motion", "SKILLS.graphs", "ELEC.circuits"], relationships: ["v=u+at"] });
   const one = { parts: [p("q", 2, "DYN.motion", "recall", { routine: true, challenging: false })] } as unknown as Entry;
   assert.equal(labelsOf(one).routine, true);
+  assert.equal(labelsOf({ parts: [p("q", 2, "DYN.motion", "recall", { material: "context" })] } as unknown as Entry).material, "context");
   assert.deepEqual(labelsOf({ parts: [{ label: "q", marks: 2 }] } as unknown as Entry), {});
 });
 
