@@ -150,6 +150,9 @@ and `note` objects of [3_structure.md](3_structure.md#answer-space-and-working-n
   54.7 pt) is no space: the part is answered inline, in its own table, code or boxes, and the blank is only the gap
   before the next part (the maintainer, 2026-10-29: "any small answer space that is too small to be a real one, that
   has no lines"; N5 Computing Science's "complete" parts had 7-45 pt). A larger blank stays: a drawing area.
+  An old-layout paper prints a part's mark at the foot of its blank, lines or none (Higher Chemistry's old and revised
+  papers, none); the mark moves to the foot of the text above it, as the current layout prints it, where `WORKING_MIN` or
+  more stands between them and nothing beside or under it, so the blank is the part's space.
 - **Spaces inside the piece** (`spaces`): a run, or the blank under a working note, with more of the part after it. It
   starts a lead below the content above it (a body size, or half the gap where that is less; none under a note
   printed as a text of its own) and runs to the content below. Where the part's text goes on only in a later region,

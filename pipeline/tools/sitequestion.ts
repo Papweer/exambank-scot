@@ -57,21 +57,36 @@ export function labelsOf(e: Entry): Labels {
 
 const SUP: Record<string, string> = Object.fromEntries([..."⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺"].map((c, i) => [c, "0123456789−+"[i]!]));
 
-/** a given (plain text, powers as superscript characters or ^x, formulas as $LaTeX$) as runs: a formula a run of its
- *  own, {tex}, which the export typesets into the question's maths (export-site.ts); the power rules only outside one.
- *  A course whose papers set no formulas (course.json "formulas": false) has none in its givens: its "$" is the text's
- *  (AH Computing Science's PHP variables, "$query … $result") */
+const SCRIPT = /([\^_])(?:\{([^{}]*)\}|([−+-]?[A-Za-z0-9]+))/y;
+
+/** a given (plain text, powers as superscript characters, ^x or ^{…}, subscripts as _x or _{…}, formulas as $LaTeX$) as
+ *  runs: a formula a run of its own, {tex}, which the export typesets into the question's maths (export-site.ts); the
+ *  script rules only outside one ("R_{A}", "log_3(x)", "f^{-1}(x)", "m^{3}" in the classification's words). A course whose
+ *  papers set no formulas (course.json "formulas": false) has none in its givens: its "$" and "_" are the text's (AH
+ *  Computing Science's PHP, "$query", "mysqli_query") */
 export function givenRuns(text: string, formulas = true): Json[] {
   const runs: Json[] = [];
+  const add = (c: string, kind: "" | "sup" | "sub"): void => {
+    const last = runs.at(-1);
+    if (last && last.s !== undefined && (last.sup ? "sup" : last.sub ? "sub" : "") === kind) last.s += c;
+    else runs.push({ s: c, ...(kind ? { [kind]: 1 } : {}) });
+  };
   for (const part of formulas ? text.split(/(\$[^$]+\$)/) : [text]) {
     if (formulas && part.length > 2 && part.startsWith("$") && part.endsWith("$")) { runs.push({ tex: part.slice(1, -1) }); continue; }
     const cs = [...part];
     for (let k = 0; k < cs.length; k++) {
-      let c = cs[k]!, sup = false;
-      if (c === "^" && k + 1 < cs.length) { k++; c = cs[k]!; sup = true; } else if (SUP[c]) { c = SUP[c]!; sup = true; }
-      const last = runs.at(-1);
-      if (last && last.s !== undefined && !!last.sup === sup) last.s += c;
-      else runs.push({ s: c, ...(sup ? { sup: 1 } : {}) });
+      let c = cs[k]!, kind: "" | "sup" | "sub" = "";
+      if (formulas && (c === "_" || (c === "^" && cs[k + 1] === "{"))) {
+        SCRIPT.lastIndex = cs.slice(0, k).join("").length;
+        const m = SCRIPT.exec(part);
+        if (m) {
+          add((m[2] ?? m[3]!).replace(/-/g, c === "^" ? "−" : "-"), c === "^" ? "sup" : "sub");
+          k += [...m[0]].length - 1;
+          continue;
+        }
+      }
+      if (c === "^" && k + 1 < cs.length) { k++; c = cs[k]!; kind = "sup"; } else if (SUP[c]) { c = SUP[c]!; kind = "sup"; }
+      add(c, kind);
     }
   }
   return runs;

@@ -29,6 +29,12 @@ test("a question's labels come from its parts': the content unit and the kind wi
 test("a given's powers become superscript runs", () => {
   assert.deepEqual(givenRuns("3.0 × 10⁻⁴ m s^2"), [{ s: "3.0 × 10" }, { s: "−4", sup: 1 }, { s: " m s" }, { s: "2", sup: 1 }]);
   assert.deepEqual(givenRuns("The solution is $y=2e^{5x}$ m^2."), [{ s: "The solution is " }, { tex: "y=2e^{5x}" }, { s: " m" }, { s: "2", sup: 1 }, { s: "." }]);   // (a formula whole, AH Mathematics 2023 Q7)
+  assert.deepEqual(givenRuns("R_{A} and C_1"), [{ s: "R" }, { s: "A", sub: 1 }, { s: " and C" }, { s: "1", sub: 1 }]);
+  assert.deepEqual(givenRuns("log_3(x)"), [{ s: "log" }, { s: "3", sub: 1 }, { s: "(x)" }]);
+  assert.deepEqual(givenRuns("f^{-1}(x)"), [{ s: "f" }, { s: "−1", sup: 1 }, { s: "(x)" }]);
+  assert.deepEqual(givenRuns("5 m^{3}"), [{ s: "5 m" }, { s: "3", sup: 1 }]);
+  assert.deepEqual(givenRuns("v_{n+1} = 2"), [{ s: "v" }, { s: "n+1", sub: 1 }, { s: " = 2" }]);
+  assert.deepEqual(givenRuns("calls mysqli_query", false), [{ s: "calls mysqli_query" }]);
   assert.deepEqual(givenRuns("The query stored in $query gives $result.", false), [{ s: "The query stored in $query gives $result." }]);   // (no formulas: PHP's $)
 });
 

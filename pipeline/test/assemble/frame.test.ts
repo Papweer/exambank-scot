@@ -31,6 +31,13 @@ test("frames: a region with no rules of its own has its row's edges (AH History 
   assert.deepEqual(f.regions.map((r) => r.at[0]), [42.36, 42.36]);
 });
 
+test("frames: an old paper's blank with its mark at its foot is the part's space, its mark at the text's foot (old Higher Chemistry 2015 P2 Q1 (b)(iii))", () => {
+  const ctx = new QuestionContext(loadCourse("higher-chemistry"), "old_higher_2015_p2_q1", env), s = claimSide(ctx, "paper");
+  const f = buildFrame(ctx, s, s.pieces.findIndex((p) => p.key === "b.iii"), styleOf(ctx.measures(s.doc))), mark = f.objects.find((o) => o.t === "slot" && o.k === "marks")!;
+  assert.ok(f.space! > 100 && f.h < 90, `space ${f.space}, h ${f.h}`);
+  assert.ok(mark.y < 80, `mark at ${mark.y}`);
+});
+
 test("frames: a frame is as wide as any of its regions' content, not its first's (N5 Chemistry 2020 P1 Q10's shared stem)", () => {
   const ctx = new QuestionContext(loadCourse("n5-chemistry"), "modern_2020_p1_q10", env), s = claimSide(ctx, "paper");
   const f = buildFrame(ctx, s, s.pieces.findIndex((p) => p.key === "stem"), styleOf(ctx.measures(s.doc)));
