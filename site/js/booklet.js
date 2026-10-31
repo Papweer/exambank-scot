@@ -431,9 +431,11 @@ function bdMcqHow(c) {
 // A supplementary sheet's page as printed (its picture of the page, the paper's footer left out), its printed heading
 // covered by the paper's own (its questions' numbers in this paper), set the way the page turns (a turned page's
 // heading runs up its side)
-const bdSuppHead = ({ head: [x0, y0, , y1], turn }, words) => {
-  const turned = turn === 90 || turn === 270;
-  return `<div class="bd-supphead${turned ? ` bd-turn${turn}` : ""}" style="left:${x0 * 100}%;top:${y0 * 100}%;${turned ? `height:${(y1 - y0) * 100}%` : `width:${(1 - x0) * 100 - 4}%`}"><b>${esc(words)}</b></div>`;
+// (over the printed heading, no wider than it or its words. One on a turned page runs up its side, Graphic Communication's;
+// a worksheet's stays upright over a turned drawing: its box tells)
+const bdSuppHead = ({ head: [x0, y0, x1, y1], turn }, words) => {
+  const turned = (turn === 90 || turn === 270) && y1 - y0 > x1 - x0;
+  return `<div class="bd-supphead${turned ? ` bd-turn${turn}` : ""}" style="left:${x0 * 100}%;top:${y0 * 100}%;${turned ? `height:${(y1 - y0) * 100}%` : `min-width:${(x1 - x0) * 100}%`}"><b>${esc(words)}</b></div>`;
 };
 function bdSuppPage({ pg, label, alt, more = [] }) {
   return `<div class="bd-supp"><img class="bd-sheetimg" src="${pg.src}" alt="${esc(alt)}" loading="lazy">${pg.head ? bdSuppHead(pg, label) : ""}${more.map(m => bdSuppHead(m, m.label)).join("")}</div>`;
@@ -544,7 +546,7 @@ function bdPage(pg, k, last, book) {
     foot = lastB ? lastB.y + lastB.h : g.top;
   } else a4.innerHTML = bdOwnPage(pg);
   if (answers) {
-    if (!tall) a4.insertAdjacentHTML("beforeend", `<i class="bd-crop tl"></i><i class="bd-crop tr"></i><i class="bd-crop bl"></i><i class="bd-crop br"></i>`);   // (a page opened past them: none)
+    if (!tall && pg.kind !== "supp") a4.insertAdjacentHTML("beforeend", `<i class="bd-crop tl"></i><i class="bd-crop tr"></i><i class="bd-crop bl"></i><i class="bd-crop br"></i>`);   // (a page opened past them, or a worksheet with its own: none)
     if (pg.kind !== "cover" && BD.L.edges) a4.insertAdjacentHTML("beforeend", `<i class="bd-edge ${n % 2 ? "left" : "right"}"></i>`);   // (as printed, unless left out: Layout's Grey edges)
     if (bdFormat().answerBooks && (pg.spaces || pg.kind === "extra"))
       a4.insertAdjacentHTML("beforeend", `<div class="bd-abcol"><span>${pg.spaces ? "QUESTION NUMBER" : "ENTER NUMBER OF QUESTION"}</span></div><div class="bd-margin bd-abmargin"><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
