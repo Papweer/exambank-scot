@@ -10,7 +10,7 @@
 //   never a drawing a construct took (a root's sign under the bar's end: 2017 AH Q6's ∫ limit 1/√10)
 //   pieced(bar, ...): a piece of an underline broken at its spaces
 //   joined(bar, sh, taken): a vertical rule meets an end or crosses it (a short division's bracket, a table's rules: 2019 AH
-//   scheme Q12), or a shape hangs from an end (a long division's bracket)
+//   scheme Q12), a shape hangs from an end (a long division's bracket), or a line drawn from along it (a diagram's)
 
 import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
@@ -65,16 +65,20 @@ export function runsOn(bar: Bar, sh: Shapes): boolean {
 }
 
 /** a vertical rule reaching the bar's line at an end (within JOIN) or across it (a short division's "7⌊276" with its rule
- *  under the 276, a table's rules: 2019 AH Mathematics scheme Q12's working), or a shape holding an end (a long
- *  division's bracket under its bar's start: old 2015 AH scheme Q17); never a construct's (taken); a fraction's bar
- *  stands free, a modulus bar beside it a point or more off */
+ *  under the 276, a table's rules: 2019 AH Mathematics scheme Q12's working), a shape holding an end (a long division's
+ *  bracket under its bar's start: old 2015 AH scheme Q17), or a line drawn from anywhere along it (a ribosome's outline
+ *  on an mRNA strand, the letters either side no fraction: Higher Biology 2024 P2 Q1); never a construct's (taken); a
+ *  fraction's bar stands free, a modulus bar beside it a point or more off */
 export function joined(bar: Bar, sh: Shapes, taken: ReadonlySet<number> = new Set()): boolean {
+  const fill = sh.pg.drawings.fill;
   return sh.near([bar.x0 - JOIN, bar.top - JOIN, bar.x1 + JOIN, bar.bottom + JOIN], 0).some((e) => {
     if (bar.drawings.includes(e) || taken.has(e)) return false;
     const b = sh.box(e), x = (b[0] + b[2]) / 2;
     if (sh.kind(e) === DrawKind.V) return bar.x0 - JOIN <= x && x <= bar.x1 + JOIN && b[1] - JOIN <= bar.y && bar.y <= b[3] + JOIN;
-    if (sh.kind(e) !== DrawKind.SHAPE || b[3] - b[1] < 4 * JOIN) return false;   // (a shape hanging from an end: its top at
-    return [bar.x0, bar.x1].some((x) => b[0] - JOIN <= x && x <= b[2] + JOIN && Math.abs(b[1] - bar.y) <= 2 * JOIN);   //  the bar; a root's
+    if (sh.kind(e) !== DrawKind.SHAPE || b[3] - b[1] < 4 * JOIN || Math.abs(b[1] - bar.y) > 2 * JOIN) return false;
+    return fill[e]! < 0 && b[2] - b[0] >= b[3] - b[1] ? b[0] - JOIN <= bar.x1 && bar.x0 <= b[2] + JOIN   // (its top at the bar: wider than
+      : [bar.x0, bar.x1].some((x) => b[0] - JOIN <= x && x <= b[2] + JOIN);   //  it is tall, unfilled, a diagram's along it; else at an end: a
+                                                      //  letter's outline or a denominator's drawn bracket under it, old AH 2012 Q16; a root's
                                                       //  sign or a bracket round a fraction holds its bar's end lower down)
   });
 }

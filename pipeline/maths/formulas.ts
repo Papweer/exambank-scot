@@ -15,7 +15,7 @@ import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { FAMILIES, type Family, type Role } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
-import { BRACKET_PIECES, TWINS } from "../pdf/symbols.ts";
+import { BRACKET_PIECES, LOOKALIKES, TWINS } from "../pdf/symbols.ts";
 
 import { Builder, conDrawings, conGlyphs, marks, STEP, stretchedGlyph, tallGlyph, type BuildCtx } from "./constructs.ts";
 import { HOME } from "./axis.ts";
@@ -120,7 +120,7 @@ const level = (m: MG): MG => ({ ...m, c: MIRRORED[m.c]!, dir: 0, x: m.box[0], a0
 
 /** an examiner's mark on a response, no formula's part wherever it falls: a tick or a cross (over a matrix's bracket, old
  *  Higher 2010 scheme Q21), a wavy line of slashes in colour (under a denominator, 2017 Higher scheme Q9) */
-const examiners = (g: MG) => "✓✔✗".includes(g.c) || (!!g.color && "/\\".includes(g.c));
+const examiners = (g: MG) => "✓✗".includes(LOOKALIKES[g.c] ?? g.c) || (!!g.color && "/\\".includes(g.c));
 
 export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn: MG[]; cons: Con[] } {
   const { pg, fonts, body, codeFaces } = input;
@@ -142,9 +142,9 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
   const strokes = new Set(struck.values()), rest = drawings.filter((d) => !strokes.has(d));   // (a cancel's stroke is no slash)
   const sh = new Shapes(pg, rest);
   const horiz = glyphs.filter((g) => g.dir === 0 && !isSpace(g.c));
-  const drawn = drawnCharacters(horiz, sh, input.ss);
+  const { drawn, lone } = drawnCharacters(horiz, sh, input.ss);
   const pics = new Set(input.glyphs.flatMap((k) => { const p = pg.glyphs.pics?.get(k); return p === undefined ? [] : [p]; }));   // (pictures read: their bars)
-  const ctx: BuildCtx = { sh, bars: bars(pg, rest, sh, pics), size: input.size, widest: input.widest, ss: input.ss };
+  const ctx: BuildCtx = { sh, bars: bars(pg, rest, sh, pics), size: input.size, widest: input.widest, ss: input.ss, lone: new Set(lone) };
   const byLine = new Map<number, MG[]>();                  // (typed spaces on every page line, before the Builder drops the
   for (const g of glyphs) (byLine.get(g.line) ?? byLine.set(g.line, []).get(g.line)!).push(g);   //  space glyphs: a fraction's
   for (const ln of byLine.values()) markSpaces(ln);        //  parts keep their word spaces, Higher Chemistry 2019 Q4's "mass of")
@@ -341,8 +341,7 @@ function kindOf(t: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (isSpace(g.c) || ".,;:".includes(g.c)) return "between";   // a modulus's bars drawn as shapes)
   if (QUOTES.includes(g.c)) return null;                // (quotation marks are the text's, in whatever font: AH Mathematics
   if (seeds.has(g)) return "seed";                      //  2025 scheme Q14's “P(x) = −2/x”)
-  if (g.c === "✔") return null;                       // (a tick, Segoe UI Symbol's: AH Biology 2022 scheme Q9's)
-  if (g.role === "symbol" || g.family === "maths-extra") return BRACKET_PIECES.includes(g.c) || !input.hasChar(g.c) ? "seed" : "between";   // (MT
+  if (g.role === "symbol" || g.family === "maths-extra") return BRACKET_PIECES.includes(g.c) || !input.hasChar(LOOKALIKES[g.c] ?? g.c) ? "seed" : "between";   // (MT
                                     // Extra a symbol face as Symbol is, Word inserting from both into text: N5 Chemistry 2015 Q5's
                                     // equation's ⇋, AH Chemistry's state "(ℓ)"; MathType's own join the formula they stand in)
   if (g.role === "maths") return g.it || MATHS_ONLY.includes(g.family) ? "seed" : "maths";

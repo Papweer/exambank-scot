@@ -571,8 +571,8 @@ export function install(MathJax, glyphs, tuning = {}) {
     });
     if (style.matrix_gap) data.root.walkTree(n => {       // a matrix's columns and rows as far apart as MathType sets them
       if (!n.isKind("mtable")) return;                    //  (style.matrix_gap, em: TeX's 1; style.matrix_row, em between its rows'
-      const align = String(n.attributes.get("columnalign") ?? "center").split(/\s+/);   //  struts: TeX's 4 pt; a pile of working,
-      if (!align.every(a => a === "center")) return;                                       //  its columns aligned otherwise, as it is)
+      const align = String(n.attributes.get("columnalign") ?? "center").split(/\s+/);   //  struts: TeX's 4 pt; a pile, aligned or
+      if (!align.every(a => a === "center") || n.attributes.get("data-latex") === "{gathered}") return;   //  gathered, its rows as printed: as it is)
       n.attributes.set("columnspacing", `${style.matrix_gap}em`);
       if (style.matrix_row !== undefined) n.attributes.set("rowspacing", `${style.matrix_row}em`);
       if (n.attributes.get("data-latex") === "{array}")   // (an augmented matrix as near its brackets as any: TeX's array

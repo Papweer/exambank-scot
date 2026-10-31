@@ -140,7 +140,7 @@ a course's code face.
 |---|---|---|
 | `row` | atoms | a line |
 | `frac` | bar drawings, `num`, `den`, `small` | `\dfrac`, `\frac` or `\tfrac` |
-| `case` | `num`, `den`, the slash | `{}^{1}/_{2}` (a fraction set with a slash) |
+| `case` | `num`, `den`, the slash; `inline` | `{}^{1}/_{2}` (a fraction set with a slash); `s/\sqrt{n}` (`inline`: full-size parts round a drawn slash) |
 | `sqrt` | the sign (a glyph, or line art as a glyph), bar drawings, `body`, `index` | `\sqrt[index]{body}` |
 | `over` | bar drawings, `body` | `\bar{}` over one atom, else `\overline{}` |
 | `fence` | `open`, `close` (`Delim`s), `body`, and `rows` for a pile of working | `\left( … \right)`, a pile as `gathered` or `aligned` |
@@ -191,7 +191,8 @@ brackets, radical signs, big operators, arrows and their labels, a case fraction
   over (N5 Physics 2016 MS Q10's v̄), and the comparison takes it as MathType's accent.
 - **Cancels** (`cancels`): working struck through by hand is one straight slanting stroke across one letter or digit,
   at most `CANCEL_LONG` (2 em) long, passing within `CANCEL_OFF` (0.2 em) of its middle, joined to no other drawing (a
-  diagram's line meets one). The glyph keeps the stroke (`\cancel`).
+  diagram's line meets one). The glyph keeps the stroke (`\cancel`). A "/" printed inside a letter's box strikes it too
+  (`accents`, `STRUCK`: N5 Mathematics' working).
 
 ### Drawn characters (`drawn.ts`)
 
@@ -203,7 +204,14 @@ is that glyph's shadow or outline, never a character.
 |---|---|---|
 | bracket ( ) | a curve, width ≤ 0.45 m, height ≥ 0.8 m and ≥ twice its width, beside a letter or digit; paired with a facing one on its line | a glyph "(" or ")" by the way it bows |
 | modulus bar \| | one upright stroke 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing of the page (whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
+| arrow → | a level stroke and an open head of two strokes ending at its right end, a path each, with letters under it (a graph's axis has none): a vector's, the Higher Mathematics papers' | → |
 | slash / | a slanted stroke (or several in one shape, each a slash) half the smallest to twice the largest size beside it tall, at most 1.3 em wide, leaning at least a fifth as far across as it rises; beside a letter or digit along its height; no end inside a glyph's box (15% in), no end joined to another drawing, no stroke leaning the other way within 1.5 em (a structural formula's bonds) | "/" |
+
+A stroke through a glyph's middle is no slash, however long: it strikes the glyph out and stays a drawing. A stroke
+taller than a slash is one only where a fraction is set on it: full-size letters or digits at its upper left and lower
+right, on neither other corner (`fractionStroke`), up to 3 em tall. A bar and a bar only pair with no longer upright
+between them, a table's; a bar with no partner is `lone`: inside a bracket pair it is a conditional's, P(L | CB) (the
+fence takes it), elsewhere it stays a stroke.
 
 Each drawn character is a synthetic glyph that takes its drawing with it. A drawn modulus bar 2 em tall or more
 (`TALL_BAR`) is a delimiter round rows (a determinant's).
@@ -228,8 +236,10 @@ three tests from here:
 - `headed`: an arrowhead holds an end (a small filled shape within `AT_HEAD`, 1.5 pt, at least twice the bar's
   thickness tall, under `HEAD` 8 pt, no narrower than `HEAD_ASPECT` 0.6 of its height): the bar is an arrow's shaft.
 - `runsOn`: another rule at its height runs on from an end within a point (graph paper drawn a square at a time).
-- `joined`: an upright rule meets an end or crosses it within `JOIN` (0.5 pt), or a shape hangs from an end (a short
-  or long division's bracket, a table's rules); never a drawing a construct took or a root's sign.
+- `joined`: an upright rule meets an end or crosses it within `JOIN` (0.5 pt), a shape hangs from an end (a short or
+  long division's bracket, a table's rules), or a line drawn with no fill, wider than it is tall, hangs from anywhere along it (a ribosome's
+  outline on an mRNA strand, the letters over and under the strand no fraction: Higher Biology 2024 P2 Q1; a
+  denominator's drawn bracket is narrow); never a drawing a construct took or a root's sign.
 
 ### Constructs (`constructs.ts`)
 
@@ -335,8 +345,8 @@ the nearest row whose baseline lies 0.3 to `ARROW_LABEL` (1.5 em) from the arrow
 nearer than `TEXT_APART` (0.8 em) or wholly within an em of its ends, and never another formula's scripts. A head with
 no label is an ordinary glyph.
 
-**Vectors** (`overArrows`, `vector`): MathType's head and extenders end to end, in any face (an unnamed subset's too), over glyphs less than 1.2 em under them;
-or one arrow in another face as wide as two or three italic maths-face letters under it (within 0.3 em each end: a
+**Vectors** (`overArrows`, `vector`): MathType's head and extenders end to end, in any face (an unnamed subset's too), or Word's stretched arrow, its head and U+20D7s overlapping along it (old Higher 2013 scheme's AT→), over glyphs less than 1.2 em under them;
+or one arrow in another face, or drawn, as wide as two or three capitals or italic maths-face letters under it (within 0.3 em each end, a stop beside them no letter: a
 maths face by its family, so the old schemes' Times counts). A vector, like an overline, stands on its body's baseline,
 its mark only over it (`onBody`): the middle of arrow and letters is no axis a row can be found from.
 
@@ -366,6 +376,10 @@ against it.
 - **Scripts attach** to the base just before them when it ends within `NEAR_BASE` (0.6 em); a sign MathJax spaces, an
   arrow, a slash or a comma takes none, so scripts there wait for the next base as its **prescripts** (a nuclide's
   ²³⁸₉₂U). A prescript running on under its base continues the stack ("⁰₋₁e").
+- **Fractions on a drawn slash** (`slashed`, a candidate like any other, sized by its parts and any root in them, so a
+  root is built first and a bar over the whole after): `caseParts`' full-size parts, constructs too, each with what runs
+  on from it along its line on its side of the slash. A root's radicand of lines of one size is a pile (`radicand`:
+  "crop / yield"), a smaller line being scripts.
 - **Case fractions** (`caseFractions`): a small digit raised at a slash's upper left and one lowered at its lower right
   ("½"), or full-size letters raised and lowered `CASE_APART` (0.4 em) apart round it, are one `case` atom.
 
@@ -676,7 +690,8 @@ reinstalling.
   scripts); relations and binary operators by ink plus the formula's fit (`spaceOperators`, `style.op_ink`); a sign
   ending the formula spaced before it and not after (`spaceTrailing`); function names by ink (`spaceFunctions`,
   `style.fn`); space beside fractions (`spaceFractions`, `style.frac`); then the formula's `num`, `arrow` and `ss2`, a
-  centred matrix's `matrix_gap` and `matrix_row` (an augmented one without TeX's end padding), and `close_sup`. A gap
+  centred matrix's `matrix_gap` and `matrix_row` (an augmented one without TeX's end padding; a pile, aligned or
+  `gathered`, keeps the pitches it was written with, as printed), and `close_sup`. A gap
   after a script is measured from the script's ink: its bearing at its size and TeX's script space, less `script_gap`.
 
 **`settings(own)`** applies a formula's own settings: the script multiplier (`ss`, else the style's `script`), the

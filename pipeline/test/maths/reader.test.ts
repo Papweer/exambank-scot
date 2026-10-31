@@ -262,6 +262,19 @@ test("an integral's limit at a root's upper left is no index of it (old AH 2012 
   assert.ok(!texs(gs, [bar(129, 145, 101), stroke(119, 113, 121, 111), stroke(121, 111, 125, 118), stroke(125, 118, 129, 101)], 12).join("").includes("sqrt["));
 });
 
+test("Word's stretched arrow over letters is a vector: its head and U+20D7s overlapping along it (old Higher 2013 scheme's AT→)", () => {
+  const body = [0, 1.8, 3.6, 5.4, 7.2].map((d) => ({ c: "\u20D7", x: 100 + d, y: 134.7, w: 3.2 })), gs = [...body, { c: "→", x: 109.3, y: 134.7, w: 4.1 }, ...word("AT", 100, { y: 136.8, w: 6.7 })];
+  const tex = texs(gs).join("");
+  assert.ok(tex.includes("overrightarrow") && !tex.includes("\u20D7"), tex);
+});
+
+test("an arrow drawn over letters, a stroke and an open head, is a vector; a comma under its tip no letter; a graph's axis none (old Higher 2015 Q12's 3RS→)", () => {
+  const arrow = (x0: number, x1: number): D[] => [bar(x0, x1, 101), { box: [x1 - 3.5, 97.7, x1, 104.3], kind: "shape", lines: [[x1 - 3.5, 97.7, x1, 101], [x1, 101, x1 - 3.5, 104.3]] }];
+  const letters = [...word("RS", 100, { y: 113, f: UP, w: 7.5 }), { c: ",", x: 115, y: 113, f: UP, w: 3 }];
+  assert.match(texs(letters, arrow(102, 116)).join(""), /overrightarrow\{\\mathrm\{RS\}\}/);
+  assert.ok(!texs(word("x", 300, { y: 160, f: IT }), arrow(102, 116)).join("").includes("overrightarrow"));
+});
+
 test("an arrow of extenders over letters is a vector in any face (old Higher 2011 scheme's, an unnamed subset)", () => {
   const other = 0;                                    // (the page's text face: no maths face)
   const gs = [{ c: "⎯", x: 100, y: 110, sz: 10, f: other, w: 4 }, { c: "⎯", x: 103.5, y: 110, sz: 10, f: other, w: 4 }, { c: "→", x: 107, y: 110, sz: 10, f: other, w: 4 },
@@ -441,4 +454,86 @@ test("a spacing hat on a baseline a little under its letter's, its ink over it, 
   const hat: G = { c: "ˆ", x: 329.1, y: 213.9, sz: 11.8, f: UP, w: 6.2, ink: [330.1, 204.1, 334.1, 206.2] };
   const [tex] = texs([hat, { c: "p", x: 329.2, y: 213.3, sz: 11.8, f: IT, w: 5.9, ink: [327.9, 207.9, 334.8, 216] }, { c: "=", x: 338, y: 213.3, sz: 11.8, f: SYM, w: 6 }, { c: "2", x: 347, y: 213.3, sz: 11.8, f: UP, w: 5.6 }], [], 11.8);
   assert.ok(tex?.includes("\\hat{p}"), String(tex));
+});
+
+test("a lone drawn bar inside a bracket pair is a conditional's; outside one it stays a stroke", () => {
+  const bar = (x: number) => ({ box: [x, 92, x + 0.4, 104] as [number, number, number, number], kind: "v" as const });
+  const tall = (c: string, x: number): G => ({ c, x, y: 104, sz: 15, sy: 1.4, f: SYM, w: 5, box: [x, 88, x + 5, 108] });
+  assert.match(texs([tall("(", 100), ...word("L", 106, { f: IT, y: 102 }), ...word("CB", 116, { f: IT, y: 102 }), tall(")", 132)], [bar(114)]).join(""), /L.*\|.*C/);
+  assert.ok(!texs([...word("which", 60, { y: 102 }), { c: "f", x: 120, y: 102, f: IT, w: 4 }], [bar(114)]).join("").includes("|"));
+});
+
+test("Word's macron over a letter, on a baseline of its own, is its bar (AH Statistics 2021 scheme Q7's X̄)", () => {
+  assert.deepEqual(texs([{ c: "X", x: 100, f: IT, w: 7 }, { c: "¯", x: 100.5, y: 98, f: IT, w: 6 }]), ["\\bar{X}"]);
+});
+
+test("a fraction set on a tall slash, its numerator raised and its denominator lowered, is one part under its bar", () => {
+  const gs: G[] = [{ c: "a", x: 104, y: 97, f: IT }, { c: "2", x: 99, y: 111, f: UP, w: 6 }, { c: "x", x: 113, y: 125, f: IT, w: 6 }];
+  assert.deepEqual(texs(gs, [bar(98, 124, 100), stroke(100, 126, 114, 102)]), ["\\dfrac{a}{{}^{2}/_{x}}"]);
+});
+
+test("a slash between two whole fractions is no fraction's (AH Chemistry 2022's ½/−½); a stroke through a digit strikes it (Higher Mathematics 2016 scheme Q14)", () => {
+  const half = (x: number): G[] => [{ c: "1", x, y: 96, f: UP, w: 6 }, { c: "2", x, y: 112, f: UP, w: 6 }];
+  assert.ok(!texs([...half(100), ...half(122)], [bar(99, 107, 100), bar(121, 129, 100), stroke(110, 118, 120, 90)]).join("").includes("/"));
+  assert.ok(!texs([{ c: "x", x: 100, f: IT, w: 6 }, { c: "=", x: 108, f: UP, w: 6 }, { c: "2", x: 116, f: UP, w: 6 }], [stroke(110, 108, 128, 88)]).join("").includes("/"));
+});
+
+test("words in lines of one size under a root are a pile; a script's line is none (AH Engineering Science 2016 Q5's I_B I_A)", () => {
+  const gs = [...word("I", 130, { y: 111, f: IT }), ...word("I", 142, { y: 111, f: IT }), { c: "B", x: 134, y: 114, sz: 7, f: UP, w: 4 }, { c: "A", x: 146, y: 114, sz: 7, f: UP, w: 4 }];
+  assert.ok(!texs(gs, [bar(129, 160, 101), stroke(119, 113, 121, 111), stroke(121, 111, 125, 118), stroke(125, 118, 129, 101)], 12).join("").includes("aligned"));
+});
+
+test("words in lines under one root are a pile, no letters of each other's scripts (AH Statistics 2023 Q2's table)", () => {
+  const gs = [...word("crop", 130, { y: 111, f: UP }), ...word("yield", 130, { y: 124, f: UP })];
+  assert.match(texs(gs, [bar(129, 160, 101), stroke(119, 113, 121, 111), stroke(121, 111, 125, 128), stroke(125, 128, 129, 101)], 12).join(""), /\\sqrt\{\\left\.\\begin\{aligned\}/);
+});
+
+test("a slash printed over a letter strikes it out (N5 Mathematics 2017 scheme Q9's cancelled x)", () => {
+  const gs: G[] = [{ c: "2", x: 99.5, y: 100, f: UP, w: 6 }, { c: "x", x: 106.3, y: 100, f: IT, w: 5.5 }, { c: "/", x: 107, y: 101.4, f: UP, w: 3.4 }, { c: "+", x: 114, y: 100, f: UP, w: 6.8 }, { c: "5", x: 122.4, y: 100, f: UP, w: 6 }];
+  assert.match(texs(gs).join(""), /\\cancel\{x\}/);
+  assert.ok(!texs(gs).join("").includes("/"));
+});
+
+test("a true slash beside a letter stays a slash", () => {
+  assert.match(texs([{ c: "a", x: 100, f: IT, w: 5.5 }, { c: "/", x: 105.7, f: UP, w: 3.4 }, { c: "b", x: 109.3, f: IT, w: 5.5 }]).join(""), /a\/b/);
+});
+
+test("strokes either side of a table's upright pair with nothing: two synthetic divisions in two cells (Higher Mathematics 2015 scheme Q3)", () => {
+  const rule = (x: number) => ({ box: [x, 90, x + 0.4, 120] as [number, number, number, number], kind: "v" as const });
+  const div = (x: number): G[] => [{ c: "2", x: x - 12, y: 100, f: UP, w: 6 }, { c: "1", x: x + 1, y: 100, f: UP, w: 6 }, { c: "3", x: x + 20, y: 100, f: UP, w: 6 }, { c: "7", x: x + 1, y: 115, f: UP, w: 6 }];
+  assert.ok(!texs([...div(100), ...div(300)], [rule(100), rule(300), { box: [280, 60, 280.4, 170], kind: "v" }]).join("").includes("vmatrix"));
+});
+
+test("a line drawn from along a rule: a diagram's, the letters over and under it no fraction (Higher Biology 2024 P2 Q1's ribosome on its mRNA)", () => {
+  const gs = [...word("AAGC", 150, { y: 95 }), ...word("CGAAGGUU", 120, { y: 112 })];
+  assert.match(texs(gs, [bar(120, 176, 100)]).join(""), /\\dfrac/);
+  assert.ok(!texs(gs, [bar(120, 176, 100), { box: [140, 100, 180, 140], kind: "shape", lines: [[140, 100, 160, 140], [160, 140, 180, 100]] }]).join("").includes("frac"));
+});
+
+test("a script of the next line under a ∫ stays that line's (Mechanics 2026 scheme Q17's (x − 1)³)", () => {
+  const gs: G[] = [{ c: "∫", x: 110, y: 100, sz: 18, f: SYM, w: 5, box: [110, 84, 115, 112] }, { c: "x", x: 118, y: 100, f: IT, w: 6 },
+    ...word("(x", 96, { y: 118, sz: 12, f: IT }), { c: ")", x: 107.5, y: 118, sz: 12, f: UP, w: 4 }, { c: "3", x: 111.5, y: 114, sz: 7.4, f: UP, w: 3.7 }];
+  assert.ok(!texs(gs).join("").includes("limits_{3}"), texs(gs).join(" "));
+});
+
+test("a limit between two integrals goes to the one it stands nearer (Mechanics 2022 scheme Q14)", () => {
+  const big = (y: number): G => ({ c: "∫", x: 100, y, sz: 18, f: SYM, w: 5, box: [100, y - 16, 105, y + 8] });
+  const gs: G[] = [big(100), { c: "x", x: 108, y: 100, f: IT, w: 6 }, big(134), { c: "x", x: 108, y: 134, f: IT, w: 6 }, { c: "v", x: 100.5, y: 116, sz: 8, f: IT, w: 3.6 }, { c: "0", x: 100.5, y: 145, sz: 8, f: UP, w: 4 }];
+  assert.match(texs(gs).join(" "), /limits_\{0\}\^\{v\}/);
+});
+
+test("a mixed number's fraction on a slash stays raised and lowered, its whole number out of it (N5 Mathematics 2015 scheme Q9's 41⅔)", () => {
+  const gs: G[] = [...word("41", 100, { y: 100, f: UP }), { c: "2", x: 113, y: 96, f: UP, w: 6 }, { c: "3", x: 121, y: 106, f: UP, w: 6 }];
+  assert.deepEqual(texs(gs, [stroke(114, 108, 126, 88)]), ["41{}^{2}/_{3}"]);
+});
+
+test("a same-size exponent under a root is no second line (revised AH Physics 2013 Q15's 10⁻⁶)", () => {
+  const gs = [...word("10", 130, { y: 116, f: UP }), ...word("6", 143, { y: 111, f: UP })];
+  assert.ok(!texs(gs, [bar(129, 160, 101), stroke(119, 113, 121, 111), stroke(121, 111, 125, 118), stroke(125, 118, 129, 101)], 12).join("").includes("aligned"));
+});
+
+test("a bar down a matrix's rows is its separator, no conditional's", () => {
+  const big = (c: string, x: number): G => ({ c, x, y: 112, sz: 15, f: SYM, w: 5, box: [x, 84, x + 5, 118] });
+  const rows: G[] = [100, 114].flatMap((y) => [{ c: "1", x: 110, y, f: UP, w: 6 }, { c: "2", x: 124, y, f: UP, w: 6 }, { c: "3", x: 140, y, f: UP, w: 6 }]);
+  assert.match(texs([big("(", 100), ...rows, big(")", 150)], [{ box: [134, 90, 134.4, 116], kind: "v" }]).join(""), /array/);
 });

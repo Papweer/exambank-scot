@@ -41,6 +41,13 @@ test("a function's name set by its ink (fn) both sides, after a script too; befo
   assert.ok(Math.abs(at("\\sin 3", "3", 0.2) - at("\\sin x", "𝑥", 0.2)) > 1e-3);      // (by the argument's bearing)
 });
 
+test("a pile's rows stay as far apart as it says, matrix_row or no: a column vector set by its printed pitch (old Higher Maths 2013 scheme Q24's)", () => {
+  const ys = (tex: string) => [...new Set(typeset(tex).glyphs.filter((g) => g.place.startsWith("row")).map((g) => g.y))].sort((a, b) => a - b);
+  const pitch = (tex: string) => { const y = ys(tex); return y[1]! - y[0]!; };
+  assert.ok(Math.abs(pitch("\\left(\\begin{gathered}1\\\\[-0.13em]2\\end{gathered}\\right)") - 1.17) < 0.01);
+  assert.ok(Math.abs(pitch("\\left(\\begin{gathered}1\\\\[0.49em]2\\end{gathered}\\right)") - 1.79) < 0.01);
+});
+
 test("a matrix's rows matrix_row apart past their struts: 1.5 em baseline to baseline at MathType's 0.5", () => {
   const ys = (st: typeof STYLE) => typeset("\\begin{pmatrix}2 & 0 \\\\ 1 & 3\\end{pmatrix}", {}, st).glyphs.filter((g) => g.place.startsWith("row")).map((g) => g.y);
   const pitch = (st: typeof STYLE) => Math.max(...ys(st)) - Math.min(...ys(st));

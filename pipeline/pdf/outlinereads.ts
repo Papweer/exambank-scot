@@ -153,9 +153,11 @@ export function accept(cl: ReadCluster, chars: readonly string[], refs: () => re
     return [{ c, family, box: r.box, drawings: r.drawings, ...at }];
   });
   if (cl.picture !== undefined) settle(out, cl);
+  else signsByNeighbours(out.filter((ch, i) => ch.c !== cl.chars[i]?.c && ch.box[3] - ch.box[1] < THIN_SIGN * cl.em), out);
   return { em: cl.em, baseline: cl.baseline, ...(cl.picture !== undefined ? { picture: cl.picture } : {}), chars: out };
 }
 
+const THIN_SIGN = 0.3;              // of its cluster's em: a typed sign this short says no size (a minus: 0.6 pt of ink over 4% of an em)
 const REF_FAMILY: Readonly<Record<string, string>> = { "house": "sqa-font-Regular", "house-italic": "sqa-font-Italic", "text-serif": "serif",
   "text-serif-italic": "serif-italic" };   // (an outline face's references: the installed or project font it is drawn like)
 
@@ -170,19 +172,26 @@ function placed(box: Box, shapes: readonly Shape[], cl: { em: number; baseline: 
 
 /** a bitmap's characters settled: their shapes say their size and baseline roughly, so those near the cluster's are
  *  its; a sign or stop takes its nearest letter's or digit's at its height, its own shape too small to say them */
-function settle(chars: { c: string | null; box: Box; size: number; base: number }[], cl: { em: number; baseline: number }): void {
+function settle(chars: Placed[], cl: { em: number; baseline: number }): void {
   for (const ch of chars) if (ch.c && Math.abs(ch.size / cl.em - 1) <= SNAP.size) {
     ch.size = cl.em;
     if (Math.abs(ch.base - cl.baseline) <= SNAP.base * cl.em) ch.base = cl.baseline;
   }
-  for (const ch of chars) {
+  signsByNeighbours(chars, chars);
+}
+
+/** each sign or stop takes its nearest letter's or digit's size and baseline at its height, its own shape too small to say
+ *  them (a typed minus by its own ink: 14.8 pt and 2 pt under its line, old AH Mathematics 2019 Q4) */
+function signsByNeighbours(signs: readonly Placed[], chars: readonly Placed[]): void {
+  for (const ch of signs) {
     if (!ch.c || !SMALL_SIGN.test(ch.c)) continue;
     const mid = (ch.box[1] + ch.box[3]) / 2, gap = (o: { box: Box }) => Math.max(0, o.box[0] - ch.box[2], ch.box[0] - o.box[2]) + 0.1 * Math.abs((o.box[1] + o.box[3]) / 2 - mid);
     const alnum = chars.filter((o) => o.c && /^[\p{L}\p{N}]{1,2}$/u.test(o.c)), level = alnum.filter((o) => o.box[1] <= mid && mid <= o.box[3]);
-    const near = (level.length ? level : alnum).sort((a, b) => gap(a) - gap(b))[0];
+    const near = [...(level.length ? level : alnum)].sort((a, b) => gap(a) - gap(b))[0];
     if (near) { ch.size = near.size; ch.base = near.base; }
   }
 }
+type Placed = { c: string | null; box: Box; size: number; base: number };
 
 const LONE_CIRCLE = /^[Oo0°○]$/;   // read as one of these alone: most often a diagram's ball
 const SURE = 0.9;                   // a character read this well (the reader takes SHAPE_MIN) is sure

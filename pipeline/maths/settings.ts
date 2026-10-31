@@ -19,7 +19,7 @@ import { median } from "../core/stats.ts";
 import { lookOf } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { byPlace } from "./places.ts";
-import { EXTENDER, growRun } from "./drawn.ts";
+import { growRun } from "./drawn.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
 import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
 import { scaled } from "./rows.ts";
@@ -39,7 +39,7 @@ const ARROW_LENGTH: Readonly<Record<string, number>> = Object.fromEntries(Object
  *  a long arrow in pieces), by their font boxes */
 function arrowLengths(glyphs: readonly MG[], size: number): [number, number][] {
   return glyphs.filter((g) => g.c in ARROW_LENGTH).map((h) => {
-    const run = growRun(h, glyphs, (e) => e.c === EXTENDER);
+    const run = growRun(h, glyphs);
     return [(Math.max(...run.map((g) => g.box[2])) - Math.min(...run.map((g) => g.box[0]))) / size, run.length > 1 ? LONG : ARROW_LENGTH[h.c]!];
   });
 }

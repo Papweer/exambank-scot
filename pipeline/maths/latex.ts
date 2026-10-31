@@ -15,7 +15,7 @@ import { isAlpha, isAlnum, isDigit, isMathAlphanumeric, mathAlnum, mathBold } fr
 import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
-import { ACCENTS, EXTENDER, OVER_HEADS } from "./drawn.ts";
+import { ACCENTS, EXTENDER, OVER_HEADS, STRUCK } from "./drawn.ts";
 import { drawn } from "./mathjax.ts";
 import { FUNCTIONS } from "./formulas.ts";
 import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
@@ -70,12 +70,13 @@ export interface PrintCtx { size: number }      // the formula's size (pt)
 
 const CANON: Readonly<Record<string, string>> = { "\u2219": "·", "\u22c5": "·", "\u2022": "·", "\u00b7": "·", "\u2212": "−", "\u2013": "−", "\uf02d": "−",
   "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u200a": " ", "\u2002": " ", "\u2003": " ", "\u2006": " ", "\u2018": "'", "\u2019": "'",
-  "\u201c": "\"", "\u201d": "\"", "\ufb01": "fi", "\ufb02": "fl", "\u2223": "|", "\u00d7": "×", "\u2a2f": "×", "\u2206": "Δ", "\u00b5": "μ", "Ɛ": "ε", "Є": "ε" };
+  "\u201c": "\"", "\u201d": "\"", "\ufb01": "fi", "\ufb02": "fl", "\u2223": "|", "\u02b9": "\u2032", "\u00d7": "×", "\u2a2f": "×", "\u2206": "Δ", "\u00b5": "μ", "Ɛ": "ε", "Є": "ε" };
 
 /** a character as both sides are compared: maths italic letters as letters, minus signs, dots and spaces alike */
 export function canon(c: string): string {
   let t = [...c.normalize("NFKC").normalize("NFC")].map((x) => CANON[x] ?? x).join("");
-  t = t.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "�");   // (maths alphanumerics are letters already: NFKC)
+  t = t.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "�").replace(/^ (?=\p{Mn})/u, "");   // (maths alphanumerics are letters already: NFKC; a spacing
+                                                                                     //  accent, ¯ ´, NFKC's space and combining mark: the mark)
   return t.replace(/-/g, "−").replace(/–/g, "−").replace(/⟶/g, "→").replace(/⟹/g, "⇒").replace(/⥮/g, "↿⇂");
 }
 
@@ -244,7 +245,7 @@ class Printer {
       }
       if ("²³".includes(b.c)) this.add(b.c === "²" ? "2" : "3", join(at, "sup"), b, true, true);   // (set as a power: print())
       else this.add(want(b), at, b, true, true);
-      if (b.acc) this.add(canon(b.acc.c), join(at, "over"), b.acc, true, false);
+      if (b.acc && b.acc.c !== STRUCK) this.add(canon(b.acc.c), join(at, "over"), b.acc, true, false);
       const up = asciiAlpha(b.c) && !italic(b) && !b.acc && b.cancel === undefined && !bold(b);
       const post = this.scripts(a, at);
       if (up) {
@@ -299,7 +300,7 @@ class Printer {
         continue;
       }
       this.add(want(t), at, t, true, true);
-      if (t.acc) this.add(canon(t.acc.c), join(at, "over"), t.acc, true, false);
+      if (t.acc && t.acc.c !== STRUCK) this.add(canon(t.acc.c), join(at, "over"), t.acc, true, false);
       const space = prev && spaceOf(t.box[0] - (isCon(prev) ? prev.box[2] : reach(prev)), t.size, !!t.spaced, t.c, isCon(prev) ? null : prev.c, false, true);
       if (space) { flush(c); out.push(space); }
       const l = t.c.normalize("NFKC");
@@ -343,6 +344,11 @@ class Printer {
         return `${script && top >= TFRAC * this.size ? "\\tfrac" : "\\frac"}{${num}}{${den}}`;
       }
       case "case": {
+        if (n.inline) {
+          const sup = this.line(n.num, at), x = (Math.max(...[...glyphsOf(n.num)].map((g) => g.box[0])) + Math.min(...[...glyphsOf(n.den)].map((g) => g.box[0]))) / 2;
+          this.add("/", at, { ...n.slash, box: [x, n.slash.box[1], n.slash.box[2], n.slash.box[3]] }, false, false);   // (between its parts: it leans back
+          return `${sup}/${this.line(n.den, at)}`;                                                                     //  under its numerator)
+        }
         const sup = this.chars(n.num, join(at, "sup")), sub = this.chars(n.den, join(at, "sub"));
         this.add("/", at, n.slash, false, false);
         return `{}^{${sup}}/_{${sub}}`;
@@ -399,7 +405,7 @@ class Printer {
       case "vec": {
         const head = n.mark.find((g) => g.c in OVER_HEADS) ?? n.mark[0]!;
         const inner = this.line(n.body, at);
-        this.add(canon(head.c), join(at, "over"), n.mark[0]!, false, false);
+        this.add(canon(head.c), join(at, "over"), head, false, false);
         return `${OVER_HEADS[head.c] ?? "\\overrightarrow"}{${inner}}`;
       }
       case "row": return this.line(n, at);

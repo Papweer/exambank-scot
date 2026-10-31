@@ -3,7 +3,8 @@
 // drawing with it), working struck through (a cancel), MathType's accents folded into the glyph under them, and radical
 // signs drawn in strokes with their vinculum.
 //   new Shapes(pg, drawings): the region's drawings, indexed (a graph's page holds a hundred thousand)
-//   drawnCharacters(region, shapes, ss) -> MG[]; cancels(glyphs, shapes) -> {stroke by glyph}; accents(glyphs) -> glyphs
+//   drawnCharacters(region, shapes, ss) -> {drawn, lone}, lone the bars with no partner: a character only inside a bracket
+//     pair (a conditional's, the Builder's fence), else strokes; cancels(glyphs, shapes) -> {stroke by glyph}; accents(glyphs) -> glyphs
 //   radicals(shapes) -> roots drawn with their vinculum; drawnSurd(shapes, bar) -> the strokes of a √ at a bar's start
 // Each window is relative to the size of the glyphs beside the shape (their median), as Python's.
 
@@ -24,15 +25,17 @@ export const LEVEL = 0.6;           // pt: a stroke whose ends differ this littl
 export const BAR_LENGTH: readonly [number, number] = [2.0, 250.0];   // pt: a bar is this long at least, at most
 export const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer
 export const CANCEL_OFF = 0.2;      // em: and passes this close to its middle
-export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "ˆ": "\\hat", "~": "\\tilde", "˜": "\\tilde", "→": "\\vec", "⎯": "\\bar",
+export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "^": "\\hat", "ˆ": "\\hat", "~": "\\tilde", "˜": "\\tilde", "→": "\\vec", "⎯": "\\bar", "¯": "\\bar", "/": "\\cancel",
   "\u0305": "\\bar", "\u0304": "\\bar", "\u0307": "\\dot", "\u0302": "\\hat", "\u0303": "\\tilde", "\u20D7": "\\vec" };   // MathType's
                                     // accents (MT Extra's "nosp" glyphs): set over a glyph, not beside it; an extender alone
                                     // over one letter, as wide as it, its bar (old AH Maths 2012 scheme Q3's w̄); and
                                     // Unicode's combining marks (Word's v̄: U+0305 after the v, on its baseline)
 const COMBINING = /^\p{Mn}$/u;
-const SPACING = "ˆ˜";                // accents in any face, over the letter: no text prints them (AH Statistics' p̂, Times over Trebuchet's lines)
+const SPACING = "ˆ˜¯";               // accents in any face, over the letter: no text prints them (AH Statistics' p̂, Times over Trebuchet's lines; X̄, Cambria Math's)
 export const OVER_HEADS: Readonly<Record<string, string>> = { "→": "\\overrightarrow", "←": "\\overleftarrow", "↔": "\\overleftrightarrow" };
 export const EXTENDER = "⎯";        // an arrow's extender
+const WORD_EXTENDER = "\u20D7";     // (Word's: an equation's stretched arrow, its head and these overlapping along it)
+export const STRUCK = "/";          // printed inside a letter, an accent: \cancel, its stroke no character (N5 Mathematics' working)
 const ARROWS = "→←⟶⟵↔";             // heads an extender runs on from
 
 /** a region's drawings with their boxes, items and an index by box */
@@ -94,6 +97,20 @@ const drawnGlyph = (c: string, n: number, d: number, sz: number, box: Box, y: nu
   kind: "g", k: -1 - n, c, size: sz, x: box[0], y, a0: box[0], a1: box[2], box, ink: box, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [d],
 });
 
+/** an arrow drawn over letters: a level stroke, and an open head of two strokes ending at its right end, a path each (the
+ *  Higher Mathematics papers' vectors, RS→) -> its glyph; null with no letters under it (a graph's axis) */
+function drawnArrow(near: Near, sh: Shapes, head: number, r: Box, strokes: readonly ArrayLike<number>[], n: number): MG | null {
+  const tipX = r[2], y = (r[1] + r[3]) / 2, tip = (p: ArrayLike<number>) => [0, 2].some((i) => Math.abs(p[i]! - tipX) <= ARROW_JOIN && Math.abs(p[i + 1]! - y) <= ARROW_JOIN);
+  if (r[2] - r[0] >= r[3] - r[1] || r[3] - r[1] > near.big || !strokes.every(tip)) return null;
+  const rule = sh.near([tipX - ARROW_JOIN, y - ARROW_JOIN, tipX + ARROW_JOIN, y + ARROW_JOIN], 0)
+    .find((e) => sh.kind(e) === DrawKind.H && Math.abs(sh.box(e)[2] - tipX) <= ARROW_JOIN && Math.abs((sh.box(e)[1] + sh.box(e)[3]) / 2 - y) <= ARROW_JOIN);
+  if (rule === undefined) return null;
+  const x0 = sh.box(rule)[0], under = near.around([x0, y, tipX, y + 1.2 * near.big], 0).filter((g) => isAlnum(g.c));
+  if (!under.length) return null;
+  return { ...drawnGlyph("→", n, head, median(under.map((g) => g.size)), [x0, r[1], tipX, r[3]], y), drawn: [rule, head] };
+}
+const ARROW_JOIN = 0.5;             // pt: an arrow's strokes meet this close
+
 export const MODULUS_TALL = 6.0;    // em: a modulus's or determinant's bar is no taller
 const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying on a glyph's box: that glyph's own (a
                                         // slash across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
@@ -101,16 +118,18 @@ const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying o
  *  curve bows), a modulus's bars drawn as upright strokes a character tall, in pairs (2016 AH scheme Q13's
  *  "ln|x + 4|"), and slanted strokes drawn as slashes (Word's "½", "V²/R = 2·7²/3·6"); n: the first drawn glyph's
  *  number */
-export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n = 0): MG[] {
-  if (!horiz.length) return [];
+export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n = 0): { drawn: MG[]; lone: MG[] } {
+  if (!horiz.length) return { drawn: [], lone: [] };
   const near = new Near(horiz), out: MG[] = [];
   let page: Shapes | null = null;                    // (every drawing of the page: a stroke meeting one is a diagram's, whoever
   const meets = (r: Box, d: number) => (page ??= new Shapes(sh.pg, Array.from({ length: sh.pg.drawings.n }, (_, i) => i)))   //  has
     .near(r, 0.5).some((e) => e !== d);              //  it, a circuit's junction or a hidden one: Higher Physics 2017 Q12's wires)
+  let signs: Set<number> | null = null;
+  const signStrokes = () => (signs ??= new Set(radicals(sh).flatMap((r) => r.drawings)));
   let falling: Box[] | null = null;                  // (a structural formula's bonds leaning the other way: found once a
-  const bonds = () => (falling ??= sh.ids.filter((d) => {   //  slash is in question, graph pages hold thousands)
-    const b = sh.box(d);
-    return sh.kind(d) === DrawKind.SHAPE && b[3] - b[1] >= 3.0 && b[2] - b[0] >= 1.0 && onDiagonal(sh, d, 1.0, false);
+  const bonds = () => (falling ??= sh.ids.filter((d) => {   //  slash is in question, graph pages hold thousands; a root sign's
+    const b = sh.box(d);                                    //  own falling stroke is none: AH Statistics' s/√n, its slash left a figure)
+    return !signStrokes().has(d) && sh.kind(d) === DrawKind.SHAPE && b[3] - b[1] >= 3.0 && b[2] - b[0] >= 1.0 && onDiagonal(sh, d, 1.0, false);
   }).map((d) => sh.box(d)));
   for (const d of sh.ids) {
     const r = sh.box(d), w = r[2] - r[0], h = r[3] - r[1], items = sh.items(d);
@@ -125,17 +144,21 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
       continue;                                                            //  graph's grid beside its labels, N5 2024 P2 Q1)
     }
     const strokes = items.filter((it) => it.kind === Item.L);
+    if (sh.kind(d) === DrawKind.SHAPE && strokes.length === 2 && items.length === 2) {
+      const arrow = drawnArrow(near, sh, d, r, strokes.map(({ p }) => p), n + out.length);
+      if (arrow) { out.push(arrow); continue; }
+    }
     if (sh.kind(d) === DrawKind.SHAPE && strokes.length >= 2 && strokes.length === items.length && strokes.every(({ p }) => (p[0]! - p[2]!) * (p[1]! - p[3]!) < 0 && Math.abs(p[1]! - p[3]!) > 3.0)) {
-      const found = strokes.map(({ p }) => slash(near, [Math.min(p[0]!, p[2]!), Math.min(p[1]!, p[3]!), Math.max(p[0]!, p[2]!), Math.max(p[1]!, p[3]!)], [[p[0]!, p[1]!], [p[2]!, p[3]!]], d, sh, bonds));
+      const found = strokes.map(({ p }) => slash(near, [Math.min(p[0]!, p[2]!), Math.min(p[1]!, p[3]!), Math.max(p[0]!, p[2]!), Math.max(p[1]!, p[3]!)], [[p[0]!, p[1]!], [p[2]!, p[3]!]], d, sh, bonds, ss));
       if (found.every((f) => f !== false)) for (const f of found) if (f) out.push({ ...f, k: -1 - n - out.length });   // (several
       continue;                                       // slashes drawn as one shape, "V²/R = 2·7²/3·6": every stroke a slash's shape)
     }
     const curve = items.some((it) => it.kind === Item.C);
-    const slashy = slashSized(w, h, near.small, near.big);
+    const slashy = slashSized(w, h, near.small, near.big) || (sh.kind(d) === DrawKind.SHAPE && h > 0 && w > 0 && onDiagonal(sh, d) && fractionStroke(near, r, ss));
     const curvy = curve && !(w > 0.45 * near.big || h < 0.8 * near.small || h < 2.0 * w);
     if (!slashy && !curvy) continue;                  // (neither a slash nor a bracket at any size here: a graph's lines)
     if (sh.kind(d) === DrawKind.SHAPE && h > 0 && w > 0 && onDiagonal(sh, d)) {   // a slash, stroked or filled
-      const f = slash(near, r, [[r[0], r[3]], [r[2], r[1]]], d, sh, bonds);
+      const f = slash(near, r, [[r[0], r[3]], [r[2], r[1]]], d, sh, bonds, ss);
       if (f) out.push({ ...f, k: -1 - n - out.length });
       continue;
     }
@@ -151,7 +174,16 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
     for (const p of pts) if (Math.abs(p[1] - mid) < Math.abs(middle[1] - mid)) middle = p;
     out.push(drawnGlyph(middle[0] < (r[0] + r[2]) / 2 ? "(" : ")", n + out.length, d, sz, r, median(beside.map((g) => g.y))));
   }
-  return doubled(out, sh, ss).filter((g, _, all) => g.c === "/" || paired(g, all));
+  const every = doubled(out, sh, ss), paged = () => (page ??= new Shapes(sh.pg, Array.from({ length: sh.pg.drawings.n }, (_, i) => i)));
+  const parted = (a: MG, b: MG) => {                  // (an upright longer than both between them: a table's, two cells' strokes)
+    const [l, r] = a.box[0] < b.box[0] ? [a, b] : [b, a], top = Math.min(l.box[1], r.box[1]), foot = Math.max(l.box[3], r.box[3]);
+    return paged().near([l.box[2], top, r.box[0], foot], 0).some((e) => {
+      const u = paged().box(e);
+      return paged().kind(e) === DrawKind.V && l.box[2] < u[0] && u[2] < r.box[0] && u[1] < top - 1 && u[3] > foot + 1;
+    });
+  };
+  const keep = every.filter((g) => g.c === "/" || g.c in OVER_HEADS || paired(g, every, parted));
+  return { drawn: keep, lone: every.filter((g) => g.c === "|" && !keep.includes(g)) };
 }
 
 /** a bar and the stroke beside it as one double bar, ‖ (AH Engineering Science 2023 MS Q9's ‖R_A‖, its strokes 1.6 pt apart:
@@ -192,18 +224,43 @@ function modulus(near: Near, r: Box, d: number, n: number, ss: number): MG | nul
  *  1.3 em of it, leaning a fifth as far across as it rises at least */
 const slashSized = (w: number, h: number, small: number, big: number) => h >= 0.5 * small && h <= 2.0 * big && w <= 1.3 * big && w >= 0.2 * h;
 
+/** a stroke taller than any slash that a fraction is set on: full-size letters or digits at its upper left and lower right,
+ *  on neither other corner (AH Statistics 2021 scheme Q8's 2/√50; never the slash between two whole fractions, AH Chemistry
+ *  2022's ½/−½). No more than three lines tall */
+function fractionStroke(near: Near, bb: Box, ss: number): boolean {
+  const cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2, tall = bb[3] - bb[1];
+  if (tall > 3 * near.big || bb[2] - bb[0] > 2 * near.big) return false;
+  const round = near.around(bb, 0.5 * near.big).filter((g) => isAlnum(g.c) && overlapY(g.box, bb) >= 0.5 * (g.box[3] - g.box[1]));
+  const top = Math.max(0, ...round.map((g) => g.size)), full = round.filter((g) => g.size >= scriptShare(ss) * top);
+  const upLeft = (g: MG) => (g.box[0] + g.box[2]) / 2 < cx && (g.box[1] + g.box[3]) / 2 < cy, downRight = (g: MG) => (g.box[0] + g.box[2]) / 2 > cx && (g.box[1] + g.box[3]) / 2 > cy;
+  return full.some(upLeft) && full.some(downRight) && full.every((g) => upLeft(g) || downRight(g));
+}
+
+/** a stroke through a glyph's middle strikes it out, however long: no slash stands in what it divides (Higher Mathematics
+ *  2016 scheme Q14's crossed-out "2, 4") */
+const strikes = (near: Near, ends: readonly [number, number][]): boolean => {
+  const [[x0, y0], [x1, y1]] = ends as [[number, number], [number, number]], length = Math.hypot(x1 - x0, y1 - y0);
+  const bb: Box = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)];
+  return near.around(bb, 0).some((g) => {
+    if (isSpace(g.c)) return false;
+    const cx = (g.ink[0] + g.ink[2]) / 2, cy = (g.ink[1] + g.ink[3]) / 2;
+    return bb[0] <= cx && cx <= bb[2] && bb[1] <= cy && cy <= bb[3] && Math.abs((x1 - x0) * (y0 - cy) - (x0 - cx) * (y1 - y0)) / length <= CANCEL_OFF * g.size;
+  });
+};
+
 /** a slanted stroke as a slash; null where it is no slash where it stands; false where it has no slash's shape. A
  *  slash is a character's size and leans (a fifth as far across as it rises, at least), stands beside a letter or digit
  *  along that glyph's height, and alone: a line joined to another drawing at an end is the diagram's (an angle's ray, a
  *  wire: 2016 P2 Q10's line by "18°"); an end inside a glyph is a bond into its atom (Higher Chemistry 2015 Q13's
  *  ring); a stroke leaning the other way near it makes it a structural formula's bond (Higher Chemistry 2016 Q6) */
-function slash(near: Near, bb: Box, ends: [number, number][], d: number, sh: Shapes, bonds: () => Box[]): MG | null | false {
-  const w = bb[2] - bb[0], h = bb[3] - bb[1];
-  if (!slashSized(w, h, near.small, near.big)) return false;
+function slash(near: Near, bb: Box, ends: [number, number][], d: number, sh: Shapes, bonds: () => Box[], ss: number): MG | null | false {
+  const w = bb[2] - bb[0], h = bb[3] - bb[1], tall = !slashSized(w, h, near.small, near.big);
+  if (tall && !fractionStroke(near, bb, ss)) return false;
+  if (strikes(near, ends)) return null;
   const by = near.around(bb, 0.4 * near.big).filter((g) => g.box[1] < bb[3] && g.box[3] > bb[1] && gap(g.box, bb) < 0.4 * g.size);
   if (!by.length) return false;
   const sz = median(by.map((g) => g.size));
-  if (!slashSized(w, h, sz, sz)) return false;
+  if (!tall && !fractionStroke(near, bb, ss) && !slashSized(w, h, sz, sz)) return false;
   const beside = by.filter((g) => isAlnum(g.c) && overlapY(g.box, bb) >= 0.5 * (g.box[3] - g.box[1]));
   if (!beside.length) return null;
   if (by.some((g) => isAlnum(g.c) && ends.some(([x, y]) => g.box[0] + 0.15 * (g.box[2] - g.box[0]) <= x && x <= g.box[2] - 0.15 * (g.box[2] - g.box[0]) && g.box[1] <= y && y <= g.box[3]))) return null;
@@ -215,8 +272,8 @@ function slash(near: Near, bb: Box, ends: [number, number][], d: number, sh: Sha
 
 /** a drawn bracket's partner drawn too, facing it on its line (a lone curve beside a label is an angle's arc: 2016 P1
  *  Q13's ") 36°"); a bar, another bar on its line apart from it */
-function paired(g: MG, drawn: readonly MG[]): boolean {
-  if (g.c === "|") return drawn.some((h) => h !== g && h.c === "|" && Math.abs(h.box[0] - g.box[0]) >= 0.3 * g.size && overlapY(g.box, h.box) >= 0.5 * (g.box[3] - g.box[1]));
+function paired(g: MG, drawn: readonly MG[], parted: (a: MG, b: MG) => boolean): boolean {
+  if (g.c === "|") return drawn.some((h) => h !== g && h.c === "|" && Math.abs(h.box[0] - g.box[0]) >= 0.3 * g.size && overlapY(g.box, h.box) >= 0.5 * (g.box[3] - g.box[1]) && !parted(g, h));
   return drawn.some((h) => {
     if (!"()".includes(h.c) || h.c === g.c) return false;
     const [left, right] = g.c === "(" ? [g, h] : [h, g];
@@ -254,22 +311,23 @@ export function cancels(glyphs: readonly MG[], sh: Shapes): Map<MG, number> {
 export const mathtypeFace = (g: MG) => g.family === "maths-extra" || g.family === "mathtype";
 
 /** arrows set over several glyphs (a vector, AB→), less than an em and a fifth over what they span: MathType's, MT
- *  Extra's extenders and its head end to end on a baseline of their own (AH Mathematics 2024 P2 Q14), or one arrow
- *  scaled to the two or three letters under it (old AH Mathematics 2008 Q14's AC→) -> [the arrow's pieces, the
- *  glyphs under it] */
+ *  Extra's extenders and its head end to end on a baseline of their own (AH Mathematics 2024 P2 Q14), Word's the same
+ *  with U+20D7s, or one arrow, scaled or drawn, as wide as the two or three letters under it, a stop beside them no
+ *  letter (old AH Mathematics 2008 Q14's AC→) -> [the arrow's pieces, the glyphs under it] */
 export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
   const out: [MG[], MG[]][] = [], cx = (g: MG) => (g.box[0] + g.box[2]) / 2;
   for (const h of glyphs) {
     if (!(h.c in OVER_HEADS)) continue;
-    const pieces = growRun(h, glyphs, (e) => e.c === EXTENDER);   // (extenders end to end are MathType's in any face: an unnamed subset's, old Higher 2011 MS)
+    const pieces = growRun(h, glyphs);                // (extenders end to end are MathType's in any face: an unnamed subset's, old Higher
+                                                      //  2011 MS; or Word's, old Higher 2013 MS's AT→ in Cambria Math)
     if (!mathtypeFace(h) && pieces.length < 2) {      // (one arrow as wide as the letters under it)
       const x0 = h.box[0], x1 = h.box[2];
-      const over = glyphs.filter((g) => g !== h && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
-      if (over.length >= 2 && over.length <= 3 && over.every((g) => /^\p{L}$/u.test(g.c) && g.it && FAMILIES[g.family].role === "maths")
+      const over = glyphs.filter((g) => g !== h && !/^\p{P}$/u.test(g.c) && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
+      if (over.length >= 2 && over.length <= 3 && over.every((g) => /^\p{Lu}$/u.test(g.c) || (/^\p{L}$/u.test(g.c) && g.it && FAMILIES[g.family].role === "maths"))
           && Math.abs(Math.min(...over.map((g) => g.box[0])) - x0) <= 0.3 * h.size && Math.abs(Math.max(...over.map((g) => g.box[2])) - x1) <= 0.3 * h.size)
-        out.push([[h], over]);                        // (a vector's letters are italic in a maths face, Times on an old
-      continue;                                       //  scheme too, its text's: the next line's "we" under an arrow in
-                                                      //  text is no vector)
+        out.push([[h], over]);                        // (a vector's letters are its points, capitals, upright on old Higher
+      continue;                                       //  Mathematics' papers, or italic in a maths face: the next line's "we"
+                                                      //  under an arrow in text is no vector)
     }
     const run = pieces;
     const x0 = Math.min(...run.map((g) => g.box[0])), x1 = Math.max(...run.map((g) => g.box[2]));
@@ -280,12 +338,12 @@ export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
 }
 
 /** an arrow's head with the extenders set end to end with it on its baseline (within 0.3 em either way) */
-export function growRun(h: MG, glyphs: readonly MG[], piece: (e: MG) => boolean): MG[] {
+export function growRun(h: MG, glyphs: readonly MG[]): MG[] {
   const run = [h];
   for (let grown = true; grown;) {
     grown = false;
     for (const e of glyphs) {
-      if (!piece(e) || Math.abs(e.y - h.y) >= 0.5 || run.includes(e)) continue;
+      if ((e.c !== EXTENDER && e.c !== WORD_EXTENDER) || Math.abs(e.y - h.y) >= 0.5 || run.includes(e)) continue;
       if (run.some((r) => e.box[0] <= r.box[2] + 0.3 * h.size && r.box[0] <= e.box[2] + 0.3 * h.size)) { run.push(e); grown = true; }
     }
   }
@@ -298,6 +356,11 @@ export function accents(glyphs: readonly MG[]): MG[] {
   const acc = new Map<MG, MG>(), long = new Set(overArrows(glyphs).flatMap(([run]) => run));
   const near = (a: MG, e: MG) => Math.abs(e.y - a.y) < BASELINE && e.box[0] <= a.box[2] + 0.3 * a.size && a.box[0] <= e.box[2] + 0.3 * a.size;
   for (const a of glyphs) {
+    if (a.c === STRUCK) {
+      const base = glyphs.find((g) => g !== a && isAlnum(g.c) && g.box[0] - 0.5 <= a.box[0] && a.box[2] <= g.box[2] + 0.5 && Math.abs(g.y - a.y) < 0.3 * g.size);
+      if (base) acc.set(base, a);
+      continue;
+    }
     if (a.c in ACCENTS && COMBINING.test(a.c)) {      // (a combining mark: over the glyph its ink stands over, on its baseline)
       const cx = (a.ink[0] + a.ink[2]) / 2;
       const base = glyphs.find((g) => !(g.c in ACCENTS) && !isSpace(g.c) && g.box[0] <= cx && cx <= g.box[2] && Math.abs(g.y - a.y) < BASELINE);

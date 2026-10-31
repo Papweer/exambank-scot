@@ -189,7 +189,7 @@ export function limitsOf(op: MG, items: readonly Item[], em: number): { upper: I
   const [x0, y0, x1, y1] = op.box, out = { upper: [] as Item[], lower: [] as Item[] };
   const mid = (t: Item) => x0 - 0.1 * em <= centreX(t) && centreX(t) <= x1 + 0.1 * em;
   for (const side of [-1, 1] as const) {
-    const gs = items.filter((t) => t !== op && mid(t) && side * (centreY(t) - (side > 0 ? y1 : y0)) > 0);
+    const gs = items.filter((t) => t !== op && mid(t) && side * (centreY(t) - (side > 0 ? y1 : y0)) > 0 && !(side > 0 && nextLines(t, op, items)));
     const reach = gs.filter((t) => (side > 0 ? t.box[1] - y1 : y0 - t.box[3]) <= LIMIT_REACH * em);
     if (!reach.length) continue;
     let first = reach[0]!;
@@ -206,6 +206,18 @@ export function limitsOf(op: MG, items: readonly Item[], em: number): { upper: I
   return out;
 }
 const LIMIT_RUN = 0.3;                // em: a limit's glyphs this close together are one run
+
+/** what stands under a big operator but is the next line's: a script set into a full-size glyph of that line (Mechanics 2026
+ *  scheme Q17's ∫ over the next line's "(x − 1)³"), or a limit over the big operator beneath, nearer its top than this one's
+ *  foot (Mechanics 2022 scheme Q14's two integrals one over the other) */
+function nextLines(t: Item, op: MG, items: readonly Item[]): boolean {
+  const own = op.box[3] - op.box[1];
+  return items.some((g) => {
+    if (g === op || g === t || isCon(g)) return false;
+    if (BIG_OPS.includes(g.c)) return g.box[0] < t.box[2] && t.box[0] < g.box[2] && g.box[1] - t.box[3] < t.box[1] - op.box[3] && g.box[1] > op.box[3] - 0.5 * own;
+    return g.size > 1.2 * t.size && Math.abs(g.y - op.y) > 0.5 * own && t.box[0] - g.box[2] <= LIMIT_RUN * t.size && g.box[0] < t.box[0] && g.box[1] < t.box[3] && t.box[1] < g.box[3];
+  });
+}
 
 /** a limit's run: the items within LIMIT_RUN (of the larger's size) of one taken, each as ok allows, until none joins */
 function runOn(taken: Set<Item>, cands: readonly Item[], ok: (t: Item) => boolean): void {
@@ -249,6 +261,34 @@ export function sideLimits(ink: Box, items: readonly Item[], em: number, free: (
   return out;
 }
 
+/** what a slash divides: digits a size smaller at its upper left and lower right, or full-size letters, digits and
+ *  constructs raised and lowered round it (each with what runs on from it along its line, on its side of the slash: "2·92"
+ *  to a slash's foot; a root under it, AH Statistics' s/√n), never level with it (old Higher 2008 scheme Q21's "V²/P") */
+export function caseParts(sl: MG, items: readonly Item[], top: number, ss: number): { up: Item[]; down: Item[]; small: boolean } | null {
+  const cx = centreX(sl), cy = centreY(sl), holds = (t: Item) => (isCon(t) ? t.alnum : isAlnum(t.c));
+  const meets = (g: Item) => g.box[0] < sl.box[2] + 0.5 && sl.box[0] - 0.5 < g.box[2] && g.box[1] < sl.box[3] && sl.box[1] < g.box[3];
+  const near = items.filter((g) => g !== sl && holds(g) && meets(g)), small = near.filter((g) => !isCon(g) && g.size < scriptShare(ss) * top);
+  const up = small.filter((g) => centreX(g) < cx && centreY(g) < cy), down = small.filter((g) => centreX(g) > cx && centreY(g) > cy);
+  if (up.length && down.length) return { up, down, small: true };
+  const high = near.filter((g) => centreX(g) < cx && centreY(g) < cy - SHIFTED * g.size), low = near.filter((g) => centreX(g) > cx && centreY(g) > cy + SHIFTED * g.size);
+  if (!high.length || !low.length || Math.min(...low.map((g) => g.y)) - Math.max(...high.map((g) => g.y)) < CASE_APART * Math.max(...near.map((g) => g.size))) return null;
+  const part = (seed: Item[], side: (t: Item) => boolean) => {
+    const out = new Set(seed);
+    for (let grown = true; grown;) {
+      grown = false;
+      for (const t of items) {
+        if (t === sl || out.has(t) || !side(t) || !(holds(t) || (!isCon(t) && ".·⋅".includes(t.c[0]!)))) continue;
+        const along = (h: Item) => Math.abs(t.y - h.y) < PART_LEVEL * h.size || (t.size < scriptShare(ss) * h.size && Math.abs(t.y - h.y) < 0.5 * h.size);   // (its baseline or a script's:
+        if (![...out].some((h) => along(h) && Math.max(t.box[0] - h.box[2], h.box[0] - t.box[2]) <= PART_RUN * Math.max(t.size, h.size))) continue;         //  a mixed number's 41 stays out of ⅔)
+        out.add(t); grown = true;
+      }
+    }
+    return [...out];
+  };
+  return { up: part(high, (t) => centreX(t) < cx), down: part(low, (t) => centreX(t) > cx), small: false };
+}
+const PART_RUN = 0.3, PART_LEVEL = 0.15;   // em: a part's items this close along its line, this close to one baseline, run on
+
 /** a case fraction: "½" set as a smaller digit raised at a slash's upper left and one lowered at its lower right (the
  *  slash a glyph or drawn: Higher 2014-2015 schemes' "E = ½ × 0·16 × 5000"), as one atom */
 export function caseFractions(items: Item[], ctx: RowCtx, ref = 0): Item[] {
@@ -257,16 +297,9 @@ export function caseFractions(items: Item[], ctx: RowCtx, ref = 0): Item[] {
     const top = Math.max(ref, ...mainOf(glyphs).map((g) => g.size));
     let made: Con | null = null, used: Item[] = [];
     for (const sl of glyphs.filter((g) => "/⁄".includes(g.c))) {
-      const cx = centreX(sl), cy = centreY(sl);
-      const meets = (g: MG) => g.box[0] < sl.box[2] + 0.5 && sl.box[0] - 0.5 < g.box[2] && g.box[1] < sl.box[3] && sl.box[1] < g.box[3];
-      const near = glyphs.filter((g) => isAlnum(g.c) && meets(g)), small = near.filter((g) => g.size < scriptShare(ctx.ss) * top);
-      let up = small.filter((g) => centreX(g) < cx && centreY(g) < cy), down = small.filter((g) => centreX(g) > cx && centreY(g) > cy);
-      if (!up.length || !down.length) {               // (full-size letters raised and lowered round it: "ᵛ/c" in revised
-        up = near.filter((g) => centreX(g) < cx && centreY(g) < cy - SHIFTED * g.size);   //  Higher 2013 Q24's Lorentz
-        down = near.filter((g) => centreX(g) > cx && centreY(g) > cy + SHIFTED * g.size); //  factor, its baselines 0.8 em
-                                                      //  apart; never one level with it, old Higher 2008 scheme Q21's "V²/P")
-        if (!up.length || !down.length || Math.min(...down.map((g) => g.y)) - Math.max(...up.map((g) => g.y)) < CASE_APART * Math.max(...near.map((g) => g.size))) continue;
-      }
+      const parts = caseParts(sl, items, top, ctx.ss);
+      if (!parts) continue;
+      const { up, down } = parts;
       const num = rowOf(up, ctx), den = rowOf(down, ctx);
       used = [sl, ...up, ...down];
       const box = boxOfItems(used);

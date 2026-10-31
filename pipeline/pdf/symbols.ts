@@ -45,6 +45,10 @@ const MATHS_EXTRA = new Map(Object.entries(T.mathsExtra).map(([k, [, c]]) => [Nu
 // the chemistry society's font: its text layer names its arrows by other characters' codes, alike in every subset
 const CHEM = new Map(Object.entries(T.chem));
 
+// what sqa-font draws for a sign it lacks: the text's, not a formula's (Higher Graphic Communication 2026 Q3's key; an emoji
+// else; Segoe UI Symbol's heavy tick, AH Biology 2022 scheme Q9's)
+export const LOOKALIKES: Readonly<Record<string, string>> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→", "⚫": "●", "◼": "■", "✔": "✓" };
+
 const low = (o: number) => (o >= 0xF000 && o <= 0xF0FF ? o - 0xF000 : o);
 
 export function fontChar(ch: string, encoding: Encoding): string | null {

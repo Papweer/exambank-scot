@@ -27,7 +27,7 @@ import { face, hasSerifChar, metrics } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import { isHouse, isTrebuchetMS, lookOf, TIMES, type Family } from "../pdf/faces.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
-import { BINARY, TWINS } from "../pdf/symbols.ts";
+import { BINARY, LOOKALIKES, TWINS } from "../pdf/symbols.ts";
 import type { Lines } from "../text/rows.ts";
 import { KERN_TOL } from "../measures/textprofile.ts";
 import { UNDER } from "./decorations.ts";
@@ -58,8 +58,6 @@ export const PADDING: readonly [number, number] = [0.08, 0.6];   // em past a wo
                                     // kept as fixed spaces (a paper in the house font: others are re-set)
 const SITE_SPACE = metrics("Regular").adv[" "]! / metrics("Regular").upem;   // (sqa-font's word space, em)
 const POINTS = "·⋅∙.";
-const LOOKALIKES: Record<string, string> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→", "⚫": "●", "◼": "■", "✔": "✓" };   // (where sqa-font lacks the first:
-                                                                                                 //  Higher GC 2026 Q3's key, an emoji else)
 
 export interface Run {
   s?: string; b?: 1; i?: 1; u?: 1; sup?: 1; sub?: 1; size?: number; color?: string; track?: number; font?: string; sx?: number; sy?: number;

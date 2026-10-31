@@ -115,3 +115,10 @@ test("outlines: clusters read surely accepted unreviewed, pictures and outline c
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a sign typed over a reading takes its neighbour's size and baseline: its own ink is too thin to say them (old AH Mathematics 2019 Q4's minus)", () => {
+  const read = (c: string, box: [number, number, number, number], size: number, base: number) => ({ c, score: 1, box, size, base, drawings: [0] });
+  const cl = { page: 4, box: [266, 527, 323, 551] as [number, number, number, number], em: 11, baseline: 541.3, chars: [read("x", [285.5, 545.2, 291.1, 550.6], 12, 550.4), read("-", [298.7, 547.1, 304.8, 547.7], 11, 541)] };
+  const a = accept(cl as never, ["x", "−"], () => [ref("−", 0.25, 0.05)]);
+  assert.deepEqual([a.chars[1]!.size, a.chars[1]!.base], [12, 550.4]);
+});

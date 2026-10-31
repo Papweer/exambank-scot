@@ -65,7 +65,7 @@ export interface Atom { base: Item | null; sup?: Row; sub?: Row; presup?: Row; p
 export type MathNode =
   | Row
   | { k: "frac"; bar: number[]; num: Row; den: Row; small: boolean }        // small: set at a script's size (\tfrac)
-  | { k: "case"; num: Row; den: Row; slash: MG }                            // ½ set with a slash
+  | { k: "case"; num: Row; den: Row; slash: MG; inline?: true }             // ½ set with a slash (inline: full-size parts, a root's: s/√n)
   | { k: "sqrt"; sign: MG | null; bar: number[]; body: Row; index?: Row }
   | { k: "over"; bar: number[]; body: Row }                                 // an overline (a mean's)
   | { k: "fence"; open: Delim | null; close: Delim | null; body: Row; rows?: Row[] }   // rows: a pile of working

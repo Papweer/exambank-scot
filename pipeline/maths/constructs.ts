@@ -13,9 +13,9 @@ import { median } from "../core/stats.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { BRACKET_OF as BRACKET, BRACKET_PIECES, FEET, INTEGRAL_PIECES, TOPS } from "../pdf/symbols.ts";
 import { headed, joined, runsOn, type Bar } from "./rules.ts";
-import { drawnSurd, EXTENDER, growRun, overArrows, type Shapes } from "./drawn.ts";
+import { drawnSurd, growRun, overArrows, type Shapes } from "./drawn.ts";
 import { homeOf } from "./axis.ts";
-import { caseFractions, DISPLAY, rowOf, limitsOf, scriptShare, sideLimits, sized, type RowCtx } from "./rows.ts";
+import { caseFractions, caseParts, DISPLAY, rowOf, limitsOf, scriptShare, sideLimits, sized, type RowCtx } from "./rows.ts";
 import { BASELINE, BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP } from "../text/rows.ts";
 import { boxOfItems, centreX, centreY, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 import { drawingSubject, trace, TRACING } from "../core/trace.ts";
@@ -52,6 +52,7 @@ export interface BuildCtx extends RowCtx {
   bars: Bar[];
   size: number;                     // the text's size
   widest: number;                   // the document's widest word space (em)
+  lone: Set<MG>;                    // bars with no partner (drawn.ts): a fence takes those it holds, the rest stay strokes
 }
 /** what stands about a bar (Builder.barParts) */
 interface BarParts {
@@ -150,6 +151,7 @@ export class Builder {
     for (const bar of ctx.bars) cands.push({ key: bar.x1 - bar.x0, run: () => this.onBar(bar) });
     const delims = this.delims();
     for (const [left, right] of pairs(delims)) cands.push({ key: (right?.box[2] ?? left.box[2]) - left.box[0], run: () => this.fence(left, right) });
+    for (const sl of this.pool.filter((t): t is MG => !isCon(t) && t.c === "/" && !!t.drawn)) cands.push({ key: this.slashWidth(sl), run: () => this.slashed(sl) });
     for (const op of this.pool.filter((t): t is MG => !isCon(t) && BIG_OPS.includes(t.c))) cands.push({ key: op.box[2] - op.box[0] + 1.5 * op.size, run: () => this.limited(op) });
     for (const st of stacks(this.pool.filter((t): t is MG => !isCon(t) && INTEGRAL_PIECES.includes(t.c))).filter((s) => s[0]!.c === "⌠")) cands.push({ key: 3 * st[0]!.size, run: () => this.tallIntegral(st) });
     for (const [run, under] of overArrows(this.pool.filter((t): t is MG => !isCon(t)))) cands.push({ key: Math.max(...run.map((g) => g.box[2])) - Math.min(...run.map((g) => g.box[0])), run: () => this.vector(run, under) });
@@ -187,10 +189,38 @@ export class Builder {
     if (frac) return frac;
     if (below.length && before.length) {              // a radical: √ glyph and vinculum, what lies under it down to the
       const index = this.indexOf(before[0]!);         // sign's foot its radicand
-      const body = this.toFoot(bar, Math.max(...before.map((g) => g.box[3]))).filter((t) => !before.includes(t as MG) && !index.includes(t as MG));
+      const body = this.radicand(this.toFoot(bar, Math.max(...before.map((g) => g.box[3]))).filter((t) => !before.includes(t as MG) && !index.includes(t as MG)));
       return this.finish({ k: "sqrt", sign: before[0]!, bar: [...bar.drawings], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...before, ...index, ...body], [...bar.drawings], null);
     }
     return null;
+  }
+
+  /** a root's radicand: as it stands, or lines of one size a line apart, a pile of their own (a script is smaller or nearer: AH
+   *  Engineering Science 2016 Q5's I_B I_A, revised AH Physics 2013 Q15's full-size 10⁻⁶; AH Statistics 2023 Q2's table
+   *  heading "crop / yield" is two) */
+  private radicand(items: Item[]): Item[] {
+    const lines = byRows(items), size = items[0]?.size ?? 0;
+    if (lines.length < 2 || items.some((t) => isCon(t) || Math.abs(t.size - size) > 0.05 * size) || lines.some((l, i) => i && l[0]!.y - lines[i - 1]![0]!.y < LINE_APART * size)) return items;
+    return [this.finish({ k: "fence", open: null, close: null, body: this.row(lines[0]!), rows: lines.slice(1).map((r) => this.row(r)) }, items, [], null)];
+  }
+
+  /** a fraction set on a drawn slash, a construct's part too (a root: a slash's parts in rows.ts can read no root), so what
+   *  holds it takes it whole */
+  private slashed(sl: MG): Con | null {
+    if (!this.alive(sl)) return null;
+    const parts = caseParts(sl, this.pool, this.ctx.size, this.ctx.ss);
+    if (!parts || parts.small) return null;
+    const { up, down } = parts;
+    const inline = [...up, ...down].some((t) => isCon(t) || t.size < this.share() * sl.size);   // (plain digits stay raised and lowered: 41⅔ set in line reads 412/3)
+    return this.finish({ k: "case", num: this.row(up), den: this.row(down), slash: sl, ...(inline ? { inline } : {}) }, [sl, ...up, ...down], [...(sl.drawn ?? [])], (sl.box[1] + sl.box[3]) / 2);
+  }
+
+  /** a slash's candidate key: its parts' width, roots to come included; narrower than a bar over the whole */
+  private slashWidth(sl: MG): number {
+    const parts = caseParts(sl, this.pool, this.ctx.size, this.ctx.ss);
+    if (!parts) return sl.box[2] - sl.box[0];
+    const roots = this.ctx.bars.filter((b) => b.x0 >= sl.box[0] && sl.box[1] <= b.y && b.y <= sl.box[3]).map((b) => b.x1);
+    return Math.max(...parts.down.map((t) => t.box[2]), ...roots) - Math.min(...parts.up.map((t) => t.box[0])) - 0.5;
   }
 
   /** what lies under a bar down to a sign's foot (a root's radicand) */
@@ -203,9 +233,9 @@ export class Builder {
   private drawnSurdRoot(bar: Bar): Con | null {
     const sh = this.ctx.sh, drawn = drawnSurd(sh, { x0: bar.x0, y: bar.y, drawings: bar.drawings });
     if (!drawn.length) return null;
-    const body = this.toFoot(bar, Math.max(...drawn.map((d) => sh.box(d)[3])));
-    if (!body.some(alnum) || bar.x0 - Math.min(...drawn.map((d) => sh.box(d)[0])) > SURD_WIDE * Math.max(...body.map((t) => t.size))) return null;
-    const sign = this.signGlyph(drawn, bar.y), index = this.indexOf(sign);
+    const under = this.toFoot(bar, Math.max(...drawn.map((d) => sh.box(d)[3])));
+    if (!under.some(alnum) || bar.x0 - Math.min(...drawn.map((d) => sh.box(d)[0])) > SURD_WIDE * Math.max(...under.map((t) => t.size))) return null;
+    const sign = this.signGlyph(drawn, bar.y), index = this.indexOf(sign), body = this.radicand(under);
     return this.finish({ k: "sqrt", sign, bar: [...bar.drawings], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...index, ...body], [...bar.drawings, ...drawn], null);
   }
 
@@ -299,8 +329,8 @@ export class Builder {
     const snug = body.length > 0 && Math.min(...glyphs.map((t) => t.y - bar.y)) <= 1.6 * em && sign.sign[2] - sign.sign[0] <= 1.5 * em   //  its parts'
       && sign.sign[3] >= Math.max(...glyphs.map((t) => t.y)) - 0.2 * em;                                                                //  lines)
     if (!snug || !body.some(alnum)) return null;
-    const glyph = this.signGlyph(sign.drawings, bar.y, sign.sign), index = this.indexOf(glyph);
-    return this.finish({ k: "sqrt", sign: glyph, bar: [], body: this.row(body), ...(index.length ? { index: this.row(index) } : {}) }, [...index, ...body], [...sign.drawings], null);
+    const glyph = this.signGlyph(sign.drawings, bar.y, sign.sign), index = this.indexOf(glyph), pile = this.radicand(body);
+    return this.finish({ k: "sqrt", sign: glyph, bar: [], body: this.row(pile), ...(index.length ? { index: this.row(index) } : {}) }, [...index, ...pile], [...sign.drawings], null);
   }
 
   /** a √ drawn as line art, as a glyph for the tree (its drawings with it) */
@@ -452,8 +482,11 @@ export class Builder {
     const ctx = this.ctx, mine = [...left.glyphs, ...(right?.glyphs ?? [])];
     if (!mine.every((g) => this.alive(g))) return null;
     const top = left.box[1], bot = left.box[3], xr = right ? right.box[0] : left.box[2];
-    const mid = this.pool.filter((t) => !mine.includes(t as MG) && left.box[2] - 0.5 <= centreX(t) && centreX(t) <= (right ? right.box[2] : xr) && top - 1 <= centreY(t) && centreY(t) <= bot + 1
-      && !(t.kind === "g" && t.c in BRACKET));
+    const within = (t: Item) => !mine.includes(t as MG) && left.box[2] - 0.5 <= centreX(t) && centreX(t) <= (right ? right.box[2] : xr) && top - 1 <= centreY(t) && centreY(t) <= bot + 1
+      && !(t.kind === "g" && t.c in BRACKET);
+    const mid = this.pool.filter(within), ys = mid.filter(alnum).map((t) => t.y), oneLine = ys.length > 0 && Math.max(...ys) - Math.min(...ys) <= MATRIX_ROW * Math.max(...mid.map((t) => t.size));
+    if (right && oneLine) for (const b of [...ctx.lone].filter(within)) { mid.push(b); ctx.lone.delete(b); }   // (a conditional's bar, P(L | CB), AH Statistics 2019
+                                                      //  scheme Q2; in rows it is an augmented matrix's separator)
     const seps: number[] = [];
     if (right) {                                      // (an augmented matrix's separator: upright rules down half its height or
       const down = new Map<number, number>();         //  more, one stroke or one a row: 2016 AH scheme Q4's)
@@ -550,7 +583,7 @@ export class Builder {
   private labelled(h: MG): Con | null {
     if (!this.alive(h)) return null;
     const glyphs = this.pool.filter((t): t is MG => !isCon(t));
-    const run = growRun(h, glyphs, (e) => e.c === EXTENDER), sz = h.size;
+    const run = growRun(h, glyphs), sz = h.size;
     const x0 = Math.min(...run.map((g) => g.box[0])) - 0.1 * sz, x1 = Math.max(...run.map((g) => g.box[2])) + 0.1 * sz;
     const label: Record<"over" | "under", Item[]> = { over: [], under: [] };
     for (const side of [-1, 1] as const) {
@@ -597,6 +630,7 @@ export class Builder {
 }
 
 export const MATRIX_ROW = 0.5;      // em: baselines further apart than this are a matrix's rows
+const LINE_APART = 0.8;             // em: lines of a root's radicand stand this far apart at least
 const COLOURED = 0x40;              // of 255: channels this far apart are a colour, not black or grey
 export const COLUMN_GAP = 0.45;     // em: a gap this wide down every row of a matrix parts its columns
 
