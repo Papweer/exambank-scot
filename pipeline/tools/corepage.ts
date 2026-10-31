@@ -10,7 +10,7 @@ import path from "node:path";
 import { chromium, type Page } from "playwright";
 import { ROOT } from "../core/root.ts";
 
-const FAMILIES = ["sqa-font", "sqa-code", "sqa-serif"];
+const FAMILIES = ["sqa-font", "sqa-scheme", "sqa-code", "sqa-serif"];
 const FACES = [["Regular", "normal", "normal"], ["Bold", "bold", "normal"], ["Italic", "normal", "italic"], ["BoldItalic", "bold", "italic"]] as const;
 const TYPES: Record<string, string> = { ".js": "text/javascript", ".json": "application/json", ".ttf": "font/ttf", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png" };
 

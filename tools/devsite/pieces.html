@@ -50,9 +50,9 @@ import { addMaths } from "/site/js/core/maths.js";
 import { schemeRows, filled } from "/site/js/core/scheme.js";
 
 const LUMA = [0.2126, 0.7152, 0.0722];                        // (#lumR's, render/layers.ts's)
-const GAP = 8, FACES = ["sqa-font", "sqa-code", "sqa-serif"].flatMap(f => ["normal normal", "normal bold", "italic normal", "italic bold"].map(s => `${s} 12px "${f}"`));
+const GAP = 8, FACES = ["sqa-font", "sqa-scheme", "sqa-code", "sqa-serif"].flatMap(f => ["normal normal", "normal bold", "italic normal", "italic bold"].map(s => `${s} 12px "${f}"`));
 const css = document.createElement("style");                  // (the faces, from the site's fonts)
-css.textContent = ["sqa-font", "sqa-code", "sqa-serif"].flatMap(f => [["Regular", "normal", "normal"], ["Bold", "bold", "normal"], ["Italic", "normal", "italic"], ["BoldItalic", "bold", "italic"]]
+css.textContent = ["sqa-font", "sqa-scheme", "sqa-code", "sqa-serif"].flatMap(f => [["Regular", "normal", "normal"], ["Bold", "bold", "normal"], ["Italic", "normal", "italic"], ["BoldItalic", "bold", "italic"]]
   .map(([n, w, s]) => `@font-face { font-family: "${f}"; src: url("/site/fonts/${f}-${n}.woff2") format("woff2"); font-weight: ${w}; font-style: ${s}; }`)).join("\n");
 document.head.appendChild(css);
 window.ready = (async () => {

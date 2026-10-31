@@ -8,6 +8,10 @@
 @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Bold.ttf"); font-weight: bold; font-style: normal; }
 @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Italic.ttf"); font-weight: normal; font-style: italic; }
 @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
+@font-face { font-family: "sqa-scheme"; src: url("/site/fonts/sqa-scheme-Regular.ttf"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "sqa-scheme"; src: url("/site/fonts/sqa-scheme-Bold.ttf"); font-weight: bold; font-style: normal; }
+@font-face { font-family: "sqa-scheme"; src: url("/site/fonts/sqa-scheme-Italic.ttf"); font-weight: normal; font-style: italic; }
+@font-face { font-family: "sqa-scheme"; src: url("/site/fonts/sqa-scheme-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
 @font-face { font-family: "sqa-serif"; src: url("/site/fonts/sqa-serif-Regular.ttf"); font-weight: normal; font-style: normal; }
 @font-face { font-family: "sqa-serif"; src: url("/site/fonts/sqa-serif-Bold.ttf"); font-weight: bold; font-style: normal; }
 @font-face { font-family: "sqa-serif"; src: url("/site/fonts/sqa-serif-Italic.ttf"); font-weight: normal; font-style: italic; }

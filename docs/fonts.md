@@ -271,7 +271,8 @@ The converter gives a scheme's Times sign its variant where its ink starts as lo
 - **Designs, never files.** Every font is traced from images of a design first sold before 2001; no outline of a
   font program goes in, and Trebuchet 2010 itself is never traced.
 - **Text in the face it was printed in**, where the site has it: Courier and Consolas code in sqa-code, Times in
-  sqa-serif. Re-set documents (an old paper's serif, the Trebuchet MS schemes) are set in sqa-font on purpose.
+  sqa-serif, Trebuchet MS in sqa-scheme. A re-set document's other text (an old paper's serif) is set in sqa-font on
+  purpose.
 - **An unknown face is a drawing.** Text in a face the site has nothing like is drawn into its figure; a face many
   papers use could be added as a font, but only a design old enough to trace (not Calibri).
 - **Old Higher Mathematics 2010 and 2011's tick is drawn as Wingdings'.** Those schemes print 322 ticks in a font with
