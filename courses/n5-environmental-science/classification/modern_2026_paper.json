@@ -633,7 +633,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    },
    {
     "label": "a.ii",
@@ -644,7 +645,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "context"
    },
    {
     "label": "a.iii",
@@ -655,7 +657,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    },
    {
     "label": "b.i",
@@ -668,7 +671,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "helps"
    },
    {
     "label": "b.ii",
@@ -681,7 +685,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    },
    {
     "label": "b.iii",
@@ -694,7 +699,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    },
    {
     "label": "c.i",
@@ -705,7 +711,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    },
    {
     "label": "c.ii",
@@ -718,7 +725,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "context"
    },
    {
     "label": "c.iii",
@@ -732,7 +740,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "uses"
    },
    {
     "label": "c.iv",
@@ -745,7 +754,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "uses"
    },
    {
     "label": "d.i",
@@ -758,7 +768,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    },
    {
     "label": "d.ii",
@@ -771,7 +782,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "uses"
    },
    {
     "label": "e",
@@ -785,7 +797,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "helps"
    }
   ],
   "q": 8,

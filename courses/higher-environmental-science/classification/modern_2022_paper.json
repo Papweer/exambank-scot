@@ -12,7 +12,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "helps"
    },
    {
     "label": "a.ii",
@@ -26,7 +27,8 @@
     "challenging": true,
     "fixed": [
      "challenging"
-    ]
+    ],
+    "material": "context"
    },
    {
     "label": "b.i",
@@ -37,7 +39,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    },
    {
     "label": "b.ii",
@@ -51,7 +54,8 @@
     "challenging": false,
     "fixed": [
      "challenging"
-    ]
+    ],
+    "material": "helps"
    }
   ],
   "q": 1,
@@ -74,7 +78,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "uses"
    }
   ],
   "q": 2,
@@ -97,7 +102,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "context"
    },
    {
     "label": "b",
@@ -108,7 +114,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    },
    {
     "label": "c",
@@ -119,7 +126,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "context"
    },
    {
     "label": "d",
@@ -130,7 +138,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "helps"
    }
   ],
   "q": 3,
@@ -153,7 +162,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "helps"
    }
   ],
   "q": 4,
@@ -176,7 +186,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "helps"
    }
   ],
   "q": 5,
@@ -199,7 +210,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "uses"
    }
   ],
   "q": 6,

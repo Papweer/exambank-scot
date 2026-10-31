@@ -612,13 +612,13 @@ def merge():
                     p["fixed"] = [f for f in p["fixed"] if f not in DROPPED]
                     if not p["fixed"]:
                         del p["fixed"]
-                if key in answers:
-                    p.update({f: answers[key][f] for f in LABELS if f not in p.get("fixed", [])})
-                if p.get("material") == "none":     # (no material: nothing to say)
-                    del p["material"]
+                if key in answers:                  # (its fields of the time: a batch before a field's own has none)
+                    p.update({f: answers[key][f] for f in LABELS if f in answers[key] and f not in p.get("fixed", [])})
                 for f, values in only.items():      # (a field asked alone; a hand-labelled part takes it too)
                     if key in values and f not in p.get("fixed", []):
                         p[f] = values[key][f]
+                if p.get("material") == "none":     # (no material: nothing to say)
+                    del p["material"]
                 for f, v in verdicts.items():
                     if key in v:
                         p[f] = v[key]

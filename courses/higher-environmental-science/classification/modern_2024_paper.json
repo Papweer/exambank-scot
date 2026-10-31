@@ -12,7 +12,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "context"
    }
   ],
   "q": 1,
@@ -35,7 +36,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    }
   ],
   "q": 2,
@@ -61,7 +63,8 @@
     "challenging": false,
     "fixed": [
      "challenging"
-    ]
+    ],
+    "material": "context"
    },
    {
     "label": "b.i",
@@ -72,7 +75,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "context"
    },
    {
     "label": "b.ii",
@@ -86,7 +90,8 @@
     "challenging": true,
     "fixed": [
      "challenging"
-    ]
+    ],
+    "material": "context"
    },
    {
     "label": "c.i",
@@ -99,7 +104,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "helps"
    },
    {
     "label": "c.ii",
@@ -112,7 +118,8 @@
      "c.i"
     ],
     "given": "The estate's felling and restocking plan (Source C) shows that softwoods are planted at a density of 2500 stems per hectare and hardwoods at 1600 stems per hectare.",
-    "challenging": true
+    "challenging": true,
+    "material": "context"
    }
   ],
   "q": 3,
@@ -133,7 +140,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "helps"
    }
   ],
   "q": 4,
@@ -156,7 +164,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": false
+    "challenging": false,
+    "material": "context"
    },
    {
     "label": "b",
@@ -171,7 +180,8 @@
      "a"
     ],
     "given": "Over its crop rotation period, Sitka spruce sequesters 726 tonnes CO2 per hectare and beech sequesters 810 tonnes CO2 per hectare.",
-    "challenging": true
+    "challenging": true,
+    "material": "context"
    }
   ],
   "q": 5,
@@ -194,7 +204,8 @@
     "relationships": [],
     "depends_on": [],
     "given": "",
-    "challenging": true
+    "challenging": true,
+    "material": "uses"
    }
   ],
   "q": 6,

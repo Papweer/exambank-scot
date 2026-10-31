@@ -634,8 +634,8 @@ How the site carries the wording and the credits, and takes something down:
 - **Physical Education's Section 2** ("Refer to a Personal Development Plan you have created", 8-10 of 50 marks) stays:
   unlike Dance, it is a part of a paper that stands without it, and a candidate has their plan (the maintainer,
   2026-10-31).
-- **A material and its question** (Business Management, AH Economics, Administration and IT; Environmental Science's
-  batches ran before this, so its questions have none and wait on a decision: [the audit](../../#decisions-waiting-for-the-maintainer)):
+- **A material and its question** (Business Management, AH Economics, Administration and IT; Environmental Science's,
+  asked alone after its batches, 2026-10-31):
   the model says what each question or part does with it, reading the material and the scheme's answer, not only the
   question's words: `uses` (its answer needs it), `helps` (it can be answered alone, but the material holds something
   that makes it easier) or `context` (it only sets the scene). A `helps` question has its material open beside it, as

@@ -77,7 +77,7 @@ def test_a_field_asked_alone_is_merged_alone_and_touches_no_paid_label(tmp_path,
     monkeypatch.setattr(classify, "COURSE_DIR", str(tmp_path))
     monkeypatch.setattr(classify, "store", lambda: st)
     monkeypatch.setattr(classify, "catalogue", lambda: [{"id": "modern_2024_p1_q1"}])
-    monkeypatch.setattr(classify, "LABELS", ["topic"])
+    monkeypatch.setattr(classify, "LABELS", ["topic", "material"])   # (as on a course with `materials`: its earlier answers have none)
     classify.merge()
     a, b, c = json.loads((d / "modern_2024_paper.json").read_text())[0]["parts"]
     assert (a["topic"], a["material"]) == ("HAND", "helps")          # (a hand fix stays; the new field lands)
