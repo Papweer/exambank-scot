@@ -154,7 +154,7 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const CHECKS = ["coverage", "layout", "spacing", "structure", "reset"] as const;
 const NAMED = 3;                    // formulas a maths reason names (its LaTeX and its measure), the rest marked only
 
-type Work = { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; overlaps: unknown[] }> };
+type Work = { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; squeezed: string[]; overlaps: unknown[] }> };
 /** a side's reasons as they are gathered: why it is listed, where on it, and what makes it malformed */
 interface Reasons { why: string[]; marks: Mark[]; malformed: string[]; at: Places }
 
@@ -232,6 +232,11 @@ function resetReasons(out: Reasons, r: NonNullable<Work["reset"]>[string]): void
     if (!ids.length) continue;
     out.why.push(`re-set: ${plural(ids.length, what)} ${done}`);
     for (const id of ids) out.marks.push(...out.at.object(undefined, id, `re-set: this ${what} was ${done}`));
+  }
+  for (const id of r.squeezed) {
+    out.why.push("re-set: justified lines set over each other");
+    out.malformed.push(`re-set: ${id}'s justified lines are set over each other`);
+    out.marks.push(...out.at.object(undefined, id, "re-set: these lines are set over each other"));
   }
 }
 

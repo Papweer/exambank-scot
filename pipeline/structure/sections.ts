@@ -29,6 +29,7 @@ import { glyphSubject, trace, TRACING } from "../core/trace.ts";
 import { asPrinted, kerning, lifted, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
+const KERNED_END = 0.12;            // em: a pair kerned against the space that ends a line (Imprint's "f ", 0.11) holds its line short
 export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
 
 export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; space: number }
@@ -182,6 +183,16 @@ function spacing(pg: PageModel, rec: Rec, ctx: TextCtx): number {
 const letter = (rec: Rec, options: string) => { const t = rec.runs.map((r) => r.s ?? "").join("").trim(); return t.length === 1 && options.includes(t); };
 const BESIDE = 1.5;                  // pt: a line whose baseline is this near a lone option letter's, right of it, is set beside it
 
+/** a lone line of three numbers or more, a graph's axis printed as one string, keeps its printed width, each number over
+ *  its tick (AH Biology 2022 Q7's years, its word spaces set tight, 4 pt wide by the last): tracked, up to ROW_MAX */
+export function holdRow(line: Run[], width: number, style: Style): void {
+  const w = layout.lineWidth(line, 0, style), chars = line.reduce((a, r) => a + layout.size(r, style) * [...(r.s ?? "")].length, 0);
+  if (!chars || !line.every((r) => r.s !== undefined) || !ROW.test(line.map((r) => r.s).join("")) || Math.abs(w - width) > ROW_MAX * width) return;
+  const t = Math.round(((width - w) / chars) * 1000);
+  if (t) for (const r of line) r.track = (r.track ?? 0) + t;
+}
+const ROW = /^[\d.,·−-]+(?: +[\d.,·−-]+){2,}$/, ROW_MAX = 0.05;   // (of its width)
+
 export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section[] {
   const style = ctx.style, letters = ctx.mcq ? recs.filter((r) => letter(r, ctx.options)) : [];
   const beside = (rec: Rec) => letters.some((l) => l !== rec && Math.abs(l.base - rec.base) <= BESIDE && l.x1 <= rec.x0 + 1);
@@ -277,7 +288,9 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
         || sec.lines.filter((l) => Math.abs(l.x1 - end) <= EDGE_TOL).length > 1
         || (fitted.length === lns.length - 1 && lns.slice(0, -1).every((l) => spacing(pg, l, ctx) > 0 && spaceGaps(pg, l.items, ctx.fonts, l.ph).length >= 3));   // (its lines'
                                       // spaces all stretched: justified in a box, AH CS 2016 Q2's playlist, Higher CS 2017 Q12)
-      if (fitted.length && atEdge && end - Math.min(...fitted) <= EDGE_TOL && tail <= end + EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
+      const short = end - Math.min(...fitted);       // (lines all stretched may end a kerned pair short: old Higher Chemistry 2015 Q39's "of ", 1.1 pt)
+      const level = short <= EDGE_TOL || (short <= KERNED_END * style.size && lns.slice(0, -1).every((l) => spacing(pg, l, ctx) > 0));
+      if (fitted.length && atEdge && level && tail <= end + EDGE_TOL && (last || lns.slice(0, -1).some((l) => spacing(pg, l, ctx)))) {
                                       // (its last line no longer than the others: N5 Physics 2019 Q12's label "1 mm thick / lead
                                       //  window", its first line's spaces wide, is set flush left)
         p.align = last > 0 ? "ja" : "j";
@@ -298,6 +311,7 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
       if (verdict === "unkerned") p.kern = 0;
       else if (verdict === "mixed" && own) p._mixed = own;
       track(lines, p.align, p.kern === 0 ? "plain" : "kerned");
+      if (lines.length === 1 && sec.lines.length === 1 && !p.align) holdRow(lines[0]!, sec.lines[0]!.x1 - sec.lines[0]!.x0, style);
       if (!p.align) for (const ln of lines) asPrinted(pg, ln, ctx.run);   // (its spaces as printed: it is not justified)
     }
     return measuresApart(out, edges, style);

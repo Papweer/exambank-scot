@@ -421,7 +421,10 @@ edge for the page's parity, its drawings and vertical rules, and the drawn lines
   vertical rule or are marks right of it (`MARKLIKE`: "1", "½", "(2)", "2•"). Only alone records join others.
 - **Its right edge** is known before building. In a table cell (by its centre), the cell's right less the line's
   inset from the cell's left (at least 1 pt). Elsewhere, the text column's edge (the text profile's `right`, measured
-  on schemes too), or none where unmeasured, which keeps every break hard.
+  on schemes too), or none where unmeasured, which keeps every break hard. A region narrower than `COLUMN` (0.6) of
+  its page is a two-column page's column: its edge is the furthest two of the column's lines end at, in its outer
+  quarter, else the region's (`columnEdge`; the document's one edge is its main text's, which a section of choices in two columns runs
+  past on the right and stops well short of on the left).
 - **Hanging labels:** a line of exactly two records, a label (`LABEL` in `text/chunks.ts`: a bullet or dash, a
   capital roman numeral, "(a)" or "a)", "(iv)", "1." or "2)") then its text, both horizontal, at most `TAB[1]` + 0.3
   (4.3 em) apart with no vertical rule between, is one record: the label, a `tab` run, the text. Its `hang` is the
@@ -452,7 +455,8 @@ the edge, else its longest line.
 
 ### Justified paragraphs
 
-A paragraph is justified (`align: "j"`) when its lines but the last end level (within `EDGE_TOL`), its last line is no
+A paragraph is justified (`align: "j"`) when its lines but the last end level (within `EDGE_TOL`, or `KERNED_END`
+(0.12 em) with all of them stretched: a pair kerned against a line's last space holds it short, Imprint's "f "), its last line is no
 longer than them, some line's spaces are stretched or squeezed (`spacing`: the median word gap more than 0.008 em off
 the body's word space), and the level lines stand at an edge: at the column's or cell's edge (within 4 em), two or
 more of them, or level with another line of the text, or all stretched with three spaces or more (set in a box or

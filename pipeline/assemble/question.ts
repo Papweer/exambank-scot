@@ -406,7 +406,7 @@ class QuestionWriter {
     for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
       const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
       (work.reset ??= {})[side] = { rebroken: name(r.rebroken), track: name(r.track), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
-        shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2), deeper: r2(f.deeper) })),
+        shrunk: name(r.shrunk), overflow: name(r.overflow), squeezed: name(r.squeezed), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2), deeper: r2(f.deeper) })),
         ...(r.grid ? { grid: r.grid } : {}) };
     }
   }

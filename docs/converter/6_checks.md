@@ -46,7 +46,7 @@ where it was found. Any stage can also fail with `thrown` (an error, `at` the no
 | `layout` | `layout` | `lines`, `condensed`, `bad` |
 | `spacing` | `spacing`, `kerning` | `pairs`, `off` |
 | `structure` | `cell`, `origin`, `slots`, `options`, `marks`, `parts`, `sheets` | `far`, `long` |
-| `reset` | `overflow`, `overlap` | `rebroken`, `scaled`, `track`, `shrunk` |
+| `reset` | `overflow`, `squeezed`, `overlap` | `rebroken`, `scaled`, `track`, `shrunk` |
 | `maths` | `maths-compile`, `maths-structure`, `maths-place`, `maths-look`, `maths-fine`, `maths-malformed` | `formulas`, `failing`, `malformed` |
 
 ### spec, claims, export
@@ -160,7 +160,7 @@ cleared](#how-a-flag-is-cleared)). The scheme's header row is not checked.
 | `cell` | A table cell's child reaches past its cell by more than `CELL_OUT` (2 pt left or right, 3 pt above); a turned text by its turned box |
 | `origin` | Two rows of a scheme, from one page, start more than `ORIGIN` (2 pt) apart: each frame is compared alone, so nothing else sees one row set off from the next |
 | `slots` | The paper side has no question number slot |
-| `options` | A multiple-choice question whose options were not found (option groups or a table's row keys: `assemble/options.ts`) |
+| `options` | A multiple-choice question whose options were not found (option groups or a table's row keys: `assemble/options.ts`), its letters not standing alone among its words (a diagram's labels or a key's) |
 | `marks` | A written question's leaf part with no marks on the paper, or in the scheme where the scheme has a Max mark column (a marks slot, or marks printed as text). A part the classification gives no marks (marked with another) needs none; a question without parts, or whose parts are marked together (the facts' "q"), needs marks somewhere |
 | `parts` | A leaf part with no marking row: its own, an ancestor's, or a whole question's (`q`) |
 | `sheets` | The question names a supplementary sheet its paper lacks (the index's `sheets_missing`) |
@@ -175,6 +175,7 @@ review list gives them reasons.
 | Code | Fails when |
 |---|---|
 | `overflow` | A text still runs past its room after the fit |
+| `squeezed` | A justified line runs `SQUEEZED` (12 pt) past its text's width: its words are drawn over each other (malformed) |
 | `overlap` | Two objects overlap after re-setting that did not in print (the failure says how deep, in pt, and where) |
 
 What was re-broken, scaled with its figure or table, tracked or shrunk is counted. The review list lists re-broken
@@ -484,7 +485,7 @@ in the `todo` table):
 **Malformed** (the maintainer, 2026-10-25: what a reader sees broken, not spacing or sizes): a conversion that failed;
 items lost or doubled;
 each `maths-malformed` formula ("<LaTeX>: <what>"); every `export` and `structure` failure; a formula not drawn; a
-picture drawn empty or faint; every collision. Re-setting's overflows and overlaps are reasons but not malformed.
+picture drawn empty or faint; every collision; a squeezed text. Re-setting's overflows and overlaps are reasons but not malformed.
 
 ## The review page
 

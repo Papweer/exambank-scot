@@ -40,12 +40,12 @@ test("review: a re-set side's re-broken paragraphs and shrunk labels are reasons
   const withText = { ...q, ms_style: { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }, sub: { size: 0.67, down: 0.25 } },
     ms: { q: { objects: [{ t: "text", id: "o3", x: 0, y: 0, w: 100, h: 14, paras: [{ runs: [{ s: "Answer" }] }] },
       { t: "text", id: "o4", x: 0, y: 20, w: 40, h: 10, paras: [{ runs: [{ s: "label" }] }] }] } } };
-  const e = reviewEntry(withText as never, { reset: { ms: { rebroken: ["o3"], shrunk: ["o4"], overlaps: [] } } }, checks());
+  const e = reviewEntry(withText as never, { reset: { ms: { rebroken: ["o3"], shrunk: ["o4"], squeezed: [], overlaps: [] } } }, checks());
   assert.equal(e.reset.ms, true);
   assert.ok(e.todo.ms!.why.includes("re-set: 1 paragraph re-broken"), JSON.stringify(e.todo.ms!.why));
   assert.ok(e.todo.ms!.why.includes("re-set: 1 label shrunk to fit"), JSON.stringify(e.todo.ms!.why));
   assert.deepEqual(e.todo.ms!.marks?.map((m) => m.title), ["re-set: this paragraph was re-broken", "re-set: this label was shrunk to fit"]);
-  const same = reviewEntry(withText as never, { reset: { ms: { rebroken: [], shrunk: [], overlaps: [] } } }, checks(), { frames: {} });
+  const same = reviewEntry(withText as never, { reset: { ms: { rebroken: [], shrunk: [], squeezed: [], overlaps: [] } } }, checks(), { frames: {} });
   assert.equal(same.reset.ms, false);
   assert.deepEqual([same.todo.ms!.why, same.todo.ms!.malformed], [[], undefined]);
 });

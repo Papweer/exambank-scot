@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fitGroup, fitText, lines, over, SLACK, TOL, GROUP_MIN, type Fitting } from "../../reset/fit.ts";
+import { fitGroup, fitText, lines, over, squeezed, SLACK, SQUEEZED, TOL, GROUP_MIN, type Fitting } from "../../reset/fit.ts";
 import { CLEAR, limit, type Obstacle } from "../../reset/rooms.ts";
 import type { TextIR } from "../../assemble/ir.ts";
 import type { Run } from "../../structure/runs.ts";
@@ -94,4 +94,31 @@ test("rooms: a line runs to the first thing beside it, never short of its printe
   assert.equal(limit([ob([178, 195, 190, 215])], line, self, 400), 180);                                  // (touching it: its end kept)
   assert.equal(limit([ob([220, 190, 260, 230], [260, 190, 220, 230])], line, self, 400), 220 + 40 * (230 - 211) / 40 - CLEAR);   // (a slanted stroke: where it enters the band)
   assert.equal(limit([{ owner: self, box: [250, 190, 260, 230] }], line, self, 400), 400);                // (its own lines)
+});
+
+test("fit: a text over at its long lines flows at their room, a short last line's narrow room no rule for them, no word left alone (revised Higher Biology 2013 Q8)", () => {
+  const a = "The flasks were placed in a water bath at twenty for ten minutes. After", b = "of yeast suspension was added to each and oxygen sensors fitted as shown";
+  const t = text([[{ s: a }, { lb: 1 }, { s: b }, { lb: 1 }, { s: "in the diagram." }]], 300), [w1, w2, w3] = ends(t) as [number, number, number], W = Math.max(w1, w2) - 30;
+  const f = fitting(t, [W, W, w3 + 120]);
+  assert.equal(fitText(f, style), "rebroken");
+  assert.equal(t.w, Math.round(W * 100) / 100);
+  assert.equal(lines(t, style).length, 3, JSON.stringify(t.paras[0]!.runs));
+  assert.ok(lines(t, style).every((l) => l.w <= W + TOL), JSON.stringify(lines(t, style)));
+});
+
+test("fit: printed breaks past the push stay where the pushed words fit the next line", () => {
+  const a = "The flasks were placed in a water bath at twenty degrees", c = "A third line as printed";
+  const t = text([[{ s: a }, { lb: 1 }, { s: "for ten minutes." }, { lb: 1 }, { s: c }]], 400), [w1, , w3] = ends(t) as [number, number, number];
+  fitText(fitting(t, [w1 - 40, w1 - 40, w3 + 5]), style);
+  assert.deepEqual(t.paras[0]!.runs.at(-1), { s: c });
+  assert.equal(lines(t, style).length, 3, JSON.stringify(t.paras[0]!.runs));
+});
+
+test("a justified line well past its text's width is squeezed; a plain one is not", () => {
+  const t = text([[{ s: "words set in a justified paragraph over its width" }]], 100), e = ends(t)[0]!;
+  assert.equal(squeezed(t, style), false);
+  t.paras[0]!.align = "j";
+  assert.equal(squeezed(t, style), true);
+  t.w = e - SQUEEZED + 1;
+  assert.equal(squeezed(t, style), false);
 });

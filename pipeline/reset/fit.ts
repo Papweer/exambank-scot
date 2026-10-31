@@ -5,19 +5,20 @@
 //     the whole text, the least that fits every line; code goes no further); "stands" (no tracking fits it, but it is
 //     over by SLACK at most: left at its size, as a font's wider advance by a fraction of a point is no reason to set
 //     a whole table smaller, AH Mathematics' schemes' lone "•" 0.68 pt over); "group" (in a figure or table: its
-//     group decides, fitGroup); "rebroken" (a paragraph with soft breaks re-broken at its room, forced breaks kept,
-//     rebreak.js's rule); "shrunk" (a label of LABEL_WORDS words or fewer set to its room, no smaller than GROUP_MIN);
+//     group decides, fitGroup); "rebroken" (a paragraph with soft breaks flowed at the room of its lines over theirs,
+//     forced breaks kept); "shrunk" (a label of LABEL_WORDS words or fewer set to its room, no smaller than GROUP_MIN);
 //     "overflow" (still over: listed for review)
 //   fitGroup(texts, pending, style) -> the one scale a figure's or table's texts take: the least that fits those still
 //     over, given to all of them (sizes never mix in a figure or table); a text no scale down to GROUP_MIN fits is
 //     flagged and sizes nothing (it would set the whole group at GROUP_MIN and still not fit: N5 CS 2014 Q17's key labels)
 //   scaleText(t, style, f): its sizes times f, its line pitch kept (it stays on its printed lines)
+//   squeezed(t, style) -> a justified line of it runs SQUEEZED past its width
 // A line's limit is its room's right end in the text's frame (rooms.ts); lines may run TOL past it. A text's width
 // afterwards holds its lines and never crosses its narrowest room (it is where the editor re-wraps it; a justified
 // text's too, its lines spread to it).
 
 import { layout } from "../core/site.ts";
-import { txAtoms, txBareBreaks, txLineRanges, txRebreak, txRuns } from "../../site/js/core/rebreak.js";
+import { txAtoms, txBareBreaks, txBrAfter, txFurthest, txLineRanges, txMeasure, txRuns, type Atom } from "../../site/js/core/rebreak.js";
 import type { TextIR } from "../assemble/ir.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
@@ -26,6 +27,7 @@ import { r2 } from "../core/geom.ts";
 export const TRACK_MAX = 0.05, GROUP_MIN = 0.85, LABEL_WORDS = 3;
 export const TOL = 0.25;            // pt a line may run past its limit (rounding, the widths' last digit)
 export const SLACK = 1;             // pt a text no tracking fits may still run past its limit, left as it is
+export const SQUEEZED = 12;         // pt a justified line may run past its text's width before it counts as squeezed
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
 export type Step = "fits" | "track" | "stands" | "group" | "rebroken" | "shrunk" | "overflow";
@@ -87,21 +89,59 @@ function spacingFor(t: TextIR, style: Style, limits: readonly number[]): number 
   return Math.ceil(v * 1000) / 1000;
 }
 
-/** the paragraphs re-broken at width W from their first line over it -> whether any was */
+/** the breaks of a paragraph flowed at W from its line k, starting at from: each line takes the words that fit, those pushed
+ *  off it leading the next printed line; where the two fit together that line's break and all after it stay. (txRebreak,
+ *  the editor's, keeps a printed break while the pushed words alone fit before it: revised Higher Biology 2013 Q8's "time"
+ *  on a line of its own.) */
+function flow(atoms: Atom[], soft: Set<number>, from: number, k: number, W: number, hang: number, st: Parameters<typeof txMeasure>[1]): Set<number> {
+  const limit = txBrAfter(atoms, from), printed = [...soft].filter((i) => i > from && i < limit).sort((a, b) => a - b);
+  const out = new Set([...soft].filter((i) => i <= from || i > limit));
+  const rest = (i: number) => { for (const b of printed) if (b >= i) out.add(b); };
+  for (let pos = from, n = k; ; n++) {
+    if (printed.includes(pos)) { rest(pos); break; }
+    const next = printed.findIndex((i) => i > pos), end = (next < 0 ? undefined : printed[next + (pos === from ? 0 : 1)]) ?? limit, room = W - (n > 0 ? hang : 0);
+    if (txMeasure(atoms.slice(pos, end), st) <= room + 0.01) { rest(end); break; }
+    const best = txFurthest(atoms, pos, limit, room, st);
+    if (best === null || best >= limit) break;
+    out.add(best);
+    pos = best;
+  }
+  return out;
+}
+
+/** the paragraphs flowed at width W from each line still over it -> whether any was */
 function rebreak(t: TextIR, style: Style, W: number): boolean {
   const st = ownStyle(t, style), bare = txBareBreaks(t);
   let changed = false;
   for (const p of t.paras) {
     if (!p.runs.some((r) => r.lb)) continue;
-    const { atoms, soft } = txAtoms(p), hang = p.hang ?? 0;
-    const ranges = txLineRanges(atoms, soft), widths = layout.linesOf(p).map((ln, n) => (n > 0 ? hang : 0) + layout.lineWidth(ln, hang, st));
-    const first = widths.findIndex((w) => w > W + TOL);
-    if (first < 0 || !ranges[first]) continue;
-    const next = txRebreak(atoms, soft, ranges[first]!.s, W - 1, hang, layout.paraStyle(st, p));   // (rebreak.js lets a line run 1 pt on)
-    p.runs = txRuns(atoms, next, bare) as Run[];
-    changed = true;
+    const hang = p.hang ?? 0, para = layout.paraStyle(st, p);
+    for (let done = -1; ;) {
+      const { atoms, soft } = txAtoms(p), ranges = txLineRanges(atoms, soft);
+      const k = layout.linesOf(p).findIndex((ln, n) => n > done && (n > 0 ? hang : 0) + layout.lineWidth(ln, hang, st) > W + TOL);
+      if (k < 0 || !ranges[k]) break;
+      p.runs = txRuns(atoms, flow(atoms, soft, ranges[k]!.s, k, W, hang, para), bare) as Run[];
+      changed = true;
+      done = k;
+    }
   }
   return changed;
+}
+
+/** the width to re-break a text at: the narrowest room of the lines over theirs */
+const roomOver = (t: TextIR, style: Style, limits: readonly number[]) =>
+  Math.min(...lines(t, style).flatMap((l, k) => { const r = limits[k] ?? limits[limits.length - 1]!; return l.x + l.w > r + TOL ? [r] : []; }));
+
+/** the text re-broken at the room of its lines over theirs (a short last line's room beside a label, 198 pt under two of 380, is
+ *  none for the rest: revised Higher Biology 2013 Q8's, squeezed over themselves), else, its lines not then in their own
+ *  rooms, at its narrowest; its width that -> whether any was */
+function rebroken(t: TextIR, style: Style, limits: readonly number[]): boolean {
+  let W = roomOver(t, style, limits);
+  if (!rebreak(t, style, W)) return false;
+  const room = (k: number) => Math.min(W, limits[k] ?? limits[limits.length - 1]!);
+  if (!fits(t, style, lines(t, style).map((_, k) => room(k)))) { W = Math.min(...limits); rebreak(t, style, W); }
+  t.w = r2(W);
+  return true;
 }
 
 const words = (t: TextIR) => t.paras.map((p) => p.runs.map((r) => r.s ?? "x").join("")).join(" ").split(/\s+/).filter(Boolean).length;
@@ -112,6 +152,12 @@ export function fitScale(t: TextIR, style: Style, limits: readonly number[]): nu
   let f = 1;
   lines(t, style).forEach((l, k) => { if (l.w > 0) f = Math.min(f, ((limits[k] ?? Infinity) - l.x) / l.w); });
   return Math.max(0, f);
+}
+
+/** a justified text set this far past its width has its lines' words drawn over each other */
+export function squeezed(t: TextIR, style: Style): boolean {
+  const st = ownStyle(t, style);
+  return t.paras.some((p) => p.align && layout.linesOf(p).some((ln, n) => (n > 0 ? p.hang ?? 0 : 0) + layout.lineWidth(ln, p.hang ?? 0, st) > t.w + SQUEEZED));
 }
 
 /** a text's width once fitted: its lines held, its narrowest room not crossed (a justified one keeps its width) */
@@ -133,11 +179,8 @@ export function fitText(f: Fitting, style: Style): Step {
       if (over(t, style, limits) <= SLACK) step = "stands";
       else if (f.code) step = "overflow";
       else if (f.inGroup) return "group";
-      else if (rebreak(t, style, Math.min(...limits))) {
-        const W = Math.min(...limits);
-        step = fits(t, style, lines(t, style).map(() => W)) ? "rebroken" : "overflow";
-        t.w = r2(W);
-        return step;
+      else if (rebroken(t, style, limits)) {
+        return fits(t, style, lines(t, style).map(() => t.w)) ? "rebroken" : "overflow";
       } else if (oneLine(t) && words(t) <= LABEL_WORDS) {
         const s = fitScale(t, style, limits);
         scaleText(t, style, Math.max(GROUP_MIN, Math.floor(s * 1000) / 1000));

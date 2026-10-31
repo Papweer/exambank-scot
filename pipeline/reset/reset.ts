@@ -14,7 +14,7 @@
 // text that grew moves down (compact.js), slots and marks riding the line they printed
 // level with, and what was set with a line's end (a space or two after it) along with that end; and last, what now runs
 // into something it stood apart from in print (overlaps.ts).
-// The report: { rebroken, track, scaled: [{ group, scale }], shrunk, overflow, overlaps: [{ a, b, what, at }] } (objects;
+// The report: { rebroken, track, scaled: [{ group, scale }], shrunk, overflow, squeezed, overlaps: [{ a, b, what, at }] } (objects;
 // the writer names them by their ids).
 // An old paper's label columns move onto the newest paper's grid first (grid.ts;
 // docs/converter/5_assembly.md, "An old paper's grid move"). Not yet: a scheme column widening into its neighbour's
@@ -30,7 +30,7 @@ import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { objectsOf, placed, type FrameIR, type GroupIR, type ObjIR, type PrintedLine, type TextIR } from "../assemble/ir.ts";
 import { textHeight } from "../assemble/frame.ts";
-import { fitGroup, fitText, lines, over, ownStyle, type Fitting } from "./fit.ts";
+import { fitGroup, fitText, lines, over, ownStyle, squeezed, type Fitting } from "./fit.ts";
 import { trace, TRACING } from "../core/trace.ts";
 import { drawnAt, limit, nextBeside, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
 import { overlaps, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
@@ -46,7 +46,7 @@ const BASE_MOVE = 0.05;             // pt: a text's first baseline moved less th
 export const SET_WITH = 1.0;               // em: a thing printed this close after the end of a text's line was set with it (a space or
                                     // two: an equation's arrow, its own text); further off it stood at a tab or in a column
 
-export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: Finding[];
+export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; squeezed: ObjIR[]; overlaps: Finding[];
   grid?: Grid }                     // (an old paper's: each level's shift onto the newest paper's grid, grid.ts)
 
 export const needed = (m: DocMeasures): boolean => m.profile.body.family !== "house";
@@ -159,7 +159,7 @@ export function alongLines(anchors: ReadonlyMap<ObjIR, { to: ObjIR; line: number
 
 export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt,
   held: (t: TextIR) => boolean, moved: ReadonlyMap<ObjIR, number> = new Map()): ResetReport {
-  const report: ResetReport = { rebroken: [], track: [], scaled: [], shrunk: [], overflow: [], overlaps: [] };
+  const report: ResetReport = { rebroken: [], track: [], scaled: [], shrunk: [], overflow: [], squeezed: [], overlaps: [] };
   for (const frame of frames) {
     const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
     const before = new Map<ObjIR, { x: number; y: number; rows?: number[] }>(), letters = new Map<TextIR, number[] | null>();
@@ -202,6 +202,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       report.overflow.push(...still.map((f) => f.t));
       if (TRACING && s < 1) for (const f of waiting) trace("reset.scaled", subjectOf(frame, f.t), { scale: s });
     }
+    for (const [t] of texts) if (squeezed(t, style)) report.squeezed.push(t);
     for (const [t] of texts) {                        // (each text on its printed baseline: its first line's height changed with
       if (t.rot !== undefined) continue;              //  its sizes, a formula's kept or the text's scaled, moves its top, not
       const d = base0.get(t)! - firstBase(t, style);  //  its line: what shares its printed line stays level with it)

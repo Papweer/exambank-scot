@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
+import { layout } from "../../core/site.ts";
 import { claimSide, type TextObj } from "../../structure/region.ts";
+import { holdRow } from "../../structure/sections.ts";
 
 // real texts of N5 Design and Manufacture whose sections equal Python's (stage 2's comparison of objects)
 const course = loadCourse("n5-design-and-manufacture"), env = workerEnv();
@@ -105,4 +107,15 @@ test("slots: an old scheme row's reprinted parent letter is that part's label, d
   const parents = s.slots.filter((sl) => sl.kind === "label" && sl.part === "c");
   assert.ok(parents.length >= 4, String(parents.length));                     // (c (i), c (ii), c (iii), c (iv))
   assert.ok(!s.objects.some((o) => o.kind === "text" && o.section.paras.map((p) => p.runs.map((r) => r.s ?? "").join("")).join("").trim() === "c"));
+});
+
+test("a lone row of numbers keeps its printed width, tracked; words, or a row too far off, stay as they are", () => {
+  const style = { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }, sub: { size: 0.67, down: 0.25 }, space: 0.28 };
+  const row = [{ s: "1988 1989 1990 1991 1992" }], w = layout.lineWidth(row, 0, style);
+  holdRow(row, w - 2, style);
+  assert.ok(Math.abs(layout.lineWidth(row, 0, style) - (w - 2)) < 0.15);
+  const words = [{ s: "year of birth in print" }], far = [{ s: "1 2 3 4" }];
+  holdRow(words, layout.lineWidth(words, 0, style) - 2, style);
+  holdRow(far, layout.lineWidth(far, 0, style) / 2, style);
+  assert.deepEqual([words, far], [[{ s: "year of birth in print" }], [{ s: "1 2 3 4" }]]);
 });

@@ -435,7 +435,7 @@ Both draw a PNG for a person to look at; both need the course converted (and, fo
 
 ```
 node pipeline/tools/comparesheet.ts --course C [ids…] [--all | --word W | --collisions | --lines [--frame K] | --pictures] [--most 80] --out sheet.png
-node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds track,scaled,rebroken,shrunk,overflow,overlaps] --out sheet.png
+node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds track,scaled,rebroken,shrunk,overflow,squeezed,overlaps] --out sheet.png
 ```
 
 `comparesheet` reads the course's last captures and makes the printed planes again in-process. Each row shows the

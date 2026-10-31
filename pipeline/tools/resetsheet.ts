@@ -2,7 +2,7 @@
 // (tracking, one size for its figure or table, re-broken, shrunk, still over) or that overlaps something it did not in
 // print (docs/converter/5_assembly.md, "Overlaps"), drawn by the site's core in red over its printed crop (an overlap's
 // place outlined in blue).
-//   node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds track,scaled,rebroken,shrunk,overflow,overlaps] --out sheet.png
+//   node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds track,scaled,rebroken,shrunk,overflow,squeezed,overlaps] --out sheet.png
 // From the course's export (pipeline/export/q/): each text's printed page box and model origin in the work file. The
 // crop is rendered by MuPDF at SCALE px/pt; the drawn text is placed at the origin it printed from, as if nothing had
 // moved (compaction's moves are not shown), so its ink and the print's should coincide.
@@ -16,7 +16,7 @@ import { release } from "../pdf/mupdf.ts";
 import { corePage } from "./corepage.ts";
 
 export const SCALE = 3, PAD = 6;
-const KINDS = ["track", "scaled", "rebroken", "shrunk", "overflow", "overlaps"] as const;
+const KINDS = ["track", "scaled", "rebroken", "shrunk", "overflow", "squeezed", "overlaps"] as const;
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, kinds: { type: "string" }, out: { type: "string" } } });
 if (!values.course || !values.out) { process.stderr.write("usage: resetsheet.ts --course C [ids…] [--kinds track,scaled,…] --out sheet.png\n"); process.exit(2); }

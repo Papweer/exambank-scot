@@ -357,7 +357,7 @@ level a little apart from where the newest paper does. Each level's text column 
 | `stands` | No tracking fits, but it is over by `SLACK` (1 pt) at most | Left at its size: a font's wider advance by a fraction of a point is no reason to set a whole table smaller |
 | `overflow` | A text all code (or Times) | Listed; code is never re-broken or set smaller |
 | `group` | In a table or a figure | Its group decides, below |
-| `rebroken` | A paragraph with soft breaks | Re-broken from its first overlong line at its narrowest room (`rebreak.js`, the editor's rule: words never cross a forced break), and its `w` set to it; `overflow` where it still runs over |
+| `rebroken` | A paragraph with soft breaks | Flowed at the room of its lines over theirs (`flow` in `fit.ts`): each line takes the words that fit, those pushed off it lead the next printed line, and where the two fit together that line's break and all after it stay; words never cross a forced break. Its `w` is set to that room. Where a line then misses its own room (a label beside a short last line), it is flowed at its narrowest room instead; `overflow` where it still runs over |
 | `shrunk` | One line of `LABEL_WORDS` (3) words or fewer | Set to its room, never smaller than `GROUP_MIN` (0.85); `overflow` where that is not enough |
 | `overflow` | Anything else | Listed for review |
 

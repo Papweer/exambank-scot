@@ -26,6 +26,7 @@ import type { PageModel } from "../pdf/page.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { Crossings, Ends } from "../text/chunks.ts";
+import { regionText } from "../text/rows.ts";
 import { runs, type AnswerRun } from "./answers.ts";
 import { Claims, ItemKind, NOBODY, PAGE, PENDING, Why } from "./claims.ts";
 import { segments, strokeEnds, underlines } from "./decorations.ts";
@@ -33,7 +34,7 @@ import { figures, GAP, PAD, type FigItem, type FigText } from "./figures.ts";
 import { chooseLetters, optionLetter, TOL } from "./options.ts";
 import { EDGE, membership, type PageMembers } from "./regions.ts";
 import { DOC_PAIRS, docKern, type Run, type RunCtx } from "./runs.ts";
-import { buildSections, lineRecords, workingApart, type Section, type Style, type TextCtx } from "./sections.ts";
+import { buildSections, EDGE_TOL, lineRecords, workingApart, type Section, type Style, type TextCtx } from "./sections.ts";
 import { mergePieces, sharedGroups } from "./shared.ts";
 import { slots, type Slot } from "./slots.ts";
 import { grids, PAST, type Grid } from "./tables.ts";
@@ -233,6 +234,28 @@ const outlinesOf = (pg: PageModel): ReadonlySet<number> => {
 };
 const OUTLINES = new WeakMap<PageModel, Set<number>>();
 
+/** a two-column page's column's edge: the furthest two of its lines end at, in the column's outer quarter (nearer its
+ *  start they are labels' ends: old Higher Biology 2015 Q22's page, a diagram under two lines of text), else its region's.
+ *  (The document's one edge is its main text's, where old Higher Chemistry's marks column starts, 487.6: 51 pt short of
+ *  its column of choices, 204 pt past the column left of it, its line breaks all read as forced and its short lines'
+ *  room cut.) */
+export function columnEdge(pg: PageModel, rect: Box): number {
+  const edges = COLUMNS.get(pg) ?? COLUMNS.set(pg, new Map()).get(pg)!;
+  let edge = edges.get(rect[2]);
+  if (edge === undefined) {
+    const g = pg.glyphs, mask = new Uint8Array(g.n);
+    for (let k = 0; k < g.n; k++) if (rect[0] <= g.x[k]! && g.x[k]! < rect[2] && g.dir[k] === 0) mask[k] = 1;
+    const ends = regionText(pg, mask).lines().flatMap((l) => { const ks = Array.from(l).filter((k) => !isSpace(g.c[k]!)); return ks.length ? [Math.max(...ks.map((k) => g.a1[k]!))] : []; });
+    const outer = rect[2] - (rect[2] - rect[0]) / 4;
+    edge = Math.max(-Infinity, ...ends.filter((e) => e >= outer && ends.filter((x) => Math.abs(x - e) <= EDGE_TOL).length >= 2));
+    if (edge === -Infinity) edge = rect[2];
+    edges.set(rect[2], edge);
+  }
+  return edge;
+}
+const COLUMN = 0.6;                 // of a page's width: a region narrower is one of its columns
+const COLUMNS = new WeakMap<PageModel, Map<number, number>>();
+
 /** 8. text: the lines of the glyphs nobody has, each line's right edge known (its cell's, or the column's); a paper's
  *  working note printed as a text's last paragraph a text of its own */
 function claimTexts(cl: Claiming, text: RegionText): void {
@@ -244,7 +267,7 @@ function claimTexts(cl: Claiming, text: RegionText): void {
   const outlines = outlinesOf(pg);
   const formulas = s.formulas.filter((f) => f.page === r.page && f.piece === piece && f.region === rno)
     .map((f) => ({ a0: f.a0, a1: f.a1, size: f.size, y: f.baseline, box: f.box, line: f.line, id: f.id, run: f.run }));
-  const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)), upright: s.upright.get(r.page),
+  const ctx: TextCtx = { ...text, run: { ...text.run, rules }, formulas, cells, right: r.rect[2] - r.rect[0] < COLUMN * pg.w ? columnEdge(pg, r.rect) : s.right[(r.page % 2) as 0 | 1] ?? null, drawings: cl.drawings.map((d) => drawn(pg, d)), upright: s.upright.get(r.page),
     vrules: cl.drawings.filter((d) => ds.kind[d] === DrawKind.V).map((d) => drawn(pg, d)), crossings: crossings(pg, cl.drawings, new Set(unders), outlines),
     ends: new Ends(unclaimed(cl, ItemKind.DRAWING, cl.drawings).filter((d) => !outlines.has(d)).flatMap((d) => strokeEnds(pg, d))) };   // (a figure's, to come)
   const built = buildSections(pg, lineRecords(pg, mask, ctx), ctx);
