@@ -56,6 +56,8 @@ A course may leave routine and challenging out (`unlabelled` in its `course.json
 asked for them, `merge` drops them from the classification files (and from `fixed`), `report` says nothing of them,
 `compare` and `challenging` refuse, and the site, told by the course's profile, does not offer them.
 | `on_course`, `course_note` | question | the model | `fields.md` and the course's Topics | Browse ("Current course") |
+| `dated`, `dated_note` | question | the model, in a course whose content dates | `fields.md` | a short note on the question |
+| `material`: each material's `uses`, `helps` or `context` | question or part | the model, given the material and the scheme's answer | `fields.md` | the material open beside it, or a closed tab |
 | unit, topics, kind, relationships | question | from its parts' (`labelsOf`) | `fields.md` | Browse |
 
 ## Parts and questions
@@ -139,7 +141,9 @@ standard price), the key `ANTHROPIC_API_KEY` from `.env`.
 - **The answer's schema** (`schema()`) fixes the vocabulary: a topic, kind or relationship the course does not have
   cannot be answered. A course without `SKILLS` topics is not asked for skills, one without relationships for
   relationships. Per part: the labels, `depends_on`, `given`, `routine` with `sure` and `why`, `challenging` with
-  `challenging_sure` and `challenging_why`; per question `on_course` (yes, partial, no) and `course_note`.
+  `challenging_sure` and `challenging_why`; per question `on_course` (yes, partial, no) and `course_note`, and where a
+  course's content dates `dated` (law, advice or current affairs a learner should no longer rely on, its answers
+  written for an earlier year: Modern Studies, Care, Health and Food Technology) with a short `dated_note`.
 - **The model** is Sonnet 5.5, `claude-sonnet-5-5`, for every batch run (`CLASSIFY_MODEL` in the environment names
   another, such as `claude-opus-5-5`; `cost()` counts each run at its model's batch prices, `PRICES`), effort `high`,
   up to 32,000 output tokens.

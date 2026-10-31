@@ -36,8 +36,7 @@ Contents:
   questions naming them; "Question n" headings; choices of whole questions read for the totals; marking principles
   by type of question; Geography's OS maps as a paper's sheets.
 - The other courses need some of: materials beyond History's labelled text sources (spreads of sources, charts and
-  articles, a case study or passage several questions share); choice rules and a learner's options; colour pictures
-  kept whole at a resolution to read; their own subject families.
+  articles, a case study or passage several questions share); choice rules; their own subject families.
 
 ## What the site leaves out
 
@@ -241,8 +240,8 @@ Each need: the courses that have it, what the site does now, and what to build. 
   of them in its total and time. Otherwise every question is to be attempted, a question's parts' marks must add up to
   its own (`tools/check.py`), and a bold "OR" line is page furniture.
 - **To build:** choice rules in the papers' data (one of a group, either/or parts, any n of m); a question's option
-  as a label; the learner's options in a course (their History parts, their RMPS religion), kept in the browser and
-  narrowing Browse, Practice and the builder; the builder printing the rubric and totalling a paper by its rules.
+  as a label; the builder printing the rubric and totalling a paper by its rules. A learner picks their options by
+  filtering; the site does not remember them (Decisions).
 
 ### 4. Extended answers: *writing*
 
@@ -311,8 +310,12 @@ Each need: the courses that have it, what the site does now, and what to build. 
   `pipeline/tools/sheets.ts`). Geography's OS maps are a paper's sheets: rendered whole once a paper as a JPEG of 250
   ppi (`MAP_PPI`), a 2,048 px view copy swapped for it when zoomed or full screen, and each map printed as a PDF at
   its printed size beside a built paper.
-- **To build:** a picture in a question kept whole as printed (no text taken out), at a resolution to read, in colour
-  (Art and Design, Photography, Media's poster); the builder printing a colour insert.
+- **Colour is done:** a picture in a question is kept in colour, CMYK converted to RGB, a JPEG at `SITE_PX` (N5 Design
+  and Manufacture's and Graphic Communication's in the bank), and a colour supplementary sheet is a vector page. The
+  picture courses' papers (checked 2026-10-31: 300 ppi CMYK, no masks) need nothing new for it.
+- **To build for them:** tick-box multiple choice (Photography), and the expressive-arts family; whether
+  `SITE_PX`'s 192 ppi at printed size shows Photography's depth of field and noise is to be looked at on its first
+  paper.
 
 ### 8. Notation: *notation*
 
@@ -488,7 +491,7 @@ What each step opens up. Mathematics comes first; after it, the order the mainta
    sources in a panel, answer booklets, marking principles by type, choices read for the totals. Nearest: N5 Modern
    Studies (sources, one part of two in each section, principles by type) and N5 RMPS (one part in each section,
    principles by type); then Economics, Classical Studies, Sociology, Psychology, Business Management.
-4. **Pictures and drawings:** Art and Design, Photography (colour, resolution, permission); Engineering Science and
+4. **Pictures and drawings:** Art and Design, Photography (tick boxes, resolution); Engineering Science and
    Electronics.
 
 ## Where the papers are
@@ -628,4 +631,20 @@ How the site carries the wording and the credits, and takes something down:
   are not modelled: a learner picks by filtering Browse and Practice by topic, as Computing Science's Database or
   Web is picked. A paper-builder option for optional questions may come later, low priority. A learner's chosen
   options are not remembered (the maintainer, 2026-10-28).
+- **Answers that date** (Modern Studies, Care, Health and Food Technology): every year stays; the classification
+  flags a question whose scheme a learner should no longer rely on, with a short note, and the site shows the note on
+  that question (`dated`, `dated_note`: [classification.md](classification.md); the maintainer, 2026-10-31).
+- **Physical Education's Section 2** ("Refer to a Personal Development Plan you have created", 8-10 of 50 marks) stays:
+  unlike Dance, it is a part of a paper that stands without it, and a candidate has their plan (the maintainer,
+  2026-10-31).
+- **A material and its question** (Business Management, AH Economics, Administration and IT, Environmental Science):
+  the model says what each question or part does with it, reading the material and the scheme's answer, not only the
+  question's words: `uses` (its answer needs it), `helps` (it can be answered alone, but the material holds something
+  that makes it easier) or `context` (it only sets the scene). A `helps` question has its material open beside it, as
+  in the exam, where hiding it would make the question harder than it was; it is no reading part, so a topic drill
+  keeps it (the maintainer, 2026-10-31: "there are questions that can be answered independently but the source
+  contains useful info about that question that makes it easier").
+- **Third parties' pictures** (Art and Design, Photography, Media): published with their credits as the sites mirroring
+  the papers do, the takedown route open ([Permission](#permission); the maintainer, 2026-10-31).
+- **Alternatives' labels** stay "(A)" and "(B)" (the maintainer, 2026-10-31).
 - **Later:** answers typed on screen (not needed for the sciences and mathematics, whose answers stay on paper).
