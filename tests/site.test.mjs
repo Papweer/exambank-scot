@@ -1478,6 +1478,20 @@ check(onePage.both.length === 1 && onePage.both[0][1].join() === `Worksheet for 
 check(await page.evaluate(() => { browseFilters(); const asked = new Set(C.entries.flatMap(e => e.commands || [])), offered = FILTERS.find(f => f.id === "cmd").opts.map(o => o[0]); return offered.length > 0 && offered.every(k => asked.has(k)) && !offered.includes("complete"); }),
       "the command words offered are those the course's questions ask with");
 
+// ---------- a given's scripts, as typed and read back ("R_A", "u_{n+1}", "f^{-1}(x)"), so an edit leaves one as it was ----------
+const scripts = await page.evaluate(() => {
+  const was = C.profile.formulas;
+  C.profile.formulas = true;                                  // (the course open has none)
+  const out = ["R_A is 39 kN", "u_{n+1} = 3u_n + 4", "log_3(x + 4)", "f^{-1}(x)", "m s^-2", "X^{H}X^{h}", "10^{16} m", "a $x^2$ b"]
+    .map(t => { const runs = textRuns(t); return [JSON.stringify(runs) === JSON.stringify(textRuns(runsText(runs))), runs.map(r => r.s ?? r.tex).join("|")]; });
+  C.profile.formulas = was;
+  return out;
+});
+check(scripts.every(([same]) => same) && scripts[1][1] === "u|n+1| = 3u|n| + 4" && scripts[3][1] === "f|−1|(x)" && scripts[5][1] === "X|H|X|h",
+      "a given's powers and subscripts are read as typed, braces or none, and come back as they were", JSON.stringify(scripts));
+const asName = await page.evaluate(() => { const was = C.profile.formulas; C.profile.formulas = false; const runs = textRuns("mysqli_query($q)"); C.profile.formulas = was; return runs.length; });
+check(asName === 1, "in a course without formulas an underscore is a name's", String(asName));
+
 // ---------- ✓ and ✗ in each design the papers print (docs/fonts.md): the plain ones Wingdings', U+FE00 Wingdings 2's, U+FE01
 // Zapf Dingbats', each on its own advance ----------
 const marks = await page.evaluate(async () => {

@@ -133,20 +133,28 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const dayWord = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? "today" : `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 
 // ---------- a short rich text (a part's stated result): runs, typed as text the typing aids' way ----------
-// "^" raises and "_" lowers what follows to a space ("m s^-2"), "x10^" is a power of ten; "." between digits becomes
-// the paper's "·" where it prints that (middleDot); "$…$" is a formula, its LaTeX kept whole, in a course whose
-// questions have formulas (its profile's `formulas`: not Computing Science's "$query")
-const givenHint = () => `^ for a power: m s^-1${C.profile.formulas !== false ? "; $…$ for a formula" : ""}`;
-const runsText = runs => (runs || []).map(r => "tex" in r ? `$${r.tex}$` : r.sup ? `^${r.s}` : r.sub ? `_${r.s}` : r.s).join("");
+// "^" raises and "_" lowers what follows, a signed run of letters and digits or what is in braces ("m s^-2", "R_A",
+// "u_{n+1}"; "_" only in a course with formulas: Computing Science's "mysqli_query" is a name), "x10^" is a power of ten;
+// "." between digits becomes the paper's "·" where it prints that (middleDot); "$…$" is a formula, its LaTeX kept whole,
+// in a course whose questions have formulas (its profile's `formulas`: not Computing Science's "$query")
+const givenHint = () => `^ for a power: m s^-1${C.profile.formulas !== false ? "; _ to lower: R_A; $…$ for a formula" : ""}`;
+const SCRIPT_PLAIN = /^[−+-]?[\p{L}\p{N}]+(?:[.·]\p{N}+)?$/u;
+const runsText = runs => (runs || []).map((r, i) => {
+  if ("tex" in r) return `$${r.tex}$`;
+  if (!r.sup && !r.sub) return r.s;
+  const bare = SCRIPT_PLAIN.test(r.s) && !/^[\p{L}\p{N}]/u.test(runs[i + 1]?.s ?? "");   // (braces where letters would run on from it)
+  return `${r.sup ? "^" : "_"}${bare ? r.s : `{${r.s}}`}`;
+}).join("");
 function textRuns(text, middleDot = false, formulas = C.profile.formulas !== false) {
   if (formulas) return text.split(/(\$[^$]+\$)/).flatMap((t, i) => i % 2 ? [{ tex: t.slice(1, -1).trim() }] : textRuns(t, middleDot, false)).filter(r => r.tex || r.s);
   text = text.replace(/(\d) ?[x×] ?10 ?\^/g, "$1 × 10^");   // ("3 x10^" is "3 × 10" with a raised power)
   if (middleDot) text = text.replace(/(\d)\.(?=\d)/g, "$1·");
-  const runs = [], re = /([\^_])(\S+)/g;
+  const runs = [], re = new RegExp(`(${C.profile.formulas !== false ? "[\\^_]" : "\\^"})(?:\\{([^{}]*)\\}|([−+-]?[\\p{L}\\p{N}]+(?:[.·]\\p{N}+)?))`, "gu");
   let k = 0, m;
   while ((m = re.exec(text))) {
     if (m.index > k) runs.push({ s: text.slice(k, m.index) });
-    runs.push({ s: m[1] === "^" ? m[2].replace(/-/g, "−") : m[2], [m[1] === "^" ? "sup" : "sub"]: 1 });
+    const script = m[2] ?? m[3];
+    runs.push({ s: m[1] === "^" ? script.replace(/-/g, "−") : script, [m[1] === "^" ? "sup" : "sub"]: 1 });
     k = re.lastIndex;
   }
   if (k < text.length) runs.push({ s: text.slice(k) });
