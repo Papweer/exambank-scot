@@ -110,6 +110,24 @@ heavier ± (`HEAVY_SIGNS`), so the old physics schemes' bold "±︀" (9 runs) sh
 - AH Mathematics of Mechanics 2017 and 2018 P1 Q12: an object leaves its table cell (`cell`).
 - One-offs: N5 Applications 2015 P2 Q5's glyph claimed twice, 2019 P1 Q10's bars, 2017 P2 Q7's lost "2".
 
+### The courses of 2026-10-30/31
+
+Engineering Science, Electronics, Environmental Science and Classical Studies, as of their first export (each failing
+question stays flagged on the review page; none is lost content, `tests/scheme-lines.py` finding only 4 of their 23,689
+scheme lines absent, all furniture):
+
+- **A document's kerning:** N5 and AH Classical Studies 2025's schemes, printed unkerned, fail layout on most of their
+  lines (N5 1,251, AH 745 of the courses' layout failures; 4,433 and 898 words on the comparison): one cause, the
+  document's kerning not decided as `unkerned()` does, the text itself right.
+- **Ω:** "22 kΩ" draws 0.65 pt narrower than printed throughout Engineering Science and Electronics, so one width.
+- **Formulas:** AH Engineering Science 200 `maths-place`, 53 `maths-fine`, 34 `overlap` (a scheme's working against the
+  free-body diagram drawn beside it), Higher 47 and 29: placement, not reading.
+- **Glyphs:** 13 unnamed (AH Engineering Science 2016 Q4, Higher 2019 Q3 and 2023 Q11, N5 2025 Q13).
+- **Structure:** `cell` in AH Engineering Science 2016 Q8 and 2024 Q3, Higher 2025 Q8, Higher Environmental Science 2021
+  P2 Q6; `overflow` in AH Engineering Science 2026 Q8.
+- **AH Classical Studies' marking types:** 2018 reads only two of its four types and 2019 three, so their comparison
+  questions link none or one; 2017 Q12's row gives no type. Each row's own column still prints the guidance.
+
 ## The index
 
 The index's layout rules (where Paper 2 starts, the MARKS column, two-column multiple choice, the label ranges, the
@@ -122,6 +140,9 @@ changes to them ([converter/2_index.md](converter/2_index.md#pitfalls)).
   model's challenging labels, which look too few against the reported years.
 - Computing Science and the technologies have few non-routine marks. Whether their share should follow the reports'
   higher-tariff marks instead is open; it would be a relabelling by hand, not a run.
+- Engineering Science runs low on non-routine marks too (N5 3%, Higher 5%), its papers being set tasks spelled out; AH 14%
+  and N5 Electronics 15% are nearer the sciences. The first papers asked are corrected by hand to the wording the rest
+  were asked under (classification.md, "Decisions"; 23 Higher parts, 8 at N5).
 - Geography has no item statistics: its challenging labels come from the part-by-part reports. History has no
   routine or challenging labels (the maintainer, 2026-10-29: [courses/subjects.md](courses/subjects.md#decisions)).
   Geography's `case_study` kind was missing from the run's choices: its
@@ -143,6 +164,11 @@ Details: [courses/classification.md](courses/classification.md#limits).
   old AH 2014.
 - **AH Statistics 2026** is not in the bank: its Paper 1 scheme is a 404 on sqa.org.uk (tried again 2026-10-30). Its
   Paper 2 scheme is in `cache/downloads/sqa/ah-statistics/2026/`; the year comes in whole once Paper 1's is published.
+- **The courses of 2026-10-30/31:** AH Engineering Science 2022's scheme is not published, so the year is left out. N5
+  Electronics 2021 was not found; no paper was set in 2022 or 2023. N5 Environmental Science 2015-2017 lack their papers
+  (2017's scheme is filed), and 2021's Section 2 was removed from the paper. N5 and Higher Classical Studies before 2019
+  lack their papers (N5 2017's scheme is filed). Environmental Science's and Classical Studies' 2026 reports are not
+  published.
 - **Geography and History's 2026 reports** are not published yet (AH History's 2026 neither).
 - **Course reports (Biology)**: none before 2022, as for the chemistry courses; the 2022-2023 ones are scotpapers.com's
   copies.

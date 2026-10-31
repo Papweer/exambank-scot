@@ -5,10 +5,8 @@ editable questions (text, formulas and drawings placed as the paper prints them)
 by topic and kind, and served by a static website where students and teachers browse, practise, build papers and edit
 their own copies.
 
-Twenty-five courses are in the bank: Physics, Chemistry, Biology, Computing Science, Graphic Communication, Design and
-Manufacture and History at National 5, Higher and Advanced Higher, Higher Human Biology, Advanced Higher Mathematics,
-and National 5 and Higher Geography ([docs/courses/subjects.md](docs/courses/subjects.md#the-courses-in-the-bank) has
-their years). The converter is TypeScript (`pipeline/`); the
+Forty courses are in the bank, in the sciences, mathematics, the technologies, Geography, History and Classical Studies
+([docs/courses/subjects.md](docs/courses/subjects.md#the-courses-in-the-bank) has them and their years). The converter is TypeScript (`pipeline/`); the
 classification, the fonts and the site's build are Python (`tools/`, `site/`). How it all works: [docs/README.md](docs/README.md).
 
 ## Quick start

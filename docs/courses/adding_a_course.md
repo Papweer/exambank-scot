@@ -409,6 +409,27 @@ against the other courses'; after the full run, `classify.py challenging` empty 
 
 Pitfalls:
 
+- The test run tests the wording, and the wording decides the labels. Compare each paper's non-routine share with its
+  neighbours' at once: Higher Engineering Science's first test came back 36-55% (Higher Physics 12%) because its Routine
+  section called any chain "not broken down" non-routine, and the rewrite overshot to 0% at N5 by calling a set task
+  routine "however few manage it", against `fields.md`'s own rule for the borderline. Give a course its set tasks by
+  name, say what marks out grade A, and state the share to expect. Test again on papers not yet asked, never the same
+  ones; the papers asked under a wording later changed are corrected by hand.
+- Topics must be the specification's content, not a summary of it. A term missing from the list reads as off the course:
+  Higher Environmental Science's first test put carrying capacity and population growth off the course, both in the
+  specification a dozen times over. Check every `partial` and `no` against the specification's text (`grep`) before it
+  is merged; the same check found obsolescence and sustainable development wrongly off, and CAP and tides rightly so.
+- Read the request a sheet course sends: `SUPP_TEXT` once cut a sheet at 1,500 characters, less than Higher Environmental
+  Science's case study alone, and its sources behind it were lost to the model. `classify.py run --dry` shows it.
+- Count the parts the reports were read for, year by year, before `challenging --apply`: a report that opens each comment
+  with its task ("Stating a role of Scottish Forestry. Few candidates …") read no band at all, three years of Higher
+  Environmental Science's, and nothing said so but "comments read no band". A change to `reports.py` is checked on the
+  courses in the bank by running the unchanged code beside it: their `course_reports.json` can be behind their index
+  already, and a diff against git alone blames the change for that.
+- `challenging`'s `--set` and `--keep` take their keys after one flag: repeated, only the last counts. Check the list ends
+  empty.
+- An answer can come back without one of a question's parts ("answered in part"): label that part by hand, as its
+  sibling's are, rather than asking again.
 - Compare question stems with their sources before listing an identical question: Classical Studies' stems repeat word
   for word from year to year ("Compare this modern view of heroism …") over different sources; of the courses of
   2026-10-30 one question in about 900 was truly set twice (N5 Electronics' soldering question).
