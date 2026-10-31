@@ -1,0 +1,278 @@
+[
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 20
+   },
+   {
+    "label": "b",
+    "marks": 20
+   }
+  ],
+  "q": 1,
+  "type": "written"
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "LIT.heroism",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "GPOWER.empire",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 12,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 12,
+    "topic": "GPOWER.women",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 12,
+    "topic": "GPOWER.legal",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "GRELIG.cults",
+    "skills": [],
+    "kind": "how_fully",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 12,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 12,
+    "topic": "GRELIG.women",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 12,
+    "topic": "GRELIG.challengers",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "RPOWER.revolts",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "RPOWER.women",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 12,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 12,
+    "topic": "RPOWER.republic",
+    "skills": [],
+    "kind": "analyse",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 12,
+    "topic": "RPOWER.empire",
+    "skills": [],
+    "kind": "analyse",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "RRELIG.domestic",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 2,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "RRELIG.philosophy",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 12,
+  "part": 2,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 12,
+    "topic": "RRELIG.state",
+    "skills": [],
+    "kind": "analyse",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 12,
+    "topic": "RRELIG.mystery",
+    "skills": [],
+    "kind": "analyse",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

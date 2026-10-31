@@ -1,0 +1,438 @@
+[
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "GREECE.citizenship",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "GREECE.religion",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "GREECE.education",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "GREECE.democracy",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "GREECE.home",
+    "skills": [],
+    "kind": "source_analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "GREECE.citizenship",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "LIT.fate",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "LIT.fate",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The candidate has described a situation in a classical text in which a character was unable to escape their fate, giving the character, the context, what the character did to try to escape it and the result."
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "LIT.fate",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The candidate has explained what the situation described tells us about how the idea of fate was viewed in the classical world, for example that people believed destiny was inescapable and trusted in gods, prophecies and oracles."
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "LIT.conflict",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "LIT.conflict",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The candidate has described a situation in a classical text where conflict put a character's life in danger, giving the character involved, their actions, the reasons for them and the result."
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "POMPEII.religion",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "POMPEII.eruption",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "POMPEII.work",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 11,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "POMPEII.work",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 12,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "POMPEII.leisure",
+    "skills": [],
+    "kind": "source_analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 13,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "POMPEII.leisure",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 14,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "BRITAIN.religion",
+    "skills": [],
+    "kind": "describe",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 15,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 6,
+    "topic": "BRITAIN.invasion",
+    "skills": [],
+    "kind": "explain",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 16,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "BRITAIN.leisure",
+    "skills": [],
+    "kind": "judgement",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 17,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "BRITAIN.frontier",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 18,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "BRITAIN.invasion",
+    "skills": [],
+    "kind": "source_analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 19,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "BRITAIN.invasion",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 20,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

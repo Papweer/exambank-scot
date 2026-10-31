@@ -1,0 +1,603 @@
+[
+ {
+  "marks": 7,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The activity network has been completed, with earliest and latest start and finish times and float for each stage: stages C, E and G have zero float.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "PROJ.lifecycle",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "PROJ.lifecycle",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "POWER.transmission",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "POWER.generation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "POWER.conversion",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ANALOGUE.biasing",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR",
+     "hFE=Ic/Ib"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ANALOGUE.nodal",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ΣI=0",
+     "V=IR"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "ANALOGUE.biasing",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=VI"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "integrator",
+     "calculus"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "integrator"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "While the input is +3.3 V, the output voltage is given by V_out = 9 − 100t.",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "SYS.energy",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "η=out/in",
+     "Eh=cmΔT",
+     "P=E/t"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "MAT.second_moment",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "MAT.second_moment",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ixx=BD³/12",
+     "section-table"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The depth of the hexagonal hole, d, is 80 mm.",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "MAT.bending",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "M/I=σ/y=E/R",
+     "FoS"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "MAT.deflection",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "deflection"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "equilibrium",
+     "moments",
+     "trigonometry",
+     "M=Fx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium",
+     "M=Fx",
+     "trigonometry"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The reaction at support A is 102 kN and the reaction at support B is 68 kN.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "FS=dM/dx",
+     "calculus"
+    ],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The bending moment for the range 9 < x ≤ 24 is M = −2.5x² + 67x − 228 (kN m), with x in metres from the left-hand end.",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a",
+     "c"
+    ],
+    "given": "The shear force diagram has zero shear force at x = 4 m (support A), x = 13.4 m and x = 24 m (support B); the maximum bending moment between supports is 221 kN m at x = 13.4 m.",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "difference"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "f",
+    "marks": 2,
+    "topic": "ANALOGUE.nodal",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V1/V2=R1/R2",
+     "V=IR",
+     "Rs=R1+R2"
+    ],
+    "depends_on": [
+     "e"
+    ],
+    "given": "The strain gauges RG1 and RG3 are on the upper half of the beam and RG2 and RG4 are on the lower half of the beam, so RG2 and RG4 increase in resistance and RG1 and RG3 decrease in tension.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "g",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Av=Vo/Vi",
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "h.i",
+    "marks": 1,
+    "topic": "DIGITAL.conversion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "binary"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "h.ii",
+    "marks": 2,
+    "topic": "DIGITAL.conversion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "binary"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "DRIVE.forces",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=2πnT",
+     "T=Fr",
+     "trigonometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "DRIVE.forces",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=2πnT",
+     "T=Fr",
+     "trigonometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "STRUCT.equilibrium",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium",
+     "moments",
+     "M=Fx",
+     "trigonometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "MAT.deflection",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "e.i",
+    "marks": 5,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "e.ii",
+    "marks": 2,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "e.i"
+    ],
+    "given": "The variable 'interval' is 500000 (Arduino) or 50000 (PBasic), and 'speed' is calculated as interval divided by length, the pulse length, using integer variables.",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

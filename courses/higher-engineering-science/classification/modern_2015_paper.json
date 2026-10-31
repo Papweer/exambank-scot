@@ -1,0 +1,473 @@
+[
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "MAT.stress",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "MAT.properties",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "DRIVE.components",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DRIVE.components",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "ANALOGUE.mosfet",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "ROLE.disciplines",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "ROLE.disciplines",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "ENERGY.efficiency",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=VI",
+     "η=out/in"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 3,
+    "topic": "DIGITAL.logic",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 4,
+    "topic": "DIGITAL.logic",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The Boolean expression for the control of the bell is Z = A.(B + C).",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "SYS.control",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [
+     "comparator",
+     "difference"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 4,
+    "topic": "SYS.control",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The two possible op-amp configurations are the comparator and the difference amplifier.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "DIGITAL.pwm",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "duty-cycle"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "STRUCT.beams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ep=mgh"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 3,
+    "topic": "STRUCT.frames",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium",
+     "trigonometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b.ii",
+    "marks": 3,
+    "topic": "MAT.stress",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "σ=F/A"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The force in member A is 67·9 kN.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 5,
+    "topic": "ENERGY.efficiency",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ep=mgh",
+     "η=out/in",
+     "Ee=VIt",
+     "P=VI",
+     "P=E/t"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The mass of water in the tank when filled to a level of 1·5 m is 13500 kg.",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "ROLE.impacts",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "ANALOGUE.divider",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V1/V2=R1/R2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "ANALOGUE.divider",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V1/V2=R1/R2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "ANALOGUE.bjt",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR",
+     "P=VI",
+     "hFE=Ic/Ib"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "V1/V2=R1/R2",
+     "difference",
+     "Av=Vo/Vi"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 5,
+    "topic": "MAT.safety",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "A=πr²",
+     "FoS",
+     "σ=F/A"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "PNEU.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 7,
+    "topic": "PNEU.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "PNEU.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 8,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "program",
+    "relationships": [
+     "duty-cycle"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

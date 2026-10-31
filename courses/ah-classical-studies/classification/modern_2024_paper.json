@@ -1,0 +1,514 @@
+[
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "HIST.evidence",
+    "skills": [],
+    "kind": "source_analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "HIST.bias",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 15,
+    "topic": "HIST.myth",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 15,
+    "topic": "HIST.bias",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 5,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 6,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 7,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 8,
+  "type": "written"
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "INDIV.organisation",
+    "skills": [],
+    "kind": "source_analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "INDIV.organisation",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 15,
+    "topic": "INDIV.organisation",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 11,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 15,
+    "topic": "INDIV.obligations",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 12,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 13,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 14,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 15,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 16,
+  "type": "written"
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "HEROES.model",
+    "skills": [],
+    "kind": "source_analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 17,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "HEROES.views",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 18,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 15,
+    "topic": "HEROES.women",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 19,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 15,
+    "topic": "HEROES.changing",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 20,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 21,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 22,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 23,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 24,
+  "type": "written"
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "COMEDY.luxury",
+    "skills": [],
+    "kind": "source_analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 25,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 10,
+    "topic": "COMEDY.peace",
+    "skills": [],
+    "kind": "usefulness",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 26,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 15,
+    "topic": "COMEDY.politics",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 27,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 15,
+    "topic": "COMEDY.sexes",
+    "skills": [],
+    "kind": "compare",
+    "relationships": [],
+    "depends_on": [],
+    "given": ""
+   }
+  ],
+  "q": 28,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 29,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 30,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 31,
+  "type": "written"
+ },
+ {
+  "marks": 25,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 25
+   }
+  ],
+  "q": 32,
+  "type": "written"
+ }
+]

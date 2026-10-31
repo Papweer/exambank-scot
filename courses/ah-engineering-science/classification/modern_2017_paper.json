@@ -1,0 +1,396 @@
+[
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "PROJ.cost",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "PROJ.impacts",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "POWER.generation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "MAT.bending",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "M/I=σ/y=E/R"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "MAT.second_moment",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "I=πD⁴/64",
+     "Ixx=BD³/12",
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "ANALOGUE.nodal",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ΣI=0",
+     "V=IR",
+     "simultaneous"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "MAT.deflection",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "deflection",
+     "section-table",
+     "Ixx=BD³/12"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "DRIVE.forces",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship",
+     "P=2πnT",
+     "T=Fr"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DRIVE.forces",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "equilibrium",
+     "moments",
+     "FS=dM/dx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "M=Fx"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The reaction at the left-hand end of the beam is 30 kN and the reaction at the right-hand end is 45 kN.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 1,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "M=Fx"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The reaction at the left-hand end of the beam is 30 kN and the reaction at the right-hand end is 45 kN.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "FS=dM/dx"
+    ],
+    "depends_on": [
+     "a",
+     "b.i",
+     "b.ii"
+    ],
+    "given": "The reactions are 30 kN at the left-hand end and 45 kN at the right-hand end. The bending moment is 30x − 5x² for 0 ≤ x ≤ 4 and −26x + 144 for 4 ≤ x ≤ 7, with x in metres from the left-hand end.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "POWER.conversion",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 4,
+    "topic": "DIGITAL.conversion",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "summing",
+     "inverting",
+     "binary"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "f=1/2πRC",
+     "non-inverting"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "ANALOGUE.schmitt",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "integrator",
+     "ΣI=0",
+     "V=IR"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 5,
+    "topic": "STRUCT.equilibrium",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "trigonometry",
+     "equilibrium",
+     "moments",
+     "M=Fx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d.i",
+    "marks": 2,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "d.ii",
+    "marks": 2,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

@@ -1,0 +1,753 @@
+[
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "DIGITAL.logic",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "SYS.diagrams",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "MAT.properties",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "MAT.properties",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "MAT.properties",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "d",
+    "marks": 1,
+    "topic": "MAT.stress",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "E=σ/ε"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "inverting",
+     "Av=Vo/Vi"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "non-inverting"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "DRIVE.components",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "DRIVE.components",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "DRIVE.components",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "STRUCT.equilibrium",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium",
+     "trigonometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 16,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "DIGITAL.logic",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "DIGITAL.logic",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The Boolean equation for the logic diagram is Z = (Ā.B) + C̄ with the final gate a NOR.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "ROLE.impacts",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "ROLE.disciplines",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "e",
+    "marks": 3,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "program",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f",
+    "marks": 2,
+    "topic": "DIGITAL.pwm",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "duty-cycle"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "g",
+    "marks": 1,
+    "topic": "DIGITAL.pwm",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "duty-cycle"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V1/V2=R1/R2",
+     "difference"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "inverting",
+     "difference"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "difference"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [
+     "difference"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "DRIVE.torque",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=2πnT"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f.i",
+    "marks": 1,
+    "topic": "DRIVE.torque",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "T=Fr"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f.ii",
+    "marks": 2,
+    "topic": "DRIVE.torque",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=2πnT",
+     "P=Fv",
+     "C=πd"
+    ],
+    "depends_on": [
+     "f.i"
+    ],
+    "given": "The force pulling in the net cable is 1.1 kN.",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 8,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 8,
+    "topic": "PNEU.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 4,
+    "topic": "MAT.safety",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "A=πr²",
+     "σ=F/A",
+     "FoS"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 1,
+    "topic": "MAT.safety",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The factor of safety applied to the design of the piston rod is 37.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "STRUCT.beams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "moments",
+     "M=Fx",
+     "trigonometry",
+     "equilibrium"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 18,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 10,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "program",
+    "relationships": [
+     "duty-cycle"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ENERGY.forms",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ep=mgh",
+     "Eh=cmΔT"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "ENERGY.efficiency",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ee=VIt",
+     "η=out/in"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 1,
+    "topic": "ROLE.impacts",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "ROLE.disciplines",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 11,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 10,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ANALOGUE.divider",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V1/V2=R1/R2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b.i",
+    "marks": 3,
+    "topic": "ANALOGUE.bjt",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 1,
+    "topic": "ANALOGUE.bjt",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "hFE=Ic/Ib"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The base current when the comparator switches on is 0·72 mA.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.iii",
+    "marks": 3,
+    "topic": "ANALOGUE.bjt",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR",
+     "P=VI"
+    ],
+    "depends_on": [
+     "b.ii"
+    ],
+    "given": "The collector current is 39 mA.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "SYS.control",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 12,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 13,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "STRUCT.frames",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium",
+     "trigonometry",
+     "simultaneous"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ROLE.disciplines",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "MAT.safety",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Es=½Fx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "MAT.stress",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ε=Δl/l",
+     "E=σ/ε",
+     "σ=F/A"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 13,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

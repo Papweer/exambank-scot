@@ -1,0 +1,500 @@
+[
+ {
+  "marks": 7,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 3,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "a.ii",
+    "marks": 1,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The Gantt chart shows stages E, F, G and H timed with float: E and G have float, and the stages B, D, F and H run without float.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "PROJ.cost",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b.ii",
+    "marks": 1,
+    "topic": "PROJ.cost",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "SYS.energy",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "η=out/in"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "POWER.generation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "POWER.generation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "POWER.transmission",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "SYS.energy",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship",
+     "η=out/in"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 6,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "moments",
+     "equilibrium"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "ANALOGUE.nodal",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ΣI=0",
+     "V=IR",
+     "simultaneous"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "MAT.deflection",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "DRIVE.forces",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=2πnT",
+     "T=Fr",
+     "trigonometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "STRUCT.equilibrium",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium",
+     "moments",
+     "trigonometry",
+     "M=Fx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "MAT.deflection",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "d.i",
+    "marks": 3,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "integrator",
+     "calculus"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "d.ii",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "integrator",
+     "inverting"
+    ],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "The value of resistor R in the integrator circuit is 25 kΩ.",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 4,
+    "topic": "DIGITAL.conversion",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "summing",
+     "inverting",
+     "binary"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium",
+     "M=Fx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "MAT.bending",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "M/I=σ/y=E/R",
+     "FoS"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "PROJ.impacts",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "555-space",
+     "555-mark"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 3,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "f",
+    "marks": 2,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "g",
+    "marks": 2,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

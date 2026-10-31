@@ -1,0 +1,388 @@
+[
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PROJ.lifecycle",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The critical path of the project is B, E, G.",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "MAT.second_moment",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ixx=BD³/12"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "MAT.deflection",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "deflection"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The second moment of area of the section about the axis X – X is 475833·3 mm⁴.",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "POWER.transmission",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "SYS.energy",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=VI",
+     "η=out/in"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "ANALOGUE.nodal",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ΣI=0",
+     "V=IR",
+     "simultaneous"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "ANALOGUE.biasing",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship",
+     "P=VI"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DIGITAL.interfacing",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "STRUCT.equilibrium",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium",
+     "moments",
+     "trigonometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "integrator",
+     "calculus"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The voltage V_B produced by the first integrator is given by V_B = 2t.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.iii",
+    "marks": 3,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "calculus"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The voltage V_C is given by V_C = −0·694t² (volts, t in seconds), and the op-amps saturate at ±13·5 V.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "a.iv",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "integrator",
+     "calculus"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The voltage V_B produced by the first integrator is given by V_B = 2t.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "PROJ.lifecycle",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "DRIVE.forces",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=2πnT",
+     "T=Fr",
+     "speed×size"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "equilibrium",
+     "moments",
+     "FS=dM/dx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "FS=dM/dx",
+     "calculus",
+     "M=Fx"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The reactions are R1 = 41·5 kN and R2 = 48·5 kN, and the shear force falls from 31·5 kN at 1 m to −33·5 kN at 7·5 m at a gradient of −10 kN/m.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "M=Fx"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The reactions are R1 = 41·5 kN and R2 = 48·5 kN, with a UDL of 10 kN/m over the 9 m beam.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

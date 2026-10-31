@@ -1,0 +1,425 @@
+[
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The critical path of the project is B, C, E, F; stages A and D each have 1 week of float.",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "f=1/2πRC"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [
+     "non-inverting"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 4,
+    "topic": "STRUCT.equilibrium",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "trigonometry",
+     "moments",
+     "equilibrium"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ANALOGUE.biasing",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "ANALOGUE.biasing",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "hFE=Ic/Ib"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "ANALOGUE.biasing",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR",
+     "ΣI=0"
+    ],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The base current is 10 µA and the base voltage is 1·6 V.",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "SYS.energy",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "η=out/in"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "POWER.generation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 7,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "moments",
+     "equilibrium"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "M=Fx",
+     "FS=dM/dx",
+     "calculus"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The reaction at the left-hand end of the beam is 29·6 kN.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "MAT.bending",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "MAT.bending",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "M=Fx",
+     "Ixx=BD³/12",
+     "M/I=σ/y=E/R",
+     "Ew=Fd"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "MAT.deflection",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "deflection",
+     "given-relationship"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The second moment of area of the beam's hollow rectangular cross-section is 378·24 × 10³ mm⁴.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "POWER.transmission",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "P=VI",
+     "P=VI",
+     "η=out/in"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "DIGITAL.conversion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "inverting",
+     "summing",
+     "difference",
+     "binary",
+     "Av=Vo/Vi"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "ANALOGUE.opamps",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [
+     "difference",
+     "inverting"
+    ],
+    "depends_on": [
+     "d"
+    ],
+    "given": "The circuit has Rx = 4·17 kΩ and R1 = 200 kΩ, so that Vin = 5 ((10 × ΣVload) − 0·2) and the self-weight of 200 kg gives a total sensor signal of 20 mV.",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 15,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "T=Fr",
+     "trigonometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "T=Fr",
+     "trigonometry"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The tangential force on the rack from the pinion is 444 N.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 5,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "555-mark",
+     "555-space",
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 3,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "partial",
+  "course_note": "Part (a) on gear tangential and radial forces with pressure angle, and part (b) on the rack and pinion steering force, are not in the current course's drive topics (gears are only spur gear ratios, belts, torque and power). The 555, PWM and programming parts are on the course."
+ }
+]

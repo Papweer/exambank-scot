@@ -1,0 +1,577 @@
+[
+ {
+  "marks": 7,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The completed activity network has precedence arrows: D and E follow B and C; F follows D and E; G follows E; H follows G; I follows F and H.",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "a.iii",
+    "marks": 1,
+    "topic": "PROJ.time",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The floats of the stages are: A 0, B 4, C 0, D 15, E 0, F 15, G 0, H 0, I 0 months.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PROJ.lifecycle",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 1,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 5,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "equilibrium",
+     "moments",
+     "M=Fx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 2,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "SYS.energy",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "η=out/in"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "q": 3,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "POWER.transmission",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "POWER.transmission",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b.ii",
+    "marks": 1,
+    "topic": "POWER.transmission",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 4,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 5,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "DIGITAL.conversion",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "DIGITAL.conversion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "binary"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "DIGITAL.conversion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "summing",
+     "inverting",
+     "Av=Vo/Vi",
+     "binary"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 5,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "f=1/2πRC"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "non-inverting"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 6,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 4,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "STRUCT.equilibrium",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "MAT.deflection",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ixx=BD³/12",
+     "deflection"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The magnitude of the UDL required to balance the weight of the person is 400 N m⁻¹.",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 7,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 3,
+  "part": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 3,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   }
+  ],
+  "q": 8,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 5,
+    "topic": "STRUCT.equilibrium",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "equilibrium",
+     "trigonometry",
+     "moments"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DRIVE.forces",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "T=Fr",
+     "P=2πnT",
+     "speed×size"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "DRIVE.forces",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "ANALOGUE.oscillators",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship",
+     "P=E/t"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "e.i",
+    "marks": 1,
+    "topic": "POWER.conversion",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "e.ii",
+    "marks": 2,
+    "topic": "POWER.conversion",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "e.i"
+    ],
+    "given": "The two devices specified to produce the AC to DC conversion are a step-down transformer and a full wave rectifier.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "f",
+    "marks": 5,
+    "topic": "ANALOGUE.nodal",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ΣI=0",
+     "V=IR",
+     "simultaneous"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 9,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "marks": 20,
+  "part": 1,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "MAT.second_moment",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ixx=BD³/12"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "MAT.bending",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "M/I=σ/y=E/R",
+     "M=Fx",
+     "Ixx=BD³/12"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The second moment of area of part A is 367 × 10^6 mm^4.",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "STRUCT.diagrams",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "equilibrium",
+     "moments"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "ANALOGUE.biasing",
+    "skills": [],
+    "kind": "drawing",
+    "relationships": [
+     "V=IR"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
+   },
+   {
+    "label": "e",
+    "marks": 3,
+    "topic": "ANALOGUE.biasing",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ΣI=0",
+     "1/Rp=1/R1+1/R2",
+     "simultaneous"
+    ],
+    "depends_on": [
+     "d"
+    ],
+    "given": "The gate-source voltage at the Q-point is 3.95 V.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "f",
+    "marks": 1,
+    "topic": "DIGITAL.conversion",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [
+     "binary"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "g",
+    "marks": 3,
+    "topic": "DIGITAL.programs",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "binary"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "q": 10,
+  "type": "written",
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

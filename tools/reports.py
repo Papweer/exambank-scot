@@ -74,9 +74,13 @@ def read_band(comment, listed=None):
     """(band or None, how): how = "word", "turned", "later", "well", "hard" or None (listed: the report's list the
     comment stands in, "well" or "demanding")"""
     said = re.split(r"(?<=\.)\s", comment)
-    i = 1 if re.match(r"This question (required|asked)|Candidates were asked", said[0]) and len(said) > 1 else 0
+    i = 1 if len(said) > 1 and (re.match(r"This question (required|asked)|Candidates were asked", said[0]) or (
+        re.match(r"[A-Z][a-z]+ing\b(?![^.]*\bcandidates\b)", said[0])
+        and re.match(r"(?:Most|Many|Some|Few|A few|Very few|Only (?:a few|some)|Almost all)\b", said[1]))) else 0
     first = said[i]                                    # (N5 2025: what the question asked, then how candidates did;
-                                                       #  N5 Design and Manufacture 2022's "Candidates were asked …")
+                                                       #  N5 Design and Manufacture 2022's "Candidates were asked …";
+                                                       #  Environmental Science's topic phrase, "Stating a role of …",
+                                                       #  a sentence with no candidates in it, the next naming a band)
     then = said[i + 1] if len(said) > i + 1 and re.match(r"However,|Only (?:some|a few)\b", said[i + 1]) else ""
     main = first.split(",", 1)[1] if re.match(r"(although|while|despite)\b", first, re.I) and "," in first else first
     for text in dict.fromkeys([main, first]):          # ("Although most could …, many did not …": the main clause
