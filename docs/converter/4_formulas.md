@@ -340,8 +340,8 @@ text's size is `small`.
 - With no centred limits, **limits beside the sign** (MathType's tall ∫ with its limits at its top right and foot) are
   script-size items starting within `SIDE_LIMIT` (0.5 em) after its ink, with nothing of the integrand before them, the
   upper one's middle in the sign's top third (`SIDE_THIRD`) and no more than `SIDE_PAST` (0.5 em) above it, the lower
-  one's in its foot's, each on its half of the sign; never a bracket's pieces or a free bar's part. A fraction beside
-  the sign holds its own script-size parts, its denominator's power no limit (`∫6/(x+5)^{3/2}`). They print as
+  one's in its foot's, each on its half of the sign; never a bracket's pieces or a free bar's part. Full-size type on a
+  side is no limit: a fraction's denominator at the sign's foot (`∫6/(x+5)^{3/2}`). They print as
   `\nolimits`.
 - A **tall integral of pieces** ⌠ ⎮ ⌡ stacked at one x (1.5 pt), each starting −0.6 to 0.5 em from the last one's
   foot, is one ∫ at 1.5 times the pieces' size, marked `pieces`; an extender ⎮ at the stack's x within its span is its
