@@ -373,7 +373,7 @@ function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
 function kindOf(t: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (isCon(t)) return "seed";
   const g = t;
-  if (g.acc || g.cancel !== undefined || (g.drawn && "|()".includes(g.c)) || tallGlyph(g) || BIG_OPS.includes(g.c)) return "seed";   // (brackets and
+  if (g.acc || g.cancel !== undefined || (g.drawn && "|(){}".includes(g.c)) || tallGlyph(g) || BIG_OPS.includes(g.c)) return "seed";   // (brackets and
   if (isSpace(g.c) || ".,;:".includes(g.c)) return "between";   // a modulus's bars drawn as shapes)
   if (QUOTES.includes(g.c)) return null;                // (quotation marks are the text's, in whatever font: AH Mathematics
   if (seeds.has(g)) return "seed";                      //  2025 scheme Q14's “P(x) = −2/x”)
@@ -659,7 +659,8 @@ function record(members: Item[], input: ReadInput): FormulaRead {
                                     // with a power on it, "(tan 2x)⁻¹", is its line, not the power, the line's only glyphs)
   if (!lead) lead = onLine[0]!;
   const base = onLine.filter((t) => lvOf(t) === lvOf(lead!));
-  const level = base.filter((t) => isCon(t) || !BIG_OPS.includes(t.c));   // (a big operator set lower than its row: not its baseline)
+  const level = base.filter((t) => (isCon(t) ? !t.small : !BIG_OPS.includes(t.c)));   // (a big operator set lower than its row: not its baseline, nor a
+                                                      //  small construct, a power: Mechanics 2026 scheme Q15's […]^{√6})
   const baseline = median((level.length ? level : base.length ? base : onLine).map((t) => t.y));
   const size = formulaSize(base.length ? base : onLine, input);
   const line = mostCommon(onLine.map((t) => t.line).filter((l) => l >= 0));

@@ -559,6 +559,17 @@ test("a root over a closing bracket after its subscript is its exponent still (M
   assert.ok(/\^\{\\sqrt\{6\}\}/.test(texs(gs, [root], 11)[0]!), texs(gs, [root], 11)[0]);
 });
 
+test("a numerator's power as large as its letter is still its power (2017 Higher scheme Q10's x²/2)", () => {
+  const gs: G[] = [{ c: "x", x: 417.8, y: 499.9, sz: 11.1, f: IT, w: 4.9 }, { c: "2", x: 423.6, y: 492, sz: 11.1, f: UP, w: 5.6 }, { c: "2", x: 421.2, y: 524.2, sz: 11.1, f: UP, w: 5.6 }];
+  assert.deepEqual(texs(gs, [bar(416, 431.5, 507.7)], 11), ["\\dfrac{x^{2}}{2}"]);
+});
+
+test("a dashed upright is a table's rule, no modulus's bar", () => {
+  const gs: G[] = [{ c: "T", x: 484.9, y: 320.3, sz: 9.9, f: UP, w: 6 }, { c: "6", x: 486.2, y: 333.8, sz: 9.9, f: UP, w: 5 }];
+  const rule = (x: number): D => ({ box: [x, 309.6, x, 353], kind: "v", dash: 1 });
+  assert.ok(!texs(gs, [rule(475.4), rule(500.3)], 10).some((t) => t.includes("vert") || t.includes("|")));
+});
+
 test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {
   const dot = (x: number) => ({ c: "˙", x, y: 201.3, sz: 12, f: MTX, w: 3.9, ink: [x + 1.4, 193.9, x + 2.6, 195.1] });
   assert.deepEqual(texs([{ c: "x", x: 136.8, y: 201.9, sz: 12, f: IT, w: 5.3 }, dot(136.5), dot(139.2), { c: "=", x: 145, y: 201.9, sz: 12, f: SYM, w: 6.6 }, { c: "y", x: 154.6, y: 201.9, sz: 12, f: IT, w: 5.3 }]), ["\\ddot{x}=y"]);

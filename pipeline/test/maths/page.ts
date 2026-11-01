@@ -28,7 +28,7 @@ export const word = (text: string, x: number, o: Omit<G, "c" | "x"> = {}): G[] =
   for (const c of text) { const w = o.w ?? width(c, o.sz ?? 11); out.push({ ...o, c, x }); x += w; }
   return out;
 };
-export interface D { box: Box; kind?: "h" | "v" | "shape"; lines?: [number, number, number, number][]; fill?: number; stroke?: number }
+export interface D { box: Box; kind?: "h" | "v" | "shape"; lines?: [number, number, number, number][]; fill?: number; stroke?: number; dash?: number }
 /** a horizontal rule from x0 to x1 at y, half a point thick */
 export const bar = (x0: number, x1: number, y: number): D => ({ box: [x0, y - 0.25, x1, y + 0.25], kind: "h" });
 /** a stroked line as a shape */
@@ -56,7 +56,7 @@ export function mathsPage(gs: G[], ds: D[] = []): PageModel {
   }
   const drawings = { n: m, kind: Uint8Array.from(ds, (d) => (d.kind === "v" ? DrawKind.V : d.kind === "shape" ? DrawKind.SHAPE : DrawKind.H)),
     box: Float64Array.from(ds.flatMap((d) => [...d.box])), fill: Int32Array.from(ds, (d) => d.fill ?? (d.kind === "shape" ? -1 : 0)),
-    stroke: Int32Array.from(ds, (d) => d.stroke ?? -1), width: new Float32Array(m).fill(0.5), dash: new Uint8Array(m), cap: new Uint8Array(m),
+    stroke: Int32Array.from(ds, (d) => d.stroke ?? -1), width: new Float32Array(m).fill(0.5), dash: Uint8Array.from(ds, (d) => d.dash ?? 0), cap: new Uint8Array(m),
     seq: new Int32Array(m), op: new Int32Array(m), op2: new Int32Array(m).fill(-1),
     items: { start: Int32Array.from(starts), kind: Uint8Array.from(kinds), xy: Float64Array.from(xy), cmd: new Int32Array(kinds.length) } };
   let rows: ReturnType<typeof buildRows> | undefined, lines: ReturnType<typeof buildLines> | undefined, rules: ReturnType<typeof buildRules> | undefined;

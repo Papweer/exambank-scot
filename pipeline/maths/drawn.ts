@@ -114,6 +114,10 @@ const ARROW_JOIN = 0.5;             // pt: an arrow's strokes meet this close
 export const MODULUS_TALL = 6.0;    // em: a modulus's or determinant's bar is no taller
 const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying on a glyph's box: that glyph's own (a
                                         // slash across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
+const BRACE_ITEMS = 10;             // a drawn bracket of this many pieces or more may be a brace
+const BRACE_BAND = 0.1;             // of its height: its points this near a quarter of the way up or down from its middle
+const BRACE_STEM = 0.35;            // of its width: stand this far in from its point, a brace's stem
+
 /** brackets MathType drew as shapes (narrow, tall, beside a line's text, in facing pairs: "(" or ")" by the way the
  *  curve bows), a modulus's bars drawn as upright strokes a character tall, in pairs (2016 AH scheme Q13's
  *  "ln|x + 4|"), and slanted strokes drawn as slashes (Word's "½", "V²/R = 2·7²/3·6"); n: the first drawn glyph's
@@ -138,7 +142,7 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
                                                       //  glyph's ink: its shadow or outline, the 2025 AH paper Q8 diagram's "BARRIER",
                                                       //  never a character; a font box past a modulus's bar is none, old 2013 AH
                                                       //  scheme Q10's "|z − 1|", its 1's advance 0.3 pt over)
-    if (sh.kind(d) === DrawKind.V && items.length === 1 && 0.8 * near.small <= h && h <= MODULUS_TALL * near.big) {
+    if (sh.kind(d) === DrawKind.V && items.length === 1 && !sh.pg.drawings.dash[d] && 0.8 * near.small <= h && h <= MODULUS_TALL * near.big) {   // (dashed: a table's rule, old Higher 2010 scheme Q21's)
       const bar = modulus(near, r, d, n + out.length, ss);
       if (bar && !meets(r, d)) out.push(bar);         // (a stroke meeting another is a diagram's: a
       continue;                                                            //  graph's grid beside its labels, N5 2024 P2 Q1)
@@ -172,7 +176,9 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
     const mid = (r[1] + r[3]) / 2;
     let middle = pts[0]!;
     for (const p of pts) if (Math.abs(p[1] - mid) < Math.abs(middle[1] - mid)) middle = p;
-    out.push(drawnGlyph(middle[0] < (r[0] + r[2]) / 2 ? "(" : ")", n + out.length, d, sz, r, median(beside.map((g) => g.y))));
+    const opens = middle[0] < (r[0] + r[2]) / 2, quarter = items.flatMap(({ p }) => [[p[0]!, p[1]!]]).filter(([, y]) => Math.abs(Math.abs(y! - mid) - h / 4) < BRACE_BAND * h).map(([x]) => (opens ? x! - r[0] : r[2] - x!) / w);
+    const brace = items.length >= BRACE_ITEMS && quarter.length > 0 && median(quarter) >= BRACE_STEM;   // (a stem already at its middle a quarter of the way out, a "(" still curving: N5 Chemistry's)
+    out.push(drawnGlyph(brace ? (opens ? "{" : "}") : opens ? "(" : ")", n + out.length, d, sz, r, median(beside.map((g) => g.y))));
   }
   const every = doubled(out, sh, ss), paged = () => (page ??= new Shapes(sh.pg, Array.from({ length: sh.pg.drawings.n }, (_, i) => i)));
   const parted = (a: MG, b: MG) => {                  // (an upright longer than both between them: a table's, two cells' strokes)
@@ -275,8 +281,8 @@ function slash(near: Near, bb: Box, ends: [number, number][], d: number, sh: Sha
 function paired(g: MG, drawn: readonly MG[], parted: (a: MG, b: MG) => boolean): boolean {
   if (g.c === "|") return drawn.some((h) => h !== g && h.c === "|" && Math.abs(h.box[0] - g.box[0]) >= 0.3 * g.size && overlapY(g.box, h.box) >= 0.5 * (g.box[3] - g.box[1]) && !parted(g, h));
   return drawn.some((h) => {
-    if (!"()".includes(h.c) || h.c === g.c) return false;
-    const [left, right] = g.c === "(" ? [g, h] : [h, g];
+    if (!"(){}".includes(h.c) || h.c === g.c || "()".includes(h.c) !== "()".includes(g.c)) return false;
+    const [left, right] = "({".includes(g.c) ? [g, h] : [h, g];
     return left.box[2] <= right.box[0] && overlapY(left.box, right.box) >= 0.5 * Math.min(g.box[3] - g.box[1], h.box[3] - h.box[1]);
   });
 }

@@ -63,6 +63,15 @@ export const SCRIPT_MIN = 0.4;      // MathJax's scriptminsize: a second level d
 /** an unnamed font's look, by whose widths its letters were printed on: a font's widths are its own, so most of them on
  *  sqa-font's exact advances, and more than on sqa-serif's, is the house face (Higher Biology 2023 Q13's word fraction, in
  *  CIDFont+F1) and the like the serif; a mixed or an unknown one neither */
+/** a formula's faces, by the most of each kind: settings of its own */
+export function facesOwn(gs: readonly MG[]): Own {
+  const own: Own = {}, upright = gs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it), lf = faceOf(upright);
+  if (digitsFace(gs)) own.digits = "serif";
+  if (lf && (lookOf(lf) ?? lookByWidths(upright)) === "sans") own.letters = "sans";
+  if (faceOf(gs.filter((g) => /[\p{L}\d]/u.test(g.c))) === "word-maths") own.word = 1;   // (Word's: on Cambria Math's printed widths)
+  return own;
+}
+
 export function lookByWidths(gs: readonly MG[]): "sans" | "serif" | null {
   if (gs.length < WIDTH_LETTERS) return null;
   const on = (name: string) => { const m = metrics(name); return gs.filter((g) => g.c in m.adv && Math.abs((g.box[2] - g.box[0]) / g.size - m.adv[g.c]! / m.upem) <= WIDTH_FIT).length; };
@@ -89,11 +98,7 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   const two = placed.filter(({ e, g }) => levelOf(e.place) === 2 && !aside(e.place) && /[\p{L}\p{N}]/u.test(g.c)).map(share);
   if (two.length) { const ss2 = median(two); if (Math.abs(ss2 - Math.max((own.ss ?? script) ** 2, SCRIPT_MIN)) > SS_KEEP) own.ss2 = round(ss2); }   // (what
                                     // MathJax draws without it: ss², no smaller than its minimum, Word's 0.336 drawn 0.4)
-  // faces, by the most of each kind
-  if (digitsFace(f.glyphs)) own.digits = "serif";
-  const upright = f.glyphs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it), lf = faceOf(upright);
-  if (lf && (lookOf(lf) ?? lookByWidths(upright)) === "sans") own.letters = "sans";
-  if (faceOf(f.glyphs.filter((g) => /[\p{L}\d]/u.test(g.c))) === "word-maths") own.word = 1;   // (Word's: on Cambria Math's printed widths)
+  Object.assign(own, facesOwn(f.glyphs));
   // its arrows' length: the printed one's (a nuclear equation's →, 1.08 em: Higher 2026 P2 Q6), where it differs from the
   // tuned font's
   const arrows = /\\x(?:right|left)arrow/.test(tex) ? [] : arrowLengths(f.glyphs, f.size);   // (a labelled one MathJax sizes to its labels)

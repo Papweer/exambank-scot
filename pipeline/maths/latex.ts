@@ -18,6 +18,7 @@ import type { Family } from "../pdf/faces.ts";
 import { ACCENTS, EXTENDER, OVER_HEADS, STRUCK } from "./drawn.ts";
 import { drawn, typeset } from "./mathjax.ts";
 import { FUNCTIONS } from "./formulas.ts";
+import { facesOwn } from "./settings.ts";
 import { digitsFace, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
 
 export const SYMBOL_TEX: Readonly<Record<string, string>> = {
@@ -466,9 +467,11 @@ class Printer {
    *  far as printed, by what MathJax sets without it (a choice of words printed well inside its braces, old Higher Biology
    *  2012 Q9's; each bracket's own room, wider for a stretched "(" than a "{", is in that) */
   private inRoom(open: Delim, close: Delim, pile: readonly Row[], left: string, inner: string, right: string): string {
-    const t = typeset(`${left}${inner}${right}`), held = t.glyphs.filter((g) => g.place), sides = t.glyphs.filter((g) => !g.place);
+    const gs = pile.flatMap((r) => [...glyphsOf(r)]), digits = gs.filter((g) => isDigit(g.c)), own = facesOwn(gs);
+    if (digits.length) own.num = median(digits.map((g) => g.size)) / this.size;   // (in its own faces and sizes, as it will draw: house letters are wider than MathJax's serif)
+    const t = typeset(`${left}${inner}${right}`, own), held = t.glyphs.filter((g) => g.place), sides = t.glyphs.filter((g) => !g.place);
     if (!t.ok || !held.length || !sides.length) return inner;
-    const at = sides.map((g) => g.x), start = Math.min(...at), end = Math.max(...at), first = Math.min(...pile.flatMap((r) => [...glyphsOf(r)]).map((g) => g.box[0]));
+    const at = sides.map((g) => g.x), start = Math.min(...at), end = Math.max(...at), first = Math.min(...gs.map((g) => g.box[0]));
     const lead = (first - open.box[0]) / this.size - (Math.min(...held.map((g) => g.x)) - start), rest = (close.box[0] - open.box[0]) / this.size - (end - start) - lead;
     const room = (em: number) => (Math.abs(em) >= PILE_ROOM ? `\\kern${em.toFixed(2)}em` : "");
     return `${room(lead)}${inner}${room(rest)}`;

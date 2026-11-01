@@ -7,7 +7,7 @@
 //   at the top (each formula's 2D pieces); rowOf(items) (rows.ts) reads a part's line
 // What a construct takes is decided once, here; latex.ts only prints the tree.
 
-import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
+import { isAlnum, isAlpha, isDigit, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { DrawKind } from "../pdf/paths.ts";
@@ -84,7 +84,8 @@ export function makeCon(node: MathNode, items: Item[], drawings: number[], axis:
   let box = boxOfItems(items);
   for (const d of drawings) { const b = ctx.sh.box(d); box = [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])]; }
   const glyphs = items.flatMap((t) => (isCon(t) ? [...conGlyphs(t)] : [t]));
-  const body = node.k === "sqrt" ? [...glyphsOf(node.body)].filter((g) => !scaled(g)) : [];   // (a root's size its radicand's, not its index and powers': 2026 Higher scheme Q2's ∛x⁵)
+  const body = (node.k === "sqrt" ? [...glyphsOf(node.body)] : node.k === "case" ? [...glyphsOf(node.num), ...glyphsOf(node.den)] : []).filter((g) => !scaled(g));   // (a root's size its radicand's, not its
+                                                      //  index and powers': 2026 Higher scheme Q2's ∛x⁵; a case fraction's its digits', not its slash's)
   const size = body.length ? Math.max(...body.map((g) => g.size)) : glyphs.length ? median(glyphs.map((g) => g.size)) : ctx.size;
   const ax = axis ?? (box[1] + box[3]) / 2;
   let ink: Box = [Infinity, Infinity, -Infinity, -Infinity];   // (a fraction in a numerator: its denominator's box reaches
@@ -371,7 +372,8 @@ export class Builder {
       grown = false;
       for (const g of this.pool) {
         if (has.has(g) || hangs(g)) continue;
-        if (out.some((h) => g.size < this.share() * h.size && h.y - 0.9 * h.size <= g.y && g.y < h.y - 0.2 * h.size && startsAfter(g, h))) { out.push(g); has.add(g); grown = true; }
+        const full = (h: Item) => !isCon(g) && isDigit(g.c) && g.y < h.y - FULL_POWER * h.size && g.box[2] <= bar.x1;   // (a power as large as its letter, raised as high, over the bar: 2017 Higher scheme Q10's x²/2)
+        if (out.some((h) => (g.size < this.share() * h.size || full(h)) && h.y - 0.9 * h.size <= g.y && g.y < h.y - 0.2 * h.size && startsAfter(g, h))) { out.push(g); has.add(g); grown = true; }
       }
     }
     return out;
@@ -674,7 +676,8 @@ export class Builder {
 
   private finish(node: MathNode, items: Item[], drawings: number[], axis: number | null, small = false, extra: MG[] = [], bars: [number, number][] = []): Con {
     const taken = [...new Set([...items, ...extra])];
-    if (node.k === "sqrt") small = Math.max(...items.map((t) => t.size)) < this.scriptCut();   // (a root as a script: Mechanics 2026 scheme Q15's […]^{√6})
+    if (node.k === "sqrt" || node.k === "case") small = Math.max(...items.filter((t) => isCon(t) || t.c !== "/").map((t) => t.size)) < this.scriptCut();   // (a root or a case fraction as a script:
+                                                      //  Mechanics 2026 scheme Q15's […]^{√6}, old Higher 2014 scheme Q5's (3x + 4)^{−³⁄₂})
     const con = makeCon(node, taken, [...new Set(drawings)], axis, this.ctx, this.pool.filter((t) => !taken.includes(t)), small, bars);
     this.take(taken, con);
     return con;
@@ -682,6 +685,7 @@ export class Builder {
 }
 
 export const MATRIX_ROW = 0.5;      // em: baselines further apart than this are a matrix's rows
+const FULL_POWER = 0.5;             // em: a digit of its letter's size this far up is its power
 const LINE_RUN = 2;                 // of a big operator's width: what stands under it wider than this is no limit, at full size
 const FULL = 0.95;                  // of a line's size: as large as its type
 const THROUGH = 0.15;               // em: a radicand's ink reaches no further over its bar

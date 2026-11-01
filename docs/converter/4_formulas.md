@@ -206,8 +206,8 @@ is that glyph's shadow or outline, never a character.
 
 | Character | Shape | Becomes |
 |---|---|---|
-| bracket ( ) | a curve, width ≤ 0.45 m, height ≥ 0.8 m and ≥ twice its width, beside a letter, digit or sign; paired with a facing one on its line | a glyph "(" or ")" by the way it bows |
-| modulus bar \| | one upright stroke 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing of the page (whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
+| bracket ( ) | a curve, width ≤ 0.45 m, height ≥ 0.8 m and ≥ twice its width, beside a letter, digit or sign (a brace, `BRACE_ITEMS` pieces or more and its stem at its middle a quarter of the way out: "{" or "}"); paired with a facing one on its line | a glyph "(" or ")" by the way it bows |
+| modulus bar \| | one upright stroke, no dashed one, 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing of the page (whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
 | arrow → | a level stroke and an open head of two strokes ending at its right end, a path each, with letters under it (a graph's axis has none): a vector's, the Higher Mathematics papers' | → |
 | slash / | a slanted stroke (or several in one shape, each a slash) half the smallest to twice the largest size beside it tall, at most 1.3 em wide, leaning at least a fifth as far across as it rises; beside a letter or digit along its height; no end inside a glyph's box (15% in), no end joined to another drawing, no stroke leaning the other way within 1.5 em (a structural formula's bonds) | "/" |
 
@@ -305,7 +305,7 @@ the figure).
   no fraction: a scale's tick through its number, the numbers over and under it no parts;
 - a construct within `HUG` (0.5 em) over or under the bar is its part however far its baseline (a root under a bar),
   and brings its row;
-- each part takes the scripts of its glyphs (`raised`, `withScripts`), though they run past the bar ("× 10³" ending a
+- each part takes the scripts of its glyphs (`raised`, `withScripts`), a digit as large as its letter `FULL_POWER` (0.5 em) up too, though they run past the bar ("× 10³" ending a
   numerator), but never a glyph hanging from another bar;
 - a part runs on along its row only over what lies on its side of the bar, stopping at a relation, an operator sign,
   a product's dot, a bracket piece, a big operator or a mark (`extent`), over gaps of a word space at most: 0.4 em, or
@@ -326,8 +326,8 @@ text's size is `small`.
 
 **Tall brackets** (`delims`, `pairs`, `fence`, `fenced`):
 
-- a pile's brackets go where they printed (`inRoom`): the pile is typeset and each side kerned by what MathJax's own room
-  leaves, from `PILE_ROOM` (0.1 em), for a stretched `(` wider than a `{`;
+- a pile's brackets go where they printed (`inRoom`): the pile is typeset in its own faces (`facesOwn`, house letters wider
+  than MathJax's serif) and each side kerned by what MathJax's own room leaves, from `PILE_ROOM` (0.1 em);
 - a tall bracket is a stack of bracket pieces ⎛⎜⎝ ⎡⎢⎣ ⎧⎨⎩ (`stacks`: a piece continues the stack at its x within 1.5
   pt whose foot it starts at, from 1.5 em above to 0.5 em below), a bracket glyph whose box is `TALL_GLYPH` (1.3) times
   its size, a bracket glyph in a maths or Symbol face printed stretched upright `STRETCHED` (1.05) times more than the
