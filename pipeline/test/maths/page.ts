@@ -21,7 +21,7 @@ export const FONTS: FontInfo[] = [font("Trebuchet2010", "house", "text"), font("
   font("ArialMT", "sans", "text"), font("MT-Extra", "maths-extra", "maths")];
 
 const DESCENDS = "gjpqyf(),;";      // (their ink reaches under the baseline; the others' stands on it)
-export interface G { c: string; x: number; y?: number; sz?: number; w?: number; f?: number; box?: Box; ink?: Box; sy?: number; b?: boolean; color?: number }
+export interface G { c: string; x: number; y?: number; sz?: number; w?: number; f?: number; box?: Box; ink?: Box; sy?: number; b?: boolean; o?: number; color?: number }
 /** glyphs set one after another from x */
 export const word = (text: string, x: number, o: Omit<G, "c" | "x"> = {}): G[] => {
   const out: G[] = [];
@@ -61,7 +61,8 @@ export function mathsPage(gs: G[], ds: D[] = []): PageModel {
     items: { start: Int32Array.from(starts), kind: Uint8Array.from(kinds), xy: Float64Array.from(xy), cmd: new Int32Array(kinds.length) } };
   let rows: ReturnType<typeof buildRows> | undefined, lines: ReturnType<typeof buildLines> | undefined, rules: ReturnType<typeof buildRules> | undefined;
   const pg = { doc: "test", index: 0, w: 600, h: 800, glyphs: g, drawings, pictures: { n: 0 }, paintOuts: { n: 0 }, rulesRead: [],
-    rows: () => (rows ??= buildRows(pg)), lines: () => (lines ??= buildLines(pg)), rules: () => (rules ??= buildRules(pg)) } as unknown as PageModel;
+    rows: () => (rows ??= buildRows(pg)), lines: () => (lines ??= buildLines(pg)), rules: () => (rules ??= buildRules(pg)),
+    objects: () => (gs.some((s) => s.o !== undefined) ? Int32Array.from(gs, (s) => s.o ?? -1) : new Int32Array(g.n).fill(-1)) } as unknown as PageModel;
   return pg;
 }
 

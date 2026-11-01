@@ -286,7 +286,7 @@ class Printer {
         flush(); out.push("." + this.variant(b, atoms[n + 1]?.base));   // (a full stop: its variant by its step)
       } else if ("-–−".includes(b.c) && !pre && !post && (tight(n, b.size) || tightEnd(n, b.size))) {
         flush(); out.push(b.c !== "−" ? `\\text{${b.c}}` : "{-}");   // (a dash joining two names, no binary minus)
-      } else { flush(); out.push((pre ? preWrap(pre, this.ch(b)) : this.ch(b)) + post); }
+      } else { flush(); out.push((b.c === "°" && atoms[n - 1]?.sup ? "{}" : "") + (pre ? preWrap(pre, this.ch(b)) : this.ch(b)) + post); }   // (no double exponent: N5 Physics 2018 scheme Q8's kg⁻¹ °C⁻¹)
       prevC = b.c;
       prevEnd = Math.max(reach(b), ...[...glyphsOf(a.sup), ...glyphsOf(a.sub)].map(reach));   // (where it ends: its ink past
                                                       //  its box too, f's 0.19 em past its narrow box no typed space before "("

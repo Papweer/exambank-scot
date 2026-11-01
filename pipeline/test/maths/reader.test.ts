@@ -578,7 +578,7 @@ test("a sign raised after a tall bracket is no measure of its row (old Higher 20
 });
 
 test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {
-  const dot = (x: number) => ({ c: "˙", x, y: 201.3, sz: 12, f: MTX, w: 3.9, ink: [x + 1.4, 193.9, x + 2.6, 195.1] });
+  const dot = (x: number) => ({ c: "˙", x, y: 201.3, sz: 12, f: MTX, w: 3.9, ink: [x + 1.4, 193.9, x + 2.6, 195.1] as Box });
   assert.deepEqual(texs([{ c: "x", x: 136.8, y: 201.9, sz: 12, f: IT, w: 5.3 }, dot(136.5), dot(139.2), { c: "=", x: 145, y: 201.9, sz: 12, f: SYM, w: 6.6 }, { c: "y", x: 154.6, y: 201.9, sz: 12, f: IT, w: 5.3 }]), ["\\ddot{x}=y"]);
 });
 
@@ -767,7 +767,7 @@ test("a step's number is no row of a tall ∫'s: it stays with the fractions it 
 });
 
 test("a tall ∫ in a script keeps its height: the formula's size, not the script's", () => {
-  const up = { y: 92, sz: 7.5, f: UP, w: 3.7 }, sign = { c: "∫", sz: 12, f: SYM, w: 3.3, y: 92, box: [106, 80, 109.3, 96] as [number, number, number, number], ink: [106, 80, 109.3, 96] as [number, number, number, number] };
+  const up = { y: 92, sz: 7.5, f: UP, w: 3.7 }, sign = { c: "∫", x: 106, sz: 12, f: SYM, w: 3.3, y: 92, box: [106, 80, 109.3, 96] as [number, number, number, number], ink: [106, 80, 109.3, 96] as [number, number, number, number] };
   const [tex] = texs([{ c: "e", x: 100, f: IT, w: 5.5 }, sign, { c: "x", x: 110, y: 92, sz: 7.5, f: IT, w: 3.3 }, { c: "d", x: 114, ...up }]);
   assert.ok(!tex!.includes("\\symint") || tex!.includes("\\textstyle\\symint"), tex!);
 });
@@ -853,6 +853,20 @@ test("a run a little off the baseline of what it runs through is one row with it
   assert.ok(/e\^\{0.*2.*t\}/.test(texs(gs, [], 12)[0]!), texs(gs, [], 12)[0]!);
 });
 
+test("an argument in an editor's stretched brackets is no mark, its f's ink past its advance (2024 AH scheme Q7's f(0) = 1)", () => {
+  const gs: G[] = [{ c: "f", x: 100, y: 100, sz: 12, f: IT, w: 3.4, ink: [100, 91, 105.8, 102.5] }, { c: "(", x: 107.3, y: 100.9, sz: 11.8, f: SYM, w: 3.9, sy: 1.32 }, { c: "0", x: 112.1, y: 100, sz: 11, f: UP, w: 5.5 },
+    { c: ")", x: 118.8, y: 100.9, sz: 11.8, f: SYM, w: 3.9, sy: 1.32 }, { c: "=", x: 125.4, y: 100, sz: 12, f: SYM, w: 6.6 }, { c: "1", x: 133.8, y: 100, sz: 11, f: UP, w: 5.5 }];
+  assert.deepEqual(texs(gs, [], 12), ["f\\left(0\\right)=1"]);
+});
+
+test("nor after a script (2021 AH scheme Q4's s_Q(3)), though a typed mark there is one (N5 Physics 2023 scheme Q1's v²  (1))", () => {
+  const stretched: G[] = [{ c: "s", x: 100, y: 100, sz: 12, f: IT, w: 4.7 }, { c: "Q", x: 104.7, y: 103, sz: 7, f: UP, w: 5 }, { c: "(", x: 112.8, y: 100.9, sz: 11.8, f: SYM, w: 3.9, sy: 1.34 }, { c: "3", x: 117.6, y: 100, sz: 11, f: UP, w: 5.5 },
+    { c: ")", x: 124.3, y: 100.9, sz: 11.8, f: SYM, w: 3.9, sy: 1.34 }];
+  assert.deepEqual(texs(stretched, [], 12), ["s_{\\mathrm{Q}}\\left(3\\right)"]);
+  const typed: G[] = [{ c: "v", x: 100, y: 100, sz: 12, f: IT, w: 5.3 }, { c: "2", x: 105.3, y: 95, sz: 7, f: UP, w: 3.5 }, ...word("(1)", 112, { y: 100, sz: 12 })];
+  assert.deepEqual(texs(typed, [], 12), ["v^{2}"]);
+});
+
 test("a subscript past its size's reach under a bar is its letter's (N5 Physics 2020 Q7's R₁)", () => {
   const gs: G[] = [{ c: "a", x: 165, y: 93.8, sz: 13.3, f: IT, w: 6 }, { c: "R", x: 152, y: 112.7, sz: 13.3, f: IT, w: 8 }, { c: "1", x: 158, y: 116.2, sz: 7.7, f: UP, w: 4 }, { c: "+", x: 164, y: 112.7, sz: 13.3, f: SYM, w: 7 },
     { c: "R", x: 172, y: 112.7, sz: 13.3, f: IT, w: 6 }, { c: "2", x: 178, y: 116.2, sz: 7.7, f: UP, w: 4 }];
@@ -915,4 +929,117 @@ test("a script's letter is taken with it, however far a script stands (AH Statis
   assert.deepEqual(texs([{ c: "σ", x: 100, y: 100, f: SYM, w: 7 }, { c: "2", x: 110, y: 95.6, sz: 7, f: IT, w: 3.6 }, { c: "=", x: 116, y: 100, f: SYM, w: 6 }, { c: "4", x: 124, y: 100, f: IT, w: 6 }]), ["\\mathrm{σ}^{2}=4"]);
   const gs: G[] = [...word("u", 100), ...word("n", 106, { sz: 7 }).map((g) => ({ ...g, y: 103.6 })), { c: "+", x: 110, y: 103.6, sz: 7, f: SYM, w: 4 }, { c: "1", x: 114, y: 103.6, sz: 7, f: UP, w: 4 }, { c: "=", x: 120, f: SYM, w: 6 }, { c: "x", x: 128, f: IT, w: 6 }];
   assert.ok(texs(gs)[0]!.includes("_{\\mathrm{n}+1}"), texs(gs)[0]!);
+});
+
+// Equation objects (pdf/objects.ts): printed as one thing, so what the text would keep on a formula's line joins it.
+test("an equation object's digits, signs and letters join the formula on its line, in the house face too", () => {
+  const gs = [...word("80 000", 100, { o: 0 }), ...word("÷", 135, { o: 0 }), { c: "x", x: 145, f: IT, o: 0 }, ...word("=", 155, { o: 0 }), ...word("2", 165, { o: 0 })];
+  const fs = read(gs);
+  assert.equal(fs.length, 1);
+  assert.equal(fs[0]!.tex.replace(/\\ /g, " "), "80 000\\div x=2");
+});
+
+test("without an object the same line is cut as before", () => {
+  const gs = [...word("80 000", 100), ...word("÷", 135), { c: "x", x: 145, f: IT }, ...word("=", 155), ...word("2", 165)];
+  assert.ok(read(gs).every((f) => !f.tex.includes("80")));
+});
+
+test("a word in an equation object parts two formulas, as in a line of text", () => {
+  const gs = [{ c: "x", x: 100, f: IT, o: 0 }, ...word("=", 110, { o: 0 }), ...word("2", 120, { o: 0 }), ...word("and", 132, { o: 0 }), { c: "y", x: 155, f: IT, o: 0 }, ...word("=", 165, { o: 0 }), ...word("3", 175, { o: 0 })];
+  assert.deepEqual(read(gs).map((f) => f.tex), ["x=2", "y=3"]);
+});
+
+test("an object's line with no seed makes no formula: digits stay text", () => {
+  assert.equal(read(word("1089", 100, { o: 0 })).length, 0);
+  assert.equal(read([...word("1089", 100, { o: 0 }), ...word("cm", 130, { o: 0 })]).length, 0);
+});
+
+test("a name in capitals joins, a choice's OR does not", () => {
+  const gs = [...word("BC", 100, { o: 0 }), ...word("=", 118, { o: 0 }), { c: "x", x: 130, f: IT, o: 0 }];
+  assert.equal(read(gs).length, 1);
+  assert.ok(read(gs)[0]!.tex.includes("BC"));
+  const or = [{ c: "x", x: 100, f: IT, o: 0 }, ...word("OR", 112, { o: 0 }), { c: "y", x: 135, f: IT, o: 0 }];
+  assert.deepEqual(read(or).map((f) => f.tex), ["x", "y"]);
+});
+
+test("a function's name in the text face joins inside an object: tan x cos x = sin x", () => {
+  const gs = [...word("tan", 100, { o: 0 }), { c: "x", x: 116.5, f: IT, o: 0 }, ...word("cos", 123, { o: 0 }), { c: "x", x: 139.5, f: IT, o: 0 }, ...word("=", 147, { o: 0 }), ...word("sin", 156, { o: 0 }), { c: "x", x: 172, f: IT, o: 0 }];
+  const fs = read(gs);
+  assert.equal(fs.length, 1);
+  assert.ok(fs[0]!.tex.includes("\\cos"));
+});
+
+test("a formula is not cut at an object's edge: what stands beside it stays as read", () => {
+  const gs = [{ c: "x", x: 100, f: IT }, ...word("=", 110), { c: "y", x: 120, f: IT, o: 0 }];
+  const fs = read(gs);
+  assert.equal(fs.length, 1);
+});
+
+test("a full-size ∑ stays on its line before a prescript (2016 AH scheme Q6's ∑ ¹³C_r, one object)", () => {
+  const gs = [{ c: "∑", x: 100, sz: 16.5, f: SYM, y: 104, box: [100, 90, 112, 108] as Box, ink: [100, 90, 112, 108] as Box, o: 0 }, ...word("13", 114, { y: 95.6, sz: 7.3, o: 0 }), { c: "C", x: 124, f: IT, o: 0 }, { c: "r", x: 133, y: 102.7, sz: 7.3, f: IT, o: 0 }];
+  const [f] = read(gs);
+  assert.ok(f && !/\\prescript\{\{/.test(f.tex), f?.tex ?? "none read");
+});
+
+test("an object's columns stay apart: formulas a wide gap apart keep their places (2022 AH scheme Q4's f(x) beside f(0))", () => {
+  const gs = [{ c: "x", x: 100, f: IT, o: 0 }, ...word("=", 110, { o: 0 }), ...word("2", 120, { o: 0 }), { c: "y", x: 190, f: IT, o: 0 }, ...word("=", 200, { o: 0 }), ...word("3", 210, { o: 0 })];
+  assert.deepEqual(read(gs).map((f) => f.tex), ["x=2", "y=3"]);
+});
+
+test("a word's script stays with it: its last letter is no base (2022 Higher scheme Q1's Midpoint_AB)", () => {
+  const gs = [...word("Midpoint", 100, { o: 0 }), ...word("AB", 139, { y: 103, sz: 7.3, o: 0 }), ...word("(", 152, { o: 0 }), { c: "x", x: 157, f: IT, o: 0 }, ...word(")", 163, { o: 0 })];
+  const fs = read(gs);
+  assert.ok(fs.every((f) => !f.tex.includes("mathrm{t}") && !f.tex.includes("AB")), JSON.stringify(fs.map((f) => f.tex)));
+});
+
+test("an italic note's words stay words, a letter in it a formula (old Higher 2007 P2 Q11's \"In (a) look out\")", () => {
+  const it = { f: TEXT_IT, o: 0 };
+  const gs = [...word("In", 100, it), ...word("(", 113, it), { c: "a", x: 117, f: IT, o: 0 }, ...word(")", 123, it), ...word("look", 130, it)];
+  assert.deepEqual(read(gs).map((f) => f.tex), ["a"]);
+});
+
+test("an abbreviation is a word (old Higher 2007 P2 Q9's e.g.)", () => {
+  const gs = [...word("e.g.", 100, { o: 0 }), ...word("(", 122, { o: 0 }), { c: "x", x: 127, f: IT, o: 0 }, ...word(")", 133, { o: 0 })];
+  assert.ok(read(gs).every((f) => !f.tex.includes("mathrm{e}")), JSON.stringify(read(gs).map((f) => f.tex)));
+});
+
+test("two letters with a script on the last are a coefficient and its base (old AH 2015 scheme Q16's B e⁻ˣ)", () => {
+  const gs = [{ c: "x", x: 90, f: IT, o: 0 }, ...word("+", 97, { o: 0 }), ...word("B", 106, { o: 0 }), ...word("e", 113.3, { o: 0 }), { c: "x", x: 119, y: 95, sz: 7.3, f: IT, o: 0 }];
+  const fs = read(gs);
+  assert.equal(fs.length, 1, JSON.stringify(fs.map((f) => f.tex)));
+  assert.ok(/B/.test(fs[0]!.tex));
+});
+
+test("a big operator in an exponent stays there: e^{∫…} (2024 AH scheme Q13), only a prescript's sign stands on the line", () => {
+  const gs = [{ c: "e", x: 100, f: IT }, { c: "∫", x: 106, y: 95, sz: 8, f: SYM, box: [106, 87, 110, 98] as Box, ink: [106, 87, 110, 98] as Box }, { c: "x", x: 111, y: 95, sz: 7.3, f: IT }, { c: "d", x: 116, y: 95, sz: 7.3, f: IT }, { c: "x", x: 120, y: 95, sz: 7.3, f: IT }];
+  const [tex] = texs(gs);
+  assert.ok(tex && /^e\^\{/.test(tex), tex ?? "none read");
+});
+
+test("a function's name set against its letter joins (2022 N5 scheme Q9's cosB); capitals past three letters are a word", () => {
+  const cos = [{ c: "x", x: 100, f: IT, o: 0 }, ...word("×", 108, { o: 0 }), ...word("cosB", 118, { o: 0 })];
+  assert.ok(read(cos)[0]!.tex.includes("cosB") || read(cos)[0]!.tex.includes("\\cos"), read(cos)[0]!.tex);
+  assert.ok(/B/.test(read(cos)[0]!.tex), read(cos)[0]!.tex);
+  const only = [{ c: "x", x: 100, f: IT, o: 0 }, ...word("=", 108, { o: 0 }), ...word("2", 116, { o: 0 }), ...word("ONLY", 126, { o: 0 })];
+  assert.ok(!read(only)[0]!.tex.includes("ONLY"), read(only)[0]!.tex);
+});
+
+test("straight quotes stay text: a formula is no quotation's", () => {
+  const gs = [...word('"', 100, { o: 0 }), { c: "a", x: 105, f: IT, o: 0 }, ...word('"', 111, { o: 0 })];
+  assert.deepEqual(read(gs).map((f) => f.tex), ["a"]);
+});
+
+test("a line of words by a fraction's numerator is no subscript of it (Mechanics 2025 scheme Q6's \"find dy/dt and dx/dt\")", () => {
+  const up = { y: 96.8, sz: 12.6, f: IT, w: 6 }, down = { y: 113.2, sz: 12.6, f: IT, w: 6 };
+  const gs: G[] = [...word("find", 130, { y: 103.7 }), { c: "d", x: 171, ...up }, { c: "y", x: 177, ...up }, { c: "d", x: 171, ...down }, { c: "t", x: 177, ...down },
+    ...word("and", 190, { y: 103.7 }), { c: "d", x: 213, ...up }, { c: "x", x: 219, ...up }, { c: "d", x: 213, ...down }, { c: "t", x: 219, ...down }];
+  const fs = read(gs, [bar(171, 183, 100.5), bar(213, 225, 100.5)]);
+  assert.deepEqual(fs.map((f) => f.tex), ["\\dfrac{dy}{dt}", "\\dfrac{dx}{dt}"]);
+});
+
+test("a drawn modulus bar across its line is on it, however small what stands beside it (Mechanics 2024 scheme Q19)", () => {
+  const stroke1 = stroke(120, 306, 120, 330), stroke2 = stroke(150, 306, 150, 330);
+  const gs: G[] = [{ c: "a", x: 100, y: 319, sz: 13.2, f: IT }, { c: "v", x: 122, y: 322.5, sz: 8.1, f: IT }, { c: "r", x: 128, y: 319, sz: 13.2, f: IT }, { c: "P", x: 136, y: 322.5, sz: 8.1, f: IT }, { c: "b", x: 155, y: 319, sz: 13.2, f: IT }];
+  const fs = read(gs, [stroke1, stroke2]);
+  assert.ok(fs.every((f) => !/prescript\{\}\{\\vert|\^\{\\vert/.test(f.tex)), JSON.stringify(fs.map((f) => f.tex)));
 });

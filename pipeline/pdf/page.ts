@@ -15,6 +15,7 @@ import { pageDrawings, pagePictures, type Drawings, type PaintOuts, type Picture
 import { rawDoc, rawOf } from "./raw.ts";
 import { buildRules, type RuleLines } from "../structure/rulelines.ts";
 import { buildLines, buildRows, type Lines, type Rows } from "../text/rows.ts";
+import { equationObjects } from "./objects.ts";
 import { readGlyphs } from "./read.ts";
 import { atPlace, OUTLINE_FONTS, rulesRead, withOutlines, type RuleRead } from "./outlinereads.ts";
 import type { Encoding } from "./symbols.ts";
@@ -67,6 +68,7 @@ export interface PageModel {
   rows(): Rows;                     // text/rows.ts, built once, on first use
   lines(): Lines;                   // text/rows.ts: segments with scripts attached, once, on first use
   rules(): RuleLines;               // structure/rulelines.ts: pieces, chains and levels of its rules, once, on first use
+  objects(): Int32Array;            // pdf/objects.ts: per glyph, its equation object (−1 none; empty where the page has none), once, on first use
 }
 
 export interface DocModel {
@@ -110,12 +112,12 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable, fi
       if (!pg) {
         const box = raw.pages[i]!.box;
         const { drawings, paintOuts } = pageDrawings(raw, i), pictures = pagePictures(raw, i), here = outlines.filter(([key, cl]) => key.startsWith(`${i}:`) && atPlace(cl, drawings, pictures));
-        let rows: Rows | undefined, lines: Lines | undefined, rules: RuleLines | undefined;
+        let rows: Rows | undefined, lines: Lines | undefined, rules: RuleLines | undefined, objects: Int32Array | undefined;
         const made: PageModel = { doc: source, index: i, w: r2Even(box[2]! - box[0]!), h: r2Even(box[3]! - box[1]!), drawings, paintOuts,
           pictures, glyphs: here.reduce((g, [, cl]) => withOutlines(g, drawings, pictures, cl, fontOf), readGlyphs(doc, i, names, drawings)),
           rulesRead: here.flatMap(([, cl]) => rulesRead(cl, pictures)),
           rows: () => (rows ??= buildRows(made)),
-          lines: () => (lines ??= buildLines(made)), rules: () => (rules ??= buildRules(made)) };
+          lines: () => (lines ??= buildLines(made)), rules: () => (rules ??= buildRules(made)), objects: () => (objects ??= equationObjects(made, raw.pages[i]!)) };
         pg = made;
         pages.set(i, pg);
       }

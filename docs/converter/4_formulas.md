@@ -29,8 +29,8 @@ Contents:
 
 ## At a glance
 
-Every course reads formulas unless its `course.json` says `"formulas": false`. Seven courses read them: N5, Higher and
-AH Physics, N5, Higher and AH Chemistry, and AH Mathematics. AH Mathematics is a course shown as printed: the site
+Every course reads formulas unless its `course.json` says `"formulas": false`: 23 of the 40 do. AH Mathematics is a course
+shown as printed: the site
 draws its printed originals everywhere but the editor (`"originals": true`, [5_assembly.md](5_assembly.md)). Its
 formulas are still read, drawn and checked like any other course's, and it belongs in every formula measurement: its
 formulas are the hardest in the bank.
@@ -264,7 +264,10 @@ it:
 A candidate whose glyphs another construct has taken is skipped. A **scheme's marks** ("(½)", "(1)", "(1½)", a ½
 stacked between brackets, set against nothing after them: `marks`, a binomial's (4 over 3)(1/x) none) are never a construct's part. A bracketed number is no mark with a power on it
 ("(1)⁴"), set under the text's size (N5 Applications 2015 scheme Q5's "(120)²/6" in a numerator, its exponent Word's, as
-large as it), or set against what is before it (2026 Higher scheme Q8's "(−1)(½)" in a denominator). A fraction takes **no
+large as it), or set against what is before it (2026 Higher scheme Q8's "(−1)(½)" in a denominator), measured to the ink's
+end: an italic f's runs past its advance (f(0) = 1). A script before it is none of this where the mark is typed (a real
+"v²  (1)"), but an editor's stretched brackets hold an argument (s_Q(3), g⁻¹(7), at 0.35 em at most) unless they stand
+`EDITOR_CLEAR` (1 em) off whatever is before them (a mark in the object of its working, at 1.6 em at least). A fraction takes **no
 piece of a tall bracket** unless the whole stack lies in that part: a bar narrower than the bracket is tried first, and
 old Higher 2008 scheme Q7's ⅓ took the foot of the "[…]³₂" on the line over it. A bracket's **extenders alone** (⎜ ⎢ ⎟ ⎥ ⎪,
 no top or foot) are a bar: old AH Mathematics' |z − 1|, Symbol's ⎜ at one line's height. A small fraction with no full-size
@@ -403,7 +406,7 @@ against it.
   what stands on the line (Word's `e^{−0·2t}`, its − smaller and high), and dots within `RISE_FULL` of it.
   Small letters and digits right after a letter on its own baseline, no larger than `LEVEL_SUB` (0.75) of it, are its
   subscript ("T_kelvin": `levelSubscripts`). A small construct whose axis stands `RAISED` (0.45 em) over the baseline is
-  an exponent, `LOWERED` (0.1 em) under it a subscript. A big operator stands at its operand's level.
+  an exponent, `LOWERED` (0.1 em) under it a subscript. A big operator stands at its operand's level (`e^{∫…}`), but before a prescript, whose letter is on the line (∑ ¹³C_r). A drawn bar across the line's baseline is on it, whatever the size of what it stands beside (`|ᵥ r_P|²`).
 - **Scripts attach** to the base just before them when it ends within `NEAR_BASE` (0.6 em); a sign MathJax spaces, an
   arrow, a slash or a comma takes none, so scripts there wait for the next base as its **prescripts** (a nuclide's
   ²³⁸₉₂U). A prescript running on under its base continues the stack ("⁰₋₁e"). One with no letter to stand on, a
@@ -439,8 +442,19 @@ Each item of a line gets a kind:
 | seed (makes a formula) | constructs; glyphs with an accent or a cancel; drawn brackets and bars; tall bracket glyphs; big operators (one with nothing of its own stays text: a column's ∑); a maths-role glyph that is italic or in a face only formulas use (Word's equation font, a Greek face, MathType's anonymous fonts); a Symbol or MT Extra bracket piece or character sqa-font lacks; italic seeds; stacked scripts |
 | maths (joins at either end) | other maths-role glyphs (upright Times letters and digits) |
 | between (joins only between two formula glyphs) | spaces and . , ; :; other Symbol and MT Extra characters (MT Extra a symbol face as Symbol is: Word inserts from both into text, N5 Chemistry 2015 Q5's equation's ⇋, AH Chemistry's state "(ℓ)"); digits and the signs `= + − - – × ÷ / ( ) [ ] · ∙ ⋅ . , : < > ≤ ≥ ≈ ± ∝ → ← ⇒`; a function name of the text face just before maths ("name": spaced as an operator) |
+| object (joins at either end, makes no formula) | on a line of an equation object that holds a formula: what would be between, a name or none, a word, a mark, a stop or a quotation mark aside |
 | none (text) | everything else; quotation marks; a scheme's marks; upright maths-face words of two letters or more set apart by spaces that are no function names (MathType's text style) |
 
+- **Equation objects** (`inObjects`): what was printed as one thing ([1_reading.md](1_reading.md#equation-objects)) is one
+  formula on its line, in whatever faces: a formula's line of an object takes its digits and signs, a letter, a function's
+  name and a name in capitals (`BC`, `SIQR`) as `object`, so `80 000 ÷ 0·85³`, `61 = 40 + 23 cos x` and `tan²x cos²x = sin²x`
+  are not cut where their faces change. A word (`wordsOf`: two letters or more, no function's name, set against its letter or not, `cosB`, no name of two or three capitals
+  but `AND` and `OR`, an abbreviation's stops with it, not two letters with a script on the last, `Be⁻ˣ`) still parts two
+  formulas, as in a line of text ("(sin x)² and (cos x)²"), and a word's script stays with it (`Midpoint_AB`), and the gap a formula reaches over is the same, so an
+  object's columns stay formulas of their own at their places. An object only widens: nothing of it starts a formula with
+  no seed on its line (a line of its digits stays text), and a formula still runs on past its edge as read.
+- **A script word** (`scriptWord`): three letters or more at a script's level, no function's name, is no script of a construct it
+  follows: a line of text, not the fraction's subscript.
 - **Italic seeds** (`italicSeeds`): an italic run of the text face is maths where it is one letter inside upright text,
   or a formula of letters and digits joined by `= + − - × /` (no word of three letters). A part referred to by its
   question's number is no maths: a letter between brackets right after a number on the line ("QUESTION 14(b)", the
@@ -842,7 +856,7 @@ See [run_and_tools.md](run_and_tools.md) for these and the rule census.
 | `node tools/fit-fences.ts [--course C]… [--write]` | `advances.json` `fence`, `fence_l`, `fence_glyph`, `sup` (a power on a closing bracket); `style.json` `stretch_pad` | a tall bracket's spaces, by ink |
 
 Without `--write`, each fit prints the table it would write with its evidence (median, quartiles, pairs, documents).
-Each reads every question of the seven formula courses (`COURSES` in each tool) or those named, typesets every formula
+Each reads every question of the formula courses (`formulaCourses()`) or those named, typesets every formula
 with its run's settings, and adds the measured median to what the table holds, so a run after a change measures what
 is left: run it again until nothing moves. They read every question of a course: run them where heavy runs go
 ([overview.md](overview.md), a machine with memory to spare).
@@ -928,6 +942,10 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
   [A document's equation style](#a-documents-equation-style)).
 - **One style per document, not per editor.** A style for each formula's editor (told by its faces, set on boxes) was
   tried and flagged more formulas: a document's style already holds its editor's spacing.
+- **An equation object only widens a formula** (2026-11-01). Reading each object alone, cut at its edge, was tried: it read
+  fragments whole, but a formula can run on past an object (`sin 40 =` typed in the text, the fraction an object), and cutting
+  there breaks a formula read right today. So page lines, constructs and scripts stay as they are, and the object only says
+  what joins. Nor does it reach further: joining an object's columns moved them off the rows above and below.
 - **Turned down:** a per-document space after function names (it explained nothing; the shared ink rule `fn` and
   `script_gap` do); operators spaced by ink alone (each formula's fit cancels what else is set wider or narrower, so
   ink and fit together); a matrix's edges spaced by its cells' ink (worse than TeX's).

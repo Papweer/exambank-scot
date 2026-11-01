@@ -84,16 +84,17 @@ export function roleIn(f: Family, body: Family | null, codeFaces: readonly Famil
 }
 
 export function glyphOf(pg: PageModel, k: number, fonts: readonly FontInfo[], body: Family | null, codeFaces: readonly Family[]): MG {
-  const g = pg.glyphs, ln = pg.lines(), f = fonts[g.font[k]!]!;
+  const g = pg.glyphs, ln = pg.lines(), f = fonts[g.font[k]!]!, objects = pg.objects();
   const box: Box = [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!];
   const ink: Box = Number.isNaN(g.ink[4 * k]!) ? box : [g.ink[4 * k]!, g.ink[4 * k + 1]!, g.ink[4 * k + 2]!, g.ink[4 * k + 3]!];
   return { kind: "g", k, c: ln.c.get(k) ?? g.c[k]!, size: g.size[k]!, x: g.x[k]!, y: ln.y[k]!, a0: g.a0[k]!, a1: g.a1[k]!, box, ink, b: !!g.bold[k], it: !!g.italic[k] || !!g.slant[k],
     family: f.family, role: roleIn(f.family, body, codeFaces), font: g.font[k]!, dir: g.dir[k]!, lv: ln.lv[k]!, line: ln.line[k]!, ...(g.color[k] ? { color: g.color[k] } : {}), ...(g.ring[k]! >= 0 ? { ring: g.ring[k]! } : {}),
-    ...(Math.abs(g.sy[k]! - 1) > 0.01 ? { sy: g.sy[k]! } : {}) };
+    ...(Math.abs(g.sy[k]! - 1) > 0.01 ? { sy: g.sy[k]! } : {}), ...(objects[k]! >= 0 ? { obj: objects[k]! } : {}) };
 }
 
-type Kind = "seed" | "maths" | "between" | "name" | null;   // (name: a function name's letters, joining only between, spaced as an
-                                    //  operator is: functionWords)
+type Kind = "seed" | "maths" | "between" | "name" | "object" | null;   // (name: a function name's letters, joining only between, spaced as
+                                    //  an operator is: functionWords; object: joins a formula at either end, of its equation object, and
+                                    //  makes none: inObjects)
 const ch = (t: Item) => (isCon(t) ? "￼" : t.c);
 const sp = (t: Item) => !isCon(t) && isSpace(t.c);
 const lvOf = (t: Item) => (isCon(t) ? 0 : t.lv);
@@ -344,7 +345,7 @@ function extent(ln: Item[], input: ReadInput): FormulaRead[] {
   const kinds = kindsOf(ln, input), out: FormulaRead[] = [], text: Item[] = [];
   let i = 0;
   while (i < ln.length) {
-    if (kinds[i] !== "seed" && kinds[i] !== "maths") { text.push(ln[i]!); i++; continue; }
+    if (kinds[i] !== "seed" && kinds[i] !== "maths" && kinds[i] !== "object") { text.push(ln[i]!); i++; continue; }
     const seed = i, s = span(ln, kinds, i, text, input);
     i = s.i;
     let last = s.last;
@@ -373,9 +374,65 @@ function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   const kinds = ln.map((t) => kindOf(t, seeds, input));
   for (const [a, b] of setApartWords(ln, seeds)) for (let m = a; m < b; m++) kinds[m] = null;
   for (const [a, b] of functionWords(ln, kinds)) for (let m = a; m < b; m++) kinds[m] = "name";
+  inObjects(ln, kinds);
   const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss, input.size);   // (a scheme's marks are the text's, "(1)" in stretched brackets too)
   ln.forEach((t, m) => { if (!isCon(t) && (mark.has(t) || stepBullet(ln, m) || stepNumber(ln, m))) kinds[m] = null; });   // (a step's number in any face:
   return kinds;                                       //  Times in 2015 Higher's "•¹⁰ T = 9·8")
+}
+
+/** an item's equation object: a construct's, its first glyph's that has one */
+function objectOf(t: Item): number | undefined {
+  if (!isCon(t)) return t.obj;
+  for (const g of conGlyphs(t)) if (g.obj !== undefined) return g.obj;
+  return undefined;
+}
+
+/** what the text would keep on a line of an equation object that holds a formula joins it, as printed with it in whatever
+ *  face (pdf/objects.ts: tan x cos x = sin x, its "cos" the text's, cut it in two): digits and signs, a letter, a function's name,
+ *  a name in capitals ("BC"). Never a word, which parts two formulas as in a line of text ("(sin x)² and (cos x)²"), and
+ *  nothing on a line with no formula: the object makes none of what had no seed */
+function inObjects(ln: readonly Item[], kinds: Kind[]): void {
+  const objects = ln.map(objectOf), held = new Map<number, number>();
+  ln.forEach((t, m) => {
+    const o = objects[m];
+    if (o !== undefined && !sp(t)) held.set(o, (held.get(o) ?? 0) + (kinds[m] === "seed" ? 2 : kinds[m] === "maths" ? 1 : 0));
+  });
+  if (![...held.values()].some((n) => n >= 2)) return;
+  const words = wordsOf(ln, kinds);
+  const onWord = (m: number) => {                     // (a script of a word stays with it: "Midpoint_AB", its t no base of the AB)
+    if (lvOf(ln[m]!) === 0) return false;
+    let b = m - 1;
+    while (b >= 0 && (lvOf(ln[b]!) !== 0 || sp(ln[b]!))) b--;
+    return b >= 0 && words.has(b);
+  };
+  ln.forEach((t, m) => {
+    const o = objects[m];
+    if (o === undefined || (held.get(o) ?? 0) < 2 || isCon(t) || sp(t) || kinds[m] === "seed" || kinds[m] === "maths") return;
+    if (words.has(m) || examiners(t) || QUOTES.includes(t.c) || '".,;:'.includes(t.c) || onWord(m)) return;   // (a stop keeps its rule: between, never opening one)
+    kinds[m] = "object";
+  });
+}
+
+const NAME = /^[A-Z]{2,3}$/, JOINING = new Set(["AND", "OR"]);   // (capitals name a line or an angle, "BC", "ADE", "RHS"; but a choice's words, and "ONLY")
+const FUNCTION_ON = /^([a-z]+)[A-Za-z]$/;             // (a function's name and the letter it takes, set against it: "cosB")
+
+/** the indexes of a line's words: letters set against each other, no seed among them, of two letters or more, no function's
+ *  name, and an abbreviation's letters and stops ("e.g."); not two letters with a script on the last, a coefficient and its
+ *  base (B e⁻ˣ, old AH 2015 scheme Q16, Times its text) */
+function wordsOf(ln: readonly Item[], kinds: readonly Kind[]): Set<number> {
+  const out = new Set<number>(), letter = (k: number) => k < ln.length && !isCon(ln[k]!) && isAlpha(ch(ln[k]!)) && lvOf(ln[k]!) === 0 && kinds[k] !== "seed";
+  const stop = (k: number) => k + 1 < ln.length && ch(ln[k]!) === "." && letter(k + 1) && touch(ln[k - 1]!, ln[k]!) && touch(ln[k]!, ln[k + 1]!);
+  for (let k = 0; k < ln.length;) {
+    if (!letter(k)) { k++; continue; }
+    let j = k + 1, stops = 0;
+    while (j < ln.length && ((letter(j) && touch(ln[j - 1]!, ln[j]!)) || (stop(j) && ++stops))) j++;
+    if (stops && j < ln.length && ch(ln[j]!) === ".") j++;   // (its last stop)
+    const w = ln.slice(k, j).map(ch).join(""), scripted = j < ln.length && lvOf(ln[j]!) !== 0 && !sp(ln[j]!);
+    const named = FUNCTIONS.has(w) || FUNCTIONS.has(FUNCTION_ON.exec(w)?.[1] ?? "") || (NAME.test(w) && !JOINING.has(w));
+    if (j - k >= 2 && !(j - k === 2 && scripted) && !named) for (let m = k; m < j; m++) out.add(m);
+    k = j;
+  }
+  return out;
 }
 
 function kindOf(t: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
@@ -558,7 +615,7 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
     if (markWeight(g, ln.slice(i, k)) && !inNumber(prev, g)) break;                     // (a mark in bold beside it)
     if (along(g)[0] - along(prev)[1] > room * Math.max(g.size, prev.size) + own) break;   // (MathType leaves more room round
     if (sp(g)) { if (!(g as MG).setBack) spaced = true; }                                        //  = in display; one space glyph of its
-    else if (kinds[k] === "seed" || kinds[k] === "maths" || (lvOf(g) !== 0 && !isCon(g) && isAlnum(g.c) && ln.slice(last + 1, k).every(sp) && touch(prev, g) && !(k + 1 < ln.length && !sp(ln[k + 1]!) && touch(g, ln[k + 1]!))) || (lvOf(g) !== 0 && k === last + 1 && !QUOTES.includes(ch(g)))) { last = k; spaced = false; }   // own is inside; a script set against what it follows, a typed space between, no word: old Higher 2010 scheme Q7's 16^{½P})
+    else if (kinds[k] === "seed" || kinds[k] === "maths" || kinds[k] === "object" || (lvOf(g) !== 0 && !isCon(g) && isAlnum(g.c) && ln.slice(last + 1, k).every(sp) && touch(prev, g) && !(k + 1 < ln.length && !sp(ln[k + 1]!) && touch(g, ln[k + 1]!))) || (lvOf(g) !== 0 && k === last + 1 && !QUOTES.includes(ch(g)) && !(isCon(ln[last]!) && scriptWord(ln, k)))) { last = k; spaced = false; }   // own is inside; a script set against what it follows, a typed space between, no word: old Higher 2010 scheme Q7's 16^{½P})
     else if (kinds[k] === "between" || kinds[k] === "name") { if (!spaced) last = k; }
     else break;
   }
@@ -581,6 +638,15 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
   ({ i, last } = b);
   while (last + 1 < ln.length && inNumber(ln[last]!, ln[last + 1]!)) last++;   // (nor end inside a number)
   return { i, last, end: b.end };
+}
+
+/** ln[k] starts a word at a script's level: three letters or more set against each other, no function's name. No construct's
+ *  script: a line of text a fraction's numerator takes for a script of it (Mechanics 2025 scheme Q6's "dy/dt and dx/dt") */
+function scriptWord(ln: readonly Item[], k: number): boolean {
+  const letter = (m: number) => m < ln.length && !isCon(ln[m]!) && isAlpha(ch(ln[m]!)) && lvOf(ln[m]!) === lvOf(ln[k]!);
+  let j = k;
+  while (letter(j) && (j === k || touch(ln[j - 1]!, ln[j]!))) j++;
+  return j - k >= 3 && !FUNCTIONS.has(ln.slice(k, j).map(ch).join(""));
 }
 
 /** b set within a word space of a, more by a sign MathJax spaces */

@@ -17,6 +17,7 @@ Contents:
 - [Drawings, paint-outs and pictures](#drawings-paint-outs-and-pictures)
 - [Outline characters and characters printed as bitmaps](#outline-characters-and-characters-printed-as-bitmaps)
 - [The page and document model](#the-page-and-document-model)
+- [Equation objects](#equation-objects)
 - [Replay](#replay)
 - [The spatial index](#the-spatial-index)
 - [Rows and words](#rows-and-words)
@@ -58,6 +59,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `pdf/paths.ts` | `pageDrawings()`, `pagePictures()`: drawings, paint-outs and pictures; `lineCap()`, `asLine()` |
 | `pdf/covers.ts` | `covers()`: a page's opaque paint, and whether paint laid after a given item holds a box whole |
 | `pdf/page.ts` | `loadDoc()`, `DocModel`, `PageModel`, `Glyphs`, `FontInfo`, `fontInfo()` |
+| `pdf/objects.ts` | `equationObjects()`: each glyph's equation object, from the raw ops ([below](#equation-objects)) |
 | `pdf/replay.ts` | `openDoc()`, `replay()`, `replayMany()`: chosen ops of a page sent to any device |
 | `pdf/outlines.ts` | shapes as 24 × 24 bitmaps, references, `outlineClusters()`, `readCluster()`, `smallPictures()`, `readPicture()` |
 | `pdf/outlinereads.ts` | outline characters for review: `references()`, `documentOutlines()`, `acceptedOutlines()`, `accept()`, `atPlace()`, `withOutlines()`, `rulesRead()`, `readSurely()`, `acceptUnseen()` |
@@ -573,8 +575,8 @@ first use and kept with its document; nothing of it is cached on disk.
 characters' faces), `dirs` (2 numbers a distinct glyph direction, rounded to 0.01; 0 is (1, 0)), `page(i)`, `raw`.
 
 `PageModel`: `doc`, `index`, `w`, `h` (rounded to 0.01), `glyphs`, `drawings`, `pictures`, `paintOuts`, `rulesRead`,
-and three lazy views built once on first use: `rows()`, `lines()` ([text/rows.ts](#rows-and-words)) and `rules()`
-([rule lines](#rule-lines)).
+and four lazy views built once on first use: `rows()`, `lines()` ([text/rows.ts](#rows-and-words)), `rules()`
+([rule lines](#rule-lines)) and `objects()` ([equation objects](#equation-objects)).
 
 `Glyphs`, one row a glyph after the readings:
 
@@ -600,6 +602,21 @@ and three lazy views built once on first use: `rows()`, `lines()` ([text/rows.ts
 `Drawings`, `PaintOuts` and `Pictures` are as [above](#drawings-paint-outs-and-pictures). In a run, a worker keeps its
 documents in an LRU of about 400 MB (three times their raw arrays) with their measures and open PDFs
 ([run_and_tools.md](run_and_tools.md)).
+
+## Equation objects
+
+Word paints a MathType or equation object under a transform of its own and a clip, whatever faces its glyphs are in:
+Higher Mathematics 2024's scheme holds 694 Form XObjects, one drawn under `[1.071 0 0 -1.071 78.91 199.01]`. So the raw ops
+say which glyphs were set together, which positions cannot. About 46% of all formulas sit in one (none in an InDesign
+paper, whose objects show otherwise, and where this is not used: [the audit's review](../../)).
+
+`equationObjects(pg, raw)` (`pdf/objects.ts`, `page.objects()`) gives each glyph its object, −1 for none, or an empty array
+for a page with none. A page's own transform is the commonest of those that scale nothing (`UNIT`, 0.001: a page's content
+can be offset, old Higher 2008's schemes). Glyphs under any other, in one clip window, are one object. An object with more
+than `WORDS_SHARE` (half) of its printed glyphs in words of `WORD_LETTERS` (4) letters or more is a block of words, no
+object: old Higher 2007's schemes set whole paragraphs under 0.03 scales, a transform of the layout's. Only the formula
+reader reads them ([4_formulas.md](4_formulas.md#which-glyphs-are-maths-kindsof)). An object's glyphs are not all maths:
+Word's objects hold marks, units and words too.
 
 ## Replay
 
@@ -685,7 +702,7 @@ the levels the whole page gave them.
    | Loose brackets | A segment of only brackets, each within `BRACKET_DRIFT` (0.25 em) of another segment's baseline and within `NEAR` (0.6 em) of one of its glyphs, joins it on its baseline. | `lines.loose-bracket` |
    | Loose operators | A big operator (∫∑∏∮) on a baseline of its own, at least `BIG` (1.2) times the segment's size, `DROP` (−0.1 to 0.45 em) under the nearest segment's baseline beside a glyph of it (within `NEAR`), joins that segment. | `lines.loose-operator` |
 
-   Before them, a point between two digits of another segment as large as it, its baseline `RUN_OFF` (0.1 em) off at most, runs through it with the few glyphs after it (`runsOn`: Word's "−0·2t", its "·t" in Cambria Math 0.6 pt over its digits). No other run does: two objects overprinted ("10·0" and "10.0"), a stray stop in a word and a row of spaces each keep their own.
+   Before them, a point between two digits of another segment as large as it, its baseline `RUN_OFF` (0.1 em) off at most, runs through it with the few glyphs after it (`runsOn`: Word's "−0·2t", its "·t" in Cambria Math 0.6 pt over its digits), as do a few glyphs with a sign that fit a gap in it (Symbol's "=" a point under a diagram's y = x³, Word's x ≥ 0 in a sentence). No other run does: two objects overprinted ("10·0" and "10.0"), a stray stop in a word and a row of spaces each keep their own.
 
 3. **The script relation.** For each segment, candidate bases are found through a `SortedIndex` of baselines (no
    pair loop). A segment of spaces alone is never a script, and a segment reaches along as far as its printed glyphs,
@@ -697,7 +714,10 @@ the levels the whole page gave them.
    whose glyph is nearer along. **A script set as large as its base** (`asLarge`) has no size to go by, and is known by where it stands: at most `PRESCRIPT` (3) letters, digits or signs, no larger than `AS_LARGE` (1.15) of that glyph, starting at its end, `RISE_LARGE` (0.2 em) or more off its baseline and no further than `SUP`'s top or `DROP_LARGE` (0.7 em) under it; or one letter ending at another, a nuclide's (MathType's objects scaled, Word's typed powers: (600 − 210)ᵏ, θ_c, 10⁵, e^{5x²}, ʸ₈₃Bi). A bullet takes a number, no subscript. A segment of `WORDS` (3) words or more, a lone sign no word (a typed "n + 1" is a script), or one of words alone, a word of three letters and no digit or sign, at `WORD_SIZE` (0.75) of the base's size or more, beside it and within `LEVEL` (0.2 base sizes) of its baseline, joins the base's line at level 0
    (`lines.script`): text beside a formula set larger ("Accept", 11 pt, by a 13 pt formula, its baseline half a point off; further off, a fraction's numerator or a matrix's row, a script of its line). An examiner's tick takes no script, a run of more than `PRESCRIPT` (3) glyphs at `RUN_SIZE` (0.7) of the base's size or more, within `LEVEL` of a base with a letter in it, wholly before it, is no prescript, and a closing bracket or stop alone is no script. Under `WORDED` (0.55) of the base's size, below MathType's
    58 % script size, it is no such text but a caption beside big lettering (a CS mock-up's "C", a keyboard's
-   legends) and stays a line of its own.
+   legends) and stays a line of its own. A word of fewer than `WORDS` at `WORD_TEXT` (0.85) of the base's size or more, or as
+   large and under what it follows, is no script: a line of text by a fraction's numerator (Mechanics 2025 scheme Q6's "find … and",
+   0.55 em under a larger dy, took its line's baseline to the numerators, and the formulas on it 7.3 pt with it); a word in a
+   fraction's part stands at 0.77 at most.
 4. **Chains**: levels summed along each chain to its root; each root is a line. Glyphs sorted along within a line;
    lines ordered by the top of their level-0 glyphs, then left.
 

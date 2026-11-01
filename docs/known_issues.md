@@ -28,7 +28,7 @@ the Outlines tab, with the clusters it leaves ([converter/1_reading.md](converte
 AH Mathematics 185 (172 pictures, 13 outline clusters), AH Chemistry 13 (old 2011 scheme's × Δ λ =), Higher Chemistry
 8 (old 2015 scheme's →), N5 Physics 2.
 
-**Formulas.** Seventeen courses read formulas, and those with formulas in them have some failing the maths stage, AH Mathematics
+**Formulas.** 23 courses read formulas, and those with formulas in them have some failing the maths stage, AH Mathematics
 and Higher Mathematics most. The
 review page's Checks filter lists the malformed sides first. To count them for a course, query its
 `pipeline/reports.sqlite` (queries in [converter/run_and_tools.md](converter/run_and_tools.md#the-reports-database)).

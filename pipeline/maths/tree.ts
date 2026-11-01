@@ -31,6 +31,7 @@ export interface MG {
   lv: number;             // its page line's script level (0 drawn)
   color?: number;         // its ink where it is no black (0xRRGGBB)
   line: number;           // its page line (−1 drawn)
+  obj?: number;           // its equation object (pdf/objects.ts): printed as one thing with the rest of it
   drawn?: number[];       // the drawings it was read from (a bracket, a slash, a modulus's bar drawn as a shape)
   double?: true;          // a bar of two strokes: ‖
   acc?: MG;               // MathType's accent set over it (˙ ¨ ^ ~ →)
