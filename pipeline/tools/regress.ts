@@ -2,6 +2,7 @@
 //   node pipeline/tools/regress.ts save NAME (--course C | --all-courses) [--pages] [--measures] [--questions] [--sources A,B]
 //   node pipeline/tools/regress.ts diff NAME [OTHER] (--course C | --all-courses) [--tol 0.01] [--json FILE] [--shown 6]
 //   node pipeline/tools/regress.ts summary NAME [OTHER] (--course C | --all-courses)
+//   node pipeline/tools/regress.ts content BASE [OTHER] (--course C | --all-courses) [--show] [--json FILE]
 //   node pipeline/tools/regress.ts list (--course C | --all-courses)
 // A snapshot is courses/<course>/pipeline/snapshots/<name>.sqlite: items (kind, key, canonical JSON, zstd). The page
 // model gives "page" (<source>:<page>) and "measures" (<source>); a run's results, per question id, give "question"
@@ -11,7 +12,9 @@
 // paths; a question's times are told apart (a node over twice as long and 5 s more), never failing a diff. Without
 // OTHER it compares with the current results of the kinds NAME holds: the page model and measures made now, the export
 // and reports database on disk. summary counts, per course, the comparison's failures by check, the stages failing and
-// the sides malformed or cleared, in each.
+// the sides malformed or cleared, in each. content lists what each question says differently (content.ts): BASE and OTHER
+// a snapshot of questions, or a folder of courses' data (a path: site/data; a commit's, by git archive), OTHER by default
+// the export on disk.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +23,7 @@ import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
 import { allCourses, loadCourse, type Course } from "../core/course.ts";
 import { canonical, readJson, writeAtomic } from "../core/json.ts";
+import { contentChange, type Change } from "./content.ts";
 import { sha256 } from "../core/stamp.ts";
 import { measureDoc } from "../measures/document.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
@@ -158,6 +162,35 @@ export function differences(a: unknown, b: unknown, tol: number, limit = SHOWN):
   return { paths, count };
 }
 
+type Question = Readonly<Record<string, unknown>>;
+
+/** a course's questions, each read when asked for: from a snapshot, a folder of courses' data, or (none named) its export */
+function questionsOf(course: Course, c: string, from?: string): Map<string, () => Question> {
+  if (from && !from.includes("/")) {
+    const snap = new Snapshot(path.join(course.path.snapshots, `${from}.sqlite`));
+    return new Map(snap.keys().filter(([kind]) => kind === "question").map(([, id]) => [id, () => (snap.get("question", id) as { q: Question }).q]));
+  }
+  const dir = from ? path.join(from, c, "q") : path.join(course.path.export, "q");
+  const ids = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".work.json")).map((f) => f.slice(0, -5)).sort() : [];
+  return new Map(ids.map((id) => [id, () => readJson(path.join(dir, `${id}.json`)) as Question]));
+}
+
+export interface ContentReport { changes: Change[]; gone: string[]; added: string[]; same: number; otherwise: number }
+
+/** two sets of a course's questions by what they say; otherwise: those saying the same, their files differing */
+export function contentReport(a: Map<string, () => Question>, b: Map<string, () => Question>): ContentReport {
+  const out: ContentReport = { changes: [], gone: [...a.keys()].filter((id) => !b.has(id)), added: [...b.keys()].filter((id) => !a.has(id)), same: 0, otherwise: 0 };
+  for (const [id, read] of a) {
+    const other = b.get(id);
+    if (!other) continue;
+    const x = read(), y = other(), change = contentChange(id, x, y);
+    if (change) out.changes.push(change);
+    else if (canonical(x) === canonical(y)) out.same++;
+    else out.otherwise++;
+  }
+  return out;
+}
+
 interface ItemDiff { kind: string; key: string; how: string; paths?: string[]; count?: number }
 
 export function diffSnapshots(a: Snapshot, b: { get(kind: string, key: string): unknown; keys(): [string, string][] }, tol: number, shown = SHOWN): ItemDiff[] {
@@ -206,13 +239,13 @@ function current(course: Course, snap: Snapshot, names: NameTable): { get(kind: 
 }
 
 if (import.meta.main) {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, "all-courses": { type: "boolean" },
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, "all-courses": { type: "boolean" }, show: { type: "boolean" },
     pages: { type: "boolean" }, measures: { type: "boolean" }, questions: { type: "boolean" }, sources: { type: "string" }, tol: { type: "string" }, json: { type: "string" },
     shown: { type: "string" } } });
   const [command, name, other] = positionals;
   const courses = values["all-courses"] ? allCourses() : values.course ? [values.course] : [];
-  if (!command || !courses.length) throw new Error("usage: regress.ts save|diff|summary|list [NAME [OTHER]] (--course C | --all-courses)");
-  const tol = Number(values.tol ?? 0.01), shown = Number(values.shown ?? SHOWN), report: Record<string, ItemDiff[]> = {};
+  if (!command || !courses.length) throw new Error("usage: regress.ts save|diff|summary|content|list [NAME [OTHER]] (--course C | --all-courses)");
+  const tol = Number(values.tol ?? 0.01), shown = Number(values.shown ?? SHOWN), report: Record<string, ItemDiff[] | ContentReport> = {};
   let bad = 0;
   for (const c of courses) {
     const course = loadCourse(c), file = (n: string) => path.join(course.path.snapshots, `${n}.sqlite`);
@@ -244,6 +277,19 @@ if (import.meta.main) {
       const a = new Snapshot(file(name)), b = other ? new Snapshot(file(other)) : current(course, a, buildNames(course));
       const x = summary(a), y = summary(b), checks = [...new Set([...x.keys(), ...y.keys()])].sort();
       console.log(`${c}: ${checks.map((k) => (x.get(k) ?? 0) === (y.get(k) ?? 0) ? `${k} ${x.get(k) ?? 0}` : `${k} ${x.get(k) ?? 0} -> ${y.get(k) ?? 0}`).join(" · ")}`);
+    } else if (command === "content") {
+      if (!name) throw new Error("content BASE [OTHER]");
+      const r = contentReport(questionsOf(course, c, name), questionsOf(course, c, other)), sum = (f: (d: Change) => number) => r.changes.reduce((n, d) => n + f(d), 0);
+      const apart = r.changes.filter((d) => d.texts[0] !== d.texts[1]).length;
+      report[c] = r;
+      bad += r.changes.length + r.gone.length + r.added.length;
+      console.log(`${c}: ${r.changes.length} say something else, ${r.same} the same, ${r.otherwise} the same with other files; formulas ${sum((d) => d.gone.length)} gone, ${sum((d) => d.come.length)} come; words ${sum((d) => d.wordsGone.length)} gone, ${sum((d) => d.wordsCome.length)} come; ${apart} with another number of texts${r.gone.length ? `; ${r.gone.length} questions gone` : ""}${r.added.length ? `; ${r.added.length} questions new` : ""}`);
+      if (values.show) for (const d of r.changes) {
+        console.log(`## ${c} ${d.id}${d.texts[0] === d.texts[1] ? "" : ` texts ${d.texts[0]} -> ${d.texts[1]}`}`);
+        for (const t of d.gone) console.log(`  - ${t}`);
+        for (const t of d.come) console.log(`  + ${t}`);
+        if (d.wordsGone.length || d.wordsCome.length) console.log(`  words ${d.wordsGone.join(" ")} -> ${d.wordsCome.join(" ")}`);
+      }
     } else if (command === "list") {
       const dir = course.path.snapshots, names = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".sqlite")) : [];
       for (const f of names.sort()) {

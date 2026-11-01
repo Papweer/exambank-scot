@@ -310,11 +310,12 @@ is still in the WAL file.
 | Tool | Command | What it does |
 |---|---|---|
 | explain | `node pipeline/tools/explain.ts --course C …` | What the pipeline read of a question or page and which rules decided it |
-| regress | `node pipeline/tools/regress.ts save\|diff\|summary\|list …` | Snapshots of page models and measures, or of a run's results, and the differences by value |
+| regress | `node pipeline/tools/regress.ts save\|diff\|summary\|content\|list …` | Snapshots of page models and measures, or of a run's results, the differences by value, and what each question says differently |
 | census | `node pipeline/run/cli.ts census --course C` | Rules deciding something in few questions |
 | verdicts | `node pipeline/tools/verdicts.ts --course C \| --all-courses [--shown 5]` | Each verdict's state against what its side shows now |
 | development server | `node pipeline/run/cli.ts serve` | The review page and its APIs |
 | comparesheet | `node pipeline/tools/comparesheet.ts --course C …` | Contact sheet of the comparison's words, collisions, lines or pictures |
+| formulasheet | `node pipeline/tools/formulasheet.ts changes.json --out sheet.html` | Changed formulas: the print, the page as drawn, both over each other, the LaTeX |
 | resetsheet | `node pipeline/tools/resetsheet.ts --course C …` | Contact sheet of re-setting's changes and overlaps |
 | shared | `node pipeline/tools/shared.ts --course C \| --all-courses [ids…]` | Every pair of pieces whose printed content crosses their border (merged parts) |
 | names | `node pipeline/tools/names.ts --course C [--frozen] [--sheet out.svg] [--write]` | Characters proposed for glyphs nothing names, by shape ([1_reading.md](1_reading.md)) |
@@ -368,6 +369,7 @@ the run's own decisions in the work file's `reset` there; the formula reader's r
 node pipeline/tools/regress.ts save NAME (--course C | --all-courses) [--pages] [--measures] [--questions] [--sources A,B]
 node pipeline/tools/regress.ts diff NAME [OTHER] (--course C | --all-courses) [--tol 0.01] [--json FILE] [--shown 6]
 node pipeline/tools/regress.ts summary NAME [OTHER] (--course C | --all-courses)
+node pipeline/tools/regress.ts content BASE [OTHER] (--course C | --all-courses) [--show] [--json FILE]
 node pipeline/tools/regress.ts list (--course C | --all-courses)
 ```
 
@@ -384,6 +386,14 @@ what the snapshot holds: the page models and measures made now, or the export an
 when anything differs; `--json` writes every difference. `summary` counts each run's comparison failures by check, its
 questions failing each stage, and its sides, malformed sides and cleared sides, a line per course with the changes
 marked (`words 5 -> 3`).
+
+`content` lists what each question says differently (`tools/content.ts`): its formulas gone and come, its words gone and
+come, and its number of text objects, which is what shows a line fallen into pieces with its words and LaTeX unchanged.
+A question saying the same with other files (ids, widths, style measures) is counted apart. `BASE` and `OTHER` are each a
+snapshot of questions, or a path to a folder of courses' data: `site/data`, or a commit's (`git archive REV site/data |
+tar -x -C DIR`, and `DIR/site/data`); `OTHER` is by default the export on disk. `--show` prints every change at full width
+and `--json` writes the report, which `formulasheet` reads. Read it against the committed data before a data commit: a
+round's own baseline hides what that baseline already held ([overview.md](overview.md#checking-a-change)).
 
 It is the check of every change: `--pages --measures` before a change to reading or measuring, `--questions` before
 any other, then the touched questions or a sample converted and compared, and `diff` ([overview.md](overview.md#checking-a-change)).
@@ -431,11 +441,12 @@ documents with it. A request while one is under way joins it.
 
 ### Contact sheets
 
-Both draw a PNG for a person to look at; both need the course converted (and, for `comparesheet`, compared).
+These draw for a person to look at; all need the course converted (and, but for `resetsheet`, compared).
 
 ```
 node pipeline/tools/comparesheet.ts --course C [ids…] [--all | --word W | --collisions | --lines [--frame K] | --pictures] [--most 80] --out sheet.png
 node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds track,scaled,rebroken,shrunk,overflow,squeezed,overlaps] --out sheet.png
+node pipeline/tools/formulasheet.ts changes.json --out sheet.html [--course C] [--from N] [--to N] [--words REGEX]
 ```
 
 `comparesheet` reads the course's last captures and makes the printed planes again in-process. Each row shows the
@@ -444,7 +455,11 @@ by default each word the comparison failed (`--all` every word, `--word W` every
 `--collisions` each text over a line; with `--lines` each frame's lines that fail (`--frame K` one frame); with
 `--pictures` each picture that fails. The rows are listed on stdout. `resetsheet` draws each re-set text that changed
 (tracked, scaled, re-broken, shrunk, still over) or overlaps something, in red over its printed crop, from the
-course's export; an overlap's place is outlined in blue.
+course's export; an overlap's place is outlined in blue. `formulasheet` shows each formula `regress content --json` found
+come, a row each: the print, the page as drawn (from the capture, so AH Mathematics too, whose pages show its originals),
+the two aligned over each other (print red, drawn blue, black where they agree) and its LaTeX. It is what shows a change to
+what the page draws: a reaction arrow in pieces, or a formula set too wide, with its LaTeX clean. `--words` shows instead
+the text objects holding a word come that matches, for marks left as text.
 
 ### The others
 

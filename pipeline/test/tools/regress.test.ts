@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Reports } from "../../run/reports.ts";
-import { Snapshot, diffSnapshots, differences, runResults, summary } from "../../tools/regress.ts";
+import { contentChange, contentOf } from "../../tools/content.ts";
+import { Snapshot, contentReport, diffSnapshots, differences, runResults, summary } from "../../tools/regress.ts";
 
 test("differences: numbers within the tolerance agree; the first paths are shown, all counted", () => {
   assert.deepEqual(differences({ a: 1.004, b: [1, 2] }, { a: 1, b: [1, 2] }, 0.01), { paths: [], count: 0 });
@@ -47,4 +48,25 @@ test("a run's results on disk: each question's export, figure files, reports, co
   assert.deepEqual(diffSnapshots(snap, runResults(course), 0.01).map((d) => [d.kind, d.key, d.paths]), [["question", "x", [".figures.fig-0.svg"]]]);
   snap.close();
   fs.rmSync(dir, { recursive: true });
+});
+
+const text = (...runs: unknown[]) => ({ t: "text", paras: [{ runs }] });
+const question = (...objects: unknown[]) => ({ pieces: { a: { objects, source: [{ doc: "x" }] } }, maths: { tex: "typeset" } });
+
+test("what a question says: a paragraph's runs read as one, a formula parting them; typesets and sources left out", () => {
+  assert.deepEqual(contentOf(question(text({ s: "the wo" }, { s: "rd is" }, { tex: "x^2" }, { s: "here" }))), { tex: ["x^2"], words: ["the", "word", "is", "here"], texts: 1 });
+});
+
+test("a change: formulas and words each way, as many times as they differ; a line in pieces shows by its texts alone", () => {
+  const a = question(text({ s: "a a b" }, { tex: "x" })), b = question(text({ s: "a c" }, { tex: "y" }));
+  assert.deepEqual(contentChange("q", a, b), { id: "q", gone: ["x"], come: ["y"], wordsGone: ["a", "b"], wordsCome: ["c"], texts: [1, 1] });
+  assert.equal(contentChange("q", a, a), null);
+  assert.deepEqual(contentChange("q", question(text({ s: "a b" })), question(text({ s: "a" }), text({ s: "b" })))?.texts, [1, 2]);
+});
+
+test("a content report: changed, same, the same with other files, and questions gone or new", () => {
+  const of = (o: Record<string, unknown>) => new Map(Object.entries(o).map(([k, v]) => [k, () => v as Record<string, unknown>]));
+  const r = contentReport(of({ same: question(text({ s: "a" })), moved: { ...question(text({ s: "a" })), style: 1 }, other: question(text({ s: "a" })), gone: {} }),
+    of({ same: question(text({ s: "a" })), moved: { ...question(text({ s: "a" })), style: 2 }, other: question(text({ s: "b" })), added: {} }));
+  assert.deepEqual([r.changes.map((c) => c.id), r.same, r.otherwise, r.gone, r.added], [["other"], 1, 1, ["gone"], ["added"]]);
 });
