@@ -18,13 +18,11 @@ import { HEAD, AT_HEAD } from "../structure/tables.ts";
 import { BAR_LENGTH, radicals, type Radical, type Shapes } from "./drawn.ts";
 
 export const BAR_MAX = 1.5;         // pt: a fraction bar or vinculum is no thicker
-export const HEAD_ASPECT = 0.6;     // an arrowhead is at least this wide for its height
+const HEAD_ASPECT = 0.6;     // an arrowhead is at least this wide for its height
 
 export interface Bar {
-  n: number;                        // its index among the region's bars
   drawings: number[];               // its drawings (a stepped bar's pieces'; a drawn root's sign and vinculum)
   x0: number; x1: number; y: number; top: number; bottom: number;
-  steps: number;                    // its pieces (more than one: drawn in steps)
   sign?: Radical;                   // the root sign drawn with it
 }
 
@@ -40,17 +38,17 @@ export function bars(pg: PageModel, drawings: readonly number[], sh: Shapes, pic
     if (x1 - x0 < BAR_LENGTH[0] || x1 - x0 > BAR_LENGTH[1]) continue;
     const top = Math.min(...chain.map((i) => p.box[4 * i + 1]!)), bottom = Math.max(...chain.map((i) => p.box[4 * i + 3]!));
     const first = chain[0]!, y = (p.box[4 * first + 1]! + p.box[4 * first + 3]!) / 2;
-    out.push({ n: out.length, drawings: [...new Set(chain.map((i) => p.drawing[i]!))], x0, x1, y, top, bottom, steps: chain.length });
+    out.push({ drawings: [...new Set(chain.map((i) => p.drawing[i]!))], x0, x1, y, top, bottom });
   }
   for (const r of roots) {
     const [bx0, y, bx1] = r.bar, w = 0.5;
-    out.push({ n: out.length, drawings: r.drawings, x0: bx0, x1: bx1, y, top: y - w / 2, bottom: y + w / 2, steps: 1, sign: r });
+    out.push({ drawings: r.drawings, x0: bx0, x1: bx1, y, top: y - w / 2, bottom: y + w / 2, sign: r });
     for (const b of r.bars) {
       const yb = (b[1] + b[3]) / 2;
-      if (b[2] - b[0] >= BAR_LENGTH[0]) out.push({ n: out.length, drawings: [], x0: b[0], x1: b[2], y: yb, top: b[1], bottom: b[3], steps: 1 });
+      if (b[2] - b[0] >= BAR_LENGTH[0]) out.push({ drawings: [], x0: b[0], x1: b[2], y: yb, top: b[1], bottom: b[3] });
     }
   }
-  for (const r of pg.rulesRead) if (pics.has(r.pic)) out.push({ n: out.length, drawings: [], x0: r.box[0], x1: r.box[2], y: (r.box[1] + r.box[3]) / 2, top: r.box[1], bottom: r.box[3], steps: 1 });
+  for (const r of pg.rulesRead) if (pics.has(r.pic)) out.push({ drawings: [], x0: r.box[0], x1: r.box[2], y: (r.box[1] + r.box[3]) / 2, top: r.box[1], bottom: r.box[3] });
   return out;
 }
 
@@ -82,7 +80,7 @@ export function joined(bar: Bar, sh: Shapes, taken: ReadonlySet<number> = new Se
                                                       //  sign or a bracket round a fraction holds its bar's end lower down)
   });
 }
-export const JOIN = 0.5;            // pt: a vertical rule this near a bar's end meets it
+const JOIN = 0.5;            // pt: a vertical rule this near a bar's end meets it
 
 /** an arrowhead holding one of its ends (within AT_HEAD): a small shape filled with ink, at least twice the bar's
  *  thickness tall and under HEAD, no narrower than HEAD_ASPECT of its height (a bracket drawn beside a fraction is

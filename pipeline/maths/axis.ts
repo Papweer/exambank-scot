@@ -17,9 +17,9 @@ import { sized, type RowCtx } from "./rows.ts";
 import type { Bar } from "./rules.ts";
 import { glyphsOf, isCon, type Con, type Item, type MG } from "./tree.ts";
 
-export const AXIS = 0.3;            // em: a row's baseline under the axis of what is centred on it (MathType's 0.22-0.31 em)
+const AXIS = 0.3;            // em: a row's baseline under the axis of what is centred on it (MathType's 0.22-0.31 em)
 export const HOME: readonly [number, number] = [-0.1, 0.7];   // em under the axis: where a construct's row's baseline lies
-export const OWN_ROW = 0.45;        // em under a construct's bar: its own line's baseline lies within this (a
+const OWN_ROW = 0.45;        // em under a construct's bar: its own line's baseline lies within this (a
                                     // denominator's lies 0.6 em and more under)
 const BAND = [0.8, 0.3] as const;   // em of a row's size over and under its baseline: its text's band
 const PART = 0.5;                   // em: a construct this close over or under a bar is its part, no script (constructs.ts' HUG)
@@ -29,7 +29,7 @@ const UNDERLINED = 0.25;            // where its bar lies this close under the n
                                     // numerators stand 0.4 em over their bars)
 
 /** glyphs by baseline: rows, each cut where the baseline moves BASELINE from its first glyph's */
-export function rowsOf(glyphs: readonly MG[]): MG[][] {
+function rowsOf(glyphs: readonly MG[]): MG[][] {
   const out: MG[][] = [];
   for (const g of [...glyphs].sort((a, b) => a.y - b.y || a.box[0] - b.box[0])) {
     const last = out[out.length - 1];

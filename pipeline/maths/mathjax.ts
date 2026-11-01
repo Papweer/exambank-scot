@@ -26,7 +26,7 @@ export interface Typeset {
   svg: string;                          // drawn at size 1 em; sized() scales it
   node: unknown;                        // the SVG element (LiteDOM), for the formula look's paths
 }
-export interface Sized { svg: string; w: number; h: number; d: number; glyphs: Placed[]; rules: Rule[] }
+export interface Sized { svg: string; w: number; h: number; d: number }
 
 const SHARED = path.join(ROOT, "shared", "mathjax");
 export const STYLE = JSON.parse(fs.readFileSync(path.join(SHARED, "style.json"), "utf8")) as Style;
@@ -34,7 +34,7 @@ export const STYLE = JSON.parse(fs.readFileSync(path.join(SHARED, "style.json"),
 export const numberShare = (s: Style): number => s.number ?? 11 / 12;
 const MEMO = 4000;                      // typesets a worker keeps (each about 7 KB of SVG and its LiteDOM tree)
 
-export const ROLE: Readonly<Record<string, readonly string[]>> = {
+const ROLE: Readonly<Record<string, readonly string[]>> = {
   mfrac: ["num", "den"], msup: ["", "sup"], msub: ["", "sub"], msubsup: ["", "sub", "sup"], msqrt: ["rad"],
   mroot: ["rad", "idx"], mover: ["", "over"], munder: ["", "under"], munderover: ["", "under", "over"],
 };
@@ -199,7 +199,5 @@ export function forgetTypesets(): void {
 
 /** a typeset at a size (pt) and vertical scale: the one place both apply */
 export function sized(t: Typeset, size: number, sy = 1): Sized {
-  return { ...drawnAt(t, size, sy),
-    glyphs: t.glyphs.map((g) => ({ ...g, x: g.x * size, y: g.y * size * sy })),
-    rules: t.rules.map((r) => ({ ...r, x: r.x * size, y: r.y * size * sy, w: r.w * size, h: r.h * size * sy })) };
+  return drawnAt(t, size, sy);
 }

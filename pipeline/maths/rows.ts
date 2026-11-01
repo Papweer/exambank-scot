@@ -21,23 +21,23 @@ export interface RowCtx {
   ss: number;                       // the document's script share (its scripts' size over their base's)
 }
 
-export const RISE = 0.25;           // em: a script set as large as its base still rises this much (2025 AH P2 Q11's x²,
+const RISE = 0.25;           // em: a script set as large as its base still rises this much (2025 AH P2 Q11's x²,
                                     // 0.39 em); a font's own baselines differ less (Imprint's "d" 0.16 em under its "y")
-export const MAIN = 0.9;            // of a line's largest glyph: its glyphs this big set its baseline (a script of a script
+const MAIN = 0.9;            // of a line's largest glyph: its glyphs this big set its baseline (a script of a script
                                     // is 0.86 of the script in Word's equations: old AH Mathematics 2013 scheme's x³)
 /** a glyph under this share of another's size is set as its script: the geometric mean of full size and the document's
  *  script share ss, nearer its script's size than its full size in log ratio (0.76-0.85 for the papers' 0.58-0.73) */
 export const scriptShare = (ss: number): number => Math.sqrt(ss);
-export const RISE_FULL = 0.15;      // em of its size: a full-size glyph this far off the baseline is a script
+const RISE_FULL = 0.15;      // em of its size: a full-size glyph this far off the baseline is a script
 const COMMA_DROP = 0.1;             // em of the line: a comma this little under it
 const RISE_SIGN = 0.3;              // em of its size: a sign's, full-size: no sign of a line is a script nearer it than this
-export const LEVEL_SUB = 0.75;      // of its letter's size: a glyph this small or smaller, on the letter's baseline right
+const LEVEL_SUB = 0.75;      // of its letter's size: a glyph this small or smaller, on the letter's baseline right
                                     // after it, is its subscript (2016 scheme Q7's "T_kelvin"; Higher 2016's "R(LDR)")
 export const NEAR_BASE = 0.6;       // em of a script: it attaches to the base ending this close before it
 export const RAISED = 0.45;         // em: a small fraction's bar this far over its line's baseline or more is an exponent
-export const LOWERED = 0.1;         // em: and this far under it or more a subscript (e^{½x}, "8^{⅓}"; "t(½)" its content)
+const LOWERED = 0.1;         // em: and this far under it or more a subscript (e^{½x}, "8^{⅓}"; "t(½)" its content)
 export const DISPLAY = 1.5;         // MathType sets a big operator this many times its line's text size (∫ at 18 pt in 12 pt)
-export const CASE_APART = 0.4;      // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
+const CASE_APART = 0.4;      // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
 const THIN_GAP = 0.15;              // em: glyphs this close with a space set back over the second have no space between them
 const WORD_GAP = 1;                 // em: nor have those this far apart: what lies between is no space's
 const RUNS_ON = 0.15;               // em: a script this near the one before it continues it
@@ -292,8 +292,8 @@ function runOn(taken: Set<Item>, cands: readonly Item[], ok: (t: Item) => boolea
   }
 }
 const LIMIT_CENTRED = 0.3;            // em: and it stands centred on its sign within this
-export const LIMIT_REACH = 0.3;
-export const SIDE_LIMIT = 0.5;        // em: a limit set beside its sign starts this close after it (MathType's 0.1-0.2)
+const LIMIT_REACH = 0.3;
+const SIDE_LIMIT = 0.5;        // em: a limit set beside its sign starts this close after it (MathType's 0.1-0.2)
 export const SIDE_THIRD = 1 / 3;             // of the sign's height: a side limit's middle lies in its top or foot this deep
 const SIDE_PAST = 0.5;                // em: and this far past its sign's top or foot at most
 

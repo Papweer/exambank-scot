@@ -1,7 +1,7 @@
 // A region's formulas (docs/converter/4_formulas.md, "Reading a region"): which of its glyphs and
 // constructs are maths, each formula's extent along its line, its record and its tree.
-//   readFormulas(input) -> { formulas, drawn }: the formulas of one piece region, read from its glyphs and drawings
-//   nobody has yet (tables have their rules); drawn: the characters read from its drawings
+//   readFormulas(input) -> the formulas of one piece region, read from its glyphs and drawings nobody has yet (tables
+//   have their rules)
 // A formula is maths only: glyphs in a maths face (italic, or a face only formulas use), constructs, variables (an
 // italic run of the text face that is one letter inside upright text, or a formula of letters and digits joined by
 // = + − × / ( )), stacked scripts (²³⁸₉₂U). A maths face's upright glyphs make a formula two or more together
@@ -28,8 +28,8 @@ import { DISPLAY, levelSubscripts, markSpaces, NEAR_BASE, RAISED, rowOf, scriptS
 import { APART, BASELINE, BIG_OPS, NEAR, PRESCRIPT, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
 import { accentOf, FUNCTIONS, isCon, SIGNS_SPACED, type Con, type Item, type MG, type Row } from "./tree.ts";
 
-export const OPERATOR_ROOM = 0.35;  // em more a formula may leave beside an operator than the widest word space
-export const TOUCH = 0.15;          // em: glyphs this close are set against each other
+const OPERATOR_ROOM = 0.35;  // em more a formula may leave beside an operator than the widest word space
+const TOUCH = 0.15;          // em: glyphs this close are set against each other
 const FUNCTION_ROOM = 0.3;          // em: a scripted function name stands this close before what it takes (a thin space)
 const FENCES = ["fence", "delim", "matrix"];   // the constructs of tall brackets
 const WORDS_TOO = new Set(["min", "max"]);   // function names that are words or units in the text ("l⁻¹ min⁻¹": old Higher
@@ -39,7 +39,7 @@ const WORD_TOUCH = 0.2;             // em: and what follows it this close, its w
 const GREEK_RUN = 3;                // letters: an italic run this short with a Greek letter in it is maths
 const TINY = 0.8;                   // of the text's script size: a case fraction's digits this small are of a line set smaller than the text
                                     // (old Higher 2008 scheme Q7's 58⅔ at 4.2 pt in a 7.3 pt table): their own size sets it
-export const CASE = 0.85;           // of the text's size: a fraction of numbers set no larger is a case fraction (Higher
+const CASE = 0.85;           // of the text's size: a fraction of numbers set no larger is a case fraction (Higher
                                     // Chemistry 2015's ½ at 0.82, the other papers' at 0.63)
 const OP_NEAR = 0.5;                // em of a big operator: the item after it starts this close
 const STACKED_SUB = 0.8;            // em: a subscript under a superscript stands this far under its base's baseline at most
@@ -87,12 +87,12 @@ export interface FormulaRead {
 }
 
 /** a family's role in a document: Times is the old schemes' text, a course's code face never maths */
-export function roleIn(f: Family, body: Family | null, codeFaces: readonly Family[]): Role {
+function roleIn(f: Family, body: Family | null, codeFaces: readonly Family[]): Role {
   const r = FAMILIES[f].role;
   return r === "maths" && (f === body || codeFaces.includes(f)) ? "text" : r;
 }
 
-export function glyphOf(pg: PageModel, k: number, fonts: readonly FontInfo[], body: Family | null, codeFaces: readonly Family[]): MG {
+function glyphOf(pg: PageModel, k: number, fonts: readonly FontInfo[], body: Family | null, codeFaces: readonly Family[]): MG {
   const g = pg.glyphs, ln = pg.lines(), f = fonts[g.font[k]!]!, objects = pg.objects();
   const box: Box = [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!];
   const ink: Box = Number.isNaN(g.ink[4 * k]!) ? box : [g.ink[4 * k]!, g.ink[4 * k + 1]!, g.ink[4 * k + 2]!, g.ink[4 * k + 3]!];
@@ -109,7 +109,7 @@ const sp = (t: Item) => !isCon(t) && isSpace(t.c);
 const lvOf = (t: Item) => (isCon(t) ? 0 : t.lv);
 const along = (t: Item): [number, number] => (isCon(t) ? [t.box[0], t.box[2]] : [t.a0, t.a1]);
 
-export const TWIN_GAP = 0.1;        // em: a Greek capital this near a Latin letter on its line is a letter of its Latin word
+const TWIN_GAP = 0.1;        // em: a Greek capital this near a Latin letter on its line is a letter of its Latin word
 
 /** a Greek capital that looks Latin set against a Latin letter on its line is the Latin one (a nuclide's "Np", its N
  *  Symbol's: Higher Physics 2025 Q6), as the text step reads one in a Latin word */
@@ -139,7 +139,7 @@ const level = (m: MG): MG => ({ ...m, c: MIRRORED[m.c]!, dir: 0, x: m.box[0], a0
 export const examinerMark = (c: string, color: number | undefined) => "✓✗".includes(LOOKALIKES[c] ?? c) || (!!color && "/\\~".includes(c));
 const examiners = (g: MG) => examinerMark(g.c, g.color);
 
-export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn: MG[]; cons: Con[] } {
+export function readFormulas(input: ReadInput): FormulaRead[] {
   const { pg, fonts, body, codeFaces } = input;
   let glyphs = latinTwins(input.glyphs.filter((k) => pg.glyphs.dir[k] === 0 || mirrored(pg, k, input.dirs))
     .map((k) => { const m = glyphOf(pg, k, fonts, body, codeFaces); return m.dir ? level(m) : m; }));   // (level glyphs only, a mirrored
@@ -171,7 +171,7 @@ export function readFormulas(input: ReadInput): { formulas: FormulaRead[]; drawn
   homeless(top, restGlyphs, ctx);
   const out: FormulaRead[] = [];
   for (const line of linesOf(restGlyphs, top)) out.push(...extent(line, input));
-  return { formulas: out, drawn, cons: top };
+  return out;
 }
 
 /** a construct with no row beside it takes the row of a construct set against it (MathType's tall ∫ in pieces before
@@ -446,9 +446,8 @@ function wordsOf(ln: readonly Item[], kinds: readonly Kind[]): Set<number> {
   return out;
 }
 
-function kindOf(t: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
-  if (isCon(t)) return "seed";
-  const g = t;
+function kindOf(g: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
+  if (isCon(g)) return "seed";
   if (examiners(g)) return null;
   if (g.acc || g.cancel !== undefined || (g.drawn && "|(){}".includes(g.c)) || tallGlyph(g) || BIG_OPS.includes(g.c)) return "seed";   // (brackets and
   if (isSpace(g.c) || ".,;:".includes(g.c)) return "between";   // a modulus's bars drawn as shapes)

@@ -123,36 +123,6 @@ export function* glyphsOf(t: Item | MathNode | null | undefined): Generator<MG> 
   }
 }
 
-/** every drawing a tree holds: its constructs' own (bars, signs, separators) and its glyphs' (drawn characters,
- *  cancels, rings) */
-export function drawingsOf(t: Item | MathNode | null | undefined, out = new Set<number>()): Set<number> {
-  if (!t) return out;
-  for (const g of glyphsOf(t)) {
-    for (const d of g.drawn ?? []) out.add(d);
-    if (g.cancel !== undefined) out.add(g.cancel);
-    if (g.ring !== undefined && g.ring >= 0) out.add(g.ring);
-  }
-  const walk = (n: MathNode | Item | null | undefined): void => {
-    if (!n) return;
-    if ("kind" in n) { if (n.kind === "c") { for (const d of n.drawings) out.add(d); walk(n.node); } return; }
-    switch (n.k) {
-      case "row": for (const a of n.atoms) { walk(a.presup); walk(a.presub); walk(a.base); walk(a.sub); walk(a.sup); } return;
-      case "frac": n.bar.forEach((d) => out.add(d)); walk(n.num); walk(n.den); return;
-      case "case": walk(n.num); walk(n.den); return;
-      case "sqrt": n.bar.forEach((d) => out.add(d)); walk(n.body); walk(n.index); return;
-      case "over": n.bar.forEach((d) => out.add(d)); walk(n.body); return;
-      case "fence": for (const dl of [n.open, n.close]) dl?.drawings.forEach((d) => out.add(d)); walk(n.body); n.rows?.forEach(walk); return;
-      case "matrix": for (const dl of [n.open, n.close]) dl?.drawings.forEach((d) => out.add(d)); n.seps.forEach((d) => out.add(d)); n.cells.forEach((r) => r.forEach(walk)); return;
-      case "delim": n.d.drawings.forEach((d) => out.add(d)); return;
-      case "bigop": walk(n.upper); walk(n.lower); return;
-      case "arrow": walk(n.over); walk(n.under); return;
-      case "vec": walk(n.body); return;
-    }
-  };
-  walk(t);
-  return out;
-}
-
 /** the face most of these glyphs print in */
 export function faceOf(gs: Iterable<MG>): Family | null {
   const n = new Map<Family, number>();

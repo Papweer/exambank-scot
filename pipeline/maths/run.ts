@@ -35,7 +35,7 @@ export function settle(f: { tex: string; size: number; glyphs: SideFormula["glyp
   Object.assign(f.run, set.own, first.ok ? spacingFit(f.expect, first, f.size, style) : {}, set.sy !== 1 ? { sy: set.sy } : {});
 }
 
-export function ownOf(run: Run): Own {
+function ownOf(run: Run): Own {
   const out: Record<string, unknown> = {};
   for (const k of OWN) if (run[k] !== undefined) out[k] = run[k];
   return out as Own;
@@ -48,7 +48,7 @@ export function useStyles(styles: Style[]): void {
 }
 const styleOf = (run: Run): Style => table[run.eq ?? 0] ?? STYLE;
 
-export function entryOf(run: Run, size: number): MathsEntry | null {
+function entryOf(run: Run, size: number): MathsEntry | null {
   const t = typeset(run.tex!, ownOf(run), styleOf(run));
   if (!t.ok) return null;
   const d = sized(t, size, run.sy ?? 1);

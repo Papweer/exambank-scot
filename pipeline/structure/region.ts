@@ -165,7 +165,7 @@ function claimTables(cl: Claiming): void {
 function claimFormulas(cl: Claiming, textSize: number, maths: MathsCtx & { style: MathsStyle }): void {
   const { s, pg, c, piece, rno, r } = cl, g = pg.glyphs, { style, ...reading } = maths;
   const read = readFormulas({ pg, glyphs: unclaimed(cl, ItemKind.GLYPH, cl.glyphs), drawings: unclaimed(cl, ItemKind.DRAWING, cl.drawings), ...reading });
-  for (const f of read.formulas) {
+  for (const f of read) {
     if (TRACING) trace("formulas.formula", f.glyphs.filter((h) => h.k >= 0).map((h) => glyphSubject(pg, h.k)), { size: f.size });
     const id = s.formulas.length, { tex, expect } = print(f.tree, f.baseline, { size: f.size });
     const run: Run = { tex, _f: id, _ph: { w: r2(f.a1 - f.a0), h: r2(f.baseline - f.box[1]), d: r2(f.box[3] - f.baseline) },

@@ -39,9 +39,9 @@ const TEX_FUNCTIONS = new Set([...FUNCTIONS].filter((f) => !["cosec", "max", "mi
                                     // TeX's \min, \max and \det set their scripts over them in a display: "teeth min⁻¹", Higher Engineering Science 2025 Q12)
 const BY_LENGTH = [...FUNCTIONS].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
 const SIZE_SWITCHES: readonly [string, number][] = [["\\large", 1.2], ["\\Large", 1.44], ["\\LARGE", 1.728], ["\\huge", 2.074], ["\\Huge", 2.488]];
-export const QUAD = 1.0;            // em: a gap wider than this between two items is a quad
-export const SPACE = 0.22;          // em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
-export const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-extra"];   // a decimal point in these faces is
+const QUAD = 1.0;            // em: a gap wider than this between two items is a quad
+const SPACE = 0.22;          // em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
+const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-extra"];   // a decimal point in these faces is
                                     // MathType's (Word's) operator dot, spaced either side (style.json's cdot): Symbol's ⋅
                                     // 0.1 em, Cambria Math's · 0.22 em; a text face's point ("·", ".") has no space, its
                                     // own advance (the three Physics courses' 3,000 points)
@@ -51,20 +51,20 @@ export const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-
 // point in its text style: the 2022-2026 schemes), with U+FE01 Trebuchet MS's (Word's); a middle dot the digits' face's
 // (Times New Roman's 0.333), with U+FE00 on its face's full stop's advance (as the text's "·︀": the old papers' raised
 // stop)
-export const STOP = { house: 0.302, serif: 0.25, ms: 0.367 }, MIDDLE_DOT = { house: 0.367, serif: 0.333 };
+const STOP = { house: 0.302, serif: 0.25, ms: 0.367 }, MIDDLE_DOT = { house: 0.367, serif: 0.333 };
 export const TIGHT = 0.08;          // em: a dash closer than this to both neighbours joins them ("s–t"): no binary spacing
-export const TYPED = 0.03;          // em: a function's name closer than this to what follows is typed text ("sinθ" in Word:
+const TYPED = 0.03;          // em: a function's name closer than this to what follows is typed text ("sinθ" in Word:
                                     // MathType sets its argument 0.18 em from its ink, its box 0.06 em at the least)
-export const SMALL_PARTS = 0.85;    // of the formula's size: a fraction's parts set smaller make it a small fraction (\frac; not
+const SMALL_PARTS = 0.85;    // of the formula's size: a fraction's parts set smaller make it a small fraction (\frac; not
                                     // the script share: Word sets a text fraction's parts larger than its scripts, 0.73 to 0.63)
-export const FULL_LABEL = 0.8;      // of its arrow's size: a label printed this big is set at the formula's size
+const FULL_LABEL = 0.8;      // of its arrow's size: a label printed this big is set at the formula's size
 const SIGNS = "+−-±∓×÷";            // operators MathJax takes for a sign, spacing nothing, when they open a formula (a
                                     // number's "× 10⁻²⁷" after its text: Higher 2015 Q12)
 
 const STYLE = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "style.json"), "utf8")) as { script: number; number: number };
 const GLYPHS = JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "glyphs.json"), "utf8")) as { number: number };
 export const NUMBER = GLYPHS.number;   // the house digits' share of the maths size
-export const TFRAC = (STYLE.script + STYLE.script ** 2) / 2;   // of a formula's size: a fraction set as a script with letters
+const TFRAC = (STYLE.script + STYLE.script ** 2) / 2;   // of a formula's size: a fraction set as a script with letters
                                     // or digits this big or bigger is \tfrac (MathJax sets them at a script's size), smaller \frac
 /** a tall ∫ of pieces as MathType spaces it, measured on the 105 stacks of the modern papers: what follows stands
  *  TALL_GAP from its box, 0.2 em in 92 of them, whatever it is; TeX's gap is the space after an operator, made the same
@@ -512,8 +512,8 @@ const STRUT_MIN = 1.5;              // em: and it is a tall one
 const AXIS = 0.25;                  // em: MathJax's axis over the baseline, where a bracket centres
 const PAST_BIGG = 1.25;             // of TeX's largest fixed size: a lone bracket this tall is stretched
 
-export const PILE_PITCH = 1.3;      // em: MathJax's baselines in a pile of text rows (gathered, aligned)
-export const PILE_GAP = 0.3;        // em: and what it leaves between one row's ink and the next's at least
+const PILE_PITCH = 1.3;      // em: MathJax's baselines in a pile of text rows (gathered, aligned)
+const PILE_GAP = 0.3;        // em: and what it leaves between one row's ink and the next's at least
 const PITCH_KEEP = 0.05;            // em: a pile's row set this much further apart or closer than MathJax's gets its own gap
 
 /** each break of a pile: how much further apart (em) its rows were printed than MathJax sets them: their baselines'
@@ -563,7 +563,7 @@ function partShare(r: Row, cut: number): number {
 
 /** a construct's character as a line reads it: an arrow's head (a relation: it takes no scripts, nor spaces either
  *  side), a bracket pair's none (no space before it), else "" (a space before it where its gap is one) */
-export const conChar = (c: Con): string | null => (c.node.k === "arrow" ? c.node.head.c : c.node.k === "fence" || c.node.k === "delim" ? null : "");   // (a bracket
+const conChar = (c: Con): string | null => (c.node.k === "arrow" ? c.node.head.c : c.node.k === "fence" || c.node.k === "delim" ? null : "");   // (a bracket
                                                       //  pair is spaced by its own gaps, none before it, as tall brackets are)
 
 /** prescripts with their base: \prescript{sup}{sub}{base} (mathtools: set flush right against it, as the papers print

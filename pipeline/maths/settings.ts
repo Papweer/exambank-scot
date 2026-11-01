@@ -1,8 +1,8 @@
 // A formula's own settings (docs/converter/4_formulas.md, "A formula's own settings"): what MathJax must set
 // differently from the style to draw it as printed, measured from its glyphs by their places in its tree (the printer's
 // expect).
-//   settingsOf(f, expect, pg, style) -> Settings: its size, and where they differ from the style beyond their
-//     tolerances, its script shares (ss, ss2), its numbers' share (num), its digits' and letters' faces, its vertical
+//   settingsOf(f, expect, pg, style) -> Settings: where they differ from the style beyond their tolerances, its script
+//     shares (ss, ss2), its numbers' share (num), its digits' and letters' faces, its vertical
 //     scale (sy, the print's own, kept from SY_KEEP), its arrows' length (arrow, kept from ARROW_KEEP)
 //   spacingFit(expect, t, size, style) -> {rel?, bin?}: the space either side of its relations and binary operators
 //     that best puts its glyphs where printed, where it differs from the style's by KEEP or more
@@ -26,10 +26,10 @@ import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
 import { scaled } from "./rows.ts";
 import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
 
-export const SS_KEEP = 0.02;        // a script share this far from the style's is the formula's own
-export const NUM_KEEP = 0.03;       // the numbers' share likewise
-export const SY_KEEP = 0.05;        // a vertical scale this far from 1 is kept (the print's own, never a style's)
-export const ARROW_KEEP = 0.05;     // em: an arrow printed this much longer or shorter than the tuned font's keeps its length
+const SS_KEEP = 0.02;        // a script share this far from the style's is the formula's own
+const NUM_KEEP = 0.03;       // the numbers' share likewise
+const SY_KEEP = 0.05;        // a vertical scale this far from 1 is kept (the print's own, never a style's)
+const ARROW_KEEP = 0.05;     // em: an arrow printed this much longer or shorter than the tuned font's keeps its length
 const LONG = 1.6;                   // em: a long arrow's (⟶, \longrightarrow), an arrow printed with its shaft extended
 /** the tuned font's arrows' lengths, em (shared/mathjax/glyphs.json: each arrow's advance) */
 const ARROW_LENGTH: Readonly<Record<string, number>> = Object.fromEntries(Object.entries(
@@ -46,7 +46,7 @@ function arrowLengths(glyphs: readonly MG[], size: number): [number, number][] {
 }
 const APART = ["over", "under", "idx"];   // places sized as MathType sizes them (a big operator's limits, a root's index)
 
-export interface Settings { size: number; own: Own; sy: number }
+export interface Settings { own: Own; sy: number }
 
 /** the script levels a place is under: its "sup" and "sub" steps, and a fraction's part under a script one more (MathJax
  *  sets it a level deeper: AH Physics 2018 MS Q15's t_{(1/2)} measured as a first level, 10⁻⁶ then drawn at 0.42) */
@@ -58,11 +58,8 @@ export const levelOf = (place: string): number => {
   }
   return n;
 };
-export const SCRIPT_MIN = 0.4;      // MathJax's scriptminsize: a second level drawn no smaller unless the formula's own
+const SCRIPT_MIN = 0.4;      // MathJax's scriptminsize: a second level drawn no smaller unless the formula's own
 
-/** an unnamed font's look, by whose widths its letters were printed on: a font's widths are its own, so most of them on
- *  sqa-font's exact advances, and more than on sqa-serif's, is the house face (Higher Biology 2023 Q13's word fraction, in
- *  CIDFont+F1) and the like the serif; a mixed or an unknown one neither */
 /** a formula's faces, by the most of each kind: settings of its own */
 export function facesOwn(gs: readonly MG[]): Own {
   const own: Own = {}, upright = gs.filter((g) => /[A-Za-z]/.test(g.c) && !g.it), lf = faceOf(upright);
@@ -72,6 +69,9 @@ export function facesOwn(gs: readonly MG[]): Own {
   return own;
 }
 
+/** an unnamed font's look, by whose widths its letters were printed on: a font's widths are its own, so most of them on
+ *  sqa-font's exact advances, and more than on sqa-serif's, is the house face (Higher Biology 2023 Q13's word fraction, in
+ *  CIDFont+F1) and the like the serif; a mixed or an unknown one neither */
 export function lookByWidths(gs: readonly MG[]): "sans" | "serif" | null {
   if (gs.length < WIDTH_LETTERS) return null;
   const on = (name: string) => { const m = metrics(name); return gs.filter((g) => g.c in m.adv && Math.abs((g.box[2] - g.box[0]) / g.size - m.adv[g.c]! / m.upem) <= WIDTH_FIT).length; };
@@ -107,16 +107,16 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   // Physics 2018 MS Q8's "(W)": its brackets at 1.34, the W at 1.05)
   const ks = f.glyphs.filter((g) => g.k >= 0 && !scaled(g)).map((g) => pg.glyphs.sy[g.k]!);
   const sy = ks.length ? median(ks) : 1;
-  return { size: f.size, own, sy: Math.abs(sy - 1) >= SY_KEEP ? round(sy) : 1 };
+  return { own, sy: Math.abs(sy - 1) >= SY_KEEP ? round(sy) : 1 };
 }
 
 const round = (v: number) => Math.round(v * 100) / 100;   // (to the maths cache key's precision, core/maths.js: two runs
                                                           //  alike to it are one drawing)
 
-export const KEEP = 0.03;           // em: a formula spaced this much wider or narrower about its operators keeps its own
-export const MOST = 0.6;            // em: no space is wider (a wider gap is a misread or parts set apart)
-export const RIDGE = 1.0;           // the fit's pull towards the style's spaces (as one glyph more where they are right)
-export const FULL_SHARE = 0.9;      // a part drawn at this share of the formula's size or more is spaced (not a script)
+const KEEP = 0.03;           // em: a formula spaced this much wider or narrower about its operators keeps its own
+const MOST = 0.6;            // em: no space is wider (a wider gap is a misread or parts set apart)
+const RIDGE = 1.0;           // the fit's pull towards the style's spaces (as one glyph more where they are right)
+const FULL_SHARE = 0.9;      // a part drawn at this share of the formula's size or more is spaced (not a script)
 const BINARIES = "+−×±∓÷", OPENING = "([{", CLOSING = ")]}";
 
 /** how TeX spaces a sign between its neighbours (null: none, the line's end): a relation not set against another (at

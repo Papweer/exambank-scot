@@ -72,7 +72,7 @@ assembly and the checks ([run_and_tools.md](run_and_tools.md#the-question-contex
 
 | File | What it does |
 |---|---|
-| `region.ts` | `claimSide` (one side's claims, in order), `claimRegion` and its steps, `styleOf` (a document's text style), `textContext` and `mathsContext` (what the text and formula steps need of a document) |
+| `region.ts` | `claimSide` (one side's claims, in order), `claimRegion` and its steps, `styleOf` (a document's text style), `textContext` (what the text steps need of a document) |
 | `claims.ts` | The ledger: `Claims`, `ItemKind`, `Why`, the owners `NOBODY`, `PAGE`, `PENDING` |
 | `regions.ts` | `membership`: each item's piece, one winner per item |
 | `shared.ts` | `sharedGroups` (parts whose printed content crosses their border) and `mergePieces` |

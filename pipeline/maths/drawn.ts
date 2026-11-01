@@ -20,11 +20,11 @@ import { BASELINE } from "../text/rows.ts";
 import { scriptShare } from "./rows.ts";
 import { SIGNS_SPACED, type MG } from "./tree.ts";
 
-export const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it
-export const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level
+const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it
+const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level
 export const BAR_LENGTH: readonly [number, number] = [2.0, 250.0];   // pt: a bar is this long at least, at most
-export const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer
-export const CANCEL_OFF = 0.2;      // em: and passes this close to its middle
+const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer
+const CANCEL_OFF = 0.2;      // em: and passes this close to its middle
 export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "¨": "\\ddot", "^": "\\hat", "ˆ": "\\hat", "~": "\\tilde", "˜": "\\tilde", "→": "\\vec", "⎯": "\\bar", "¯": "\\bar", "/": "\\cancel",
   "\u0305": "\\bar", "\u0304": "\\bar", "\u0307": "\\dot", "\u0302": "\\hat", "\u0303": "\\tilde", "\u20D7": "\\vec" };   // MathType's
                                     // accents (MT Extra's "nosp" glyphs): set over a glyph, not beside it; an extender alone
@@ -71,13 +71,13 @@ export class Shapes {
 }
 
 /** every point of a drawing lies along its box's rising diagonal (a slash), or its falling one, within tol pt */
-export const onDiagonal = (sh: Shapes, d: number, tol = 1.0, rising = true): boolean => diagonal(sh.pg, d, tol, rising);
+const onDiagonal = (sh: Shapes, d: number, tol = 1.0, rising = true): boolean => diagonal(sh.pg, d, tol, rising);
 
 const gap = (a: Box, b: Box) => Math.max(0, b[0] - a[2], a[0] - b[2]);
 const overlapY = (a: Box, b: Box) => Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
 
 /** the region's printed level glyphs, by box, for the few a shape can reach */
-export class Near {
+class Near {
   readonly glyphs: MG[];
   readonly small: number; readonly big: number;
   private grid: Grid;
@@ -111,7 +111,7 @@ function drawnArrow(near: Near, sh: Shapes, head: number, r: Box, strokes: reado
 }
 const ARROW_JOIN = 0.5;             // pt: an arrow's strokes meet this close
 
-export const MODULUS_TALL = 6.0;    // em: a modulus's or determinant's bar is no taller
+const MODULUS_TALL = 6.0;    // em: a modulus's or determinant's bar is no taller
 const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying on a glyph's box: that glyph's own (a
                                         // slash across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
 const COMBINING_OFF = 0.25;         // em of its letter: a combining mark's baseline may stand this far off it
@@ -121,14 +121,13 @@ const BRACE_STEM = 0.35;            // of its width: stand this far in from its 
 
 /** brackets MathType drew as shapes (narrow, tall, beside a line's text, in facing pairs: "(" or ")" by the way the
  *  curve bows), a modulus's bars drawn as upright strokes a character tall, in pairs (2016 AH scheme Q13's
- *  "ln|x + 4|"), and slanted strokes drawn as slashes (Word's "½", "V²/R = 2·7²/3·6"); n: the first drawn glyph's
- *  number */
-export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n = 0): { drawn: MG[]; lone: MG[] } {
+ *  "ln|x + 4|"), and slanted strokes drawn as slashes (Word's "½", "V²/R = 2·7²/3·6") */
+export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number): { drawn: MG[]; lone: MG[] } {
   if (!horiz.length) return { drawn: [], lone: [] };
   const near = new Near(horiz), out: MG[] = [];
-  let page: Shapes | null = null;                    // (every drawing of the page: a stroke meeting one is a diagram's, whoever
-  const meets = (r: Box, d: number) => (page ??= new Shapes(sh.pg, Array.from({ length: sh.pg.drawings.n }, (_, i) => i)))   //  has
-    .near(r, 0.5).some((e) => e !== d);              //  it, a circuit's junction or a hidden one: Higher Physics 2017 Q12's wires)
+  let page: Shapes | null = null;                    // (every drawing of the page, made once a stroke needs them)
+  const paged = () => (page ??= new Shapes(sh.pg, Array.from({ length: sh.pg.drawings.n }, (_, i) => i)));
+  const meets = (r: Box, d: number) => paged().near(r, 0.5).some((e) => e !== d);   // (a stroke meeting one is a diagram's, whoever has it, a circuit's junction or a hidden one: Higher Physics 2017 Q12's wires)
   let signs: Set<number> | null = null;
   const signStrokes = () => (signs ??= new Set(radicals(sh).flatMap((r) => r.drawings)));
   let falling: Box[] | null = null;                  // (a structural formula's bonds leaning the other way: found once a
@@ -144,18 +143,18 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
                                                       //  never a character; a font box past a modulus's bar is none, old 2013 AH
                                                       //  scheme Q10's "|z − 1|", its 1's advance 0.3 pt over)
     if (sh.kind(d) === DrawKind.V && items.length === 1 && !sh.pg.drawings.dash[d] && 0.8 * near.small <= h && h <= MODULUS_TALL * near.big) {   // (dashed: a table's rule, old Higher 2010 scheme Q21's)
-      const bar = modulus(near, r, d, n + out.length, ss);
+      const bar = modulus(near, r, d, out.length, ss);
       if (bar && !meets(r, d)) out.push(bar);         // (a stroke meeting another is a diagram's: a
       continue;                                                            //  graph's grid beside its labels, N5 2024 P2 Q1)
     }
     const strokes = items.filter((it) => it.kind === Item.L);
     if (sh.kind(d) === DrawKind.SHAPE && strokes.length === 2 && items.length === 2) {
-      const arrow = drawnArrow(near, sh, d, r, strokes.map(({ p }) => p), n + out.length);
+      const arrow = drawnArrow(near, sh, d, r, strokes.map(({ p }) => p), out.length);
       if (arrow) { out.push(arrow); continue; }
     }
     if (sh.kind(d) === DrawKind.SHAPE && strokes.length >= 2 && strokes.length === items.length && strokes.every(({ p }) => (p[0]! - p[2]!) * (p[1]! - p[3]!) < 0 && Math.abs(p[1]! - p[3]!) > 3.0)) {
       const found = strokes.map(({ p }) => slash(near, [Math.min(p[0]!, p[2]!), Math.min(p[1]!, p[3]!), Math.max(p[0]!, p[2]!), Math.max(p[1]!, p[3]!)], [[p[0]!, p[1]!], [p[2]!, p[3]!]], d, sh, bonds, ss));
-      if (found.every((f) => f !== false)) for (const f of found) if (f) out.push({ ...f, k: -1 - n - out.length });   // (several
+      if (found.every((f) => f !== false)) for (const f of found) if (f) out.push({ ...f, k: -1 - out.length });   // (several
       continue;                                       // slashes drawn as one shape, "V²/R = 2·7²/3·6": every stroke a slash's shape)
     }
     const curve = items.some((it) => it.kind === Item.C);
@@ -164,7 +163,7 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
     if (!slashy && !curvy) continue;                  // (neither a slash nor a bracket at any size here: a graph's lines)
     if (sh.kind(d) === DrawKind.SHAPE && h > 0 && w > 0 && onDiagonal(sh, d)) {   // a slash, stroked or filled
       const f = slash(near, r, [[r[0], r[3]], [r[2], r[1]]], d, sh, bonds, ss);
-      if (f) out.push({ ...f, k: -1 - n - out.length });
+      if (f) out.push({ ...f, k: -1 - out.length });
       continue;
     }
     if (sh.kind(d) !== DrawKind.SHAPE || w <= 0 || h <= 0 || !curve || !curvy) continue;
@@ -179,9 +178,9 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number, n 
     for (const p of pts) if (Math.abs(p[1] - mid) < Math.abs(middle[1] - mid)) middle = p;
     const opens = middle[0] < (r[0] + r[2]) / 2, quarter = items.flatMap(({ p }) => [[p[0]!, p[1]!]]).filter(([, y]) => Math.abs(Math.abs(y! - mid) - h / 4) < BRACE_BAND * h).map(([x]) => (opens ? x! - r[0] : r[2] - x!) / w);
     const brace = items.length >= BRACE_ITEMS && quarter.length > 0 && median(quarter) >= BRACE_STEM;   // (a stem already at its middle a quarter of the way out, a "(" still curving: N5 Chemistry's)
-    out.push(drawnGlyph(brace ? (opens ? "{" : "}") : opens ? "(" : ")", n + out.length, d, sz, r, median(beside.map((g) => g.y))));
+    out.push(drawnGlyph(brace ? (opens ? "{" : "}") : opens ? "(" : ")", out.length, d, sz, r, median(beside.map((g) => g.y))));
   }
-  const every = doubled(out, sh, ss), paged = () => (page ??= new Shapes(sh.pg, Array.from({ length: sh.pg.drawings.n }, (_, i) => i)));
+  const every = doubled(out, sh, ss);
   const parted = (a: MG, b: MG) => {                  // (an upright longer than both between them: a table's, two cells' strokes)
     const [l, r] = a.box[0] < b.box[0] ? [a, b] : [b, a], top = Math.min(l.box[1], r.box[1]), foot = Math.max(l.box[3], r.box[3]);
     return paged().near([l.box[2], top, r.box[0], foot], 0).some((e) => {
@@ -315,7 +314,7 @@ export function cancels(glyphs: readonly MG[], sh: Shapes): Map<MG, number> {
 }
 
 /** set in MathType's own fonts (MT Extra, or the anonymous subsets of its exports: "CIDFont+F2") */
-export const mathtypeFace = (g: MG) => g.family === "maths-extra" || g.family === "mathtype";
+const mathtypeFace = (g: MG) => g.family === "maths-extra" || g.family === "mathtype";
 
 /** arrows set over several glyphs (a vector, AB→), less than an em and a fifth over what they span: MathType's, MT
  *  Extra's extenders and its head end to end on a baseline of their own (AH Mathematics 2024 P2 Q14), Word's the same

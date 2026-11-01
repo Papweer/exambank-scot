@@ -69,7 +69,7 @@ Nothing is read by a model and nothing is answered by hand: a formula the rules 
 
 | File | What it holds |
 |---|---|
-| `pipeline/maths/tree.ts` | The reader's data: `MG` (a glyph), `Con` (a finished construct), `Row`/`Atom`/`MathNode` (the tree), `Expect`; `glyphsOf`, `drawingsOf`, `faceOf`, `digitsFace`; `FUNCTIONS`, `SIGNS_SPACED` |
+| `pipeline/maths/tree.ts` | The reader's data: `MG` (a glyph), `Con` (a finished construct), `Row`/`Atom`/`MathNode` (the tree), `Expect`; `glyphsOf`, `faceOf`, `digitsFace`; `FUNCTIONS`, `SIGNS_SPACED` |
 | `pipeline/maths/drawn.ts` | `Shapes` (a region's drawings, indexed); `drawnCharacters` (brackets, modulus bars and slashes drawn as shapes), `cancels`, `accents`, `overArrows`, `radicals` (roots drawn as line art), `drawnSurd` |
 | `pipeline/maths/rules.ts` | `bars` (the candidate bars), `runsOn`, `joined`, `headed` |
 | `pipeline/maths/axis.ts` | `homeOf`: the row a construct sits in; `rowsOf` |

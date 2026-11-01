@@ -20,33 +20,33 @@ import { BASELINE, BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP } from "../text/rows.ts"
 import { accentOf, boxOfItems, centreX, centreY, glyphsOf, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 import { drawingSubject, trace, TRACING } from "../core/trace.ts";
 
-export const NUM = 1.1;             // em: a numerator's baseline sits within this above its bar
-export const DEN = 1.5;             // em: a denominator's within this under it
+const NUM = 1.1;             // em: a numerator's baseline sits within this above its bar
+const DEN = 1.5;             // em: a denominator's within this under it
 const BAR_PART = 0.7;               // em: a thing over a bar's span with its nearer edge this near the bar is the bar's, no side limit
 const DEN_GAP = 0.5;                // em: or its row's ink starts this close under it (tall brackets push its baseline down:
                                     // 2024 AH paper Q14's "2(R² + x²)^{3/2}")
 const EXACT = 0.03;                  // em: an underline spans its text's boxes this exactly
 const SHORT = 0.3;                   // em: an underlined line falls this short of the underline above it
 const COLUMN = 1.5;                  // em: a gap this wide in a part is a table's columns
-export const OVERHANG = 0.25;       // em: a fraction's part may stand this far past either end of its bar
-export const SURD_GAP = 0.4;        // em: a √ glyph whose right edge is this close to a bar's start is its sign
-export const OVER_SIZE = 0.5;       // of the text's size: an overline's glyphs are no smaller (a dial's 4 pt numbers
+const OVERHANG = 0.25;       // em: a fraction's part may stand this far past either end of its bar
+const SURD_GAP = 0.4;        // em: a √ glyph whose right edge is this close to a bar's start is its sign
+const OVER_SIZE = 0.5;       // of the text's size: an overline's glyphs are no smaller (a dial's 4 pt numbers
                                     // under its ticks are labels: 2020 P1 Q17)
-export const SURD_WIDE = 1.0;       // em of its radicand: a radical sign drawn as line art is no wider (a diagram's plate
+const SURD_WIDE = 1.0;       // em of its radicand: a radical sign drawn as line art is no wider (a diagram's plate
                                     // meeting a bar over a label is 2.3: revised 2012 P1 Q23)
-export const SIDE_BY_SIDE = 0.5;    // em: bars this near in height are fractions side by side on one line
+const SIDE_BY_SIDE = 0.5;    // em: bars this near in height are fractions side by side on one line
 const HUG_BAND = 0.25;              // em: ink this far into the band of a construct against a bar is on its row
-export const HUG = 0.5;            // em: a construct this close under a bar (over it) is its denominator (numerator), its baseline
+const HUG = 0.5;            // em: a construct this close under a bar (over it) is its denominator (numerator), its baseline
                                     // however far: "1/√(1 − (v/c)²)"
-export const LINKED = 0.75;         // em: a part's row this far from the last row joined or less is the part's
-export const TALL_GLYPH = 1.3;      // of its size: a bracket glyph whose ink is this tall is a tall bracket
-export const TALL_BAR = 2.0;        // of its size: a drawn modulus bar this tall is a delimiter round rows (a determinant's)
-export const ARROW_LABEL = 1.5;     // em of its arrow: a label's baseline is no further over or under the arrow's
-export const TEXT_APART = 0.8;      // em: a row nearer an arrow than this is no line of text: its label
-export const ARROW_HEADS = "→←⟶⟵";
+const LINKED = 0.75;         // em: a part's row this far from the last row joined or less is the part's
+const TALL_GLYPH = 1.3;      // of its size: a bracket glyph whose ink is this tall is a tall bracket
+const TALL_BAR = 2.0;        // of its size: a drawn modulus bar this tall is a delimiter round rows (a determinant's)
+const ARROW_LABEL = 1.5;     // em of its arrow: a label's baseline is no further over or under the arrow's
+const TEXT_APART = 0.8;      // em: a row nearer an arrow than this is no line of text: its label
+const ARROW_HEADS = "→←⟶⟵";
 
-export const MARK_CHARS = "0123456789½¼¾";
-export const ENDS = "=<>≤≥≈≠≡∝→←⇒+−-×÷±.·⋅∙";   // signs that end a fraction's part where it runs on past its bar (a
+const MARK_CHARS = "0123456789½¼¾";
+const ENDS = "=<>≤≥≈≠≡∝→←⇒+−-×÷±.·⋅∙";   // signs that end a fraction's part where it runs on past its bar (a
                                     // product's dot too: old AH 2012 scheme Q11's "x . [x over √(1 − x²)]", its dot on the line)
 
 export interface BuildCtx extends RowCtx {
@@ -73,14 +73,14 @@ const alnum = (t: Item): boolean => (isCon(t) ? t.alnum : isAlnum(t.c));
 const inkOf = (t: Item): Box => (isCon(t) ? t.ink ?? t.box : t.ink);
 export const tallGlyph = (g: MG) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.box[3] - g.box[1] >= TALL_GLYPH * g.size;   // (its box: the
                                     // reading set it to its ink where that runs a third past it, MathType's tall variants)
-export const STRETCHED = 1.05;      // a bracket glyph in a maths face printed stretched upright this much more than what it stands
+const STRETCHED = 1.05;      // a bracket glyph in a maths face printed stretched upright this much more than what it stands
                                     // among is a tall bracket: MathType's normal glyph stretched round what it holds (a line printed
                                     // scaled as a whole is not: AH Physics 2026 scheme Q15's Trebuchet "(1,1)"; nor the text's
                                     // brackets stretched round a mark or a unit, N5 Physics 2015 scheme Q9's "(1)")
 export const stretchedGlyph = (g: MG, sy: number) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.role !== "text" && (g.sy ?? 1) >= STRETCHED * sy;
 
 /** a construct's atom: its box (its items' and drawings'), its home row's baseline, its size (its glyphs' median) */
-export function makeCon(node: MathNode, items: Item[], drawings: number[], axis: number | null, ctx: BuildCtx, pool: readonly Item[], small = false, bars: [number, number][] = []): Con {
+function makeCon(node: MathNode, items: Item[], drawings: number[], axis: number | null, ctx: BuildCtx, pool: readonly Item[], small = false, bars: [number, number][] = []): Con {
   let box = boxOfItems(items);
   for (const d of drawings) { const b = ctx.sh.box(d); box = [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])]; }
   const glyphs = items.flatMap((t) => (isCon(t) ? [...conGlyphs(t)] : [t]));
@@ -108,7 +108,7 @@ export function* conDrawings(c: Con): Generator<number> {
 /** bracket pieces stacked into tall brackets, top down: a piece continues the stack whose first piece stands at its x
  *  (1.5 pt) and whose foot it starts at (from 1.5 em above it to 0.5 em below), unless that stack is ended and the
  *  piece starts another (two brackets one under the other: N5 2022's four) */
-export function stacks(pieces: readonly MG[]): MG[][] {
+function stacks(pieces: readonly MG[]): MG[][] {
   const out: MG[][] = [];
   for (const g of [...pieces].sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0])) {
     const st = out.find((s) => Math.abs(s[0]!.box[0] - g.box[0]) < 1.5 && -1.5 * g.size < g.box[1] - Math.max(...s.map((h) => h.box[3])) && g.box[1] - Math.max(...s.map((h) => h.box[3])) < 0.5 * g.size
@@ -701,7 +701,7 @@ export class Builder {
   }
 }
 
-export const MATRIX_ROW = 0.5;      // em: baselines further apart than this are a matrix's rows
+const MATRIX_ROW = 0.5;      // em: baselines further apart than this are a matrix's rows
 const FULL_POWER = 0.5;             // em: a digit of its letter's size this far up is its power
 const LINE_RUN = 2;                 // of a big operator's width: what stands under it wider than this is no limit, at full size
 const FULL = 0.95;                  // of a line's size: as large as its type
@@ -713,7 +713,7 @@ const DESCENDER = 0.3;              // em: a descender reaches this far under it
 const CROSSING = 0.3;               // of a glyph's height: clear of a bar each side, it is printed through the bar
 const LINE_APART = 0.8;             // em: lines of a root's radicand stand this far apart at least
 const COLOURED = 0x40;              // of 255: channels this far apart are a colour, not black or grey
-export const COLUMN_GAP = 0.4;      // em: a gap this wide down every row of a matrix parts its columns (old AH 2015 Q5's, 0.42), but for a binary sign's: joinsCells
+const COLUMN_GAP = 0.4;      // em: a gap this wide down every row of a matrix parts its columns (old AH 2015 Q5's, 0.42), but for a binary sign's: joinsCells
 const BINARY = 0.7;                 // of the gap before it: a sign with this much after it is binary, a unary one hugs what it signs
 
 /** a row of a matrix bridges the gap from x0 to x1 with a binary sign: as much room after the sign as before it, so one cell's, a gap down
@@ -793,7 +793,7 @@ export function marks(glyphs: readonly MG[], ss: number, size: number): Set<MG> 
 }
 
 /** items by their baselines (within a twentieth of a point: one row), rows top down */
-export function byRows<T extends Item>(items: readonly T[]): T[][] {
+function byRows<T extends Item>(items: readonly T[]): T[][] {
   const sorted = [...items].sort((a, b) => a.y - b.y), out: T[][] = [];
   for (const t of sorted) { const last = out[out.length - 1]; if (last && t.y - last[0]!.y < 0.05) last.push(t); else out.push([t]); }
   return out;

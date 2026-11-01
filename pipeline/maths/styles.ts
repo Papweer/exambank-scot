@@ -38,19 +38,19 @@ import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { canon } from "./canon.ts";
-import { mathsContext, readFormulas } from "./formulas.ts";
+import { mathsContext, readFormulas, type FormulaRead } from "./formulas.ts";
 import { print, TIGHT } from "./latex.ts";
 import { mathJaxReady, numberShare, STYLE, typeset, type Style, type Typeset } from "./mathjax.ts";
 import { byPlace, places } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
 import { isCon, type Expect, type MathNode, type MG, type Row } from "./tree.ts";
 
-export const MIN_PLACES = 5;        // a place kind measured fewer times leaves its parameter as it is
-export const KEEP = 0.01;           // em: a median shift smaller than this moves nothing
-export const DOT_KEEP = 0.02;       // em: decimal points set this much further from (or nearer to) a digit keep their own
-export const INK_SHARE = 0.5;       // a document's points whose ink gaps spread less than this share of their boxes' gaps
+const MIN_PLACES = 5;        // a place kind measured fewer times leaves its parameter as it is
+const KEEP = 0.01;           // em: a median shift smaller than this moves nothing
+const DOT_KEEP = 0.02;       // em: decimal points set this much further from (or nearer to) a digit keep their own
+const INK_SHARE = 0.5;       // a document's points whose ink gaps spread less than this share of their boxes' gaps
                                     // are set by their ink (the spreads: quartile ranges, before and after summed)
-export const SPREAD = 0.03;         // em: unless their boxes' spread less than this (set by their boxes, whatever the ink)
+const SPREAD = 0.03;         // em: unless their boxes' spread less than this (set by their boxes, whatever the ink)
 const ROUNDS = 2;
 const SURD_TALL = 0.78;             // em: a radicand reaching this high over its line sets its bar by its top (MathType's
                                     // normal sign holds x-height letters, digits and capitals under one bar height)
@@ -91,12 +91,12 @@ export function documentStyle(ctx: QuestionContext, doc: SourceName): Style {
 function measured(ctx: QuestionContext, doc: SourceName): Style {
   let style: Style = STYLE;
   const m = ctx.measures(doc), dm = ctx.doc(doc), maths = mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as never, dm.dirs);
-  const found: { f: ReturnType<typeof readFormulas>["formulas"][number]; page: number }[] = [];
+  const found: { f: FormulaRead; page: number }[] = [];
   for (let p = 0; p < dm.pages; p++) {
     const pg = ctx.page(doc, p), fu = m.furniture[p], g: number[] = [], d: number[] = [];
     for (let k = 0; k < pg.glyphs.n; k++) if (!fu?.glyph[k]) g.push(k);
     for (let i = 0; i < pg.drawings.n; i++) if (!fu?.drawing[i]) d.push(i);
-    for (const f of readFormulas({ pg, glyphs: g, drawings: d, ...maths }).formulas) found.push({ f, page: p });
+    for (const f of readFormulas({ pg, glyphs: g, drawings: d, ...maths })) found.push({ f, page: p });
   }
   const prints = new Map(found.map(({ f }) => [f, print(f.tree, f.baseline, { size: f.size })]));   // (a tree's LaTeX: no style's)
   const typesets = () => found.flatMap(({ f, page }) => {
