@@ -19,7 +19,7 @@ import { ROOT } from "../core/root.ts";
 import { median } from "../core/stats.ts";
 import { lookOf } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { byPlace } from "./places.ts";
+import { drawnPlaces, printedPlaces } from "./places.ts";
 import { growRun } from "./drawn.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
 import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
@@ -144,8 +144,7 @@ function spacedIn(seq: readonly { c: string; place: string }[], ends: boolean): 
  *  the baseline that TeX spaces moves what follows by its space either side; least squares held towards the style's.
  *  With none on its baseline, each full-size part's own (a display fraction's numerator and denominator) */
 export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, style: Style): { rel?: number; bin?: number } {
-  const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);
-  const got = byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: g.s })), size);
+  const want = printedPlaces(expect, size), got = drawnPlaces(t, size);
   const text = (m: Map<string, { c: string }[]>) => [...m].map(([p, v]) => p + ":" + v.map((g) => g.c).join("")).sort().join("|");
   if (text(want) !== text(got)) return {};          // (not set alike: the maths check names it)
   const seq = [...want].flatMap(([p, ws]) => ws.map((w, k) => ({ x0: w.x, c: w.c, place: p, x1: got.get(p)![k]!.x }))).sort((a, b) => a.x0 - b.x0);

@@ -124,58 +124,80 @@ const RUNS_APART = 3;               // em of a script: more between two on a lin
 const TALL_TOP = 0.1;               // em: how far over a tall bracket's top a script's baseline can stand (MathType's stands under it;
                                     // Higher 2024 scheme Q1's heading's dash, 0.27 em over, is none)
 
+/** a line of scripts looking for a base */
+interface Loose { printed: readonly Item[]; base: number; foot: number | null; size: number; ink: number; a0: number; a1: number }
+interface ScriptHome { line: Item[]; level: number; up: number; gap: number }
+
+const inkOf = (t: Item) => (isCon(t) ? 0 : t.color ?? 0);
+const tallBracket = (t: Item) => isCon(t) && FENCES.includes(t.node.k);
+const footOf = (t: Con) => t.ink?.[3] ?? t.box[3];
+
+/** a tall bracket's size as a base: its line's glyphs', never more (it is tall to span lines, not set larger: the label
+ *  beside a brace, at the text's size, is none of its scripts, AH Biology 2019 Q4 (b)), nor less: (dy/dx)², old AH 2013
+ *  scheme Q11, its own glyphs a fraction's, small */
+function sizeAsBase(m: readonly Item[], t: Item): number {
+  if (!tallBracket(t)) return t.size;
+  const sizes = m.filter((h) => !isCon(h) && !sp(h) && lvOf(h) === 0).map((h) => h.size);
+  return sizes.length ? median(sizes) : t.size;
+}
+
+/** a line's printed items as scripts looking for a base, null if they are none. A line with small constructs is a script too:
+ *  an exponent or a limit with a fraction, e^{−⅔x}, […]^{π/4}: 2023 Mechanics scheme Q14; none with words, a small line's
+ *  "dy/dt and": 2025 Mechanics scheme Q6; none a big operator takes: Mechanics 2026 scheme Q17's small ∫ −1/(x − 1) dx. A raised
+ *  fraction stands on its foot, its row well under its axis: 2023 Higher scheme Q1's x^{5/3}; or what stands beside it on its
+ *  axis does (foot): 2023 Mechanics scheme Q14's e^{−⅔x} */
+function looseScripts(printed: readonly Item[], lines: readonly (readonly Item[])[]): Loose | null {
+  const worded = printed.some(isCon) && printed.filter((t) => !isCon(t) && t.role === "text" && !t.it && isAlpha(t.c)).length >= 2;
+  if (!printed.length || printed.some((t) => isCon(t) && !t.small) || worded || (printed.some((t) => lvOf(t) !== 0) && printed.some((t) => lvOf(t) === 0))) return null;
+  const base = median(printed.map((t) => (isCon(t) ? footOf(t) : t.y))), feet = printed.filter(isCon).map(footOf);
+  const a0 = Math.min(...printed.map((t) => along(t)[0])), a1 = Math.max(...printed.map((t) => along(t)[1]));
+  if (printed.some(isCon) && lines.some((m) => m.some((t) => !isCon(t) && BIG_OPS.includes(t.c) && t.box[1] <= base && base <= t.box[3] && 0 <= a0 - t.box[2] && a0 - t.box[2] <= OP_NEAR * t.size))) return null;
+  return { printed, base, foot: feet.length ? Math.max(...feet) : null, size: Math.max(...printed.map((t) => t.size)), ink: Math.min(...printed.map(inkOf)), a0, a1 };
+}
+
+/** how s stands to t, of line m, as its scripts: its level and rise, null if it does not. Under a raised script of that line, a
+ *  prescript stack's lower half is set deeper, ⁰₋₁e. A tall bracket's scripts stand at its top and foot: an evaluation's "0"
+ *  under its "]", 2017 AH scheme Q6, never a fraction's, the small line under it, old AH Physics 2013 Q3; an exponent at its
+ *  top, its baseline by the bracket's top, N5 Mathematics 2023 Q9's (90/40)³; and follow it: ⅜ before a brace down four lines,
+ *  old AH 2011 scheme Q5 */
+function scriptOn(s: Loose, m: readonly Item[], t: Item): { level: number; up: number } | null {
+  const under = s.printed.length <= PRESCRIPT && m.some((h) => lvOf(h) > 0 && !sp(h) && Math.min(along(h)[1], s.a1) - Math.max(along(h)[0], s.a0) > 0);
+  const deep = under ? STACKED_SUB : SUB[1], tall = tallBracket(t);
+  const foot = tall ? Math.max(0, t.box[3] - t.y) : 0, high = tall ? t.y - t.box[1] + TALL_TOP * t.size : SUP[1] * t.size;
+  let up = t.y - s.base, level = SUP[0] * t.size <= up && up <= high ? 1 : SUB[0] * t.size <= -up && -up <= deep * t.size + foot ? -1 : 0;
+  if (!level && s.foot !== null && SUP[0] * t.size <= t.y - s.foot && t.y - s.foot <= high) { up = t.y - s.foot; level = 1; }
+  if (!level || s.a0 > along(t)[1] + NEAR * t.size || s.a1 < along(t)[0] - NEAR * t.size || (tall && s.a1 <= along(t)[0])) return null;
+  return { level, up };
+}
+
+/** the nearest base for scripts of line l: the least rise, then the least gap */
+function scriptHome(l: readonly Item[], s: Loose, lines: Item[][]): ScriptHome | null {
+  let best: ScriptHome | null = null;
+  for (const m of lines) {
+    if (m === l) continue;
+    for (const t of m) {
+      if (sp(t) || lvOf(t) !== 0 || inkOf(t) !== s.ink || s.size > SCRIPT_SIZE * sizeAsBase(m, t) || (!isCon(t) && !isAlnum(t.c))) continue;
+      const on = scriptOn(s, m, t);
+      if (!on) continue;
+      const gap = Math.max(0, s.a0 - along(t)[1], along(t)[0] - s.a1), { level, up } = on;
+      if (!best || Math.abs(up) < Math.abs(best.up) - TIE * t.size || (Math.abs(Math.abs(up) - Math.abs(best.up)) <= TIE * t.size && gap < best.gap)) best = { line: m, level, up, gap };
+    }
+  }
+  return best;
+}
+
 /** scripts left on a line of their own, attached again by the script relation (text/rows.ts) to the nearest base:
  *  a smaller glyph's baseline in a base's SUP or SUB window, starting NEAR after it or ending NEAR before it. Their
  *  base a construct took (the page attached "⁻¹¹" to a fraction's numerator over it, not to the "10" it follows), or
  *  the page joined them to text on their baseline in the next column (2026 scheme Q9's "E₂ − E₁", its ₂ and ₁ on the
  *  "(ii)" label's row): a line of glyphs at level 0 is taken only while it is all at a script's size */
 function reattached(lines: Item[][]): Item[][] {
-  /** a tall bracket's size as a base: its line's glyphs', never more (it is tall to span lines, not set larger: the label
-   *  beside a brace, at the text's size, is none of its scripts, AH Biology 2019 Q4 (b)) */
-  const among = (m: readonly Item[], t: Item) => {
-    const sizes = m.filter((h) => !isCon(h) && !sp(h) && lvOf(h) === 0).map((h) => h.size);
-    return sizes.length ? median(sizes) : t.size;     // (nor less: (dy/dx)², old AH 2013 scheme Q11, its own glyphs a fraction's, small)
-  };
-  const ink = (t: Item) => (isCon(t) ? 0 : t.color ?? 0);
   const out = lines.flatMap((l) => scriptRuns(l, lines));
   for (const l of out) {
-    const printed = l.filter((t) => !sp(t));
-    const words = (m: readonly Item[]) => m.some(isCon) && m.filter((t) => !isCon(t) && t.role === "text" && !t.it && isAlpha(t.c)).length >= 2;
-    // a line with small constructs is a script too: an exponent or a limit with a fraction, e^{−⅔x}, […]^{π/4}: 2023
-    // Mechanics scheme Q14; none with words, a small line's "dy/dt and": 2025 Mechanics scheme Q6
-    if (!printed.length || printed.some((t) => isCon(t) && !t.small) || words(printed) || (printed.some((t) => lvOf(t) !== 0) && printed.some((t) => lvOf(t) === 0))) continue;
-    // a raised fraction stands on its foot, its row well under its axis: 2023 Higher scheme Q1's x^{5/3}
-    const b = median(printed.map((t) => (isCon(t) ? t.ink?.[3] ?? t.box[3] : t.y))), sz = Math.max(...printed.map((t) => t.size)), own = Math.min(...printed.map(ink));
-    // or what stands beside it on its axis does: 2023 Mechanics scheme Q14's e^{−⅔x}
-    const feet = printed.filter(isCon).map((t) => t.ink?.[3] ?? t.box[3]), foot2 = feet.length ? Math.max(...feet) : null;
-    const a0 = Math.min(...printed.map((t) => along(t)[0])), a1 = Math.max(...printed.map((t) => along(t)[1]));
-    // what a big operator takes, no script: Mechanics 2026 scheme Q17's small ∫ −1/(x − 1) dx
-    if (printed.some(isCon) && out.some((m) => m.some((t) => !isCon(t) && BIG_OPS.includes(t.c) && t.box[1] <= b && b <= t.box[3] && 0 <= a0 - t.box[2] && a0 - t.box[2] <= OP_NEAR * t.size))) continue;
-    let best: { line: Item[]; level: number; up: number; gap: number } | null = null;
-    for (const m of out) {
-      if (m === l) continue;
-      for (const t of m) {
-        if (sp(t) || lvOf(t) !== 0 || ink(t) !== own || sz > SCRIPT_SIZE * (isCon(t) && FENCES.includes(t.node.k) ? among(m, t) : t.size) || (!isCon(t) && !isAlnum(t.c))) continue;
-        // under a raised script of that line: a prescript stack's lower half, set deeper, ⁰₋₁e
-        const under = printed.length <= PRESCRIPT && m.some((h) => lvOf(h) > 0 && !sp(h) && Math.min(along(h)[1], a1) - Math.max(along(h)[0], a0) > 0);
-        const deep = under ? STACKED_SUB : SUB[1];
-        // a tall bracket's scripts at its top and foot: an evaluation's "0" under its "]", 2017 AH scheme Q6, never a
-        // fraction's, the small line under it, old AH Physics 2013 Q3; an exponent at its top: its baseline by the bracket's
-        // top, N5 Mathematics 2023 Q9's (90/40)³
-        const tall = isCon(t) && FENCES.includes(t.node.k);
-        const foot = tall ? Math.max(0, t.box[3] - t.y) : 0;
-        const high = tall ? t.y - t.box[1] + TALL_TOP * t.size : SUP[1] * t.size;
-        let up = t.y - b, level = SUP[0] * t.size <= up && up <= high ? 1 : SUB[0] * t.size <= -up && -up <= deep * t.size + foot ? -1 : 0;
-        if (!level && foot2 !== null && SUP[0] * t.size <= t.y - foot2 && t.y - foot2 <= high) { up = t.y - foot2; level = 1; }
-        // a bracket's scripts follow it: ⅜ before a brace down four lines, old AH 2011 scheme Q5
-        if (!level || a0 > along(t)[1] + NEAR * t.size || a1 < along(t)[0] - NEAR * t.size || (tall && a1 <= along(t)[0])) continue;
-        const gap = Math.max(0, a0 - along(t)[1], along(t)[0] - a1);
-        if (!best || Math.abs(up) < Math.abs(best.up) - TIE * t.size || (Math.abs(Math.abs(up) - Math.abs(best.up)) <= TIE * t.size && gap < best.gap)) best = { line: m, level, up, gap };
-      }
-    }
-    if (!best) continue;
-    for (const t of l) if (!isCon(t)) t.lv = best.level;
-    best.line.push(...l);
+    const s = looseScripts(l.filter((t) => !sp(t)), out), home = s && scriptHome(l, s, out);
+    if (!home) continue;
+    for (const t of l) if (!isCon(t)) t.lv = home.level;
+    home.line.push(...l);
     l.length = 0;
   }
   return out.filter((l) => l.length);

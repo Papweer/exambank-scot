@@ -63,10 +63,13 @@ export function byPlace(items: readonly (G & { place: string })[], size: number)
   return out;
 }
 
+/** the printer's glyphs by place */
+export const printedPlaces = (expect: readonly Expect[], size: number) => byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);
+/** MathJax's by place; num: the numbers' share its digits are drawn at, within their scale */
+export const drawnPlaces = (t: Typeset, size: number, num = 1) => byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: /\d/.test(g.c) ? g.s * num : g.s })), size);
+
 export function places(expect: readonly Expect[], t: Typeset, size: number, num: number): Places {
-  const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);
-  // digits drawn at the numbers' share within their scale
-  const got = byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: /\d/.test(g.c) ? g.s * num : g.s })), size);
+  const want = printedPlaces(expect, size), got = drawnPlaces(t, size, num);
   const text = (m: Map<string, G[]>, p: string) => (m.get(p) ?? []).map((g) => g.c).join("");
   const differs = [...new Set([...want.keys(), ...got.keys()])].sort().filter((p) => text(want, p) !== text(got, p))
     .map((p) => ({ place: p, printed: text(want, p), drawn: text(got, p) }));
