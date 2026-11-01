@@ -190,8 +190,8 @@ A whole course is run once the touched questions are right; every course once a 
    ([run_and_tools.md](run_and_tools.md#the-tools)).
 6. **The full run** of the course (`convert`, then `compare`) once the touched questions are right; after a site
    export, `npm test`.
-7. **Before a data commit**, read what every question now says against the committed data:
-   `node pipeline/tools/regress.ts content site/data --all-courses --show`, every lost word and changed formula, and
+7. **Before a data commit**, read what every question now says against the committed data, in a fresh site export:
+   `node pipeline/tools/regress.ts content site/data NEW --all-courses --show`, every lost word and changed formula, and
    every file that changed with no word or formula change. A change to what the page draws gets
    `pipeline/tools/formulasheet.ts` too ([run_and_tools.md](run_and_tools.md#regress)).
 

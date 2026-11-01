@@ -28,11 +28,20 @@ export type MathsEntry = MathsBox & { svg: string };
 const OWN = ["ss", "ss2", "rel", "bin", "num", "arrow", "vec", "digits", "letters", "word"] as const;
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
-export function settle(f: { tex: string; size: number; glyphs: SideFormula["glyphs"]; expect: SideFormula["expect"]; run: Run }, pg: PageModel, style: Style = STYLE): void {
+export function settle(f: { tex: string; size: number; a0: number; a1: number; glyphs: SideFormula["glyphs"]; expect: SideFormula["expect"]; run: Run }, pg: PageModel, style: Style = STYLE): void {
   if (!mathJaxReady()) return;
   const set = settingsOf(f, f.expect, pg, style, f.tex);
   const first = typeset(f.tex, set.own, style);   // (in its document's style, as it is drawn)
-  Object.assign(f.run, set.own, first.ok ? spacingFit(f.expect, first, f.size, style) : {}, set.sy !== 1 ? { sy: set.sy } : {});
+  Object.assign(f.run, set.own, first.ok ? nearest(f, first, set.own, style) : {}, set.sy !== 1 ? { sy: set.sy } : {});
+}
+
+/** the spacing fit by its line's signs, or by its fractions' too where that draws it nearer its printed width: what a fraction's
+ *  parts say of its spaces runs through their glyphs' own widths, and alone it set N5 Mathematics 2026 P2 Q10 19 pt short */
+function nearest(f: { tex: string; size: number; a0: number; a1: number; expect: SideFormula["expect"] }, first: Typeset, own: Own, style: Style): { rel?: number; bin?: number } {
+  const line = spacingFit(f.expect, first, f.size, style, false), all = spacingFit(f.expect, first, f.size, style);
+  if (all.rel === line.rel && all.bin === line.bin) return line;
+  const miss = (fit: { rel?: number; bin?: number }) => { const t = typeset(f.tex, { ...own, ...fit }, style); return t.ok ? Math.abs(t.w * f.size - (f.a1 - f.a0)) : Infinity; };
+  return miss(all) < miss(line) ? all : line;
 }
 
 function ownOf(run: Run): Own {

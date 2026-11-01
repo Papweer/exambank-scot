@@ -72,6 +72,19 @@ test("the spacing fit takes a fraction's parts where its baseline has no operato
   assert.ok(fit.bin !== undefined && Math.abs(fit.bin - (STYLE.space!.mediummathspace! + 0.1)) < 0.03, JSON.stringify(fit));
 });
 
+test("the spacing fit: each fraction's part apart: the gap between two fractions is no space round a sign", () => {
+  const tex = "\\dfrac{a}{b}=\\dfrac{c}{8\\times9}", t = typeset(tex), eq = t.glyphs.findIndex((g) => g.c === "=");
+  const wider = expectOf(tex, 12, (k) => (k > eq ? 1.2 * 12 : 0));   // (all that follows the "=" printed further on: its own gap, no ×'s)
+  const fit = spacingFit(wider, t, 12, STYLE);
+  assert.equal(fit.bin, undefined, JSON.stringify(fit));
+});
+
+test("the spacing fit: a minus after a comma is its number's own, no operator whose gap measures the rest", () => {
+  const tex = "(2,-0\\cdot49)", t = typeset(tex), at = t.glyphs.findIndex((g) => g.c === "−");
+  assert.ok(at > 0);
+  assert.deepEqual(spacingFit(expectOf(tex, 12, (k) => (k === at ? 0.3 * 12 : k > at ? 0.6 * 12 : 0)), t, 12, STYLE), {});   // (TeX sets none: a gap there sets no bin)
+});
+
 test("the look passes a formula against itself and a pixel's shift, and fails one missing a glyph", () => {
   const ink = drawnInk(typeset("x+y"), 12);
   assert.ok(lookAt(ink, ink, 12).ok);

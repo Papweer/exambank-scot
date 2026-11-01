@@ -82,7 +82,7 @@ export function claimFormulas(cl: Claiming, textSize: number, maths: MathsCtx & 
     const run: Run = { tex, _f: id, _ph: { w: r2(f.a1 - f.a0), h: r2(f.baseline - f.box[1]), d: r2(f.box[3] - f.baseline) },
       ...(Math.abs(f.size - textSize) > SIZE_TOL ? { size: r2(f.size) } : {}) };
     if (s.side === "ms") run.eq = 1;                  // (the scheme's document's style: the question's maths_styles[1])
-    settle({ tex, size: f.size, glyphs: f.glyphs, expect, run }, pg, style);   // (its own settings, while MathJax runs)
+    settle({ tex, size: f.size, a0: f.a0, a1: f.a1, glyphs: f.glyphs, expect, run }, pg, style);   // (its own settings, while MathJax runs)
     s.formulas.push({ ...f, id, piece, region: rno, page: r.page, tex, expect, run });
     c.claimAll(ItemKind.GLYPH, r.page, f.glyphs.filter((h) => h.k >= 0).map((h) => h.k), PENDING, Why.FORMULA);
     c.claimAll(ItemKind.DRAWING, r.page, f.drawings, PENDING, Why.FORMULA);

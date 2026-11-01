@@ -391,10 +391,12 @@ marked (`words 5 -> 3`).
 `content` lists what each question says differently (`tools/content.ts`): its formulas gone and come, its words gone and
 come, and its number of text objects, which is what shows a line fallen into pieces with its words and LaTeX unchanged.
 A question saying the same with other files (ids, widths, style measures) is counted apart. `BASE` and `OTHER` are each a
-snapshot of questions, or a path to a folder of courses' data: `site/data`, or a commit's (`git archive REV site/data |
-tar -x -C DIR`, and `DIR/site/data`); `OTHER` is by default the export on disk. `--show` prints every change at full width
-and `--json` writes the report, which `formulasheet` reads. Read it against the committed data before a data commit: a
-round's own baseline hides what that baseline already held ([overview.md](overview.md#checking-a-change)).
+snapshot of questions, or a path to a folder of courses' data: `site/data`, a commit's (`git archive REV site/data | tar
+-x -C DIR`, and `DIR/site/data`) or a site export's; `OTHER` is by default the export on disk. Compare like with like: the
+site's files are not the development export's, and hold less of the paper's passages, so a snapshot goes with the export on
+disk, and `site/data` with a fresh site export. `--show` prints every change at full width and `--json` writes the report,
+which `formulasheet` reads. Read it against the committed data before a data commit: a round's own baseline hides what that
+baseline already held ([overview.md](overview.md#checking-a-change)).
 
 It is the check of every change: `--pages --measures` before a change to reading or measuring, `--questions` before
 any other, then the touched questions or a sample converted and compared, and `diff` ([overview.md](overview.md#checking-a-change)).

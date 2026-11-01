@@ -28,6 +28,7 @@ import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
 
 const SS_KEEP = 0.02;               // a script share this far from the style's is the formula's own
 const NUM_KEEP = 0.03;              // the numbers' share likewise
+const PART_SHARE = 0.8;             // of its size: a fraction's digits this large are a display fraction's; a small one's are scripts'
 const SY_KEEP = 0.05;               // a vertical scale this far from 1 is kept (the print's own, never a style's)
 const ARROW_KEEP = 0.05;            // em: an arrow printed this much longer or shorter than the tuned font's keeps its length
 const VEC_DRAWN = 0.5;              // em: a vector's arrow's height as MathJax draws it
@@ -44,7 +45,7 @@ const KEEP = 0.03;                  // em: a formula spaced this much wider or n
 const MOST = 0.6;                   // em: no space is wider (a wider gap is a misread or parts set apart)
 const RIDGE = 1.0;                  // the fit's pull towards the style's spaces (as one glyph more where they are right)
 const FULL_SHARE = 0.9;             // a part drawn at this share of the formula's size or more is spaced (not a script)
-const BINARIES = "+−×±∓÷", OPENING = "([{", CLOSING = ")]}";
+const BINARIES = "+−×±∓÷", OPENING = "([{", CLOSING = ")]}", PUNCTUATION = ",;";
 
 /** each arrow's printed length in em and the tuned font's for it: its head and the extenders run on from it (Symbol draws
  *  a long arrow in pieces), by their font boxes */
@@ -91,10 +92,13 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   const byK = new Map(f.glyphs.filter((g) => g.k >= 0).map((g) => [g.k, g]));
   const placed = expect.filter((e) => e.k >= 0 && e.share !== null && byK.has(e.k)).map((e) => ({ e, g: byK.get(e.k)! }));
   const own: Own = {};
-  // numbers: the digits on the formula's own level against its size
+  // numbers: the digits on the formula's own level against its size; none on its line, a display fraction's, which nothing
+  // else sizes: Word sets the "=" of "= 300/8.13" a size below them, Higher Engineering Science 2026 scheme Q10's
   const number = numberShare(style), script = style.script ?? 0.6621;
   const aside = (place: string) => place.split("/").some((p) => APART.includes(p));   // (limits, an index: sized their own way)
-  const digits = placed.filter(({ e, g }) => isDigit(g.c) && levelOf(e.place) === 0 && !aside(e.place) && !e.place.includes("num") && !e.place.includes("den"));
+  const level = placed.filter(({ e, g }) => isDigit(g.c) && levelOf(e.place) === 0 && !aside(e.place));
+  const onLine = level.filter(({ e }) => !e.place.includes("num") && !e.place.includes("den"));
+  const digits = onLine.length ? onLine : level.filter(({ e }) => e.share! >= PART_SHARE);
   const num = digits.length ? median(digits.map(({ e }) => e.share!)) : number;
   if (Math.abs(num - number) > NUM_KEEP) own.num = round(num);
   // scripts: a letter's share as it is, a digit's over the numbers' share
@@ -126,10 +130,12 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
 const round = (v: number) => Math.round(v * 100) / 100;
 
 /** how TeX spaces a sign between its neighbours (null: none, the line's end): a relation not set against another (at
- *  either end of the line too, where ends), a binary operator between two operands */
+ *  either end of the line too, where ends), a binary operator between two operands; after a comma a sign is one's own, no
+ *  operator, and its gap no measure: N5 Mathematics 2024 P2 Q8's ",−0.49" widened every × of its formula */
 function spacingKind(c: string, a: string | null, b: string | null, ends: boolean): "rel" | "bin" | null {
   if (RELATIONS.has(c) && (ends || (a !== null && b !== null)) && !(a && RELATIONS.has(a)) && !(b && RELATIONS.has(b))) return "rel";
-  if (BINARIES.includes(c) && a && b && !RELATIONS.has(a) && !BINARIES.includes(a) && !OPENING.includes(a) && !RELATIONS.has(b) && !BINARIES.includes(b) && !CLOSING.includes(b)) return "bin";
+  if (BINARIES.includes(c) && a && b && !RELATIONS.has(a) && !BINARIES.includes(a) && !OPENING.includes(a) && !PUNCTUATION.includes(a)
+    && !RELATIONS.has(b) && !BINARIES.includes(b) && !CLOSING.includes(b) && !PUNCTUATION.includes(b)) return "bin";
   return null;
 }
 /** a sequence's spaced glyphs by kind: each sign's neighbours, the ones its space moves */
@@ -147,9 +153,9 @@ function spacedIn(seq: readonly { c: string; place: string }[], ends: boolean): 
 
 /** the relation and binary spaces that line its glyphs up with the printed ones: each glyph has drifted from where
  *  printed, against the first, by what MathJax sets differently before it, and each relation or binary operator on
- *  the baseline that TeX spaces moves what follows by its space either side; least squares held towards the style's.
- *  With none on its baseline, each full-size part's own (a display fraction's numerator and denominator) */
-export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, style: Style): { rel?: number; bin?: number } {
+ *  the baseline that TeX spaces moves what follows by its space either side; and likewise along each full-size part (a
+ *  display fraction's numerator and denominator); least squares held towards the style's */
+export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, style: Style, parts = true): { rel?: number; bin?: number } {
   const want = printedPlaces(expect, size), got = drawnPlaces(t, size);
   const text = (m: Map<string, { c: string }[]>) => [...m].map(([p, v]) => p + ":" + v.map((g) => g.c).join("")).sort().join("|");
   if (text(want) !== text(got)) return {};          // (not set alike: the maths check names it)
@@ -159,15 +165,21 @@ export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, 
   if (!seq.length) return {};
   const space = { rel: style.space?.thickmathspace ?? 0.2328, bin: style.space?.mediummathspace ?? 0.1472 };
   const spaced = spacedIn(seq, true);
-  const runs: { seq: typeof seq; spaced: typeof spaced }[] = [{ seq, spaced }];
-  // no operator on its baseline: each full-size part's own, a fraction's typed with word spaces round its ×, old Higher
-  // Chemistry schemes'
-  if (!spaced.rel.length && !spaced.bin.length) {
-    runs.length = 0;
-    for (const [p, ws] of want) {
-      const gs = got.get(p)!;
-      if (!p || ws.some((_, k) => (gs[k]!.s ?? 1) < FULL_SHARE)) continue;
-      const own = ws.map((w, k) => ({ x0: w.x, c: w.c, place: "", x1: gs[k]!.x })), sp = spacedIn(own, false);
+  // and each full-size part's own, a fraction's typed with word spaces round its − and ×, old Higher Chemistry schemes', old AH
+  // Mathematics' "(13 − x)/(x² + 4x − 5) = …" 29 pt wider than a fit to its "=" alone; parts false: only with none on its baseline
+  const runs: { seq: typeof seq; spaced: typeof spaced }[] = spaced.rel.length || spaced.bin.length ? [{ seq, spaced }] : [];
+  if (parts || !runs.length) for (const [p, ws] of want) {
+    const gs = got.get(p)!;
+    if (!p || p.endsWith("over") || ws.some((_, k) => (gs[k]!.s ?? 1) < FULL_SHARE)) continue;
+    // (a formula's fractions share a place's name: each its own, or the gap between two reads as a sign's)
+    const parted: { x0: number; c: string; place: string; x1: number }[][] = [];
+    ws.forEach((w, k) => {
+      const was = k ? ws[k - 1]! : null;
+      if (!was || (want.get("") ?? []).some((b) => was.x < b.x && b.x < w.x)) parted.push([]);
+      parted[parted.length - 1]!.push({ x0: w.x, c: w.c, place: "", x1: gs[k]!.x });
+    });
+    for (const own of parted) {
+      const sp = spacedIn(own, false);
       if (sp.rel.length || sp.bin.length) runs.push({ seq: own, spaced: sp });
     }
   }

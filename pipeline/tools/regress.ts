@@ -13,8 +13,8 @@
 // OTHER it compares with the current results of the kinds NAME holds: the page model and measures made now, the export
 // and reports database on disk. summary counts, per course, the comparison's failures by check, the stages failing and
 // the sides malformed or cleared, in each. content lists what each question says differently (content.ts): BASE and OTHER
-// a snapshot of questions, or a folder of courses' data (a path: site/data; a commit's, by git archive), OTHER by default
-// the export on disk.
+// a snapshot of questions, or a folder of courses' data (a path: site/data, a commit's by git archive, a site export), OTHER
+// by default the export on disk; like with like: a snapshot with the export, site data with a site export.
 
 import fs from "node:fs";
 import path from "node:path";

@@ -1,7 +1,8 @@
 // Which of a line's items are maths (docs/converter/4_formulas.md, "Which glyphs are maths (`kindsOf`)").
 //   kindsOf(ln, input) -> each item's kind; stepBullet, stepNumber: a scheme's step, never a formula's
 
-import { isAlpha, isDigit, isLower, isSpace, isUpper } from "../core/chars.ts";
+import { isAlnum, isAlpha, isDigit, isLower, isSpace, isUpper } from "../core/chars.ts";
+import type { Family } from "../pdf/faces.ts";
 import { BRACKET_PIECES, LOOKALIKES, STEP } from "../pdf/symbols.ts";
 import { BIG_OPS, SCRIPT_SIZE } from "../text/rows.ts";
 import { tallGlyph } from "./brackets.ts";
@@ -15,9 +16,9 @@ const PRODUCT_ROOM = 0.45;          // em: a product of letters stands this near
 const GREEK_RUN = 3;                // letters: an italic run this short with a Greek letter in it is maths
 const PRODUCT = 3;                  // letters: an italic word this short set against a formula is a product of letters, "dx", "IR", "Cxe³ˣ",
                                     // but for these, in the text's face in every course (of 545 runs measured against formulas)
-const SMALL_WORDS = new Set(["and", "or", "as", "at", "by", "so", "if", "in", "is", "it", "of", "on", "to", "no", "an", "be", "we", "vs", "sf", "etc", "for", "AND", "OR"]);
+const SMALL_WORDS = new Set(["all", "any", "and", "or", "as", "at", "by", "so", "if", "in", "is", "it", "of", "on", "to", "no", "an", "be", "we", "vs", "sf", "etc", "for", "AND", "OR"]);
 const UNITS = new Set(["kN", "mm", "Nm", "kNm", "Nmm", "MNm", "kg", "kgs", "km", "kJ", "kW", "kV", "mW", "MW", "mA", "µA", "nF", "pF", "µF", "ms", "ns", "kΩ", "mol", "Hz", "kHz", "MHz", "cm", "nm", "mV", "VM"]);
-const SAID = /^[a-z][aeiou][a-z]$/;   // a word's shape, said as one: "tie", "lac", "bit", "pos"; no letters' product but after a sign
+const SAID = /^[a-z][aeiou][a-z]$/;   // a word's shape, said as one: "tie", "lac", "bit", "pos"; no letters' product but a power's base after a sign: "= ka^x"
 const OPERATORS = "=+−-–×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒…";   // (Word's maths types a minus as an en dash: old Higher 2013 scheme Q24's "V₂ – V₁")
 const FORMULA = /^[\p{L}\p{N}_α-ωΑ-Ω]+([=+−\-×/()]+[\p{L}\p{N}_α-ωΑ-Ω()]*)+$/u;
 
@@ -40,11 +41,35 @@ export function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   // an ellipsis takes no script, no base: a step's number after it, N5 Applications 2021 scheme Q1's "…³"
   ln.forEach((t, m) => { const next = ln[m + 1]; if (!isCon(t) && t.c === "…" && next && lvOf(next) !== 0) kinds[m] = "between"; });
   inObjects(ln, kinds);
+  const after = markAfter(ln, input.body);
+  if (after >= 0) kinds[after] = null;
   // a scheme's marks are the text's, "(1)" in stretched brackets too
   const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss, input.size);
   // a step's number in any face: Times in 2015 Higher's "•¹⁰ T = 9·8"
   ln.forEach((t, m) => { if (!isCon(t) && (mark.has(t) || stepBullet(ln, m) || stepNumber(ln, m))) kinds[m] = null; });
   return kinds;
+}
+
+/** the item, or -1, that is a scheme's mark set straight after an editor's formula: one digit in the text's face closing its
+ *  line, after a construct, a closing bracket or a script in another face. Nothing else tells them apart: often the page's
+ *  clip and transform hold them as one object (AH Physics 2017 scheme Q6's "… / 4πr²  1"). A sign before it makes it the
+ *  sign's: "(p =) 4" */
+function markAfter(ln: readonly Item[], body: Family | null): number {
+  let m = ln.length - 1;
+  while (m >= 0 && sp(ln[m]!)) m--;
+  const g = ln[m], before = m > 0 ? ln.slice(0, m).reverse().find((t) => !sp(t)) : undefined;
+  if (!g || !before || isCon(g) || !isDigit(g.c) || g.family !== body || lvOf(g) !== 0) return -1;
+  if (!isCon(before) && lvOf(before) === 0 && !")]}".includes(before.c)) return -1;
+  // (a script on a function's name: the digit is what it takes, log_a 9)
+  let b = ln.lastIndexOf(before);
+  while (b > 0 && (lvOf(ln[b]!) !== 0 || sp(ln[b]!))) b--;
+  if (b < ln.lastIndexOf(before)) {
+    let a = b;
+    while (a > 0 && !isCon(ln[a - 1]!) && isAlpha(ch(ln[a - 1]!)) && lvOf(ln[a - 1]!) === 0) a--;
+    if (FUNCTIONS.has(ln.slice(a, b + 1).map(ch).join(""))) return -1;
+  }
+  const printed = isCon(before) ? [...conGlyphs(before)].sort((a, b) => a.box[2] - b.box[2]) : [before as MG];
+  return printed.some((h) => h.family === body && (isAlnum(h.c) || !isCon(before))) || printed.slice(-2).some((h) => SIGNS_SPACED.has(h.c)) ? -1 : m;
 }
 
 /** an item's equation object: a construct's, its first glyph's that has one */
@@ -160,8 +185,8 @@ function italicProducts(line: readonly Item[]): Item[] {
     const w = line.slice(k, j).map(ch).join(""), before = b >= 0 ? line[b]! : null;
     const sign = !!before && (SIGNS_SPACED.has(ch(before)) || (ch(before) === "/" && w.length === 2));   // (dt, no Taq: "ds/dt", "DNA/Taq")
     const formula = !!before && (isCon(before) || before.role !== "text" || isDigit(ch(before)) || ")]".includes(ch(before)) || sign) && !(!isCon(before) && before.it);
-    const next = j < line.length ? line[j]! : null;
-    if (w.length >= 2 && w.length <= PRODUCT && formula && (!SMALL_WORDS.has(w) || (w === "at" && sign)) && !UNITS.has(w) && (sign || !SAID.test(w))
+    const next = j < line.length ? line[j]! : null, scripted = !!next && lvOf(next) !== 0 && !sp(next);
+    if (w.length >= 2 && w.length <= PRODUCT && formula && (!SMALL_WORDS.has(w) || (w === "at" && sign)) && !UNITS.has(w) && (!SAID.test(w) || (sign && scripted))
         && along(line[k]!)[0] - along(before!)[1] <= PRODUCT_ROOM * line[k]!.size && !(next && word(next) && touch(line[j - 1]!, next))) {
       out.push(...line.slice(k, j));
       for (let m = j; m < line.length && lvOf(line[m]!) !== 0 && !sp(line[m]!); m++) out.push(line[m]!);   // (its scripts with it: Cxe³ˣ)

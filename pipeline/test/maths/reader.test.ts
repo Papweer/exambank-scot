@@ -286,6 +286,27 @@ test("an italic product of letters against a formula joins it, a word or a unit 
   assert.deepEqual(after("words"), ["V="]);
 });
 
+test("words said as words stay the text's: \"but\", \"any\", a hyphened \"4-bit\", \"pos\"; a power's base after a sign is a product", () => {
+  const after = (w: string, sign = "=") => texs([...word("V", 100, { y: 120, f: IT }), ...word(sign, 107, { y: 120, f: SYM }), ...word(w, 114, { y: 120, f: TEXT_IT })]);
+  assert.deepEqual(after("but"), ["V="]);
+  assert.deepEqual(after("any"), ["V="]);
+  assert.deepEqual(after("pos"), ["V="]);
+  const power = texs([...word("V", 100, { y: 120, f: IT }), ...word("=", 107, { y: 120, f: SYM }), ...word("ka", 114, { y: 120, f: TEXT_IT }), { c: "x", x: 124, y: 123, sz: 7, f: TEXT_IT }]);
+  assert.ok(power[0]!.startsWith("V="), JSON.stringify(power));
+  assert.deepEqual(texs([...word("4", 100, { y: 120, f: TEXT }), ...word("−", 106, { y: 120, f: SYM }), ...word("bit", 112, { y: 120, f: TEXT_IT })]), []);
+});
+
+test("a scheme's mark after a formula in an editor's faces stays the text's; a number a sign takes, or in the formula's own face, does not", () => {
+  const frac: D[] = [bar(100, 120, 116)], top = word("12", 104, { y: 112, f: UP }), den = word("4", 108, { y: 128, f: UP });
+  const after = (gs: G[]) => texs([...word("x", 84, { y: 120, f: IT }), ...word("=", 91, { y: 120, f: SYM }), ...top, ...den, ...gs], frac);
+  assert.deepEqual(after(word("1", 130, { y: 120, f: TEXT })), ["x=\\dfrac{12}{4}"]);
+  assert.deepEqual(texs([...word("x", 100, { y: 120, f: IT }), ...word("=", 107, { y: 120, f: SYM }), ...word("4", 114, { y: 120, f: TEXT })]), ["x=4"]);
+  const script = [...word("x", 100, { y: 120, f: IT }), { c: "2", x: 106, y: 116, sz: 7, f: UP }];
+  assert.deepEqual(texs([...script, ...word("1", 114, { y: 120, f: TEXT })]), ["x^{2}"]);
+  const log = [...word("log", 100, { y: 120, f: UP }), { c: "a", x: 116, y: 123, sz: 7, f: IT }];
+  assert.deepEqual(texs([...log, ...word("9", 122, { y: 120, f: TEXT })]), ["\\log_{a}9"]);
+});
+
 test("a function's name takes the capitals of its angle in the text's face, no word's: cos A, cos DEF", () => {
   const cos = (w: string) => texs([...word("2", 90, { y: 120, f: UP }), ...word("cos", 97, { y: 120, f: UP }), ...word(" ", 113, { y: 120, f: TEXT, w: 3 }), ...word(w, 116, { y: 120, f: TEXT })]);
   assert.deepEqual(cos("A"), ["2\\cos\\mathrm{A}"]);

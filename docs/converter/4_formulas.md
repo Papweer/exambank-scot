@@ -465,7 +465,11 @@ Each item of a line gets a kind:
 - **Italic products** (`italicProducts`): an italic word of the text face, `PRODUCT` (3) letters at most, set within
   `PRODUCT_ROOM` (0.45 em) after a formula's item, a digit, a closing bracket, a sign or (two letters) a slash, is a product of letters, a seed:
   `∫ … dx`, `V = IR`, `+ Cxe³ˣ` (old schemes, Word's italics, no equation editor), its scripts with it; never one of `SMALL_WORDS`
-  or `UNITS`, nor a word's shape (`SAID`: "tie", "lac") but after a sign, and "at" only after one (`v = u + at`).
+  or `UNITS`, nor a word's shape (`SAID`: "tie", "lac", "pos") but a power's base after a sign (`= ka^x`), and "at" only after a
+  sign (`v = u + at`).
+- **A mark after a formula** (`markAfter`): a digit in the text's face closing a line, after a construct, a closing bracket or
+  a script in another face, no sign at the construct's end and no function's name under the script, is a scheme's mark, the
+  text's, whatever object the page's clip puts it in (AH Physics 2017 scheme Q6's `… / 4πr²  1`; not `(p =) 4`, nor `log_a 9`).
 - **Italic seeds** (`italicSeeds`): an italic run of the text face is maths where it is one letter inside upright text,
   or a formula of letters and digits joined by `= + − - × /` (no word of three letters). A part referred to by its
   question's number is no maths: a letter between brackets right after a number on the line ("QUESTION 14(b)", the
@@ -613,7 +617,7 @@ maths cache key's precision: runs alike to it are one drawing):
 |---|---|---|---|
 | `ss` | the median share of its first-level scripts' letters and digits (a digit's over `num`), a big operator's limits and a root's index left out | it differs from `style.json` `script` (0.6621) by more than `SS_KEEP` (0.02) | its scripts at that share |
 | `ss2` | its second-level scripts' share of the formula's size (a fraction's part under a script is a level deeper, as MathJax sets it: `levelOf`) | it differs from what MathJax draws without it, `ss`² but no smaller than `SCRIPT_MIN` (its scriptminsize, 0.4), by more than 0.02 | its second-level scripts at that share |
-| `num` | the median share of its digits on its own level, outside fractions, limits and indexes | it differs from `number` (0.9167) by more than `NUM_KEEP` (0.03) | its numbers at that share (1: as large as its letters, Word's) |
+| `num` | the median share of its digits on its own level, outside fractions, limits and indexes; with none there, of a display fraction's (`PART_SHARE`, 0.8 of its size at least) | it differs from `number` (0.9167) by more than `NUM_KEEP` (0.03) | its numbers at that share (1: as large as its letters, Word's) |
 | `digits` | `"serif"` where most of its digits print in a serif face (Times, Word's equation font) | so | Times New Roman's digits (`glyphs.json` `serif`), else the house font's |
 | `letters` | `"sans"` where most of its upright Latin letters print in a sans face | so | the house font's upright letters (`glyphs.json` `letters`), else Times New Roman's |
 | `word` | `1` where most of its letters and digits print in Cambria Math (Word's) | so | its digits and italic letters on Cambria Math's printed widths (`advances.json` `word`, `tools/word_widths.py`), the drawings as they are: a far wider face than Times (x 0.532 em against 0.444, every digit 0.554), and the digit and the letter after it stand flush in print, so a width and no spacing fits it. Signs and brackets keep their own spaces. MathType needs none: its letter stands flush after its digit, on Times's widths |
@@ -630,9 +634,12 @@ drawn, it takes each glyph's drift from the formula's first glyph (printed less 
 operator on the baseline that TeX spaces moves what follows it by its space either side: a relation not set against
 another, a binary operator between two operands. The least-squares change of the relation and binary spaces, held
 towards the style's by a ridge (`RIDGE`, 1.0: as one glyph more where they are right), is kept where it is `KEEP` (0.03
-em) or more, the space clamped to 0 to `MOST` (0.6 em). With no such operator on the baseline, each full-size part's own
-(`FULL_SHARE`, 0.9: a display fraction's numerator and denominator) is fitted. A formula whose places differ gets no
-fit (the maths check names it).
+em) or more, the space clamped to 0 to `MOST` (0.6 em). As TeX does, a sign after or before a comma is no operator. Each
+full-size part (`FULL_SHARE`, 0.9: a display fraction's numerator and denominator) can be fitted too, each fraction's
+part on its own, as the places' names are shared: a formula with signs on its baseline fits them alone, and with its
+parts as well, and `nearest` (`maths/run.ts`) keeps the fit that draws it nearer its printed width, as a part's drift
+runs through its glyphs' own widths. With none on the baseline the parts are all it has. A formula whose places differ
+gets no fit (the maths check names it).
 
 The run then holds, besides `tex`: `_f` (its formula's index on the side), `_ph` (its printed width, height and depth,
 pt: the site's placeholder where a formula does not compile), `size` where it differs from its text's by more than
