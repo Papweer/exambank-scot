@@ -101,6 +101,8 @@ test("a point is drawn on its face's advance, a variant on its own; an operator 
   near(step("1{·}5", "·", { digits: "serif" }), 0.333 * n, "Times New Roman's middle dot");
   near(step("1{·\uFE00}5", "·"), 0.302 * n, "a middle dot on a full stop's advance");
   near(step("1{·\uFE00}5", "·", { digits: "serif" }), 0.25 * n, "on Times New Roman's");
+  const power = (tex: string) => { const t = typeset(tex); return glyph(t, "2").x - glyph(t, ".").x; };
+  near(power("1.︀^{2}") - power("1.^{2}"), (0.25 - 0.302) * n, "a script on a variant: on the point's advance, no selector's");
   const ARGS: Record<string, string> = { M: "xy", L: "xy", T: "xy", H: "x", V: "y", Q: "xyxy", S: "xyxy", C: "xyxyxy", Z: "" };
   const xs = (p: string) => {                       // (a path's x's, by its commands' arguments)
     let cmd = "M", k = 0;

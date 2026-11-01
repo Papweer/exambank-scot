@@ -396,19 +396,21 @@ export function install(MathJax, glyphs, tuning = {}) {
     }
   }
   // a point's variation selector (VARIANTS: TeX reads it as an operator of its own) taken into the point before it,
-  // which becomes the variant's private code
+  // which becomes the variant's private code; a script on the selector (5.44\u2026\u00B2, TeX's base for it) goes to the point
   const CODES = Object.fromEntries(Object.entries(VARIANTS).map(([code, v]) => [v, code]));
   function selectors(root) {
     const found = [];
     root.walkTree(n => { if (n.isToken && /^[\uFE00-\uFE0F]$/.test(n.getText()) && n.parent) found.push(n); });
     for (const sel of found) {
-      const row = sel.parent, i = row.childNodes.indexOf(sel);
-      let prev = row.childNodes[i - 1];
+      const script = ["msub", "msup", "msubsup"].some(k => sel.parent.isKind(k)) && sel.parent.childNodes[0] === sel ? sel.parent : null;
+      const at = script ?? sel, row = at.parent, before = row.childNodes[row.childNodes.indexOf(at) - 1];
+      let prev = before;
       while (prev && !prev.isToken && prev.childNodes?.length) prev = prev.childNodes[prev.childNodes.length - 1];
       const t = prev?.isToken ? prev.getText() : "", code = CODES[t.slice(-1) + sel.getText()];
       if (!code) continue;                                // (a selector no point takes: drawn as MathJax draws it)
       prev.childNodes[0].setText(t.slice(0, -1) + code);
-      row.setChildren(row.childNodes.filter(k => k !== sel));
+      if (script) script.setChildren([before, ...script.childNodes.slice(1)]);
+      row.setChildren(row.childNodes.filter(k => k !== (script ? before : sel)));
     }
   }
   // a fraction as MathType sets one (style.frac): its bar over its parts by `over` em each side (MathJax's 0.1), and

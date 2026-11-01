@@ -208,7 +208,7 @@ MathJax, from `mathjax/glyphs.json` in the build.
 | Function names | `fn` em from the ink either side of a function's name | `fn` |
 | Fractions | The bar `over` its parts by 0.05 em (TeX's 0.1); more space beside it by its neighbour's class (`ord`, `rel`, `bin`) | `frac` |
 | Dots and points | MathType's operator dot (`\cdot`) set by its ink (`ink["⋅"]`); a text face's point between digits on its box with `point` more, or by its ink (`ink.point`); Word's Cambria Math "·" with `cdot` either side | `ink`, `point`, `cdot` |
-| Point variants | A point followed by a variation selector is drawn from its own glyph: `.`+U+FE00 Times New Roman's full stop, `.`+U+FE01 Trebuchet MS's (0.367 em), `·`+U+FE00 a middle dot on its face's full stop's advance (`VARIANTS`) | always |
+| Point variants | A point followed by a variation selector is drawn from its own glyph: `.`+U+FE00 Times New Roman's full stop, `.`+U+FE01 Trebuchet MS's (0.367 em), `·`+U+FE00 a middle dot on its face's full stop's advance (`VARIANTS`); a script on it follows the point, the selector having no width | always |
 | Matrices | Columns `matrix_gap` em apart, rows `matrix_row` between struts; an augmented matrix's ends unpadded | `matrix_gap`, `matrix_row` |
 | A power on a closing bracket | Raised at least `close_sup` em | `close_sup` |
 | Limits beside a tall ∫ | Their baselines `tall_limits` em within its top and foot, at any height | `tall_limits` |
