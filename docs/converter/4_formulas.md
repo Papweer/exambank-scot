@@ -444,7 +444,7 @@ Each item of a line gets a kind:
 - **A construct among scripts** (`homeOf`): with only a row of scripts in reach (its neighbour's own row gone into that
   construct), it takes the line those scripts stand on: the construct beside it, or the row they start from
   (`(2x²)^{16−r}(−1/x³)^r`, `e^{5x² ln x}(…)`).
-- **A space set back** over the next glyph (`markSpaces`: Word's `3·08`, `× 100`, the space box on the 8) stops no formula, and
+- **A space set back**, its middle on the next glyph (`markSpaces`: Word's `3·08`, `× 100`, the space box on the 8), stops no formula, and
   spaces what follows only across a word's gap, `THIN_GAP` 0.15 to `WORD_GAP` 1 em (`26 000`), and no sign, which has its own.
 - **Runs of scripts** (`scriptRuns`): scripts on a line more than `RUNS_APART` (3 em of their size) from all else on it are
   a line each, so each finds its own base: powers on a step bullet's line, of brackets that different formulas end in.

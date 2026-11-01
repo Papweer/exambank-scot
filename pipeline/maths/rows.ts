@@ -13,7 +13,7 @@ import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { BRACKET_PIECES, INTEGRAL_PIECES, RELATIONS } from "../pdf/symbols.ts";
-import { BIG, BIG_OPS } from "../text/rows.ts";   // (BIG: a big operator this much larger than its line's text has its limits over and under)
+import { BIG, BIG_OPS, ON_LETTER } from "../text/rows.ts";   // (BIG: a big operator this much larger than its line's text has its limits over and under)
 import { boxOfItems, centreX, centreY, isCon, SIGNS_SPACED, type Atom, type Con, type Item, type MG, type Row } from "./tree.ts";
 
 export interface RowCtx {
@@ -130,7 +130,7 @@ const UNSCRIPTED: ReadonlySet<string> = new Set("/,;:");   // (a set: a construc
 const closes = (t: Item | undefined) => !!t && (isCon(t) ? true : ")]}".includes(t.c) || isAlnum(t.c));
 
 /** each glyph a space character is printed before on its line marked spaced (a typed space, whatever its width); one set back
- *  over the glyph after it marked itself, which stops no formula (Word's "3·08" and "× 100", a space box over the 8), and
+ *  with its middle on the glyph after it marked itself, which stops no formula (Word's "3·08" and "× 100", a space box over the 8), and
  *  spacing the glyph after it only across a word's gap ("26 000"), which a sign has of itself */
 export function markSpaces(items: readonly Item[]): void {
   for (const s of items) {
@@ -139,7 +139,7 @@ export function markSpaces(items: readonly Item[]): void {
     const next = on.filter((t) => t.box[0] >= s.box[0] - 0.5).sort((a, b) => a.box[0] - b.box[0])[0];
     if (!next) continue;
     const before = Math.max(-Infinity, ...on.filter((t) => t !== next && t.box[2] <= next.box[0] + 0.5).map((t) => t.box[2])), gap = (next.box[0] - before) / next.size;
-    const back = next.box[0] < s.box[2] - 0.5;
+    const back = (s.box[0] + s.box[2]) / 2 > next.box[0] + ON_LETTER;
     if (back) s.setBack = true;
     if (!back || (THIN_GAP <= gap && gap <= WORD_GAP && !SIGNS_SPACED.has(next.c))) next.spaced = true;   // (nothing near before it: a construct's, "(555 − 420)/555 × 100")
   }

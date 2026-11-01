@@ -5,7 +5,7 @@
 // (Higher CS 2018 Q14's grey pill over a first copy of its label). Thin rules never cover: a line struck through text
 // is no paint over it.
 //   covers(doc, p) -> { holds(box, seq) }: a cover painted after seq holds the box whole (its corners and middle in it, and a shape's outline nowhere through it: a shape need not be
-//     convex); together(box, seq): covers painted after seq hold it between them (patches meeting over a glyph)
+//     convex); together(box, seq): white patches painted after seq hold it between them, meeting over a glyph
 
 import { Grid } from "../core/spatial.ts";
 import type { DocModel } from "./page.ts";
@@ -126,7 +126,7 @@ export function covers(doc: DocModel, p: number): Covers {
     },
     together(b, seq) {
       const later: number[] = [];
-      grid.visit([b[0]!, b[1]!, b[2]!, b[3]!], 0, (i) => { if (seqs[i]! > seq) later.push(i); });
+      grid.visit([b[0]!, b[1]!, b[2]!, b[3]!], 0, (i) => { if (seqs[i]! > seq && !through[i]) later.push(i); });   // (paint-outs alone: a page's filled shapes are thousands and costly to test)
       if (later.length < 2) return false;
       for (let u = 0; u < POINTS; u++) for (let v = 0; v < POINTS; v++) {
         const x = b[0]! + (b[2]! - b[0]!) * u / (POINTS - 1), y = b[1]! + (b[3]! - b[1]!) * v / (POINTS - 1);

@@ -863,7 +863,7 @@ kept as `totals` where its glyphs are still totals at the end.
 
 Then:
 - **Hidden** (`hidden()`, `pdf/covers.ts`): a glyph whose ink one cover painted after its last copy holds whole, or
-  several hold between them (`together`, every one of `POINTS` × `POINTS` points under one: white patches meeting over
+  paint-outs hold between them (`together`, every one of `POINTS` × `POINTS` points under one: white patches meeting over
   a corrected letter, old Higher 2008 P1 Q3's vectors, reprinted on top), and a drawing whose box, grown by half its stroke, one does (not its ends under two: a line between them shows) (an
   underline under a later picture, N5 CS 2018 Q18's links; outlined letters a later fill hides, revised AH Chemistry
   2013 MS Q5's); a white glyph whose centre lies on no fill (no filled drawing, no picture). A cover holds a box when
