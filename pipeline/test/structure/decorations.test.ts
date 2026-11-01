@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DrawKind, Item } from "../../pdf/paths.ts";
-import { loose, strokeEnds, underlines } from "../../structure/decorations.ts";
-import { buildRules } from "../../structure/rulelines.ts";
+import { underlines } from "../../structure/decorations.ts";
+import { loose, strokeEnds } from "../../pdf/strokes.ts";
+import { buildRules } from "../../pdf/rulelines.ts";
 
 /** a line of 11 pt glyphs on baseline y from x (6 pt each), and horizontal rules [x0, x1, y] */
 function page(text: string, x: number, y: number, rules: [number, number, number][], extra: [number, number, number, number][] = [], ink = 0) {

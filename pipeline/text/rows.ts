@@ -11,13 +11,12 @@
 //     (docs/converter/1_reading.md, "Rows and words"), each in its order
 
 import { isAlnum, isDigit, isSpace, split as pySplit } from "../core/chars.ts";
-import { roundEven } from "../core/geom.ts";
+import { BASELINE, roundEven } from "../core/geom.ts";
 import { SortedIndex } from "../core/spatial.ts";
 import { TRACING, glyphSubject, trace } from "../core/trace.ts";
 import { median } from "../core/stats.ts";
 import type { PageModel } from "../pdf/page.ts";
 
-export const BASELINE = 0.5;        // pt: glyphs whose baselines differ by less than this share a row
 export const WORD_GAP = 0.2;        // em: a gap wider than this between glyphs without a space separates words
 export const ON_LETTER = 0.5;       // pt: a space centred this far inside a letter of its row lies on it
 export const PRIMES = "′″‴";

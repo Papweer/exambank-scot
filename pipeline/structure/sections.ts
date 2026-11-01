@@ -19,12 +19,12 @@
 // then gets its tracking and its kerning (runs.ts).
 
 import { isSpace, MIRRORED } from "../core/chars.ts";
-import { r2, type Box } from "../core/geom.ts";
+import { BASELINE, type Box, r2 } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { chunks, itemView, LABEL, Rules, spaceGaps, TAB, type Crossings, type Ends } from "../text/chunks.ts";
-import { APART, BASELINE, regionText } from "../text/rows.ts";
+import { APART, regionText } from "../text/rows.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
 import { asPrinted, kerning, lifted, paraKern, runs, track, type FormulaItem, type Kerning, type Run, type RunCtx } from "./runs.ts";
 

@@ -94,9 +94,9 @@ export function codeOf(text: string, comments?: string[]): string {
   return out.join("");
 }
 
-// (import and export ... from "<relative>", and import("<relative>"); type-only imports included: they rarely change
-// behaviour, and a stamp that changes too often only costs a recomputation)
-const IMPORT = /(?:import|export)\s[^;]*?from\s*["'](\.{1,2}\/[^"']+)["']|import\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/g;
+// (import and export ... from "<relative>", and import("<relative>"); not `import type`, which Node strips unread, so
+// that a type can change no result: a stamp changing for nothing costs a course's comparison)
+const IMPORT = /(?:import|export)\s(?!type\s)[^;]*?from\s*["'](\.{1,2}\/[^"']+)["']|import\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/g;
 const graphs = new Map<string, string>(), codes = new Map<string, { mtime: number; size: number; code: string }>();
 
 /** a module's code (codeOf), memoised by (path, mtime, size) */

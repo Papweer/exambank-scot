@@ -21,7 +21,7 @@ test("a module's stamp follows its imports and nothing else", () => {
   const second = moduleStamp(a);
   assert.notEqual(second, first);                   // (imported through b's re-export)
   w("x.ts", "export type X = string;\n");
-  assert.notEqual(moduleStamp(a), second);          // (type imports count too)
+  assert.equal(moduleStamp(a), second);             // (an `import type` is stripped unread)
   fs.rmSync(dir, { recursive: true });
 });
 

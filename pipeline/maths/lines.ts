@@ -4,9 +4,10 @@
 //   homeless(cons, rest, ctx): each construct with no row given the row of a construct set against it
 //   linesOf(glyphs, cons) -> Item[][]: the lines, each in order along
 
+import { BASELINE } from "../core/geom.ts";
 import { isAlnum, isAlpha } from "../core/chars.ts";
 import { median } from "../core/stats.ts";
-import { APART, BASELINE, BIG_OPS, NEAR, PRESCRIPT, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
+import { APART, BIG_OPS, NEAR, PRESCRIPT, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
 import { HOME, homeOf } from "./axis.ts";
 import type { BuildCtx } from "./constructs.ts";
 import { along, lvOf, pushTo, sp } from "./items.ts";

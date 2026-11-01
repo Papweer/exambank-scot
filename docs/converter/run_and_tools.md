@@ -234,9 +234,9 @@ drawn: it does not start MathJax ([explain](#explain)).
 
 Every cache is keyed by a **stamp** of what made it (`core/stamp.ts`): `fileStamp(path)` (sha256 of the file,
 remembered by path, modification time and size), `moduleStamp(entry)` (sha256 over the code of a module and every
-module it imports by a relative path, `import()` included: a change to the code of any of them changes it; its
-comments, blank lines and spacing do not, as `codeOf` takes them out, keeping strings, template literals and regular
-expressions whole) and `stamp(...parts)`. A record whose stamp differs is made again and replaces the old one.
+module it imports by a relative path, `import()` included: a change to the code of any of them changes it; an `import
+type` is not followed, as Node strips it unread, and a module's comments, blank lines and spacing do not count, as
+`codeOf` takes them out, keeping strings, template literals and regular expressions whole) and `stamp(...parts)`. A record whose stamp differs is made again and replaces the old one.
 `core/store.ts`'s `Store` keeps a SQLite table of records, each with its own stamp, so two checkouts or sessions with
 different code replace single records rather than emptying each other's caches.
 
@@ -266,7 +266,7 @@ safe: the next run makes it again.
 | Stamp | Covers | A change means |
 |---|---|---|
 | drawer | `compare/browser.ts` and its imports, `tools/devsite/pieces.html`, the site core's `fontmetrics.js`, `piece.js`, `maths.js`, `scheme.js` and their imports, the site's fonts and metrics (`site/fonts/*.woff2`, `*.json`), Chromium's version | every question is drawn again |
-| checker | `compare/report.ts` and its imports (the frame checks, the ink primitives, the planes by replay, the site core they use), `pieces.html`, the site's fonts, `shared/fonts/sqa-font-sources.json`, mupdf's version, Chromium's version | every question is compared again (its capture reused when the drawer is the same) |
+| checker | `compare/report.ts` and its imports (the frame checks, the ink primitives, the planes by replay, the site core they use: 50 files, none of the formula reader, structure or assembly, so changing those compares only the questions they change), `pieces.html`, the site's fonts, `shared/fonts/sqa-font-sources.json`, mupdf's version, Chromium's version | every question is compared again (its capture reused when the drawer is the same) |
 
 **Digests.** The **export digest** is the sha256 of the question's JSON and of each of its figure files (16 hex
 digits), stored on the `export` report. The **compare key** is `<export digest>:<work file's sha256, 12 hex>`, stored

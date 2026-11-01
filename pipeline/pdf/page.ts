@@ -13,7 +13,7 @@ import { FAMILIES, baseName, familyOf, type Family, type Role } from "./faces.ts
 import type { NameTable } from "./names.ts";
 import { pageDrawings, pagePictures, type Drawings, type PaintOuts, type Pictures } from "./paths.ts";
 import { rawDoc, rawOf } from "./raw.ts";
-import { buildRules, type RuleLines } from "../structure/rulelines.ts";
+import { buildRules, type RuleLines } from "./rulelines.ts";
 import { buildLines, buildRows, type Lines, type Rows } from "../text/rows.ts";
 import { equationObjects } from "./objects.ts";
 import { readGlyphs } from "./read.ts";

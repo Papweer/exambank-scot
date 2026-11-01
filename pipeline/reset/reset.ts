@@ -37,14 +37,12 @@ import { overlaps, printedLetters, type Finding, type GlyphAt } from "./overlaps
 import { atStrokes, bendsOf } from "./strokes.ts";
 import { r2 } from "../core/geom.ts";
 import type { Grid } from "./grid.ts";
-import { KEEPS } from "../text/design.ts";
+import { KEEPS, SET_WITH } from "../text/design.ts";
 
 export const HOUSE_SIZE = 11;
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
 const BASE_MOVE = 0.05;             // pt: a text's first baseline moved less than this by its sizes stays (a body of 11.04 pt
                                     // re-set at 11: rounding)
-export const SET_WITH = 1.0;               // em: a thing printed this close after the end of a text's line was set with it (a space or
-                                    // two: an equation's arrow, its own text); further off it stood at a tab or in a column
 
 export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; squeezed: ObjIR[]; overlaps: Finding[];
   grid?: Grid }                     // (an old paper's: each level's shift onto the newest paper's grid, grid.ts)

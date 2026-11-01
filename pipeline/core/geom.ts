@@ -11,11 +11,13 @@
 //     decimals, halves to even (what the page model holds, and reading, its measures and the index compare: the
 //     other rounding would move every coordinate on .125 or .625 pt)
 //   NO_CLIP: the window of a page with no clip in force
+//   BASELINE: what makes two glyphs one row, for reading and every stage after it
 
 export type Box = readonly [number, number, number, number];
 export type Matrix = readonly [number, number, number, number, number, number];
 
 export const NO_CLIP: Box = [-Infinity, -Infinity, Infinity, Infinity];
+export const BASELINE = 0.5;        // pt: glyphs whose baselines differ by less than this share a row
 
 export function transformRect(r: Box, m: Matrix): Box {
   const [x0, y0, x1, y1] = r, [a, b, c, d, e, f] = m;

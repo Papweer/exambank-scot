@@ -8,7 +8,7 @@ import { NUMBER, print } from "../../maths/latex.ts";
 import type { FontInfo, Glyphs, PageModel } from "../../pdf/page.ts";
 import type { Family } from "../../pdf/faces.ts";
 import { DrawKind, Item } from "../../pdf/paths.ts";
-import { buildRules } from "../../structure/rulelines.ts";
+import { buildRules } from "../../pdf/rulelines.ts";
 import { buildLines, buildRows } from "../../text/rows.ts";
 import { width } from "../text/glyphs.ts";
 

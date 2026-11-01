@@ -24,11 +24,12 @@ import { UnionFind } from "../core/spatial.ts";
 import { clusters, median } from "../core/stats.ts";
 import { isSpace } from "../core/chars.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
+import { AT_HEAD, BORDER, HEAD, MIN_RULE, TOUCH } from "../pdf/rulelines.ts";
 import { UNDER } from "./decorations.ts";
 import type { PageModel } from "../pdf/page.ts";
 
-export const TOUCH = 1.6, GRAPH = 14, BEYOND = 3.0, MIN_RULE = 2.0, NARROW = 20.0, ONE_LINE = 20.0;
-export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5, BORDER = 0.9, HEAD = 8.0, AT_HEAD = 1.5;
+export const GRAPH = 14, BEYOND = 3.0, NARROW = 20.0, ONE_LINE = 20.0;
+export const STUB = 0.25, EDGE = 0.05, DIVIDES = 0.5;
 export const PAST = 11.0;           // pt: an upright running this far past the region (a line) is cut at its edge
 export const NEAR = 6.0;            // pt: an upright ending this close inside a scheme region's edge is joined there
 export const JUNCTION = 1.0;        // pt: a drawing no bigger both ways, touching two of the frame's rules, is where they meet

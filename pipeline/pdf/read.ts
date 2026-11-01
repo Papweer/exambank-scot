@@ -6,7 +6,7 @@
 
 import path from "node:path";
 import { cls, isDigit, isLower, isSpace } from "../core/chars.ts";
-import { transformRect } from "../core/geom.ts";
+import { BASELINE, transformRect } from "../core/geom.ts";
 import { readJson } from "../core/json.ts";
 import { Grid } from "../core/spatial.ts";
 import { r2Even as r2, roundEven } from "../core/geom.ts";
@@ -18,7 +18,6 @@ import type { DocModel, Glyphs } from "./page.ts";
 import { DrawKind, Item, type Drawings } from "./paths.ts";
 import { blankCode, fontChar, isUnnamed } from "./symbols.ts";
 import { GlyphFlag, Op, glyphOrigin, type RawPage } from "./trace.ts";
-import { BASELINE } from "../text/rows.ts";
 
 const DOUBLE = 0.6;              // pt: a second copy of a glyph closer than this is a fake bold
 const OVERPRINT = 0.15;          // of its size: a copy at a size this near on its origin is the glyph printed twice

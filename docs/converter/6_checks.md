@@ -369,7 +369,7 @@ median scale within `KEEPS`, 0.02, of 1: an old scheme's Times), its start again
 table's cell) within `POS_ALONG`. It finds a line of working drawn off the "=" beside it, a text started a few points
 left of its print, a raised reference drawn on the line. And where the line before is not judged along so (in another
 design than printed, or the frame at another size: where re-setting moves what follows it), each against what is printed just before it on its line in its
-container, where the two were set together (printed within the re-set's `SET_WITH`, 1 em of its size, of each other,
+container, where the two were set together (printed within `SET_WITH`, 1 em of its size, of each other,
 nothing printed between, no drawing meeting the second: an equation's arrow its own text, not a structure's atoms
 with a bond between or under them): their gap as
 drawn against as printed, within `POS_ALONG` and the gap's own share of the frame's re-set scale (: old AH

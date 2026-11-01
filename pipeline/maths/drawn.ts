@@ -9,14 +9,13 @@
 // Each window is relative to the size of the glyphs beside the shape (their median), as Python's.
 
 import { isAlnum, isAlpha, isSpace } from "../core/chars.ts";
-import { union, type Box } from "../core/geom.ts";
+import { BASELINE, type Box, union } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import { median } from "../core/stats.ts";
 import { FAMILIES } from "../pdf/faces.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { diagonal, onLine } from "../structure/decorations.ts";
-import { BASELINE } from "../text/rows.ts";
+import { diagonal, onLine } from "../pdf/strokes.ts";
 import { scriptShare } from "./rows.ts";
 import { centreX, centreY, SIGNS_SPACED, type MG } from "./tree.ts";
 

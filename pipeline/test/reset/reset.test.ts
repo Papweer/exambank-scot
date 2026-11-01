@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alongLines, SET_WITH } from "../../reset/reset.ts";
+import { alongLines } from "../../reset/reset.ts";
+import { SET_WITH } from "../../text/design.ts";
 import { lines } from "../../reset/fit.ts";
 import { drawnAt } from "../../reset/rooms.ts";
 import type { ObjIR, TextIR } from "../../assemble/ir.ts";

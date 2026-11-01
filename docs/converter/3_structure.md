@@ -42,7 +42,7 @@ glyphs, drawings and pictures.
 |---|---|
 | The question's spec: pieces, scheme pieces, the header region, the number's box, each label's box and part, the parts' marks | `index/spec.ts` `questionSpec`, over the committed index file ([2_index.md](2_index.md)) |
 | Page models: glyphs, drawings, pictures, paint-outs, lines and their script levels, chunks | `pdf/page.ts`, `text/` ([1_reading.md](1_reading.md)) |
-| Rule lines: each page's horizontal and vertical rule pieces, their chains end to end, their levels | `structure/rulelines.ts` `buildRules`, made once per page on first use (`pg.rules()`; `ctx.ruled(doc, page)`) ([1_reading.md](1_reading.md)) |
+| Rule lines: each page's horizontal and vertical rule pieces, their chains end to end, their levels | `pdf/rulelines.ts` `buildRules`, made once per page on first use (`pg.rules()`; `ctx.ruled(doc, page)`) ([1_reading.md](1_reading.md)) |
 | Document measures: the furniture layer, the text profile (body size, leading, scripts, word space, the text column's right edge per page parity, kerning counts), the profile (body face family, code faces) | `measures/` ([1_reading.md](1_reading.md)) |
 | `course.json`: `answer_space` (`"ruled"`), `options` (the multiple-choice letters), `formulas` (`false`: no formula step), `unknown_faces` (`"drawn"`), `code_faces` | `core/course.ts` |
 | The site's layout model (line steps, first baselines, text widths) and sqa-font's metrics | `core/site.ts`, over `site/js/core/layout.js` ([../site/rendering.md](../site/rendering.md)) |
@@ -78,13 +78,12 @@ assembly and the checks ([run_and_tools.md](run_and_tools.md#the-question-contex
 | `shared.ts` | `sharedGroups` (parts whose printed content crosses their border) and `mergePieces` |
 | `slots.ts` | `slots`: the number, labels and marks where printed |
 | `tables.ts` | `grids`: ruled tables with their cells, spans and rules; a scheme's frame |
-| `decorations.ts` | `underlines`; `segments`, `onLine`, `diagonal` (path geometry the other steps use) |
+| `decorations.ts` | `underlines` |
 | `answers.ts` | `runs`: ruled answer lines and empty answer boxes; `clearRun` (the index's boundary pass uses it) |
 | `sections.ts` | `lineRecords`, `buildSections`, `workingApart`: text objects with their paragraphs and breaks |
 | `runs.ts` | `runs`: a chunk's glyphs as styled runs; `track`, `kerning`, `paraKern`, `docKern`, `asPrinted` |
 | `figures.ts` | `figures`, `clusters`, `prose`: figures and their labels |
 | `options.ts` | `optionLetter`, `chooseLetters`: which lone letters are a multiple-choice question's options |
-| `rulelines.ts` | `buildRules`: rule pieces, chains and levels per page (described with the page model in [1_reading.md](1_reading.md)) |
 
 ## The claim order
 
@@ -698,7 +697,6 @@ id:
 | `sections.test.ts` | Hanging labels, soft breaks at a cell's edge, `j` and `ja`, `ps: 0` lists, working notes apart, turned lines, kerning per document, a formula's own spaces |
 | `runs.test.ts` | Scaled glyphs, turned lines' tracking, spaces as printed, the variants, kerning per paragraph and per document, sqa-serif runs, a Word equation's letters |
 | `figures.test.ts` | Clustering at 8 pt; labels touching or chained, never a sentence or a far text; a figure in a cell takes its cell's labels |
-| `rulelines.test.ts` | Chains, an H drawing's separate strokes, rules drawn in steps, graph paper, an old scheme's row rules |
 
 ## Pitfalls
 

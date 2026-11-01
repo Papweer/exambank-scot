@@ -14,7 +14,7 @@
 
 import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { HEAD, AT_HEAD } from "../structure/tables.ts";
+import { AT_HEAD, HEAD } from "../pdf/rulelines.ts";
 import { BAR_LENGTH, radicals, type Radical, type Shapes } from "./drawn.ts";
 
 export const BAR_MAX = 1.5;         // pt: a fraction bar or vinculum is no thicker

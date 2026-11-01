@@ -548,7 +548,7 @@ Mathematics). Each frame gets `orig`: `{h, x0?, objects}`, which the pages draw 
   as it fills the converted frame's. `h` is the frame's printed height.
 
 **Printed planes.** For each frame, the writer stores in the work file's `planes` what each region replays for the
-comparison's printed text and lines planes (`compare/original.ts` `frameSelections`, `render/layers.ts`
+comparison's printed text and lines planes (`render/selections.ts` `frameSelections`, `render/layers.ts`
 `planeSelections`), so the comparison needs neither the structure nor the page model ([6_checks.md](6_checks.md)).
 
 ## The site export

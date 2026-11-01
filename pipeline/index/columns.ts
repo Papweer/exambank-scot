@@ -12,7 +12,7 @@
 // regions and no column found, or a title found on no page: a setting is never ignored in silence.
 
 import { schemeGrid, titledColumn, type SchemeGrid } from "./schemegrid.ts";
-import { TOUCH } from "../structure/tables.ts";
+import { TOUCH } from "../pdf/rulelines.ts";
 import type { IxDoc } from "./doc.ts";
 import type { Region } from "./questions.ts";
 

@@ -10,7 +10,7 @@
 import { pale } from "../core/colours.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { compact, vocabulary } from "../core/vocabulary.ts";
-import { BORDER, MIN_RULE, TOUCH } from "../structure/tables.ts";
+import { BORDER, MIN_RULE, TOUCH } from "../pdf/rulelines.ts";
 
 export const COLUMN_MIN = 20.0;      // pt: an upright this long or longer can be a column rule
 export const TITLE_LINES = 6.0;     // pt: a title's second line starts this near under its first ("Max" over "Mark")

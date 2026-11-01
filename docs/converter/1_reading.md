@@ -41,7 +41,7 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
                DocModel ── page(i) ──▶ PageModel           built on first use, never cached
                                         ├─ glyphs, drawings, pictures, paintOuts, rulesRead
                                         ├─ rows(), lines()  text/rows.ts, once a page
-                                        └─ rules()          structure/rulelines.ts, once a page
+                                        └─ rules()          pdf/rulelines.ts, once a page
                docMeasures(doc, names) ──▶ DocMeasures      profile, text profile, furniture, totals, footer (cached)
 ```
 
@@ -70,7 +70,8 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `core/corrections.ts` | `corrections.json` entries pinned to glyphs: `ofQuestion()`, `pinned()`, `trackedGlyphs()` |
 | `text/rows.ts` | `buildRows()`, `buildLines()`, `regionText()`, `wordsOf()`, `wordGap()`, `textOf()` |
 | `text/chunks.ts` | `chunks()`, `spaceGaps()`, `isProse()`, `Rules`, `Crossings`, `itemView()` |
-| `structure/rulelines.ts` | `buildRules()`: rule pieces, chains and levels (`page.rules()`) |
+| `pdf/rulelines.ts` | `buildRules()`: rule pieces, chains and levels (`page.rules()`), and what tables, underlines and formulas' bars read a rule by |
+| `pdf/strokes.ts` | A drawing's path as geometry: `segments`, `strokeEnds`, `loose`, `onLine`, `diagonal` |
 | `measures/profile.ts` | `profile(doc)`: body face and size, marks and totals columns, code faces |
 | `measures/textprofile.ts` | `textProfile(doc, profile, furniture)`: spaces, widest space, line step, scripts, right edge, kerning |
 | `measures/furniture.ts` | `furniture(doc, profile)`, `footerLine()`, `Furn` |
@@ -770,7 +771,7 @@ sorted by their middles; rules are pre-filtered to the line's band (a graph page
 
 ## Rule lines
 
-`buildRules(page)` (`structure/rulelines.ts`, `page.rules()`) builds every view of a page's rules once, so no stage
+`buildRules(page)` (`pdf/rulelines.ts`, `page.rules()`) builds every view of a page's rules once, so no stage
 chains drawings itself:
 
 | View | What |
@@ -1043,7 +1044,7 @@ difference ([overview.md](overview.md), [run_and_tools.md](run_and_tools.md)). H
 | `pipeline/test/pdf/replay.test.ts` | a page replayed whole draws exactly what MuPDF draws; nothing draws nothing; a partial text op only its chosen glyphs |
 | `pipeline/test/pdf/outlines.test.ts`, `outlinereads.test.ts` | an ellipsis and a rule read from a picture; accepted readings as glyphs on their drawings or picture; pictures accepted unreviewed |
 | `pipeline/test/text/rows.test.ts`, `lines.test.ts`, `chunks.test.ts` | the row cut, spaces on letters, primes, words; scripts, raised points, loose operators, scripts either side of a base; each chunk rule |
-| `pipeline/test/structure/rulelines.test.ts` | chains and their gaps, pieces of one H drawing, stepped rules, graph paper, row rules with gaps at the joints |
+| `pipeline/test/pdf/rulelines.test.ts` | chains and their gaps, pieces of one H drawing, stepped rules, graph paper, row rules with gaps at the joints |
 | `pipeline/test/measures/furniture.test.ts`, `document.test.ts` | N5 Physics 2023's header titles, fixed phrases, "(continued)", margin note and footer line; a header band's foot only under its titles (Higher CS 2015), its drawings only across the header (Higher CS 2019, AH Chemistry 2016 MS); a margin column part way down (Higher CS 2017); column rules only on old papers (old Higher Physics 2010, not AH CS 2026); a scheme's continued row's rules (AH GC 2025); measures back from the cache as measured |
 | `pipeline/test/core/chars.test.ts`, `spatial.test.ts`, `vocabulary.test.ts`, `fonts.test.ts` | Python's character predicates; the grid against a scan, `orderBy`, statistics; labels, fixed phrases, titles; the installed fonts' check |
 

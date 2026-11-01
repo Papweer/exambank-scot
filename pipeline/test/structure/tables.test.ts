@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { Box } from "../../core/geom.ts";
 import { DrawKind, Item } from "../../pdf/paths.ts";
 import type { PageModel } from "../../pdf/page.ts";
-import { buildRules } from "../../structure/rulelines.ts";
+import { buildRules } from "../../pdf/rulelines.ts";
 import { grids } from "../../structure/tables.ts";
 
 type Line = ({ h: [number, number, number] } | { v: [number, number, number] } | { head: [number, number][] }) & { w?: number };

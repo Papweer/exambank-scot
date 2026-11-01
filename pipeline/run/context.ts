@@ -178,7 +178,7 @@ export class QuestionContext {
     return this.docWork(source, () => doc.page(i));
   }
 
-  /** a page with its rule lines made (structure/rulelines.ts) */
+  /** a page with its rule lines made (pdf/rulelines.ts) */
   ruled(source: SourceName, i: number): PageModel {
     const pg = this.page(source, i);
     this.docWork(source, () => pg.rules());

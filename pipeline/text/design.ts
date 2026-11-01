@@ -9,6 +9,7 @@
 //     no Trebuchet MS letter, SAME_SHARE of its letters in their printed design
 //   SOURCES_FILE: where each of sqa-font's glyphs was traced from (tools/sqa_font.py)
 //   KEEPS, SAME_SHARE: a frame's scale and a line's share of letters in their design for its places to be held
+//   SET_WITH: how far after a line's end a thing was set with it, for the re-set and the comparison alike
 
 import path from "node:path";
 import { readJson } from "../core/json.ts";
@@ -21,6 +22,8 @@ import type { Run } from "../structure/runs.ts";
 
 export const SAME_SHARE = 0.8;      // a re-set line's letters drawn in the designs they printed in: its places along compared
 export const KEEPS = 0.02;          // a re-set frame set at a scale this close to 1 keeps its printed sizes: its lines' starts held
+export const SET_WITH = 1.0;        // em: a thing printed this close after the end of a text's line was set with it (a space or
+                                    // two: an equation's arrow, its own text); further off it stood at a tab or in a column
 
 /** a printed letter's face for the comparison (lh): "1" the house face, "b" its Black, "m" Trebuchet MS (sqa-font's
  *  design), "t" Times New Roman (sqa-serif's), "c" Courier New (sqa-code's; the base-14 Times and Courier, which a viewer

@@ -10,8 +10,8 @@
 //   H pieces stepped into one (formulas' bars)
 
 import { orderBy } from "../core/spatial.ts";
-import { DrawKind, Item, type Drawings } from "../pdf/paths.ts";
-import type { PageModel } from "../pdf/page.ts";
+import { DrawKind, Item, type Drawings } from "./paths.ts";
+import type { PageModel } from "./page.ts";
 
 export const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level
 export const TOUCHING = 0.5;        // pt: an H drawing's level strokes this close end to end are one piece
@@ -20,6 +20,12 @@ export const JOIN = 2.0;            // pt: a chain's pieces this close end to en
 export const LEVEL_TOL = 1.0;       // pt: H drawings this close in height to a level's first are at its height
 export const STEP = 1.5;            // pt: rules end to end with their heights this close are one rule drawn in steps
 export const RISE = 0.3;            // pt: ... when they stand at two heights this far apart (the papers' steps: 0.9-1 pt)
+// (what tables, the scheme's grid, underlines and formulas' bars all read a rule by)
+export const TOUCH = 1.6;           // pt: a gap wider than this splits a table's rule; columns and borders this close are one
+export const MIN_RULE = 2.0;        // pt: a table's rules are this long at least
+export const BORDER = 0.9;          // of a table's width: a horizontal drawing across this much is one of its borders
+export const HEAD = 8.0;            // pt: an arrowhead is under this each way
+export const AT_HEAD = 1.5;         // pt: a rule's end this close to an arrowhead is held by it
 
 export interface RulePieces {
   n: number;

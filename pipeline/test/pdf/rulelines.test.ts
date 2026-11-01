@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { Box } from "../../core/geom.ts";
 import { DrawKind, Item, type Drawings } from "../../pdf/paths.ts";
 import type { PageModel } from "../../pdf/page.ts";
-import { buildRules } from "../../structure/rulelines.ts";
+import { buildRules } from "../../pdf/rulelines.ts";
 
 /** drawings of straight strokes: each a box (H when wider than tall) with its strokes as l items ([x0, y0, x1, y1]),
  *  one along its box when none is given */

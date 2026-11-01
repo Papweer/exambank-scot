@@ -48,8 +48,7 @@ import { and, andNot, at, blobs, count, countIn, crop, dilate, erode, labels, LI
 import { checkText, POS_ALONG, POS_DOWN, POS_DOWN_OTHER, POS_MS, TOL, type LineMove, type TextInput } from "./words.ts";
 import { INK as FORMULA_INK, lookAt, PAD as PRINT_PAD, type Ink } from "../look/formula.ts";   // (FORMULA_INK: the formula look's ink)
 import { CIRCLED } from "../core/chars.ts";
-import { SET_WITH } from "../reset/reset.ts";
-import { KEEPS } from "../text/design.ts";
+import { KEEPS, SET_WITH } from "../text/design.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
 import { r2 } from "../core/geom.ts";

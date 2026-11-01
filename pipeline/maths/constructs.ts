@@ -8,11 +8,12 @@
 // What a construct takes is decided once, here; latex.ts only prints the tree.
 
 import { isAlnum, isAlpha, isDigit, isSpace } from "../core/chars.ts";
+import { BASELINE } from "../core/geom.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { BRACKET_OF as BRACKET, BRACKET_PIECES, INTEGRAL_PIECES, STEP } from "../pdf/symbols.ts";
-import { BASELINE, BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP } from "../text/rows.ts";
+import { BIG_OPS, NEAR, SCRIPT_SIZE, SUB, SUP } from "../text/rows.ts";
 import { drawingSubject, trace, TRACING } from "../core/trace.ts";
 import { homeOf } from "./axis.ts";
 import { delim, pairs, stacks, stretchedGlyph, tallGlyph } from "./brackets.ts";

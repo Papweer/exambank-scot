@@ -10,9 +10,10 @@
 // with no row by its axis whose numerator stands on a row's baseline is Word's (its numerator typed in the line and
 // underlined) and set in that row.
 
+import { BASELINE } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { BRACKET_PIECES, INTEGRAL_PIECES, STEP } from "../pdf/symbols.ts";
-import { BASELINE, BIG_OPS, SCRIPT_SIZE } from "../text/rows.ts";
+import { BIG_OPS, SCRIPT_SIZE } from "../text/rows.ts";
 import { sized, type RowCtx } from "./rows.ts";
 import type { Bar } from "./rules.ts";
 import { BRACKETS } from "./items.ts";

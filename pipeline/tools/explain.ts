@@ -32,7 +32,7 @@ import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { chunks, Crossings, Ends } from "../text/chunks.ts";
-import { segments, strokeEnds } from "../structure/decorations.ts";
+import { segments, strokeEnds } from "../pdf/strokes.ts";
 import { tracing, type TraceEvent } from "../core/trace.ts";
 import { QuestionContext, workerEnv } from "../run/context.ts";
 import { runStages, STAGE_ORDER } from "../run/stages.ts";
