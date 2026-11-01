@@ -4,17 +4,18 @@
 
 import type { Box } from "../core/geom.ts";
 import { BRACKET_OF as BRACKET, EXTENDERS, FEET, TOPS } from "../pdf/symbols.ts";
+import { BRACKETS } from "./items.ts";
 import type { Delim, MG } from "./tree.ts";
 
 const TALL_GLYPH = 1.3;      // of its size: a bracket glyph whose ink is this tall is a tall bracket
 // (its box: the
-export const tallGlyph = (g: MG) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.box[3] - g.box[1] >= TALL_GLYPH * g.size;
+export const tallGlyph = (g: MG) => BRACKETS.includes(g.c) && [...g.c].length === 1 && g.box[3] - g.box[1] >= TALL_GLYPH * g.size;
                                     // reading set it to its ink where that runs a third past it, MathType's tall variants)
 const STRETCHED = 1.05;      // a bracket glyph in a maths face printed stretched upright this much more than what it stands
                                     // among is a tall bracket: MathType's normal glyph stretched round what it holds (a line printed
                                     // scaled as a whole is not: AH Physics 2026 scheme Q15's Trebuchet "(1,1)"; nor the text's
                                     // brackets stretched round a mark or a unit, N5 Physics 2015 scheme Q9's "(1)")
-export const stretchedGlyph = (g: MG, sy: number) => "()[]{}".includes(g.c) && [...g.c].length === 1 && g.role !== "text" && (g.sy ?? 1) >= STRETCHED * sy;
+export const stretchedGlyph = (g: MG, sy: number) => BRACKETS.includes(g.c) && [...g.c].length === 1 && g.role !== "text" && (g.sy ?? 1) >= STRETCHED * sy;
 
 /** bracket pieces stacked into tall brackets, top down: a piece continues the stack whose first piece stands at its x
  *  (1.5 pt) and whose foot it starts at (from 1.5 em above it to 0.5 em below), unless that stack is ended and the

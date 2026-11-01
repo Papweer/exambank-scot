@@ -20,7 +20,7 @@ import { ACCENTS, EXTENDER, OVER_HEADS, STRUCK } from "./drawn.ts";
 import { drawn, typeset } from "./mathjax.ts";
 import { drawnInk, SVG_PAD } from "../look/formula.ts";
 import { facesOwn } from "./settings.ts";
-import { digitsFace, FUNCTIONS, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MG, type Row } from "./tree.ts";
+import { digitsFace, FUNCTIONS, glyphsOf, isCon, SIGNS_SPACED, type Atom, type Con, type Delim, type Expect, type Item, type MathNode, type MG, type Row } from "./tree.ts";
 
 export const SYMBOL_TEX: Readonly<Record<string, string>> = {
   "×": "\\times", "→": "\\rightarrow", "←": "\\leftarrow", "≈": "\\approx", "≤": "\\le", "≥": "\\ge", "±": "\\pm", "∓": "\\mp",
@@ -77,7 +77,7 @@ const TALL_GAP = 0.2, TEX_GAP = 0.08, FRACTION_GAP = 0.235, TALL_LIMITS = 0.08, 
 const tallGap = (next: Item) => (isCon(next) && next.node.k === "frac" ? `\\kern${round2(TALL_GAP - FRACTION_GAP - TALL_LIMITS)}em` : `{}\\kern${round2(TALL_GAP - TEX_GAP - TALL_LIMITS)}em`);
 const round2 = (x: number) => Math.round(x * 1000) / 1000;
 
-const BIG: Readonly<Record<string, string>> = { "∫": "\\int", "∑": "\\sum", "∏": "\\prod", "∮": "\\oint" };   // each big operator's macro
+const BIG_MACRO: Readonly<Record<string, string>> = { "∫": "\\int", "∑": "\\sum", "∏": "\\prod", "∮": "\\oint" };   // each big operator's macro
 
 export interface PrintCtx { size: number }      // the formula's size (pt)
 
@@ -88,6 +88,7 @@ const greek = (c: string) => c >= "Ͱ" && c <= "Ͽ";
 const want = (g: MG) => { const c = canon(g.c); return bold(g) && [...c].length === 1 ? mathBold(c) : c; };
 const asciiAlpha = (c: string) => /^[A-Za-z]$/.test(c);
 const join = (path: string, place: string) => (path ? `${path}/${place}` : place);
+type Pre = readonly [string, string] | null;          // a base's prescripts' LaTeX: [sup, sub]
 
 /** an upright word's LaTeX: function names as operators (the longest first, run together as MathType sets them,
  *  "lnsin", or after one letter, "isin" in r(cos θ + i sin θ)), any other word \text{} (three letters or more, where
@@ -135,7 +136,7 @@ function joined(parts: readonly string[]): string {
 }
 
 // centred on the axis, as a bracket is
-const strutOf = (em: number) => `\\rule[${(AXIS - em / 2).toFixed(2)}em]{0em}{${em.toFixed(2)}em}`;
+const strutOf = (em: number) => `\\rule[${(TEX_AXIS - em / 2).toFixed(2)}em]{0em}{${em.toFixed(2)}em}`;
 
 /** a tall bracket with no partner, or a drawn bar, at TeX's fixed size nearest its printed height h (pt), or plain */
 function sizedDelim(br: string, h: number, size: number, opening: boolean): string {
@@ -208,13 +209,13 @@ class Printer {
    *  bases, a product's dot told from a decimal point, a dash joining two names */
   line(row: Row, at: string): string {
     const atoms = longArrows(row.atoms), out: string[] = [], run: string[] = [];
-    let prevEnd: number | null = null, prevC: string | null = null, bars = 0, runPre = "", typed = false, afterTall = false;
+    let prevEnd: number | null = null, prevC: string | null = null, bars = 0, runPre: Pre = null, typed = false, afterTall = false;
     // an upright word, its prescripts round it: ⁴₂He; typed text's names as words, unspaced
     const flush = (post = "") => {
       if (!run.length) return;
       const w = upright(run.join(""), true, typed);
       out.push((runPre ? preWrap(runPre, w) : w) + post);
-      run.length = 0; runPre = ""; typed = false;
+      run.length = 0; runPre = null; typed = false;
     };
     const ends = atoms.map((a) => (a.base ? [a.base.box[0], a.base.box[2]] as const : null));
     const tight = (n: number, em: number) => n > 0 && n < atoms.length - 1 && !!ends[n - 1] && !!ends[n + 1] && !!ends[n]
@@ -236,8 +237,8 @@ class Printer {
         if (afterTall && !space) { flush(); out.push(tallGap(b!)); }
       }
       afterTall = false;
-      const pre = a.presup || a.presub ? this.prescripts(a, at) : "";
-      if (!b) { flush(); out.push(preWrap(pre, "")); return; }   // (prescripts before nothing: {}^{a}_{b})
+      const pre = a.presup || a.presub ? this.prescripts(a, at) : null;
+      if (!b) { flush(); out.push(preWrap(pre ?? ["", ""], "")); return; }   // (prescripts before nothing: {}^{a}_{b})
       if (isCon(b)) {
         flush();
         const tok = this.node(b, at);
@@ -269,7 +270,7 @@ class Printer {
         // a unit's letter: "m s⁻¹"; a nuclide's with its prescripts, ⁰₋₁e⁻
         if (post && !isFunction(upright(run.join("") + b.c))) {
           flush();
-          const own = runPre; runPre = "";
+          const own = runPre; runPre = null;
           out.push((own ? preWrap(own, `\\mathrm{${b.c}}`) : `\\mathrm{${b.c}}`) + post);
         } else { run.push(b.c); if (post) flush(post); }
       } else if ("·∙⋅".includes(b.c) && !pre && !post) {   // a dot by the face that prints it: MathType's Symbol ⋅ its
@@ -347,9 +348,8 @@ class Printer {
   }
 
   /** a base's prescripts: \prescript{sup}{sub}{…} is made by the caller; here their LaTeX, places sup and sub */
-  private prescripts(a: Atom, at: string): string {
-    const sup = a.presup ? this.chars(a.presup, join(at, "sup")) : "", sub = a.presub ? this.chars(a.presub, join(at, "sub")) : "";
-    return `${sup}\u0000${sub}`;
+  private prescripts(a: Atom, at: string): Pre {
+    return [a.presup ? this.chars(a.presup, join(at, "sup")) : "", a.presub ? this.chars(a.presub, join(at, "sub")) : ""];
   }
 
   /** a fraction's part as printed along its bar: MathJax centres it, a typed one stands where its spaces put it (old Higher Physics
@@ -398,55 +398,13 @@ class Printer {
         return `${one ? "\\bar{" : "\\overline{"}${inner}}`;
       }
       case "fence": return this.fence(n.open, n.close, n.body, n.rows, at);
-      case "matrix": {
-        this.delimExpect(n.open, at);
-        const body = n.cells.map((row, i) => row.map((cell, j) => (cell.atoms.length ? this.line(cell, join(at, `row${i}/col${j}`)) : "")).join(" & ")).join(" \\\\ ");
-        this.delimExpect(n.close, at);
-        const open = n.open?.char, close = n.close?.char, side = (c: string | undefined) => (c === undefined ? "." : c === "{" || c === "}" ? `\\${c}` : c);
-        const env = ({ "()": "pmatrix", "[]": "bmatrix", "{}": "Bmatrix", "||": "vmatrix" } as Record<string, string>)[`${open}${close}`];
-        // separators, or sides no environment draws: braces escaped, a side missing "."
-        if (n.seps.length || !env) {
-          const cols = n.cells[0]!.map((_, k) => "c" + (n.seps.includes(k + 1) ? "|" : "")).join("");
-          return `\\left${side(open)}\\begin{array}{${cols}}${body}\\end{array}\\right${side(close)}`;
-        }
-        return `\\begin{${env}}${body}\\end{${env}}`;
-      }
+      case "matrix": return this.matrix(n, at);
       case "delim": {
         this.delimExpect(n.d, at);
         return sizedDelim(n.d.char, n.d.height, this.size, n.open);
       }
-      case "bigop": {
-        this.add(n.op.c, at, n.op, false, false);
-        // its line's size: the formula's
-        const body = this.size, name = BIG[n.op.c] ?? BIG["∫"]!, [text, display] = drawn().ops[name]!, em = n.height / body;
-        const styles: [string, number][] = [["\\textstyle", text], ["\\displaystyle", display], ...SIZE_SWITCHES.map(([sw, k]): [string, number] => [`${sw}\\displaystyle`, k * display])];
-        // the nearest to its print: an old scheme's ∫ a text one, an em high beside its limits; a stack of pieces its
-        // pieces, its printed height, as a tall bracket
-        const style = styles.reduce((best, s) => (Math.abs(Math.log(s[1] / em)) < Math.abs(Math.log(best[1] / em)) ? s : best))[0];
-        // Symbol's own at its printed size: Termes's text one is another design, near an old scheme's Times-like ∫, far
-        // from Symbol's
-        const symbol = style === "\\textstyle" && n.op.c === "∫" && n.op.family === "symbol";
-        // its height the formula's size's, in a script too: its em there would be the script's
-        const level = script ? "\\textstyle" : "";
-        const op = n.pieces ? `\\mathop{${level}\\tallint{${em.toFixed(2)}}\\kern${n.side ? TALL_SIDE : TALL_LIMITS}em}`
-          : symbol ? `\\mathop{${level}\\symint{${(em / drawn().symint).toFixed(2)}}}` : `\\mathop{${style}${name}}`;
-        let tex = op + (n.upper || n.lower ? (n.side ? "\\nolimits" : "\\limits") : "");   // (limits beside it: its scripts)
-        if (n.lower) tex += `_{${this.scriptPart(n.lower, join(at, n.side ? "sub" : "under"))}}`;
-        if (n.upper) tex += `^{${this.scriptPart(n.upper, join(at, n.side ? "sup" : "over"))}}`;
-        return tex;
-      }
-      case "arrow": {
-        this.add(canon(n.head.c), at, n.head, false, false);
-        const label = (r: Row | undefined, place: string) => {
-          if (!r) return "";
-          const gs = [...glyphsOf(r)], start = this.expect.length;
-          const t = (median(gs.map((g) => g.size)) >= FULL_LABEL * n.head.size ? "\\textstyle " : "") + this.chars(r, join(at, place));
-          for (const e of this.expect.slice(start)) e.share = null;   // (MathType sizes a label as it will: its size not checked)
-          return t;
-        };
-        const under = label(n.under, "under"), over = label(n.over, "over");
-        return (LABELLED[n.head.c] ?? "\\xrightarrow") + (n.under ? `[${under}]` : "") + `{${over}}`;
-      }
+      case "bigop": return this.bigOp(n, at, script);
+      case "arrow": return this.arrow(n, at);
       case "vec": {
         const head = n.mark.find((g) => g.c in OVER_HEADS) ?? n.mark[0]!;
         const inner = this.line(n.body, at);
@@ -455,6 +413,54 @@ class Printer {
       }
       case "row": return this.line(n, at);
     }
+  }
+
+  private matrix(n: Extract<MathNode, { k: "matrix" }>, at: string): string {
+    this.delimExpect(n.open, at);
+    const body = n.cells.map((row, i) => row.map((cell, j) => (cell.atoms.length ? this.line(cell, join(at, `row${i}/col${j}`)) : "")).join(" & ")).join(" \\\\ ");
+    this.delimExpect(n.close, at);
+    const open = n.open?.char, close = n.close?.char, side = (c: string | undefined) => (c === undefined ? "." : c === "{" || c === "}" ? `\\${c}` : c);
+    const env = ({ "()": "pmatrix", "[]": "bmatrix", "{}": "Bmatrix", "||": "vmatrix" } as Record<string, string>)[`${open}${close}`];
+    // separators, or sides no environment draws: braces escaped, a side missing "."
+    if (n.seps.length || !env) {
+      const cols = n.cells[0]!.map((_, k) => "c" + (n.seps.includes(k + 1) ? "|" : "")).join("");
+      return `\\left${side(open)}\\begin{array}{${cols}}${body}\\end{array}\\right${side(close)}`;
+    }
+    return `\\begin{${env}}${body}\\end{${env}}`;
+  }
+
+  private bigOp(n: Extract<MathNode, { k: "bigop" }>, at: string, script: boolean): string {
+    this.add(n.op.c, at, n.op, false, false);
+    // its line's size: the formula's
+    const body = this.size, name = BIG_MACRO[n.op.c] ?? BIG_MACRO["∫"]!, [text, display] = drawn().ops[name]!, em = n.height / body;
+    const styles: [string, number][] = [["\\textstyle", text], ["\\displaystyle", display], ...SIZE_SWITCHES.map(([sw, k]): [string, number] => [`${sw}\\displaystyle`, k * display])];
+    // the nearest to its print: an old scheme's ∫ a text one, an em high beside its limits; a stack of pieces its
+    // pieces, its printed height, as a tall bracket
+    const style = styles.reduce((best, s) => (Math.abs(Math.log(s[1] / em)) < Math.abs(Math.log(best[1] / em)) ? s : best))[0];
+    // Symbol's own at its printed size: Termes's text one is another design, near an old scheme's Times-like ∫, far
+    // from Symbol's
+    const symbol = style === "\\textstyle" && n.op.c === "∫" && n.op.family === "symbol";
+    // its height the formula's size's, in a script too: its em there would be the script's
+    const level = script ? "\\textstyle" : "";
+    const op = n.pieces ? `\\mathop{${level}\\tallint{${em.toFixed(2)}}\\kern${n.side ? TALL_SIDE : TALL_LIMITS}em}`
+      : symbol ? `\\mathop{${level}\\symint{${(em / drawn().symint).toFixed(2)}}}` : `\\mathop{${style}${name}}`;
+    let tex = op + (n.upper || n.lower ? (n.side ? "\\nolimits" : "\\limits") : "");   // (limits beside it: its scripts)
+    if (n.lower) tex += `_{${this.scriptPart(n.lower, join(at, n.side ? "sub" : "under"))}}`;
+    if (n.upper) tex += `^{${this.scriptPart(n.upper, join(at, n.side ? "sup" : "over"))}}`;
+    return tex;
+  }
+
+  private arrow(n: Extract<MathNode, { k: "arrow" }>, at: string): string {
+    this.add(canon(n.head.c), at, n.head, false, false);
+    const label = (r: Row | undefined, place: string) => {
+      if (!r) return "";
+      const gs = [...glyphsOf(r)], start = this.expect.length;
+      const t = (median(gs.map((g) => g.size)) >= FULL_LABEL * n.head.size ? "\\textstyle " : "") + this.chars(r, join(at, place));
+      for (const e of this.expect.slice(start)) e.share = null;   // (MathType sizes a label as it will: its size not checked)
+      return t;
+    };
+    const under = label(n.under, "under"), over = label(n.over, "over");
+    return (LABELLED[n.head.c] ?? "\\xrightarrow") + (n.under ? `[${under}]` : "") + `{${over}}`;
   }
 
   /** a limit: a line where it holds a construct, else characters */
@@ -533,7 +539,7 @@ const PILE_SCALE = 4;               // pixels a point: a pile's ink looked at
 const PILE_ROOM = 0.1;              // em: a bracket this far from where MathJax sets it is put where it printed
 const TALLER = 1.25;                // of its contents' ink: a bracket pair this tall stands taller than they need
 const STRUT_MIN = 1.5;              // em: and it is a tall one
-const AXIS = 0.25;                  // em: MathJax's axis over the baseline, where a bracket centres
+const TEX_AXIS = 0.25;              // em: MathJax's axis over the baseline, where a bracket centres
 const PAST_BIGG = 1.25;             // of TeX's largest fixed size: a lone bracket this tall is stretched
 
 const PILE_PITCH = 1.3;      // em: MathJax's baselines in a pile of text rows (gathered, aligned)
@@ -592,15 +598,14 @@ const conChar = (c: Con): string | null => (c.node.k === "arrow" ? c.node.head.c
 
 /** prescripts with their base: \prescript{sup}{sub}{base} (mathtools: set flush right against it, as the papers print
  *  nuclides); before nothing, an empty base's scripts */
-function preWrap(pre: string, base: string): string {
-  const [sup, sub] = pre.split("\u0000") as [string, string];
+function preWrap([sup, sub]: readonly [string, string], base: string): string {
   return base ? `\\prescript{${sup}}{${sub}}{${base}}` : `{}${sub ? `_{${sub}}` : ""}${sup ? `^{${sup}}` : ""}`;
 }
 
 /** an arrow's head after a shaft of extenders "⎯" (Symbol draws a long arrow in pieces: old Higher 2010 P1's "⎯⎯→"),
  *  as one long arrow from the shaft's start (\longrightarrow), its extenders left out */
 function longArrows(atoms: readonly Atom[]): Atom[] {
-  const out: Atom[] = [], shaft = new Set<Atom>();
+  const long = new Map<Atom, MG>(), shaft = new Set<Atom>();
   for (const a of atoms) {
     const g = a.base;
     if (!g || isCon(g) || !(g.c in LONG)) continue;
@@ -613,14 +618,9 @@ function longArrows(atoms: readonly Atom[]): Atom[] {
         x0 = h.box[0]; shaft.add(e); grown = true;
       }
     }
-    if (x0 < g.box[0]) (a as Atom & { long?: MG }).long = { ...g, c: LONG[g.c]!, x: x0, box: [x0, g.box[1], g.box[2], g.box[3]] };
+    if (x0 < g.box[0]) long.set(a, { ...g, c: LONG[g.c]!, x: x0, box: [x0, g.box[1], g.box[2], g.box[3]] });
   }
-  for (const a of atoms) {
-    if (shaft.has(a)) continue;
-    const long = (a as Atom & { long?: MG }).long;
-    out.push(long ? { ...a, base: long } : a);
-  }
-  return out;
+  return atoms.filter((a) => !shaft.has(a)).map((a) => (long.has(a) ? { ...a, base: long.get(a)! } : a));
 }
 
 /** the formula's LaTeX and its expected glyphs: each printed glyph's character, place, x and drop from the formula's

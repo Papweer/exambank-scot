@@ -41,6 +41,7 @@ import { canon } from "./canon.ts";
 import { mathsContext, readFormulas, type FormulaRead } from "./formulas.ts";
 import { print, TIGHT } from "./latex.ts";
 import { mathJaxReady, numberShare, STYLE, typeset, type Style, type Typeset } from "./mathjax.ts";
+import { pushTo } from "./items.ts";
 import { byPlace, places } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
 import { isCon, type Expect, type MathNode, type MG, type Row } from "./tree.ts";
@@ -256,7 +257,7 @@ function bracketInk(glyphs: readonly MG[], expect: readonly Expect[], size: numb
       : CLOSES.includes(b.c) ? (spaced(a.c) ? null : `close:0:${kind(a.c)}`)
       : OPENS.includes(b.c) ? (spaced(a.c) ? null : `open:0:${kind(a.c)}`)
       : CLOSES.includes(a.c) ? (spaced(b.c) ? null : `close:1:${kind(b.c)}`) : null;
-    if (key) (out.get(key) ?? out.set(key, []).get(key)!).push((gb.ink[0] - ga.ink[2]) / size);
+    if (key) pushTo(out, key, (gb.ink[0] - ga.ink[2]) / size);
   }
 }
 const OPENS = "([", CLOSES = ")]";
@@ -265,7 +266,7 @@ const OPENS = "([", CLOSES = ")]";
 function matrixSteps(pl: ReturnType<typeof places>, size: number, out: number[]): void {
   if (!pl.same) return;
   const cells = new Map<string, typeof pl.pairs>();
-  for (const p of pl.pairs) if (/row\d+\/col\d+$/.test(p.place)) (cells.get(p.place) ?? cells.set(p.place, []).get(p.place)!).push(p);
+  for (const p of pl.pairs) if (/row\d+\/col\d+$/.test(p.place)) pushTo(cells, p.place, p);
   for (const [place, ps] of cells) {
     const m = /^(.*)\/col(\d+)$/.exec(place)!, next = cells.get(`${m[1]}/col${Number(m[2]) + 1}`);
     if (!next) continue;
@@ -316,7 +317,7 @@ function opSides(pl: ReturnType<typeof places>, size: number, out: Map<string, n
   for (let i = 1; i + 1 < ps.length; i++) {
     const a = ps[i - 1]!, o = ps[i]!, b = ps[i + 1]!;
     if (!SPACED.test(o.c) || SPACED.test(a.c) || SPACED.test(b.c) || a.place !== o.place || b.place !== o.place) continue;
-    (out.get(o.c) ?? out.set(o.c, []).get(o.c)!).push(((o.dx - a.dx) - (b.dx - o.dx)) / 2 / size);
+    pushTo(out, o.c, ((o.dx - a.dx) - (b.dx - o.dx)) / 2 / size);
   }
 }
 

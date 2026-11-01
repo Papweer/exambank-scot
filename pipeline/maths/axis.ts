@@ -15,6 +15,7 @@ import { BRACKET_PIECES, INTEGRAL_PIECES, STEP } from "../pdf/symbols.ts";
 import { BASELINE, BIG_OPS, SCRIPT_SIZE } from "../text/rows.ts";
 import { sized, type RowCtx } from "./rows.ts";
 import type { Bar } from "./rules.ts";
+import { BRACKETS } from "./items.ts";
 import { glyphsOf, isCon, type Con, type Item, type MG } from "./tree.ts";
 
 const AXIS = 0.3;            // em: a row's baseline under the axis of what is centred on it (MathType's 0.22-0.31 em)
@@ -69,7 +70,7 @@ export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], c
   const own = () => rowsOf(inner).filter((r) => axis + HOME[0] * sz <= base(r) && base(r) <= axis + reach * sz && Math.max(...r.map((g) => g.size)) >= SCRIPT_SIZE * sz && r.some(beside));
   const ownBest = (rows: MG[][]) => { let best = rows[0]!; for (const r of rows) if (Math.abs(base(r) - axis - AXIS * sz) < Math.abs(base(best) - axis - AXIS * sz)) best = r; return best; };
   if (home.length) {
-    const key = (r: readonly MG[]) => [r.every((g) => "()[]{}".includes(g.c)) ? 1 : 0, Math.max(...r.map((g) => g.size)) < SCRIPT_SIZE * sz ? 1 : 0, Math.abs(base(r) - axis - AXIS * sz)];
+    const key = (r: readonly MG[]) => [r.every((g) => BRACKETS.includes(g.c)) ? 1 : 0, Math.max(...r.map((g) => g.size)) < SCRIPT_SIZE * sz ? 1 : 0, Math.abs(base(r) - axis - AXIS * sz)];
     let best = home[0]!;
     for (const r of home) { const a = key(r), b = key(best); if (a[0]! < b[0]! || (a[0] === b[0] && (a[1]! < b[1]! || (a[1] === b[1] && a[2]! < b[2]!)))) best = r; }
     // a row of scripts beside it only where its own row is none: never a mark's "•¹" left of a bracket pair, 2025 AH

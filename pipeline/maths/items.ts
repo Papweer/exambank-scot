@@ -32,6 +32,9 @@ export const startsAfter = (g: Item, h: Item) => h.box[2] - 0.2 * h.size <= g.bo
  *  Higher 2010 scheme Q21), a wavy line of slashes or tildes in colour (under a denominator, 2017 Higher scheme Q9; 2015's) */
 export const examinerMark = (c: string, color: number | undefined) => "✓✗".includes(LOOKALIKES[c] ?? c) || (!!color && "/\\~".includes(c));
 
+/** v added to the list m holds under k */
+export const pushTo = <K, V>(m: Map<K, V[]>, k: K, v: V): void => { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
+
 /** items by their baselines (within a twentieth of a point: one row), rows top down */
 export function byRows<T extends Item>(items: readonly T[]): T[][] {
   const sorted = [...items].sort((a, b) => a.y - b.y), out: T[][] = [];

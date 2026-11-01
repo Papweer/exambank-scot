@@ -6,7 +6,7 @@ import { BRACKET_PIECES, LOOKALIKES, STEP } from "../pdf/symbols.ts";
 import { BIG_OPS, SCRIPT_SIZE } from "../text/rows.ts";
 import { tallGlyph } from "./brackets.ts";
 import type { ReadInput } from "./formulas.ts";
-import { along, ch, examinerMark, FUNCTION_ROOM, lvOf, MATHS_ONLY, QUOTES, sp, STACK_TOUCH, touch, WORDS_TOO } from "./items.ts";
+import { along, ch, examinerMark, FUNCTION_ROOM, lvOf, MATHS_ONLY, QUOTES, sp, STACK_TOUCH, STOPS, touch, WORDS_TOO } from "./items.ts";
 import { marks } from "./marks.ts";
 import { conGlyphs, FUNCTIONS, isCon, type Item, type MG } from "./tree.ts";
 
@@ -96,7 +96,7 @@ function kindOf(g: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (examiners(g)) return null;
   // brackets and a modulus's bars drawn as shapes
   if (g.acc || g.cancel !== undefined || (g.drawn && "|(){}".includes(g.c)) || tallGlyph(g) || BIG_OPS.includes(g.c)) return "seed";
-  if (isSpace(g.c) || ".,;:".includes(g.c)) return "between";
+  if (isSpace(g.c) || STOPS.includes(g.c)) return "between";
   // quotation marks are the text's, in whatever font: AH Mathematics 2025 scheme Q14's “P(x) = −2/x”
   if (QUOTES.includes(g.c)) return null;
   if (seeds.has(g)) return "seed";
@@ -176,7 +176,7 @@ function setApartWords(line: readonly Item[], seeds: ReadonlySet<Item>): [number
     let j = k;
     while (j < line.length && plain(line[j]!)) j++;
     const before = k > 0 ? line[k - 1]! : null, after = j < line.length ? line[j]! : null;
-    const apart = (h: Item | null) => h === null || sp(h) || (".,;:".includes(ch(h)) && h === after);
+    const apart = (h: Item | null) => h === null || sp(h) || (STOPS.includes(ch(h)) && h === after);
     const w = line.slice(k, j).map(ch).join("");
     if (j - k >= 2 && apart(before) && apart(after) && !FUNCTIONS.has(w)) out.push([k, j]);
     k = j;
@@ -196,7 +196,7 @@ function functionWords(ln: readonly Item[], kinds: readonly Kind[]): [number, nu
     const word = ln.slice(k, j).map(ch).join("");
     let next = j;
     while (next < ln.length && sp(ln[next]!)) next++;
-    if (FUNCTIONS.has(word) && !WORDS_TOO.has(word) && !(letter(k - 1) && touch(ln[k - 1]!, ln[k]!)) && next < ln.length && kinds[next] !== null && !".,;:".includes(ch(ln[next]!))
+    if (FUNCTIONS.has(word) && !WORDS_TOO.has(word) && !(letter(k - 1) && touch(ln[k - 1]!, ln[k]!)) && next < ln.length && kinds[next] !== null && !STOPS.includes(ch(ln[next]!))
         && along(ln[next]!)[0] - along(ln[j - 1]!)[1] <= FUNCTION_ROOM * ln[next]!.size) out.push([k, j]);
     k = j;
   }

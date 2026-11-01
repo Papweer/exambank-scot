@@ -22,7 +22,7 @@ import { BIG_OPS } from "../text/rows.ts";
 import { stretchedGlyph } from "./brackets.ts";
 import { Builder, type BuildCtx } from "./constructs.ts";
 import { accents, cancels, drawnCharacters, Shapes } from "./drawn.ts";
-import { along, examinerMark, lvOf, sp } from "./items.ts";
+import { along, examinerMark, lvOf, pushTo, sp } from "./items.ts";
 import { NUMBER } from "./latex.ts";
 import { homeless, linesOf } from "./lines.ts";
 import { bars } from "./rules.ts";
@@ -140,7 +140,7 @@ export function readFormulas(input: ReadInput): FormulaRead[] {
   // typed spaces on every page line, before the Builder drops the space glyphs: a fraction's parts keep their word
   // spaces, Higher Chemistry 2019 Q4's "mass of"
   const byLine = new Map<number, MG[]>();
-  for (const g of glyphs) (byLine.get(g.line) ?? byLine.set(g.line, []).get(g.line)!).push(g);
+  for (const g of glyphs) pushTo(byLine, g.line, g);
   for (const ln of byLine.values()) markSpaces(ln);
   const builder = new Builder([...glyphs.filter((g) => !examinerMark(g.c, g.color)), ...drawn], ctx), top = builder.build();
   const consumed = new Set<MG>(top.flatMap((c) => [...conGlyphs(c)]));

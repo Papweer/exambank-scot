@@ -17,7 +17,7 @@ import { drawingSubject, trace, TRACING } from "../core/trace.ts";
 import { homeOf } from "./axis.ts";
 import { delim, pairs, stacks, stretchedGlyph, tallGlyph } from "./brackets.ts";
 import { drawnSurd, growRun, overArrows, type Shapes } from "./drawn.ts";
-import { byRows, ch, startsAfter } from "./items.ts";
+import { BRACKETS, byRows, ch, startsAfter, STOPS } from "./items.ts";
 import { marks } from "./marks.ts";
 import { headed, joined, runsOn, type Bar } from "./rules.ts";
 import { caseFractions, caseParts, DISPLAY, rowOf, limitsOf, scaled, scriptShare, SIDE_THIRD, sideLimits, sized, type RowCtx } from "./rows.ts";
@@ -415,7 +415,7 @@ export class Builder {
       const top = Math.min(...out.map((g) => g.box[1])), bottom = Math.max(...out.map((g) => g.box[3]));
       for (const g of this.pool) {
         // N5 Applications 2025 scheme Q5's "4/3, this should be"
-        if (has.has(g) || g.size >= this.share() * big || !(hi - 0.2 * big <= g.box[0] && g.box[0] <= hi + 0.3 * big) || (!isCon(g) && (".,;:".includes(g.c) || (!!g.drawn && g.c === "|")))) continue;
+        if (has.has(g) || g.size >= this.share() * big || !(hi - 0.2 * big <= g.box[0] && g.box[0] <= hi + 0.3 * big) || (!isCon(g) && (STOPS.includes(g.c) || (!!g.drawn && g.c === "|")))) continue;
         // the middle of another's run: old AH 2011 scheme Q7's e^{sin x} under dy/dx
         if (this.pool.some((h) => h !== g && !has.has(h) && !isCon(h) && Math.abs(h.y - g.y) < BASELINE && Math.abs(g.box[0] - h.box[2]) <= 0.15 * g.size)) continue;
         const cy = centreY(g);
@@ -471,7 +471,7 @@ export class Builder {
       const b = sh.box(e);
       if (Math.abs((b[1] + b[3]) / 2 - bar.y) >= 0.6) continue;
       const gap = 0 <= bar.x0 - b[2] && bar.x0 - b[2] <= size ? [b[2], bar.x0] : 0 <= b[0] - bar.x1 && b[0] - bar.x1 <= size ? [bar.x1, b[0]] : null;
-      if (gap && this.pool.some((g) => !isCon(g) && !BRACKET_PIECES.includes(g.c) && !"()[]{}".includes(g.c) && gap[0]! <= centreX(g) && centreX(g) <= gap[1]!
+      if (gap && this.pool.some((g) => !isCon(g) && !BRACKET_PIECES.includes(g.c) && !BRACKETS.includes(g.c) && gap[0]! <= centreX(g) && centreX(g) <= gap[1]!
           && g.box[3] <= bar.y + 1.0 && lines.some((y) => Math.abs(g.y - y) <= 0.1 * g.size))) return true;
     }
     return false;
@@ -532,7 +532,7 @@ export class Builder {
     const glyphs = this.pool.filter((t): t is MG => !isCon(t) && !this.marks.has(t as MG));
     const out: Delim[] = [];
     for (const st of stacks(glyphs.filter((g) => g.c in BRACKET))) out.push(delim(st));
-    const others = glyphs.filter((g) => !"()[]{}".includes(g.c)), sy = others.length ? median(others.map((g) => g.sy ?? 1)) : 1;
+    const others = glyphs.filter((g) => !BRACKETS.includes(g.c)), sy = others.length ? median(others.map((g) => g.sy ?? 1)) : 1;
     for (const g of glyphs) if (!(g.c in BRACKET) && (tallGlyph(g) || stretchedGlyph(g, sy))) out.push(delim([g]));
     // a determinant's bars, drawn
     for (const g of glyphs) if (g.drawn && g.c === "|" && g.box[3] - g.box[1] >= TALL_BAR * g.size) out.push(delim([g]));
@@ -798,7 +798,7 @@ function firstLine(share: number, below: Item[], bottom: number): Item[] {
   const foot = Math.max(...use.filter((t) => Math.abs(t.y - first) <= 0.2 * t.size).map((t) => t.box[3]));
   const kept = new Set(below.filter((t) => centreY(t) < foot));
   // the next line's bracket, no tall one: Higher 2015 P1 Q12's ∫'s 3π/4 over its "("
-  const larger = (t: Item) => !isCon(t) && "()[]{}".includes(t.c) && !tallGlyph(t) && [...kept].every((h) => h.size < share * t.size);
+  const larger = (t: Item) => !isCon(t) && BRACKETS.includes(t.c) && !tallGlyph(t) && [...kept].every((h) => h.size < share * t.size);
   for (let grown = true; grown;) {
     const bottom = Math.max(foot, ...[...kept].map((t) => t.box[3]));
     const more = below.filter((t) => !kept.has(t) && t.box[1] < bottom - 0.25 * t.size && !larger(t));

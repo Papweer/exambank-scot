@@ -9,7 +9,7 @@ import { median } from "../core/stats.ts";
 import { APART, BASELINE, BIG_OPS, NEAR, PRESCRIPT, SCRIPT_SIZE, SUB, SUP, TIE } from "../text/rows.ts";
 import { HOME, homeOf } from "./axis.ts";
 import type { BuildCtx } from "./constructs.ts";
-import { along, lvOf, sp } from "./items.ts";
+import { along, lvOf, pushTo, sp } from "./items.ts";
 import { DISPLAY } from "./rows.ts";
 import { conGlyphs, isCon, type Con, type Item, type MG } from "./tree.ts";
 
@@ -21,6 +21,8 @@ const SAME_BASE = 0.1;              // em: lines whose baselines lie this close 
 /** a construct with no row beside it takes the row of a construct set against it (MathType's tall ∫ in pieces before
  *  "1/(12 − V) dV = ∫ k dt": 2019 AH scheme Q13) */
 export function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCtx): void {
+  const onLine = new Map<number, MG[]>();
+  for (const g of rest) if (!sp(g)) pushTo(onLine, g.line, g);
   // a row a construct homed on that a wider one took after: 2023 Higher scheme Q1's x^{5/3}, its exponent on the "10"
   // over the next bar; AH Physics 2016 scheme Q13's fraction on the powers of the denominator beside it
   for (const p of cons) {
@@ -30,7 +32,7 @@ export function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCt
     const off = (t: Item) => Math.max(0, t.box[0] - p.box[2], p.box[0] - t.box[2]);
     // its row by its axis, as axis.ts homes it; to what stands on that line, not past a power of the construct: 2023 AH
     // scheme Q5's (3x)^{8−r}(−2/x²)^r, 3 pt off its power, 14 off its bracket
-    const gap = (q: Con) => Math.min(off(q), ...rest.filter((g) => g.line === q.line && !sp(g)).map(off));
+    const gap = (q: Con) => Math.min(off(q), ...(onLine.get(q.line) ?? []).map(off));
     const em = (q: Con) => Math.max(p.size, q.size);   // (the larger's: a fraction of scripts by its binomial, old AH 2014 scheme Q2)
     const by = cons.filter((q) => q !== p && q.line >= 0 && p.axis + HOME[0] * em(q) <= q.y && q.y <= p.axis + HOME[1] * em(q) && gap(q) <= (ctx.widest + 0.5) * em(q));
     if (!by.length) continue;
@@ -44,9 +46,9 @@ export function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCt
  *  row it sits in (one of its own where none), each drawn character on the line whose glyphs share its baseline */
 export function linesOf(glyphs: readonly MG[], cons: readonly Con[]): Item[][] {
   const byLine = new Map<number, Item[]>(), alone: Item[][] = [];
-  for (const g of glyphs) if (g.line >= 0) (byLine.get(g.line) ?? byLine.set(g.line, []).get(g.line)!).push(g);
+  for (const g of glyphs) if (g.line >= 0) pushTo(byLine, g.line, g);
   const place = (t: Item, line: number) => {
-    if (line >= 0) { (byLine.get(line) ?? byLine.set(line, []).get(line)!).push(t); return; }
+    if (line >= 0) { pushTo(byLine, line, t); return; }
     const near = glyphs.filter((g) => g.line >= 0 && Math.abs(g.y - t.y) <= BASELINE && Math.min(Math.abs(g.box[0] - t.box[2]), Math.abs(g.box[2] - t.box[0])) <= 3 * t.size);
     // a drawn character on a glyph's row is at its level: a slash on its "½"'s 2, a subscript's row, stacks with the 1
     if (near.length) {
