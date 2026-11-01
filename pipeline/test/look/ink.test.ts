@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { and, andNot, at, blobs, count, crop, dilate, mask, or, place, shift, type Mask, type Plane, rectMask } from "../../look/ink.ts";
+import { and, andNot, at, blobs, count, crop, dilate, inkRows, mask, or, overlap, place, shift, type Mask, type Plane, rectMask } from "../../look/ink.ts";
 
 /** a plane from rows of "#" (ink) and "." */
 const plane = (rows: string[]): Plane => {
@@ -117,4 +117,22 @@ test("place: as placing every offset's masks would, on masks of odd widths, ink 
     const fast = place(a, b, { dx: 4, dy: 2, tol }), ref = slow(a, b, { dx: 4, dy: 2, tol });
     assert.deepEqual([fast.dx, fast.dy, fast.cost, [...fast.unexplained.bits]], [ref.dx, ref.dy, ref.cost, [...ref.un.bits]], `${w}×${h} tol ${tol}`);
   }
+});
+
+test("ink: rows with no ink are skipped, never miscounted: overlap as an and of the shifted mask, a row at a time", () => {
+  const p = { w: 40, h: 12, data: new Uint8Array(480).fill(255) }, q = { w: 40, h: 12, data: new Uint8Array(480).fill(255) };
+  for (const [x, y] of [[3, 2], [33, 2], [8, 5], [9, 5]]) p.data[y! * 40 + x!] = 0;
+  for (const [x, y] of [[1, 1], [31, 1], [6, 4]]) q.data[y! * 40 + x!] = 0;
+  const a = mask(p), b = mask(q), row = new Uint32Array(a.stride);
+  assert.deepEqual([...inkRows(a)], [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+  for (const [dx, dy] of [[2, 1], [0, 0], [-1, 3], [34, 1]]) assert.equal(overlap(a, b, dx!, dy!, row, inkRows(a), inkRows(b)), count(and(a, shift(b, dx!, dy!))));
+});
+
+test("ink: the offset explaining most is found whatever the search order leaves unfinished, the earliest of equals kept", () => {
+  const p = { w: 24, h: 10, data: new Uint8Array(240).fill(255) }, q = { w: 24, h: 10, data: new Uint8Array(240).fill(255) };
+  for (let x = 5; x < 15; x++) { p.data[4 * 24 + x] = 0; q.data[6 * 24 + x + 2] = 0; }
+  const fit = place(mask(p), mask(q), { dx: 3, dy: 3, tol: 0 });
+  assert.deepEqual([fit.dx, fit.dy, fit.cost], [-2, -2, 0]);
+  const none = place(mask(p), mask({ w: 24, h: 10, data: new Uint8Array(240).fill(255) }), { dx: 1, dy: 1, tol: 0 });
+  assert.deepEqual([none.dx, none.dy, none.cost], [0, 0, 10]);
 });
