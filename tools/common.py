@@ -218,8 +218,8 @@ def alternatives(parts, lettered=False):
 
 def left_out(paper, part, q):
     """a question its series leaves out (course.json left_out, pipeline/core/course.ts leftOut): by number, by part,
-    printed under a heading whose title says one of its headings (the index's context: History's essays), or worth its
-    marks or more (Higher Sociology's essay)"""
+    printed under a heading whose title says one of its headings (the index's context: History's essays), worth its
+    marks or more (Higher Sociology's essay), or of its sections, the index's (AH Business Management's Section 1)"""
     lo = series(paper).get("left_out", {})
     if [part, q] in lo.get("q", []) or part in lo.get("parts", []):
         return True
@@ -228,7 +228,7 @@ def left_out(paper, part, q):
         return True                                # paper has no file of: pipeline/index/maps.ts; its picture removed for
                                                    # copyright: removed.ts; answered on a computer: software.ts; no marks: its
                                                    # parts lost with a page its only copy lacks)
-    if lo.get("marks") and (e.get("marks") or 0) >= lo["marks"]:
+    if (lo.get("marks") and (e.get("marks") or 0) >= lo["marks"]) or e.get("section") in lo.get("sections", []):
         return True
     if not lo.get("headings"):
         return False

@@ -35,12 +35,14 @@ export interface Series {
   mcq_marks?: number;                           // what a multiple-choice question is worth, where not 1 (old Higher Mathematics' 2)
   ticks?: boolean;                              // its multiple choice ticks printed boxes, no letters: the scheme's key in words (Photography)
   scheme_columns?: { leave_out?: string[] };   // the scheme's printed columns left out, by their titles (index/columns.ts)
-  left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; marks?: number; why: string };   // its questions
-                                                // the site leaves out, [part, q], every question of parts (old Higher
-                                                // History's Paper 1, essays, bound with Paper 2), those printed under a
-                                                // heading whose title says one of headings (History's essays, "HISTORICAL
-                                                // ISSUES": the index's context; subjects.md), or those worth marks or
-                                                // more (Higher Sociology's essay, its number and section moving by year)
+  left_out?: { q: [number, number][]; parts?: number[]; headings?: string[]; marks?: number; sections?: number[]; why: string };
+                                                // its questions the site leaves out, [part, q], every question of parts
+                                                // (old Higher History's Paper 1, essays, bound with Paper 2), those printed
+                                                // under a heading whose title says one of headings (History's essays,
+                                                // "HISTORICAL ISSUES": the index's context; subjects.md), those worth marks
+                                                // or more (Higher Sociology's essay, its number and section moving by
+                                                // year), or those of sections, the index's section (AH Business
+                                                // Management's Section 1, ending at a different question by year)
   [key: string]: unknown;
 }
 
@@ -196,7 +198,7 @@ export class Course {
     if ((lo?.q ?? []).some(([p, n]) => p === part && n === q) || (lo?.parts ?? []).includes(part)) return true;
     const e = this.indexQuestions(paper).find((x) => x.part === part && x.q === q);
     if (e?.unmapped || e?.removed || e?.software || e?.marks === 0) return true;
-    if (lo?.marks && (e?.marks ?? 0) >= lo.marks) return true;
+    if ((lo?.marks && (e?.marks ?? 0) >= lo.marks) || (e?.section != null && lo?.sections?.includes(e.section))) return true;
     if (!lo?.headings?.length) return false;
     const titles = [e?.context?.section, e?.context?.part].filter(Boolean).map((t) => t!.toUpperCase());
     return lo.headings.some((h) => titles.some((t) => t.includes(h.toUpperCase())));
@@ -222,7 +224,7 @@ export class Course {
   }
 
   /** a paper's questions, from its index file */
-  indexQuestions(paper: PaperKey): { part: number; q: number; marks?: number; context?: { section?: string; part?: string }; unmapped?: true; removed?: true; software?: true }[] {
+  indexQuestions(paper: PaperKey): { part: number; q: number; marks?: number; section?: number | null; context?: { section?: string; part?: string }; unmapped?: true; removed?: true; software?: true }[] {
     let qs = this.indexed.get(paper);
     if (!qs) {
       const file = path.join(this.path.index, `${paper}.json`);

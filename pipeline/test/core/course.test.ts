@@ -33,6 +33,13 @@ test("a series leaves out a question by its marks", () => {
   assert.deepEqual([4, 5, 6, 7].map((q) => c.leftOut("modern_2023", 1, q)), [false, true, true, false]);
 });
 
+test("a series leaves out a section's questions", () => {
+  const c = Object.create(loadCourse("n5-physics"));
+  c.series = () => ({ left_out: { q: [], sections: [1], why: "the case study's" } });
+  c.indexQuestions = () => [{ part: 1, q: 5, section: 1, marks: 8 }, { part: 1, q: 6, section: 2, marks: 8 }, { part: 1, q: 7, section: null, marks: 8 }];
+  assert.deepEqual([5, 6, 7].map((q) => c.leftOut("modern_2023", 1, q)), [true, false, false]);
+});
+
 test("every course loads", () => {
   const ids = allCourses();
   assert.equal(ids.length >= 16, true);
