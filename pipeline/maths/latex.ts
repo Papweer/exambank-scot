@@ -481,9 +481,9 @@ class Printer {
     for (let y = 0; y < ink.h; y++) for (let x = 0; x < ink.w; x++) if (ink.data[y * ink.w + x]) inked[x] = 1;
     for (let x = 0; x < ink.w; x++) { if (!inked[x]) continue; const last = runs[runs.length - 1]; if (last && last[1] === x - 1) last[1] = x; else runs.push([x, x]); }
     if (runs.length < 3) return ["", "", "", ""];                                   // (a bracket touching what it holds: no telling them apart)
-    const px = this.size * PILE_SCALE, first = runs[0]!, end = runs[runs.length - 1]!, drawnLead = (runs[1]![0] - first[1]) / px, drawnSpan = (end[1] - first[0]) / px;
-    const printedLead = (Math.min(...gs.map((g) => g.ink[0])) - Math.max(...open.glyphs.map((g) => g.ink[2]))) / this.size;
-    const printedSpan = (Math.max(...close.glyphs.map((g) => g.ink[2])) - Math.min(...open.glyphs.map((g) => g.ink[0]))) / this.size;
+    const px = this.size * PILE_SCALE, first = runs[0]!, end = runs[runs.length - 1]!, drawnLead = (runs[1]![0] - first[0]) / px, drawnSpan = (end[1] - first[0]) / px;
+    const outer = Math.min(...open.glyphs.map((g) => g.ink[0]));         // (what it holds from the bracket's outer edge: MathJax's brace is twice as wide as N5 Chemistry's)
+    const printedLead = (Math.min(...gs.map((g) => g.ink[0])) - outer) / this.size, printedSpan = (Math.max(...close.glyphs.map((g) => g.ink[2])) - outer) / this.size;
     const lead = printedLead - drawnLead, rest = printedSpan - drawnSpan - lead;
     if (!alone) return ["", kern(lead), kern(rest), ""];
     const outside = (printed: number, drawn: number) => kern(printed / this.size - (drawn / px - SVG_PAD / 1000));

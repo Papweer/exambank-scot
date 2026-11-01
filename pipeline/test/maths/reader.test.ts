@@ -570,6 +570,13 @@ test("a dashed upright is a table's rule, no modulus's bar", () => {
   assert.ok(!texs(gs, [rule(475.4), rule(500.3)], 10).some((t) => t.includes("vert") || t.includes("|")));
 });
 
+test("a sign raised after a tall bracket is no measure of its row (old Higher 2014 scheme Q5's (…)^{−½})", () => {
+  const b = (c: string, x: number): G => ({ c, x, y: 360.3, sz: 7, sy: 2.2, f: SYM, w: 3, box: [x, 346, x + 3, 364], ink: [x + 0.3, 346, x + 2.7, 364] });
+  const gs: G[] = [b("(", 182), { c: "x", x: 186, y: 360.3, sz: 12, f: IT, w: 5.3 }, { c: "y", x: 192, y: 360.3, sz: 12, f: IT, w: 5.3 }, b(")", 198), { c: "−", x: 201.5, y: 351.4, sz: 7, f: SYM, w: 3.8 }, { c: "½", x: 205.5, y: 351.4, sz: 7, f: UP, w: 5 }];
+  const [tex] = texs(gs, [], 12);
+  assert.ok(/\^\{-/.test(tex!) && tex!.includes("½") && tex!.lastIndexOf("}") === tex!.length - 1, tex);
+});
+
 test("two dots over one letter are a double dot, none left over (AH Mechanics 2017 Q12's ẍ)", () => {
   const dot = (x: number) => ({ c: "˙", x, y: 201.3, sz: 12, f: MTX, w: 3.9, ink: [x + 1.4, 193.9, x + 2.6, 195.1] });
   assert.deepEqual(texs([{ c: "x", x: 136.8, y: 201.9, sz: 12, f: IT, w: 5.3 }, dot(136.5), dot(139.2), { c: "=", x: 145, y: 201.9, sz: 12, f: SYM, w: 6.6 }, { c: "y", x: 154.6, y: 201.9, sz: 12, f: IT, w: 5.3 }]), ["\\ddot{x}=y"]);

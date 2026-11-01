@@ -153,7 +153,9 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
   its = bigOps(its, ctx);
   const glyphs = its.filter((t): t is MG => !isCon(t)), cons = its.filter(isCon), lv = levels(glyphs, cons, scriptShare(ctx.ss));
   const glyphMain = mainOf(glyphs), line = cons.filter((c) => !c.small && LINE_CONS.includes(c.node.k));
-  const main: readonly Item[] = glyphMain.some((g) => !scaled(g)) || !line.length ? glyphMain : line;   // (a ∫ alone among them no measure: old Higher 2012 P1 Q14's ∫(2x − 1)^½)
+  const plainTop = Math.max(0, ...glyphMain.filter((g) => !scaled(g)).map((g) => g.size)), lineTop = Math.max(0, ...line.map((c) => c.size));
+  const main: readonly Item[] = plainTop >= scriptShare(ctx.ss) * lineTop && plainTop > 0 || !line.length ? glyphMain : line;   // (a ∫ alone among them no measure: old Higher 2012 P1 Q14's ∫(2x − 1)^½;
+                                                      //  nor a script's sign: old Higher 2014 scheme Q5's (…)^{−½}, its − the row's only glyph)
   const order = its.map((t, i) => ({ t, i })).sort((a, b) => a.t.box[0] - b.t.box[0] || centreX(a.t) - centreX(b.t) || a.i - b.i).map((e) => e.t);   // (a tie by
                                                       //  middles: a modulus's bar drawn in the 1's bearing, old 2013 AH scheme Q6)
   if (main.length) {                                  // (a small fraction set raised after its base is its exponent; a row of

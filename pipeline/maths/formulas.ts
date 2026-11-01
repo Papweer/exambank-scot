@@ -679,14 +679,14 @@ function formulaSize(base: Item[], input: ReadInput): number {
   let inner = base.filter(isCon).flatMap((c) => sized([...conGlyphs(c)]));
   if (plain.length || inner.some((h) => !BIG_OPS.includes(h.c) && h.size >= scriptShare(input.ss) * Math.max(...inner.map((k) => k.size)) / DISPLAY)) inner = inner.filter((h) => !BIG_OPS.includes(h.c));
   const top = Math.max(0, ...inner.map((h) => h.size)), full = inner.filter((h) => h.size >= scriptShare(input.ss) * top);
-  const letters = [...plain, ...full].filter((g) => !numberGlyph(g) && !ARROWS.includes(g.c) && !POINTS.includes(g.c));   // (a point no measure: N5 Applications
+  const letters = [...plain, ...full].filter((g) => !numberGlyph(g) && !ARROWS.includes(g.c) && !POINTS.includes(g.c) && g.c !== "/");   // (a point or a slash no measure: N5 Applications
                                                       //  2018 scheme Q8's ⋅ at 15 pt in digits at 11 set its fractions small)
   let lead: MG | null = null;
   for (const g of letters) if (!lead || g.size > lead.size) lead = g;
   const maths = lead ? letters.filter((g) => g.size >= scriptShare(input.ss) * lead!.size || Math.abs(g.y - lead!.y) <= 0.02 * lead!.size).map((g) => g.size) : [];
   const own = plain.filter(numberGlyph), numbers = (own.length ? own : full.filter(numberGlyph)).map((g) => g.size);
   const fences = base.filter(isCon).flatMap((c) => [...conGlyphs(c)]).filter((g) => stretchedGlyph(g, 1));   // (a stretched bracket keeps
-  let sz = maths.length ? median(maths) : fences.length ? median(fences.map((g) => g.size))                     //  the formula's size: "(1)",
+  let sz = maths.length ? median(maths) : fences.length ? Math.max(median(fences.map((g) => g.size)), top)      //  the formula's size: "(1)",
     : numbers.length ? median(numbers) / NUMBER : median(base.map((t) => t.size));                              //  its digits full size)
   if (lead && BIG_OPS.includes(lead.c)) sz = lead.size / DISPLAY;   // (a big operator alone at full size, its limits small: the text's size
                                                                 //  it is set larger than, as its limits are read: old AH 2007 scheme
