@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { columnEdge } from "../../structure/region.ts";
+import { columnEdge } from "../../structure/steps.ts";
 import { page, word, width } from "../text/glyphs.ts";
 
 const end = (text: string, x: number) => x + [...text].reduce((a, c) => a + width(c, 11), 0);

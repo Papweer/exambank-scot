@@ -16,7 +16,7 @@ import { r2, type Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import { median } from "../core/stats.ts";
 import { paperIndex } from "../index/spec.ts";
-import { Furn } from "../measures/furniture.ts";
+import { Furn } from "../measures/furn.ts";
 import { asLine, DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";

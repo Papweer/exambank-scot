@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { pageInk } from "../../checks/ink.ts";
-import { Furn } from "../../measures/furniture.ts";
+import { Furn } from "../../measures/furn.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
 
 const env = workerEnv();

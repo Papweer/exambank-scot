@@ -1,0 +1,207 @@
+// Furniture: the glyphs' reasons, segment by segment, and the marks and text drawn as printed (docs/converter/1_reading.md,
+// "Furniture").
+
+import { isSpace, isUpper, strip } from "../core/chars.ts";
+import { boxOf, type Box } from "../core/geom.ts";
+import { Grid } from "../core/spatial.ts";
+import { compact, matchFixed, type Fixed } from "../core/vocabulary.ts";
+import { covers } from "../pdf/covers.ts";
+import { isBlack, isFallback, isTrebuchetMS, lookOf } from "../pdf/faces.ts";
+import type { DocModel, PageModel } from "../pdf/page.ts";
+import { DrawKind } from "../pdf/paths.ts";
+import { textOf } from "../text/rows.ts";
+import { allBold, BANDS, codePoints, Furn, HEADER_TOP, inBands, QUESTION_START, questionRow, REPEATS, SENTENCE, stem, stripDots, STROKE, tabled, TOTAL, type Counts, type DocCtx, type FurnReason, type Seg } from "./furn.ts";
+
+/** "MARKS" just left of the top of a side-band upright: the title of a margin column that starts part way down */
+function headsMargin(pg: PageModel, wb: Box): boolean {
+  const ds = pg.drawings, h = wb[3] - wb[1];
+  for (let d = 0; d < ds.n; d++) {
+    if (ds.kind[d] !== DrawKind.V || ds.box[4 * d]! <= pg.w * BANDS[3]) continue;
+    if (ds.box[4 * d]! - wb[2] >= 0 && ds.box[4 * d]! - wb[2] <= h && Math.abs(ds.box[4 * d + 1]! - wb[1]) <= h) return true;
+  }
+  return false;
+}
+
+const SCRIPT = 0.8, SCRIPT_OVER = 6;   // of the line's size: a script; pt: how far past the line's end one can stand
+
+/** a page's glyph reasons, segment by segment (the first reason that fits, in order), then its header
+ *  and margin words, a scheme's continued labels and a paper's totals, word by word: the reasons, the rows a header band
+ *  grows from, the title lines it may take, and the "(continued)" rows whose rules go with them; totals onto found */
+export function glyphReasons(f: DocCtx, n: Counts, p: number, fy: number, found: { page: number; ids: number[]; value: number }[]) {
+  const { doc, v, paper, labelish } = f, pg = doc.page(p), g = pg.glyphs, page = n.info[p]!, mark = new Uint8Array(g.n);
+  const headerRows: number[][] = [], later: number[][] = [], continued: Box[] = [], heads: Box[] = [];   // (continued: a scheme's
+                                    // "(continued)" rows; heads: the words of a paper's margin heading, "DO NOT WRITE IN THIS MARGIN")
+  const set = (ids: readonly number[], why: FurnReason) => { for (const k of ids) mark[k] = why; };
+  const inBody = (words: number, c: string) => (n.seenBody.get(c) ?? 0) >= (words >= SENTENCE ? 1 : REPEATS);   // (content
+                                    // repeated at pages' tops: printed in the body too)
+  for (let k = 0; k < g.n; k++) if (g.c[k] === "\ufffc") mark[k] = Furn.OBJECT_MARK;   // (Word's object mark)
+  let prev: { why: FurnReason; c: string; bottom: number } | null = null, runsOn: { until: string; bottom: number } | null = null;
+  const contents = new Set(paper ? page.rows.filter((r) => v.re.contents.test(compact(textOf(pg, r.ids)))).flatMap((r) => r.ids) : []);   // (a list of parts and pages,
+                                    // N5 Modern Studies' "Part A … page 02": its row whole, its words split far apart)
+  let acknowledged = false, section: number | null = null;   // (section: the foot of a section's heading or instructions so far)
+  let sentence: number | null = null;   // (the foot of the last row of a sentence kept)
+  for (const { ids: row, t, c: compacted, box: b, words: ws, key, titles, beside } of page.segs) {
+    const sz = g.size[row[0]!]!;
+    let c = compacted;
+    if (paper && (acknowledged || v.re.acknowledgements.test(c)) && b[1] < fy) { acknowledged = true; set(row, Furn.ACKNOWLEDGEMENTS); continue; }
+    const lone = titles && !beside && b[1] >= BANDS[0] * pg.h && !n.known.has(c) && !(ws.length > 1 && c.startsWith("question"))   // (a row of titles
+      && !(prev && (prev.why === Furn.HEADER || prev.why === Furn.REPEATED) && b[1] - prev.bottom < 2 * sz);                  //  in one run: N5 History 2014 MS's)
+    let why: FurnReason = Furn.NONE, fixed: Fixed | undefined;
+    // (a sentence in a scheme's table, or its last line, is that row's, however many questions print it at one place on
+    //  their pages: Higher History 2025 MS's "Award up to 6 marks (3 marks per source) …", 53 lines lost; its titles are not)
+    const inTable = () => !paper && !titles && (ws.length >= SENTENCE || (sentence !== null && b[1] - sentence < 2 * sz)) && tabled(pg, b);
+    if (row.every((k) => isSpace(g.c[k]!) || doc.fonts[g.font[k]!]!.family === "barcode")) why = Furn.BARCODE;
+    else if (paper && c === v.choice.toLowerCase() && allBold(pg, row) && page.rows.some((r) => {
+      const d = r.box[1] - b[3];
+      return 0 < d && d < 4 * sz && QUESTION_START.test(strip(textOf(pg, r.ids)));
+    })) why = Furn.CHOICE;                     // (a bold "OR" between two questions a candidate chooses between)
+    else if (b[1] >= fy && v.re.footer.test(t)) why = Furn.FOOTER;
+    else if (v.re.workingNote.test(c)) why = Furn.WORKING_NOTE;
+    else if ((fixed = matchFixed(v, c) ?? undefined) && !(fixed.where === "whole" && fixed.text.endsWith("@") && !/\p{Lu}\W*$/u.test(t))) {   // (a heading's letter a capital: "SECTION A", never a formula's "sections", AH Engineering 2025 scheme Q10's ∑ subscript)
+      why = Furn.FIXED;
+      runsOn = fixed.until && !t.endsWith(fixed.until) ? { until: fixed.until, bottom: b[3] } : null;
+    } else if (runsOn && b[1] - runsOn.bottom < 2 * sz) {
+      why = Furn.FIXED;                        // (its next line, to its terminator: "… INSIDE / the front cover …")
+      runsOn = t.endsWith(runsOn.until) ? null : { until: runsOn.until, bottom: b[3] };
+    } else if (paper && (v.re.headingEnd.test(c) || contents.has(row[0]!))) why = Furn.FIXED;   // (a section heading's second line)
+    else if (section !== null && allBold(pg, row) && b[1] - section < 3 * sz && !titles && !questionRow(pg, ws, v)) {
+      why = Furn.FIXED;                        // a section's instructions, bold under its heading or its instructions (never
+                                               // its first question's row: old Higher Biology schemes' Section C, "1A";
+                                               // N5 Geography's "Question 8" heading)
+    } else if ((c.endsWith("]") || c.endsWith(")") || c.endsWith(").")) && prev && (prev.why === Furn.FIXED || prev.why === Furn.FOOTER)
+        && "[(".includes(prev.c.slice(0, 1)) && !/[\])]$/.test(prev.c.replace(/\.+$/, "")) && b[1] - prev.bottom < 2 * sz) {
+      why = Furn.FIXED;                        // the second line of a bracketed phrase ("… Page 36).")
+    } else if ((n.seenRows.get(key) ?? 0) >= REPEATS && inBands(b, pg) && !inBody(ws.length, c) && !inTable()) {
+      why = Furn.REPEATED;
+    } else if (b[1] < BANDS[0] * pg.h && (n.seenTop.get(compacted) ?? 0) >= REPEATS && codePoints(c) >= 6
+        && !inBody(ws.length, c) && !inTable()) {
+      why = Furn.REPEATED;                     // a running heading ("2008 Physics − Higher")
+    } else if (titles && !lone && t && isUpper(String.fromCodePoint(t.codePointAt(0)!)) && tabled(pg, b)) why = Furn.HEADER;   // (a table's titles; free-standing
+                                               // they are its frame's, printed over its box: old Higher Mathematics 2010-12 MS)
+    if (why === Furn.FIXED && (v.re.sectionHeading.test(c) || (section !== null && b[1] - section < 3 * sz))) section = b[3];   // (a section's
+    else if (why === Furn.NONE || why === Furn.FIXED || why === Furn.FOOTER) section = null;                                         //  instructions
+    if (why) {                                                                                                                       //  go on: phrases,
+      set(row, why);                                                                                                                 //  bold rows; the
+                                                                                                                                     //  margin's header
+                                                                                                                                     //  between them)
+      if (why === Furn.HEADER || why === Furn.REPEATED) headerRows.push(row);
+      if (!paper && why === Furn.FIXED && compacted.includes(v.continued)) {   // ("1 (a) (continued)": its rules too, and
+        const before = page.segs.filter((o) => o.ids !== row && o.box[2] <= b[0] && o.box[1] < b[3] && o.box[3] > b[1]);   //  its
+        const lead = before.every((o) => o.words.every((w) => labelish.test(textOf(pg, w)))) ? before : [];   //  label set in
+        for (const o of lead) set(o.ids, Furn.CONTINUED);                                                   //  cells of its own)
+        continued.push(boxOf(pg.glyphs.box, [...row, ...lead.flatMap((o) => o.ids)]));
+      }
+      prev = { why, c, bottom: b[3] };
+      continue;
+    }
+    prev = null;
+    sentence = ws.length >= SENTENCE ? b[3] : null;
+    if (titles) later.push(row);               // a title's second line ("mark" under "Max"), if in a header
+    const sideways = g.dir[row[0]!] !== 0;
+    for (const w of ws) {                      // header and margin words, word by word
+      const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
+      if ((paper && low === "marks" && (wb[3] < pg.h * HEADER_TOP || wb[0] > pg.w * BANDS[3] || headsMargin(pg, wb)
+          || (ws.length === 1 && (wb[0] + wb[2]) / 2 > pg.w * BANDS[3])))   // (alone on its row, over the marks column: old
+                                                                        //  Higher Physics Section B's, from x 505)
+        || (isUpper(wt) && f.margin.has(low) && (wb[0] > pg.w * BANDS[3] || sideways))) set(w, Furn.HEADER);
+    }
+    if (!paper && ws.some((w) => textOf(pg, w).toLowerCase() === v.continued)) {
+      let lead: number[][] = [];               // "12. (b) continued": the label of a row continued from a page before
+      for (const w of ws) {
+        lead.push(w);
+        if (textOf(pg, w).toLowerCase() === v.continued) break;
+        if (!labelish.test(textOf(pg, w))) { lead = []; break; }
+      }
+      if (lead.length < ws.length) lead = [];  // (it ends its row: "Continued on next page" is words, old Higher Mathematics 2009 MS)
+      for (const w of lead) set(w, Furn.CONTINUED);
+      if (lead.length) continued.push(boxOf(pg.glyphs.box, lead.flat()));
+    }
+    const edge = f.prof.totals[(p % 2) as 0 | 1];
+    if (paper && edge !== undefined) {
+      for (const w of ws) {                    // totals: "(9)" at the totals column
+        const m = TOTAL.exec(textOf(pg, w));
+        if (m && Math.abs(boxOf(pg.glyphs.box, w)[2] - edge) <= g.size[w[0]!]!) { set(w, Furn.TOTAL); found.push({ page: p, ids: w, value: Number(m[1]) }); }
+      }
+    }
+  }
+  // (the margin column's heading, "DO NOT WRITE IN THIS MARGIN", whatever reason its row took, and a "Marks" heading the
+  //  column beside it: their words, for its rules, underMargin)
+  for (const s of page.segs) {                     // (a script on a fixed line, a row of its own: "g m s⁻²" in AH Mathematics of
+    if (mark[s.ids[0]!]) continue;                 //  Mechanics' rubric, its "−2" nobody's. Beside the line: never text alike in a question)
+    const size = g.size[s.ids[0]!]!, on = (o: Seg) => mark[o.ids[0]!] === Furn.FIXED && size <= SCRIPT * g.size[o.ids[0]!]!
+      && o.box[0] <= s.box[0] && s.box[2] <= o.box[2] + SCRIPT_OVER && s.box[1] < o.box[3] && o.box[1] < s.box[3];
+    if (page.segs.some(on)) set(s.ids, Furn.FIXED);
+  }
+  if (paper) for (const { words: ws } of page.segs) for (const w of ws) {
+    const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
+    if (g.dir[w[0]!] === 0 && ((isUpper(wt) && f.margin.has(low) && wb[0] > pg.w * BANDS[3]) || (low === "marks" && headsMargin(pg, wb)))) heads.push(wb);
+  }
+  const marginHead = heads.length ? { box: heads.reduce((u, b): Box => [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])]),
+    line: Math.max(...heads.map((b) => b[3] - b[1])) } : null;   // (its words' box, and a word's height)
+  return { mark, headerRows, later, continued, marginHead };
+}
+
+/** text in a face the site has nothing like (course.json's unknown_faces "drawn"): its figure's (Trebuchet MS:
+ *  sqa-font's design; a weight it has not, Trebuchet's Black, drawn), and a mock-up's text its clip cuts */
+export function drawnFaces(f: DocCtx, pg: PageModel, mark: Uint8Array): void {
+  const { doc } = f, g = pg.glyphs;
+  const unknown = doc.fonts.map((ft) => !isFallback(ft.name) && (ft.family === "other" || (ft.family === "sans" && !isTrebuchetMS(ft) && stem(ft.name) !== f.body)
+    || (lookOf(ft.family) === "sans" && isBlack(ft.name))));
+  for (let k = 0; k < g.n; k++) if (!mark[k] && !isSpace(g.c[k]!) && unknown[g.font[k]!]) mark[k] = Furn.DRAWN_TEXT;
+  clipped(doc, pg, mark);
+}
+
+/** a tick or a cross with a stroke through it (a mark withdrawn, old Higher Mathematics 2011 MS) is drawn as printed, in
+ *  its stroke's figure: set as text it would move off the stroke and read as awarded */
+export function struckMarks(pg: PageModel, mark: Uint8Array): void {
+  const g = pg.glyphs, ds = pg.drawings;
+  for (let k = 0; k < g.n; k++) {
+    if (mark[k] || (g.c[k] !== "✓" && g.c[k] !== "✗")) continue;
+    const sz = g.size[k]!, [x0, y0, x1, y1] = [g.ink[4 * k]!, g.ink[4 * k + 1]!, g.ink[4 * k + 2]!, g.ink[4 * k + 3]!];
+    for (let d = 0; d < ds.n; d++) {
+      const b = ds.box.subarray(4 * d, 4 * d + 4), cx = (b[0]! + b[2]!) / 2, cy = (b[1]! + b[3]!) / 2;
+      if (ds.kind[d] !== DrawKind.SHAPE || b[2]! - b[0]! > STROKE * sz || b[3]! - b[1]! > STROKE * sz) continue;
+      if (x0 - 1 <= cx && cx <= x1 + 1 && y0 - 1 <= cy && cy <= y1 + 1) { mark[k] = Furn.DRAWN_TEXT; break; }
+    }
+  }
+}
+
+/** a mock-up's text its clip cuts (a list box's last item, half shown: AH CS 2017 Q4) is drawn as printed, its
+ *  figure's: a glyph whose ink runs CUT pt past its clip window, with the rest of its line's glyphs in that window */
+function clipped(doc: DocModel, pg: PageModel, mark: Uint8Array): void {
+  const g = pg.glyphs, raw = doc.raw.pages[pg.index]!, ws = raw.windows, ln = pg.lines();
+  const cut = (k: number) => {
+    if (g.op[k]! < 0) return false;
+    const w = raw.ops.window[g.op[k]!]!;
+    if (w <= 0) return false;
+    const b = g.ink.subarray(4 * k, 4 * k + 4);
+    return b[0]! < ws[4 * w]! - CUT || b[1]! < ws[4 * w + 1]! - CUT || b[2]! > ws[4 * w + 2]! + CUT || b[3]! > ws[4 * w + 3]! + CUT;
+  };
+  for (let l = 0; l < ln.n; l++) {
+    const ids = Array.from(ln.order.subarray(ln.start[l]!, ln.start[l + 1]!));
+    if (!ids.some((k) => !mark[k] && !isSpace(g.c[k]!) && cut(k))) continue;
+    const window = raw.ops.window[g.op[ids.find(cut)!]!];
+    for (const k of ids) if (!mark[k] && !isSpace(g.c[k]!) && g.op[k]! >= 0 && raw.ops.window[g.op[k]!] === window) mark[k] = Furn.DRAWN_TEXT;
+  }
+}
+const CUT = 0.5;
+
+/** white text on no fill, and text and drawings a later cover hides whole, their ink (pdf/covers.ts: hidden
+ *  text left in the file, revised Higher Chemistry 2015 P Q17's "+ 1/2" under the "+ ½" set over it; Higher CS 2018
+ *  Q14's label under a grey pill; N5 CS 2018 Q18's underlines under a window's picture; revised AH Chemistry 2013 MS
+ *  Q5's outlined letters); a glyph printed twice shows if its last copy is painted after the cover */
+export function hidden(doc: DocModel, pg: PageModel, mark: Uint8Array, dmark: Uint8Array): void {
+  const g = pg.glyphs, ds = pg.drawings, pics = pg.pictures, cv = covers(doc, pg.index), fills: number[] = [];
+  for (let d = 0; d < ds.n; d++) if (ds.fill[d] !== -1) fills.push(...ds.box.subarray(4 * d, 4 * d + 4));
+  for (let i = 0; i < pics.n; i++) fills.push(...pics.box.subarray(4 * i, 4 * i + 4));
+  const fillGrid = new Grid(Float64Array.from(fills));
+  for (let k = 0; k < g.n; k++) {                   // (never one a cover only crosses: old AH Mathematics 2015 MS Q15's
+    const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2, at: Box = [cx, cy, cx, cy];   //  struck digits)
+    const ink = g.ink.subarray(4 * k, 4 * k + 4);   // (patches meeting over it too: old Higher 2008 P1 Q3's vectors, corrected in white and reprinted)
+    if (cv.holds(ink, g.last[k]!) || cv.together(ink, g.last[k]!) || (g.color[k] === 0xFFFFFF && !fillGrid.query(at).length)) mark[k] = Furn.HIDDEN;   // (white too:
+  }                                                                                                                      //  N5 GC 2025 Q4's labels
+  for (let d = 0; d < ds.n; d++) {                                                                                       //  set under the sketch)
+    const half = ds.stroke[d]! >= 0 ? ds.width[d]! / 2 : 0, b = ds.box.subarray(4 * d, 4 * d + 4);   // (whole under one cover, its
+    if (!dmark[d] && cv.holds([b[0]! - half, b[1]! - half, b[2]! + half, b[3]! + half], ds.seq[d]!)) dmark[d] = Furn.HIDDEN;   //  stroke too: ends
+  }                                                                                                                           //  under two show between)
+}

@@ -12,7 +12,7 @@
 
 import { centreAt, type Box } from "../core/geom.ts";
 import { isSpace } from "../core/chars.ts";
-import { Furn } from "../measures/furniture.ts";
+import { Furn } from "../measures/furn.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Side } from "../structure/region.ts";
 import type { RegionIR } from "../assemble/ir.ts";

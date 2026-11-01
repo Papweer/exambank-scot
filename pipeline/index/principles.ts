@@ -16,8 +16,8 @@
 //   paper printing none to its course revision's: tools/export-site.ts)
 
 import { strip } from "../core/chars.ts";
-import { wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
-import { empty, type Question, type Region } from "./questions.ts";
+import { empty, wordsIn, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
+import type { Question, Region } from "./questions.ts";
 
 export interface Principle { n: string; title: string; regions: Region[] }
 

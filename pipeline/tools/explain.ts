@@ -27,7 +27,7 @@ import type { Box } from "../core/geom.ts";
 import { indexPaper } from "../index/run.ts";
 import { questionSpec, type SpecRegion } from "../index/spec.ts";
 import { docMeasures } from "../measures/document.ts";
-import { Furn } from "../measures/furniture.ts";
+import { Furn } from "../measures/furn.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkFrame, type FrameInput } from "../../compare/frame.ts";
+import type { FrameInput } from "../../compare/checking.ts";
+import { checkFrame } from "../../compare/frame.ts";
 import { layout, metrics } from "../../core/site.ts";
 import type { Plane } from "../../look/ink.ts";
 

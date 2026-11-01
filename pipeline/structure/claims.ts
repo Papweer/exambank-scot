@@ -11,7 +11,7 @@
 // outline character, a bitmap's) with it. Items drawn by two objects (a column rule through two rows) are recorded in alsoDrawn, not
 // claimed twice.
 
-import { Furn, type FurniturePage } from "../measures/furniture.ts";
+import { Furn, type FurniturePage } from "../measures/furn.ts";
 import { printsWith, type PageModel } from "../pdf/page.ts";
 
 export const ItemKind = { GLYPH: 0, DRAWING: 1, PICTURE: 2 } as const;

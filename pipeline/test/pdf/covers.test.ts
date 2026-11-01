@@ -21,7 +21,7 @@ test("a white paint-out covers its own box, not a rule it only meets (Higher CS 
 });
 
 test("a cover holds a box only whole, and only opaque: not one in a ring's hole, between a frame's rectangles drawn opposite ways, a glyph a band crosses, or under a picture drawn through a soft mask", async () => {
-  const { Furn } = await import("../../measures/furniture.ts"), { docMeasures } = await import("../../measures/document.ts");
+  const { Furn } = await import("../../measures/furn.ts"), { docMeasures } = await import("../../measures/document.ts");
   const reason = (cid: string, src: string, p: number) => { const c = loadCourse(cid), names = buildNames(c), doc = loadDoc(c, src, names); return { doc, fu: docMeasures(doc, names).furniture[p]! }; };
   const gc = reason("n5-graphic-communication", "modern_2014_paper", 2), byOp = (doc: ReturnType<typeof loadDoc>, p: number, op: number) => [...Array(doc.page(p).drawings.n).keys()].find((d) => doc.page(p).drawings.op[d] === op || doc.page(p).drawings.op2[d] === op)!;
   assert.notEqual(gc.fu.drawing[byOp(gc.doc, 2, 24)], Furn.HIDDEN);   // (a coloured panel under its frame, a filled ring)

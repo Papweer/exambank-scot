@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
-import { claimSide, styleOf } from "../../structure/region.ts";
+import { claimSide } from "../../structure/region.ts";
+import { styleOf } from "../../structure/style.ts";
 import { buildFrame } from "../../assemble/frame.ts";
 
 const course = loadCourse("n5-design-and-manufacture"), env = workerEnv();

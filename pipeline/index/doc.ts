@@ -12,12 +12,12 @@
 //     own (no upright of a box above ends on it), or null
 
 import { isSpace, strip } from "../core/chars.ts";
-import { boxOf, midY as mid, type Box } from "../core/geom.ts";
+import { boxOf, centreAt, midY as mid, type Box } from "../core/geom.ts";
 import type { Course, Series, SourceKind } from "../core/course.ts";
 import { roundEven } from "../core/geom.ts";
 import { Grid } from "../core/spatial.ts";
 import type { DocMeasures } from "../measures/document.ts";
-import { Furn, footerLine, type FurniturePage } from "../measures/furniture.ts";
+import { Furn, footerLine, type FurniturePage } from "../measures/furn.ts";
 import { compact, vocabulary } from "../core/vocabulary.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
@@ -412,3 +412,27 @@ export function divider(page: IxPage): Divider {
   return { x: best ? best.x : W / 2, spans: null };
 }
 
+/** G4: a region holding nothing printed outside furniture (glyph, drawing or picture); rules: whether a rule alone is
+ *  content (a paper's ruled answer space is; a scheme table's borders are not) */
+export function empty(ix: IxDoc, p: number, r: Box, rules = true): boolean {
+  const pg = ix.doc.page(p), fu = ix.measures.furniture[p]!, g = pg.glyphs;
+  const inside = (b: ArrayLike<number>, i: number) => centreAt(b, i, r);
+  for (let k = 0; k < g.n; k++) if (!fu.glyph[k] && !isSpace(g.c[k]!) && inside(g.box, k)) return false;
+  for (let d = 0; d < pg.drawings.n; d++) if (!fu.drawing[d] && (rules || pg.drawings.kind[d] === DrawKind.SHAPE) && inside(pg.drawings.box, d)) return false;
+  for (let i = 0; i < pg.pictures.n; i++) if (inside(pg.pictures.box, i)) return false;
+  return true;
+}
+
+/** a page's lines of words, top to bottom: words whose middles lie within LINE_MID of the line's first (a dash set
+ *  taller than its words, N5 History 2014's "SECTION 1 — …", is on its line), each line at its words' top rounded to the
+ *  point */
+const LINE_MID = 3;
+export function linesOf(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
+  const ws = [...page.words].filter((w) => strip(w.text)).sort((a, b) => mid(a.box) - mid(b.box) || a.box[0] - b.box[0]), out: IxWord[][] = [];
+  for (const w of ws) {
+    const last = out[out.length - 1];
+    if (last && Math.abs(mid(w.box) - mid(last[0]!.box)) <= LINE_MID) last.push(w); else out.push([w]);
+  }
+  return out.map((l) => l.sort((a, b) => a.box[0] - b.box[0])).map((l) => ({ y: roundEven(Math.min(...l.map((w) => w.box[1]))), text: l.map((w) => w.text).join(" "), words: l }))
+    .sort((a, b) => a.y - b.y);
+}

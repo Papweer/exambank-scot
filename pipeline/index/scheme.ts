@@ -14,13 +14,13 @@
 import { strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
-import { Furn } from "../measures/furniture.ts";
+import { Furn } from "../measures/furn.ts";
 import { vocabulary } from "../core/vocabulary.ts";
-import { inkTop, inNotes, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
+import { empty, inkTop, inNotes, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { alternativesOf } from "./labels.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
-import { empty, type Region } from "./questions.ts";
+import type { Region } from "./questions.ts";
 
 export interface SchemeQuestion {
   part: number; q: number; page: number; y: number; regions: Region[]; head: Region | null;

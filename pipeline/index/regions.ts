@@ -20,10 +20,10 @@ import { centreAt, centreIn, type Box } from "../core/geom.ts";
 import { r2Even as r2 } from "../core/geom.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { Furn } from "../measures/furniture.ts";
-import type { IxDoc } from "./doc.ts";
+import { Furn } from "../measures/furn.ts";
+import { empty, type IxDoc } from "./doc.ts";
 import type { QuestionParts } from "./parts.ts";
-import { empty, type Question, type Region } from "./questions.ts";
+import type { Question, Region } from "./questions.ts";
 import type { SchemeQuestion } from "./scheme.ts";
 
 export const GAP = 2.0;             // pt: a band thinner than this between an area's top and the first region is none

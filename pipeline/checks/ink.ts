@@ -17,7 +17,7 @@ import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { Store } from "../core/store.ts";
 import type { SourceName } from "../core/course.ts";
 import type { PieceSpec } from "../index/spec.ts";
-import { Furn } from "../measures/furniture.ts";
+import { Furn } from "../measures/furn.ts";
 import { release } from "../pdf/mupdf.ts";
 import { rawKey } from "../pdf/raw.ts";
 import { ALL, replayMany } from "../pdf/replay.ts";

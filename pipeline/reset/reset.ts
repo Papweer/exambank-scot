@@ -25,7 +25,7 @@ import { layout } from "../core/site.ts";
 import type { SourceName } from "../core/course.ts";
 import type { DocMeasures } from "../measures/document.ts";
 import type { QuestionContext } from "../run/context.ts";
-import { styleOf } from "../structure/region.ts";
+import { styleOf } from "../structure/style.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { objectsOf, placed, type FrameIR, type GroupIR, type ObjIR, type PrintedLine, type TextIR } from "../assemble/ir.ts";

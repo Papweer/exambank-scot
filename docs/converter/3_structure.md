@@ -72,7 +72,7 @@ assembly and the checks ([run_and_tools.md](run_and_tools.md#the-question-contex
 
 | File | What it does |
 |---|---|
-| `region.ts` | `claimSide` (one side's claims, in order), `claimRegion` and its steps, `styleOf` (a document's text style), `textContext` (what the text steps need of a document) |
+| `region.ts` | `claimSide` (one side's claims, in order), `claimRegion`; the steps in `steps.ts`; `style.ts`: `styleOf` (a document's text style), `textContext` (what the text steps need of a document) |
 | `claims.ts` | The ledger: `Claims`, `ItemKind`, `Why`, the owners `NOBODY`, `PAGE`, `PENDING` |
 | `regions.ts` | `membership`: each item's piece, one winner per item |
 | `shared.ts` | `sharedGroups` (parts whose printed content crosses their border) and `mergePieces` |
@@ -250,7 +250,7 @@ printed ones, and `claimSide` claims them before anything else, so the pieces' t
 ## Tables
 
 `grids(pg, rect, take, inRegion, words, scheme)` (`tables.ts`) finds a region's ruled tables, with their cells, spans
-and the rules they draw. `claimTables` (`region.ts`) calls it and claims the result. One horizontal rule no upright
+and the rules they draw. `claimTables` (`steps.ts`) calls it and claims the result. One horizontal rule no upright
 reaches is no table: a fraction's bar over its denominator's moduli, the uprights stopping short of it.
 
 **Candidate rules** are horizontal and vertical drawings that:
@@ -586,11 +586,11 @@ Tracking is how much further apart (or closer) a paragraph's letters were printe
   0.03 em or more). Fewer than `DOC_PAIRS` (10), or `DOC_PLAIN` (30%) or less of them kerned, is unkerned (Word's
   schemes); `DOC_KERNED` (60%) or more is kerned (InDesign's); between, mixed and kept kerned. Every paragraph of an
   unkerned document is `kern: 0`. A house-face document is decided so too where it is unkerned with `DOC_PAIRS` or
-  more (`houseKern`, `region.ts`: a scheme set in Word in Trebuchet 2010, N5 Geography 2025's); else per paragraph.
+  more (`houseKern`, `style.ts`: a scheme set in Word in Trebuchet 2010, N5 Geography 2025's); else per paragraph.
 
 ## Figures
 
-`claimFigures` (`region.ts`) gathers the region's figure members, and `figures(items, texts, alike)` (`figures.ts`)
+`claimFigures` (`steps.ts`) gathers the region's figure members, and `figures(items, texts, alike)` (`figures.ts`)
 clusters them and finds their labels.
 
 **Members:**
@@ -616,7 +616,7 @@ page of 100,000 drawings takes a moment). Clusters whose boxes then come within 
 - A text that is not body text, its middle in a figure's band, goes to the nearest such figure within `LABEL_REACH`
   (120 pt) of it. It is that figure's label when it lies within `TOUCH` (`LABEL_FAR`, 40 pt) of the figure's box, or
   of a label that does, chained.
-- `alike` (`region.ts`) narrows this: a figure and its labels lie in the same table cell, or neither in one; an
+- `alike` (`steps.ts`) narrows this: a figure and its labels lie in the same table cell, or neither in one; an
   option's letter is never a label; an option's value (a text right of its letter on the letter's line, within
   `OPTION_LINE`, 1.5 pt) labels only a figure reaching that line (a structural formula's bonds); a figure above the
   options takes a text among them only where it lies within `GAP` of the figure (old Higher Chemistry 2008 Q7's

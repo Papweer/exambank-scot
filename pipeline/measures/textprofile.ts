@@ -22,7 +22,7 @@ import { median, mode, quantile } from "../core/stats.ts";
 import { isHouse, isTrebuchetMS } from "../pdf/faces.ts";
 import type { DocModel } from "../pdf/page.ts";
 import { regionText } from "../text/rows.ts";
-import { Furn, type FurniturePage } from "./furniture.ts";
+import { Furn, type FurniturePage } from "./furn.ts";
 import type { Parity, Profile } from "./profile.ts";
 
 export const WIDEST_MAX = 1.0;      // em: no word space is wider

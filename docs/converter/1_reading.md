@@ -74,7 +74,9 @@ PDF ──trace──▶ RawDoc (cached, one file a PDF)
 | `pdf/strokes.ts` | A drawing's path as geometry: `segments`, `strokeEnds`, `loose`, `onLine`, `diagonal` |
 | `measures/profile.ts` | `profile(doc)`: body face and size, marks and totals columns, code faces |
 | `measures/textprofile.ts` | `textProfile(doc, profile, furniture)`: spaces, widest space, line step, scripts, right edge, kerning |
-| `measures/furniture.ts` | `furniture(doc, profile)`, `footerLine()`, `Furn` |
+| `measures/furniture.ts` | `furniture(doc, profile)`: the page loop and the counting passes |
+| `measures/furn.ts` | `Furn`, `FurniturePage`, `footerLine()` and what the passes share |
+| `measures/furnglyphs.ts`, `furnheaders.ts`, `furndrawings.ts` | The glyphs' reasons; a scheme's header bands; the drawings' reasons and the rule-piece passes |
 | `measures/document.ts` | `docMeasures(doc, names)` (cached), `measureDoc(doc)`, `bodySize()` |
 
 Data the stage reads: `shared/vocabulary.json`, `shared/symbols.json` (imported by `pdf/symbols.ts`: its module stamp covers it), `shared/glyph_keys.json`, `shared/chars.json`, `shared/font_sources/*.pdf`

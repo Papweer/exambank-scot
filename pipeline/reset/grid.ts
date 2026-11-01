@@ -24,7 +24,8 @@ import { DATA, fileStamp, moduleStamp, stamp } from "../core/stamp.ts";
 import { indexPath } from "../index/write.ts";
 import { r2 } from "../core/geom.ts";
 import type { QuestionContext } from "../run/context.ts";
-import { claimSide, styleOf } from "../structure/region.ts";
+import { claimSide } from "../structure/region.ts";
+import { styleOf } from "../structure/style.ts";
 import { buildFrame } from "../assemble/frame.ts";
 import type { FrameIR, ObjIR, SlotIR } from "../assemble/ir.ts";
 

@@ -13,7 +13,7 @@
 
 import type { Box } from "../core/geom.ts";
 import { roundEven } from "../core/geom.ts";
-import type { FurniturePage } from "../measures/furniture.ts";
+import type { FurniturePage } from "../measures/furn.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { Item } from "../pdf/paths.ts";
 import { Picture } from "../pdf/trace.ts";

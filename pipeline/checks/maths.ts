@@ -12,7 +12,7 @@ import { isAlpha } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { drawnInk, lookAt, printedInks } from "../look/formula.ts";
-import { Furn } from "../measures/furniture.ts";
+import { Furn } from "../measures/furn.ts";
 import { examinerMark } from "../maths/items.ts";
 import { places } from "../maths/places.ts";
 import { numberShare } from "../maths/mathjax.ts";

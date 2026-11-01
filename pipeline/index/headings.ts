@@ -1,0 +1,81 @@
+// A paper's sections and their headings (docs/converter/2_index.md, "Questions"; rules G13, G15).
+//   sections(ix) -> where each section starts, numbered afresh after a later paper's cover (Higher Geography's Paper 2),
+//     from its "SECTION n" heading; headings(ix) -> its section and part headings with their titles
+
+import { strip } from "../core/chars.ts";
+import { vocabulary } from "../core/vocabulary.ts";
+import { Furn } from "../measures/furn.ts";
+import { linesOf, type IxDoc } from "./doc.ts";
+import { COVER_TOTAL, NUM, PAGE_REF } from "./numbers.ts";
+
+/** where the paper's sections start: each "SECTION n" heading after the cover, n in order, or 1 again after a later
+ *  paper's cover (a page printing its "Total marks —": Higher Geography's Paper 2), numbered on through the papers;
+ *  each with the lines under it on its page before the next question or heading, its rubric ("Attempt any TWO
+ *  questions") */
+/** a contents page listing the paper's sections: three or more of its lines end in a page reference ("pages 04–05": N5
+ *  History's parts) and it prints more than one "SECTION n" (a section's own contents page, N5 Geography's Section 3
+ *  listing its six issues under its heading, opens the section) */
+const contents = (ix: IxDoc, p: number) => { const ls = linesOf(ix.page(p)); return ls.filter((l) => PAGE_REF.test(l.text.trim())).length >= 3 && ls.filter((l) => /^SECTION\s+\p{Nd}/iu.test(l.text.trim())).length > 1; };
+
+export interface SectionStart { page: number; y: number; n: number; rubric: string }
+export function sections(ix: IxDoc): SectionStart[] {
+  if (!ix.series.sections) return [];
+  const re = new RegExp(vocabulary(ix.course).index.section, "i"), out: SectionStart[] = [];   // (any case: Higher History 2015's
+                                                    // small capitals, "SEcTion 1", as its text maps them)
+  let printed = 0, afresh = false;
+  for (let p = 1; p < ix.pages; p++) {
+    if (COVER_TOTAL.test(ix.text(p))) { afresh = out.length > 0; continue; }
+    if (contents(ix, p)) continue;
+    const lines = linesOf(ix.page(p));
+    lines.forEach((line, i) => {
+      const m = re.exec(line.text);
+      if (!m || !(Number(m[1]) === printed + 1 || (afresh && Number(m[1]) === 1))) return;
+      printed = Number(m[1]); afresh = false;
+      const under: string[] = [];
+      for (const l of lines.slice(i + 1, i + 5)) { if (re.test(l.text) || NUM.test(strip(l.words[0]!.text)) || strip(l.words[0]!.text).toLowerCase() === vocabulary(ix.course).index.questionWord.toLowerCase()) break; under.push(l.text); }
+      out.push({ page: p, y: line.y, n: out.length + 1, rubric: under.join(" ") });
+    });
+  }
+  return out;
+}
+
+/** G15: the paper's section and part headings, in any case ("SEcTion 1 — ScoTTiSh": Higher History 2015's small capitals
+ *  as its text maps them; a question's context recorded only in a paper with part headings:
+ *  History's contexts; a science's "SECTION 1 — Answer grid" titles nothing) ("SECTION 1 — SCOTTISH CONTEXTS — 29 marks", "Part A — The Wars of
+ *  Independence, 1286–1328", "PART B ― HISTORICAL SOURCES ― 40 marks"), each with its title (its marks left off) and
+ *  its rubric (the lines under it before the next question or heading); never a cover's or a contents page's (a line
+ *  ending in a page reference); a running head repeating the last is no new one */
+export interface Heading { kind: "section" | "part"; page: number; y: number; key: string; title: string; rubric: string }
+const SECTION_HEAD = /^SECTION\s+(\p{Nd}{1,2})\s*[—–―-]\s*(.+)$/iu, PART_HEAD = /^(?:PART\s+([A-Z])\s*[—–―-]|SPECIAL\s+TOPIC\s+(\p{Nd}{1,2})\s*:)\s*(.+)$/iu, HEAD_MARKS = /\s*[—–―-]\s*\p{Nd}+\s*marks\s*$/u;
+const FIELD_HEAD = /^\((\p{Nd}{1,2})\)\s+(["“]?\p{Lu}.*)$/u, PART_N = /^Part\s+(\p{Nd})$/u;
+/** a line's heading: "SECTION 1 — …", "PART B — …", "SPECIAL TOPIC 2: …" (old Higher History's, a part), old AH
+ *  History's "(1)  Northern Britain from the Romans to AD 1000" (a section, its field) and "Part 2" (a part) */
+export function headingOf(text: string): { kind: "section" | "part"; key: string; title: string } | null {
+  let m = SECTION_HEAD.exec(text) ?? FIELD_HEAD.exec(text);
+  if (m) return { kind: "section", key: m[1]!, title: m[2]! };
+  if ((m = PART_N.exec(text))) return { kind: "part", key: m[1]!, title: text };
+  return (m = PART_HEAD.exec(text)) ? { kind: "part", key: (m[1] ?? m[2]!).toUpperCase(), title: m[3]! } : null;
+}
+export function headings(ix: IxDoc): Heading[] {
+  const out: Heading[] = [];
+  for (let p = 1; p < ix.pages; p++) {
+    if (COVER_TOTAL.test(ix.text(p)) || contents(ix, p)) continue;
+    const lines = linesOf(ix.page(p)), W = ix.page(p).w;
+    lines.forEach((line, i) => {
+      const own = line.words.filter((w) => w.furn !== Furn.MARGIN && w.furn !== Furn.HEADER);   // (not the margin's "DO NOT WRITE IN
+      const text = own.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim(), h = headingOf(text);   // THIS MARGIN", "MARKS")
+      const x0 = line.words[0]!.box[0], centred = Math.abs((x0 + line.words.at(-1)!.box[2]) / 2 - W / 2) < W * 0.05;   // (left, or
+      if (!h || PAGE_REF.test(text) || /continued\)?(?:\s+MARKS)?$/i.test(text) || (x0 > W * 0.45 && !centred)) return;   // centred: old AH's "Part 2";
+                                                    // a page's "MARKS" on its running head's line, N5 Classical Studies 2023)
+      const { kind, key } = h, title = h.title.replace(HEAD_MARKS, "").replace(/^\p{Nd}+\s*marks?\b\s*/iu, "").trim();
+      if (!/\p{L}{2}/u.test(title)) return;         // (a science's "SECTION 1 — 20 marks": no title)
+      const last = out.filter((h) => h.kind === kind).at(-1);
+      if (last && last.key === key && (kind === "section" || (last.title === title && !out.slice(out.indexOf(last) + 1).some((h) => h.kind === "section")))) return;   // (a
+                                                    // running head, its dash set otherwise: AH History's "1249−1334")
+      const under: string[] = [];
+      for (const l of lines.slice(i + 1, i + 5)) { const t = l.text.trim(); if (headingOf(t) || NUM.test(strip(l.words[0]!.text))) break; under.push(t); }
+      out.push({ kind, page: p, y: line.y, key, title, rubric: under.join(" ") });
+    });
+  }
+  return out;
+}

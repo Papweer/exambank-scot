@@ -1,0 +1,134 @@
+// What several questions share and what a question is led in by (docs/converter/2_index.md, "Questions").
+//   caseStudies(ix, starts) -> the case studies printed before the questions they serve; giveStudies(...): each cut out
+//   of the questions round it and given to those it serves; sectionLeads(...); leadIns(ix, questions); within(b, p, y)
+
+import { strip } from "../core/chars.ts";
+import { empty, linesOf, type IxDoc, type IxPage } from "./doc.ts";
+import type { SectionStart } from "./headings.ts";
+import { COVER_TOTAL } from "./numbers.ts";
+import type { Question, Region } from "./questions.ts";
+import { cutRegion } from "./sources.ts";
+
+/** a case study, an article or a scenario several questions share, printed before them: from a rubric ("Read ALL the
+ *  following information and attempt ALL the questions that follow") or its section's start, to the line handing over
+ *  to its questions ("The following questions are based on the case study", "Questions"), else to the next question.
+ *  `to` null: it ends at the next question, found after the numbers. N5 Business Management prints a second one after
+ *  its first question: `from` null, it starts under that question's last mark */
+export interface Study { from: { page: number; y: number } | null; to: { page: number; y: number } | null; closed: boolean }
+const STUDY_OPENS = /^Read\s+(?:through\s+)?(?:ALL\s+)?the\s+following\b/i, STUDY_ONE = /\bquestion\s+(?:below|that\s+follows|which\s+follows)\b/i;
+const STUDY_CLOSES = /^(?:The\s+following\s+questions?\s+(?:is|are)\s+based\s+on\b|You\s+should\s+note\s+that\s+although\b|Questions$)/i;
+const CLOSE_LINES = 60;             // pt: two hand-over lines this near close one study ("QUESTIONS", "You should note …": old Higher Business Management)
+
+export function caseStudies(ix: IxDoc, starts: readonly SectionStart[]): Study[] {
+  const out: Study[] = [];
+  let open: Study["from"] = null, closedAt: { page: number; y: number } | null = null;
+  for (let p = 1; p < ix.pages; p++) {
+    if (coverPage(ix, p)) continue;
+    const page = ix.page(p);
+    for (const line of linesOf(page)) {
+      if (!line.words.some((w) => !w.furn) || line.y < page.top - 1 || line.y >= page.bottom) continue;
+      const t = line.text.trim();
+      if (STUDY_OPENS.test(t) && !STUDY_ONE.test(t)) { if (open) out.push({ from: open, to: null, closed: false }); open = { page: p, y: line.y - 2 }; continue; }
+      if (!STUDY_CLOSES.test(t) || (closedAt?.page === p && line.y - closedAt.y < CLOSE_LINES)) continue;
+      const at: { page: number; y: number } = { page: p, y: line.y - 2 }, before = (s: { page: number; y: number }) => s.page < p || (s.page === p && s.y <= line.y);
+      const start = [...starts].reverse().find(before), first = !closedAt || (start && (start.page > closedAt.page || (start.page === closedAt.page && start.y > closedAt.y)));
+      out.push({ from: open ?? (first && start ? { page: start.page, y: start.y } : null), to: at, closed: true });
+      open = null; closedAt = at;
+    }
+  }
+  if (open) out.push({ from: open, to: null, closed: false });
+  return out;
+}
+
+/** a cover, its list of options numbering nothing: a page printing the paper's total under no column of marks (a paper
+ *  opening on its first question prints both: N5 Sociology's "Total marks — 70", then "Question 1") */
+export const coverPage = (ix: IxDoc, p: number) => COVER_TOTAL.test(ix.text(p)) && !/\bMARKS\b/.test(ix.text(p));
+
+/** a place in a study its numbers are no questions' */
+export function within(b: Study, p: number, y: number): boolean {
+  if (!b.from || !b.to) return false;
+  const after = p > b.from.page || (p === b.from.page && y >= b.from.y), before = p < b.to.page || (p === b.to.page && y < b.to.y);
+  return after && before;
+}
+
+/** each study's block cut out of the questions round it and given, as a source, to those it serves: the questions
+ *  after it, up to the next study or section -> whether there was any */
+export function giveStudies(ix: IxDoc, questions: Question[], studies: readonly Study[], starts: readonly SectionStart[]): boolean {
+  const after = (q: Question, at: { page: number; y: number }) => q.page > at.page || (q.page === at.page && q.box[1] >= at.y);
+  let any = false;
+  studies.forEach((b, i) => {
+    const firstQ = questions.find((q) => after(q, b.to ?? b.from!));
+    if (!firstQ) return;
+    const to = b.to ?? { page: firstQ.page, y: firstQ.box[1] - 2 }, from = b.from ?? underLastMark(ix, questions, to);
+    if (!from) return;
+    const regions: Region[] = [];
+    for (let p = from.page; p <= to.page; p++) {
+      const page = ix.page(p), top = p === from.page ? from.y : page.top, bottom = p === to.page ? to.y : page.bottom;
+      if (bottom > top + 1) regions.push({ page: p, rect: [24, top, page.w - 24, bottom] });
+    }
+    if (!regions.length) return;
+    const nextStudy = studies[i + 1], cut = [...(nextStudy?.from ? [nextStudy.from] : []), ...(nextStudy?.to ? [nextStudy.to] : []), ...starts.filter((s) => after({ page: s.page, box: [0, s.y, 0, 0] } as unknown as Question, to)).map((s) => ({ page: s.page, y: s.y }))];
+    const served = questions.filter((q) => after(q, to) && !cut.some((c) => after(q, c)));
+    for (const q of questions) {
+      q.regions = q.regions.flatMap((r) => regions.reduce<Region[]>((rs, br) => rs.flatMap((x) => cutRegion(x, br)), [r])).filter((r) => !empty(ix, r.page, r.rect));
+    }
+    if (b.closed && served[0] && served[0].regions[0]?.page === to.page && served[0].regions[0].rect[1] > to.y) served[0].regions[0].rect[1] = to.y;   // (the hand-over line: its first question's)
+    for (const q of served) (q.sources ??= []).push({ n: "case", regions });
+    any = true;
+  });
+  return any;
+}
+
+/** what a section prints between its rubric and its first question, words a line's furniture does not explain (Higher
+ *  Philosophy's "Read the following passage.", Higher Physical Education's table): a study its questions share */
+export function sectionLeads(ix: IxDoc, questions: readonly Question[], starts: readonly SectionStart[], studies: readonly Study[]): Study[] {
+  const out: Study[] = [], held = questions.flatMap((q) => (q.sources ?? []).flatMap((x) => x.regions));
+  for (const s of starts) {
+    const first = questions.find((q) => q.section === s.n), r = first?.regions[0];
+    if (!r || r.page !== s.page) continue;
+    if (studies.some((b) => b.to?.page === s.page && s.y <= b.to.y && b.to.y <= r.rect[3])) continue;
+    const lines = linesOf(ix.page(s.page)).filter((l) => l.y > s.y + 1 && l.y < r.rect[1] - 1 && l.words.some((w) => !w.furn && strip(w.text))
+      && !held.some((h) => h.page === s.page && h.rect[1] <= l.y && l.y < h.rect[3]));
+    if (lines.length) out.push({ from: { page: s.page, y: lines[0]!.y - 2 }, to: { page: s.page, y: r.rect[1] }, closed: false });
+  }
+  return out;
+}
+
+/** where a study printed after a question starts: under the last mark of the question before it */
+function underLastMark(ix: IxDoc, questions: readonly Question[], to: { page: number; y: number }): { page: number; y: number } | null {
+  const before = questions.filter((q) => q.page < to.page || (q.page === to.page && q.box[1] < to.y)).at(-1);
+  if (!before) return null;
+  for (let p = to.page; p >= before.page; p--) {
+    const page = ix.page(p), marks = linesOf(page).filter((l) => (p < to.page || l.y < to.y) && l.words.some((w) => !w.furn && w.box[0] > page.w * 0.85 && /^\p{Nd}{1,2}$/u.test(strip(w.text))));
+    if (marks.length) return { page: p, y: marks.at(-1)!.y + 14 };
+  }
+  return { page: to.page, y: ix.page(to.page).top };
+}
+
+/** a passage or a picture printed for the one question after it ("Read the following case study and answer the question
+ *  below", "Image for Q2" over Art and Design's number): the question's, as printed, and none of the question before's */
+export const PICTURE_FOR = /^Images?\s+for\s+(?:Q|Question\s+)\p{Nd}{1,2}$/iu, SELECT_ONE = /^Select\s+ONE\s+of\s+the\s+following\b/;   // (the rubric's capitals: N5 Media's list of texts; a question's own "Select one of the following" stays in it)
+const PICTURE_BELOW = /^Refer\s+to\s+this\s+image\b/i;   // (a line under its picture, Higher Photography's: the lead starts at the picture)
+
+/** the top of the picture nearest above y, or y */
+function pictureTop(page: IxPage, y: number): number {
+  const pics = page.model.pictures, bottoms = Array.from({ length: pics.n }, (_, i) => i).filter((i) => pics.box[4 * i + 3]! <= y);
+  const nearest = bottoms.sort((a, b) => pics.box[4 * b + 3]! - pics.box[4 * a + 3]!)[0];
+  return nearest === undefined ? y : pics.box[4 * nearest + 1]! - 2;
+}
+
+export function leadIns(ix: IxDoc, questions: Question[]): void {
+  for (let p = 1; p < ix.pages; p++) {
+    const page = ix.page(p);
+    for (const line of linesOf(page)) {
+      const t = line.text.trim(), below = PICTURE_BELOW.test(t);
+      if (!(STUDY_OPENS.test(t) && STUDY_ONE.test(t)) && !PICTURE_FOR.test(t) && !SELECT_ONE.test(t) && !below) continue;
+      const y = below ? pictureTop(page, line.y) : line.y - 2, i = questions.findIndex((q) => q.page > p || (q.page === p && q.box[1] > y));
+      const next = questions[i], last = questions[i - 1];
+      if (!next) continue;
+      if (last) last.regions = last.regions.flatMap((r) => (r.page > p || (r.page === p && r.rect[1] >= y) ? [] : r.page === p && r.rect[3] > y ? [{ page: p, rect: [r.rect[0], r.rect[1], r.rect[2], y] as Region["rect"] }] : [r]));
+      if (next.page === p) next.regions[0]!.rect[1] = Math.min(next.regions[0]!.rect[1], y);
+      else next.regions.unshift({ page: p, rect: [next.regions[0]!.rect[0], y, next.regions[0]!.rect[2], page.bottom] });
+    }
+  }
+}

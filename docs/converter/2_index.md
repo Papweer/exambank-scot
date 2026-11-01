@@ -73,8 +73,14 @@ classified by hand in the classification file; a number that would need a batch 
 | File | What it does |
 |---|---|
 | `index/run.ts` | `indexPaper(course, paper, names)`: one paper's index and facts; `treeChanges()`: the gate |
-| `index/doc.ts` | `ixDoc(doc, measures)`: the document view (words, content area, row rules, marks columns); `inkTop()`, `rowRuleAbove()`, `divider()`, `alone()`, `wordsIn()` |
-| `index/questions.ts` | `findQuestions(ix)`: numbers, regions, set-up lines, sections, text; `empty()` |
+| `index/doc.ts` | `ixDoc(doc, measures)`: the document view (words, content area, row rules, marks columns); `empty()`, `linesOf()`, `inkTop()`, `rowRuleAbove()`, `divider()`, `alone()`, `wordsIn()` |
+| `index/questions.ts` | `findQuestions(ix)`: a paper's questions, from all of the below |
+| `index/numbers.ts` | `candidates()`, `twoColumn()`, `numberedBand()`: question numbers on a page |
+| `index/questionregions.ts` | `regionsFor()`, `setUp()`, `widened()`, `endsPaper()`: each question's regions |
+| `index/headings.ts` | `sections()`, `headings()`: section and part headings |
+| `index/sources.ts` | `readSources()`: History's sources |
+| `index/studies.ts` | `caseStudies()`, `giveStudies()`, `sectionLeads()`, `leadIns()` |
+| `index/choices.ts` | `choices()`: the choices a paper gives |
 | `index/scheme.ts` | `readScheme(ms, questions)`: the key and each written question's scheme area |
 | `index/labels.ts` | `classifyLabel()`, `labelsIn()`, the label filters, `buildTree()`; `LETTERS`, `ROMANS` |
 | `index/parts.ts` | `readParts()`: a question's tree, its parts' regions, its scheme rows |
@@ -151,7 +157,7 @@ The code's comments tag the index's general rules; each is a rule about how the 
 
 | Tag | Rule | Where |
 |---|---|---|
-| G1 | a question number: where it stands and what follows it | `questions.ts` `candidates()` |
+| G1 | a question number: where it stands and what follows it | `numbers.ts` `candidates()` |
 | G2 | the numbers' style: the face the paper's first three consecutive numbers share | `findQuestions()` |
 | G3 | where a series' Paper 2 starts | `findQuestions()` |
 | G4 | a region holding nothing printed outside furniture is no region | `empty()`, its callers |

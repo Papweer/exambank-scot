@@ -37,7 +37,7 @@ formulas are the hardest in the bank.
 
 For each piece region of a question, after its tables:
 
-1. `claimFormulas` (`structure/region.ts`) gives the glyphs and drawings nobody has claimed to `readFormulas`
+1. `claimFormulas` (`structure/steps.ts`) gives the glyphs and drawings nobody has claimed to `readFormulas`
    (`maths/formulas.ts`), which reads level glyphs only: a turned line stays text, its scripts read on its own
    baseline, and keeps its turn (a formula is set level: AH Physics revised 2014 Q4's turned axis label "L/L_sun",
    made a formula, lay flat 354 pt left of the question). A bracket set with its x axis reversed, not turned (its ink
@@ -918,7 +918,7 @@ Run them with `node --test pipeline/test/maths/*.test.ts` (or `npm run test:pipe
 - **Formulas are on by default.** A new course reads formulas unless its `course.json` says `"formulas": false`; a
   course whose papers print none should say so. The fits take the formula courses from it (`formulaCourses()`), so a
   new one is fitted with the rest.
-- **`code_faces` reach the reader unconverted.** `region.ts` and `styles.ts` pass `course.json`'s `code_faces` names
+- **`code_faces` reach the reader unconverted.** `structure/region.ts` and `styles.ts` pass `course.json`'s `code_faces` names
   ("times") as families, which never match one ("times" is the family `serif`; `measures/profile.ts` maps it with
   `familyOf`). No formula course has code faces today, so nothing shows; a course with both would read its Times code
   as maths.

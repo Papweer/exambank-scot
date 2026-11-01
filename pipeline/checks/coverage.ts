@@ -21,7 +21,7 @@ import type { QuestionContext } from "../run/context.ts";
 import type { StageFailure } from "../run/stages.ts";
 import { ItemKind, NOBODY, PENDING, Why } from "../structure/claims.ts";
 import { claimedSides } from "../structure/region.ts";
-import { Furn } from "../measures/furniture.ts";
+import { Furn } from "../measures/furn.ts";
 import { inkFailures } from "./ink.ts";
 
 export const TOTALS_NEAR = 20;      // pt: a printed total this far outside the question's regions is still its
