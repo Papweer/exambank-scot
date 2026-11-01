@@ -32,7 +32,7 @@ const SHARED = path.join(ROOT, "shared", "mathjax");
 export const STYLE = JSON.parse(fs.readFileSync(path.join(SHARED, "style.json"), "utf8")) as Style;
 /** a style's numbers' share of the maths size (the house digits' 11 pt in 12) */
 export const numberShare = (s: Style): number => s.number ?? 11 / 12;
-const MEMO = 4000;                      // typesets a worker keeps (each about 7 KB of SVG and its LiteDOM tree)
+const MEMO = 4000;                  // typesets a worker keeps (each about 7 KB of SVG and its LiteDOM tree)
 
 const ROLE: Readonly<Record<string, readonly string[]>> = {
   mfrac: ["num", "den"], msup: ["", "sup"], msub: ["", "sub"], msubsup: ["", "sub", "sup"], msqrt: ["rad"],
