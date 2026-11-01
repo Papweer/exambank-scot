@@ -17,9 +17,9 @@
 // The reasons: a check not run; coverage's items and the paper's totals, marks or neighbours; the
 // layout check's lines where nothing compares them; the structure's and the re-setting's failures; paragraphs re-set
 // and re-broken, labels shrunk to fit; the comparison's failures (a house paper's words that fail leave its objects not cleared; elsewhere
-// words, pictures, collisions, slots, overruns, rules and formulas are what the eye should check), or not compared; figures with
-// labels far off or long; texts whose raised full stop (a decimal point) is drawn as a middle dot. A reason with a
-// place is marked there: a line found by its text, an object by its id, a box in its frame.
+// words, pictures, collisions, slots, overruns, rules and formulas are what the eye should check), or not compared; texts whose
+// raised full stop (a decimal point) is drawn as a middle dot; on a side open for any of these, figures with labels far off or
+// long. A reason with a place is marked there: a line found by its text, an object by its id, a box in its frame.
 
 import crypto from "node:crypto";
 import { canonical } from "../core/json.ts";
@@ -267,6 +267,8 @@ function objectReasons(out: Reasons, frames: ReturnType<typeof framesOf>, work: 
   const figure = (o: Obj) => o.t === "group" && o.role === "figure";
   const far = where((o, w) => figure(o) && !!w?.far), long = where((o, w) => figure(o) && !!w?.long), raised = where((o, w) => o.t === "text" && !!w?.raised);
   if (raised.length) { why.push(`printed: ${plural(raised.length, "text")} with a raised full stop for a decimal point, drawn as a middle dot`); for (const [n, id] of raised) marks.push(...at.object(n, id, "a decimal point printed as a raised full stop: drawn as the middle dot it stands for (does it fit?)")); }
+  if (!why.length) return;                            // (a figure's labels hold no side open on their own: its words have passed, and 30 such sides judged
+                                                      //  against the print were all right, their "long labels" boxed passages and tables: )
   if (far.length) { why.push(`figures: ${far.length} with labels far off`); for (const [n, id] of far) marks.push(...at.object(n, id, "figure: labels far from where they were printed")); }
   if (long.length) { why.push(`figures: ${plural(long.length, "label")} of five words or more`); for (const [n, id] of long) marks.push(...at.object(n, id, "figure label of five words or more: a sentence the figure took?")); }
 }

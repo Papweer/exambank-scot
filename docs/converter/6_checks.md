@@ -166,7 +166,8 @@ cleared](#how-a-flag-is-cleared)). The scheme's header row is not checked.
 | `sheets` | The question names a supplementary sheet its paper lacks (the index's `sheets_missing`) |
 
 Figures whose labels lie far from them (`far`) or run to five words or more (`long`) are counted, not failed; the
-review list gives them reasons.
+review list gives them reasons only on a side something else holds open (: 30 sides open for labels alone,
+judged against the print on 2026-11-01, were all right).
 
 ### reset
 
@@ -503,7 +504,7 @@ in the `todo` table):
 | look: N words drawn unlike the print | Word findings on any other side |
 | look: N pictures not drawn as printed, texts running into a line, labels not as printed, lines running past their text, rules drawn or left out unlike the print, formulas drawn unlike or away from the print | The comparison's pictures, collisions, slots, overrun, lines and formulas |
 | printed: N texts with a raised full stop for a decimal point, drawn as a middle dot | Texts with `raised` letters in the work file |
-| figures: N with labels far off; N labels of five words or more | Figures marked `far` or `long` |
+| figures: N with labels far off; N labels of five words or more | Figures marked `far` or `long`, on a side already open |
 | changed since your verdict | Added by the server when a verdict's digest is not the side's ([Verdicts and digests](#verdicts-and-digests)) |
 
 **Malformed** (the maintainer, 2026-10-25: what a reader sees broken, not spacing or sizes): a conversion that failed;
@@ -669,8 +670,7 @@ A flag goes away for good by a change at its cause, then `convert` and `compare`
 Some flags stay by design and are judged, not fixed: spacing the site does not follow that runs into nothing, a
 decimal point printed as a raised full stop and drawn as the middle dot it stands for, characters sqa-font draws in a
 design of its own (`made` in `shared/fonts/sqa-font-sources.json`: its en and em dashes, ®) where they differ from the
-print, figure labels far off or long, re-set sides, and formulas a little unlike their print where MathJax cannot come
-closer.
+print, re-set sides, and formulas a little unlike their print where MathJax cannot come closer.
 
 ## Tests
 

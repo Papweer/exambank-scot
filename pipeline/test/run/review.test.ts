@@ -23,6 +23,15 @@ test("review: a clean side has no reason but that it was not compared", () => {
   assert.deepEqual([e.todo.paper!.why, e.todo.paper!.malformed], [["not compared"], undefined]);
 });
 
+test("review: a figure's labels hold no side open on their own, but are named on a side something else does", () => {
+  const figure = { ...q, pieces: { stem: { objects: [{ t: "group", role: "figure", id: "o1", x: 0, y: 0, w: 100, h: 50, children: [] }] } } };
+  const work = { objects: { o1: { far: true, long: true } } }, compared = { frames: {}, objects: { n: 0, cleared: 0 } };
+  const clean = reviewEntry(figure as never, work as never, checks(), compared).todo["paper"]!;
+  assert.deepEqual([clean.why, clean.marks], [[], undefined]);
+  const open = reviewEntry(figure as never, work as never, checks()).todo["paper"]!;
+  assert.deepEqual(open.why, ["not compared", "figures: 1 with labels far off", "figures: 1 label of five words or more"]);
+});
+
 test("review: a maths reason names its formulas, LaTeX and measure, and marks each where the page sets it", () => {
   const withFormula = { ...q, ms_style: { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }, sub: { size: 0.67, down: 0.25 } },
     ms: { b: { objects: [{ t: "text", id: "o5", x: 10, y: 20, w: 200, h: 14, paras: [{ runs: [{ s: "v = " }, { tex: "({-}9\\cdot8)t" }] }] }] } } };
