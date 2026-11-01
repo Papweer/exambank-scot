@@ -265,11 +265,14 @@ function lineWord(words: readonly Word[], [x0, y0, x1, y1]: Box): Word | null {
   return near.length ? near.reduce((a, b) => (gap(b) < gap(a) ? b : a)) : null;
 }
 
-/** the character of text nearest a box, on any side: over or under it too, a fraction's other part */
+/** the character of text nearest a box, on any side: over or under it too, a fraction's other part; no script's: the 3
+ *  of N5 Applications 2021 scheme Q1's "…³" */
 function nearestWord(words: readonly Word[], [x0, y0, x1, y1]: Box): Word | null {
-  const gap = (w: Word) => Math.max(0, w.box[0] - x1, x0 - w.box[2], w.box[1] - y1, y0 - w.box[3]);
-  return words.length ? words.reduce((a, b) => (gap(b) < gap(a) ? b : a)) : null;
+  const gap = (w: Word) => Math.max(0, w.box[0] - x1, x0 - w.box[2], w.box[1] - y1, y0 - w.box[3]), size = textSize(words);
+  const full = words.filter((w) => w.size >= FULL_SIZE * size);
+  return full.length ? full.reduce((a, b) => (gap(b) < gap(a) ? b : a)) : null;
 }
+const FULL_SIZE = 0.8;                                 // of the page's text size: no script's
 
 /** a drawn stacked fraction: fewer shapes than a cluster asks, a short rule (FRACTION em) across them, within its
  *  width, and their contours, some wholly over it, some wholly under (a numerator and denominator drawn as one outline:

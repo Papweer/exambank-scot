@@ -540,9 +540,9 @@ baseline are fitted (`fitScale()`, `FIT`: shapes alike their references by 0.9 o
 and 2.5 times the text size; the best beats the line's by 0.2 a shape). A picture is listed when half its shapes or
 more are read (`PICTURE_READ`) and it is not a bar alone or a lone shape with no text on its line. Marks are sure as
 read (`readSurely()`), and an ellipsis needs text near it on any side, not on its line: a fraction's numerator (`…/14`), an
-integral's limit, its size the nearest text's (three dots say none). Each stands on its own ink, its baseline its foot (`ON_INK`):
-nothing above it to place it by. An arrow or a dot takes no side bearing (`NO_BEARING`): its box would part a formula from
-the word before it.
+integral's limit, its size the nearest text's (three dots say none). An ellipsis, and an arrow or a dot read alone, stands on its own
+ink, its baseline its foot: nothing beside it to place it by; a → in a formula's picture keeps its line's. An arrow or a dot takes
+no side bearing (`NO_BEARING`): its box would part a formula from the word before it.
 
 **For review.** `documentOutlines(doc)` keeps each document's clusters and readings in
 `courses/<c>/pipeline/cache/outlines/<source>.json`, under a stamp of the raw key and `outlinereads.ts`'s code. The
@@ -559,7 +559,7 @@ judge. `node pipeline/tools/acceptreadings.ts COURSE…`
 accepts unreviewed the clusters read surely (`readSurely()`), pictures and outline characters (marked `auto`), but any
 cluster the maintainer has accepted or rejected (`review.json` `outlines`); an auto acceptance follows its reading when
 run again, and goes when it is no longer read surely. Read surely: whole, each character at a score of 0.9 or more (the
-reader takes 0.85), not a lone circle (O, o, 0, °, ○: most often a diagram's ball), no hyphen between digits (a point
+reader takes 0.85), no lone letter or circle (`LONE_SHAPE`: most often a diagram's, a ball read O or Q, a map key's faded bars read m; a person may accept one), no run of dashes (`V⎓`), no hyphen between digits (a point
 printed as a bar, "2-4", or a minus typed as one), and printed text beside it on its line (its baseline within 0.3 of
 its size of the cluster's height, the cluster within 1.5 of it, the two sizes within twice each other). A cluster off
 any line of text is a figure's: the figure draws it as printed whatever it reads as (AH Physics 2014's spring coils read

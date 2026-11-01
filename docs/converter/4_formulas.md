@@ -462,6 +462,10 @@ Each item of a line gets a kind:
   no seed on its line (a line of its digits stays text), and a formula still runs on past its edge as read.
 - **A script word** (`scriptWord`): three letters or more at a script's level, no function's name, is no script of a construct it
   follows: a line of text, not the fraction's subscript.
+- **Italic products** (`italicProducts`): an italic word of the text face, `PRODUCT` (3) letters at most, set within
+  `PRODUCT_ROOM` (0.45 em) after a formula's item, a digit, a closing bracket, a sign or (two letters) a slash, is a product of letters, a seed:
+  `∫ … dx`, `V = IR`, `+ Cxe³ˣ` (old schemes, Word's italics, no equation editor), its scripts with it; never one of `SMALL_WORDS`
+  or `UNITS`, nor a word's shape (`SAID`: "tie", "lac") but after a sign, and "at" only after one (`v = u + at`).
 - **Italic seeds** (`italicSeeds`): an italic run of the text face is maths where it is one letter inside upright text,
   or a formula of letters and digits joined by `= + − - × /` (no word of three letters). A part referred to by its
   question's number is no maths: a letter between brackets right after a number on the line ("QUESTION 14(b)", the
@@ -493,7 +497,10 @@ From each seed or maths item, a formula's span:
   0.35 em, beside a sign MathJax spaces or before a function name, which TeX and MathType space as an operator: old AH
   Mathematics' schemes leave 0.37 em in "i sin θ"; plus the width of one space glyph of a maths face, MathType's own) in the
   larger size: seeds, maths items and a script right after the last join; a "between" item joins only where no space
-  came since the last formula glyph; anything else ends it. A sentence's stop at its end is left out. **Weight:** a bold
+  came since the last formula glyph, or where the formula has ended on a sign and this is what the sign acts on (`awaited`: a
+  number, no word's start, "+ 3CO₂"; a minus): "x = 41", its "=" taken, not "v = 3·0" in a text face, its "=" left; anything
+  else ends it, but that a function's name it has ended on takes its argument in the text's face (`argumentEnd`: `sin A`, `cos DEF`, a
+  Greek letter). A sentence's stop at its end is left out, after a number a sign took past a space too ("x < 2."). **Weight:** a bold
   digit or bracket on the line joins a formula only where the formula's letters and digits (not Symbol's signs) are
   all bold too: the schemes print their marks in bold beside formulas set in regular weight ("(1)", "(1),(1)", old AH
   Mathematics 2011's "1M"), and old schemes reprint a question in bold, its formulas bold throughout ("y = −2, x = 3.");

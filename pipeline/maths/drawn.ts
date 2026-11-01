@@ -125,14 +125,14 @@ function drawnArrow(near: Near, sh: Shapes, head: number, r: Box, strokes: reado
 }
 
 /** an arrow drawn whole, one filled outline: a shaft's flat end at its left, one point at its right, level with its
- *  middle (old AH Mathematics 2013 Q9's AB→, old Higher 2013's TC→) -> its glyph; null but over letters, digits a graph's
- *  scale under its axis (AH Mechanics 2016 scheme Q6) */
+ *  middle (old AH Mathematics 2013 Q9's AB→, old Higher 2013's TC→) -> its glyph; null but over two or three letters: digits a
+ *  graph's scale under its axis (AH Mechanics 2016 scheme Q6), one letter a diagram's arrow over a label */
 function filledArrow(near: Near, d: number, r: Box, strokes: readonly ArrayLike<number>[], n: number): MG | null {
   const y = (r[1] + r[3]) / 2, xs = strokes.map((p) => p[0]!), tip = strokes.filter((p) => r[2] - p[0]! <= ARROW_JOIN);
   if (strokes.length !== FILLED_ARROW || r[2] - r[0] < ARROW_LONG * (r[3] - r[1]) || xs.filter((x) => x - r[0] <= ARROW_JOIN).length !== 2) return null;
   if (tip.length !== 1 || Math.abs(tip[0]![1]! - y) > ARROW_JOIN) return null;
   const under = underArrow(near, r[0], r[2], y);
-  return under.length && under.every((g) => isAlpha(g.c)) ? drawnGlyph("→", n, d, median(under.map((g) => g.size)), r, y) : null;
+  return under.length >= 2 && under.length <= 3 && under.every((g) => isAlpha(g.c)) ? drawnGlyph("→", n, d, median(under.map((g) => g.size)), r, y) : null;
 }
 
 /** brackets MathType drew as shapes (narrow, tall, beside a line's text, in facing pairs: "(" or ")" by the way the

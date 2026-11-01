@@ -12,6 +12,8 @@ import { conGlyphs, FUNCTIONS, isCon, SIGNS_SPACED, type Item, type MG } from ".
 
 const OPERATOR_ROOM = 0.35;         // em more a formula may leave beside an operator than the widest word space
 const OPENING = "([", CLOSING = ")]";
+const OPERAND_START = "−-–±";        // what a sign can act on, beside a number
+const ANGLE_LETTERS = 3;            // an angle's name, cos DEF, at most
 /** a kind a span grows over and can start from, at either end of it */
 const growsOver = (k: Kind) => k === "seed" || k === "maths" || k === "object";
 
@@ -100,9 +102,39 @@ const scriptAcross = (ln: readonly Item[], k: number, last: number, prev: Item) 
   return lvOf(g) !== 0 && !isCon(g) && isAlnum(g.c) && ln.slice(last + 1, k).every(sp) && touch(prev, g) && !(k + 1 < ln.length && !sp(ln[k + 1]!) && touch(g, ln[k + 1]!));
 };
 
-/** ln[k] a script straight after the span's last item: no quotation mark, no word a construct took for its script */
+/** ln[k] a script straight after the span's last item: no quotation mark, no word a construct took for its script, none on
+ *  an ellipsis, no base (N5 Applications 2021 scheme Q1's "…³", a step's number) */
 const scriptAfter = (ln: readonly Item[], k: number, last: number) =>
-  lvOf(ln[k]!) !== 0 && k === last + 1 && !QUOTES.includes(ch(ln[k]!)) && !(isCon(ln[last]!) && scriptWord(ln, k));
+  lvOf(ln[k]!) !== 0 && k === last + 1 && !QUOTES.includes(ch(ln[k]!)) && !(isCon(ln[last]!) && scriptWord(ln, k)) && ch(ln[last]!) !== "…";
+
+/** ln[k] what the sign the span has ended on acts on, a typed space before it: a number ("x = 41", no word's start: old
+ *  Higher Chemistry 2014's "+ 3CO₂"), a minus; no bracket, which it may not close. Without a sign taken it stays the text's:
+ *  "v = 3·0" in a text face */
+function awaited(ln: readonly Item[], last: number, k: number): boolean {
+  if ((!SIGNS_SPACED.has(ch(ln[last]!)) && nameEnds(ln, last) < 0) || lvOf(ln[k]!) !== lvOf(ln[last]!)) return false;
+  if (OPERAND_START.includes(ch(ln[k]!))) return true;
+  let j = k;
+  while (j + 1 < ln.length && num(ln[j]!) && inNumber(ln[j]!, ln[j + 1]!)) j++;
+  return num(ln[k]!) && !(j + 1 < ln.length && isAlpha(ch(ln[j + 1]!)) && touch(ln[j]!, ln[j + 1]!));
+}
+
+/** the first letter of the function's name the span ends on, -1 where it ends on none */
+function nameEnds(ln: readonly Item[], last: number): number {
+  let j = last;
+  while (j > 0 && !isCon(ln[j - 1]!) && isAlpha(ch(ln[j - 1]!)) && lvOf(ln[j - 1]!) === 0 && touch(ln[j - 1]!, ln[j]!)) j--;
+  const name = ln.slice(j, last + 1).map(ch).join("");
+  return FUNCTIONS.has(name) && !WORDS_TOO.has(name) ? j : -1;
+}
+
+/** the end of the argument at ln[k] of the function's name a span ends on, in the text's face: a capital or two or three,
+ *  an angle (old Higher Mathematics' sin A, cos DEF), or a Greek letter; -1 where it is none: a word's letters run on */
+function argumentEnd(ln: readonly Item[], k: number): number {
+  const letter = (m: number) => m < ln.length && !isCon(ln[m]!) && isAlpha(ch(ln[m]!)) && lvOf(ln[m]!) === 0;
+  if (!letter(k) || !(isUpper(ch(ln[k]!)) || /[α-ω]/.test(ch(ln[k]!)))) return -1;
+  let j = k;
+  while (j - k + 1 < ANGLE_LETTERS && letter(j + 1) && isUpper(ch(ln[j + 1]!)) && touch(ln[j]!, ln[j + 1]!)) j++;
+  return letter(j + 1) && touch(ln[j]!, ln[j + 1]!) ? -1 : j;
+}
 
 /** the last item of a span growing right from ln[i], over formula glyphs and what lies between them */
 function grownRight(ln: readonly Item[], kinds: readonly Kind[], i: number, widest: number): number {
@@ -115,8 +147,12 @@ function grownRight(ln: readonly Item[], kinds: readonly Kind[], i: number, wide
     if (pastRoom(ln, kinds, i, k, prev, widest)) break;
     if (sp(g)) { if (!(g as MG).setBack) spaced = true; }
     else if (growsOver(kinds[k]!) || scriptAcross(ln, k, last, prev) || scriptAfter(ln, k, last)) { last = k; spaced = false; }
-    else if (kinds[k] === "between" || kinds[k] === "name") { if (!spaced) last = k; }
-    else break;
+    else if (kinds[k] === "between" || kinds[k] === "name") { if (!spaced || awaited(ln, last, k)) { last = k; spaced = false; } }
+    else {
+      const end = nameEnds(ln, last) >= 0 ? argumentEnd(ln, k) : -1;
+      if (end < 0) break;
+      last = k = end; spaced = false;
+    }
   }
   // a prescript at its end takes what it stands on, N5 Chemistry 2025 scheme Q7's ₅₄Xe, an element's second letter with it
   if (last + 1 < ln.length && lvOf(ln[last]!) !== 0 && lvOf(ln[last + 1]!) === 0 && !isCon(ln[last + 1]!) && isUpper(ch(ln[last + 1]!)) && prescript(ln, last + 1)) {
@@ -158,7 +194,10 @@ function span(ln: readonly Item[], kinds: readonly Kind[], i: number, text: Item
   if (n) { text.splice(text.length - n, n); i -= n; }   // (a function name set against it: "sinθ")
   const b = bracketed(ln, kinds, start, i, last, text, widest);
   ({ i, last } = b);
-  while (last + 1 < ln.length && inNumber(ln[last]!, ln[last + 1]!)) last++;   // (nor end inside a number)
+  // (nor end inside a number; but a sentence's stop after a number a sign took past a space: "x < 2.")
+  const spacedOff = (m: number) => { while (m > 0 && num(ln[m]!)) m--; return sp(ln[m]!); };
+  const stop = (m: number) => STOPS.includes(ch(ln[m]!)) && spacedOff(m - 1) && !(m + 1 < ln.length && inNumber(ln[m]!, ln[m + 1]!));
+  while (last + 1 < ln.length && inNumber(ln[last]!, ln[last + 1]!) && !stop(last + 1)) last++;
   return { i, last, end: b.end };
 }
 

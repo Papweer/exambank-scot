@@ -269,6 +269,32 @@ test("Word's stretched arrow over letters is a vector: its head and U+20D7s over
   assert.ok(tex.includes("overrightarrow") && !tex.includes("\u20D7"), tex!);
 });
 
+test("a number after a sign the formula took joins it, a typed space between; a word's start or a sign left out stays the text's", () => {
+  const eq = (after: string, sign = "=") => texs([...word("x", 100, { y: 120, f: IT }), ...word(sign, 106, { y: 120, f: SYM }), ...word(" ", 112, { y: 120, f: TEXT, w: 3 }), ...word(after, 115, { y: 120, f: TEXT })]);
+  assert.deepEqual(eq("41"), ["x=41"]);
+  assert.deepEqual(eq("3CO"), ["x="]);
+  assert.deepEqual(eq("-3"), ["x=-3"]);
+  assert.deepEqual(eq("then"), ["x="]);
+});
+
+test("an italic product of letters against a formula joins it, a word or a unit stays the text's; \"at\" only after a sign", () => {
+  const after = (w: string, sign = "=") => texs([...word("V", 100, { y: 120, f: IT }), ...word(sign, 107, { y: 120, f: SYM }), ...word(w, 114, { y: 120, f: TEXT_IT })]);
+  assert.deepEqual(after("IR"), ["V=IR"]);
+  assert.deepEqual(after("at", "+"), ["V+at"]);
+  assert.deepEqual(after("and"), ["V="]);
+  assert.deepEqual(after("kN"), ["V="]);
+  assert.deepEqual(after("words"), ["V="]);
+});
+
+test("a function's name takes the capitals of its angle in the text's face, no word's: cos A, cos DEF", () => {
+  const cos = (w: string) => texs([...word("2", 90, { y: 120, f: UP }), ...word("cos", 97, { y: 120, f: UP }), ...word(" ", 113, { y: 120, f: TEXT, w: 3 }), ...word(w, 116, { y: 120, f: TEXT })]);
+  assert.deepEqual(cos("A"), ["2\\cos\\mathrm{A}"]);
+  assert.deepEqual(cos("DEF"), ["2\\cos\\text{DEF}"]);
+  assert.deepEqual(cos("Then"), ["2\\cos"]);
+  const set = texs([...word("2sinAcosA", 90, { y: 120, f: UP })]);
+  assert.deepEqual(set, ["2\\sin\\mathrm{A}\\cos\\mathrm{A}"]);
+});
+
 test("a closing bracket before a seed, its open one a label's, stays text: (ab) x = 2, as Higher 2017 scheme Q5's (a) PQ→", () => {
   const gs: G[] = [...word("(ab)", 90, { y: 120, f: TEXT }), ...word("x", 108, { y: 120, f: IT }), ...word("=2", 114, { y: 120, f: SYM })];
   assert.deepEqual(texs(gs), ["x=2"]);

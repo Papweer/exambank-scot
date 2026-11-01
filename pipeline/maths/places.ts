@@ -57,7 +57,8 @@ export function byPlace(items: readonly (G & { place: string })[], size: number)
     seq.push({ c: it.c, x: it.x, y: it.y, s: TALL.includes(it.c) ? null : it.s });
   }
   for (const [p, seq] of out) {                       // (an arrow longer than MathJax's drawn from its two ends)
-    if (p.split("/").pop() === "over" && seq.map((g) => g.c).sort().join("") === "←→") out.set(p, [seq.reduce((a, b) => (b.x > a.x ? b : a))]);
+    const over = p.split("/").pop() === "over";       // (over letters, every shaft: two vectors' pieces cross, old Higher 2014 scheme Q4's OB.OD)
+    if (over && seq.some((g) => g.c === "→")) out.set(p, seq.filter((g) => g.c !== "←"));
     else out.set(p, seq.filter((g, k) => !(g.c === "←" && seq[k + 1]?.c === "→")));
   }
   return out;
@@ -86,7 +87,9 @@ export function places(expect: readonly Expect[], t: Typeset, size: number, num:
     const part = (y: number | null) => median(ws.flatMap((w, k) => (w.y !== null && gs[k]!.y === y ? [w.y - y!] : [])));
     ws.forEach((w, k) => {
       const g = gs[k]!;
-      pairs.push({ c: w.c, place: p, px: w.x - x0w, dx: (w.x - x0w) - (g.x - x0g), dy: w.y !== null && g.y !== null ? w.y - g.y - part(g.y) : null,
+      // (a vector's arrow is stretched to its letters, drawn from its head at the end, printed from its start: no measure of along)
+      const along = p.split("/").pop() === "over" && w.c === "→" ? 0 : (w.x - x0w) - (g.x - x0g);
+      pairs.push({ c: w.c, place: p, px: w.x - x0w, dx: along, dy: w.y !== null && g.y !== null ? w.y - g.y - part(g.y) : null,
         size: w.s && g.s ? w.s / g.s : null });
     });
   }

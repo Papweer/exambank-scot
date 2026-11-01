@@ -88,6 +88,8 @@ test("outlines: a cluster read surely: whole, well read, in a line of printed te
   assert.equal(readSurely(pg, read(["×", ""].map((c) => c || null) as string[])), false);   // (not whole)
   assert.equal(readSurely(pg, read(["O"])), false);                         // (a lone circle: a diagram's ball)
   assert.equal(readSurely(pg, read(["Q"])), false);                         // (a shaded ball: a neutron read a Q)
+  assert.equal(readSurely(pg, read(["m"])), false);                         // (a map key's faded bars)
+  assert.equal(readSurely(pg, read(["V", "−", "-"])), false);               // (a run of dashes: the DC sign)
   const mark = (c: string, family: string | null) => ({ ...read([c], 1, [300, 200, 320, 202]), picture: 0, chars: [{ ...read([c]).chars[0]!, family, score: 1 }] });
   assert.equal(readSurely(pg, mark("→", null)), true);                      // (a mark read: by what it stands on, off any line)
   assert.equal(readSurely(pg, mark("°", "serif")), false);                  // (a ring matched by a reference: a lone circle)

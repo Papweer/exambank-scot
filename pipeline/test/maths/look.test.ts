@@ -18,6 +18,11 @@ const moved = (ink: Ink, dx: number): Ink => {
   return { ...ink, data };
 };
 
+test("arrows over letters count by their heads, their shafts crossing (old Higher 2014 scheme Q4's OB.OD), and say nothing along", () => {
+  const over = (c: string, x: number) => ({ c, x, y: 0, s: 1, place: "over" });
+  assert.deepEqual(byPlace([over("←", 0), over("←", 12), over("→", 10), over("→", 22)], 10).get("over")!.map((g) => g.c), ["→", "→"]);
+});
+
 test("a formula set as typeset pairs every glyph in its place, none off", () => {
   const tex = "E_{k}=\\dfrac{1}{2}mv^{2}", p = places(expectOf(tex, 12), typeset(tex), 12, 1);
   assert.ok(p.same, JSON.stringify(p.differs));

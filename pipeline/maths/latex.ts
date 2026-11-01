@@ -103,9 +103,13 @@ const PILE_PITCH = 1.3;             // em: MathJax's baselines in a pile of text
 const PILE_GAP = 0.3;               // em: and what it leaves between one row's ink and the next's at least
 const PITCH_KEEP = 0.05;            // em: a pile's row set this much further apart or closer than MathJax's gets its own gap
 
+/** an accent's height a measure: it has its letter's baseline, a font's, not its own ink's foot, a mark read from a picture */
+const onItsLine = (acc: MG, g: MG): boolean => Math.abs(acc.y - g.y) < ACCENT_LINE * g.size;
+const ACCENT_LINE = 0.3;            // em
+
 /** an upright word's LaTeX: function names as operators (the longest first, run together as MathType sets them,
- *  "lnsin", or after one letter, "isin" in r(cos θ + i sin θ)), any other word \text{} (three letters or more, where
- *  text) or \mathrm{} ("sine": a name with letters after it is a word) */
+ *  "lnsin", or after one letter, "isin" in r(cos θ + i sin θ), or before capitals, an angle's, "sinA cosA"), any other word
+ *  \text{} (three letters or more, where text) or \mathrm{} ("sine": a name with small letters after it is a word) */
 function upright(word: string, text = true, typed = false): string {
   const parts: string[] = [];
   for (let k = 0; k < word.length;) {
@@ -114,8 +118,8 @@ function upright(word: string, text = true, typed = false): string {
     else if (parts.length && !FUNCTIONS.has(parts[parts.length - 1]!)) { parts[parts.length - 1] = parts[parts.length - 1]! + word[k]!; k++; }
     else { parts.push(word[k]!); k++; }
   }
-  const names = parts.map((p) => FUNCTIONS.has(p));
-  if (names.some(Boolean) && names[names.length - 1] && parts.every((t, i) => names[i] || t.length === 1))
+  const names = parts.map((p) => FUNCTIONS.has(p)), angle = (t: string | undefined) => !!t && /^[A-Z]{1,3}$/.test(t);   // (a name's capitals: sin A)
+  if (names.some(Boolean) && (names[names.length - 1] || angle(parts[parts.length - 1])) && parts.every((t, i) => names[i] || t.length === 1 || angle(t)))
     return parts.map((t, i) => (names[i] && !typed ? (TEX_FUNCTIONS.has(t) ? "\\" + t : `\\operatorname{${t}}`) : `\\mathrm{${t}}`)).join("");
   return (text && word.length >= 3 ? "\\text{" : "\\mathrm{") + word + "}";
 }
@@ -274,7 +278,7 @@ class Printer {
       }
       if ("²³".includes(b.c)) this.add(b.c === "²" ? "2" : "3", join(at, "sup"), b, true, true);   // (set as a power: print())
       else this.add(want(b), at, b, true, true);
-      if (b.acc && b.acc.c !== STRUCK) this.add(canon(b.acc.c), join(at, "over"), b.acc, true, false);
+      if (b.acc && b.acc.c !== STRUCK) this.add(canon(b.acc.c), join(at, "over"), b.acc, onItsLine(b.acc, b), false);
       const up = asciiAlpha(b.c) && !italic(b) && !b.acc && b.cancel === undefined && !bold(b);
       const post = this.scripts(a, at);
       if (up) {
@@ -332,7 +336,7 @@ class Printer {
         continue;
       }
       this.add(want(t), at, t, true, true);
-      if (t.acc && t.acc.c !== STRUCK) this.add(canon(t.acc.c), join(at, "over"), t.acc, true, false);
+      if (t.acc && t.acc.c !== STRUCK) this.add(canon(t.acc.c), join(at, "over"), t.acc, onItsLine(t.acc, t), false);
       const space = prev && spaceOf(t.box[0] - (isCon(prev) ? prev.box[2] : reach(prev)), t.size, !!t.spaced, t.c, isCon(prev) ? null : prev.c, false, true);
       if (space) { flush(c); out.push(space); }
       const l = t.c.normalize("NFKC");

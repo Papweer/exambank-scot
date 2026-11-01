@@ -88,8 +88,9 @@ export function documentOutlines(doc: DocModel, names: NameTable): ReadCluster[]
   if (kept?.stamp === now) return kept.clusters;
   const out: ReadCluster[] = [];
   const entry = (cl: Cluster, found: Found[]): ReadCluster => {
+    // (a mark over a letter read alone stands on its own ink: nothing beside it to place it by; a formula's → on its line)
     const chars = found.map((f) => ({ c: f.c, rival: f.rival, score: Math.round(f.score * 100) / 100, family: f.ref?.family ?? null, box: r1box(f.box),
-      drawings: f.drawings, ...placed(f.box, f.c && f.ref ? [f.ref.shape] : [], cl) }));
+      drawings: f.drawings, ...(!f.ref && NO_BEARING.includes(f.c ?? " ") ? { size: r1(cl.em), base: r1(f.box[3]) } : placed(f.box, f.c && f.ref ? [f.ref.shape] : [], cl)) }));
     if (cl.picture !== undefined) settle(chars, cl);
     return { page: cl.page, box: r1box(cl.box), em: r1(cl.em), baseline: r1(cl.baseline), ...(cl.picture !== undefined ? { picture: cl.picture } : {}), chars };
   };
@@ -193,19 +194,20 @@ function signsByNeighbours(signs: readonly Placed[], chars: readonly Placed[]): 
 }
 type Placed = { c: string | null; box: Box; size: number; base: number };
 
-const LONE_CIRCLE = /^[OoQ0°○]$/;  // read as one of these alone: most often a diagram's ball (a shaded one a Q: N5 Physics 2017 Q7's neutron)
+const LONE_SHAPE = /^[A-Za-z0°○]$/; // read as one of these alone: most often a diagram's (a shaded ball a Q, N5 Physics 2017 Q7's neutron;
+                                    // faded bars an m, Higher Geography 2016's key), the review page's to take
 const READ_MARK = /^[→˙°]$/u;       // readPicture's marks, no reference's: read by what they stand on
 const SURE = 0.9;                   // a character read this well (the reader takes SHAPE_MIN) is sure
 const LINE = 0.3, GAP = 1.5, SIZES = 2;   // of the printed text's size: its baseline within LINE of the cluster's height,
                                     // the cluster within GAP of it, the two sizes within SIZES of each other
 /** a cluster read whole and surely: marks alone (readPicture's, each by what it stands on), or each character well read,
- *  not a lone circle, no hyphen between digits (a point printed as a bar, "2-4", or a minus typed as one), and printed
+ *  no lone letter or circle, no hyphen between digits (a point printed as a bar, "2-4", or a minus typed as one), and printed
  *  text beside it on its line at about its size. Off a line of text it is a figure's, drawn as printed whatever it reads
  *  as (a spring's coils read "••", a structure's CH₃, a graph's scale): reading it gains nothing */
 export function readSurely(pg: PageModel, cl: ReadCluster): boolean {
   if (cl.picture !== undefined && cl.chars.every((r) => !r.family && READ_MARK.test(r.c ?? ""))) return true;
   const s = cl.chars.map((r) => r.c ?? "").join("");
-  if (!cl.chars.every((r) => r.c && r.score >= SURE) || LONE_CIRCLE.test(s) || /\d-\d/.test(s)) return false;
+  if (!cl.chars.every((r) => r.c && r.score >= SURE) || LONE_SHAPE.test(s) || /\d-\d|[-−]-/.test(s)) return false;   // (dashes no sign's: N5 Electronics 2019's V⎓)
   const g = pg.glyphs, [x0, y0, x1, y1] = cl.box, dots = s === "…".repeat(cl.chars.length);   // (an ellipsis is one in a fraction's
   for (let k = 0; k < g.n; k++) {                                                              //  part or a limit too: text over or under it)
     const sz = g.size[k]!, y = g.y[k]!;
@@ -258,7 +260,7 @@ export function outlineFamily(c: string, reading: ReadChar | null): string {
   return MT_EXTRA.includes(c) || fam === "maths-extra" ? "maths-extra" : "symbol";      // (a sign: a formula's, never text)
 }
 const MT_EXTRA = "ℝℤℚℕℂ˙…";         // (its double-struck letters, the dot it sets over a letter, its ellipsis)
-const ON_INK = "…→˙", NO_BEARING = "→˙";   // (a mark over letters none: it would part a formula from the word before it, N5 2021 scheme Q17's "of AC→")
+const NO_BEARING = "→˙";              // (a mark over letters none: it would part a formula from the word before it, N5 2021 scheme Q17's "of AC→")
 export const BEARING = 0.05;        // em: a side bearing an outline character's box takes either side of its ink (Times New
                                     // Roman's italic and Symbol's run 0.02-0.08): its gaps then read as a font's
 
@@ -295,7 +297,7 @@ export function withOutlines(g: Glyphs, drawings: Drawings, pictures: Pictures, 
   };
   add.forEach((ch, j) => {
     const k = g.n + j, b = ch.box, info = OUTLINE_FONTS[ch.family] ?? OUTLINE_FONTS.symbol!;
-    const size = ch.size, y = ON_INK.includes(ch.c) ? b[3] : ch.base;   // (on the line their ink stands on: nothing above it to place them by)
+    const size = ch.size, y = ch.c === "…" ? b[3] : ch.base;   // (on the line their ink stands on: nothing above it to place them by)
     out.c.push(ch.c);
     out.font[k] = fontOf(ch.family); out.size[k] = size; out.sy[k] = 1; out.bold[k] = info.bold ? 1 : 0; out.italic[k] = info.italic ? 1 : 0;
     const side = NO_BEARING.includes(ch.c) ? 0 : BEARING * size;   // (its box: its ink and a side bearing either side, as a font's)

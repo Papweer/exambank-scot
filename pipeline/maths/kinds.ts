@@ -8,10 +8,16 @@ import { tallGlyph } from "./brackets.ts";
 import type { ReadInput } from "./formulas.ts";
 import { along, ch, examinerMark, FUNCTION_ROOM, lvOf, MATHS_ONLY, QUOTES, sp, STACK_TOUCH, STOPS, touch, WORDS_TOO } from "./items.ts";
 import { marks } from "./marks.ts";
-import { conGlyphs, FUNCTIONS, isCon, type Item, type MG } from "./tree.ts";
+import { conGlyphs, FUNCTIONS, isCon, SIGNS_SPACED, type Item, type MG } from "./tree.ts";
 
 const WORD_TOUCH = 0.2;             // em: and what follows it this close, its word's next letter
+const PRODUCT_ROOM = 0.45;          // em: a product of letters stands this near what it follows (a word space; all the runs measured, less)
 const GREEK_RUN = 3;                // letters: an italic run this short with a Greek letter in it is maths
+const PRODUCT = 3;                  // letters: an italic word this short set against a formula is a product of letters, "dx", "IR", "Cxe³ˣ",
+                                    // but for these, in the text's face in every course (of 545 runs measured against formulas)
+const SMALL_WORDS = new Set(["and", "or", "as", "at", "by", "so", "if", "in", "is", "it", "of", "on", "to", "no", "an", "be", "we", "vs", "sf", "etc", "for", "AND", "OR"]);
+const UNITS = new Set(["kN", "mm", "Nm", "kNm", "Nmm", "MNm", "kg", "kgs", "km", "kJ", "kW", "kV", "mW", "MW", "mA", "µA", "nF", "pF", "µF", "ms", "ns", "kΩ", "mol", "Hz", "kHz", "MHz", "cm", "nm", "mV", "VM"]);
+const SAID = /^[a-z][aeiou][a-z]$/;   // a word's shape, said as one: "tie", "lac", "bit", "pos"; no letters' product but after a sign
 const OPERATORS = "=+−-–×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒…";   // (Word's maths types a minus as an en dash: old Higher 2013 scheme Q24's "V₂ – V₁")
 const FORMULA = /^[\p{L}\p{N}_α-ωΑ-Ω]+([=+−\-×/()]+[\p{L}\p{N}_α-ωΑ-Ω()]*)+$/u;
 
@@ -27,10 +33,12 @@ const FUNCTION_ON = /^([a-z]+)[A-Za-z]$/;             // (a function's name and 
  *  "between" (joins only between), "name" (a function name's: between, spaced as an operator) or none; MathType's
  *  text-style words made text */
 export function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
-  const seeds = new Set([...italicSeeds(ln), ...stacked(ln)]);
+  const seeds = new Set([...italicSeeds(ln), ...italicProducts(ln), ...stacked(ln)]);
   const kinds = ln.map((t) => kindOf(t, seeds, input));
   for (const [a, b] of setApartWords(ln, seeds)) for (let m = a; m < b; m++) kinds[m] = null;
   for (const [a, b] of functionWords(ln, kinds)) for (let m = a; m < b; m++) kinds[m] = "name";
+  // an ellipsis takes no script, no base: a step's number after it, N5 Applications 2021 scheme Q1's "…³"
+  ln.forEach((t, m) => { const next = ln[m + 1]; if (!isCon(t) && t.c === "…" && next && lvOf(next) !== 0) kinds[m] = "between"; });
   inObjects(ln, kinds);
   // a scheme's marks are the text's, "(1)" in stretched brackets too
   const mark = marks(ln.filter((t): t is MG => !isCon(t) && !sp(t)), input.ss, input.size);
@@ -136,6 +144,31 @@ function italicSeeds(line: readonly Item[]): Set<Item> {
     } else if ((FORMULA.test(s) && /[=+−\-×/]/.test(s) && !/[A-Za-z]{3,}/.test(s)) || (s.length <= GREEK_RUN && /[α-ω]/.test(s))) run.forEach((t) => seeds.add(t));
   }
   return seeds;
+}
+
+/** the italic words of a line (the text face) that are products of letters: no word or unit, PRODUCT letters at most, set
+ *  within a word space after a formula's item, a digit, a closing bracket, a sign or a slash ("∫ … dx", "V = IR", "+ Cxe³ˣ",
+ *  "ds/dt"); "at" only after a sign ("v = u + at"), elsewhere the word */
+function italicProducts(line: readonly Item[]): Item[] {
+  const out: Item[] = [], word = (t: Item) => !isCon(t) && t.role === "text" && (t as MG).it && isAlpha(ch(t)) && lvOf(t) === 0;
+  for (let k = 0; k < line.length;) {
+    if (!word(line[k]!)) { k++; continue; }
+    let j = k + 1;
+    while (j < line.length && word(line[j]!) && touch(line[j - 1]!, line[j]!)) j++;
+    let b = k - 1;
+    while (b >= 0 && sp(line[b]!)) b--;
+    const w = line.slice(k, j).map(ch).join(""), before = b >= 0 ? line[b]! : null;
+    const sign = !!before && (SIGNS_SPACED.has(ch(before)) || (ch(before) === "/" && w.length === 2));   // (dt, no Taq: "ds/dt", "DNA/Taq")
+    const formula = !!before && (isCon(before) || before.role !== "text" || isDigit(ch(before)) || ")]".includes(ch(before)) || sign) && !(!isCon(before) && before.it);
+    const next = j < line.length ? line[j]! : null;
+    if (w.length >= 2 && w.length <= PRODUCT && formula && (!SMALL_WORDS.has(w) || (w === "at" && sign)) && !UNITS.has(w) && (sign || !SAID.test(w))
+        && along(line[k]!)[0] - along(before!)[1] <= PRODUCT_ROOM * line[k]!.size && !(next && word(next) && touch(line[j - 1]!, next))) {
+      out.push(...line.slice(k, j));
+      for (let m = j; m < line.length && lvOf(line[m]!) !== 0 && !sp(line[m]!); m++) out.push(line[m]!);   // (its scripts with it: Cxe³ˣ)
+    }
+    k = j;
+  }
+  return out;
 }
 
 /** scripts set one above the other (a superscript over a subscript: nuclear notation ²³⁸₉₂U, also after a base) and
