@@ -97,6 +97,7 @@ function kindOf(g: Item, seeds: ReadonlySet<Item>, input: ReadInput): Kind {
   if (examiners(g)) return null;
   // brackets and a modulus's bars drawn as shapes
   if (g.acc || g.cancel !== undefined || (g.drawn && "|(){}".includes(g.c)) || tallGlyph(g) || BIG_OPS.includes(g.c)) return "seed";
+  if (g.c === "…" && g.family === "maths-extra") return "seed";   // (MathType's dots, a picture's: the house font's are heavier, N5 Applications 2021 scheme Q7's 346·36…)
   if (isSpace(g.c) || STOPS.includes(g.c)) return "between";
   // quotation marks are the text's, in whatever font: AH Mathematics 2025 scheme Q14's “P(x) = −2/x”
   if (QUOTES.includes(g.c)) return null;

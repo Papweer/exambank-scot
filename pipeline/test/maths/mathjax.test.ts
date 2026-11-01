@@ -11,6 +11,13 @@ const shape = (t: Typeset) => JSON.stringify([t.w, t.h, t.d, t.glyphs, t.rules])
 
 before(() => startMathJax());
 
+test("a vector's arrow as tall as it is printed (vec), its foot 0.88 em up, as wide as its letters; a formula after it the font's again", () => {
+  const tex = "\\overrightarrow{\\mathrm{PQ}}", plain = typeset(tex), small = typeset(tex, { vec: 0.14 });
+  assert.ok(Math.abs(small.h - 1.1) < 0.02 && small.w < plain.w - 0.2, `${small.h} ${small.w} ${plain.w}`);
+  forgetTypesets();
+  assert.equal(shape(typeset(tex)), shape(plain));
+});
+
 test("a style set again typesets as it did the first time", () => {
   const tex = "E=\\dfrac{1}{2}mv^{2}+\\sqrt{x}", first = shape(typeset(tex));
   const other = { ...STYLE, params: { ...STYLE.params, num1: 0.9, sup1: 0.5 }, surd: { floor: 1.2, over: 0.3, foot: 0.2 }, space: { thickmathspace: 0.5 } };

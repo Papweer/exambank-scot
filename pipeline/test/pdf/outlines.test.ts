@@ -32,6 +32,24 @@ test("pictures: three round dots in a row are one ellipsis, however small; a bar
   assert.equal(readPicture(page(word("so", 170, { y: 300 })), 0, bitmap([[2, 2, 4, 5]]), 11, []), null);   // (one shape, no text on its line)
 });
 
+test("pictures: a picture of marks alone is read by what they stand on, an arrow over a vector's letters, a ring beside a digit, a dot over one", () => {
+  const arrow = (x0: number, x1: number): [number, number, number, number][] => [[x0, 1, x1, 1.5], [x1 - 1.5, 0.3, x1, 2.2]];
+  const pg = page(word("PS", 200, { y: 104, sz: 11 }));
+  const shape = bitmap(arrow(0.5, 12.5));
+  assert.deepEqual(readPicture(pg, 0, shape, 11, [])?.found.map((f) => f.c), ["→"]);
+  assert.equal(readPicture(page(word("so", 170, { y: 104, sz: 11 })), 0, shape, 11, []), null);          // (no letters under it: a line)
+  assert.equal(readPicture(pg, 0, bitmap([[0.5, 1, 12.5, 1.6]]), 11, []), null);                          // (no head: a bar)
+  const two = page([...word("PS", 200, { y: 104, sz: 11 }), ...word("AB", 214, { y: 104, sz: 11 })]);
+  assert.deepEqual(readPicture(two, 0, bitmap([...arrow(0.5, 12), ...arrow(14, 26)]), 11, [])?.found.map((f) => f.c), ["→", "→"]);
+  const digits = page(word("20", 200 - 2 * 5.5, { y: 100, sz: 11 }));
+  const ring: [number, number, number, number][] = [[0.2, 2, 2.2, 2.5], [0.2, 3.7, 2.2, 4.2], [0.2, 2, 0.7, 4.2], [1.7, 2, 2.2, 4.2]];
+  assert.deepEqual(readPicture(digits, 0, bitmap(ring), 11, [])?.found.map((f) => f.c), ["°"]);
+  const over = page(word("16", 196, { y: 100, sz: 11 }));
+  assert.deepEqual(readPicture(over, 0, bitmap([], [[2, 2, 1.4]]), 11, [])?.found.map((f) => f.c), ["˙"]);
+  assert.equal(readPicture(page(word("so", 170, { y: 300 })), 0, bitmap(ring), 11, []), null);           // (beside no letter: a figure's)
+  assert.equal(readPicture(over, 0, bitmap([[2, 1, 3.4, 4.3]]), 11, [])?.found[0]?.c === "˙", false);     // (solid and larger: no mark)
+});
+
 test("clusters: a numerator and denominator drawn as one shape across a short rule are a stacked fraction (old AH Chemistry 2015's ½), the rule left a drawing", () => {
   const M = Cmd.MOVE, L = Cmd.LINE, C = Cmd.CURVE, Z = Cmd.CLOSE;
   const one: Spec["cmds"] = [[M, 101, 90], [L, 102.1, 90], [L, 102.1, 94.5], [L, 100.2, 94.5], [C, 100.2, 93, 100.5, 92, 101, 91.5], [Z]];

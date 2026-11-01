@@ -20,7 +20,7 @@ import { median } from "../core/stats.ts";
 import { lookOf } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { drawnPlaces, printedPlaces } from "./places.ts";
-import { growRun } from "./drawn.ts";
+import { growRun, OVER_HEADS } from "./drawn.ts";
 import { RELATIONS } from "../pdf/symbols.ts";
 import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
 import { scaled } from "./rows.ts";
@@ -30,6 +30,7 @@ const SS_KEEP = 0.02;               // a script share this far from the style's 
 const NUM_KEEP = 0.03;              // the numbers' share likewise
 const SY_KEEP = 0.05;               // a vertical scale this far from 1 is kept (the print's own, never a style's)
 const ARROW_KEEP = 0.05;            // em: an arrow printed this much longer or shorter than the tuned font's keeps its length
+const VEC_DRAWN = 0.5;              // em: a vector's arrow's height as MathJax draws it
 const LONG = 1.6;                   // em: a long arrow's (⟶, \longrightarrow), an arrow printed with its shaft extended
 /** the tuned font's arrows' lengths, em (shared/mathjax/glyphs.json: each arrow's advance) */
 const ARROW_LENGTH: Readonly<Record<string, number>> = Object.fromEntries(Object.entries(
@@ -107,8 +108,13 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
   Object.assign(own, facesOwn(f.glyphs));
   // its arrows' length: the printed one's (a nuclear equation's →, 1.08 em: Higher 2026 P2 Q6), where it differs from the
   // tuned font's
-  const arrows = /\\x(?:right|left)arrow/.test(tex) ? [] : arrowLengths(f.glyphs, f.size);   // (a labelled one MathJax sizes to its labels)
+  // (a labelled one MathJax sizes to its labels, a vector's to its letters)
+  const marks = new Set(expect.filter((e) => e.place.endsWith("over")).map((e) => e.k));
+  const arrows = /\\x(?:right|left)arrow/.test(tex) ? [] : arrowLengths(f.glyphs.filter((g) => !marks.has(g.k)), f.size);
   if (arrows.length) { const len = median(arrows.map(([l]) => l)); if (Math.abs(len - arrows[0]![1]) > ARROW_KEEP) own.arrow = round(len); }
+  // its vectors' arrows' height, the printed one's where it is no MathJax's (MathType's 0.14 em, a drawn one 0.58 as MathJax's)
+  const heads = f.glyphs.filter((g) => marks.has(g.k) && g.c in OVER_HEADS).map((g) => (g.ink[3] - g.ink[1]) / f.size);
+  if (heads.length && !tex.includes("\\xrightarrow") && Math.abs(median(heads) - VEC_DRAWN) > ARROW_KEEP) own.vec = round(median(heads));
   // its vertical scale: its glyphs' own, kept when it differs from 1; not what MathType stretches to its content (N5
   // Physics 2018 MS Q8's "(W)": its brackets at 1.34, the W at 1.05)
   const ks = f.glyphs.filter((g) => g.k >= 0 && !scaled(g)).map((g) => pg.glyphs.sy[g.k]!);
@@ -147,7 +153,9 @@ export function spacingFit(expect: readonly Expect[], t: Typeset, size: number, 
   const want = printedPlaces(expect, size), got = drawnPlaces(t, size);
   const text = (m: Map<string, { c: string }[]>) => [...m].map(([p, v]) => p + ":" + v.map((g) => g.c).join("")).sort().join("|");
   if (text(want) !== text(got)) return {};          // (not set alike: the maths check names it)
-  const seq = [...want].flatMap(([p, ws]) => ws.map((w, k) => ({ x0: w.x, c: w.c, place: p, x1: got.get(p)![k]!.x }))).sort((a, b) => a.x0 - b.x0);
+  // what stands over a letter says nothing of the signs: a vector's arrow no neighbour, no relation, the "+" of Higher 2021
+  // scheme Q13's QF→ + FD→, and drawn in pieces, placed by its head
+  const seq = [...want].filter(([p]) => !p.endsWith("over")).flatMap(([p, ws]) => ws.map((w, k) => ({ x0: w.x, c: w.c, place: p, x1: got.get(p)![k]!.x }))).sort((a, b) => a.x0 - b.x0);
   if (!seq.length) return {};
   const space = { rel: style.space?.thickmathspace ?? 0.2328, bin: style.space?.mediummathspace ?? 0.1472 };
   const spaced = spacedIn(seq, true);

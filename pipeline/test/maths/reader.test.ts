@@ -269,6 +269,33 @@ test("Word's stretched arrow over letters is a vector: its head and U+20D7s over
   assert.ok(tex.includes("overrightarrow") && !tex.includes("\u20D7"), tex!);
 });
 
+test("a closing bracket before a seed, its open one a label's, stays text: (ab) x = 2, as Higher 2017 scheme Q5's (a) PQ→", () => {
+  const gs: G[] = [...word("(ab)", 90, { y: 120, f: TEXT }), ...word("x", 108, { y: 120, f: IT }), ...word("=2", 114, { y: 120, f: SYM })];
+  assert.deepEqual(texs(gs), ["x=2"]);
+});
+
+test("one arrow over a modulus's letters, or one of two parted by a stop, is a vector: |OD|, OB.OD (old Higher 2014 scheme Q4)", () => {
+  const head = (x0: number, x1: number): G => ({ c: "→", x: x0, y: 294, sz: 12, f: SYM, w: x1 - x0 });
+  const bar = (x: number): G => ({ c: "|", x, y: 303, sz: 12, f: SYM, w: 2 });
+  assert.match(texs([bar(100), ...word("OD", 102, { y: 303, f: UP, w: 8.5 }), bar(119), head(100, 120)]).join(""), /overrightarrow\{\\mathrm\{OD\}\}/);
+  const dot: G = { c: ".", x: 116.5, y: 303, sz: 12, f: UP, w: 3 };
+  const two = texs([...word("OB", 100, { y: 303, f: UP, w: 8.5 }), dot, ...word("OD", 118, { y: 303, f: UP, w: 8.5 }), head(100, 117), head(118, 135)]).join("");
+  assert.equal(two.match(/overrightarrow/g)?.length, 2, two);
+});
+
+test("one arrow over letters with subscripts is a vector, as long as they are: C₁C₃→ (Higher 2025 scheme Q14)", () => {
+  const head: G = { c: "→", x: 54, y: 629, sz: 11, f: SYM, w: 21 };
+  const gs: G[] = [...word("C", 54, { y: 639, f: IT, w: 7 }), { c: "1", x: 61, y: 642, sz: 8, f: UP, w: 2.5 }, ...word("C", 64, { y: 639, f: IT, w: 7 }), { c: "3", x: 71, y: 642, sz: 8, f: UP, w: 3 }, head];
+  assert.match(texs(gs).join(""), /overrightarrow\{C_\{1\}C_\{3\}\}/);
+});
+
+test("an arrow drawn whole, one filled outline over letters, is a vector; over none, no glyph (old AH Mathematics 2013 Q9's AB→)", () => {
+  const letters = word("AB", 118, { y: 186 });
+  const outline: D[] = [{ box: [118, 176.4, 132, 178.5], kind: "shape", lines: [[118, 177.7, 118, 177.2], [118, 177.2, 130.3, 177.2], [130.3, 177.2, 130, 176.4], [130, 176.4, 132, 177.5], [132, 177.5, 130, 178.5], [130, 178.5, 130.3, 177.7], [130.3, 177.7, 118, 177.7]] }];
+  assert.match(texs(letters, outline).join(""), /overrightarrow\{\\mathrm\{AB\}\}/);
+  assert.ok(!texs(word("x", 300, { y: 186, f: IT }), outline).join("").includes("overrightarrow"));
+});
+
 test("an arrow drawn over letters, a stroke and an open head, is a vector; a comma under its tip no letter; a graph's axis none (old Higher 2015 Q12's 3RS→)", () => {
   const arrow = (x0: number, x1: number): D[] => [bar(x0, x1, 101), { box: [x1 - 3.5, 97.7, x1, 104.3], kind: "shape", lines: [[x1 - 3.5, 97.7, x1, 101], [x1, 101, x1 - 3.5, 104.3]] }];
   const letters = [...word("RS", 100, { y: 113, f: UP, w: 7.5 }), { c: ",", x: 115, y: 113, f: UP, w: 3 }];

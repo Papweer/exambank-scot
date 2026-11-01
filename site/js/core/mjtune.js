@@ -6,6 +6,7 @@
 // first- and second-level scripts' share of its size), rel and bin (the space either side of its relations and of its
 // binary operators, em), num (its numbers' share of its size), arrow (its arrows' length, em: each drawn that long, its
 // shaft lengthened as tools/mathjax_glyphs.py's lengthened; a labelled arrow, \xrightarrow, stretched to it at least),
+// vec (its vectors' arrows' height, em: \overrightarrow's head that tall, MathType's 0.14, where it is no 0.5),
 // digits ("serif": Times New Roman's, as the Word schemes print them; else the house font's, MathType's Trebuchet) and
 // letters ("sans": its upright letters in the house font's face; else Times New Roman's). Decimal points as
 // printed: a point's variant picked by the variation selector after it (VARIANTS), operator dots and a document's text
@@ -65,6 +66,10 @@ function mapPath(p, f) {
 
 // a path's points beyond `at` along x or y (font units) moved on by `by`
 const moved = (p, axisOf, at, by) => mapPath(p, (n, axis, s) => (axis === axisOf && n > at ? String(Math.round(n + by)) : s));
+
+const RIGHT_ARROW = 0x2192, LEFT_ARROW = 0x2190;        // (the pieces of a stretched arrow: a right arrow's head, a left arrow's shaft)
+const VEC_HEAD = 0.36, VEC_SHAFT = 0.04, VEC_RISE = 0.115;   // em: the stretched arrow's head; a vector's shaft, MathType's (a picture's 5 px at 128
+                                                        // an em); how far its foot stands over MathJax's place: 0.88 over the baseline, as printed
 
 // an arrow drawn len em long: its points right of its middle moved on
 const lengthened = ([h, d, w, opts], len) => [h, d, len, { ...opts, p: moved(opts.p, "x", w * 500, (len - w) * 1000) }];
@@ -307,6 +312,19 @@ export function install(MathJax, glyphs, tuning = {}) {
     const key = `${c}:${len}`;
     if (!long.has(key)) long.set(key, lengthened(arrows[c], len));
     return long.get(key);
+  };
+  // a vector's arrow as tall as it is printed: a head of the font's shape on a shaft of VEC_SHAFT, MathJax's place for
+  // it, always of the stretched pieces (the short sizes are the tall glyph's)
+  const over = font.delimiters[RIGHT_ARROW], piece = k => font.variant[font.stretchVariants[over.stretchv[k]]].chars;
+  const plainOver = { ...over }, plainShaft = piece(1)[LEFT_ARROW], plainHead = piece(2)[RIGHT_ARROW];
+  const vectorArrow = height => {
+    if (!height) { Object.assign(over, plainOver); piece(1)[LEFT_ARROW] = plainShaft; piece(2)[RIGHT_ARROW] = plainHead; return; }
+    const axis = (plainOver.hd[0] - plainOver.hd[1]) / 2, half = height / 2, t = VEC_SHAFT / 2, s = height / VEC_HEAD;
+    const n = v => Math.round(v * 1000), y = v => n(axis + VEC_RISE + v), w = 0.379 * s, back = 0.134 * s, barb = 0.199 * s, inner = back + half - t;
+    const p = `${n(w)} ${y(0)}L${n(barb)} ${y(half)}L${n(back)} ${y(half)}L${n(inner)} ${y(t)}L0 ${y(t)}L0 ${y(-t)}L${n(inner)} ${y(-t)}L${n(back)} ${y(-half)}L${n(barb)} ${y(-half)}`;
+    piece(2)[RIGHT_ARROW] = [axis + VEC_RISE + half, half - axis, w, { ...plainHead[3], p }];
+    piece(1)[LEFT_ARROW] = [axis + VEC_RISE + t, t - axis, plainShaft[2], { ...plainShaft[3], p: `0 ${y(t)}L${n(plainShaft[2])} ${y(t)}L${n(plainShaft[2])} ${y(-t)}L0 ${y(-t)}` }];
+    Object.assign(over, { sizes: [], variants: [], schar: [], HDW: [axis + VEC_RISE + half, half - axis, plainOver.HDW[2]], hd: [axis + VEC_RISE + t, t - axis] });
   };
   const spaceOf = (mml, w) => { const n = mml.create("mspace"); n.setProperty("em", w); return n; };   // (its place's em)
   const rowsOf = root => {                                // (every row of atoms: an mrow's, an inferred one's)
@@ -638,6 +656,7 @@ export function install(MathJax, glyphs, tuning = {}) {
     numRatio = own.num ? own.num / number : 1;
     arrowLength = own.arrow || null;
     for (const [c, glyph] of Object.entries(arrows)) chars[c] = own.arrow ? longArrow(c, own.arrow) : glyph;
+    vectorArrow(own.vec);
     Object.assign(chars, own.digits === "serif" ? serif : sans);
     Object.assign(chars, own.letters === "sans" ? lettersSans : lettersSerif);
     for (const v of letterFaces) Object.assign(v, own.word ? onWord : printedLetters);

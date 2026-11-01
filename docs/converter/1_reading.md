@@ -526,13 +526,23 @@ alone through their clips and masks at `PICTURE_PX` (128) px an em; ink is what 
 picture no characters. Blobs are joined into characters; thin bars only with each other (=, ≡); a bar with ink over and
 under it, or longer than 0.65 em, is a rule `RULE` ("─": its formula's fraction bar, not a character); a bar with a dot
 centred over and under is ÷; else it joins the one shape over or under it about as wide (≤, ≥, ±). Three round solid
-dots in a row, alike and evenly apart, are "…". A picture whose ink is a speck (under 0.5 em wide and 0.3 em tall) is
+dots in a row, alike and evenly apart, are "…". A picture of marks alone is read first (`pictureMarks()`, `MARK`), each
+blob by its shape and what it stands on, no reference asked: an arrow "→" (0.8-2 em wide, 0.2 em tall at most, a level
+shaft and a head at its right end twice as thick: every one of the 347 in Higher and N5 Mathematics' schemes, read as a
+fraction's bar before) over two or three letters of a line; a ring "°" (0.3 em at most, no ink at its middle) against a
+letter or digit's top right; a dot "˙" (0.16 em at most, solid) over a letter or digit, a recurring decimal's. One blob
+that is none leaves the whole picture as it is, since a picture read goes from the page with all its ink: a tick box, a
+bullet, a vertical ⋮ stay pictures. A picture whose ink is a speck (under 0.5 em wide and 0.3 em tall) is otherwise
 no characters, unless it stands between two digits of its line on one baseline, each within `POINT_GAP` (0.5 em): a
 decimal point printed as a picture (old AH Chemistry 2011's scheme, 12 points), "·" with its foot `RAISED` (0.15 em) over the
 baseline, else ".". A bitmap is often scaled past the text beside it, so its em and
 baseline are fitted (`fitScale()`, `FIT`: shapes alike their references by 0.9 or more propose a scale between 0.6
 and 2.5 times the text size; the best beats the line's by 0.2 a shape). A picture is listed when half its shapes or
-more are read (`PICTURE_READ`) and it is not a bar alone or a lone shape with no text on its line.
+more are read (`PICTURE_READ`) and it is not a bar alone or a lone shape with no text on its line. Marks are sure as
+read (`readSurely()`), and an ellipsis needs text near it on any side, not on its line: a fraction's numerator (`…/14`), an
+integral's limit, its size the nearest text's (three dots say none). Each stands on its own ink, its baseline its foot (`ON_INK`):
+nothing above it to place it by. An arrow or a dot takes no side bearing (`NO_BEARING`): its box would part a formula from
+the word before it.
 
 **For review.** `documentOutlines(doc)` keeps each document's clusters and readings in
 `courses/<c>/pipeline/cache/outlines/<source>.json`, under a stamp of the raw key and `outlinereads.ts`'s code. The

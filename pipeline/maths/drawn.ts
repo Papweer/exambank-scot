@@ -39,6 +39,9 @@ export const STRUCK = "/";          // printed inside a letter, an accent: \canc
 const ARROWS = "→←⟶⟵↔";             // heads an extender runs on from
 
 const ARROW_JOIN = 0.5;             // pt: an arrow's strokes meet this close
+const SUBSCRIPT_DOWN = 0.5, SUBSCRIPT_SIZE = 0.85;   // em under its letter's baseline at most; of the arrow's size at most
+const STOP_OR_BAR = /^[\p{P}|]$/u;   // no letter of a vector's, though under its arrow's end: a stop, a modulus's bar
+const FILLED_ARROW = 7, ARROW_LONG = 5;   // a filled arrow's outline: straight lines (shaft and head), its width over its height at least
 const MODULUS_TALL = 6.0;           // em: a modulus's or determinant's bar is no taller
 const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying on a glyph's box: that glyph's own (a
                                         // slash across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
@@ -106,17 +109,30 @@ const drawnGlyph = (c: string, n: number, d: number, sz: number, box: Box, y: nu
   kind: "g", k: -1 - n, c, size: sz, x: box[0], y, a0: box[0], a1: box[2], box, ink: box, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [d],
 });
 
+/** the letters and digits under an arrow, from x0 to tipX at height y */
+const underArrow = (near: Near, x0: number, tipX: number, y: number): MG[] => near.around([x0, y, tipX, y + 1.2 * near.big], 0).filter((g) => isAlnum(g.c));
+
 /** an arrow drawn over letters: a level stroke, and an open head of two strokes ending at its right end, a path each (the
- *  Higher Mathematics papers' vectors, RS→) -> its glyph; null with no letters under it (a graph's axis) */
+ *  Higher Mathematics papers' vectors, RS→) -> its glyph; null with no letters under it */
 function drawnArrow(near: Near, sh: Shapes, head: number, r: Box, strokes: readonly ArrayLike<number>[], n: number): MG | null {
   const tipX = r[2], y = (r[1] + r[3]) / 2, tip = (p: ArrayLike<number>) => [0, 2].some((i) => Math.abs(p[i]! - tipX) <= ARROW_JOIN && Math.abs(p[i + 1]! - y) <= ARROW_JOIN);
   if (r[2] - r[0] >= r[3] - r[1] || r[3] - r[1] > near.big || !strokes.every(tip)) return null;
   const rule = sh.near([tipX - ARROW_JOIN, y - ARROW_JOIN, tipX + ARROW_JOIN, y + ARROW_JOIN], 0)
     .find((e) => sh.kind(e) === DrawKind.H && Math.abs(sh.box(e)[2] - tipX) <= ARROW_JOIN && Math.abs((sh.box(e)[1] + sh.box(e)[3]) / 2 - y) <= ARROW_JOIN);
   if (rule === undefined) return null;
-  const x0 = sh.box(rule)[0], under = near.around([x0, y, tipX, y + 1.2 * near.big], 0).filter((g) => isAlnum(g.c));
-  if (!under.length) return null;
-  return { ...drawnGlyph("→", n, head, median(under.map((g) => g.size)), [x0, r[1], tipX, r[3]], y), drawn: [rule, head] };
+  const x0 = sh.box(rule)[0], under = underArrow(near, x0, tipX, y);
+  return under.length ? { ...drawnGlyph("→", n, head, median(under.map((g) => g.size)), [x0, r[1], tipX, r[3]], y), drawn: [rule, head] } : null;
+}
+
+/** an arrow drawn whole, one filled outline: a shaft's flat end at its left, one point at its right, level with its
+ *  middle (old AH Mathematics 2013 Q9's AB→, old Higher 2013's TC→) -> its glyph; null but over letters, digits a graph's
+ *  scale under its axis (AH Mechanics 2016 scheme Q6) */
+function filledArrow(near: Near, d: number, r: Box, strokes: readonly ArrayLike<number>[], n: number): MG | null {
+  const y = (r[1] + r[3]) / 2, xs = strokes.map((p) => p[0]!), tip = strokes.filter((p) => r[2] - p[0]! <= ARROW_JOIN);
+  if (strokes.length !== FILLED_ARROW || r[2] - r[0] < ARROW_LONG * (r[3] - r[1]) || xs.filter((x) => x - r[0] <= ARROW_JOIN).length !== 2) return null;
+  if (tip.length !== 1 || Math.abs(tip[0]![1]! - y) > ARROW_JOIN) return null;
+  const under = underArrow(near, r[0], r[2], y);
+  return under.length && under.every((g) => isAlpha(g.c)) ? drawnGlyph("→", n, d, median(under.map((g) => g.size)), r, y) : null;
 }
 
 /** brackets MathType drew as shapes (narrow, tall, beside a line's text, in facing pairs: "(" or ")" by the way the
@@ -153,8 +169,8 @@ export function drawnCharacters(horiz: readonly MG[], sh: Shapes, ss: number): {
       continue;
     }
     const strokes = items.filter((it) => it.kind === Item.L);
-    if (sh.kind(d) === DrawKind.SHAPE && strokes.length === 2 && items.length === 2) {
-      const arrow = drawnArrow(near, sh, d, r, strokes.map(({ p }) => p), out.length);
+    if (sh.kind(d) === DrawKind.SHAPE && strokes.length === items.length && (strokes.length === 2 || strokes.length === FILLED_ARROW)) {
+      const pts = strokes.map(({ p }) => p), arrow = strokes.length === 2 ? drawnArrow(near, sh, d, r, pts, out.length) : filledArrow(near, d, r, pts, out.length);
       if (arrow) { out.push(arrow); continue; }
     }
     if (sh.kind(d) === DrawKind.SHAPE && strokes.length >= 2 && strokes.length === items.length && strokes.every(({ p }) => (p[0]! - p[2]!) * (p[1]! - p[3]!) < 0 && Math.abs(p[1]! - p[3]!) > 3.0)) {
@@ -337,15 +353,20 @@ export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
     const pieces = growRun(h, glyphs);
     if (!mathtypeFace(h) && pieces.length < 2) {      // (one arrow as wide as the letters under it)
       const x0 = h.box[0], x1 = h.box[2];
-      const over = glyphs.filter((g) => g !== h && !/^\p{P}$/u.test(g.c) && x0 - 0.5 <= centreX(g) && centreX(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
-      const lo = Math.min(...over.map((g) => g.box[0])), hi = Math.max(...over.map((g) => g.box[2])), line = over[0]?.y ?? 0;
-      const word = glyphs.some((g) => !over.includes(g) && isAlpha(g.c) && Math.abs(g.y - line) < 0.5 && (Math.abs(g.box[2] - lo) < 0.1 * h.size || Math.abs(g.box[0] - hi) < 0.1 * h.size));
+      const over = glyphs.filter((g) => g !== h && !STOP_OR_BAR.test(g.c) && x0 - 0.5 <= centreX(g) && centreX(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
+      const line = over[0]?.y ?? 0;
+      // (its letters' subscripts, past its reach under it: Higher 2025 scheme Q14's C₁C₃→)
+      const scripts = glyphs.filter((g) => !over.includes(g) && !STOP_OR_BAR.test(g.c) && x0 - 0.5 <= centreX(g) && centreX(g) <= x1 + 0.5 && g.y > line && g.y - line < SUBSCRIPT_DOWN * h.size && g.size < SUBSCRIPT_SIZE * h.size);
+      const under = [...over, ...scripts], lo = Math.min(...under.map((g) => g.box[0])), hi = Math.max(...under.map((g) => g.box[2]));
+      // (a stop's box over the gap between two vectors' letters parts them: old Higher 2014 scheme Q4's OB.OD)
+      const parted = (a: number, b: number) => glyphs.some((g) => STOP_OR_BAR.test(g.c) && Math.abs(g.y - line) < 0.5 && Math.min(a, b) - 0.5 <= centreX(g) && centreX(g) <= Math.max(a, b) + 0.5);
+      const word = glyphs.some((g) => !over.includes(g) && isAlpha(g.c) && Math.abs(g.y - line) < 0.5 && ((Math.abs(g.box[2] - lo) < 0.1 * h.size && !parted(g.box[2], lo)) || (Math.abs(g.box[0] - hi) < 0.1 * h.size && !parted(g.box[0], hi))));
       if (over.length >= 2 && over.length <= 3 && over.every((g) => /^\p{Lu}$/u.test(g.c) || (/^\p{L}$/u.test(g.c) && g.it && FAMILIES[g.family].role === "maths"))
           // (no longer than them, and they no word's: an arrow can be the shorter, old Higher 2008 P2 Q2's PQ→) (a
           // vector's letters are its points, capitals, upright on old Higher Mathematics' papers, or italic in a maths
           // face: the next line's "we" under an arrow in text is no vector)
           && lo - x0 <= 0.3 * h.size && x1 - hi <= 0.3 * h.size && !word)
-        out.push([[h], over]);
+        out.push([[h], under]);
       continue;
     }
     const run = pieces;

@@ -4,8 +4,8 @@
 //   outlineClusters(pg) -> the page's clusters of character-like shapes beside its text, each with its em and baseline
 //   readCluster(cluster, refs) -> each character found in it: the drawings it is, its box, the character matched or null
 //   smallPictures(pg) -> the pictures that may be characters, and the page's text size
-//   readPicture(pg, pic, bitmap, refs) -> a picture's ink as a cluster of its own and its characters (a bar RULE), null
-//     when its ink is no characters
+//   readPicture(pg, pic, bitmap, refs) -> a picture's ink as a cluster of its own and its characters (a bar RULE, a mark
+//     by what it stands on), null when its ink is no characters
 //   docReferences(doc) -> the document's own printed glyphs as reference shapes; fontReferences(file, family) -> a font's
 //   shapeOf(d) -> an outline's shape; overlap(a, b), iou(a, b): two shapes alike, with a cell's allowance or cell for cell
 // Shapes are compared as 24 × 24 bitmaps of their ink (drawn at 64 px an em, cropped, reduced): the
@@ -265,6 +265,12 @@ function lineWord(words: readonly Word[], [x0, y0, x1, y1]: Box): Word | null {
   return near.length ? near.reduce((a, b) => (gap(b) < gap(a) ? b : a)) : null;
 }
 
+/** the character of text nearest a box, on any side: over or under it too, a fraction's other part */
+function nearestWord(words: readonly Word[], [x0, y0, x1, y1]: Box): Word | null {
+  const gap = (w: Word) => Math.max(0, w.box[0] - x1, x0 - w.box[2], w.box[1] - y1, y0 - w.box[3]);
+  return words.length ? words.reduce((a, b) => (gap(b) < gap(a) ? b : a)) : null;
+}
+
 /** a drawn stacked fraction: fewer shapes than a cluster asks, a short rule (FRACTION em) across them, within its
  *  width, and their contours, some wholly over it, some wholly under (a numerator and denominator drawn as one outline:
  *  old AH Chemistry 2015's ½ and 1½ coefficients). The rule stays a drawing: the formula's bar its digits are read with,
@@ -404,6 +410,14 @@ export const ELLIPSIS = { alike: 0.3, apart: [0.5, 4], solid: 0.6 } as const;   
                          // foot within alike of their size, apart by apart times it, evenly within alike, each solid (this
                          // share of its box inked, an o a ring): one character, an ellipsis (MathType's …, on its own a
                          // picture), by their own size (a picture of the three alone says no em)
+export const MARK = { arrow: [0.8, 2], tall: 0.2, head: 2, shaft: 1, under: 1.2, letters: [2, 3], ring: 0.3, beside: 0.3, high: 0.3, dot: 0.16, solid: 0.7, over: [0.5, 1.2] } as const;
+                         // em: a mark a picture holds alone (Higher and N5 Mathematics' schemes, each vector's arrow, 0.9-1.6 em by
+                         // 0.1-0.18, all with the head to the right; AH Engineering Science's degrees and recurring dots). An
+                         // arrow this wide, no taller than tall, its shaft within shaft px of one thickness over its left half,
+                         // its head head times that, letters of a line to the number letters within under under its foot; a ring
+                         // (no ink at its middle) no wider or taller than ring, beside of a letter or digit's right and high
+                         // over its baseline; a dot no wider or taller than dot, solid inked, over a letter or digit, its foot by
+                         // over of that one's size over its baseline
 export interface Bitmap { ink: Uint8Array; w: number; h: number; x0: number; y0: number; scale: number }   // ink 1 a pixel
                                                        // inked, w × h; its top left corner on the page (pt); px a pt
 
@@ -446,20 +460,22 @@ function inkBlobs(bm: Bitmap): { px: number[]; box: Box }[] {
   return out;
 }
 
-/** a picture's ink read as characters: its blobs joined into characters (pictureGroups), each matched against the
- *  references at the picture's own size and baseline (fitScale: a bitmap is often scaled past the text beside it), null
- *  where its ink is no characters (none, a blob too large for one, bars alone, one shape with no text on its line); the
- *  line of text beside it gives the first guess */
+/** a picture's ink read as characters: marks alone (pictureMarks) and a speck between digits (point) by what they
+ *  stand on, else its blobs joined into characters (pictureGroups), each matched against the references at the
+ *  picture's own size and baseline (fitScale: a bitmap is often scaled past the text beside it), null where its ink is
+ *  no characters (none, a blob too large for one, bars alone, one shape with no text on its line); the line of text
+ *  beside it gives the first guess */
 export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number, refs: readonly Reference[]): { cl: Cluster; found: Found[] } | null {
   const blobs = inkBlobs(bm);
   if (!blobs.length) return null;
-  const pt = (b: Box): Box => [bm.x0 + b[0] / bm.scale, bm.y0 + b[1] / bm.scale, bm.x0 + b[2] / bm.scale, bm.y0 + b[3] / bm.scale];
+  const pt = (b: Box) => onPage(bm, b);
   const all = pt([Math.min(...blobs.map((b) => b.box[0])), Math.min(...blobs.map((b) => b.box[1])), Math.max(...blobs.map((b) => b.box[2])), Math.max(...blobs.map((b) => b.box[3]))]);
   const word = lineWord(pageWords(pg), all);
   let em = word?.size ?? em0, base = word?.base ?? NaN;
   const wd = (b: Box) => b[2] - b[0], ht = (b: Box) => b[3] - b[1];
-  if (wd(all) < PICTURE.least[0] * em && ht(all) < PICTURE.least[1] * em) return point(pg, pic, all);   // (ink smaller than a character's: a
-                                                                                                          //  speck, or a decimal point)
+  const tiny = wd(all) < PICTURE.least[0] * em && ht(all) < PICTURE.least[1] * em;   // (ink smaller than a character's: a speck, or a decimal point)
+  const small = pictureMarks(pg, pic, bm, blobs, all, em, base) ?? (tiny ? point(pg, pic, all) : null);
+  if (small || tiny) return small;
   if (blobs.some((b) => ht(b.box) > PICTURE.blob * em * bm.scale || (wd(b.box) > PICTURE.blob * em * bm.scale && ht(b.box) > PICTURE.bar * em * bm.scale))) return null;
   const shapes = (emPx: number) => pictureGroups(blobs, emPx).map((g) => {
     const W = wd(g.box), H = ht(g.box), img = new Uint8Array(W * H);
@@ -467,7 +483,8 @@ export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number,
     return { box: pt(g.box), bits: reduce(img, W, H), aspect: W / H, kind: g.kind };
   });
   let got = shapes(em * bm.scale);
-  const fit = fitScale(got, refs, em0, word ? { em, base } : null);
+  if (got.every((g) => g.kind === "dots")) em = nearestWord(pageWords(pg), all)?.size ?? em;   // (ink that says no size: its neighbour's, N5 2024 scheme Q1's …/12)
+  const fit = got.every((g) => g.kind === "dots") ? null : fitScale(got, refs, em0, word ? { em, base } : null);
   if (fit) {
     if (Math.abs(fit.em / em - 1) > 0.1) got = shapes(fit.em * bm.scale);
     em = fit.em; base = fit.base;
@@ -481,6 +498,48 @@ export function readPicture(pg: PageModel, pic: number, bm: Bitmap, em0: number,
   const chars = found.filter((f) => f.c !== RULE);
   if (!chars.length || (chars.length === 1 && !word && chars[0]!.c !== "…")) return null;   // (a bar alone, a lone shape with no text on its line: a
   return { cl: { page: pg.index, drawings: [], picture: pic, box: all, em, baseline: base }, found };   //  diagram's line or circle, no character)
+}
+
+const onPage = (bm: Bitmap, b: Box): Box => [bm.x0 + b[0] / bm.scale, bm.y0 + b[1] / bm.scale, bm.x0 + b[2] / bm.scale, bm.y0 + b[3] / bm.scale];
+
+/** a blob an arrow by its shape: a level shaft of one thickness, a head at least MARK.head times that in its right half */
+function arrowShaped({ px, box }: { px: number[]; box: Box }, bm: Bitmap): boolean {
+  const W = box[2] - box[0], top = new Int32Array(W).fill(bm.h), foot = new Int32Array(W);
+  for (const i of px) {
+    const x = i % bm.w, y = (i - x) / bm.w, col = x - box[0];
+    if (y < top[col]!) top[col] = y;
+    if (y >= foot[col]!) foot[col] = y + 1;
+  }
+  const half = W >> 1, thick = Array.from(top, (t, col) => foot[col]! - t), shaft = thick[half >> 1]!;
+  return thick.slice(half >> 2, half).every((t) => Math.abs(t - shaft) <= MARK.shaft) && Math.max(...thick.slice(half)) >= MARK.head * shaft;   // (past its tail's end, rounded)
+}
+
+/** the mark a blob is, by its shape and what it stands on: an arrow over a vector's letters, a ring against a letter or
+ *  digit's top right, a dot over one (a recurring decimal's); null for any other ink (a bullet, a tick box, a speck) */
+function markOf(ws: readonly Word[], blob: { px: number[]; box: Box }, bm: Bitmap, [x0, y0, x1, y1]: Box, em: number): string | null {
+  const W = x1 - x0, H = y1 - y0, cx = (x0 + x1) / 2, alnum = ws.filter((w) => /^[\p{L}\p{N}]$/u.test(w.c));
+  if (MARK.arrow[0] * em <= W && W <= MARK.arrow[1] * em && H <= MARK.tall * em) {
+    const under = alnum.filter((w) => x0 - 0.5 <= (w.box[0] + w.box[2]) / 2 && (w.box[0] + w.box[2]) / 2 <= x1 + 0.5 && 0 < w.base - y1 && w.base - y1 < MARK.under * w.size);
+    return arrowShaped(blob, bm) && MARK.letters[0] <= under.length && under.length <= MARK.letters[1] ? "→" : null;
+  }
+  const b = blob.box, mid = bm.ink[((b[1] + b[3]) >> 1) * bm.w + ((b[0] + b[2]) >> 1)];
+  if (W > MARK.ring * em || H > MARK.ring * em) return null;
+  if (!mid) return alnum.some((w) => Math.abs(x0 - w.box[2]) <= MARK.beside * w.size && MARK.high * w.size <= w.base - y1 && w.base - y0 <= w.size) ? "°" : null;
+  if (W > MARK.dot * em || H > MARK.dot * em || blob.px.length < MARK.solid * (b[2] - b[0]) * (b[3] - b[1])) return null;
+  return alnum.some((w) => w.box[0] - 0.5 <= cx && cx <= w.box[2] + 0.5 && MARK.over[0] * w.size <= w.base - y1 && w.base - y1 <= MARK.over[1] * w.size) ? "˙" : null;
+}
+
+/** a picture holding marks and nothing else, read: every blob one (a blob unread would be lost with the picture), three
+ *  dots in a row none (an ellipsis, pictureGroups') */
+function pictureMarks(pg: PageModel, pic: number, bm: Bitmap, blobs: readonly { px: number[]; box: Box }[], all: Box, em: number, base: number): { cl: Cluster; found: Found[] } | null {
+  const ws = pageWords(pg), found: Found[] = [];
+  for (const b of [...blobs].sort((p, q) => p.box[0] - q.box[0])) {
+    const box = onPage(bm, b.box), c = markOf(ws, b, bm, box, em);
+    if (!c) return null;
+    found.push({ drawings: [], box, c, score: 1, rival: null, ref: null });
+  }
+  if (pictureGroups(blobs, em * bm.scale).some((g) => g.kind === "dots")) return null;
+  return { cl: { page: pg.index, drawings: [], picture: pic, box: all, em, baseline: base }, found };
 }
 
 /** a speck of ink between two digits of its line, on one baseline, each within POINT_GAP of their size of it: a decimal

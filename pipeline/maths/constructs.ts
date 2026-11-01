@@ -23,6 +23,7 @@ import { headed, joined, runsOn, type Bar } from "./rules.ts";
 import { caseFractions, caseParts, DISPLAY, rowOf, limitsOf, scaled, scriptShare, SIDE_THIRD, sideLimits, sized, type RowCtx } from "./rows.ts";
 import { boxOfItems, centreX, centreY, conDrawings, conGlyphs, glyphsOf, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 
+const PLACE_HELD = "?…";            // a fraction's part left to fill: N5 2020 scheme Q2's …/14
 const NUM = 1.1;                    // em: a numerator's baseline sits within this above its bar
 const DEN = 1.5;                    // em: a denominator's within this under it
 const BAR_PART = 0.7;               // em: a thing over a bar's span with its nearer edge this near the bar is the bar's, no side limit
@@ -147,8 +148,11 @@ export class Builder {
     const ctx = this.ctx;
     type Cand = { key: number; run: () => Con | null };
     const cands: Cand[] = [];
-    // before a bar as long: a drawn arrow's shaft is one too, N5 2018 P2 Q10's DC→ read as a fraction's
-    for (const [run, under] of overArrows(this.pool.filter((t): t is MG => !isCon(t)))) cands.push({ key: Math.max(...run.map((g) => g.box[2])) - Math.min(...run.map((g) => g.box[0])), run: () => this.vector(run, under) });
+    // one arrow, before any bar over or under it, so by the narrower of it and its letters: a drawn arrow's shaft is a bar
+    // too, N5 2018 P2 Q10's DC→ read as a fraction's; a fraction's bar shorter than its numerator's arrow, Higher 2024
+    // scheme Q4's PR→/RQ→. Pieces by their length: a labelled arrow's, Higher Physics 2016 Q10's over "decay", comes first
+    const wide = (gs: readonly MG[]) => Math.max(...gs.map((g) => g.box[2])) - Math.min(...gs.map((g) => g.box[0]));
+    for (const [run, under] of overArrows(this.pool.filter((t): t is MG => !isCon(t)))) cands.push({ key: run.length > 1 ? wide(run) : Math.min(wide(run), wide(under)), run: () => this.vector(run, under) });
     for (const bar of ctx.bars) cands.push({ key: bar.x1 - bar.x0, run: () => this.onBar(bar) });
     const delims = this.delims();
     this.stacked = new Map(delims.flatMap((d) => d.glyphs.map((g): [Item, Delim] => [g, d])));
@@ -324,7 +328,7 @@ export class Builder {
    *  (ea, eb: their extents), the bar an arrow's, underline's or table's rule */
   private refused(bar: Bar, above: readonly Item[], below: readonly Item[], own: (t: Item) => boolean, ea: readonly [number, number] | null, eb: readonly [number, number] | null): string | null {
     const sh = this.ctx.sh, taken = this.held(), over = this.overhang();
-    const worded = (part: readonly Item[]) => part.some((t) => alnum(t) || ch(t) === "?");
+    const worded = (part: readonly Item[]) => part.some((t) => alnum(t) || PLACE_HELD.includes(ch(t)));
     if (!ea || !eb) return "partless";
     if (this.crossed(bar, [...above, ...below])) return "crossed";
     if (headed(bar, sh, taken)) return "headed";

@@ -160,7 +160,7 @@ keeps both, so it renders exactly as the bank's.
 
 `maths` maps each formula, as drawn, to its typeset: `{"<key>": {w, h, d, svg}}`, `w` its width, `h` its height over
 the baseline and `d` its depth under it, in pt at that size. The key is the size to two places, the formula's own
-settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>` (numbers to two
+settings, then `|` and its LaTeX: `/<ss>`, `e<eq>`, `s<ss2>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, `v<vec>` (numbers to two
 places but `eq`), `t` (serif digits), `l` (house upright letters), `y<sy>`, as in `12.00e1b0.21n1.00t|…` (`mathsKey`,
 `site/js/core/maths.js`). On the site the SVG draws each glyph by `<use href="#g…">` from the course's glyph sheet; in
 the development export and in a question of yours the outlines are in the SVG itself
@@ -308,6 +308,7 @@ papers' on the whole (`shared/mathjax/style.json`), as printed:
 | `ss2` | Its second-level scripts' share, where it is not `ss`² |
 | `rel`, `bin` | The space either side of its relations (= ≈ < →) and of its binary operators (+ − × ±), em, 0 to 1 |
 | `num` | Its numbers' share of its size: 1 where they are as big as its letters; absent, MathType's 11 pt in 12 pt |
+| `vec` | Its vectors' arrows' height (em): `\\overrightarrow`'s head drawn that tall, on a thin shaft (MathType's 0.14); absent, the font's (0.5) |
 | `arrow` | Its arrows' length (em): each drawn that long, its head as it is, a labelled one stretched to it at least; absent, the glyph's own (→ 0.987 em, ↔ 1.042, ⟶ 1.6) |
 | `digits` | `"serif"`: its digits in Times's face, where printed in a serif face; absent, the house font's |
 | `letters` | `"sans"`: its upright Latin and Greek letters in the house font's face, where printed in a sans face; absent, serif |

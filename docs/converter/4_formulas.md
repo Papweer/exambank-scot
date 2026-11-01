@@ -194,7 +194,7 @@ brackets, radical signs, big operators, arrows and their labels, a case fraction
   one of its anonymous fonts; ˆ and ˜ count in any face, no text printing them (AH Statistics' p̂, Times). One centred over a glyph's width and less than an em above its baseline is folded into
   that glyph (`acc`); two dots over one letter are one ¨, both glyphs held (`also`: ẍ, AH Mathematics of Mechanics).
   One arrow over two or three capitals is a vector though shorter than they are, so long as it is no longer and they
-  are no word's. Vectors are tried before bars of their length: a drawn arrow's shaft is a bar too.
+  are no word's. A vector is tried before any bar over or under it: a drawn arrow's shaft is a bar too.
   An extender ⎯ in any face, alone (no head or extender beside it) and as wide as the one letter
   under it (within 0.3 em each end), is that letter's bar (`\bar`). An arrow over several glyphs is a vector, built
   later. Word sets a Unicode combining mark instead (U+0305 or U+0304 a bar, U+0307 a dot, U+0302 a hat, U+0303 a
@@ -215,7 +215,7 @@ is that glyph's shadow or outline, never a character.
 |---|---|---|
 | bracket ( ) | a curve, width ≤ 0.45 m, height ≥ 0.8 m and ≥ twice its width, beside a letter, digit or sign (a brace, `BRACE_ITEMS` pieces or more and its stem at its middle a quarter of the way out: "{" or "}"); paired with a facing one on its line | a glyph "(" or ")" by the way it bows |
 | modulus bar \| | one upright stroke, no dashed one, 0.8 m to `MODULUS_TALL` (6 em) tall, a letter or digit within half an em along most of its height, touching no other drawing of the page (whoever has it: a circuit's wire meeting its junctions, Higher Physics 2017 Q12's labels read as a determinant between two); paired with another bar on its line | "\|" on the baseline of the full-size text beside it |
-| arrow → | a level stroke and an open head of two strokes ending at its right end, a path each, with letters under it (a graph's axis has none): a vector's, the Higher Mathematics papers' | → |
+| arrow → | a level stroke and an open head of two strokes ending at its right end, a path each, or one filled outline of seven lines, a flat end at its left and one point at its right, with letters under it (a graph's axis has none): a vector's, the Higher Mathematics papers' | → |
 | slash / | a slanted stroke (or several in one shape, each a slash) half the smallest to twice the largest size beside it tall, at most 1.3 em wide, leaning at least a fifth as far across as it rises; beside a letter or digit along its height; no end inside a glyph's box (15% in), no end joined to another drawing, no stroke leaning the other way within 1.5 em (a structural formula's bonds) | "/" |
 
 A stroke through a glyph's middle is no slash, however long: it strikes the glyph out and stays a drawing. A stroke
@@ -265,7 +265,7 @@ it:
 | each tall-bracket pair, or a lone one | its span | `fence` |
 | each big operator glyph ∫ ∑ ∏ ∮ | its width + 1.5 em | `limited` |
 | each stack of integral pieces starting ⌠ | 3 em | `tallIntegral` |
-| each arrow over letters | its length | `vector` |
+| each arrow over letters | one arrow, the narrower of it and its letters; pieces, their length | `vector` |
 | each arrowhead → ← ⟶ ⟵ | 3 em | `labelled` |
 
 A candidate whose glyphs another construct has taken is skipped. A **scheme's marks** ("(½)", "(1)", "(1½)", a ½
@@ -384,8 +384,8 @@ nearer than `TEXT_APART` (0.8 em) or wholly within an em of its ends, and never 
 no label is an ordinary glyph.
 
 **Vectors** (`overArrows`, `vector`): MathType's head and extenders end to end, in any face (an unnamed subset's too), or Word's stretched arrow, its head and U+20D7s overlapping along it (old Higher 2013 scheme's AT→), over glyphs less than 1.2 em under them;
-or one arrow in another face, or drawn, as wide as two or three capitals or italic maths-face letters under it (within 0.3 em each end, a stop beside them no letter: a
-maths face by its family, so the old schemes' Times counts). A vector, like an overline, stands on its body's baseline,
+or one arrow in another face, or drawn, as wide as two or three capitals or italic maths-face letters under it and their subscripts (within 0.3 em each end, a stop or a
+modulus's bar beside them no letter, and a stop over the gap parts them from the letter before: `OB.OD`; a maths face by its family, so the old schemes' Times counts). A vector, like an overline, stands on its body's baseline,
 its mark only over it (`onBody`): the middle of arrow and letters is no axis a row can be found from.
 
 **Homes** (`axis.ts` `homeOf`): a construct is centred on its axis, and the text beside it stands on a baseline under
@@ -610,13 +610,15 @@ maths cache key's precision: runs alike to it are one drawing):
 | `digits` | `"serif"` where most of its digits print in a serif face (Times, Word's equation font) | so | Times New Roman's digits (`glyphs.json` `serif`), else the house font's |
 | `letters` | `"sans"` where most of its upright Latin letters print in a sans face | so | the house font's upright letters (`glyphs.json` `letters`), else Times New Roman's |
 | `word` | `1` where most of its letters and digits print in Cambria Math (Word's) | so | its digits and italic letters on Cambria Math's printed widths (`advances.json` `word`, `tools/word_widths.py`), the drawings as they are: a far wider face than Times (x 0.532 em against 0.444, every digit 0.554), and the digit and the letter after it stand flush in print, so a width and no spacing fits it. Signs and brackets keep their own spaces. MathType needs none: its letter stands flush after its digit, on Times's widths |
-| `arrow` | the median printed length of its plain arrows, head and extenders by their font boxes, em (none where it has a labelled arrow: MathJax sizes those to their labels) | it differs from the tuned font's (an arrow's advance in `glyphs.json`, 1.6 with a shaft) by more than `ARROW_KEEP` (0.05 em) | its arrows that long; a labelled one at least that long |
+| `vec` | the median printed height of its vectors' arrows' ink, em (none where it has a labelled arrow): MathType's 0.14 (510 of 750 measured, in pictures and fonts, top 1.03 em over the baseline), Word's 0.24, a drawn or Symbol arrow's 0.55 (top 1.4) | it differs from MathJax's 0.5 by more than `ARROW_KEEP` (0.05) | `\overrightarrow`'s head that tall on a shaft of `VEC_SHAFT` (0.04 em), always of the stretched pieces, its foot `VEC_RISE` (0.115 em) over MathJax's place: 0.88 em over the baseline, as printed |
+| `arrow` | the median printed length of its plain arrows, no vector's, head and extenders by their font boxes, em (none where it has a labelled arrow: MathJax sizes those to their labels) | it differs from the tuned font's (an arrow's advance in `glyphs.json`, 1.6 with a shaft) by more than `ARROW_KEEP` (0.05 em) | its arrows that long; a labelled one at least that long |
 | `sy` | the median vertical scale of its glyphs (their text matrix), not those MathType stretches to their content (brackets, bars, √, big operators and their pieces: N5 Physics 2018 MS Q8's "(W)" was drawn 1.3 times too tall) | it differs from 1 by `SY_KEEP` (0.05) or more | the drawing stretched to that height at its width |
 | `rel`, `bin` | `spacingFit` | below | the space either side of its relations, and of its binary operators, em |
 
 MathType's anonymous fonts count as neither serif nor sans (`pdf/faces.ts` gives them no look).
 
-**The spacing fit** (`spacingFit`) works on the first typeset. Where every place holds the same characters printed and
+**The spacing fit** (`spacingFit`) works on the first typeset, without what stands over a letter (a vector's arrow is no
+sign's neighbour, and is drawn in pieces, placed by its head). Where every place holds the same characters printed and
 drawn, it takes each glyph's drift from the formula's first glyph (printed less drawn, em). Each relation or binary
 operator on the baseline that TeX spaces moves what follows it by its space either side: a relation not set against
 another, a binary operator between two operands. The least-squares change of the relation and binary spaces, held

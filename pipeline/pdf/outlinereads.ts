@@ -193,22 +193,24 @@ function signsByNeighbours(signs: readonly Placed[], chars: readonly Placed[]): 
 }
 type Placed = { c: string | null; box: Box; size: number; base: number };
 
-const LONE_CIRCLE = /^[Oo0°○]$/;   // read as one of these alone: most often a diagram's ball
+const LONE_CIRCLE = /^[OoQ0°○]$/;  // read as one of these alone: most often a diagram's ball (a shaded one a Q: N5 Physics 2017 Q7's neutron)
+const READ_MARK = /^[→˙°]$/u;       // readPicture's marks, no reference's: read by what they stand on
 const SURE = 0.9;                   // a character read this well (the reader takes SHAPE_MIN) is sure
 const LINE = 0.3, GAP = 1.5, SIZES = 2;   // of the printed text's size: its baseline within LINE of the cluster's height,
                                     // the cluster within GAP of it, the two sizes within SIZES of each other
-/** a cluster read whole and surely: each character well read, not a lone circle, no hyphen between digits (a point
- *  printed as a bar, "2-4", or a minus typed as one), and printed text beside it on its line at about its size. Off a
- *  line of text it is a figure's, drawn as printed whatever it reads as (a spring's coils read "••", a structure's CH₃,
- *  a graph's scale): reading it gains nothing */
+/** a cluster read whole and surely: marks alone (readPicture's, each by what it stands on), or each character well read,
+ *  not a lone circle, no hyphen between digits (a point printed as a bar, "2-4", or a minus typed as one), and printed
+ *  text beside it on its line at about its size. Off a line of text it is a figure's, drawn as printed whatever it reads
+ *  as (a spring's coils read "••", a structure's CH₃, a graph's scale): reading it gains nothing */
 export function readSurely(pg: PageModel, cl: ReadCluster): boolean {
+  if (cl.picture !== undefined && cl.chars.every((r) => !r.family && READ_MARK.test(r.c ?? ""))) return true;
   const s = cl.chars.map((r) => r.c ?? "").join("");
   if (!cl.chars.every((r) => r.c && r.score >= SURE) || LONE_CIRCLE.test(s) || /\d-\d/.test(s)) return false;
-  const g = pg.glyphs, [x0, y0, x1, y1] = cl.box;
-  for (let k = 0; k < g.n; k++) {
+  const g = pg.glyphs, [x0, y0, x1, y1] = cl.box, dots = s === "…".repeat(cl.chars.length);   // (an ellipsis is one in a fraction's
+  for (let k = 0; k < g.n; k++) {                                                              //  part or a limit too: text over or under it)
     const sz = g.size[k]!, y = g.y[k]!;
-    if (g.raw[k]! < 0 || !g.c[k]!.trim() || y < y0 - LINE * sz || y > y1 + LINE * sz || cl.em > SIZES * sz || sz > SIZES * cl.em) continue;
-    if (Math.max(0, g.box[4 * k]! - x1, x0 - g.box[4 * k + 2]!) <= GAP * sz) return true;
+    if (g.raw[k]! < 0 || !g.c[k]!.trim() || (!dots && (y < y0 - LINE * sz || y > y1 + LINE * sz)) || cl.em > SIZES * sz || sz > SIZES * cl.em) continue;
+    if (Math.max(0, g.box[4 * k]! - x1, x0 - g.box[4 * k + 2]!, dots ? g.box[4 * k + 1]! - y1 : 0, dots ? y0 - g.box[4 * k + 3]! : 0) <= GAP * sz) return true;
   }
   return false;
 }
@@ -253,9 +255,10 @@ export function outlineFamily(c: string, reading: ReadChar | null): string {
                                                                                   //  by their letter or digit)
   if (LATIN_GREEK.test(lead)) return /italic/i.test(fam) || !fam ? "serif-italic" : "serif";   // (a letter: MathType's italic, unless read upright)
   if (DIGIT.test(lead)) return "serif";
-  return DOUBLE_STRUCK.includes(c) || fam === "maths-extra" ? "maths-extra" : "symbol";      // (a sign: a formula's, never text)
+  return MT_EXTRA.includes(c) || fam === "maths-extra" ? "maths-extra" : "symbol";      // (a sign: a formula's, never text)
 }
-const DOUBLE_STRUCK = "ℝℤℚℕℂ";
+const MT_EXTRA = "ℝℤℚℕℂ˙…";         // (its double-struck letters, the dot it sets over a letter, its ellipsis)
+const ON_INK = "…→˙", NO_BEARING = "→˙";   // (a mark over letters none: it would part a formula from the word before it, N5 2021 scheme Q17's "of AC→")
 export const BEARING = 0.05;        // em: a side bearing an outline character's box takes either side of its ink (Times New
                                     // Roman's italic and Symbol's run 0.02-0.08): its gaps then read as a font's
 
@@ -292,11 +295,11 @@ export function withOutlines(g: Glyphs, drawings: Drawings, pictures: Pictures, 
   };
   add.forEach((ch, j) => {
     const k = g.n + j, b = ch.box, info = OUTLINE_FONTS[ch.family] ?? OUTLINE_FONTS.symbol!;
-    const size = ch.size, y = ch.c === "…" ? b[3] : ch.base;   // (on the line their ink stands on: nothing above it to place them by)
+    const size = ch.size, y = ON_INK.includes(ch.c) ? b[3] : ch.base;   // (on the line their ink stands on: nothing above it to place them by)
     out.c.push(ch.c);
     out.font[k] = fontOf(ch.family); out.size[k] = size; out.sy[k] = 1; out.bold[k] = info.bold ? 1 : 0; out.italic[k] = info.italic ? 1 : 0;
-    out.color[k] = 0; out.dir[k] = 0; out.x[k] = b[0] - BEARING * size; out.y[k] = y;
-    const side = BEARING * size;                      // (its box: its ink and a side bearing either side, as a font's)
+    const side = NO_BEARING.includes(ch.c) ? 0 : BEARING * size;   // (its box: its ink and a side bearing either side, as a font's)
+    out.color[k] = 0; out.dir[k] = 0; out.x[k] = b[0] - side; out.y[k] = y;
     out.box.set([b[0] - side, y - 0.8 * size, b[2] + side, y + 0.2 * size], 4 * k);
     out.ink.set(b, 4 * k);
     out.a0[k] = b[0] - side; out.a1[k] = b[2] + side; out.across[k] = y;

@@ -210,6 +210,11 @@ function bracketed(ln: readonly Item[], kinds: readonly Kind[], start: number, i
     if (j === 0 || text[text.length - 1 - (i - j)] !== ln[j - 1] || !OPENING.includes(ch(ln[j - 1]!)) || !reachesAcross(ln[j - 1]!, ln[j]!, widest)) break;
     text.length -= i - j + 1; i = j - 1; depth++;
   }
+  // a closing bracket before its seed, its own open one not taken: a label's, Higher 2017 scheme Q5's "(a) PQ→ ="
+  while (depth < 0 && i < start && CLOSING.includes(ch(ln[i]!))) {
+    text.push(ln[i]!); i++; depth++;
+    while (i < start && sp(ln[i]!)) text.push(ln[i++]!);   // (its space with it: "(a) 2 sin(x − 30)")
+  }
   // (a bracket it did not open, at its end: the text's, "(or d = v̄t)" giving d=vt), ; never back past its seed,
   // where the next formula starts again: Higher Physics 2017 Q10's axis label "(×10⁶ m⁻¹)"
   while (depth < 0 && last > start && CLOSING.includes(ch(ln[last]!))) {
