@@ -27,8 +27,9 @@ import { mathsCheck } from "../checks/maths.ts";
 import type { Failure } from "./worker.ts";
 
 export interface StageFailure extends Failure { side?: string; piece?: string; ids?: string[]; text?: string; box?: number[]; entry?: unknown;
-  printed?: { page: number; box: number[] } }   // (text: a line's; box: in the frame; entry: what a correction of it would pin, the
-                                    // spacing check's; printed: where on its printed page, its frame's place unknown to the check)
+  printed?: { page: number; box: number[] }; place?: string; measure?: string }   // (text: a line's; box: in the frame; entry: what a
+                                    // correction of it would pin, the spacing check's; printed: where on its printed page, its frame's
+                                    // place unknown to the check; place, measure: a formula's page and box, and what was found of it)
 export interface Report { stage: string; ok: boolean; failures: StageFailure[]; counts: Record<string, number> }
 type Stage = (ctx: QuestionContext) => { failures: StageFailure[]; counts: Record<string, number> };
 
@@ -73,10 +74,10 @@ export const STAGES: Readonly<Record<string, Stage>> = {
     for (const f of ctx.files) if (f.bytes) hash.update(crypto.createHash("sha256").update(f.bytes).digest());   // (its figure files)
     ctx.digest = hash.digest("hex").slice(0, 16);
     ctx.files.push({ path: `q/${ctx.id}.json`, text }, { path: `q/${ctx.id}.work.json`, text: canonical(work, { indent: 1 }) + "\n" });
-    const count = (f: Record<string, { objects?: unknown[] }>) => Object.values(f).reduce((n, x) => n + (x.objects?.length ?? 0), 0);
+    const count = (f: Record<string, { objects: unknown[] }> = {}) => Object.values(f).reduce((n, x) => n + x.objects.length, 0);
     const failures = [...(work.corrections?.stale ?? []).map((t) => ({ code: "correction", side: t.side, message: `a correction matches nothing (stale): ${t.what}` })),   // (corrections.json)
       ...(work.figures ?? []).map((f) => ({ code: "figure", side: f.side, message: `${f.file} ${f.faults.join("; ")}` }))];   // (a figure a browser draws wrong)
-    return { failures, counts: { bytes: text.length, pieces: Object.keys(question.pieces as object).length, objects: count(question.pieces as never) + count(question.ms as never) } };
+    return { failures, counts: { bytes: text.length, pieces: Object.keys(question.pieces).length, objects: count(question.pieces) + count(question.ms) } };
   },
   coverage, layout: layoutCheck, spacing: spacingCheck, structure: structureCheck, reset: resetCheck, maths: mathsCheck,
 };

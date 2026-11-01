@@ -240,7 +240,7 @@ async function formulasOf(id: string): Promise<void> {
       console.log(`    ${pl.same ? "set as read" : `set otherwise: ${pl.differs.map((d) => `${d.place || "base"} "${d.printed}" drawn "${d.drawn}"`).join("; ")}`}; width ${f1(pl.width[0])} printed, ${f1(pl.width[1])} drawn`
         + `${dx ? `; most along "${dx.c}" ${(dx.dx / em).toFixed(2)} em` : ""}${dy?.dy ? `; most up or down "${dy.c}" ${(dy.dy / em).toFixed(2)} em` : ""}`);
     }
-    for (const x of failures.filter((x) => x.side === s.side && x.text === f.tex && x.message.startsWith(at))) console.log(`    ${x.code}: ${x.message.slice(at.length + 1)}`);
+    for (const x of failures.filter((x) => x.side === s.side && x.text === f.tex && x.place === at)) console.log(`    ${x.code}: ${x.measure}`);
   }
 }
 

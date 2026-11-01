@@ -50,7 +50,7 @@ import { INK as FORMULA_INK, lookAt, PAD as PRINT_PAD, type Ink } from "../look/
 import { CIRCLED } from "../core/chars.ts";
 import { KEEPS, SET_WITH } from "../text/design.ts";
 import { SCALE } from "../render/layers.ts";
-import type { ExportFrame } from "./original.ts";
+import type { ExportFrame, ExportObj as Obj, ExportQuestion, WorkFormula, WorkObject } from "../assemble/exported.ts";
 import { r2 } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 
@@ -86,20 +86,14 @@ function inkBefore(p: Plane, x: number, y0: number, y1: number, back: number): n
 }
 
 type Box = [number, number, number, number];
-type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; rot?: number; paras?: { runs: { s?: string }[]; align?: string }[];
-  cols?: number[]; rows?: number[]; cells?: { r: number; c: number; children: Obj[] }[]; children?: Obj[]; size?: number; _fill?: { s?: string } | null; [k: string]: unknown };
 export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number; malformed?: true }   // (malformed:
                                     // content lost or misplaced, the review list's worst: not drawn, drawn empty, cut, run into a line)
 export interface Check { n: number; bad: Bad[] }
 export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; lines: Check; formulas: Check; objects: { n: number; cleared: number } }
-export interface WorkFormula { page: number; box: number[]; base: number; size: number; glyphs: number[]; drawings: number[] }
-export interface WorkObject { region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; raised?: number[]; raster?: true; fill?: { s?: string };
-  formulas?: WorkFormula[] }   // (lb, lh:
-                                    // each letter's box about its baseline, page coordinates or a turned text's own from its origin, and its face)
 
 export interface FrameInput {
   key: string;                      // "paper/<piece>", "ms/<frame>", "ms/head"
-  frame: ExportFrame & { objects: Obj[]; marks?: string | null; spaces?: { k: string; y: number; h: number; x0: number; x1: number }[] };
+  frame: ExportFrame;
   style: LayoutStyle;
   sameFace: boolean;                // printed in the face the site draws
   rebroken?: ReadonlySet<string>;   // a re-set side's texts re-broken (their lines not the print's: no place judged)
@@ -159,12 +153,12 @@ function lineMask(p: Plane): Mask {
 const meets = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && b[0]! < a[2]! && a[1]! < b[3]! && b[1]! < a[3]!;
 
 /** what a scheme's frames show in their slots, as renderScheme fills them -> slot id -> text */
-export function schemeFills(q: { source: { q: number }; ms?: Record<string, { objects: Obj[]; marks?: string | null }>; ms_head?: { objects: Obj[] }; ms_style?: unknown; parts?: { label: string; marks?: number | null }[] }): Map<string, string> {
+export function schemeFills(q: ExportQuestion): Map<string, string> {
   const out = new Map<string, string>(), state = { num: `${q.source.q}.` }, order = ["q", ...(q.parts ?? []).map((p) => p.label)];
   const parts = Object.fromEntries((q.parts ?? []).map((p) => [p.label, p.marks]));
   const rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
   const keys = Object.keys(q.ms ?? {}).filter((k) => q.ms![k]!.objects?.length || q.ms![k]!.marks).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
-  for (const k of keys) for (const [o] of placed((filled(q.ms![k] as never, q.ms![k]!.marks, null, state, parts) as { objects: Obj[] }).objects)) if (o.t === "slot" && o.id) out.set(o.id, o._fill?.s ?? "");
+  for (const k of keys) for (const [o] of placed((filled(q.ms![k], q.ms![k]!.marks, null, state, parts) as { objects: Obj[] }).objects)) if (o.t === "slot" && o.id) out.set(o.id, o._fill?.s ?? "");
   return out;
 }
 

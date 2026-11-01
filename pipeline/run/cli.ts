@@ -40,6 +40,7 @@ import { Pool } from "./pool.ts";
 import { Progress } from "./progress.ts";
 import type { Reports } from "./reports.ts";
 import type { Task } from "./worker.ts";
+import type { Work } from "../assemble/exported.ts";
 
 const USAGE = `usage: node pipeline/run/cli.ts trace [--course C]… | --all-courses [sources…] [--workers N] [--force] [--verbose]
        node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N] [--verbose]
@@ -301,7 +302,7 @@ async function censusCommand(values: Values, names: string[]): Promise<number> {
 
 /** a question of the export as the comparison's page draws it: its slots with their printed text (the work file's) */
 function forDrawing(dir: string, id: string): unknown {
-  const q = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")), work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as { objects: Record<string, { fill?: unknown }> };
+  const q = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")), work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as Work;
   const walk = (v: unknown): void => {
     if (Array.isArray(v)) { v.forEach(walk); return; }
     if (!v || typeof v !== "object") return;

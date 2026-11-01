@@ -22,10 +22,9 @@ import { paperIndex } from "../index/spec.ts";
 import { FAMILIES } from "../pdf/faces.ts";
 import { faceCode, heldAlong } from "../text/design.ts";
 import { pictureHook } from "../render/pictures.ts";
-import type { RegionPlanes } from "../render/layers.ts";
 import { originalFile, regionInk } from "../render/originals.ts";
 import { figureFile, PAD, paintsIn, selectionOf, svgFaults } from "../render/svg.ts";
-import { printedLetters, type Finding, type GlyphAt } from "../reset/overlaps.ts";
+import { printedLetters, type GlyphAt } from "../reset/overlaps.ts";
 import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
 import { widenLabels } from "../reset/labelcols.ts";
 import { courseGrid, gridMove } from "../reset/grid.ts";
@@ -40,7 +39,8 @@ import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame, textHeight } from "./frame.ts";
 import { objectsOf, placed, type FrameIR, type ObjIR, type TextIR } from "./ir.ts";
-import { applyOptions, planOptions, tickAnswer, tickOptions, TICK_BOX, type OptionsReport, type Tick } from "./options.ts";
+import { applyOptions, planOptions, tickAnswer, tickOptions, TICK_BOX, type Tick } from "./options.ts";
+import type { ExportQuestion, Work } from "./exported.ts";
 import { markText, marksSlots, schemeFrames, slotAsText, type SchemeFrame } from "./scheme.ts";
 
 type Json = Record<string, unknown>;
@@ -97,30 +97,11 @@ const printedFace = (ctx: QuestionContext, doc: SourceName): { face?: "serif" } 
   return ctx.course.config.originals && family && FAMILIES[family].face === "serif" ? { face: "serif" } : {};
 };
 
-type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
-  : T[K] extends Finding[] ? { piece: string; ids: string[]; what: string[]; at: number[]; deeper: number }[] : T[K] };
-
 /** a number slot's printed form where words stand with its number ("Question 3": "Question #", the social subjects'
  *  headings), which the site fills with the number shown; a number printed alone ("3.") has none */
 function numForm(o: { k: string; fill?: { s?: string } }): { form?: string } {
   const m = o.k === "num" ? /^(\D*?)\s*(\p{Nd}{1,2})(\D*)$/u.exec((o.fill?.s ?? "").trim()) : null;
   return m && /\p{L}/u.test(m[1]! + m[3]!) ? { form: `${m[1]!.trim()} #${m[3]!}` } : {};
-}
-
-export interface Work {
-  objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;
-    fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true;
-    formulas?: { page: number; box: number[]; base: number; size: number; glyphs: number[]; drawings: number[] }[] }>;   // (page, box, origin: as printed; lb, lh:
-                                    // each letter's box about its baseline (a turned text's about its printed corner, origin, along its
-                                    // line) and its face, faceCode's; raised: the letters printed as a raised full stop and drawn as the
-                                    // middle dot they stand for (a decimal point: the papers' slip, flagged for review))
-  reset?: Partial<Record<"paper" | "ms", Named<ResetReport>>>;
-  planes: Record<string, RegionPlanes[]>;            // (the comparison's printed planes: what each region replays, by frame key)
-  face: Partial<Record<"paper" | "ms", { house: boolean; size: number }>>;   // (each side's body: the house face? its printed size)
-  corrections?: { stale: { side: "paper" | "ms"; what: string }[] };   // (the question's corrections that match nothing)
-  figures?: { side: "paper" | "ms"; file: string; faults: string[] }[];   // (figure files a browser would draw wrong: svgFaults)
-  columns?: Record<string, [number, number][]>;      // (by frame key: the scheme's column boundaries moved, [x, dx], labelcols.ts)
-  options?: OptionsReport;                           // (a multiple-choice question's options: groups, row keys, or none found)
 }
 
 /** a side's ink by object (the re-set rooms'): a figure's strokes and pictures, a table's rules, as drawn */
@@ -352,7 +333,7 @@ class QuestionWriter {
       case "text": for (const p of o.paras) mathsOf(p.runs, o.size ?? this.textSize, this.maths);   // (its formulas as the site draws
         if (this.textSide) {                           //  them, and as printed, for the comparison: in the order drawn)
           const fs = o.paras.flatMap((p) => p.runs).filter((r) => r._f !== undefined).map((r) => this.textSide!.formulas[r._f!]!);
-          if (fs.length) work.objects[id]!.formulas = fs.map((f) => ({ page: f.page, box: f.box.map(r2), base: r2(f.baseline), size: r2(f.size),
+          if (fs.length) work.objects[id]!.formulas = fs.map((f) => ({ page: f.page, box: [r2(f.box[0]!), r2(f.box[1]!), r2(f.box[2]!), r2(f.box[3]!)], base: r2(f.baseline), size: r2(f.size),
             glyphs: f.glyphs.filter((g) => g.k >= 0).map((g) => g.k), drawings: f.drawings }));
         }
         return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs, p.kern), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
@@ -435,7 +416,7 @@ function tickSquares(ctx: QuestionContext, f: FrameIR): Box[] {
   return out;
 }
 
-export function assembleQuestion(ctx: QuestionContext): { question: Json; work: Work } {
+export function assembleQuestion(ctx: QuestionContext): { question: ExportQuestion; work: Work } {
   const spec = ctx.spec(), course = ctx.course, m = /_p(\d+)_q(\d+)$/.exec(spec.id)!, part = Number(m[1]), q = Number(m[2]);
   const a = assembleSides(ctx), { paper, ms, pieces, scheme, work, pOut, mOut } = a, w = new QuestionWriter(ctx, a);
   const piecesOut: Json = {}, msOut: Json = {};
@@ -463,5 +444,5 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     pieces: piecesOut, ms: msOut, ...(head ? { ms_head: head } : {}),
     maths: w.maths, ...(Object.keys(w.maths).length ? { maths_styles: a.mathsStyles.map(styleEntry) } : {}),
   };
-  return { question, work };
+  return { question: question as unknown as ExportQuestion, work };
 }

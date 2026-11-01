@@ -22,7 +22,7 @@ function input(drawn: { text: Plane; graphics?: Plane }, more: Partial<FrameInpu
   return {
     key: "paper/a", frame: { w: 100, h: 30, source: [{ doc: "x_2020_paper", page: 0, rect: [0, 0, 100, 30], at: [0, 0], dy: 0 }], objects: [text] } as never,
     style, sameFace: true, drawn: { text: drawn.text, graphics: drawn.graphics ?? white() }, printed: () => ({ text: letters(white()), lines: white() }),
-    objects: { o1: [10, 5, 90, 20] }, work: { o1: { region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2],
+    objects: { o1: [10, 5, 90, 20] }, work: { o1: { at: [0, 0], region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2],
       lb: chars.chars.flatMap((c) => [10 + c.x0, 5 + chars.baseline - A * 11, 10 + c.x1, 5 + chars.baseline + D * 11]), lh: "111" } },
     ...more,
   };
@@ -63,7 +63,7 @@ test("frame: a scheme's slot shows what it printed, brackets and stops aside", (
   const slot = { id: "o2", t: "slot", k: "marks", part: "a", x: 92, y: 5 };
   const run = (shown: string, printedText: string) => checkFrame(input({ text: letters(white()) }, {
     key: "ms/a", frame: { w: 100, h: 30, source: [{ doc: "x_2020_ms", page: 0, rect: [0, 0, 100, 30], at: [0, 0], dy: 0 }], objects: [text, slot] } as never,
-    work: { o1: { region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2] }, o2: { region: 0, page: 0, box: [92, 5, 98, 18], fill: { s: printedText } } }, slotFill: new Map([["o2", shown]]),
+    work: { o1: { at: [0, 0], region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2] }, o2: { at: [0, 0], region: 0, page: 0, box: [92, 5, 98, 18], fill: { s: printedText } } }, slotFill: new Map([["o2", shown]]),
   })).slots.bad.length;
   assert.equal(run("2", "(2)"), 0);
   assert.equal(run("3", "1"), 1);
@@ -73,7 +73,7 @@ test("frame: a house word drawn a point off its print fails; the same in another
   const off = checkFrame(input({ text: letters(white(), 3) })).words.bad;
   assert.equal(off.length, 1);
   assert.match(off[0]!.why, /right of its print/);
-  const work = (lh: string) => ({ o1: { region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2], lb: input({ text: white() }).work.o1!.lb, lh } });
+  const work = (lh: string) => ({ o1: { at: [0, 0], region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2], lb: input({ text: white() }).work.o1!.lb, lh } });
   assert.equal(checkFrame(input({ text: letters(white(), 3) }, { sameFace: false, work: work("mmm") })).words.bad.length, 0);   // (each letter on its own, re-set)
   assert.equal(checkFrame(input({ text: letters(white(), 1) }, { work: work("mmm") })).words.bad.length, 0);   // (Trebuchet MS in place, a pixel off)
 });
@@ -93,7 +93,7 @@ test("frame: a re-set word fails off its line, not with its whole text moved", (
   const run = (dy: (w: number) => number) => checkFrame(input({ text: ink(dy) }, {
     frame: { w: 100, h: 30, source: [{ doc: "x_2020_paper", page: 0, rect: [0, 0, 100, 30], at: [0, 0], dy: 0 }], objects: [t3] } as never,
     sameFace: false, printed: () => ({ text: ink(() => 0), lines: white() }),
-    work: { o1: { region: 0, page: 0, box: [10, 5, 90, 20], letters: cs.map((_, k) => k), lb: cs.flatMap((c) => [10 + c.x0, 5 + words[0]!.baseline - A * 11, 10 + c.x1, 5 + words[0]!.baseline + D * 11]), lh: "m".repeat(cs.length) } },
+    work: { o1: { at: [0, 0], region: 0, page: 0, box: [10, 5, 90, 20], letters: cs.map((_, k) => k), lb: cs.flatMap((c) => [10 + c.x0, 5 + words[0]!.baseline - A * 11, 10 + c.x1, 5 + words[0]!.baseline + D * 11]), lh: "m".repeat(cs.length) } },
   })).words.bad;
   assert.deepEqual(run(() => 0), []);
   assert.deepEqual(run(() => 6), []);                 // (the whole text 2 pt down: re-setting's move)
@@ -122,7 +122,7 @@ test("frame: on a re-set frame a rule the export moved with the text re-set abov
   const run = (sameFace: boolean) => checkFrame(input({ text: letters(white()), graphics: rule(22) }, {
     frame: { w: 100, h: 30, source: [{ doc: "x_2020_paper", page: 0, rect: [0, 0, 100, 30], at: [0, 0], dy: 0 }], objects: [text, shape] } as never,
     sameFace, printed: () => ({ text: letters(white()), lines: rule(25) }),
-    work: { ...base.work, o2: { region: 0, page: 0, box: [20, 25, 80, 25.6] } },
+    work: { ...base.work, o2: { at: [0, 0], region: 0, page: 0, box: [20, 25, 80, 25.6] } },
   })).lines.bad.length;
   assert.equal(run(false), 0);
   assert.ok(run(true) > 0);                           // (in the site's face nothing is re-set: a rule off its print)

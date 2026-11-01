@@ -28,7 +28,7 @@ const HOST = "http://pieces.local";
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
   ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ttf": "font/ttf" };
 
-export interface FrameMeta { key: string; column: number; clip: number[]; origin: number[]; objects: Record<string, number[]>; slots: Record<string, string>;
+export interface FrameMeta { key: string; column: number; clip: number[]; origin: number[]; objects: Record<string, [number, number, number, number]>; slots: Record<string, string>;
   maths?: Record<string, number[][]> }   // (a text's formulas in order: [x0, y0, x1, y1, height over the baseline])
 export interface DrawMeta { columns: number[][]; frames: FrameMeta[]; drawer?: string; digest?: string | null }   // (drawer, digest: what drew it, of which export)
 

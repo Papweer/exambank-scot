@@ -4,6 +4,7 @@
 //   reviewOf(ctx, reports, compared?) -> ReviewEntry | null   (compared: the comparison's report just made, else the
 //     stored one where it compared this export)
 
+import type { ExportQuestion, Work } from "../assemble/exported.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -29,13 +30,13 @@ export function reviewOf(ctx: QuestionContext, reports: readonly Report[], compa
       if (c && c.digest && exportOf(c.digest) === digest) compared = JSON.parse(c.body);   // (its work file may have changed since)
     }
   }
-  let q: unknown, work: unknown;
-  const made = ctx.has("question") ? ctx.node("question", () => null as never) as { question: unknown; work: unknown } : null;
+  let q: ExportQuestion, work: Work;
+  const made = ctx.has("question") ? ctx.node("question", () => null as never) as { question: ExportQuestion; work: Work } : null;
   if (made) ({ question: q, work } = made);
   else {
     const dir = path.join(ctx.course.path.export, "q"), qf = path.join(dir, `${ctx.id}.json`), wf = path.join(dir, `${ctx.id}.work.json`);
     if (!fs.existsSync(qf) || !fs.existsSync(wf)) return null;
-    q = JSON.parse(fs.readFileSync(qf, "utf8")); work = JSON.parse(fs.readFileSync(wf, "utf8"));
+    q = JSON.parse(fs.readFileSync(qf, "utf8")) as ExportQuestion; work = JSON.parse(fs.readFileSync(wf, "utf8")) as Work;
   }
-  return reviewEntry(q as never, work as never, all, compared);
+  return reviewEntry(q, work, all, compared);
 }

@@ -14,6 +14,7 @@ import * as mupdf from "mupdf";
 import { loadCourse } from "../core/course.ts";
 import { release } from "../pdf/mupdf.ts";
 import { corePage } from "./corepage.ts";
+import type { ExportObj, ExportQuestion, Work } from "../assemble/exported.ts";
 
 export const SCALE = 3, PAD = 6;
 const KINDS = ["track", "scaled", "rebroken", "shrunk", "overflow", "squeezed", "overlaps"] as const;
@@ -23,8 +24,7 @@ if (!values.course || !values.out) { process.stderr.write("usage: resetsheet.ts 
 const course = loadCourse(values.course), dir = path.join(course.path.export, "q"), kinds = new Set(values.kinds ? values.kinds.split(",") : KINDS);
 const ids = positionals.length ? positionals : fs.readdirSync(dir).filter((f) => f.endsWith(".work.json")).map((f) => f.slice(0, -10)).sort();
 
-type Obj = Record<string, unknown> & { id: string; t: string; children?: Obj[]; cells?: { children?: Obj[] }[] };
-interface WorkObj { page: number; box: number[]; origin?: number[] }
+type Obj = ExportObj;
 interface Item { label: string; obj: Obj; style: unknown; crop: string; w: number; h: number; dx: number; dy: number; mark?: number[] }
 
 /** an object by id with its place in its frame: [object, x, y] */
@@ -61,12 +61,11 @@ function crop(source: string, page: number, box: number[]): string {
 
 const items: Item[] = [];
 for (const id of ids) {
-  type Entry = string | { group: string; scale: number } | { ids: string[]; what: string[]; at: number[]; deeper: number };
-  const work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as { objects: Record<string, WorkObj>; reset?: Record<string, Record<string, Entry[]>> };
+  const work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as Work;
   if (!work.reset) continue;
-  const q = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")) as Record<string, unknown> & { source: { paper: string; ms?: string } };
+  const q = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")) as ExportQuestion;
   for (const [side, report] of Object.entries(work.reset)) {
-    const frames = (side === "paper" ? Object.values(q.pieces as object) : [...Object.values(q.ms as object), ...(q.ms_head ? [q.ms_head] : [])]) as { objects: Obj[] }[];
+    const frames = side === "paper" ? Object.values(q.pieces) : [...Object.values(q.ms ?? {}), ...(q.ms_head ? [q.ms_head] : [])];
     const style = side === "paper" ? q.style : q.ms_style, source = side === "paper" ? q.source.paper : q.source.ms!;
     for (const kind of KINDS) {
       if (!kinds.has(kind)) continue;
@@ -78,7 +77,7 @@ for (const id of ids) {
           if (!top) continue;
           const whole = typeof entry !== "string" && "group" in entry;
           for (const t of whole ? texts(top[0]) : top[0].t === "text" ? [top[0]] : []) {
-            const wo = work.objects[t.id], placed = whole ? frames.map((f) => find(f.objects, t.id)).find(Boolean)! : top;
+            const wo = work.objects[t.id!], placed = whole ? frames.map((f) => find(f.objects, t.id!)).find(Boolean)! : top;
             if (!wo?.origin) continue;
             const ox = (wo.origin[0]! - wo.box[0]! + PAD) * SCALE, oy = (wo.origin[1]! - wo.box[1]! + PAD) * SCALE;
             const at = typeof entry !== "string" && "at" in entry ? entry.at : null;   // (the overlap's place, from the text's place now)

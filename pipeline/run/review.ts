@@ -27,17 +27,10 @@ import { layout, metrics } from "../core/site.ts";
 import { walk } from "../../site/js/core/frame.js";
 import { addMaths } from "../../site/js/core/maths.js";
 import type { Section, Style as LayoutStyle } from "../../site/js/core/layout.js";
+import type { ExportFrame as Frame, ExportObj as Obj, ExportQuestion as Question, ExportRun as Run, Work, WorkObject } from "../assemble/exported.ts";
 import type { Report, StageFailure } from "./stages.ts";
 import { r2 } from "../core/geom.ts";
 
-type Run = { s?: string; tex?: string; [k: string]: unknown };
-type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; role?: string; paras?: { runs: Run[]; align?: string }[];
-  size?: number; rot?: number; cols?: number[]; rows?: number[]; cells?: { r: number; c: number; rs?: number; cs?: number; children: Obj[] }[]; children?: Obj[]; far?: boolean; long?: boolean;
-  rules?: { h?: number[][]; v?: number[][] }; stroke?: number; fill?: string; color?: string; dash?: number; cap?: string };
-type Frame = { objects?: Obj[]; spaces?: { y: number; h: number; k: string }[]; marks?: string | null;
-  source?: { page: number; rect: number[]; at: number[]; dy: number }[] };
-type Question = { id: string; type?: string; marks?: number; source: { paper: string; ms?: string }; pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame; maths?: object;
-  style?: LayoutStyle; ms_style?: LayoutStyle };
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[]; malformed?: true }[] };
 type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check; formulas?: Check }> };
@@ -154,13 +147,14 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const CHECKS = ["coverage", "layout", "spacing", "structure", "reset"] as const;
 const NAMED = 3;                    // formulas a maths reason names (its LaTeX and its measure), the rest marked only
 
-type Work = { objects?: Record<string, { far?: true; long?: true; raised?: number[] }>; reset?: Record<string, { rebroken: string[]; shrunk: string[]; squeezed: string[]; overlaps: unknown[] }> };
+type Reviewed = { objects?: Record<string, Pick<WorkObject, "far" | "long" | "raised">>; reset?: Partial<Record<"paper" | "ms", ResetNotes>> };
+type ResetNotes = Pick<NonNullable<NonNullable<Work["reset"]>["paper"]>, "rebroken" | "shrunk" | "squeezed" | "overlaps">;
 /** a side's reasons as they are gathered: why it is listed, where on it, and what makes it malformed */
 interface Reasons { why: string[]; marks: Mark[]; malformed: string[]; at: Places }
 
-export function reviewEntry(q: Question, work: Work, reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
+export function reviewEntry(q: Question, work: Reviewed, reports: ReadonlyMap<string, Report>, compared: unknown = null): ReviewEntry {
   const todo: Record<string, SideTodo> = {}, reset: Record<string, boolean> = {};
-  if (q.maths) addMaths(q.maths as never);              // (its formulas' boxes as the site sets them, so each mark is placed as the
+  if (q.maths) addMaths(q.maths);                       // (its formulas' boxes as the site sets them, so each mark is placed as the
                                                         //  page draws it, whoever asks: the comparison's are its own)
   const failed = [...reports.values()].flatMap((r) => r.failures.filter((f) => !f.side)   // (a stage that threw: no side, both sides')
     .map((f) => `conversion failed in ${r.stage}${f.at ? ` at ${f.at}` : ""}: ${f.message}`));
@@ -200,34 +194,33 @@ function checkReasons(out: Reasons, side: "paper" | "ms", reports: ReadonlyMap<s
   const lines = compared && side === "paper" && !isReset ? [] : mine(reports.get("layout"));
   if (lines.length) {
     why.push(`layout: ${plural(lines.length, "line")} off`);
-    for (const l of lines) marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `layout check: ${l.message}`));
+    for (const l of lines) marks.push(...at.line(l.piece, l.text ?? "", `layout check: ${l.message}`));
   }
-  for (const l of mine(reports.get("spacing"))) { why.push(l.message); marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `spacing: ${l.message}`)); }
+  for (const l of mine(reports.get("spacing"))) { why.push(l.message); marks.push(...at.line(l.piece, l.text ?? "", `spacing: ${l.message}`)); }
   const maths = mine(reports.get("maths"));        // (the maths check's formulas, by their worst reason: named, the first
   for (const [code, what] of [["maths-compile", "not compiling"], ["maths-structure", "set otherwise than read"], ["maths-place", "set off their print"], ["maths-look", "drawn unlike their print"], ["maths-fine", "drawn a little unlike their print"]] as const) {
     if (compared && code !== "maths-compile" && code !== "maths-structure") continue;   // (compared: the comparison's look and place
                                                                                       //  of what the page drew, one reason a formula)
-    const fs = maths.filter((f) => f.code === code), measure = (f: StageFailure) => f.message.replace(/^p\d+ \[[^\]]*\] /, "");   //  few, each
-    if (!fs.length) continue;                                                                                                 //  marked)
-    const named = fs.slice(0, NAMED).map((f) => `${f.text ?? "?"} (${measure(f)})`).join("; ");
+    const fs = maths.filter((f) => f.code === code);                                 //  few, each marked)
+    if (!fs.length) continue;
+    const named = fs.slice(0, NAMED).map((f) => `${f.text ?? "?"} (${f.measure})`).join("; ");
     why.push(`maths: ${plural(fs.length, "formula")} ${what}: ${named}${fs.length > NAMED ? "; …" : ""}`);
-    for (const f of fs) marks.push(...at.formula(f.piece, String(f.text ?? ""), `maths: ${f.text ?? ""}: ${measure(f)}`));
+    for (const f of fs) marks.push(...at.formula(f.piece, f.text ?? "", `maths: ${f.text ?? ""}: ${f.measure}`));
   }
   for (const f of maths.filter((m) => m.code === "maths-malformed")) {
-    malformed.push(`${f.text ?? "a formula"}: ${f.message.replace(/^p\d+ \[[^\]]*\] malformed: /, "")}`);
+    malformed.push(`${f.text ?? "a formula"}: ${f.measure}`);
   }
   const resets = new Set(mine(reports.get("reset")));
   for (const f of [...mine(reports.get("export")), ...mine(reports.get("structure")), ...resets]) {
     if (!resets.has(f)) malformed.push(f.message);   // (re-setting's: a text past its room, often a little, or objects' boxes
                                                      //  meeting, as often a power beside its letter; the collisions are by ink)
     why.push(f.message);
-    const box = (f as { box?: number[] }).box;
-    marks.push(...(box ? at.box(f.piece, box, f.message) : (f.ids ?? []).flatMap((id) => at.object(f.piece, id, f.message))));
+    marks.push(...(f.box ? at.box(f.piece, f.box, f.message) : (f.ids ?? []).flatMap((id) => at.object(f.piece, id, f.message))));
   }
 }
 
 /** what re-setting changed beside its failures: paragraphs re-broken, labels shrunk */
-function resetReasons(out: Reasons, r: NonNullable<Work["reset"]>[string]): void {
+function resetReasons(out: Reasons, r: ResetNotes): void {
   for (const [ids, what, done] of [[r.rebroken, "paragraph", "re-broken"], [r.shrunk, "label", "shrunk to fit"]] as const) {
     if (!ids.length) continue;
     out.why.push(`re-set: ${plural(ids.length, what)} ${done}`);
@@ -260,7 +253,7 @@ function comparisonReasons(out: Reasons, side: "paper" | "ms", compared: Compare
 
 /** what the export noted of its objects: texts with a raised full stop for a decimal point, figures with labels far
  *  off or of five words or more */
-function objectReasons(out: Reasons, frames: ReturnType<typeof framesOf>, work: Work): void {
+function objectReasons(out: Reasons, frames: ReturnType<typeof framesOf>, work: Reviewed): void {
   const { why, marks, at } = out;
   const where = (pred: (o: Obj, w: NonNullable<typeof work.objects>[string] | undefined) => boolean): [string, string][] =>   // (each object
     Object.entries(frames).flatMap(([name, f]) => [...walk(f.objects ?? [])].flatMap(([o]) => (o.id && pred(o, work.objects?.[o.id]) ? [[name, o.id] as [string, string]] : [])));   //  pred picks: its frame and id)

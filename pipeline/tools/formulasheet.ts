@@ -12,7 +12,7 @@ import * as mupdf from "mupdf";
 import { loadCourse, type Course, type SourceName } from "../core/course.ts";
 import { encodePng } from "../core/png.ts";
 import type { DrawMeta } from "../compare/browser.ts";
-import type { WorkObject } from "../compare/frame.ts";
+import type { Work } from "../assemble/exported.ts";
 import { SCALE } from "../render/layers.ts";
 import type { Change } from "./content.ts";
 import type { ContentReport } from "./regress.ts";
@@ -106,7 +106,7 @@ function casesOf(course: Course, change: Change, words: RegExp | null): Case[] {
 function row(c: Case): string {
   const dir = path.join(c.course.path.export, "q"), id = c.change.id, captures = path.join(c.course.path.cache, "captures");
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")) as { source: Record<string, string> };
-  const work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as { objects: Record<string, WorkObject> };
+  const work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as Work;
   const meta = JSON.parse(fs.readFileSync(path.join(captures, `${id}.json`), "utf8")) as DrawMeta;
   const o = work.objects[c.object], f = c.text ? o : o?.formulas?.[c.index] ?? o, frame = meta.frames.find((x) => x.objects[c.object]);
   let cells = "<td></td><td></td><td></td>", label = "";

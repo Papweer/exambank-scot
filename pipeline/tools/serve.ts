@@ -53,6 +53,7 @@ import type { Reference } from "../pdf/outlines.ts";
 import { printedExtents } from "../compare/original.ts";
 import { planes } from "../compare/planes.ts";
 import type { DrawMeta, FrameMeta } from "../compare/browser.ts";
+import type { ExportQuestion, Work } from "../assemble/exported.ts";
 import { compareKey } from "../run/reports.ts";
 import { SCALE as CAPTURE_SCALE } from "../render/layers.ts";
 
@@ -81,12 +82,12 @@ export interface ServeOptions {
 const courseDir = (c: string) => path.join(ROOT, "courses", c);
 const exportOf = (c: string, rest: string) => path.join(courseDir(c), "pipeline", "export", "q", rest);
 const readJson = (f: string): unknown => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null);
-const questionOf = (c: string, id: string) => readJson(exportOf(c, `${id}.json`)) as Json | null;
+const questionOf = (c: string, id: string) => readJson(exportOf(c, `${id}.json`)) as ExportQuestion | null;
 
 /** a question of the new export as the review page reads it: each slot with the text it printed (`_fill`, from the
  *  work file: the page draws slots as printed) */
 function forReview(c: string, id: string): Json {
-  const q = readJson(exportOf(c, `${id}.json`)) as Json, work = readJson(exportOf(c, `${id}.work.json`)) as { objects?: Record<string, { fill?: unknown }> } | null;
+  const q = readJson(exportOf(c, `${id}.json`)) as Json, work = readJson(exportOf(c, `${id}.work.json`)) as Work | null;
   const walk = (v: unknown): void => {
     if (Array.isArray(v)) { v.forEach(walk); return; }
     if (!v || typeof v !== "object") return;
@@ -114,7 +115,7 @@ function digestNow(c: string, entry: Entry | undefined, id: string, side: string
   const d = entry?.todo?.[side]?.digest;
   if (d) return d;
   const q = questionOf(c, id);
-  return q ? sideDigest(q as never, side) : null;
+  return q ? sideDigest(q, side) : null;
 }
 
 export function questionList(c: string, file: string): Review | null {
@@ -145,7 +146,6 @@ function tally({ items, verdicts }: Review) {
   return t;
 }
 
-type Frame = { w: number; h: number; x0?: number; source: { doc: string; page: number; at: [number, number]; dy: number; rect?: [number, number, number, number] }[] };
 
 /** a frame's place in a stacked side: its block's pixels and corner, its left edge (frame pt), and each region's top in
  *  frame pt and its shift down from frame to block (a region pushed below the one before it, grown to its print) */
@@ -156,16 +156,16 @@ interface Block { key: string; rgb: Uint8Array; w: number; h: number; x: number;
  *  last line's subscripts), at s px a pt; also grown to `more`'s box of a frame (frame pt) -> its blocks and the mark's top, or null */
 function stackOriginal(c: string, id: string, side: "paper" | "ms", mark: { page: number; box: number[] } | null, S: number,
   more: (key: string) => number[] | null = () => null): { blocks: Block[]; markY: number | null } | null {
-  const q = questionOf(c, id) as { pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame; parts?: { label: string }[] } | null;
+  const q = questionOf(c, id);
   const pieces = q ? (side === "paper" ? q.pieces : q.ms) : null;
   if (!q || !pieces || !Object.keys(pieces).length) return null;
   const order = ["stem", "q", ...(q.parts ?? []).map((p) => p.label)], rank = (k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
-  const frames = Object.keys(pieces).filter((k) => !(pieces[k] as { same?: string }).same).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).map((k) => ({ key: k, f: pieces[k]! }));   // (merged parts: their piece's)
+  const frames = Object.keys(pieces).filter((k) => !pieces[k]!.same).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).map((k) => ({ key: k, f: pieces[k]! }));   // (merged parts: their piece's)
   if (side === "ms" && q.ms_head) frames.unshift({ key: "head", f: q.ms_head });
-  const wf = exportOf(c, `${id}.work.json`), work = (fs.existsSync(wf) ? JSON.parse(fs.readFileSync(wf, "utf8")).objects : {}) as Record<string, { box?: number[]; region?: number }>;
+  const wf = exportOf(c, `${id}.work.json`), work = (fs.existsSync(wf) ? (readJson(wf) as Work).objects : {});
   const gap = side === "ms" ? 0 : GAP, edge = side === "ms" ? EDGE : 0;
   const laid = frames.map(({ key, f }) => {           // (each region's clip, page coordinates: the frame's, grown to its print;
-    const x0 = Math.min(0, f.x0 ?? 0) - edge, ext = printedExtents(f as never, work);   //  its place in the block, frame
+    const x0 = Math.min(0, f.x0 ?? 0) - edge, ext = printedExtents(f, work);   //  its place in the block, frame
     const clips = f.source.map((s, k) => {                                               //  coordinates, after the one before)
       const bottom = k + 1 < f.source.length ? f.source[k + 1]!.dy : f.h, e = ext[k], b = [s.at[0] + x0, s.at[1], s.at[0] + f.w + edge, s.at[1] + bottom - s.dy];
       const grown = e ? [Math.min(b[0]!, e[0] - EDGE), Math.min(b[1]!, e[1] - EDGE), Math.max(b[2]!, e[2] + EDGE), Math.max(b[3]!, e[3] + EDGE)] : b;

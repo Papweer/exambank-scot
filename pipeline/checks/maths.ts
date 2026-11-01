@@ -127,13 +127,14 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
       const f = r.f, why: string[] = [], at = `p${f.page} [${f.box.map((v) => v.toFixed(0)).join(",")}]`;
       let code = "";                                  // (its worst reason's: maths-compile, -structure, -place, -look)
       const fail = (c: string, w: string) => { if (!code) code = c; why.push(w); };
+      const report = (c: string, measure: string, say = "") => failures.push({ code: c, side, piece: s.pieces[f.piece]?.key, text: f.tex, place: at, measure, message: `${at} ${say}${measure}` });
       const bad: string[] = [];                       // (a malformation: what a reader sees broken, not a place a little off)
       counts.formulas!++;
       if (EMPTY.test(f.tex)) bad.push("brackets round nothing");   // (what they held read as text beside them)
       const { noBase, unpaired } = unsound(f.tree);
       if (noBase) bad.push("a script with no base");
       if (unpaired > 1) bad.push(`${unpaired} brackets unpaired`);
-      else if (unpaired) failures.push({ code: "maths-split", side, piece: s.pieces[f.piece]?.key, text: f.tex, message: `${at} a bracket with no partner: the rest of it read as text` });
+      else if (unpaired) report("maths-split", "a bracket with no partner: the rest of it read as text");
       const stray = strays(f, ctx.page(s.doc, f.page), ctx.measures(s.doc).furniture[f.page]!.glyph);
       if (stray.length) bad.push(`"${stray.join("")}" printed inside it`);
       if (against.has(f)) bad.push(`read apart from "${against.get(f)!.tex.slice(0, 40)}"`);
@@ -163,11 +164,11 @@ export function mathsCheck(ctx: QuestionContext): { failures: StageFailure[]; co
       }
       if (bad.length) {
         counts.malformed = (counts.malformed ?? 0) + 1;
-        failures.push({ code: "maths-malformed", side, piece: s.pieces[f.piece]?.key, text: f.tex, message: `${at} malformed: ${bad.join("; ")}` });
+        report("maths-malformed", bad.join("; "), "malformed: ");
       }
       if (!why.length) continue;
       counts.failing!++;
-      failures.push({ code, side, piece: s.pieces[f.piece]?.key, text: f.tex, message: `${at} ${why.join("; ")}` });
+      report(code, why.join("; "));
     }
   }
   return { failures, counts };

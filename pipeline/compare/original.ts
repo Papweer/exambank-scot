@@ -7,13 +7,12 @@
 //     printed just above its top, layers.ts')
 
 import type { Box } from "../core/geom.ts";
-import type { FrameIR, RegionIR } from "../assemble/ir.ts";
+import type { FrameIR } from "../assemble/ir.ts";
+import type { ExportFrame } from "../assemble/exported.ts";
 import { framePlanes, SCALE, type RegionPlanes } from "../render/layers.ts";
 import type { SourceName } from "../core/course.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Plane } from "../look/ink.ts";
-
-export interface ExportFrame { w: number; h: number; x0?: number; source: RegionIR[] }
 
 type Walked = { id?: string; cells?: { children?: Walked[] }[]; children?: Walked[] };
 /** per region of an exported frame, its objects' printed boxes' union (page coordinates; null where it has none): what

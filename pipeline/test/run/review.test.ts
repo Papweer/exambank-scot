@@ -37,7 +37,7 @@ test("review: a maths reason names its formulas, LaTeX and measure, and marks ea
     ms: { b: { objects: [{ t: "text", id: "o5", x: 10, y: 20, w: 200, h: 14, paras: [{ runs: [{ s: "v = " }, { tex: "({-}9\\cdot8)t" }] }] }] } } };
   const reports = checks();
   reports.set("maths", { stage: "maths", ok: false, counts: {}, failures: [{ code: "maths-place", side: "ms", piece: "b", text: "({-}9\\cdot8)t",
-    message: "p2 [184,217,218,229] drawn 1.11 times as wide; \"t\" -0.29 em along from where printed" }] });
+    measure: "drawn 1.11 times as wide; \"t\" -0.29 em along from where printed", message: "p2 [184,217,218,229] drawn 1.11 times as wide; \"t\" -0.29 em along from where printed" }] });
   const ms = reviewEntry(withFormula as never, {}, reports).todo.ms!;
   assert.ok(ms.why.includes("maths: 1 formula set off their print: ({-}9\\cdot8)t (drawn 1.11 times as wide; \"t\" -0.29 em along from where printed)"), JSON.stringify(ms.why));
   assert.equal(ms.marks?.length, 1);
@@ -62,8 +62,8 @@ test("review: a re-set side's re-broken paragraphs and shrunk labels are reasons
 test("review: a structure failure is malformed; once compared, the maths check's look gives way to the comparison's", () => {
   const reports = checks();
   reports.set("structure", { stage: "structure", ok: false, counts: {}, failures: [{ code: "sheets", side: "paper", message: "names supplementary sheet 4, which the paper lacks" }] });
-  reports.set("maths", { stage: "maths", ok: false, counts: {}, failures: [{ code: "maths-look", side: "paper", piece: "stem", text: "x^{2}", message: "p1 [0,0,1,1] drawn unlike" },
-    { code: "maths-compile", side: "paper", piece: "stem", text: "\\frac{", message: "p1 [0,0,1,1] does not compile" }] });
+  reports.set("maths", { stage: "maths", ok: false, counts: {}, failures: [{ code: "maths-look", side: "paper", piece: "stem", text: "x^{2}", measure: "drawn unlike", message: "p1 [0,0,1,1] drawn unlike" },
+    { code: "maths-compile", side: "paper", piece: "stem", text: "\\frac{", measure: "does not compile", message: "p1 [0,0,1,1] does not compile" }] });
   const compared = { frames: {} };
   const paper = reviewEntry(q as never, {}, reports, compared).todo.paper!;
   assert.deepEqual(paper.malformed, ["names supplementary sheet 4, which the paper lacks"]);
