@@ -348,7 +348,7 @@ export function caseFractions(items: Item[], ctx: RowCtx, ref = 0): Item[] {
       used = [sl, ...up, ...down];
       const box = boxOfItems(used);
       made = { kind: "c", node: { k: "case", num, den, slash: sl }, items: used, drawings: [], box, y: Math.max(...up.map((g) => g.y)), axis: (box[1] + box[3]) / 2,
-        size: top, small: false, alnum: true, line: sl.line, bars: [] };
+        size: top, small: Math.max(...[...up, ...down].map((t) => t.size)) < scriptShare(ctx.ss) * top, alnum: true, line: sl.line, bars: [] };   // (at a script's size, a pile's row never: old Higher 2014 scheme Q5's (3x + 4)^{−³⁄₂})
       break;
     }
     if (!made) return items;
