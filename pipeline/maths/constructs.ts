@@ -392,7 +392,7 @@ export class Builder {
       const hi = Math.max(...out.map((g) => g.box[2])), big = Math.max(...out.map((g) => g.size));
       const top = Math.min(...out.map((g) => g.box[1])), bottom = Math.max(...out.map((g) => g.box[3]));
       for (const g of this.pool) {
-        if (has.has(g) || g.size >= this.share() * big || !(hi - 0.2 * big <= g.box[0] && g.box[0] <= hi + 0.3 * big) || (!isCon(g) && ".,;:".includes(g.c))) continue;   // (N5 Applications 2025 scheme Q5's "4/3, this should be")
+        if (has.has(g) || g.size >= this.share() * big || !(hi - 0.2 * big <= g.box[0] && g.box[0] <= hi + 0.3 * big) || (!isCon(g) && (".,;:".includes(g.c) || (!!g.drawn && g.c === "|")))) continue;   // (N5 Applications 2025 scheme Q5's "4/3, this should be")
         if (this.pool.some((h) => h !== g && !has.has(h) && !isCon(h) && Math.abs(h.y - g.y) < BASELINE && Math.abs(g.box[0] - h.box[2]) <= 0.15 * g.size)) continue;   // (the middle of another's run: old AH 2011 scheme Q7's e^{sin x} under dy/dx)
         const cy = centreY(g);
         if (top - 0.5 * big <= cy && cy <= bottom + 0.3 * big && (side < 0 ? cy < bar : cy > bar)
@@ -751,15 +751,22 @@ function pairs(delims: readonly Delim[]): [Delim, Delim | null][] {
   return out;
 }
 
+const EDITOR_CLEAR = 1;              // em: a mark in an editor's stretched brackets stands this far off what is before it (1.6 at least; an argument's 0.35 at most)
 const HOOK = 0.6;                   // of a root sign's height, from its top: its index stands above its hook (a tall root's, low on it: 2024 Higher MS Q5)
 
 /** a scheme's marks among the glyphs, "(½)", "(1)", "(1½)", or a ½ stacked between brackets: set apart, never a fraction's
  *  part (old 2007 scheme Q3); a mark has no power (2023 Higher scheme Q8's "(1)⁴" over a 4), is set at the text's size (size:
  *  N5 Applications 2015 scheme Q5's "(120)²/6" in a numerator, Word's exponent as large as its base) and stands clear of what
- *  is before it (2026 Higher scheme Q8's "(−1)(½)" in a denominator) */
+ *  is before it (2026 Higher scheme Q8's "(−1)(½)" in a denominator; to the ink's end, an italic f's runs past its advance:
+ *  2024 AH scheme Q7's f(0) = 1). A script before it is none of this, typed ("v²  (1)": N5 Physics 2023 scheme Q1), but before
+ *  an editor's stretched bracket it is: such a bracket holds an argument (2021 Mechanics scheme's s_Q(3), 2016 Higher Q6's g⁻¹(7))
+ *  unless it stands EDITOR_CLEAR off (N5 Physics 2017 scheme Q1's "(1)" in the object of its working) */
 export function marks(glyphs: readonly MG[], ss: number, size: number): Set<MG> {
-  const out = new Set<MG>(), apart = (open: MG) => !glyphs.some((h) => h !== open && Math.abs(h.y - open.y) < 0.5 * open.size && h.size >= scriptShare(ss) * open.size
-    && h.box[2] <= open.box[2] && open.box[0] - h.box[2] < 0.3 * open.size);   // (a script before it is none of this: N5 Physics 2023 scheme Q1's "v²  (1)")
+  const out = new Set<MG>(), apart = (open: MG) => {
+    const editor = stretchedGlyph(open, 1), clear = (editor ? EDITOR_CLEAR : 0.3) * open.size;
+    return !glyphs.some((h) => h !== open && Math.abs(h.y - open.y) < 0.5 * open.size && (editor || h.size >= scriptShare(ss) * open.size)
+      && h.box[2] <= open.box[2] && open.box[0] - Math.max(h.box[2], h.ink[2]) < clear);
+  };
   for (const row of byRows(glyphs) as MG[][]) {
     row.sort((a, b) => a.box[0] - b.box[0]);
     row.forEach((g, k) => {

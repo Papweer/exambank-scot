@@ -16,6 +16,7 @@ import { SortedIndex } from "../core/spatial.ts";
 import { TRACING, glyphSubject, trace } from "../core/trace.ts";
 import { median } from "../core/stats.ts";
 import type { PageModel } from "../pdf/page.ts";
+import { BINARY } from "../pdf/symbols.ts";
 
 export const BASELINE = 0.5;        // pt: glyphs whose baselines differ by less than this share a row
 export const WORD_GAP = 0.2;        // em: a gap wider than this between glyphs without a space separates words
@@ -231,11 +232,12 @@ export const APART = 3.0;           // em: a row splits into segments at gaps wi
 export const WORDS = 3;             // words: a segment of this many is text, never a script
 export const WORDED = 0.55;         // a worded segment smaller than this share of its base's size (under MathType's 58 %
                                     // script size) is a caption apart, never joined to the base's line
+const WORD_TEXT = 0.85;             // of its base's size: a word set this large is text (a word in a script stands at 0.77 at most: a fraction's part)
 const WORD = /^[^\d=+−×÷]*\p{L}{3}[^\d=+−×÷]*$/u, WORD_SIZE = 0.75;   // a segment of words, no digit or sign in it, at this share of its base's
                                     // size or more, is text beside a larger formula ("Accept", 11 pt, by a 13 pt formula: Higher
                                     // Mathematics 2019 MS), though under SCRIPT_SIZE, if its baseline is a little off
-const POINTS = "·⋅∙.", POINT_NEAR = 0.2;   // em: a point stands this close to the digits either side of it
-const RUN_OFF = 0.1;                // em: a point this little off their baseline is on it
+const POINTS = "·⋅∙.", POINT_NEAR = 0.2;   // em: a point stands this close to the digits either side of it, a run with a sign to what it stands between
+const RUN_OFF = 0.1;                // em: a point or sign this little off their baseline is on it
 const AS_LARGE = 1.15;              // of its base's size: a script no larger, set after it, is known by where it stands, not by its size
 const RISE_LARGE = 0.2;             // em: and it stands this far off its base's baseline at least (N5 Physics 2019 Q12's V_s 0.24; Imprint's "d" 0.16 under its "y" no script),
 const DROP_LARGE = 0.7;             // this far under it at most (a full-size subscript drops further than a small one: θ_c's 0.57 em)
@@ -322,6 +324,8 @@ export function buildLines(pg: PageModel): Lines {
       if (noBase(s, t, up)) continue;
       const l = SUP[0] * t.sz <= up && up <= SUP[1] * t.sz ? 1 : SUB[0] * t.sz <= -up && -up <= SUB[1] * t.sz ? -1 : 0;
       if (!l || s.a0 > t.a1 + NEAR * t.sz || s.a1 < t.a0 - NEAR * t.sz) continue;
+      if (!s.worded && WORD.test(s.text) && s.sz >= WORD_TEXT * t.sz) continue;   // (a line of text by a fraction's numerator, no script of it: Mechanics 2025 scheme Q6's
+                                                      //  "find … and", 11 pt 0.55 em under a 12.6 pt dy, taking the line's baseline to the numerators)
       const touching = segs[j]!.filter((h) => !space(h) && (Math.abs(s.a0 - a1(h)) <= NEAR * t.sz || Math.abs(s.a1 - a0(h)) <= NEAR * t.sz
         || (s.a0 < a1(h) && s.a1 > a0(h))));
       if (!touching.length) continue;
@@ -379,7 +383,7 @@ export function buildLines(pg: PageModel): Lines {
    *  over digits at 11.9; 2019 Higher Physics scheme Q11's θ_c; old AH Physics 2013's 10⁵; 2023 AH scheme Q10's e^{5x²}, on a script) */
   function asLarge(i: number, j: number, up: number): number {
     const s = info[i]!;
-    if (s.printed > PRESCRIPT || !LARGE.test(s.text)) return 0;
+    if (s.printed > PRESCRIPT || !LARGE.test(s.text) || (up < 0 && WORD.test(s.text))) return 0;   // (a word under what it follows is text: its "and")
     const on = segs[j]!.filter((h) => !space(h));
     const after = on.find((h) => BASES.test(ch(h)) && starts(s.a0 - a1(h), g.size[h]!));
     const before = s.printed === 1 && /^\p{L}$/u.test(s.text) ? on.find((h) => /^\p{L}$/u.test(ch(h)) && Math.abs(a0(h) - s.a1) <= STARTS[0] * g.size[h]!) : undefined;
@@ -421,19 +425,21 @@ export function buildLines(pg: PageModel): Lines {
     return result;
   }
 
-  /** a point between two digits of another segment as large as it, its baseline a little off theirs, runs through it with what follows it: one row
-   *  (Word's "−0·2t" exponent, its ·t in Cambria Math 0.6 pt over its digits, 2018 Mechanics scheme Q15). No other run: two objects overprinted, a stray
-   *  stop in a word, the line's spaces (revised AH Biology 2014 Q1's "10·0" and "10.0", old AH 2011 Q14's "w.hen", old AH 2013 Q11's "and") */
+  /** a point between two digits of another segment as large as it, or a few glyphs with a sign that fit a gap in it, their baseline a little off its, run through
+   *  it, the point with what follows it: one row (Word's "−0·2t" exponent, its ·t in Cambria Math 0.6 pt over its digits, 2018 Mechanics scheme Q15; Symbol's "=" a
+   *  point under a diagram's y = x³, 2016 Mechanics Q11; Word's x ≥ 0 in its sentence, 2023 Higher Q6). No other run: two objects overprinted, a stray stop in a
+   *  word, the line's spaces (revised AH Biology 2014 Q1's "10·0" and "10.0", old AH 2011 Q14's "w.hen", old AH 2013 Q11's "and") */
   function runsOn(list: number[][]): number[][] {
     const gone = new Set<number>();
     list.forEach((sg, i) => {
-      const first = sg[0]!, em = g.size[first]!;
-      if (gone.has(i) || !POINTS.includes(ch(first)) || !levelDir(first) || sg.length > PRESCRIPT) return;
+      const first = sg[0]!, em = g.size[first]!, point = POINTS.includes(ch(first)), end = point ? first : sg[sg.length - 1]!;
+      if (gone.has(i) || !(point || sg.some((q) => BINARY.has(ch(q)))) || !levelDir(first) || sg.length > PRESCRIPT) return;
+      const on = (q: number) => (!point || isDigit(ch(q))) && Math.abs(g.size[q]! - em) < 0.1 * em;
       const j = list.findIndex((o, m) => {
         if (m === i || gone.has(m) || dirOf(o[0]!) !== dirOf(first)) return false;
         const off = Math.abs(base(o) - across(first));
-        return off > BASELINE && off <= RUN_OFF * em && g.color[o[0]!] === g.color[first] && o.some((q) => isDigit(ch(q)) && Math.abs(g.size[q]! - em) < 0.1 * em && Math.abs(a1(q) - a0(first)) <= POINT_NEAR * em)
-          && o.some((q) => isDigit(ch(q)) && Math.abs(a0(q) - a1(first)) <= POINT_NEAR * em);
+        return off > BASELINE && off <= RUN_OFF * em && g.color[o[0]!] === g.color[first] && o.some((q) => on(q) && Math.abs(a1(q) - a0(first)) <= POINT_NEAR * em)
+          && o.some((q) => on(q) && Math.abs(a0(q) - a1(end)) <= POINT_NEAR * em);
       });
       if (j < 0) return;
       list[j]!.push(...sg);

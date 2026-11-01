@@ -106,3 +106,23 @@ test("a script's trailing spaces reach no line beside it, and spaces alone are n
   assert.ok(of("-").some((h) => h.c === "O"));                      // ("−" is OH's superscript, its spaces with it)
   assert.ok(of("7").every((h) => h.lv === 0));                        // (none set between "7, the"'s letters)
 });
+
+test("a sign a little off the baseline of what it stands between is one row with it (Symbol's = in 2016 Mechanics Q11's diagram)", () => {
+  const ln = lines([{ c: "y", x: 100, y: 100, sz: 12, w: 5.3 }, { c: "=", x: 107.3, y: 101, sz: 12, w: 8.1 }, { c: "x", x: 117.4, y: 100, sz: 12, w: 5.3 }]);
+  assert.equal(ln.length, 1);
+});
+
+test("a few glyphs with a sign fit a gap in their row (Word's x ≥ 0 in 2023 Higher Q6's sentence)", () => {
+  const ln = lines([...word("dx,", 100, { y: 100, sz: 11 }), { c: " ", x: 116, y: 100, sz: 11, w: 3 }, { c: "x", x: 120, y: 99.4, sz: 12, w: 5.3 }, { c: "≥", x: 127, y: 99.4, sz: 12, w: 6.6 }, { c: "0", x: 135.5, y: 99.4, sz: 11, w: 5.5 }, { c: ".", x: 141.2, y: 100, sz: 11, w: 3 }]);
+  assert.equal(ln.length, 1);
+});
+
+test("a word a little off the baseline of what it stands between keeps its own (old AH 2013 Q11's and)", () => {
+  const ln = lines([{ c: "y", x: 100, y: 100, sz: 12, w: 5.3 }, ...word("and", 107.3, { y: 101, sz: 12 }), { c: "x", x: 140, y: 100, sz: 12, w: 5.3 }]);
+  assert.equal(ln.length, 2);
+});
+
+test("a run laid over another is no one line with it (revised AH Biology 2014 Q1's 10·0 and 10.0)", () => {
+  const ln = lines([...word("10·0", 100, { y: 100, sz: 12 }), ...word("10.0", 100.2, { y: 100.7, sz: 12 })]);
+  assert.equal(ln.length, 2);
+});

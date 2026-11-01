@@ -99,6 +99,8 @@ function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Map
   const subs = levelSubscripts(glyphs);
   for (const g of glyphs) {
     if (subs.has(g)) { out.set(g, -1); continue; }
+    if (g.drawn && g.c === "|" && g.box[1] <= baseY && baseY <= g.box[3]) { out.set(g, 0); continue; }   // (a drawn bar across the line is on it, whatever it stands
+                                                      //  beside: its size is theirs, Mechanics 2024 scheme Q19's |ᵥ r_P|²)
     const d = baseY - g.y, small = g.size < share * top;
     out.set(g, !small && (Math.abs(d) < RISE_FULL * g.size || "()[]{}·".includes(g.c) || BIG_OPS.includes(g.c) || RELATIONS.has(g.c)
       || (SIGNS_SPACED.has(g.c) && Math.abs(d) < RISE_SIGN * g.size && !glyphs.some((h) => h.size < share * top && Math.abs(h.y - g.y) < 0.02 * top))) ? 0   // (Symbol's + set high among a
@@ -189,8 +191,11 @@ export function rowOf(items: readonly Item[], ctx: RowCtx): Row {
   }
   order.forEach((t, k) => {                           // (a big operator with its limits at its operand's level, as a big
     if (!isCon(t) || t.node.k !== "bigop") return;    //  operator's glyph is: never a prescript of what it integrates, old
-    const next = order[k + 1];                        //  AH 2012 scheme Q8's small ∫ raised before its √)
-    lv.set(t as unknown as MG, next ? lv.get(next as MG) ?? 0 : 0);
+    const next = order[k + 1], l = next ? lv.get(next as MG) ?? 0 : 0;   //  AH 2012 scheme Q8's small ∫ raised before its √)
+    let e = k + 1;                                    // (but not of a prescript: what it stands before is a letter's, 2016 AH scheme Q6's ∑ ¹³C_r)
+    while (l && e < order.length && (lv.get(order[e] as MG) ?? 0) === l) e++;
+    const on = l ? order[e] : undefined, prescript = !!on && !isCon(on) && (lv.get(on) ?? 0) === 0 && isAlpha(on.c) && on.box[0] - order[e - 1]!.box[2] <= NEAR_BASE * on.size;
+    lv.set(t as unknown as MG, prescript ? 0 : l);
   });
   const level = (t: Item) => lv.get(t as MG) ?? 0;
   type A = { base: Item | null; pre: [Item[], Item[]]; post: [Item[], Item[]] };   // ([sup, sub])
