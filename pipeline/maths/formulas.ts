@@ -28,11 +28,11 @@ import { homeless, linesOf } from "./lines.ts";
 import { bars } from "./rules.ts";
 import { DISPLAY, levelSubscripts, markSpaces, rowOf, scriptShare, sized } from "./rows.ts";
 import { formulasOn } from "./spans.ts";
-import { accentOf, conDrawings, conGlyphs, isCon, type Item, type MG, type Row } from "./tree.ts";
+import { accentOf, boxOfItems, conDrawings, conGlyphs, isCon, type Item, type MG, type Row } from "./tree.ts";
 
 const TINY = 0.8;                   // of the text's script size: a case fraction's digits this small are of a line set smaller than the text
                                     // (old Higher 2008 scheme Q7's 58⅔ at 4.2 pt in a 7.3 pt table): their own size sets it
-const CASE = 0.85;           // of the text's size: a fraction of numbers set no larger is a case fraction (Higher
+const CASE = 0.85;                  // of the text's size: a fraction of numbers set no larger is a case fraction (Higher
                                     // Chemistry 2015's ½ at 0.82, the other papers' at 0.63)
 const ARROWS = "→←↔⇒⇐⇔⎯";
 
@@ -53,6 +53,10 @@ export interface ReadInput {
 
 /** what the reader needs of a region's document */
 export type MathsCtx = Omit<ReadInput, "pg" | "glyphs" | "drawings">;
+
+const TWIN_GAP = 0.1;               // em: a Greek capital this near a Latin letter on its line is a letter of its Latin word
+/** a digit or point of the text face: MathType's "Number" style, set at the numbers' share of the maths size */
+const POINTS = "⋅·∙.";
 
 /** a document's body face, size, widest word space and script share, as the reader takes them */
 export function mathsContext(m: DocMeasures, fonts: ReadInput["fonts"], codeFaces: readonly Family[], dirs?: readonly number[]): MathsCtx {
@@ -85,8 +89,6 @@ function glyphOf(pg: PageModel, k: number, fonts: readonly FontInfo[], body: Fam
     family: f.family, role: roleIn(f.family, body, codeFaces), font: g.font[k]!, dir: g.dir[k]!, lv: ln.lv[k]!, line: ln.line[k]!, ...(g.color[k] ? { color: g.color[k] } : {}), ...(g.ring[k]! >= 0 ? { ring: g.ring[k]! } : {}),
     ...(Math.abs(g.sy[k]! - 1) > 0.01 ? { sy: g.sy[k]! } : {}), ...(objects[k]! >= 0 ? { obj: objects[k]! } : {}) };
 }
-
-const TWIN_GAP = 0.1;        // em: a Greek capital this near a Latin letter on its line is a letter of its Latin word
 
 /** a Greek capital that looks Latin set against a Latin letter on its line is the Latin one (a nuclide's "Np", its N
  *  Symbol's: Higher Physics 2025 Q6), as the text step reads one in a Latin word */
@@ -151,8 +153,6 @@ export function readFormulas(input: ReadInput): FormulaRead[] {
   return out;
 }
 
-/** a digit or point of the text face: MathType's "Number" style, set at the numbers' share of the maths size */
-const POINTS = "⋅·∙.";
 const numberGlyph = (g: MG) => (isDigit(g.c) || ".,·".includes(g.c)) && g.role === "text";
 
 /** a formula's record: its glyphs and drawings, box, baseline, size (its maths faces' on its line; none there, its
@@ -167,8 +167,7 @@ function record(members: Item[], input: ReadInput): FormulaRead {
     glyphs.push(t, ...accentOf(t));
   }
   for (const g of glyphs) { for (const d of g.drawn ?? []) drawings.add(d); if (g.cancel !== undefined) drawings.add(g.cancel); if (g.ring !== undefined) drawings.add(g.ring); }
-  const boxes = [...onLine.map((t) => t.box), ...glyphs.map((g) => g.box)];
-  const box: Box = [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
+  const box = boxOfItems([...onLine, ...glyphs]);
   const a0 = Math.min(...onLine.map((t) => along(t)[0])), a1 = Math.max(...onLine.map((t) => along(t)[1]));
   const lineGlyphs = onLine.filter((t): t is MG => !isCon(t));
   // a big operator never sets the size; a bracket pair with a power on it, "(tan 2x)⁻¹", is its line, not the power,

@@ -18,9 +18,9 @@ import type { Bar } from "./rules.ts";
 import { BRACKETS } from "./items.ts";
 import { glyphsOf, isCon, type Con, type Item, type MG } from "./tree.ts";
 
-const AXIS = 0.3;            // em: a row's baseline under the axis of what is centred on it (MathType's 0.22-0.31 em)
+const AXIS = 0.3;                   // em: a row's baseline under the axis of what is centred on it (MathType's 0.22-0.31 em)
 export const HOME: readonly [number, number] = [-0.1, 0.7];   // em under the axis: where a construct's row's baseline lies
-const OWN_ROW = 0.45;        // em under a construct's bar: its own line's baseline lies within this (a
+const OWN_ROW = 0.45;               // em under a construct's bar: its own line's baseline lies within this (a
                                     // denominator's lies 0.6 em and more under)
 const BAND = [0.8, 0.3] as const;   // em of a row's size over and under its baseline: its text's band
 const PART = 0.5;                   // em: a construct this close over or under a bar is its part, no script (constructs.ts' HUG)
@@ -28,6 +28,8 @@ const SCRIPT_REACH = 1.0;           // em of a row's size: a construct small aga
 const WORD_NUMERATOR = 0.1;         // em: a fraction whose numerator stands this near a row's baseline is set in that row,
 const UNDERLINED = 0.25;            // where its bar lies this close under the numerator (an underline's place; MathType's
                                     // numerators stand 0.4 em over their bars)
+
+const BUILT = BRACKET_PIECES + INTEGRAL_PIECES, PIECES = BUILT + "()[]{}|";
 
 /** glyphs by baseline: rows, each cut where the baseline moves BASELINE from its first glyph's */
 function rowsOf(glyphs: readonly MG[]): MG[][] {
@@ -38,8 +40,6 @@ function rowsOf(glyphs: readonly MG[]): MG[][] {
   }
   return out;
 }
-
-const BUILT = BRACKET_PIECES + INTEGRAL_PIECES, PIECES = BUILT + "()[]{}|";
 
 export function homeOf(con: Con, glyphs: readonly MG[], pool: readonly Item[], ctx: RowCtx & { widest: number; bars?: readonly Bar[] }, hasAxis: boolean): [number, number] {
   const [x0, , x1] = con.box, sz = con.size, axis = con.axis;

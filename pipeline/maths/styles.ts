@@ -42,16 +42,16 @@ import { mathsContext, readFormulas, type FormulaRead } from "./formulas.ts";
 import { print, TIGHT } from "./latex.ts";
 import { mathJaxReady, numberShare, STYLE, typeset, type Style, type Typeset } from "./mathjax.ts";
 import { pushTo } from "./items.ts";
-import { byPlace, places } from "./places.ts";
+import { drawnPlaces, places, printedPlaces } from "./places.ts";
 import { settingsOf, spacingFit } from "./settings.ts";
 import { isCon, type Expect, type MathNode, type MG, type Row } from "./tree.ts";
 
-const MIN_PLACES = 5;        // a place kind measured fewer times leaves its parameter as it is
-const KEEP = 0.01;           // em: a median shift smaller than this moves nothing
-const DOT_KEEP = 0.02;       // em: decimal points set this much further from (or nearer to) a digit keep their own
-const INK_SHARE = 0.5;       // a document's points whose ink gaps spread less than this share of their boxes' gaps
+const MIN_PLACES = 5;               // a place kind measured fewer times leaves its parameter as it is
+const KEEP = 0.01;                  // em: a median shift smaller than this moves nothing
+const DOT_KEEP = 0.02;              // em: decimal points set this much further from (or nearer to) a digit keep their own
+const INK_SHARE = 0.5;              // a document's points whose ink gaps spread less than this share of their boxes' gaps
                                     // are set by their ink (the spreads: quartile ranges, before and after summed)
-const SPREAD = 0.03;         // em: unless their boxes' spread less than this (set by their boxes, whatever the ink)
+const SPREAD = 0.03;                // em: unless their boxes' spread less than this (set by their boxes, whatever the ink)
 const ROUNDS = 2;
 const SURD_TALL = 0.78;             // em: a radicand reaching this high over its line sets its bar by its top (MathType's
                                     // normal sign holds x-height letters, digits and capitals under one bar height)
@@ -67,6 +67,11 @@ const PARAMS: Readonly<Record<Kind, [string, 1 | -1][]>> = {
 };
 const CRAMPED = /(^|\/)(den|rad)\/sup$/;
 const DEFAULTS: Readonly<Record<string, number>> = { sup1: 0.413, sup2: 0.363, sup3: 0.289, sub1: 0.15, sub2: 0.247, num1: 0.676, denom1: 0.686 };   // (Termes's)
+
+const OPENS = "([", CLOSES = ")]";
+const OPERATORS_INK = "=+−×÷±<>≤≥≈";
+const SPACED = /^[+−\-–×±∓÷=<>≤≥≈≠∈∉→⇌]$/u;   // (an operator or relation: its space each formula's fit sets)
+const POINTS = "·.";
 
 export function documentStyle(ctx: QuestionContext, doc: SourceName): Style {
   const key = `${ctx.course.id}/${doc}`, hit = styles.get(key);
@@ -88,25 +93,28 @@ export function documentStyle(ctx: QuestionContext, doc: SourceName): Style {
   return style;
 }
 
-/** the document's style from its formulas: each place kind's median shift moving its parameters, ROUNDS times */
-function measured(ctx: QuestionContext, doc: SourceName): Style {
-  let style: Style = STYLE;
-  const m = ctx.measures(doc), dm = ctx.doc(doc), maths = mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as never, dm.dirs);
-  const found: { f: FormulaRead; page: number }[] = [];
-  for (let p = 0; p < dm.pages; p++) {
-    const pg = ctx.page(doc, p), fu = m.furniture[p], g: number[] = [], d: number[] = [];
-    for (let k = 0; k < pg.glyphs.n; k++) if (!fu?.glyph[k]) g.push(k);
-    for (let i = 0; i < pg.drawings.n; i++) if (!fu?.drawing[i]) d.push(i);
-    for (const f of readFormulas({ pg, glyphs: g, drawings: d, ...maths })) found.push({ f, page: p });
-  }
-  const prints = new Map(found.map(({ f }) => [f, print(f.tree, f.baseline, { size: f.size })]));   // (a tree's LaTeX: no style's)
-  const typesets = () => found.flatMap(({ f, page }) => {
-    const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), style, pr.tex), t = typeset(pr.tex, set.own, style);
-    return t.ok ? [{ f, pr, set, t }] : [];
-  });
+/** a document's formulas, as each stage of its style measures them */
+interface Measuring { found: { f: FormulaRead; page: number }[]; prints: Map<FormulaRead, ReturnType<typeof print>>; page: (p: number) => PageModel }
+
+/** every formula typeset in a style with its own settings; those MathJax sets */
+const typesetsIn = (d: Measuring, style: Style) => d.found.flatMap(({ f, page }) => {
+  const pr = d.prints.get(f)!, set = settingsOf(f, pr.expect, d.page(page), style, pr.tex), t = typeset(pr.tex, set.own, style);
+  return t.ok ? [{ f, pr, set, t }] : [];
+});
+
+/** the same with each formula's operators spaced by its own fit */
+const fittedIn = (d: Measuring, style: Style) => d.found.flatMap(({ f, page }) => {
+  const pr = d.prints.get(f)!, set = settingsOf(f, pr.expect, d.page(page), style, pr.tex), first = typeset(pr.tex, set.own, style);
+  const own = first.ok ? { ...set.own, ...spacingFit(pr.expect, first, f.size, style) } : set.own, t = typeset(pr.tex, own, style);
+  return t.ok ? [{ f, pr, set: { own }, t }] : [];
+});
+
+/** each place kind's median shift moving its parameters, ROUNDS times */
+function withParams(d: Measuring, start: Style): Style {
+  let style = start;
   for (let round = 0; round < ROUNDS; round++) {
     const shifts: Record<Kind, number[]> = { num: [], den: [], sub: [], sup: [], cramped: [] };
-    for (const { f, pr, set, t } of typesets()) {
+    for (const { f, pr, set, t } of typesetsIn(d, style)) {
       const own = places(pr.expect, t, f.size, set.own.num ?? numberShare(style)).shifts, at = new Map(own.map((s) => [s.place, s.dy]));
       for (const s of own) {
         if (s.place in PARAMS && s.place !== "cramped") shifts[s.place as Kind].push(s.dy / f.size);
@@ -117,17 +125,23 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     let moved = false;
     for (const kind of Object.keys(PARAMS) as Kind[]) {
       if (shifts[kind].length < MIN_PLACES) continue;
-      const d = median(shifts[kind]);
-      if (Math.abs(d) < KEEP) continue;
-      for (const [name, way] of PARAMS[kind]) params[name] = Math.round(((params[name] ?? DEFAULTS[name]!) + way * d) * 1000) / 1000;
+      const m = median(shifts[kind]);
+      if (Math.abs(m) < KEEP) continue;
+      for (const [name, way] of PARAMS[kind]) params[name] = Math.round(((params[name] ?? DEFAULTS[name]!) + way * m) * 1000) / 1000;
       moved = true;
     }
     if (!moved) break;
     style = { ...style, params };
   }
-  // its points: by their ink, MathType's operator dot and a text point where its ink gaps hold steadier than its boxes'
+  return style;
+}
+
+/** its points: by their ink, MathType's operator dot and a text point where its ink gaps hold steadier than its boxes'; what
+ *  is left on their boxes, each kind's median against where the style puts them */
+function withPoints(d: Measuring, start: Style): Style {
+  let style = start;
   const printed = { "⋅": inkGaps(), point: inkGaps() };
-  for (const { f } of found) printedGaps(f.glyphs, f.size, printed);
+  for (const { f } of d.found) printedGaps(f.glyphs, f.size, printed);
   const ink = { ...(style.ink ?? {}) } as Record<string, [number, number]>;
   const near = (got: [number, number], had: [number, number] | undefined) => !!had && Math.abs(got[0] - had[0]) < DOT_KEEP && Math.abs(got[1] - had[1]) < DOT_KEEP;
   const op = printed["⋅"], pt = printed.point;
@@ -136,9 +150,8 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
   const inkSet = pt.ink[0].length >= MIN_PLACES && spread(pt.box) >= SPREAD && spread(pt.ink) < INK_SHARE * spread(pt.box);
   if (inkSet) ink.point = [round3(median(pt.ink[0])), round3(median(pt.ink[1]))];
   if (JSON.stringify(ink) !== JSON.stringify(style.ink ?? {})) style = { ...style, ink };
-  // what is left on their boxes: each kind's median against where the style puts them
   const gaps: Record<"·" | "point", [number[], number[]]> = { "·": [[], []], point: [[], []] };
-  for (const { f, pr, t } of typesets()) pointGaps(f.glyphs, pr.expect, t, f.size, gaps);
+  for (const { f, pr, t } of typesetsIn(d, style)) pointGaps(f.glyphs, pr.expect, t, f.size, gaps);
   const kept = (kind: "·" | "point"): [number, number] | null => {
     const [b, a] = gaps[kind];
     if (b.length < MIN_PLACES) return null;
@@ -146,67 +159,85 @@ function measured(ctx: QuestionContext, doc: SourceName): Style {
     return Math.abs(mb) >= DOT_KEEP || Math.abs(ma) >= DOT_KEEP ? [round3(mb), round3(ma)] : null;
   };
   const word = kept("·"), point = inkSet ? null : kept("point"), [b0, a0] = style.cdot?.["·"] ?? [0, 0];
-  style = { ...style, ...(word ? { cdot: { ...style.cdot, "·": [round3(b0 + word[0]), round3(a0 + word[1])] } } : {}), ...(point ? { point } : {}) };
-  // its brackets' ink gaps: each side's, by its neighbour (letter or other)
-  const sides = new Map<string, number[]>(), inks = new Map<string, number[]>(), steps: number[] = [];
-  for (const { f } of found) bracketInk(f.glyphs, prints.get(f)!.expect, f.size, inks);
-  if (style.bracket) {                                // (its brackets' ink gaps: each side's, by its neighbour)
-    const b = JSON.parse(JSON.stringify(style.bracket)) as NonNullable<Style["bracket"]>;
-    let moved = false;
-    for (const [key, xs] of inks) {
-      const [side, i, kind] = key.split(":") as ["open" | "close", "0" | "1", "letter" | "other"], had = b[side][Number(i) as 0 | 1][kind];
-      if (xs.length >= MIN_PLACES && Math.abs(median(xs) - had) >= KEEP) { b[side][Number(i) as 0 | 1][kind] = round3(median(xs)); moved = true; }
-    }
-    if (moved) style = { ...style, bracket: b };
-    // set so where that puts what stands beside them nearer the print than their boxes do: the old schemes' brackets
-    // not
-    const { bracket: _, ...boxed } = style;
-    if (bracketMiss(typesets()) > bracketMiss(found.flatMap(({ f, page }) => {
-      const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), boxed, pr.tex), t = typeset(pr.tex, set.own, boxed);
-      return t.ok ? [{ f, pr, set, t }] : [];
-    }))) style = boxed;
+  return { ...style, ...(word ? { cdot: { ...style.cdot, "·": [round3(b0 + word[0]), round3(a0 + word[1])] } } : {}), ...(point ? { point } : {}) };
+}
+
+/** its brackets' ink gaps, each side's by its neighbour (letter or other), kept where that puts what stands beside them nearer
+ *  the print than their boxes do: the old schemes' brackets not */
+function withBrackets(d: Measuring, start: Style): Style {
+  if (!start.bracket) return start;
+  let style = start;
+  const inks = new Map<string, number[]>();
+  for (const { f } of d.found) bracketInk(f.glyphs, d.prints.get(f)!.expect, f.size, inks);
+  const b = JSON.parse(JSON.stringify(style.bracket)) as NonNullable<Style["bracket"]>;
+  let moved = false;
+  for (const [key, xs] of inks) {
+    const [side, i, kind] = key.split(":") as ["open" | "close", "0" | "1", "letter" | "other"], had = b[side][Number(i) as 0 | 1][kind];
+    if (xs.length >= MIN_PLACES && Math.abs(median(xs) - had) >= KEEP) { b[side][Number(i) as 0 | 1][kind] = round3(median(xs)); moved = true; }
   }
-  // its operators' ink gaps (MathType's), kept where they set its formulas nearer the print than their boxes do with
-  // each formula's fit
+  if (moved) style = { ...style, bracket: b };
+  const { bracket: _, ...boxed } = style;
+  return bracketMiss(typesetsIn(d, style)) > bracketMiss(typesetsIn(d, boxed)) ? boxed : style;
+}
+
+/** its operators' ink gaps (MathType's), kept where they set its formulas nearer the print than their boxes do with each
+ *  formula's fit */
+function withOperatorInk(d: Measuring, style: Style): Style {
   const opInk = new Map<string, [number[], number[]]>();
-  for (const { f } of found) operatorInk(f.glyphs, f.size, opInk);
+  for (const { f } of d.found) operatorInk(f.glyphs, f.size, opInk);
   const inkOf: Record<string, [number, number]> = {};
   for (const [c, [b, a]] of opInk) if (b.length >= MIN_PLACES) inkOf[c] = [round3(median(b)), round3(median(a))];
-  if (Object.keys(inkOf).length) {
-    const fitted = (st: Style) => found.flatMap(({ f, page }) => {
-      const pr = prints.get(f)!, set = settingsOf(f, pr.expect, ctx.page(doc, page), st, pr.tex), first = typeset(pr.tex, set.own, st);
-      const own = first.ok ? { ...set.own, ...spacingFit(pr.expect, first, f.size, st) } : set.own, t = typeset(pr.tex, own, st);
-      return t.ok ? [{ f, pr, set: { own }, t }] : [];
-    });
-    const withInk: Style = { ...style, op_ink: inkOf };
-    if (formulaMiss(fitted(withInk)) < formulaMiss(fitted(style))) style = withInk;
-  }
-  for (const { f, pr, set, t } of typesets()) {
+  if (!Object.keys(inkOf).length) return style;
+  const withInk: Style = { ...style, op_ink: inkOf };
+  return formulaMiss(fittedIn(d, withInk)) < formulaMiss(fittedIn(d, style)) ? withInk : style;
+}
+
+/** its matrices' columns, its own spacing, and its operators' places in their gaps */
+function withPlaces(d: Measuring, start: Style): Style {
+  let style = start;
+  const sides = new Map<string, number[]>(), steps: number[] = [];
+  for (const { f, pr, set, t } of typesetsIn(d, style)) {
     const pl = places(pr.expect, t, f.size, set.own.num ?? numberShare(style));
     opSides(pl, f.size, sides);
     matrixSteps(pl, f.size, steps);
   }
-  // its matrices' columns: its own spacing
-  if (style.matrix_gap !== undefined && steps.length >= MIN_PLACES && Math.abs(median(steps)) >= KEEP)
-    style = { ...style, matrix_gap: round3(style.matrix_gap + median(steps)) };
+  if (style.matrix_gap !== undefined && steps.length >= MIN_PLACES && Math.abs(median(steps)) >= KEEP) style = { ...style, matrix_gap: round3(style.matrix_gap + median(steps)) };
   const shift: Record<string, number> = { ...(style.op_shift ?? {}) };
   for (const [c, xs] of sides) if (xs.length >= MIN_PLACES && Math.abs(median(xs)) >= KEEP) shift[c] = round3((shift[c] ?? 0) + median(xs));
-  if (Object.keys(shift).length) style = { ...style, op_shift: shift };
-  // its radicals: the bar's top over its line where the radicand is short (floor), over the radicand's top where it
-  // is tall (over), the sign's foot under the radicand's or its line (foot), as printed
+  return Object.keys(shift).length ? { ...style, op_shift: shift } : style;
+}
+
+/** its radicals: the bar's top over its line where the radicand is short (floor), over the radicand's top where it is tall
+ *  (over), the sign's foot under the radicand's or its line (foot), as printed */
+function withRadicals(d: Measuring, style: Style): Style {
   const floors: number[] = [], overs: number[] = [], feet: number[] = [];
-  for (const { f, page } of found) for (const r of rootsOf(f.tree)) {
-    const pg = ctx.page(doc, page), top = barTopOf(r, pg), body = inkTop(r.body);
+  for (const { f, page } of d.found) for (const r of rootsOf(f.tree)) {
+    const top = barTopOf(r, d.page(page)), body = inkTop(r.body);
     if (top === null || body === null) continue;
     const bar = (f.baseline - top) / f.size, radicand = (f.baseline - body) / f.size;
     (radicand < SURD_TALL ? floors : overs).push(radicand < SURD_TALL ? bar : bar - radicand);
     if (r.sign) feet.push((r.sign.ink[3] - Math.max(f.baseline, inkFoot(r.body) ?? f.baseline)) / f.size);
   }
-  if (style.surd) {
-    const surd = { ...style.surd }, own = (xs: number[], had: number) => (xs.length >= MIN_PLACES && Math.abs(median(xs) - had) >= KEEP ? round3(median(xs)) : had);
-    surd.floor = own(floors, surd.floor); surd.over = own(overs, surd.over); surd.foot = own(feet, surd.foot);
-    if (JSON.stringify(surd) !== JSON.stringify(style.surd)) style = { ...style, surd };
+  if (!style.surd) return style;
+  const surd = { ...style.surd }, own = (xs: number[], had: number) => (xs.length >= MIN_PLACES && Math.abs(median(xs) - had) >= KEEP ? round3(median(xs)) : had);
+  surd.floor = own(floors, surd.floor); surd.over = own(overs, surd.over); surd.foot = own(feet, surd.foot);
+  return JSON.stringify(surd) !== JSON.stringify(style.surd) ? { ...style, surd } : style;
+}
+
+/** the document's style from its formulas */
+function measured(ctx: QuestionContext, doc: SourceName): Style {
+  const m = ctx.measures(doc), dm = ctx.doc(doc), maths = mathsContext(m, dm.fonts, (ctx.course.config.code_faces ?? []) as never, dm.dirs);
+  const found: Measuring["found"] = [];
+  for (let p = 0; p < dm.pages; p++) {
+    const pg = ctx.page(doc, p), fu = m.furniture[p], g: number[] = [], d: number[] = [];
+    for (let k = 0; k < pg.glyphs.n; k++) if (!fu?.glyph[k]) g.push(k);
+    for (let i = 0; i < pg.drawings.n; i++) if (!fu?.drawing[i]) d.push(i);
+    for (const f of readFormulas({ pg, glyphs: g, drawings: d, ...maths })) found.push({ f, page: p });
   }
+  // (a tree's LaTeX: no style's)
+  const d: Measuring = { found, prints: new Map(found.map(({ f }) => [f, print(f.tree, f.baseline, { size: f.size })])), page: (p) => ctx.page(doc, p) };
+  let style = STYLE;
+  for (const stage of [withParams, withPoints, withBrackets, withOperatorInk, withPlaces, withRadicals]) style = stage(d, style);
   return style;
 }
 
@@ -260,7 +291,6 @@ function bracketInk(glyphs: readonly MG[], expect: readonly Expect[], size: numb
     if (key) pushTo(out, key, (gb.ink[0] - ga.ink[2]) / size);
   }
 }
-const OPENS = "([", CLOSES = ")]";
 
 /** each step in a matrix from a row's column to the next (its last glyph to the next's first): printed less drawn, em */
 function matrixSteps(pl: ReturnType<typeof places>, size: number, out: number[]): void {
@@ -305,9 +335,6 @@ function operatorInk(glyphs: readonly MG[], size: number, out: Map<string, [numb
     e[0].push((o.ink[0] - a.ink[2]) / size); e[1].push((b.ink[0] - o.ink[2]) / size);
   }
 }
-const OPERATORS_INK = "=+−×÷±<>≤≥≈";
-
-const SPACED = /^[+−\-–×±∓÷=<>≤≥≈≠∈∉→⇌]$/u;   // (an operator or relation: its space each formula's fit sets)
 
 /** each operator or relation between two operands in its place: how far right of where it is drawn it printed, against
  *  the middle of its gaps (half its printed step before less the drawn, less the same after: the fit sets the rest) */
@@ -353,7 +380,6 @@ export function styleEntry(st: Style): { params: Record<string, number>; ink?: S
     ...(own("matrix_gap") ? { matrix_gap: st.matrix_gap } : {}), ...(own("surd") ? { surd: st.surd } : {}) };
 }
 const sameValue = (a: unknown, b: unknown) => (a === undefined || b === undefined ? a === b : canonical(a) === canonical(b));
-const POINTS = "·.";
 
 /** each decimal point's (a point between two digits in one place, read and typeset alike) printed steps from the digit
  *  before it and to the digit after, less the drawn ones, in its place's em: Word's operator dot (·), or a text
@@ -361,8 +387,7 @@ const POINTS = "·.";
 function pointGaps(glyphs: readonly MG[], expect: readonly Expect[], t: Typeset, size: number, out: Record<"·" | "point", [number[], number[]]>): void {
   // a printed glyph by its place: its origin
   const at = new Map(glyphs.filter((g) => g.k >= 0).map((g) => [g.box[0].toFixed(3), g]));
-  const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);
-  const got = byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: g.s })), size);
+  const want = printedPlaces(expect, size), got = drawnPlaces(t, size);
   for (const [p, ws] of want) {
     const gs = got.get(p);
     if (!gs || gs.map((g) => g.c).join("") !== ws.map((g) => g.c).join("")) continue;

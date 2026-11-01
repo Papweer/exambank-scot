@@ -26,15 +26,24 @@ import { numberShare, type Own, type Style, type Typeset } from "./mathjax.ts";
 import { scaled } from "./rows.ts";
 import { digitsFace, faceOf, type Expect, type MG } from "./tree.ts";
 
-const SS_KEEP = 0.02;        // a script share this far from the style's is the formula's own
-const NUM_KEEP = 0.03;       // the numbers' share likewise
-const SY_KEEP = 0.05;        // a vertical scale this far from 1 is kept (the print's own, never a style's)
-const ARROW_KEEP = 0.05;     // em: an arrow printed this much longer or shorter than the tuned font's keeps its length
+const SS_KEEP = 0.02;               // a script share this far from the style's is the formula's own
+const NUM_KEEP = 0.03;              // the numbers' share likewise
+const SY_KEEP = 0.05;               // a vertical scale this far from 1 is kept (the print's own, never a style's)
+const ARROW_KEEP = 0.05;            // em: an arrow printed this much longer or shorter than the tuned font's keeps its length
 const LONG = 1.6;                   // em: a long arrow's (⟶, \longrightarrow), an arrow printed with its shaft extended
 /** the tuned font's arrows' lengths, em (shared/mathjax/glyphs.json: each arrow's advance) */
 const ARROW_LENGTH: Readonly<Record<string, number>> = Object.fromEntries(Object.entries(
   (JSON.parse(fs.readFileSync(path.join(ROOT, "shared", "mathjax", "glyphs.json"), "utf8")) as { arrows: Record<string, [number, number, number]> }).arrows)
   .map(([code, g]) => [String.fromCodePoint(Number(code)), g[2]]));
+
+const APART = ["over", "under", "idx"];   // places sized as MathType sizes them (a big operator's limits, a root's index)
+const SCRIPT_MIN = 0.4;             // MathJax's scriptminsize: a second level drawn no smaller unless the formula's own
+const WIDTH_LETTERS = 4, WIDTH_FIT = 0.005, WIDTH_SHARE = 0.8;   // (letters at least; em; of them)
+const KEEP = 0.03;                  // em: a formula spaced this much wider or narrower about its operators keeps its own
+const MOST = 0.6;                   // em: no space is wider (a wider gap is a misread or parts set apart)
+const RIDGE = 1.0;                  // the fit's pull towards the style's spaces (as one glyph more where they are right)
+const FULL_SHARE = 0.9;             // a part drawn at this share of the formula's size or more is spaced (not a script)
+const BINARIES = "+−×±∓÷", OPENING = "([{", CLOSING = ")]}";
 
 /** each arrow's printed length in em and the tuned font's for it: its head and the extenders run on from it (Symbol draws
  *  a long arrow in pieces), by their font boxes */
@@ -44,7 +53,6 @@ function arrowLengths(glyphs: readonly MG[], size: number): [number, number][] {
     return [(Math.max(...run.map((g) => g.box[2])) - Math.min(...run.map((g) => g.box[0]))) / size, run.length > 1 ? LONG : ARROW_LENGTH[h.c]!];
   });
 }
-const APART = ["over", "under", "idx"];   // places sized as MathType sizes them (a big operator's limits, a root's index)
 
 export interface Settings { own: Own; sy: number }
 
@@ -58,7 +66,6 @@ export const levelOf = (place: string): number => {
   }
   return n;
 };
-const SCRIPT_MIN = 0.4;      // MathJax's scriptminsize: a second level drawn no smaller unless the formula's own
 
 /** a formula's faces, by the most of each kind: settings of its own */
 export function facesOwn(gs: readonly MG[]): Own {
@@ -78,7 +85,6 @@ export function lookByWidths(gs: readonly MG[]): "sans" | "serif" | null {
   const sans = on("Regular"), serif = on("SerifRegular"), most = WIDTH_SHARE * gs.length;
   return sans >= most && sans > serif ? "sans" : serif >= most && serif > sans ? "serif" : null;
 }
-const WIDTH_LETTERS = 4, WIDTH_FIT = 0.005, WIDTH_SHARE = 0.8;   // (letters at least; em; of them)
 
 export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: readonly Expect[], pg: PageModel, style: Style, tex = ""): Settings {
   const byK = new Map(f.glyphs.filter((g) => g.k >= 0).map((g) => [g.k, g]));
@@ -112,12 +118,6 @@ export function settingsOf(f: { size: number; glyphs: readonly MG[] }, expect: r
 
 // to the maths cache key's precision, core/maths.js: two runs alike to it are one drawing
 const round = (v: number) => Math.round(v * 100) / 100;
-
-const KEEP = 0.03;           // em: a formula spaced this much wider or narrower about its operators keeps its own
-const MOST = 0.6;            // em: no space is wider (a wider gap is a misread or parts set apart)
-const RIDGE = 1.0;           // the fit's pull towards the style's spaces (as one glyph more where they are right)
-const FULL_SHARE = 0.9;      // a part drawn at this share of the formula's size or more is spaced (not a script)
-const BINARIES = "+−×±∓÷", OPENING = "([{", CLOSING = ")]}";
 
 /** how TeX spaces a sign between its neighbours (null: none, the line's end): a relation not set against another (at
  *  either end of the line too, where ends), a binary operator between two operands */

@@ -2,16 +2,15 @@
 // tall or stretched, pieces stacked, and the pairs they make.
 //   tallGlyph(g), stretchedGlyph(g, sy); stacks(pieces) -> MG[][]; delim(pieces) -> Delim; pairs(delims) -> [left, right | null][]
 
-import type { Box } from "../core/geom.ts";
 import { BRACKET_OF as BRACKET, EXTENDERS, FEET, TOPS } from "../pdf/symbols.ts";
 import { BRACKETS } from "./items.ts";
-import type { Delim, MG } from "./tree.ts";
+import { boxOfItems, type Delim, type MG } from "./tree.ts";
 
-const TALL_GLYPH = 1.3;      // of its size: a bracket glyph whose ink is this tall is a tall bracket
+const TALL_GLYPH = 1.3;             // of its size: a bracket glyph whose ink is this tall is a tall bracket
 // (its box: the
 export const tallGlyph = (g: MG) => BRACKETS.includes(g.c) && [...g.c].length === 1 && g.box[3] - g.box[1] >= TALL_GLYPH * g.size;
                                     // reading set it to its ink where that runs a third past it, MathType's tall variants)
-const STRETCHED = 1.05;      // a bracket glyph in a maths face printed stretched upright this much more than what it stands
+const STRETCHED = 1.05;             // a bracket glyph in a maths face printed stretched upright this much more than what it stands
                                     // among is a tall bracket: MathType's normal glyph stretched round what it holds (a line printed
                                     // scaled as a whole is not: AH Physics 2026 scheme Q15's Trebuchet "(1,1)"; nor the text's
                                     // brackets stretched round a mark or a unit, N5 Physics 2015 scheme Q9's "(1)")
@@ -34,7 +33,7 @@ const bracketOf = (st: readonly MG[]) => { for (const g of st) { const b = g.c i
 const opens = (st: readonly MG[]) => ["(", "[", "{", null].includes(bracketOf(st));   // (extenders alone: as the left ones were taken)
 
 export function delim(st: MG[]): Delim {
-  const box: Box = [Math.min(...st.map((g) => g.box[0])), Math.min(...st.map((g) => g.box[1])), Math.max(...st.map((g) => g.box[2])), Math.max(...st.map((g) => g.box[3]))];
+  const box = boxOfItems(st);
   // an extender with no top or foot is a bar: old AH Mathematics 2013 Q10's |z − 1|, Symbol's ⎜
   const bar = st.every((g) => EXTENDERS.includes(g.c));
   return { glyphs: st, drawings: st.flatMap((g) => g.drawn ?? []), char: bar ? "|" : bracketOf(st) ?? st[0]!.c, height: box[3] - box[1], box };

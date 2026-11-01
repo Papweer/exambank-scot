@@ -18,13 +18,15 @@ import { HEAD, AT_HEAD } from "../structure/tables.ts";
 import { BAR_LENGTH, radicals, type Radical, type Shapes } from "./drawn.ts";
 
 export const BAR_MAX = 1.5;         // pt: a fraction bar or vinculum is no thicker
-const HEAD_ASPECT = 0.6;     // an arrowhead is at least this wide for its height
+const HEAD_ASPECT = 0.6;            // an arrowhead is at least this wide for its height
 
 export interface Bar {
   drawings: number[];               // its drawings (a stepped bar's pieces'; a drawn root's sign and vinculum)
   x0: number; x1: number; y: number; top: number; bottom: number;
   sign?: Radical;                   // the root sign drawn with it
 }
+
+const JOIN = 0.5;                   // pt: a vertical rule this near a bar's end meets it
 
 export function bars(pg: PageModel, drawings: readonly number[], sh: Shapes, pics: ReadonlySet<number> = new Set()): Bar[] {
   const ds = pg.drawings, rl = pg.rules(), p = rl.pieces, out: Bar[] = [];
@@ -82,7 +84,6 @@ export function joined(bar: Bar, sh: Shapes, taken: ReadonlySet<number> = new Se
       : [bar.x0, bar.x1].some((x) => b[0] - JOIN <= x && x <= b[2] + JOIN);
   });
 }
-const JOIN = 0.5;            // pt: a vertical rule this near a bar's end meets it
 
 /** an arrowhead holding one of its ends (within AT_HEAD): a small shape filled with ink, at least twice the bar's
  *  thickness tall and under HEAD, no narrower than HEAD_ASPECT of its height (a bracket drawn beside a fraction is

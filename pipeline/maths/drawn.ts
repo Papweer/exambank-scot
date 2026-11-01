@@ -18,25 +18,34 @@ import type { PageModel } from "../pdf/page.ts";
 import { diagonal, onLine } from "../structure/decorations.ts";
 import { BASELINE } from "../text/rows.ts";
 import { scriptShare } from "./rows.ts";
-import { SIGNS_SPACED, type MG } from "./tree.ts";
+import { centreX, centreY, SIGNS_SPACED, type MG } from "./tree.ts";
 
-const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it
-const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level
+const JOIN = 0.75;                  // pt: a line ending this close to another drawing's line joins it
+const LEVEL = 0.6;                  // pt: a stroke whose ends differ this little in height is level
 export const BAR_LENGTH: readonly [number, number] = [2.0, 250.0];   // pt: a bar is this long at least, at most
-const CANCEL_LONG = 2.0;     // em of its glyph: a stroke cancelling it is no longer
-const CANCEL_OFF = 0.2;      // em: and passes this close to its middle
+const CANCEL_LONG = 2.0;            // em of its glyph: a stroke cancelling it is no longer
+const CANCEL_OFF = 0.2;             // em: and passes this close to its middle
 export const ACCENTS: Readonly<Record<string, string>> = { "˙": "\\dot", "¨": "\\ddot", "^": "\\hat", "ˆ": "\\hat", "~": "\\tilde", "˜": "\\tilde", "→": "\\vec", "⎯": "\\bar", "¯": "\\bar", "/": "\\cancel",
   // MathType's accents (MT Extra's "nosp" glyphs): set over a glyph, not beside it; an extender alone over one letter,
   // as wide as it, its bar (old AH Maths 2012 scheme Q3's w̄); and Unicode's combining marks (Word's v̄: U+0305 after
   // the v, on its baseline)
   "\u0305": "\\bar", "\u0304": "\\bar", "\u0307": "\\dot", "\u0302": "\\hat", "\u0303": "\\tilde", "\u20D7": "\\vec" };
 const COMBINING = /^\p{Mn}$/u;
-const SPACING = "ˆ˜¯";               // accents in any face, over the letter: no text prints them (AH Statistics' p̂, Times over Trebuchet's lines; X̄, Cambria Math's)
+const SPACING = "ˆ˜¯";              // accents in any face, over the letter: no text prints them (AH Statistics' p̂, Times over Trebuchet's lines; X̄, Cambria Math's)
 export const OVER_HEADS: Readonly<Record<string, string>> = { "→": "\\overrightarrow", "←": "\\overleftarrow", "↔": "\\overleftrightarrow" };
 export const EXTENDER = "⎯";        // an arrow's extender
 const WORD_EXTENDER = "\u20D7";     // (Word's: an equation's stretched arrow, its head and these overlapping along it)
 export const STRUCK = "/";          // printed inside a letter, an accent: \cancel, its stroke no character (N5 Mathematics' working)
 const ARROWS = "→←⟶⟵↔";             // heads an extender runs on from
+
+const ARROW_JOIN = 0.5;             // pt: an arrow's strokes meet this close
+const MODULUS_TALL = 6.0;           // em: a modulus's or determinant's bar is no taller
+const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying on a glyph's box: that glyph's own (a
+                                        // slash across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
+const COMBINING_OFF = 0.25;         // em of its letter: a combining mark's baseline may stand this far off it
+const BRACE_ITEMS = 10;             // a drawn bracket of this many pieces or more may be a brace
+const BRACE_BAND = 0.1;             // of its height: its points this near a quarter of the way up or down from its middle
+const BRACE_STEM = 0.35;            // of its width: stand this far in from its point, a brace's stem
 
 /** a region's drawings with their boxes, items and an index by box */
 export class Shapes {
@@ -109,15 +118,6 @@ function drawnArrow(near: Near, sh: Shapes, head: number, r: Box, strokes: reado
   if (!under.length) return null;
   return { ...drawnGlyph("→", n, head, median(under.map((g) => g.size)), [x0, r[1], tipX, r[3]], y), drawn: [rule, head] };
 }
-const ARROW_JOIN = 0.5;             // pt: an arrow's strokes meet this close
-
-const MODULUS_TALL = 6.0;    // em: a modulus's or determinant's bar is no taller
-const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying on a glyph's box: that glyph's own (a
-                                        // slash across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
-const COMBINING_OFF = 0.25;         // em of its letter: a combining mark's baseline may stand this far off it
-const BRACE_ITEMS = 10;             // a drawn bracket of this many pieces or more may be a brace
-const BRACE_BAND = 0.1;             // of its height: its points this near a quarter of the way up or down from its middle
-const BRACE_STEM = 0.35;            // of its width: stand this far in from its point, a brace's stem
 
 /** brackets MathType drew as shapes (narrow, tall, beside a line's text, in facing pairs: "(" or ")" by the way the
  *  curve bows), a modulus's bars drawn as upright strokes a character tall, in pairs (2016 AH scheme Q13's
@@ -247,7 +247,7 @@ function fractionStroke(near: Near, bb: Box, ss: number): boolean {
   if (tall > 3 * near.big || bb[2] - bb[0] > 2 * near.big) return false;
   const round = near.around(bb, 0.5 * near.big).filter((g) => isAlnum(g.c) && overlapY(g.box, bb) >= 0.5 * (g.box[3] - g.box[1]));
   const top = Math.max(0, ...round.map((g) => g.size)), full = round.filter((g) => g.size >= scriptShare(ss) * top);
-  const upLeft = (g: MG) => (g.box[0] + g.box[2]) / 2 < cx && (g.box[1] + g.box[3]) / 2 < cy, downRight = (g: MG) => (g.box[0] + g.box[2]) / 2 > cx && (g.box[1] + g.box[3]) / 2 > cy;
+  const upLeft = (g: MG) => centreX(g) < cx && centreY(g) < cy, downRight = (g: MG) => centreX(g) > cx && centreY(g) > cy;
   return full.some(upLeft) && full.some(downRight) && full.every((g) => upLeft(g) || downRight(g));
 }
 
@@ -311,10 +311,9 @@ export function cancels(glyphs: readonly MG[], sh: Shapes): Map<MG, number> {
     if (sh.kind(d) !== DrawKind.SHAPE || items.length !== 1 || items[0]!.kind !== Item.L) continue;
     const p = items[0]!.p, [x0, y0, x1, y1] = [p[0]!, p[1]!, p[2]!, p[3]!], b = sh.box(d), length = Math.hypot(x1 - x0, y1 - y0);
     if (Math.abs(x1 - x0) < 1.0 || Math.abs(y1 - y0) < 1.0 || length > CANCEL_LONG * big) continue;
-    const cy = (g: MG) => (g.box[1] + g.box[3]) / 2, cx = (g: MG) => (g.box[0] + g.box[2]) / 2;
-    const under = near.around([b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1], big).filter((g) => b[0] - 1 <= cx(g) && cx(g) <= b[2] + 1 && b[1] - 1 <= cy(g) && cy(g) <= b[3] + 1);
+    const under = near.around([b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1], big).filter((g) => b[0] - 1 <= centreX(g) && centreX(g) <= b[2] + 1 && b[1] - 1 <= centreY(g) && centreY(g) <= b[3] + 1);
     if (under.length !== 1 || taken.has(under[0]!) || !cancellable(under[0]!.c)) continue;
-    const g = under[0]!, off = Math.abs((x1 - x0) * (y0 - cy(g)) - (x0 - cx(g)) * (y1 - y0)) / length;
+    const g = under[0]!, off = Math.abs((x1 - x0) * (y0 - centreY(g)) - (x0 - centreX(g)) * (y1 - y0)) / length;
     if (length <= CANCEL_LONG * g.size && off <= CANCEL_OFF * g.size && ![[x0, y0], [x1, y1]].some(([x, y]) => sh.joinedAt(x!, y!, (e) => e === d))) {
       struck.set(g, d); taken.add(g);
     }
@@ -330,7 +329,7 @@ const mathtypeFace = (g: MG) => g.family === "maths-extra" || g.family === "math
  *  with U+20D7s, or one arrow, scaled or drawn, as wide as the two or three letters under it, a stop beside them no
  *  letter (old AH Mathematics 2008 Q14's AC→) -> [the arrow's pieces, the glyphs under it] */
 export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
-  const out: [MG[], MG[]][] = [], cx = (g: MG) => (g.box[0] + g.box[2]) / 2;
+  const out: [MG[], MG[]][] = [];
   for (const h of glyphs) {
     if (!(h.c in OVER_HEADS)) continue;
     // extenders end to end are MathType's in any face: an unnamed subset's, old Higher 2011 MS; or Word's, old Higher
@@ -338,7 +337,7 @@ export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
     const pieces = growRun(h, glyphs);
     if (!mathtypeFace(h) && pieces.length < 2) {      // (one arrow as wide as the letters under it)
       const x0 = h.box[0], x1 = h.box[2];
-      const over = glyphs.filter((g) => g !== h && !/^\p{P}$/u.test(g.c) && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
+      const over = glyphs.filter((g) => g !== h && !/^\p{P}$/u.test(g.c) && x0 - 0.5 <= centreX(g) && centreX(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
       const lo = Math.min(...over.map((g) => g.box[0])), hi = Math.max(...over.map((g) => g.box[2])), line = over[0]?.y ?? 0;
       const word = glyphs.some((g) => !over.includes(g) && isAlpha(g.c) && Math.abs(g.y - line) < 0.5 && (Math.abs(g.box[2] - lo) < 0.1 * h.size || Math.abs(g.box[0] - hi) < 0.1 * h.size));
       if (over.length >= 2 && over.length <= 3 && over.every((g) => /^\p{Lu}$/u.test(g.c) || (/^\p{L}$/u.test(g.c) && g.it && FAMILIES[g.family].role === "maths"))
@@ -351,7 +350,7 @@ export function overArrows(glyphs: readonly MG[]): [MG[], MG[]][] {
     }
     const run = pieces;
     const x0 = Math.min(...run.map((g) => g.box[0])), x1 = Math.max(...run.map((g) => g.box[2]));
-    const over = glyphs.filter((g) => !run.includes(g) && x0 - 0.5 <= cx(g) && cx(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
+    const over = glyphs.filter((g) => !run.includes(g) && x0 - 0.5 <= centreX(g) && centreX(g) <= x1 + 0.5 && 0 < g.y - h.y && g.y - h.y < 1.2 * g.size);
     if (run.length > 1 && over.length) out.push([[...run].sort((a, b) => a.box[0] - b.box[0]), over]);
   }
   return out;

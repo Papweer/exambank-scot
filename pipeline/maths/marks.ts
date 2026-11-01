@@ -10,7 +10,7 @@ import { scriptShare } from "./rows.ts";
 import { centreX, centreY, type MG } from "./tree.ts";
 
 const MARK_CHARS = "0123456789½¼¾";
-const EDITOR_CLEAR = 1;              // em: a mark in an editor's stretched brackets stands this far off what is before it (1.6 at least; an argument's 0.35 at most)
+const EDITOR_CLEAR = 1;             // em: a mark in an editor's stretched brackets stands this far off what is before it (1.6 at least; an argument's 0.35 at most)
 
 /** a scheme's marks among the glyphs, "(½)", "(1)", "(1½)", or a ½ stacked between brackets: set apart, never a fraction's
  *  part (old 2007 scheme Q3); a mark has no power (2023 Higher scheme Q8's "(1)⁴" over a 4), is set at the text's size (size:

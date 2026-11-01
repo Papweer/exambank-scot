@@ -20,8 +20,12 @@ const FORMULA = /^[\p{L}\p{N}_α-ωΑ-Ω]+([=+−\-×/()]+[\p{L}\p{N}_α-ωΑ-Ω
 export type Kind = "seed" | "maths" | "between" | "name" | "object" | null;
 const examiners = (g: MG) => examinerMark(g.c, g.color);
 
-/** each glyph of a line: "seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), "name"
- *  (a function name's: between, spaced as an operator) or none; MathType's text-style words made text */
+const NAME = /^[A-Z]{2,3}$/, JOINING = new Set(["AND", "OR"]);   // (capitals name a line or an angle, "BC", "ADE", "RHS"; but a choice's words, and "ONLY")
+const FUNCTION_ON = /^([a-z]+)[A-Za-z]$/;             // (a function's name and the letter it takes, set against it: "cosB")
+
+/** each glyph of a line: "seed" (makes a formula), "maths" (joins at either end), "object" (joins at either end, makes none),
+ *  "between" (joins only between), "name" (a function name's: between, spaced as an operator) or none; MathType's
+ *  text-style words made text */
 export function kindsOf(ln: readonly Item[], input: ReadInput): Kind[] {
   const seeds = new Set([...italicSeeds(ln), ...stacked(ln)]);
   const kinds = ln.map((t) => kindOf(t, seeds, input));
@@ -68,9 +72,6 @@ function inObjects(ln: readonly Item[], kinds: Kind[]): void {
     kinds[m] = "object";
   });
 }
-
-const NAME = /^[A-Z]{2,3}$/, JOINING = new Set(["AND", "OR"]);   // (capitals name a line or an angle, "BC", "ADE", "RHS"; but a choice's words, and "ONLY")
-const FUNCTION_ON = /^([a-z]+)[A-Za-z]$/;             // (a function's name and the letter it takes, set against it: "cosB")
 
 /** the indexes of a line's words: letters set against each other, no seed among them, of two letters or more, no function's
  *  name, and an abbreviation's letters and stops ("e.g."); not two letters with a script on the last, a coefficient and its
@@ -144,7 +145,7 @@ function stacked(line: readonly Item[]): Set<Item> {
   if (!out.size) return out;
   const printed = line.filter((t) => !sp(t)), stack = new Set(out);
   // ²⁰⁷₈₂Pb's P 2.0 pt on, 10 pt: old Higher Chemistry 2010 Q40
-  const touch = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= STACK_TOUCH * Math.max(a.size, b.size);
+  const beside = (a: Item, b: Item) => along(b)[0] - along(a)[1] <= STACK_TOUCH * Math.max(a.size, b.size);
   const word = (k: number) => isLower(ch(printed[k]!)) && k + 1 < printed.length && lvOf(printed[k + 1]!) === 0 && isAlpha(ch(printed[k + 1]!))
     // old Higher Chemistry 2008 scheme Q5's ⁰₋₁e, the "or" after it 0.25 em on
     && along(printed[k + 1]!)[0] - along(printed[k]!)[1] < WORD_TOUCH * Math.max(printed[k]!.size, printed[k + 1]!.size);
@@ -152,8 +153,8 @@ function stacked(line: readonly Item[]): Set<Item> {
   // ("2 ¹₀n")
   printed.forEach((g, k) => {
     if (lvOf(g) !== 0) return;
-    const before = k + 1 < printed.length && stack.has(printed[k + 1]!) && touch(g, printed[k + 1]!);
-    const after = k > 0 && stack.has(printed[k - 1]!) && touch(printed[k - 1]!, g) && !word(k);
+    const before = k + 1 < printed.length && stack.has(printed[k + 1]!) && beside(g, printed[k + 1]!);
+    const after = k > 0 && stack.has(printed[k - 1]!) && beside(printed[k - 1]!, g) && !word(k);
     if (!before && !after) return;
     out.add(g);
     const next = printed[k + 1];                      // (an element's second letter: ²⁰⁸₈₂Pb)

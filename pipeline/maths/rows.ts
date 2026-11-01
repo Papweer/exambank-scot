@@ -22,25 +22,25 @@ export interface RowCtx {
   ss: number;                       // the document's script share (its scripts' size over their base's)
 }
 
-const RISE = 0.25;           // em: a script set as large as its base still rises this much (2025 AH P2 Q11's x²,
+const RISE = 0.25;                  // em: a script set as large as its base still rises this much (2025 AH P2 Q11's x²,
                                     // 0.39 em); a font's own baselines differ less (Imprint's "d" 0.16 em under its "y")
-const MAIN = 0.9;            // of a line's largest glyph: its glyphs this big set its baseline (a script of a script
+const MAIN = 0.9;                   // of a line's largest glyph: its glyphs this big set its baseline (a script of a script
                                     // is 0.86 of the script in Word's equations: old AH Mathematics 2013 scheme's x³)
 /** a glyph under this share of another's size is set as its script: the geometric mean of full size and the document's
  *  script share ss, nearer its script's size than its full size in log ratio (0.76-0.85 for the papers' 0.58-0.73) */
 export const scriptShare = (ss: number): number => Math.sqrt(ss);
-const RISE_FULL = 0.15;      // em of its size: a full-size glyph this far off the baseline is a script
+const RISE_FULL = 0.15;             // em of its size: a full-size glyph this far off the baseline is a script
 const ON_ROW = 0.02;                // of the line's size: this near a baseline is on it
 const OPERAND_LEVEL = 0.15;         // em of its operand: a big operator this far toward its operand's level is at it
 const COMMA_DROP = 0.1;             // em of the line: a comma this little under it
 const RISE_SIGN = 0.3;              // em of its size: a sign's, full-size: no sign of a line is a script nearer it than this
-const LEVEL_SUB = 0.75;      // of its letter's size: a glyph this small or smaller, on the letter's baseline right
+const LEVEL_SUB = 0.75;             // of its letter's size: a glyph this small or smaller, on the letter's baseline right
                                     // after it, is its subscript (2016 scheme Q7's "T_kelvin"; Higher 2016's "R(LDR)")
 export const NEAR_BASE = 0.6;       // em of a script: it attaches to the base ending this close before it
 export const RAISED = 0.45;         // em: a small fraction's bar this far over its line's baseline or more is an exponent
-const LOWERED = 0.1;         // em: and this far under it or more a subscript (e^{½x}, "8^{⅓}"; "t(½)" its content)
+const LOWERED = 0.1;                // em: and this far under it or more a subscript (e^{½x}, "8^{⅓}"; "t(½)" its content)
 export const DISPLAY = 1.5;         // MathType sets a big operator this many times its line's text size (∫ at 18 pt in 12 pt)
-const CASE_APART = 0.4;      // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
+const CASE_APART = 0.4;             // em: full-size glyphs raised and lowered this far apart round a slash are a case fraction
 const THIN_GAP = 0.15;              // em: glyphs this close with a space set back over the second have no space between them
 const WORD_GAP = 1;                 // em: nor have those this far apart: what lies between is no space's
 const RUNS_ON = 0.15;               // em: a script this near the one before it continues it
@@ -50,6 +50,19 @@ const SCALED = "()[]{}|√…" + BIG_OPS + BRACKET_PIECES + INTEGRAL_PIECES;
 /** what MathType scales to what it holds or stands beside (a bracket, a big operator, a radical sign, a piece), and dots, of
  *  any size (2022 Higher scheme Q3's at 15 pt among 11 pt digits): never a line's size */
 export const scaled = (g: MG) => SCALED.includes(g.c);   // (MathType stretches it to its content: brackets, bars, √, big operators)
+
+/** the constructs that sit on their row's baseline (a case fraction's is its numerator's; a big operator and an arrow
+ *  sit where MathType scales them) */
+const LINE_CONS = ["frac", "sqrt", "over", "fence", "matrix", "vec"];
+const UNSCRIPTED: ReadonlySet<string> = new Set("/,;:");   // (a set: a construct's character is "", which a string includes)
+const NAME_RUN = 0.4;               // em: after an upright letter, a function's name and what it takes
+const LIMIT_RUN = 0.3;              // em: a limit's glyphs this close together are one run
+const LIMIT_CENTRED = 0.3;          // em: and it stands centred on its sign within this
+const LIMIT_REACH = 0.3;
+const SIDE_LIMIT = 0.5;             // em: a limit set beside its sign starts this close after it (MathType's 0.1-0.2)
+export const SIDE_THIRD = 1 / 3;             // of the sign's height: a side limit's middle lies in its top or foot this deep
+const SIDE_PAST = 0.5;              // em: and this far past its sign's top or foot at most
+const PART_RUN = 0.3, PART_LEVEL = 0.15;   // em: a part's items this close along its line, this close to one baseline, run on
 
 /** the glyphs a line's size and baseline go by: never what MathType scales, unless the rest are its limits alone,
  *  smaller and one over the other (an evaluation's "]" with its "t" over its "0": old AH Physics 2012 scheme Q2; a lone
@@ -153,12 +166,6 @@ function levels(glyphs: readonly MG[], cons: readonly Con[], share: number): Lev
   settled(glyphs, out, baseY, top, share);
   return out;
 }
-
-/** the constructs that sit on their row's baseline (a case fraction's is its numerator's; a big operator and an arrow
- *  sit where MathType scales them) */
-const LINE_CONS = ["frac", "sqrt", "over", "fence", "matrix", "vec"];
-
-const UNSCRIPTED: ReadonlySet<string> = new Set("/,;:");   // (a set: a construct's character is "", which a string includes)
 
 /** an item a subscript can follow: a closing bracket, a letter or digit, a construct */
 const closes = (t: Item | undefined) => !!t && (isCon(t) ? true : ")]}".includes(t.c) || isAlnum(t.c));
@@ -319,8 +326,6 @@ export function limitsOf(op: MG, items: readonly Item[], em: number): { upper: I
   }
   return out;
 }
-const NAME_RUN = 0.4;                 // em: after an upright letter, a function's name and what it takes
-const LIMIT_RUN = 0.3;                // em: a limit's glyphs this close together are one run
 
 /** what stands under a big operator but is the next line's: a script set into a full-size glyph of that line (Mechanics 2026
  *  scheme Q17's ∫ over the next line's "(x − 1)³"), or a limit over the big operator beneath, nearer its top than this one's
@@ -346,11 +351,6 @@ function runOn(taken: Set<Item>, cands: readonly Item[], ok: (t: Item) => boolea
     }
   }
 }
-const LIMIT_CENTRED = 0.3;            // em: and it stands centred on its sign within this
-const LIMIT_REACH = 0.3;
-const SIDE_LIMIT = 0.5;        // em: a limit set beside its sign starts this close after it (MathType's 0.1-0.2)
-export const SIDE_THIRD = 1 / 3;             // of the sign's height: a side limit's middle lies in its top or foot this deep
-const SIDE_PAST = 0.5;                // em: and this far past its sign's top or foot at most
 
 /** the limits set beside a big operator (MathType's tall ∫ "from 0 to 1/√10", 2017 AH Mathematics Q6): no larger than
  *  its line's text (em; that ∫'s 0 is the text's 11 pt, typed), starting within SIDE_LIMIT em after the sign's ink with
@@ -405,7 +405,6 @@ export function caseParts(sl: MG, items: readonly Item[], top: number, ss: numbe
   };
   return { up: part(high, (t) => centreX(t) < cx), down: part(low, (t) => centreX(t) > cx), small: false };
 }
-const PART_RUN = 0.3, PART_LEVEL = 0.15;   // em: a part's items this close along its line, this close to one baseline, run on
 
 /** a case fraction: "½" set as a smaller digit raised at a slash's upper left and one lowered at its lower right (the
  *  slash a glyph or drawn: Higher 2014-2015 schemes' "E = ½ × 0·16 × 5000"), as one atom */

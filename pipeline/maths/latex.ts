@@ -42,8 +42,8 @@ const TEX_FUNCTIONS = new Set([...FUNCTIONS].filter((f) => !["cosec", "max", "mi
                                     // TeX's \min, \max and \det set their scripts over them in a display: "teeth min⁻¹", Higher Engineering Science 2025 Q12)
 const BY_LENGTH = [...FUNCTIONS].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
 const SIZE_SWITCHES: readonly [string, number][] = [["\\large", 1.2], ["\\Large", 1.44], ["\\LARGE", 1.728], ["\\huge", 2.074], ["\\Huge", 2.488]];
-const QUAD = 1.0;            // em: a gap wider than this between two items is a quad
-const SPACE = 0.22;          // em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
+const QUAD = 1.0;                   // em: a gap wider than this between two items is a quad
+const SPACE = 0.22;                 // em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
 const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-extra"];   // a decimal point in these faces is
                                     // MathType's (Word's) operator dot, spaced either side (style.json's cdot): Symbol's ⋅
                                     // 0.1 em, Cambria Math's · 0.22 em; a text face's point ("·", ".") has no space, its
@@ -56,11 +56,11 @@ const OPERATOR_DOTS: readonly Family[] = ["symbol", "word-maths", "maths-extra"]
 // stop)
 const STOP = { house: 0.302, serif: 0.25, ms: 0.367 }, MIDDLE_DOT = { house: 0.367, serif: 0.333 };
 export const TIGHT = 0.08;          // em: a dash closer than this to both neighbours joins them ("s–t"): no binary spacing
-const TYPED = 0.03;          // em: a function's name closer than this to what follows is typed text ("sinθ" in Word:
+const TYPED = 0.03;                 // em: a function's name closer than this to what follows is typed text ("sinθ" in Word:
                                     // MathType sets its argument 0.18 em from its ink, its box 0.06 em at the least)
-const SMALL_PARTS = 0.85;    // of the formula's size: a fraction's parts set smaller make it a small fraction (\frac; not
+const SMALL_PARTS = 0.85;           // of the formula's size: a fraction's parts set smaller make it a small fraction (\frac; not
                                     // the script share: Word sets a text fraction's parts larger than its scripts, 0.73 to 0.63)
-const FULL_LABEL = 0.8;      // of its arrow's size: a label printed this big is set at the formula's size
+const FULL_LABEL = 0.8;             // of its arrow's size: a label printed this big is set at the formula's size
 const SIGNS = "+−-±∓×÷";            // operators MathJax takes for a sign, spacing nothing, when they open a formula (a
                                     // number's "× 10⁻²⁷" after its text: Higher 2015 Q12)
 
@@ -90,6 +90,19 @@ const asciiAlpha = (c: string) => /^[A-Za-z]$/.test(c);
 const join = (path: string, place: string) => (path ? `${path}/${place}` : place);
 type Pre = readonly [string, string] | null;          // a base's prescripts' LaTeX: [sup, sub]
 
+const FUNCTION = /^(?:\\mathrm\{[A-Za-z]\})*(?:\\([a-z]+)|\\operatorname\{([a-z]+)\})(?:[\^_]\{.*\})*$/;
+const OFF_CENTRE = 0.3;             // em: a fraction's part this far off its bar's middle was typed there
+const SUP_AFTER = 0.1;              // em: a power starting this little short of its subscript's end or past it stands after it
+const PILE_SCALE = 4;               // pixels a point: a pile's ink looked at
+const PILE_ROOM = 0.1;              // em: a bracket this far from where MathJax sets it is put where it printed
+const TALLER = 1.25;                // of its contents' ink: a bracket pair this tall stands taller than they need
+const STRUT_MIN = 1.5;              // em: and it is a tall one
+const TEX_AXIS = 0.25;              // em: MathJax's axis over the baseline, where a bracket centres
+const PAST_BIGG = 1.25;             // of TeX's largest fixed size: a lone bracket this tall is stretched
+const PILE_PITCH = 1.3;             // em: MathJax's baselines in a pile of text rows (gathered, aligned)
+const PILE_GAP = 0.3;               // em: and what it leaves between one row's ink and the next's at least
+const PITCH_KEEP = 0.05;            // em: a pile's row set this much further apart or closer than MathJax's gets its own gap
+
 /** an upright word's LaTeX: function names as operators (the longest first, run together as MathType sets them,
  *  "lnsin", or after one letter, "isin" in r(cos θ + i sin θ)), any other word \text{} (three letters or more, where
  *  text) or \mathrm{} ("sine": a name with letters after it is a word) */
@@ -107,7 +120,6 @@ function upright(word: string, text = true, typed = false): string {
   return (text && word.length >= 3 ? "\\text{" : "\\mathrm{") + word + "}";
 }
 
-const FUNCTION = /^(?:\\mathrm\{[A-Za-z]\})*(?:\\([a-z]+)|\\operatorname\{([a-z]+)\})(?:[\^_]\{.*\})*$/;
 const isFunction = (piece: string) => { const m = FUNCTION.exec(piece); return !!m && FUNCTIONS.has(m[1] ?? m[2] ?? ""); };
 
 /** where a glyph ends on its line: its box's end, or its ink's where that runs past it (an italic f's overhang) */
@@ -532,19 +544,6 @@ class Printer {
     return em >= STRUT_MIN && h >= TALLER * held ? strutOf(em) : "";
   }
 }
-
-const OFF_CENTRE = 0.3;             // em: a fraction's part this far off its bar's middle was typed there
-const SUP_AFTER = 0.1;              // em: a power starting this little short of its subscript's end or past it stands after it
-const PILE_SCALE = 4;               // pixels a point: a pile's ink looked at
-const PILE_ROOM = 0.1;              // em: a bracket this far from where MathJax sets it is put where it printed
-const TALLER = 1.25;                // of its contents' ink: a bracket pair this tall stands taller than they need
-const STRUT_MIN = 1.5;              // em: and it is a tall one
-const TEX_AXIS = 0.25;              // em: MathJax's axis over the baseline, where a bracket centres
-const PAST_BIGG = 1.25;             // of TeX's largest fixed size: a lone bracket this tall is stretched
-
-const PILE_PITCH = 1.3;      // em: MathJax's baselines in a pile of text rows (gathered, aligned)
-const PILE_GAP = 0.3;        // em: and what it leaves between one row's ink and the next's at least
-const PITCH_KEEP = 0.05;            // em: a pile's row set this much further apart or closer than MathJax's gets its own gap
 
 /** each break of a pile: how much further apart (em) its rows were printed than MathJax sets them: their baselines'
  *  distance less the larger of PILE_PITCH and the rows' ink with PILE_GAP between ("(hydrogen / hydroxide)" 2.4 em

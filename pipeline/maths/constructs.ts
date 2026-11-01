@@ -23,8 +23,8 @@ import { headed, joined, runsOn, type Bar } from "./rules.ts";
 import { caseFractions, caseParts, DISPLAY, rowOf, limitsOf, scaled, scriptShare, SIDE_THIRD, sideLimits, sized, type RowCtx } from "./rows.ts";
 import { boxOfItems, centreX, centreY, conDrawings, conGlyphs, glyphsOf, isCon, type Con, type Delim, type Item, type MG, type MathNode, type Row } from "./tree.ts";
 
-const NUM = 1.1;             // em: a numerator's baseline sits within this above its bar
-const DEN = 1.5;             // em: a denominator's within this under it
+const NUM = 1.1;                    // em: a numerator's baseline sits within this above its bar
+const DEN = 1.5;                    // em: a denominator's within this under it
 const BAR_PART = 0.7;               // em: a thing over a bar's span with its nearer edge this near the bar is the bar's, no side limit
 const OVER_REACH = 1.25;            // of the region's largest size: a part's baseline stands no further over its bar
 const UNDER_SLACK = 0.1;            // pt: nor this past a denominator's reach under it
@@ -36,23 +36,23 @@ const BAR_PAST = 1.5;               // em: a fraction's bar runs no further past
 const SMALL_BAR_PAST = 0.6;         // em: which may always run this far
 const DEN_GAP = 0.5;                // em: or its row's ink starts this close under it (tall brackets push its baseline down:
                                     // 2024 AH paper Q14's "2(R² + x²)^{3/2}")
-const EXACT = 0.03;                  // em: an underline spans its text's boxes this exactly
-const SHORT = 0.3;                   // em: an underlined line falls this short of the underline above it
-const COLUMN = 1.5;                  // em: a gap this wide in a part is a table's columns
-const OVERHANG = 0.25;       // em: a fraction's part may stand this far past either end of its bar
-const SURD_GAP = 0.4;        // em: a √ glyph whose right edge is this close to a bar's start is its sign
-const OVER_SIZE = 0.5;       // of the text's size: an overline's glyphs are no smaller (a dial's 4 pt numbers
+const EXACT = 0.03;                 // em: an underline spans its text's boxes this exactly
+const SHORT = 0.3;                  // em: an underlined line falls this short of the underline above it
+const COLUMN = 1.5;                 // em: a gap this wide in a part is a table's columns
+const OVERHANG = 0.25;              // em: a fraction's part may stand this far past either end of its bar
+const SURD_GAP = 0.4;               // em: a √ glyph whose right edge is this close to a bar's start is its sign
+const OVER_SIZE = 0.5;              // of the text's size: an overline's glyphs are no smaller (a dial's 4 pt numbers
                                     // under its ticks are labels: 2020 P1 Q17)
-const SURD_WIDE = 1.0;       // em of its radicand: a radical sign drawn as line art is no wider (a diagram's plate
+const SURD_WIDE = 1.0;              // em of its radicand: a radical sign drawn as line art is no wider (a diagram's plate
                                     // meeting a bar over a label is 2.3: revised 2012 P1 Q23)
-const SIDE_BY_SIDE = 0.5;    // em: bars this near in height are fractions side by side on one line
+const SIDE_BY_SIDE = 0.5;           // em: bars this near in height are fractions side by side on one line
 const HUG_BAND = 0.25;              // em: ink this far into the band of a construct against a bar is on its row
-const HUG = 0.5;            // em: a construct this close under a bar (over it) is its denominator (numerator), its baseline
+const HUG = 0.5;                    // em: a construct this close under a bar (over it) is its denominator (numerator), its baseline
                                     // however far: "1/√(1 − (v/c)²)"
-const LINKED = 0.75;         // em: a part's row this far from the last row joined or less is the part's
-const TALL_BAR = 2.0;        // of its size: a drawn modulus bar this tall is a delimiter round rows (a determinant's)
-const ARROW_LABEL = 1.5;     // em of its arrow: a label's baseline is no further over or under the arrow's
-const TEXT_APART = 0.8;      // em: a row nearer an arrow than this is no line of text: its label
+const LINKED = 0.75;                // em: a part's row this far from the last row joined or less is the part's
+const TALL_BAR = 2.0;               // of its size: a drawn modulus bar this tall is a delimiter round rows (a determinant's)
+const ARROW_LABEL = 1.5;            // em of its arrow: a label's baseline is no further over or under the arrow's
+const TEXT_APART = 0.8;             // em: a row nearer an arrow than this is no line of text: its label
 const ARROW_HEADS = "→←⟶⟵";
 
 const ENDS = "=<>≤≥≈≠≡∝→←⇒+−-×÷±.·⋅∙";   // signs that end a fraction's part where it runs on past its bar (a
@@ -77,6 +77,25 @@ interface BarParts {
 const overSpan = (t: Item, x0: number, x1: number) => x0 - 0.5 <= centreX(t) && centreX(t) <= x1 + 0.5;
 const alnum = (t: Item): boolean => (isCon(t) ? t.alnum : isAlnum(t.c));
 const inkOf = (t: Item): Box => (isCon(t) ? t.ink ?? t.box : t.ink);
+
+const WORD_GAP: [number, number] = [0.15, 2.0];   // em: a gap along a line between these is a word space
+const MATRIX_ROW = 0.5;             // em: baselines further apart than this are a matrix's rows
+const FULL_POWER = 0.5;             // em: a digit of its letter's size this far up is its power
+const LINE_RUN = 2;                 // of a big operator's width: what stands under it wider than this is no limit, at full size
+const FULL = 0.95;                  // of a line's size: as large as its type
+const THROUGH = 0.15;               // em: a radicand's ink reaches no further over its bar
+const SIGNS_RUN = "+−-–";           // signs a row of working runs on over
+const RUN_PAST = 0.5;               // em: a sign this near what it follows is its row's (a matrix's beside a denominator stands past its bracket)
+const SCRIPT_DROP = 0.75;           // em: a subscript stands no further under its letter
+const DESCENDER = 0.3;              // em: a descender reaches this far under its baseline
+const CROSSING = 0.3;               // of a glyph's height: clear of a bar each side, it is printed through the bar
+const LINE_APART = 0.8;             // em: lines of a root's radicand stand this far apart at least
+const COLOURED = 0x40;              // of 255: channels this far apart are a colour, not black or grey
+const COLUMN_GAP = 0.4;             // em: a gap this wide down every row of a matrix parts its columns (old AH 2015 Q5's, 0.42), but for a binary sign's: joinsCells
+const BINARY = 0.7;                 // of the gap before it: a sign with this much after it is binary, a unary one hugs what it signs
+const HOOK = 0.6;                   // of a root sign's height, from its top: its index stands above its hook (a tall root's, low on it: 2024 Higher MS Q5)
+const UNDER_BAR = 0.5;              // em: ink this near under a bar stands right under it
+
 /** a construct's atom: its box (its items' and drawings'), its home row's baseline, its size (its glyphs' median) */
 function makeCon(node: MathNode, items: Item[], drawings: number[], axis: number | null, ctx: BuildCtx, pool: readonly Item[], small = false, bars: [number, number][] = []): Con {
   let box = boxOfItems(items);
@@ -95,8 +114,6 @@ function makeCon(node: MathNode, items: Item[], drawings: number[], axis: number
   [con.y, con.line] = homeOf(con, glyphs, pool, ctx, axis !== null);
   return con;
 }
-
-const WORD_GAP: [number, number] = [0.15, 2.0];   // em: a gap along a line between these is a word space
 
 export class Builder {
   readonly ctx: BuildCtx;
@@ -755,21 +772,6 @@ export class Builder {
   }
 }
 
-const MATRIX_ROW = 0.5;      // em: baselines further apart than this are a matrix's rows
-const FULL_POWER = 0.5;             // em: a digit of its letter's size this far up is its power
-const LINE_RUN = 2;                 // of a big operator's width: what stands under it wider than this is no limit, at full size
-const FULL = 0.95;                  // of a line's size: as large as its type
-const THROUGH = 0.15;               // em: a radicand's ink reaches no further over its bar
-const SIGNS_RUN = "+−-–";           // signs a row of working runs on over
-const RUN_PAST = 0.5;               // em: a sign this near what it follows is its row's (a matrix's beside a denominator stands past its bracket)
-const SCRIPT_DROP = 0.75;           // em: a subscript stands no further under its letter
-const DESCENDER = 0.3;              // em: a descender reaches this far under its baseline
-const CROSSING = 0.3;               // of a glyph's height: clear of a bar each side, it is printed through the bar
-const LINE_APART = 0.8;             // em: lines of a root's radicand stand this far apart at least
-const COLOURED = 0x40;              // of 255: channels this far apart are a colour, not black or grey
-const COLUMN_GAP = 0.4;      // em: a gap this wide down every row of a matrix parts its columns (old AH 2015 Q5's, 0.42), but for a binary sign's: joinsCells
-const BINARY = 0.7;                 // of the gap before it: a sign with this much after it is binary, a unary one hugs what it signs
-
 /** a row of a matrix bridges the gap from x0 to x1 with a binary sign: as much room after the sign as before it, so one cell's, a gap down
  *  every row or not (old AH 2011 scheme Q4's "3α + 2β", old 2007 Q5's "x + 3"; old AH 2015 Q5's "0 −1 −1" hugs its 1s, its columns' gaps as wide) */
 function joinsCells(items: readonly Item[], x0: number, x1: number): boolean {
@@ -780,11 +782,7 @@ function joinsCells(items: readonly Item[], x0: number, x1: number): boolean {
   return (sign(r) && !!after && after.box[0] - r.box[2] >= BINARY * gap) || (sign(l) && !!before && l.box[0] - before.box[2] >= BINARY * gap);
 }
 
-
-const HOOK = 0.6;                   // of a root sign's height, from its top: its index stands above its hook (a tall root's, low on it: 2024 Higher MS Q5)
-
 const rowY = (row: readonly Item[]) => row[0]!.y;
-const UNDER_BAR = 0.5;              // em: ink this near under a bar stands right under it
 
 /** what is under a bar: its first line (by its letters and digits, not a raised point; full-size by what stands right
  *  under the bar, UNDER_BAR em of it: a small fraction's "dx" is no script of the next line's "2x", old AH 2011 scheme

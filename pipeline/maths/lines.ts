@@ -18,6 +18,10 @@ const OP_NEAR = 0.5;                // em of a big operator: the item after it s
 const STACKED_SUB = 0.8;            // em: a subscript under a superscript stands this far under its base's baseline at most
 const SAME_BASE = 0.1;              // em: lines whose baselines lie this close are one row where a construct joins them
 
+const RUNS_APART = 3;               // em of a script: more between two on a line and they are scripts of different bases
+const TALL_TOP = 0.1;               // em: how far over a tall bracket's top a script's baseline can stand (MathType's stands under it;
+                                    // Higher 2024 scheme Q1's heading's dash, 0.27 em over, is none)
+
 /** a construct with no row beside it takes the row of a construct set against it (MathType's tall ∫ in pieces before
  *  "1/(12 − V) dV = ∫ k dt": 2019 AH scheme Q13) */
 export function homeless(cons: readonly Con[], rest: readonly MG[], ctx: BuildCtx): void {
@@ -119,10 +123,6 @@ function scriptRuns(l: Item[], lines: readonly Item[][]): Item[][] {
   const rest = runs.filter((r) => !scripts.includes(r)).flat();
   return rest.length ? [rest, ...scripts] : scripts;
 }
-
-const RUNS_APART = 3;               // em of a script: more between two on a line and they are scripts of different bases
-const TALL_TOP = 0.1;               // em: how far over a tall bracket's top a script's baseline can stand (MathType's stands under it;
-                                    // Higher 2024 scheme Q1's heading's dash, 0.27 em over, is none)
 
 /** a line of scripts looking for a base */
 interface Loose { printed: readonly Item[]; base: number; foot: number | null; size: number; ink: number; a0: number; a1: number }

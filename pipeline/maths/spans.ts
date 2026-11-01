@@ -10,7 +10,7 @@ import { kindsOf, stepBullet, stepNumber, type Kind } from "./kinds.ts";
 import { NEAR_BASE, RAISED } from "./rows.ts";
 import { conGlyphs, FUNCTIONS, isCon, SIGNS_SPACED, type Item, type MG } from "./tree.ts";
 
-const OPERATOR_ROOM = 0.35;  // em more a formula may leave beside an operator than the widest word space
+const OPERATOR_ROOM = 0.35;         // em more a formula may leave beside an operator than the widest word space
 const OPENING = "([", CLOSING = ")]";
 /** a kind a span grows over and can start from, at either end of it */
 const growsOver = (k: Kind) => k === "seed" || k === "maths" || k === "object";
