@@ -16,7 +16,6 @@ import { SortedIndex } from "../core/spatial.ts";
 import { TRACING, glyphSubject, trace } from "../core/trace.ts";
 import { median } from "../core/stats.ts";
 import type { PageModel } from "../pdf/page.ts";
-import { BINARY } from "../pdf/symbols.ts";
 
 export const BASELINE = 0.5;        // pt: glyphs whose baselines differ by less than this share a row
 export const WORD_GAP = 0.2;        // em: a gap wider than this between glyphs without a space separates words
@@ -236,7 +235,8 @@ const WORD_TEXT = 0.85;             // of its base's size: a word set this large
 const WORD = /^[^\d=+−×÷]*\p{L}{3}[^\d=+−×÷]*$/u, WORD_SIZE = 0.75;   // a segment of words, no digit or sign in it, at this share of its base's
                                     // size or more, is text beside a larger formula ("Accept", 11 pt, by a 13 pt formula: Higher
                                     // Mathematics 2019 MS), though under SCRIPT_SIZE, if its baseline is a little off
-const POINTS = "·⋅∙.", POINT_NEAR = 0.2;   // em: a point stands this close to the digits either side of it, a run with a sign to what it stands between
+const POINTS = "·⋅∙.", POINT_NEAR = 0.2;   // em: a point stands this close to the digits either side of it
+const SIGN = /[\p{Sm}\p{So}\p{Pd}]/u, FITS = 0.05;   // a sign, an arrow or a bond; em: such a run reaches this far into what it stands between at most, NEAR off it (a word space)
 const RUN_OFF = 0.1;                // em: a point or sign this little off their baseline is on it
 const AS_LARGE = 1.15;              // of its base's size: a script no larger, set after it, is known by where it stands, not by its size
 const RISE_LARGE = 0.2;             // em: and it stands this far off its base's baseline at least (N5 Physics 2019 Q12's V_s 0.24; Imprint's "d" 0.16 under its "y" no script),
@@ -427,19 +427,19 @@ export function buildLines(pg: PageModel): Lines {
 
   /** a point between two digits of another segment as large as it, or a few glyphs with a sign that fit a gap in it, their baseline a little off its, run through
    *  it, the point with what follows it: one row (Word's "−0·2t" exponent, its ·t in Cambria Math 0.6 pt over its digits, 2018 Mechanics scheme Q15; Symbol's "=" a
-   *  point under a diagram's y = x³, 2016 Mechanics Q11; Word's x ≥ 0 in its sentence, 2023 Higher Q6). No other run: two objects overprinted, a stray stop in a
-   *  word, the line's spaces (revised AH Biology 2014 Q1's "10·0" and "10.0", old AH 2011 Q14's "w.hen", old AH 2013 Q11's "and") */
+   *  point under a diagram's y = x³, 2016 Mechanics Q11; Word's x ≥ 0 in its sentence, 2023 Higher Q6; a food chain's ➝, old AH Biology 2010 Q15). No other run: two
+   *  objects overprinted, a stray stop in a word, the line's spaces (revised AH Biology 2014 Q1's "10·0" and "10.0", old AH 2011 Q14's "w.hen", old AH 2013 Q11's "and") */
   function runsOn(list: number[][]): number[][] {
     const gone = new Set<number>();
     list.forEach((sg, i) => {
       const first = sg[0]!, em = g.size[first]!, point = POINTS.includes(ch(first)), end = point ? first : sg[sg.length - 1]!;
-      if (gone.has(i) || !(point || sg.some((q) => BINARY.has(ch(q)))) || !levelDir(first) || sg.length > PRESCRIPT) return;
+      if (gone.has(i) || !(point || sg.some((q) => SIGN.test(ch(q)))) || !levelDir(first) || sg.length > PRESCRIPT) return;
       const on = (q: number) => (!point || isDigit(ch(q))) && Math.abs(g.size[q]! - em) < 0.1 * em;
+      const beside = (gap: number) => (point ? Math.abs(gap) <= POINT_NEAR * em : -FITS * em <= gap && gap <= NEAR * em);
       const j = list.findIndex((o, m) => {
         if (m === i || gone.has(m) || dirOf(o[0]!) !== dirOf(first)) return false;
         const off = Math.abs(base(o) - across(first));
-        return off > BASELINE && off <= RUN_OFF * em && g.color[o[0]!] === g.color[first] && o.some((q) => on(q) && Math.abs(a1(q) - a0(first)) <= POINT_NEAR * em)
-          && o.some((q) => on(q) && Math.abs(a0(q) - a1(end)) <= POINT_NEAR * em);
+        return off > BASELINE && off <= RUN_OFF * em && g.color[o[0]!] === g.color[first] && o.some((q) => on(q) && beside(a0(first) - a1(q))) && o.some((q) => on(q) && beside(a0(q) - a1(end)));
       });
       if (j < 0) return;
       list[j]!.push(...sg);

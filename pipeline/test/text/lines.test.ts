@@ -117,6 +117,19 @@ test("a few glyphs with a sign fit a gap in their row (Word's x ≥ 0 in 2023 Hi
   assert.equal(ln.length, 1);
 });
 
+test("an arrow or a bond in a gap of its row is on it (old AH Biology 2010 Q15's food chain, old AH Chemistry 2009 Q27's CH — CH)", () => {
+  const row = (a: string, sign: string, y: number, b: string) => {
+    const left = word(a, 100, { y: 100, sz: 10 }), at = left.at(-1)!.x + left.at(-1)!.w! + 2.6;
+    return lines([...left, { c: sign, x: at, y, sz: 10, w: 9.3 }, ...word(b, at + 9.3 + 2.6, { y: 100, sz: 10 })]);
+  };
+  assert.equal(row("tree", "➝", 100.9, "leaf").length, 1);
+  assert.equal(row("CH", "—", 100.8, "CH").length, 1);
+});
+
+test("a sign laid over a letter is no run through it (the stray stop of old AH 2011 Q14's w.hen, a degree sign in a word)", () => {
+  assert.equal(lines([{ c: "w", x: 100, y: 100, sz: 12, w: 8 }, { c: "h", x: 108, y: 100, sz: 12, w: 6 }, { c: "°", x: 106, y: 100.9, sz: 12, w: 4 }]).length, 2);
+});
+
 test("a word a little off the baseline of what it stands between keeps its own (old AH 2013 Q11's and)", () => {
   const ln = lines([{ c: "y", x: 100, y: 100, sz: 12, w: 5.3 }, ...word("and", 107.3, { y: 101, sz: 12 }), { c: "x", x: 140, y: 100, sz: 12, w: 5.3 }]);
   assert.equal(ln.length, 2);
